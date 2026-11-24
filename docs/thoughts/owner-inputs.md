@@ -49,3 +49,9 @@ ok, don't miss a single item - let fable design it, correlate and consolidate it
 ## 2026-11-24, on a parallel ontology review
 
 Yeah, it's unique in GitLab. But in parallel, I want to start doing another session to test the ontology review and design. I want to make sure that all of the findings which we found were ontology needs to be adjusted. Will be thought through again. For that, I'd like to use Fable with a very special skill - /ontology-designer - It is from my GitHub plugin called iorlas-wip
+
+---
+
+## 2026-11-24, feedback on lab 29C
+
+Some feedback. First, this like drop-down relations. I don't know why we need it. Because in any kind of even small size project, we'll have like tons of relationships. I think so. Next, yeah, arrows. I think we downgraded in terms of arrows a lot. Like arrow, jump over an arrow, right? Logics like is critical. Probably we could just change arrows colors slightly to make it slightly, I don't know, more apparent what connects to what. Maybe even the random colors, or random hue or random taint or something. Also, I just see there's like lawn created, and it's like mangled visualization. Also, I don't want to zoom in so much to see details of entity. Also talking about software, at least right now I see how we connect different layers, software and product. But I'm not 100% sure convinced that I like it. I almost start to feel that it should be like 3D dimension or something. I don't know.
