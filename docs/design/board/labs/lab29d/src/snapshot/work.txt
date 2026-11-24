@@ -1,0 +1,40 @@
+by product/lending/decision/fee-details, for nothing realized (2):
+unbuilt: product/lending/rule/agent-decides-fee-details (now 607d0de7371a, built -)
+unused: product/lending/rule/agent-decides-fee-details (now -, built -) a rule nothing satisfies and that constrains nothing
+by product/lending/decision/fee-rounding, for nothing realized (2):
+unbuilt: product/lending/rule/fees-round-up (now e562811515ff, built -)
+unused: product/lending/rule/fees-round-up (now -, built -) a rule nothing satisfies and that constrains nothing
+by no decision, for product/lending/capability/lend-tools (7):
+changed: product/lending/workflow/borrow/step/ask/choice/borrow (now 8475d1a15d02, built 5fc1149d95bf)
+unbuilt: product/lending/workflow/borrow/step/ask/choice/leave (now d13fbffd0755, built -)
+unbuilt: product/lending/workflow/borrow/step/ask/timeout (now d346a2323733, built -)
+unbuilt: product/lending/workflow/borrow/step/record/case/full (now a716058dce2c, built -)
+unbuilt: product/lending/workflow/borrow/step/record/case/otherwise (now 7f1736108d35, built -)
+unbuilt: product/lending/workflow/borrow/step/standing/case/otherwise (now dd8a774bb129, built -)
+unbuilt: product/lending/workflow/borrow/step/standing/case/owes (now 99749fa69a71, built -)
+by no decision, for nothing realized (13):
+changed: product/lending/entity/loan (now 85caf35a9ff6, built 71d2d705154b)
+unbuilt: product/lending/rule/at-most-max-loans (now 458ac1f143b7, built -)
+changed: product/lending/rule/late-fee-is-per-day (now c3cefbcf6d55, built f96d973dd906)
+unbuilt: product/lending/rule/tools-are-checked-on-return (now af5a8da05581, built -)
+unbuilt: product/lending/workflow/close-loan/step/close/case/otherwise (now 83811dd9855d, built -)
+unbuilt: product/lending/workflow/notify/step/send/case/ok (now 8721ca14e61e, built -)
+unbuilt: product/lending/workflow/notify/step/send/case/otherwise (now 1726672449e9, built -)
+unbuilt: product/lending/workflow/remind/step/call/case/otherwise (now 43a744de0f11, built -)
+unbuilt: product/lending/workflow/remind/step/call/case/sent (now b5974b53cc91, built -)
+unused: product/lending/entity/loan/transition/return (now -, built -) a transition no effect fires
+no-answer-path: product/lending/workflow/notify/step/send/case/ok (now -, built -) a row that tells an outside system has a no-answer path: a rule it satisfies says whether a repeat is safe
+removed: product/lending/rule/old-reminder-rule (now -, built 7c5b586007c7) why: Reminders go out by mail now
+code changed since captured: product/lending/rule/late-fee-is-per-day (now -, built f96d973dd906) code:src/library/loans.py#late_fee
+by software/lending/decision/mailer, for nothing realized (1):
+unbuilt: software/lending/dependency/mailer/workaround/slow-at-night (now 34490defca1c, built -)
+by no decision, for nothing realized (9):
+unbuilt: software/lending/interface/borrow-cli (now 02849903deeb, built -)
+changed: software/lending/interface/borrow-page (now 6359e4300808, built 2a2879e3b055)
+unbuilt: software/lending/interface/leave-button (now 3ef6cf06ba19, built -)
+unbuilt: software/lending/interface/loans-report (now 1e7a466c2259, built -)
+unbuilt: software/lending/rule/one-reminder-a-day (now 53c04429dad2, built -)
+unbuilt: software/lending/setting/remind-every (now 4116590bbe07, built -)
+changed: software/lending/setting/smtp-host (now 30dda8a09bb0, built 3b431c537f07)
+unused: software/lending/setting/remind-every (now -, built -) a setting nothing links to
+unused: software/lending/setting/smtp-host (now -, built -) a setting nothing links to
