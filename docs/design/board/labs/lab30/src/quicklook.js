@@ -20,7 +20,10 @@ function qlAreaBody(a,band){const ms=blocks.filter(b=>b.n.area===a.id);
  return `<div class="ql-facts"><div class="ql-says">${esc(a.says||'')}</div><div class="ql-meta">${ms.length} cards in this area, at the ${band} level of detail</div></div><div class="ql-links"><div class="ql-lh">Cards in this area</div>${ms.map(b=>`<div class="ql-link" data-node="${esc(b.id)}">${mnHtml(b.id)}</div>`).join('')}</div>`}
 function qlBody(node,band,hover){if(qlArea(node))return qlAreaBody(qlArea(node),band);const n=N[node],all=band==='facts',ls=qlLinks(node,all);let o='';
  if(all)o+=`<div class="ql-facts">${n.says?`<div class="ql-says">${esc(cap(n.says))}</div>`:''}<div class="ql-meta">${esc(n.kind)}${n.status?' · '+esc(n.status):''}</div></div>`;
- else o+=`<div class="ql-scroll">${qlCardSvg(node,band,BAND[band].lo)}</div>`;
+ else{const g=GEOM[band][node],W=stageEl.clientWidth,H=stageEl.clientHeight,mw=Math.round(.7*W)-24,mh=Math.round(.7*H)-130,lo=BAND[band].lo;
+  // sized to the card: its reading scale, shrunk to fit the box (70% of the stage) but never under 70% of that scale; beyond that it scrolls
+  const sc=Math.max(.7*lo,Math.min(lo,mw/g.w,mh/g.h));
+  o+=`<div class="ql-scroll" style="max-width:${mw}px;max-height:${mh}px">${qlCardSvg(node,band,sc)}</div>`};
  if(ls.length&&!hover)o+=`<div class="ql-links"><div class="ql-lh">${all?'Every link of this card':'Links the canvas does not draw'}</div>${ls.map(l=>qlLinkHtml(l,node)).join('')}</div>`;
  return o}
 const qlName=id=>qlArea(id)?`<span class="mn k-area"><span class="mt">${esc(qlArea(id).title||id)}</span></span>`:mnHtml(id);
@@ -30,7 +33,8 @@ function qlHead(node,band,hover){const pinned=QL.pin===node;
 // beside the card, following the camera: right of it if there is room, else left, else the stage's bottom right
 function qlPlace(el,node){const r=qlRect(node),c=VIEW.camera,W=stageEl.clientWidth,H=stageEl.clientHeight,s=c.scale;
  const l=c.tx+r.x*s,t=c.ty+r.y*s,rr=l+r.w*s,w=el.offsetWidth,h=el.offsetHeight,gap=12;let x;
- if(rr+gap+w<=W-8)x=rr+gap;else if(l-gap-w>=8)x=l-gap-w;else x=Math.max(8,W-w-8);
+ if(rr+gap+w<=W-8)x=rr+gap;else if(l-gap-w>=8)x=l-gap-w;else x=W-w-8;
+ x=Math.max(8,Math.min(W-w-8,x));// a card scrolled out of view keeps its panel on screen
  const y=Math.max(54,Math.min(H-h-8,t));el.style.left=Math.round(x)+'px';el.style.top=Math.round(y)+'px'}
 function qlShow(el,node,hover){if(!qlOk(node)){el.style.display='none';el.dataset.node='';el.dataset.key='';return}
  const band=qlBand(),key=node+'|'+band+'|'+QL.pin;
@@ -43,7 +47,10 @@ function qlSync(){const pn=qlEl('quicklook'),pp=qlEl('quicklook-pinned'),hv=qlEl
  const h=QL.hoverNode;qlShow(hv,h&&h!==sel&&h!==QL.pin?h:null,true)}
 // the camera that fits the card at the band the panel shows; the one before it goes on a history of 20, exact numbers
 function qlZoomTo(node){const r=qlRect(node);if(!r)return;const q=qlBand(),b=BAND[q==='facts'?'detail':q],W=stageEl.clientWidth,H=stageEl.clientHeight;
- const fitS=Math.min((W-120)/r.w,(H-140)/r.h),s=Math.max(b.lo*1.06,Math.min(fitS,b.hi*.92));
+ const fitS=Math.min((W-120)/r.w,(H-140)/r.h);let s=Math.max(b.lo*1.06,Math.min(fitS,b.hi*.92));
+ const cur=VIEW.camera,tx=W/2-(r.x+r.w/2)*s,ty=H/2-(r.y+r.h/2)*s;
+ // the camera already shows the card exactly there: go to the band's reading scale instead, so the button always does something
+ if(Math.abs(cur.scale-s)<1e-6&&Math.abs(cur.tx-tx)<1e-6&&Math.abs(cur.ty-ty)<1e-6)s=Math.abs(cur.scale-b.lo*1.06)>1e-6?b.lo*1.06:b.hi*.92;
  QL.hist.push(getCamera());if(QL.hist.length>QL_HIST)QL.hist.shift();
  setCamera({scale:s,tx:W/2-(r.x+r.w/2)*s,ty:H/2-(r.y+r.h/2)*s})}
 function qlBack(){const c=QL.hist.pop();if(c)setCamera(c)}
