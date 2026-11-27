@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.join(here, "current"); fs.mkdirSync(out, { recursive: true });
 const b = await launch();
-await b.open("file://" + path.join(here, "../lab30a-standalone.html"));
+await b.open("file://" + path.join(here, (process.env.LAB || "../lab30a-standalone.html")));
 for (const a of process.argv.slice(2)) {
   const [name, scene] = a.split("=");
   if (scene.includes("@")) { const [s, c] = scene.split("@"); const [cx, cy] = c.split(","); await b.ev(`__board.setCamera((()=>{const w=document.getElementById('stage').clientWidth,h=document.getElementById('stage').clientHeight,s=${s};return{scale:s,tx:w/2-${cx}*s,ty:h/2-${cy}*s}})())`); }
