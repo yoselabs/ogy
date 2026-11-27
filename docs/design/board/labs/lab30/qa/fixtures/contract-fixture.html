@@ -1,0 +1,266 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>lab30 contract fixture (harness self-test, not the product)</title>
+<!-- A tiny renderer that follows CONTRACT.md sections 2-5 so the QA harness can be proven on a good page and on broken ones.
+     ?variant=floating draws arrows 9 world units short of their boxes and shifts row rectangles 11 down (the 29D failure mode,
+     literal numbers). ?defect=<name> turns on the six behavioural defects of CONTRACT section 6. -->
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f2}
+#stage{position:fixed;inset:0}
+#stage-svg{width:100%;height:100%;display:block;font-family:sans-serif}
+.outline{fill:#fff;stroke:#556;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.part-rect{fill:none;stroke:#99a;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+.area-rect{fill:#eef0f3;stroke:#aab;stroke-width:1;vector-effect:non-scaling-stroke}
+.txt{fill:#223;pointer-events:none}
+.content{animation:fi .15s}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.edge-body{fill:none;stroke:#2a6f97;stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}
+.edge-head{fill:#2a6f97;pointer-events:none}
+.edge-hit{fill:none;stroke:transparent;stroke-width:14;vector-effect:non-scaling-stroke;pointer-events:stroke}
+.edge-hop,.port{fill:none;pointer-events:none}
+.chip{fill:#fff;stroke:#2a6f97;stroke-width:.8;vector-effect:non-scaling-stroke}
+.chip-text{fill:#2a6f97;pointer-events:none}
+.card.on .outline{stroke:#c33}.edge.on .edge-body{stroke:#c33;stroke-width:2.6}.edge.on .edge-head{fill:#c33}.card.sel .outline{stroke:#c33;stroke-width:3}
+.label.on .chip{stroke:#c33}
+.dim{opacity:.2}
+#quicklook{position:fixed;right:12px;top:12px;width:230px;background:#fff;border:1px solid #889;padding:8px;font:12px sans-serif;z-index:5}
+#quicklook button{margin:2px}
+</style>
+<div id="stage"><svg id="stage-svg"><rect class="bg" x="0" y="0" width="100%" height="100%" fill="#f6f6f2"/><g id="vp" data-band="names" data-scale="0.33"></g></svg></div>
+<svg width="0" height="0" style="position:absolute"><text id="meas" font-family="sans-serif" font-size="10" visibility="hidden"></text></svg>
+<script>
+const Q = new URLSearchParams(location.search), VARIANT = Q.get("variant") || "good", DEFECT = Q.get("defect") || "";
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const f2 = (v) => +v.toFixed(2);
+const BANDS = [{ name: "areas", lo: 0.05, hi: 0.20 }, { name: "names", lo: 0.20, hi: 0.45 }, { name: "map", lo: 0.45, hi: 0.75 }, { name: "flow", lo: 0.75, hi: 1.35 }, { name: "detail", lo: 1.35, hi: 3.0 }];
+const lo = (b) => BANDS.find((x) => x.name === b).lo, U = (b) => 1 / lo(b), ev2 = (v) => Math.floor(v / 2) * 2;
+const NEXT = { areas: "names", names: "map", map: "flow", flow: "detail", detail: "facts" };
+const P = "product/lending/", SW = "software/lending/";
+const ID = { LT: P + "capability/lend-tools", BR: P + "workflow/borrow", LH: SW + "handler/lend", LN: P + "entity/loan", CL: P + "workflow/close-loan", RM: P + "workflow/remind", NT: P + "workflow/notify" };
+const CARDS = [
+  { id: ID.LT, kind: "capability", title: "Lend tools", says: "Lets a member lend a tool to a neighbour for a set number of days", x: 50, y: 304, w: 330, h: 206 },
+  { id: ID.BR, kind: "workflow", title: "Borrow", says: "", x: 1070, y: 200, w: 992, h: 413, frame: true },
+  { id: ID.LH, kind: "handler", title: "Lend handler", says: "Runs the lending steps and records each loan", x: 1810, y: 2010, w: 330, h: 248 },
+  { id: ID.LN, kind: "entity", title: "Loan", says: "One tool lent to one member until a due date", x: 50, y: 800, w: 330, h: 206 },
+  { id: ID.CL, kind: "workflow", title: "Close loan", says: "Takes the tool back and closes the loan record", x: 600, y: 1300, w: 330, h: 206 },
+  { id: ID.RM, kind: "workflow", title: "Remind", says: "Reminds the member before the due date", x: 1070, y: 1000, w: 330, h: 206 },
+  { id: ID.NT, kind: "workflow", title: "Notify", says: "Tells the owner when a tool comes back", x: 1700, y: 1000, w: 330, h: 206 },
+];
+const SLOTS = { "step/ask": { x: 40, y: 104, w: 190, h: 211, t: "Ask" }, "step/check": { x: 284, y: 104, w: 190, h: 211, t: "Check" }, "step/record": { x: 528, y: 104, w: 190, h: 211, t: "Record" }, "end/refused": { x: 528, y: 340, w: 190, h: 50, t: "Refused" } };
+const ROWS = { "step/record/case/granted": { x: 536, y: 140, w: 174, h: 56, t: "Granted" }, "step/record/case/otherwise": { x: 536, y: 204, w: 174, h: 101, t: "Otherwise: refuse the loan" } };
+const ROWDY = VARIANT === "floating" ? 11 : 0, TIPBACK = VARIANT === "floating" ? 9 : 0; // literal failure numbers of the "29D-like" variant
+const DATA_EDGES = [
+  { id: "e001", s: ID.BR, f: "realizes", t: ID.LT }, { id: "e002", s: ID.LH, f: "performs", t: ID.BR + "/step/record/case/otherwise" },
+  { id: "e003", s: ID.CL, f: "serves", t: ID.LN }, { id: "e004", s: ID.RM, f: "serves", t: ID.LN }, { id: "e005", s: ID.RM, f: "satisfies", t: ID.CL },
+  { id: "e006", s: ID.CL, f: "serves", t: ID.LT }, { id: "e007", s: ID.NT, f: "serves", t: ID.RM }, { id: "e008", s: ID.BR + "/step/ask", f: "then", t: ID.BR + "/step/check" },
+];
+const D = { nodes: CARDS.map((c) => ({ id: c.id, kind: c.kind, top: true })), edges: DATA_EDGES.map((e) => ({ s: e.s, t: e.t, f: e.f })), areas: ["product/lending"] };
+window.D = D;
+const AREA = { id: "product/lending", x: 0, y: -100, w: 2400, h: 2600, title: "Lending" };
+const counters = { wrap: 0, geom: 0, layout: 0, route: 0, label: 0, paint: 0 };
+const cardOf = (a) => CARDS.find((c) => a === c.id || a.startsWith(c.id + "/"));
+const partOf = (a) => { const c = cardOf(a); return a === c.id ? "card" : a.slice(c.id.length + 1); };
+const parentPart = (p) => (p.split("/").length > 2 ? p.split("/").slice(0, -2).join("/") : "card");
+
+// ---- measure and wrap ----
+const meas = document.getElementById("meas");
+const tw = (s, fs) => { meas.setAttribute("font-size", fs); meas.textContent = s; return meas.getComputedTextLength(); };
+function wrap(src, fs, maxW) {
+  const words = src.split(/\s+/).filter(Boolean); const lines = []; let cur = ""; let trunc = false;
+  for (let w of words) {
+    if (tw(w, fs) > 480) { w = w.slice(0, 12) + "..."; trunc = true; }
+    const t = cur ? cur + " " + w : w;
+    if (cur && tw(t, fs) > maxW) { lines.push(cur); cur = w; } else cur = t;
+  }
+  if (cur) lines.push(cur); return { lines, trunc };
+}
+
+// ---- geometry per band (CardGeom) ----
+const geomCache = {}, textCache = {}, routeCache = {}, labelCache = {}; let jit = 0;
+function side4(r) { return { N: { x: ev2(r.x + r.w / 2), y: r.y }, E: { x: r.x + r.w, y: ev2(r.y + r.h / 2) }, S: { x: ev2(r.x + r.w / 2), y: r.y + r.h }, W: { x: r.x, y: ev2(r.y + r.h / 2) } }; }
+function geomBand(b) {
+  counters.geom++; const out = {}; const full = b === "names" || b === "map" || b === "areas";
+  for (const c of CARDS) {
+    const parts = { card: { x: 0, y: 0, w: c.w, h: c.h }, head: { x: 0, y: 0, w: c.w, h: full ? c.h : 64 } }; const ports = { card: side4(parts.card) }; const borderPorts = {};
+    if (!full) {
+      if (c.frame) {
+        for (const [k, r] of Object.entries(SLOTS)) { parts[k] = { x: r.x, y: r.y, w: r.w, h: r.h }; ports[k] = side4(parts[k]); }
+        for (const [k, r] of Object.entries(ROWS)) { parts[k] = { x: r.x, y: r.y, w: r.w, h: r.h }; const slot = parts[parentPart(k)]; ports[k] = { W: { x: slot.x, y: ev2(r.y + r.h / 2) }, E: { x: slot.x + slot.w, y: ev2(r.y + r.h / 2) } }; }
+      } else parts.body = { x: 0, y: 64, w: c.w, h: c.h - 64 };
+    }
+    if (c.frame) borderPorts["step/record/case/otherwise"] = { side: "E", x: c.w, y: ev2(ROWS["step/record/case/otherwise"].y + ROWS["step/record/case/otherwise"].h / 2) }; // from the Detail table, copied into every band
+    out[c.id] = { w: c.w, h: c.h, parts, ports, borderPorts, texts: [] };
+  }
+  return out;
+}
+function wrapBand(b) {
+  counters.wrap++; const u = U(b), fs = 11 * u, pad = 8 * u, list = []; const full = b === "names" || b === "map" || b === "areas";
+  const add = (c, part, role, src, x, y, w) => { const r = wrap(src, fs, w - 2 * pad); list.push({ node: c.id, part, role, src, fs, x: x + pad, y: y + pad + fs, lines: r.lines, trunc: r.trunc, lineH: fs * 1.25 }); };
+  for (const c of CARDS) {
+    if (b === "areas") continue;
+    add(c, "head", "title", c.title, 0, 0, c.w);
+    if (!full && !c.frame) add(c, "body", "says", c.says, 0, 64, c.w);
+    if (!full && c.frame) { for (const [k, r] of Object.entries(SLOTS)) add(c, k, "step", r.t, r.x, r.y, r.w); for (const [k, r] of Object.entries(ROWS)) add(c, k, "row", r.t, r.x, r.y, r.w); }
+  }
+  textCache[b] = list;
+}
+const wpt = (b, id, part, side) => { const c = CARDS.find((x) => x.id === id), p = geomCache[b][id].ports[part][side]; return [c.x + p.x, c.y + p.y]; };
+
+// ---- routes: skeletons end at the tip ----
+function routeBand(b) {
+  counters.route++; const out = {}; const full = b === "names" || b === "map"; if (b === "areas") return out;
+  const W = (id, part, side) => wpt(b, id, part, side);
+  const R = (id, pts, from, to, extra = {}) => { out[id] = { id, pieces: [{ kind: "outer", pts }], from, to, join: null, ...extra }; };
+  const card = (n, side, pt) => ({ node: n, part: "card", side, slot: 0, pt: pt || W(n, "card", side) });
+  const e = (id) => DATA_EDGES.find((x) => x.id === id);
+  { const a = W(ID.BR, "card", "W"), z = W(ID.LT, "card", "E"); R("e001", [a, z], card(ID.BR, "W"), card(ID.LT, "E")); }
+  { const a = W(ID.CL, "card", "W"), z = W(ID.LN, "card", "S"); R("e003", [a, [z[0], a[1]], z], card(ID.CL, "W"), card(ID.LN, "S")); }
+  { const a = W(ID.RM, "card", "W"), z = W(ID.LN, "card", "E"); R("e004", [a, [725, a[1]], [725, z[1]], z], card(ID.RM, "W"), card(ID.LN, "E")); }
+  { const a = W(ID.RM, "card", "S"), z = W(ID.CL, "card", "E"); R("e005", [a, [a[0], z[1]], z], card(ID.RM, "S"), card(ID.CL, "E")); }
+  { const a = W(ID.CL, "card", "N"), z = W(ID.LT, "card", "S"); R("e006", [a, [a[0], 700], [z[0], 700], z], card(ID.CL, "N"), card(ID.LT, "S")); }
+  { const a = W(ID.NT, "card", "W"), z = W(ID.RM, "card", "E"); R("e007", [a, z], card(ID.NT, "W"), card(ID.RM, "E")); }
+  { // two-piece arrow to the Borrow row
+    const a = W(ID.LH, "card", "N"); const ro = "step/record/case/otherwise"; const bp = geomCache[b][ID.BR].borderPorts[ro]; const br = CARDS.find((c) => c.id === ID.BR);
+    const join = [br.x + bp.x, br.y + bp.y];
+    const outer = [a, [a[0], 1500], [2220, 1500], [2220, join[1]], join];
+    if (full) R("e002", outer, card(ID.LH, "N"), card(ID.BR, "E", join), { join: null });
+    else { const t = W(ID.BR, ro, "E"); out.e002 = { id: "e002", pieces: [{ kind: "outer", pts: outer }, { kind: "inner", pts: [join, t] }], from: card(ID.LH, "N"), to: { node: ID.BR, part: ro, side: "E", slot: 0, pt: t }, join: { node: ID.BR, part: ro, side: "E", pt: join } }; }
+  }
+  if (!full) { const a = W(ID.BR, "step/ask", "E"), z = W(ID.BR, "step/check", "W"); out.e008 = { id: "e008", pieces: [{ kind: "inner", pts: [a, z] }], from: { node: ID.BR, part: "step/ask", side: "E", slot: 0, pt: a }, to: { node: ID.BR, part: "step/check", side: "W", slot: 0, pt: z }, join: null }; }
+  for (const r of Object.values(out)) { const last = r.pieces[r.pieces.length - 1].pts; const n = last.length, q = last[n - 2], t = last[n - 1]; const L = Math.hypot(t[0] - q[0], t[1] - q[1]);
+    last[n - 1] = [t[0] - ((t[0] - q[0]) / L) * TIPBACK, t[1] - ((t[1] - q[1]) / L) * TIPBACK]; }
+  // crossings: the higher edge id hops (orthogonal skeleton segments only)
+  for (const r of Object.values(out)) r.hops = [];
+  const segs = []; for (const r of Object.values(out)) for (const pc of r.pieces) for (let i = 0; i + 1 < pc.pts.length; i++) segs.push({ e: r.id, a: pc.pts[i], b: pc.pts[i + 1] });
+  for (const s of segs) for (const t of segs) { if (s.e >= t.e) continue; const sh = s.a[1] === s.b[1], th = t.a[1] === t.b[1]; if (sh === th) continue; const h = sh ? s : t, v = sh ? t : s;
+    const x = v.a[0], y = h.a[1]; if (x > Math.min(h.a[0], h.b[0]) + 1 && x < Math.max(h.a[0], h.b[0]) - 1 && y > Math.min(v.a[1], v.b[1]) + 1 && y < Math.max(v.a[1], v.b[1]) - 1) { const owner = s.e > t.e ? s.e : t.e; out[owner].hops.push({ at: [x, y], over: owner === s.e ? t.e : s.e }); } }
+  return out;
+}
+function buildD(pts, u, hops, withHead) {
+  const n = pts.length, tip = pts[n - 1], q = pts[n - 2], L = Math.hypot(tip[0] - q[0], tip[1] - q[1]), dir = [(tip[0] - q[0]) / L, (tip[1] - q[1]) / L];
+  const base = withHead ? [tip[0] - dir[0] * 10 * u, tip[1] - dir[1] * 10 * u] : tip; const Pp = pts.slice(0, n - 1).concat([base]); const r0 = 8 * u + jit * 0.01, hr = 6 * u;
+  const un = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const seg = (a, b) => { const d = un(a, b), len = Math.hypot(b[0] - a[0], b[1] - a[1]); let s = ""; const hs = hops.filter((h) => Math.abs((h.at[0] - a[0]) * d[1] - (h.at[1] - a[1]) * d[0]) < 0.5 && (h.at[0] - a[0]) * d[0] + (h.at[1] - a[1]) * d[1] > hr && len - ((h.at[0] - a[0]) * d[0] + (h.at[1] - a[1]) * d[1]) > hr).sort((x, y) => Math.hypot(x.at[0] - a[0], x.at[1] - a[1]) - Math.hypot(y.at[0] - a[0], y.at[1] - a[1]));
+    for (const h of hs) s += ` L ${f2(h.at[0] - d[0] * hr)} ${f2(h.at[1] - d[1] * hr)} A ${f2(hr)} ${f2(hr)} 0 0 1 ${f2(h.at[0] + d[0] * hr)} ${f2(h.at[1] + d[1] * hr)}`; return s + ` L ${f2(b[0])} ${f2(b[1])}`; };
+  let d = `M ${f2(Pp[0][0])} ${f2(Pp[0][1])}`, cur = Pp[0];
+  for (let i = 1; i < Pp.length; i++) { const b = Pp[i];
+    if (i < Pp.length - 1) { const din = un(cur, b), dout = un(b, Pp[i + 1]), rr = Math.min(r0, Math.hypot(b[0] - cur[0], b[1] - cur[1]) / 2, Math.hypot(Pp[i + 1][0] - b[0], Pp[i + 1][1] - b[1]) / 2);
+      d += seg(cur, [b[0] - din[0] * rr, b[1] - din[1] * rr]); const en = [b[0] + dout[0] * rr, b[1] + dout[1] * rr]; d += ` Q ${f2(b[0])} ${f2(b[1])} ${f2(en[0])} ${f2(en[1])}`; cur = en; }
+    else d += seg(cur, b); }
+  const pp = [-dir[1], dir[0]], hw = 4.5 * u;
+  const head = withHead ? `M ${f2(tip[0])} ${f2(tip[1])} L ${f2(base[0] + pp[0] * hw)} ${f2(base[1] + pp[1] * hw)} L ${f2(base[0] - pp[0] * hw)} ${f2(base[1] - pp[1] * hw)} Z` : null;
+  return { d, head };
+}
+
+// ---- paint ----
+let cam = { scale: 0.33, tx: 0, ty: 0 }, band = "names", selection = null, hat = "all", lens = null, pending = Promise.resolve(); const back = [];
+const vp = document.getElementById("vp"), svg = document.getElementById("stage-svg");
+function mkText(parent, s, x, y, extra = {}) {
+  const t = el("text", { class: "txt", "font-size": s.fs, x, y, "data-node": s.node, "data-part": s.part, "data-role": s.role, "data-src": s.src, "data-lines": s.lines.length, ...(s.trunc ? { "data-trunc": "1" } : {}), ...extra }, parent);
+  s.lines.forEach((ln, i) => { const ts = el("tspan", { x, dy: i === 0 ? 0 : s.lineH }, t); ts.textContent = ln; }); return t;
+}
+function paint() {
+  counters.paint++; vp.textContent = ""; const b = band, u = U(b); vp.dataset.band = b; vp.dataset.scale = cam.scale;
+  const ag = el("g", { class: "area", "data-area": AREA.id }, vp); el("rect", { class: "area-rect", x: AREA.x, y: AREA.y, width: AREA.w, height: AREA.h }, ag);
+  const fs = 11 * u, tl = { lines: [AREA.title] }; mkText(ag, { node: null, part: null, role: "title", src: AREA.title, fs, lines: tl.lines, trunc: false, lineH: fs * 1.25 }, 40, AREA.y + 8 * u + fs, { "data-area": AREA.id });
+  ag.querySelector("text").removeAttribute("data-node"); ag.querySelector("text").removeAttribute("data-part");
+  if (b !== "areas") {
+    for (const c of CARDS) {
+      const g = el("g", { class: "card" + (c.frame ? " frame" : ""), "data-node": c.id, "data-kind": c.kind, transform: `translate(${c.x},${c.y})` }, vp);
+      el("rect", { class: "outline", "data-node": c.id, "data-part": "card", x: 0, y: 0, width: c.w, height: c.h }, g);
+      const ct = el("g", { class: "content live", "data-band": b }, g); const gm = geomCache[b][c.id];
+      for (const [k, r] of Object.entries(gm.parts)) { if (k === "card") continue; const dy = k.split("/").length >= 4 ? ROWDY : 0; el("rect", { class: "part-rect", "data-node": c.id, "data-part": k, x: r.x, y: r.y + dy, width: r.w, height: r.h }, ct); }
+      for (const s of textCache[b].filter((x) => x.node === c.id)) mkText(ct, s, s.x, s.y);
+    }
+    if (DEFECT === "drop-field:serves") { /* links with this field are not drawn anywhere */ }
+    const routes = routeCache[b]; const eg = el("g", { class: "edges" }, vp); const labels = el("g", { class: "labels" }, vp);
+    for (const de of DATA_EDGES) { const r = routes[de.id]; if (!r) continue; if (DEFECT === "drop-field:serves" && de.f === "serves") continue;
+      const fn = cardOf(de.s).id, tn = cardOf(de.t).id;
+      const g = el("g", { class: "edge", "data-edge": de.id, "data-from": de.s, "data-to": de.t, "data-field": de.f, "data-from-node": fn, "data-to-node": tn }, eg);
+      r.pieces.forEach((pc, i) => { const last = i === r.pieces.length - 1; const bd = buildD(pc.pts, u, r.hops, last);
+        el("path", { class: "edge-hit", "data-edge": de.id, d: bd.d }, g);
+        el("path", { class: "edge-body", "data-edge": de.id, "data-piece": pc.kind, "data-pts": pc.pts.map((p) => f2(p[0]) + "," + f2(p[1])).join(" "), d: bd.d }, g);
+        if (bd.head) el("path", { class: "edge-head", "data-edge": de.id, d: bd.head }, g); });
+      for (const h of r.hops) el("circle", { class: "edge-hop", "data-edge": de.id, "data-over": h.over, cx: f2(h.at[0]), cy: f2(h.at[1]), r: f2(6 * u) }, g);
+      const port = (end, n, part, side, pt) => el("circle", { class: "port", "data-node": n, "data-part": part, "data-port": side, "data-edge": de.id, "data-end": end, cx: pt[0], cy: pt[1], r: 0.5 }, g);
+      port("from", r.from.node, r.from.part, r.from.side, r.from.pt); port("to", r.to.node, r.to.part, r.to.side, r.to.pt); if (r.join) port("join", r.join.node, r.join.part, r.join.side, r.join.pt);
+      counters.label++;
+      const pts = r.pieces[0].pts; let best = 0, bi = 0; for (let i = 0; i + 1 < pts.length; i++) { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); if (l > best) { best = l; bi = i; } }
+      const mx = (pts[bi][0] + pts[bi + 1][0]) / 2, my = (pts[bi][1] + pts[bi + 1][1]) / 2, w = tw(de.f, 11 * u) + 10 * u, h = 17 * u;
+      const lg = el("g", { class: "label", "data-edge": de.id }, labels); el("rect", { class: "chip", x: mx - w / 2, y: my - h / 2, width: w, height: h, rx: 3 * u }, lg);
+      const ctxt = el("text", { class: "chip-text", "font-size": 11 * u, x: mx - w / 2 + 5 * u, y: my + 4 * u }, lg); ctxt.textContent = de.f;
+    }
+  }
+  applySelection(); renderQL();
+}
+function setView() { vp.setAttribute("transform", `translate(${cam.tx},${cam.ty}) scale(${cam.scale})`); vp.dataset.scale = cam.scale; vp.dataset.band = band; }
+function bandFor(s, prev) {
+  if (!prev) { for (const b of BANDS) if (s >= b.lo && s < b.hi) return b.name; return s < 0.05 ? "areas" : "detail"; }
+  let i = BANDS.findIndex((b) => b.name === prev);
+  for (;;) { if (i < 4 && s >= BANDS[i].hi * 1.05) { i++; continue; } if (i > 0 && s < BANDS[i].lo * 0.95) { i--; continue; } break; }
+  return BANDS[i].name;
+}
+function apply() { const nb = bandFor(cam.scale, band); if (nb !== band) { band = nb; setView(); paint(); pending = new Promise((r) => setTimeout(r, 170)); } else setView(); return band; }
+function setScale(s, wx, wy) {
+  s = Math.min(3, Math.max(0.05, s)); const r = svg.getBoundingClientRect();
+  if (wx === undefined) { wx = (r.width / 2 - cam.tx) / cam.scale; wy = (r.height / 2 - cam.ty) / cam.scale; }
+  const sx = wx * cam.scale + cam.tx, sy = wy * cam.scale + cam.ty; cam = { scale: s, tx: sx - wx * s, ty: sy - wy * s }; return apply();
+}
+function setCamera(c) { cam = { scale: Math.min(3, Math.max(0.05, c.scale)), tx: c.tx, ty: c.ty }; return apply(); }
+
+// ---- selection, hover, quick look: class changes only ----
+function applySelection() {
+  document.querySelectorAll(".sel,.on,.dim").forEach((e) => e.classList.remove("sel", "on", "dim")); if (!selection) return;
+  const t = cardOf(selection).id; const inc = DATA_EDGES.filter((e) => cardOf(e.s).id === t || cardOf(e.t).id === t).map((e) => e.id);
+  const rel = new Set(DATA_EDGES.filter((e) => inc.includes(e.id)).flatMap((e) => [cardOf(e.s).id, cardOf(e.t).id]));
+  document.querySelectorAll(".card").forEach((c) => c.classList.add(c.dataset.node === t ? "sel" : rel.has(c.dataset.node) ? "on" : "dim"));
+  document.querySelectorAll(".edge,.label").forEach((e) => e.classList.add(inc.includes(e.dataset.edge) ? "on" : "dim"));
+}
+function select(a) { selection = a ? cardOf(a).id : null; applySelection(); renderQL(); return state(); }
+function renderQL() {
+  document.getElementById("quicklook")?.remove(); if (!selection) return;
+  const q = document.createElement("div"); q.id = "quicklook"; q.dataset.node = selection; q.dataset.band = DEFECT === "panel-fixed-detail" ? "detail" : NEXT[band];
+  q.innerHTML = `<b>${cardOf(selection).title}</b> <button class="ql-step" data-dir="-1">&lt;</button><button class="ql-step" data-dir="1">&gt;</button><button class="ql-zoom">Zoom to this</button><button class="ql-pin">Pin</button>`;
+  for (const e of DATA_EDGES) if ((cardOf(e.s).id === selection || cardOf(e.t).id === selection) && !(DEFECT === "drop-field:serves" && e.f === "serves")) { const d = document.createElement("div"); d.className = "ql-link"; d.dataset.link = `${e.s}>${e.f}>${e.t}`; d.textContent = e.f; q.appendChild(d); }
+  document.body.appendChild(q); q.querySelector(".ql-zoom").onclick = zoomTo;
+}
+function zoomTo() { if (!selection) return; back.push({ ...cam }); const c = CARDS.find((x) => x.id === selection), nb = NEXT[band], s = nb === "facts" ? 3 : Math.min(3, lo(nb) * 1.12), r = svg.getBoundingClientRect();
+  setCamera({ scale: s, tx: r.width / 2 - (c.x + c.w / 2) * s, ty: r.height / 2 - (c.y + c.h / 2) * s }); }
+function hover(id, on) {
+  if (on && DEFECT === "hover-redraw") paint(); // the defect: hover redraws everything
+  document.querySelectorAll(`.edge[data-edge="${id}"],.label[data-edge="${id}"]`).forEach((e) => e.classList.toggle("on", on));
+}
+svg.addEventListener("mouseover", (e) => { const h = e.target.closest(".edge-hit"); if (h) return hover(h.dataset.edge, true); const c = e.target.closest(".card"); if (c) c.classList.add("on"); });
+svg.addEventListener("mouseout", (e) => { const h = e.target.closest(".edge-hit"); if (h) return hover(h.dataset.edge, false); const c = e.target.closest(".card"); if (c && c.dataset.node !== selection) c.classList.remove("on"); });
+let moved = false, panFrom = null;
+svg.addEventListener("click", (e) => { if (moved) { moved = false; return; } const c = e.target.closest(".card"); if (c) select(c.dataset.node); else if (!e.target.closest(".edge-hit")) select(null); });
+svg.addEventListener("mousedown", (e) => { if (e.target === svg || e.target.classList.contains("bg") || e.target.closest("g.area")) { panFrom = [e.clientX, e.clientY]; moved = false; } });
+addEventListener("mousemove", (e) => { if (!panFrom || !e.buttons) return; const dx = e.clientX - panFrom[0], dy = e.clientY - panFrom[1]; if (Math.abs(dx) + Math.abs(dy) > 2) moved = true; cam.tx += dx; cam.ty += dy; panFrom = [e.clientX, e.clientY]; setView(); });
+addEventListener("mouseup", () => { panFrom = null; });
+svg.addEventListener("wheel", (e) => {
+  e.preventDefault(); const r = svg.getBoundingClientRect(); const wx = (e.clientX - r.left - cam.tx) / cam.scale, wy = (e.clientY - r.top - cam.ty) / cam.scale;
+  if (DEFECT === "rewrap-on-wheel") wrapBand(band);
+  if (DEFECT === "reroute-on-wheel") { jit++; routeCache[band] = routeBand(band); paint(); }
+  setScale(cam.scale * Math.exp(-e.deltaY / 500), wx, wy);
+}, { passive: false });
+addEventListener("keydown", (e) => { if (e.key === "Escape") select(null); else if (e.key === "Enter" && selection) zoomTo(); else if (e.key === "Backspace" && back.length) setCamera(back.pop()); });
+
+// ---- the test hook ----
+const state = () => ({ camera: { ...cam }, band, hat, lens, hover: null, selection, pinned: null });
+const SCENES = { fit: { scale: 0.33, cx: 1150, cy: 1150 }, "lend-borrow-33": { scale: 0.33, cx: 1100, cy: 1150 }, "borrow-100": { scale: 1, cx: 1566, cy: 406 }, "borrow-127": { scale: 1.27, cx: 1566, cy: 406 }, "borrow-143": { scale: 1.43, cx: 1566, cy: 406 } };
+window.__board = {
+  version: 1, stage: "30E", ready: null, bands: BANDS, counters,
+  setScale, setCamera, getCamera: () => ({ ...cam }), band: () => band, settled: () => pending,
+  nodes: () => CARDS.map((c) => ({ id: c.id, kind: c.kind, parent: AREA.id, rect: { x: c.x, y: c.y, w: c.w, h: c.h } })),
+  routes: () => routeCache[band], geom: (b) => geomCache[b || band], state, select,
+  hat: (h) => { if (h === undefined) return hat; hat = h; if (DEFECT === "clear-selection-on-hat") select(null); return state(); },
+  lens: (l) => { if (l === undefined) return lens; lens = l; return state(); },
+  scene: (n) => { const s = SCENES[n]; if (!s) return { pending: "30D" }; const r = svg.getBoundingClientRect(); setCamera({ scale: s.scale, tx: r.width / 2 - s.cx * s.scale, ty: r.height / 2 - s.cy * s.scale }); return state(); },
+};
+counters.layout++;
+for (const b of BANDS) { geomCache[b.name] = geomBand(b.name); wrapBand(b.name); routeCache[b.name] = routeBand(b.name); }
+{ const r = svg.getBoundingClientRect(); cam = { scale: 0.33, tx: r.width / 2 - 1150 * 0.33, ty: r.height / 2 - 1150 * 0.33 }; }
+band = bandFor(cam.scale, null); setView(); paint(); window.__board.ready = Promise.resolve();
+</script>
