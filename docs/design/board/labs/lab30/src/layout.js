@@ -1,6 +1,6 @@
 // ===== layout: product left to right by flow (why -> who -> workflows -> data -> rules -> decisions), software below =====
 // Every card sits beside the cards it relates to: a column is ordered by the height of its neighbours already placed.
-const G=320,VG=320,AREAPAD=130,AREAHEAD=340,AREAGAP=640,WFGAP=320,SLACK=220;
+const G=480,VG=480,AREAPAD=130,AREAHEAD=340,AREAGAP=640,WFGAP=480,SLACK=220;
 const AREAS=[];
 function layoutWorld(){COUNT.layout++;
  const nbrs=b=>bundles.filter(u=>u.a===b.id||u.b===b.id).map(u=>B[u.a===b.id?u.b:u.a]);

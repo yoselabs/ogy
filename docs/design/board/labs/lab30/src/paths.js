@@ -13,12 +13,16 @@ function findHops(routes,u){const S=SZ(u),all=[];
    lo=Math.min(a,b)+(dir>0?(first?S.minLast:S.corner):(last?S.minLast:S.corner)),hi=Math.max(a,b)-(dir>0?(last?S.minLast:S.corner):(first?S.minLast:S.corner));
    all.push({route:id,pc,s,h,lo,hi,coord:h?s.a[1]:s.a[0],ext:h?[Math.min(s.a[0],s.b[0]),Math.max(s.a[0],s.b[0])]:[Math.min(s.a[1],s.b[1]),Math.max(s.a[1],s.b[1])]})}}
  const H=all.filter(x=>x.h),V=all.filter(x=>!x.h),fit=(seg,c)=>Math.min(S.hop,c-seg.lo,seg.hi-c);
+ const X=[];
  for(const a of H)for(const b of V){if(b.route===a.route)continue;const x=b.coord,y=a.coord;
-  if(!(x>a.ext[0]+1&&x<a.ext[1]-1&&y>b.ext[0]+1&&y<b.ext[1]-1))continue;
-  const min=S.hop*.5,clash=(sg,r)=>{const c=sg.h?x:y;return sg.pc.hops.some(k=>k.seg===sg.s.i&&Math.abs((sg.h?k.at[0]:k.at[1])-c)<k.r+r+1)};
-  const cand=[{seg:a,r:fit(a,x),over:b.route},{seg:b,r:fit(b,y),over:a.route}].filter(c=>c.r>=min&&!clash(c.seg,c.r)).sort((p,q)=>q.r-p.r||(p.seg.h?-1:1));
-  if(!cand.length){(window.__miss??=[]).push({u,at:[x,y],rh:fit(a,x),rv:fit(b,y),a:a.route,b:b.route});continue}
-  const pick=cand[0],sg=pick.seg;sg.pc.hops.push({seg:sg.s.i,at:[x,y],over:pick.over,r:pick.r,axis:sg.h?'h':'v'})}}
+  if(x>a.ext[0]+1&&x<a.ext[1]-1&&y>b.ext[0]+1&&y<b.ext[1]-1)X.push({a,b,x,y,done:false})}
+ // crossings at one spot (routes that share a lane) get ONE hop, hosted by the segment that all of them cross
+ const min=S.hop*.5,clash=(sg,c,r)=>sg.pc.hops.some(k=>k.seg===sg.s.i&&Math.abs((sg.h?k.at[0]:k.at[1])-c)<k.r+r+1);
+ for(const c0 of X){if(c0.done)continue;const grp=X.filter(q=>!q.done&&Math.hypot(q.x-c0.x,q.y-c0.y)<1.2);grp.forEach(q=>q.done=true);
+  let hosts=[c0.a,c0.b].filter(h=>grp.every(q=>q.a===h||q.b===h));if(!hosts.length)hosts=[c0.a,c0.b];
+  const cand=hosts.map(sg=>({seg:sg,r:fit(sg,sg.h?c0.x:c0.y)})).filter(c=>c.r>=min&&!clash(c.seg,c.seg.h?c0.x:c0.y,c.r)).sort((p,q)=>q.r-p.r||(p.seg.h?-1:1));
+  if(!cand.length){(window.__miss??=[]).push({u,at:[c0.x,c0.y],n:grp.length});continue}
+  const pick=cand[0],sg=pick.seg,over=sg===c0.a?c0.b.route:c0.a.route;sg.pc.hops.push({seg:sg.s.i,at:[c0.x,c0.y],over,r:pick.r,axis:sg.h?'h':'v'})}}
 // rounded corners (radius 8u, clamped to half a segment) and hop arcs on horizontal segments; the last point is the head's base when `base` is given
 function pathD(pc,u,base){const S=SZ(u),P=pc.pts.map(p=>[...p]);if(base)P[P.length-1]=base;
  const n=P.length,len=k=>Math.hypot(P[k+1][0]-P[k][0],P[k+1][1]-P[k][1]),cut=k=>Math.min(S.corner,len(k-1)/2,len(k)/2);

@@ -58,7 +58,7 @@ function computeRoutes(lid,band){COUNT.route++;const L=LAYOUTS[lid],u=BAND[band]
  const sorted=[...groups.values()].sort((p,q)=>dist1(p[0])-dist1(q[0]));
  function dist1(it){const a=it.A.outer||it.A.inner,b=it.B.outer||it.B.inner;return Math.abs(a.pt[0]-b.pt[0])+Math.abs(a.pt[1]-b.pt[1])}
  for(const grp of sorted){const it=grp[0],pieces=[],A=it.A,B=it.B;let ok=true,why=null;
-  const run=(router,p0,s0,p1,s1,kind)=>{const r=runRoute(router,p0,s0,p1,s1,u);if(!r){ok=false;why={kind,p0,s0,p1,s1};return}pieces.push({kind,pts:r.pts,hops:[]})};
+  const run=(router,p0,s0,p1,s1,kind)=>{const r=runRoute(router,p0,s0,p1,s1,u);if(!r){ok=false;why={kind,p0,s0,p1,s1};return}pieces.push({kind,pts:r.pts,hops:[],rects:router.rects,bounds:router.bounds})};
   if(it.inner){run(fr(it.a.node),A.inner.pt,A.inner.side,B.inner.pt,B.inner.side,'inner')}
   else{
    if(A.inner)run(fr(it.a.node),A.inner.pt,A.inner.side,A.outer.pt,OPP[A.outer.side],'inner');
@@ -72,7 +72,7 @@ function computeRoutes(lid,band){COUNT.route++;const L=LAYOUTS[lid],u=BAND[band]
    head:null,label:null,rollup:grp.length>1?{count:grp.length,members:grp.map(g=>g.e.id)}:null,field:it.e.field,fields,edgeIds:grp.map(g=>g.e.id),
    fromAddr:it.e.from,toAddr:it.e.to,fromNode:it.e.fromNode,toNode:it.e.toNode,mode:it.e.mode,col:FIELD_HUE[it.e.field]||'#777',call:it.e.field==='calls'||it.e.field==='covers_ends',members:grp.map(g=>g.e)}}
  finishRoutes(routes,u);return routes}
-function finishRoutes(routes,u){for(const id of Object.keys(routes)){if(routes[id].failed){continue}const r=routes[id];r.head=headOf(r.pieces[r.pieces.length-1].pts,u)}
+function finishRoutes(routes,u){if(typeof nudgeRoutes==='function'&&!Object.values(routes).some(r=>r.field==='areas'))nudgeRoutes(routes,u);for(const id of Object.keys(routes)){if(routes[id].failed){continue}const r=routes[id];r.head=headOf(r.pieces[r.pieces.length-1].pts,u)}
  findHops(Object.fromEntries(Object.entries(routes).filter(([k,v])=>!v.failed)),u);
  for(const id in routes){const r=routes[id];if(r.failed)continue;const n=r.pieces.length;r.pieces.forEach((pc,i)=>{pc.d=pathD(pc,u,i===n-1?r.head.base:null)})}}
 // ---- areas band: one roll-up per pair of areas, between the area frames ----

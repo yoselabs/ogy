@@ -54,7 +54,7 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
  const ov=(a0,a1,b0,b1)=>a0===a1?(a0>b0&&a0<b1):Math.max(a0,b0)<Math.min(a1,b1);
  const clear=(p,q)=>!infl.some(r=>ov(Math.min(p[0],q[0]),Math.max(p[0],q[0]),r.x0,r.x1)&&ov(Math.min(p[1],q[1]),Math.max(p[1],q[1]),r.y0,r.y1));
  const route2=(p0,d0,p1,d1,c)=>route(p0,d0,p1,d1,c,false)||((window.__relax=(window.__relax||0)+1),route(p0,d0,p1,d1,c,true));
- return{route:route2,xs,ys,clear,dbg:{nodeBlock,bH,bV,nx,ny}}}
+ return{route:route2,rects,bounds,xs,ys,clear,dbg:{nodeBlock,bH,bV,nx,ny}}}
 // drop collinear points
 function simplify(pts){const o=[pts[0]];for(let k=1;k<pts.length-1;k++){const a=o[o.length-1],b=pts[k],c=pts[k+1];
   if((a[0]===b[0]&&b[0]===c[0])||(a[1]===b[1]&&b[1]===c[1]))continue;o.push(b)}o.push(pts[pts.length-1]);return o}

@@ -761,7 +761,7 @@ function buildGeom(){sizeNodes();const INFO={};
 
 // ===== layout: product left to right by flow (why -> who -> workflows -> data -> rules -> decisions), software below =====
 // Every card sits beside the cards it relates to: a column is ordered by the height of its neighbours already placed.
-const G=320,VG=320,AREAPAD=130,AREAHEAD=340,AREAGAP=640,WFGAP=320,SLACK=220;
+const G=480,VG=480,AREAPAD=130,AREAHEAD=340,AREAGAP=640,WFGAP=480,SLACK=220;
 const AREAS=[];
 function layoutWorld(){COUNT.layout++;
  const nbrs=b=>bundles.filter(u=>u.a===b.id||u.b===b.id).map(u=>B[u.a===b.id?u.b:u.a]);
@@ -922,7 +922,7 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
  const ov=(a0,a1,b0,b1)=>a0===a1?(a0>b0&&a0<b1):Math.max(a0,b0)<Math.min(a1,b1);
  const clear=(p,q)=>!infl.some(r=>ov(Math.min(p[0],q[0]),Math.max(p[0],q[0]),r.x0,r.x1)&&ov(Math.min(p[1],q[1]),Math.max(p[1],q[1]),r.y0,r.y1));
  const route2=(p0,d0,p1,d1,c)=>route(p0,d0,p1,d1,c,false)||((window.__relax=(window.__relax||0)+1),route(p0,d0,p1,d1,c,true));
- return{route:route2,xs,ys,clear,dbg:{nodeBlock,bH,bV,nx,ny}}}
+ return{route:route2,rects,bounds,xs,ys,clear,dbg:{nodeBlock,bH,bV,nx,ny}}}
 // drop collinear points
 function simplify(pts){const o=[pts[0]];for(let k=1;k<pts.length-1;k++){const a=o[o.length-1],b=pts[k],c=pts[k+1];
   if((a[0]===b[0]&&b[0]===c[0])||(a[1]===b[1]&&b[1]===c[1]))continue;o.push(b)}o.push(pts[pts.length-1]);return o}
@@ -956,12 +956,16 @@ function findHops(routes,u){const S=SZ(u),all=[];
    lo=Math.min(a,b)+(dir>0?(first?S.minLast:S.corner):(last?S.minLast:S.corner)),hi=Math.max(a,b)-(dir>0?(last?S.minLast:S.corner):(first?S.minLast:S.corner));
    all.push({route:id,pc,s,h,lo,hi,coord:h?s.a[1]:s.a[0],ext:h?[Math.min(s.a[0],s.b[0]),Math.max(s.a[0],s.b[0])]:[Math.min(s.a[1],s.b[1]),Math.max(s.a[1],s.b[1])]})}}
  const H=all.filter(x=>x.h),V=all.filter(x=>!x.h),fit=(seg,c)=>Math.min(S.hop,c-seg.lo,seg.hi-c);
+ const X=[];
  for(const a of H)for(const b of V){if(b.route===a.route)continue;const x=b.coord,y=a.coord;
-  if(!(x>a.ext[0]+1&&x<a.ext[1]-1&&y>b.ext[0]+1&&y<b.ext[1]-1))continue;
-  const min=S.hop*.5,clash=(sg,r)=>{const c=sg.h?x:y;return sg.pc.hops.some(k=>k.seg===sg.s.i&&Math.abs((sg.h?k.at[0]:k.at[1])-c)<k.r+r+1)};
-  const cand=[{seg:a,r:fit(a,x),over:b.route},{seg:b,r:fit(b,y),over:a.route}].filter(c=>c.r>=min&&!clash(c.seg,c.r)).sort((p,q)=>q.r-p.r||(p.seg.h?-1:1));
-  if(!cand.length){(window.__miss??=[]).push({u,at:[x,y],rh:fit(a,x),rv:fit(b,y),a:a.route,b:b.route});continue}
-  const pick=cand[0],sg=pick.seg;sg.pc.hops.push({seg:sg.s.i,at:[x,y],over:pick.over,r:pick.r,axis:sg.h?'h':'v'})}}
+  if(x>a.ext[0]+1&&x<a.ext[1]-1&&y>b.ext[0]+1&&y<b.ext[1]-1)X.push({a,b,x,y,done:false})}
+ // crossings at one spot (routes that share a lane) get ONE hop, hosted by the segment that all of them cross
+ const min=S.hop*.5,clash=(sg,c,r)=>sg.pc.hops.some(k=>k.seg===sg.s.i&&Math.abs((sg.h?k.at[0]:k.at[1])-c)<k.r+r+1);
+ for(const c0 of X){if(c0.done)continue;const grp=X.filter(q=>!q.done&&Math.hypot(q.x-c0.x,q.y-c0.y)<1.2);grp.forEach(q=>q.done=true);
+  let hosts=[c0.a,c0.b].filter(h=>grp.every(q=>q.a===h||q.b===h));if(!hosts.length)hosts=[c0.a,c0.b];
+  const cand=hosts.map(sg=>({seg:sg,r:fit(sg,sg.h?c0.x:c0.y)})).filter(c=>c.r>=min&&!clash(c.seg,c.seg.h?c0.x:c0.y,c.r)).sort((p,q)=>q.r-p.r||(p.seg.h?-1:1));
+  if(!cand.length){(window.__miss??=[]).push({u,at:[c0.x,c0.y],n:grp.length});continue}
+  const pick=cand[0],sg=pick.seg,over=sg===c0.a?c0.b.route:c0.a.route;sg.pc.hops.push({seg:sg.s.i,at:[c0.x,c0.y],over,r:pick.r,axis:sg.h?'h':'v'})}}
 // rounded corners (radius 8u, clamped to half a segment) and hop arcs on horizontal segments; the last point is the head's base when `base` is given
 function pathD(pc,u,base){const S=SZ(u),P=pc.pts.map(p=>[...p]);if(base)P[P.length-1]=base;
  const n=P.length,len=k=>Math.hypot(P[k+1][0]-P[k][0],P[k+1][1]-P[k][1]),cut=k=>Math.min(S.corner,len(k-1)/2,len(k)/2);
@@ -977,6 +981,51 @@ function pathD(pc,u,base){const S=SZ(u),P=pc.pts.map(p=>[...p]);if(base)P[P.leng
  return d}
 // sampling for self-checks and the labels: points along a skeleton
 const lenOf=pts=>segs(pts).reduce((t,s)=>t+Math.hypot(s.b[0]-s.a[0],s.b[1]-s.a[1]),0);
+
+// ===== nudge: a post-pass over the routed skeletons of one (layout, band). Interior segments slide sideways (the neighbours stretch) until no two routes share a lane
+// (parallel segments at least 2 hop diameters apart) and every proper crossing has room for exactly one hop, on a segment that has no other crossing too near. =====
+// Runs once per (layout, band) at boot, before hops are placed; never on zoom, hover or select.
+function nudgeRoutes(routes,u){const S=SZ(u),minR=S.hop*.5,gap=2*S.hop+2,all=[];
+ for(const id in routes){const r=routes[id];if(r.failed)continue;for(const pc of r.pieces)all.push({id,pc})}
+ const geo=(pc,i)=>{const a=pc.pts[i],b=pc.pts[i+1],h=a[1]===b[1],n=pc.pts.length-1;
+  const lo0=h?Math.min(a[0],b[0]):Math.min(a[1],b[1]),hi0=h?Math.max(a[0],b[0]):Math.max(a[1],b[1]),dirPos=h?b[0]>a[0]:b[1]>a[1];
+  const first=i===0,last=i===n-1,cutLo=(dirPos?first:last)?S.minLast:S.corner,cutHi=(dirPos?last:first)?S.minLast:S.corner;
+  return{h,k:h?a[1]:a[0],lo0,hi0,lo:lo0+cutLo,hi:hi0-cutHi}};
+ const segsAll=()=>{const o=[];for(const x of all)for(let i=0;i<x.pc.pts.length-1;i++)o.push({id:x.id,pc:x.pc,i,g:geo(x.pc,i)});return o};
+ // crossings of one segment with everything else (other routes)
+ const cross=(s,list)=>{const o=[];for(const t of list){if(t.id===s.id||t.g.h===s.g.h)continue;const H=s.g.h?s:t,V=s.g.h?t:s;
+   if(V.g.k>H.g.lo0+1&&V.g.k<H.g.hi0-1&&H.g.k>V.g.lo0+1&&H.g.k<V.g.hi0-1)o.push({t,x:V.g.k,y:H.g.k,c:s.g.h?V.g.k:H.g.k})}return o};
+ const spacing=(s,list)=>{const cs=cross(s,list).map(c=>c.c).sort((a,b)=>a-b);for(let i=1;i<cs.length;i++)if(cs[i]-cs[i-1]<gap)return false;return true};
+ const roomOK=(s,c)=>Math.min(c-s.g.lo,s.g.hi-c)>=minR;
+ function cost(items,list){let c=0;
+  for(const s of items){
+   for(const t of list){if(t.id===s.id||t.g.h!==s.g.h)continue;if(Math.abs(t.g.k-s.g.k)<4&&Math.min(t.g.hi0,s.g.hi0)-Math.max(t.g.lo0,s.g.lo0)>1)c+=1000}
+   for(const x of cross(s,list)){const A=s,B=x.t;
+    const ok=(roomOK(A,x.c)&&spacing(A,list))||(roomOK(B,s.g.h?x.y:x.x)&&spacing(B,list));if(!ok)c+=10}}
+  return c}
+ const hitsObst=(pc,s)=>{const rs=pc.rects||[];const a=pc.pts[s],b=pc.pts[s+1];
+  const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);
+  return rs.some(r=>{const m=2;const ox=x0===x1?(x0>r.x-m&&x0<r.x+r.w+m):(Math.max(x0,r.x-m)<Math.min(x1,r.x+r.w+m)),oy=y0===y1?(y0>r.y-m&&y0<r.y+r.h+m):(Math.max(y0,r.y-m)<Math.min(y1,r.y+r.h+m));return ox&&oy})};
+ const inBounds=(pc,p)=>{const b=pc.bounds;return !b||(p[0]>=b.x0&&p[0]<=b.x1&&p[1]>=b.y0&&p[1]<=b.y1)};
+ const shifts=[];for(const m of [1,2,3,4,6,8,12,16])shifts.push(m*S.hop*.6,-m*S.hop*.6);
+ let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+ for(let pass=0;pass<14;pass++){const neutral=pass%2===1;let moved=0;const list=segsAll();
+  for(const x of all){const pc=x.pc,n=pc.pts.length-1;
+   for(let i=1;i<n-1;i++){// interior segments only: not the first or the last
+    const find=(k)=>list.find(q=>q.pc===pc&&q.i===k);
+    const base=[find(i-1),find(i),find(i+1)];const keys=new Set(base);for(const q of base)for(const c of cross(q,list))keys.add(c.t);const keyL=[...keys].map(q=>[q.pc,q.i]);const items=[...keys];let best=cost(items,list),bestD=0;
+    const a=pc.pts[i],b=pc.pts[i+1],h=a[1]===b[1],ax=h?1:0;const dirs={};for(const k of [i-1,i+1])dirs[k]=[Math.sign(pc.pts[k+1][0]-pc.pts[k][0]),Math.sign(pc.pts[k+1][1]-pc.pts[k][1])];
+    if(cost(items,list)===0)continue;
+    for(const d of shifts){
+     const save=[[...a],[...b]];a[ax]+=d;b[ax]+=d;
+     // neighbours keep their direction and their minimum length (first and last pieces: the stub)
+     const ok=[i-1,i+1].every(k=>{const p=pc.pts[k],q=pc.pts[k+1],v=[q[0]-p[0],q[1]-p[1]],len=Math.hypot(v[0],v[1]),req=(k===0||k===n-1)?S.minLast:S.corner,o=dirs[k];
+      return len>=req-.01&&Math.sign(v[0])===o[0]&&Math.sign(v[1])===o[1]})&&[i-1,i,i+1].every(k=>k===0||k===n-1||!hitsObst(pc,k))&&inBounds(pc,a)&&inBounds(pc,b);
+     if(ok){const l2=segsAll();const it2=keyL.map(([p2,k2])=>l2.find(q=>q.pc===p2&&q.i===k2));const c=cost(it2,l2);if(c<best-1e-6||(c<=best+1e-6&&bestD===0&&neutral&&rnd()<.3&&pass>1)){best=c;bestD=d}}
+     a[0]=save[0][0];a[1]=save[0][1];b[0]=save[1][0];b[1]=save[1][1]}
+    if(bestD){a[ax]+=bestD;b[ax]+=bestD;moved++;list.length=0;list.push(...segsAll())}}}
+  if(!moved)break}
+ for(const x of all){x.pc.pts=simplify(x.pc.pts.map(p=>[Math.round(p[0]*100)/100,Math.round(p[1]*100)/100]))}}
 
 // ===== routes per (layout, band): resolve ends, choose sides and slots, merge equal ends into roll-ups, route outer and inner pieces, hops, heads =====
 const ROUTES={};// ROUTES[layout][band] = {routeId: route}
@@ -1038,7 +1087,7 @@ function computeRoutes(lid,band){COUNT.route++;const L=LAYOUTS[lid],u=BAND[band]
  const sorted=[...groups.values()].sort((p,q)=>dist1(p[0])-dist1(q[0]));
  function dist1(it){const a=it.A.outer||it.A.inner,b=it.B.outer||it.B.inner;return Math.abs(a.pt[0]-b.pt[0])+Math.abs(a.pt[1]-b.pt[1])}
  for(const grp of sorted){const it=grp[0],pieces=[],A=it.A,B=it.B;let ok=true,why=null;
-  const run=(router,p0,s0,p1,s1,kind)=>{const r=runRoute(router,p0,s0,p1,s1,u);if(!r){ok=false;why={kind,p0,s0,p1,s1};return}pieces.push({kind,pts:r.pts,hops:[]})};
+  const run=(router,p0,s0,p1,s1,kind)=>{const r=runRoute(router,p0,s0,p1,s1,u);if(!r){ok=false;why={kind,p0,s0,p1,s1};return}pieces.push({kind,pts:r.pts,hops:[],rects:router.rects,bounds:router.bounds})};
   if(it.inner){run(fr(it.a.node),A.inner.pt,A.inner.side,B.inner.pt,B.inner.side,'inner')}
   else{
    if(A.inner)run(fr(it.a.node),A.inner.pt,A.inner.side,A.outer.pt,OPP[A.outer.side],'inner');
@@ -1052,7 +1101,7 @@ function computeRoutes(lid,band){COUNT.route++;const L=LAYOUTS[lid],u=BAND[band]
    head:null,label:null,rollup:grp.length>1?{count:grp.length,members:grp.map(g=>g.e.id)}:null,field:it.e.field,fields,edgeIds:grp.map(g=>g.e.id),
    fromAddr:it.e.from,toAddr:it.e.to,fromNode:it.e.fromNode,toNode:it.e.toNode,mode:it.e.mode,col:FIELD_HUE[it.e.field]||'#777',call:it.e.field==='calls'||it.e.field==='covers_ends',members:grp.map(g=>g.e)}}
  finishRoutes(routes,u);return routes}
-function finishRoutes(routes,u){for(const id of Object.keys(routes)){if(routes[id].failed){continue}const r=routes[id];r.head=headOf(r.pieces[r.pieces.length-1].pts,u)}
+function finishRoutes(routes,u){if(typeof nudgeRoutes==='function'&&!Object.values(routes).some(r=>r.field==='areas'))nudgeRoutes(routes,u);for(const id of Object.keys(routes)){if(routes[id].failed){continue}const r=routes[id];r.head=headOf(r.pieces[r.pieces.length-1].pts,u)}
  findHops(Object.fromEntries(Object.entries(routes).filter(([k,v])=>!v.failed)),u);
  for(const id in routes){const r=routes[id];if(r.failed)continue;const n=r.pieces.length;r.pieces.forEach((pc,i)=>{pc.d=pathD(pc,u,i===n-1?r.head.base:null)})}}
 // ---- areas band: one roll-up per pair of areas, between the area frames ----
