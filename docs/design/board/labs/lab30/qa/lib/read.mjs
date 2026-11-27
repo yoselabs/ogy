@@ -17,8 +17,9 @@ export async function snapshot(ctx, want = {}) {
 }
 
 export const partDepth = (part) => (part === "card" || part === "head" ? 1 : part.split("/").length);
-export const isRow = (part) => part.split("/").length >= 4; // step/x/case/y
-export const parentOf = (part) => (part.split("/").length > 2 ? part.split("/").slice(0, -2).join("/") : "card");
+// Arbitrated 2026-11-27: a row is any part below a step slot: step/x/case/y or step/x/timeout.
+export const isRow = (part) => { const a = part.split("/"); return a[0] === "step" && a.length >= 3; };
+export const parentOf = (part) => { const a = part.split("/"); return a.length === 3 && a[0] === "step" ? a.slice(0, 2).join("/") : a.length > 2 ? a.slice(0, -2).join("/") : "card"; };
 
 // The drawn rectangle that carries the border for (node, part, side), and the rectangle that gives the extent along the side.
 // Rows have W and E ports only, at the SLOT's side x (CONTRACT section 1) and the row's vertical span.
