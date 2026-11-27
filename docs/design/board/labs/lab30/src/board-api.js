@@ -5,13 +5,14 @@ const SCENES={
  'lend-borrow-33':()=>{const b=worldBox(['software/lending/handler/lend','product/lending/workflow/borrow','product/lending/capability/lend-tools']),{w,h}=stageSize(),fitS=Math.min((w-80)/(b.x1-b.x0),(h-110)/(b.y1-b.y0));return cameraAt(Math.max(BAND.names.lo,Math.min(.33,fitS)),(b.x0+b.x1)/2,(b.y0+b.y1)/2+20)},
  'borrow-100':()=>borrowAt(1.00),'borrow-127':()=>borrowAt(1.27),'borrow-143':()=>borrowAt(1.43)};
 function borrowAt(s){const r=LAYOUTS.product.rect['product/lending/workflow/borrow'];return cameraAt(s,r.x+r.w/2,r.y+r.h/2)}
+const areaGeom=()=>Object.fromEntries(LAYOUTS.product.areas.map(a=>[a.id,{w:a.w,h:a.h,parts:{card:{x:0,y:0,w:a.w,h:a.h}},ports:{card:Object.fromEntries(Object.entries(sidePts({x:0,y:0,w:a.w,h:a.h})))},borderPorts:{},texts:[]}]));
 const PENDING={'design-coverage':'30D','loan-selected':'30C'};
 const state=()=>({camera:getCamera(),band:VIEW.band,hat:VIEW.hat,lens:VIEW.lens,hover:VIEW.hover,selection:VIEW.selection,pinned:VIEW.pinned});
 let _readyRes;const READY=new Promise(r=>_readyRes=r);
 window.__board={version:1,stage:STAGE==='A'?'30A':'30'+STAGE,ready:READY,
  setScale,setCamera,getCamera,band:()=>VIEW.band,bands:BANDS.map(({id,lo,hi,L,u,px})=>({id,lo,hi,L,u,px})),settled,
- nodes:()=>blocks.map(b=>({id:b.id,kind:b.n.kind,parent:b.n.area,rect:{...LAYOUTS.product.rect[b.id]}})),
- routes:()=>ROUTES.product[VIEW.band],geom:band=>GEOM[band||VIEW.band],
+ nodes:()=>[...LAYOUTS.product.areas.map(a=>({id:a.id,kind:'area',parent:null,rect:{x:a.x,y:a.y,w:a.w,h:a.h}})),...blocks.map(b=>({id:b.id,kind:b.n.kind,parent:b.n.area,rect:{...LAYOUTS.product.rect[b.id]}}))],
+ routes:()=>ROUTES.product[VIEW.band],geom:band=>({...GEOM[band||VIEW.band],...areaGeom()}),
  scene(name){if(PENDING[name])return{pending:PENDING[name]};const f=SCENES[name];if(!f)return{error:'unknown scene '+name};
   clearAll();VIEW.hat='all';VIEW.lens=null;setCamera(f());return state()},
  hat(h){if(h!==undefined){VIEW.hat=h;if(DEFECT.clearSelectionOnHat)clearAll()}return VIEW.hat},

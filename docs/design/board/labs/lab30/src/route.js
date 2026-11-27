@@ -25,7 +25,7 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
  for(const[,q] of stubs){const i=find(xs,q[0]),j=find(ys,q[1]);if(i>=0&&j>=0)nodeBlock[idx(i,j)]=1}
  const useH=new Uint8Array(N_),useV=new Uint8Array(N_),nodeH=new Uint8Array(N_),nodeV=new Uint8Array(N_),nodeT=new Uint8Array(N_);
  const bend=30*u,cross=60*u,touch=400*u;
- function route(p0,d0,p1,d1,commit){const i0=find(xs,p0[0]),j0=find(ys,p0[1]),i1=find(xs,p1[0]),j1=find(ys,p1[1]);if(i0<0||j0<0||i1<0||j1<0)return null;
+ function route(p0,d0,p1,d1,commit,relax){const i0=find(xs,p0[0]),j0=find(ys,p0[1]),i1=find(xs,p1[0]),j1=find(ys,p1[1]);if(i0<0||j0<0||i1<0||j1<0)return null;
   const S=N_*4,g=new Float64Array(S).fill(1e18),prev=new Int32Array(S).fill(-1),heap=[];
   const push=(f,s)=>{heap.push([f,s]);let k=heap.length-1;while(k>0){const p=(k-1)>>1;if(heap[p][0]<=heap[k][0])break;[heap[p],heap[k]]=[heap[k],heap[p]];k=p}};
   const pop=()=>{const t=heap[0],l=heap.pop();if(heap.length){heap[0]=l;let k=0;for(;;){let a=2*k+1,b=a+1,c=k;if(a<heap.length&&heap[a][0]<heap[c][0])c=a;if(b<heap.length&&heap[b][0]<heap[c][0])c=b;if(c===k)break;[heap[c],heap[k]]=[heap[k],heap[c]];k=c}}return t};
@@ -38,7 +38,7 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
     const horiz=nd%2===0,seg=horiz?(nd===0?n:nn):(nd===1?n:nn);if((horiz?bH:bV)[seg])continue;
     const len=Math.abs(xs[ni]-xs[i])+Math.abs(ys[nj]-ys[j]);let c=len;
     if(nd!==dir){c+=bend;if(nodeH[n]||nodeV[n]||nodeT[n])c+=touch}
-    if((horiz?useH:useV)[seg])c+=len*8+300*u;
+    if((horiz?useH:useV)[seg]){if(!relax)continue;c+=len*8+300*u}
     if(horiz&&nodeV[nn]&&!nodeH[nn])c+=cross;if(!horiz&&nodeH[nn]&&!nodeV[nn])c+=cross;
     const ns=nn*4+nd,ng=g[s]+c;if(ng<g[ns]){g[ns]=ng;prev[ns]=s;push(ng+h(ni,nj),ns)}}}
   if(goal<0)return null;const path=[];let s=goal;while(s>=0){const n=s>>2;path.push([n%nx,(n-n%nx)/nx,s&3]);s=prev[s]}path.reverse();
@@ -50,7 +50,8 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
 
  const ov=(a0,a1,b0,b1)=>a0===a1?(a0>b0&&a0<b1):Math.max(a0,b0)<Math.min(a1,b1);
  const clear=(p,q)=>!infl.some(r=>ov(Math.min(p[0],q[0]),Math.max(p[0],q[0]),r.x0,r.x1)&&ov(Math.min(p[1],q[1]),Math.max(p[1],q[1]),r.y0,r.y1));
- return{route,xs,ys,clear,dbg:{nodeBlock,bH,bV,nx,ny}}}
+ const route2=(p0,d0,p1,d1,c)=>route(p0,d0,p1,d1,c,false)||route(p0,d0,p1,d1,c,true);
+ return{route:route2,xs,ys,clear,dbg:{nodeBlock,bH,bV,nx,ny}}}
 // drop collinear points
 function simplify(pts){const o=[pts[0]];for(let k=1;k<pts.length-1;k++){const a=o[o.length-1],b=pts[k],c=pts[k+1];
   if((a[0]===b[0]&&b[0]===c[0])||(a[1]===b[1]&&b[1]===c[1]))continue;o.push(b)}o.push(pts[pts.length-1]);return o}
