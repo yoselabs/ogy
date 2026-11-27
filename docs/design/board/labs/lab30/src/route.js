@@ -16,8 +16,8 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
    if(y>r.y0&&y<r.y1&&i<nx-1&&xs[i+1]>r.x0&&x<r.x1)bH[idx(i,j)]=1;
    if(x>r.x0&&x<r.x1&&j<ny-1&&ys[j+1]>r.y0&&y<r.y1)bV[idx(i,j)]=1}}
  // the straight stub of every port is a thin wall for the other routes: nothing crosses a first or last piece, so no hop ever sits inside one
- const walls=stubs.map(([p,q])=>{const t=.7;// the free end of the stub (q) is where the route turns: keep it open, grid lines are rounded to 0.01
-  return p[0]===q[0]?{p,v:1,x0:p[0]-1,x1:p[0]+1,y0:q[1]>p[1]?p[1]:q[1]+t,y1:q[1]>p[1]?q[1]-t:p[1]}:{p,v:0,x0:q[0]>p[0]?p[0]:q[0]+t,x1:q[0]>p[0]?q[0]-t:p[0],y0:p[1]-1,y1:p[1]+1}});
+ const wh=Math.max(1,3*u),walls=stubs.map(([p,q])=>{const t=.7;// the free end of the stub (q) is where the route turns: keep it open, grid lines are rounded to 0.01
+  return p[0]===q[0]?{p,v:1,x0:p[0]-wh,x1:p[0]+wh,y0:q[1]>p[1]?p[1]:q[1]+t,y1:q[1]>p[1]?q[1]-t:p[1]}:{p,v:0,x0:q[0]>p[0]?p[0]:q[0]+t,x1:q[0]>p[0]?q[0]-t:p[0],y0:p[1]-wh,y1:p[1]+wh}});
  for(const w of walls)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=xs[i],y=ys[j],n=idx(i,j);
   if(x>w.x0&&x<w.x1&&y>w.y0&&y<w.y1&&(w.v?(y>w.y0+.5&&y<w.y1-.5):(x>w.x0+.5&&x<w.x1-.5)))nodeBlock[n]=1;
   if(i<nx-1&&y>w.y0&&y<w.y1&&xs[i+1]>w.x0&&x<w.x1&&(w.v||x<w.x1&&xs[i+1]>w.x0))bH[n]=1;

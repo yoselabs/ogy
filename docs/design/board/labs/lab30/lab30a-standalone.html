@@ -761,7 +761,7 @@ function buildGeom(){sizeNodes();const INFO={};
 
 // ===== layout: product left to right by flow (why -> who -> workflows -> data -> rules -> decisions), software below =====
 // Every card sits beside the cards it relates to: a column is ordered by the height of its neighbours already placed.
-const G=480,VG=480,AREAPAD=130,AREAHEAD=340,AREAGAP=640,WFGAP=480,SLACK=220;
+const G=1000,VG=480,AREAPAD=130,AREAHEAD=340,AREAGAP=640,WFGAP=800,SLACK=220;
 const AREAS=[];
 function layoutWorld(){COUNT.layout++;
  const nbrs=b=>bundles.filter(u=>u.a===b.id||u.b===b.id).map(u=>B[u.a===b.id?u.b:u.a]);
@@ -840,7 +840,7 @@ const SCENE=buildScene(SPEC_ALL);
 // ===== ports: resolve an edge end by the fallback chain row -> step slot -> card on the BAND's table, pick sides, assign slots (CONTRACT section 4) =====
 const LAYOUTS={};// LAYOUTS.product = {rect:{node:{x,y,w,h}}, areas:[...]}
 const OPP={E:'W',W:'E',N:'S',S:'N'},DIRV={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]};
-const slotOffset=k=>k===0?0:(k%2?1:-1)*Math.ceil(k/2)*PITCH;
+const slotOffset=(k,pp=PITCH)=>k===0?0:(k%2?1:-1)*Math.ceil(k/2)*pp;
 const slotParts=(part)=>{const m=/^(step|end)\/[^/]+/.exec(part);return m?m[0]:null};
 // the part id of an address on its card, climbing to the nearest part the Detail table knows (the entry's row, then its step slot, else the card)
 function truePartOf(addr){const node=topOf[addr];let p=pid(addr,node);const det=GEOM.detail[node].parts;
@@ -855,11 +855,11 @@ const addPt=(L,node,p)=>[L.rect[node].x+p.x,L.rect[node].y+p.y];
 function sideToward(r,o,allowed){const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=(o[0]-cx)/(r.w/2),dy=(o[1]-cy)/(r.h/2);
  let s=Math.abs(dx)>=Math.abs(dy)?(dx>=0?'E':'W'):(dy>=0?'S':'N');if(allowed&&!allowed.includes(s))s=dx>=0?'E':'W';return s}
 // Assign each end of a band its side and slot. Ends sharing (node, part, side) are numbered by the position of their other end along that side.
-function assignSlots(ends){const groups={};
+function assignSlots(ends,pp=PITCH){const groups={};
  for(const e of ends){const k=e.node+'|'+e.part+'|'+e.side;(groups[k]??=[]).push(e)}
  for(const k in groups){const g=groups[k],horizontal=g[0].side==='E'||g[0].side==='W',row=g[0].kind==='row';
   const keys=[...new Set(g.map(e=>e.pair))].sort((a,b)=>{const ea=g.find(e=>e.pair===a),eb=g.find(e=>e.pair===b);return horizontal?ea.other[1]-eb.other[1]:ea.other[0]-eb.other[0]});
-  const n=row?1:keys.length,offs=[...Array(n).keys()].map(slotOffset).sort((a,b)=>a-b),ks=[...Array(n).keys()].sort((a,b)=>slotOffset(a)-slotOffset(b));
+  const n=row?1:keys.length,offs=[...Array(n).keys()].map(k=>slotOffset(k,pp)).sort((a,b)=>a-b),ks=[...Array(n).keys()].sort((a,b)=>slotOffset(a,pp)-slotOffset(b,pp));
   keys.forEach((key,i)=>{for(const e of g.filter(e=>e.pair===key)){const j=row?0:i;e.slot=row?0:ks[j];e.off=row?0:offs[j]}})}}
 // move an anchor along its side by the slot offset, keeping 20 from the corners
 function shiftPt(pt,side,off,rect){if(!off)return pt;const horiz=side==='E'||side==='W';
@@ -884,8 +884,8 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
    if(y>r.y0&&y<r.y1&&i<nx-1&&xs[i+1]>r.x0&&x<r.x1)bH[idx(i,j)]=1;
    if(x>r.x0&&x<r.x1&&j<ny-1&&ys[j+1]>r.y0&&y<r.y1)bV[idx(i,j)]=1}}
  // the straight stub of every port is a thin wall for the other routes: nothing crosses a first or last piece, so no hop ever sits inside one
- const walls=stubs.map(([p,q])=>{const t=.7;// the free end of the stub (q) is where the route turns: keep it open, grid lines are rounded to 0.01
-  return p[0]===q[0]?{p,v:1,x0:p[0]-1,x1:p[0]+1,y0:q[1]>p[1]?p[1]:q[1]+t,y1:q[1]>p[1]?q[1]-t:p[1]}:{p,v:0,x0:q[0]>p[0]?p[0]:q[0]+t,x1:q[0]>p[0]?q[0]-t:p[0],y0:p[1]-1,y1:p[1]+1}});
+ const wh=Math.max(1,3*u),walls=stubs.map(([p,q])=>{const t=.7;// the free end of the stub (q) is where the route turns: keep it open, grid lines are rounded to 0.01
+  return p[0]===q[0]?{p,v:1,x0:p[0]-wh,x1:p[0]+wh,y0:q[1]>p[1]?p[1]:q[1]+t,y1:q[1]>p[1]?q[1]-t:p[1]}:{p,v:0,x0:q[0]>p[0]?p[0]:q[0]+t,x1:q[0]>p[0]?q[0]-t:p[0],y0:p[1]-wh,y1:p[1]+wh}});
  for(const w of walls)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=xs[i],y=ys[j],n=idx(i,j);
   if(x>w.x0&&x<w.x1&&y>w.y0&&y<w.y1&&(w.v?(y>w.y0+.5&&y<w.y1-.5):(x>w.x0+.5&&x<w.x1-.5)))nodeBlock[n]=1;
   if(i<nx-1&&y>w.y0&&y<w.y1&&xs[i+1]>w.x0&&x<w.x1&&(w.v||x<w.x1&&xs[i+1]>w.x0))bH[n]=1;
@@ -956,10 +956,13 @@ function findHops(routes,u){const S=SZ(u),all=[];
   for(const s of sg){const h=isH(s),a=h?s.a[0]:s.a[1],b=h?s.b[0]:s.b[1],dir=Math.sign(b-a),first=s.i===0,last=s.i===sg.length-1,
    lo=Math.min(a,b)+(dir>0?(first?S.minLast:S.corner):(last?S.minLast:S.corner)),hi=Math.max(a,b)-(dir>0?(last?S.minLast:S.corner):(first?S.minLast:S.corner));
    all.push({route:id,pc,s,h,lo,hi,coord:h?s.a[1]:s.a[0],ext:h?[Math.min(s.a[0],s.b[0]),Math.max(s.a[0],s.b[0])]:[Math.min(s.a[1],s.b[1]),Math.max(s.a[1],s.b[1])]})}}
- const H=all.filter(x=>x.h),V=all.filter(x=>!x.h),fit=(seg,c)=>Math.min(S.hop,c-seg.lo,seg.hi-c);
+ const H=all.filter(x=>x.h),V=all.filter(x=>!x.h);
  const X=[],missList=[];
  for(const a of H)for(const b of V){if(b.route===a.route)continue;const x=b.coord,y=a.coord;
   if(x>a.ext[0]+1&&x<a.ext[1]-1&&y>b.ext[0]+1&&y<b.ext[1]-1)X.push({a,b,x,y,done:false})}
+ // a hop is as wide as the room allows: its radius is the hop size, cut to the distance from the turns and to half the distance to the nearest other crossing of the same run
+ const onSeg=new Map();for(const c of X)for(const sg of [c.a,c.b]){(onSeg.get(sg)||onSeg.set(sg,[]).get(sg)).push(sg.h?c.x:c.y)}
+ const fit=(seg,c)=>{let dn=1e9;for(const v of onSeg.get(seg)||[]){const d=Math.abs(v-c);if(d>1.2&&d<dn)dn=d}return Math.min(S.hop,c-seg.lo,seg.hi-c,(dn-1)/2)};
  // crossings at one spot (routes that share a lane) get ONE hop, hosted by the segment that all of them cross
  const min=S.hop*.5,clash=(sg,c,r)=>sg.pc.hops.some(k=>k.seg===sg.s.i&&Math.abs((sg.h?k.at[0]:k.at[1])-c)<k.r+r+1);
  for(const c0 of X){if(c0.done)continue;const grp=X.filter(q=>!q.done&&Math.hypot(q.x-c0.x,q.y-c0.y)<1.2);grp.forEach(q=>q.done=true);
@@ -984,67 +987,118 @@ function pathD(pc,u,base){const S=SZ(u),P=pc.pts.map(p=>[...p]);if(base)P[P.leng
 // sampling for self-checks and the labels: points along a skeleton
 const lenOf=pts=>segs(pts).reduce((t,s)=>t+Math.hypot(s.b[0]-s.a[0],s.b[1]-s.a[1]),0);
 
-// ===== nudge: a post-pass over the routed skeletons of one (layout, band). Interior segments slide sideways (the neighbours stretch) until no two routes share a lane
-// (parallel segments at least 2 hop diameters apart) and every proper crossing has room for exactly one hop, on a segment that has no other crossing too near. =====
-// Runs once per (layout, band) at boot, before hops are placed; never on zoom, hover or select.
-function nudgeRoutes(routes,u){const S=SZ(u),minR=S.hop*.5,gap=2*S.hop+2,all=[];
- for(const id in routes){const r=routes[id];if(r.failed)continue;for(const pc of r.pieces)all.push({id,pc})}
- const geo=(pc,i)=>{const a=pc.pts[i],b=pc.pts[i+1],h=a[1]===b[1],n=pc.pts.length-1;
-  const lo0=h?Math.min(a[0],b[0]):Math.min(a[1],b[1]),hi0=h?Math.max(a[0],b[0]):Math.max(a[1],b[1]),dirPos=h?b[0]>a[0]:b[1]>a[1];
-  const first=i===0,last=i===n-1,cutLo=(dirPos?first:last)?S.minLast:S.corner,cutHi=(dirPos?last:first)?S.minLast:S.corner;
-  return{h,k:h?a[1]:a[0],lo0,hi0,lo:lo0+cutLo,hi:hi0-cutHi}};
- const segsAll=()=>{const o=[];for(const x of all)for(let i=0;i<x.pc.pts.length-1;i++)o.push({id:x.id,pc:x.pc,i,g:geo(x.pc,i)});return o};
- // crossings of one segment with everything else (other routes)
- const cross=(s,list)=>{const o=[];for(const t of list){if(t.id===s.id||t.g.h===s.g.h)continue;const H=s.g.h?s:t,V=s.g.h?t:s;
-   if(V.g.k>H.g.lo0+1&&V.g.k<H.g.hi0-1&&H.g.k>V.g.lo0+1&&H.g.k<V.g.hi0-1)o.push({t,x:V.g.k,y:H.g.k,c:s.g.h?V.g.k:H.g.k})}return o};
- const spacing=(s,list)=>{const cs=cross(s,list).map(c=>c.c).sort((a,b)=>a-b);for(let i=1;i<cs.length;i++)if(cs[i]-cs[i-1]<gap)return false;return true};
- const roomOK=(s,c)=>Math.min(c-s.g.lo,s.g.hi-c)>=minR;
- function cost(items,list){let c=0;
-  for(const s of items){
-   for(const t of list){if(t.id===s.id||t.g.h!==s.g.h)continue;if(Math.abs(t.g.k-s.g.k)<4&&Math.min(t.g.hi0,s.g.hi0)-Math.max(t.g.lo0,s.g.lo0)>1)c+=1000}
-   for(const x of cross(s,list)){const A=s,B=x.t;
-    const ok=(roomOK(A,x.c)&&spacing(A,list))||(roomOK(B,s.g.h?x.y:x.x)&&spacing(B,list));if(!ok)c+=10}}
-  return c}
- const hitsObst=(pc,s)=>{const rs=pc.rects||[];const a=pc.pts[s],b=pc.pts[s+1];
-  const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);
-  return rs.some(r=>{const m=2;const ox=x0===x1?(x0>r.x-m&&x0<r.x+r.w+m):(Math.max(x0,r.x-m)<Math.min(x1,r.x+r.w+m)),oy=y0===y1?(y0>r.y-m&&y0<r.y+r.h+m):(Math.max(y0,r.y-m)<Math.min(y1,r.y+r.h+m));return ox&&oy})};
- const inBounds=(pc,p)=>{const b=pc.bounds;return !b||(p[0]>=b.x0&&p[0]<=b.x1&&p[1]>=b.y0&&p[1]<=b.y1)};
- const shifts=[];for(const m of [1,2,3,4,6,8,12,16])shifts.push(m*S.hop*.6,-m*S.hop*.6);
- let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
- for(let pass=0;pass<14;pass++){const neutral=pass%2===1;let moved=0;const list=segsAll();
-  for(const x of all){const pc=x.pc,n=pc.pts.length-1;
-   for(let i=1;i<n-1;i++){// interior segments only: not the first or the last
-    const find=(k)=>list.find(q=>q.pc===pc&&q.i===k);
-    const base=[find(i-1),find(i),find(i+1)];const keys=new Set(base);for(const q of base)for(const c of cross(q,list))keys.add(c.t);const keyL=[...keys].map(q=>[q.pc,q.i]);const items=[...keys];let best=cost(items,list),bestD=0;
-    const a=pc.pts[i],b=pc.pts[i+1],h=a[1]===b[1],ax=h?1:0;const dirs={};for(const k of [i-1,i+1])dirs[k]=[Math.sign(pc.pts[k+1][0]-pc.pts[k][0]),Math.sign(pc.pts[k+1][1]-pc.pts[k][1])];
-    if(cost(items,list)===0)continue;
-    for(const d of shifts){
-     const save=[[...a],[...b]];a[ax]+=d;b[ax]+=d;
-     // neighbours keep their direction and their minimum length (first and last pieces: the stub)
-     const ok=[i-1,i+1].every(k=>{const p=pc.pts[k],q=pc.pts[k+1],v=[q[0]-p[0],q[1]-p[1]],len=Math.hypot(v[0],v[1]),req=(k===0||k===n-1)?S.minLast:S.corner,o=dirs[k];
-      return len>=req-.01&&Math.sign(v[0])===o[0]&&Math.sign(v[1])===o[1]})&&[i-1,i,i+1].every(k=>k===0||k===n-1||!hitsObst(pc,k))&&inBounds(pc,a)&&inBounds(pc,b);
-     if(ok){const l2=segsAll();const it2=keyL.map(([p2,k2])=>l2.find(q=>q.pc===p2&&q.i===k2));const c=cost(it2,l2);if(c<best-1e-6){best=c;bestD=d}}
-     a[0]=save[0][0];a[1]=save[0][1];b[0]=save[1][0];b[1]=save[1][1]}
-    if(bestD){a[ax]+=bestD;b[ax]+=bestD;moved++;list.length=0;list.push(...segsAll())}}}
-  if(!moved)break}
+// ===== channels: lane assignment by channel routing. The router (route.js) only chooses WHICH corridors a route uses; this pass gives every interior segment its own TRACK. =====
+// For one (layout, band), alternately for horizontal and vertical segments:
+//  1. a segment is movable when it is interior (not the first or last run of a piece); its free interval is the contiguous range of lattice positions where its
+//     neighbours keep their direction and length (stubs stay >= the minimum last piece, legs >= a corner) and nothing meets a card;
+//  2. two parallel segments CONFLICT when their extents overlap after each end is stretched by corner + hop room (so a crosser and the host's end leg are in conflict);
+//  3. conflicting segments are chained into channels (connected components of movable segments; stubs and other fixed runs are static walls);
+//  4. each channel is ordered so the legs at the ends of the segments do not cross (path order: whoever turns inside the other's span goes to the side it turns to);
+//  5. tracks are assigned left-edge: forward pass at pitch >= 2 hop diameters, falling back to the tight pitch; a channel that cannot hold its tracks is left as it is.
+// Result: every proper crossing keeps >= one pitch from the turns of both segments, so a hop (radius <= 6u, >= 3u) always has room. Runs once per (layout, band) at boot.
+function assignChannels(routes,u){const S=SZ(u),all=[];
+ const twins=[];
+ for(const id in routes){const r=routes[id];if(r.failed)continue;for(const pc of r.pieces){if(pc.twin)twins.push(pc);else all.push({id,pc})}}
+ const EXT=S.corner+S.hop*.5,PITCHES=[24*u,18*u,14*u,12*u],LAT=Math.max(1,u*.8),MARGIN=S.corner*.95,REACH=Math.max(160*u,450),STRIDE=4*LAT;
+ const sgn=Math.sign;
+ // the first and last run of every piece (the stubs): a moved run may not start crossing one more of them than it did (a crossing of a stub can only be hopped by the crosser)
+ const stubs=[];for(const x of all){const p=x.pc.pts,n=p.length-1;for(const i of n>1?[0,n-1]:[0])stubs.push({pc:x.pc,x0:Math.min(p[i][0],p[i+1][0]),x1:Math.max(p[i][0],p[i+1][0]),y0:Math.min(p[i][1],p[i+1][1]),y1:Math.max(p[i][1],p[i+1][1])})}
+ const stubHits=(list,a,b)=>{const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);let c=0;
+  for(const t of list){
+   if(x0===x1&&t.y0===t.y1){if(x0>t.x0+1&&x0<t.x1-1&&t.y0>y0+1&&t.y0<y1-1)c++}
+   else if(y0===y1&&t.x0===t.x1){if(y0>t.y0+1&&y0<t.y1-1&&t.x0>x0+1&&t.x0<x1-1)c++}}return c};
+ const segOf=(x,i)=>{const pts=x.pc.pts,a=pts[i],b=pts[i+1],h=a[1]===b[1],n=pts.length-1,ax=h?1:0,t=h?0:1;
+  const lo0=Math.min(a[t],b[t]),hi0=Math.max(a[t],b[t]);
+  return{x,pc:x.pc,id:x.id,i,n,h,ax,t,k:a[ax],lo0,hi0,movable:i>0&&i<n-1,rs:null,st:null}};
+ // the obstacles and stubs a run could meet while it slides (its swept box)
+ const prep=s=>{const m=MARGIN+1,b=s.h?{x0:s.lo0-m,x1:s.hi0+m,y0:s.k-REACH,y1:s.k+REACH}:{x0:s.k-REACH,x1:s.k+REACH,y0:s.lo0-m,y1:s.hi0+m};
+  s.rs=(s.pc.rects||[]).filter(r=>r.x<b.x1&&r.x+r.w>b.x0&&r.y<b.y1&&r.y+r.h>b.y0);
+  s.st=stubs.filter(t=>t.pc!==s.pc&&t.x0<=b.x1&&t.x1>=b.x0&&t.y0<=b.y1&&t.y1>=b.y0)};
+ const hitsRect=(rs,x0,y0,x1,y1,m)=>{for(const r of rs){if(Math.max(x0,r.x-m)<Math.min(x1,r.x+r.w+m)||(x0===x1&&x0>r.x-m&&x0<r.x+r.w+m)){
+    const okx=x0===x1?(x0>r.x-m&&x0<r.x+r.w+m):(Math.max(x0,r.x-m)<Math.min(x1,r.x+r.w+m)),oky=y0===y1?(y0>r.y-m&&y0<r.y+r.h+m):(Math.max(y0,r.y-m)<Math.min(y1,r.y+r.h+m));
+    if(okx&&oky)return true}}return false};
+ // can segment s sit at coordinate k? neighbours keep direction and (at least the shorter of old and required) length; its line and the extensions of its legs stay clear
+ function valid(s,k,skip){const pts=s.pc.pts,n=s.n,ax=s.ax,t=s.t,k0=s.k,bd=s.pc.bounds;if(!s.rs)prep(s);const rs=s.rs;
+  const pa=pts[s.i-1],pe=pts[s.i+2];
+  const L1=sgn(pts[s.i][ax]-pa[ax]),L2=sgn(pe[ax]-pts[s.i+1][ax]);
+  const len1=L1*(k-pa[ax]),len2=L2*(pe[ax]-k),old1=L1*(k0-pa[ax]),old2=L2*(pe[ax]-k0);
+  if((skip!==1&&len1<Math.min(old1,s.i-1===0?S.minLast:2*S.corner)-.01)||(skip!==2&&len2<Math.min(old2,s.i+1===n-1?S.minLast:2*S.corner)-.01)||len1<-.01||len2<-.01)return false;
+  if(bd){const lo=ax===1?bd.y0:bd.x0,hi=ax===1?bd.y1:bd.x1;if(k<lo||k>hi)return false}
+  const line=s.h?[s.lo0,k,s.hi0,k]:[k,s.lo0,k,s.hi0];
+  if(hitsRect(rs,line[0],line[1],line[2],line[3],MARGIN))return false;
+  // extension of the legs beyond their old end (the part that is new)
+  for(const[p,old,len,oldLen,L,fixedEnd]of[[pa,k0,len1,old1,L1,pa],[pe,k0,len2,old2,L2,pe]]){if(len<=oldLen)continue;const o=Math.min(k,k0),c=Math.max(k,k0),at=p[t];
+   const q=ax===1?[at,o,at,c]:[o,at,c,at];if(hitsRect(rs,q[0],q[1],q[2],q[3],MARGIN))return false}
+  if(stubHits(s.st,...(s.h?[[s.lo0,k],[s.hi0,k]]:[[k,s.lo0],[k,s.hi0]]))>stubHits(s.st,...(s.h?[[s.lo0,k0],[s.hi0,k0]]:[[k0,s.lo0],[k0,s.hi0]])))return false;
+  return true}
+ function rangeOf(s){prep(s);const go=d=>{let far=s.k,j=0;
+   for(;j*STRIDE<REACH;){const k=s.k+d*(j+1)*STRIDE;if(!valid(s,k))break;far=k;j++}
+   for(let q=1;q<4;q++){const k=far+d*q*LAT;if(!valid(s,k))break;far=k}return far};
+  return[go(-1),go(1)]}
+ // votes for the order of two overlapping parallel segments: >0 means s should have the larger coordinate
+ function vote(s,t){const ps=s.pc.pts,pt=t.pc.pts;let v=0;
+  const leg=(q,end)=>{if(!q.movable)return 0;const pts=q.pc.pts,a=pts[q.i],b=pts[q.i+1],lo=a[q.t]<b[q.t]?a:b,hi=lo===a?b:a,e=end==='lo'?lo:hi,f=e===a?pts[q.i-1]:pts[q.i+2];return sgn(f[q.ax]-e[q.ax])};
+  const lo=Math.max(s.lo0,t.lo0),hi=Math.min(s.hi0,t.hi0),eps=u;
+  for(const side of['lo','hi']){const sIn=side==='lo'?s.lo0>t.lo0+eps:s.hi0<t.hi0-eps,tIn=side==='lo'?t.lo0>s.lo0+eps:t.hi0<s.hi0-eps;
+   if(sIn&&!tIn)v+=leg(s,side);else if(tIn&&!sIn)v-=leg(t,side);else if(!sIn&&!tIn){const a=leg(s,side),b=leg(t,side);if(a&&b&&a!==b)v+=a}}
+  return v}
+ const conflict=(s,t)=>s.h===t.h&&s!==t&&s.lo0-EXT<t.hi0+EXT&&t.lo0-EXT<s.hi0+EXT;
+ function pass(h){const segs=[];for(const x of all)for(let i=0;i<x.pc.pts.length-1;i++){const s=segOf(x,i);if(s.h===h)segs.push(s)}
+  for(const s of segs)if(s.movable){[s.rmin,s.rmax]=rangeOf(s);if(s.rmax-s.rmin<LAT*.5)s.movable=false}
+  for(const s of segs)if(!s.movable){s.rmin=s.rmax=s.k}
+  const mov=segs.filter(s=>s.movable);
+  // components of movable segments that could meet (their ranges, widened by a pitch, intersect) and overlap in extent
+  const par=new Map(mov.map(s=>[s,s]));const find=s=>{while(par.get(s)!==s){par.set(s,par.get(par.get(s)));s=par.get(s)}return s};
+  const P0=PITCHES[0];
+  for(let a=0;a<mov.length;a++)for(let b=a+1;b<mov.length;b++){const s=mov[a],t=mov[b];if(conflict(s,t)&&s.rmin-P0<=t.rmax&&t.rmin-P0<=s.rmax&&Math.abs(s.k-t.k)<2*P0)par.set(find(s),find(t))}
+  const comps=new Map();for(const s of mov){const r=find(s);if(!comps.has(r))comps.set(r,[]);comps.get(r).push(s)}
+  const fixed=segs.filter(s=>!s.movable);let moved=0;
+  for(const c of comps.values()){if(c.length<1)continue;const walls=c.map(s=>fixed.filter(f=>conflict(s,f)&&f.k>=s.rmin-P0&&f.k<=s.rmax+P0));
+   // order: by coordinate, but within a pitch the path-order votes decide
+   const ord=[...c].sort((p,q)=>{if(Math.abs(p.k-q.k)>=PITCHES[3])return p.k-q.k;const v=conflict(p,q)?vote(p,q):0;return v?-v:p.k-q.k||p.id.localeCompare(q.id)});
+   let placed=null;
+   for(const P of PITCHES){const pos=new Map(),ok=place(ord,c,walls,P,pos,1)||place(ord,c,walls,P,pos,-1);if(ok){placed=pos;break}}
+   if(!placed)continue;
+   for(const s of c){const k=placed.get(s);if(Math.abs(k-s.k)>.01&&valid(s,k)){const a=s.pc.pts[s.i],b=s.pc.pts[s.i+1];a[s.ax]=k;b[s.ax]=k;moved++}}}
+  return moved}
+ // greedy tracks in one direction: each segment at the nearest lattice coordinate to its wish that keeps a pitch from placed conflicting neighbours and walls
+ function place(ord,c,walls,P,pos,dir){const idx=new Map(c.map((s,i)=>[s,i])),order=dir>0?ord:[...ord].reverse();
+  for(const s of order){const w=walls[idx.get(s)];let k=Math.min(s.rmax,Math.max(s.rmin,s.k));
+   const cons=[];for(const t of order){if(t===s)break;if(pos.has(t)&&conflict(s,t))cons.push(pos.get(t))}for(const f of w)cons.push(f.k);
+   const tryK=(kk)=>cons.every(v=>Math.abs(kk-v)>=P-.01)&&kk>=s.rmin-.01&&kk<=s.rmax+.01;
+   // wish first, then walk outward along the preferred direction, then the other
+   let found=null;for(let j=0;j*LAT<=REACH&&!found;j++){for(const kk of[k+dir*j*LAT,k-dir*j*LAT]){if(tryK(kk)){found=kk;break}}}
+   if(found===null)return false;pos.set(s,found)}
+  // a placed segment must also keep the pitch to every earlier-placed one it conflicts with (checked above); verify against later ones too
+  for(const s of c)for(const t of c)if(s!==t&&conflict(s,t)&&Math.abs(pos.get(s)-pos.get(t))<P-.01)return false;
+  return true}
+ // a leg shorter than two corners cannot hold two full radii: slide the run before it onto the run after it (or the other way), which deletes the jog
+ const clean=pts=>{const o=[];for(const p of pts)if(!o.length||p[0]!==o[o.length-1][0]||p[1]!==o[o.length-1][1])o.push(p);return simplify(o)};
+ function dejog(){let moved=0;
+  for(const x of all){for(let guard=0;guard<20;guard++){let did=false;const pts=x.pc.pts,n=pts.length-1;
+   for(let j=1;j<n-1&&!did;j++){const len=Math.abs(pts[j+1][0]-pts[j][0])+Math.abs(pts[j+1][1]-pts[j][1]);if(len>=2*S.corner-.01)continue;
+    for(const[m,skip]of[[j-1,2],[j+1,1]]){if(m<1||m>n-2)continue;const s=segOf(x,m),tgt=m===j-1?pts[j+1][s.ax]:pts[j][s.ax];
+     if(valid(s,tgt,skip)){const keep=pts.map(p=>[...p]),a=pts[m],b=pts[m+1];a[s.ax]=tgt;b[s.ax]=tgt;const np=clean(pts),e=np.length-1;
+      if(np.length>=2&&Math.hypot(np[1][0]-np[0][0],np[1][1]-np[0][1])>=S.minLast-.01&&Math.hypot(np[e][0]-np[e-1][0],np[e][1]-np[e-1][1])>=S.minLast-.01){x.pc.pts=np;did=true;moved++;break}
+      pts.splice(0,pts.length,...keep)}}}
+   if(!did)break}}
+  return moved}
 
- // repair: ask the hop placer itself. For every crossing it cannot serve, slide the segments of the two routes near it (all lane offsets) and keep the slide that leaves fewest unserved crossings.
- const live=Object.fromEntries(Object.entries(routes).filter(([k,v])=>!v.failed)),count=()=>findHops(live,u);
- const wide=[];for(let m=1;m<=36;m++)wide.push(m*S.hop*.5,-m*S.hop*.5);
- let M=count();
- for(let round=0;round<5&&M.length;round++){let improved=false;
-  for(const m of M.slice(0,16)){if(!M.length)break;
-   for(const id of m.ids){for(const pc of live[id].pieces){const n=pc.pts.length-1;
-    for(let i=1;i<n-1;i++){const a=pc.pts[i],b=pc.pts[i+1];if(Math.hypot((a[0]+b[0])/2-m.at[0],(a[1]+b[1])/2-m.at[1])>120*u+Math.hypot(a[0]-b[0],a[1]-b[1])/2)continue;
-     const ax=a[1]===b[1]?1:0,dirs={};for(const k of [i-1,i+1])dirs[k]=[Math.sign(pc.pts[k+1][0]-pc.pts[k][0]),Math.sign(pc.pts[k+1][1]-pc.pts[k][1])];
-     let best=M.length,bd=0;
-     for(const d of wide){const sv=[[...a],[...b]];a[ax]+=d;b[ax]+=d;
-      const ok=[i-1,i+1].every(k=>{const p=pc.pts[k],q=pc.pts[k+1],v=[q[0]-p[0],q[1]-p[1]],o=dirs[k];return Math.hypot(v[0],v[1])>=((k===0||k===n-1)?S.minLast:S.corner)-.01&&Math.sign(v[0])===o[0]&&Math.sign(v[1])===o[1]})&&[i-1,i,i+1].every(k=>k===0||k===n-1||!hitsObst(pc,k))&&inBounds(pc,a)&&inBounds(pc,b);
-      if(ok){const c=count().length;if(c<best){best=c;bd=d}}
-      a[0]=sv[0][0];a[1]=sv[0][1];b[0]=sv[1][0];b[1]=sv[1][1]}
-     if(bd){a[ax]+=bd;b[ax]+=bd;M=count();improved=true}}}}}
-  if(!improved)break}
- for(const x of all){x.pc.pts=simplify(x.pc.pts.map(p=>[Math.round(p[0]*100)/100,Math.round(p[1]*100)/100]))}}
+ // a U-turn spur (out one leg, a short run, back along the next leg) is a detour for nothing: slide the short run onto the line it left, which deletes one of the legs
+ function despur(){let moved=0;
+  for(const x of all){for(let guard=0;guard<20;guard++){let did=false;const pts=x.pc.pts,n=pts.length-1;
+   for(let j=1;j+2<n&&!did;j++){const m=j+1,sg=(a,b,ax)=>Math.sign(pts[b][ax]-pts[a][ax]),h=pts[m][1]===pts[m+1][1],ax=h?1:0;
+    const l1=sg(j,j+1,ax),l2=sg(m+1,m+2,ax),run=Math.abs(pts[m+1][h?0:1]-pts[m][h?0:1]);const len1=Math.abs(pts[j+1][ax]-pts[j][ax]),len2=Math.abs(pts[m+2][ax]-pts[m+1][ax]);if(l1===0||l1!==-l2||run>=12*S.corner||Math.min(len1,len2)>=12*S.corner)continue;
+    for(const[tgt,skip]of(len1<=len2?[[pts[j][ax],1],[pts[m+2][ax],2]]:[[pts[m+2][ax],2],[pts[j][ax],1]])){const s=segOf(x,m);if(m<1||m>n-2||!valid(s,tgt,skip))continue;const keep=pts.map(p=>[...p]);pts[m][ax]=tgt;pts[m+1][ax]=tgt;
+     const np=clean(pts),e=np.length-1;if(np.length>=2&&Math.hypot(np[1][0]-np[0][0],np[1][1]-np[0][1])>=S.minLast-.01&&Math.hypot(np[e][0]-np[e-1][0],np[e][1]-np[e-1][1])>=S.minLast-.01){x.pc.pts=np;did=true;moved++;break}
+     pts.splice(0,pts.length,...keep)}}
+   if(!did)break}}
+  return moved}
+ despur();dejog();
+ for(let round=0;round<4;round++){const m=pass(true)+pass(false)+despur()+dejog();if(!m)break}
+ for(const x of all)x.pc.pts=simplify(x.pc.pts.map(p=>[Math.round(p[0]*100)/100,Math.round(p[1]*100)/100]));
+ // a twin piece (same two ends as an earlier one) takes the shape its twin ended with
+ for(const t of twins){const o=t.twin.pts,rev=String(o[0])!==String(t.pts[0]);t.pts=(rev?[...o].reverse():o).map(p=>[...p])}}
 
 // ===== routes per (layout, band): resolve ends, choose sides and slots, merge equal ends into roll-ups, route outer and inner pieces, hops, heads =====
 const ROUTES={};// ROUTES[layout][band] = {routeId: route}
@@ -1055,17 +1109,33 @@ const centre=r=>[r.x+r.w/2,r.y+r.h/2];
 function mkAtts(L,band,res,otherRes,otherRef){const R=L.rect[res.node],g=GEOM[band][res.node],hasParts=res.hasBorder&&res.part!=='card';
  const pair=otherRes.node+'|'+otherRes.part+'|'+Math.round(otherRef[0])+','+Math.round(otherRef[1]),out={res,outer:null,inner:null};let J=null;
  if(res.hasBorder){const bp=GEOM.detail[res.node].borderPorts[res.truePart];J=[R.x+bp.x,R.y+bp.y];
-  out.outer={node:res.node,part:'card',side:bp.side,kind:'card',pair,other:otherRef,base:J,rect:R,border:true}}
+  out.outer={node:res.node,part:'card',side:bp.side,kind:'card',pair,other:otherRef,base:J,rect:R,border:true,tp:res.truePart}}
  else{const side=sideToward(R,otherRef);out.outer={node:res.node,part:'card',side,kind:'card',pair,other:otherRef,base:addPt(L,res.node,g.ports.card[side]),rect:R}}
  if(hasParts){const pr=worldRect(L,res.node,g.parts[res.part]),kind=g.parts[res.part].kind,cx=pr.x+pr.w/2;
   const side=kind==='row'?(J[0]<cx?'W':'E'):sideToward(pr,J);
-  out.inner={node:res.node,part:res.part,side,kind,pair,other:otherRef,base:addPt(L,res.node,g.ports[res.part][side]),rect:pr}}
+  out.inner={node:res.node,part:res.part,side,kind,pair:'@border',other:otherRef,base:addPt(L,res.node,g.ports[res.part][side]),rect:pr};out.outer.innerRef=out.inner;out.outer.tp=res.truePart}
  return out}
 const finalPt=a=>shiftPt(a.base,a.side,a.off||0,a.rect);
 function innerSides(g,aPart,bPart,L,node){const pa=worldRect(L,node,g.parts[aPart]),pb=worldRect(L,node,g.parts[bPart]),ka=g.parts[aPart].kind,kb=g.parts[bPart].kind;
  const right=pb.x>pa.x+pa.w/2+10,left=pb.x+pb.w<pa.x+pa.w/2-10;let sa,sb;
  if(right){sa='E';sb='W'}else if(left){sa='W';sb='E'}else{sa='E';sb='E'}
  if(ka==='row'&&sa!=='E'&&sa!=='W')sa='E';return[sa,sb,pa,pb]}
+// ports on one side are at least 24 apart and at least one hop apart (12u): a run that crosses a lane next to its own keeps hop room between the two
+const portPitch=u=>Math.max(PITCH,Math.ceil(12*u));
+// joins on one frame side: one per target part (every edge into a part shares it). A join sits where its part's port is, so the inner piece runs straight: a row's
+// port may slide inside its row (5 from the edges), a slot's along its side (20 from the corners). Joins keep their order (no inversions with the ports) and at least PITCH
+// apart; where the order and the slack cannot meet, the inner piece jogs.
+function placeJoins(atts,PITCH){const groups={};
+ for(const a of atts)if(a.border)(groups[a.node+'|'+a.side]??=[]).push(a);
+ const fixedAt={};for(const a of atts)if(!a.border&&a.kind==='card'&&a.part==='card')(fixedAt[a.node+'|'+a.side]??=[]).push(a);
+ for(const k in groups){const g=groups[k],h=g[0].side==='E'||g[0].side==='W',ax=h?1:0,R=g[0].rect,lo=(h?R.y:R.x)+20,hi=(h?R.y+R.h:R.x+R.w)-20,by={};
+  for(const a of g)(by[a.tp]??=[]).push(a);
+  const items=Object.values(by).map(l=>{const a=l[0],inn=a.innerRef,face=inn&&inn.side===a.side,d=inn?inn.base[ax]:a.base[ax];
+   let sl=0;if(face){const r=inn.rect,a0=h?r.y:r.x,a1=h?r.y+r.h:r.x+r.w;sl=inn.kind==='row'?Math.max(0,(a1-a0)/2-5):Math.max(0,(a1-a0)/2-20)}
+   return{l,d,face,lo:Math.max(lo,d-sl),hi:Math.min(hi,d+sl),v:d}}).concat((fixedAt[k]||[]).map(a=>({l:[],d:a.pt[ax],lo:a.pt[ax],hi:a.pt[ax],v:a.pt[ax],fixed:true}))).sort((p,q)=>p.d-q.d);
+  for(let pass=0;pass<3;pass++){let last=-1e9;for(const it of items){if(it.fixed){it.v=it.d;last=it.d;continue}it.v=Math.max(it.v,lo,last+PITCH);last=it.v}
+   let nxt=1e9;for(let i=items.length-1;i>=0;i--){const it=items[i];if(it.fixed){nxt=it.d;continue}it.v=Math.min(it.v,hi,nxt-PITCH);nxt=it.v}}
+  for(const it of items){if(it.fixed)continue;const v=snapEven(it.v);for(const a of it.l){a.pt=h?[a.pt[0],v]:[v,a.pt[1]];const inn=a.innerRef;if(it.face&&v>=it.lo-1&&v<=it.hi+1)inn.pt=h?[inn.pt[0],v]:[v,inn.pt[1]]}}}}
 function computeRoutes(lid,band){COUNT.route++;const L=LAYOUTS[lid],u=BAND[band].u,S=SZ(u),hasParts=band==='flow'||band==='detail';
  if(band==='areas')return areaRoutes(L,u);
  const cards=blocks.map(b=>({id:b.id,...L.rect[b.id]})),items=[];
@@ -1081,7 +1151,8 @@ function computeRoutes(lid,band){COUNT.route++;const L=LAYOUTS[lid],u=BAND[band]
  const atts=[];for(const it of items)for(const X of [it.A,it.B]){for(const k of ['outer','inner'])if(X[k])atts.push(X[k])}
  // slots: border ports use their own group, so give them a distinct part key
  for(const a of atts)if(a.border)a.part='@border';
- assignSlots(atts);for(const a of atts){a.pt=finalPt(a);if(a.border)a.part='card'}
+ const pp=portPitch(u);assignSlots(atts,pp);for(const a of atts){a.pt=finalPt(a);if(a.border)a.part='card'}
+ placeJoins(atts,pp)
  // facing card ports a few units apart: move the far end onto the line, so the arrow is straight, not a jog
  const cnt={};for(const a of atts)cnt[a.node+'|'+a.part+'|'+a.side]=(cnt[a.node+'|'+a.part+'|'+a.side]||0)+1;
  for(const it of items){const a=it.A.outer,b=it.B.outer;if(!a||!b||a.border||b.border||(it.A.inner||it.B.inner))continue;
@@ -1102,11 +1173,14 @@ function computeRoutes(lid,band){COUNT.route++;const L=LAYOUTS[lid],u=BAND[band]
   for(const t of g.texts)if(t.part==='head')rects.push({x:R.x+t.rect.x,y:R.y+t.rect.y,w:t.rect.w,h:t.rect.h});
   for(const a of atts){if(a.node!==node)continue;if(a.kind!=='card'){pushTo(fx,a.pt,a.side);stubsOf(fs,a.pt,a.side)}else if(a.border){pushTo(fx,a.pt,OPP[a.side]);stubsOf(fs,a.pt,OPP[a.side])}}
   return makeRouter(rects,{x0:R.x,y0:R.y,x1:R.x+R.w,y1:R.y+R.h},S.corner,u,fx,fs)})());
- const routes={};let rn=0;
+ const routes={},innerShape=new Map();let rn=0;
  const sorted=[...groups.values()].sort((p,q)=>dist1(p[0])-dist1(q[0]));
  function dist1(it){const a=it.A.outer||it.A.inner,b=it.B.outer||it.B.inner;return Math.abs(a.pt[0]-b.pt[0])+Math.abs(a.pt[1]-b.pt[1])}
  for(const grp of sorted){const it=grp[0],pieces=[],A=it.A,B=it.B;let ok=true,why=null;
-  const run=(router,p0,s0,p1,s1,kind)=>{const r=runRoute(router,p0,s0,p1,s1,u);if(!r){ok=false;why={kind,p0,s0,p1,s1};return}pieces.push({kind,pts:r.pts,hops:[],rects:router.rects,bounds:router.bounds})};
+  // two edges between the same two points of a frame share one inner piece (a bundle): the second reuses the first's shape instead of routing round it
+  const run=(router,p0,s0,p1,s1,kind)=>{const key=kind==='inner'?[p0,p1].map(String).sort().join('|')+'|'+router.rects.length:null,hit=key&&innerShape.get(key);
+   if(hit){const same=String(hit[0])===String(p0);pieces.push({kind,pts:(same?hit:[...hit].reverse()).map(p=>[...p]),hops:[],rects:router.rects,bounds:router.bounds,twin:hit.pc});return}
+   const r=runRoute(router,p0,s0,p1,s1,u);if(!r){ok=false;why={kind,p0,s0,p1,s1};return}const pc={kind,pts:r.pts,hops:[],rects:router.rects,bounds:router.bounds};pieces.push(pc);if(key){const sh=r.pts.map(p=>[...p]);sh.pc=pc;innerShape.set(key,sh)}};
   if(it.inner){run(fr(it.a.node),A.inner.pt,A.inner.side,B.inner.pt,B.inner.side,'inner')}
   else{
    if(A.inner)run(fr(it.a.node),A.inner.pt,A.inner.side,A.outer.pt,OPP[A.outer.side],'inner');
@@ -1120,7 +1194,7 @@ function computeRoutes(lid,band){COUNT.route++;const L=LAYOUTS[lid],u=BAND[band]
    head:null,label:null,rollup:grp.length>1?{count:grp.length,members:grp.map(g=>g.e.id)}:null,field:it.e.field,fields,edgeIds:grp.map(g=>g.e.id),
    fromAddr:it.e.from,toAddr:it.e.to,fromNode:it.e.fromNode,toNode:it.e.toNode,mode:it.e.mode,col:FIELD_HUE[it.e.field]||'#777',call:it.e.field==='calls'||it.e.field==='covers_ends',members:grp.map(g=>g.e)}}
  finishRoutes(routes,u);return routes}
-function finishRoutes(routes,u){if(typeof nudgeRoutes==='function'&&!Object.values(routes).some(r=>r.field==='areas'))nudgeRoutes(routes,u);for(const id of Object.keys(routes)){if(routes[id].failed){continue}const r=routes[id];r.head=headOf(r.pieces[r.pieces.length-1].pts,u)}
+function finishRoutes(routes,u){if(!Object.values(routes).some(r=>r.field==='areas'))assignChannels(routes,u);for(const id of Object.keys(routes)){if(routes[id].failed){continue}const r=routes[id];r.head=headOf(r.pieces[r.pieces.length-1].pts,u)}
  findHops(Object.fromEntries(Object.entries(routes).filter(([k,v])=>!v.failed)),u);
  for(const id in routes){const r=routes[id];if(r.failed)continue;const n=r.pieces.length;r.pieces.forEach((pc,i)=>{pc.d=pathD(pc,u,i===n-1?r.head.base:null)})}}
 // ---- areas band: one roll-up per pair of areas, between the area frames ----

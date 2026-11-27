@@ -46,7 +46,7 @@ head tip, path start and row spans: **max error 0.00 px at every zoom** (46 arro
 
 ## Not done / known gaps
 
-- **Hops are not complete.** Crossings of skeletons vs hop arcs: names 73/99, map 94/99, flow 132/139, detail 132/134. The rest sit where neither segment has room (inside a corner or a stub, or two routes on adjacent lanes closer than a hop). C8 would fail on those.
+- **Lane assignment is channel routing** (`src/channels.js`, replaces the old nudge): A* picks the corridors, then every interior run gets a track (pitch 24u, down to 12u when the corridor is tight); joins on a frame side are one per part, in the order of their ports; ports on one side keep max(24, 12u) apart; twin inner pieces share one shape. Where a corridor could not hold its runs the layout gaps were raised (G 1000, WFGAP 800). C8 passes on the tool library at 1440x1000 and 1024x700.
 - Roll-up labels at Names are not drawn (the contract says no labels there); labels are placed once per (layout, band) but a few routes get none (no free straight stretch).
 - Routes are not pretty in dense places (the left margin of Borrow carries a bundle); crossings are minimised only by A* costs.
 - The `product` layout only; hats other than `all`, lenses, quick look, `joined` layout, real-KB and synthetic data sets, the `qa/` harness: stages 30B to 30E and bead .5.

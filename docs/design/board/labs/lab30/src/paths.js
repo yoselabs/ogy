@@ -12,10 +12,13 @@ function findHops(routes,u){const S=SZ(u),all=[];
   for(const s of sg){const h=isH(s),a=h?s.a[0]:s.a[1],b=h?s.b[0]:s.b[1],dir=Math.sign(b-a),first=s.i===0,last=s.i===sg.length-1,
    lo=Math.min(a,b)+(dir>0?(first?S.minLast:S.corner):(last?S.minLast:S.corner)),hi=Math.max(a,b)-(dir>0?(last?S.minLast:S.corner):(first?S.minLast:S.corner));
    all.push({route:id,pc,s,h,lo,hi,coord:h?s.a[1]:s.a[0],ext:h?[Math.min(s.a[0],s.b[0]),Math.max(s.a[0],s.b[0])]:[Math.min(s.a[1],s.b[1]),Math.max(s.a[1],s.b[1])]})}}
- const H=all.filter(x=>x.h),V=all.filter(x=>!x.h),fit=(seg,c)=>Math.min(S.hop,c-seg.lo,seg.hi-c);
+ const H=all.filter(x=>x.h),V=all.filter(x=>!x.h);
  const X=[],missList=[];
  for(const a of H)for(const b of V){if(b.route===a.route)continue;const x=b.coord,y=a.coord;
   if(x>a.ext[0]+1&&x<a.ext[1]-1&&y>b.ext[0]+1&&y<b.ext[1]-1)X.push({a,b,x,y,done:false})}
+ // a hop is as wide as the room allows: its radius is the hop size, cut to the distance from the turns and to half the distance to the nearest other crossing of the same run
+ const onSeg=new Map();for(const c of X)for(const sg of [c.a,c.b]){(onSeg.get(sg)||onSeg.set(sg,[]).get(sg)).push(sg.h?c.x:c.y)}
+ const fit=(seg,c)=>{let dn=1e9;for(const v of onSeg.get(seg)||[]){const d=Math.abs(v-c);if(d>1.2&&d<dn)dn=d}return Math.min(S.hop,c-seg.lo,seg.hi-c,(dn-1)/2)};
  // crossings at one spot (routes that share a lane) get ONE hop, hosted by the segment that all of them cross
  const min=S.hop*.5,clash=(sg,c,r)=>sg.pc.hops.some(k=>k.seg===sg.s.i&&Math.abs((sg.h?k.at[0]:k.at[1])-c)<k.r+r+1);
  for(const c0 of X){if(c0.done)continue;const grp=X.filter(q=>!q.done&&Math.hypot(q.x-c0.x,q.y-c0.y)<1.2);grp.forEach(q=>q.done=true);
