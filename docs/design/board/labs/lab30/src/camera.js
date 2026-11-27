@@ -12,6 +12,6 @@ const getCamera=()=>({...VIEW.camera});
 const worldBox=(ids)=>{const L=LAYOUTS.product,rs=(ids||blocks.map(b=>b.id)).map(i=>L.rect[i]),as=ids?[]:L.areas;const all=[...rs,...as];
  return{x0:Math.min(...all.map(r=>r.x)),y0:Math.min(...all.map(r=>r.y)),x1:Math.max(...all.map(r=>r.x+r.w)),y1:Math.max(...all.map(r=>r.y+r.h))}};
 function cameraAt(scale,cx,cy){const{w,h}=stageSize(),s=clampScale(scale);return{scale:s,tx:w/2-cx*s,ty:h/2-cy*s}}
-function fitCamera(pad=60){const{w,h}=stageSize(),b=worldBox(),s=clampScale(Math.max(BAND.names.lo,Math.min((w-2*pad)/(b.x1-b.x0),(h-2*pad)/(b.y1-b.y0))));
+function fitCamera(pad=60){const{w,h}=stageSize(),b=worldBox(),s=clampScale(Math.max(CLAMP_MIN,Math.min((w-2*pad)/(b.x1-b.x0),(h-2*pad)/(b.y1-b.y0))));
  return cameraAt(s,(b.x0+b.x1)/2,(b.y0+b.y1)/2)}
 const fit=()=>setCamera(fitCamera());

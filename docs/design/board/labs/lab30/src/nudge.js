@@ -37,8 +37,9 @@ function nudgeRoutes(routes,u){const S=SZ(u),minR=S.hop*.5,gap=2*S.hop+2,all=[];
      // neighbours keep their direction and their minimum length (first and last pieces: the stub)
      const ok=[i-1,i+1].every(k=>{const p=pc.pts[k],q=pc.pts[k+1],v=[q[0]-p[0],q[1]-p[1]],len=Math.hypot(v[0],v[1]),req=(k===0||k===n-1)?S.minLast:S.corner,o=dirs[k];
       return len>=req-.01&&Math.sign(v[0])===o[0]&&Math.sign(v[1])===o[1]})&&[i-1,i,i+1].every(k=>k===0||k===n-1||!hitsObst(pc,k))&&inBounds(pc,a)&&inBounds(pc,b);
-     if(ok){const l2=segsAll();const it2=keyL.map(([p2,k2])=>l2.find(q=>q.pc===p2&&q.i===k2));const c=cost(it2,l2);if(c<best-1e-6||(c<=best+1e-6&&bestD===0&&neutral&&rnd()<.3&&pass>1)){best=c;bestD=d}}
+     if(ok){const l2=segsAll();const it2=keyL.map(([p2,k2])=>l2.find(q=>q.pc===p2&&q.i===k2));const c=cost(it2,l2);if(c<best-1e-6){best=c;bestD=d}}
      a[0]=save[0][0];a[1]=save[0][1];b[0]=save[1][0];b[1]=save[1][1]}
     if(bestD){a[ax]+=bestD;b[ax]+=bestD;moved++;list.length=0;list.push(...segsAll())}}}
   if(!moved)break}
+
  for(const x of all){x.pc.pts=simplify(x.pc.pts.map(p=>[Math.round(p[0]*100)/100,Math.round(p[1]*100)/100]))}}
