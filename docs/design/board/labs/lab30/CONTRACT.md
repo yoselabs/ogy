@@ -178,3 +178,8 @@ Router algorithm, hues and palette, icons and card item priority (CARD-SPEC), ar
 12. One data set per standalone file (no fetch under `file://`); one `src/` tree for all stages, selected by `--stage`.
 13. Scene 4 is two URLs; scenes 5 and 6 report `{pending}` until 30D and 30C.
 14. Wheel zoom `exp(-deltaY/500)`, camera clamp 0.05 to 3.0.
+
+## Amendment 2026-11-28 (arbitrated while closing 30B)
+- C7 at the Areas band: area frames must show titles; a card there is a mark and is exempt unless it shows a title (11u title cannot fit a 16 px card while C4 keeps outlines constant). Names of cards are required in Names, Map, Flow, Detail.
+- Scenes `fit` and `lend-borrow-33` land in the Areas band on this board (not Names).
+- Pieces are in travel order (from end first). Areas are listed in `nodes()`/`geom()`. A row is any part below a step slot (`step/x/case/y` or `step/x/timeout`). C9 ignores area outlines.

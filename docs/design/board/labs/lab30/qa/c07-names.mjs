@@ -16,7 +16,11 @@ export async function measure(ctx) {
     if (t.fs * s.scale < 10.95) ctx.fail("title-small", who, `${(t.fs * s.scale).toFixed(2)} px on screen (font ${t.fs.toFixed(1)} world at scale ${s.scale})`);
     if (rect && t.bbox && !within(t.bbox, rect, 0.5)) ctx.fail("title-outside", who, `title bbox ${JSON.stringify(t.bbox)} not inside outline ${JSON.stringify(rect)}`);
   };
+  // Arbitrated 2026-11-28 (contract 2 vs 6 conflict): at the Areas band a card is a 16 px mark, an 11 px title cannot fit and
+  // outlines are constant (C4); area frames carry the names there. A card that does show a title is still checked.
   for (const c of s.cards) {
+    const t0 = titles.find((t) => t.card === c.node || t.node === c.node);
+    if ((s.band.hook === "areas" || s.band === "areas") && !t0) { ctx.stat("names"); continue; }
     const o = s.outlines.find((x) => x.node === c.node);
     if (!o) { ctx.fail("no-outline", c.node, "card without outline"); continue; }
     check(c.node, titles.find((t) => t.card === c.node || t.node === c.node), o.rect);
