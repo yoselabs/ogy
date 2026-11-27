@@ -19,15 +19,15 @@ const rowName=n=>n.kind==='choice'?cap(n.label||human(n.key)):n.kind==='timeout'
 const title=n=>{if(n.title)return n.title;if(n.kind==='case'||n.kind==='choice'||n.kind==='timeout'||n.kind==='step'){const w=wfOf(n);return (w?title(w)+' · ':'')+rowName(n)}return human(n.key)};
 // ---- text measure (screen px) ----
 function tw(t,px,wt=500,mono=false){cv.font=`${wt} ${px}px ${mono?MONO:SANS}`;return cv.measureText(t).width}
-// ---- wrap: break only at spaces; a word wider than the line breaks after a hyphen only; never mid-word. Pure: no DOM but the measuring canvas. ----
-function wrapText(text,width,px=11,wt=400,mono=false,mw=tw){const out=[];COUNT.wrap++;
- for(const para of String(text).split('\n')){let cur='';
-  for(const w of para.split(/\s+/).filter(Boolean)){
-   const pieces=mw(w,px,wt,mono)>width&&/-./.test(w)?w.match(/[^-]+-?|-/g):[w];
-   pieces.forEach((p,pi)=>{const glue=pi===0&&cur?' ':'';const t=cur+glue+p;
-    if(cur&&mw(t,px,wt,mono)>width){out.push(cur);cur=p}else cur=t})}
-  out.push(cur)}
- return out.length?out:['']}
+// ---- wrap: wrap/wrap.js (inlined as WRAP by build.mjs): balanced, breaks only at spaces and after hyphens, fewest lines first. Pure: no DOM but the measuring canvas.
+// Callers pass layout px (CX.k world units each). A font is never lowered here (minPx = px); a word wider than the line widens it, up to 480 world units; beyond that the word is
+// ellipsised and the returned array carries .trunc (TL writes data-trunc). Runs at table build only (COUNT.wrap).
+function wrapText(text,width,px=11,wt=400,mono=false,mw=tw){const out=[];let trunc=false;COUNT.wrap++;
+ const k=(typeof CX!=='undefined'&&CX&&CX.k)||1;
+ for(const para of String(text).split('\n')){
+  const r=WRAP.wrapText(para,{measure:(s,p)=>mw(s,p,wt,mono),width,fontPx:px,minPx:px,capWidth:Math.max(width,480/k)});
+  trunc=trunc||r.truncated;out.push(...(r.lines.length?r.lines:['']))}
+ const res=out.length?out:[''];res.trunc=trunc;return res}
 function lines(text,width,px=11,wt=400,mono=false){return wrapText(text,width,px,wt,mono)}
 // ---- the identity renderer ----
 // SVG: a link-looking name with its kind icon (none for attribute and state). Width is known before drawing so callers can place or drop it; it is never truncated.

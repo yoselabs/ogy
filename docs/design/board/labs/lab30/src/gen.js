@@ -13,9 +13,9 @@ function recText(src,ls,x,y,lh,px,wmax,role,trunc){const k=CX.k,h=(ls.length-1)*
 function TL(ls,x,y,lh,{px=12,wt=400,fill=ink,anchor,ls:sp,cls,mono,role='row',src,wmax}={}){
  const k=CX.k,srcS=src??ls.join(' '),wm=wmax??Math.max(...ls.map(l=>tw(l,px,wt,mono)));
  const sp2=sp?`;letter-spacing:${sp}`:'';
- CX.texts.push(`<text class="txt${cls?' '+cls:''}" data-node="${esc(CX.node)}" data-part="${esc(CX.part)}" data-role="${role}" data-src="${esc(srcS)}" data-lines="${ls.length}" x="${wx(x)}" y="${wy(y)}"${anchor?` text-anchor="${anchor}"`:''} font-size="${f1(px*k)}" style="font-size:${f1(px*k)}px;font-weight:${wt}${fill===null?'':';fill:'+fill}${mono?`;font-family:${MONO}`:''}${sp2}">`+
+ CX.texts.push(`<text class="txt${cls?' '+cls:''}" data-node="${esc(CX.node)}" data-part="${esc(CX.part)}" data-role="${role}" data-src="${esc(srcS)}" data-lines="${ls.length}"${ls.trunc?' data-trunc="1"':''} x="${wx(x)}" y="${wy(y)}"${anchor?` text-anchor="${anchor}"`:''} font-size="${f1(px*k)}" style="font-size:${f1(px*k)}px;font-weight:${wt}${fill===null?'':';fill:'+fill}${mono?`;font-family:${MONO}`:''}${sp2}">`+
   ls.map((l,i)=>`<tspan x="${wx(x)}" y="${wy(y+i*lh)}">${esc(l)}</tspan>`).join('')+'</text>');
- recText(srcS,ls,anchor==='end'?x-wm:anchor==='middle'?x-wm/2:x,y,lh,px,wm,role);return ''}
+ recText(srcS,ls,anchor==='end'?x-wm:anchor==='middle'?x-wm/2:x,y,lh,px,wm,role,ls.trunc);return ''}
 const T=(s,x,y,o={})=>TL([String(s)],x,y,(o.px||12)*1.25,o);
 const plural=(n,a,b)=>`${n} ${n===1?a:b}`;
 // shapes of one builder are wrapped in the scale group of their coordinate system

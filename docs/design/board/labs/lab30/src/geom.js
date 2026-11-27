@@ -1,6 +1,7 @@
 // ===== geometry table: CardGeom[band][node], computed ONCE (CONTRACT section 1). Paint and router both read it; nothing else measures. =====
 const GEOM={};
 const NAMES_PX=55,NAMES_LH=69,NAMES_PAD=40;// 11u, 1.25 line height, 8u at u = 5
+const longestWordAt=(t,px)=>String(t).split(/\s+/).reduce((m,w)=>Math.max(m,tw(w,px,700)),0);
 const longestWord=t=>String(t).split(/\s+/).reduce((m,w)=>Math.max(m,tw(w,NAMES_PX,700)),0);
 const nodeInfo=b=>({fill:b.type==='note'?b.fill:'#ffffff',stroke:b.type==='note'?b.col:b.col,frame:b.type==='frame',kind:b.n.kind});
 // ---- names band: the title only, at 11u; kind by colour ----
@@ -12,7 +13,13 @@ function genNames(b){beginGen(b.id,'names',1);setPart('head');const t=title(b.n)
  return{svg:'',parts,rec:CX.rec,texts:CX.texts.join('')}}
 function genNote(b,band){const B_=BAND[band],u=B_.u,L=B_.L;beginGen(b.id,band,u);const r=cardSvg(b,band,b.w*L,b.h*L);
  return{svg:shapeG(r.svg),parts:{card:{x:0,y:0,w:b.w,h:b.h},head:{x:0,y:0,w:b.w,h:Math.min(b.h,Math.round(r.headH*u))}},rec:CX.rec,texts:CX.texts.join('')}}
-const genAt=(b,band)=>band==='areas'?{svg:'',parts:{card:{x:0,y:0,w:b.w,h:b.h}},rec:[],texts:''}:band==='names'?genNames(b):b.type==='frame'?genFrame(b,band):genNote(b,band);
+// ---- areas band: area frames carry the titles. A card shows its own name only where the wrapped 11u title (220 world) fits inside the card minus 8u padding; a
+// 330-wide card has 10 world units of inner width at that size, so most cards show none (README: "Areas band"). Never smaller, never outside the outline. ----
+function genAreas(b){const B_=BAND.areas,px=11*B_.u,pad=8*B_.u,lh=px*1.25;beginGen(b.id,'areas',1);setPart('card');const t=title(b.n),inner=b.w-2*pad,parts={card:{x:0,y:0,w:b.w,h:b.h}};
+ if(inner>0&&longestWordAt(t,px)<=inner){const ls=wrapText(t,inner,px,700);
+  if(!ls.trunc&&ls.length*lh+px*.75<=b.h){const y0=(b.h-ls.length*lh)/2+px*.95;TL(ls,pad,y0,lh,{px,wt:700,fill:ink,role:'title',src:t})}}
+ return{svg:'',parts,rec:CX.rec,texts:CX.texts.join('')}}
+const genAt=(b,band)=>band==='areas'?genAreas(b):band==='names'?genNames(b):b.type==='frame'?genFrame(b,band):genNote(b,band);
 // ---- sizes: a card keeps ONE rectangle in all bands; it is what the richest band needs (strategy D2) ----
 function needNote(b,band){const B_=BAND[band];beginGen(b.id,band,B_.u);const r=cardSvg(b,band,b.w*B_.L,1e6);return Math.ceil(r.h*B_.u)}
 function sizeNodes(){

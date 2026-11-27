@@ -25,7 +25,7 @@ function initPaint(){const L=LAYOUTS.product;let ar='',cd='';
   cd+=`<g class="card${i.frame?' frame':''}"${a_('data-node',b.id)}${a_('data-kind',b.n.kind)} transform="translate(${r.x},${r.y})"><rect class="outline"${a_('data-node',b.id)} data-part="card" x="0" y="0" width="${r.w}" height="${r.h}" rx="${RAD}" style="fill:${i.fill};stroke:${i.stroke}" vector-effect="non-scaling-stroke"/></g>`}
  vp.innerHTML=`<g id="g-areas">${ar}</g><g id="g-cards">${cd}</g><g id="g-edges"></g><g id="g-labels"></g>`}
 function swap(parent,html,cls,band,first){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class',cls+(first?' live still':' live'));g.setAttribute('data-band',band);g.innerHTML=html;
- for(const o of [...parent.children])if(o.classList.contains(cls.split(' ')[0])&&o.classList.contains('live')){o.classList.remove('live');o.classList.add('out')}
+ for(const o of [...parent.children])if(o.classList.contains(cls.split(' ')[0])&&o.classList.contains('live')){o.classList.remove('live','still');o.classList.add('out')}
  parent.appendChild(g)}
 function paintBand(band,first=false){COUNT.paint++;const L=LAYOUTS.product,u=BAND[band].u,routes=ROUTES.product[band];
  for(const o of vp.querySelectorAll('.out'))o.remove();
@@ -35,6 +35,6 @@ function paintBand(band,first=false){COUNT.paint++;const L=LAYOUTS.product,u=BAN
  swap(vp.querySelector('#g-edges'),ids.map(i=>edgeHtml(i,routes[i])).join(''),'edges',band,first);
  swap(vp.querySelector('#g-labels'),ids.map(i=>labelHtml(i,routes[i],u)).join(''),'labels',band,first);
  vp.dataset.band=band;clearTimeout(_settle);
- _pending=true;_settle=setTimeout(()=>{for(const o of vp.querySelectorAll('.out'))o.remove();for(const o of vp.querySelectorAll('.still'))o.classList.remove('still');_pending=false;const w=_waiters;_waiters=[];w.forEach(f=>f())},first?0:FADE_MS+20);
+ _pending=true;_settle=setTimeout(()=>{for(const o of vp.querySelectorAll('.out'))o.remove();_pending=false;const w=_waiters;_waiters=[];w.forEach(f=>f())},first?0:FADE_MS+20);
  if(typeof applyFocus==='function')applyFocus()}
 const settled=()=>new Promise(r=>{if(_pending)_waiters.push(r);else r()});
