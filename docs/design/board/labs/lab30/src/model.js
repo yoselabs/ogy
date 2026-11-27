@@ -18,7 +18,7 @@ const from=(id,f)=>(inE[id]||[]).filter(e=>e.f===f).map(e=>e.s);
 const wfOf=n=>{while(n&&n.kind!=='workflow')n=N[n.parent];return n};
 const servers={};for(const e of E)if(e.f==='serves')(servers[e.t]??=[]).push(e.s);
 const AREA_COL={};[...new Set(D.nodes.filter(n=>n.kind!=='area').map(n=>n.area))].sort().forEach((a,i)=>AREA_COL[a]=PAL[i%PAL.length]);
-const SW=190,GX=90,GY=20,PAD=70,HEAD0=156;
+const SW=190,GX=110,GY=20,PAD=90,HEAD0=156;
 // ---- effect badges: one badge per thing touched; fields listed top to bottom, with values when known ----
 function fxBadges(r){const by=new Map();
  const get=(op,tid)=>{const k=op+'|'+tid;if(!by.has(k))by.set(k,{op,target:tid,fields:[],ops:[op]});return by.get(k)};

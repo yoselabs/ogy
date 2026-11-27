@@ -68,7 +68,7 @@ function computeRoutes(lid,band){COUNT.route++;const L=LAYOUTS[lid],u=BAND[band]
   const id=grp.length>1?'r'+String(rn++).padStart(3,'0'):it.e.id,last=pieces[pieces.length-1];
   const endOf=(X,role)=>{const q=X.inner||X.outer;return{node:q.node,part:q.part,side:q.side,slot:q.slot||0,pt:q.pt}};
   const fields=[...new Set(grp.map(g=>fieldWord(g.e.field)))];
-  routes[id]={pieces,from:endOf(A,'from'),to:endOf(B,'to'),join:(it.inner?null:B.inner&&B.outer.border?{node:B.outer.node,part:'card',side:B.outer.side,pt:B.outer.pt}:A.inner&&A.outer&&A.outer.border?{node:A.outer.node,part:'card',side:A.outer.side,pt:A.outer.pt}:null),
+  routes[id]={pieces,from:endOf(A,'from'),to:endOf(B,'to'),join:(it.inner?null:A.inner&&A.outer.border?{node:A.outer.node,part:'card',side:A.outer.side,pt:A.outer.pt}:B.inner&&B.outer.border?{node:B.outer.node,part:'card',side:B.outer.side,pt:B.outer.pt}:null),
    head:null,label:null,rollup:grp.length>1?{count:grp.length,members:grp.map(g=>g.e.id)}:null,field:it.e.field,fields,edgeIds:grp.map(g=>g.e.id),
    fromAddr:it.e.from,toAddr:it.e.to,fromNode:it.e.fromNode,toNode:it.e.toNode,mode:it.e.mode,col:FIELD_HUE[it.e.field]||'#777',call:it.e.field==='calls'||it.e.field==='covers_ends',members:grp.map(g=>g.e)}}
  finishRoutes(routes,u);return routes}

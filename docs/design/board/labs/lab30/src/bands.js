@@ -11,6 +11,6 @@ function bandOf(scale,prev){
  for(;;){if(i<BANDS.length-1&&scale>=BANDS[i].hi*1.05)i++;else if(i>0&&scale<BANDS[i].lo*0.95)i--;else break}
  return BANDS[i].id}
 // sizes derived from u (CONTRACT section 2)
-const SZ=u=>({head:10*u,halfW:4.5*u,corner:8*u,hop:6*u,minLast:22*u,chipH:17*u,chipText:11*u,chipPad:5*u,pad:8*u});
+const SZ=u=>({head:10*u,halfW:4.5*u,corner:8*u,hop:6*u,minLast:30*u,chipH:17*u,chipText:11*u,chipPad:5*u,pad:8*u});
 const PITCH=24,CLAMP_MIN=0.05,CLAMP_MAX=3;
 const snapEven=v=>2*Math.floor(v/2);

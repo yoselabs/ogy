@@ -5,7 +5,7 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
  const infl=rects.map(r=>({x0:r.x-m+.5,y0:r.y-m+.5,x1:r.x+r.w+m-.5,y1:r.y+r.h+m-.5}));
  const lines=(vals,lo,hi)=>{const s=[...new Set(vals.map(v=>Math.round(Math.max(lo,Math.min(hi,v))*100)/100))].sort((a,b)=>a-b),o=[];
   for(const v of s){if(!o.length||v-o[o.length-1]>.5)o.push(v)}
-  const pitch=Math.max(24,14*u),out=[];for(let i=0;i<o.length;i++){out.push(o[i]);if(i<o.length-1){const g=o[i+1]-o[i];if(g>2*pitch){const k=Math.min(10,Math.floor(g/pitch));for(let t=1;t<k;t++)out.push(o[i]+g*t/k)}}}return out.sort((a,b)=>a-b)};
+  const pitch=Math.max(20,6*u),out=[];for(let i=0;i<o.length;i++){out.push(o[i]);if(i<o.length-1){const g=o[i+1]-o[i];if(g>2*pitch){const k=Math.min(14,Math.floor(g/pitch));for(let t=1;t<k;t++)out.push(o[i]+g*t/k)}}}return out.sort((a,b)=>a-b)};
  const xs=lines([...rects.flatMap(r=>[r.x-m,r.x+r.w+m]),bounds.x0,bounds.x1,...extra.map(p=>p[0])],bounds.x0,bounds.x1);
  const ys=lines([...rects.flatMap(r=>[r.y-m,r.y+r.h+m]),bounds.y0,bounds.y1,...extra.map(p=>p[1])],bounds.y0,bounds.y1);
  const nx=xs.length,ny=ys.length,N_=nx*ny,idx=(i,j)=>j*nx+i;
@@ -23,6 +23,7 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
   if(i<nx-1&&y>w.y0&&y<w.y1&&xs[i+1]>w.x0&&x<w.x1&&(w.v||x<w.x1&&xs[i+1]>w.x0))bH[n]=1;
   if(j<ny-1&&x>w.x0&&x<w.x1&&ys[j+1]>w.y0&&y<w.y1)bV[n]=1}
  for(const[,q] of stubs){const i=find(xs,q[0]),j=find(ys,q[1]);if(i>=0&&j>=0)nodeBlock[idx(i,j)]=1}
+ const haloH=new Uint8Array(N_),haloV=new Uint8Array(N_),nearH=new Uint8Array(N_),nearV=new Uint8Array(N_),D=14*u;
  const useH=new Uint8Array(N_),useV=new Uint8Array(N_),nodeH=new Uint8Array(N_),nodeV=new Uint8Array(N_),nodeT=new Uint8Array(N_);
  const bend=30*u,cross=60*u,touch=400*u;
  function route(p0,d0,p1,d1,commit,relax){const i0=find(xs,p0[0]),j0=find(ys,p0[1]),i1=find(xs,p1[0]),j1=find(ys,p1[1]);if(i0<0||j0<0||i1<0||j1<0)return null;
@@ -38,19 +39,21 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
     const horiz=nd%2===0,seg=horiz?(nd===0?n:nn):(nd===1?n:nn);if((horiz?bH:bV)[seg])continue;
     const len=Math.abs(xs[ni]-xs[i])+Math.abs(ys[nj]-ys[j]);let c=len;
     if(nd!==dir){c+=bend;if(nodeH[n]||nodeV[n]||nodeT[n])c+=touch}
+    if((horiz?nearH:nearV)[seg]&&!relax)continue;
+    if((horiz?haloH:haloV)[seg])c+=len*3+20*u;
     if((horiz?useH:useV)[seg]){if(!relax)continue;c+=len*8+300*u}
     if(horiz&&nodeV[nn]&&!nodeH[nn])c+=cross;if(!horiz&&nodeH[nn]&&!nodeV[nn])c+=cross;
     const ns=nn*4+nd,ng=g[s]+c;if(ng<g[ns]){g[ns]=ng;prev[ns]=s;push(ng+h(ni,nj),ns)}}}
   if(goal<0)return null;const path=[];let s=goal;while(s>=0){const n=s>>2;path.push([n%nx,(n-n%nx)/nx,s&3]);s=prev[s]}path.reverse();
   const pts=[];for(let k=0;k<path.length;k++){const[i,j,d]=path[k];const pd=k?path[k-1][2]:-1,nd=k<path.length-1?path[k+1][2]:-2;if(k===0||k===path.length-1||nd!==d)pts.push([xs[i],ys[j]])}
   if(commit){for(let k=1;k<path.length;k++){const[i,j]=path[k],[pi,pj]=path[k-1],nn=idx(i,j),pn=idx(pi,pj);
-    if(pj===j){const seg=idx(Math.min(i,pi),j);useH[seg]=1;nodeH[nn]=1;nodeH[pn]=1}else{const seg=idx(i,Math.min(j,pj));useV[seg]=1;nodeV[nn]=1;nodeV[pn]=1}
+    if(pj===j){const seg=idx(Math.min(i,pi),j);useH[seg]=1;for(let jj=0;jj<ny;jj++)if(jj!==j&&Math.abs(ys[jj]-ys[j])<D){haloH[idx(Math.min(i,pi),jj)]=1;if(Math.abs(ys[jj]-ys[j])<6)nearH[idx(Math.min(i,pi),jj)]=1}nodeH[nn]=1;nodeH[pn]=1}else{const seg=idx(i,Math.min(j,pj));useV[seg]=1;for(let ii=0;ii<nx;ii++)if(ii!==i&&Math.abs(xs[ii]-xs[i])<D){haloV[idx(ii,Math.min(j,pj))]=1;if(Math.abs(xs[ii]-xs[i])<6)nearV[idx(ii,Math.min(j,pj))]=1}nodeV[nn]=1;nodeV[pn]=1}
     if(k<path.length-1&&path[k+1][2]!==path[k][2])nodeT[nn]=1}}
   return{pts,cost:g[goal]}}
 
  const ov=(a0,a1,b0,b1)=>a0===a1?(a0>b0&&a0<b1):Math.max(a0,b0)<Math.min(a1,b1);
  const clear=(p,q)=>!infl.some(r=>ov(Math.min(p[0],q[0]),Math.max(p[0],q[0]),r.x0,r.x1)&&ov(Math.min(p[1],q[1]),Math.max(p[1],q[1]),r.y0,r.y1));
- const route2=(p0,d0,p1,d1,c)=>route(p0,d0,p1,d1,c,false)||route(p0,d0,p1,d1,c,true);
+ const route2=(p0,d0,p1,d1,c)=>route(p0,d0,p1,d1,c,false)||((window.__relax=(window.__relax||0)+1),route(p0,d0,p1,d1,c,true));
  return{route:route2,xs,ys,clear,dbg:{nodeBlock,bH,bV,nx,ny}}}
 // drop collinear points
 function simplify(pts){const o=[pts[0]];for(let k=1;k<pts.length-1;k++){const a=o[o.length-1],b=pts[k],c=pts[k+1];
