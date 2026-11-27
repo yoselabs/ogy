@@ -42,4 +42,20 @@ function nudgeRoutes(routes,u){const S=SZ(u),minR=S.hop*.5,gap=2*S.hop+2,all=[];
     if(bestD){a[ax]+=bestD;b[ax]+=bestD;moved++;list.length=0;list.push(...segsAll())}}}
   if(!moved)break}
 
+ // repair: ask the hop placer itself. For every crossing it cannot serve, slide the segments of the two routes near it (all lane offsets) and keep the slide that leaves fewest unserved crossings.
+ const live=Object.fromEntries(Object.entries(routes).filter(([k,v])=>!v.failed)),count=()=>findHops(live,u);
+ const wide=[];for(let m=1;m<=36;m++)wide.push(m*S.hop*.5,-m*S.hop*.5);
+ let M=count();
+ for(let round=0;round<5&&M.length;round++){let improved=false;
+  for(const m of M.slice(0,16)){if(!M.length)break;
+   for(const id of m.ids){for(const pc of live[id].pieces){const n=pc.pts.length-1;
+    for(let i=1;i<n-1;i++){const a=pc.pts[i],b=pc.pts[i+1];if(Math.hypot((a[0]+b[0])/2-m.at[0],(a[1]+b[1])/2-m.at[1])>120*u+Math.hypot(a[0]-b[0],a[1]-b[1])/2)continue;
+     const ax=a[1]===b[1]?1:0,dirs={};for(const k of [i-1,i+1])dirs[k]=[Math.sign(pc.pts[k+1][0]-pc.pts[k][0]),Math.sign(pc.pts[k+1][1]-pc.pts[k][1])];
+     let best=M.length,bd=0;
+     for(const d of wide){const sv=[[...a],[...b]];a[ax]+=d;b[ax]+=d;
+      const ok=[i-1,i+1].every(k=>{const p=pc.pts[k],q=pc.pts[k+1],v=[q[0]-p[0],q[1]-p[1]],o=dirs[k];return Math.hypot(v[0],v[1])>=((k===0||k===n-1)?S.minLast:S.corner)-.01&&Math.sign(v[0])===o[0]&&Math.sign(v[1])===o[1]})&&[i-1,i,i+1].every(k=>k===0||k===n-1||!hitsObst(pc,k))&&inBounds(pc,a)&&inBounds(pc,b);
+      if(ok){const c=count().length;if(c<best){best=c;bd=d}}
+      a[0]=sv[0][0];a[1]=sv[0][1];b[0]=sv[1][0];b[1]=sv[1][1]}
+     if(bd){a[ax]+=bd;b[ax]+=bd;M=count();improved=true}}}}}
+  if(!improved)break}
  for(const x of all){x.pc.pts=simplify(x.pc.pts.map(p=>[Math.round(p[0]*100)/100,Math.round(p[1]*100)/100]))}}

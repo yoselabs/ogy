@@ -5,7 +5,7 @@ const bounds0=(rects,pad)=>({x0:Math.min(...rects.map(r=>r.x))-pad,y0:Math.min(.
 const centre=r=>[r.x+r.w/2,r.y+r.h/2];
 // an end of an edge: its outer attachment (card side, or the frame's border port) and, where the band draws the part, its inner attachment
 function mkAtts(L,band,res,otherRes,otherRef){const R=L.rect[res.node],g=GEOM[band][res.node],hasParts=res.hasBorder&&res.part!=='card';
- const pair=otherRes.node+'|'+otherRes.part,out={res,outer:null,inner:null};let J=null;
+ const pair=otherRes.node+'|'+otherRes.part+'|'+Math.round(otherRef[0])+','+Math.round(otherRef[1]),out={res,outer:null,inner:null};let J=null;
  if(res.hasBorder){const bp=GEOM.detail[res.node].borderPorts[res.truePart];J=[R.x+bp.x,R.y+bp.y];
   out.outer={node:res.node,part:'card',side:bp.side,kind:'card',pair,other:otherRef,base:J,rect:R,border:true}}
  else{const side=sideToward(R,otherRef);out.outer={node:res.node,part:'card',side,kind:'card',pair,other:otherRef,base:addPt(L,res.node,g.ports.card[side]),rect:R}}

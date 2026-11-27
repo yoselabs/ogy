@@ -885,7 +885,7 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
    if(x>r.x0&&x<r.x1&&j<ny-1&&ys[j+1]>r.y0&&y<r.y1)bV[idx(i,j)]=1}}
  // the straight stub of every port is a thin wall for the other routes: nothing crosses a first or last piece, so no hop ever sits inside one
  const walls=stubs.map(([p,q])=>{const t=.7;// the free end of the stub (q) is where the route turns: keep it open, grid lines are rounded to 0.01
-  return p[0]===q[0]?{v:1,x0:p[0]-1,x1:p[0]+1,y0:q[1]>p[1]?p[1]:q[1]+t,y1:q[1]>p[1]?q[1]-t:p[1]}:{v:0,x0:q[0]>p[0]?p[0]:q[0]+t,x1:q[0]>p[0]?q[0]-t:p[0],y0:p[1]-1,y1:p[1]+1}});
+  return p[0]===q[0]?{p,v:1,x0:p[0]-1,x1:p[0]+1,y0:q[1]>p[1]?p[1]:q[1]+t,y1:q[1]>p[1]?q[1]-t:p[1]}:{p,v:0,x0:q[0]>p[0]?p[0]:q[0]+t,x1:q[0]>p[0]?q[0]-t:p[0],y0:p[1]-1,y1:p[1]+1}});
  for(const w of walls)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=xs[i],y=ys[j],n=idx(i,j);
   if(x>w.x0&&x<w.x1&&y>w.y0&&y<w.y1&&(w.v?(y>w.y0+.5&&y<w.y1-.5):(x>w.x0+.5&&x<w.x1-.5)))nodeBlock[n]=1;
   if(i<nx-1&&y>w.y0&&y<w.y1&&xs[i+1]>w.x0&&x<w.x1&&(w.v||x<w.x1&&xs[i+1]>w.x0))bH[n]=1;
@@ -920,9 +920,10 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
   return{pts,cost:g[goal]}}
 
  const ov=(a0,a1,b0,b1)=>a0===a1?(a0>b0&&a0<b1):Math.max(a0,b0)<Math.min(a1,b1);
+ const clearW=(P0,P1,A,B)=>!walls.some(w=>!(Math.hypot(w.p[0]-P0[0],w.p[1]-P0[1])<.6||Math.hypot(w.p[0]-P1[0],w.p[1]-P1[1])<.6)&&ov(Math.min(A[0],B[0]),Math.max(A[0],B[0]),w.x0,w.x1)&&ov(Math.min(A[1],B[1]),Math.max(A[1],B[1]),w.y0,w.y1));
  const clear=(p,q)=>!infl.some(r=>ov(Math.min(p[0],q[0]),Math.max(p[0],q[0]),r.x0,r.x1)&&ov(Math.min(p[1],q[1]),Math.max(p[1],q[1]),r.y0,r.y1));
  const route2=(p0,d0,p1,d1,c)=>route(p0,d0,p1,d1,c,false)||((window.__relax=(window.__relax||0)+1),route(p0,d0,p1,d1,c,true));
- return{route:route2,rects,bounds,xs,ys,clear,dbg:{nodeBlock,bH,bV,nx,ny}}}
+ return{route:route2,rects,bounds,xs,ys,clear,clearW,dbg:{nodeBlock,bH,bV,nx,ny}}}
 // drop collinear points
 function simplify(pts){const o=[pts[0]];for(let k=1;k<pts.length-1;k++){const a=o[o.length-1],b=pts[k],c=pts[k+1];
   if((a[0]===b[0]&&b[0]===c[0])||(a[1]===b[1]&&b[1]===c[1]))continue;o.push(b)}o.push(pts[pts.length-1]);return o}
@@ -930,7 +931,7 @@ function simplify(pts){const o=[pts[0]];for(let k=1;k<pts.length-1;k++){const a=
 function runRoute(router,P0,s0,P1,s1,u,commit=true,force=false){const S=SZ(u),v0=DIRV[s0],v1=DIRV[s1];
  const dx=P1[0]-P0[0],dy=P1[1]-P0[1];
  // facing ports on one line: a straight route (its one run is both the first and the last piece)
- if(((dx===0&&v0[0]===0&&Math.sign(dy)===v0[1]&&v1[1]===-v0[1])||(dy===0&&v0[1]===0&&Math.sign(dx)===v0[0]&&v1[0]===-v0[0]))&&Math.abs(dx+dy)>=S.minLast&&(force||router.clear([P0[0]+v0[0]*S.minLast,P0[1]+v0[1]*S.minLast],[P1[0]+v1[0]*S.minLast,P1[1]+v1[1]*S.minLast])))return{pts:[P0,P1],cost:Math.abs(dx+dy)};
+ if(((dx===0&&v0[0]===0&&Math.sign(dy)===v0[1]&&v1[1]===-v0[1])||(dy===0&&v0[1]===0&&Math.sign(dx)===v0[0]&&v1[0]===-v0[0]))&&Math.abs(dx+dy)>=S.minLast&&(force||(router.clear([P0[0]+v0[0]*S.minLast,P0[1]+v0[1]*S.minLast],[P1[0]+v1[0]*S.minLast,P1[1]+v1[1]*S.minLast])&&router.clearW(P0,P1,P0,P1))))return{pts:[P0,P1],cost:Math.abs(dx+dy)};
  const A=[P0[0]+v0[0]*S.minLast,P0[1]+v0[1]*S.minLast],Bp=[P1[0]+v1[0]*S.minLast,P1[1]+v1[1]*S.minLast];
  const r=router.route(A,DIRK[s0],Bp,DIRK[s1],commit);if(!r)return null;
  return{pts:simplify(orthogonal([P0,...r.pts,P1])),cost:r.cost}}
@@ -956,7 +957,7 @@ function findHops(routes,u){const S=SZ(u),all=[];
    lo=Math.min(a,b)+(dir>0?(first?S.minLast:S.corner):(last?S.minLast:S.corner)),hi=Math.max(a,b)-(dir>0?(last?S.minLast:S.corner):(first?S.minLast:S.corner));
    all.push({route:id,pc,s,h,lo,hi,coord:h?s.a[1]:s.a[0],ext:h?[Math.min(s.a[0],s.b[0]),Math.max(s.a[0],s.b[0])]:[Math.min(s.a[1],s.b[1]),Math.max(s.a[1],s.b[1])]})}}
  const H=all.filter(x=>x.h),V=all.filter(x=>!x.h),fit=(seg,c)=>Math.min(S.hop,c-seg.lo,seg.hi-c);
- const X=[];
+ const X=[],missList=[];
  for(const a of H)for(const b of V){if(b.route===a.route)continue;const x=b.coord,y=a.coord;
   if(x>a.ext[0]+1&&x<a.ext[1]-1&&y>b.ext[0]+1&&y<b.ext[1]-1)X.push({a,b,x,y,done:false})}
  // crossings at one spot (routes that share a lane) get ONE hop, hosted by the segment that all of them cross
@@ -964,8 +965,9 @@ function findHops(routes,u){const S=SZ(u),all=[];
  for(const c0 of X){if(c0.done)continue;const grp=X.filter(q=>!q.done&&Math.hypot(q.x-c0.x,q.y-c0.y)<1.2);grp.forEach(q=>q.done=true);
   let hosts=[c0.a,c0.b].filter(h=>grp.every(q=>q.a===h||q.b===h));if(!hosts.length)hosts=[c0.a,c0.b];
   const cand=hosts.map(sg=>({seg:sg,r:fit(sg,sg.h?c0.x:c0.y)})).filter(c=>c.r>=min&&!clash(c.seg,c.seg.h?c0.x:c0.y,c.r)).sort((p,q)=>q.r-p.r||(p.seg.h?-1:1));
-  if(!cand.length){(window.__miss??=[]).push({u,at:[c0.x,c0.y],n:grp.length});continue}
-  const pick=cand[0],sg=pick.seg,over=sg===c0.a?c0.b.route:c0.a.route;sg.pc.hops.push({seg:sg.s.i,at:[c0.x,c0.y],over,r:pick.r,axis:sg.h?'h':'v'})}}
+  if(!cand.length){missList.push({u,at:[c0.x,c0.y],n:grp.length,ids:[...new Set(grp.flatMap(q=>[q.a.route,q.b.route]))]});continue}
+  const pick=cand[0],sg=pick.seg,over=sg===c0.a?c0.b.route:c0.a.route;sg.pc.hops.push({seg:sg.s.i,at:[c0.x,c0.y],over,r:pick.r,axis:sg.h?'h':'v'})}
+ return missList}
 // rounded corners (radius 8u, clamped to half a segment) and hop arcs on horizontal segments; the last point is the head's base when `base` is given
 function pathD(pc,u,base){const S=SZ(u),P=pc.pts.map(p=>[...p]);if(base)P[P.length-1]=base;
  const n=P.length,len=k=>Math.hypot(P[k+1][0]-P[k][0],P[k+1][1]-P[k][1]),cut=k=>Math.min(S.corner,len(k-1)/2,len(k)/2);
@@ -1026,6 +1028,22 @@ function nudgeRoutes(routes,u){const S=SZ(u),minR=S.hop*.5,gap=2*S.hop+2,all=[];
     if(bestD){a[ax]+=bestD;b[ax]+=bestD;moved++;list.length=0;list.push(...segsAll())}}}
   if(!moved)break}
 
+ // repair: ask the hop placer itself. For every crossing it cannot serve, slide the segments of the two routes near it (all lane offsets) and keep the slide that leaves fewest unserved crossings.
+ const live=Object.fromEntries(Object.entries(routes).filter(([k,v])=>!v.failed)),count=()=>findHops(live,u);
+ const wide=[];for(let m=1;m<=36;m++)wide.push(m*S.hop*.5,-m*S.hop*.5);
+ let M=count();
+ for(let round=0;round<5&&M.length;round++){let improved=false;
+  for(const m of M.slice(0,16)){if(!M.length)break;
+   for(const id of m.ids){for(const pc of live[id].pieces){const n=pc.pts.length-1;
+    for(let i=1;i<n-1;i++){const a=pc.pts[i],b=pc.pts[i+1];if(Math.hypot((a[0]+b[0])/2-m.at[0],(a[1]+b[1])/2-m.at[1])>120*u+Math.hypot(a[0]-b[0],a[1]-b[1])/2)continue;
+     const ax=a[1]===b[1]?1:0,dirs={};for(const k of [i-1,i+1])dirs[k]=[Math.sign(pc.pts[k+1][0]-pc.pts[k][0]),Math.sign(pc.pts[k+1][1]-pc.pts[k][1])];
+     let best=M.length,bd=0;
+     for(const d of wide){const sv=[[...a],[...b]];a[ax]+=d;b[ax]+=d;
+      const ok=[i-1,i+1].every(k=>{const p=pc.pts[k],q=pc.pts[k+1],v=[q[0]-p[0],q[1]-p[1]],o=dirs[k];return Math.hypot(v[0],v[1])>=((k===0||k===n-1)?S.minLast:S.corner)-.01&&Math.sign(v[0])===o[0]&&Math.sign(v[1])===o[1]})&&[i-1,i,i+1].every(k=>k===0||k===n-1||!hitsObst(pc,k))&&inBounds(pc,a)&&inBounds(pc,b);
+      if(ok){const c=count().length;if(c<best){best=c;bd=d}}
+      a[0]=sv[0][0];a[1]=sv[0][1];b[0]=sv[1][0];b[1]=sv[1][1]}
+     if(bd){a[ax]+=bd;b[ax]+=bd;M=count();improved=true}}}}}
+  if(!improved)break}
  for(const x of all){x.pc.pts=simplify(x.pc.pts.map(p=>[Math.round(p[0]*100)/100,Math.round(p[1]*100)/100]))}}
 
 // ===== routes per (layout, band): resolve ends, choose sides and slots, merge equal ends into roll-ups, route outer and inner pieces, hops, heads =====
@@ -1035,7 +1053,7 @@ const bounds0=(rects,pad)=>({x0:Math.min(...rects.map(r=>r.x))-pad,y0:Math.min(.
 const centre=r=>[r.x+r.w/2,r.y+r.h/2];
 // an end of an edge: its outer attachment (card side, or the frame's border port) and, where the band draws the part, its inner attachment
 function mkAtts(L,band,res,otherRes,otherRef){const R=L.rect[res.node],g=GEOM[band][res.node],hasParts=res.hasBorder&&res.part!=='card';
- const pair=otherRes.node+'|'+otherRes.part,out={res,outer:null,inner:null};let J=null;
+ const pair=otherRes.node+'|'+otherRes.part+'|'+Math.round(otherRef[0])+','+Math.round(otherRef[1]),out={res,outer:null,inner:null};let J=null;
  if(res.hasBorder){const bp=GEOM.detail[res.node].borderPorts[res.truePart];J=[R.x+bp.x,R.y+bp.y];
   out.outer={node:res.node,part:'card',side:bp.side,kind:'card',pair,other:otherRef,base:J,rect:R,border:true}}
  else{const side=sideToward(R,otherRef);out.outer={node:res.node,part:'card',side,kind:'card',pair,other:otherRef,base:addPt(L,res.node,g.ports.card[side]),rect:R}}

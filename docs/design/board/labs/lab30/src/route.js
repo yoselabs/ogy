@@ -17,7 +17,7 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
    if(x>r.x0&&x<r.x1&&j<ny-1&&ys[j+1]>r.y0&&y<r.y1)bV[idx(i,j)]=1}}
  // the straight stub of every port is a thin wall for the other routes: nothing crosses a first or last piece, so no hop ever sits inside one
  const walls=stubs.map(([p,q])=>{const t=.7;// the free end of the stub (q) is where the route turns: keep it open, grid lines are rounded to 0.01
-  return p[0]===q[0]?{v:1,x0:p[0]-1,x1:p[0]+1,y0:q[1]>p[1]?p[1]:q[1]+t,y1:q[1]>p[1]?q[1]-t:p[1]}:{v:0,x0:q[0]>p[0]?p[0]:q[0]+t,x1:q[0]>p[0]?q[0]-t:p[0],y0:p[1]-1,y1:p[1]+1}});
+  return p[0]===q[0]?{p,v:1,x0:p[0]-1,x1:p[0]+1,y0:q[1]>p[1]?p[1]:q[1]+t,y1:q[1]>p[1]?q[1]-t:p[1]}:{p,v:0,x0:q[0]>p[0]?p[0]:q[0]+t,x1:q[0]>p[0]?q[0]-t:p[0],y0:p[1]-1,y1:p[1]+1}});
  for(const w of walls)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=xs[i],y=ys[j],n=idx(i,j);
   if(x>w.x0&&x<w.x1&&y>w.y0&&y<w.y1&&(w.v?(y>w.y0+.5&&y<w.y1-.5):(x>w.x0+.5&&x<w.x1-.5)))nodeBlock[n]=1;
   if(i<nx-1&&y>w.y0&&y<w.y1&&xs[i+1]>w.x0&&x<w.x1&&(w.v||x<w.x1&&xs[i+1]>w.x0))bH[n]=1;
@@ -52,9 +52,10 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
   return{pts,cost:g[goal]}}
 
  const ov=(a0,a1,b0,b1)=>a0===a1?(a0>b0&&a0<b1):Math.max(a0,b0)<Math.min(a1,b1);
+ const clearW=(P0,P1,A,B)=>!walls.some(w=>!(Math.hypot(w.p[0]-P0[0],w.p[1]-P0[1])<.6||Math.hypot(w.p[0]-P1[0],w.p[1]-P1[1])<.6)&&ov(Math.min(A[0],B[0]),Math.max(A[0],B[0]),w.x0,w.x1)&&ov(Math.min(A[1],B[1]),Math.max(A[1],B[1]),w.y0,w.y1));
  const clear=(p,q)=>!infl.some(r=>ov(Math.min(p[0],q[0]),Math.max(p[0],q[0]),r.x0,r.x1)&&ov(Math.min(p[1],q[1]),Math.max(p[1],q[1]),r.y0,r.y1));
  const route2=(p0,d0,p1,d1,c)=>route(p0,d0,p1,d1,c,false)||((window.__relax=(window.__relax||0)+1),route(p0,d0,p1,d1,c,true));
- return{route:route2,rects,bounds,xs,ys,clear,dbg:{nodeBlock,bH,bV,nx,ny}}}
+ return{route:route2,rects,bounds,xs,ys,clear,clearW,dbg:{nodeBlock,bH,bV,nx,ny}}}
 // drop collinear points
 function simplify(pts){const o=[pts[0]];for(let k=1;k<pts.length-1;k++){const a=o[o.length-1],b=pts[k],c=pts[k+1];
   if((a[0]===b[0]&&b[0]===c[0])||(a[1]===b[1]&&b[1]===c[1]))continue;o.push(b)}o.push(pts[pts.length-1]);return o}
@@ -62,7 +63,7 @@ function simplify(pts){const o=[pts[0]];for(let k=1;k<pts.length-1;k++){const a=
 function runRoute(router,P0,s0,P1,s1,u,commit=true,force=false){const S=SZ(u),v0=DIRV[s0],v1=DIRV[s1];
  const dx=P1[0]-P0[0],dy=P1[1]-P0[1];
  // facing ports on one line: a straight route (its one run is both the first and the last piece)
- if(((dx===0&&v0[0]===0&&Math.sign(dy)===v0[1]&&v1[1]===-v0[1])||(dy===0&&v0[1]===0&&Math.sign(dx)===v0[0]&&v1[0]===-v0[0]))&&Math.abs(dx+dy)>=S.minLast&&(force||router.clear([P0[0]+v0[0]*S.minLast,P0[1]+v0[1]*S.minLast],[P1[0]+v1[0]*S.minLast,P1[1]+v1[1]*S.minLast])))return{pts:[P0,P1],cost:Math.abs(dx+dy)};
+ if(((dx===0&&v0[0]===0&&Math.sign(dy)===v0[1]&&v1[1]===-v0[1])||(dy===0&&v0[1]===0&&Math.sign(dx)===v0[0]&&v1[0]===-v0[0]))&&Math.abs(dx+dy)>=S.minLast&&(force||(router.clear([P0[0]+v0[0]*S.minLast,P0[1]+v0[1]*S.minLast],[P1[0]+v1[0]*S.minLast,P1[1]+v1[1]*S.minLast])&&router.clearW(P0,P1,P0,P1))))return{pts:[P0,P1],cost:Math.abs(dx+dy)};
  const A=[P0[0]+v0[0]*S.minLast,P0[1]+v0[1]*S.minLast],Bp=[P1[0]+v1[0]*S.minLast,P1[1]+v1[1]*S.minLast];
  const r=router.route(A,DIRK[s0],Bp,DIRK[s1],commit);if(!r)return null;
  return{pts:simplify(orthogonal([P0,...r.pts,P1])),cost:r.cost}}
