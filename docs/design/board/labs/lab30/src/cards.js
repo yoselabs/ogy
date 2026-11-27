@@ -36,9 +36,12 @@ function drawItem(it,W,y,ctx){const x0=PADX,mw=W-2*PADX;
   const sec=it.sec&&W>=380?it.sec:null,secW=sec?Math.max(90,tw(it.sec.toUpperCase(),T11,600)+it.sec.length*.5+14):0,x=x0+secW,word=it.word&&!(sec&&sec.toLowerCase()===it.word)?tw(it.word,T11,500)+8:0,after=it.after||(()=>''),shown=ids.slice(0,it.max||3),more=ids.length-shown.length;
   let cx=x+word,cy=y,o='',rows=1;if(sec)o+=T(sec.toUpperCase(),x0,y+13,{px:T11,wt:600,fill:'#737b8b',ls:'.04em'});if(word)o+=T(it.word,x,y+13,{px:T11,wt:500,fill:gray});
   for(const id of shown){const a=after(id),aw=a?tw(a,T11,500)+6:0,w=mnW(id,T11)+aw;
-   if(w>W-PADX-x-word&&cx===x+word)return rows===1&&cy===y&&id===shown[0]?null:{svg:o,h:rows*18,n:rows};
+   if(mnW(id,T11)>W-PADX-x-word&&cx===x+word)return rows===1&&cy===y&&id===shown[0]?null:{svg:o,h:rows*18,n:rows};
    if(cx>x+word&&cx+w>W-PADX){cx=x+word;cy+=18;rows++}
-   o+=mnSvg(id,cx,cy+3,{px:T11})+(a?T(a,cx+mnW(id,T11)+4,cy+14,{px:T11,wt:500,fill:gray}):'');cx+=w+10}
+   o+=mnSvg(id,cx,cy+3,{px:T11});
+   if(a&&cx+w<=W-PADX)T(a,cx+mnW(id,T11)+4,cy+14,{px:T11,wt:500,fill:gray,role:'row'});
+   else if(a){cy+=14;rows++;const ax=Math.max(PADX,Math.min(x+word+14,W-PADX-tw(a,T11,500)));T(a,ax,cy+14,{px:T11,wt:500,fill:gray,role:'row'});cx=ax+tw(a,T11,500)}// the effect words go under the name when the two do not fit one line
+   cx+=w+10}
   if(more>0){const t='+'+more;if(cx+tw(t,T11,600)>W-PADX){cy+=18;rows++;cx=x+word}o+=`<g data-goto="${esc(ids[shown.length])}">${T(t,cx,cy+14,{px:T11,wt:600,fill:gray})}</g>`}
   return{svg:`<g class="bl${it.derived?' dl':''}">${o}</g>`,h:rows*18+3,n:rows}}
  return null}

@@ -1,0 +1,58 @@
+# Lab 30A: geometry core (bead ogy-uvd.3)
+
+Stage 30A of the board rendering rebuild. Contract: [CONTRACT.md](CONTRACT.md) (frozen). Strategy: `docs/research/2026-11-28-board-rendering-strategy.md`.
+Open `lab30a-standalone.html` in a browser (one file, tool-library data inline, no server). Rebuild: `node build.mjs --stage=A`.
+Eval: untested by the evals ledger (a design lab; its gate is the independent harness of bead .5, not written here).
+
+## What it does
+
+One architectural change: geometry is computed once, and paint and router read the same table.
+
+| Stage | File | Runs |
+|---|---|---|
+| Bands, sizes from `u` | `src/bands.js` | constants, hysteresis `bandOf(scale, prev)` |
+| Wrap, text and shape emission | `src/core.js` (`wrapText`), `src/gen.js` | at table build only; every text is recorded in `CardGeom.texts` |
+| Card content per band (layout px, scaled by `u`) | `src/cards.js`, `src/kinds.js`, `src/frame.js`, `src/detail.js` | at table build only |
+| Geometry table `GEOM[band][node]`: sizes, parts, ports, border ports, texts, content | `src/geom.js` | once, before first paint |
+| Layout `LAYOUTS.product` | `src/layout.js` (29D's, gaps raised) | once |
+| Scene (`SPEC_ALL`, links -> `eNNN`) | `src/scene.js` | once |
+| Ends, sides, slots, roll-ups, pieces, hops, heads, labels | `src/ports.js`, `route.js`, `paths.js`, `routes.js`, `labels.js` | once per (layout, band), at boot |
+| Paint | `src/paint.js` | at boot and at a band change only; draws the table, measures nothing |
+| Camera, interaction | `src/camera.js`, `src/ui.js` | zoom/pan = `#vp` transform; hover/focus = classes only |
+| `window.__board`, `?defect=` | `src/board-api.js`, `src/defects.js` | |
+
+- Zoom inside a band is one `transform` on `#vp`. Text is laid out at the band's lowest zoom with the 11 px floor (`11u` world) and scales with the zoom. A band change swaps `g.content` per card, the edge layer and the label layer with a 150 ms cross-fade (`settled()` resolves after it; one `.content.live` per card afterwards).
+- A card keeps one world rectangle in all bands (the richest band decides its height; a word that cannot break widens the card, cap 480).
+- Arrows attach to named ports with the chain row -> step slot -> card. Two-piece routes for in-frame targets: outer piece to the frame's border port (fixed, from the Detail table), inner piece from there to the part port, drawn only where the part exists. Own arrowheads (triangle at the port, shaft ends at its base). Hops, head, corner radius, chip height are `n * u` per band.
+- Hover (arrow or card) and focus (click) change classes only; Esc clears.
+
+## Measured (own probe, Chromium 156, 1440x1000, tool library)
+
+`shots/selfcheck.mjs` (every arrow end against the drawn page, zooms 20, 33, 48, 80, 100, 127, 170 %):
+head tip, path start and row spans: **max error 0.00 px at every zoom** (46 arrows at names and map, 60 at flow and detail, 26 row ends). The two reported failures (Lend handler arrow at 33 %, row arrows at 80 to 134 %) are gone. World rect of all 37 outlines identical in all five bands.
+
+`shots/selfcheck2.mjs`: hysteresis steps at 0.475 up and 0.425 down; last piece >= 22u (min 21.95u at map, rounding of the port) and head 10u; route `d` hash identical over five scales and a pan; counters unchanged over 20 wheel ticks and a pan inside flow; hover on an arrow: `on` set, 0 `dim`, only class mutations; click focus and Esc as in C11; all `text.txt` tspans join to `data-src`; every text lies inside its card and its part (8 zoom values). `?defect=` hooks verified to change the quantity their check measures.
+
+## Deviations from the contract, and why
+
+1. **Layout gaps are larger than the contract minimum**: G 240, vertical 200, workflow gap 240, area gap 480 (was 190/120/480), frame padding 70, column gap 90. A route needs a straight stub of 22u at both ends; two facing ports that are not on one line need 44u between them (220 at Names). Ports that are on one line get a straight route (the far end is moved onto the line when it fits). This makes the board taller: at Fit (0.2, names lo) everything fits 1440x1000, but the three nodes of scene `lend-borrow-33` (handler Lend, Borrow, Lend tools) span 3450 world units, so that scene lowers the scale to what shows all three (about 0.26) instead of 0.33. Scene camera centres are the nodes' centres, not 29D's fixed numbers (the layout differs).
+2. **Border port side**: nearest side by the **step slot's** centre (as the contract text says), N is taken only when no other side has a free corridor (the header strip is not crossed otherwise; Borrow `standing` is that case), the others by distance with a free straight corridor at the row's y; the port's position along the side is the row's own centre. For Borrow `record` that gives E (as the contract example) on a W-first layout.
+3. **Areas band**: cards are drawn as outlines only (no title: 11u = 220 world cannot fit in a 330-wide card), the area frames carry the titles (`g.area`, `.txt[data-role=title]`, 11u = 220). So C7 ("every card has a title") cannot hold at the Areas band; it holds at Names, Map, Flow, Detail. Arrows at Areas: one roll-up per ordered pair of areas, between the area outlines (`from.node` is the area id). No label (the chip is wider than the route).
+4. **Row ports are on the slot's border** (as in the contract example), not on the row rectangle (inset 8): the harness must compare a row end with the slot's `part-rect` side and the row's `part-rect` span. The `.port` marker of a join is `data-part="card"` (it lies on the frame outline).
+5. **C3 run**: the last straight run is measured to the **tip** (last piece >= 22u = head 10u + corner 8u + 4u); the shaft path `d` ends at the head base, so measured to the base the run is 4u. Hops never sit inside a first or last piece (every other route is walled off the 22u stubs).
+6. **Text in the Detail slots and in the flow rows is emitted one `text.txt` per paragraph or line**, with `data-src` the full paragraph where the source is a paragraph (titles, `says`, `when` labels) and the single line elsewhere (keywords, chips). A mid-word break would be caught only for paragraphs. All lines come from one `wrapText` (spaces; after a hyphen only when a word is too wide).
+7. Link modes: `PerspectiveSpec.links` marks `start, because, to, from, of, offers, reads` as `chip` and `chose` as `quicklook` (they are not drawn in 30A; C14 is 30D). Effects of rows (`create, write, delete, tell, transition`) are links with the row as `from`. 31 of 92 links are not drawn as arrows for that reason or because an end has no card.
+8. Edge ids are `e` + 3 digits of the index in the (s, f, t) sort of **all** links, drawn or not, so they are stable; a roll-up is `r000`...
+
+## Not done / known gaps
+
+- **Hops are not complete.** Crossings of skeletons vs hop arcs: names 73/99, map 94/99, flow 132/139, detail 132/134. The rest sit where neither segment has room (inside a corner or a stub, or two routes on adjacent lanes closer than a hop). C8 would fail on those.
+- Roll-up labels at Names are not drawn (the contract says no labels there); labels are placed once per (layout, band) but a few routes get none (no free straight stretch).
+- Routes are not pretty in dense places (the left margin of Borrow carries a bundle); crossings are minimised only by A* costs.
+- The `product` layout only; hats other than `all`, lenses, quick look, `joined` layout, real-KB and synthetic data sets, the `qa/` harness: stages 30B to 30E and bead .5.
+- `?defect=panel-fixed-detail` is accepted but does nothing in 30A (no quick look yet); `clear-selection-on-hat` only acts through `__board.hat()`.
+- Not tested at 1024x700, nor with a window resize (camera is not touched on resize).
+
+## Files
+
+`build.mjs`, `src/` (modules above, `body.html`, `head.html`, `style.base.css`, `style.29d.css`, `style.css`, `data.js` and `extras.js` from lab 29D), `shots/` (`cdp.mjs`, `selfcheck.mjs`, `selfcheck2.mjs`, `snap.mjs`, `dbg.mjs` are the builder's probes; `current/*.png` are the screenshots looked at: Fit, Lend/Borrow/Lend tools at about 26 %, Borrow at 100 %, 127 %, 134 % and 143 %, Areas).

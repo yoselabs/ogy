@@ -55,10 +55,10 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
 function simplify(pts){const o=[pts[0]];for(let k=1;k<pts.length-1;k++){const a=o[o.length-1],b=pts[k],c=pts[k+1];
   if((a[0]===b[0]&&b[0]===c[0])||(a[1]===b[1]&&b[1]===c[1]))continue;o.push(b)}o.push(pts[pts.length-1]);return o}
 // a route piece: start point on a border, outward direction d0; end point on a border, outward normal d1
-function runRoute(router,P0,s0,P1,s1,u,commit=true){const S=SZ(u),v0=DIRV[s0],v1=DIRV[s1];
+function runRoute(router,P0,s0,P1,s1,u,commit=true,force=false){const S=SZ(u),v0=DIRV[s0],v1=DIRV[s1];
  const dx=P1[0]-P0[0],dy=P1[1]-P0[1];
  // facing ports on one line: a straight route (its one run is both the first and the last piece)
- if(((dx===0&&v0[0]===0&&Math.sign(dy)===v0[1]&&v1[1]===-v0[1])||(dy===0&&v0[1]===0&&Math.sign(dx)===v0[0]&&v1[0]===-v0[0]))&&Math.abs(dx+dy)>=S.minLast&&router.clear([P0[0]+v0[0]*S.minLast,P0[1]+v0[1]*S.minLast],[P1[0]+v1[0]*S.minLast,P1[1]+v1[1]*S.minLast]))return{pts:[P0,P1],cost:Math.abs(dx+dy)};
+ if(((dx===0&&v0[0]===0&&Math.sign(dy)===v0[1]&&v1[1]===-v0[1])||(dy===0&&v0[1]===0&&Math.sign(dx)===v0[0]&&v1[0]===-v0[0]))&&Math.abs(dx+dy)>=S.minLast&&(force||router.clear([P0[0]+v0[0]*S.minLast,P0[1]+v0[1]*S.minLast],[P1[0]+v1[0]*S.minLast,P1[1]+v1[1]*S.minLast])))return{pts:[P0,P1],cost:Math.abs(dx+dy)};
  const A=[P0[0]+v0[0]*S.minLast,P0[1]+v0[1]*S.minLast],Bp=[P1[0]+v1[0]*S.minLast,P1[1]+v1[1]*S.minLast];
  const r=router.route(A,DIRK[s0],Bp,DIRK[s1],commit);if(!r)return null;
  return{pts:simplify(orthogonal([P0,...r.pts,P1])),cost:r.cost}}

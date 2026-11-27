@@ -85,7 +85,7 @@ function areaRoutes(L,u){const S=SZ(u),areas=L.areas,aid=n=>N[n]?.area,groups=ne
   const pa=[ax.x+shift[0],ax.y+shift[1]],pb=[horiz?bx.x:ax.x+shift[0],horiz?ax.y+shift[1]:bx.y];
   pre.push({a,b,g,sa,sb,pa,pb});extra.push([pa[0]+DIRV[sa][0]*S.minLast,pa[1]+DIRV[sa][1]*S.minLast],[pb[0]+DIRV[sb][0]*S.minLast,pb[1]+DIRV[sb][1]*S.minLast])}
  const router=makeRouter(areas.map(a=>({x:a.x,y:a.y,w:a.w,h:a.h})),bounds0(areas,6*S.minLast),S.corner,u,extra,[]);
- for(const p of pre){const r=runRoute(router,p.pa,p.sa,p.pb,p.sb,u);if(!r)continue;const id='r'+String(n++).padStart(3,'0');
+ for(const p of pre){const r=runRoute(router,p.pa,p.sa,p.pb,p.sb,u,true,true);if(!r)continue;const id='r'+String(n++).padStart(3,'0');
   routes[id]={pieces:[{kind:'outer',pts:r.pts,hops:[]}],from:{node:p.a,part:'card',side:p.sa,slot:0,pt:p.pa},to:{node:p.b,part:'card',side:p.sb,slot:0,pt:p.pb},join:null,head:null,label:null,
    rollup:{count:p.g.length,members:p.g.map(e=>e.id)},field:'areas',fields:[plural(p.g.length,'link','links')],edgeIds:p.g.map(e=>e.id),fromAddr:p.a,toAddr:p.b,fromNode:p.a,toNode:p.b,mode:'arrow',col:'#6b7285',members:p.g}}
  finishRoutes(routes,u);return routes}

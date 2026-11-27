@@ -18,6 +18,9 @@ function needNote(b,band){const B_=BAND[band];beginGen(b.id,band,B_.u);const r=c
 function sizeNodes(){
  for(const b of blocks){const t=title(b.n);
   if(b.type==='note'){b.w=Math.max(b.w,Math.min(480,Math.ceil(longestWord(t)+2*NAMES_PAD)));
+   // a word that cannot break (an identifier, a path) widens the card, up to the cap, so no text leaves its box (D8)
+   for(let it=0;it<4;it++){let need=b.w;for(const x of ['map','flow','detail']){const B_=BAND[x];beginGen(b.id,x,B_.u);cardSvg(b,x,b.w*B_.L,1e6);for(const q of CX.rec)need=Math.max(need,Math.ceil(q.rect.x+q.rect.w+8*B_.u))}
+    need=Math.min(480,need);if(need<=b.w)break;b.w=need}
    const nl=wrapText(t,b.w-2*NAMES_PAD,NAMES_PX,700).length;b.h=Math.max(nl*NAMES_LH+2*NAMES_PAD,...['map','flow','detail'].map(x=>needNote(b,x)))}
   else{const B_=BAND.map;beginGen(b.id,'map',B_.u);const r=mapFramePx(b,b.w*B_.L,1e6);b.h=Math.max(b.h,Math.ceil((r.y+6)*B_.u));b.w=Math.max(b.w,Math.ceil(longestWord(t)+2*NAMES_PAD))}}}
 // ---- ports: anchors on the sides, snapped to even integers ----

@@ -307,9 +307,12 @@ function drawItem(it,W,y,ctx){const x0=PADX,mw=W-2*PADX;
   const sec=it.sec&&W>=380?it.sec:null,secW=sec?Math.max(90,tw(it.sec.toUpperCase(),T11,600)+it.sec.length*.5+14):0,x=x0+secW,word=it.word&&!(sec&&sec.toLowerCase()===it.word)?tw(it.word,T11,500)+8:0,after=it.after||(()=>''),shown=ids.slice(0,it.max||3),more=ids.length-shown.length;
   let cx=x+word,cy=y,o='',rows=1;if(sec)o+=T(sec.toUpperCase(),x0,y+13,{px:T11,wt:600,fill:'#737b8b',ls:'.04em'});if(word)o+=T(it.word,x,y+13,{px:T11,wt:500,fill:gray});
   for(const id of shown){const a=after(id),aw=a?tw(a,T11,500)+6:0,w=mnW(id,T11)+aw;
-   if(w>W-PADX-x-word&&cx===x+word)return rows===1&&cy===y&&id===shown[0]?null:{svg:o,h:rows*18,n:rows};
+   if(mnW(id,T11)>W-PADX-x-word&&cx===x+word)return rows===1&&cy===y&&id===shown[0]?null:{svg:o,h:rows*18,n:rows};
    if(cx>x+word&&cx+w>W-PADX){cx=x+word;cy+=18;rows++}
-   o+=mnSvg(id,cx,cy+3,{px:T11})+(a?T(a,cx+mnW(id,T11)+4,cy+14,{px:T11,wt:500,fill:gray}):'');cx+=w+10}
+   o+=mnSvg(id,cx,cy+3,{px:T11});
+   if(a&&cx+w<=W-PADX)T(a,cx+mnW(id,T11)+4,cy+14,{px:T11,wt:500,fill:gray,role:'row'});
+   else if(a){cy+=14;rows++;const ax=Math.max(PADX,Math.min(x+word+14,W-PADX-tw(a,T11,500)));T(a,ax,cy+14,{px:T11,wt:500,fill:gray,role:'row'});cx=ax+tw(a,T11,500)}// the effect words go under the name when the two do not fit one line
+   cx+=w+10}
   if(more>0){const t='+'+more;if(cx+tw(t,T11,600)>W-PADX){cy+=18;rows++;cx=x+word}o+=`<g data-goto="${esc(ids[shown.length])}">${T(t,cx,cy+14,{px:T11,wt:600,fill:gray})}</g>`}
   return{svg:`<g class="bl${it.derived?' dl':''}">${o}</g>`,h:rows*18+3,n:rows}}
  return null}
@@ -720,6 +723,9 @@ function needNote(b,band){const B_=BAND[band];beginGen(b.id,band,B_.u);const r=c
 function sizeNodes(){
  for(const b of blocks){const t=title(b.n);
   if(b.type==='note'){b.w=Math.max(b.w,Math.min(480,Math.ceil(longestWord(t)+2*NAMES_PAD)));
+   // a word that cannot break (an identifier, a path) widens the card, up to the cap, so no text leaves its box (D8)
+   for(let it=0;it<4;it++){let need=b.w;for(const x of ['map','flow','detail']){const B_=BAND[x];beginGen(b.id,x,B_.u);cardSvg(b,x,b.w*B_.L,1e6);for(const q of CX.rec)need=Math.max(need,Math.ceil(q.rect.x+q.rect.w+8*B_.u))}
+    need=Math.min(480,need);if(need<=b.w)break;b.w=need}
    const nl=wrapText(t,b.w-2*NAMES_PAD,NAMES_PX,700).length;b.h=Math.max(nl*NAMES_LH+2*NAMES_PAD,...['map','flow','detail'].map(x=>needNote(b,x)))}
   else{const B_=BAND.map;beginGen(b.id,'map',B_.u);const r=mapFramePx(b,b.w*B_.L,1e6);b.h=Math.max(b.h,Math.ceil((r.y+6)*B_.u));b.w=Math.max(b.w,Math.ceil(longestWord(t)+2*NAMES_PAD))}}}
 // ---- ports: anchors on the sides, snapped to even integers ----
@@ -917,10 +923,10 @@ function makeRouter(rects,bounds,m,u,extra,stubs=[]){
 function simplify(pts){const o=[pts[0]];for(let k=1;k<pts.length-1;k++){const a=o[o.length-1],b=pts[k],c=pts[k+1];
   if((a[0]===b[0]&&b[0]===c[0])||(a[1]===b[1]&&b[1]===c[1]))continue;o.push(b)}o.push(pts[pts.length-1]);return o}
 // a route piece: start point on a border, outward direction d0; end point on a border, outward normal d1
-function runRoute(router,P0,s0,P1,s1,u,commit=true){const S=SZ(u),v0=DIRV[s0],v1=DIRV[s1];
+function runRoute(router,P0,s0,P1,s1,u,commit=true,force=false){const S=SZ(u),v0=DIRV[s0],v1=DIRV[s1];
  const dx=P1[0]-P0[0],dy=P1[1]-P0[1];
  // facing ports on one line: a straight route (its one run is both the first and the last piece)
- if(((dx===0&&v0[0]===0&&Math.sign(dy)===v0[1]&&v1[1]===-v0[1])||(dy===0&&v0[1]===0&&Math.sign(dx)===v0[0]&&v1[0]===-v0[0]))&&Math.abs(dx+dy)>=S.minLast&&router.clear([P0[0]+v0[0]*S.minLast,P0[1]+v0[1]*S.minLast],[P1[0]+v1[0]*S.minLast,P1[1]+v1[1]*S.minLast]))return{pts:[P0,P1],cost:Math.abs(dx+dy)};
+ if(((dx===0&&v0[0]===0&&Math.sign(dy)===v0[1]&&v1[1]===-v0[1])||(dy===0&&v0[1]===0&&Math.sign(dx)===v0[0]&&v1[0]===-v0[0]))&&Math.abs(dx+dy)>=S.minLast&&(force||router.clear([P0[0]+v0[0]*S.minLast,P0[1]+v0[1]*S.minLast],[P1[0]+v1[0]*S.minLast,P1[1]+v1[1]*S.minLast])))return{pts:[P0,P1],cost:Math.abs(dx+dy)};
  const A=[P0[0]+v0[0]*S.minLast,P0[1]+v0[1]*S.minLast],Bp=[P1[0]+v1[0]*S.minLast,P1[1]+v1[1]*S.minLast];
  const r=router.route(A,DIRK[s0],Bp,DIRK[s1],commit);if(!r)return null;
  return{pts:simplify(orthogonal([P0,...r.pts,P1])),cost:r.cost}}
@@ -1055,7 +1061,7 @@ function areaRoutes(L,u){const S=SZ(u),areas=L.areas,aid=n=>N[n]?.area,groups=ne
   const pa=[ax.x+shift[0],ax.y+shift[1]],pb=[horiz?bx.x:ax.x+shift[0],horiz?ax.y+shift[1]:bx.y];
   pre.push({a,b,g,sa,sb,pa,pb});extra.push([pa[0]+DIRV[sa][0]*S.minLast,pa[1]+DIRV[sa][1]*S.minLast],[pb[0]+DIRV[sb][0]*S.minLast,pb[1]+DIRV[sb][1]*S.minLast])}
  const router=makeRouter(areas.map(a=>({x:a.x,y:a.y,w:a.w,h:a.h})),bounds0(areas,6*S.minLast),S.corner,u,extra,[]);
- for(const p of pre){const r=runRoute(router,p.pa,p.sa,p.pb,p.sb,u);if(!r)continue;const id='r'+String(n++).padStart(3,'0');
+ for(const p of pre){const r=runRoute(router,p.pa,p.sa,p.pb,p.sb,u,true,true);if(!r)continue;const id='r'+String(n++).padStart(3,'0');
   routes[id]={pieces:[{kind:'outer',pts:r.pts,hops:[]}],from:{node:p.a,part:'card',side:p.sa,slot:0,pt:p.pa},to:{node:p.b,part:'card',side:p.sb,slot:0,pt:p.pb},join:null,head:null,label:null,
    rollup:{count:p.g.length,members:p.g.map(e=>e.id)},field:'areas',fields:[plural(p.g.length,'link','links')],edgeIds:p.g.map(e=>e.id),fromAddr:p.a,toAddr:p.b,fromNode:p.a,toNode:p.b,mode:'arrow',col:'#6b7285',members:p.g}}
  finishRoutes(routes,u);return routes}
