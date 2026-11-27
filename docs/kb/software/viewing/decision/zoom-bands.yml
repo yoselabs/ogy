@@ -1,0 +1,13 @@
+title: Whether zoom has a few fixed levels or is continuous
+question: Is the board's zoom a handful of discrete bands (Areas, Names, Map, Flow, Detail), each with its own geometry table that decides what a card and a workflow show, or one continuous zoom where content appears and disappears gradually?
+context: 'Board rendering research, 2026-11-28 (docs/research/2026-11-28-board-rendering-strategy.md, D1). Today the board redraws on every wheel tick and arrows detach from what they point at. A finite set of states can be checked exhaustively; a continuous one cannot. Proposed bands by zoom: Areas under 20%, Names 20 to 45%, Map 45 to 75%, Flow 75 to 135%, Detail 135% and up, with hysteresis (up at threshold x 1.05, down at x 0.95) so a threshold does not flicker.'
+options:
+  discrete-bands:
+    label: Five discrete bands with hysteresis, one geometry table per band; the band is a function of the zoom and the band before
+  continuous:
+    label: One continuous zoom; content fades in and out by its own size thresholds, no shared table
+  fewer-bands:
+    label: Three discrete bands only (far, middle, near), each a geometry table
+proposal:
+  chose: discrete-bands
+  why: A finite set of states can be checked exhaustively, a wheel tick can cost one transform, and the owner keeps one map to remember. Five questions (where, what is here, what is it, how does it work, what exactly) each get one band.

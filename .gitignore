@@ -15,3 +15,4 @@ dist/
 .claude/worktrees/
 .worktrees/
 .coverage
+docs/design/board/labs/lab30/qa/results/last.json
