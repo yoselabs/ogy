@@ -14,7 +14,7 @@ const api={
  vp,toW,bbW,
  cam(){return window.__board.getCamera()},
  band(){const v=vp();return {attr:v&&v.dataset.band,hook:window.__board.band(),scale:+(v&&v.dataset.scale)}},
- outlines(){return [...Q('rect.outline')].map(e=>({node:D(e).node,part:D(e).part,rect:bbW(e),cardKind:(e.closest('.card')||{dataset:{}}).dataset.kind}))},
+ outlines(){return [...Q('rect.outline')].map(e=>({node:D(e).node,part:D(e).part,rect:bbW(e),cardKind:(e.closest('.card')||{dataset:{}}).dataset.kind,inArea:!!e.closest('g.area')}))},
  partRects(){return [...Q('rect.part-rect')].map(e=>({node:D(e).node,part:D(e).part,rect:bbW(e)}))},
  cards(){return [...Q('g.card')].map(e=>({node:D(e).node,kind:D(e).kind,frame:e.classList.contains('frame'),cls:e.getAttribute('class')}))},
  areas(){return [...Q('g.area')].map(g=>{const r=g.querySelector('rect');const t=g.querySelector('text.txt[data-role="title"]');

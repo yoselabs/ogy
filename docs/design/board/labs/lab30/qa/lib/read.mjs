@@ -41,7 +41,8 @@ export function resolveEnd(geomBand, node, trueAddr) {
   return { node, part: "card" };
 }
 
-export const orderPieces = (e) => [...e.bodies].sort((a, b) => (a.piece === b.piece ? 0 : a.piece === "outer" ? -1 : 1));
+// Arbitrated 2026-11-27: pieces are in travel order (from end first, to end last); the DOM order is kept.
+export const orderPieces = (e) => [...e.bodies];
 
 export async function tables(ctx, band) {
   const nodes = await ctx.ev("window.__board.nodes()");

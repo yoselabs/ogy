@@ -12,7 +12,7 @@ export async function measure(ctx) {
   const s = await snapshot(ctx, { edges: 1, rects: 1, texts: 1 });
   const samples = await ctx.qa("sample(2)");
   const gO = new Grid(), gP = new Grid(), gT = new Grid();
-  for (const o of s.outlines) gO.add(o.rect, o.node);
+  for (const o of s.outlines) if (!o.inArea) gO.add(o.rect, o.node);
   for (const p of s.partRects) if (p.part !== "head") gP.add(p.rect, p);
   for (const t of s.texts) if (t.bbox && t.op >= 0.5) gT.add(t.bbox, t);
   const E = new Map(s.edges.map((e) => [e.id, e]));

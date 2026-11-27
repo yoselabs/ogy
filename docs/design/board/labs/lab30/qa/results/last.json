@@ -1,0 +1,830 @@
+{
+ "harness": "lab30 qa v1",
+ "page": "lab30a-standalone.html",
+ "args": {
+  "data": "tool",
+  "viewport": "1440x1000",
+  "no-defects": true
+ },
+ "started": "2026-11-27T21:05:03.441Z",
+ "runs": [
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C1",
+   "status": "fail",
+   "findings": [
+    {
+     "code": "not-in-table",
+     "subject": "product/lending",
+     "detail": "outline without a nodes()/geom() entry",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.12,
+      "band": "areas"
+     }
+    },
+    {
+     "code": "not-in-table",
+     "subject": "software/lending",
+     "detail": "outline without a nodes()/geom() entry",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.12,
+      "band": "areas"
+     }
+    },
+    {
+     "code": "not-in-table",
+     "subject": "product/lending",
+     "detail": "outline without a nodes()/geom() entry",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.17,
+      "band": "areas"
+     }
+    },
+    {
+     "code": "not-in-table",
+     "subject": "software/lending",
+     "detail": "outline without a nodes()/geom() entry",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.17,
+      "band": "areas"
+     }
+    },
+    {
+     "code": "not-in-table",
+     "subject": "product/lending",
+     "detail": "outline without a nodes()/geom() entry",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "not-in-table",
+     "subject": "software/lending",
+     "detail": "outline without a nodes()/geom() entry",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "e035",
+     "detail": "from start 6.40 px from the drawn E border of product/lending/workflow/borrow / step/ask/timeout",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "e034",
+     "detail": "from start 6.40 px from the drawn W border of product/lending/workflow/borrow / step/ask/timeout",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-off-border",
+     "subject": "e062",
+     "detail": "join 61.60 px from the S border of product/lending/workflow/notify",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-off-border",
+     "subject": "e064",
+     "detail": "join 1168.00 px from the E border of product/lending/workflow/notify",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "e031",
+     "detail": "from start 6.40 px from the drawn W border of product/lending/workflow/borrow / step/ask/timeout",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "e033",
+     "detail": "from start 6.40 px from the drawn W border of product/lending/workflow/borrow / step/ask/timeout",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "e074",
+     "detail": "to tip 6.40 px from the drawn W border of product/lending/workflow/borrow / step/ask/timeout",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "e035",
+     "detail": "from start 8.00 px from the drawn E border of product/lending/workflow/borrow / step/ask/timeout",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 1,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-off-border",
+     "subject": "e062",
+     "detail": "join 77.00 px from the S border of product/lending/workflow/notify",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 1,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-off-border",
+     "subject": "e064",
+     "detail": "join 1460.00 px from the E border of product/lending/workflow/notify",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 1,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-off-border",
+     "subject": "e062",
+     "detail": "join 97.79 px from the S border of product/lending/workflow/notify",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 1.27,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-off-border",
+     "subject": "e064",
+     "detail": "join 1854.20 px from the E border of product/lending/workflow/notify",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 1.27,
+      "band": "flow"
+     }
+    }
+   ],
+   "counts": {
+    "not-in-table": 112,
+    "off-border": 100,
+    "join-off-border": 40
+   },
+   "stats": {
+    "edges": 2496,
+    "ends": 4992,
+    "outlines": 2072,
+    "joins": 400
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 8676
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C2",
+   "status": "fail",
+   "findings": [
+    {
+     "code": "no-geom",
+     "subject": "r000",
+     "detail": "from: geom(band) has no entry for software/lending",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.12,
+      "band": "areas"
+     }
+    },
+    {
+     "code": "no-geom",
+     "subject": "r000",
+     "detail": "to: geom(band) has no entry for product/lending",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.12,
+      "band": "areas"
+     }
+    },
+    {
+     "code": "no-geom",
+     "subject": "r000",
+     "detail": "from: geom(band) has no entry for software/lending",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.17,
+      "band": "areas"
+     }
+    },
+    {
+     "code": "no-geom",
+     "subject": "r000",
+     "detail": "to: geom(band) has no entry for product/lending",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.17,
+      "band": "areas"
+     }
+    },
+    {
+     "code": "no-geom",
+     "subject": "r000",
+     "detail": "from: geom(band) has no entry for software/lending",
+     "at": {
+      "phase": "down",
+      "vp": "1440x1000",
+      "scale": 0.17,
+      "band": "areas"
+     }
+    },
+    {
+     "code": "no-geom",
+     "subject": "r000",
+     "detail": "to: geom(band) has no entry for product/lending",
+     "at": {
+      "phase": "down",
+      "vp": "1440x1000",
+      "scale": 0.17,
+      "band": "areas"
+     }
+    }
+   ],
+   "counts": {
+    "no-geom": 16
+   },
+   "stats": {
+    "ends": 5336,
+    "part-rects": 2462,
+    "row-ends": 483
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 8956
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C3",
+   "status": "fail",
+   "findings": [
+    {
+     "code": "last-run-short",
+     "subject": "r000",
+     "detail": "last straight run 80.0 world (18.4 px) < 22u = 110.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "last-run-short",
+     "subject": "e020",
+     "detail": "last straight run 80.0 world (18.4 px) < 22u = 110.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "last-run-short",
+     "subject": "e018",
+     "detail": "last straight run 80.0 world (18.4 px) < 22u = 110.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "last-run-short",
+     "subject": "e007",
+     "detail": "last straight run 80.0 world (18.4 px) < 22u = 110.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "last-run-short",
+     "subject": "e023",
+     "detail": "last straight run 80.0 world (18.4 px) < 22u = 110.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "last-run-short",
+     "subject": "e061",
+     "detail": "last straight run 80.0 world (18.4 px) < 22u = 110.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    }
+   ],
+   "counts": {
+    "last-run-short": 1632
+   },
+   "stats": {
+    "arrows": 2496
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 7526
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C4",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "outlines": 2184,
+    "bands-seen": 5,
+    "hyst-steps": 122
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 13559
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C5",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "hashes": 2922
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 18291
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C6",
+   "status": "pending",
+   "why": "needs stage 30B, page is 30A",
+   "ms": 1534
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C7",
+   "status": "pending",
+   "why": "needs stage 30B, page is 30A",
+   "ms": 1168
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C8",
+   "status": "fail",
+   "findings": [
+    {
+     "code": "hop-count",
+     "subject": "r000 x e023 at (1120,728)",
+     "detail": "3 hop circles within 1 world (need exactly 1)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "hop-count",
+     "subject": "r000 x e031 at (1120,796)",
+     "detail": "2 hop circles within 1 world (need exactly 1)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "no-hop",
+     "subject": "e020 x e036 at (4001,844)",
+     "detail": "0 hop circles within 1 world (need exactly 1)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "hop-count",
+     "subject": "e023 x e033 at (1120,728)",
+     "detail": "3 hop circles within 1 world (need exactly 1)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "hop-count",
+     "subject": "e023 x r002 at (1120,728)",
+     "detail": "3 hop circles within 1 world (need exactly 1)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "hop-count",
+     "subject": "e023 x e085 at (1120,728)",
+     "detail": "3 hop circles within 1 world (need exactly 1)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "no-hop",
+     "subject": "e023 x e088 at (587,650)",
+     "detail": "0 hop circles within 1 world (need exactly 1)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "no-hop",
+     "subject": "e022 x e086 at (3738,1313)",
+     "detail": "0 hop circles within 1 world (need exactly 1)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "no-hop",
+     "subject": "e013 x e033 at (3460,921)",
+     "detail": "0 hop circles within 1 world (need exactly 1)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "no-hop",
+     "subject": "e059 x e055 at (1970,1955)",
+     "detail": "0 hop circles within 1 world (need exactly 1)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "no-hop",
+     "subject": "e059 x e064 at (2820,2235)",
+     "detail": "0 hop circles within 1 world (need exactly 1)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "hop-count",
+     "subject": "e031 x e033 at (1120,796)",
+     "detail": "2 hop circles within 1 world (need exactly 1)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "hop-owner",
+     "subject": "e088 x e085 at (1050,650)",
+     "detail": "hop belongs to e027",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "hop-owner",
+     "subject": "e088 x e085 at (1050,650)",
+     "detail": "hop belongs to e027",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.26,
+      "band": "names"
+     }
+    },
+    {
+     "code": "hop-owner",
+     "subject": "e088 x e085 at (1050,650)",
+     "detail": "hop belongs to e027",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.33,
+      "band": "names"
+     }
+    },
+    {
+     "code": "hop-owner",
+     "subject": "e088 x e085 at (1050,650)",
+     "detail": "hop belongs to e027",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.42,
+      "band": "names"
+     }
+    },
+    {
+     "code": "hop-owner",
+     "subject": "e088 x e073 at (1285,800)",
+     "detail": "hop belongs to e034",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "hop-owner",
+     "subject": "e088 x e073 at (1285,800)",
+     "detail": "hop belongs to e034",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 1,
+      "band": "flow"
+     }
+    }
+   ],
+   "counts": {
+    "hop-count": 190,
+    "no-hop": 480,
+    "hop-owner": 28
+   },
+   "stats": {
+    "crossings": 5508
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 8236
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C9",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "paths": 5872,
+    "samples": 5255284
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 115214
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C10",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "hovers": 6
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 10370
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C11",
+   "status": "fail",
+   "findings": [
+    {
+     "code": "dim-too-bright",
+     "subject": "edge e061",
+     "detail": "dim opacity 0.95 > 0.3",
+     "at": {
+      "scale": 0.6,
+      "band": "map",
+      "phase": "click product/lending/workflow/borrow"
+     }
+    },
+    {
+     "code": "dim-too-bright",
+     "subject": "edge e062",
+     "detail": "dim opacity 0.95 > 0.3",
+     "at": {
+      "scale": 0.6,
+      "band": "map",
+      "phase": "click product/lending/workflow/borrow"
+     }
+    },
+    {
+     "code": "dim-too-bright",
+     "subject": "edge e064",
+     "detail": "dim opacity 0.95 > 0.3",
+     "at": {
+      "scale": 0.6,
+      "band": "map",
+      "phase": "click product/lending/workflow/borrow"
+     }
+    },
+    {
+     "code": "dim-too-bright",
+     "subject": "edge e061",
+     "detail": "dim opacity 0.95 > 0.3",
+     "at": {
+      "scale": 0.6,
+      "band": "map",
+      "phase": "click product/lending/capability/lend-tools"
+     }
+    },
+    {
+     "code": "dim-too-bright",
+     "subject": "edge e062",
+     "detail": "dim opacity 0.95 > 0.3",
+     "at": {
+      "scale": 0.6,
+      "band": "map",
+      "phase": "click product/lending/capability/lend-tools"
+     }
+    },
+    {
+     "code": "dim-too-bright",
+     "subject": "edge e064",
+     "detail": "dim opacity 0.95 > 0.3",
+     "at": {
+      "scale": 0.6,
+      "band": "map",
+      "phase": "click product/lending/capability/lend-tools"
+     }
+    }
+   ],
+   "counts": {
+    "dim-too-bright": 9
+   },
+   "stats": {
+    "clicks": 3
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 5858
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C12",
+   "status": "pending",
+   "why": "needs stage 30D, page is 30A",
+   "ms": 1972
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C13",
+   "status": "pending",
+   "why": "needs stage 30C, page is 30A",
+   "ms": 1280
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C14",
+   "status": "pending",
+   "why": "needs stage 30D, page is 30A",
+   "ms": 1254
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C15",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "wheel-ticks": 20,
+    "pans": 1
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 3327
+  }
+ ],
+ "exit": 1,
+ "finished": "2026-11-27T21:08:30.708Z"
+}
