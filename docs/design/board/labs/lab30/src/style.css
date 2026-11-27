@@ -14,5 +14,5 @@
 .edge.on .edge-body{stroke-width:3.4px;opacity:1}.edge.sel .edge-body{stroke-width:4px;opacity:1}
 .label .chip{fill:#f4f5f7;stroke-width:1px;stroke-opacity:.8}.label .chip-text{font-weight:600;font-family:system-ui,sans-serif;pointer-events:none}.label.on .chip{stroke-width:2px}.label{pointer-events:none}
 .card.on .outline{stroke-width:3.2px}.card.sel .outline{stroke-width:4.5px}
-.dim{opacity:.25}.edge,.label,.card{transition:opacity .12s}
+.dim,.edge.dim,.edge.call.dim,g.dim{opacity:.25}
 #stage.pan{cursor:grabbing}

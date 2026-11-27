@@ -1,0 +1,559 @@
+{
+ "harness": "lab30 qa v1",
+ "page": "lab30a-standalone.html",
+ "args": {
+  "data": "tool",
+  "viewport": "1440x1000",
+  "checks": "C1,C2,C3,C4,C5,C10,C11,C15",
+  "no-defects": true
+ },
+ "started": "2026-11-27T20:58:09.596Z",
+ "runs": [
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C1",
+   "status": "fail",
+   "findings": [
+    {
+     "code": "off-border",
+     "subject": "e035",
+     "detail": "from start 6.40 px from the drawn E border of product/lending/workflow/borrow / step/ask/timeout",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "e034",
+     "detail": "from start 62.40 px from the drawn W border of product/lending/workflow/borrow / step/ask/timeout",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-gap",
+     "subject": "e034",
+     "detail": "outer end and inner start 246.67 px apart",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-off-border",
+     "subject": "e034",
+     "detail": "join 181.34 px from the W border of product/lending/workflow/borrow",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "e026",
+     "detail": "from start 56.00 px from the drawn W border of product/lending/workflow/borrow / step/ask",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-gap",
+     "subject": "e026",
+     "detail": "outer end and inner start 249.95 px apart",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-off-border",
+     "subject": "e026",
+     "detail": "join 181.34 px from the W border of product/lending/workflow/borrow",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "e061",
+     "detail": "from start 56.00 px from the drawn W border of product/lending/workflow/remind / step/call",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-gap",
+     "subject": "e061",
+     "detail": "outer end and inner start 614.26 px apart",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-off-border",
+     "subject": "e061",
+     "detail": "join 669.34 px from the W border of product/lending/workflow/remind",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "r000",
+     "detail": "from start 280.00 px from the drawn E border of product/lending/workflow/borrow / step/record/case/otherwise",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-gap",
+     "subject": "r000",
+     "detail": "outer end and inner start 826.79 px apart",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-off-border",
+     "subject": "r000",
+     "detail": "join 413.34 px from the E border of product/lending/workflow/borrow",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "e062",
+     "detail": "from start 56.00 px from the drawn W border of product/lending/workflow/remind / step/call/case/otherwise",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-gap",
+     "subject": "e062",
+     "detail": "outer end and inner start 986.24 px apart",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-gap",
+     "subject": "e054",
+     "detail": "outer end and inner start 944.86 px apart",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-off-border",
+     "subject": "e054",
+     "detail": "join 861.34 px from the W border of product/lending/workflow/notify",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "join-off-border",
+     "subject": "e031",
+     "detail": "join 1373.34 px from the W border of product/lending/workflow/borrow",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    }
+   ],
+   "counts": {
+    "off-border": 300,
+    "join-gap": 260,
+    "join-off-border": 220
+   },
+   "stats": {
+    "edges": 2496,
+    "ends": 4992,
+    "outlines": 2184,
+    "joins": 400
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 8091
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C2",
+   "status": "fail",
+   "findings": [
+    {
+     "code": "tip-outside-row",
+     "subject": "r000",
+     "detail": "from y=776.0 outside the drawn row span 714.0..739.3 (step/record/case/otherwise)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "tip-outside-row",
+     "subject": "e062",
+     "detail": "from y=2045.0 outside the drawn row span 1963.0..1988.3 (step/call/case/otherwise)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "tip-outside-row",
+     "subject": "e054",
+     "detail": "from y=1979.0 outside the drawn row span 1917.7..1943.0 (step/send/case/ok)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "tip-outside-row",
+     "subject": "e036",
+     "detail": "from y=668.0 outside the drawn row span 684.7..710.0 (step/record/case/full)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "tip-outside-row",
+     "subject": "e055",
+     "detail": "from y=1955.0 outside the drawn row span 1917.7..1943.0 (step/send/case/ok)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "tip-outside-row",
+     "subject": "e027",
+     "detail": "from y=748.0 outside the drawn row span 714.0..739.3 (step/ask/choice/borrow)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    }
+   ],
+   "counts": {
+    "tip-outside-row": 106
+   },
+   "stats": {
+    "ends": 5352,
+    "part-rects": 2462,
+    "row-ends": 483
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 8330
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C3",
+   "status": "fail",
+   "findings": [
+    {
+     "code": "last-run-short",
+     "subject": "r000",
+     "detail": "last straight run 80.0 world (18.4 px) < 22u = 110.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "last-run-short",
+     "subject": "e020",
+     "detail": "last straight run 80.0 world (18.4 px) < 22u = 110.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "last-run-short",
+     "subject": "e018",
+     "detail": "last straight run 80.0 world (18.4 px) < 22u = 110.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "last-run-short",
+     "subject": "e007",
+     "detail": "last straight run 80.0 world (18.4 px) < 22u = 110.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "last-run-short",
+     "subject": "e023",
+     "detail": "last straight run 80.0 world (18.4 px) < 22u = 110.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "last-run-short",
+     "subject": "e061",
+     "detail": "last straight run 80.0 world (18.4 px) < 22u = 110.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "shaft-vs-base",
+     "subject": "e034",
+     "detail": "shaft end 185.36 px from the head base centre",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "shaft-vs-base",
+     "subject": "e026",
+     "detail": "shaft end 205.18 px from the head base centre",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "shaft-vs-base",
+     "subject": "e061",
+     "detail": "shaft end 670.18 px from the head base centre",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "shaft-vs-base",
+     "subject": "r000",
+     "detail": "shaft end 582.66 px from the head base centre",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "shaft-vs-base",
+     "subject": "e054",
+     "detail": "shaft end 901.59 px from the head base centre",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "shaft-vs-base",
+     "subject": "e031",
+     "detail": "shaft end 1374.44 px from the head base centre",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    }
+   ],
+   "counts": {
+    "last-run-short": 1552,
+    "shaft-vs-base": 220
+   },
+   "stats": {
+    "arrows": 2496
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 7857
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C4",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "outlines": 2184,
+    "bands-seen": 5,
+    "hyst-steps": 122
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 12877
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C5",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "hashes": 2922
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 24583
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C10",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "hovers": 6
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 6626
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C11",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "clicks": 3
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 5882
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C15",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "wheel-ticks": 20,
+    "pans": 1
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 3962
+  }
+ ],
+ "exit": 1,
+ "finished": "2026-11-27T20:59:27.807Z"
+}
