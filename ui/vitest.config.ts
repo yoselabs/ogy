@@ -6,7 +6,7 @@ export default mergeConfig(viteConfig, {
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
-    // The floor sits just under the measured coverage (89.6 lines, 75.2 branches, 85.3 functions, 88.1 statements)
+    // The floor sits just under the measured coverage (94.2 lines, 84.3 branches, 90.7 functions, 92.9 statements)
     // and only rises. The shell, store and entry are exercised in the browser check, not here.
     coverage: {
       provider: "v8",
@@ -24,7 +24,7 @@ export default mergeConfig(viteConfig, {
         "src/router/elkWorker.ts",
         "src/text/canvasMeasure.ts",
       ],
-      thresholds: { lines: 89, branches: 74, functions: 85, statements: 88 },
+      thresholds: { lines: 93, branches: 83, functions: 90, statements: 92 },
     },
   },
 });

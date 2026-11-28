@@ -81,6 +81,9 @@ function fromElk(input: RouterInput, laid: ElkNode): RouterOutput {
   for (const [id, shift] of moved) {
     if (Math.abs(shift.dx - dx) > 0.5) throw new Error(`router: ELK moved box ${id} sideways by ${shift.dx - dx}`);
   }
+  // ELK puts the top of what it laid out at its own origin: the shift every box shares (the median) is not a slide
+  const dys = [...moved.values()].map((shift) => shift.dy).sort((a, b) => a - b);
+  const dy = dys[Math.floor(dys.length / 2)] ?? 0;
   const port = new Map(input.boxes.flatMap((box) => box.ports.map((p) => [p.id, p] as const)));
   const routes = input.edges.map((edge) => {
     const section = laid.edges?.find((item) => item.id === edge.id)?.sections?.[0];
@@ -88,7 +91,7 @@ function fromElk(input: RouterInput, laid: ElkNode): RouterOutput {
     const to = port.get(edge.to);
     if (!section || !from || !to) throw new Error(`router: ELK gave no route for ${edge.id}`);
     const raw: Pt[] = [section.startPoint, ...(section.bendPoints ?? []), section.endPoint].map(
-      (p): Pt => [p.x - dx, p.y],
+      (p): Pt => [p.x - dx, p.y - dy],
     );
     return { id: edge.id, pts: pin(simplify(raw), [from.x, from.y], [to.x, to.y]) };
   });

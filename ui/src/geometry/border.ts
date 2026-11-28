@@ -75,9 +75,72 @@ export interface BorderEnd {
   readonly inner: readonly [number, number] | null;
   /** The part the band's table shows for this end (a row, a slot or the card). */
   readonly part: string;
+  /** Bends of the inner piece between the part's port and the join (card-local, from the port): empty when it runs straight. */
+  readonly via: readonly (readonly [number, number])[];
+  /** The stretch of the border side the part's own extent allows its join and port to take (inside the part, 4 from its edges). */
+  readonly span: readonly [number, number];
 }
 
 const snap = (n: number): number => Math.round(n / 2) * 2;
+
+/** Does a straight run at height `y` from the slot to the card's border meet no other slot? */
+function runFree(band: CardGeom, part: string, slot: PartGeom, side: Side, y: number): boolean {
+  const area = {
+    x0: side === "E" ? slot.x + slot.w : 0,
+    x1: side === "E" ? band.w : slot.x,
+    y0: y - CORRIDOR,
+    y1: y + CORRIDOR,
+  };
+  return !Object.entries(band.parts).some(([id, p]) => p.kind === "slot" && id !== slotOf(part) && hits(area, p));
+}
+
+const KEEP = 8;
+const JOG_MIN = 24;
+
+/**
+ * A part whose straight run to the border meets another slot (the slots of other columns stand at other heights in this
+ * band): the inner piece leaves into the gap that follows its slot, runs along it to the nearest height where the way to
+ * the border is free, and goes on. The join sits at that height; the part's port stays on its row.
+ */
+function detour(
+  band: CardGeom,
+  part: string,
+  slot: PartGeom,
+  side: Side,
+  y: number,
+): { level: number; via: readonly (readonly [number, number])[] } | null {
+  const others = Object.entries(band.parts).filter(([id, p]) => p.kind === "slot" && id !== slotOf(part));
+  const east = side === "E";
+  const edge = east ? slot.x + slot.w : slot.x;
+  const beyond = others
+    .map(([, p]) => (east ? p.x : p.x + p.w))
+    .filter((x) => (east ? x >= edge - 0.5 : x <= edge + 0.5));
+  if (beyond.length === 0) return null;
+  const wall = east ? Math.min(...beyond) : Math.max(...beyond);
+  if (Math.abs(wall - edge) < 2 * JOG_MIN) return null;
+  const gx = snap((edge + wall) / 2);
+  const clear = (x0: number, x1: number, y0: number, y1: number) =>
+    !others.some(([, p]) => hits({ x0, x1, y0, y1 }, p));
+  for (let d = JOG_MIN; d <= band.h; d += 4) {
+    for (const level of [snap(y - d), snap(y + d)]) {
+      if (level < KEEP || level > band.h - KEEP) continue;
+      const [lo, hi] = [Math.min(y, level), Math.max(y, level)];
+      const way = east ? [gx, band.w] : [0, gx];
+      if (
+        clear(gx - CORRIDOR, gx + CORRIDOR, lo, hi) &&
+        clear(way[0] as number, way[1] as number, level - KEEP, level + KEEP)
+      )
+        return {
+          level,
+          via: [
+            [gx, y],
+            [gx, level],
+          ],
+        };
+    }
+  }
+  return null;
+}
 
 /** The row's centre, or the nearest height inside the row (4 from its edges) whose straight run to the border meets no other slot. */
 function clearRun(band: CardGeom, part: string, ref: PartGeom, slot: PartGeom, side: Side): number {
@@ -104,12 +167,13 @@ export function borderEnd(band: CardGeom, detail: CardGeom, truePart: string, si
   const shown = part !== "card" ? band.parts[part] : undefined;
   const ref = shown ?? detail.parts[truePart] ?? detail.parts[slotOf(truePart)];
   const slot = shown ? band.parts[slotOf(part)] : detail.parts[slotOf(truePart)];
-  if (!ref || !slot) return { side, join: [detail.w, snap(detail.h / 2)], inner: null, part };
+  if (!ref || !slot) return { side, join: [detail.w, snap(detail.h / 2)], inner: null, part, via: [], span: [0, 0] };
   const vertical = side === "N" || side === "S";
   const along = vertical ? snap(ref.x + ref.w / 2) : clearRun(band, part, ref, slot, side);
   const edge = side === "E" ? band.w : side === "W" ? 0 : side === "S" ? band.h : 0;
   const join: [number, number] = vertical ? [along, edge] : [edge, along];
-  if (!shown) return { side, join, inner: null, part };
+  const span = vertical ? ([ref.x + 4, ref.x + ref.w - 4] as const) : ([ref.y + 4, ref.y + ref.h - 4] as const);
+  if (!shown) return { side, join, inner: null, part, via: [], span };
   const inner: [number, number] =
     side === "E"
       ? [slot.x + slot.w, along]
@@ -118,5 +182,41 @@ export function borderEnd(band: CardGeom, detail: CardGeom, truePart: string, si
         : side === "S"
           ? [along, slot.y + slot.h]
           : [along, slot.y];
-  return { side, join, inner, part };
+  const jog = !vertical && !runFree(band, part, slot, side, along) ? detour(band, part, slot, side, along) : null;
+  if (jog) return { side, join: [edge, jog.level], inner, part, via: jog.via, span };
+  return { side, join, inner, part, via: [], span };
+}
+
+/**
+ * Ends on one side of one card whose straight runs would stand less than `pitch` apart: a vertical route that turns into
+ * one of them would cross the next a few units from its corner, where no hop fits. Such ends take one height that lies in
+ * every one of their parts, so their runs overlap instead of standing side by side. Returns the ends by identity.
+ */
+export function alignJoins(ends: readonly BorderEnd[], pitch: number): Map<BorderEnd, BorderEnd> {
+  const out = new Map<BorderEnd, BorderEnd>();
+  const straight = ends
+    .filter((e) => (e.side === "E" || e.side === "W") && e.inner && e.via.length === 0)
+    .sort((a, b) => a.join[1] - b.join[1]);
+  let group: BorderEnd[] = [];
+  let [lo, hi] = [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY];
+  const flush = (): void => {
+    if (group.length > 1) {
+      const mean = group.reduce((sum, e) => sum + e.join[1], 0) / group.length;
+      const level = snap(Math.min(hi, Math.max(lo, mean)));
+      for (const e of group) {
+        out.set(e, { ...e, join: [e.join[0], level], inner: e.inner ? [e.inner[0], level] : null });
+      }
+    }
+    group = [];
+    [lo, hi] = [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY];
+  };
+  for (const e of straight) {
+    const last = group[group.length - 1];
+    const [nlo, nhi] = [Math.max(lo, e.span[0]), Math.min(hi, e.span[1])];
+    if (last && (e.join[1] - last.join[1] >= pitch || nlo > nhi)) flush();
+    group.push(e);
+    [lo, hi] = [Math.max(lo, e.span[0]), Math.min(hi, e.span[1])];
+  }
+  flush();
+  return out;
 }

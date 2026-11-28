@@ -236,6 +236,8 @@ describe("the whole area, assembled once", async () => {
     }
     for (const band of BANDS) expect(board.models[band.name].edges.length).toBeGreaterThan(0);
     expect(board.stats.fallbacks).toBe(0);
+    // no route fell back to a straight guess, and no crossing of two edges is left without a hop (in any band)
+    expect(board.stats.failed).toEqual([]);
     expect(c.route).toBe(5);
   });
 
