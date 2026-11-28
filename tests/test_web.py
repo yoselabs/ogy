@@ -21,7 +21,7 @@ from ogy.web.token import resolve_token
 
 LIBRARY = Path(__file__).parent / "fixtures/tool-library"
 HEADERS = {"X-Ogy-Token": "test-secret"}
-VENDORED = ("vendor/elk.bundled.js", "vendor/lit-html.js")
+VENDORED = ("vendor/elk.bundled.js", "vendor/lit-html.js", "app/assets/vendor-libs.js", "app/assets/vendor-elk-worker.js")
 STATIC = Path(__file__).resolve().parents[1] / "src/ogy/web/static"
 BOARD_ROUTES = ("/", "/board.css", *("/" + path.relative_to(STATIC).as_posix() for path in STATIC.rglob("*.js")))
 
@@ -113,7 +113,7 @@ def test_board_assets_resolve_locally_and_keep_colours_in_the_stylesheet(tmp_pat
     assert page_problems(STATIC) == []
     assert colour_problems(STATIC, "board.css", vendored=VENDORED) == []
     authored = tmp_path / "static"
-    shutil.copytree(STATIC, authored, ignore=shutil.ignore_patterns("vendor"))
+    shutil.copytree(STATIC, authored, ignore=shutil.ignore_patterns("vendor", "vendor-*.js"))
     assert budget_problems(authored, 100 * 1024) == []
 
 

@@ -27,3 +27,22 @@ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
 .tone-risk { color: var(--fail); }
 .tone-rule { color: var(--agent); }
 .kind-name, .kind-count { color: var(--fg); }
+
+/* The flow view (a workflow as a card): every colour is a board token; no inline style anywhere. */
+#stage { position: fixed; inset: 0; background: var(--bg); }
+#stage-svg { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.bg { fill: var(--bg); }
+.card .outline { fill: var(--card); stroke: var(--workflow); stroke-width: 1.5; }
+.part-rect { fill: var(--card); stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.part-head { fill: none; stroke: none; }
+.part-slot { fill: var(--workflow-tint); }
+.part-row { fill: var(--chip); stroke: var(--line); }
+.txt { fill: var(--fg); font-family: var(--font); }
+.txt-title { font-weight: 600; }
+.txt-says, .txt-chip { fill: var(--mute); }
+.edge-hit { fill: none; stroke: none; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+.edge-body { fill: none; stroke: var(--line-strong); stroke-width: 1.5; pointer-events: none; }
+.edge-head { fill: var(--line-strong); stroke: none; pointer-events: none; }
+.edge-hop, .port { fill: none; stroke: none; pointer-events: none; }
+.edge.on .edge-body { stroke: var(--focus); stroke-width: 2.5; }
+.edge.on .edge-head { fill: var(--focus); }

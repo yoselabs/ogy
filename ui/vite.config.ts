@@ -19,6 +19,9 @@ const boardCss = {
 export default defineConfig({
   plugins: [boardCss],
   base: "./",
+  // Third-party code is split from ours into stable-named assets/vendor-*.js files, which the Python checks treat as vendored
+  // (no colour or size rules for code we do not author; the d3 colour parser alone carries rgb( literals).
+  worker: { rollupOptions: { output: { entryFileNames: "assets/vendor-elk-worker.js" } } },
   build: {
     outDir: "../src/ogy/web/static/app",
     emptyOutDir: true,
@@ -26,5 +29,11 @@ export default defineConfig({
     modulePreload: { polyfill: false },
     cssCodeSplit: false,
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        chunkFileNames: "[name].js",
+        codeSplitting: { groups: [{ name: "assets/vendor-libs", test: /node_modules/ }] },
+      },
+    },
   },
 });

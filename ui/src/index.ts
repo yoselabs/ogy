@@ -1,10 +1,8 @@
-import { effect } from "@preact/signals-core";
-import { render } from "lit-html";
 import "./app.css";
 import { inspectionLoader, standingLoader, watchVersions } from "./data/client";
 import { createLive } from "./data/live";
 import { registry } from "./registry/resolve";
-import { shell } from "./shell/view";
+import { startHost } from "./shell/host";
 import { createStore } from "./store/store";
 
 const host = document.getElementById("app");
@@ -18,8 +16,6 @@ const live = createLive({
   onError: store.fail,
 });
 
-effect(() => {
-  render(shell(store.summary.value, store.error.value), host);
-});
+startHost(host, store, registry);
 watchVersions((version) => void live.notify(version));
 void live.refresh();

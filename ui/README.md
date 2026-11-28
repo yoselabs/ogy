@@ -9,7 +9,20 @@ style, no import map, no CDN; vendored libraries are bundled.
   `version` frames, `createLive` (reload inspection first, then standing). `derive.ts` checks entries against the document's own ontology.
 - `src/graph`: `toGraph`, the one place relations resolve into nodes, edges and in/out indexes. Pure, no DOM.
 - `src/registry`: kinds, fields (roles), icons, tones, hats and views as data; `resolve.ts` gives defaults and the "no view hint" mark.
-- `src/store`: signals. `src/projections`: pure queries. `src/shell`: the minimal page. `src/index.ts`: the entry.
+- `src/store`: signals. `src/projections`: pure queries (`workflow.ts`: a workflow's slots, rows and `then` links). `src/shell`: the page,
+  the hash router (`#/flow/<address>`, routes declared as URLPattern pathnames in the registry) and the view host. `src/index.ts`: the entry.
+- The flow view (first rendering slice, Flow band only, bead ogy-uvd.14; contract: `docs/design/board/labs/lab30/CONTRACT.md`).
+  `model` (shared shapes), `bands` (band table, hysteresis) and `text/wrap` (balanced wrap, ported from lab30 with its tests) are leaves;
+  `geometry` builds the per-band table as data once (`flowTable.ts`: sizes, parts, text wrapped once; `ports.ts`: which part and side each
+  link end attaches to, slot k at pitch 24, and the router's input); `router` is the `Router` interface (boxes with ports in, orthogonal
+  polylines with hops out) with an ELK implementation that runs in a Web Worker (`elkWorker.ts`, `workerRouter.ts`); `paint` is lit-html SVG
+  that only reads the table and the routes (no style attribute); `camera` is d3-zoom as one transform on `#vp`; `views/flow.ts` composes them
+  and `views/boardApi.ts` exposes `window.__board`. dependency-cruiser enforces it: paint never imports the router, geometry never imports
+  paint, the router sees only `model`. Only the Flow band has content, so the camera is clamped to 0.75 to 1.35.
+- Prove it with the independent harness: `just ui-build`, then
+  `QA_TMP=/var/tmp CHROME=<chromium> node docs/design/board/qa/lab30-adapter.mjs -- --checks C1,C2,C3,C5,C8,C9,C10 --expect-hooks`
+  (the adapter serves the committed build and the tool-library documents and points `labs/lab30/qa/run.mjs` at them; `?defect=reroute-on-wheel`
+  and `?defect=hover-redraw` are the two behavioural defect hooks built so far). `lab30-adapter.mjs --serve` only prints the URL, for a look.
 
 Commands (from the repo root; pnpm and node are pinned in `mise.toml`, no global install): `just ui-install`, `ui-build`,
 `ui-test` (vitest, node, with the coverage floor in `vitest.config.ts`; it only rises), `ui-typecheck` (tsc strict), `ui-lint` (biome),
