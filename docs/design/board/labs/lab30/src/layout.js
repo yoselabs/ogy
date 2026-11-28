@@ -51,7 +51,8 @@ function layoutWorld(){COUNT.layout++;
  for(const b of blocks){b.x=Math.round(b.x);b.y=Math.round(b.y)}}
 // ---- the Layout table (world): one per layout id; never depends on zoom, hover or selection ----
 function buildLayouts(){layoutWorld();const L={rect:Object.fromEntries(blocks.map(b=>[b.id,{x:b.x,y:b.y,w:b.w,h:b.h}])),areas:AREAS.map(a=>({...a})),areaTxt:{}};
- for(const band of BAND_IDS){const u=BAND[band].u,px=11*u,pad=8*u;L.areaTxt[band]=L.areas.map(a=>{const ls=wrapText(a.title,a.w-2*pad,px,700),w=Math.max(...ls.map(l=>tw(l,px,700)));
-  return{id:a.id,lines:ls,x:a.x+pad,y:a.y+pad+px,px,lh:px*1.25,src:a.title,rect:{x:a.x+pad,y:a.y+pad,w,h:ls.length*px*1.25}}})}
- LAYOUTS.product=L;return L}
+ areaText(L);
+ LT.product=L;return L}
+function areaText(L){for(const band of BAND_IDS){const u=BAND[band].u,px=11*u,pad=8*u;L.areaTxt[band]=L.areas.map(a=>{const ls=wrapText(a.title,a.w-2*pad,px,700),w=Math.max(...ls.map(l=>tw(l,px,700)));
+  return{id:a.id,lines:ls,x:a.x+pad,y:a.y+pad+px,px,lh:px*1.25,src:a.title,rect:{x:a.x+pad,y:a.y+pad,w,h:ls.length*px*1.25}}})}}
 const areaTitleRects=(L,band)=>L.areaTxt[band].map(t=>t.rect);

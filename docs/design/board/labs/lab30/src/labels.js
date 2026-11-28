@@ -1,7 +1,7 @@
 // ===== labels: placed ONCE per (layout, band), on a straight stretch of the route, clear of cards, titles, other labels and other routes =====
 const hitR=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
 const segRect=(s,pad)=>({x:Math.min(s.a[0],s.b[0])-pad,y:Math.min(s.a[1],s.b[1])-pad,w:Math.abs(s.a[0]-s.b[0])+2*pad,h:Math.abs(s.a[1]-s.b[1])+2*pad});
-function placeLabels(lid,band,routes){COUNT.label++;if(band==='names')return;const L=LAYOUTS[lid],u=BAND[band].u,S=SZ(u),ids=Object.keys(routes).filter(i=>!routes[i].failed);
+function placeLabels(lid,band,routes){COUNT.label++;if(band==='names')return;const L=LT[lid],u=BAND[band].u,S=SZ(u),ids=Object.keys(routes).filter(i=>!routes[i].failed);
  const solid=[...blocks.map(b=>L.rect[b.id]),...areaTitleRects(L,band)],placed=[];
  const allSegs=ids.flatMap(id=>routes[id].pieces.flatMap(pc=>segs(pc.pts).map(s=>({id,s}))));
  const order=[...ids].sort((a,b)=>lenOf(routes[a].pieces.flatMap(p=>p.pts))-lenOf(routes[b].pieces.flatMap(p=>p.pts)));

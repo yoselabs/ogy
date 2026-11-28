@@ -12,7 +12,7 @@ let _readyRes;const READY=new Promise(r=>_readyRes=r);
 window.__board={version:1,stage:STAGE==='A'?'30A':'30'+STAGE,ready:READY,
  setScale,setCamera,getCamera,band:()=>VIEW.band,bands:BANDS.map(({id,lo,hi,L,u,px})=>({id,lo,hi,L,u,px})),settled,
  nodes:()=>[...LAYOUTS.product.areas.map(a=>({id:a.id,kind:'area',parent:null,rect:{x:a.x,y:a.y,w:a.w,h:a.h}})),...blocks.map(b=>({id:b.id,kind:b.n.kind,parent:b.n.area,rect:{...LAYOUTS.product.rect[b.id]}}))],
- routes:()=>ROUTES.product[VIEW.band],geom:band=>({...GEOM[band||VIEW.band],...areaGeom()}),
+ routes:()=>ROUTES[VIEW.layout][VIEW.band],geom:band=>({...GEOM[band||VIEW.band],...areaGeom()}),
  scene(name){if(PENDING[name])return{pending:PENDING[name]};const f=SCENES[name];if(!f)return{error:'unknown scene '+name};
   clearAll();VIEW.hat='all';VIEW.lens=null;setCamera(f(),true);return state()},
  hat(h){if(h!==undefined){VIEW.hat=h;if(DEFECT.clearSelectionOnHat)clearAll()}return VIEW.hat},

@@ -34,7 +34,7 @@ function placeJoins(atts,PITCH){const groups={};
   for(let pass=0;pass<3;pass++){let last=-1e9;for(const it of items){if(it.fixed){it.v=it.d;last=it.d;continue}it.v=Math.max(it.v,lo,last+PITCH);last=it.v}
    let nxt=1e9;for(let i=items.length-1;i>=0;i--){const it=items[i];if(it.fixed){nxt=it.d;continue}it.v=Math.min(it.v,hi,nxt-PITCH);nxt=it.v}}
   for(const it of items){if(it.fixed)continue;const v=snapEven(it.v);for(const a of it.l){a.pt=h?[a.pt[0],v]:[v,a.pt[1]];const inn=a.innerRef;if(it.face&&v>=it.lo-1&&v<=it.hi+1)inn.pt=h?[inn.pt[0],v]:[v,inn.pt[1]]}}}}
-function computeRoutes(lid,band){COUNT.route++;const L=LAYOUTS[lid],u=BAND[band].u,S=SZ(u),hasParts=band==='flow'||band==='detail';
+function computeRoutes(lid,band){COUNT.route++;const L=LT[lid],u=BAND[band].u,S=SZ(u),hasParts=band==='flow'||band==='detail';
  if(band==='areas')return areaRoutes(L,u);
  const cards=blocks.map(b=>({id:b.id,...L.rect[b.id]})),items=[];
  for(const e of SCENE.edges){if(e.mode==='inner'&&!hasParts)continue;

@@ -1,4 +1,4 @@
-// node build.mjs --stage=A|B : builds lab30a-standalone.html from src/ (data inline, no server). One src/ tree for all stages (CONTRACT section 8).
+// node build.mjs --stage=A|B|C|D : builds lab30a-standalone.html from src/ (data inline, no server). One src/ tree for all stages (CONTRACT section 8).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +13,13 @@ let html = `${head}<style>${read("style.base.css")}${read("style.29d.css")}${rea
 if (stage !== "A" && stage !== "B") { // 30C quick look: own files, spliced in before boot
   const at = html.indexOf("const BOOT_MS"), pre = html.slice(0, at), ql = read("quicklook.js");
   html = pre.replace(/<\/style>/, read("style-ql.css") + "</style>") + ql + "\n" + html.slice(at);
+}
+if (stage === "D") { // 30D hats and lenses: PerspectiveSpec data inlined (export stripped), joined layout, lenses, hat switch; spliced after quick look, before boot
+  const persp = fs.readFileSync(path.join(here, "perspectives", "perspectives.js"), "utf8").replace(/^export default .*$/m, "").replace(/^export /gm, "");
+  const dataEnd = html.indexOf("// ===== perspective stage");
+  html = html.slice(0, dataEnd) + `const PERSP=(()=>{\n${persp}\nreturn{FIELDS,KINDS,SPECS,HATS}})();\n` + html.slice(dataEnd);
+  const at = html.indexOf("const BOOT_MS");
+  html = html.slice(0, at).replace(/<\/style>/, read("style-hats.css") + "</style>") + ["joined.js", "hats.js", "lenses.js"].map(read).join("\n") + "\n" + html.slice(at);
 }
 const out = `lab30${stage.toLowerCase()}-standalone.html`;
 fs.writeFileSync(path.join(here, out), html);

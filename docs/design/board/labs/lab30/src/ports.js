@@ -1,5 +1,6 @@
 // ===== ports: resolve an edge end by the fallback chain row -> step slot -> card on the BAND's table, pick sides, assign slots (CONTRACT section 4) =====
-const LAYOUTS={};// LAYOUTS.product = {rect:{node:{x,y,w,h}}, areas:[...]}
+const LT={};// LT.product, LT.joined = {rect:{node:{x,y,w,h}}, areas:[...]}: the layout tables, one per layout id
+const LAYOUTS={get product(){return LT[VIEW.layout]||LT.product}};// the layout on screen (30D: readers that know one layout keep working)
 const OPP={E:'W',W:'E',N:'S',S:'N'},DIRV={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]};
 const slotOffset=(k,pp=PITCH)=>k===0?0:(k%2?1:-1)*Math.ceil(k/2)*pp;
 const slotParts=(part)=>{const m=/^(step|end)\/[^/]+/.exec(part);return m?m[0]:null};
