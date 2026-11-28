@@ -84,7 +84,6 @@ export const versionEventSchema = v.object({ version: v.string() });
 
 export type Inspection = v.InferOutput<typeof inspectionSchema>;
 export type Standing = v.InferOutput<typeof standingSchema>;
-export type KindSpec = v.InferOutput<typeof kindSpec>;
 export type EntryRecord = Inspection["entries"][number];
 export type PartRecord = Inspection["parts"][number];
 export type Relation = Inspection["relations"][number];

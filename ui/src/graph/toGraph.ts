@@ -10,7 +10,7 @@ import {
 // The one place the inspection document becomes nodes and links. Every relation resolves here, once; a view asks the
 // graph and never matches an address or a locator itself. Pure: no DOM, no fetch.
 
-export interface GraphNode {
+interface GraphNode {
   /** The address for an entry; `owner#field[index]` for a part, which has no address of its own. */
   readonly id: string;
   readonly kind: string;
@@ -25,7 +25,7 @@ export interface GraphNode {
   readonly fields: unknown;
 }
 
-export interface GraphEdge {
+interface GraphEdge {
   readonly from: string;
   /** null when the document could not resolve the target; `problem` says why. */
   readonly to: string | null;
@@ -45,11 +45,11 @@ export interface Graph {
   dangling(): readonly GraphEdge[];
 }
 
-export function partId(owner: string, field: string, index: number): string {
+function partId(owner: string, field: string, index: number): string {
   return `${owner}#${field}[${index}]`;
 }
 
-export function areaKey(layer: string, area: string): string {
+function areaKey(layer: string, area: string): string {
   return layer === "" ? area : `${layer}/${area}`;
 }
 

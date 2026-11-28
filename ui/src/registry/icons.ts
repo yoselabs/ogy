@@ -1,5 +1,5 @@
 // Glyph names to SVG path data on a 24 by 24 grid. A kind names its glyph in kinds.ts; an unknown glyph draws "dot".
-export const ICONS: Readonly<Record<string, string>> = {
+const ICONS: Readonly<Record<string, string>> = {
   dot: "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z",
   diamond: "M12 3l9 9l-9 9l-9-9z",
   target: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zm0 5a4 4 0 1 1 0 8a4 4 0 1 1 0-8z",

@@ -67,7 +67,7 @@ kb:
 
 # The gate's one extension point (see .blueprint/base.just).
 [private]
-check-extra: arch shfmt shell-test kb board-css-check board-js ui-typecheck ui-lint ui-test ui-build-check
+check-extra: arch shfmt shell-test kb board-css-check board-js ui-typecheck ui-lint ui-test ui-knip ui-arch ui-typos ui-build-check
 
 # Standalone Tailwind; the built stylesheet ships in the Python package.
 board-css:
@@ -124,10 +124,28 @@ ui-build-check: ui-ready
     pnpm --dir ui exec vite build --outDir "$built" --emptyOutDir --logLevel error
     diff -r "$built" src/ogy/web/static/app >/dev/null || { echo "ui-build-check: stale build -- run just ui-build" >&2; exit 1; }
 
-# Unit tests (vitest, node environment).
+# Unit tests (vitest, node environment) with the coverage floor in ui/vite.config.ts (a floor only rises).
 [group('gate')]
 ui-test: ui-ready
-    pnpm --dir ui exec vitest run
+    pnpm --dir ui exec vitest run --coverage
+
+# Unused and missing dependencies, unused exports (knip, ui/knip.json).
+[group('gate')]
+ui-knip: ui-ready
+    pnpm --dir ui exec knip
+
+# Layer edges, no cycles, no orphans (dependency-cruiser, ui/.dependency-cruiser.cjs).
+[group('gate')]
+ui-arch: ui-ready
+    pnpm --dir ui exec depcruise src --config .dependency-cruiser.cjs
+
+# Typos in ui/ (typos, pinned in mise.toml; ui/typos.toml holds the domain terms).
+[group('gate')]
+ui-typos:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    command -v typos >/dev/null || { echo "ui-typos: typos is not installed -- run mise install" >&2; exit 2; }
+    cd ui && typos
 
 # Type check (tsc --noEmit, strict).
 [group('gate')]

@@ -28,5 +28,3 @@ export function createStore(registry: Registry) {
     },
   };
 }
-
-export type Store = ReturnType<typeof createStore>;

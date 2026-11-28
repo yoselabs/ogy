@@ -43,7 +43,7 @@ ws.onmessage = message => {
   const data = JSON.parse(message.data);
   if (data.id && pending.has(data.id)) { pending.get(data.id)(data.result || data); pending.delete(data.id); }
   else if (data.method === 'Runtime.exceptionThrown') problems.push(data.params.exceptionDetails.text);
-  else if (data.method === 'Log.entryAdded' && data.params.entry.level === 'error') problems.push(data.params.entry.text);
+  else if (data.method === 'Log.entryAdded' && data.params.entry.level === 'error') problems.push(`${data.params.entry.text} ${data.params.entry.url || ''}`.trim());
 };
 const send = (method, params = {}) => new Promise(resolve => { pending.set(++seq, resolve); ws.send(JSON.stringify({ id: seq, method, params })); });
 const evaluate = async expression => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.value;

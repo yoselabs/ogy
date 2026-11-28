@@ -80,6 +80,7 @@ def routes(target: Target, cache: InspectionCache | None = None, *extra: Route) 
         Route("/api/entry/{address:path}", entry),
         Route("/", index),
         Route("/board.css", asset),
+        Route("/icon.svg", asset),
         Route("/app/", app_index),
         Mount("/app/assets", app=StaticFiles(directory=static / "app/assets")),
         Mount("/js", app=StaticFiles(directory=static / "js")),

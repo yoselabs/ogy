@@ -1,10 +1,10 @@
 // The registry is viewer-owned data. It holds only presentation: icon, tone, family, rank, role, hat mode.
 // Meaning (what a kind is, what a field links to) stays in the ontology the server exports.
 
-export type Family = "note" | "frame" | "table" | "decision" | "row" | "chip";
+type Family = "note" | "frame" | "table" | "decision" | "row" | "chip";
 export type Tone = "neutral" | "intent" | "behaviour" | "data" | "decision" | "risk" | "rule";
 export type HatMode = "card" | "quicklook" | "hidden";
-export type FieldRole = "flow.start" | "flow.next" | "call" | "covers" | "realizes" | "effect.target" | "reference";
+type FieldRole = "flow.start" | "flow.next" | "call" | "covers" | "realizes" | "effect.target" | "reference";
 
 export interface KindView {
   readonly icon: string;

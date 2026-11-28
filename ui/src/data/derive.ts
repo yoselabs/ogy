@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import type { EntryRecord, Inspection } from "./schema";
+import type { Inspection } from "./schema";
 import { isAbsent } from "./schema";
 
 // The authored fields of an entry, checked against the shape the ontology of the same document declares for its kind.
@@ -47,5 +47,3 @@ export function fieldIssues(document: Inspection): string[] {
   }
   return issues;
 }
-
-export type { EntryRecord };

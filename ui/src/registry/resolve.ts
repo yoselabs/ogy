@@ -4,7 +4,7 @@ import { KINDS } from "./kinds";
 import type { FieldView, Hat, HatMode, KindView, ResolvedField, ResolvedKind, ViewSpec } from "./types";
 
 /** The slice of an ontology kind the defaults read: parts make a frame, the rest a note. */
-export interface KindDescriptor {
+interface KindDescriptor {
   readonly parts?: readonly string[];
 }
 

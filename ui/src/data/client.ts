@@ -21,7 +21,7 @@ export class DataError extends Error {
 }
 
 /** One conditional-GET loader per route: an unchanged ETag (304) returns the document already parsed. */
-export function loader<S extends v.GenericSchema>(path: string, schema: S, fetcher: Fetcher = (p, i) => fetch(p, i)) {
+function loader<S extends v.GenericSchema>(path: string, schema: S, fetcher: Fetcher = (p, i) => fetch(p, i)) {
   let document: v.InferOutput<S> | null = null;
   let etag: string | null = null;
   return async (): Promise<v.InferOutput<S>> => {

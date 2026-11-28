@@ -59,7 +59,7 @@ class BoardBoundary:
             await self._exchange(request)(scope, receive, secured)
             return
         header = bool(credentials) and secrets.compare_digest(credentials[0].encode(), self.token)
-        board = scope["path"] in {"/", "/board.css", "/app"} or scope["path"].startswith(BOARD_PREFIXES)
+        board = scope["path"] in {"/", "/board.css", "/icon.svg", "/app"} or scope["path"].startswith(BOARD_PREFIXES)
         cookie = request.cookies.get("ogy_session", "")
         session = board and cookie.isascii() and secrets.compare_digest(cookie, self.session)
         if not header and session and request.method not in {"GET", "HEAD", "OPTIONS"}:
