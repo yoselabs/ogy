@@ -287,3 +287,11 @@ Can you fix links and wipe old front-end? Mm, When I wanna have new front-end, w
 ## 2026-11-28, wipe the security part
 
 > "Wipe the whole security part from our knowledge base information and from the code. I mean, like this, like tokens-based authentication. Anyway, OGY is planned to be used locally only, and when we will be adopting a security strategy, we will basically create like a shelf package which will handle it all."
+
+## 2026-11-28: harden the front-end stack; React 19, Tailwind v4, shadcn/ui
+
+Before adding more features, "I want to kind of harden our setup, ensuring that we use pnpm, ensuring that we use proper stack for the front end, proper libraries, slicing our architecture vertically and where it's necessary horizontally, having proper strategy for the code base, for architecture and stuff. And we add proper libraries. I don't know, Tailwind CSS, or whatever. ... I opened UI and I don't like it. But I don't think that we are that much far off ... by definition of what there is."
+
+"My concern is that if we use React or something else, we won't be able to leverage a lot of libraries, which might do things better. ... we don't want to run two servers. We don't want to run a separate process for the front end. I mean, I wouldn't mind if we have like a build stage ... when we distribute OGY, we should be able to run it with one process and see UI, right? So it should be static renderable. And second is how fast checks, static analysis, and compilation runs really. And then finally, how much we are able to reuse, because I don't want to reinvent the wheel over and over time. ... Tailwind feels like stays for sure."
+
+"Yeah, let's do proper React. If we'll need to optimize stuff, we will do optimization later. But let's do mainstream. React 19, Tailwind v4, shadcn/ui. Proper organization of data contracts. ... do this Sonnet spike, but I wouldn't say that it is really a spike. To me, it's an attempt to rewrite things and then eventually succeeding with that. So please don't care about what we have there. Full throttle to the future, to success. My only question about signals. What should we replace it with? Use context, use state, zustand, jotai."
