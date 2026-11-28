@@ -4,7 +4,17 @@
 
 This review is read-only. It changed no code, wrote nothing to the KB and created no beads. This file is the only file written. Every architecture choice below is a **proposal** for the owner; section 8 lists them so they can be recorded as decisions. Untested by the evals ledger: this is a design review, not an eval.
 
-**Scope read.** The shipped board: `src/ogy/web/static/js/**` (all 70 modules), `src/ogy/web/{api,boundary,cache,serve,spotlight,standing}.py`, `assets/board/*.css`, `src/ogy/web/static/view-contract.json`, `tests/test_web*.py`, `justfile`. The candidate rendering core: `docs/design/board/labs/lab30/` (`src/*`, `build.mjs`, `CONTRACT.md`, `README.md`, `perspectives/`, `qa/`, `data/extract.py`). The design record: `docs/board-data.md`, `docs/design/board/{view-architecture,design-views,critique,action-plan}.md`, `docs/research/2026-11-28-board-rendering-strategy.md`, `docs/research/2026-11-23-board-audiences-and-research.md`, `docs/thoughts/owner-inputs.md`. The KB decisions `product-map`, `view-contract`, `view-hint-fields`, `map-modes`.
+**Scope, and how deeply each part was read.** I list it so the depth of each claim is clear.
+- **Read in full**, shipped: `main.js`, `state.js`, `api.js`, `shell/{router,live,theme,header,rail}.js`, `model/*`, `ui/*`, `views/map*`, `views/flow*` (all of `flow/`), `views/area/{data,parts}.js`, `views/lifecycle/diagram.js`, `views/search.js` and `views/search/index.js`, `graph/*`, `spotlight/{connection,highlight}.js`, `sketch/model.js`, `views/not-found.js`.
+- **Read in part or grepped**, shipped: `views/{area,lifecycle,decision,waiting,owed}.js`, `decision/*`, `spotlight/{controller,agent-tab,memory}.js`, `sketch/view.js`.
+- Server: `api.py`, `cache.py`, `serve.py` and `standing.py` in full; `boundary.py` (CSP), `spotlight.py` and `answers.py` by their routes.
+- Also read: `assets/board/*.css` (grepped), `view-contract.json` (structure), `tests/test_web.py` and `tests/test_web_shell.py`, `justfile`.
+- **Lab30, read in full**: `core.js`, `bands.js`, `gen.js`, `model.js`, `kinds.js`, `geom.js`, `layout.js`, `scene.js`, `paint.js`, `camera.js`, `board-api.js`, `ui.js`, `boot.js`, `icons.js`, `build.mjs`, `CONTRACT.md`, `README.md`, the head of `perspectives/perspectives.js` and `perspectives/README.md`, and the head of `data/extract.py`.
+- **Lab30, grepped**: `hats.js`, `quicklook.js`, `lenses.js`, `joined.js`, `cards.js`, `routes.js`, `channels.js`, `qa/`.
+- **Docs**: the strategy, `owner-inputs.md` (2026-11-24 to 2026-11-28) and `view-architecture.md` 1 and 2 in full. `design-views.md` 3, `critique.md` "Technical foundations", "Verdict" and "The alternative", and `action-plan.md` (a) and (b). `docs/board-data.md` by its headings only; the audiences note A1 only.
+- **The KB decisions** `product-map`, `view-contract`, `view-hint-fields` and `map-modes`.
+
+**Path shorthand.** `js/` means `src/ogy/web/static/js/`; `lab30/` means `docs/design/board/labs/lab30/`. All other paths are relative to the repository root.
 
 **What was measured.** I built this repo's inspection document (`ogy.inspect.inspect`: 1626 entries, 285 parts, 911 relations, 2.67 MB of JSON) and timed the shipped model layer in Node on it and on 2x and 4x copies. I checked line numbers with `grep -n`. I did not drive a browser, run the lab30 harness or run a formatter on lab30. Formatted line counts for lab30 are estimates from statement counts, and the text marks them as estimates.
 
@@ -19,14 +29,14 @@ This review is read-only. It changed no code, wrote nothing to the KB and create
 ## 1. Verdict
 
 1. **There is no framework yet. There are two applications.** The shipped board (pages, ELK, DOM text, "levels change content, not size") and lab30 (a free canvas, a hand-written A* router, SVG text that scales inside a band) share no module, no data shape, no icon set, no colours and no tests. The KB's newest answer to `product/inspection/decision/product-map` is **pages** (2026-11-22). The labs since then build a **canvas**, and the owner engages with them. Nothing records how the two coexist (bead `ogy-uvd.13` is open).
-2. **Adding a kind today means editing about 20 places in two code bases, and forgetting one fails silently.** The `pain` kind (commit `69057ee`, 2026-11-26) touched one UI file, `icons.js`, because a test forced it. Lab30 drops all 14 pains and 9 principles of the real KB without a word. On the shipped board, a mention of any kind without a page (about 240 entries of this KB: rules, terms, goals, capabilities, actors, pains, ...) leads to "Not found".
+2. **Adding a kind today means editing about 20 places in two code bases, and forgetting one fails silently.** The `pain` kind (commit `69057ee`, 2026-11-26) touched one UI file, `icons.js`, because a test forced it. Lab30 has never been built on the current KB; its committed data holds 0 pains. Its extractor run today yields 14 pains and 9 principles, and lab30's `addNote` would give none of them a card, without a word. On the shipped board, a mention of any kind without a page (about 240 entries of this KB: rules, terms, goals, capabilities, actors, pains, ...) leads to "Not found".
 3. **The shipped board has a live-data bug.** It loads the inspection document once. After any write through the CLI or MCP it keeps the old entries and hides every standing mark until the page is reloaded.
 4. **Lab30's extension mechanism is monkey patching in one global scope.** Later stages reassign earlier functions (`select`, `applyFocus`, `computeRoutes`, `applyCamera`), redefine `SCENE.edges` as a getter on global view state, probe with `typeof X === 'function'`, and are spliced into the build at string markers. Each new hat, lens or view makes this worse. Lab30 also cannot run under the board's own CSP. It does not scale either: by its own README the router needs minutes for 288 to 365 cards, and this KB has 1626 entries.
 5. **No JavaScript test runs in the gate.** `just board-js` only formats. The checks that exist (CDP scripts, the lab30 harness, `perspectives/c14.test.mjs`, `wrap/wrap.test.mjs`) live under `docs/` and never run in `just check` or `just test`.
 
 **What is worth keeping.** Shipped: plain data projections per view (`views/*/data.js`), the ETag client, one `mention()`, URL as view state, the icon-coverage test, the inspection v2 export with kind descriptors. Lab30: the pipeline idea (model, perspective, geometry table, layout, routes, paint, interaction), discrete bands with hysteresis, ports and two-piece routes, the `data-*` DOM contract, checks that measure the drawn page against the tables with injected defects, `wrap/wrap.js` (pure and tested), and `PerspectiveSpec` as data. The target architecture in section 4 keeps all of these. It rewrites how they are wired together.
 
-**Findings**: 47. Severity: **blocks-growth** 16, **costly** 27, **cosmetic** 4.
+**Findings**: 49. Severity: **blocks-growth** 17, **costly** 28, **cosmetic** 4.
 
 ## 2. The two code bases side by side
 
@@ -69,7 +79,7 @@ Each finding gives its severity, its evidence, the concrete change that triggers
 - Size: S to M.
 
 **B2. No adapter boundary shared by both renderers; lab data is a stale side channel.** *blocks-growth*
-- Evidence: shipped `js/model/adapt.js` produces one node shape. Lab30 consumes another (`{nodes, edges, areas}` plus `XN`, `XE`, `X`), made by a Python adapter (`lab30/data/extract.py`) and inlined as code (`lab30/src/data.js`, `extras.js`). `lab30/data/ogy.json` (last changed 2026-11-27) holds 1170 entries and 0 pains; the KB holds 1626 entries and 14 pains today.
+- Evidence: shipped `js/model/adapt.js` produces one node shape. Lab30 consumes another (`{nodes, edges, areas}` plus `XN`, `XE`, `X`), made by a Python adapter (`lab30/data/extract.py`) and inlined as code (`lab30/src/data.js`, `extras.js`). `lab30/data/ogy.json` (last changed 2026-11-27) holds 1170 entries and 0 pains. Running `extract.py docs/kb` today (into the scratchpad) yields 1626 entries, 14 of them pains. The extractor does not filter pains; the committed data is simply stale, and nothing regenerates it.
 - Trigger: any ontology change, or a second data source (history replay, a second KB, a draft overlay).
 - Fix: one JavaScript adapter from inspection v2 plus standing to the graph. A standalone file inlines the same JSON documents the server serves and calls the same adapter. Retire `extract.py`, and have the synthetic generator emit inspection v2.
 - Size: M.
@@ -105,7 +115,7 @@ Each finding gives its severity, its evidence, the concrete change that triggers
 - Size: S.
 
 **B8. Server reads cost O(files) per poll and O(entries) per lookup.** *costly*
-- Evidence: `src/ogy/web/cache.py:82` stats every KB file under the lock on every `/api/version` call (each tab, every 10 s). `src/ogy/web/api.py:50` finds an entry by a linear scan. The 2.67 MB inspection document is sent uncompressed.
+- Evidence: `src/ogy/web/cache.py:82` stats every KB file under the lock on every `/api/version` call (each tab, every 10 s). `src/ogy/web/api.py:50` finds an entry by a linear scan. The 2.67 MB inspection document is sent uncompressed: no gzip appears in `src/ogy/web` or in the shelf service package.
 - Trigger: a KB of 5,000 or more files, several tabs, or an agent polling.
 - Fix: a cheaper change key (directory mtimes or the Git index), an address index, gzip.
 - Size: S to M.
@@ -132,7 +142,7 @@ Each finding gives its severity, its evidence, the concrete change that triggers
 - Size: M.
 
 **C3. A new kind is dropped without a word.** *blocks-growth*
-- Evidence: `lab30/src/model.js:94` (`addNote`) returns when `NOTE_FILL` has no entry for the kind, so `pain`, `principle` and `term` never get a card. An unlisted kind falls back to `'hidden'` in the hats (`lab30/src/hats.js:9`). `perspectives.js` `KINDS` lacks `pain`, `principle`, `answer` and `effect`. This already happened: `pain` landed in `69057ee` and no lab file changed.
+- Evidence: `lab30/src/model.js:94` (`addNote`) returns when `NOTE_FILL` has no entry for the kind. On today's KB (14 pains, 9 principles merged in by `model.js:3`) neither `pain` nor `principle` would get a card. `principle` even has a colour and an icon (`core.js:11`, `:13`) but no fill, so it is half supported. An unlisted kind falls back to `'hidden'` in the hats (`lab30/src/hats.js:9`). `perspectives.js` `KINDS` lacks `pain`, `principle`, `answer` and `effect`. `pain` landed in `69057ee` and no lab file changed; the loss has not shown yet only because the lab's data was never regenerated (B2).
 - Trigger: the next kind.
 - Fix: an unknown kind gets the generic card from its descriptor and a visible "no view hint" mark. The gate test checks the registry against `inspection.ontology.kinds`, not against a hand-written list. The perspectives check (C14) runs on the ontology export, not on the links the data happens to hold.
 - Size: S on top of R6.
@@ -150,8 +160,8 @@ Each finding gives its severity, its evidence, the concrete change that triggers
 - Size: M.
 
 **C6. The viewer re-derives checker rules in its own words.** *costly*
-- Evidence: `lab30/src/kinds.js` computes its own gaps ("a goal no capability realizes" in `goalCard`; "a row that tells a program actor has a handler that uses a dependency realizing it" in `actorCard`). These are copies of `requires` rules declared in kind files (for example `src/ogy/ontologies/software/kinds/pain.yml` `requires`).
-- Trigger: change a `requires` rule. The board then shows a gap the checker no longer reports, or misses a new one.
+- Evidence: `lab30/src/kinds.js` computes its own gaps ("a goal no capability realizes" in `goalCard`; "a row that tells a program actor has a handler that uses a dependency realizing it" in `actorCard`). The first is a word-for-word copy of the rule at `src/ogy/ontologies/software/kinds/goal.yml:11`. The copy has already drifted: `goal.yml:14` adds a second rule ("a goal cites its reason with because", from the pain work), and lab30 does not show that gap.
+- Trigger: change a `requires` rule. The board then shows a gap the checker no longer reports, or misses a new one, as it already misses the `goal.yml:14` gap.
 - Fix: gaps come only from ogy (`standing.work`, check findings). The viewer never evaluates a rule.
 - Size: S to M.
 
@@ -243,6 +253,26 @@ Each finding gives its severity, its evidence, the concrete change that triggers
 - Fix: the core emits events (`selection`, `band`, `hat`, `lens`, `camera`); plugins subscribe and return class maps or overlay layers. The paint code has no hat branch.
 - Size: L (inside R14 and R17).
 
+**E7. The DOM is used as state.** *costly*
+- Evidence, lab30:
+  - Focus and hover find related cards by scanning the edge elements' datasets in the DOM (`lab30/src/ui.js:3-4`, `:11`: `vp.querySelectorAll('.edges.live .edge')` and `e.dataset.fromNode`), not the scene.
+  - Hats ask the DOM which band a card is showing (`hasLive`, `lab30/src/hats.js:91`).
+- Evidence, shipped:
+  - The spotlight finds its targets by searching whatever the current view drew for `data-address`, `data-option` or `data-entry-id` (`js/spotlight/highlight.js:8-11`), marks them with `data-spot`/`data-dim`, and works out "present" from that.
+  - Its timing is kept in `document.body.dataset` (`js/spotlight/controller.js:45`, `:103-104`).
+  - Selection is applied by walking `[data-node]` (`js/views/flow.js:50`).
+  - `j`/`k` find the list through `document.querySelectorAll("[data-waiting-list]")` (`js/views/waiting.js:182`).
+  - The map's render cache checks whether tiles exist in the DOM (`js/views/map.js:112`).
+- Trigger:
+  - A new view that names addresses differently: the spotlight cannot find its targets there, and nothing says so.
+  - The canvas, whose cards are SVG groups.
+  - Two views on one page (the quick look beside a canvas).
+- Fix:
+  - Views declare which addresses they show (`view.present(): Set<address>` and `view.reveal(address)`); the spotlight talks to that interface.
+  - Focus is computed from the scene, then applied as classes.
+  - Keep the `data-*` attributes as an output contract for checks, never as input to logic.
+- Size: M (inside R9 and R14).
+
 ### F. Rendering technique
 
 **F1. Lab30 paints by string concatenation and cannot run under the board's CSP.** *blocks-growth*
@@ -262,6 +292,26 @@ Each finding gives its severity, its evidence, the concrete change that triggers
 - Trigger: add a status mark (for example "built"), or change the corner word.
 - Fix: one identity token with an HTML and an SVG serializer (R12).
 - Size: S.
+
+### G. Mechanisms built twice, once per code base
+
+**G1. The same semantics are written twice, and the copies differ.** *blocks-growth*
+
+| Mechanism | Shipped | Lab30 | How they differ |
+|---|---|---|---|
+| Entry title | `identity()` (`js/model/descriptor.js:29-35`): `title`, then a choice/option label, then a term's word, then the humanized key, with CLI names kept lowercase | `title()` (`lab30/src/core.js:19`): `title`, then for rows and steps "Workflow · row", then `human(key)` | A step is "Ask" on a page and "Borrow · Ask" on the canvas; a term shows its key on the canvas |
+| Step order in a workflow | breadth-first from `start` along `then` (`js/views/area/data.js:17`) | rank by breadth-first walk (`lab30/src/model.js:60`) | separate code; unreached steps are handled differently (sorted by key, or rank 0) |
+| Lifecycle order | `lifecycleOf` (`js/views/area/data.js:38`) | `entityCard` `order` (`lab30/src/kinds.js:58`) | different start rule (states nothing enters, or the target of a transition with no `from`) |
+| Effects of a row | `effectsOf`, `touchedBy` (`js/views/flow/facts.js:22`, `:66`) | `fxBadges` (`lab30/src/model.js:23`) | the lab merges a transition into a create badge; the shipped code does not |
+| Edge roll-up | `rolledUp` (`js/views/flow/data.js:85`): same step, target and class | bundles per card pair (`lab30/src/model.js:105-110`) and route roll-ups (`lab30/src/routes.js:92`, `:110`) | three different grouping keys |
+| Arrowheads, corners | SVG markers, radius 6 (`js/graph/edges.js:12`, `:34`) | own triangles sized in `u` | the strategy found markers wrong at low zoom (item 8); the shipped flow page still uses them |
+| Text wrapping | the browser (CSS) | `wrap/wrap.js` | a page and the canvas break the same title differently |
+| Names in prose | authored text is shown as written (`js/ui/authored.js`) | `prose()` swaps hyphenated keys in authored text for names (`lab30/src/model.js:48-49`) | `view-architecture.md` 2 forbids guessing links by replacing words in prose |
+| Icons, colours, layout | H1, H2, D1 | H1, H2, D2 to D4 | see those findings |
+
+- Trigger: the same entry seen on a page and on the canvas reads differently. Every rule change has to be made twice.
+- Fix: these move into the projections layer (section 4) and are written once. Both view families import them, and node tests pin them down.
+- Size: M (inside R3, R12 and R16).
 
 ### H. Theme, tokens, icons
 
@@ -288,7 +338,7 @@ Each finding gives its severity, its evidence, the concrete change that triggers
 **I1. No JavaScript test runs in the gate.** *blocks-growth*
 - Evidence: `justfile:90-94` (`board-js` runs `biome format` only: no lint, no tests, no type check). `docs/design/board/qa/*.mjs` and `lab30/qa/` are not called by `just check` or `just test`. Bead `ogy-ful.31` ("stage 0: executable QA gate") is blocked. The pure modules (`adapt.js`, `views/*/data.js`, `views/search/index.js`, `lab30/wrap/wrap.js`, `lab30/perspectives/*.mjs`) already run in Node; I ran four of them.
 - Trigger: every refactor in section 7. Without this gate none of them is safe.
-- Fix: `node --test` over the pure layers in `just test`; biome lint with complexity rules in `just check`; a Chromium tier (CDP checks, C1 to C15 on fixture data) in `just check-extra` or nightly.
+- Fix: `node --test` over the pure layers in `just test`; biome lint in `just check`, plus a small checker for function length (biome has no lines-per-function rule); a Chromium tier (CDP checks, C1 to C15 on fixture data) in `just check-extra` or nightly.
 - Size: M (R1).
 
 **I2. Python tests parse JavaScript with a regular expression.** *costly*
@@ -324,7 +374,7 @@ Each finding gives its severity, its evidence, the concrete change that triggers
 **K2. Change detection serializes every node twice.** *costly*
 - Evidence: `js/state.js:11` (`JSON.stringify` of each node, old and new): 21 ms, 46 ms and 75 ms at 1x, 2x and 4x.
 - Trigger: frequent refresh.
-- Fix: compare the entry fingerprints the KB already has (`ogy show` prints one), or a hash the adapter computes.
+- Fix: compare a hash per entry. The adapter can compute it once, or the export can carry the fingerprint `ogy show` prints (inspection v2 has none per entry today).
 - Size: S.
 
 **K3. View projections scan the whole graph inside loops.** *costly*
@@ -560,7 +610,7 @@ Ordered. Each item names its dependencies. Sizes are rough. Items in the same ph
 - Why: I1, J1.
 - Success:
   - `node --test` runs the pure modules (adapter, projections, search index, `wrap.js`, perspectives C14) in `just test`;
-  - biome lint runs in `just check` with a function-length limit of 80 and a line-width limit;
+  - biome lint runs in `just check`, and a small checker enforces 80 lines per function and a line width;
   - one seeded failure fails each tier.
 - Dependencies: none. Size: M.
 
@@ -673,7 +723,7 @@ Ordered. Each item names its dependencies. Sizes are rough. Items in the same ph
 **R14. Port lab30 to ES modules with no change in behaviour.**
 - Why: E5, E6, J1.
 - Success:
-  - no global state, no `typeof` probes, no reassigned functions, no build splicing (lint rules `no-func-assign`, `no-global-assign`, plus a custom rule against `Object.defineProperty` outside the core);
+  - no global state, no `typeof` probes, no reassigned functions, no build splicing (biome `noFunctionAssign` and `noGlobalAssign`, plus a small checker that flags `Object.defineProperty` and `typeof X === "function"` probes outside the core);
   - stages communicate through events;
   - C1 to C15 are green on the tool library, against results recorded before the port;
   - 400 lines per file and 80 per function.
