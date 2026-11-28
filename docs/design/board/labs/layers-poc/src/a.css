@@ -1,0 +1,14 @@
+#stage{perspective:2600px;perspective-origin:50% 35%;background:radial-gradient(ellipse at 50% 60%,#fff,#e9ecf2)}
+#scene,#scene *{transform-style:preserve-3d}
+#scene{position:absolute;left:50%;top:52%;width:0;height:0}
+.plane{position:absolute;border:2px solid;border-radius:12px;backface-visibility:visible}
+.plane.product{background:#b4590a14;border-color:#b4590a99}.plane.software{background:#2f6f8f14;border-color:#2f6f8f99}
+.plane .pl{position:absolute;left:14px;top:10px;font-size:15px;font-weight:700;letter-spacing:.14em}
+.plane .card{transform-origin:50% 100%}
+.l3{position:absolute;left:0;top:0;height:3px;margin-top:-1.5px;transform-origin:0 50%;background:#7d8aa6;opacity:.55;pointer-events:none}
+.l3.in{background:repeating-linear-gradient(90deg,#9aa0b3 0 5px,transparent 5px 9px);opacity:.5;height:2px}
+/* 3D quirk (Chromium 156): box-shadow and overflow:hidden on a card standing in a preserve-3d plane make the plane behind it vanish, so cards use borders and outlines here */
+#scene .card{box-shadow:none!important;overflow:visible}
+#scene .card.hl{outline:3px solid var(--hl);outline-offset:1px}#scene .card.sel{outline:3px solid #1d1f27;outline-offset:1px}#scene .card.soft2{outline:2px solid #1c7ed688;outline-offset:1px}
+.l3.dim{opacity:.07}.l3.on{background:var(--hl);opacity:1;height:5px;margin-top:-2.5px}.l3.soft{background:var(--hl);opacity:.7;height:3px}
+#scene .card.dim{opacity:1;background:#f3f4f7;border-color:#e3e5ec}#scene .card.dim *{opacity:.2}

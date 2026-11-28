@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@source "../";
+
+/*
+ * The one theme file: every colour of the page is a CSS variable here, light and dark by `light-dark()`.
+ * The system setting decides, `data-theme="light|dark"` on <html> overrides it (the toggle in the header).
+ * The board's drawing (src/engine/board.css) reads the same variables; Tailwind names them in `@theme inline` below.
+ */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f5f6f8, #0d0e11);
+  --fg: light-dark(#17181c, #ececf0);
+  --mute: light-dark(#5b6070, #a2a7b4);
+  --card: light-dark(#ffffff, #16171c);
+  --line: light-dark(#e1e3e9, #2a2d35);
+  --line-strong: light-dark(#8890a3, #697085);
+  --chip: light-dark(#eef0f5, #23262e);
+  --hover: light-dark(#e8ebf2, #2b2f39);
+  --focus: light-dark(#2b5fd9, #86a8ff);
+  --focus-ink: light-dark(#ffffff, #0d0e11);
+  --ok: light-dark(#1b6b34, #7dd89a);
+  --ok-bg: light-dark(#e8f7ee, #17301f);
+  --ok-line: light-dark(#5bbb83, #3f8f5a);
+  --fail: light-dark(#b42318, #ff9a90);
+  --fail-bg: light-dark(#fdeceb, #3a2020);
+  --fail-line: light-dark(#e0736b, #b8584f);
+  --warn: light-dark(#8a4b00, #ffc266);
+  --warn-bg: light-dark(#fff4e0, #3a2c12);
+  --warn-line: light-dark(#e08a00, #b87a14);
+  --agent: light-dark(#5b3fc4, #c3b3ff);
+  --agent-bg: light-dark(#f1ecff, #2c2548);
+  --workflow: light-dark(#e8590c, #e07a2a);
+  --workflow-tint: light-dark(#fff4e0, #332a20);
+  --goal: light-dark(#fff08a, #5c511e);
+  --capability: light-dark(#ffd27a, #63431c);
+  --entity: light-dark(#eaf4fd, #223a50);
+  --entity-line: light-dark(#8ecbf5, #487ba4);
+  --shadow: light-dark(rgb(16 24 40 / 8%), rgb(0 0 0 / 50%));
+  --font: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font);
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-card: var(--card);
+  --color-card-foreground: var(--fg);
+  --color-muted: var(--chip);
+  --color-muted-foreground: var(--mute);
+  --color-accent: var(--hover);
+  --color-accent-foreground: var(--fg);
+  --color-border: var(--line);
+  --color-border-strong: var(--line-strong);
+  --color-ring: var(--focus);
+  --color-primary: var(--focus);
+  --color-primary-foreground: var(--focus-ink);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-bg);
+  --color-ok-line: var(--ok-line);
+  --color-fail: var(--fail);
+  --color-fail-soft: var(--fail-bg);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-bg);
+  --color-warn-line: var(--warn-line);
+  --color-tone-neutral: var(--mute);
+  --color-tone-intent: var(--focus);
+  --color-tone-behaviour: var(--ok);
+  --color-tone-data: var(--entity-line);
+  --color-tone-decision: var(--warn);
+  --color-tone-risk: var(--fail);
+  --color-tone-rule: var(--agent);
+  --shadow-card: 0 1px 2px var(--shadow), 0 1px 1px var(--shadow);
+  --shadow-panel: 0 8px 24px var(--shadow), 0 2px 6px var(--shadow);
+  --radius-card: 0.75rem;
+}
+
+@layer base {
+  html {
+    font-size: 14px;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+    font-feature-settings: "cv11", "ss03";
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}

@@ -1,0 +1,81 @@
+round r584cd6
+constitution   0 questions open · 0 answered by you | entries: 0 decided by AI · 0 from docs · 0 from code · 1 decided by you · 0 changed since agreed
+product/lending   1 questions open · 3 answered by you | entries: 5 decided by AI · 0 from docs · 14 from code · 14 decided by you · 5 changed since agreed
+product/shared   0 questions open · 0 answered by you | entries: 0 decided by AI · 0 from docs · 0 from code · 0 decided by you · 2 changed since agreed
+software/lending   0 questions open · 1 answered by you | entries: 0 decided by AI · 0 from docs · 9 from code · 1 decided by you · 0 changed since agreed
+
+Q1. question  product/lending/decision/reply-wait  (2 depend on it)
+   How long does the borrow page wait for the member?
+   Answer in words: Q1: <your words>
+   AI proposal because: Two days fit a weekend.
+
+Q2. delegated  product/lending/decision/fee-rounding
+   Is a late fee rounded up to whole days?
+   A. Rounded up  (in force, an agent's answer under your delegation)
+      then product/lending/rule/fees-round-up: A late fee counts every started day.
+   B. Whole days only
+      then product/lending/rule/fees-round-up does not exist
+
+1. changed  product/lending/entity/loan  (5 depend on it)
+   One tool lent to one member until it comes back.
+   since you agreed: attribute/renewals: no commit holds the version agreed to (6 read): read it whole
+   one yes agrees to 1:
+   - attribute/renewals: 
+   From code: code:src/library/loans.py#Loan
+
+2. yes  product/lending/actor/mail-relay  (2 depend on it)
+   The mail relay a reminder is handed to, whichever mailer runs it.
+   Decided by AI: nothing you said supports it
+
+3. yes  product/lending/entity/tool  (2 depend on it)
+   A tool the library owns.
+   one yes agrees to 2:
+   - attribute/out: The tool is out on a loan.
+   - attribute/parts: The parts that come with the tool.
+   From code: code:src/library/loans.py#Tool
+
+4. changed  product/lending/workflow/notify  (1 depend on it)
+   One member gets one message.
+   since you agreed: step/send: no commit holds the version agreed to (8 read): read it whole
+   one yes agrees to 1:
+   - step/send: The mailer takes the message.
+   From code: code:src/library/remind.py#notify
+
+5. changed  product/lending/workflow/borrow
+   A member borrows a tool.
+   since you agreed: step/record: no commit holds the version agreed to (8 read): read it whole
+   one yes agrees to 3:
+   - step/ask: The member asks for a tool.
+   - step/record: The library records the loan.
+   - step/standing: Only a member who owes no late fee may borrow.
+   From code: code:src/library/loans.py#lend
+
+6. changed  product/lending/workflow/close-loan
+   A returned tool closes its loan.
+   since you agreed: step/close: no commit holds the version agreed to (5 read): read it whole
+   one yes agrees to 1:
+   - step/close: The library closes the loan.
+   From code: code:src/library/loans.py#take_back
+
+7. changed  product/lending/workflow/remind
+   Members with late tools are reminded.
+   since you agreed: step/call: no commit holds the version agreed to (5 read): read it whole
+   one yes agrees to 1:
+   - step/call: The reminder is sent.
+   From code: code:src/library/remind.py#remind
+
+8. changed  product/shared/term/loan
+   loan: One tool lent to one member until it comes back.
+   not: rental
+   since you agreed: no commit holds the version agreed to (5 read): read it whole
+   Decided by AI: nothing you said supports it
+
+9. changed  product/shared/term/member
+   member: A person who borrows tools: the actor product/lending/actor/member.
+   since you agreed: no commit holds the version agreed to (5 read): read it whole
+   Decided by AI: nothing you said supports it
+
+A bare `yes` will: agree to 9 sentence(s) (1, 2, 3, 4, 5, 6, 7, 8, 9).
+Reply: yes | yes all | yes 1 Q2 | 2: <new sentence> | no 4 | Q1 b | Q1: <your words> | later  (ogy reply)
+yes agrees to the sentences and confirms every 'You said' reading; yes Q2 confirms one;
+yes all (or decide) takes every recommendation
