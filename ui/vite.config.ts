@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 
-// The build ships as package data in src/ogy/web/static/ and is served at / behind the board's CSP
-// (default-src 'self'): no inline script or style, no data: URLs, no import map, nothing from a CDN.
+// The build ships as package data in src/ogy/web/static/ and is served at / and
+// keeps to default-src 'self': no inline script or style, no data: URLs, no import map, nothing from a CDN.
 // The page links assets/board/tokens.css (one owner of every colour); vite bundles it into the one stylesheet.
 export default defineConfig({
   base: "./",

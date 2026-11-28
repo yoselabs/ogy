@@ -11,7 +11,7 @@ agreed:
 proof:
 - tests/test_web.py::test_serve_injects_the_worktree_target_and_port
 shows:
-- product/inspection/entity/inspection-projection
+- product/capture/entity/entry
 because:
 - product/inspection/decision/product-map
 - product/inspection/decision/view-command-contract

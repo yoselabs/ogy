@@ -226,14 +226,13 @@ command appears without an edit). Every tool describes itself (its description i
 {"mcpServers": {"ogy": {"command": "uvx", "args": ["--from", "git+https://github.com/yoselabs/ogy", "ogy", "mcp"]}}}
 ```
 
-`ogy serve` binds `127.0.0.1` and prints a browser URL. Opening it exchanges the URL token for an HttpOnly,
-SameSite=Strict cookie and redirects to `/` without the token. The board front end is a placeholder until S3.
-HTTP clients send `X-Ogy-Token`; the stable token is stored privately (0600) in the repository's Git directory under
-`ogy/server.token`. Shelf's `any-local-service` owns browser access, loopback serving and shutdown.
-`/healthz` needs no token and reports readiness, stage and version. The authenticated read endpoints are `/api/inspection` (the inspection
-library's JSON), `/api/entry/<address>` (one inspection entry), and `/api/version` (content and ontology identities).
-Every request reloads current files. `/mcp/` offers the same tools as `ogy mcp`, with `--repo` defaulting to the served
-repository. All routes validate Host and Origin. Ctrl-C stops the server and its MCP lifespan.
+`ogy serve` binds `127.0.0.1` only and prints `ogy board: http://127.0.0.1:<port>/`. It serves the board at `/` and the API
+at `/api/inspection` (the inspection library's JSON), `/api/entry/<address>` (one inspection entry), `/api/version` (content
+and ontology identities) and `/api/standing`, plus `/healthz`. Every request reloads current files. `/mcp/` offers the same
+tools as `ogy mcp`, with `--repo` defaulting to the served repository. Ctrl-C stops the server and its MCP lifespan.
+
+**Local only, no authentication.** The board has no token, cookie, Host or Origin check and sets no security headers; anything
+that can reach the loopback port can read and answer. A security strategy will come later, as a shelf package.
 
 ## The software ontology
 

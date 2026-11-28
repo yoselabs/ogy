@@ -261,6 +261,12 @@ All right. So I'm opening this like lab 29C standalone. There are a few problems
 
 ## 2026-11-28, answer on text scaling, and the order to organize and deliver
 
+> Alright, so what should we do with all of those problems? Do we need to trigger ontology designer once again with Fable? And ask Fable, get the root cause of those issues and figure out the solution, which is structurally, by definition, by the pattern, by ideology, would prevent all those issues.
+
+## 2026-11-28: on the order of audits and implementation
+
+> Are there any other problems for GUI? Maybe you know what? Maybe let's run audit. Or before we will do an audit of both ontology and software, maybe we could implement everything as much as possible. Let's do audit of ontology first. That should be enough. And then we'll implement ontology. And then we'll do audit of software and audit of ontology again.
+
 Yes, let the text scale inside a band
 
 But now, let's decide how to approach it and organize in beads as epic, properly sequenced and contextualized. then run sbusessions autonomously and deliver it all
@@ -277,3 +283,7 @@ maybe we need to abandon 30e layers and scale and build a final UI in OGY, fully
 ## 2026-11-28, wipe the old front end
 
 Can you fix links and wipe old front-end? Mm, When I wanna have new front-end, we don't have any old stuff.
+
+## 2026-11-28, wipe the security part
+
+> "Wipe the whole security part from our knowledge base information and from the code. I mean, like this, like tokens-based authentication. Anyway, OGY is planned to be used locally only, and when we will be adopting a security strategy, we will basically create like a shelf package which will handle it all."

@@ -1,4 +1,4 @@
-// Smoke check of the TypeScript front end (ui/) at /: loads the page through the one-use exchange URL in real Chromium,
+// Smoke check of the TypeScript front end (ui/) at /: loads the page at the plain URL in real Chromium,
 // reads the rendered counts and compares them with what /api/inspection and /api/standing say in the same session.
 // usage (from the repository root, after `just ui-build`): OUT=/var/tmp/app-check node docs/design/board/qa/app-check.mjs [repo]
 // CHROMIUM=<path> overrides the browser (default: the same nix Chromium as cdp.mjs). Exit 2 when no browser can start.
@@ -53,7 +53,7 @@ let failed = false;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`); failed ||= !ok; };
 try {
   await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
-  await send('Page.navigate', { url }); await sleep(1000); // the exchange URL sets the session cookie and redirects to /
+  await send('Page.navigate', { url }); await sleep(1000);
     let state = null;
   for (let i = 0; i < 50 && state !== 'ready'; i++) { await sleep(200); state = await evaluate("document.querySelector('main')?.dataset.state"); }
   check('page reaches the ready state', state === 'ready', state);

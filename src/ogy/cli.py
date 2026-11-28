@@ -97,8 +97,8 @@ def _reads(commands: Adder) -> None:
     board = _verb(
         commands,
         "serve",
-        "serve the board API and MCP on loopback",
-        "Requires a token except for /healthz. Reads current files per request.",
+        "serve the board API and MCP on 127.0.0.1",
+        "Local only, no authentication. Reads current files per request.",
     )
     vc.to_argparse(board, vc.flags_of(ServeOptions))
     between = _verb(commands, "diff", "the entries changed between two commits or the worktree")

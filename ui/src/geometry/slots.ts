@@ -9,7 +9,14 @@ import { addText, chipLine, type Env, emptyPiece, even, PAD, type Piece, transla
 const ROW_GAP = 5;
 const ROW_PAD = 5;
 
-const effectWord: Record<string, string> = { create: "+", write: "~", delete: "-", tell: ">", transition: ">" };
+const effectWord: Record<string, string> = {
+  create: "+",
+  write: "~",
+  delete: "-",
+  tell: ">",
+  transition: ">",
+  move: ">",
+};
 
 /** An effect badge inside a row: a white box with the verb mark and the entity, then the lines the effect sets. */
 function badge(env: Env, owner: string, index: number, effect: EffectSpec, width: number): Piece {

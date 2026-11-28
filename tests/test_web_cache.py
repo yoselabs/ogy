@@ -11,7 +11,6 @@ from ogy.web import cache
 from ogy.web.serve import application
 
 LIBRARY = Path(__file__).parent / "fixtures/tool-library"
-HEADERS = {"X-Ogy-Token": "test-secret"}
 
 
 def test_inspection_encodes_once_and_rechecks_all_input_files(repo, monkeypatch):
@@ -36,8 +35,8 @@ def test_inspection_encodes_once_and_rechecks_all_input_files(repo, monkeypatch)
         return dumps(value, *args, **kwargs)
 
     monkeypatch.setattr(cache.json, "dumps", encoded)
-    service = application(Target(repo, ontology="./ontology"), "test-secret")
-    with TestClient(service, base_url="http://127.0.0.1:8123", headers=HEADERS) as client:
+    service = application(Target(repo, ontology="./ontology"))
+    with TestClient(service, base_url="http://127.0.0.1:8123") as client:
         before = client.get("/api/inspection")
         assert before.status_code == 200
         assert client.get("/api/inspection").content == before.content
@@ -65,7 +64,7 @@ def test_all_read_routes_share_a_cached_document_and_conditional_responses(repo,
         return original(snapshot)
 
     monkeypatch.setattr(cache, "inspect", inspected)
-    with TestClient(application(Target(repo), "test-secret"), base_url="http://127.0.0.1:8123", headers=HEADERS) as client:
+    with TestClient(application(Target(repo)), base_url="http://127.0.0.1:8123") as client:
         document = client.get("/api/inspection").json()
         for route in ("/api/version", "/api/entry/" + document["entries"][0]["address"], "/api/inspection"):
             first = client.get(route)
@@ -80,7 +79,7 @@ def test_yaml_values_outside_json_produce_findings_and_explicit_markers(repo, va
     """Given unusual YAML, each endpoint remains JSON and inspection explains the value."""
     shutil.copytree(LIBRARY, repo, dirs_exist_ok=True)
     (repo / "docs/kb/product/lending/area.yml").write_text(f"says: Tool loans.\nextra: {value}\n")
-    with TestClient(application(Target(repo), "test-secret"), base_url="http://127.0.0.1:8123", headers=HEADERS) as client:
+    with TestClient(application(Target(repo)), base_url="http://127.0.0.1:8123") as client:
         document = client.get("/api/inspection")
         assert document.status_code == 200
         assert document.json()["findings"]
@@ -94,7 +93,7 @@ def test_invalid_utf8_is_a_finding_instead_of_authored_replacement_text(repo):
     """Given undecodable bytes, inspection reports bad-yaml and invents no replacement character."""
     shutil.copytree(LIBRARY, repo, dirs_exist_ok=True)
     (repo / "docs/kb/product/lending/area.yml").write_bytes(b"says: invalid \xff\n")
-    with TestClient(application(Target(repo), "test-secret"), base_url="http://127.0.0.1:8123", headers=HEADERS) as client:
+    with TestClient(application(Target(repo)), base_url="http://127.0.0.1:8123") as client:
         response = client.get("/api/inspection")
         assert response.status_code == 200
         assert any(item["problem"] == "bad-yaml" for item in response.json()["findings"])
@@ -105,7 +104,7 @@ def test_invalid_utf8_is_a_finding_instead_of_authored_replacement_text(repo):
 def test_tool_written_state_invalidates_the_version_even_without_entry_changes(repo, relative):
     """Given changed removed or built files, a client's old token and ETag are obsolete."""
     shutil.copytree(LIBRARY, repo, dirs_exist_ok=True)
-    with TestClient(application(Target(repo), "test-secret"), base_url="http://127.0.0.1:8123", headers=HEADERS) as client:
+    with TestClient(application(Target(repo)), base_url="http://127.0.0.1:8123") as client:
         before = client.get("/api/version")
         path = repo / "docs/kb" / relative
         path.parent.mkdir(parents=True, exist_ok=True)

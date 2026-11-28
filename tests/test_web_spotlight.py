@@ -16,11 +16,10 @@ from ogy import cli
 from ogy.mcp_server import build
 from ogy.target import Target
 from ogy.verdict import RefusalError
-from ogy.web.serve import application
+from ogy.web.serve import application, serving
 from ogy.web.spotlight import LOG_LIMIT, Spotlight
 
 LIBRARY = Path(__file__).parent / "fixtures/tool-library"
-HEADERS = {"X-Ogy-Token": "test-secret"}
 MEMBER = "product/lending/actor/member"
 TARGETS = [{"address": MEMBER, "says": "Who borrows."}, {"address": "product/lending/entity/loan", "says": "What is lent."}]
 
@@ -84,13 +83,13 @@ def test_an_mcp_call_reaches_an_open_page_within_250_ms_and_writes_nothing(tmp_p
     shutil.copytree(LIBRARY, tmp_path, dirs_exist_ok=True)
 
     async def session():
-        async with application(Target(tmp_path), "test-secret").serving() as url, httpx.AsyncClient(headers=HEADERS, timeout=10) as browser:
+        async with serving(application(Target(tmp_path))) as url, httpx.AsyncClient(timeout=10) as browser:
             before = (await browser.get(url + "/api/version")).json()["version"]
             async with browser.stream("GET", url + "/api/events") as stream:
                 assert stream.headers["content-type"].startswith("text/event-stream")
                 lines = stream.aiter_lines()
                 assert (await next_event(lines))["spotlight"] is None
-                async with Client(StreamableHttpTransport(url + "/mcp/", headers=HEADERS)) as client:
+                async with Client(StreamableHttpTransport(url + "/mcp/")) as client:
                     started = time.perf_counter()
                     await client.call_tool("spotlight", {"action": "show", "title": "Members", "targets": TARGETS, "session": "test"})
                     event = await asyncio.wait_for(next_event(lines), 5)
@@ -144,8 +143,8 @@ def test_a_write_by_another_process_is_pushed_as_a_version_event(repo):
 
     async def session():
         async with (
-            application(Target(repo), "test-secret").serving() as url,
-            httpx.AsyncClient(headers=HEADERS, timeout=10) as browser,
+            serving(application(Target(repo))) as url,
+            httpx.AsyncClient(timeout=10) as browser,
             browser.stream("GET", url + "/api/events") as stream,
         ):
             lines = stream.aiter_lines()

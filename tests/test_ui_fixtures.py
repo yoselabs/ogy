@@ -12,13 +12,12 @@ from ogy.web.serve import application
 
 LIBRARY = Path(__file__).parent / "fixtures/tool-library"
 FIXTURES = Path(__file__).resolve().parents[1] / "ui/tests/fixtures"
-HEADERS = {"X-Ogy-Token": "test-secret"}
 REGENERATE = "OGY_UI_FIXTURES"
 
 
 def _documents(repo: Path) -> dict[str, object]:
     shutil.copytree(LIBRARY, repo, dirs_exist_ok=True)
-    with TestClient(application(Target(repo), "test-secret"), base_url="http://127.0.0.1:8123", headers=HEADERS) as client:
+    with TestClient(application(Target(repo)), base_url="http://127.0.0.1:8123") as client:
         inspection = client.get("/api/inspection").json()
         standing = client.get("/api/standing").json()
     standing["repository"] = "tool-library"

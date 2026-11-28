@@ -1,4 +1,4 @@
-"""Hostile browser requests must not inherit the MCP client's authority."""
+"""The board and MCP over loopback: pins, the repository lock and the console. Local only, no authentication."""
 
 import asyncio
 import shutil
@@ -13,70 +13,12 @@ from starlette.testclient import TestClient
 from ogy import cli
 from ogy.mcp_server import build
 from ogy.target import Target
-from ogy.web import boundary, serve
+from ogy.web import serve
 from ogy.web.serve import application
 from ogy.writes import locked
 
 LIBRARY = Path(__file__).parent / "fixtures/tool-library"
 BASE = "http://127.0.0.1:8123"
-HEADERS = {"X-Ogy-Token": "test-secret"}
-
-
-def test_browser_session_is_separate_single_use_and_board_only():
-    """Given a browser code, exchanging it once grants board access but no MCP authority."""
-    service = application(Target(LIBRARY), "test-secret")
-    with TestClient(service, base_url=BASE) as client:
-        assert client.get("/?t=test-secret", follow_redirects=False).status_code == 401
-        response = client.get("/?t=" + service.exchange_code, follow_redirects=False)
-        assert response.status_code == 303
-        session = client.cookies["ogy_session"]
-        assert session not in {"test-secret", service.exchange_code}
-        assert client.get("/api/version").status_code == 200
-        assert client.post("/mcp/", json={}).status_code == 401
-        assert client.get("/?t=" + service.exchange_code, follow_redirects=False).status_code == 401
-    with TestClient(application(Target(LIBRARY), "test-secret"), base_url=BASE) as other:
-        other.cookies.set("ogy_session", session)
-        assert other.get("/api/version").status_code == 401
-
-
-@pytest.mark.parametrize(
-    "headers,expected",
-    [
-        ({}, 403),
-        ({"Origin": BASE}, 415),
-        ({"Origin": BASE, "Content-Type": "application/json"}, 404),
-        ({"Sec-Fetch-Site": "same-origin", "Content-Type": "application/json"}, 404),
-    ],
-)
-def test_cookie_unsafe_methods_require_browser_provenance_and_json(headers, expected):
-    """Given a board cookie, unsafe requests need same-origin provenance and JSON."""
-    service = application(Target(LIBRARY), "test-secret")
-    with TestClient(service, base_url=BASE) as client:
-        client.get("/?t=" + service.exchange_code)
-        assert client.post("/api/version", content="{}", headers=headers).status_code == expected
-
-
-@pytest.mark.parametrize(
-    "headers", [[("X-Ogy-Token", "test-secret"), ("X-Ogy-Token", "wrong")], [(b"X-Ogy-Token", b"wrong"), (b"X-Ogy-Token", b"\xc3\xa9")]]
-)
-def test_duplicate_credentials_are_refused_without_a_server_error(headers):
-    """Given duplicate credentials, no parser chooses a different token than the validator."""
-    service = application(Target(LIBRARY), "test-secret")
-    with TestClient(service, base_url=BASE) as client:
-        for route in ("/api/version", "/healthz", "/?t=" + service.exchange_code):
-            assert client.get(route, headers=headers, follow_redirects=False).status_code in {400, 401}
-
-
-def test_authority_and_security_headers_cover_health_and_errors():
-    """Given any response, headers block framing and sniffing; localhost is not an authority."""
-    with TestClient(application(Target(LIBRARY), "test-secret"), base_url=BASE) as client:
-        for path in ("/healthz", "/", "/api/version", "/missing"):
-            response = client.get(path, headers=HEADERS)
-            assert response.headers["x-content-type-options"] == "nosniff"
-            assert response.headers["x-frame-options"] == "DENY"
-            assert response.headers["content-security-policy"] == "default-src 'self'; frame-ancestors 'none'"
-            assert "server" not in response.headers
-        assert client.get("/healthz", headers={"Host": "localhost:8123"}).status_code == 403
 
 
 def test_http_tool_contract_is_stdio_minus_repository_escape_arguments():
@@ -106,7 +48,7 @@ def test_read_cannot_observe_a_trial_write(repo):
     """Given a writer holding ogy's lock, the board refuses rather than showing trial bytes."""
     shutil.copytree(LIBRARY, repo, dirs_exist_ok=True)
     target = Target(repo)
-    with TestClient(application(target, "test-secret"), base_url=BASE, headers=HEADERS) as client:
+    with TestClient(application(target), base_url=BASE) as client:
         before = client.get("/api/version").json()
         path = repo / "docs/kb/product/lending/area.yml"
         original = path.read_text()
@@ -140,20 +82,8 @@ def test_serve_refuses_revision_instead_of_ignoring_it():
     assert code == cli.REFUSED and "--rev" in " ".join(lines) and not calls
 
 
-def test_browser_exchange_expires_and_never_accepts_a_header_token(monkeypatch):
-    """Given an old navigation code, a later visit must request a new process link."""
-    now = [100.0]
-    monkeypatch.setattr(boundary.time, "monotonic", lambda: now[0])
-    service = application(Target(LIBRARY), "test-secret")
-    now[0] += 61
-    with TestClient(service, base_url=BASE) as client:
-        for code in (service.exchange_code, "test-secret"):
-            assert client.get("/?t=" + code, follow_redirects=False).status_code == 401
-
-
 def test_busy_port_is_a_refusal_with_an_ephemeral_port_hint(monkeypatch):
     """Given a port held by another listener, the console refuses without a traceback."""
-    monkeypatch.setattr(serve, "resolve_token", lambda _: "test-secret")
     with socket.socket() as held:
         held.bind(("127.0.0.1", 0))
         held.listen()
@@ -162,10 +92,10 @@ def test_busy_port_is_a_refusal_with_an_ephemeral_port_hint(monkeypatch):
 
 
 def test_console_disables_uvicorn_identifying_headers(monkeypatch):
-    """Given a console server, the transport must not append a Server header after ASGI."""
+    """Given a console server, the transport must not append a Server header."""
     configs = []
     monkeypatch.setattr(serve.uvicorn.Server, "run", lambda self, **kw: configs.append(self.config))
-    application(Target(LIBRARY), "test-secret").run(port=0)
+    serve.main(Target(LIBRARY), port=0)
     assert len(configs) == 1 and configs[0].server_header is False
 
 

@@ -89,7 +89,7 @@ function effectSpec(graph: Graph, fields: Record<string, unknown>, name: (id: st
   const op = textOf(fields.do) ?? "write";
   const on = textOf(fields.on) ?? "";
   const target = graph.node(on);
-  if (op === "transition" && target) {
+  if ((op === "transition" || op === "move") && target) {
     const to = textOf(fieldsOf(target.fields).to);
     const entity = target.parent ? name(target.parent) : name(on);
     return { op, target: entity, lines: to ? [`State ${humanize(to)}`] : [] };
