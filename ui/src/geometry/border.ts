@@ -79,6 +79,25 @@ export interface BorderEnd {
 
 const snap = (n: number): number => Math.round(n / 2) * 2;
 
+/** The row's centre, or the nearest height inside the row (4 from its edges) whose straight run to the border meets no other slot. */
+function clearRun(band: CardGeom, part: string, ref: PartGeom, slot: PartGeom, side: Side): number {
+  const free = (y: number): boolean => {
+    const area = {
+      x0: side === "E" ? slot.x + slot.w : 0,
+      x1: side === "E" ? band.w : slot.x,
+      y0: y - CORRIDOR,
+      y1: y + CORRIDOR,
+    };
+    return !Object.entries(band.parts).some(([id, p]) => p.kind === "slot" && id !== slotOf(part) && hits(area, p));
+  };
+  const centre = snap(ref.y + ref.h / 2);
+  if (free(centre)) return centre;
+  for (let d = 4; d <= ref.h / 2 - 4; d += 4) {
+    for (const y of [centre - d, centre + d]) if (free(y)) return snap(y);
+  }
+  return centre;
+}
+
 /** Where a border end sits in one band: the join on the border, the part port when the band draws the part. */
 export function borderEnd(band: CardGeom, detail: CardGeom, truePart: string, side: Side): BorderEnd {
   const part = resolvePart(band, truePart);
@@ -87,7 +106,7 @@ export function borderEnd(band: CardGeom, detail: CardGeom, truePart: string, si
   const slot = shown ? band.parts[slotOf(part)] : detail.parts[slotOf(truePart)];
   if (!ref || !slot) return { side, join: [detail.w, snap(detail.h / 2)], inner: null, part };
   const vertical = side === "N" || side === "S";
-  const along = vertical ? snap(ref.x + ref.w / 2) : snap(ref.y + ref.h / 2);
+  const along = vertical ? snap(ref.x + ref.w / 2) : clearRun(band, part, ref, slot, side);
   const edge = side === "E" ? band.w : side === "W" ? 0 : side === "S" ? band.h : 0;
   const join: [number, number] = vertical ? [along, edge] : [edge, along];
   if (!shown) return { side, join, inner: null, part };
