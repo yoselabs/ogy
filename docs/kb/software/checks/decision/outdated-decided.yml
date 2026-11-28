@@ -7,6 +7,7 @@ because:
 options:
   stamped:
     label: ogy stamps a hash of question, chosen label and sets next to `decided` when it is written; a mismatch is error `outdated-decided`, telling the agent to rewrite the line. Agents never write the hash.
+    decided: ogy stamps a hash beside `decided`; a changed question, label or sets is error `outdated-decided`.
   git-base:
     label: 'No stored hash: at commit, ogy compares with the base revision and errs when question, label or sets changed but `decided` did not.'
   none:
@@ -15,3 +16,8 @@ proposal:
   chose: stamped
   why: Needs no Git base and works on any read; the same pattern as an agreement hash.
   heard: If a decision changes but its decided line does not, that is an error with an instruction to the agent
+answers:
+- chose: stamped
+  said: 'Agrees: a stamped hash catches an outdated decided line'
+  at: '2026-11-28T20:47:23+01:00'
+  where: ai:claude/ontology-review-session-749f16

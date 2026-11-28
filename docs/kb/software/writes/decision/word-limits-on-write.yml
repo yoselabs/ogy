@@ -7,6 +7,7 @@ because:
 options:
   paraphrases-and-questions:
     label: '`said`, `note` and `heard` under 25 words; a written or changed question or option label under 40. A decision touched for any reason is shortened then.'
+    decided: Writes refuse said, note, heard at 25+ words and new questions or labels at 40+.
   paraphrases:
     label: Only `said`, `note` and `heard`, under 25 words; questions and labels stay free.
   none:
@@ -15,3 +16,9 @@ proposal:
   chose: paraphrases-and-questions
   why: wording-standard asks for the fewest words; a refusal at write time enforces it on what is touched, with no backfill.
   heard: Deterministic assistance so the agent does not forget a step
+answers:
+- chose: paraphrases-and-questions
+  said: Agrees with the limits on write, and asks how agents learn to fit them
+  at: '2026-11-28T20:47:38+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  note: Asks whether glossary words should count less, or the limit be tighter
