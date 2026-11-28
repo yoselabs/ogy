@@ -16,7 +16,6 @@ from ogy.web.serve import application
 from ogy.writes import locked
 
 LIBRARY = Path(__file__).parent / "fixtures/tool-library"
-HEADERS = {"X-Ogy-Token": "test-secret"}
 
 
 def test_standing_matches_cli_and_includes_every_decision(repo):
@@ -26,8 +25,7 @@ def test_standing_matches_cli_and_includes_every_decision(repo):
     overview = ops.run_status(target, None, with_coverage=False).value
     work = ops.run_work(target, None).value
     dropped = ops.run_dropped(target).value
-    with TestClient(application(target, "test-secret"), base_url="http://127.0.0.1:8123", headers=HEADERS) as client:
-        assert client.get("/api/standing", headers={"X-Ogy-Token": "wrong"}).status_code == 401
+    with TestClient(application(target), base_url="http://127.0.0.1:8123") as client:
         response = client.get("/api/standing")
         assert response.status_code == 200
         data = response.json()
@@ -69,7 +67,7 @@ def test_answer_invalidates_standing_version(repo):
     """Given cached standing, a new answer changes its version and chosen option."""
     shutil.copytree(LIBRARY, repo, dirs_exist_ok=True)
     target = Target(repo)
-    with TestClient(application(target, "test-secret"), base_url="http://127.0.0.1:8123", headers=HEADERS) as client:
+    with TestClient(application(target), base_url="http://127.0.0.1:8123") as client:
         before = client.get("/api/standing")
         ops.run_answer(
             target,
@@ -108,7 +106,7 @@ def test_option_reach_equals_impact_and_differs_between_decisions(repo):
     """Given decisions that set different entries, each reach equals what `ops` impact returns for what is set."""
     shutil.copytree(LIBRARY, repo, dirs_exist_ok=True)
     target = Target(repo)
-    with TestClient(application(target, "test-secret"), base_url="http://127.0.0.1:8123", headers=HEADERS) as client:
+    with TestClient(application(target), base_url="http://127.0.0.1:8123") as client:
         data = client.get("/api/standing").json()
     rule, fee = _option(data, "late-fee", "two"), _option(data, "software/lending/decision/mailer", "smtp")
     assert rule["sets"] == ["product/lending/quantity/late-fee"]
@@ -127,7 +125,7 @@ def test_option_that_sets_nothing_says_so(repo):
     shutil.copytree(LIBRARY, repo, dirs_exist_ok=True)
     target = Target(repo)
     _put_unset_decision(target)
-    with TestClient(application(target, "test-secret"), base_url="http://127.0.0.1:8123", headers=HEADERS) as client:
+    with TestClient(application(target), base_url="http://127.0.0.1:8123") as client:
         data = client.get("/api/standing").json()
     for key in ("yes", "later"):
         assert _option(data, "reach-probe", key) == {"sets": [], "reach": [], "count": 0, "truncated": False}
@@ -141,7 +139,7 @@ def test_option_reach_is_truncated_past_the_limit_and_cached(repo, monkeypatch):
     calls = []
     real = reach_module.reach
     monkeypatch.setattr("ogy.web.cache.reach", lambda snapshot: calls.append(1) or real(snapshot))
-    with TestClient(application(target, "test-secret"), base_url="http://127.0.0.1:8123", headers=HEADERS) as client:
+    with TestClient(application(target), base_url="http://127.0.0.1:8123") as client:
         first = client.get("/api/standing").json()
         client.get("/api/standing")
         assert len(calls) == 1
@@ -158,7 +156,7 @@ def test_reach_is_fast_and_standing_small_on_this_repository():
     found = reach_module.reach(snapshot)
     assert time.perf_counter() - started < 3
     assert found
-    with TestClient(application(target, "test-secret"), base_url="http://127.0.0.1:8123", headers=HEADERS) as client:
+    with TestClient(application(target), base_url="http://127.0.0.1:8123") as client:
         response = client.get("/api/standing")
     assert response.status_code == 200
     assert len(response.content) < 1_000_000
@@ -176,7 +174,7 @@ def test_standing_is_served_from_cache_until_a_file_changes(repo, monkeypatch):
     shutil.copytree(LIBRARY, repo, dirs_exist_ok=True)
     target = Target(repo)
     calls = _counting(monkeypatch)
-    with TestClient(application(target, "test-secret"), base_url="http://127.0.0.1:8123", headers=HEADERS) as client:
+    with TestClient(application(target), base_url="http://127.0.0.1:8123") as client:
         first = client.get("/api/standing")
         assert client.get("/api/standing").content == first.content
         assert client.get("/api/standing", headers={"If-None-Match": first.headers["etag"]}).status_code == 304

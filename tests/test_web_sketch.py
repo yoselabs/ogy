@@ -11,11 +11,10 @@ from fastmcp.client.transports import StreamableHttpTransport
 
 from ogy.mcp_server import build
 from ogy.target import Target
-from ogy.web.serve import application
+from ogy.web.serve import application, serving
 from ogy.web.spotlight import Spotlight
 
 LIBRARY = Path(__file__).parent / "fixtures/tool-library"
-HEADERS = {"X-Ogy-Token": "test-secret"}
 WORKFLOW = "product/lending/workflow/reserve-a-tool"
 DECISION = "product/lending/decision/late-fee"
 RECORDS = [
@@ -47,8 +46,11 @@ RECORDS = [
 
 
 async def next_event(lines):
+    current = None
     async for line in lines:
-        if line.startswith("data: "):
+        if line.startswith("event: "):
+            current = line.removeprefix("event: ")
+        elif line.startswith("data: ") and current == "spotlight":
             return json.loads(line.removeprefix("data: "))
     message = "the stream ended"
     raise AssertionError(message)
@@ -68,12 +70,12 @@ def test_a_sketch_reaches_the_page_draws_new_entries_and_writes_nothing(tmp_path
     before = files(tmp_path)
 
     async def session():
-        async with application(Target(tmp_path), "test-secret").serving() as url, httpx.AsyncClient(headers=HEADERS, timeout=20) as browser:
+        async with serving(application(Target(tmp_path))) as url, httpx.AsyncClient(timeout=20) as browser:
             version = (await browser.get(url + "/api/version")).json()["version"]
             async with browser.stream("GET", url + "/api/events") as stream:
                 lines = stream.aiter_lines()
                 assert (await next_event(lines))["sketch"] is None
-                async with Client(StreamableHttpTransport(url + "/mcp/", headers=HEADERS)) as client:
+                async with Client(StreamableHttpTransport(url + "/mcp/")) as client:
                     arguments = {"action": "show", "title": "Reserve", "records": RECORDS, "decision": DECISION, "option": "two"}
                     await client.call_tool("sketch", {**arguments, "session": "test"})
                     sketch = (await asyncio.wait_for(next_event(lines), 10))["sketch"]
@@ -112,8 +114,8 @@ def test_a_sketch_that_put_refuses_or_names_a_missing_decision_is_refused(tmp_pa
 
     async def session():
         async with (
-            application(Target(tmp_path), "test-secret").serving() as url,
-            Client(StreamableHttpTransport(url + "/mcp/", headers=HEADERS)) as client,
+            serving(application(Target(tmp_path))) as url,
+            Client(StreamableHttpTransport(url + "/mcp/")) as client,
         ):
             shown = {"action": "show", "title": "T", "records": RECORDS}
             cases = {

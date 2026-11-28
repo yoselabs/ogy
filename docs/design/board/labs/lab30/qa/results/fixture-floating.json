@@ -1,0 +1,241 @@
+{
+ "harness": "lab30 qa v1",
+ "page": "qa/fixtures/contract-fixture.html?variant=floating",
+ "args": {
+  "viewport": "1440x1000",
+  "no-defects": true,
+  "checks": "C1,C2,C3,C9,C4",
+  "out": "qa/results/fixture-floating.json"
+ },
+ "started": "2026-11-27T20:17:27.746Z",
+ "runs": [
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C1",
+   "status": "fail",
+   "findings": [
+    {
+     "code": "off-border",
+     "subject": "e001",
+     "detail": "to tip 2.07 px from the drawn E border of product/lending/capability/lend-tools / card",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "e002",
+     "detail": "to tip 2.07 px from the drawn E border of product/lending/workflow/borrow / card",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "e003",
+     "detail": "to tip 2.07 px from the drawn S border of product/lending/entity/loan / card",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "e004",
+     "detail": "to tip 2.07 px from the drawn E border of product/lending/entity/loan / card",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "e005",
+     "detail": "to tip 2.07 px from the drawn E border of product/lending/workflow/close-loan / card",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    {
+     "code": "off-border",
+     "subject": "e006",
+     "detail": "to tip 2.07 px from the drawn S border of product/lending/capability/lend-tools / card",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    }
+   ],
+   "counts": {
+    "off-border": 356
+   },
+   "stats": {
+    "edges": 356,
+    "ends": 712,
+    "outlines": 336,
+    "joins": 20
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 6755
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C2",
+   "status": "fail",
+   "findings": [
+    {
+     "code": "part-vs-table",
+     "subject": "product/lending/workflow/borrow / step/record/case/granted",
+     "detail": "drawn y=351.0, table 340.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "part-vs-table",
+     "subject": "product/lending/workflow/borrow / step/record/case/otherwise",
+     "detail": "drawn y=415.0, table 404.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "part-vs-table",
+     "subject": "product/lending/workflow/borrow / step/record/case/granted",
+     "detail": "drawn y=351.0, table 340.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 1,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "part-vs-table",
+     "subject": "product/lending/workflow/borrow / step/record/case/otherwise",
+     "detail": "drawn y=415.0, table 404.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 1,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "part-vs-table",
+     "subject": "product/lending/workflow/borrow / step/record/case/granted",
+     "detail": "drawn y=351.0, table 340.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 1.27,
+      "band": "flow"
+     }
+    },
+    {
+     "code": "part-vs-table",
+     "subject": "product/lending/workflow/borrow / step/record/case/otherwise",
+     "detail": "drawn y=415.0, table 404.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 1.27,
+      "band": "flow"
+     }
+    }
+   ],
+   "counts": {
+    "part-vs-table": 46
+   },
+   "stats": {
+    "ends": 760,
+    "part-rects": 633,
+    "row-ends": 23
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 6884
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C3",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "arrows": 356
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 6534
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C4",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "outlines": 336,
+    "bands-seen": 5,
+    "hyst-steps": 122
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 12135
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C9",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "paths": 752,
+    "samples": 308688
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 8941
+  }
+ ],
+ "exit": 1,
+ "finished": "2026-11-27T20:18:08.996Z"
+}

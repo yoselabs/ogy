@@ -1,6 +1,6 @@
 # Board inspection adapter (S3, stage 2)
 
-`js/api.js` reads inspection **v2** with the current cookie exchange and ETag.
+`js/api.js` reads inspection **v2** with ETag.
 `model/adapt.js` keeps the original document, every field, every part and every
 relation witness. `model/descriptor.js` reads the ontology delivered with that
 document. No copied vocabulary or snapshot is shipped. This follows
@@ -100,7 +100,7 @@ canvas, URL interaction, streaming connection or server write in this stage.
 ## Verification and stage 3 prerequisites
 
 The scratchpad `s3-data-check.mjs` checks both KBs in real Chromium through the
-server's one-use exchange URL. It checks inventories, descriptors, effects,
+server's plain URL. It checks inventories, descriptors, effects,
 immutability, conditional requests, errors and view-state preservation, and saves
 `s3-data-tool.png`, `s3-data-ogy.png`, and `s3-data-results.json`.
 Its server helper injects an ephemeral credential in memory; it never opens a

@@ -1,4 +1,4 @@
-// Starts `ogy serve` for one knowledge base and resolves with the one-use exchange URL it prints. Run from the repository root.
+// Starts `ogy serve` for one knowledge base and resolves with the plain URL it prints. Run from the repository root.
 import { spawn } from 'node:child_process';
 
 export async function startBoard(repo) {
