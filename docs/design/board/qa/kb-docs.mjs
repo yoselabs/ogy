@@ -37,7 +37,7 @@ from starlette.testclient import TestClient
 from ogy.target import Target
 from ogy.web.serve import application
 repo, out = Path(sys.argv[1]), Path(sys.argv[2])
-with TestClient(application(Target(repo), "t"), base_url="http://127.0.0.1:8123", headers={"X-Ogy-Token": "t"}) as c:
+with TestClient(application(Target(repo)), base_url="http://127.0.0.1:8123") as c:
     i, s = c.get("/api/inspection").json(), c.get("/api/standing").json()
 (out / "real.inspection.json").write_text(json.dumps(i))
 (out / "real.standing.json").write_text(json.dumps(s))

@@ -4383,7 +4383,9 @@
    "address": "product/lending/workflow/borrow",
    "area": "lending",
    "fields": {
-    "realizes": "product/lending/capability/lend-tools",
+    "realizes": [
+     "product/lending/capability/lend-tools"
+    ],
     "satisfies": [
      "product/lending/rule/at-most-max-loans"
     ],
@@ -4949,7 +4951,7 @@
    "fields": {
     "agreed": {
      "at": "2026-11-25T09:00:00+01:00",
-     "hash": "4ff69e70db67",
+     "hash": "cf8607bbf746",
      "said": "Yes to the cards but the borrow step",
      "where": "ai:claude/9b01#45"
     },
@@ -5129,7 +5131,7 @@
       "on": "product/lending/entity/loan"
      },
      {
-      "do": "transition",
+      "do": "move",
       "on": "product/lending/entity/loan/transition/start"
      }
     ],
@@ -7863,7 +7865,7 @@
  ],
  "findings": [],
  "ontology": {
-  "agents": "## Knowledge base (ogy)\n\nThe requirements knowledge base is the folder `docs/kb/`: `constitution/`, `product/<area>/` and `software/<area>/`, nothing else\nat its top. Each layer has the area `shared` (`product/shared/`): only the terms, actors and enums that two of its areas use live\nthere; everything else lives in the area that owns it. Change it only through ogy (CLI or MCP); never edit its YAML by hand.\n- Run `{ogy} glossary` first, before reading code or writing a sentence: it prints the constitution (the principles every decision is\n  judged against; cite one with `because`), then the glossary: the shared terms, then each area's (`<layer>/<area>/glossary.yml`);\n  `{ogy} glossary <layer>/<area>` prints one area's terms with the shared ones it reads. Read both; use the words it prints. A term\n  is `word`, `says` (one line of under 15 words) and `avoid`, nothing else; it needs no source. A word one area uses goes in that\n  area's glossary, one that two areas use in the `shared` area of their layer. `{ogy} status` shows where things\n  stand; `{ogy} find <words>` searches live and removed entries (search before you propose); `{ogy} show <address>` reads one.\n- Before you create an entry of a kind, read `{ogy} kinds <kind>`: what it is, its guidance (when to use it rather than its\n  neighbours: an actor, a lifecycle state or an attribute; `satisfies` holds an entry to a rule, `because` cites a principle or a decision\n  as the reason) and its fields. `{ogy} kinds --map` prints the whole ontology on one screen, with its rules.\n- The constitution is small and never only grows: a new principle comes as one decision whose options add it, replace a named\n  principle, sharpen a named principle, or set it `null`. When two principles pull apart on a real decision, that decision cites\n  both and proposes a sharper sentence for each.\n- Add and change entries with ONE command, `{ogy} put`: one or many records, JSON or YAML, as arguments, `--file` or standard input\n  (`{ogy} put '[{{\"address\": \"<layer>/<area>/<kind>/<id>\", \"says\": \"...\"}}]'`). An address that exists is changed (`\"field\": null` removes a\n  field), a new one is added; the whole call is checked together (a decision may come with the entries its options set) and written whole\n  or not at all. A choice goes in with `{ogy} answer`, a reply to a review round with `{ogy} reply \"<grammar line>\"`;\n  `{ogy} remove --why` always says why (a decision address, or plain words); remove only when a requirement changes,\n  never to reorganise. To change an entry's area use `{ogy} move <address> <area>` (`<layer>/<area>` to change the layer too): the id\n  and the owner's agreements stay, every address follows in the same write, and nothing is recorded (Git keeps it); never remove\n  and put again.\n- A newer ogy may rename or drop a field of a kind, rename a kind, or move a kind out of a fixed folder (the kind file says\n  `renamed: {{old: new}}`, `dropped: [...]`, `was: {{kind: <old>}}` or `moved_from: <folder>/<file>`); `{ogy} check` then reports `needs-migration`. Run `{ogy} migrate`, never a hand\n  edit: it renames and moves in one write and keeps the owner's agreements and the built lines current; a dropped field that held a\n  value is printed, and that entry comes back to the owner as changed. What it moved lands in `product/shared`: `{ogy} move` each\n  entry to the area that uses it.\n- Reads see the worktree by default (`--rev .`); a gate script reads a commit with `{ogy} --rev HEAD check`. The flags `--repo --rev --ontology`\n  go before or after the command: `{ogy} show <address> --rev HEAD`.\n- Work goes in stages, one layer at a time: an agent writes its own layer, stops there and hands over with `{ogy} work <its layer>`\n  (what its layer still owes) and `{ogy} work <next layer>` (what it leaves to the next). A row with no handler or interface yet is\n  work the next layer owes, not a fault; the hazard pass never demands every dependency up front.\n- Every write is checked; fix what it refuses. Run `{ogy} check` before you hand over: every finding is an error, there are no\n  warnings. Exit codes: 0 ok, 1 findings, 2 usage, 3 refused, 4 not found.\n- Every area folder holds its `area.yml` (`says`: what the area covers; `unlike`: what belongs in a neighbouring area); a put\n  into a new area brings it in the same call. The first actor is the person:\n  `{ogy} put '[{{\"address\": \"product/<area>/area/<area>\", \"says\": \"...\"}}, {{\"address\": \"product/<area>/actor/human\", \"says\": \"...\",\n  \"nature\": \"human\"}}]'`\n  (an actor needs no evidence).\n- ogy stores no messages and no quotes. When the owner speaks, record the answer at once with a short paraphrase:\n  `{ogy} answer <decision> <option> --said \"<one plain line>\" --where ai:<agent>/<session-id>` (`--note` for a hedge or condition), or\n  `{ogy} reply \"<grammar line>\" --said \"...\" --where ...` for a review round (`from: human`: only a person agrees). Show each\n  paraphrase to the owner in the read-back. A proposal that rests on what the owner said carries a paraphrase (`proposal.heard`),\n  so the review reads \"You said (paraphrased): .... Read as B.\" and one yes records the answer.\n- Never answer for the owner. Only when the owner said \"decide on my behalf\" for a scope (an answer `from: human` of a decision),\n  answer with `{ogy} answer ... --delegated <that decision>`; `{ogy} dropped` lists those answers, and you list them to the\n  owner at session end.",
+  "agents": "## Knowledge base (ogy)\n\nThe requirements knowledge base is the folder `docs/kb/`: `constitution/`, `product/<area>/` and `software/<area>/`, nothing else\nat its top. Each layer has the area `shared` (`product/shared/`): only the terms, actors and enums that two of its areas use live\nthere; everything else lives in the area that owns it. Change it only through ogy (CLI or MCP); never edit its YAML by hand.\n- Run `{ogy} glossary` first, before reading code or writing a sentence: it prints the constitution (the principles every decision is\n  judged against; cite one with `because`), then the glossary: the shared terms, then each area's (`<layer>/<area>/glossary.yml`);\n  `{ogy} glossary <layer>/<area>` prints one area's terms with the shared ones it reads. Read both; use the words it prints. A term's\n  fields are printed by `{ogy} kinds term`; it needs no source. A word one area uses goes in that\n  area's glossary, one that two areas use in the `shared` area of their layer. `{ogy} status` shows where things\n  stand; `{ogy} find <words>` searches live and removed entries (search before you propose); `{ogy} show <address>` reads one.\n- Before you create an entry of a kind, read `{ogy} kinds <kind>`: what it is, its guidance (when to use it rather than its\n  neighbours: an actor, a lifecycle state or an attribute) and its fields and links, with the kinds each link may name; these facts\n  live only in the kind files, so read them there and never from memory. `{ogy} kinds --map` prints the whole ontology on one screen, with its rules.\n- The constitution is small and never only grows: a new principle comes as one decision whose options add it, replace a named\n  principle, sharpen a named principle, or set it `null`. When two principles pull apart on a real decision, that decision cites\n  both and proposes a sharper sentence for each.\n- Add and change entries with ONE command, `{ogy} put`: one or many records, JSON or YAML, as arguments, `--file` or standard input\n  (`{ogy} put '[{{\"address\": \"<layer>/<area>/<kind>/<id>\", \"says\": \"...\"}}]'`). An address that exists is changed (`\"field\": null` removes a\n  field), a new one is added; the whole call is checked together (a decision may come with the entries its options set) and written whole\n  or not at all. A choice goes in with `{ogy} answer`, a reply to a review round with `{ogy} reply \"<grammar line>\"`;\n  `{ogy} remove --why` always says why (a decision address, or plain words); remove only when a requirement changes,\n  never to reorganise. To change an entry's area use `{ogy} move <address> <area>` (`<layer>/<area>` to change the layer too): the id\n  and the owner's agreements stay, every address follows in the same write, and nothing is recorded (Git keeps it); never remove\n  and put again.\n- A newer ogy may rename or drop a field of a kind, rename a kind, or move a kind out of a fixed folder (the kind file says\n  `renamed: {{old: new}}`, `dropped: [...]`, `was: {{kind: <old>}}` or `moved_from: <folder>/<file>`); `{ogy} check` then reports `needs-migration`. Run `{ogy} migrate`, never a hand\n  edit: it renames and moves in one write and keeps the owner's agreements and the built lines current; a dropped field that held a\n  value is printed, and that entry comes back to the owner as changed. What it moved lands in `product/shared`: `{ogy} move` each\n  entry to the area that uses it.\n- Reads see the worktree by default (`--rev .`); a gate script reads a commit with `{ogy} --rev HEAD check`. The flags `--repo --rev --ontology`\n  go before or after the command: `{ogy} show <address> --rev HEAD`.\n- Work goes in stages, one layer at a time: an agent writes its own layer, stops there and hands over with `{ogy} work <its layer>`\n  (what its layer still owes) and `{ogy} work <next layer>` (what it leaves to the next). A row with no handler or interface yet is\n  work the next layer owes, not a fault; the hazard pass never demands every dependency up front.\n- Every write is checked; fix what it refuses. Run `{ogy} check` before you hand over: every finding is an error, there are no\n  warnings. Exit codes: 0 ok, 1 findings, 2 usage, 3 refused, 4 not found.\n- Every area folder holds its `area.yml` (`says`: what the area covers; `unlike`: what belongs in a neighbouring area); a put\n  into a new area brings it in the same call:\n  `{ogy} put '[{{\"address\": \"product/<area>/area/<area>\", \"says\": \"...\"}}]'`. The person who decides is\n  `product/shared/actor/owner` and the agent is `product/shared/actor/agent`, which `{ogy} init` starts with; link to them, never\n  make a second actor for the same person.\n- ogy stores no messages and no quotes. When the owner speaks, record the answer at once with a short paraphrase:\n  `{ogy} answer <decision> <option> --said \"<one plain line>\" --where ai:<agent>/<session-id>` (`--note` for a hedge or condition), or\n  `{ogy} reply \"<grammar line>\" --said \"...\" --where ...` for a review round (only a person agrees; an agent's answer carries `--delegated`). Show each\n  paraphrase to the owner in the read-back. A proposal that rests on what the owner said carries a paraphrase (`proposal.heard`),\n  so the review reads \"You said (paraphrased): .... Read as B.\" and one yes records the answer.\n- Never answer for the owner. Only when the owner said \"decide on my behalf\" for a scope (an answer the person gave to a decision),\n  answer with `{ogy} answer ... --delegated <that decision>`; `{ogy} dropped` lists those answers, and you list them to the\n  owner at session end.",
   "declared": {
    "common": {
     "agreed": {
@@ -8023,7 +8025,9 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "software/ontology/decision/actor-layers"
+    ],
     "dropped": [],
     "every_area": false,
     "evidence": "none",
@@ -8095,7 +8099,8 @@
     "shape": "list",
     "shared": true,
     "unlike": "an ArchiMate business actor (that is our actor's organisation); a role kind",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "answer": {
     "about": "a person (or an agent under their delegation) chose an option; ogy keeps no message and no quote, only a short paraphrase of what was said, who, when and where; the answer with the newest `at` is in force; \"no\" is an answer that chose an option that sets `null`",
@@ -8103,7 +8108,9 @@
     "append_only": true,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "software/ontology/decision/who-answered-computed"
+    ],
     "dropped": [
      "from"
     ],
@@ -8176,7 +8183,9 @@
       "type": "text"
      },
      "where": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/answer-where-ui"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8186,7 +8195,8 @@
       "schemes": [
        "ai",
        "bd",
-       "path"
+       "path",
+       "ui"
       ],
       "to": [],
       "type": "uri"
@@ -8231,7 +8241,8 @@
     "shape": "inline",
     "shared": false,
     "unlike": "a quote or a message: ogy keeps only a short paraphrase",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "area": {
     "about": "what one area of a layer covers, so an agent knows what belongs there and what belongs next door; which product areas a software area builds is computed from links, never stored",
@@ -8313,7 +8324,8 @@
     "shape": "single",
     "shared": true,
     "unlike": "a DDD bounded context: the glossary is one language",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "attribute": {
     "about": "one fact kept about an entity",
@@ -8321,7 +8333,9 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "software/ontology/decision/create-writes-attributes"
+    ],
     "dropped": [],
     "every_area": false,
     "evidence": null,
@@ -8380,7 +8394,9 @@
       "type": "link"
      },
      "of": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/attribute-of-actor"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8420,7 +8436,9 @@
       "type": "text"
      },
      "type": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/unused-values"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8429,10 +8447,7 @@
        "text",
        "number",
        "flag",
-       "money",
-       "date",
-       "datetime",
-       "duration"
+       "money"
       ],
       "required": false,
       "schemes": [],
@@ -8541,9 +8556,6 @@
       },
       "one": {
        "type": null
-      },
-      "time": {
-       "type": "datetime"
       }
      }
     },
@@ -8560,7 +8572,8 @@
       "kind": "attr",
       "renamed": {}
      }
-    ]
+    ],
+    "widened": []
    },
    "capability": {
     "about": "something the product can do, decided before its workflows",
@@ -8568,7 +8581,9 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "software/ontology/decision/capability-realizes-goal"
+    ],
     "dropped": [],
     "every_area": false,
     "evidence": null,
@@ -8686,7 +8701,8 @@
     "shape": "list",
     "shared": false,
     "unlike": "a workflow, which is how one result is reached",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "case": {
     "about": "one condition of a system or calling step; the lowest `order` that matches wins; the case keyed `otherwise` has no `when`",
@@ -8989,7 +9005,8 @@
     "shape": "inline",
     "shared": false,
     "unlike": "a CMMN case",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "choice": {
     "about": "one thing the actor is offered, with one `then`",
@@ -9277,7 +9294,8 @@
     "shape": "inline",
     "shared": false,
     "unlike": "a UML choice pseudostate",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "decision": {
     "about": "one question, its options, the AI's proposal and the owner's answers; it settles the fields its options and proposal set, and whether an entry exists, and is never a source; business, technical and development (ADR) decisions alike; the only home of a question and its answers (a tracker may mirror them)",
@@ -9285,7 +9303,9 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "software/ontology/decision/flexibility-needs-evidence"
+    ],
     "dropped": [
      "structure"
     ],
@@ -9374,7 +9394,8 @@
     "shape": "file",
     "shared": false,
     "unlike": "a DMN decision, an automated evaluation",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "dependency": {
     "about": "a library or service the product depends on and does not own",
@@ -9516,7 +9537,8 @@
       "kind": "external",
       "renamed": {}
      }
-    ]
+    ],
+    "widened": []
    },
    "effect": {
     "about": "one thing a row changes or tells; the effects of one row happen together or not at all",
@@ -9524,7 +9546,9 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "software/ontology/decision/effect-do-words"
+    ],
     "dropped": [
      "value"
     ],
@@ -9546,7 +9570,7 @@
       },
       "note": false,
       "of": [
-       "transition",
+       "move",
        "create",
        "delete",
        "write",
@@ -9583,7 +9607,7 @@
     "flow": null,
     "folded": {},
     "glossary": null,
-    "guidance": "What a row changes or tells, all together or not at all. `transition` names a transition (it also creates an entity with a lifecycle); `create`, `delete` an entity without one; `write` our own entity or attribute, not derived; `tell` an actor or a dependency, the one effect on what we do not own. A performing handler is required.",
+    "guidance": "What a row changes or tells, all together or not at all. `move` makes a transition (one with no `from` creates an entity with a lifecycle); `create`, `delete` an entity without one; `write` our own entity or attribute, not derived; `tell` an actor or a dependency, the one effect on what we do not own. A performing handler is required.",
     "harm": [],
     "holds": "list",
     "input": {},
@@ -9611,10 +9635,10 @@
     "renamed": {},
     "requires": [
      {
-      "error": "a transition effect names a transition",
+      "error": "a move effect names a transition",
       "if_equals": {
        "field": "do",
-       "value": "transition"
+       "value": "move"
       },
       "if_part": null,
       "if_reaches": [],
@@ -9714,13 +9738,20 @@
       "work": false
      }
     ],
-    "revalued": {},
+    "revalued": {
+     "do": {
+      "transition": {
+       "do": "move"
+      }
+     }
+    },
     "sentence": null,
     "settling": null,
     "shape": "inline",
     "shared": false,
     "unlike": "a side effect nobody declared",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "end": {
     "about": "one way a workflow ends",
@@ -9799,7 +9830,8 @@
     "shape": "inline",
     "shared": false,
     "unlike": "a state of an entity",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "entity": {
     "about": "a thing the product keeps facts about; its attributes and, when it has one, its lifecycle",
@@ -9874,7 +9906,8 @@
     "shape": "file",
     "shared": false,
     "unlike": "a DDD aggregate with its own rules; a database table",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "enum": {
     "about": "a closed list of named members (the words a field or an answer may take)",
@@ -9981,7 +10014,8 @@
       "kind": "set",
       "renamed": {}
      }
-    ]
+    ],
+    "widened": []
    },
    "goal": {
     "about": "a result the product exists to reach",
@@ -9989,7 +10023,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "software/ontology/decision/goal-realized-by-capability",
+     "software/ontology/decision/goal-status-word",
+     "software/ontology/decision/reason-is-owed",
+     "product/capture/decision/pain-kind"
+    ],
     "dropped": [],
     "every_area": false,
     "evidence": null,
@@ -10105,7 +10144,8 @@
     "shape": "list",
     "shared": false,
     "unlike": "a capability, what it can do; an OKR key result",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "handler": {
     "about": "the code unit that performs rows, using dependencies",
@@ -10229,7 +10269,8 @@
       "kind": "operation",
       "renamed": {}
      }
-    ]
+    ],
+    "widened": []
    },
    "interface": {
     "about": "a point where an actor reaches the product: what it shows, accepts and offers",
@@ -10239,7 +10280,10 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "software/ontology/decision/interface-layer",
+     "software/ontology/decision/own-part-contracts"
+    ],
     "dropped": [],
     "every_area": false,
     "evidence": null,
@@ -10287,7 +10331,6 @@
        "cli",
        "http",
        "mcp",
-       "library",
        "file",
        "message"
       ],
@@ -10536,7 +10579,8 @@
       "kind": "command",
       "renamed": {}
      }
-    ]
+    ],
+    "widened": []
    },
    "option": {
     "about": "one way to answer a decision, and the field values it puts into the settled entries, or `null` for an entry that does not exist under it",
@@ -10563,7 +10607,9 @@
       "type": "text"
      },
      "sets": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/decision-stands-alone"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10612,7 +10658,8 @@
     "shape": "inline",
     "shared": false,
     "unlike": "a CLI option or a configuration setting",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "pain": {
     "about": "what goes wrong for the people the product serves, one sentence; a statement with no options, which a person agrees to; goals and decisions cite it with `because`",
@@ -10620,7 +10667,10 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "product/capture/decision/pain-kind",
+     "software/ontology/decision/pain-owes-a-follower"
+    ],
     "dropped": [],
     "every_area": false,
     "evidence": "none",
@@ -10699,7 +10749,8 @@
     "shape": "list",
     "shared": false,
     "unlike": "a goal, the result wanted; a decision, a choice; a principle, a value",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "principle": {
     "about": "a value every design decision is judged against, one sentence; the constitution is the fixed folder of them, printed whole to every agent; decisions and rules cite one with `because`",
@@ -10775,7 +10826,8 @@
     "shape": "list",
     "shared": false,
     "unlike": "a rule: a principle no test can check",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "proposal": {
     "about": "the option the AI would choose, and why; what is built while a decision has no answer; on an answered decision, a proposal newer than the newest answer asks the question again while the answer stays in force; an option, or values (`sets`) when the decision has no options; a proposal of \"no\" chooses an option that sets `null`, or sets the address to `null`",
@@ -10795,7 +10847,9 @@
     ],
     "fields": {
      "at": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/re-ask-conditions"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10907,7 +10961,8 @@
       "kind": "guess",
       "renamed": {}
      }
-    ]
+    ],
+    "widened": []
    },
    "quantity": {
     "about": "a number with its unit (an amount, a count, a duration) that someone decides; no literal numbers anywhere else",
@@ -11026,7 +11081,8 @@
       "kind": "value",
       "renamed": {}
      }
-    ]
+    ],
+    "widened": []
    },
    "rule": {
     "about": "a statement that must stay true; the behaviour held to it names it with `satisfies`, the data it holds to it names with `constrains`",
@@ -11159,7 +11215,8 @@
     "shape": "file",
     "shared": false,
     "unlike": "a principle: a value that no test can check; what one interface shows: its `shows` and its proof",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "setting": {
     "about": "a real setting the product reads; the quantity or enum it falls back to is its `default`",
@@ -11285,7 +11342,8 @@
       "kind": "config_key",
       "renamed": {}
      }
-    ]
+    ],
+    "widened": []
    },
    "state": {
     "about": "one state of an entity's lifecycle; first and last states are computed from the transitions",
@@ -11349,7 +11407,8 @@
     "shape": "inline",
     "shared": false,
     "unlike": "a status field nobody reacts to, which is an attribute",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "step": {
     "about": "an actor step (choices, maybe a timeout), a system step (cases; one `otherwise` case when it only goes on) or a calling step (calls, cases over the callee's ends); no actor means the product itself",
@@ -11507,7 +11566,8 @@
     "shape": "inline",
     "shared": false,
     "unlike": "a UML activity; a step of a wizard screen",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "term": {
     "about": "a word of the glossary, the one language of the product: an area's words in its glossary.yml, the words two areas use in the area shared of their layer",
@@ -11641,7 +11701,8 @@
     "shape": "list",
     "shared": true,
     "unlike": "a kind of the ontology; a tag",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "timeout": {
     "about": "what happens when the actor does nothing for a time",
@@ -11906,7 +11967,8 @@
     "shape": "inline",
     "shared": false,
     "unlike": "a schedule: something the system does on a clock is a workflow",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "transition": {
     "about": "one allowed move between states of an entity",
@@ -11998,7 +12060,7 @@
       "or_answered": false,
       "or_paths": [],
       "path": [
-       "<-on?do=transition"
+       "<-on?do=move"
       ],
       "same": false,
       "status": "unused",
@@ -12012,7 +12074,8 @@
     "shape": "inline",
     "shared": false,
     "unlike": "a plain change of a fact, which is a write",
-    "was": []
+    "was": [],
+    "widened": []
    },
    "workaround": {
     "about": "how a dependency behaves against expectation, and the workaround the product carries",
@@ -12100,7 +12163,8 @@
       "kind": "deviation",
       "renamed": {}
      }
-    ]
+    ],
+    "widened": []
    },
    "workflow": {
     "about": "a result reached by steps; branching is `then` targets, merging is two rows naming one step",
@@ -12108,7 +12172,10 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "software/ontology/decision/trigger-computed",
+     "software/ontology/decision/workflow-owes-capability"
+    ],
     "dropped": [
      "trigger"
     ],
@@ -12117,7 +12184,9 @@
     "exactly_one_of": [],
     "fields": {
      "details": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/software-workflow-start"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -12145,7 +12214,9 @@
       "type": "link"
      },
      "realizes": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/workflow-realizes-many"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -12156,7 +12227,7 @@
       "to": [
        "capability"
       ],
-      "type": "link"
+      "type": "links"
      },
      "satisfies": {
       "because": [],
@@ -12321,15 +12392,13 @@
     "shape": "file",
     "shared": false,
     "unlike": "a CI pipeline outside the product; a one-off task",
-    "was": []
+    "was": [],
+    "widened": [
+     "realizes"
+    ]
    }
   },
   "starts": [
-   {
-    "address": "constitution/principle/rigid-where-checked",
-    "says": "A fact that a check, work left or impact reads is a field or a link; a fact only a reader needs is text on its entry.",
-    "why": "An all-rigid model grows as detailed as code and lags behind it; text that a check needs is a second, unchecked spec. Each fact takes the cheapest form that still lets the checks read it."
-   },
    {
     "address": "product/shared/actor/owner",
     "nature": "human",
@@ -12932,7 +13001,7 @@
    },
    "area": "lending",
    "fields": {
-    "do": "transition",
+    "do": "move",
     "on": "product/lending/entity/loan/transition/start"
    },
    "key": {
@@ -14020,7 +14089,8 @@
    "field": "realizes",
    "owner": "product/lending/workflow/borrow",
    "path": [
-    "realizes"
+    "realizes",
+    0
    ],
    "source": "product/lending/workflow/borrow",
    "target": "product/lending/capability/lend-tools",
@@ -14028,7 +14098,8 @@
    "witness": {
     "owner": "product/lending/workflow/borrow",
     "path": [
-     "realizes"
+     "realizes",
+     0
     ]
    }
   },
@@ -15041,8 +15112,8 @@
  },
  "schema": 2,
  "snapshot": {
-  "content": "f8aa3f396fe19196d28b7922dc8257d3a53f8cdefb29ac802a7cff3507a7ad41",
-  "ontology": "8b56e1297629284eeea8fa6fdd3b31882174bb88bcc1a68e258eea9c2336d4eb",
+  "content": "1fb47acd3d00cb54e13006b5c379dc7de2bbe4013c13fc04cf9c5bd0bc589cd8",
+  "ontology": "d6764b0efa9bf0ae1c85d4453713eac53ef2a2cfd0ad01117da1cfb4ef130f55",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -15055,6 +15126,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "8ac051aa4e198945402fe6415f9cbfac71c1946e432ea4d741069cb24548cda9"
+  "version": "d8c25aa74f3f250674e544a7ab66966f522c59d61c2fa3fafd9c2ab71bc193d3"
  }
 }

@@ -12,8 +12,7 @@ dependencies = [
     "any-markdown==0.4.0",
     "any-yaml",
     "argparse-mcp==0.1.0",
-    "asgi-token-gate==0.1.0",
-    "any-local-service>=0.1,<1",
+    "async-scope",
     "content-digest",
     "py-symbols==0.1.0",
     "fastmcp>=3.4,<4",
@@ -54,8 +53,6 @@ dev = [
 [tool.uv.sources]
 static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/static-page-check", tag = "blueprint-v0.12.1" }
 beads-client = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/beads-client", tag = "blueprint-v0.12.1" }
-asgi-token-gate = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/asgi-token-gate", tag = "blueprint-v0.12.1" }
-any-local-service = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-local-service", tag = "blueprint-v0.12.1" }
 async-scope = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/async-scope", tag = "blueprint-v0.12.1" }
 blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/blueprint", tag = "blueprint-v0.12.1" }
 any-gate-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-gate-python", tag = "blueprint-v0.12.1" }
@@ -233,9 +230,7 @@ extend_exclude = ["docs/design/board/labs"]
 
 [tool.deptry.per_rule_ignores]
 # HTTP adapters use FastMCP's supplied server stack; no additional distributions are needed.
-DEP003 = ["starlette", "uvicorn", "async_scope"]
-# LocalService owns the token gate; it remains a direct pin until the shelf boundary release.
-DEP002 = ["asgi-token-gate"]
+DEP003 = ["starlette", "uvicorn"]
 # tools/ogy_beads.py (the bd runner beside ogy, not the package) uses beads-client from the dev group.
 DEP004 = ["beads_client"]
 
@@ -327,8 +322,8 @@ allow_indirect_imports = true
 name = "Only web adapters import the HTTP libraries"
 type = "forbidden"
 source_modules = ["ogy"]
-forbidden_modules = ["starlette", "uvicorn", "any_local_service"]
-ignore_imports = ["ogy.web.* -> starlette", "ogy.web.serve -> any_local_service", "ogy.web.serve -> uvicorn"]
+forbidden_modules = ["starlette", "uvicorn"]
+ignore_imports = ["ogy.web.* -> starlette", "ogy.web.serve -> uvicorn"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]

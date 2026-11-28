@@ -64,19 +64,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "any-local-service"
-version = "0.1.0"
-source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fany-local-service&tag=blueprint-v0.12.1#4dec258b6c8824ebd1163b5b6e1e7ea4a312e221" }
-dependencies = [
-    { name = "anyio" },
-    { name = "asgi-token-gate" },
-    { name = "async-scope", extra = ["asgi"] },
-    { name = "atomic-io" },
-    { name = "starlette" },
-    { name = "uvicorn" },
-]
-
-[[package]]
 name = "any-markdown"
 version = "0.6.0"
 source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fany-markdown&tag=blueprint-v0.12.1#4dec258b6c8824ebd1163b5b6e1e7ea4a312e221" }
@@ -116,19 +103,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "asgi-token-gate"
-version = "0.1.0"
-source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fasgi-token-gate&tag=blueprint-v0.12.1#4dec258b6c8824ebd1163b5b6e1e7ea4a312e221" }
-
-[[package]]
 name = "async-scope"
 version = "0.4.1"
 source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fasync-scope&tag=blueprint-v0.12.1#4dec258b6c8824ebd1163b5b6e1e7ea4a312e221" }
-
-[package.optional-dependencies]
-asgi = [
-    { name = "uvicorn" },
-]
 
 [[package]]
 name = "atomic-io"
@@ -848,11 +825,10 @@ name = "ogy"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "any-local-service" },
     { name = "any-markdown" },
     { name = "any-yaml" },
     { name = "argparse-mcp" },
-    { name = "asgi-token-gate" },
+    { name = "async-scope" },
     { name = "atomic-io" },
     { name = "content-digest" },
     { name = "fastmcp" },
@@ -886,11 +862,10 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "any-local-service", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fany-local-service&tag=blueprint-v0.12.1" },
     { name = "any-markdown", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fany-markdown&tag=blueprint-v0.12.1" },
     { name = "any-yaml", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fany-yaml&tag=blueprint-v0.12.1" },
     { name = "argparse-mcp", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fargparse-mcp&tag=blueprint-v0.12.1" },
-    { name = "asgi-token-gate", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fasgi-token-gate&tag=blueprint-v0.12.1" },
+    { name = "async-scope", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fasync-scope&tag=blueprint-v0.12.1" },
     { name = "atomic-io", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fatomic-io&tag=blueprint-v0.12.1" },
     { name = "content-digest", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fcontent-digest&tag=blueprint-v0.12.1" },
     { name = "fastmcp", specifier = ">=3.4,<4" },
