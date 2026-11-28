@@ -113,7 +113,7 @@ def application(target: Target, token: str) -> BoardService:
         path="/mcp/", host_origin_protection=True, json_response=True, stateless_http=True
     )
     app = Starlette(
-        routes=[*api.routes(target, cache, *spotlight.routes(hub)), Mount("/", app=mcp)],
+        routes=[*api.routes(target, cache, *spotlight.routes(hub, cache.version)), Mount("/", app=mcp)],
         lifespan=mcp.lifespan,
         exception_handlers={RefusalError: api.refusal},
     )

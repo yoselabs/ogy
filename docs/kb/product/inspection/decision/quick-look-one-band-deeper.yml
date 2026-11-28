@@ -1,0 +1,13 @@
+title: What the quick look shows
+question: Does the hover card and the quick look panel show the entry one band deeper than the canvas (Names shows Map, Map shows Flow, Flow shows Detail), switching to connections, answers and sources once the canvas is at Detail or the card is larger than the panel, or does the panel always show the same full detail?
+context: Board rendering research, 2026-11-28 (section 4). One renderer serves canvas, hover card and panel. The hover card appears after 300ms, is read only and dims nothing. The panel follows the zoom, has a level stepper, a zoom-to-this button, one pin, and never repeats what the canvas already shows.
+options:
+  one-band-deeper:
+    label: Always one band deeper than the canvas; at Detail it shows connections, answers, because, src and proof
+  fixed-detail:
+    label: Always the same full detail, whatever the canvas shows
+  no-panel:
+    label: No panel; the canvas is the only view and a click only highlights
+proposal:
+  chose: one-band-deeper
+  why: The panel adds what the canvas cannot show at that zoom and never repeats it; one renderer keeps it small.

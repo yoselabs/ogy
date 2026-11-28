@@ -56,6 +56,7 @@ def routes(target: Target, cache: InspectionCache | None = None, *extra: Route) 
         )
 
     def index(_: Request) -> FileResponse:
+        """The TypeScript front end (ui/), built into static/."""
         return FileResponse(
             static / "index.html",
             headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
@@ -72,10 +73,8 @@ def routes(target: Target, cache: InspectionCache | None = None, *extra: Route) 
         Route("/api/version", version),
         Route("/api/entry/{address:path}", entry),
         Route("/", index),
-        Route("/board.css", asset),
-        Route("/view-contract.json", asset),
-        Mount("/js", app=StaticFiles(directory=static / "js")),
-        Mount("/vendor", app=StaticFiles(directory=static / "vendor")),
+        Route("/icon.svg", asset),
+        Mount("/assets", app=StaticFiles(directory=static / "assets")),
     ]
 
 

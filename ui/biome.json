@@ -1,0 +1,8 @@
+{
+  "root": false,
+  "extends": "//",
+  "files": { "includes": ["src/**/*.ts", "tests/**/*.ts", "*.ts", "*.json", "!tests/fixtures"] },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
+  "linter": { "enabled": true },
+  "assist": { "enabled": false }
+}

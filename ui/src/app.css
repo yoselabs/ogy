@@ -1,0 +1,73 @@
+/* Colours come from the board's tokens (board.css, linked by the page); this file names which token a tone uses. */
+
+.shell { max-width: 72rem; margin: 0 auto; padding: 1rem 16px; }
+h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+.app-tag { color: var(--mute); font-weight: 400; font-size: 0.8em; }
+.counts, .pending, .undeclared { color: var(--mute); margin: 0.25rem 0; }
+.error { color: var(--fail); }
+.totals { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.5rem 0 1rem; }
+.totals div { display: flex; gap: 0.4rem; }
+.totals dt { color: var(--mute); }
+.totals dd { margin: 0; font-weight: 600; }
+.areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
+.area { border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.75rem; }
+.area h2 { font-size: 0.95rem; margin: 0 0 0.4rem; }
+.area-total { color: var(--mute); font-weight: 400; }
+.area-standing { margin-left: 0.5rem; font-size: 0.8em; font-weight: 400; color: var(--warn); }
+.no-board { margin-left: 0.5rem; font-size: 0.8em; font-weight: 400; color: var(--mute); }
+.all-link { margin: 0 0 1rem; }
+.area ul { list-style: none; margin: 0; padding: 0; }
+.kind { display: flex; align-items: center; gap: 0.4rem; padding: 0.1rem 0; }
+.icon { width: 1rem; height: 1rem; flex: none; }
+.kind-name { flex: 1; }
+.kind-count { font-variant-numeric: tabular-nums; }
+.no-hint { border: 1px dashed var(--mute); border-radius: 4px; color: var(--mute); font-size: 0.75em; padding: 0 0.3rem; }
+.tone-neutral { color: var(--mute); }
+.tone-intent { color: var(--focus); }
+.tone-behaviour { color: var(--ok); }
+.tone-data { color: var(--entity-line); }
+.tone-decision { color: var(--warn); }
+.tone-risk { color: var(--fail); }
+.tone-rule { color: var(--agent); }
+.kind-name, .kind-count { color: var(--fg); }
+
+/* The flow view (a workflow as a card): every colour is a board token; no inline style anywhere. */
+#stage { position: fixed; inset: 0; background: var(--bg); }
+#stage-svg { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.bg { fill: var(--bg); }
+.card .outline { fill: var(--card); stroke: var(--workflow); stroke-width: 1.5; pointer-events: none; }
+.part-rect { fill: var(--card); stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.part-head { fill: none; stroke: none; }
+.part-slot { fill: var(--workflow-tint); }
+.part-row { fill: var(--chip); stroke: var(--line); }
+.txt { fill: var(--fg); font-family: var(--font); }
+.txt-title { font-weight: 600; }
+.txt-says, .txt-chip { fill: var(--mute); }
+.edge-hit { fill: none; stroke: none; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+.edge-body { fill: none; stroke: var(--line-strong); stroke-width: 1.5; pointer-events: none; }
+.edge-head { fill: var(--line-strong); stroke: none; pointer-events: none; }
+.edge-hop, .port { fill: none; stroke: none; pointer-events: none; }
+.edge.on .edge-body { stroke: var(--focus); stroke-width: 2.5; }
+.edge.on .edge-head { fill: var(--focus); }
+
+/* The bands of the board: layers fade over 150 ms by class (no style attribute anywhere). */
+.layer { opacity: 0; transition: opacity 150ms linear; }
+.layer.live { opacity: 1; }
+.layer.out { opacity: 0; pointer-events: none; }
+.notice { position: absolute; left: 12px; bottom: 8px; margin: 0; padding: 2px 8px; font: 12px var(--font); color: var(--warn); background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 4px; }
+.part-head { fill: var(--workflow); stroke: none; }
+.txt-title[data-part="head"] { fill: var(--card); }
+.part-chip { fill: var(--chip); stroke: var(--line); }
+.part-chip.t-actor { fill: var(--agent-bg); stroke: var(--agent); }
+.part-chip.t-data { fill: var(--ok-bg); stroke: var(--ok-line); }
+.part-chip.t-code { fill: var(--entity); stroke: var(--entity-line); }
+.txt-chip[data-part^="chip/"] { fill: var(--fg); }
+.txt-badge { font-weight: 600; }
+.part-badge { fill: var(--card); stroke: var(--line); }
+.part-badge.t-create { stroke: var(--ok-line); }
+.part-badge.t-delete { fill: var(--fail-bg); stroke: var(--fail-line); }
+.part-slot.t-success { fill: var(--ok-bg); stroke: var(--ok-line); }
+.part-slot.t-failure { fill: var(--fail-bg); stroke: var(--fail-line); }
+.part-row.t-choice { fill: var(--chip); stroke: var(--focus); }
+.part-row.t-timeout { fill: var(--warn-bg); stroke: var(--warn-line); }
+.txt[data-role="row"] { font-weight: 600; }

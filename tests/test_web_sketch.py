@@ -47,8 +47,11 @@ RECORDS = [
 
 
 async def next_event(lines):
+    current = None
     async for line in lines:
-        if line.startswith("data: "):
+        if line.startswith("event: "):
+            current = line.removeprefix("event: ")
+        elif line.startswith("data: ") and current == "spotlight":
             return json.loads(line.removeprefix("data: "))
     message = "the stream ended"
     raise AssertionError(message)

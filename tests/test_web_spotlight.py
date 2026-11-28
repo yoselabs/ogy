@@ -12,6 +12,7 @@ from fastmcp import Client
 from fastmcp.client.transports import StreamableHttpTransport
 from fastmcp.exceptions import ToolError
 
+from ogy import cli
 from ogy.mcp_server import build
 from ogy.target import Target
 from ogy.verdict import RefusalError
@@ -24,10 +25,13 @@ MEMBER = "product/lending/actor/member"
 TARGETS = [{"address": MEMBER, "says": "Who borrows."}, {"address": "product/lending/entity/loan", "says": "What is lent."}]
 
 
-async def next_event(lines):
-    """The next `data:` payload of a server-sent stream."""
+async def next_event(lines, name="spotlight"):
+    """The next `data:` payload of the named event of a server-sent stream."""
+    current = None
     async for line in lines:
-        if line.startswith("data: "):
+        if line.startswith("event: "):
+            current = line.removeprefix("event: ")
+        elif line.startswith("data: ") and current == name:
             return json.loads(line.removeprefix("data: "))
     message = "the stream ended"
     raise AssertionError(message)
@@ -132,3 +136,26 @@ def test_a_tool_error_is_actionable_when_the_tool_is_misused():
 
     with pytest.raises(ToolError, match="1 to 12 targets"):
         asyncio.run(call())
+
+
+def test_a_write_by_another_process_is_pushed_as_a_version_event(repo):
+    """Given an open event stream, the version is on it at once, and a CLI write moves it: the page is told, it never asks."""
+    shutil.copytree(LIBRARY, repo, dirs_exist_ok=True)
+
+    async def session():
+        async with (
+            application(Target(repo), "test-secret").serving() as url,
+            httpx.AsyncClient(headers=HEADERS, timeout=10) as browser,
+            browser.stream("GET", url + "/api/events") as stream,
+        ):
+            lines = stream.aiter_lines()
+            first = (await asyncio.wait_for(next_event(lines, "version"), 5))["version"]
+            assert first == (await browser.get(url + "/api/version")).json()["version"]
+            record = '{"address":"product/lending/actor/member","says":"A person borrowing tools, said again."}'
+            code, out = await asyncio.to_thread(cli.run, ["--repo", str(repo), "put", record])
+            assert code == 0, out
+            moved = (await asyncio.wait_for(next_event(lines, "version"), 5))["version"]
+            assert moved != first
+            assert moved == (await browser.get(url + "/api/version")).json()["version"]
+
+    asyncio.run(session())

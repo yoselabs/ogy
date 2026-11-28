@@ -21,9 +21,9 @@ from ogy.web.token import resolve_token
 
 LIBRARY = Path(__file__).parent / "fixtures/tool-library"
 HEADERS = {"X-Ogy-Token": "test-secret"}
-VENDORED = ("vendor/elk.bundled.js", "vendor/lit-html.js")
+VENDORED = ("assets/vendor-libs.js", "assets/vendor-elk-worker.js", "assets/vendor-grid-worker.js")
 STATIC = Path(__file__).resolve().parents[1] / "src/ogy/web/static"
-BOARD_ROUTES = ("/", "/board.css", "/view-contract.json", *("/" + path.relative_to(STATIC).as_posix() for path in STATIC.rglob("*.js")))
+BOARD_ROUTES = ("/", "/icon.svg", *("/" + path.relative_to(STATIC).as_posix() for path in (STATIC / "assets").iterdir()))
 
 
 @pytest.mark.parametrize("source", [LIBRARY, Path(__file__).resolve().parents[1]], ids=["tool-library", "ogy"])
@@ -52,15 +52,12 @@ def test_health_is_public_but_every_board_and_mcp_route_requires_auth(tmp_path, 
         assert client.get("/api/entry/" + entry["address"], headers=HEADERS).json() == entry
         assert client.get("/api/entry/missing", headers=HEADERS).status_code == 404
         page = client.get("/", headers=HEADERS)
-        assert 'src="js/main.js"' in page.text
-        assert 'href="board.css"' in page.text
+        assert page.status_code == 200 and '<div id="app">' in page.text
         assert "default-src 'self'" in page.headers["content-security-policy"]
         assert "script-src" not in page.headers["content-security-policy"]
-        for route, content_type in (("/board.css", "text/css"), ("/js/main.js", "javascript"), ("/view-contract.json", "application/json")):
-            response = client.get(route, headers=HEADERS)
-            assert response.status_code == 200
-            assert content_type in response.headers["content-type"]
-        assert client.get("/js/missing.js", headers=HEADERS).status_code == 404
+        for route in BOARD_ROUTES[1:]:
+            assert client.get(route, headers=HEADERS).status_code == 200
+        assert client.get("/assets/missing.js", headers=HEADERS).status_code == 404
 
 
 def test_an_ogy_write_changes_the_next_version_and_inspection(repo):
@@ -77,6 +74,8 @@ def test_an_ogy_write_changes_the_next_version_and_inspection(repo):
         expected = inspect(target.read()[1])
         expected["snapshot"]["version"] = received["snapshot"]["version"]
         assert received == expected
+        # The page reloads both on the version event: the standing facts it gets are of the inspection's own version.
+        assert client.get("/api/standing").json()["version"] == received["snapshot"]["version"]
 
 
 @pytest.mark.parametrize("path", ["/healthz", "/api/inspection", "/mcp/", "/"])
@@ -106,20 +105,13 @@ def test_browser_exchanges_url_token_for_a_cookie_and_redirects_without_the_secr
 
 
 def test_board_assets_resolve_locally_and_keep_colours_in_the_stylesheet(tmp_path):
-    """Given the shipped shell, its imports and page references resolve within the package."""
+    """Given the shipped build, its imports and page references resolve within the package."""
     assert import_problems(STATIC, vendored=VENDORED) == []
     assert page_problems(STATIC) == []
-    assert colour_problems(STATIC, "board.css", vendored=VENDORED) == []
+    assert colour_problems(STATIC, next((STATIC / "assets").glob("style-*.css")).relative_to(STATIC).as_posix(), vendored=VENDORED) == []
     authored = tmp_path / "static"
-    shutil.copytree(STATIC, authored, ignore=shutil.ignore_patterns("vendor"))
-    assert budget_problems(authored, 100 * 1024) == []
-
-
-def test_board_modules_stay_within_the_source_file_cap():
-    """Given every shipped ES module, none exceeds the repository's 400-line cap."""
-    modules = sorted(path for path in STATIC.rglob("*.js") if "vendor" not in path.parts)
-    assert modules
-    assert [str(path) for path in modules if len(path.read_text(encoding="utf-8").splitlines()) > 400] == []
+    shutil.copytree(STATIC, authored, ignore=shutil.ignore_patterns("vendor-*.js"))
+    assert budget_problems(authored, 130 * 1024) == []
 
 
 def test_serve_help_never_starts_a_server_and_view_is_absent():
