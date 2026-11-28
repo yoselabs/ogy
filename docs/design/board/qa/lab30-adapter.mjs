@@ -1,6 +1,6 @@
 // Points the independent lab30 harness (docs/design/board/labs/lab30/qa/run.mjs, bead ogy-uvd.5) at the TypeScript app in ui/.
 // The harness only opens `file://` pages; the app needs /api/inspection, so this adapter (outside qa/, no check is edited):
-//   1. serves the committed build (src/ogy/web/static/app) at /app/, /board.css, and the tool-library test documents at
+//   1. serves the committed build (src/ogy/web/static) at /, and the tool-library test documents at
 //      /api/inspection and /api/standing, with the same Content-Security-Policy `ogy serve` sends (default-src 'self');
 //   2. writes a one-line redirect page (file://) to the area board (default `lending`), which is the "file" the harness opens (its ?defect= query is forwarded);
 //   3. runs the harness with the arguments after `--` and passes its exit code on.
@@ -12,7 +12,7 @@ import http from 'node:http';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '../../../..');
-const app = path.join(root, 'src/ogy/web/static/app');
+const app = path.join(root, 'src/ogy/web/static');
 const fixtures = path.join(root, 'ui/tests/fixtures');
 const lab = path.join(root, 'docs/design/board/labs/lab30');
 const argv = process.argv.slice(2);
@@ -43,15 +43,13 @@ const server = http.createServer((req, res) => {
     res.write(`event: version\ndata: ${JSON.stringify({ version })}\n\n`);
     return;
   }
-  const file = url.pathname === '/board.css' ? path.join(root, 'src/ogy/web/static/board.css')
-    : url.pathname === '/icon.svg' ? path.join(root, 'src/ogy/web/static/icon.svg')
-    : url.pathname.startsWith('/app/') ? path.join(app, url.pathname.slice(5) || 'index.html') : null;
-  if (file && fs.existsSync(file) && fs.statSync(file).isFile()) return send(res, 200, fs.readFileSync(file), types[path.extname(file)] || 'application/octet-stream');
+  const file = path.join(app, url.pathname === '/' ? 'index.html' : url.pathname.slice(1));
+  if (file.startsWith(app) && fs.existsSync(file) && fs.statSync(file).isFile()) return send(res, 200, fs.readFileSync(file), types[path.extname(file)] || 'application/octet-stream');
   return send(res, 404, 'not found', 'text/plain');
 });
 
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-const base = `http://127.0.0.1:${server.address().port}/app/`;
+const base = `http://127.0.0.1:${server.address().port}/`;
 const target = `${base}#/board/${area}`;
 if (mine.includes('--serve')) { console.log(target); await new Promise(() => {}); }
 

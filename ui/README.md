@@ -1,8 +1,8 @@
 # ui: the board front end (TypeScript, pnpm)
 
-Served by `ogy serve` at `/app/`, next to the existing board (`/`), which it does not replace yet. Vite builds it into
-`src/ogy/web/static/app/`; that build is committed (like `board.css`) and ships as package data. Colours stay in CSS: the page
-links `/board.css` and `src/app.css` maps each tone to one of its tokens. The CSP is `default-src 'self'`: no inline script or
+The board front end: `ogy serve` serves it at `/` (the exchange URL `/?t=...` lands on it); there is no other front end. Vite builds it
+into the root of `src/ogy/web/static/` (`index.html`, `assets/`, `icon.svg`); that build is committed and ships as package data. Colours stay in
+CSS: the page bundles `assets/board/tokens.css` (the one owner of every colour) and `src/app.css` maps each tone to one of its tokens. The CSP is `default-src 'self'`: no inline script or
 style, no import map, no CDN; vendored libraries are bundled.
 
 - `src/data`: valibot schemas of `/api/inspection` (schema 2) and `/api/standing`, conditional-GET loaders, `/api/events`
