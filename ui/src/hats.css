@@ -1,0 +1,57 @@
+/* The toolbar, the hats and the lenses of the area board (every colour is a board token). */
+#top { position: absolute; left: 14px; top: 12px; right: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; z-index: 3; pointer-events: none; }
+#top > * { pointer-events: auto; }
+#bandlab, #zoom { font: 12px var(--font); color: var(--mute); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; }
+#bandlab { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+#zoom { min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+#top .ib { font: 12px var(--font); color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 6px 12px; cursor: pointer; }
+#top .ib:hover { background: var(--chip); }
+#hatbar { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+#hatbar .sep { width: 1px; height: 20px; background: var(--line-strong); margin: 0 4px; }
+#hatbar .ib { padding: 5px 9px; }
+#hatbar .ib.active { background: var(--focus); color: var(--card); border-color: var(--focus); }
+#hatbar .ib:disabled { opacity: 0.4; cursor: default; }
+.lens-why { font: 12px var(--font); color: var(--warn); background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 5px 9px; }
+.card.ghost { opacity: 0.55; }
+.card.ghost .outline { stroke-dasharray: 10 7; }
+.ql-note { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); z-index: 5; background: var(--warn-bg); color: var(--fg); border: 1px solid var(--warn-line); border-radius: 9px; padding: 6px 12px; font: 12px var(--font); max-width: min(560px, 70vw); }
+
+/* Chips on a card: one pill per field word, one dot per link. Not drawn at Names and Areas, where they cannot be read. */
+#vp[data-band="names"] .chips, #vp[data-band="areas"] .chips { display: none; }
+.lc-pill { fill: var(--card); stroke: var(--line-strong); stroke-width: 1; stroke-opacity: 0.8; vector-effect: non-scaling-stroke; pointer-events: none; }
+.lc-text { fill: var(--mute); font-family: var(--font); font-weight: 600; pointer-events: none; }
+.link-chip { cursor: help; }
+.link-chip circle { fill: var(--line-strong); stroke: var(--card); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chips-of.l-intent .link-chip circle { fill: var(--warn-line); }
+.chips-of.l-behaviour .link-chip circle { fill: var(--workflow); }
+.chips-of.l-data .link-chip circle { fill: var(--entity-line); }
+.chips-of.l-rule .link-chip circle { fill: var(--agent); }
+.chips-of.l-risk .link-chip circle { fill: var(--fail-line); }
+
+/* A lens is a mark layer: it recolours and moves nothing. */
+.lens-mark { pointer-events: none; stroke-width: 2.4; fill: none; }
+.lens-mark.m-gap { stroke: var(--fail-line); stroke-dasharray: 8 5; fill: var(--fail-bg); fill-opacity: 0.35; }
+.lens-mark.m-ok { stroke: var(--ok-line); stroke-width: 1.4; fill: var(--ok-bg); fill-opacity: 0.3; }
+.lens-mark.m-wait { stroke: var(--warn-line); fill: var(--warn-bg); fill-opacity: 0.45; }
+.lens-mark.m-flow { stroke: var(--focus); fill: var(--focus); fill-opacity: 0.06; }
+.lens-mark.m-row { stroke-width: 1.6; }
+.lens-pill rect { stroke-width: 1; stroke: var(--line-strong); vector-effect: non-scaling-stroke; }
+.lens-pill text { font-weight: 700; font-family: var(--font); pointer-events: none; }
+.lens-pill.m-gap rect { fill: var(--fail-bg); }
+.lens-pill.m-gap text { fill: var(--fail); }
+.lens-pill.m-wait rect { fill: var(--warn-bg); }
+.lens-pill.m-wait text { fill: var(--warn); }
+.lens-pill.m-flow rect { fill: var(--chip); }
+.lens-pill.m-flow text { fill: var(--focus); }
+.lens-badge circle { fill: var(--focus); stroke: var(--card); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.lens-badge text { fill: var(--card); font-weight: 700; font-family: var(--font); pointer-events: none; }
+.card.lens-dim, .edge.lens-dim, .label.lens-dim { opacity: 0.22; }
+#lens-panel { position: absolute; left: 14px; bottom: 14px; z-index: 4; background: var(--card); color: var(--fg); border: 1px solid var(--line-strong); border-radius: 12px; padding: 8px 10px; font: 12px var(--font); max-width: 300px; max-height: 40vh; overflow: auto; }
+#lens-panel[hidden] { display: none; }
+#lens-panel .lp-h { font-weight: 700; margin-bottom: 4px; }
+#lens-panel .lp-s { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin: 6px 0 2px; }
+#lens-panel .lp-none { color: var(--mute); }
+#lens-panel .lp-row { padding: 2px 0; cursor: pointer; line-height: 1.5; }
+#lens-panel .lp-row:hover { background: var(--chip); }
+#lens-panel .lp-why { color: var(--mute); }
+.ql-links { max-height: 22vh; overflow: auto; }

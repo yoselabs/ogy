@@ -29,10 +29,23 @@ style, no import map, no CDN; vendored libraries are bundled.
   per band, each workflow's `then` links one ELK request in the worker. `views/area/assemble.ts` does all of it once; `focus.ts` (hover lights,
   click focuses and dims, Esc clears; classes only), `quicklook.ts` (a popover one band deeper than the canvas, zoom-to-this, Backspace, pin)
   and `api.ts` (`window.__board`) sit on it. `#/flow/<address>` is still the single-workflow view of slices 1 and 2.
+- Hats and lenses (fourth slice, bead ogy-uvd.14; the same board, `views/area/*`): a hat is a `PerspectiveSpec` in `registry/perspectives.ts` (data:
+  per kind card, row, chip or hidden; per link field arrow, roll-up, chip, quick-look line or inner; the lab's tables, ported with their 14 tests in
+  `tests/perspectives.test.ts`). `projections/perspective.ts` is the one place a link finds where it lands (an arrow a route of the layout carries, a
+  chip on a card, a quick-look line: nothing lost, C14); `views/area/hatModel.ts` selects the hat's cards, the members of the routes that land, and
+  the chips from tables already built, cached per (hat, layout, band). The hats are Business, Design, Build, Operate and All (keys 1 to 5); Design,
+  Build and Operate stand on the Joined layout (`geometry/joined.ts`, a software lane under each row of workflows; another entry of
+  `geometry/layouts.ts`), built once with its routes in the background after the first paint. A hat switch fades the new layer in by class, keeps the
+  camera and the selection (a card the hat hides stays as a ghost with a `.ql-note`), and repaints no route. A lens (`projections/lenses.ts` for the
+  facts, `lensMarks.ts` for the marks, `paint/lens.ts`) is a separate mark layer that recolours and moves nothing: coverage (steps nothing serves or
+  performs), waiting (decisions the standing facts say wait, and what they set) and one workflow (its steps in order with their carriers); a lens
+  whose data is absent is refused with a visible reason in the toolbar. `views/area/chrome.ts` is the toolbar (band, zoom, Fit, hats, lenses), the lens
+  panel and the note. `?defect=clear-selection-on-hat` and `?defect=drop-field:<word>` are the hooks the harness uses against C12 and C14; `window.D`
+  holds the area's links for C14. Scene `design-coverage` (`__board.scene` or `#scene=design-coverage`) is the Design hat with the Coverage lens at 0.5.
 - Prove it with the independent harness: `just ui-build`, then
-  `QA_TMP=/var/tmp CHROME=<chromium> node docs/design/board/qa/lab30-adapter.mjs -- --checks C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C13,C15 --expect-hooks`
+  `QA_TMP=/var/tmp CHROME=<chromium> node docs/design/board/qa/lab30-adapter.mjs -- --checks C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15 --expect-hooks`
   (the adapter serves the committed build and the tool-library documents and opens the lending board, `[area]` picks another; `?defect=reroute-on-wheel`,
-  `?defect=rewrap-on-wheel` and `?defect=hover-redraw` are the behavioural defect hooks built so far). `lab30-adapter.mjs --serve` only prints the URL, for a look.
+  `?defect=rewrap-on-wheel`, `?defect=hover-redraw`, `?defect=panel-fixed-detail`, `?defect=clear-selection-on-hat` and `?defect=drop-field:serves` are the behavioural defect hooks). `lab30-adapter.mjs --serve` only prints the URL, for a look.
 
 Commands (from the repo root; pnpm and node are pinned in `mise.toml`, no global install): `just ui-install`, `ui-build`,
 `ui-test` (vitest, node, with the coverage floor in `vitest.config.ts`; it only rises), `ui-typecheck` (tsc strict), `ui-lint` (biome),

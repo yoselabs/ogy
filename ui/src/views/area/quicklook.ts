@@ -3,7 +3,7 @@ import { BANDS, type BandName } from "../../bands/bands";
 import type { GeomTable } from "../../geometry/types";
 import type { Camera } from "../../model/types";
 import { paintCard } from "../../paint/board";
-import type { BoardLink, CardScene } from "../../projections/cards";
+import type { CardScene, ModelLink } from "../../projections/cards";
 
 // The quick look (CONTRACT C13): a panel one band deeper than the canvas, built from the stored per-band tables and the
 // card scene, never measured again. `data-band` is the canvas band + 1 (after Detail: `facts`, the sentence, every line and
@@ -18,7 +18,8 @@ export interface QuickLookDeps {
   readonly host: HTMLElement;
   readonly tables: Readonly<Record<BandName, GeomTable>>;
   readonly cards: ReadonlyMap<string, CardScene>;
-  readonly links: readonly BoardLink[];
+  /** Every link of the model that touches a card of the area: the panel lists each, so none is lost whatever the hat draws. */
+  readonly links: readonly ModelLink[];
   readonly band: () => BandName;
   readonly camera: { get(): Camera; set(c: Camera): void };
   readonly stage: () => { width: number; height: number };
@@ -34,10 +35,14 @@ export interface QuickLook {
   pinned(): string | null;
 }
 
-function link(l: BoardLink, from: string): TemplateResult {
+const last = (address: string): string => address.slice(address.lastIndexOf("/") + 1);
+
+function link(l: ModelLink, from: string, cards: ReadonlyMap<string, CardScene>): TemplateResult {
   const out = l.fromCard === from;
-  return html`<div class="ql-link" data-link=${`${l.fromAddress}>${l.field}>${l.toAddress}`} data-dir=${out ? "out" : "in"}>
-    <span class="ql-f">${l.field}</span> ${out ? "to" : "from"} <span class="ql-name">${out ? l.toCard : l.fromCard}</span></div>`;
+  const other = out ? l.toAddress : l.fromAddress;
+  const name = cards.get(out ? (l.toCard ?? "") : (l.fromCard ?? ""))?.title ?? last(other);
+  return html`<div class="ql-link" data-link=${l.key} data-dir=${out ? "out" : "in"}>
+    <span class="ql-f">${l.field}</span> ${out ? "to" : "from"} <span class="ql-name">${name}</span></div>`;
 }
 
 export function createQuickLook(deps: QuickLookDeps): QuickLook {
@@ -64,13 +69,13 @@ export function createQuickLook(deps: QuickLookDeps): QuickLook {
   };
   const body = (address: string, band: QlBand): TemplateResult => {
     const card = deps.cards.get(address);
-    if (band !== "facts") return html`<div class="ql-scroll">${picture(address, band)}</div>`;
-    const lines = card?.lines.detail ?? [];
     const links = deps.links.filter((l) => l.fromCard === address || l.toCard === address);
+    const list = html`<div class="ql-links"><div class="ql-lh">Every link of this card</div>${links.map((l) => link(l, address, deps.cards))}</div>`;
+    if (band !== "facts") return html`<div class="ql-scroll">${picture(address, band)}</div>${list}`;
+    const lines = card?.lines.detail ?? [];
     return html`<div class="ql-facts"><div class="ql-says">${card?.says ?? ""}</div>
       <div class="ql-meta">${card?.kind ?? "workflow"}${card?.status ? ` · ${card.status}` : ""}</div>
-      ${lines.map((l) => html`<div class="ql-line">${l.word ?? ""} ${l.text}</div>`)}</div>
-      <div class="ql-links"><div class="ql-lh">Every link of this card</div>${links.map((l) => link(l, address))}</div>`;
+      ${lines.map((l) => html`<div class="ql-line">${l.word ?? ""} ${l.text}</div>`)}</div>${list}`;
   };
   const draw = (): void => {
     if (!node && !pin) {

@@ -94,9 +94,30 @@ module.exports = {
     {
       name: "layout-is-pure",
       severity: "error",
-      comment: "a layout (where cards stand in the world) reads only plain shapes: no geometry table, no router, no paint",
-      from: { path: "^src/geometry/layout" },
-      to: { path: "^src/(?!model|geometry/layout)" },
+      comment: "a layout (where cards stand in the world: Product, Joined) reads only plain shapes: no geometry table, no router, no paint",
+      from: { path: "^src/geometry/(layout|joined)\\.ts$" },
+      to: { path: "^src/(?!model|geometry/(layout|joined))" },
+    },
+    {
+      name: "perspective-is-data-and-pure",
+      severity: "error",
+      comment: "hat tables are data (registry/perspectives) and the landing rules and lens facts are pure: they read the graph, the card projection and the spec shape, never geometry, paint, the DOM or a view",
+      from: { path: "^src/(projections/(perspective|lenses|lensMarks)|registry/perspective)" },
+      to: { path: "^src/(?!bands|model|graph|projections|registry/perspective)" },
+    },
+    {
+      name: "chrome-is-a-leaf",
+      severity: "error",
+      comment: "the toolbar, lens panel and note are lit-html templates over plain view data: they import nothing of the board",
+      from: { path: "^src/views/area/(chrome|lensPanel)" },
+      to: { path: "^src/(?!views/area/(chrome|lensPanel)|projections/lenses)" },
+    },
+    {
+      name: "hat-models-select-built-tables",
+      severity: "error",
+      comment: "a hat's model is selected from tables and routes already built: no router, camera, data, store or shell",
+      from: { path: "^src/views/area/hatModel" },
+      to: { path: "^src/(router/(?!polyline)|camera|data|store|shell|index)" },
     },
     {
       name: "focus-is-classes-only",

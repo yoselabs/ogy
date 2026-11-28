@@ -288,6 +288,22 @@ describe("the whole area, assembled once", async () => {
           reapply: () => undefined,
           onChange: () => undefined,
         },
+        persp: {
+          hat: () => "all",
+          lens: () => null,
+          layout: () => "product",
+          model: (band) => board.models[band],
+          setHat: () => Promise.resolve("all"),
+          setLens: () => null,
+          refresh: () => undefined,
+          tick: () => undefined,
+          selectionChanged: () => undefined,
+          attach: () => undefined,
+          pending: () => Promise.resolve(),
+          facts: () => {
+            throw new Error("not used");
+          },
+        },
         settled: () => Promise.resolve(),
         counters: c,
         fit: () => ({ scale: 0.1, tx: 0, ty: 0 }),
@@ -300,7 +316,7 @@ describe("the whole area, assembled once", async () => {
     expect(Object.keys(routes).length).toBeGreaterThan(20);
     expect(Object.values(routes).every((r) => r.pieces.length >= 1 && r.head.len > 0)).toBe(true);
     expect(Object.keys(api.geom("detail")).length).toBeGreaterThan(30);
-    expect(api.scene("fit")).toEqual({ scale: 0.1, tx: 0, ty: 0 });
+    expect(api.scene("fit")).toMatchObject({ scale: 0.1, tx: 0, ty: 0, hat: "all" });
     expect(api.scene("nonsense")).toEqual({ pending: "nonsense" });
     expect(api.setScale(1)).toBe("flow");
   });

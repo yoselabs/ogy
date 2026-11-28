@@ -1,12 +1,13 @@
 import { BANDS, type BandName } from "../../bands/bands";
 import { borderEnd, borderSide, truePartOf } from "../../geometry/border";
+import { LAYOUTS } from "../../geometry/layouts";
 import { type AreaFrame, productLayout, type WorldLayout } from "../../geometry/layout";
 import { assignEnds, routerInput } from "../../geometry/ports";
 import { buildNoteCard } from "../../geometry/recipes/note";
 import type { CardBuild } from "../../geometry/recipes/types";
 import { buildWorkflowCard } from "../../geometry/recipes/workflow";
 import type { GeomTable } from "../../geometry/types";
-import { buildWorldTables, type WorldCard } from "../../geometry/world";
+import { buildWorldTables } from "../../geometry/world";
 import {
   assignWorldRoutes,
   type EndSpec,
@@ -36,17 +37,6 @@ export interface Counters {
   route: number;
   label: number;
   paint: number;
-}
-
-export interface AreaBoard {
-  readonly scene: BoardScene;
-  readonly layout: WorldLayout;
-  readonly models: Readonly<Record<BandName, BoardModel>>;
-  readonly tables: Readonly<Record<BandName, GeomTable>>;
-  /** What a card says, for the quick look: the scene of every card by address. */
-  readonly cards: ReadonlyMap<string, CardScene>;
-  readonly bounds: Rect;
-  readonly stats: { routeMs: number; fallbacks: number; failed: readonly string[]; edges: number };
 }
 
 export interface AreaDeps extends ViewDeps {
@@ -135,6 +125,7 @@ function areaLinks(links: readonly WorldLink[], areaOf: (card: string) => string
   });
 }
 
+const within = (r: Rect, x: number, y: number): boolean => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 const frameRects = (areas: readonly AreaFrame[]): Record<string, Rect> =>
   Object.fromEntries(areas.map((area) => [area.id, area.rect]));
 const plain = (node: string): EndSpec => ({ node, truePart: "card", part: "card", border: null });
@@ -211,8 +202,8 @@ async function innerEdges(
   return edges;
 }
 
-/** The cards' recipes and the world they stand in: sizes, layout and the five band tables. */
-function buildWorld(scene: BoardScene, deps: AreaDeps, area: string, counters: Counters) {
+/** The card recipes: one outer size per card, geometry per band, built once and shared by every layout. */
+function buildCards(scene: BoardScene, deps: AreaDeps, counters: Counters): ReadonlyMap<string, CardBuild> {
   const builds = new Map<string, CardBuild>();
   for (const card of scene.cards) {
     const flow = card.kind === "workflow" ? workflowOf(deps.graph, card.address, deps.partsOf) : null;
@@ -222,8 +213,29 @@ function buildWorld(scene: BoardScene, deps: AreaDeps, area: string, counters: C
     builds.set(card.address, make);
   }
   counters.geom += 1;
-  const size = (id: string) => builds.get(id) as CardBuild;
-  const layout = productLayout.build(
+  return builds;
+}
+
+/** One layout of the world: where the cards stand, the five band tables and the routes of every band. */
+export interface LayoutBuild {
+  readonly layout: WorldLayout;
+  readonly tables: Readonly<Record<BandName, GeomTable>>;
+  readonly models: Readonly<Record<BandName, BoardModel>>;
+}
+
+interface Shared {
+  readonly scene: BoardScene;
+  readonly deps: AreaDeps;
+  readonly area: string;
+  readonly counters: Counters;
+  readonly builds: ReadonlyMap<string, CardBuild>;
+  readonly router: Router;
+}
+
+async function buildLayout(id: string, shared: Shared): Promise<LayoutBuild> {
+  const { scene, deps, area, counters, builds, router } = shared;
+  const size = (card: string) => builds.get(card) as CardBuild;
+  const layout = (LAYOUTS[id] ?? productLayout).build(
     scene.cards.map((card) => ({
       id: card.address,
       kind: card.kind,
@@ -231,40 +243,31 @@ function buildWorld(scene: BoardScene, deps: AreaDeps, area: string, counters: C
       w: size(card.address).w,
       h: size(card.address).h,
     })),
-    scene.links.map((link) => ({ from: link.fromCard, to: link.toCard })),
+    scene.links.map((link) => ({ from: link.fromCard, to: link.toCard, field: link.field })),
     area,
   );
   counters.layout += 1;
-  const worldCards: WorldCard[] = scene.cards.map((card) => ({
-    id: card.address,
-    kind: card.kind,
-    tone: card.tone,
-    build: size(card.address),
-  }));
-  return { layout, tables: buildWorldTables(worldCards, layout, deps.measure) };
-}
-
-export async function assembleArea(area: string, deps: AreaDeps, counters: Counters): Promise<AreaBoard> {
-  const scene = boardOf(deps.graph, deps.registry, deps.kinds, RECIPES, area, deps.statusOf);
-  const cards = new Map(scene.cards.map((card) => [card.address, card]));
-  const { layout, tables } = buildWorld(scene, deps, area, counters);
+  const tables = buildWorldTables(
+    scene.cards.map((card) => ({ id: card.address, kind: card.kind, tone: card.tone, build: size(card.address) })),
+    layout,
+    deps.measure,
+  );
   const links: WorldLink[] = scene.links.map((link) => ({ ...link }));
   const workflows = new Set(scene.cards.filter((c) => c.kind === "workflow").map((c) => c.address));
-  const layerOf = new Map(scene.cards.map((card) => [card.address, `${card.layer}/${area}`]));
-  const stats = { routeMs: 0, fallbacks: 0, failed: [] as string[], edges: links.length };
-  const t0 = performance.now();
-  const grid = { routes: 0, fallbacks: 0, failed: [] as string[] };
-  const router = createGridRouter(grid);
+  // the frame a card stands in: by where it stands (Joined puts software under the workflows it serves), not by its layer
+  const frameOf = (card: string): string => {
+    const r = layout.rect[card];
+    const at = r && layout.areas.find((a) => within(a.rect, r.x + r.w / 2, r.y + r.h / 2));
+    return at?.id ?? card;
+  };
   const models: Partial<Record<BandName, BoardModel>> = {};
   for (const band of BANDS) {
     const table = tables[band.name];
     let edges: PaintEdge[];
     if (band.name === "areas") {
       const rects = frameRects(layout.areas);
-      const routes = assignWorldRoutes(
-        rects,
-        areaLinks(links, (card) => layerOf.get(card) ?? card),
-        (link, end) => plain(end === "from" ? link.fromCard : link.toCard),
+      const routes = assignWorldRoutes(rects, areaLinks(links, frameOf), (link, end) =>
+        plain(end === "from" ? link.fromCard : link.toCard),
       );
       const routed = await routeWorld(rects, routes, [], band.u, router);
       edges = worldEdges(routes, routed, band.name, band.u, deps.measure, deps.registry);
@@ -283,17 +286,77 @@ export async function assembleArea(area: string, deps: AreaDeps, counters: Count
     counters.route += 1;
     models[band.name] = { table, edges };
   }
-  stats.routeMs = Math.round(performance.now() - t0);
-  stats.fallbacks = grid.fallbacks;
-  stats.failed = grid.failed;
+  return { layout, tables, models: models as Record<BandName, BoardModel> };
+}
+
+export interface AreaBoard {
+  readonly scene: BoardScene;
+  readonly cards: ReadonlyMap<string, CardScene>;
+  /** The Product layout, built with the board (the other fields below are its tables and routes). */
+  readonly layout: WorldLayout;
+  readonly models: Readonly<Record<BandName, BoardModel>>;
+  readonly tables: Readonly<Record<BandName, GeomTable>>;
+  readonly bounds: Rect;
+  readonly stats: { routeMs: number; fallbacks: number; failed: readonly string[]; edges: number };
+  /** The layouts built so far; `ensure` builds one once (the first switch to it is the slow one) and caches it. */
+  readonly built: ReadonlyMap<string, LayoutBuild>;
+  ensure(id: string): Promise<LayoutBuild>;
+}
+
+const boundsOf = (layout: WorldLayout): Rect => {
   const all = layout.areas.map((a) => a.rect);
   const x0 = Math.min(...all.map((r) => r.x));
   const y0 = Math.min(...all.map((r) => r.y));
-  const bounds = {
+  return {
     x: x0,
     y: y0,
     w: Math.max(...all.map((r) => r.x + r.w)) - x0,
     h: Math.max(...all.map((r) => r.y + r.h)) - y0,
   };
-  return { scene, layout, models: models as Record<BandName, BoardModel>, tables, cards, bounds, stats };
+};
+
+export async function assembleArea(area: string, deps: AreaDeps, counters: Counters): Promise<AreaBoard> {
+  const scene = boardOf(deps.graph, deps.registry, deps.kinds, RECIPES, area, deps.statusOf);
+  const cards = new Map(scene.cards.map((card) => [card.address, card]));
+  const grid = { routes: 0, fallbacks: 0, failed: [] as string[] };
+  const shared: Shared = {
+    scene,
+    deps,
+    area,
+    counters,
+    builds: buildCards(scene, deps, counters),
+    router: createGridRouter(grid),
+  };
+  const t0 = performance.now();
+  const product = await buildLayout("product", shared);
+  const stats = {
+    routeMs: Math.round(performance.now() - t0),
+    fallbacks: grid.fallbacks,
+    failed: grid.failed,
+    edges: scene.links.length,
+  };
+  const built = new Map<string, LayoutBuild>([["product", product]]);
+  const pending = new Map<string, Promise<LayoutBuild>>();
+  return {
+    scene,
+    cards,
+    layout: product.layout,
+    models: product.models,
+    tables: product.tables,
+    bounds: boundsOf(product.layout),
+    stats,
+    built,
+    ensure(id) {
+      const have = built.get(id);
+      if (have) return Promise.resolve(have);
+      const going =
+        pending.get(id) ??
+        buildLayout(id, shared).then((made) => {
+          built.set(id, made);
+          return made;
+        });
+      pending.set(id, going);
+      return going;
+    },
+  };
 }

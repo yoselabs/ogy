@@ -5,7 +5,7 @@ import type { Rect } from "../model/types";
 // of `LAYOUTS` with the same interface. Gaps follow CONTRACT section 2: a route needs a straight stub of 22u at both ends
 // of every gap, so a horizontal gap holds two Names stubs (2 x 120) with room for a lane, a vertical one half of it.
 
-interface LayoutCard {
+export interface LayoutCard {
   readonly id: string;
   readonly kind: string;
   readonly layer: string;
@@ -13,9 +13,11 @@ interface LayoutCard {
   readonly h: number;
 }
 
-interface LayoutLink {
+export interface LayoutLink {
   readonly from: string;
   readonly to: string;
+  /** The link field word: a layout may tie cards by it (Joined ties software to the workflow it serves or performs). */
+  readonly field?: string;
 }
 
 export interface AreaFrame {
@@ -36,11 +38,11 @@ export interface Layout {
   build(cards: readonly LayoutCard[], links: readonly LayoutLink[], areaName: string): WorldLayout;
 }
 
-const COL_GAP = 520;
-const ROW_GAP = 360;
-const AREA_PAD = 140;
-const AREA_HEAD = 520;
-const AREA_GAP = 700;
+export const COL_GAP = 520;
+export const ROW_GAP = 360;
+export const AREA_PAD = 140;
+export const AREA_HEAD = 520;
+export const AREA_GAP = 700;
 
 /** Product columns from the why to the data, left to right: the kinds of one column stand together. */
 const PRODUCT_COLUMNS: readonly (readonly string[])[] = [

@@ -41,7 +41,10 @@ describe("registry", () => {
 
   it("opens a kind a hat does not list as a quick look", () => {
     expect(registry.hatMode("business", "goal")).toBe("card");
-    expect(registry.hatMode("business", "entity")).toBe("quicklook");
+    expect(registry.hatMode("business", "handler")).toBe("hidden");
+    expect(registry.hatMode("business", "metric")).toBe("quicklook");
+    expect(registry.hatMode("build", "handler")).toBe("card");
+    expect(registry.hats().map((hat) => hat.key)).toEqual(["1", "2", "3", "4", "5"]);
     expect(registry.hatMode("no-such-hat", "goal")).toBe("quicklook");
   });
 

@@ -20,6 +20,8 @@ export default mergeConfig(viteConfig, {
         "src/views/area/board.ts",
         "src/views/area/focus.ts",
         "src/views/area/quicklook.ts",
+        "src/views/area/perspective.ts",
+        "src/views/area/chrome.ts",
         "src/shell/host.ts",
         "src/router/elkWorker.ts",
         "src/text/canvasMeasure.ts",

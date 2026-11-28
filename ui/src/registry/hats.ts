@@ -1,21 +1,24 @@
-import type { Hat, ViewSpec } from "./types";
+import { HAT_IDS, SPECS } from "./perspectives";
+import type { Hat, HatMode, ViewSpec } from "./types";
 
-// A hat says how each kind shows on the canvas; a kind it does not list opens as a quick look. Add a hat: add a row.
-export const HATS: readonly Hat[] = [
-  {
-    id: "business",
-    label: "Business",
-    key: "1",
-    kinds: { goal: "card", pain: "card", actor: "card", capability: "card", workflow: "card", decision: "card" },
-  },
-  {
-    id: "software",
-    label: "Software",
-    key: "2",
-    kinds: { workflow: "card", interface: "card", handler: "card", dependency: "card", entity: "card", rule: "card" },
-  },
-  { id: "everything", label: "Everything", key: "3", kinds: {} },
-];
+// A hat says how each kind shows on the canvas: the rows are DATA derived from the PerspectiveSpec tables (`perspectives.ts`),
+// where the same data also says where each link lands. A kind a hat does not list opens as a quick look. Add a hat: add a spec.
+const LABELS: Readonly<Record<string, string>> = {
+  business: "Business",
+  design: "Design",
+  build: "Build",
+  operate: "Operate",
+  all: "All",
+};
+const modeOf = (mode: string): HatMode =>
+  mode === "card" || mode === "row" ? "card" : mode === "hidden" ? "hidden" : "quicklook";
+
+export const HATS: readonly Hat[] = HAT_IDS.map((id, i) => ({
+  id,
+  label: LABELS[id] ?? id,
+  key: String(i + 1),
+  kinds: Object.fromEntries(Object.entries(SPECS[id].kinds).map(([kind, mode]) => [kind, modeOf(mode)])),
+}));
 
 // Views are declared, not wired. The generic entry view is the fallback for any kind and route.
 export const VIEWS: readonly ViewSpec[] = [

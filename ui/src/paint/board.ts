@@ -41,9 +41,35 @@ export interface PaintPiece {
   readonly hops: readonly Hop[];
 }
 
+/** One link on a card as a dot inside a field-word pill: hovering names the other end (a `title`). */
+interface PaintChipDot {
+  readonly link: string;
+  readonly cx: number;
+  readonly cy: number;
+  readonly title: string;
+}
+
+/** A pill under a card: the field word and one dot per link that lands on the card as a chip. */
+export interface PaintChip {
+  readonly node: string;
+  readonly field: string;
+  readonly word: string;
+  readonly tone: string;
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+  readonly dotR: number;
+  readonly dots: readonly PaintChipDot[];
+}
+
 export interface BoardModel {
   readonly table: GeomTable;
   readonly edges: readonly PaintEdge[];
+  /** Links a hat draws as chips on a card. */
+  readonly chips?: readonly PaintChip[];
+  /** Cards the hat hides but the selection keeps drawn, so nobody loses their place. */
+  readonly ghosts?: ReadonlySet<string>;
 }
 
 const LAYER: Record<PartGeom["kind"], number> = {
@@ -81,17 +107,17 @@ function areaFrame(node: NodeGeom, geom: CardGeom, band: string, u: number): Tem
   return svg`
     <g class="area" data-area=${node.id} data-kind="area" data-node=${node.id} transform=${`translate(${node.rect.x},${node.rect.y})`}>
       <g class="content live" data-band=${band}>
-        <rect class="outline area-outline" data-node=${node.id} data-part="card" x="0" y="0" width=${geom.w} height=${geom.h} rx=${8 * u}
+        <rect class=${band === "areas" ? "outline area-outline" : "area-outline"} data-node=${node.id} data-part="card" x="0" y="0" width=${geom.w} height=${geom.h} rx=${8 * u}
           vector-effect="non-scaling-stroke" />
         ${geom.texts.map((block) => text(node.id, block))}
       </g>
     </g>`;
 }
 
-export function paintCard(node: NodeGeom, geom: CardGeom, band: string, u: number): TemplateResult {
+export function paintCard(node: NodeGeom, geom: CardGeom, band: string, u: number, ghost = false): TemplateResult {
   const parts = Object.entries(geom.parts).sort(([, a], [, b]) => LAYER[a.kind] - LAYER[b.kind]);
   return svg`
-    <g class="card ${node.kind === "workflow" ? "frame " : ""}tone-${node.tone ?? "neutral"} k-${node.kind}" data-node=${node.id} data-kind=${node.kind} tabindex="0"
+    <g class="card ${node.kind === "workflow" ? "frame " : ""}${ghost ? "ghost " : ""}tone-${node.tone ?? "neutral"} k-${node.kind}" data-node=${node.id} data-kind=${node.kind} tabindex="0"
       role="button" transform=${`translate(${node.rect.x},${node.rect.y})`}>
       <g class="content live" data-band=${band}>
         <rect class="outline" data-node=${node.id} data-part="card" x="0" y="0" width=${geom.w} height=${geom.h} rx=${6 * u}
@@ -124,6 +150,18 @@ function edge(item: PaintEdge, u: number): TemplateResult {
     </g>`;
 }
 
+function chip(item: PaintChip, u: number): TemplateResult {
+  return svg`
+    <g class="chips-of l-${item.tone}" data-node=${item.node} data-field=${item.field}>
+      <rect class="lc-pill" x=${item.x} y=${item.y} width=${item.w} height=${item.h} rx=${item.h / 3} />
+      <text class="lc-text" x=${item.x + 5 * u} y=${item.y + item.h / 2 + 3.8 * u} font-size=${11 * u}>${item.word}</text>
+      ${item.dots.map(
+        (dot) => svg`<g class="link-chip" data-link=${dot.link} data-field=${item.field} data-node=${item.node}>
+          <circle cx=${dot.cx} cy=${dot.cy} r=${item.dotR}></circle><title>${dot.title}</title></g>`,
+      )}
+    </g>`;
+}
+
 function label(item: PaintEdge, u: number): TemplateResult | typeof nothing {
   const l = item.label;
   if (!l) return nothing;
@@ -141,7 +179,8 @@ export function paintBoard(model: BoardModel): TemplateResult {
   const cards = table.nodes.filter((node) => node.kind !== "area");
   return svg`
     ${frames.map((node) => (table.cards[node.id] ? areaFrame(node, table.cards[node.id] as CardGeom, table.band, table.u) : nothing))}
-    ${cards.map((node) => (table.cards[node.id] ? paintCard(node, table.cards[node.id] as CardGeom, table.band, table.u) : nothing))}
+    ${cards.map((node) => (table.cards[node.id] ? paintCard(node, table.cards[node.id] as CardGeom, table.band, table.u, model.ghosts?.has(node.id) ?? false) : nothing))}
+    <g class="chips" data-band=${table.band}>${(model.chips ?? []).map((item) => chip(item, table.u))}</g>
     <g class="edges" data-band=${table.band}>${edges.map((item) => edge(item, table.u))}</g>
     <g class="labels" data-band=${table.band}>${edges.map((item) => label(item, table.u))}</g>`;
 }

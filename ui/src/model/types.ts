@@ -69,3 +69,16 @@ export interface Camera {
 
 /** The one text-measuring function, injected: canvas `measureText` in the page, a fake in tests. */
 export type Measurer = (text: string, px: number, bold: boolean) => number;
+
+/** A mark a lens puts on a card or on one of its parts (a colour class, never a position): paint reads it with the table. */
+export interface LensMark {
+  readonly cls: "m-gap" | "m-ok" | "m-wait" | "m-flow";
+  readonly node: string;
+  /** Part id inside the card (`step/ask`), or `card`. */
+  readonly part: string;
+  readonly row?: boolean;
+  readonly tip?: string;
+  /** A pill above the mark (counts at the bands without parts), or a numbered badge at its corner. */
+  readonly pill?: string;
+  readonly badge?: number;
+}

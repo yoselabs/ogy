@@ -3,6 +3,7 @@ import type { CameraControl } from "../../camera/camera";
 import type { Camera, Pt, Rect } from "../../model/types";
 import type { PaintEdge } from "../../paint/board";
 import type { Focus } from "./focus";
+import type { Perspective } from "./perspective";
 import type { AreaBoard, Counters } from "./assemble";
 
 // `window.__board`: the hooks the independent QA harness reads (CONTRACT section 5). It reports the same tables the page
@@ -13,6 +14,7 @@ export interface AreaState {
   board: AreaBoard;
   camera: CameraControl;
   focus: Focus;
+  persp: Perspective;
   settled: () => Promise<void>;
   readonly counters: Counters;
   fit(): Camera;
@@ -38,7 +40,7 @@ const endOf = (end: PaintEdge["from"]) => ({
 });
 
 function routesOf(state: AreaState): Record<string, unknown> {
-  const model = state.board.models[state.band];
+  const model = state.persp.model(state.band);
   const out: Record<string, unknown> = {};
   for (const edge of model.edges) {
     out[edge.id] = {
@@ -59,7 +61,8 @@ function routesOf(state: AreaState): Record<string, unknown> {
 }
 
 export function createAreaApi(state: AreaState, ready: Promise<void>) {
-  const rectOf = (id: string): Rect | undefined => state.board.tables[state.band].nodes.find((n) => n.id === id)?.rect;
+  const table = () => state.persp.model(state.band).table;
+  const rectOf = (id: string): Rect | undefined => table().nodes.find((n) => n.id === id)?.rect;
   const around = (ids: readonly string[]): Camera => {
     const rects = ids.flatMap((id) => (rectOf(id) ? [rectOf(id) as Rect] : []));
     const full = state.fit();
@@ -70,6 +73,11 @@ export function createAreaApi(state: AreaState, ready: Promise<void>) {
     const y1 = Math.max(...rects.map((r) => r.y + r.h));
     return fitTo({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, state);
   };
+  /** An address of a card, or of a step or row inside one, as the card it belongs to; null for an address no card holds. */
+  const cardOf = (address: string): string | null =>
+    state.board.cards.has(address)
+      ? address
+      : ([...state.board.cards.keys()].find((card) => address.startsWith(`${card}/`)) ?? null);
   const find = (word: string): string => state.board.scene.cards.find((c) => c.address.endsWith(word))?.address ?? "";
   const scenes: Record<string, () => Camera> = {
     fit: () => state.fit(),
@@ -77,6 +85,17 @@ export function createAreaApi(state: AreaState, ready: Promise<void>) {
     "borrow-100": () => centred(find("/workflow/borrow"), 1),
     "borrow-127": () => centred(find("/workflow/borrow"), 1.27),
     "borrow-143": () => centred(find("/workflow/borrow"), 1.43),
+    "design-coverage": () => workflowsAt(0.5),
+  };
+  /** The camera at `scale` centred on the workflows (the contract's world point is the lab's own layout, not this one). */
+  const workflowsAt = (scale: number): Camera => {
+    const flows = state.persp.model(state.band).table.nodes.filter((n) => n.kind === "workflow");
+    if (flows.length === 0) return state.fit();
+    const x0 = Math.min(...flows.map((n) => n.rect.x));
+    const y0 = Math.min(...flows.map((n) => n.rect.y));
+    const x1 = Math.max(...flows.map((n) => n.rect.x + n.rect.w));
+    const y1 = Math.max(...flows.map((n) => n.rect.y + n.rect.h));
+    return { scale, tx: innerWidth / 2 - ((x0 + x1) / 2) * scale, ty: innerHeight / 2 - ((y0 + y1) / 2) * scale };
   };
   const centred = (id: string, scale: number): Camera => {
     const r = rectOf(id);
@@ -99,7 +118,7 @@ export function createAreaApi(state: AreaState, ready: Promise<void>) {
     band: () => state.band,
     settled: () => state.settled(),
     nodes: () =>
-      state.board.tables[state.band].nodes.map((node) => ({
+      table().nodes.map((node) => ({
         id: node.id,
         kind: node.kind,
         parent:
@@ -108,9 +127,9 @@ export function createAreaApi(state: AreaState, ready: Promise<void>) {
       })),
     routes: () => routesOf(state),
     geom(band?: string) {
-      const table = state.board.tables[(band ?? state.band) as BandName];
+      const shown = state.persp.model((band ?? state.band) as BandName).table;
       return Object.fromEntries(
-        Object.entries(table.cards).map(([id, card]) => [
+        Object.entries(shown.cards).map(([id, card]) => [
           id,
           {
             w: card.w,
@@ -127,13 +146,34 @@ export function createAreaApi(state: AreaState, ready: Promise<void>) {
     scene(name: string): unknown {
       const make = scenes[name];
       if (!make) return { pending: name };
-      state.camera.set(make());
-      return state.camera.get();
+      // every scene starts from the plain board (hat all, no lens, nothing selected) except the one that names a hat and a lens
+      state.focus.clear();
+      state.persp.setLens(null);
+      const to = name === "design-coverage" ? "design" : "all";
+      const go = () => {
+        if (name === "design-coverage") state.persp.setLens("coverage");
+        state.camera.set(make());
+      };
+      if (state.persp.hat() === to) go();
+      else void state.persp.setHat(to).then(go);
+      return { ...state.camera.get(), band: state.band, hat: to };
     },
-    hat: () => "all",
-    lens: () => null,
-    select: (address: string | null) => state.focus.select(address),
-    warm: () => Promise.resolve(),
+    hat(hat?: string) {
+      if (hat !== undefined) void state.persp.setHat(hat);
+      return state.persp.hat();
+    },
+    lens(lens?: string | null) {
+      if (lens !== undefined) state.persp.setLens(lens);
+      return state.persp.lens();
+    },
+    select(address: string | null) {
+      const card = address === null ? null : cardOf(address);
+      // an area frame is selectable too; an address no node of the board holds is ignored
+      const frame = address !== null && table().nodes.some((n) => n.id === address);
+      if (address !== null && card === null) return frame ? state.focus.select(address) : state.focus.selection();
+      return state.focus.select(card);
+    },
+    warm: () => state.board.ensure("joined").then(() => undefined),
     info: () => ({
       nodes: state.board.scene.cards.length,
       links: state.board.scene.links.length,
@@ -142,8 +182,8 @@ export function createAreaApi(state: AreaState, ready: Promise<void>) {
     state: () => ({
       camera: state.camera.get(),
       band: state.band,
-      hat: "all",
-      lens: null,
+      hat: state.persp.hat(),
+      lens: state.persp.lens(),
       hover: state.focus.hover(),
       selection: state.focus.selection(),
       pinned: state.pinned(),

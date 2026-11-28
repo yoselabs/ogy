@@ -30,7 +30,7 @@ export interface CardScene {
   };
 }
 
-export interface BoardLink {
+interface BoardLink {
   readonly id: string;
   readonly field: string;
   readonly tone: string;
@@ -40,10 +40,23 @@ export interface BoardLink {
   readonly toCard: string;
 }
 
+/** Every link of the model that touches a card of the area, whatever its field: what the hats sort into arrows, chips and quick-look lines. */
+export interface ModelLink {
+  /** `from>field>to` with true addresses (a part's link is its owner's). */
+  readonly key: string;
+  readonly field: string;
+  readonly fromAddress: string;
+  readonly toAddress: string;
+  /** The card each end belongs to, or null when that end is no card of this area (a term, another area). */
+  readonly fromCard: string | null;
+  readonly toCard: string | null;
+}
+
 export interface BoardScene {
   readonly area: string;
   readonly cards: readonly CardScene[];
   readonly links: readonly BoardLink[];
+  readonly allLinks: readonly ModelLink[];
   /** The layers that hold cards, in the order they stack (product above software). */
   readonly layers: readonly string[];
 }
@@ -176,6 +189,20 @@ export function boardOf(
         a.toAddress.localeCompare(b.toAddress),
     )
     .map((link, i): BoardLink => ({ ...link, id: `e${String(i).padStart(3, "0")}` }));
+  const seen = new Set<string>();
+  const allLinks = graph.edges
+    .flatMap((edge): ModelLink[] => {
+      if (edge.to === null) return [];
+      const [from, to] = [topOf(edge.from), topOf(edge.to)];
+      const [fromCard, toCard] = [from && ids.has(from) ? from : null, to && ids.has(to) ? to : null];
+      if (!fromCard && !toCard) return [];
+      const fromAddress = graph.node(edge.from)?.part ? (graph.node(edge.from)?.parent ?? edge.from) : edge.from;
+      const key = `${fromAddress}>${edge.field}>${edge.to}`;
+      if (seen.has(key)) return [];
+      seen.add(key);
+      return [{ key, field: edge.field, fromAddress, toAddress: edge.to, fromCard, toCard }];
+    })
+    .sort((a, b) => a.key.localeCompare(b.key));
   const layers = ["product", "software"].filter((layer) => cards.some((card) => card.layer === layer));
-  return { area, cards, links, layers };
+  return { area, cards, links, allLinks, layers };
 }

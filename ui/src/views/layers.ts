@@ -7,7 +7,8 @@ import type { BandName } from "../bands/bands";
 const FADE_MS = 150;
 
 export interface Layers {
-  show(band: BandName): void;
+  /** Paint a band as the live layer; `again` paints the same band anew (a hat switch) and fades the old layer out. */
+  show(band: BandName, again?: boolean): void;
   settled(): Promise<void>;
 }
 
@@ -30,8 +31,8 @@ export function createLayers(
     onPaint();
     return layer;
   };
-  const show = (name: BandName): void => {
-    if (name === band) return;
+  const show = (name: BandName, again = false): void => {
+    if (name === band && !again) return;
     const outgoing = current;
     const incoming = mount(name, current === null);
     if (outgoing) {
