@@ -16,7 +16,7 @@ describe("the URL is the view state", () => {
   it("opens the view whose registry route matches, with its captured groups, and no view for anything else", () => {
     expect(routeOf(`#/flow/${BORROW}`, VIEWS)).toEqual({ view: "flow", params: [BORROW] });
     expect(routeOf("", VIEWS)).toEqual({ view: null, params: [] });
-    expect(routeOf("#/product/lending", VIEWS)).toEqual({ view: null, params: [] });
+    expect(routeOf("#/product/lending", VIEWS)).toEqual({ view: null, params: [], unknown: "/product/lending" });
     expect(routeOf("#/canvas", VIEWS)).toEqual({ view: "canvas", params: [] });
   });
 });

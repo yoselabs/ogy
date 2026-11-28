@@ -27,5 +27,6 @@ export const VIEWS: readonly ViewSpec[] = [
   { id: "entry", family: "page", route: "/:layer/:area/:kind/:key", fallback: true },
   { id: "canvas", family: "canvas", route: "/canvas" },
   { id: "board", family: "canvas", route: "/board/:area" },
+  { id: "board", family: "canvas", route: "/board/:area/*" },
   { id: "flow", family: "canvas", route: "/flow/*" },
 ];

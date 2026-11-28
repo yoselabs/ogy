@@ -2,6 +2,7 @@ import { html, nothing, svg, type TemplateResult } from "lit-html";
 import { repeat } from "lit-html/directives/repeat.js";
 import type { AreaOverview, KindCount, Overview } from "../projections/overview";
 import { iconPath } from "../registry/icons";
+import { boardHref, homeHref } from "../model/links";
 
 // The minimal shell: it proves the data path (documents in, registry applied, counts out). Every count carries a
 // data attribute, so a check reads what the page shows without parsing prose.
@@ -18,14 +19,26 @@ const kindRow = (row: KindCount): TemplateResult => html`
 /** The area's board: `product/lending` and `software/lending` both open the board of `lending` (its layers stand together). */
 const boardLink = (key: string): TemplateResult | typeof nothing => {
   const [layer, name] = key.split("/");
-  return layer && name
-    ? html`<a class="board-link" href=${`#/board/${encodeURIComponent(name)}`} data-board=${name}>board</a>`
+  // `shared` holds the terms, actors and enums two areas use: it has no cards, so it has no board to link to
+  return layer && name && name !== "shared"
+    ? html`<a class="board-link" href=${boardHref(name)} data-board=${name}>board</a>`
     : nothing;
 };
 
+const areaName = (key: string): TemplateResult => {
+  const [layer, name] = key.split("/");
+  return layer && name && name !== "shared"
+    ? html`<a class="area-link" href=${boardHref(name)}>${key}</a>`
+    : html`${key}`;
+};
+
+/** An address or route the page cannot open: said plainly, with the way home. */
+export const notFound = (what: string): TemplateResult =>
+  html`<main class="shell"><p class="error" role="alert" data-state="not-found">not found: ${what}</p><p><a class="home-link" href=${homeHref()}>home</a></p></main>`;
+
 const areaCard = (area: AreaOverview): TemplateResult => html`
   <section class="area" data-area=${area.key} data-total=${area.total}>
-    <h2>${area.key} <span class="area-total">${area.total}</span>${boardLink(area.key)}</h2>
+    <h2>${areaName(area.key)} <span class="area-total">${area.total}</span>${boardLink(area.key)}</h2>
     <ul>${repeat(area.kinds, (row) => row.kind, kindRow)}</ul>
   </section>`;
 

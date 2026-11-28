@@ -7,6 +7,14 @@ import type { ViewSpec } from "../registry/types";
 export interface Route {
   readonly view: string | null;
   readonly params: readonly string[];
+  /** The hash matched no route (and is not the overview): the page says `not found`. */
+  readonly unknown?: string;
+}
+
+/** The groups in the order the pattern names them (a wildcard is `0`, `1`, ...): integer-like keys would otherwise sort first. */
+function groupNames(route: string): string[] {
+  let wildcard = 0;
+  return [...route.matchAll(/:(\w+)|\*/g)].map((match) => match[1] ?? String(wildcard++));
 }
 
 export function routeOf(hash: string, views: readonly ViewSpec[]): Route {
@@ -17,9 +25,9 @@ export function routeOf(hash: string, views: readonly ViewSpec[]): Route {
     if (found) {
       return {
         view: spec.id,
-        params: Object.values(found.pathname.groups).map((value) => decodeURIComponent(value ?? "")),
+        params: groupNames(spec.route).map((name) => decodeURIComponent(found.pathname.groups[name] ?? "")),
       };
     }
   }
-  return { view: null, params: [] };
+  return pathname === "/" ? { view: null, params: [] } : { view: null, params: [], unknown: pathname };
 }

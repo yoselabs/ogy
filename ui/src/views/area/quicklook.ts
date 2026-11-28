@@ -4,6 +4,7 @@ import type { GeomTable } from "../../geometry/types";
 import type { Camera } from "../../model/types";
 import { paintCard } from "../../paint/board";
 import type { CardScene, ModelLink } from "../../projections/cards";
+import { hrefOf } from "../../model/links";
 
 // The quick look (CONTRACT C13): a panel one band deeper than the canvas, built from the stored per-band tables and the
 // card scene, never measured again. `data-band` is the canvas band + 1 (after Detail: `facts`, the sentence, every line and
@@ -42,7 +43,7 @@ function link(l: ModelLink, from: string, cards: ReadonlyMap<string, CardScene>)
   const other = out ? l.toAddress : l.fromAddress;
   const name = cards.get(out ? (l.toCard ?? "") : (l.fromCard ?? ""))?.title ?? last(other);
   return html`<div class="ql-link" data-link=${l.key} data-dir=${out ? "out" : "in"}>
-    <span class="ql-f">${l.field}</span> ${out ? "to" : "from"} <span class="ql-name">${name}</span></div>`;
+    <span class="ql-f">${l.field}</span> ${out ? "to" : "from"} <a class="ql-name" href=${hrefOf(other)}>${name}</a></div>`;
 }
 
 export function createQuickLook(deps: QuickLookDeps): QuickLook {

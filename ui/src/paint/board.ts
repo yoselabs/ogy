@@ -1,6 +1,7 @@
 import { nothing, svg, type TemplateResult } from "lit-html";
 import type { CardGeom, EndPort, GeomTable, NodeGeom, PartGeom, TextBlock } from "../geometry/types";
 import type { Hop, Pt } from "../model/types";
+import { areaOf, hrefOf } from "../model/links";
 import { iconPath } from "../registry/icons";
 import { shapeOf } from "./path";
 
@@ -83,11 +84,21 @@ const LAYER: Record<PartGeom["kind"], number> = {
   dot: 6,
 };
 
-const text = (node: string, block: TextBlock): TemplateResult => svg`
+const named = (node: string, block: TextBlock, shape: TemplateResult): TemplateResult =>
+  block.role === "title" && areaOf(node) && node.split("/").length >= 4
+    ? svg`<a class="name-link" href=${hrefOf(node)}>${shape}</a>`
+    : shape;
+
+const text = (node: string, block: TextBlock): TemplateResult =>
+  named(
+    node,
+    block,
+    svg`
   <text class="txt txt-${block.role}" data-node=${node} data-part=${block.part} data-role=${block.role} data-src=${block.src}
     data-lines=${block.lines.length} data-trunc=${block.trunc ? "1" : nothing} font-size=${block.px} x=${block.x} y=${block.y}>${block.lines.map(
       (line, i) => svg`<tspan x=${block.x} dy=${i === 0 ? 0 : block.lineH}>${line}</tspan>`,
-    )}</text>`;
+    )}</text>`,
+  );
 
 function partShape(node: string, id: string, part: PartGeom, u: number): TemplateResult | typeof nothing {
   if (part.kind === "card") return nothing;
@@ -150,14 +161,22 @@ function edge(item: PaintEdge, u: number): TemplateResult {
     </g>`;
 }
 
+/** A link key is `from>field>to`: a chip on one card opens the other end. */
+const otherEnd = (key: string, node: string): string => {
+  const [from = "", , to = ""] = key.split(">");
+  return from === node ? to : from;
+};
+
 function chip(item: PaintChip, u: number): TemplateResult {
   return svg`
     <g class="chips-of l-${item.tone}" data-node=${item.node} data-field=${item.field}>
       <rect class="lc-pill" x=${item.x} y=${item.y} width=${item.w} height=${item.h} rx=${item.h / 3} />
       <text class="lc-text" x=${item.x + 5 * u} y=${item.y + item.h / 2 + 3.8 * u} font-size=${11 * u}>${item.word}</text>
       ${item.dots.map(
-        (dot) => svg`<g class="link-chip" data-link=${dot.link} data-field=${item.field} data-node=${item.node}>
-          <circle cx=${dot.cx} cy=${dot.cy} r=${item.dotR}></circle><title>${dot.title}</title></g>`,
+        (
+          dot,
+        ) => svg`<a href=${hrefOf(otherEnd(dot.link, item.node))}><g class="link-chip" data-link=${dot.link} data-field=${item.field} data-node=${item.node}>
+          <circle cx=${dot.cx} cy=${dot.cy} r=${item.dotR}></circle><title>${dot.title}</title></g></a>`,
       )}
     </g>`;
 }

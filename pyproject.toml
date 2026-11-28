@@ -218,8 +218,6 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 # evals/: pre-registered protocol scripts, run as `python3 -I <script>`, never imported. Their hyphenated names are cited by the
 # protocol's own documents, so the files stay as named (INP001: not a package). The two blind.py shuffle with a seeded
 # random.Random so a blinding is reproducible (S311: not cryptography).
-# viewpage.py is the page `ogy view` fills: CSS and script read best one rule to a line (E501).
-"src/ogy/viewpage.py" = ["E501"]
 "evals/blind.py" = ["INP001", "S311"]
 "evals/naming/v2/blind.py" = ["INP001", "S311"]
 "evals/naming/v2/check-neutral.py" = ["INP001"]
@@ -251,10 +249,10 @@ DEP004 = ["beads_client"]
 # approximation — the precise defect dom-schema exists to prevent — so the
 # fixture is authoritative and the linter yields to it, never the reverse.
 #
-# src/ogy/web/static/vendor holds third-party files copied unmodified (see its VENDORED.txt), not authored content.
+# src/ogy/web/static is the committed build of ui/ (bundled third-party code included), not authored content.
 #
 # docs/thoughts and docs/research are raw evidence (quoted owner words, tool output, notes written in passing), kept as written.
-skip = "*/runs/*,*/static/app/*,ui/node_modules,./ui/node_modules,ui/pnpm-lock.yaml,./ui/pnpm-lock.yaml,ui/tests/fixtures/*,./ui/tests/fixtures/*,uv.lock,.venv,.git,*.pyc,.ruff_cache,.pytest_cache,docs/thoughts/*,docs/research/*,./docs/thoughts/*,./docs/research/*,src/ogy/web/static/board.css,*/static/vendor/*,*/board/labs/*"
+skip = "*/runs/*,*/web/static/*,ui/node_modules,./ui/node_modules,ui/pnpm-lock.yaml,./ui/pnpm-lock.yaml,ui/tests/fixtures/*,./ui/tests/fixtures/*,uv.lock,.venv,.git,*.pyc,.ruff_cache,.pytest_cache,docs/thoughts/*,docs/research/*,./docs/thoughts/*,./docs/research/*,*/board/labs/*"
 # doctrine/glossary coinages the dictionary flags but we mean on purpose.
 ignore-words-list = "mis,createable,wins,ontology,noqa,crate,ba,te,alls,errorprone,haa,statics,uptodate"
 # A glob's case class (`[Ll]ibrary/` in a .gitignore) is not a word.
