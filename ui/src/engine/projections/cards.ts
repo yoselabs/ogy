@@ -22,6 +22,8 @@ export interface CardScene {
   readonly hint: "declared" | "default";
   /** A lifecycle word from the standing facts ("waiting", "changed", "unagreed"), or null. */
   readonly status: string | null;
+  /** A decision that no link of the model touches (an arrow, a citation, a delegation): it floats, and the board says so. */
+  readonly unlinked: boolean;
   /** The lines of each band, cumulative: Flow holds Map's, Detail holds Flow's. */
   readonly lines: {
     readonly map: readonly CardLine[];
@@ -167,6 +169,7 @@ export function boardOf(
       tone: view.tone,
       hint: view.hint,
       status: statusOf(node.id),
+      unlinked: false,
       lines: { map, flow, detail },
     };
   });
@@ -211,5 +214,12 @@ export function boardOf(
     })
     .sort((a, b) => a.key.localeCompare(b.key));
   const layers = ["product", "software"].filter((layer) => cards.some((card) => card.layer === layer));
-  return { area, cards, links, allLinks, layers };
+  // a link from a decision to its own option (`chose`) joins it to nothing: only a link to another entry connects it
+  const touched = new Set(
+    allLinks.filter((link) => link.fromCard !== link.toCard).flatMap((link) => [link.fromCard, link.toCard]),
+  );
+  const marked = cards.map((card) =>
+    card.kind === "decision" && !touched.has(card.address) ? { ...card, unlinked: true } : card,
+  );
+  return { area, cards: marked, links, allLinks, layers };
 }

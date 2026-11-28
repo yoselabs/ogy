@@ -1,6 +1,6 @@
 import type { BandName } from "../bands/bands";
 import type { WorkflowScene } from "../projections/workflow";
-import { addText, chipLine, type Env, emptyPiece, even, PAD, type Piece, titlePxOf } from "./blocks";
+import { AREAS_PAD, addText, chipLine, type Env, emptyPiece, even, PAD, type Piece, titlePxOf } from "./blocks";
 
 // The head of the workflow card per band. Areas: a coloured strip and nothing else (a card there is a mark). Names: the
 // name, large. Map: name, sentence, starter and counts. Flow and Detail: name, sentence and starter.
@@ -22,18 +22,19 @@ function counts(scene: WorkflowScene): string {
 export function layoutHead(base: Env, scene: WorkflowScene, band: BandName, width: number): Head {
   const env: Env = { ...base, titlePx: titlePxOf(band) };
   const u = env.u;
-  const pad = PAD * u;
+  const pad = (band === "areas" ? AREAS_PAD : PAD) * u;
   const inner = width - 2 * pad;
-  const iconW = even(titlePxOf(band) * u * 1.25);
-  const textX = even(pad + iconW + 4 * u);
+  const iconW = band === "areas" ? 0 : even(titlePxOf(band) * u * 1.25);
+  const textX = band === "areas" ? even(pad) : even(pad + iconW + 4 * u);
   const textW = inner - (textX - pad);
   const strip = emptyPiece();
   strip.h = pad;
-  if (band !== "areas") {
-    addText(env, strip, "head", "title", scene.title, textX, textW, 2 * u);
-    if (band !== "names") addText(env, strip, "head", "chip", "workflow", textX, textW, 2 * u);
-  } else strip.h = 5 * u;
-  const stripH = band === "areas" ? even(6 * u) : even(Math.max(strip.h - 2 * u, pad + iconW) + pad);
+  addText(env, strip, "head", "title", scene.title, textX, textW, 2 * u);
+  if (band !== "names" && band !== "areas") addText(env, strip, "head", "chip", "workflow", textX, textW, 2 * u);
+  const stripH =
+    band === "areas"
+      ? even(Math.max(strip.h - 2 * u, 4 * u) + pad)
+      : even(Math.max(strip.h - 2 * u, pad + iconW) + pad);
   const piece = emptyPiece();
   piece.texts.push(...strip.texts);
   piece.parts.head = { x: 0, y: 0, w: width, h: stripH, kind: "head", box: "card", tone: "behaviour" };

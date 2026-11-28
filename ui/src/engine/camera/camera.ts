@@ -18,8 +18,14 @@ export interface CameraControl {
   onChange(listener: (camera: Camera) => void): void;
 }
 
-/** The wheel contract: scale *= exp(-deltaY / 500). d3 multiplies by 2^delta, hence the division by ln 2. */
-const wheelDelta = (event: WheelEvent): number => -event.deltaY / (500 * Math.LN2);
+/** The wheel contract: target scale *= exp(-deltaY / 200), 2.5 times the step it had (1/500); a pinch is a wheel with ctrl. */
+const WHEEL_STEP = 1 / 200;
+/** Each frame covers this share of the way to the target scale: about 100 ms of ease at 60 frames a second. */
+const EASE = 0.4;
+const wheelFactor = (event: WheelEvent): number => {
+  const px = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+  return Math.exp(-Math.max(-300, Math.min(300, px)) * WHEEL_STEP);
+};
 
 export function createCamera(stage: SVGSVGElement, viewport: SVGGElement, limits: Limits): CameraControl {
   const listeners: ((camera: Camera) => void)[] = [];
@@ -27,7 +33,7 @@ export function createCamera(stage: SVGSVGElement, viewport: SVGGElement, limits
   let current: Camera = { scale: 1, tx: 0, ty: 0 };
   const behaviour = zoom<SVGSVGElement, unknown>()
     .scaleExtent([limits.min, limits.max])
-    .wheelDelta(wheelDelta)
+    .filter((event: Event) => event.type !== "wheel" && !(event as MouseEvent).button)
     .on("zoom", (event: { transform: ZoomTransform }) => {
       const { k, x, y } = event.transform;
       current = { scale: k, tx: x, ty: y };
@@ -37,6 +43,28 @@ export function createCamera(stage: SVGSVGElement, viewport: SVGGElement, limits
     });
   const selection = select(stage);
   selection.call(behaviour).on("dblclick.zoom", null);
+  // The wheel is ours, not d3's: a bigger step and a short ease toward a target scale that holds the point under the pointer.
+  let target = 0;
+  let focus: [number, number] = [0, 0];
+  let frame = 0;
+  const glide = (): void => {
+    const k = current.scale;
+    const done = Math.abs(target - k) / target < 0.003;
+    selection.call(behaviour.scaleTo, done ? target : k + (target - k) * EASE, focus);
+    if (done) frame = 0;
+    else frame = requestAnimationFrame(glide);
+  };
+  stage.addEventListener(
+    "wheel",
+    (event) => {
+      event.preventDefault();
+      const rect = stage.getBoundingClientRect();
+      focus = [event.clientX - rect.left, event.clientY - rect.top];
+      target = clamp((frame ? target : current.scale) * wheelFactor(event));
+      if (!frame) frame = requestAnimationFrame(glide);
+    },
+    { passive: false },
+  );
   const set = (camera: Camera): void => {
     selection.call(behaviour.transform, zoomIdentity.translate(camera.tx, camera.ty).scale(clamp(camera.scale)));
   };

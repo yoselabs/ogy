@@ -67,7 +67,7 @@ describe("the cards of an area", () => {
 });
 
 describe("the note recipe", () => {
-  it("builds one outer size for every band, with the head and the name, and a mark at Areas", () => {
+  it("builds one outer size for every band, with the head and the name, and at Areas the name alone", () => {
     const card = scene.cards.find((c) => c.kind === "capability");
     if (!card) throw new Error("no capability");
     const built = buildNoteCard(card, measure, { wrap: 0 });
@@ -76,7 +76,7 @@ describe("the note recipe", () => {
       expect([geom.w, geom.h]).toEqual([built.w, built.h]);
       expect(geom.parts.head).toBeDefined();
     }
-    expect(built.geoms.areas.texts).toHaveLength(0);
+    expect(built.geoms.areas.texts.map((text) => text.role)).toEqual(["title"]);
     expect(built.geoms.names.texts.some((text) => text.role === "title")).toBe(true);
     expect(built.geoms.map.texts.some((text) => text.role === "chip")).toBe(true);
   });

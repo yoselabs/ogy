@@ -12,6 +12,7 @@ export interface WorldCard {
   readonly id: string;
   readonly kind: string;
   readonly tone: string;
+  readonly unlinked?: boolean;
   readonly build: CardBuild;
 }
 
@@ -62,7 +63,7 @@ export function buildWorldTables(
     for (const card of cards) {
       const rect = layout.rect[card.id];
       if (!rect) continue;
-      nodes.push({ id: card.id, kind: card.kind, rect, tone: card.tone });
+      nodes.push({ id: card.id, kind: card.kind, rect, tone: card.tone, ...(card.unlinked ? { unlinked: true } : {}) });
       geoms[card.id] = card.build.geoms[band.name];
     }
     const table: GeomTable = { band: band.name, u: band.u, nodes, cards: geoms };

@@ -100,7 +100,11 @@ const text = (node: string, block: TextBlock): TemplateResult =>
     )}</text>`,
   );
 
-function partShape(node: string, id: string, part: PartGeom, u: number): TemplateResult | typeof nothing {
+/** The card's own corner radius: a header band is clipped to it, so the two can never disagree. */
+const cardRadius = (u: number): number => 6 * u;
+const clipId = (node: string, band: string): string => `cc-${band}-${node.replace(/[^A-Za-z0-9]/g, "-")}`;
+
+function partShape(node: string, id: string, part: PartGeom, u: number, clip: string): TemplateResult | typeof nothing {
   if (part.kind === "card") return nothing;
   if (part.kind === "icon") {
     return svg`<path class="icon-glyph" data-node=${node} data-part=${id} d=${iconPath(part.tone ?? "dot")}
@@ -108,6 +112,10 @@ function partShape(node: string, id: string, part: PartGeom, u: number): Templat
   }
   if (part.kind === "dot") {
     return svg`<circle class="status-dot s-${part.tone}" data-node=${node} data-part=${id} cx=${part.x + part.w / 2} cy=${part.y + part.h / 2} r=${part.w / 2} />`;
+  }
+  if (part.kind === "head") {
+    return svg`<rect class="part-rect part-head t-${part.tone ?? "none"}" data-node=${node} data-part=${id} x=${part.x} y=${part.y}
+      width=${part.w} height=${part.h} clip-path=${`url(#${clip})`} />`;
   }
   const radius = part.kind === "chip" ? part.h / 2 : part.kind === "row" || part.kind === "badge" ? 3 * u : 4 * u;
   return svg`<rect class="part-rect part-${part.kind} t-${part.tone ?? "none"}" data-node=${node} data-part=${id} x=${part.x} y=${part.y}
@@ -118,7 +126,7 @@ function areaFrame(node: NodeGeom, geom: CardGeom, band: string, u: number): Tem
   return svg`
     <g class="area" data-area=${node.id} data-kind="area" data-node=${node.id} transform=${`translate(${node.rect.x},${node.rect.y})`}>
       <g class="content live" data-band=${band}>
-        <rect class=${band === "areas" ? "outline area-outline" : "area-outline"} data-node=${node.id} data-part="card" x="0" y="0" width=${geom.w} height=${geom.h} rx=${8 * u}
+        <rect class=${band === "areas" ? "card-edge area-outline" : "area-outline"} data-node=${node.id} data-part="card" x="0" y="0" width=${geom.w} height=${geom.h} rx=${8 * u}
           vector-effect="non-scaling-stroke" />
         ${geom.texts.map((block) => text(node.id, block))}
       </g>
@@ -127,13 +135,15 @@ function areaFrame(node: NodeGeom, geom: CardGeom, band: string, u: number): Tem
 
 export function paintCard(node: NodeGeom, geom: CardGeom, band: string, u: number, ghost = false): TemplateResult {
   const parts = Object.entries(geom.parts).sort(([, a], [, b]) => LAYER[a.kind] - LAYER[b.kind]);
+  const clip = clipId(node.id, band);
   return svg`
-    <g class="card ${node.kind === "workflow" ? "frame " : ""}${ghost ? "ghost " : ""}tone-${node.tone ?? "neutral"} k-${node.kind}" data-node=${node.id} data-kind=${node.kind} tabindex="0"
+    <g class="card ${node.kind === "workflow" ? "frame " : ""}${ghost ? "ghost " : ""}${node.unlinked ? "unlinked " : ""}tone-${node.tone ?? "neutral"} k-${node.kind}" data-node=${node.id} data-kind=${node.kind} tabindex="0"
       role="button" transform=${`translate(${node.rect.x},${node.rect.y})`}>
       <g class="content live" data-band=${band}>
-        <rect class="outline" data-node=${node.id} data-part="card" x="0" y="0" width=${geom.w} height=${geom.h} rx=${6 * u}
+        <clipPath id=${clip}><rect x="0" y="0" width=${geom.w} height=${geom.h} rx=${cardRadius(u)} /></clipPath>
+        <rect class="card-edge" data-node=${node.id} data-part="card" x="0" y="0" width=${geom.w} height=${geom.h} rx=${cardRadius(u)}
           vector-effect="non-scaling-stroke" />
-        ${parts.map(([id, part]) => partShape(node.id, id, part, u))}
+        ${parts.map(([id, part]) => partShape(node.id, id, part, u, clip))}
         ${geom.texts.map((block) => text(node.id, block))}
       </g>
     </g>`;

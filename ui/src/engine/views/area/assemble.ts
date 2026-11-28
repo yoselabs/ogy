@@ -92,7 +92,13 @@ async function buildLayout(id: string, shared: Shared): Promise<LayoutBuild> {
   );
   counters.layout += 1;
   const tables = buildWorldTables(
-    scene.cards.map((card) => ({ id: card.address, kind: card.kind, tone: card.tone, build: size(card.address) })),
+    scene.cards.map((card) => ({
+      id: card.address,
+      kind: card.kind,
+      tone: card.tone,
+      unlinked: card.unlinked,
+      build: size(card.address),
+    })),
     layout,
     deps.measure,
   );
