@@ -1,0 +1,16 @@
+title: Whether text scales with zoom inside a band
+question: Inside one band, does the text of a card grow and shrink with the zoom like a picture (about 11 to 20 pixels), snapping to the next band's content at the threshold, or does text always keep one pixel size on screen so it re-wraps on every zoom step?
+context: "Board rendering research, 2026-11-28 (D3, the one question for the owner). Scaling lets content be laid out once per band, so nothing re-wraps and no row shifts while zooming; zoom is a single transform and an arrow to a row stays attached. Constant pixel size forces a re-wrap on every wheel tick (today's behaviour) and an arrow to a row can stay attached only by ending on the row's step or by being recomputed on zoom. Fallback if the owner dislikes the range: more, narrower bands."
+options:
+  scales-inside-band:
+    label: Text scales with zoom inside a band (about 11 to 20 px), content cross-fades at a band threshold
+  constant-pixel-size:
+    label: Text keeps one pixel size on screen and re-wraps as the zoom changes
+proposal:
+  chose: scales-inside-band
+  why: Nothing moves inside a card until the next band snaps in, so zoom is one transform and arrows to rows stay attached without recomputing.
+answers:
+- chose: scales-inside-band
+  said: 'Yes to scaling: text inside a card may grow and shrink with zoom within one band, snapping at band thresholds.'
+  at: '2026-11-27T20:51:28+01:00'
+  where: ai:claude/board-v30-bead-ogy-uvd.1

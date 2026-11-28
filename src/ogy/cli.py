@@ -97,8 +97,8 @@ def _reads(commands: Adder) -> None:
     board = _verb(
         commands,
         "serve",
-        "serve the board API and MCP on loopback",
-        "Requires a token except for /healthz. Reads current files per request. --out exports the legacy list page instead.",
+        "serve the board API and MCP on 127.0.0.1",
+        "Local only, no authentication. Reads current files per request.",
     )
     vc.to_argparse(board, vc.flags_of(ServeOptions))
     between = _verb(commands, "diff", "the entries changed between two commits or the worktree")
@@ -325,8 +325,6 @@ def target_of(args: argparse.Namespace) -> Target:
 def _server(args: argparse.Namespace, serve: Callable[..., None] | None, mcp: Callable[[], None] | None) -> Result:
     if args.command == "serve" and args.rev is not None:
         return REFUSED, ["refused: serve reads the worktree; --rev is not supported"]
-    if args.command == "serve" and args.out is not None:
-        return HANDLERS["serve"](target_of(args).at("."), args, agent=False)
     starter = mcp if args.command == "mcp" else serve
     if starter is None:
         return USAGE, [f"the server starts from the console entry: run `ogy {args.command}`"]

@@ -154,13 +154,14 @@ def put(target: Target, records: list[Mapping[object, object]], why: str | None 
     same write, so a reshaped step loses nothing silently."""
     editor = Editor(target.repo, target.kb, target.kinds())
     snapshot = editor.snapshot()
-    ordered = sorted(_stamped(snapshot, checked(target, snapshot, records), now or utc_now), key=lambda item: len(item[0].path))
+    now = now or utc_now
+    ordered = sorted(_stamped(snapshot, checked(target, snapshot, records), now), key=lambda item: len(item[0].path))
     done = [Put(address, new) for address, _, new in ordered]
 
     def act(ed: Editor) -> None:
         for address, fields, new in ordered:
             ed.put(address, fields) if new else ed.update(address, fields)
-        _record_dropped(target, snapshot, ed.snapshot(), [address for address, _, _ in ordered], why)
+        _record_dropped(target, snapshot, ed.snapshot(), [address for address, _, _ in ordered], why, now=now)
 
     commit(target, lambda _: [address for address, _, _ in ordered], act)
     return done
@@ -193,7 +194,7 @@ def _stamped(snapshot: Snapshot, found: list[tuple[Address, Data, bool]], now: C
     return found
 
 
-def _record_dropped(target: Target, before: Snapshot, after: Snapshot, roots: list[Address], why: str | None) -> None:
+def _record_dropped(target: Target, before: Snapshot, after: Snapshot, roots: list[Address], why: str | None, *, now: Clock) -> None:
     """The parts under the records' addresses that the batch dropped, each recorded in its area's removed.yml when the base had it."""
     dropped = [
         address
@@ -214,7 +215,7 @@ def _record_dropped(target: Target, before: Snapshot, after: Snapshot, roots: li
         return
     if not why or not why.strip():
         raise WriteRefusedError([f"the batch drops {', '.join(map(str, dropped))}: give --why (a decision address, or plain words)"])
-    at, seen = utc_now(), last_seen(target.repo)
+    at, seen = now(), last_seen(target.repo)
     items = [removal.build_item(before, address, why, None, at=at, last_seen=seen, ontology=target.ontology) for address in dropped]
     problems = removed.check_why(items, removal.known_addresses(before), before.ontology.roles.agreed)
     if problems:

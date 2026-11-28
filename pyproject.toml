@@ -12,8 +12,7 @@ dependencies = [
     "any-markdown==0.4.0",
     "any-yaml",
     "argparse-mcp==0.1.0",
-    "asgi-token-gate==0.1.0",
-    "any-local-service>=0.1,<1",
+    "async-scope",
     "content-digest",
     "py-symbols==0.1.0",
     "fastmcp>=3.4,<4",
@@ -54,8 +53,6 @@ dev = [
 [tool.uv.sources]
 static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/static-page-check", tag = "blueprint-v0.12.1" }
 beads-client = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/beads-client", tag = "blueprint-v0.12.1" }
-asgi-token-gate = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/asgi-token-gate", tag = "blueprint-v0.12.1" }
-any-local-service = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-local-service", tag = "blueprint-v0.12.1" }
 async-scope = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/async-scope", tag = "blueprint-v0.12.1" }
 blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/blueprint", tag = "blueprint-v0.12.1" }
 any-gate-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-gate-python", tag = "blueprint-v0.12.1" }
@@ -218,8 +215,6 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 # evals/: pre-registered protocol scripts, run as `python3 -I <script>`, never imported. Their hyphenated names are cited by the
 # protocol's own documents, so the files stay as named (INP001: not a package). The two blind.py shuffle with a seeded
 # random.Random so a blinding is reproducible (S311: not cryptography).
-# viewpage.py is the page `ogy view` fills: CSS and script read best one rule to a line (E501).
-"src/ogy/viewpage.py" = ["E501"]
 "evals/blind.py" = ["INP001", "S311"]
 "evals/naming/v2/blind.py" = ["INP001", "S311"]
 "evals/naming/v2/check-neutral.py" = ["INP001"]
@@ -230,12 +225,12 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
 [tool.deptry]
 known_first_party = ["ogy"]
+# Board labs are throwaway prototypes; they are not part of the package or its dependency contract.
+extend_exclude = ["docs/design/board/labs"]
 
 [tool.deptry.per_rule_ignores]
 # HTTP adapters use FastMCP's supplied server stack; no additional distributions are needed.
-DEP003 = ["starlette", "uvicorn", "async_scope"]
-# LocalService owns the token gate; it remains a direct pin until the shelf boundary release.
-DEP002 = ["asgi-token-gate"]
+DEP003 = ["starlette", "uvicorn"]
 # tools/ogy_beads.py (the bd runner beside ogy, not the package) uses beads-client from the dev group.
 DEP004 = ["beads_client"]
 
@@ -249,10 +244,10 @@ DEP004 = ["beads_client"]
 # approximation — the precise defect dom-schema exists to prevent — so the
 # fixture is authoritative and the linter yields to it, never the reverse.
 #
-# src/ogy/web/static/vendor holds third-party files copied unmodified (see its VENDORED.txt), not authored content.
+# src/ogy/web/static is the committed build of ui/ (bundled third-party code included), not authored content.
 #
 # docs/thoughts and docs/research are raw evidence (quoted owner words, tool output, notes written in passing), kept as written.
-skip = "*/runs/*,uv.lock,.venv,.git,*.pyc,.ruff_cache,.pytest_cache,docs/thoughts/*,docs/research/*,./docs/thoughts/*,./docs/research/*,src/ogy/web/static/board.css,*/static/vendor/*,*/board/labs/*"
+skip = "*/runs/*,*/web/static/*,ui/node_modules,./ui/node_modules,ui/pnpm-lock.yaml,./ui/pnpm-lock.yaml,ui/tests/fixtures/*,./ui/tests/fixtures/*,uv.lock,.venv,.git,*.pyc,.ruff_cache,.pytest_cache,docs/thoughts/*,docs/research/*,./docs/thoughts/*,./docs/research/*,*/board/labs/*"
 # doctrine/glossary coinages the dictionary flags but we mean on purpose.
 ignore-words-list = "mis,createable,wins,ontology,noqa,crate,ba,te,alls,errorprone,haa,statics,uptodate"
 # A glob's case class (`[Ll]ibrary/` in a .gitignore) is not a word.
@@ -282,7 +277,7 @@ preset = "strict"
 use-ignore-files = false
 search-path = [".", "tests"]
 # the fixtures are other products: their own tests import their own code, which is not on the path
-project-excludes = ["tests/fixtures/**"]
+project-excludes = ["tests/fixtures/**", "docs/design/board/labs/**"]
 
 [tool.pyrefly.errors]
 deprecated = "error"
@@ -327,8 +322,8 @@ allow_indirect_imports = true
 name = "Only web adapters import the HTTP libraries"
 type = "forbidden"
 source_modules = ["ogy"]
-forbidden_modules = ["starlette", "uvicorn", "any_local_service"]
-ignore_imports = ["ogy.web.* -> starlette", "ogy.web.serve -> any_local_service", "ogy.web.serve -> uvicorn"]
+forbidden_modules = ["starlette", "uvicorn"]
+ignore_imports = ["ogy.web.* -> starlette", "ogy.web.serve -> uvicorn"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]

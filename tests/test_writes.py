@@ -1,6 +1,7 @@
 """The write commands: put and answer; each checked, atomic and under the lock."""
 
 import asyncio
+import datetime as dt
 import json
 lazy from pathlib import Path
 
@@ -12,6 +13,7 @@ from process_lock import ProcessLock
 from tests.conftest import commit, dig, ogy
 
 from ogy import cli, ops
+from ogy import put as putting
 from ogy.mcp_server import build
 from ogy.target import Target
 
@@ -369,3 +371,13 @@ def test_a_put_that_drops_parts_needs_a_why_and_records_each(repo: Path) -> None
     assert code == cli.OK, lines
     removed_yml = (repo / "docs/kb/product/app/removed.yml").read_text()
     assert f"{step}/choice/skip" in removed_yml and "Nobody skips" in removed_yml
+
+
+def test_a_dropped_part_is_recorded_at_the_injected_clock(repo: Path) -> None:
+    step = "product/app/workflow/borrow/step/ask"
+    assert w(repo, "put", json.dumps({"address": f"{step}/choice/skip", "label": "Skip", "then": "done"}))[0] == cli.OK
+    commit(repo, "skip")
+    fixed = dt.datetime(2031, 2, 3, 4, 5, 6, tzinfo=dt.UTC)
+    record: dict[object, object] = {"address": step, "choices": {"go": {"label": "Borrow", "then": "done"}}}
+    putting.put(Target(repo, rev="."), [record], "Nobody skips", now=lambda: fixed)
+    assert "2031-02-03 04:05:06" in (repo / "docs/kb/product/app/removed.yml").read_text()

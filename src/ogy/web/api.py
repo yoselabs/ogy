@@ -27,7 +27,7 @@ def routes(target: Target, cache: InspectionCache | None = None, *extra: Route) 
 
     def response(request: Request, data: object, version: str, *, status: int = 200, encoded: bytes | None = None) -> Response:
         etag = '"' + digest({"version": version, "path": request.url.path}, length=64) + '"'
-        headers = {"Cache-Control": "private, no-cache", "ETag": etag, "Vary": "Cookie, X-Ogy-Token"}
+        headers = {"Cache-Control": "private, no-cache", "ETag": etag}
         matches = [item.strip().removeprefix("W/") for item in request.headers.get("if-none-match", "").split(",")]
         if status == 200 and (etag in matches or "*" in matches):
             return Response(status_code=304, headers=headers)
@@ -58,9 +58,10 @@ def routes(target: Target, cache: InspectionCache | None = None, *extra: Route) 
         )
 
     def index(_: Request) -> FileResponse:
+        """The TypeScript front end (ui/), built into static/."""
         return FileResponse(
             static / "index.html",
-            headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
+            headers={"Cache-Control": "no-store"},
         )
 
     def asset(request: Request) -> FileResponse:
@@ -74,10 +75,8 @@ def routes(target: Target, cache: InspectionCache | None = None, *extra: Route) 
         Route("/api/version", version),
         Route("/api/entry/{address:path}", entry),
         Route("/", index),
-        Route("/board.css", asset),
-        Route("/view-contract.json", asset),
-        Mount("/js", app=StaticFiles(directory=static / "js")),
-        Mount("/vendor", app=StaticFiles(directory=static / "vendor")),
+        Route("/icon.svg", asset),
+        Mount("/assets", app=StaticFiles(directory=static / "assets")),
     ]
 
 

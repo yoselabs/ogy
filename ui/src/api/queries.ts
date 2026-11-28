@@ -1,0 +1,38 @@
+import { QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { inspectionLoader, standingLoader, watchVersions } from "./client";
+import { loadSnapshot } from "./snapshot";
+
+// Server data as queries. The snapshot is one query over both endpoints (the inspection, then the standing facts of the
+// same version); `/api/events` frames invalidate it, and only when the announced version is not the one held.
+
+const queryKeys = { snapshot: ["snapshot"] as const };
+
+const loaders = { loadInspection: inspectionLoader(), loadStanding: standingLoader() };
+
+const snapshotQuery = queryOptions({
+  queryKey: queryKeys.snapshot,
+  queryFn: () => loadSnapshot(loaders),
+  staleTime: Number.POSITIVE_INFINITY,
+  retry: false,
+  refetchOnWindowFocus: false,
+});
+
+export const createQueryClient = (): QueryClient => new QueryClient();
+
+export const useSnapshot = () => useQuery(snapshotQuery);
+
+/** Listens to /api/events for the life of the page: a version other than the held one reloads the snapshot. */
+export function useVersionEvents(client: QueryClient): void {
+  useEffect(
+    () =>
+      watchVersions((version) => {
+        // before the first load there is nothing held: that load reads the newest version anyway
+        const held = client.getQueryData(snapshotQuery.queryKey);
+        if (held && held.version !== version) {
+          void client.invalidateQueries({ queryKey: queryKeys.snapshot });
+        }
+      }),
+    [client],
+  );
+}
