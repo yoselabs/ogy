@@ -227,6 +227,8 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
 [tool.deptry]
 known_first_party = ["ogy"]
+# Board labs are throwaway prototypes; they are not part of the package or its dependency contract.
+extend_exclude = ["docs/design/board/labs"]
 
 [tool.deptry.per_rule_ignores]
 # HTTP adapters use FastMCP's supplied server stack; no additional distributions are needed.
@@ -277,7 +279,7 @@ preset = "strict"
 use-ignore-files = false
 search-path = [".", "tests"]
 # the fixtures are other products: their own tests import their own code, which is not on the path
-project-excludes = ["tests/fixtures/**"]
+project-excludes = ["tests/fixtures/**", "docs/design/board/labs/**"]
 
 [tool.pyrefly.errors]
 deprecated = "error"
