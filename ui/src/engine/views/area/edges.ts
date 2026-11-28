@@ -10,6 +10,7 @@ import { workflowOf } from "../../projections/workflow";
 import type { Registry } from "../../registry/resolve";
 import type { Router } from "../../router/types";
 import type { ViewDeps } from "../types";
+import { placeBranchLabels } from "./labelPlace";
 
 // The edges of a band: the routes between cards as arrows with their labels, the roll-ups between areas, and the arrows inside
 // each workflow card (ELK in the worker, the grid router for a card ELK refuses). Pure given the routers; no state.
@@ -116,8 +117,27 @@ export function areaLinks(links: readonly WorldLink[], areaOf: (card: string) =>
 
 const BRANCH_BANDS: ReadonlySet<BandName> = new Set(["flow", "detail"]);
 
-function branchOf(text: string | undefined, pts: readonly Pt[], table: GeomTable, deps: InnerDeps): PaintLabel | null {
-  return text && BRANCH_BANDS.has(table.band) ? branchLabel(pts, text, table.u, deps.measure) : null;
+interface CardJob {
+  readonly ends: readonly { readonly id: string; readonly fromAddress: string }[];
+  readonly branch: ReadonlyMap<string, string>;
+  readonly by: ReadonlyMap<string, RoutedEdge>;
+  readonly rect: Rect;
+  /** The step boxes of the card, in world units: a label never sits on one. */
+  readonly slots: readonly Rect[];
+}
+
+/** The labels of one card's arrows, placed together so no two overlap and none sits on the card's edge. */
+function branchLabels(job: CardJob, table: GeomTable, deps: InnerDeps): Map<string, PaintLabel | null> {
+  if (!BRANCH_BANDS.has(table.band)) return new Map();
+  const asks = job.ends.flatMap((end) => {
+    const text = job.branch.get(end.fromAddress);
+    const hit = job.by.get(end.id);
+    return text && hit
+      ? [{ id: end.id, pts: hit.pts, text, first: branchLabel(hit.pts, text, table.u, deps.measure) }]
+      : [];
+  });
+  const placed = placeBranchLabels(asks, job.rect, job.slots, table.u, deps.measure);
+  return new Map(asks.map((ask, i) => [ask.id, placed[i] ?? null]));
 }
 
 export async function innerEdges(
@@ -141,7 +161,10 @@ export async function innerEdges(
     const origin = { x: rect.x, y: rect.y };
     const ends = assignEnds(geom, card.address, origin, links);
     const branch = new Map(flow.slots.flatMap((slot) => slot.rows.map((row) => [row.address, row.text] as const)));
-    return [{ card: card.address, ends, branch, input: routerInput(geom, origin, ends, table.u) }];
+    const slots = Object.values(geom.parts)
+      .filter((part) => part.kind === "slot")
+      .map((part) => ({ x: rect.x + part.x, y: rect.y + part.y, w: part.w, h: part.h }));
+    return [{ card: card.address, rect, slots, ends, branch, input: routerInput(geom, origin, ends, table.u) }];
   });
   const routed = await Promise.all(
     jobs.map(async (job) => {
@@ -155,6 +178,7 @@ export async function innerEdges(
   );
   const edges: PaintEdge[] = [];
   for (const job of routed) {
+    const labels = branchLabels(job, table, deps);
     for (const end of job.ends) {
       const hit = job.by.get(end.id);
       if (!hit) continue;
@@ -171,7 +195,7 @@ export async function innerEdges(
         to: end.to,
         join: null,
         pieces: [{ kind: "inner", pts: hit.pts, hops: hit.hops }],
-        label: branchOf(job.branch.get(end.fromAddress), hit.pts, table, deps),
+        label: labels.get(end.id) ?? null,
       });
     }
   }

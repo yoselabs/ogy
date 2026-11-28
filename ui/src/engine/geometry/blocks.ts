@@ -124,7 +124,7 @@ export function chipLine(
     cx += made.widest + space;
   }
   names.forEach((name, i) => {
-    const w = Math.min(width, even(env.measure(name, px, false) + 2 * space + 2 * u));
+    const w = Math.min(width, even(env.measure(name, px, false) * 1.03 + 2 * space + 4 * u));
     if (cx + w > x + width + 0.5 && cx > x) {
       cx = x;
       top += lineH + 3 * u;

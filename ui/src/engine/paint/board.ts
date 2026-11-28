@@ -138,7 +138,7 @@ function areaFrame(node: NodeGeom, geom: CardGeom, band: string, u: number): Tem
   return svg`
     <g class="area" data-area=${node.id} data-kind="area" data-node=${node.id} transform=${`translate(${node.rect.x},${node.rect.y})`}>
       <g class="content live" data-band=${band}>
-        <rect class=${band === "areas" ? "card-edge area-outline" : "area-outline"} data-node=${node.id} data-part="card" x="0" y="0" width=${geom.w} height=${geom.h} rx=${8 * u}
+        <rect class=${band === "areas" ? "outline card-edge area-outline" : "area-outline"} data-node=${node.id} data-part="card" x="0" y="0" width=${geom.w} height=${geom.h} rx=${8 * u}
           vector-effect="non-scaling-stroke" />
         ${geom.texts.map((block) => text(node.id, block))}
       </g>
@@ -153,7 +153,7 @@ export function paintCard(node: NodeGeom, geom: CardGeom, band: string, u: numbe
       role="button" transform=${`translate(${node.rect.x},${node.rect.y})`}>
       <g class="content live" data-band=${band}>
         <clipPath id=${clip}><rect x="0" y="0" width=${geom.w} height=${geom.h} rx=${cardRadius(u)} /></clipPath>
-        <rect class="card-edge" data-node=${node.id} data-part="card" x="0" y="0" width=${geom.w} height=${geom.h} rx=${cardRadius(u)}
+        <rect class="outline card-edge" data-node=${node.id} data-part="card" x="0" y="0" width=${geom.w} height=${geom.h} rx=${cardRadius(u)}
           vector-effect="non-scaling-stroke" />
         ${parts.map(([id, part]) => partShape(node.id, id, part, u, clip))}
         ${geom.texts.map((block) => text(node.id, block))}
