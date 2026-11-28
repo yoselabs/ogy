@@ -10,7 +10,7 @@ lazy from collections.abc import Mapping
 import any_yaml
 
 from ogy import near, removal, removed
-from ogy.decidedstamp import refuse_hand_stamps, restamp
+from ogy.decidedstamp import given_lines, refuse_hand_stamps, restamp
 from ogy.edit import Editor
 from ogy.fieldtypes import fields_problems
 from ogy.kinds import NAME, Holds, Kind, Shape
@@ -164,7 +164,7 @@ def put(target: Target, records: list[Mapping[object, object]], why: str | None 
     def act(ed: Editor) -> None:
         for address, fields, new in ordered:
             ed.put(address, fields) if new else ed.update(address, fields)
-        restamp(ed, snapshot)
+        restamp(ed, snapshot, given_lines(((address, fields) for address, fields, _ in ordered), snapshot))
         _record_dropped(target, snapshot, ed.snapshot(), [address for address, _, _ in ordered], why)
 
     commit(target, lambda _: [address for address, _, _ in ordered], act)

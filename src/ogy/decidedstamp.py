@@ -5,6 +5,8 @@ answered stamped). Agents never write the hash.
 Built here: decision software/checks/decision/outdated-decided.
 """
 
+from collections.abc import Iterable, Mapping
+
 from content_digest import digest
 
 from ogy.model import Address, Finding, Problem
@@ -34,8 +36,9 @@ def decided_print(snapshot: Snapshot, option: Address) -> str | None:
     )
 
 
-def restamp(editor: Editor, before: Snapshot) -> None:
-    """Stamp every option whose `decided` the write changed, or that has a line and no stamp yet."""
+def restamp(editor: Editor, before: Snapshot, given: frozenset[Address] = frozenset()) -> None:
+    """Stamp every option whose `decided` the write changed or gave (`given`: the same line given again confirms it for the
+    question as it is now), or that has a line and no stamp yet."""
     after = editor.snapshot()
     names = settling_of(after)
     if names is None or not names.decided or not names.decided_of:
@@ -44,7 +47,7 @@ def restamp(editor: Editor, before: Snapshot) -> None:
         if address.kind != names.option or not (line := entry.text(names.decided)):
             continue
         old = before.entries.get(address)
-        if old is not None and old.text(names.decided) == line and old.text(names.decided_of):
+        if address not in given and old is not None and old.text(names.decided) == line and old.text(names.decided_of):
             continue
         if (stamp := decided_print(after, address)) is not None and entry.text(names.decided_of) != stamp:
             editor.update(address, {names.decided_of: stamp})
@@ -59,6 +62,23 @@ def carried_stamp(before: Snapshot, after: Snapshot, was: Address, now: Address)
     if old.text(names.decided_of) != decided_print(before, was) or (stamp := decided_print(after, now)) is None:
         return None
     return names.decided_of, stamp
+
+
+def given_lines(records: Iterable[tuple[Address, Mapping[str, object]]], snapshot: Snapshot) -> frozenset[Address]:
+    """The options whose `decided` a write's records give, on the option or inline in its decision's options."""
+    names = settling_of(snapshot)
+    if names is None or not names.decided:
+        return frozenset()
+    found: set[Address] = set()
+    for address, fields in records:
+        if address.kind == names.option and names.decided in fields:
+            found.add(address)
+        inline = fields.get("options")
+        if isinstance(inline, Mapping):
+            found |= {
+                address.part(names.option, str(key)) for key, item in inline.items() if isinstance(item, Mapping) and names.decided in item
+            }
+    return frozenset(found)
 
 
 def refuse_hand_stamps(records: list[tuple[Address, dict[str, object]]], snapshot: Snapshot) -> list[str]:

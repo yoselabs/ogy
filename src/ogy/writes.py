@@ -346,7 +346,7 @@ def answer(
         ed.update(found.address, {key: [*(held if isinstance(held, list) else []), item]})
         if decided and names.decided:
             ed.update(found.address.part(names.option, option), {names.decided: decided})
-        restamp(ed, snapshot)
+        restamp(ed, snapshot, frozenset([found.address.part(names.option, option)]) if decided else frozenset())
         changed, gone = _apply(target, ed, found, option, now)
         if words.who == "human" and changed:
             after = ed.snapshot()

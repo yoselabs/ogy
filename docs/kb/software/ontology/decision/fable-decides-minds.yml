@@ -1,0 +1,19 @@
+title: Who decides made-for-minds
+question: Does Fable, given the full context, decide made-for-minds, with the agent answering it under this delegation, or does the owner decide it?
+context: 'Owner, 2026-11-28, asked whether made-for-minds goes into the constitution: up to Fable.'
+options:
+  fable-decides:
+    label: Fable decides made-for-minds (adding an option if it finds a better one); the agent answers it under this delegation and ogy dropped lists the answer for the owner veto
+    decided: Fable decides made-for-minds under delegation; `ogy dropped` lists the answer for the owner's veto.
+    decided_of: afde1c208cb2
+  owner-decides:
+    label: The owner decides made-for-minds himself
+proposal:
+  chose: fable-decides
+  why: The owner asked for it.
+  heard: Up to Fable
+answers:
+- chose: fable-decides
+  said: Up to Fable
+  at: '2026-11-28T22:17:16+01:00'
+  where: ai:claude/ontology-review-session-749f16

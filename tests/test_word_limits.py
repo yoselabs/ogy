@@ -66,3 +66,12 @@ def test_an_answer_brings_the_line_and_keeps_its_paraphrase_short(repo: Path) ->
     assert code == cli.REFUSED and "too-long" in " ".join(lines)
     said = ("--said", "Whole days", "--decided", "Fees count whole days only.")
     assert ogy(repo, "--rev", ".", "answer", ROUNDING, "down", *said, *WHERE)[0] == cli.OK
+
+
+def test_the_same_line_given_again_confirms_it_for_the_changed_question(repo: Path) -> None:
+    """A put that changes the question and gives the unchanged `decided` line again restamps it: the agent read it anew."""
+    library(repo)
+    question = {"address": ROUNDING, "question": "Is a late fee rounded up to whole days, per tool?"}
+    same = {"address": f"{ROUNDING}/option/up", "decided": "A late fee is rounded up to whole days."}
+    assert put(repo, question, same)[0] == cli.OK
+    assert ogy(repo, "--rev", ".", "check")[0] == cli.OK
