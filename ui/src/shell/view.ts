@@ -1,0 +1,42 @@
+import { html, nothing, svg, type TemplateResult } from "lit-html";
+import { repeat } from "lit-html/directives/repeat.js";
+import type { AreaOverview, KindCount, Overview } from "../projections/overview";
+import { iconPath } from "../registry/icons";
+
+// The minimal shell: it proves the data path (documents in, registry applied, counts out). Every count carries a
+// data attribute, so a check reads what the page shows without parsing prose.
+
+const icon = (name: string): TemplateResult =>
+  html`<svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">${svg`<path d=${iconPath(name)} fill="none" stroke="currentColor" stroke-width="1.6" />`}</svg>`;
+
+const kindRow = (row: KindCount): TemplateResult => html`
+  <li class="kind tone-${row.tone}" data-kind=${row.kind} data-count=${row.count} data-hint=${row.hint}>
+    ${icon(row.icon)}<span class="kind-name">${row.kind}</span><span class="kind-count">${row.count}</span>
+    ${row.hint === "default" ? html`<span class="no-hint" title="The registry has no row for this kind">no view hint</span>` : nothing}
+  </li>`;
+
+const areaCard = (area: AreaOverview): TemplateResult => html`
+  <section class="area" data-area=${area.key} data-total=${area.total}>
+    <h2>${area.key} <span class="area-total">${area.total}</span></h2>
+    <ul>${repeat(area.kinds, (row) => row.kind, kindRow)}</ul>
+  </section>`;
+
+const totals = (table: Overview["totals"]): TemplateResult =>
+  table
+    ? html`<dl class="totals">${Object.entries(table).map(([name, value]) => html`<div data-total-name=${name} data-total-value=${value}><dt>${name}</dt><dd>${value}</dd></div>`)}</dl>`
+    : html`<p class="pending" data-standing="pending">standing facts pending</p>`;
+
+export function shell(summary: Overview | null, error: string | null): TemplateResult {
+  if (!summary) {
+    return html`<main class="shell"><p class="loading" data-state=${error ? "error" : "loading"}>${error ?? "loading"}</p></main>`;
+  }
+  return html`
+    <main class="shell" data-state="ready" data-version=${summary.version} data-nodes=${summary.nodes} data-edges=${summary.edges} data-dangling=${summary.dangling}>
+      <h1>ogy board <span class="app-tag">app</span></h1>
+      ${error ? html`<p class="error" role="alert">${error}</p>` : nothing}
+      <p class="counts">${summary.nodes} nodes, ${summary.edges} links, ${summary.dangling} unresolved</p>
+      ${totals(summary.totals)}
+      ${summary.undeclared.length > 0 ? html`<p class="undeclared" data-undeclared=${summary.undeclared.join(" ")}>no view hint: ${summary.undeclared.join(", ")}</p>` : nothing}
+      <div class="areas">${repeat(summary.areas, (area) => area.key, areaCard)}</div>
+    </main>`;
+}

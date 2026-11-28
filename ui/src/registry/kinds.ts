@@ -1,0 +1,36 @@
+import type { KindView } from "./types";
+
+// One row per kind. Add a kind to the ontology, add its row here; without a row it renders with the default
+// view and the page shows "no view hint". Rank orders kinds on a page (lower first).
+export const KINDS = {
+  principle: { icon: "diamond", tone: "rule", family: "note", rank: 1 },
+  goal: { icon: "target", tone: "intent", family: "note", rank: 10 },
+  pain: { icon: "bolt", tone: "risk", family: "note", rank: 11 },
+  actor: { icon: "person", tone: "intent", family: "chip", rank: 12 },
+  capability: { icon: "box", tone: "intent", family: "note", rank: 13 },
+  workflow: { icon: "flow", tone: "behaviour", family: "frame", rank: 20 },
+  step: { icon: "dot", tone: "behaviour", family: "row", rank: 21 },
+  end: { icon: "stop", tone: "behaviour", family: "row", rank: 22 },
+  choice: { icon: "fork", tone: "behaviour", family: "row", rank: 23 },
+  case: { icon: "fork", tone: "behaviour", family: "row", rank: 24 },
+  timeout: { icon: "clock", tone: "behaviour", family: "row", rank: 25 },
+  effect: { icon: "bolt", tone: "behaviour", family: "row", rank: 26 },
+  entity: { icon: "table", tone: "data", family: "table", rank: 30 },
+  attribute: { icon: "dot", tone: "data", family: "row", rank: 31 },
+  state: { icon: "dot", tone: "data", family: "row", rank: 32 },
+  transition: { icon: "flow", tone: "data", family: "row", rank: 33 },
+  enum: { icon: "list", tone: "data", family: "table", rank: 34 },
+  quantity: { icon: "number", tone: "data", family: "note", rank: 35 },
+  setting: { icon: "number", tone: "data", family: "note", rank: 36 },
+  rule: { icon: "diamond", tone: "rule", family: "note", rank: 40 },
+  interface: { icon: "box", tone: "behaviour", family: "frame", rank: 41 },
+  handler: { icon: "box", tone: "behaviour", family: "note", rank: 42 },
+  dependency: { icon: "box", tone: "risk", family: "note", rank: 43 },
+  workaround: { icon: "bolt", tone: "risk", family: "row", rank: 44 },
+  term: { icon: "list", tone: "neutral", family: "chip", rank: 50 },
+  area: { icon: "frame", tone: "neutral", family: "frame", rank: 51 },
+  decision: { icon: "question", tone: "decision", family: "decision", rank: 60 },
+  option: { icon: "dot", tone: "decision", family: "row", rank: 61 },
+  proposal: { icon: "dot", tone: "decision", family: "row", rank: 62 },
+  answer: { icon: "dot", tone: "decision", family: "row", rank: 63 },
+} satisfies Record<string, KindView>;

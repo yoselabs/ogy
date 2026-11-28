@@ -1,0 +1,28 @@
+/* Colours come from the board's tokens (board.css, linked by the page); this file names which token a tone uses. */
+
+.shell { max-width: 72rem; margin: 0 auto; padding: 1rem 16px; }
+h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+.app-tag { color: var(--mute); font-weight: 400; font-size: 0.8em; }
+.counts, .pending, .undeclared { color: var(--mute); margin: 0.25rem 0; }
+.error { color: var(--fail); }
+.totals { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.5rem 0 1rem; }
+.totals div { display: flex; gap: 0.4rem; }
+.totals dt { color: var(--mute); }
+.totals dd { margin: 0; font-weight: 600; }
+.areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
+.area { border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.75rem; }
+.area h2 { font-size: 0.95rem; margin: 0 0 0.4rem; }
+.area-total { color: var(--mute); font-weight: 400; }
+.area ul { list-style: none; margin: 0; padding: 0; }
+.kind { display: flex; align-items: center; gap: 0.4rem; padding: 0.1rem 0; }
+.kind-name { flex: 1; }
+.kind-count { font-variant-numeric: tabular-nums; }
+.no-hint { border: 1px dashed var(--mute); border-radius: 4px; color: var(--mute); font-size: 0.75em; padding: 0 0.3rem; }
+.tone-neutral { color: var(--mute); }
+.tone-intent { color: var(--focus); }
+.tone-behaviour { color: var(--ok); }
+.tone-data { color: var(--entity-line); }
+.tone-decision { color: var(--warn); }
+.tone-risk { color: var(--fail); }
+.tone-rule { color: var(--agent); }
+.kind-name, .kind-count { color: var(--fg); }
