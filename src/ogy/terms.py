@@ -75,6 +75,23 @@ def _avoided(snapshot: Snapshot, glossary: Glossary, entries: list[Entry]) -> li
     return found
 
 
+def _restated(snapshot: Snapshot, glossary: Glossary, entries: list[Entry]) -> list[Finding]:
+    """A term whose word names a kind restates it: the kind's own text (about, guidance, like) uses none of the words the term
+    avoids; `unlike` names what the kind is not, so it may (decision software/ontology/decision/agents-text-from-kinds, answered
+    printed)."""
+    found: list[Finding] = []
+    for entry in entries:
+        kind = snapshot.ontology.kinds.get(_word(glossary, entry))
+        if kind is None:
+            continue
+        told = {name: _words(text) for name in ("about", "guidance", "like") if (text := getattr(kind, name))}
+        for item in link_values(entry.fields.get(glossary.avoid)):
+            if said := [name for name, words in told.items() if _contains(words, _words(item))]:
+                detail = f"kind {kind.kind} says {item!r} in its {' and '.join(said)}, a word this term avoids: reword one of them"
+                found.append(Finding(Problem.AVOIDED_WORD, entry.path, detail, entry.address))
+    return found
+
+
 def _compressed(snapshot: Snapshot, glossary: Glossary, entry: Entry) -> list[Finding]:
     """T1: a term says what it means (or the entry it names says it) in one line of fewer words than the glossary's limit."""
     says, limit = snapshot.sentence(entry.address) or "", glossary.words
@@ -112,7 +129,13 @@ def check_terms(snapshot: Snapshot, _source: Source | None = None) -> list[Findi
     glossary, _ = found
     entries = terms(snapshot)
     problems = [problem for entry in entries for problem in _compressed(snapshot, glossary, entry)]
-    return [*problems, *_clashes(glossary, entries), *_avoided(snapshot, glossary, entries), *check_term_sets(snapshot)]
+    return [
+        *problems,
+        *_clashes(glossary, entries),
+        *_avoided(snapshot, glossary, entries),
+        *_restated(snapshot, glossary, entries),
+        *check_term_sets(snapshot),
+    ]
 
 
 def check_term_sets(snapshot: Snapshot, _source: Source | None = None) -> list[Finding]:

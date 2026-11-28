@@ -52,6 +52,16 @@ def test_avoided_word_outside_backticks() -> None:
     assert "product/shared/term/land" not in found
 
 
+def test_a_term_that_names_a_kind_is_checked_against_the_kinds_own_text() -> None:
+    """decision software/ontology/decision/agents-text-from-kinds, answered printed: the decision kind's `about` says "proposal",
+    so a term `decision` that avoids it disagrees with the kind; `unlike` (what the kind is not) may name an avoided word."""
+    clash = "- {id: decision, word: decision, says: One question with its options., avoid: [proposal]}\n"
+    found = [f.detail for f in check_terms(snap(clash)) if f.problem is Problem.AVOIDED_WORD]
+    assert found == ["kind decision says 'proposal' in its about and guidance, a word this term avoids: reword one of them"]
+    unlike = "- {id: actor, word: actor, says: Who uses the product., avoid: [role kind]}\n"
+    assert not [f for f in check_terms(snap(unlike)) if f.problem is Problem.AVOIDED_WORD]
+
+
 def test_term_must_be_agreed() -> None:
     kb = snap(LAND + "- {id: x, word: x, says: y.}\n")
     agreed = {Address("product", "shared", (("term", "land"),))}
