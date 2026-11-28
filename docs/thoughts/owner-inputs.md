@@ -273,3 +273,7 @@ Um, I think it would be also nice if we could send again a question to Opus. Not
 
 maybe we need to abandon 30e layers and scale and build a final UI in OGY, fully using pnpm, typescript, proper libraries and stuff, so it won't be a throw away?
 (Earlier the same day: "i mean build lab with real typescript and libs, and consider which libs we may need"; "use pnpm".)
+
+## 2026-11-28, wipe the old front end
+
+Can you fix links and wipe old front-end? Mm, When I wanna have new front-end, we don't have any old stuff.
