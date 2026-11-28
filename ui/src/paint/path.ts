@@ -19,15 +19,17 @@ const unit = (a: Pt, b: Pt): Pt => {
 const along = (p: Pt, dir: Pt, by: number): Pt => [p[0] + dir[0] * by, p[1] + dir[1] * by];
 const at = (p: Pt): string => `${n(p[0])} ${n(p[1])}`;
 
-/** A hop on a horizontal segment: run to its left or right foot, arc over the crossing, go on. */
+/** The hops of one run, horizontal or vertical: run to the foot before the crossing, arc over it, go on. */
 function hopArcs(from: Pt, to: Pt, hops: readonly Hop[], radius: number): string {
-  const dir = Math.sign(to[0] - from[0]);
+  const horizontal = from[1] === to[1];
+  const axis = horizontal ? 0 : 1;
+  const dir = Math.sign(to[axis] - from[axis]);
   return [...hops]
-    .sort((a, b) => dir * (a.at[0] - b.at[0]))
+    .sort((a, b) => dir * (a.at[axis] - b.at[axis]))
     .map((hop) => {
-      const before: Pt = [hop.at[0] - dir * radius, hop.at[1]];
-      const after: Pt = [hop.at[0] + dir * radius, hop.at[1]];
-      return ` L ${at(before)} A ${n(radius)} ${n(radius)} 0 0 ${dir > 0 ? 1 : 0} ${at(after)}`;
+      const r = hop.r ?? radius;
+      const foot = (by: number): Pt => (horizontal ? [hop.at[0] + by, hop.at[1]] : [hop.at[0], hop.at[1] + by]);
+      return ` L ${at(foot(-dir * r))} A ${n(r)} ${n(r)} 0 0 ${dir > 0 ? 1 : 0} ${at(foot(dir * r))}`;
     })
     .join("");
 }

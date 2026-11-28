@@ -4,11 +4,11 @@ import type { GeomTable, NodeGeom } from "../../geometry/types";
 import type { Measurer, Rect } from "../../model/types";
 import type { BoardModel, PaintChip, PaintEdge } from "../../paint/board";
 import type { ModelLink } from "../../projections/cards";
-import { withHops } from "../../router/polyline";
 import { isShown, type Landing, landingsOf } from "../../projections/perspective";
 import { SPECS } from "../../registry/perspectives";
 import type { Registry } from "../../registry/resolve";
 import type { AreaBoard, LayoutBuild } from "./assemble";
+import { withBandHops } from "./crossings";
 
 // What one hat draws of one layout in one band: the cards its kinds show (plus the selected card as a ghost when the hat
 // hides it), the routes that carry a link it draws as an arrow or roll-up (a roll-up keeps only the members that land on
@@ -107,16 +107,7 @@ export function createHatModels(
    * Every piece is one polyline; a hop belongs to the horizontal one of two crossing pieces and names the other edge.
    */
   const edgesOf = (build: LayoutBuild, band: BandName, lands: ReadonlyMap<string, Landing>): PaintEdge[] => {
-    const drawn = filteredEdges(build, band, lands);
-    const pieces = drawn.flatMap((edge) => edge.pieces.map((piece, i) => ({ id: `${edge.id}|${i}`, pts: piece.pts })));
-    const hops = new Map(withHops(pieces).map((route) => [route.id, route.hops] as const));
-    return drawn.map((edge) => ({
-      ...edge,
-      pieces: edge.pieces.map((piece, i) => ({
-        ...piece,
-        hops: (hops.get(`${edge.id}|${i}`) ?? []).map((hop) => ({ ...hop, over: hop.over.split("|")[0] as string })),
-      })),
-    }));
+    return withBandHops(filteredEdges(build, band, lands), build.tables[band].u).edges;
   };
 
   const chipsOf = (

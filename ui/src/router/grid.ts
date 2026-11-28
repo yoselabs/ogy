@@ -1,5 +1,8 @@
-import type { Pt, Rect, RouterBox, RouterInput, RouterOutput, RouterPort, Side } from "../model/types";
-import { simplify, withHops } from "./polyline";
+import type { Hop, Pt, Rect, RouterBox, RouterInput, RouterOutput, RouterPort, Side } from "../model/types";
+import { assignChannels } from "./channels";
+import { Heap } from "./heap";
+import { findHops } from "./hops";
+import { simplify } from "./polyline";
 import type { Router } from "./types";
 
 // The grid Router: orthogonal A* on a grid made of the box edges (inflated by a margin), the port stubs and a few lines
@@ -143,49 +146,6 @@ const nearest = (a: readonly number[], v: number): number => {
   const hi = Math.min(a.length - 1, k);
   return Math.abs((a[lo] as number) - v) <= Math.abs((a[hi] as number) - v) ? lo : hi;
 };
-
-class Heap {
-  private readonly f: number[] = [];
-  private readonly s: number[] = [];
-  get size(): number {
-    return this.f.length;
-  }
-  push(f: number, s: number): void {
-    let k = this.f.length;
-    this.f.push(f);
-    this.s.push(s);
-    while (k > 0) {
-      const p = (k - 1) >> 1;
-      if ((this.f[p] as number) <= f) break;
-      this.swap(k, p);
-      k = p;
-    }
-  }
-  pop(): [number, number] {
-    const top: [number, number] = [this.f[0] as number, this.s[0] as number];
-    const lastF = this.f.pop() as number;
-    const lastS = this.s.pop() as number;
-    if (this.f.length > 0) {
-      this.f[0] = lastF;
-      this.s[0] = lastS;
-      let k = 0;
-      for (;;) {
-        const a = 2 * k + 1;
-        let c = k;
-        if (a < this.f.length && (this.f[a] as number) < (this.f[c] as number)) c = a;
-        if (a + 1 < this.f.length && (this.f[a + 1] as number) < (this.f[c] as number)) c = a + 1;
-        if (c === k) break;
-        this.swap(c, k);
-        k = c;
-      }
-    }
-    return top;
-  }
-  private swap(a: number, b: number): void {
-    [this.f[a], this.f[b]] = [this.f[b] as number, this.f[a] as number];
-    [this.s[a], this.s[b]] = [this.s[b] as number, this.s[a] as number];
-  }
-}
 
 interface Search {
   readonly cost: Float64Array;
@@ -348,7 +308,7 @@ export function createGridRouter(stats?: GridStats): Router {
   return {
     async route(input) {
       if (input.edges.length === 0) return { routes: [] };
-      const u = input.stub / 24;
+      const u = input.unit ?? input.stub / 24;
       const margin = Math.max(4, 10 * u);
       const { grid, ports } = makeGrid(input, margin, Math.max(20, 6 * u));
       const st: Search = {
@@ -364,6 +324,7 @@ export function createGridRouter(stats?: GridStats): Router {
       };
       const order = [...input.edges].sort((p, q) => length(p) - length(q));
       const found = new Map<string, readonly Pt[]>();
+      const fell = new Set<string>();
       for (const edge of order) {
         const a = ports.get(edge.from) as RouterPort;
         const b = ports.get(edge.to) as RouterPort;
@@ -387,6 +348,7 @@ export function createGridRouter(stats?: GridStats): Router {
         }
         if (!pts) {
           pts = fallback(a, b, input.stub);
+          fell.add(edge.id);
           if (stats) {
             stats.fallbacks += 1;
             stats.failed.push(edge.id);
@@ -396,8 +358,20 @@ export function createGridRouter(stats?: GridStats): Router {
         commit(grid, pts);
         found.set(edge.id, pts);
       }
-      const routes = input.edges.map((edge) => ({ id: edge.id, pts: found.get(edge.id) as readonly Pt[] }));
-      return { routes: withHops(routes) } satisfies RouterOutput;
+      const ids = input.edges.map((edge) => edge.id);
+
+      const steady = ids.filter((id) => !fell.has(id));
+      const tracks = assignChannels(
+        steady.map((id) => ({ id, pts: found.get(id) as readonly Pt[] })),
+        { u, stub: input.stub, rects: input.boxes },
+      );
+      for (const [i, id] of steady.entries()) found.set(id, tracks[i] as Pt[]);
+      const { hops } = findHops(
+        ids.map((id) => ({ edge: id, pts: found.get(id) as readonly Pt[] })),
+        u,
+      );
+      const routes = ids.map((id, i) => ({ id, pts: found.get(id) as readonly Pt[], hops: hops[i] as Hop[] }));
+      return { routes } satisfies RouterOutput;
     },
   };
 }

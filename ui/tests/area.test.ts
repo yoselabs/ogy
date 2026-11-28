@@ -1,5 +1,5 @@
 import ELK from "elkjs/lib/elk.bundled.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { BANDS } from "../src/bands/bands";
 import { borderSide, truePartOf } from "../src/geometry/border";
 import { productLayout } from "../src/geometry/layout";
@@ -236,6 +236,8 @@ describe("the whole area, assembled once", async () => {
     }
     for (const band of BANDS) expect(board.models[band.name].edges.length).toBeGreaterThan(0);
     expect(board.stats.fallbacks).toBe(0);
+    // no route fell back to a straight guess, and no crossing of two edges is left without a hop (in any band)
+    expect(board.stats.failed).toEqual([]);
     expect(c.route).toBe(5);
   });
 
@@ -319,5 +321,23 @@ describe("the whole area, assembled once", async () => {
     expect(api.scene("fit")).toMatchObject({ scale: 0.1, tx: 0, ty: 0, hat: "all" });
     expect(api.scene("nonsense")).toEqual({ pending: "nonsense" });
     expect(api.setScale(1)).toBe("flow");
+    // the hooks of the hats: hat, lens and select answer from the perspective; an address inside a card selects the card
+    expect(api.hat()).toBe("all");
+    expect(api.hat("design")).toBe("all");
+    expect(api.lens()).toBeNull();
+    expect(api.lens("coverage")).toBeNull();
+    expect(api.select(`${BORROW}/step/ask`)).toBe(BORROW);
+    expect(api.select("no/such/address")).toBe(null);
+    expect(api.select("product/lending")).toBe("product/lending");
+    expect(api.select(null)).toBe(null);
+    vi.stubGlobal("innerWidth", 1440);
+    vi.stubGlobal("innerHeight", 1000);
+    expect(api.scene("borrow-100")).toMatchObject({ hat: "all" });
+    expect(api.scene("design-coverage")).toMatchObject({ hat: "design" });
+    expect(api.state()).toMatchObject({ hat: "all", lens: null });
+    expect(api.info().nodes).toBe(scene.cards.length);
+    expect(api.nodes().length).toBeGreaterThan(30);
+    expect(api.getCamera()).toBeDefined();
+    api.setCamera({ scale: 0.5, tx: 1, ty: 2 });
   });
 });

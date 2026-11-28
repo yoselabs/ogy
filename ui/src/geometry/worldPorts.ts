@@ -30,7 +30,13 @@ export interface EndSpec {
   /** The part this band's table shows for it. */
   readonly part: string;
   /** Border end: the fixed side and the world points of the join and of the part's port (null where not drawn). */
-  readonly border: { readonly side: Side; readonly join: Pt; readonly inner: Pt | null } | null;
+  readonly border: {
+    readonly side: Side;
+    readonly join: Pt;
+    readonly inner: Pt | null;
+    /** Bends of the inner piece between the part's port and the join, from the port; absent when it runs straight. */
+    readonly via?: readonly Pt[];
+  } | null;
 }
 
 /** One route of the world: a link, or the roll-up of the links whose ends are alike. */
@@ -44,6 +50,9 @@ export interface WorldRoute {
   /** The part ports inside a frame, where the band draws the part: an inner piece joins them to `from` / `to`. */
   readonly fromInner: EndPort | null;
   readonly toInner: EndPort | null;
+  /** The bends of each inner piece from the part's port to the join (empty: straight). */
+  readonly fromVia: readonly Pt[];
+  readonly toVia: readonly Pt[];
   readonly members: readonly WorldLink[];
 }
 
@@ -87,6 +96,7 @@ export function assignWorldRoutes(
   rects: Readonly<Record<string, Rect>>,
   links: readonly WorldLink[],
   specOf: (link: WorldLink, end: "from" | "to") => EndSpec,
+  slotPitch = PITCH,
 ): WorldRoute[] {
   const groups = new Map<string, { members: WorldLink[]; from: EndSpec; to: EndSpec }>();
   for (const link of links) {
@@ -125,6 +135,7 @@ export function assignWorldRoutes(
     bySide.set(`${p.spec.node}@${p.side}`, [...(bySide.get(`${p.spec.node}@${p.side}`) ?? []), p]);
   const placed = new Map<string, EndPort>();
   const inner = new Map<string, EndPort>();
+  const via = new Map<string, readonly Pt[]>();
   for (const group of bySide.values()) {
     const first = group[0] as Pending;
     const rect = rects[first.spec.node] as Rect;
@@ -146,6 +157,7 @@ export function assignWorldRoutes(
         box: "card",
       });
       if (b.inner) {
+        via.set(`${p.route}:${p.end}`, b.via ?? []);
         inner.set(`${p.route}:${p.end}`, {
           node: p.spec.node,
           part: p.spec.part,
@@ -159,7 +171,7 @@ export function assignWorldRoutes(
     const taken = fixed.map((p) => (p.spec.border as NonNullable<EndSpec["border"]>).join[axis] as number);
     const extent = horizontal ? rect.h : rect.w;
     const anchor = anchorOf(rect, first.side);
-    const pitch = Math.min(PITCH, Math.max(2, Math.floor((extent / 2 - CORNER_KEEP) / Math.max(1, plain.length))));
+    const pitch = Math.min(slotPitch, Math.max(2, Math.floor((extent / 2 - CORNER_KEEP) / Math.max(1, plain.length))));
     const positions: { k: number; pos: number }[] = [];
     for (let k = 0; positions.length < plain.length && k < 4 * (plain.length + taken.length) + 4; k++) {
       const pos = even((anchor[axis] as number) + slotIndex(k) * pitch);
@@ -188,6 +200,8 @@ export function assignWorldRoutes(
         to,
         fromInner: inner.get(`${route.id}:from`) ?? null,
         toInner: inner.get(`${route.id}:to`) ?? null,
+        fromVia: via.get(`${route.id}:from`) ?? [],
+        toVia: via.get(`${route.id}:to`) ?? [],
         members: route.members,
       },
     ];
@@ -223,6 +237,7 @@ export function worldRouterInput(
     boxes,
     edges: routes.map((route) => ({ id: route.id, from: `${route.id}:from`, to: `${route.id}:to`, hints: { stub } })),
     stub,
+    unit: u,
     bounds: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 },
     lane: { first: 0, pitch: 0 },
   };

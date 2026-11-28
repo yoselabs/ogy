@@ -79,10 +79,15 @@ export function assignEnds(
     const anchor = card.ports[first.part]?.[first.side] ?? { x: part.x, y: part.y };
     const sorted = [...group].sort((a, b) => a.other - b.other || a.link.id.localeCompare(b.link.id));
     const spread = offsets(sorted.length, extentOf(part, first.side));
+    // a slot with one link and a partner that stands within its span takes the partner's height: a straight run, no jog
+    const lone = sorted.length === 1 && part.kind === "slot" && (first.side === "E" || first.side === "W");
+    const level = lone
+      ? Math.min(part.y + part.h - CORNER_KEEP, Math.max(part.y + CORNER_KEEP, (sorted[0] as Request).other))
+      : anchor.y;
     sorted.forEach((request, i) => {
       const { off, k } = spread[i] as Spread;
       const horizontal = request.side === "E" || request.side === "W";
-      const pt: [number, number] = horizontal ? [anchor.x, even(anchor.y + off)] : [even(anchor.x + off), anchor.y];
+      const pt: [number, number] = horizontal ? [anchor.x, even(level + off)] : [even(anchor.x + off), anchor.y];
       placed.set(`${request.link.id}:${request.end}`, {
         node,
         part: first.part,
@@ -131,6 +136,7 @@ export function routerInput(
     boxes,
     edges: ends.map((edge) => ({ id: edge.id, from: `${edge.id}:from`, to: `${edge.id}:to`, hints: { stub } })),
     stub,
+    unit: u,
     bounds: { x: origin.x, y: origin.y + card.bodyTop, w: card.w, h: card.h - card.bodyTop },
     lane: { first: LANE_FIRST, pitch: LANE_PITCH },
   };

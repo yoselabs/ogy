@@ -1,13 +1,13 @@
 import { BANDS, type BandName } from "../../bands/bands";
-import { borderEnd, borderSide, truePartOf } from "../../geometry/border";
-import { LAYOUTS } from "../../geometry/layouts";
+import { alignJoins, type BorderEnd, borderEnd, borderSide, truePartOf } from "../../geometry/border";
 import { type AreaFrame, productLayout, type WorldLayout } from "../../geometry/layout";
+import { LAYOUTS } from "../../geometry/layouts";
 import { assignEnds, routerInput } from "../../geometry/ports";
 import { buildNoteCard } from "../../geometry/recipes/note";
 import type { CardBuild } from "../../geometry/recipes/types";
 import { buildWorkflowCard } from "../../geometry/recipes/workflow";
 import type { GeomTable } from "../../geometry/types";
-import { buildWorldTables } from "../../geometry/world";
+import { buildWorldTables, type WorldCard } from "../../geometry/world";
 import {
   assignWorldRoutes,
   type EndSpec,
@@ -15,7 +15,7 @@ import {
   type WorldRoute,
   worldRouterInput,
 } from "../../geometry/worldPorts";
-import type { Measurer, Pt, Rect, RoutedEdge } from "../../model/types";
+import type { Measurer, Pt, Rect, RoutedEdge, Side } from "../../model/types";
 import type { BoardModel, PaintEdge, PaintLabel, PaintPiece } from "../../paint/board";
 import { type BoardScene, boardOf, type CardScene } from "../../projections/cards";
 import { workflowOf } from "../../projections/workflow";
@@ -24,6 +24,7 @@ import type { Registry } from "../../registry/resolve";
 import { createGridRouter } from "../../router/grid";
 import type { Router } from "../../router/types";
 import type { ViewDeps } from "../types";
+import { withBandHops } from "./crossings";
 
 // The area board, assembled once: project the cards, build every card's recipe (one outer size, geometry per band), lay the
 // world out, build the band tables, then route per band: the links between cards in one world request (the grid router),
@@ -66,7 +67,8 @@ function labelOf(pts: readonly Pt[], text: string, u: number, measure: Measurer)
   return found ? { x: found[0], y: found[1], w, h, text } : null;
 }
 
-const straight = (kind: PaintPiece["kind"], a: Pt, b: Pt): PaintPiece => ({ kind, pts: [a, b], hops: [] });
+/** An inner piece: the points from `a` to `b`, with the bends the border end needs between them. */
+const inner = (a: Pt, via: readonly Pt[], b: Pt): PaintPiece => ({ kind: "inner", pts: [a, ...via, b], hops: [] });
 
 function worldEdges(
   routes: readonly WorldRoute[],
@@ -82,9 +84,9 @@ function worldEdges(
     const first = route.members[0] as WorldLink;
     const fields = [...new Set(route.members.map((m) => registry.field(m.field).word ?? m.field))];
     const pieces: PaintPiece[] = [];
-    if (route.fromInner) pieces.push(straight("inner", route.fromInner.pt, route.from.pt));
+    if (route.fromInner) pieces.push(inner(route.fromInner.pt, route.fromVia, route.from.pt));
     pieces.push({ kind: "outer", pts: hit.pts, hops: hit.hops });
-    if (route.toInner) pieces.push(straight("inner", route.to.pt, route.toInner.pt));
+    if (route.toInner) pieces.push(inner(route.to.pt, [...route.toVia].reverse(), route.toInner.pt));
     return [
       {
         id: route.id,
@@ -125,10 +127,61 @@ function areaLinks(links: readonly WorldLink[], areaOf: (card: string) => string
   });
 }
 
+/** Ends side by side on a card keep their arrowheads (9u wide) apart where the card has the room; 24 at the least. */
+const slotPitchOf = (u: number): number => Math.max(24, Math.ceil(9 * u));
+
 const within = (r: Rect, x: number, y: number): boolean => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 const frameRects = (areas: readonly AreaFrame[]): Record<string, Rect> =>
   Object.fromEntries(areas.map((area) => [area.id, area.rect]));
 const plain = (node: string): EndSpec => ({ node, truePart: "card", part: "card", border: null });
+
+interface Found {
+  readonly node: string;
+  readonly truePart: string;
+  readonly side: Side;
+  readonly end: BorderEnd;
+}
+
+/** The border ends of one band, by `node|truePart`: ends on one side of a card whose runs would stand close take one height. */
+function bandEnds(
+  tables: Readonly<Record<BandName, GeomTable>>,
+  band: BandName,
+  workflows: ReadonlySet<string>,
+  links: readonly WorldLink[],
+): Map<string, Found> {
+  const found = new Map<string, Found>();
+  for (const link of links) {
+    for (const [node, address] of [
+      [link.fromCard, link.fromAddress],
+      [link.toCard, link.toAddress],
+    ] as const) {
+      const detail = tables.detail.cards[node];
+      const here = tables[band].cards[node];
+      if (!workflows.has(node) || !detail || !here) continue;
+      const truePart = truePartOf(detail, node, address);
+      if (truePart === "card" || found.has(`${node}|${truePart}`)) continue;
+      const side = borderSide(
+        [detail, tables.flow.cards[node], tables.map.cards[node]].filter((g): g is NonNullable<typeof g> => !!g),
+        truePart,
+      );
+      found.set(`${node}|${truePart}`, { node, truePart, side, end: borderEnd(here, detail, truePart, side) });
+    }
+  }
+  const sides = new Map<string, Found[]>();
+  for (const item of found.values())
+    sides.set(`${item.node}|${item.side}`, [...(sides.get(`${item.node}|${item.side}`) ?? []), item]);
+  for (const group of sides.values()) {
+    const moved = alignJoins(
+      group.map((item) => item.end),
+      24,
+    );
+    for (const item of group) {
+      const end = moved.get(item.end);
+      if (end) found.set(`${item.node}|${item.truePart}`, { ...item, end });
+    }
+  }
+  return found;
+}
 
 /** The end of a link on one band: the card, or for a step or a row of a workflow the card's border and the part's port. */
 function specOf(
@@ -136,26 +189,29 @@ function specOf(
   rects: Readonly<Record<string, Rect>>,
   band: BandName,
   workflows: ReadonlySet<string>,
+  links: readonly WorldLink[],
 ): (link: WorldLink, end: "from" | "to") => EndSpec {
+  // where the band draws no part (Names: the card is all there is) every end takes its own slot on the card's side
+  const ends = band === "names" ? new Map<string, Found>() : bandEnds(tables, band, workflows, links);
   return (link, end) => {
     const [node, address] = end === "from" ? [link.fromCard, link.fromAddress] : [link.toCard, link.toAddress];
     const detail = tables.detail.cards[node];
-    const here = tables[band].cards[node];
     const rect = rects[node];
-    if (!workflows.has(node) || !detail || !here || !rect) return plain(node);
+    if (!detail || !rect) return plain(node);
     const truePart = truePartOf(detail, node, address);
-    if (truePart === "card") return plain(node);
-    const side = borderSide(
-      [detail, tables.flow.cards[node], tables.map.cards[node]].filter((g): g is NonNullable<typeof g> => !!g),
-      truePart,
-    );
-    const found = borderEnd(here, detail, truePart, side);
+    const item = ends.get(`${node}|${truePart}`);
+    if (!item) return plain(node);
     const at = (p: readonly [number, number]): Pt => [rect.x + p[0], rect.y + p[1]];
     return {
       node,
       truePart,
-      part: found.part,
-      border: { side, join: at(found.join), inner: found.inner ? at(found.inner) : null },
+      part: item.end.part,
+      border: {
+        side: item.side,
+        join: at(item.end.join),
+        inner: item.end.inner ? at(item.end.inner) : null,
+        via: item.end.via.map(at),
+      },
     };
   };
 }
@@ -230,10 +286,11 @@ interface Shared {
   readonly counters: Counters;
   readonly builds: ReadonlyMap<string, CardBuild>;
   readonly router: Router;
+  readonly stats: { routeMs: number; fallbacks: number; failed: string[]; edges: number };
 }
 
 async function buildLayout(id: string, shared: Shared): Promise<LayoutBuild> {
-  const { scene, deps, area, counters, builds, router } = shared;
+  const { scene, deps, area, counters, builds, router, stats } = shared;
   const size = (card: string) => builds.get(card) as CardBuild;
   const layout = (LAYOUTS[id] ?? productLayout).build(
     scene.cards.map((card) => ({
@@ -266,25 +323,35 @@ async function buildLayout(id: string, shared: Shared): Promise<LayoutBuild> {
     let edges: PaintEdge[];
     if (band.name === "areas") {
       const rects = frameRects(layout.areas);
-      const routes = assignWorldRoutes(rects, areaLinks(links, frameOf), (link, end) =>
-        plain(end === "from" ? link.fromCard : link.toCard),
+      const routes = assignWorldRoutes(
+        rects,
+        areaLinks(links, frameOf),
+        (link, end) => plain(end === "from" ? link.fromCard : link.toCard),
+        slotPitchOf(band.u),
       );
       const routed = await routeWorld(rects, routes, [], band.u, router);
       edges = worldEdges(routes, routed, band.name, band.u, deps.measure, deps.registry);
     } else {
-      const titles = layout.areas.map((a) => ({
-        x: a.rect.x,
-        y: a.rect.y,
-        w: Math.min(a.rect.w, 900),
-        h: 11 * band.u * 1.25 + 16 * band.u,
-      }));
-      const routes = assignWorldRoutes(layout.rect, links, specOf(tables, layout.rect, band.name, workflows));
+      // an area's title is a box its head part draws, as wide as the title: routes keep out of it, not out of the whole strip
+      const titles = layout.areas.flatMap((a) => {
+        const head = table.cards[a.id]?.parts.head;
+        return head ? [{ x: a.rect.x + head.x, y: a.rect.y + head.y, w: head.w, h: head.h }] : [];
+      });
+      const routes = assignWorldRoutes(
+        layout.rect,
+        links,
+        specOf(tables, layout.rect, band.name, workflows, links),
+        slotPitchOf(band.u),
+      );
       const routed = await routeWorld(layout.rect, routes, titles, band.u, router);
       edges = worldEdges(routes, routed, band.name, band.u, deps.measure, deps.registry);
       if (INNER_BANDS.has(band.name)) edges.push(...(await innerEdges(scene, deps, layout, table, scene.links.length)));
     }
     counters.route += 1;
-    models[band.name] = { table, edges };
+    const banded = withBandHops(edges, band.u);
+    for (const miss of banded.missed)
+      stats.failed.push(`hop:${id}:${band.name}:${miss.edges.join("x")}@${miss.at.map(Math.round)}`);
+    models[band.name] = { table, edges: banded.edges };
   }
   return { layout, tables, models: models as Record<BandName, BoardModel> };
 }
@@ -292,7 +359,7 @@ async function buildLayout(id: string, shared: Shared): Promise<LayoutBuild> {
 export interface AreaBoard {
   readonly scene: BoardScene;
   readonly cards: ReadonlyMap<string, CardScene>;
-  /** The Product layout, built with the board (the other fields below are its tables and routes). */
+  /** The Product layout, built with the board (the three fields below are its tables and routes). */
   readonly layout: WorldLayout;
   readonly models: Readonly<Record<BandName, BoardModel>>;
   readonly tables: Readonly<Record<BandName, GeomTable>>;
@@ -319,6 +386,7 @@ export async function assembleArea(area: string, deps: AreaDeps, counters: Count
   const scene = boardOf(deps.graph, deps.registry, deps.kinds, RECIPES, area, deps.statusOf);
   const cards = new Map(scene.cards.map((card) => [card.address, card]));
   const grid = { routes: 0, fallbacks: 0, failed: [] as string[] };
+  const stats = { routeMs: 0, fallbacks: 0, failed: [] as string[], edges: scene.links.length };
   const shared: Shared = {
     scene,
     deps,
@@ -326,15 +394,13 @@ export async function assembleArea(area: string, deps: AreaDeps, counters: Count
     counters,
     builds: buildCards(scene, deps, counters),
     router: createGridRouter(grid),
+    stats,
   };
   const t0 = performance.now();
   const product = await buildLayout("product", shared);
-  const stats = {
-    routeMs: Math.round(performance.now() - t0),
-    fallbacks: grid.fallbacks,
-    failed: grid.failed,
-    edges: scene.links.length,
-  };
+  stats.routeMs = Math.round(performance.now() - t0);
+  stats.fallbacks = grid.fallbacks;
+  stats.failed.unshift(...grid.failed);
   const built = new Map<string, LayoutBuild>([["product", product]]);
   const pending = new Map<string, Promise<LayoutBuild>>();
   return {

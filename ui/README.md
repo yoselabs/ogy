@@ -26,7 +26,15 @@ style, no import map, no CDN; vendored libraries are bundled.
   the `Layout` interface with the Product layout (a second one, Joined, is another entry), `geometry/world.ts` the band tables of the whole
   layout (areas are nodes of kind `area`), `geometry/border.ts` the border ports of steps and rows, `geometry/worldPorts.ts` the ends, slots and
   roll-ups of the links. `router/grid.ts` is a second `Router` (orthogonal A* on a grid with walls and stub walls); the world is one request
-  per band, each workflow's `then` links one ELK request in the worker. `views/area/assemble.ts` does all of it once; `focus.ts` (hover lights,
+  per band, each workflow's `then` links one ELK request in the worker. The search only chooses which corridors a route uses; channel routing
+  then gives every interior run its own track (ported from lab30's `channels.js`): `router/runs.ts` (how far a run may slide: neighbours keep
+  a corner, nothing meets a box or starts to cross one more end run, no crossing of an end run within 25u of its box), `tracks.ts` (exact
+  packing of one line for a fixed order: leftmost and rightmost bounds, widest pitch 24u down to 6u), `channels.ts` (conflicting parallel
+  runs chained into channels, ordered by where their legs turn, then packed), `tidy.ts` (jogs and spurs removed). `router/hops.ts` finds
+  every crossing of two different edges across all pieces of a band (`views/area/crossings.ts` runs it over the outer and the inner pieces
+  together): one hop per crossing spot, hosted by the run all the routes there cross, radius 6u cut to the room (>= 3u or the crossing is
+  reported). A border end whose straight way to the border meets another slot in a band takes a dogleg through the gap after its slot
+  (`geometry/border.ts`, `detour`); ends that would stand within 24 of each other on one side take one height (`alignJoins`). `views/area/assemble.ts` does all of it once; `focus.ts` (hover lights,
   click focuses and dims, Esc clears; classes only), `quicklook.ts` (a popover one band deeper than the canvas, zoom-to-this, Backspace, pin)
   and `api.ts` (`window.__board`) sit on it. `#/flow/<address>` is still the single-workflow view of slices 1 and 2.
 - Hats and lenses (fourth slice, bead ogy-uvd.14; the same board, `views/area/*`): a hat is a `PerspectiveSpec` in `registry/perspectives.ts` (data:

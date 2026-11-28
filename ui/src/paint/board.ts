@@ -146,7 +146,7 @@ function edge(item: PaintEdge, u: number): TemplateResult {
       })}
       <path class="edge-head" data-edge=${item.id} d=${last?.head} />
       ${port(item.from, item.id, "from")}${port(item.to, item.id, "to")}${item.join ? port(item.join, item.id, "join") : nothing}
-      ${item.pieces.flatMap((piece) => piece.hops.map((hop) => svg`<circle class="edge-hop" data-edge=${item.id} data-over=${hop.over} cx=${hop.at[0]} cy=${hop.at[1]} r=${last?.hopRadius ?? 0} />`))}
+      ${item.pieces.flatMap((piece) => piece.hops.map((hop) => svg`<circle class="edge-hop" data-edge=${item.id} data-over=${hop.over} cx=${hop.at[0]} cy=${hop.at[1]} r=${hop.r ?? last?.hopRadius ?? 0} />`))}
     </g>`;
 }
 

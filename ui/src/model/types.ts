@@ -37,6 +37,8 @@ export interface RouterInput {
   readonly edges: readonly RouterEdge[];
   /** Straight length every route keeps at both ends, perpendicular to the box side. */
   readonly stub: number;
+  /** The band's unit u (head 10u, corner 8u, hop 6u): sizes a router draws with; absent, it reads it off the stub. */
+  readonly unit?: number;
   /** The region routes stay in (the card's body); detours run in the free strip under the boxes. */
   readonly bounds: Rect;
   /** Where a detour lane starts under the lowest box, and the pitch between lanes. */
@@ -48,6 +50,8 @@ export interface Hop {
   readonly seg: number;
   readonly at: Pt;
   readonly over: string;
+  /** The arc's radius when the room is less than the band's hop size; paint uses its own size without it. */
+  readonly r?: number;
 }
 
 export interface RoutedEdge {
