@@ -16,3 +16,4 @@ dist/
 .worktrees/
 .coverage
 docs/design/board/labs/lab30/qa/results/last.json
+ui/node_modules/
