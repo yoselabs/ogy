@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { Pt, Rect } from "../src/model/types";
-import { assignChannels, type ChannelPiece } from "../src/router/channels";
-import { findHops } from "../src/router/hops";
+import type { Pt, Rect } from "../src/engine/model/types";
+import { assignChannels, type ChannelPiece } from "../src/engine/router/channels";
+import { findHops } from "../src/engine/router/hops";
 
 // Channel routing on small fixtures: the search's corridors in, one track per run out. u = 5 (the Names band's unit).
 

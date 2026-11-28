@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createLayers } from "../src/views/layers";
+import { createLayers } from "../src/engine/views/layers";
 
 // A layer is a tiny stand-in for an SVG `g`: the cross-fade is about classes, attributes and a timer, not about pixels.
 class FakeLayer {

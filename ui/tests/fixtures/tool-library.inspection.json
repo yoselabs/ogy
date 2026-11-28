@@ -1408,12 +1408,6 @@
       "value": "unset"
      }
     },
-    "sets": {
-     "\u0000ogy": {
-      "type": "absent",
-      "value": "unset"
-     }
-    },
     "src": {
      "\u0000ogy": {
       "type": "absent",
@@ -1705,12 +1699,6 @@
       "value": "unset"
      }
     },
-    "sets": {
-     "\u0000ogy": {
-      "type": "absent",
-      "value": "unset"
-     }
-    },
     "src": {
      "\u0000ogy": {
       "type": "absent",
@@ -1983,12 +1971,6 @@
       "value": "unset"
      }
     },
-    "sets": {
-     "\u0000ogy": {
-      "type": "absent",
-      "value": "unset"
-     }
-    },
     "src": {
      "\u0000ogy": {
       "type": "absent",
@@ -2120,6 +2102,71 @@
       "value": "unset"
      }
     },
+    "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "proof": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "src": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "title": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    }
+   },
+   "address": "product/lending/decision/reply-wait/option/two-days",
+   "area": "lending",
+   "fields": {
+    "label": "Two days",
+    "sets": {
+     "product/lending/quantity/reply-wait": {
+      "is": 2
+     }
+    }
+   },
+   "key": "two-days",
+   "kind": "option",
+   "layer": "product",
+   "parent": "product/lending/decision/reply-wait",
+   "sentence": "Two days",
+   "sentence_field": "label",
+   "source": {
+    "line": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "not-in-snapshot"
+     }
+    },
+    "path": "product/lending/decision/reply-wait.yml"
+   },
+   "title": {
+    "\u0000ogy": {
+     "type": "absent",
+     "value": "unset"
+    }
+   }
+  },
+  {
+   "absent_fields": {
+    "agreed": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "at": {
      "\u0000ogy": {
       "type": "absent",
@@ -2127,12 +2174,6 @@
      }
     },
     "because": {
-     "\u0000ogy": {
-      "type": "absent",
-      "value": "unset"
-     }
-    },
-    "chose": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -2166,11 +2207,7 @@
    "address": "product/lending/decision/reply-wait/proposal",
    "area": "lending",
    "fields": {
-    "sets": {
-     "product/lending/quantity/reply-wait": {
-      "is": 2
-     }
-    },
+    "chose": "two-days",
     "why": "Two days fit a weekend."
    },
    "key": "",
@@ -6718,12 +6755,6 @@
       "value": "unset"
      }
     },
-    "says": {
-     "\u0000ogy": {
-      "type": "absent",
-      "value": "unset"
-     }
-    },
     "src": {
      "\u0000ogy": {
       "type": "absent",
@@ -6749,7 +6780,7 @@
     "avoid": [
      "rental"
     ],
-    "names": "product/lending/entity/loan",
+    "says": "One tool lent to one member until it comes back.",
     "word": "loan"
    },
    "key": "loan",
@@ -6761,12 +6792,7 @@
      "value": "root-entry"
     }
    },
-   "sentence": {
-    "\u0000ogy": {
-     "type": "absent",
-     "value": "unset"
-    }
-   },
+   "sentence": "One tool lent to one member until it comes back.",
    "sentence_field": "says",
    "source": {
     "line": {
@@ -6793,12 +6819,6 @@
      }
     },
     "because": {
-     "\u0000ogy": {
-      "type": "absent",
-      "value": "unset"
-     }
-    },
-    "names": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -7316,12 +7336,6 @@
      }
     },
     "proof": {
-     "\u0000ogy": {
-      "type": "absent",
-      "value": "unset"
-     }
-    },
-    "sets": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -7865,7 +7879,7 @@
  ],
  "findings": [],
  "ontology": {
-  "agents": "## Knowledge base (ogy)\n\nThe requirements knowledge base is the folder `docs/kb/`: `constitution/`, `product/<area>/` and `software/<area>/`, nothing else\nat its top. Each layer has the area `shared` (`product/shared/`): only the terms, actors and enums that two of its areas use live\nthere; everything else lives in the area that owns it. Change it only through ogy (CLI or MCP); never edit its YAML by hand.\n- Run `{ogy} glossary` first, before reading code or writing a sentence: it prints the constitution (the principles every decision is\n  judged against; cite one with `because`), then the glossary: the shared terms, then each area's (`<layer>/<area>/glossary.yml`);\n  `{ogy} glossary <layer>/<area>` prints one area's terms with the shared ones it reads. Read both; use the words it prints. A term's\n  fields are printed by `{ogy} kinds term`; it needs no source. A word one area uses goes in that\n  area's glossary, one that two areas use in the `shared` area of their layer. `{ogy} status` shows where things\n  stand; `{ogy} find <words>` searches live and removed entries (search before you propose); `{ogy} show <address>` reads one.\n- Before you create an entry of a kind, read `{ogy} kinds <kind>`: what it is, its guidance (when to use it rather than its\n  neighbours: an actor, a lifecycle state or an attribute) and its fields and links, with the kinds each link may name; these facts\n  live only in the kind files, so read them there and never from memory. `{ogy} kinds --map` prints the whole ontology on one screen, with its rules.\n- The constitution is small and never only grows: a new principle comes as one decision whose options add it, replace a named\n  principle, sharpen a named principle, or set it `null`. When two principles pull apart on a real decision, that decision cites\n  both and proposes a sharper sentence for each.\n- Add and change entries with ONE command, `{ogy} put`: one or many records, JSON or YAML, as arguments, `--file` or standard input\n  (`{ogy} put '[{{\"address\": \"<layer>/<area>/<kind>/<id>\", \"says\": \"...\"}}]'`). An address that exists is changed (`\"field\": null` removes a\n  field), a new one is added; the whole call is checked together (a decision may come with the entries its options set) and written whole\n  or not at all. A choice goes in with `{ogy} answer`, a reply to a review round with `{ogy} reply \"<grammar line>\"`;\n  `{ogy} remove --why` always says why (a decision address, or plain words); remove only when a requirement changes,\n  never to reorganise. To change an entry's area use `{ogy} move <address> <area>` (`<layer>/<area>` to change the layer too): the id\n  and the owner's agreements stay, every address follows in the same write, and nothing is recorded (Git keeps it); never remove\n  and put again.\n- A newer ogy may rename or drop a field of a kind, rename a kind, or move a kind out of a fixed folder (the kind file says\n  `renamed: {{old: new}}`, `dropped: [...]`, `was: {{kind: <old>}}` or `moved_from: <folder>/<file>`); `{ogy} check` then reports `needs-migration`. Run `{ogy} migrate`, never a hand\n  edit: it renames and moves in one write and keeps the owner's agreements and the built lines current; a dropped field that held a\n  value is printed, and that entry comes back to the owner as changed. What it moved lands in `product/shared`: `{ogy} move` each\n  entry to the area that uses it.\n- Reads see the worktree by default (`--rev .`); a gate script reads a commit with `{ogy} --rev HEAD check`. The flags `--repo --rev --ontology`\n  go before or after the command: `{ogy} show <address> --rev HEAD`.\n- Work goes in stages, one layer at a time: an agent writes its own layer, stops there and hands over with `{ogy} work <its layer>`\n  (what its layer still owes) and `{ogy} work <next layer>` (what it leaves to the next). A row with no handler or interface yet is\n  work the next layer owes, not a fault; the hazard pass never demands every dependency up front.\n- Every write is checked; fix what it refuses. Run `{ogy} check` before you hand over: every finding is an error, there are no\n  warnings. Exit codes: 0 ok, 1 findings, 2 usage, 3 refused, 4 not found.\n- Every area folder holds its `area.yml` (`says`: what the area covers; `unlike`: what belongs in a neighbouring area); a put\n  into a new area brings it in the same call:\n  `{ogy} put '[{{\"address\": \"product/<area>/area/<area>\", \"says\": \"...\"}}]'`. The person who decides is\n  `product/shared/actor/owner` and the agent is `product/shared/actor/agent`, which `{ogy} init` starts with; link to them, never\n  make a second actor for the same person.\n- ogy stores no messages and no quotes. When the owner speaks, record the answer at once with a short paraphrase:\n  `{ogy} answer <decision> <option> --said \"<one plain line>\" --where ai:<agent>/<session-id>` (`--note` for a hedge or condition), or\n  `{ogy} reply \"<grammar line>\" --said \"...\" --where ...` for a review round (only a person agrees; an agent's answer carries `--delegated`). Show each\n  paraphrase to the owner in the read-back. A proposal that rests on what the owner said carries a paraphrase (`proposal.heard`),\n  so the review reads \"You said (paraphrased): .... Read as B.\" and one yes records the answer.\n- Never answer for the owner. Only when the owner said \"decide on my behalf\" for a scope (an answer the person gave to a decision),\n  answer with `{ogy} answer ... --delegated <that decision>`; `{ogy} dropped` lists those answers, and you list them to the\n  owner at session end.",
+  "agents": "## Knowledge base (ogy)\n\nThe requirements knowledge base is the folder `docs/kb/`: `constitution/`, `product/<area>/` and `software/<area>/`, nothing else\nat its top. Each layer has the area `shared` (`product/shared/`): only the terms, actors and enums that two of its areas use live\nthere; everything else lives in the area that owns it. Change it only through ogy (CLI or MCP); never edit its YAML by hand.\n- Run `{ogy} glossary` first, before reading code or writing a sentence: it prints the constitution (the principles every decision is\n  judged against; cite one with `because`), then the glossary: the shared terms, then each area's (`<layer>/<area>/glossary.yml`);\n  `{ogy} glossary <layer>/<area>` prints one area's terms with the shared ones it reads. Read both; use the words it prints. A term's\n  fields are printed by `{ogy} kinds term`; it needs no source. A word one area uses goes in that\n  area's glossary, one that two areas use in the `shared` area of their layer. `{ogy} status` shows where things\n  stand; `{ogy} find <words>` searches live and removed entries (search before you propose); `{ogy} show <address>` reads one.\n- Before you create an entry of a kind, read `{ogy} kinds <kind>`: what it is, its guidance (when to use it rather than its\n  neighbours: an actor, a lifecycle state or an attribute) and its fields and links, with the kinds each link may name; these facts\n  live only in the kind files, so read them there and never from memory. `{ogy} kinds --map` prints the whole ontology on one screen by its groups (why, data, flows, build, record), with its rules.\n- The constitution is small and never only grows: a new principle comes as one decision whose options add it, replace a named\n  principle, sharpen a named principle, or set it `null`. When two principles pull apart on a real decision, that decision cites\n  both and proposes a sharper sentence for each.\n- Add and change entries with ONE command, `{ogy} put`: one or many records, JSON or YAML, as arguments, `--file` or standard input\n  (`{ogy} put '[{{\"address\": \"<layer>/<area>/<kind>/<id>\", \"says\": \"...\"}}]'`). An address that exists is changed (`\"field\": null` removes a\n  field), a new one is added; the whole call is checked together (a decision may come with the entries its options set) and written whole\n  or not at all. A choice goes in with `{ogy} answer`, a reply to a review round with `{ogy} reply \"<grammar line>\"`;\n  `{ogy} remove --why` always says why (a decision address, or plain words); remove only when a requirement changes,\n  never to reorganise. To change an entry's area use `{ogy} move <address> <area>` (`<layer>/<area>` to change the layer too): the id\n  and the owner's agreements stay, every address follows in the same write, and nothing is recorded (Git keeps it); never remove\n  and put again.\n- A newer ogy may rename or drop a field of a kind, rename a kind, or move a kind out of a fixed folder (the kind file says\n  `renamed: {{old: new}}`, `dropped: [...]`, `was: {{kind: <old>}}` or `moved_from: <folder>/<file>`); `{ogy} check` then reports `needs-migration`. Run `{ogy} migrate`, never a hand\n  edit: it renames and moves in one write and keeps the owner's agreements and the built lines current; a dropped field that held a\n  value is printed, and that entry comes back to the owner as changed. What it moved lands in `product/shared`: `{ogy} move` each\n  entry to the area that uses it.\n- Reads see the worktree by default (`--rev .`); a gate script reads a commit with `{ogy} --rev HEAD check`. The flags `--repo --rev --ontology`\n  go before or after the command: `{ogy} show <address> --rev HEAD`.\n- Work goes in stages, one layer at a time: an agent writes its own layer, stops there and hands over with `{ogy} work <its layer>`\n  (what its layer still owes) and `{ogy} work <next layer>` (what it leaves to the next). A row with no handler or interface yet is\n  work the next layer owes, not a fault; the hazard pass never demands every dependency up front.\n- Every write is checked; fix what it refuses. Run `{ogy} check` before you hand over: every finding is an error, there are no\n  warnings. Exit codes: 0 ok, 1 findings, 2 usage, 3 refused, 4 not found.\n- Every area folder holds its `area.yml` (`says`: what the area covers; `unlike`: what belongs in a neighbouring area); a put\n  into a new area brings it in the same call:\n  `{ogy} put '[{{\"address\": \"product/<area>/area/<area>\", \"says\": \"...\"}}]'`. The person who decides is\n  `product/shared/actor/owner` and the agent is `product/shared/actor/agent`, which `{ogy} init` starts with; link to them, never\n  make a second actor for the same person.\n- ogy stores no messages and no quotes. When the owner speaks, record the answer at once with a short paraphrase:\n  `{ogy} answer <decision> <option> --said \"<one plain line>\" --where ai:<agent>/<session-id>` (`--note` for a hedge or condition), or\n  `{ogy} reply \"<grammar line>\" --said \"...\" --where ...` for a review round (only a person agrees; an agent's answer carries `--delegated`). Show each\n  paraphrase to the owner in the read-back. A proposal that rests on what the owner said carries a paraphrase (`proposal.heard`),\n  so the review reads \"You said (paraphrased): .... Read as B.\" and one yes records the answer.\n- Never answer for the owner. Only when the owner said \"decide on my behalf\" for a scope (an answer the person gave to a decision),\n  answer with `{ogy} answer ... --delegated <that decision>`; `{ogy} dropped` lists those answers, and you list them to the\n  owner at session end.",
   "declared": {
    "common": {
     "agreed": {
@@ -7947,6 +7961,50 @@
      ],
      "pinned": true,
      "reads": "section"
+    }
+   },
+   "groups": {
+    "build": {
+     "kinds": [
+      "handler",
+      "setting",
+      "dependency"
+     ],
+     "says": "what the software adds: its handlers, settings and dependencies"
+    },
+    "data": {
+     "kinds": [
+      "actor",
+      "entity",
+      "enum",
+      "quantity",
+      "rule"
+     ],
+     "says": "who acts and what the product holds"
+    },
+    "flows": {
+     "kinds": [
+      "workflow",
+      "interface"
+     ],
+     "says": "what happens, and where a person or a program meets it"
+    },
+    "record": {
+     "kinds": [
+      "decision",
+      "principle",
+      "term",
+      "area"
+     ],
+     "says": "what the rest is read against: decisions, principles, words and areas"
+    },
+    "why": {
+     "kinds": [
+      "pain",
+      "goal",
+      "capability"
+     ],
+     "says": "the reason anything is built: a pain, the goal that answers it, the capability that realizes it"
     }
    },
    "harms": [
@@ -8334,7 +8392,8 @@
     "area": null,
     "asked": true,
     "because": [
-     "software/ontology/decision/create-writes-attributes"
+     "software/ontology/decision/create-writes-attributes",
+     "software/ontology/decision/attribute-nothing-reads"
     ],
     "dropped": [],
     "every_area": false,
@@ -8544,6 +8603,41 @@
       ],
       "same": false,
       "status": "unwritten",
+      "without": [],
+      "work": true
+     },
+     {
+      "error": "an attribute no interface shows and no condition or derived value reads",
+      "if_equals": null,
+      "if_part": null,
+      "if_reaches": [],
+      "if_set": null,
+      "if_unset": null,
+      "kinds": [
+       "interface",
+       "case",
+       "choice",
+       "attribute"
+      ],
+      "needs_field": null,
+      "or_answered": false,
+      "or_paths": [
+       [
+        "^",
+        "<-shows"
+       ],
+       [
+        "<-when"
+       ],
+       [
+        "<-derived"
+       ]
+      ],
+      "path": [
+       "<-shows"
+      ],
+      "same": false,
+      "status": "unread",
       "without": [],
       "work": true
      }
@@ -10447,7 +10541,7 @@
     "flow": null,
     "folded": {},
     "glossary": null,
-    "guidance": "Where an actor reaches the product: a screen, command line, API call, file or message (`form`). `serves` names its steps, `offers` their choices; one that only shows may serve none, and `allows` names its users. `includes` names its cards. What it shows and accepts is its contract, tested by its proof; a rule only for more.",
+    "guidance": "Where an actor reaches the product: a screen, command line, API call, file or message (`form`). `serves` names its steps, `offers` their choices; one that only shows may serve none, and `allows` names its users. `includes` names its parts. What it shows and accepts is its contract, tested by its proof; a rule only for more.",
     "harm": [],
     "holds": null,
     "input": {},
@@ -10669,7 +10763,8 @@
     "asked": true,
     "because": [
      "product/capture/decision/pain-kind",
-     "software/ontology/decision/pain-owes-a-follower"
+     "software/ontology/decision/pain-owes-a-follower",
+     "software/ontology/decision/one-word-each"
     ],
     "dropped": [],
     "every_area": false,
@@ -10738,7 +10833,7 @@
        "<-because"
       ],
       "same": false,
-      "status": "unused",
+      "status": "unanswered",
       "without": [],
       "work": true
      }
@@ -10830,21 +10925,21 @@
     "widened": []
    },
    "proposal": {
-    "about": "the option the AI would choose, and why; what is built while a decision has no answer; on an answered decision, a proposal newer than the newest answer asks the question again while the answer stays in force; an option, or values (`sets`) when the decision has no options; a proposal of \"no\" chooses an option that sets `null`, or sets the address to `null`",
+    "about": "the option the AI would choose, and why; what is built while a decision has no answer; on an answered decision, a proposal newer than the newest answer asks the question again while the answer stays in force; it chooses an option; a proposal of \"no\" chooses an option that sets `null`",
     "acyclic": [],
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
-    "dropped": [],
+    "because": [
+     "software/ontology/decision/unused-values"
+    ],
+    "dropped": [
+     "value",
+     "sets"
+    ],
     "every_area": false,
     "evidence": null,
-    "exactly_one_of": [
-     [
-      "chose",
-      "sets"
-     ]
-    ],
+    "exactly_one_of": [],
     "fields": {
      "at": {
       "because": [
@@ -10867,7 +10962,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
-      "required": false,
+      "required": true,
       "schemes": [],
       "to": [
        "option"
@@ -10885,18 +10980,6 @@
       "schemes": [],
       "to": [],
       "type": "text"
-     },
-     "sets": {
-      "because": [],
-      "harm": [],
-      "input": null,
-      "member_harm": {},
-      "note": false,
-      "of": [],
-      "required": false,
-      "schemes": [],
-      "to": [],
-      "type": "sets"
      },
      "why": {
       "because": [],
@@ -10943,9 +11026,7 @@
     ],
     "parts": [],
     "printed_first": null,
-    "renamed": {
-     "value": "sets"
-    },
+    "renamed": {},
     "requires": [],
     "revalued": {},
     "sentence": null,
@@ -11575,22 +11656,20 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "software/ontology/decision/entry-name"
+    ],
     "dropped": [
      "of",
      "distinct",
      "example",
      "borrowed",
-     "group"
+     "group",
+     "names"
     ],
     "every_area": false,
     "evidence": "none",
-    "exactly_one_of": [
-     [
-      "says",
-      "names"
-     ]
-    ],
+    "exactly_one_of": [],
     "fields": {
      "avoid": {
       "because": [],
@@ -11604,34 +11683,6 @@
       "to": [],
       "type": "texts"
      },
-     "names": {
-      "because": [],
-      "harm": [],
-      "input": null,
-      "member_harm": {},
-      "note": false,
-      "of": [],
-      "required": false,
-      "schemes": [],
-      "to": [
-       "actor",
-       "entity",
-       "attribute",
-       "state",
-       "enum",
-       "quantity",
-       "setting",
-       "capability",
-       "goal",
-       "workflow",
-       "step",
-       "rule",
-       "dependency",
-       "handler",
-       "interface"
-      ],
-      "type": "link"
-     },
      "says": {
       "because": [],
       "harm": [],
@@ -11639,7 +11690,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
-      "required": false,
+      "required": true,
       "schemes": [],
       "to": [],
       "type": "text"
@@ -11665,11 +11716,10 @@
     "folded": {},
     "glossary": {
      "avoid": "avoid",
-     "names": "names",
      "word": "word",
      "words": 15
     },
-    "guidance": "A word of the product's one language: `says` in one line under 15 words, or `names` the entry that defines it; and the words to `avoid`. It goes in the glossary of the area that uses it, in `shared` when two areas do. A sentence names an entry with a link, not with a term.",
+    "guidance": "A word of the product's one language: `says` in one line under 15 words, and the words to `avoid`. It goes in the glossary of the area that uses it, in `shared` when two areas do. A sentence names an entry with a link, not with a term.",
     "harm": [],
     "holds": null,
     "input": {},
@@ -11682,8 +11732,7 @@
     ],
     "like": "a glossary entry, a word of the ubiquitous language",
     "link_fields": [
-     "because",
-     "names"
+     "because"
     ],
     "moved_from": null,
     "must_be_agreed": true,
@@ -13640,6 +13689,23 @@
   },
   {
    "direction": "outgoing",
+   "field": "chose",
+   "owner": "product/lending/decision/reply-wait/proposal",
+   "path": [
+    "chose"
+   ],
+   "source": "product/lending/decision/reply-wait/proposal",
+   "target": "product/lending/decision/reply-wait/option/two-days",
+   "value": "two-days",
+   "witness": {
+    "owner": "product/lending/decision/reply-wait/proposal",
+    "path": [
+     "chose"
+    ]
+   }
+  },
+  {
+   "direction": "outgoing",
    "field": "of",
    "owner": "product/lending/entity/loan/attribute/condition",
    "path": [
@@ -14804,23 +14870,6 @@
   },
   {
    "direction": "outgoing",
-   "field": "names",
-   "owner": "product/shared/term/loan",
-   "path": [
-    "names"
-   ],
-   "source": "product/shared/term/loan",
-   "target": "product/lending/entity/loan",
-   "value": "product/lending/entity/loan",
-   "witness": {
-    "owner": "product/shared/term/loan",
-    "path": [
-     "names"
-    ]
-   }
-  },
-  {
-   "direction": "outgoing",
    "field": "performs",
    "owner": "software/app/handler/lend",
    "path": [
@@ -15112,8 +15161,8 @@
  },
  "schema": 2,
  "snapshot": {
-  "content": "1fb47acd3d00cb54e13006b5c379dc7de2bbe4013c13fc04cf9c5bd0bc589cd8",
-  "ontology": "d6764b0efa9bf0ae1c85d4453713eac53ef2a2cfd0ad01117da1cfb4ef130f55",
+  "content": "191fcd9093b7a3b25f4791eb7675e75b91e73714f24dde2119bfb9d2f9bdf8cd",
+  "ontology": "94a33b706e069c1d54f42fd86bf9016eae630030d44a3b30d180fabe98f3fad2",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -15126,6 +15175,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "e2898e72c0dab75bcb2f08ef3cd8de6a71adf39588770309110aad52e8e5cb18"
+  "version": "470d0b64401d00d070294223f859ef516a5e198584cd1a4a8b03cf4b5189f8e8"
  }
 }

@@ -151,7 +151,20 @@
    "at": null,
    "chose": null,
    "delegated": null,
-   "options": {},
+   "options": {
+    "product/lending/decision/reply-wait/option/two-days": {
+     "count": 3,
+     "reach": [
+      "product/lending/workflow/borrow/step/ask/timeout",
+      "software/lending/dependency/mailer/workaround/slow-at-night",
+      "software/lending/handler/lend"
+     ],
+     "sets": [
+      "product/lending/quantity/reply-wait"
+     ],
+     "truncated": false
+    }
+   },
    "status": "waiting"
   },
   "software/lending/decision/mailer": {
@@ -473,7 +486,7 @@
   "unagreed": 9,
   "waiting": 1
  },
- "version": "e2898e72c0dab75bcb2f08ef3cd8de6a71adf39588770309110aad52e8e5cb18",
+ "version": "470d0b64401d00d070294223f859ef516a5e198584cd1a4a8b03cf4b5189f8e8",
  "work": [
   {
    "address": "product/app/interface/page",
@@ -637,7 +650,7 @@
   },
   {
    "address": "product/lending/pain/buying-rare-tools",
-   "cause": "unused",
+   "cause": "unanswered",
    "text": "a goal or a decision answers the pain"
   },
   {

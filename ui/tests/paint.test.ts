@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { bandByName, bandOf } from "../src/bands/bands";
-import { assignEnds, routerInput } from "../src/geometry/ports";
-import { buildBandTables, CARD_ORIGIN } from "../src/geometry/table";
-import type { Pt, RouterInput, RouterOutput } from "../src/model/types";
-import { shapeOf } from "../src/paint/path";
-import { paintScene } from "../src/paint/scene";
-import { workflowOf } from "../src/projections/workflow";
-import { toGraph } from "../src/graph/toGraph";
-import { withHops } from "../src/router/polyline";
-import type { Router } from "../src/router/types";
-import { createWorkerRouter, type WorkerLike } from "../src/router/workerRouter";
+import { bandByName, bandOf } from "../src/engine/bands/bands";
+import { assignEnds, routerInput } from "../src/engine/geometry/ports";
+import { buildBandTables, CARD_ORIGIN } from "../src/engine/geometry/table";
+import type { Pt, RouterInput, RouterOutput } from "../src/engine/model/types";
+import { shapeOf } from "../src/engine/paint/path";
+import { paintScene } from "../src/engine/paint/scene";
+import { workflowOf } from "../src/engine/projections/workflow";
+import { toGraph } from "../src/engine/graph/toGraph";
+import { withHops } from "../src/engine/router/polyline";
+import type { Router } from "../src/engine/router/types";
+import { createWorkerRouter, type WorkerLike } from "../src/engine/router/workerRouter";
 import { inspection } from "./fixtures";
 
 const BORROW = "product/lending/workflow/borrow";

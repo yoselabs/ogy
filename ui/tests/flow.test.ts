@@ -1,12 +1,12 @@
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
-import { bandByName } from "../src/bands/bands";
-import { toGraph } from "../src/graph/toGraph";
-import { assignEnds, resolvePart, routerInput } from "../src/geometry/ports";
-import { buildBandTables, CARD_ORIGIN } from "../src/geometry/table";
-import { workflowOf } from "../src/projections/workflow";
-import { createElkRouter } from "../src/router/elk";
-import { spread } from "../src/router/polyline";
+import { bandByName } from "../src/engine/bands/bands";
+import { toGraph } from "../src/engine/graph/toGraph";
+import { assignEnds, resolvePart, routerInput } from "../src/engine/geometry/ports";
+import { buildBandTables, CARD_ORIGIN } from "../src/engine/geometry/table";
+import { workflowOf } from "../src/engine/projections/workflow";
+import { createElkRouter } from "../src/engine/router/elk";
+import { spread } from "../src/engine/router/polyline";
 import { inspection } from "./fixtures";
 
 const BORROW = "product/lending/workflow/borrow";

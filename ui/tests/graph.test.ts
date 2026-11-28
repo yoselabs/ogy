@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { toGraph } from "../src/graph/toGraph";
-import { overview } from "../src/projections/overview";
-import { registry } from "../src/registry/resolve";
+import { toGraph } from "../src/engine/graph/toGraph";
+import { overview } from "../src/engine/projections/overview";
+import { registry } from "../src/engine/registry/resolve";
 import { inspection, standing } from "./fixtures";
 
 describe("graph adapter", () => {

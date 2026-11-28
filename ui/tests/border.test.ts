@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { alignJoins, borderEnd } from "../src/geometry/border";
-import type { CardGeom, PartGeom } from "../src/geometry/types";
+import { alignJoins, borderEnd } from "../src/engine/geometry/border";
+import type { CardGeom, PartGeom } from "../src/engine/geometry/types";
 
 // Border ends in a band whose slots stand at heights that differ from the Detail table's.
 

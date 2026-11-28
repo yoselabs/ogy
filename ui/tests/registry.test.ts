@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { FIELDS } from "../src/registry/fields";
-import { HATS, VIEWS } from "../src/registry/hats";
-import { KINDS } from "../src/registry/kinds";
-import { TONES } from "../src/registry/theme";
-import { createRegistry, registry } from "../src/registry/resolve";
+import { FIELDS } from "../src/engine/registry/fields";
+import { HATS } from "../src/engine/registry/hats";
+import { KINDS } from "../src/engine/registry/kinds";
+import { TONES } from "../src/engine/registry/theme";
+import { createRegistry, registry } from "../src/engine/registry/resolve";
 import { inspection } from "./fixtures";
 
-const data = { kinds: KINDS, fields: FIELDS, hats: HATS, views: VIEWS };
+const data = { kinds: KINDS, fields: FIELDS, hats: HATS };
 
 describe("registry", () => {
   it("declares a view for every kind the tool library's ontology exports", () => {
@@ -24,17 +24,15 @@ describe("registry", () => {
     expect(registry.kind("constructor").hint).toBe("default");
   });
 
-  it("adds a kind, a field role, a hat and a view by data only", () => {
+  it("adds a kind, a field role, and a hat by data only", () => {
     const extended = createRegistry({
       kinds: { ...KINDS, metric: { icon: "number", tone: "data", family: "note", rank: 37 } },
       fields: { ...FIELDS, measures: { role: "reference", arrow: true } },
       hats: [...HATS, { id: "numbers", label: "Numbers", key: "4", kinds: { metric: "card" } }],
-      views: [...VIEWS, { id: "metric", family: "page", route: "/:layer/:area/metric/:key" }],
     });
     expect(extended.kind("metric")).toMatchObject({ icon: "number", hint: "declared" });
     expect(extended.field("measures")).toMatchObject({ arrow: true, hint: "declared" });
     expect(extended.hatMode("numbers", "metric")).toBe("card");
-    expect(extended.views().map((view) => view.id)).toContain("metric");
     expect(extended.undeclared(["metric", "workflow"])).toEqual([]);
     expect(createRegistry(data).undeclared(["metric"])).toEqual(["metric"]);
   });
@@ -53,10 +51,9 @@ describe("registry", () => {
     expect(registry.field("measures")).toEqual({ role: "reference", arrow: false, hint: "default" });
   });
 
-  it("styles every tone in the stylesheet with a board token, and writes no colour of its own", () => {
-    const css = readFileSync(new URL("../src/app.css", import.meta.url), "utf8");
-    for (const tone of TONES) expect(css).toMatch(new RegExp(`\\.tone-${tone} \\{ color: var\\(--[a-z-]+\\); \\}`));
-    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
+  it("gives every tone a colour in the theme, a variable of its own and no literal beside it", () => {
+    const css = readFileSync(new URL("../src/ui/theme.css", import.meta.url), "utf8");
+    for (const tone of TONES) expect(css).toMatch(new RegExp(`--color-tone-${tone}: var\\(--[a-z-]+\\);`));
     expect(Object.values(KINDS).filter((view) => !(TONES as readonly string[]).includes(view.tone))).toEqual([]);
   });
 

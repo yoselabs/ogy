@@ -13,7 +13,8 @@
     "resolveJsonModule": true,
     "types": ["vite/client", "node"],
     "noEmit": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "jsx": "react-jsx"
   },
   "include": ["src", "tests", "vite.config.ts", "vitest.config.ts"]
 }

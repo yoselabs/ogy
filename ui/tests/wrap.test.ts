@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { joinLines, normalise, type WrapOptions, wrapText } from "../src/text/wrap";
+import { joinLines, normalise, type WrapOptions, wrapText } from "../src/engine/text/wrap";
 
 // Ported from docs/design/board/labs/lab30/wrap/wrap.test.mjs (the 14 tests of bead ogy-uvd.4), node:test to vitest.
 const measure = (s: string, px: number): number => Array.from(s).length * px * 0.5; // monospace: 0.5em

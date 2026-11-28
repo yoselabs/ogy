@@ -5,26 +5,26 @@ import viteConfig from "./vite.config";
 export default mergeConfig(viteConfig, {
   test: {
     environment: "node",
-    include: ["tests/**/*.test.ts"],
+    include: ["tests/**/*.test.{ts,tsx}"],
     // The floor sits just under the measured coverage (94.2 lines, 84.3 branches, 90.7 functions, 92.9 statements)
     // and only rises. The shell, store and entry are exercised in the browser check, not here.
     coverage: {
       provider: "v8",
       reportsDirectory: "node_modules/.coverage",
       include: ["src/**/*.ts"],
-      // Browser-only code (worker entry, canvas measurer, the flow view, the view host, defect hooks) is exercised by the
-      // lab30 harness through docs/design/board/qa/lab30-adapter.mjs, not by node tests.
+      // Browser-only code (worker entry, canvas measurer, the board mount, focus and quick look, defect hooks, API fetch) is
+      // exercised by the lab30 harness through docs/design/board/qa/lab30-adapter.mjs; React components (.tsx) by the page tests.
       exclude: [
-        "src/views/flow.ts",
-        "src/views/defects.ts",
-        "src/views/area/board.ts",
-        "src/views/area/focus.ts",
-        "src/views/area/quicklook.ts",
-        "src/views/area/perspective.ts",
-        "src/views/area/chrome.ts",
-        "src/shell/host.ts",
-        "src/router/elkWorker.ts",
-        "src/text/canvasMeasure.ts",
+        "src/engine/views/defects.ts",
+        "src/engine/views/area/board.ts",
+        "src/engine/views/area/focus.ts",
+        "src/engine/views/area/quicklook.ts",
+        "src/engine/views/area/perspective.ts",
+        "src/engine/router/elkWorker.ts",
+        "src/engine/router/gridWorker.ts",
+        "src/engine/text/canvasMeasure.ts",
+        "src/features/area-board/deps.ts",
+        "src/app/providers/*.ts",
       ],
       thresholds: { lines: 94, branches: 84, functions: 92, statements: 93 },
     },

@@ -1,0 +1,124 @@
+/* The board's drawing: svg classes the engine paints, every colour a variable of the theme (src/ui/theme.css), so both themes work.
+   No inline style anywhere. The page around the board is React and Tailwind; this file is the engine's own. */
+
+#stage-svg { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; background: var(--bg); }
+/* The flow view (a workflow as a card): every colour is a board token; no inline style anywhere. */
+.bg { fill: var(--bg); }
+.card .outline { fill: var(--card); stroke: var(--workflow); stroke-width: 1.5; pointer-events: none; }
+.part-rect { fill: var(--card); stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.part-head { fill: none; stroke: none; }
+.part-slot { fill: var(--workflow-tint); }
+.part-row { fill: var(--chip); stroke: var(--line); }
+.txt { fill: var(--fg); font-family: var(--font); }
+.txt-title { font-weight: 600; }
+.txt-says, .txt-chip { fill: var(--mute); }
+.edge-hit { fill: none; stroke: none; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+.edge-body { fill: none; stroke: var(--line-strong); stroke-width: 1.5; pointer-events: none; }
+.edge-head { fill: var(--line-strong); stroke: none; pointer-events: none; }
+.edge-hop, .port { fill: none; stroke: none; pointer-events: none; }
+.edge.on .edge-body { stroke: var(--focus); stroke-width: 2.5; }
+.edge.on .edge-head { fill: var(--focus); }
+
+/* The bands of the board: layers fade over 150 ms by class (no style attribute anywhere). */
+.layer { opacity: 0; transition: opacity 150ms linear; }
+.layer.live { opacity: 1; }
+.layer.out { opacity: 0; pointer-events: none; }
+.part-head { fill: var(--workflow); stroke: none; }
+.txt-title[data-part="head"] { fill: var(--card); }
+.part-chip { fill: var(--chip); stroke: var(--line); }
+.part-chip.t-actor { fill: var(--agent-bg); stroke: var(--agent); }
+.part-chip.t-data { fill: var(--ok-bg); stroke: var(--ok-line); }
+.part-chip.t-code { fill: var(--entity); stroke: var(--entity-line); }
+.txt-chip[data-part^="chip/"] { fill: var(--fg); }
+.txt-badge { font-weight: 600; }
+.part-badge { fill: var(--card); stroke: var(--line); }
+.part-badge.t-create { stroke: var(--ok-line); }
+.part-badge.t-delete { fill: var(--fail-bg); stroke: var(--fail-line); }
+.part-slot.t-success { fill: var(--ok-bg); stroke: var(--ok-line); }
+.part-slot.t-failure { fill: var(--fail-bg); stroke: var(--fail-line); }
+.part-row.t-choice { fill: var(--chip); stroke: var(--focus); }
+.part-row.t-timeout { fill: var(--warn-bg); stroke: var(--warn-line); }
+.txt[data-role="row"] { font-weight: 600; }
+
+/* The area board: tones, arrow colours, interaction classes. Every colour is a board token (board.css); no inline style. */
+.card .outline { stroke: var(--line-strong); }
+.card.tone-intent .outline { stroke: var(--warn-line); }
+.card.tone-behaviour .outline { stroke: var(--workflow); }
+.card.tone-data .outline { stroke: var(--entity-line); }
+.card.tone-decision .outline { stroke: var(--warn-line); }
+.card.tone-risk .outline { stroke: var(--fail-line); }
+.card.tone-rule .outline { stroke: var(--agent); }
+.part-head { fill: var(--chip); stroke: none; }
+.card .txt-title[data-part="head"] { fill: var(--fg); }
+.tone-intent .part-head { fill: var(--goal); }
+.tone-behaviour .part-head { fill: var(--workflow-tint); }
+.tone-data .part-head { fill: var(--entity); }
+.tone-decision .part-head { fill: var(--warn-bg); }
+.tone-risk .part-head { fill: var(--fail-bg); }
+.tone-rule .part-head { fill: var(--agent-bg); }
+.icon-glyph { fill: none; stroke: var(--fg); stroke-width: 1.4; pointer-events: none; }
+.status-dot { fill: var(--warn); }
+.status-dot.s-changed { fill: var(--focus); }
+.status-dot.s-unagreed { fill: var(--agent); }
+.area-outline { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 8 6; pointer-events: none; }
+.area .txt { fill: var(--mute); font-weight: 600; }
+.card { cursor: pointer; }
+.card:focus { outline: none; }
+.card:focus-visible .outline { stroke: var(--focus); stroke-width: 3; }
+.edge.l-intent .edge-body { stroke: var(--warn-line); }
+.edge.l-intent .edge-head { fill: var(--warn-line); }
+.edge.l-behaviour .edge-body { stroke: var(--workflow); }
+.edge.l-behaviour .edge-head { fill: var(--workflow); }
+.edge.l-data .edge-body { stroke: var(--entity-line); }
+.edge.l-data .edge-head { fill: var(--entity-line); }
+.edge.l-rule .edge-body { stroke: var(--agent); }
+.edge.l-rule .edge-head { fill: var(--agent); }
+.edge.l-risk .edge-body { stroke: var(--fail-line); }
+.edge.l-risk .edge-head { fill: var(--fail-line); }
+.edge.on .edge-body, .edge.sel .edge-body { stroke-width: 3; }
+.card.on .outline, .card.sel .outline { stroke: var(--focus); stroke-width: 3; }
+.edge.sel .edge-body { stroke: var(--focus); }
+.edge.sel .edge-head { fill: var(--focus); }
+.label .chip { fill: var(--card); stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.label .chip-text { fill: var(--mute); font-family: var(--font); pointer-events: none; }
+.label.on .chip { stroke: var(--focus); }
+.card.dim, .edge.dim, .label.dim { opacity: 0.15; }
+
+
+.card.ghost { opacity: 0.55; }
+.card.ghost .outline { stroke-dasharray: 10 7; }
+
+/* Chips on a card: one pill per field word, one dot per link. Not drawn at Names and Areas, where they cannot be read. */
+#vp[data-band="names"] .chips, #vp[data-band="areas"] .chips { display: none; }
+.lc-pill { fill: var(--card); stroke: var(--line-strong); stroke-width: 1; stroke-opacity: 0.8; vector-effect: non-scaling-stroke; pointer-events: none; }
+.lc-text { fill: var(--mute); font-family: var(--font); font-weight: 600; pointer-events: none; }
+.link-chip { cursor: help; }
+.link-chip circle { fill: var(--line-strong); stroke: var(--card); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chips-of.l-intent .link-chip circle { fill: var(--warn-line); }
+.chips-of.l-behaviour .link-chip circle { fill: var(--workflow); }
+.chips-of.l-data .link-chip circle { fill: var(--entity-line); }
+.chips-of.l-rule .link-chip circle { fill: var(--agent); }
+.chips-of.l-risk .link-chip circle { fill: var(--fail-line); }
+
+/* A lens is a mark layer: it recolours and moves nothing. Its marks fade in, so a lens switch does not jump. */
+@keyframes lens-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .lens-mark, .lens-pill { animation: lens-in 160ms ease-out; }
+}
+.lens-mark { pointer-events: none; stroke-width: 2.4; fill: none; }
+.lens-mark.m-gap { stroke: var(--fail-line); stroke-dasharray: 8 5; fill: var(--fail-bg); fill-opacity: 0.35; }
+.lens-mark.m-ok { stroke: var(--ok-line); stroke-width: 1.4; fill: var(--ok-bg); fill-opacity: 0.3; }
+.lens-mark.m-wait { stroke: var(--warn-line); fill: var(--warn-bg); fill-opacity: 0.45; }
+.lens-mark.m-flow { stroke: var(--focus); fill: var(--focus); fill-opacity: 0.06; }
+.lens-mark.m-row { stroke-width: 1.6; }
+.lens-pill rect { stroke-width: 1; stroke: var(--line-strong); vector-effect: non-scaling-stroke; }
+.lens-pill text { font-weight: 700; font-family: var(--font); pointer-events: none; }
+.lens-pill.m-gap rect { fill: var(--fail-bg); }
+.lens-pill.m-gap text { fill: var(--fail); }
+.lens-pill.m-wait rect { fill: var(--warn-bg); }
+.lens-pill.m-wait text { fill: var(--warn); }
+.lens-pill.m-flow rect { fill: var(--chip); }
+.lens-pill.m-flow text { fill: var(--focus); }
+.lens-badge circle { fill: var(--focus); stroke: var(--card); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.lens-badge text { fill: var(--card); font-weight: 700; font-family: var(--font); pointer-events: none; }
+.card.lens-dim, .edge.lens-dim, .label.lens-dim { opacity: 0.22; }

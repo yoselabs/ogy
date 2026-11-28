@@ -2,7 +2,7 @@
 import { expect, test } from "vitest";
 import { checkAllHats, checkC14, linkKey } from "./support/nothingLost";
 import model from "./support/perspectiveFixture";
-import { FIELDS, HAT_IDS as HATS, KINDS, SPECS } from "../src/registry/perspectives";
+import { FIELDS, HAT_IDS as HATS, KINDS, SPECS } from "../src/engine/registry/perspectives";
 
 const clone = () => structuredClone(SPECS);
 const fails = (res, rule, pred = () => true) => res.violations.some((v) => v.rule === rule && pred(v));

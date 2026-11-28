@@ -4,7 +4,15 @@
 // arrow, roll-up, chip, quick-look line (and `inner` inside a frame at flow and detail).
 // Reads the spec as given (never trusts it): a missing, doubled or unknown entry is a violation.
 // Model shape: {nodes:[{id,kind,layer,parent,top}], edges:[{s,t,f}]}; link key `from>field>to`.
-import { FIELDS, HAT_IDS, KIND_MODES, LAYOUT_IDS, LENS_IDS, LINK_MODES, SPECS } from "../../src/registry/perspectives";
+import {
+  FIELDS,
+  HAT_IDS,
+  KIND_MODES,
+  LAYOUT_IDS,
+  LENS_IDS,
+  LINK_MODES,
+  SPECS,
+} from "../../src/engine/registry/perspectives";
 
 export const linkKey = (e) => `${e.s}>${e.f}>${e.t}`;
 const DRAWN_BANDS = new Set(["flow", "detail"]);
