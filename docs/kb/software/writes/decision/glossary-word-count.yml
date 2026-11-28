@@ -1,0 +1,21 @@
+title: How a word limit counts glossary terms and symbols
+question: 'How does a `words: N` limit count glossary terms, backticked spans and symbols?'
+context: 'The owner wants glossary use rewarded, not punished: a multi-word term (`review round`, `decided by AI`) costs 2-3 words today. Fable (asked 2026-11-28): free or half-counted terms invite stuffing and unpredictable counts; a tighter limit has no measured basis yet.'
+because:
+- constitution/principle/intuitive-for-ai
+- constitution/principle/deterministic-first
+options:
+  term-is-one:
+    label: A glossary term (as printed, or plural) counts 1 however many words; a backticked span 1; a lone symbol (→ ≠ ✓ ≤) 1; emoji refused. ogy measures the glossary share per field for a later tighter limit.
+  terms-free:
+    label: Glossary terms count 0.
+  terms-half:
+    label: Glossary terms count 0.5.
+  tighter:
+    label: Limits of 10-12 words, glossary terms not counted.
+  later:
+    label: 'Not now: every token counts 1.'
+proposal:
+  chose: term-is-one
+  why: 'Fable: the reward that cannot be gamed; a term never costs more than one word, and an agent can predict the count.'
+  heard: 'Reward glossary words rather than punish: maybe do not count them, count half, or tighten the limit; or park the idea'
