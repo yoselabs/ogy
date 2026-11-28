@@ -3,7 +3,7 @@ import {spawn} from 'node:child_process';import fs from 'node:fs';
 const S=process.env.OUT;
 if(!S)throw Error('OUT must name the output folder');
 fs.mkdirSync(S,{recursive:true});
-const C='/nix/store/sx0yv1as1yxfqkdxwf9khbii0cmkbj8v-chromium-156.0.8078.47/bin/chromium';
+const C=process.env.CHROMIUM||'/nix/store/sx0yv1as1yxfqkdxwf9khbii0cmkbj8v-chromium-156.0.8078.47/bin/chromium';
 const port=9400+Math.floor(Math.random()*400);
 const proc=spawn(C,['--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars','--remote-debugging-port='+port,'--user-data-dir='+S+'/prof'+port,'about:blank'],{stdio:'ignore'});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
