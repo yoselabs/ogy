@@ -1,6 +1,7 @@
 import { ChevronRight, Monitor, Moon, Network, Sun } from "lucide-react";
 import { Fragment } from "react";
 import { useRoute } from "wouter";
+import { SearchPalette } from "../features/search/SearchPalette";
 import { Button } from "../ui/button";
 import { Tip } from "../ui/tooltip";
 import { type ThemeMode, useTheme } from "./providers/theme";
@@ -59,7 +60,8 @@ export function Header() {
           </Fragment>
         ))}
       </nav>
-      <div className="ml-auto">
+      <div className="ml-auto flex items-center gap-2">
+        <SearchPalette />
         <Tip label={`Colour scheme: ${mode}`}>
           <Button size="icon" variant="ghost" aria-label={`Colour scheme: ${mode}`} onClick={cycle}>
             <Icon />

@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import * as v from "valibot";
 import { type Inspection, inspectionSchema } from "../src/contracts/inspection";
 import { type Standing, standingSchema } from "../src/contracts/standing";
 
 // The documents the server sent for tests/fixtures/tool-library (kept equal by tests/test_ui_fixtures.py).
-const read = (name: string): unknown =>
-  JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"));
+const read = (name: string): unknown => JSON.parse(readFileSync(join(import.meta.dirname, "fixtures", name), "utf8"));
 
 export const rawInspection = (): unknown => read("tool-library.inspection.json");
 export const rawStanding = (): unknown => read("tool-library.standing.json");

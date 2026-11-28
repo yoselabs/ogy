@@ -6,19 +6,10 @@ import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../ui/card";
 import { cn } from "../../ui/cn";
+import { toneText } from "../../ui/tone";
 
 // One area as a card: its name (a link to the board), what waits and what is owed, and its kinds with their counts. Every
 // number carries a data attribute, so a check reads what the page shows without parsing prose.
-
-const TONE_TEXT: Readonly<Record<string, string>> = {
-  neutral: "text-tone-neutral",
-  intent: "text-tone-intent",
-  behaviour: "text-tone-behaviour",
-  data: "text-tone-data",
-  decision: "text-tone-decision",
-  risk: "text-tone-risk",
-  rule: "text-tone-rule",
-};
 
 function KindRow({ row }: { row: AreaOverview["kinds"][number] }) {
   return (
@@ -33,7 +24,7 @@ function KindRow({ row }: { row: AreaOverview["kinds"][number] }) {
         width="16"
         height="16"
         aria-hidden="true"
-        className={cn("size-4 shrink-0", TONE_TEXT[row.tone] ?? TONE_TEXT.neutral)}
+        className={cn("size-4 shrink-0", toneText(row.tone))}
       >
         <path d={iconPath(row.icon)} fill="none" stroke="currentColor" strokeWidth="1.6" />
       </svg>

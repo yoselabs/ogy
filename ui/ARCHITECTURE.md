@@ -9,7 +9,7 @@ src/
   engine/      the drawing engine: geometry, router, paint, camera, bands, text, graph, registry, projections, views.
                No React, no router, no state or query library; knows no slice, no api, no ui.
   ui/          the design system: theme tokens (theme.css), fonts, shadcn-style components. Imports nothing of ours.
-  features/    one folder per slice: overview, area-board, quick-look, links. Imports contracts, api, engine, ui and
+  features/    one folder per slice: overview, area-board, quick-look, search, links. Imports contracts, api, engine, ui and
                app/providers; never another slice.
   app/         the shell (App, Header, routes) and providers/ (query client, model, board bridge, theme).
   main.tsx     the entry.
@@ -27,6 +27,15 @@ src/
 - Colours live in `ui/theme.css` only (`light-dark()` tokens, `data-theme` overrides the system); the board's SVG reads them as CSS variables.
   No inline style or script (the page keeps to `default-src 'self'`).
 - A slice is a folder of components; no empty folders, no barrel files.
+
+## Search
+
+`features/search/`: the command palette (`/` or Ctrl/Cmd+K, or the header button; cmdk inside a native modal `<dialog>` from `ui/command.tsx`,
+so the browser traps the focus, closes on Escape and restores it; Radix Dialog is not used because its scroll lock injects a `<style>`).
+`searchIndex.ts` builds one MiniSearch index per graph (a memo on the snapshot's graph, never per keystroke): every entry that has an area, by
+address, kind, sentence and title, all words must hit (like `ogy find`), word starts and one slip from five letters. Results group by kind with the
+registry's icon and tone and are real `<a href>` built by `engine/model/links.ts` (`hrefOf`, already a shared layer, so no helper moved).
+The header (app layer) composes `SearchPalette`; the slice imports no other slice. Real-browser check: `docs/design/board/qa/search-check.mjs`.
 
 ## Add a slice
 

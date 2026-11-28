@@ -14,7 +14,7 @@ Inter font is self-hosted (Latin subset).
   TanStack Query `['snapshot']` query that `/api/events` frames invalidate.
 - `src/app`: the shell (header with breadcrumb and theme toggle, wouter hash routes `#/`, `#/board/<area>[/<address>]`, `#/board/*`,
   `#/flow/<address>`, not found) and `providers/` (query client, model, the zustand bridge of the board's view, theme).
-- `src/features/<slice>`: `overview`, `area-board` (toolbar, lens panel, canvas), `quick-look`, `links` (not found). A slice never imports another.
+- `src/features/<slice>`: `overview`, `area-board` (toolbar, lens panel, canvas), `quick-look`, `search` (the command palette: cmdk in a native `<dialog>`, a MiniSearch index per snapshot), `links` (not found). A slice never imports another.
 - `src/ui`: the design system: theme tokens, fonts, Button, Badge, Card, Tooltip, ToggleGroup and Toggle, a native-overflow ScrollArea.
 - `src/engine` holds everything below (paths in the notes that follow are relative to it): `graph` (`toGraph`, the one place relations resolve into
   nodes, edges and in/out indexes; pure, no DOM), `registry` (kinds, fields, icons, tones, hats as data), `projections` (pure queries) and the
@@ -72,5 +72,5 @@ the root `typos.toml`), `ui-build-check` (fails on a stale committed build). `ju
 
 Add by data, in `src/engine/registry/`: a kind is a row in `kinds.ts` (icon, tone, family, rank); a field role is a row in `fields.ts`; a hat is an
 entry of `perspectives.ts`; a tone needs a `--color-tone-<name>` token in `src/ui/theme.css`. Without a row a kind still renders, with the default
-view and a visible "no view hint" mark. Real-browser smoke check: `node docs/design/board/qa/app-check.mjs` (needs a runnable Chromium;
+view and a visible "no view hint" mark. Search palette in a real browser (real keys and clicks, first-search timing, screenshots): `node docs/design/board/qa/search-check.mjs`. Real-browser smoke check: `node docs/design/board/qa/app-check.mjs` (needs a runnable Chromium;
 `CHROMIUM=<path>` overrides the default).
