@@ -27,3 +27,12 @@ def test_view_writes_the_page_where_asked_and_changes_no_entry(kb: Callable[...,
     code, lines = cli.run(["serve", "--repo", str(repo), "--out", str(out)])
     assert code == 0 and lines[0] == f"wrote {out}"
     assert out.read_text(encoding="utf-8").startswith("<!doctype html>")
+
+
+def test_an_area_lists_its_entries_by_the_declared_groups_of_kinds(kb: Callable[..., Kb]) -> None:
+    snapshot = kb().snapshot
+    page = render(snapshot)
+    groups = list(snapshot.ontology.declared.groups)  # decision software/ontology/decision/kind-groups, answered declared
+    shown = [group for group in groups if f"<h3>{group} <small>" in page]
+    assert shown and shown == sorted(shown, key=groups.index)  # each group once per area, in the declared order
+    assert "<h4>workflow</h4>" in page and "Workflows" not in page  # no second list of kinds in the page

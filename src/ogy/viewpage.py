@@ -11,7 +11,7 @@ header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--
 header h1{font-size:18px;margin:0}header input{flex:1;min-width:160px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
 header button{padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
 main{max-width:1000px;margin:0 auto;padding:16px}h2{margin:28px 0 10px}h3{margin:18px 0 6px;font-size:15px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-h3 small{font-weight:400}h4{margin:10px 0 2px;font-size:13px;color:var(--mute)}
+h3 small{font-weight:400;text-transform:none;letter-spacing:0}h4{margin:10px 0 2px;font-size:13px;color:var(--mute)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .tile{display:block;padding:12px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--product);border-radius:8px;color:inherit;text-decoration:none}
 .tile[data-layer=software]{border-left-color:var(--software)}.tile:hover{border-color:var(--accent)}

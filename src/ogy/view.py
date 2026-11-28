@@ -12,18 +12,16 @@ from ogy.settle import decided_line
 from ogy.viewpage import PAGE
 lazy from ogy.snapshot import Snapshot
 
-# The kinds an area page lists, in the order a reader meets them: why, what, how, what it keeps, who and where, why this way.
-SECTIONS: tuple[tuple[str, str], ...] = (
-    ("goal", "Goals"),
-    ("capability", "What it can do"),
-    ("workflow", "Workflows"),
-    ("entity", "Things it keeps"),
-    ("actor", "Who is involved"),
-    ("interface", "Where people reach it"),
-    ("rule", "Rules"),
-    ("decision", "Decisions"),
-)
+# An area page lists its entries by the groups of kinds `ontology.yml` declares, in their order (decision
+# software/ontology/decision/kind-groups, answered declared); an ontology with none lists each kind on its own.
 LAYERS = ("product", "software")
+
+
+def sections(snapshot: Snapshot) -> list[tuple[str, str, tuple[str, ...]]]:
+    """The groups an area page prints: name, what it holds, and its kinds; the area itself is the page's head."""
+    if groups := snapshot.ontology.declared.groups:
+        return [(name, group.says, tuple(kind for kind in group.kinds if kind != "area")) for name, group in groups.items()]
+    return [(kind.kind, "", (kind.kind,)) for kind in snapshot.ontology.kinds.values() if kind.kind != "area"]
 
 
 def slug(text: str) -> str:
@@ -141,11 +139,15 @@ def area(snapshot: Snapshot, home: str, members: dict[str, list[Address]]) -> st
     story = narrative(snapshot, members)
     if story:
         body.append(tag("p", escape(story), "story"))
-    for kind, title in SECTIONS:
-        found = members.get(kind, [])
-        if found:
-            cards = "".join(card(snapshot, a) for a in found)
-            body.append(tag("h3", f"{escape(title)} <small>{len(found)}</small>") + tag("ul", cards))
+    for group, holds, kinds in sections(snapshot):
+        lists = [(kind, members[kind]) for kind in kinds if members.get(kind)]
+        if not lists:
+            continue
+        total = sum(len(found) for _, found in lists)
+        about = f" <small>{escape(holds)}</small>" if holds else ""
+        body.append(tag("h3", f"{escape(group)} <small>{total}</small>{about}"))
+        for kind, found in lists:
+            body.append(tag("h4", escape(kind)) + tag("ul", "".join(card(snapshot, a) for a in found)))
     own = Address(layer, name, (("area", name),))
     unlike = snapshot.entries[own].text("unlike") if own in snapshot.entries else None
     note = tag("p", f"Not here: {escape(unlike)}", "unlike") if unlike else ""
@@ -162,8 +164,8 @@ def members_by_home(snapshot: Snapshot) -> dict[str, dict[str, list[Address]]]:
     return found
 
 
-def tile(home: str, members: dict[str, list[Address]], says: str) -> str:
-    counts = " &middot; ".join(f"{len(members[kind])} {escape(kind)}" for kind, _ in SECTIONS if members.get(kind))
+def tile(home: str, members: dict[str, list[Address]], says: str, order: list[str]) -> str:
+    counts = " &middot; ".join(f"{len(members[kind])} {escape(kind)}" for kind in order if members.get(kind))
     layer, name = home.split("/")
     link_ = f'<a class="tile" href="#{slug(home)}" data-layer="{layer}">'
     return f"{link_}<b>{escape(name)}</b><span>{escape(says)}</span><em>{counts}</em></a>"
@@ -174,11 +176,12 @@ def render(snapshot: Snapshot, *, title: str = "Product map") -> str:
     found = members_by_home(snapshot)
     tiles: dict[str, list[str]] = {layer: [] for layer in LAYERS}
     areas: list[str] = []
+    order = [kind for _, _, kinds in sections(snapshot) for kind in kinds]
     for home, members in found.items():
         layer, name = home.split("/")
         head = Address(layer, name, (("area", name),))
         says = said(snapshot, head) if head in snapshot.entries else ""
-        tiles[layer].append(tile(home, members, says))
+        tiles[layer].append(tile(home, members, says, order))
         areas.append(area(snapshot, home, members))
     sitemap = "".join(tag("h2", layer) + tag("div", "".join(tiles[layer]), "tiles") for layer in LAYERS if tiles[layer])
     return PAGE.replace("{{title}}", escape(title)).replace("{{sitemap}}", sitemap).replace("{{areas}}", "".join(areas))
