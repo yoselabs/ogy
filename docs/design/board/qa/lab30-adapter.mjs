@@ -10,20 +10,24 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { realDocuments, syntheticDocuments, toolDocuments } from './kb-docs.mjs';
 
 const root = path.resolve(import.meta.dirname, '../../../..');
 const app = path.join(root, 'src/ogy/web/static/app');
-const fixtures = path.join(root, 'ui/tests/fixtures');
 const lab = path.join(root, 'docs/design/board/labs/lab30');
 const argv = process.argv.slice(2);
 const split = argv.indexOf('--');
 const mine = split < 0 ? argv : argv.slice(0, split);
 const harness = split < 0 ? [] : argv.slice(split + 1);
-const area = mine.find((item) => !item.startsWith('--')) || 'lending';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
-const inspection = fs.readFileSync(path.join(fixtures, 'tool-library.inspection.json'));
-const standing = fs.readFileSync(path.join(fixtures, 'tool-library.standing.json'));
+// `--data tool|real|synthetic` (default tool): the documents behind /api/inspection and /api/standing, see kb-docs.mjs
+const dataName = (mine.find((item) => item.startsWith('--data=')) || '--data=tool').slice(7);
+const tmp = process.env.QA_TMP || '/var/tmp';
+const documents = { tool: toolDocuments, real: () => realDocuments(tmp), synthetic: syntheticDocuments }[dataName]();
+const area = mine.find((item) => !item.startsWith('--')) || { tool: 'lending', real: 'inspection', synthetic: 'lending' }[dataName];
+const inspection = documents.inspection;
+const standing = documents.standing;
 const version = JSON.parse(inspection).snapshot.version;
 
 function send(res, status, body, type) {

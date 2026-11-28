@@ -72,6 +72,9 @@ const last = (address: string): string => address.slice(address.lastIndexOf("/")
 const fieldsOf = (value: unknown): Record<string, unknown> =>
   typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
 
+/** The area name of the stress board: every card of every area (not the constitution) in one world. */
+export const EVERY_AREA = "*";
+
 /** Kinds that are never a card of their own (CARD-SPEC section 1): an area is the frame, a term shows on hover. */
 const NOT_CARDS: ReadonlySet<string> = new Set(["area", "term"]);
 const SHOWN = 3;
@@ -118,7 +121,11 @@ export function boardOf(
     return top && top !== owner ? `${nodeName(top)} · ${nodeName(owner)}` : nodeName(owner);
   };
   const entries = [...graph.nodes.values()].filter(
-    (node) => !node.part && node.parent === null && node.area === area && !NOT_CARDS.has(node.kind),
+    (node) =>
+      !node.part &&
+      node.parent === null &&
+      (area === EVERY_AREA ? node.area !== "constitution" : node.area === area) &&
+      !NOT_CARDS.has(node.kind),
   );
   const ids = new Set(entries.map((node) => node.id));
   const itemLines = (id: string, item: string): CardLine[] => {

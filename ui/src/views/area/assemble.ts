@@ -7,7 +7,7 @@ import { buildNoteCard } from "../../geometry/recipes/note";
 import type { CardBuild } from "../../geometry/recipes/types";
 import { buildWorkflowCard } from "../../geometry/recipes/workflow";
 import type { GeomTable } from "../../geometry/types";
-import { buildWorldTables, type WorldCard } from "../../geometry/world";
+import { buildWorldTables } from "../../geometry/world";
 import {
   assignWorldRoutes,
   type EndSpec,
@@ -222,21 +222,36 @@ async function innerEdges(
   layout: WorldLayout,
   table: GeomTable,
   base: number,
+  grid: Router,
+  note: (text: string) => void,
 ): Promise<PaintEdge[]> {
-  const edges: PaintEdge[] = [];
   let next = base;
-  for (const card of scene.cards.filter((c) => c.kind === "workflow")) {
+  // ids are handed out in card order before any answer arrives: the requests then run side by side
+  const jobs = scene.cards.flatMap((card) => {
+    if (card.kind !== "workflow") return [];
     const flow = workflowOf(deps.graph, card.address, deps.partsOf);
     const geom = table.cards[card.address];
     const rect = layout.rect[card.address];
-    if (!flow || !geom || !rect) continue;
+    if (!flow || !geom || !rect) return [];
     const links = flow.links.map((link) => ({ ...link, id: `e${String(next++).padStart(3, "0")}` }));
     const origin = { x: rect.x, y: rect.y };
     const ends = assignEnds(geom, card.address, origin, links);
-    const out = await deps.router.route(routerInput(geom, origin, ends, table.u));
-    const by = new Map(out.routes.map((r) => [r.id, r]));
-    for (const end of ends) {
-      const hit = by.get(end.id);
+    return [{ card: card.address, ends, input: routerInput(geom, origin, ends, table.u) }];
+  });
+  const routed = await Promise.all(
+    jobs.map(async (job) => {
+      // ELK refuses a card it cannot keep its boxes on (a box moved sideways, no room for a detour): that card is routed by the grid router, and says so
+      const out = await deps.router.route(job.input).catch((failure: unknown) => {
+        note(`elk:${job.card}:${failure instanceof Error ? failure.message : String(failure)}`);
+        return grid.route(job.input);
+      });
+      return { ...job, by: new Map(out.routes.map((r) => [r.id, r])) };
+    }),
+  );
+  const edges: PaintEdge[] = [];
+  for (const job of routed) {
+    for (const end of job.ends) {
+      const hit = job.by.get(end.id);
       if (!hit) continue;
       edges.push({
         id: end.id,
@@ -244,8 +259,8 @@ async function innerEdges(
         tone: deps.registry.field(end.field).tone ?? "behaviour",
         fromAddress: end.fromAddress,
         toAddress: end.toAddress,
-        fromNode: card.address,
-        toNode: card.address,
+        fromNode: job.card,
+        toNode: job.card,
         members: null,
         from: end.from,
         to: end.to,
@@ -276,7 +291,11 @@ function buildCards(scene: BoardScene, deps: AreaDeps, counters: Counters): Read
 export interface LayoutBuild {
   readonly layout: WorldLayout;
   readonly tables: Readonly<Record<BandName, GeomTable>>;
+  /** The routes of each band, filled in as `band` finishes (all of them once `all` has). */
   readonly models: Readonly<Record<BandName, BoardModel>>;
+  /** Routes one band (once; the second ask is the first's promise). The bands do not wait for one another. */
+  band(name: BandName): Promise<void>;
+  all(): Promise<void>;
 }
 
 interface Shared {
@@ -286,7 +305,7 @@ interface Shared {
   readonly counters: Counters;
   readonly builds: ReadonlyMap<string, CardBuild>;
   readonly router: Router;
-  readonly stats: { routeMs: number; fallbacks: number; failed: string[]; edges: number };
+  readonly stats: { routeMs: number; routes: number; fallbacks: number; failed: string[]; edges: number };
 }
 
 async function buildLayout(id: string, shared: Shared): Promise<LayoutBuild> {
@@ -317,8 +336,8 @@ async function buildLayout(id: string, shared: Shared): Promise<LayoutBuild> {
     const at = r && layout.areas.find((a) => within(a.rect, r.x + r.w / 2, r.y + r.h / 2));
     return at?.id ?? card;
   };
-  const models: Partial<Record<BandName, BoardModel>> = {};
-  for (const band of BANDS) {
+  // the five bands do not depend on one another: they route side by side (the grid router runs in a worker pool on the page)
+  const modelOf = async (band: (typeof BANDS)[number]): Promise<BoardModel> => {
     const table = tables[band.name];
     let edges: PaintEdge[];
     if (band.name === "areas") {
@@ -345,15 +364,35 @@ async function buildLayout(id: string, shared: Shared): Promise<LayoutBuild> {
       );
       const routed = await routeWorld(layout.rect, routes, titles, band.u, router);
       edges = worldEdges(routes, routed, band.name, band.u, deps.measure, deps.registry);
-      if (INNER_BANDS.has(band.name)) edges.push(...(await innerEdges(scene, deps, layout, table, scene.links.length)));
+      if (INNER_BANDS.has(band.name))
+        edges.push(
+          ...(await innerEdges(scene, deps, layout, table, scene.links.length, router, (text) =>
+            stats.failed.push(text),
+          )),
+        );
     }
     counters.route += 1;
     const banded = withBandHops(edges, band.u);
     for (const miss of banded.missed)
       stats.failed.push(`hop:${id}:${band.name}:${miss.edges.join("x")}@${miss.at.map(Math.round)}`);
-    models[band.name] = { table, edges: banded.edges };
-  }
-  return { layout, tables, models: models as Record<BandName, BoardModel> };
+    return { table, edges: banded.edges };
+  };
+  const models = {} as Record<BandName, BoardModel>;
+  const going = new Map<BandName, Promise<void>>();
+  const band = (name: BandName): Promise<void> => {
+    const have = going.get(name);
+    if (have) return have;
+    const def = BANDS.find((b) => b.name === name) as (typeof BANDS)[number];
+    const made = modelOf(def).then((model) => {
+      models[name] = model;
+    });
+    going.set(name, made);
+    return made;
+  };
+  const all = async (): Promise<void> => {
+    await Promise.all(BANDS.map((b) => band(b.name)));
+  };
+  return { layout, tables, models, band, all };
 }
 
 export interface AreaBoard {
@@ -364,10 +403,15 @@ export interface AreaBoard {
   readonly models: Readonly<Record<BandName, BoardModel>>;
   readonly tables: Readonly<Record<BandName, GeomTable>>;
   readonly bounds: Rect;
-  readonly stats: { routeMs: number; fallbacks: number; failed: readonly string[]; edges: number };
+  readonly stats: { routeMs: number; routes: number; fallbacks: number; failed: readonly string[]; edges: number };
   /** The layouts built so far; `ensure` builds one once (the first switch to it is the slow one) and caches it. */
   readonly built: ReadonlyMap<string, LayoutBuild>;
   ensure(id: string): Promise<LayoutBuild>;
+  /** The Product layout's routes of one band (a no-op once they are there), and of all of them: the bands warm in the background. */
+  band(name: BandName): Promise<void>;
+  warm(): Promise<void>;
+  /** True when the band's routes are built (a band not built yet is not painted). */
+  has(name: BandName): boolean;
 }
 
 const boundsOf = (layout: WorldLayout): Rect => {
@@ -382,25 +426,35 @@ const boundsOf = (layout: WorldLayout): Rect => {
   };
 };
 
-export async function assembleArea(area: string, deps: AreaDeps, counters: Counters): Promise<AreaBoard> {
+/**
+ * `first` (the board's frame in, the band to open on out) makes the board lazy: only that band is routed before this returns,
+ * the others on `band` / `warm`. Without it every band is routed first (the tests and the harness read them all).
+ */
+export async function assembleArea(
+  area: string,
+  deps: AreaDeps,
+  counters: Counters,
+  first?: (bounds: Rect) => BandName,
+): Promise<AreaBoard> {
   const scene = boardOf(deps.graph, deps.registry, deps.kinds, RECIPES, area, deps.statusOf);
   const cards = new Map(scene.cards.map((card) => [card.address, card]));
-  const grid = { routes: 0, fallbacks: 0, failed: [] as string[] };
-  const stats = { routeMs: 0, fallbacks: 0, failed: [] as string[], edges: scene.links.length };
+  // the grid router counts straight into the board's own stats (its fallbacks and the hops it could not place)
+  const stats = { routeMs: 0, routes: 0, fallbacks: 0, failed: [] as string[], edges: scene.links.length };
   const shared: Shared = {
     scene,
     deps,
     area,
     counters,
     builds: buildCards(scene, deps, counters),
-    router: createGridRouter(grid),
+    router: deps.grid ? deps.grid(stats) : createGridRouter(stats),
     stats,
   };
   const t0 = performance.now();
   const product = await buildLayout("product", shared);
+  const bounds = boundsOf(product.layout);
+  if (first) await product.band(first(bounds));
+  else await product.all();
   stats.routeMs = Math.round(performance.now() - t0);
-  stats.fallbacks = grid.fallbacks;
-  stats.failed.unshift(...grid.failed);
   const built = new Map<string, LayoutBuild>([["product", product]]);
   const pending = new Map<string, Promise<LayoutBuild>>();
   return {
@@ -409,15 +463,19 @@ export async function assembleArea(area: string, deps: AreaDeps, counters: Count
     layout: product.layout,
     models: product.models,
     tables: product.tables,
-    bounds: boundsOf(product.layout),
+    bounds,
     stats,
     built,
+    band: (name) => product.band(name),
+    warm: () => product.all(),
+    has: (name) => name in product.models,
     ensure(id) {
       const have = built.get(id);
       if (have) return Promise.resolve(have);
       const going =
         pending.get(id) ??
-        buildLayout(id, shared).then((made) => {
+        buildLayout(id, shared).then(async (made) => {
+          await made.all();
           built.set(id, made);
           return made;
         });

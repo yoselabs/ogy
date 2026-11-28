@@ -21,7 +21,14 @@ export default defineConfig({
   base: "./",
   // Third-party code is split from ours into stable-named assets/vendor-*.js files, which the Python checks treat as vendored
   // (no colour or size rules for code we do not author; the d3 colour parser alone carries rgb( literals).
-  worker: { rollupOptions: { output: { entryFileNames: "assets/vendor-elk-worker.js" } } },
+  worker: {
+    rollupOptions: {
+      output: {
+        entryFileNames: (chunk) =>
+          chunk.name === "gridWorker" ? "assets/vendor-grid-worker.js" : "assets/vendor-elk-worker.js",
+      },
+    },
+  },
   build: {
     outDir: "../src/ogy/web/static/app",
     emptyOutDir: true,

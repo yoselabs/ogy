@@ -192,7 +192,11 @@ export function createAreaApi(state: AreaState, ready: Promise<void>) {
 }
 
 /** The camera that shows `rect` whole, centred, between the camera's limits and at most 1. */
-export function fitTo(rect: Rect, state: { camera: CameraControl }, stage?: { width: number; height: number }): Camera {
+export function fitTo(
+  rect: Rect,
+  state: { camera: CameraControl } | null,
+  stage?: { width: number; height: number },
+): Camera {
   const { width, height } = stage ?? { width: innerWidth, height: innerHeight };
   void state;
   const margin = 24;

@@ -36,13 +36,19 @@ export interface ChromeHandlers {
   goto(card: string): void;
 }
 
+/** The area under the toolbar: its name and the areas it says it is unlike (the `unlike` of its area entries), each a link to that board. */
+export interface AreaLine {
+  readonly name: string;
+  readonly unlike: readonly string[];
+}
+
 export interface Chrome {
   update(view: ChromeView): void;
 }
 
 const base = (lens: string | null): string | null => (lens ? (lens.split(":")[0] as string) : null);
 
-export function createChrome(host: HTMLElement, on: ChromeHandlers): Chrome {
+export function createChrome(host: HTMLElement, on: ChromeHandlers, area: AreaLine | null = null): Chrome {
   const top = document.createElement("div");
   top.id = "top";
   const panel = document.createElement("div");
@@ -75,7 +81,16 @@ export function createChrome(host: HTMLElement, on: ChromeHandlers): Chrome {
                 title=${`${l.label} lens`} @click=${() => on.lens(base(view.lens) === l.id ? null : l.id)}>${l.label}</button>`,
             )}
           </span>
-          ${view.refusal ? html`<span class="lens-why" role="status">${view.refusal}</span>` : nothing}`,
+          ${view.refusal ? html`<span class="lens-why" role="status">${view.refusal}</span>` : nothing}
+          ${
+            area
+              ? html`<div id="arealine"><a class="area-home" href="#/" title="All areas">areas</a><span class="area-name">${area.name}</span>
+                  ${area.unlike.map(
+                    (other) =>
+                      html`<a class="area-pill" data-unlike=${other} href=${`#/board/${encodeURIComponent(other)}`} title=${`${area.name} is not ${other}: see its board`}>not ${other}</a>`,
+                  )}</div>`
+              : nothing
+          }`,
         top,
       );
       panel.hidden = view.panel === null;

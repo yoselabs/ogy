@@ -1,6 +1,8 @@
 import { effect, signal } from "@preact/signals-core";
 import { html, render } from "lit-html";
+import type { GridStats } from "../router/grid";
 import type { Registry } from "../registry/resolve";
+import { createGridPool, type GridPool, spawnGridWorker } from "../router/gridPool";
 import { createWorkerRouter, spawnElkWorker } from "../router/workerRouter";
 import type { createStore } from "../store/store";
 import { canvasMeasurer } from "../text/canvasMeasure";
@@ -22,6 +24,7 @@ export function startHost(host: HTMLElement, store: ReturnType<typeof createStor
   let generation = 0;
   let queue: Promise<void> = Promise.resolve();
   let router: ReturnType<typeof createWorkerRouter> | null = null;
+  let pool: GridPool | null = null;
   effect(() => {
     const current = route.value;
     const snapshot = store.snapshot.value;
@@ -41,6 +44,8 @@ export function startHost(host: HTMLElement, store: ReturnType<typeof createStor
       }
       const kinds = snapshot.inspection.ontology.kinds;
       router ??= createWorkerRouter(spawnElkWorker());
+      pool ??= createGridPool(spawnGridWorker, Math.min(6, Math.max(2, (navigator.hardwareConcurrency || 4) - 1)));
+      const grid = pool;
       const standing = snapshot.standing;
       const statusOf = (address: string): string | null => {
         if (standing?.decisions[address]?.status === "waiting") return "waiting";
@@ -56,6 +61,7 @@ export function startHost(host: HTMLElement, store: ReturnType<typeof createStor
         partsOf: (kind: string) => kinds[kind]?.parts ?? [],
         measure: canvasMeasurer(getComputedStyle(document.body).fontFamily),
         router,
+        grid: (stats: GridStats) => grid.router(stats),
         notice: snapshot.standingNote,
       };
       try {

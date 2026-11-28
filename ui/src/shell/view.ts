@@ -16,16 +16,23 @@ const kindRow = (row: KindCount): TemplateResult => html`
   </li>`;
 
 /** The area's board: `product/lending` and `software/lending` both open the board of `lending` (its layers stand together). */
-const boardLink = (key: string): TemplateResult | typeof nothing => {
-  const [layer, name] = key.split("/");
-  return layer && name
+const boardLink = (area: AreaOverview): TemplateResult | typeof nothing => {
+  const [layer, name] = area.key.split("/");
+  if (!layer || !name) return nothing;
+  // an area with no card (only terms, as the shared areas often are) has no board to open: it says so instead of linking an empty page
+  return area.cards > 0
     ? html`<a class="board-link" href=${`#/board/${encodeURIComponent(name)}`} data-board=${name}>board</a>`
-    : nothing;
+    : html`<span class="no-board" data-no-board=${name}>no cards</span>`;
 };
+
+const standingOf = (area: AreaOverview): TemplateResult | typeof nothing =>
+  area.waiting === null || area.owed === null
+    ? nothing
+    : html`<span class="area-standing" data-waiting=${area.waiting} data-owed=${area.owed}>${area.waiting} waiting · ${area.owed} owed</span>`;
 
 const areaCard = (area: AreaOverview): TemplateResult => html`
   <section class="area" data-area=${area.key} data-total=${area.total}>
-    <h2>${area.key} <span class="area-total">${area.total}</span>${boardLink(area.key)}</h2>
+    <h2>${area.key} <span class="area-total">${area.total}</span>${standingOf(area)}${boardLink(area)}</h2>
     <ul>${repeat(area.kinds, (row) => row.kind, kindRow)}</ul>
   </section>`;
 
@@ -45,6 +52,7 @@ export function shell(summary: Overview | null, error: string | null, note: stri
       <p class="counts">${summary.nodes} nodes, ${summary.edges} links, ${summary.dangling} unresolved</p>
       ${totals(summary.totals, note)}
       ${summary.undeclared.length > 0 ? html`<p class="undeclared" data-undeclared=${summary.undeclared.join(" ")}>no view hint: ${summary.undeclared.join(", ")}</p>` : nothing}
+      <p class="all-link"><a class="board-link" href="#/board/%2A" data-board="*">every area on one board</a></p>
       <div class="areas">${repeat(summary.areas, (area) => area.key, areaCard)}</div>
     </main>`;
 }

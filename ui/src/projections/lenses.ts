@@ -41,7 +41,6 @@ export interface LensFacts {
 }
 
 const CARRY_FIELDS: ReadonlySet<string> = new Set(["serves", "performs"]);
-const SKIP_READERS: ReadonlySet<string> = new Set(["sets", "chose", "because"]);
 
 export function lensFacts(
   graph: Graph,
@@ -85,23 +84,45 @@ export function lensFacts(
     .filter((node) => node.kind === "decision" && !node.part && statusOf(node.id) === "waiting")
     .map((node) => node.id);
   const waitCards = new Set(decisions.map(topOf));
+  // What a waiting decision holds up is what `ogy impact` reaches from the entries its options set: every link followed both ways
+  // (reads, sets, serves, calls, then, ...) and from an entry to its parts and its owner, transitively. A step in that reach waits.
+  const reachOf = (start: readonly string[]): Set<string> => {
+    const found = new Set<string>(start);
+    const queue = [...start];
+    for (let at = queue.pop(); at !== undefined; at = queue.pop()) {
+      const node = graph.node(at);
+      const next = [
+        ...graph.out(at).flatMap((e) => (e.to ? [e.to] : [])),
+        ...graph.in(at).map((e) => e.from),
+        ...(node?.parent ? [node.parent] : []),
+      ];
+      for (const id of next) {
+        if (found.has(id)) continue;
+        found.add(id);
+        queue.push(id);
+      }
+    }
+    return found;
+  };
   const steps: WaitingFact["steps"][number][] = [];
   const seen = new Set<string>();
+  const stepOf = (id: string): string | null => {
+    let node = graph.node(id);
+    while (node && node.kind !== "step") node = node.parent ? graph.node(node.parent) : undefined;
+    return node?.id ?? null;
+  };
   for (const decision of decisions) {
     const mine = (from: string) =>
       from === decision || from.startsWith(`${decision}/`) || from.startsWith(`${decision}#`);
-    for (const set of graph.edges.filter((e) => e.field === "sets" && mine(e.from))) {
-      if (!set.to) continue;
-      waitCards.add(topOf(set.to));
-      for (const reader of graph.in(set.to)) {
-        if (SKIP_READERS.has(reader.field)) continue;
-        let node = graph.node(reader.from);
-        while (node && node.kind !== "step") node = node.parent ? graph.node(node.parent) : undefined;
-        const card = node ? topOf(node.id) : null;
-        if (!node || !card || seen.has(node.id)) continue;
-        seen.add(node.id);
-        steps.push({ part: node.id.slice(card.length + 1), card, address: node.id, decision });
-      }
+    const targets = graph.edges.flatMap((e) => (e.field === "sets" && e.to && mine(e.from) ? [e.to] : []));
+    for (const target of targets) waitCards.add(topOf(target));
+    for (const id of reachOf(targets)) {
+      const stepId = stepOf(id);
+      if (!stepId || seen.has(stepId)) continue;
+      const card = topOf(stepId);
+      seen.add(stepId);
+      waitCards.add(card);
+      steps.push({ part: stepId.slice(card.length + 1), card, address: stepId, decision });
     }
   }
   return {

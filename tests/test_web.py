@@ -21,7 +21,13 @@ from ogy.web.token import resolve_token
 
 LIBRARY = Path(__file__).parent / "fixtures/tool-library"
 HEADERS = {"X-Ogy-Token": "test-secret"}
-VENDORED = ("vendor/elk.bundled.js", "vendor/lit-html.js", "app/assets/vendor-libs.js", "app/assets/vendor-elk-worker.js")
+VENDORED = (
+    "vendor/elk.bundled.js",
+    "vendor/lit-html.js",
+    "app/assets/vendor-libs.js",
+    "app/assets/vendor-elk-worker.js",
+    "app/assets/vendor-grid-worker.js",
+)
 STATIC = Path(__file__).resolve().parents[1] / "src/ogy/web/static"
 BOARD_ROUTES = ("/", "/board.css", *("/" + path.relative_to(STATIC).as_posix() for path in STATIC.rglob("*.js")))
 

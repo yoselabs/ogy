@@ -64,16 +64,34 @@ function segmentsOf(pieces: readonly HopPiece[], u: number): Seg[] {
   return out;
 }
 
+/** First index in `sorted` (by `key`) whose key is at least `value`. */
+function lower<T>(sorted: readonly T[], key: (item: T) => number, value: number): number {
+  let lo = 0;
+  let hi = sorted.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (key(sorted[mid] as T) < value) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/** Every horizontal run against the vertical runs whose x lies inside it (found by bisection), in the order of the two lists. */
 function crossings(segs: readonly Seg[]): Crossing[] {
   const hs = segs.filter((s) => s.horizontal);
   const vs = segs.filter((s) => !s.horizontal);
+  const order = new Map(vs.map((v, i) => [v, i] as const));
+  const byX = [...vs].sort((p, q) => p.coord - q.coord);
   const out: Crossing[] = [];
   for (const a of hs) {
-    for (const b of vs) {
-      if (a.edge === b.edge) continue;
-      const [x, y] = [b.coord, a.coord];
-      if (x > a.ext[0] + 1 && x < a.ext[1] - 1 && y > b.ext[0] + 1 && y < b.ext[1] - 1) out.push({ a, b, at: [x, y] });
+    const mine: Seg[] = [];
+    for (let k = lower(byX, (v) => v.coord, a.ext[0] + 1 + 1e-9); k < byX.length; k++) {
+      const b = byX[k] as Seg;
+      if (b.coord >= a.ext[1] - 1) break;
+      if (a.edge !== b.edge && a.coord > b.ext[0] + 1 && a.coord < b.ext[1] - 1) mine.push(b);
     }
+    mine.sort((p, q) => (order.get(p) as number) - (order.get(q) as number));
+    for (const b of mine) out.push({ a, b, at: [b.coord, a.coord] });
   }
   return out;
 }
@@ -91,7 +109,31 @@ export function findHops(pieces: readonly HopPiece[], u: number): { hops: Hop[][
   const missed: HopMiss[] = [];
   const all = crossings(segmentsOf(pieces, u));
   const onSeg = new Map<Seg, number[]>();
-  for (const c of all) for (const s of [c.a, c.b]) onSeg.set(s, [...(onSeg.get(s) ?? []), along(s, c.at)]);
+  for (const c of all) {
+    for (const s of [c.a, c.b]) {
+      const list = onSeg.get(s);
+      if (list) list.push(along(s, c.at));
+      else onSeg.set(s, [along(s, c.at)]);
+    }
+  }
+  // crossings by spot (cells of two units), so the ones at one spot are found without a pass over all of them
+  const cell = (v: number): number => Math.floor(v / (SAME_SPOT * 2));
+  const spots = new Map<string, Crossing[]>();
+  for (const c of all) {
+    const key = `${cell(c.at[0])},${cell(c.at[1])}`;
+    const list = spots.get(key);
+    if (list) list.push(c);
+    else spots.set(key, [c]);
+  }
+  const near = (first: Crossing): Crossing[] => {
+    const found: Crossing[] = [];
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (const q of spots.get(`${cell(first.at[0]) + dx},${cell(first.at[1]) + dy}`) ?? []) found.push(q);
+      }
+    }
+    return found.sort((p, q) => (order.get(p) as number) - (order.get(q) as number));
+  };
   const roomAt = (seg: Seg, c: number): number => {
     let nearest = Number.POSITIVE_INFINITY;
     for (const v of onSeg.get(seg) ?? []) {
@@ -103,10 +145,11 @@ export function findHops(pieces: readonly HopPiece[], u: number): { hops: Hop[][
   const placed = new Map<Seg, { c: number; r: number }[]>();
   const clash = (seg: Seg, c: number, r: number) =>
     (placed.get(seg) ?? []).some((k) => Math.abs(k.c - c) < k.r + r + 1);
+  const order = new Map(all.map((c, i) => [c, i] as const));
   const done = new Set<Crossing>();
   for (const first of all) {
     if (done.has(first)) continue;
-    const group = all.filter(
+    const group = near(first).filter(
       (q) => !done.has(q) && Math.hypot(q.at[0] - first.at[0], q.at[1] - first.at[1]) < SAME_SPOT,
     );
     for (const q of group) done.add(q);

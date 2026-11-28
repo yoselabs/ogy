@@ -7,7 +7,8 @@ import { createLayers } from "../layers";
 import type { Mounted } from "../types";
 import { type AreaState, createAreaApi, fitTo } from "./api";
 import { type AreaDeps, type Counters, assembleArea } from "./assemble";
-import { createChrome } from "./chrome";
+import { EVERY_AREA } from "../../projections/cards";
+import { type AreaLine, createChrome } from "./chrome";
 import { createFocus } from "./focus";
 import { createPerspective } from "./perspective";
 import { createQuickLook } from "./quicklook";
@@ -34,9 +35,29 @@ const message = (host: HTMLElement, text: string, state: string): Mounted => {
   return { destroy: () => render(html``, host) };
 };
 
+/** The area line: the other areas that the area entries of both layers say it is unlike, by name, once each. */
+function areaLineOf(deps: AreaDeps, area: string): AreaLine | null {
+  if (area === EVERY_AREA) return null;
+  const others = new Set<string>();
+  for (const node of deps.graph.nodes.values()) {
+    if (node.kind !== "area" || node.area !== area) continue;
+    const value = (node.fields as { unlike?: unknown } | null)?.unlike;
+    for (const target of Array.isArray(value) ? value : []) {
+      const name = typeof target === "string" ? deps.graph.node(target)?.area : undefined;
+      if (name && name !== area) others.add(name);
+    }
+  }
+  return { name: area, unlike: [...others].sort() };
+}
+
 const sceneOf = (): string | null => /[#&?]scene=([\w-]+)/.exec(location.hash)?.[1] ?? null;
 
-export async function mountBoard(host: HTMLElement, rawArea: string, deps: AreaDeps): Promise<Mounted> {
+export async function mountBoard(
+  host: HTMLElement,
+  rawArea: string,
+  deps: AreaDeps,
+  focusCard?: string,
+): Promise<Mounted> {
   const area = rawArea.split(/[#&?]/)[0] ?? rawArea;
   const t0 = performance.now();
   const counters: Counters = { wrap: 0, geom: 0, layout: 0, route: 0, label: 0, paint: 0 };
@@ -51,13 +72,14 @@ export async function mountBoard(host: HTMLElement, rawArea: string, deps: AreaD
   const viewport = host.querySelector<SVGGElement>("#vp");
   const root = host.querySelector<HTMLElement>("#stage");
   if (!stage || !viewport || !root) throw new Error("board: the stage did not render");
-  const board = await assembleArea(area, deps, counters);
+  // only the band the board opens on is routed before the first paint: the rest warm in the background (`ready` is all of them)
+  const size = () => stage.getBoundingClientRect();
+  const board = await assembleArea(area, deps, counters, (bounds) => bandOf(fitTo(bounds, null, size()).scale).name);
   if (board.scene.cards.length === 0) return message(host, `No cards in the area ${area}`, "missing");
 
   const defect = new URLSearchParams(location.search).get("defect");
   const camera = createCamera(stage, viewport, LIMITS);
   const focus = createFocus(stage, viewport);
-  const size = () => stage.getBoundingClientRect();
   const fitBoard = () => fitTo(board.bounds, { camera }, size());
   const first = fitBoard();
   const band = { name: bandOf(first.scale).name as BandName };
@@ -68,7 +90,7 @@ export async function mountBoard(host: HTMLElement, rawArea: string, deps: AreaD
     lens: (id: string | null) => void persp.setLens(id),
     goto: (card: string) => focus.select(card),
   };
-  const chrome = createChrome(root, handlers);
+  const chrome = createChrome(root, handlers, areaLineOf(deps, area));
   const persp = createPerspective({
     board,
     graph: deps.graph,
@@ -130,6 +152,11 @@ export async function mountBoard(host: HTMLElement, rawArea: string, deps: AreaD
   camera.onChange((next) => {
     const name = bandOf(next.scale, state.band).name;
     if (name === state.band) return persp.tick();
+    // a band whose routes are still being built waits: the board stays in the band it has, and looks again when they are there
+    if (!board.has(name)) {
+      void board.band(name).then(() => camera.set(camera.get()));
+      return persp.tick();
+    }
     state.band = name;
     band.name = name;
     layers.show(name);
@@ -140,8 +167,7 @@ export async function mountBoard(host: HTMLElement, rawArea: string, deps: AreaD
   // every link of the area, as the model the harness checks the hats against
   window.D = { edges: board.scene.allLinks.map((l) => ({ s: l.fromAddress, f: l.field, t: l.toAddress })) };
   // the other layout is built in the background so the first hat that needs it switches from cache
-  const warm = board.ensure("joined");
-  const ready = warm.then(() => undefined);
+  const ready = Promise.all([board.warm(), board.ensure("joined")]).then(() => undefined);
   window.__board = createAreaApi(state, ready);
   const onKey = (e: KeyboardEvent): void => {
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target as Element | null)?.closest?.("input,textarea,select")) return;
@@ -156,6 +182,19 @@ export async function mountBoard(host: HTMLElement, rawArea: string, deps: AreaD
   root.setAttribute("data-state", "ready");
   root.setAttribute("data-boot-ms", String(Math.round(performance.now() - t0)));
   root.setAttribute("data-route-ms", String(board.stats.routeMs));
+  if (focusCard && board.cards.has(focusCard)) {
+    // the card selected and centred at 100%: the Flow band's routes are built first when they are not there yet
+    const rect = board.tables.flow.nodes.find((n) => n.id === focusCard)?.rect;
+    focus.select(focusCard);
+    if (rect) {
+      const at = {
+        scale: 1,
+        tx: size().width / 2 - (rect.x + rect.w / 2),
+        ty: size().height / 2 - (rect.y + rect.h / 2),
+      };
+      void board.band("flow").then(() => camera.set(at));
+    }
+  }
   const scene = sceneOf();
   if (scene) void ready.then(() => (window.__board as { scene(name: string): unknown }).scene(scene));
   return {

@@ -188,12 +188,28 @@ export function createPerspective(d: PerspectiveDeps): Perspective {
     d.focus.reapply();
     refresh();
   };
+  /** Where the selected card stands in a layout, as the centre of its rectangle (null: no selection, or the layout does not hold it). */
+  const centreOf = (layoutId: string): { x: number; y: number } | null => {
+    const sel = d.focus.selection();
+    const r = sel ? board.built.get(layoutId)?.layout.rect[sel] : undefined;
+    return r ? { x: r.x + r.w / 2, y: r.y + r.h / 2 } : null;
+  };
   const apply = (next: string): string => {
+    const from = centreOf(layout);
+    const cam = d.camera.get();
     hat = next;
     layout = SPECS[next as keyof typeof SPECS].layout;
     refusal = null;
     if (lens && !offered(lensBase(lens))) lens = null;
     if (d.defect === "clear-selection-on-hat") d.focus.clear();
+    // a hat that stands on another layout moves the cards: the camera follows, so the selected card stays under the same screen point
+    const to = centreOf(layout);
+    if (from && to)
+      d.camera.set({
+        scale: cam.scale,
+        tx: cam.tx + (from.x - to.x) * cam.scale,
+        ty: cam.ty + (from.y - to.y) * cam.scale,
+      });
     repaint();
     return hat;
   };

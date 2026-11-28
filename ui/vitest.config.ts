@@ -26,7 +26,7 @@ export default mergeConfig(viteConfig, {
         "src/router/elkWorker.ts",
         "src/text/canvasMeasure.ts",
       ],
-      thresholds: { lines: 93, branches: 83, functions: 90, statements: 92 },
+      thresholds: { lines: 94, branches: 84, functions: 92, statements: 93 },
     },
   },
 });

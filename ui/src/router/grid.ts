@@ -147,13 +147,34 @@ const nearest = (a: readonly number[], v: number): number => {
   return Math.abs((a[lo] as number) - v) <= Math.abs((a[hi] as number) - v) ? lo : hi;
 };
 
+/** The search's working arrays, grown to the largest window asked for and reused (a stamp in `seen` stands for "cleared"). */
 interface Search {
-  readonly cost: Float64Array;
-  readonly prev: Int32Array;
-  readonly seen: Int32Array;
+  cost: Float64Array;
+  prev: Int32Array;
+  seen: Int32Array;
   run: number;
 }
 
+/** A rectangle of grid lines (indices, inclusive) the search stays in: a route between two near ports never wanders the whole board. */
+interface Window {
+  readonly i0: number;
+  readonly i1: number;
+  readonly j0: number;
+  readonly j1: number;
+}
+
+function reserve(st: Search, states: number): void {
+  if (st.cost.length >= states) return;
+  st.cost = new Float64Array(states);
+  st.prev = new Int32Array(states);
+  st.seen = new Int32Array(states);
+  st.run = 0;
+}
+
+/** One search gives up after this many states (a route that long is left to the fallback rather than holding the board). */
+const MAX_POPS = 400_000;
+/** The time a router call spends searching; the routes still open then (the longest, they come last) take the fallback. */
+const BUDGET_MS = 4000;
 const BEND = 30;
 const CROSS = 60;
 
@@ -165,34 +186,43 @@ function search(
   to: readonly [number, number, number],
   relax: boolean,
   u: number,
+  win: Window,
+  weight = 1,
 ): Pt[] | null {
   const { xs, ys } = grid;
   const nx = xs.length;
   const [i0, j0, d0] = from;
   const [i1, j1, d1] = to;
+  const ww = win.i1 - win.i0 + 1;
+  reserve(st, ww * (win.j1 - win.j0 + 1) * 4);
   st.run += 1;
   const heap = new Heap();
   const h = (i: number, j: number) =>
-    Math.abs((xs[i] as number) - (xs[i1] as number)) + Math.abs((ys[j] as number) - (ys[j1] as number));
-  const start = (j0 * nx + i0) * 4 + d0;
+    weight * (Math.abs((xs[i] as number) - (xs[i1] as number)) + Math.abs((ys[j] as number) - (ys[j1] as number)));
+  const start = ((j0 - win.j0) * ww + (i0 - win.i0)) * 4 + d0;
   st.seen[start] = st.run;
   st.cost[start] = 0;
   st.prev[start] = -1;
   heap.push(h(i0, j0), start);
+  let pops = 0;
   while (heap.size > 0) {
-    const [f, s] = heap.pop();
+    if (++pops > MAX_POPS) return null;
+    const s = heap.pop();
+    const f = heap.top;
     const dir = s & 3;
-    const n = s >> 2;
-    const i = n % nx;
-    const j = (n - i) / nx;
+    const local = s >> 2;
+    const li = local % ww;
+    const i = win.i0 + li;
+    const j = win.j0 + (local - li) / ww;
+    const n = j * nx + i;
     const g = st.cost[s] as number;
     if (f - h(i, j) > g + 1e-6) continue;
-    if (i === i1 && j === j1 && dir !== d1) return corners(grid, st, s);
+    if (i === i1 && j === j1 && dir !== d1) return corners(grid, st, s, win);
     for (let nextDir = 0; nextDir < 4; nextDir++) {
       if (nextDir === ((dir + 2) & 3)) continue;
       const ni = i + (DIRS[nextDir] as Pt)[0];
       const nj = j + (DIRS[nextDir] as Pt)[1];
-      if (ni < 0 || nj < 0 || ni >= nx || nj >= ys.length) continue;
+      if (ni < win.i0 || nj < win.j0 || ni > win.i1 || nj > win.j1) continue;
       const nn = nj * nx + ni;
       if (grid.nodeWall[nn] && !(ni === i1 && nj === j1)) continue;
       const horizontal = nextDir % 2 === 0;
@@ -203,7 +233,7 @@ function search(
       const len = Math.abs((xs[ni] as number) - (xs[i] as number)) + Math.abs((ys[nj] as number) - (ys[j] as number));
       const crossing = (horizontal ? grid.useV : grid.useH)[nn] ? CROSS * u : 0;
       const next = g + len + (nextDir !== dir ? BEND * u : 0) + crossing + (used ? len * 8 + 300 * u : 0);
-      const ns = nn * 4 + nextDir;
+      const ns = ((nj - win.j0) * ww + (ni - win.i0)) * 4 + nextDir;
       if (st.seen[ns] !== st.run || next < (st.cost[ns] as number)) {
         st.seen[ns] = st.run;
         st.cost[ns] = next;
@@ -215,17 +245,18 @@ function search(
   return null;
 }
 
-function corners(grid: Grid, st: Search, goal: number): Pt[] {
+function corners(grid: Grid, st: Search, goal: number, win: Window): Pt[] {
   const { xs, ys } = grid;
-  const nx = xs.length;
+  const ww = win.i1 - win.i0 + 1;
   const states: number[] = [];
   for (let s = goal; s >= 0; s = st.prev[s] as number) states.push(s);
   states.reverse();
   const pts: Pt[] = [];
   states.forEach((s, k) => {
-    const n = s >> 2;
-    const i = n % nx;
-    const j = (n - i) / nx;
+    const local = s >> 2;
+    const li = local % ww;
+    const i = win.i0 + li;
+    const j = win.j0 + (local - li) / ww;
     const turns = k > 0 && k < states.length - 1 && ((states[k + 1] as number) & 3) !== (s & 3);
     if (k === 0 || k === states.length - 1 || turns) pts.push([xs[i] as number, ys[j] as number]);
   });
@@ -297,6 +328,65 @@ function fallback(a: RouterPort, b: RouterPort, stub: number): Pt[] {
   return simplify([p0, p1, [p1[0], q1[1]], q1, q0]);
 }
 
+/** A window of more than this many lines is searched greedily (the heuristic counted three times): a long route is found, not proved shortest. */
+const GREEDY_CELLS = 400_000;
+/** A grid of fewer lines than this is searched whole (every route is the proven shortest); a larger one in windows. */
+const WINDOW_CELLS = 150_000;
+const cells = (win: Window): number => (win.i1 - win.i0 + 1) * (win.j1 - win.j0 + 1);
+const weightOf = (win: Window): number => (cells(win) > GREEDY_CELLS ? 3 : 1);
+
+/**
+ * The way from one stub end to another: first inside a window around the two ends (the span and eight stubs of room), then
+ * inside one three times the size, then on the whole grid; at each size first without and then with the segments other routes
+ * used. A board of three hundred cards is a grid of thousands of lines: a search that never leaves its window stays local.
+ */
+function routeIn(
+  grid: Grid,
+  st: Search,
+  from: readonly [number, number, number],
+  to: readonly [number, number, number],
+  u: number,
+  whole: Window,
+  stub: number,
+): Pt[] | null {
+  const { xs, ys } = grid;
+  const span = Math.max(
+    Math.abs((xs[from[0]] as number) - (xs[to[0]] as number)),
+    Math.abs((ys[from[1]] as number) - (ys[to[1]] as number)),
+  );
+  const near = (a: readonly number[], lo: number, hi: number, room: number): [number, number] => [
+    Math.max(0, above(a, lo - room) - 1),
+    Math.min(a.length - 1, above(a, hi + room)),
+  ];
+  const windows: Window[] = (cells(whole) <= WINDOW_CELLS ? [] : [1, 3]).map((factor) => {
+    const room = (span * 0.5 + 8 * stub) * factor;
+    const [i0, i1] = near(
+      xs,
+      Math.min(xs[from[0]] as number, xs[to[0]] as number),
+      Math.max(xs[from[0]] as number, xs[to[0]] as number),
+      room,
+    );
+    const [j0, j1] = near(
+      ys,
+      Math.min(ys[from[1]] as number, ys[to[1]] as number),
+      Math.max(ys[from[1]] as number, ys[to[1]] as number),
+      room,
+    );
+    return { i0, i1, j0, j1 };
+  });
+  const stages: Window[] = [...windows, whole].filter(
+    (win, k, all) => k === 0 || cells(win) > cells(all[k - 1] as Window),
+  );
+  // no segment of an earlier route first, window by window; only then the routes that must share one
+  for (const relax of [false, true]) {
+    for (const win of stages) {
+      const path = search(grid, st, from, to, relax, u, win, weightOf(win));
+      if (path) return path;
+    }
+  }
+  return null;
+}
+
 export interface GridStats {
   routes: number;
   fallbacks: number;
@@ -304,19 +394,15 @@ export interface GridStats {
   failed: string[];
 }
 
-export function createGridRouter(stats?: GridStats): Router {
+export function createGridRouter(stats?: GridStats, budgetMs = BUDGET_MS): Router {
   return {
     async route(input) {
       if (input.edges.length === 0) return { routes: [] };
       const u = input.unit ?? input.stub / 24;
       const margin = Math.max(4, 10 * u);
       const { grid, ports } = makeGrid(input, margin, Math.max(20, 6 * u));
-      const st: Search = {
-        cost: new Float64Array(grid.xs.length * grid.ys.length * 4),
-        prev: new Int32Array(grid.xs.length * grid.ys.length * 4),
-        seen: new Int32Array(grid.xs.length * grid.ys.length * 4),
-        run: 0,
-      };
+      const st: Search = { cost: new Float64Array(0), prev: new Int32Array(0), seen: new Int32Array(0), run: 0 };
+      const whole: Window = { i0: 0, i1: grid.xs.length - 1, j0: 0, j1: grid.ys.length - 1 };
       const length = (e: { from: string; to: string }) => {
         const a = ports.get(e.from) as RouterPort;
         const b = ports.get(e.to) as RouterPort;
@@ -325,11 +411,13 @@ export function createGridRouter(stats?: GridStats): Router {
       const order = [...input.edges].sort((p, q) => length(p) - length(q));
       const found = new Map<string, readonly Pt[]>();
       const fell = new Set<string>();
+      const deadline = performance.now() + budgetMs;
       for (const edge of order) {
         const a = ports.get(edge.from) as RouterPort;
         const b = ports.get(edge.to) as RouterPort;
         let pts: Pt[] | null = null;
-        if (facingStraight(a, b, input.boxes, input.stub))
+        if (performance.now() > deadline) pts = null;
+        else if (facingStraight(a, b, input.boxes, input.stub))
           pts = [
             [a.x, a.y],
             [b.x, b.y],
@@ -339,7 +427,7 @@ export function createGridRouter(stats?: GridStats): Router {
           const t = stubEnd(b, input.stub);
           const from = [nearest(grid.xs, s[0]), nearest(grid.ys, s[1]), OUT[a.side]] as const;
           const to = [nearest(grid.xs, t[0]), nearest(grid.ys, t[1]), OUT[b.side]] as const;
-          const path = search(grid, st, from, to, false, u) ?? search(grid, st, from, to, true, u);
+          const path = routeIn(grid, st, from, to, u, whole, input.stub);
           if (path && path.length > 0) {
             path[0] = s;
             path[path.length - 1] = t;

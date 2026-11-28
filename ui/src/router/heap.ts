@@ -1,44 +1,56 @@
-// A binary min-heap of (priority, state) pairs for the grid search.
+// A binary min-heap of (priority, state) pairs for the grid search, on typed arrays: no allocation per push or pop.
 
 export class Heap {
-  private readonly f: number[] = [];
-  private readonly s: number[] = [];
+  private f = new Float64Array(1024);
+  private s = new Int32Array(1024);
+  private n = 0;
+  /** The priority of the pair `pop` returned last. */
+  top = 0;
   get size(): number {
-    return this.f.length;
+    return this.n;
   }
   push(f: number, s: number): void {
-    let k = this.f.length;
-    this.f.push(f);
-    this.s.push(s);
+    if (this.n === this.f.length) this.grow();
+    let k = this.n++;
     while (k > 0) {
       const p = (k - 1) >> 1;
       if ((this.f[p] as number) <= f) break;
-      this.swap(k, p);
+      this.f[k] = this.f[p] as number;
+      this.s[k] = this.s[p] as number;
       k = p;
     }
+    this.f[k] = f;
+    this.s[k] = s;
   }
-  pop(): [number, number] {
-    const top: [number, number] = [this.f[0] as number, this.s[0] as number];
-    const lastF = this.f.pop() as number;
-    const lastS = this.s.pop() as number;
-    if (this.f.length > 0) {
-      this.f[0] = lastF;
-      this.s[0] = lastS;
+  /** The state of the smallest pair; its priority is left in `top`. */
+  pop(): number {
+    const state = this.s[0] as number;
+    this.top = this.f[0] as number;
+    this.n--;
+    if (this.n > 0) {
+      const f = this.f[this.n] as number;
+      const s = this.s[this.n] as number;
       let k = 0;
       for (;;) {
         const a = 2 * k + 1;
-        let c = k;
-        if (a < this.f.length && (this.f[a] as number) < (this.f[c] as number)) c = a;
-        if (a + 1 < this.f.length && (this.f[a + 1] as number) < (this.f[c] as number)) c = a + 1;
-        if (c === k) break;
-        this.swap(c, k);
+        if (a >= this.n) break;
+        const c = a + 1 < this.n && (this.f[a + 1] as number) < (this.f[a] as number) ? a + 1 : a;
+        if ((this.f[c] as number) >= f) break;
+        this.f[k] = this.f[c] as number;
+        this.s[k] = this.s[c] as number;
         k = c;
       }
+      this.f[k] = f;
+      this.s[k] = s;
     }
-    return top;
+    return state;
   }
-  private swap(a: number, b: number): void {
-    [this.f[a], this.f[b]] = [this.f[b] as number, this.f[a] as number];
-    [this.s[a], this.s[b]] = [this.s[b] as number, this.s[a] as number];
+  private grow(): void {
+    const f = new Float64Array(this.f.length * 2);
+    const s = new Int32Array(this.s.length * 2);
+    f.set(this.f);
+    s.set(this.s);
+    this.f = f;
+    this.s = s;
   }
 }
