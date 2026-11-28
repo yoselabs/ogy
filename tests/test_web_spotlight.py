@@ -12,22 +12,25 @@ from fastmcp import Client
 from fastmcp.client.transports import StreamableHttpTransport
 from fastmcp.exceptions import ToolError
 
+from ogy import cli
 from ogy.mcp_server import build
 from ogy.target import Target
 from ogy.verdict import RefusalError
-from ogy.web.serve import application
+from ogy.web.serve import application, serving
 from ogy.web.spotlight import LOG_LIMIT, Spotlight
 
 LIBRARY = Path(__file__).parent / "fixtures/tool-library"
-HEADERS = {"X-Ogy-Token": "test-secret"}
 MEMBER = "product/lending/actor/member"
 TARGETS = [{"address": MEMBER, "says": "Who borrows."}, {"address": "product/lending/entity/loan", "says": "What is lent."}]
 
 
-async def next_event(lines):
-    """The next `data:` payload of a server-sent stream."""
+async def next_event(lines, name="spotlight"):
+    """The next `data:` payload of the named event of a server-sent stream."""
+    current = None
     async for line in lines:
-        if line.startswith("data: "):
+        if line.startswith("event: "):
+            current = line.removeprefix("event: ")
+        elif line.startswith("data: ") and current == name:
             return json.loads(line.removeprefix("data: "))
     message = "the stream ended"
     raise AssertionError(message)
@@ -80,13 +83,13 @@ def test_an_mcp_call_reaches_an_open_page_within_250_ms_and_writes_nothing(tmp_p
     shutil.copytree(LIBRARY, tmp_path, dirs_exist_ok=True)
 
     async def session():
-        async with application(Target(tmp_path), "test-secret").serving() as url, httpx.AsyncClient(headers=HEADERS, timeout=10) as browser:
+        async with serving(application(Target(tmp_path))) as url, httpx.AsyncClient(timeout=10) as browser:
             before = (await browser.get(url + "/api/version")).json()["version"]
             async with browser.stream("GET", url + "/api/events") as stream:
                 assert stream.headers["content-type"].startswith("text/event-stream")
                 lines = stream.aiter_lines()
                 assert (await next_event(lines))["spotlight"] is None
-                async with Client(StreamableHttpTransport(url + "/mcp/", headers=HEADERS)) as client:
+                async with Client(StreamableHttpTransport(url + "/mcp/")) as client:
                     started = time.perf_counter()
                     await client.call_tool("spotlight", {"action": "show", "title": "Members", "targets": TARGETS, "session": "test"})
                     event = await asyncio.wait_for(next_event(lines), 5)
@@ -132,3 +135,26 @@ def test_a_tool_error_is_actionable_when_the_tool_is_misused():
 
     with pytest.raises(ToolError, match="1 to 12 targets"):
         asyncio.run(call())
+
+
+def test_a_write_by_another_process_is_pushed_as_a_version_event(repo):
+    """Given an open event stream, the version is on it at once, and a CLI write moves it: the page is told, it never asks."""
+    shutil.copytree(LIBRARY, repo, dirs_exist_ok=True)
+
+    async def session():
+        async with (
+            serving(application(Target(repo))) as url,
+            httpx.AsyncClient(timeout=10) as browser,
+            browser.stream("GET", url + "/api/events") as stream,
+        ):
+            lines = stream.aiter_lines()
+            first = (await asyncio.wait_for(next_event(lines, "version"), 5))["version"]
+            assert first == (await browser.get(url + "/api/version")).json()["version"]
+            record = '{"address":"product/lending/actor/member","says":"A person borrowing tools, said again."}'
+            code, out = await asyncio.to_thread(cli.run, ["--repo", str(repo), "put", record])
+            assert code == 0, out
+            moved = (await asyncio.wait_for(next_event(lines, "version"), 5))["version"]
+            assert moved != first
+            assert moved == (await browser.get(url + "/api/version")).json()["version"]
+
+    asyncio.run(session())

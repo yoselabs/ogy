@@ -1,0 +1,13 @@
+title: Whether a card keeps one size in all bands
+question: Does each card keep one fixed rectangle in board coordinates in every band and at every zoom (content fits the box, the box never fits the content), or does a card grow and shrink to hug what it shows in each band?
+context: Board rendering research, 2026-11-28 (D2). The owner asked that positions and ratios be retained while zooming. Cards that hug their content are what detached arrows from their targets. The cost of one fixed rectangle is some empty space in a few cards at some bands; the item list fills by priority, so it stays small. The rectangle is the size the richest band needs.
+options:
+  fixed-rectangle:
+    label: One fixed rectangle per card in all bands; content fits the box
+  hug-content:
+    label: The card hugs its content, so its size differs per band
+  two-sizes:
+    label: Two card sizes (Names and Map; Flow and Detail), with a second layout and a slide at one threshold
+proposal:
+  chose: fixed-rectangle
+  why: It is the owner's retain-position-and-ratio, it makes card-to-card arrows end at the same border in every band, and it needs one layout. The empty space is the smaller cost; two sizes stay the fallback.

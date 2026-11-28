@@ -34,6 +34,7 @@ TARGET_LIMIT = 12
 TITLE_LIMIT = 120
 SENTENCE_LIMIT = 240
 KEEPALIVE_SECONDS = 15
+WATCH_SECONDS = 1  # how often an open stream looks at the knowledge base's version: a write by any process reaches the page within it
 Json = dict[str, Any]  # one JSON document: what a page is sent, and what a tool call answers
 ADDRESS = re.compile(r"[^/\s]+(?:/[^/\s]+)+")
 
@@ -157,26 +158,50 @@ def _frame(snapshot: Json) -> bytes:
     return f"id: {snapshot['sequence']}\nevent: spotlight\ndata: {data}\n\n".encode()
 
 
-def routes(hub: Spotlight) -> list[Route]:
-    """`/api/events` pushes the whole state at once and after every call; `/api/spotlight` is the polling fallback; the two
-    dismiss routes are the board's own Dismiss."""
+async def _looked(version: Callable[[], str] | None) -> str | None:
+    """The version now; None when it cannot be read this moment (a write is half done): the next look asks again."""
+    try:
+        return await asyncio.to_thread(version) if version else None
+    except Exception:  # noqa: BLE001  # the stream outlives a bad moment of the knowledge base
+        return None
+
+
+async def _stream(hub: Spotlight, queue: asyncio.Queue[Json], version: Callable[[], str] | None) -> AsyncGenerator[bytes]:
+    try:
+        yield b"retry: 1000\n\n"
+        yield _frame(hub.snapshot())  # listening first: a call between the two is delivered, never lost
+        seen = await _looked(version)
+        if seen:
+            yield _version_frame(seen)
+        quiet = 0
+        while True:
+            try:
+                yield _frame(await asyncio.wait_for(queue.get(), WATCH_SECONDS))
+                quiet = 0
+            except TimeoutError:
+                now = await _looked(version)
+                if now and now != seen:
+                    seen, quiet = now, 0
+                    yield _version_frame(now)
+                elif (quiet := quiet + WATCH_SECONDS) >= KEEPALIVE_SECONDS:
+                    quiet = 0
+                    yield b": keepalive\n\n"
+    finally:
+        hub.drop(queue)
+
+
+def _version_frame(version: str) -> bytes:
+    return f"event: version\ndata: {json.dumps({'version': version})}\n\n".encode()
+
+
+def routes(hub: Spotlight, version: Callable[[], str] | None = None) -> list[Route]:
+    """`/api/events` pushes the whole state at once and after every call, and a `version` event at once and whenever the inspection
+    version moves (a write by any process: the server looks, the page never asks); `/api/spotlight` is the polling fallback; the
+    two dismiss routes are the board's own Dismiss."""
 
     async def events(_: Request) -> StreamingResponse:
-        queue = hub.listen()
-
-        async def body() -> AsyncGenerator[bytes]:
-            try:
-                yield b"retry: 1000\n\n"
-                yield _frame(hub.snapshot())  # listening first: a call between the two is delivered, never lost
-                while True:
-                    try:
-                        yield _frame(await asyncio.wait_for(queue.get(), KEEPALIVE_SECONDS))
-                    except TimeoutError:
-                        yield b": keepalive\n\n"
-            finally:
-                hub.drop(queue)
-
-        return StreamingResponse(body(), media_type="text/event-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+        headers = {"Cache-Control": "no-store", "X-Accel-Buffering": "no"}
+        return StreamingResponse(_stream(hub, hub.listen(), version), media_type="text/event-stream", headers=headers)
 
     async def state(_: Request) -> JSONResponse:
         return JSONResponse(hub.snapshot(), headers={"Cache-Control": "no-store"})

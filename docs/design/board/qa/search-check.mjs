@@ -1,131 +1,199 @@
-// Real-input checks of the search overlay: node docs/design/board/qa/search-check.mjs [tool|ogy] [width]  (from the repository root)
-// Reads the real KB, answers nothing. Keys and clicks are real input events; the only eval that acts is selecting the box's text.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { CONTRAST, TEXT, VIEWER_WORDS } from './measures.js';
-import { browse, here, startServer, toolCopy } from './decision-lib.mjs';
+// Real-browser check of the search palette (ui/src/features/search): real key events and mouse clicks through the DevTools protocol
+// against `ogy serve` of one knowledge base. It opens the palette with "/" and Ctrl+K and from the header button, types, moves with the
+// arrows, picks with Enter and with a click, closes with Escape and reads where the focus went; it times the first search (key to
+// painted results) on the board and on the largest area, and writes screenshots.
+// usage (repository root, after `just ui-build`): OUT=/var/tmp/search-check SHOTS=docs/design/board/shots/react node docs/design/board/qa/search-check.mjs [repo]
+// CHROMIUM=<path> overrides the browser. Exit 2 when no browser can start, 1 when a check fails.
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import { startBoard, stopBoard } from './serve.mjs';
 
-const mode = process.argv[2] || 'tool';
-const widths = process.argv[3] ? [Number(process.argv[3])] : [1440, 390];
-const forbidden = readFileSync(join(here, 'forbidden.txt'), 'utf8').trim().split('\n');
-const failures = [];
-const fail = text => { failures.push(text); console.log('FAIL', text); };
+const out = process.env.OUT || '/var/tmp/search-check';
+const shots = process.env.SHOTS || out;
+const browser = process.env.CHROMIUM || '/nix/store/sx0yv1as1yxfqkdxwf9khbii0cmkbj8v-chromium-156.0.8078.47/bin/chromium';
+const repo = process.argv[2] || '.';
+fs.mkdirSync(out, { recursive: true });
+fs.mkdirSync(shots, { recursive: true });
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-const PROBE = `(() => {
-  const d = document.querySelector('dialog.finder'), all = (s, r = d) => [...r.querySelectorAll(s)];
-  const rows = all('.result'), more = all('.more');
-  const rect = e => e.getBoundingClientRect();
-  const parts = all('.result *, .group-head, .group-head *, .search-bar, .search-bar *, .more, .search-note').filter(e => rect(e).width > 1);
-  let overlaps = 0; const where = [];
-  for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
-    const a = parts[i], b = parts[j]; if (a.contains(b) || b.contains(a)) continue;
-    const ra = rect(a), rb = rect(b);
-    if (Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left) > 1 && Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top) > 1) { overlaps++; where.push(a.className + '|' + b.className); }
+async function launch() {
+  const port = 9400 + Math.floor(Math.random() * 400);
+  const proc = spawn(browser, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${port}`,
+    `--user-data-dir=${out}/prof${port}`, 'about:blank'], { stdio: 'ignore' });
+  const failed = new Promise(resolve => proc.on('error', resolve).on('exit', resolve));
+  for (let i = 0; i < 50; i++) {
+    try {
+      const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+      const page = pages.find(item => item.type === 'page');
+      if (page) return { proc, url: page.webSocketDebuggerUrl };
+    } catch { /* not up yet */ }
+    if (await Promise.race([failed, sleep(200).then(() => null)])) break;
   }
-  const dr = rect(d), cut = all('.result-name .mention').filter(e => e.scrollWidth > e.clientWidth + 1).length;
-  const kindX = new Set(rows.map(r => Math.round(rect(r.querySelector('.kind-word')).right))).size;
-  const act = document.activeElement;
-  return JSON.stringify({
-    open: d.open, rows: rows.length, more: more.map(m => m.textContent.trim()), groups: all('.group-head').map(g => g.textContent.trim()),
-    first: rows[0] ? [rows[0].dataset.kind, rows[0].querySelector('.mention').textContent.trim(), rows[0].dataset.address, rows[0].querySelector('.result-context')?.textContent ?? ''] : null,
-    addresses: rows.map(r => r.dataset.address), perGroup: all('.group').map(g => g.querySelectorAll('.result').length),
-    selected: rows.map((r, i) => r.getAttribute('aria-selected') === 'true' ? i : -1).filter(i => i >= 0),
-    note: d.querySelector('.search-note').textContent.trim(), value: d.querySelector('.search-input').value,
-    kindWords: rows.slice(0, 5).map(r => r.querySelector('.kind-word').textContent), icons: rows.every(r => r.querySelector('svg.kind-icon')),
-    hash: location.hash, overlaps, where: where.slice(0, 4), cut, dialog: [Math.round(dr.left), Math.round(dr.top), Math.round(dr.right), Math.round(dr.bottom)],
-    viewport: [innerWidth, innerHeight], scrollW: [document.documentElement.scrollWidth, innerWidth], kindColumns: kindX,
-    modal: d.matches(':modal'), focus: act === d.querySelector('.search-input') ? 'input' : String(act.className || act.tagName),
-  });
-})()`;
-const MEASURE = `window.__scope='dialog.finder';JSON.stringify({probe:JSON.parse(${PROBE}),text:${TEXT},contrast:${CONTRAST},words:${VIEWER_WORDS}})`;
-const key = (name, vk, extra = {}) => ({ key: name, code: name.length === 1 ? 'Key' + name.toUpperCase() : name, vk, ...extra });
-const ctrlK = key('k', 75, { mod: 2 });
-const SELECT = `document.querySelector('.search-input').select(); 'selected'`;
-const type = text => ({ type: text, wait: 300 });
-
-function judge(name, m, expect = {}) {
-  const { probe, text, contrast, words } = m;
-  if (probe.overlaps) fail(name + ' overlaps ' + probe.overlaps + ' ' + probe.where.join(','));
-  if (probe.cut) fail(name + ' ' + probe.cut + ' titles cut off');
-  if (probe.scrollW[0] > probe.scrollW[1]) fail(name + ' horizontal scroll ' + probe.scrollW);
-  const [l, t, r, b] = probe.dialog;
-  if (l < 0 || t < 0 || r > probe.viewport[0] || b > probe.viewport[1]) fail(name + ' dialog outside viewport ' + probe.dialog);
-  if (text.min < 11 || text.max > 24 || text.distinct > 5) fail(name + ' type ' + JSON.stringify(text));
-  if (contrast.min < 4.5) fail(name + ' contrast ' + contrast.min + ' ' + contrast.fails.join('; '));
-  for (const pattern of forbidden) { const hit = words.match(new RegExp(pattern, 'i')); if (hit) fail(name + ' forbidden word ' + hit[0]); }
-  if (probe.rows > 1 && probe.kindColumns !== 1) fail(name + ' kind column ragged ' + probe.kindColumns);
-  if (probe.rows && !probe.icons) fail(name + ' a row has no kind icon');
-  for (const [k, check] of Object.entries(expect)) if (!check(probe[k], probe)) fail(name + ' ' + k + ' = ' + JSON.stringify(probe[k]));
-  console.log(name, JSON.stringify({ rows: probe.rows, first: probe.first, groups: probe.groups.slice(0, 4), perGroup: probe.perGroup.slice(0, 4), type: text, contrast: contrast.min }));
+  proc.kill();
+  return null;
 }
 
-async function main() {
-  const repo = mode === 'ogy' ? '.' : await toolCopy('dp-qa-search');
-  const started = await startServer(repo);
-  const wait = mode === 'ogy' ? 30000 : 2500;
-  const queries = mode === 'ogy'
-    ? [['topology', p => p.addresses.includes('software/cli/decision/view-topology')], ['decision mode', p => p.addresses.includes('product/inspection/decision/human-decision-mode')], ['decision', () => true]]
-    : [['loan', p => p.addresses[0] === 'product/lending/entity/loan'], ['late fee', p => p.addresses[0] === 'product/lending/quantity/late-fee'], ['open', () => true]];
-  try {
-    const scenes = [];
-    const runs = [];
-    for (const width of widths) {
-      const size = [width, width === 390 ? 844 : 1000], mobile = width === 390;
-      for (const theme of ['light', 'dark']) {
-        const n = s => `search-${mode}-${width}-${theme}-${s}`;
-        const actions = [{ media: theme },
-          { click: '#header .search', wait: 600 }, { eval: MEASURE }, { shot: n('1-open') },
-          key('Escape', 27), { eval: PROBE }, { eval: 'document.activeElement.className' },
-          ctrlK, { eval: PROBE }];
-        for (const [q] of queries) actions.push({ eval: SELECT }, type(q), { eval: MEASURE }, { shot: n('2-' + q.replace(/ /g, '-')) });
-        actions.push({ eval: SELECT }, type('zzzqq'), { eval: MEASURE }, { shot: n('3-nohit') });
-        actions.push({ eval: SELECT }, type(queries[0][0]), key('ArrowDown', 40), key('ArrowDown', 40), { eval: PROBE }, key('ArrowUp', 38), { eval: PROBE }, key('Enter', 13, { text: '\r' }), { eval: PROBE });
-        actions.push(ctrlK, { eval: PROBE }, { eval: SELECT }, type(queries[2][0]), { eval: PROBE });
-        if (mode === 'ogy') actions.push({ click: '.more', wait: 500 }, { eval: PROBE });
-        actions.push({ click: '.result', wait: 800 }, { eval: PROBE });
-        scenes.push({ name: n('run'), fresh: true, route: '', size, mobile, wait, actions });
-        runs.push(n);
-      }
-    }
-    const results = await browse(`search-${mode}`, scenes, started);
-    results.forEach((row, index) => {
-        const n = runs[index];
-        const v = row.values;
-        let i = 0;
-        const next = () => JSON.parse(v[i++]);
-        const opened = next();
-        judge(n('opened'), opened, { open: x => x === true, modal: x => x === true, focus: x => x === 'input', note: x => x.includes('Type a name') });
-        if (next().open) fail(n('esc') + ' dialog still open after Esc');
-        if (!/search/.test(v[i++])) fail(n('esc') + ' focus did not return to the header button: ' + v[i - 1]);
-        const viaKey = next();
-        if (!viaKey.open || viaKey.focus !== 'input') fail(n('ctrlk') + ' Ctrl K did not open with the box focused');
-        for (const [q, check] of queries) {
-          i++;
-          judge(n(q), next(), { rows: x => x > 0, addresses: (_, p) => check(p) });
-        }
-        i++;
-        judge(n('nohit'), next(), { rows: x => x === 0, note: x => x.startsWith('Nothing matches') && x.includes('zzzqq') });
-        i++;
-        const down2 = next(), up1 = next(), entered = next();
-        if (down2.rows > 2 && down2.selected[0] !== 2) fail(n('keys') + ' two ArrowDown did not select row 2: ' + down2.selected);
-        if (down2.rows > 1 && up1.selected[0] !== 1) fail(n('keys') + ' ArrowUp did not select row 1: ' + up1.selected);
-        if (entered.open || !entered.hash.includes(up1.addresses[1] ?? up1.addresses[0])) fail(n('keys') + ' Enter did not go to the selected row: ' + entered.hash + ' open=' + entered.open);
-        const again = next();
-        if (!again.open) fail(n('reopen') + ' did not reopen');
-        i++;
-        const big = next();
-        if (big.perGroup.some(x => x > 20)) fail(n('big') + ' a group shows more than 20 rows: ' + big.perGroup);
-        if (mode === 'ogy') {
-          if (!big.more.length) fail(n('big') + ' no "more" button on "decision"');
-          const grown = next();
-          if (!(grown.rows > big.rows)) fail(n('more') + ' "more" did not add rows');
-        }
-        const clicked = next();
-        if (clicked.open || clicked.hash === entered.hash) fail(n('click') + ' real click on a row did not navigate: ' + clicked.hash);
-        console.log(n('done'), 'enter->', entered.hash, 'click->', clicked.hash);
-    });
-  } finally { await started.stop(); }
-  console.log(failures.length ? 'FAIL\n' + failures.join('\n') : 'PASS search-check ' + mode);
-  process.exitCode = failures.length ? 1 : 0;
+const started = await launch();
+if (!started) {
+  console.error(`search-check: Chromium could not start (${browser}); set CHROMIUM=<path>. Nothing was checked.`);
+  process.exit(2);
 }
-await main();
+const ws = new WebSocket(started.url);
+await new Promise(resolve => { ws.onopen = resolve; });
+let seq = 0;
+const pending = new Map();
+const problems = [];
+ws.onmessage = message => {
+  const data = JSON.parse(message.data);
+  if (data.id && pending.has(data.id)) { pending.get(data.id)(data.result || data); pending.delete(data.id); }
+  else if (data.method === 'Runtime.exceptionThrown') problems.push(data.params.exceptionDetails.exception?.description?.split('\n')[0] ?? data.params.exceptionDetails.text);
+  else if (data.method === 'Log.entryAdded' && ['error', 'warning'].includes(data.params.entry.level)) problems.push(`${data.params.entry.text} ${data.params.entry.url || ''}`.trim());
+};
+const send = (method, params = {}) => new Promise(resolve => { pending.set(++seq, resolve); ws.send(JSON.stringify({ id: seq, method, params })); });
+const evaluate = async expression => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.value;
+const settle = async (expression, tries = 60) => { for (let i = 0; i < tries; i++) { if (await evaluate(expression)) return true; await sleep(100); } return false; };
+const shot = async name => fs.writeFileSync(`${shots}/${name}.png`, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+
+// real key events: a character key sends text, a command key does not
+const KEYS = {
+  '/': { key: '/', code: 'Slash', vk: 191, text: '/' },
+  k: { key: 'k', code: 'KeyK', vk: 75 },
+  Escape: { key: 'Escape', code: 'Escape', vk: 27 },
+  Enter: { key: 'Enter', code: 'Enter', vk: 13, text: '\r' },
+  ArrowDown: { key: 'ArrowDown', code: 'ArrowDown', vk: 40 },
+  ArrowUp: { key: 'ArrowUp', code: 'ArrowUp', vk: 38 },
+};
+const press = async (name, modifiers = 0) => {
+  const { key, code, vk, text } = KEYS[name];
+  await send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key, code, windowsVirtualKeyCode: vk, modifiers, ...(text && !modifiers ? { text } : {}) });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk, modifiers });
+};
+const typeText = async text => { for (const char of text) { await send('Input.dispatchKeyEvent', { type: 'keyDown', key: char, text: char, unmodifiedText: char }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: char }); } };
+const click = async selector => {
+  const at = await evaluate(`(() => { const r = document.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect(); return r && r.width > 2 ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null; })()`);
+  if (!at) return false;
+  for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...at, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 });
+  return true;
+};
+const dialogOpen = "!!document.querySelector('dialog[open]')";
+const options = "document.querySelectorAll('dialog[open] [role=option]')";
+const hash = () => evaluate('location.hash');
+// from the first typed key to the frame after the results are in the DOM
+const timeSearch = async word => {
+  await evaluate(`(() => { window.__t = { t0: 0, t1: 0 }; const input = document.querySelector('dialog[open] input'); input.addEventListener('keydown', () => { window.__t.t0 ||= performance.now(); }, { once: true, capture: true });
+    new MutationObserver((_, obs) => { if (document.querySelector('dialog[open] [role=option]')) { requestAnimationFrame(() => { window.__t.t1 = performance.now(); }); obs.disconnect(); } }).observe(document.querySelector('dialog[open]'), { childList: true, subtree: true }); })()`);
+  await typeText(word);
+  await settle('window.__t.t1 > 0');
+  return evaluate('window.__t.t1 - window.__t.t0');
+};
+
+const { server, url } = await startBoard(repo);
+let failed = false;
+const check = (name, ok, detail) => { if (!ok && problems.length) console.log('  page problems:', problems.splice(0).join(' ;; ').slice(0, 400)); console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`); failed ||= !ok; };
+const timings = {};
+try {
+  await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url }); await sleep(800);
+  await settle("document.querySelector('main')?.dataset.state === 'ready'", 100);
+  const counts = await evaluate(`(async () => { const i = await (await fetch('/api/inspection')).json(); const by = {}; for (const e of i.entries) { const a = e.address.split('/').slice(0, 2).join('/'); by[a] = (by[a] || 0) + 1; } return { entries: i.entries.filter(e => /^(product|software)\\//.test(e.address)).length, by }; })()`);
+  const largest = Object.entries(counts.by).filter(([key]) => /^(product|software)\//.test(key)).sort((a, b) => b[1] - a[1])[0];
+  const [largestArea, largestCount] = [largest[0].split('/')[1], largest[1]];
+  console.log(`entries with an area: ${counts.entries}; largest area: ${largest[0]} (${largestCount} entries)`);
+  const styleCount = await evaluate("document.querySelectorAll('style').length");
+
+  await send('Page.navigate', { url: new URL(`/#/board/${largestArea}`, url).href });
+  check('the largest area board is ready', await settle("document.querySelector('#stage')?.dataset.state === 'ready'", 150), largestArea);
+  await sleep(500);
+  await evaluate('document.activeElement?.blur?.()');
+
+  // open with "/"
+  await press('/');
+  check('"/" opens the palette', await settle(dialogOpen), '');
+  check('the input has the focus', await evaluate("document.activeElement?.matches?.('dialog[open] input')"), '');
+  await shot('search-open');
+  // first search on the largest area (the index was built when the document loaded)
+  timings.firstSearchLargest = await timeSearch('serve');
+  check('typing finds entries, grouped by kind', await evaluate(`${options}.length`) > 0 && await evaluate("document.querySelectorAll('dialog[open] [cmdk-group]').length") > 0, `${await evaluate(`${options}.length`)} results in ${await evaluate("document.querySelectorAll('dialog[open] [cmdk-group]').length")} groups`);
+  check('first search is fast (< 100 ms from key to painted results)', timings.firstSearchLargest < 100, `${timings.firstSearchLargest?.toFixed(1)} ms`);
+  const rows = await evaluate(`[...${options}].slice(0, 3).map(a => ({ tag: a.tagName, href: a.getAttribute('href'), text: a.innerText.replace(/\\n/g, ' | ') }))`);
+  check('results are real links with a primary and a secondary line', rows.every(row => row.tag === 'A' && row.href.startsWith('#/board/') && row.text.includes('|')), JSON.stringify(rows[0]));
+  await shot('search-results');
+  const first = await evaluate(`${options}[0].getAttribute('data-address')`);
+  await press('ArrowDown');
+  const second = await evaluate(`${options}[1].getAttribute('data-address')`);
+  const secondHref = await evaluate(`${options}[1].getAttribute('href')`);
+  check('ArrowDown moves the selection', await evaluate(`${options}[1].getAttribute('aria-selected')`) === 'true', `${first} -> ${second}`);
+  await shot('search-arrow');
+  await press('Enter');
+  check('Enter closes the palette and goes to the entry on its area board', await settle(`!${dialogOpen}`) && await settle(`location.hash === ${JSON.stringify(secondHref)}`), await hash());
+  check('the board shows that card', await settle("document.querySelector('#stage')?.dataset.state === 'ready'", 100), '');
+  await sleep(1200);
+  await shot('search-landed');
+
+  // Escape closes and gives the focus back
+  await evaluate("document.querySelector('header button[aria-label=\"Search entries\"]').focus()");
+  const selectedBefore = await evaluate('window.__board?.state?.().selection != null');
+  await press('k', 2);
+  check('Ctrl+K opens the palette', await settle(dialogOpen), '');
+  check('the board has its card selected before the palette opens', selectedBefore, String(selectedBefore));
+  await press('Escape');
+  check('Escape closes it', await settle(`!${dialogOpen}`), '');
+  check('the focus returns to the header button', await settle("document.activeElement?.matches?.('header button[aria-label=\"Search entries\"]')"), await evaluate('document.activeElement?.outerHTML.slice(0, 80)'));
+  check('the board kept its selection on that Escape', await evaluate('window.__board?.state?.().selection != null'), String(await evaluate('window.__board?.state?.().selection')));
+
+  // Ctrl+K with the focus on the board, then Escape returns it there
+  await evaluate('document.activeElement?.blur?.()');
+  await press('k', 2);
+  check('Ctrl+K opens it again with the focus on the page', await settle(dialogOpen), String(await evaluate('document.activeElement?.tagName')));
+  // the focus is trapped: Tab keeps it inside the dialog
+  for (let i = 0; i < 4; i++) await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  check('the focus stays inside the dialog after Tab', await evaluate("!!document.activeElement?.closest?.('dialog[open]')"), '');
+  // empty state
+  await typeText('zzzzqqqq');
+  check('nothing matching says so', await settle("!!document.querySelector('dialog[open] [data-empty]')"), '');
+  await shot('search-empty');
+  await press('Escape');
+  await settle(`!${dialogOpen}`);
+
+  // typing "/" in a field does not open it: the button then a click
+  check('the header button opens it with the mouse', await click('header button[aria-label="Search entries"]') && await settle(dialogOpen), '');
+  await shot('search-button');
+  await typeText('lens');
+  await settle(`${options}.length > 0`);
+  const clicked = await click(`dialog[open] [role=option]`);
+  check('a click on a result goes to it', clicked && await settle(`!${dialogOpen}`) && (await hash()).startsWith('#/board/'), await hash());
+
+  // dark mode
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+  await press('/');
+  await settle(dialogOpen);
+  await typeText('decision');
+  await settle(`${options}.length > 0`);
+  await sleep(300);
+  await shot('search-dark');
+  await press('Escape');
+  await settle(`!${dialogOpen}`);
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
+
+  // the first search of a freshly loaded page, on the whole repository board
+  await send('Page.navigate', { url: new URL('/#/', url).href });
+  await send('Page.reload');
+  await settle("document.querySelector('main')?.dataset.state === 'ready'", 100);
+  await sleep(300);
+  await press('/');
+  await settle(dialogOpen);
+  timings.firstSearchOverview = await timeSearch('inspection');
+  check('first search after a fresh load is fast (< 100 ms)', timings.firstSearchOverview < 100, `${timings.firstSearchOverview?.toFixed(1)} ms`);
+  const later = [];
+  for (const word of ['lens', 'board', 'owner']) { await press('Escape'); await settle(`!${dialogOpen}`); await press('/'); await settle(dialogOpen); later.push(await timeSearch(word)); }
+  timings.laterSearches = later;
+  check('no style element was added; the only inline styles are cmdk own (its hidden label, its list-height property, set through the CSSOM)', await evaluate("document.querySelectorAll('style').length") === styleCount && await evaluate("[...document.querySelectorAll('dialog[open] [style]')].filter(e => e.getAttribute('cmdk-label') === null && !/^--cmdk-list-height/.test(e.getAttribute('style'))).length") === 0,
+    `${styleCount} before, ${await evaluate("document.querySelectorAll('style').length")} after, inline: ${await evaluate("[...document.querySelectorAll('dialog[open] [style]')].map(e => e.tagName + (e.getAttribute('cmdk-label') !== null ? '[cmdk-label]' : '') + '{' + e.getAttribute('style').slice(0, 40) + '}').join(' ')")}`);
+  console.log('style elements:', await evaluate("[...document.querySelectorAll('style')].map(e => e.outerHTML.slice(0, 160)).join(' ;; ')"));
+  check('the page threw no error and logged none', problems.length === 0, problems.join(' ;; '));
+  console.log('timings', JSON.stringify(timings));
+} finally {
+  ws.close(); started.proc.kill(); await stopBoard(server);
+}
+process.exit(failed ? 1 : 0);

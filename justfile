@@ -72,32 +72,74 @@ kb:
 
 # The gate's one extension point (see .blueprint/base.just).
 [private]
-check-extra: arch shfmt shell-test kb board-css-check board-js
+check-extra: arch shfmt shell-test kb ui-typecheck ui-lint ui-test ui-knip ui-arch ui-typos ui-build-check
 
-# Standalone Tailwind; the built stylesheet ships in the Python package.
-# Built here: decision software/cli/decision/view-frontend-build (standalone tailwindcss, checked in)
-board-css:
+# The TypeScript front end in ui/ (pnpm, versions pinned in mise.toml and ui/package.json). It is built into
+# src/ogy/web/static/ and committed.
+[group('ui')]
+ui-install:
     #!/usr/bin/env bash
     set -euo pipefail
-    command -v tailwindcss >/dev/null || { echo "board-css: not installed -- run just tools" >&2; exit 2; }
-    tailwindcss -i assets/board/board.css -o src/ogy/web/static/board.css --minify
+    command -v pnpm >/dev/null || { echo "ui-install: pnpm is not installed -- run mise install" >&2; exit 2; }
+    pnpm --dir ui install --frozen-lockfile
 
-# Rebuild without touching the shipped stylesheet; stale output is a gate failure.
+# Every ui recipe below needs the installed dependencies; a missing node_modules is an instruction, not a crash.
+[private]
+ui-ready:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    command -v pnpm >/dev/null || { echo "ui: pnpm is not installed -- run mise install" >&2; exit 2; }
+    [ -d ui/node_modules ] || { echo "ui: dependencies missing -- run just ui-install" >&2; exit 2; }
+
+# Build into src/ogy/web/static/ (commit the result).
+[group('ui')]
+ui-build: ui-ready
+    pnpm --dir ui exec vite build
+
+# Rebuild into a temporary folder and compare with the committed build; a stale build is a gate failure.
 [group('gate')]
-board-css-check:
+ui-build-check: ui-ready
     #!/usr/bin/env bash
     set -euo pipefail
-    command -v tailwindcss >/dev/null || { echo "board-css-check: not installed -- run just tools" >&2; exit 2; }
-    built=$(mktemp); trap 'rm -f "$built"' EXIT
-    tailwindcss -i assets/board/board.css -o "$built" --minify
-    cmp "$built" src/ogy/web/static/board.css || { echo "board-css-check: stale CSS -- run just board-css" >&2; exit 1; }
+    built=$(mktemp -d); trap 'rm -rf "$built"' EXIT
+    pnpm --dir ui exec vite build --outDir "$built" --emptyOutDir --logLevel error
+    diff -r "$built" src/ogy/web/static >/dev/null || { echo "ui-build-check: stale build -- run just ui-build" >&2; exit 1; }
 
+# Unit tests (vitest, node environment) with the coverage floor in ui/vite.config.ts (a floor only rises).
 [group('gate')]
-board-js:
+ui-test: ui-ready
+    pnpm --dir ui exec vitest run --coverage
+
+# Unused and missing dependencies, unused exports (knip, ui/knip.json).
+[group('gate')]
+ui-knip: ui-ready
+    pnpm --dir ui exec knip
+
+# Layer edges, no cycles, no orphans (dependency-cruiser, ui/.dependency-cruiser.cjs).
+[group('gate')]
+ui-arch: ui-ready
+    pnpm --dir ui exec depcruise src --config .dependency-cruiser.cjs
+
+# Typos in ui/ (typos, pinned in mise.toml; ui/typos.toml holds the domain terms).
+[group('gate')]
+ui-typos:
     #!/usr/bin/env bash
     set -euo pipefail
-    command -v biome >/dev/null || { echo "board-js: not installed -- run mise install" >&2; exit 2; }
-    biome format src/ogy/web/static/js
+    command -v typos >/dev/null || { echo "ui-typos: typos is not installed -- run mise install" >&2; exit 2; }
+    cd ui && typos
+
+# Type check (tsc --noEmit, strict).
+[group('gate')]
+ui-typecheck: ui-ready
+    pnpm --dir ui exec tsc --noEmit
+
+# Lint and format check with the repo's pinned biome (ui/biome.json extends the root one).
+[group('gate')]
+ui-lint:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    command -v biome >/dev/null || { echo "ui-lint: biome is not installed -- run mise install" >&2; exit 2; }
+    cd ui && biome ci .
 
 # The release gate: `check`, then every test with the coverage floor (`fail_under` in pyproject.toml).
 [group('gate')]

@@ -1,4 +1,4 @@
-# Serve hardening
+# Serve: locks, caches and the MCP contract
 
 `ogy serve` reads the live worktree and refuses `--rev`. API reads acquire
 `ProcessLock.acquire_exclusive` on the same `ogy.lock` path used by writers,
@@ -11,15 +11,10 @@ also excludes a writer in the same process. A non-Git directory has no writer.
 One document is cached by the complete KB listing's blob ids and the ontology
 files' content. This includes `removed.yml` and `built/`; the API version adds
 this identity to the library inspection identity. ETags are per representation;
-conditional requests still authenticate and take the lock before returning 304.
+conditional requests still take the lock before returning 304.
 
-The header token rotates on each start. Set `OGY_SERVE_STABLE_TOKEN=1` to retain
-it for configured MCP clients. It lives in this repository's own Git metadata,
-or in a private path under `$XDG_STATE_HOME/ogy` keyed by the repository path.
-The printed browser URL contains a different exchange code, usable once within
-60 seconds. The resulting cookie holds a random process session and works only
-on board routes. It cannot authenticate MCP. Cookie-authenticated unsafe methods
-require same-origin provenance and `application/json`.
+`ogy serve` binds 127.0.0.1 only and has no authentication: no token, cookie, Host or Origin check
+and no security headers. A security strategy will come later as a shelf package.
 
 HTTP MCP schemas omit `repo`, `rev`, `ontology` and `file`. Both argument
 validation and the runner refuse overrides. File input is unavailable over
@@ -37,28 +32,8 @@ reader findings. Invalid UTF-8 is decoded strictly and becomes a YAML finding.
 
 ## Shelf release requested
 
-No shelf files were edited. `ogy.web.boundary.BoardBoundary`, composed only by
-`BoardService` in `ogy.web.serve`, contains the workaround for the installed
-`any-local-service` release. The coordinator should evolve its browser boundary:
-
-- Separate per-instance browser sessions from header tokens and restrict their
-  route scope; refuse cookies on MCP routes.
-- Exchange only single-use expiring navigation codes, never the header token.
-- Validate unsafe cookie requests for provenance and JSON content type.
-- Reject duplicate token/Host/Origin headers before either gate consumes them;
-  allow only the exact IPv4 loopback authority.
-- Add nosniff, framing, CSP and referrer headers on every response and disable
-  uvicorn's server header in both run and serving paths.
+No shelf files were edited.
 
 `argparse-mcp` also redirects stderr globally: evolve it to capture parser
 failures without changing process stderr, then remove ogy's serialization seam.
-The `BoardService` lifecycle overrides only exist to disable the server header
-on both console and programmatic serving while preserving shutdown and logging;
-remove those overrides when the shelf's run and serving paths disable it.
-`asgi-token-gate.stable_token` needs the filesystem guarantees now supplied at
-ogy's existing `resolve_token` seam: refuse symlinks and non-regular files,
-validate owner and 0600 mode before reading, and publish through exclusive
-temporary creation and atomic replacement. Ogy owns the restart-rotation policy
-and repository/state location; the shelf owns secure credential-file handling.
-The consumer continues to use the installed dependencies; no local path pins,
-release, fetch, commit or push is needed for this workaround.
+

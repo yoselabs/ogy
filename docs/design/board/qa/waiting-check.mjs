@@ -1,90 +1,131 @@
-// Real-input checks of the waiting list: node waiting-check.mjs <repo> <set> <width> <theme>  (run from the repository root)
-// Waits for the list with a MutationObserver (no timer in the page), then drives mouse and keys through CDP.
-import { writeFileSync, mkdirSync } from 'node:fs';
-import { spawn } from 'node:child_process';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+// End-to-end check of the waiting list and the answer form (ui/src/features/waiting, features/answer) in real Chromium:
+// serves a COPY of tests/fixtures/tool-library (with a second, two-option question added through `ogy put`), opens
+// #/waiting, reads the cards, answers one decision with real mouse and key input, and reads the recorded answer back out of
+// the copy's YAML. Screenshots land in SHOTS (default docs/design/board/shots/react).
+// usage (from the repository root, after `just ui-build`): CHROMIUM=<path> node docs/design/board/qa/waiting-check.mjs
+import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { startBoard, stopBoard } from './serve.mjs';
-import { OVERLAP } from './measures.js';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const out = process.env.OUT || here;
-const [repo, set, widthText = '1440', theme = 'light'] = process.argv.slice(2);
-const width = Number(widthText);
-const height = width === 390 ? 844 : 1000;
-mkdirSync(out, { recursive: true });
+const browser = process.env.CHROMIUM || '/nix/store/hm4rnivlsid3bqi1zdzlvfbkdvgv9v13-chromium-unwrapped-156.0.8078.47/libexec/chromium/chromium';
+const shots = process.env.SHOTS || 'docs/design/board/shots/react';
+const work = fs.mkdtempSync(path.join(process.env.TMPDIR || '/var/tmp', 'waiting-check-'));
+const repo = path.join(work, 'repo');
+fs.mkdirSync(shots, { recursive: true });
+fs.cpSync('tests/fixtures/tool-library', repo, { recursive: true });
+const run = (cmd, args, cwd = repo) => {
+  const done = spawnSync(cmd, args, { cwd, env: { ...process.env, TMPDIR: '/var/tmp' }, encoding: 'utf8' });
+  if (done.status !== 0) throw Error(`${cmd} ${args.join(' ')}: ${done.stdout}${done.stderr}`);
+  return done.stdout;
+};
+const root = process.cwd();
+const ogy = (...args) => run('uv', ['--project', root, 'run', '--frozen', 'python', '-I', '-m', 'ogy', '--repo', repo, ...args]);
+fs.writeFileSync(path.join(repo, 'ogy.yml'), 'land: main\n');
+run('git', ['init', '-q', '-b', 'main']);
+run('git', ['add', '-A']);
+run('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'fixture']);
+ogy('put', JSON.stringify([{
+  address: 'product/lending/decision/loan-limit',
+  question: 'How many tools may one member hold at once?',
+  context: 'Members with a workshop ask for more than three tools at a time; the borrow page refuses the fourth today.',
+  options: {
+    three: { label: 'Three tools', sets: { 'product/lending/quantity/max-loans': { is: 3 } } },
+    five: { label: 'Five tools', sets: { 'product/lending/quantity/max-loans': { is: 5 } } },
+  },
+  proposal: { chose: 'three', why: 'The stock can bear three today.' },
+}]));
 
-const SETTLED = `new Promise(resolve => { const done = () => document.querySelector('#main .waiting-row, #main [data-empty], #main .waiting-note:not(.is-loading)'); if (done()) return resolve('ready'); new MutationObserver((_, o) => { if (done()) { o.disconnect(); resolve('ready'); } }).observe(document.body, { childList: true, subtree: true }); })`;
-const LOADING = `JSON.stringify({ loading: document.querySelector('#main .is-loading')?.textContent || null, header: document.querySelector('#header').textContent.length > 0 })`;
-const ROWS = `fetch('/api/standing').then(r => r.json()).then(d => JSON.stringify({
-  expected: Object.entries(d.decisions).filter(([, v]) => v.status === 'waiting').map(([k]) => k).sort(),
-  shown: [...document.querySelectorAll('#main .waiting-row')].map(e => e.dataset.address).sort(),
-  rail: [...document.querySelectorAll('#rail .waiting-row')].length,
-  count: d.totals.waiting, heading: document.querySelector('#main h1').textContent.trim(),
-  empty: document.querySelector('#main [data-empty]')?.textContent || null,
-  columns: [...new Set([...document.querySelectorAll('#main .waiting-row')].map(e => Math.round(e.getBoundingClientRect().left)))],
-  scrollW: [document.documentElement.scrollWidth, innerWidth] }))`;
-const ROWBOX = `JSON.stringify((() => { const R = e => e.getBoundingClientRect(); const rows = [...document.querySelectorAll('#main .waiting-row')].map(R);
-  let over = 0; for (let i = 0; i < rows.length; i++) for (let j = i + 1; j < rows.length; j++) if (Math.min(rows[i].right, rows[j].right) - Math.max(rows[i].left, rows[j].left) > 1 && Math.min(rows[i].bottom, rows[j].bottom) - Math.max(rows[i].top, rows[j].top) > 1) over++;
-  const main = R(document.querySelector('#main')), rail = R(document.querySelector('#rail'));
-  const sheet = innerWidth <= 720 && rail.top < main.bottom - 1 ? 1 : 0;
-  const clipped = [...document.querySelectorAll('#main .waiting-row, #rail .waiting-row')].filter(e => e.scrollWidth > e.clientWidth + 1).length;
-  return { rowOverlaps: over, railOverMain: sheet, clipped }; })())`;
-const HASH = 'location.hash';
-// Back only when a row was opened (an empty list opens nothing, and Back would leave the page).
-const BACK = `(location.hash === '#/waiting' ? 'stayed' : (history.back(), new Promise(r => { addEventListener('hashchange', () => r(location.hash), { once: true }); setTimeout(() => r('no-navigation'), 2000); })))`;
-const FOCUSED = `document.activeElement.closest('.waiting-row')?.dataset.address || document.activeElement.tagName`;
-const RECTS = `JSON.stringify([...document.querySelectorAll('#header *, #strip *')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }))`;
-const { server, url } = await startBoard(repo);
-const base = new URL(url).origin;
-const prefix = `${set}-${width}-${theme}`;
-const scenes = [
-  { name: `${prefix}-waiting-loading`, size: [width, height], mobile: width === 390, wait: 400, url,
-    actions: [{ media: theme }, { eval: `location.hash = '#/waiting'` }, { eval: LOADING }, { shot: `${prefix}-waiting-loading-state` }] },
-  { name: `${prefix}-waiting`, size: [width, height], mobile: width === 390, wait: 100, url: base + '/#/waiting',
-    actions: [{ media: theme }, { eval: SETTLED }, { eval: ROWS }, { eval: OVERLAP }, { eval: ROWBOX }, { eval: RECTS }, { shot: `${prefix}-waiting-ready` },
-      { key: 'g', code: 'KeyG', vk: 71 }, { key: 'j', code: 'KeyJ', vk: 74 }, { eval: FOCUSED },
-      { key: 'j', code: 'KeyJ', vk: 74 }, { eval: FOCUSED }, { key: 'k', code: 'KeyK', vk: 75 }, { eval: FOCUSED },
-      { key: 'Enter', code: 'Enter', vk: 13 }, { eval: HASH }, { eval: BACK },
-      { eval: SETTLED }, { eval: FOCUSED }, { eval: HASH },
-      { click: '#main .waiting-row .waiting-question, #main .waiting-row .kind-word' }, { eval: HASH }, { shot: `${prefix}-after-click` },
-      { eval: BACK }, { eval: SETTLED }, { eval: FOCUSED },
-      { click: '#tab-waiting' }, { eval: `document.querySelector('#rail').dataset.open + ' ' + document.querySelectorAll('#rail .waiting-row').length` }, { eval: RECTS },
-      { shot: `${prefix}-rail` }] },
-];
-const spec = join(out, `${prefix}-waiting-check.json`);
-writeFileSync(spec, JSON.stringify(scenes));
-const result = await new Promise(resolve => {
-  const child = spawn('node', [join(here, 'cdp.mjs'), spec], { env: { ...process.env, OUT: out } });
-  let stdout = '', stderr = '';
-  child.stdout.on('data', chunk => { stdout += chunk; });
-  child.stderr.on('data', chunk => { stderr += chunk; });
-  child.on('exit', code => resolve({ code, stdout, stderr }));
-});
-await stopBoard(server);
-const failures = [];
-const [loadingLine, mainLine] = result.stdout.trim().split('\n');
-if (!loadingLine || !mainLine) {
-  console.log(result.stdout, result.stderr);
-  process.exit(1);
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const port = 9400 + Math.floor(Math.random() * 400);
+const proc = spawn(browser, ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${port}`,
+  `--user-data-dir=${work}/prof`, '--window-size=1100,900', 'about:blank'], { stdio: 'ignore' });
+let page = null;
+for (let i = 0; i < 50 && !page; i++) {
+  try { page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(item => item.type === 'page'); } catch { /* not up yet */ }
+  if (!page) await sleep(200);
 }
-const loading = JSON.parse(loadingLine.split(' | ')[2]);
-console.log('loading state:', JSON.stringify(loading));
-const parts = mainLine.split(' | ');
-// parts: name, media(none), SETTLED, ROWS, OVERLAP, RECTS, then key evals...
-const ok = parts.slice(1).filter(value => value !== 'undefined');
-const rows = JSON.parse(ok[1]);
-if (JSON.stringify(rows.expected) !== JSON.stringify(rows.shown)) failures.push('rows ' + JSON.stringify(rows.shown) + ' != waiting decisions ' + JSON.stringify(rows.expected));
-if (rows.count !== rows.expected.length) failures.push('totals.waiting ' + rows.count + ' != ' + rows.expected.length);
-if (rows.expected.length === 0 && !rows.empty) failures.push('no empty state');
-if (width === 390 && rows.columns.length > 1) failures.push('more than one column at 390: ' + rows.columns);
-if (rows.scrollW[0] > rows.scrollW[1]) failures.push('horizontal scroll ' + rows.scrollW);
-const overlap = ok[2];
-const box = JSON.parse(ok[3]);
-if (box.rowOverlaps || box.railOverMain || box.clipped) failures.push('row boxes ' + ok[3]);
-if (!/blockOverlaps=0 /.test(overlap)) failures.push(overlap);
-console.log(prefix, 'rows', rows.shown.length, 'overlap', overlap);
-console.log(ok.slice(4).join(' | '));
-if (result.stdout.includes('ERRORS:')) failures.push('page errors: ' + result.stdout.split('ERRORS:')[1]);
-console.log(failures.length ? 'FAIL\n' + failures.join('\n') : 'PASS waiting-check ' + prefix);
-process.exitCode = failures.length ? 1 : 0;
+if (!page) { console.error(`waiting-check: Chromium could not start (${browser}); set CHROMIUM=<path>. Nothing was checked.`); process.exit(2); }
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise(resolve => { ws.onopen = resolve; });
+let seq = 0;
+const pending = new Map();
+const problems = [];
+ws.onmessage = message => {
+  const data = JSON.parse(message.data);
+  if (data.id && pending.has(data.id)) { pending.get(data.id)(data.result || data); pending.delete(data.id); }
+  else if (data.method === 'Runtime.exceptionThrown') problems.push(data.params.exceptionDetails.text);
+  else if (data.method === 'Log.entryAdded' && data.params.entry.level === 'error') problems.push(`${data.params.entry.text} ${data.params.entry.url || ''}`.trim());
+};
+const send = (method, params = {}) => new Promise(resolve => { pending.set(++seq, resolve); ws.send(JSON.stringify({ id: seq, method, params })); });
+const evaluate = async expression => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.value;
+const settle = async (expression, tries = 60) => { for (let i = 0; i < tries; i++) { if (await evaluate(expression)) return true; await sleep(200); } return false; };
+const shot = async name => fs.writeFileSync(`${shots}/${name}.png`, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+const click = async selector => {
+  const at = await evaluate(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); e?.scrollIntoView?.({ block: 'center' }); const r = e?.getBoundingClientRect(); return r && r.width > 2 ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null; })()`);
+  if (!at) return false;
+  for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...at, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 });
+  return true;
+};
+const key = async (name, code, vk) => { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: name, code, windowsVirtualKeyCode: vk }); };
+
+const { server, url } = await startBoard(repo);
+let failed = false;
+const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`); failed ||= !ok; };
+const decision = 'product/lending/decision/loan-limit';
+try {
+  await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
+  await send('Page.navigate', { url: new URL('/#/waiting', url).href });
+  check('the waiting page is ready', await settle("document.querySelector('main')?.dataset.state === 'ready' && document.querySelector('main')?.dataset.waiting"), '');
+  const waiting = Number(await evaluate("document.querySelector('main').dataset.waiting"));
+  const served = await evaluate(`fetch('/api/standing').then(r => r.json()).then(s => s.totals.waiting)`);
+  check('the list holds every waiting decision of /api/standing', waiting === served && waiting === 2, `${waiting} vs ${served}`);
+  check('the header links to the list with the same count', await evaluate("document.querySelector('[data-part=waiting-link]')?.getAttribute('href')") === '#/waiting' && await evaluate("document.querySelector('[data-part=waiting-link]')?.textContent") === `Waiting (${waiting})`, await evaluate("document.querySelector('[data-part=waiting-link]')?.textContent"));
+  const card = await evaluate(`(() => { const c = document.querySelector('[data-decision="${decision}"]'); return { options: [...c.querySelectorAll('[data-option]')].map(o => o.dataset.option), why: c.querySelector('[data-part=why]')?.textContent, proposal: c.querySelector('[data-part=proposal]')?.textContent, made: [...c.querySelectorAll('[data-made]')].map(m => m.textContent) }; })()`);
+  check('the card shows EVERY option, why it comes up, the proposal and what each makes true', [...card.options].sort().join() === 'five,three' && card.why.includes('Why it comes up') && card.proposal.includes('stock can bear three') && card.made.some(text => text.includes('is 5')), JSON.stringify(card));
+  const hrefs = await evaluate(`[...document.querySelectorAll('main a')].map(a => a.getAttribute('href'))`);
+  check('every address on the page is a real hash link', hrefs.length > 0 && hrefs.every(href => href.startsWith('#/')), hrefs.length + ' links');
+  await shot('waiting');
+  await evaluate("document.documentElement.dataset.theme = 'dark'"); await sleep(200); await shot('waiting-dark');
+  await evaluate("delete document.documentElement.dataset.theme");
+
+  check('click the decision address: its own page opens', await click(`a[href="#/decision/${decision}"]`) && await settle(`location.hash === '#/decision/${decision}' && !!document.querySelector('[data-part=answer-form]')`), await evaluate('location.hash'));
+  const state = await evaluate(`(() => ({ checked: [...document.querySelectorAll('[role=radio]')].filter(r => r.getAttribute('aria-checked') === 'true').length, disabled: document.querySelector('[data-part=answer-form] button[type=submit]').disabled, said: document.querySelector('#said').value }))()`);
+  check('nothing is selected, the submit is disabled, the paraphrase is empty', state.checked === 0 && state.disabled && state.said === '', JSON.stringify(state));
+  await shot('decision');
+  check('a click on an option selects it', await click('#option-five') && await settle("document.querySelector('#option-five').getAttribute('aria-checked') === 'true'"), '');
+  const picked = await evaluate(`({ disabled: document.querySelector('[data-part=answer-form] button[type=submit]').disabled, said: document.querySelector('#said').value })`);
+  check('the submit is enabled and the paraphrase is the option label', !picked.disabled && picked.said === 'Five tools', JSON.stringify(picked));
+  // edit the paraphrase with real keys: click into the field, select all, type
+  await click('#said');
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, modifiers: 2 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, modifiers: 2 });
+  await key('Delete', 'Delete', 46);
+  await send('Input.insertText', { text: 'Five is right, but only until spring' });
+  check('the paraphrase is editable', await evaluate("document.querySelector('#said').value") === 'Five is right, but only until spring', await evaluate("document.querySelector('#said').value"));
+  await shot('decision-filled');
+  check('click Record: the read-back shows what was recorded', await click('[data-part=answer-form] button[type=submit]') && await settle("!!document.querySelector('[data-part=read-back]')"), '');
+  const back = await evaluate("document.querySelector('[data-part=read-back]')?.textContent");
+  check('the read-back carries the paraphrase and the option', back.includes('Five is right, but only until spring') && back.includes('Recorded: Five tools'), back);
+  await shot('decision-recorded');
+  const header = await settle(`document.querySelector('[data-part=waiting-link]')?.textContent === 'Waiting (${waiting - 1})'`);
+  check('the header count dropped by one without a reload', header, await evaluate("document.querySelector('[data-part=waiting-link]')?.textContent"));
+  const yaml = fs.readFileSync(path.join(repo, 'docs/kb/product/lending/decision/loan-limit.yml'), 'utf8');
+  check('the answer is in the copy\'s YAML with said and where ui:board/', yaml.includes('chose: five') && yaml.includes('Five is right, but only until spring') && /where: ui:board\/[0-9a-f]+/.test(yaml), yaml.split('\n').filter(line => /said|where|chose/.test(line)).join(' | '));
+  check('the unanswered decision still waits and the answered one left the list', await evaluate(`fetch('/api/standing').then(r => r.json()).then(s => s.totals.waiting)`) === waiting - 1, '');
+  await send('Page.navigate', { url: new URL('/#/waiting', url).href });
+  await settle(`document.querySelector('main')?.dataset.waiting === '${waiting - 1}'`);
+  check('the waiting list no longer shows the answered decision', await evaluate(`!document.querySelector('[data-decision="${decision}"]')`), '');
+  await shot('waiting-after');
+  check('the page threw no error and logged none', problems.length === 0, problems.join(' ;; '));
+  check('a stale page is refused and writes nothing (409)', await (async () => {
+    const before = fs.readFileSync(path.join(repo, 'docs/kb/product/lending/decision/reply-wait.yml'), 'utf8');
+    const status = await evaluate(`fetch('/api/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision: 'product/lending/decision/reply-wait', option: 'two-days', said: 'x', version: '${'0'.repeat(64)}' }) }).then(r => r.status)`);
+    return status === 409 && fs.readFileSync(path.join(repo, 'docs/kb/product/lending/decision/reply-wait.yml'), 'utf8') === before;
+  })(), '');
+} finally {
+  ws.close(); proc.kill(); await stopBoard(server);
+}
+console.log(`copy kept at ${repo}`);
+process.exit(failed ? 1 : 0);

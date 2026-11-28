@@ -1,0 +1,720 @@
+{
+ "areas": {
+  "constitution": {
+   "ai": 0,
+   "answered": 0,
+   "changed": 0,
+   "code": 0,
+   "docs": 0,
+   "questions": 0,
+   "you": 1
+  },
+  "product/app": {
+   "ai": 2,
+   "answered": 0,
+   "changed": 0,
+   "code": 4,
+   "docs": 0,
+   "questions": 0,
+   "you": 0
+  },
+  "product/lending": {
+   "ai": 10,
+   "answered": 3,
+   "changed": 2,
+   "code": 18,
+   "docs": 0,
+   "questions": 1,
+   "you": 17
+  },
+  "product/shared": {
+   "ai": 0,
+   "answered": 0,
+   "changed": 2,
+   "code": 0,
+   "docs": 0,
+   "questions": 0,
+   "you": 0
+  },
+  "software/app": {
+   "ai": 0,
+   "answered": 0,
+   "changed": 0,
+   "code": 1,
+   "docs": 0,
+   "questions": 0,
+   "you": 0
+  },
+  "software/lending": {
+   "ai": 0,
+   "answered": 1,
+   "changed": 0,
+   "code": 5,
+   "docs": 0,
+   "questions": 0,
+   "you": 1
+  }
+ },
+ "computed": true,
+ "decisions": {
+  "product/lending/decision/fee-details": {
+   "at": "2026-11-24T18:45:00+01:00",
+   "chose": "product/lending/decision/fee-details/option/yes",
+   "delegated": null,
+   "options": {
+    "product/lending/decision/fee-details/option/no": {
+     "count": 0,
+     "reach": [],
+     "sets": [
+      "product/lending/rule/agent-decides-fee-details"
+     ],
+     "truncated": false
+    },
+    "product/lending/decision/fee-details/option/yes": {
+     "count": 0,
+     "reach": [],
+     "sets": [
+      "product/lending/rule/agent-decides-fee-details"
+     ],
+     "truncated": false
+    }
+   },
+   "status": "answered"
+  },
+  "product/lending/decision/fee-rounding": {
+   "at": "2026-11-24T18:50:00+01:00",
+   "chose": "product/lending/decision/fee-rounding/option/up",
+   "delegated": "product/lending/decision/fee-details",
+   "options": {
+    "product/lending/decision/fee-rounding/option/down": {
+     "count": 0,
+     "reach": [],
+     "sets": [
+      "product/lending/rule/fees-round-up"
+     ],
+     "truncated": false
+    },
+    "product/lending/decision/fee-rounding/option/up": {
+     "count": 0,
+     "reach": [],
+     "sets": [
+      "product/lending/rule/fees-round-up"
+     ],
+     "truncated": false
+    }
+   },
+   "status": "answered"
+  },
+  "product/lending/decision/late-fee": {
+   "at": "2026-11-24T18:42:00+01:00",
+   "chose": "product/lending/decision/late-fee/option/two",
+   "delegated": null,
+   "options": {
+    "product/lending/decision/late-fee/option/one": {
+     "count": 11,
+     "reach": [
+      "product/lending/interface/borrow-cli",
+      "product/lending/interface/borrow-cli/input/member",
+      "product/lending/interface/borrow-cli/input/parts",
+      "product/lending/interface/borrow-cli/input/tool",
+      "product/lending/interface/borrow-page",
+      "product/lending/rule/late-fee-is-per-day",
+      "product/lending/workflow/borrow/step/ask/choice/borrow",
+      "product/lending/workflow/borrow/step/standing",
+      "product/lending/workflow/borrow/step/standing/case/otherwise",
+      "product/lending/workflow/borrow/step/standing/case/owes",
+      "software/lending/handler/lend"
+     ],
+     "sets": [
+      "product/lending/quantity/late-fee"
+     ],
+     "truncated": false
+    },
+    "product/lending/decision/late-fee/option/two": {
+     "count": 11,
+     "reach": [
+      "product/lending/interface/borrow-cli",
+      "product/lending/interface/borrow-cli/input/member",
+      "product/lending/interface/borrow-cli/input/parts",
+      "product/lending/interface/borrow-cli/input/tool",
+      "product/lending/interface/borrow-page",
+      "product/lending/rule/late-fee-is-per-day",
+      "product/lending/workflow/borrow/step/ask/choice/borrow",
+      "product/lending/workflow/borrow/step/standing",
+      "product/lending/workflow/borrow/step/standing/case/otherwise",
+      "product/lending/workflow/borrow/step/standing/case/owes",
+      "software/lending/handler/lend"
+     ],
+     "sets": [
+      "product/lending/quantity/late-fee"
+     ],
+     "truncated": false
+    }
+   },
+   "status": "answered"
+  },
+  "product/lending/decision/reply-wait": {
+   "at": null,
+   "chose": null,
+   "delegated": null,
+   "options": {
+    "product/lending/decision/reply-wait/option/two-days": {
+     "count": 3,
+     "reach": [
+      "product/lending/workflow/borrow/step/ask/timeout",
+      "software/lending/dependency/mailer/workaround/slow-at-night",
+      "software/lending/handler/lend"
+     ],
+     "sets": [
+      "product/lending/quantity/reply-wait"
+     ],
+     "truncated": false
+    }
+   },
+   "status": "waiting"
+  },
+  "software/lending/decision/mailer": {
+   "at": "2026-11-24T18:55:00+01:00",
+   "chose": "software/lending/decision/mailer/option/smtp",
+   "delegated": null,
+   "options": {
+    "software/lending/decision/mailer/option/service": {
+     "count": 5,
+     "reach": [
+      "product/lending/actor/mail-relay",
+      "software/lending/dependency/mailer/workaround/slow-at-night",
+      "software/lending/handler/lend",
+      "software/lending/handler/send-reminder",
+      "software/lending/rule/one-reminder-a-day"
+     ],
+     "sets": [
+      "software/lending/dependency/mailer"
+     ],
+     "truncated": false
+    },
+    "software/lending/decision/mailer/option/smtp": {
+     "count": 5,
+     "reach": [
+      "product/lending/actor/mail-relay",
+      "software/lending/dependency/mailer/workaround/slow-at-night",
+      "software/lending/handler/lend",
+      "software/lending/handler/send-reminder",
+      "software/lending/rule/one-reminder-a-day"
+     ],
+     "sets": [
+      "software/lending/dependency/mailer"
+     ],
+     "truncated": false
+    }
+   },
+   "status": "answered"
+  }
+ },
+ "dropped": [
+  {
+   "address": "product/lending/rule/old-reminder-rule",
+   "text": "removed with plain words"
+  },
+  {
+   "address": "product/lending/decision/late-fee",
+   "text": "answer with a note"
+  },
+  {
+   "address": "product/lending/decision/fee-rounding",
+   "text": "answer given under a delegation"
+  }
+ ],
+ "entries": {
+  "constitution/principle/members-first": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/app/actor/member": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/app/interface/page": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/app/quantity/fee": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/app/workflow/borrow": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/app/workflow/borrow/end/done": {
+   "changed": false,
+   "source": "ai"
+  },
+  "product/app/workflow/borrow/step/ask": {
+   "changed": false,
+   "source": "ai"
+  },
+  "product/lending/actor/mail-relay": {
+   "changed": false,
+   "source": "ai"
+  },
+  "product/lending/actor/member": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/actor/owner": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/actor/reminder-bot": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/capability/lend-tools": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/entity/loan": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/entity/loan/attribute/condition": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/entity/loan/attribute/member": {
+   "changed": false,
+   "source": "ai"
+  },
+  "product/lending/entity/loan/attribute/renewals": {
+   "changed": true,
+   "source": "owner"
+  },
+  "product/lending/entity/loan/attribute/tool": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/entity/loan/state/open": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/entity/loan/state/returned": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/entity/tool": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/entity/tool/attribute/out": {
+   "changed": false,
+   "source": "ai"
+  },
+  "product/lending/entity/tool/attribute/parts": {
+   "changed": false,
+   "source": "ai"
+  },
+  "product/lending/enum/tool-condition": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/goal/tools-reach-members": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/interface/borrow-cli": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/interface/borrow-cli/input/member": {
+   "changed": false,
+   "source": "ai"
+  },
+  "product/lending/interface/borrow-cli/input/parts": {
+   "changed": false,
+   "source": "ai"
+  },
+  "product/lending/interface/borrow-cli/input/tool": {
+   "changed": false,
+   "source": "ai"
+  },
+  "product/lending/interface/borrow-page": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/interface/leave-button": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/interface/loans-report": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/pain/buying-rare-tools": {
+   "changed": false,
+   "source": "ai"
+  },
+  "product/lending/quantity/late-fee": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/quantity/max-loans": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/quantity/remind-every": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/rule/agent-decides-fee-details": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/rule/at-most-max-loans": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/rule/fees-round-up": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/rule/late-fee-is-per-day": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/rule/tools-are-checked-on-return": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/workflow/borrow": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/workflow/borrow/end/left": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/workflow/borrow/end/lent": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/workflow/borrow/end/refused": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/workflow/borrow/step/ask": {
+   "changed": false,
+   "source": "ai"
+  },
+  "product/lending/workflow/borrow/step/record": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/workflow/borrow/step/standing": {
+   "changed": false,
+   "source": "ai"
+  },
+  "product/lending/workflow/close-loan": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/workflow/close-loan/end/closed": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/workflow/close-loan/step/close": {
+   "changed": true,
+   "source": "owner"
+  },
+  "product/lending/workflow/notify": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/workflow/notify/end/failed": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/workflow/notify/end/sent": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/workflow/notify/step/send": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/workflow/remind": {
+   "changed": false,
+   "source": "code"
+  },
+  "product/lending/workflow/remind/end/done": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/lending/workflow/remind/step/call": {
+   "changed": false,
+   "source": "owner"
+  },
+  "product/shared/term/loan": {
+   "changed": true,
+   "source": "owner"
+  },
+  "product/shared/term/member": {
+   "changed": true,
+   "source": "owner"
+  },
+  "software/app/handler/lend": {
+   "changed": false,
+   "source": "code"
+  },
+  "software/lending/dependency/mailer": {
+   "changed": false,
+   "source": "owner"
+  },
+  "software/lending/dependency/mailer/workaround/slow-at-night": {
+   "changed": false,
+   "source": "owner"
+  },
+  "software/lending/handler/lend": {
+   "changed": false,
+   "source": "code"
+  },
+  "software/lending/handler/send-reminder": {
+   "changed": false,
+   "source": "code"
+  },
+  "software/lending/rule/one-reminder-a-day": {
+   "changed": false,
+   "source": "code"
+  },
+  "software/lending/setting/remind-every": {
+   "changed": false,
+   "source": "code"
+  },
+  "software/lending/setting/smtp-host": {
+   "changed": false,
+   "source": "code"
+  }
+ },
+ "repository": "tool-library",
+ "revision": "worktree",
+ "totals": {
+  "changed": 4,
+  "dropped": 3,
+  "findings": 0,
+  "owed": 42,
+  "unagreed": 12,
+  "waiting": 1
+ },
+ "version": "1651aff99b6379c4d3f5032e1ac00ec9eca44464b7a743afbce41553789ac138",
+ "work": [
+  {
+   "address": "product/app/interface/page",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/app/workflow/borrow/step/ask/choice/go",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/app/workflow/borrow/step/ask/timeout",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/entity/loan",
+   "cause": "changed",
+   "text": ""
+  },
+  {
+   "address": "product/lending/interface/borrow-cli",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/interface/borrow-page",
+   "cause": "changed",
+   "text": ""
+  },
+  {
+   "address": "product/lending/interface/leave-button",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/interface/loans-report",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/rule/agent-decides-fee-details",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/rule/at-most-max-loans",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/rule/fees-round-up",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/rule/late-fee-is-per-day",
+   "cause": "changed",
+   "text": ""
+  },
+  {
+   "address": "product/lending/rule/tools-are-checked-on-return",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/workflow/borrow/step/ask/choice/borrow",
+   "cause": "changed",
+   "text": ""
+  },
+  {
+   "address": "product/lending/workflow/borrow/step/ask/choice/leave",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/workflow/borrow/step/ask/timeout",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/workflow/borrow/step/record/case/full",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/workflow/borrow/step/record/case/otherwise",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/workflow/borrow/step/standing/case/otherwise",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/workflow/borrow/step/standing/case/owes",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/workflow/close-loan/step/close/case/otherwise",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/workflow/notify/step/send/case/ok",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/workflow/notify/step/send/case/otherwise",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/workflow/remind/step/call/case/otherwise",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "product/lending/workflow/remind/step/call/case/sent",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "software/lending/dependency/mailer/workaround/slow-at-night",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "software/lending/rule/one-reminder-a-day",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "software/lending/setting/remind-every",
+   "cause": "unbuilt",
+   "text": ""
+  },
+  {
+   "address": "software/lending/setting/smtp-host",
+   "cause": "changed",
+   "text": ""
+  },
+  {
+   "address": "product/app/workflow/borrow",
+   "cause": "unrealized",
+   "text": "a workflow realizes a capability, or a step calls it, a row leads to it or it details a step"
+  },
+  {
+   "address": "product/lending/entity/loan/transition/return",
+   "cause": "unused",
+   "text": "a transition no effect fires"
+  },
+  {
+   "address": "product/lending/goal/tools-reach-members",
+   "cause": "no-reason",
+   "text": "a goal cites its reason with because"
+  },
+  {
+   "address": "product/lending/pain/buying-rare-tools",
+   "cause": "unanswered",
+   "text": "a goal or a decision answers the pain"
+  },
+  {
+   "address": "product/lending/rule/agent-decides-fee-details",
+   "cause": "unused",
+   "text": "a rule nothing satisfies and that constrains nothing"
+  },
+  {
+   "address": "product/lending/rule/fees-round-up",
+   "cause": "unused",
+   "text": "a rule nothing satisfies and that constrains nothing"
+  },
+  {
+   "address": "product/lending/workflow/close-loan",
+   "cause": "unrealized",
+   "text": "a workflow realizes a capability, or a step calls it, a row leads to it or it details a step"
+  },
+  {
+   "address": "product/lending/workflow/notify/step/send/case/ok",
+   "cause": "no-answer-path",
+   "text": "a row that tells an outside system has a no-answer path: a rule it satisfies says whether a repeat is safe"
+  },
+  {
+   "address": "product/lending/workflow/remind",
+   "cause": "unrealized",
+   "text": "a workflow realizes a capability, or a step calls it, a row leads to it or it details a step"
+  },
+  {
+   "address": "software/lending/setting/remind-every",
+   "cause": "unused",
+   "text": "a setting nothing links to"
+  },
+  {
+   "address": "software/lending/setting/smtp-host",
+   "cause": "unused",
+   "text": "a setting nothing links to"
+  },
+  {
+   "address": "product/lending/rule/old-reminder-rule",
+   "cause": "removed",
+   "text": "why: Reminders go out by mail now"
+  },
+  {
+   "address": "product/lending/rule/late-fee-is-per-day",
+   "cause": "code changed since captured",
+   "text": "code:src/library/loans.py#late_fee"
+  }
+ ]
+}

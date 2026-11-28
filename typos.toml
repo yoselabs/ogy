@@ -1,0 +1,8 @@
+# typos (crate-ci) over ui/: the gate runs `typos` from ui/ (it finds this file above). Domain terms that are not typos go in extend-words.
+[default]
+extend-ignore-re = ["[0-9a-f]{16,}"]
+
+[default.extend-words]
+
+[files]
+extend-exclude = ["coverage", "pnpm-lock.yaml", "node_modules", "tests/fixtures"]

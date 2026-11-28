@@ -1,0 +1,18 @@
+/* lab 30A: lab 29D's look, the board in one transform. Classes only for hover and focus. */
+#stage-svg{width:100%;height:100%;display:block}
+#top{position:absolute;left:14px;top:12px;display:flex;gap:10px;z-index:3;align-items:center;pointer-events:none}#top>*{pointer-events:auto}
+#top #zoom,#top #bandlab{font-size:12px;color:#6b7285;background:#fffc;border-radius:8px;padding:5px 9px}#top #bandlab{text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+#top .ib{background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 12px;font-size:12px;cursor:pointer}
+.outline{stroke-width:1.6px}.card.frame .outline{stroke-width:2px}.area-outline{fill:#ffffff55;stroke:#c3c9d8;stroke-dasharray:7 6;stroke-width:1.4px;pointer-events:none}
+.card{cursor:pointer}.card .outline{pointer-events:all}
+.content{pointer-events:none}.content.live{animation:fadein .15s ease-out}.content.out,.edges.out,.labels.out{animation:fadeout .15s ease-in forwards;pointer-events:none}.edges.live,.labels.live{animation:fadein .15s ease-out}
+.still,.still.live{animation:none!important}
+@keyframes fadein{from{opacity:0}to{opacity:1}}@keyframes fadeout{from{opacity:1}to{opacity:0}}
+.txt{pointer-events:none;font-family:system-ui,sans-serif}.part-rect{pointer-events:none}
+.edge-body{fill:none;stroke-width:1.9px;stroke-linejoin:round;stroke-linecap:butt;opacity:.92}.edge.call .edge-body{stroke-dasharray:8 5;stroke-width:2.2px}
+.edge-head{stroke:none}.edge-hit{fill:none;stroke:transparent;stroke-width:12px;pointer-events:stroke;cursor:pointer}
+.edge.on .edge-body{stroke-width:3.4px;opacity:1}.edge.sel .edge-body{stroke-width:4px;opacity:1}
+.label .chip{fill:#f4f5f7;stroke-width:1px;stroke-opacity:.8}.label .chip-text{font-weight:600;font-family:system-ui,sans-serif;pointer-events:none}.label.on .chip{stroke-width:2px}.label{pointer-events:none}
+.card.on .outline{stroke-width:3.2px}.card.sel .outline{stroke-width:4.5px}
+.dim,.edge.dim,.edge.call.dim,g.dim{opacity:.25}
+#stage.pan{cursor:grabbing}

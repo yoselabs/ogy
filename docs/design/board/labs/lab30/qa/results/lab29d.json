@@ -1,0 +1,23 @@
+{
+ "harness": "lab30 qa v1",
+ "page": "../lab29d/lab29d-standalone.html",
+ "args": {
+  "checks": "C1",
+  "viewport": "1440x1000",
+  "no-defects": true,
+  "out": "qa/results/lab29d.json"
+ },
+ "started": "2026-11-27T20:25:16.199Z",
+ "runs": [
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C1",
+   "status": "error",
+   "why": "page exposes no window.__board / #vp after 10 s: file:///home/iorlas/Workspaces/ogy/.claude/worktrees/agent-a0709325fe3b6eeff/docs/design/board/labs/lab29d/lab29d-standalone.html",
+   "ms": 12384
+  }
+ ],
+ "exit": 2,
+ "finished": "2026-11-27T20:25:28.587Z"
+}
