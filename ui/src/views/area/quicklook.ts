@@ -24,6 +24,8 @@ export interface QuickLookDeps {
   readonly stage: () => { width: number; height: number };
   readonly rectOf: (address: string) => { x: number; y: number; w: number; h: number } | undefined;
   readonly clear: () => void;
+  /** `?defect=panel-fixed-detail` makes the panel show Detail whatever the canvas shows (the harness proves C13 bites). */
+  readonly fixedDetail?: boolean;
 }
 
 export interface QuickLook {
@@ -48,7 +50,8 @@ export function createQuickLook(deps: QuickLookDeps): QuickLook {
   let pin: string | null = null;
   const history: Camera[] = [];
 
-  const bandOf = (): QlBand => ORDER[Math.max(1, Math.min(5, ORDER.indexOf(deps.band()) + 1 + offset))] as QlBand;
+  const bandOf = (): QlBand => (deps.fixedDetail ? "detail" : bandBelow());
+  const bandBelow = (): QlBand => ORDER[Math.max(1, Math.min(5, ORDER.indexOf(deps.band()) + 1 + offset))] as QlBand;
   const picture = (address: string, band: BandName): TemplateResult | typeof nothing => {
     const table = deps.tables[band];
     const geom = table.cards[address];
@@ -135,19 +138,24 @@ export function createQuickLook(deps: QuickLookDeps): QuickLook {
       draw();
     }
   });
-  addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      pin = null;
-      node = null;
-      draw();
-    } else if (e.key === "Enter" && node) {
-      e.preventDefault();
-      zoom();
-    } else if (e.key === "Backspace" && history.length > 0) {
-      e.preventDefault();
-      deps.camera.set(history.pop() as Camera);
-    }
-  });
+  // on the way down, before the focus handler selects: the Enter that opens the panel does not also zoom
+  addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape") {
+        pin = null;
+        node = null;
+        draw();
+      } else if (e.key === "Enter" && node) {
+        e.preventDefault();
+        zoom();
+      } else if (e.key === "Backspace" && history.length > 0) {
+        e.preventDefault();
+        deps.camera.set(history.pop() as Camera);
+      }
+    },
+    true,
+  );
   return {
     show(address) {
       if (address !== node) offset = 0;

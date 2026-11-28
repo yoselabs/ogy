@@ -261,7 +261,7 @@ describe("the whole area, assembled once", async () => {
     if (!detail) throw new Error("no detail");
     expect(truePartOf(detail, BORROW, `${BORROW}/step/ask/choice/borrow`)).toBe("step/ask/choice/borrow");
     expect(truePartOf(detail, BORROW, BORROW)).toBe("card");
-    expect(["E", "W", "S"]).toContain(borderSide(detail, "step/ask"));
+    expect(["E", "W", "S"]).toContain(borderSide([detail, board.tables.flow.cards[BORROW] ?? detail], "step/ask"));
   });
 
   it("paints every band to a template and answers the hooks of the harness", () => {

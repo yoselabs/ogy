@@ -114,7 +114,7 @@ def test_board_assets_resolve_locally_and_keep_colours_in_the_stylesheet(tmp_pat
     assert colour_problems(STATIC, "board.css", vendored=VENDORED) == []
     authored = tmp_path / "static"
     shutil.copytree(STATIC, authored, ignore=shutil.ignore_patterns("vendor", "vendor-*.js"))
-    assert budget_problems(authored, 100 * 1024) == []
+    assert budget_problems(authored, 130 * 1024) == []  # was 100: the area board adds 12 KB
 
 
 def test_board_modules_stay_within_the_source_file_cap():

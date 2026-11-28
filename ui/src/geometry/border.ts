@@ -17,35 +17,54 @@ const hits = (a: { x0: number; y0: number; x1: number; y1: number }, p: PartGeom
 export const truePartOf = (detail: CardGeom, cardAddress: string, address: string): string =>
   address === cardAddress ? "card" : resolvePart(detail, address.slice(cardAddress.length + 1));
 
-/** The border side of a part (a slot or a row) of a card, read from the Detail table. */
-export function borderSide(detail: CardGeom, part: string): Side {
-  const slot = detail.parts[slotOf(part)];
-  const own = detail.parts[part];
-  if (!slot || !own) return "E";
+type Area = { x0: number; y0: number; x1: number; y1: number };
+
+/** The corridor from a part to one side of the card, in one band's geometry; null for the header's side. */
+function corridor(geom: CardGeom, part: string, side: Side): Area | null {
+  const slot = geom.parts[slotOf(part)];
+  const own = geom.parts[part] ?? slot;
+  if (!slot || !own) return null;
   const cx = slot.x + slot.w / 2;
   const cy = own.kind === "row" ? own.y + own.h / 2 : slot.y + slot.h / 2;
-  const others = Object.entries(detail.parts).filter(([id, p]) => p.kind === "slot" && id !== slotOf(part));
-  const free = (area: { x0: number; y0: number; x1: number; y1: number }): boolean =>
-    !others.some(([, p]) => hits(area, p));
-  const sides: { side: Side; dist: number; area: { x0: number; y0: number; x1: number; y1: number } | null }[] = [
-    {
-      side: "E",
-      dist: detail.w - (slot.x + slot.w),
-      area: { x0: slot.x + slot.w, x1: detail.w, y0: cy - CORRIDOR, y1: cy + CORRIDOR },
-    },
-    { side: "W", dist: slot.x, area: { x0: 0, x1: slot.x, y0: cy - CORRIDOR, y1: cy + CORRIDOR } },
-    {
-      side: "S",
-      dist: detail.h - (slot.y + slot.h),
-      area: { x0: cx - CORRIDOR, x1: cx + CORRIDOR, y0: slot.y + slot.h, y1: detail.h },
-    },
-    // north is the header's: it is taken only when nothing else is free
-    { side: "N", dist: slot.y + 1e6, area: null },
-  ];
+  if (side === "E") return { x0: slot.x + slot.w, x1: geom.w, y0: cy - CORRIDOR, y1: cy + CORRIDOR };
+  if (side === "W") return { x0: 0, x1: slot.x, y0: cy - CORRIDOR, y1: cy + CORRIDOR };
+  if (side === "S") return { x0: cx - CORRIDOR, x1: cx + CORRIDOR, y0: slot.y + slot.h, y1: geom.h };
+  return null;
+}
+
+const isFree = (geom: CardGeom, part: string, side: Side): boolean => {
+  const area = corridor(geom, part, side);
+  if (!area) return false;
+  return !Object.entries(geom.parts).some(([id, p]) => p.kind === "slot" && id !== slotOf(part) && hits(area, p));
+};
+
+/**
+ * The border side of a part (a slot or a row): the nearest side, by the Detail table, whose corridor is free in every band
+ * that draws the card's slots (the slots stand at other heights in other bands, and the straight inner piece must stay
+ * clear in each). `bands` has the Detail table first; where no side is free in all of them, the Detail table decides.
+ */
+export function borderSide(bands: readonly CardGeom[], part: string): Side {
+  const detail = bands[0];
+  const slot = detail?.parts[slotOf(part)];
+  const own = detail?.parts[part];
+  if (!detail || !slot || !own) return "E";
+  const dist: Record<Side, number> = {
+    E: detail.w - (slot.x + slot.w),
+    W: slot.x,
+    S: detail.h - (slot.y + slot.h),
+    N: slot.y + 1e6,
+  };
   // a row has a port on its west or east side only (CONTRACT section 1)
-  const allowed = sides.filter((s) => own.kind !== "row" || s.side === "E" || s.side === "W");
-  const found = allowed.sort((a, b) => a.dist - b.dist).find((s) => s.area !== null && free(s.area));
-  return found?.side ?? allowed.sort((a, b) => a.dist - b.dist)[0]?.side ?? "E";
+  const allowed = (["E", "W", "S", "N"] as const)
+    .filter((side) => own.kind !== "row" || side === "E" || side === "W")
+    .sort((a, b) => dist[a] - dist[b]);
+  const drawn = bands.filter((geom) => geom.parts[slotOf(part)]);
+  return (
+    allowed.find((side) => drawn.every((geom) => isFree(geom, part, side))) ??
+    allowed.find((side) => isFree(detail, part, side)) ??
+    allowed[0] ??
+    "E"
+  );
 }
 
 export interface BorderEnd {

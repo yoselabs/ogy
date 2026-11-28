@@ -70,6 +70,7 @@ export async function mountBoard(host: HTMLElement, area: string, deps: AreaDeps
     stage: size,
     rectOf: (address) => board.tables[state.band].nodes.find((n) => n.id === address)?.rect,
     clear: () => focus.clear(),
+    fixedDetail: new URLSearchParams(location.search).get("defect") === "panel-fixed-detail",
   });
   focus.onChange((selection) => quick.show(selection));
   const layers = createLayers(

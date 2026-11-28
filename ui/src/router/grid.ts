@@ -311,6 +311,23 @@ function facingStraight(a: RouterPort, b: RouterPort, boxes: readonly RouterBox[
   );
 }
 
+/** Grid lines within half a unit of each other are one line: pull every run onto the axis it follows, the ends stay. */
+function orthogonal(points: readonly Pt[]): Pt[] {
+  const out = points.map((p): [number, number] => [p[0], p[1]]);
+  for (let k = 1; k < out.length - 1; k++) {
+    const [a, b] = [out[k - 1] as [number, number], out[k] as [number, number]];
+    if (Math.abs(b[0] - a[0]) < 1) b[0] = a[0];
+    else if (Math.abs(b[1] - a[1]) < 1) b[1] = a[1];
+  }
+  const last = out.length - 1;
+  const [before, end] = [out[last - 1] as [number, number], out[last] as [number, number]];
+  if (last > 1) {
+    if (Math.abs(before[0] - end[0]) < 1) before[0] = end[0];
+    else if (Math.abs(before[1] - end[1]) < 1) before[1] = end[1];
+  }
+  return out;
+}
+
 /** Last resort: an orthogonal path through the middle, ignoring boxes (the route is flagged by the caller). */
 function fallback(a: RouterPort, b: RouterPort, stub: number): Pt[] {
   const p0: Pt = [a.x, a.y];
@@ -365,7 +382,7 @@ export function createGridRouter(stats?: GridStats): Router {
           if (path && path.length > 0) {
             path[0] = s;
             path[path.length - 1] = t;
-            pts = simplify([[a.x, a.y], ...path, [b.x, b.y]]);
+            pts = simplify(orthogonal([[a.x, a.y], ...path, [b.x, b.y]]));
           }
         }
         if (!pts) {

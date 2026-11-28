@@ -39,7 +39,7 @@ export interface Layout {
 const COL_GAP = 520;
 const ROW_GAP = 360;
 const AREA_PAD = 140;
-const AREA_HEAD = 360;
+const AREA_HEAD = 520;
 const AREA_GAP = 700;
 
 /** Product columns from the why to the data, left to right: the kinds of one column stand together. */

@@ -154,7 +154,10 @@ function specOf(
     if (!workflows.has(node) || !detail || !here || !rect) return plain(node);
     const truePart = truePartOf(detail, node, address);
     if (truePart === "card") return plain(node);
-    const side = borderSide(detail, truePart);
+    const side = borderSide(
+      [detail, tables.flow.cards[node], tables.map.cards[node]].filter((g): g is NonNullable<typeof g> => !!g),
+      truePart,
+    );
     const found = borderEnd(here, detail, truePart, side);
     const at = (p: readonly [number, number]): Pt => [rect.x + p[0], rect.y + p[1]];
     return {

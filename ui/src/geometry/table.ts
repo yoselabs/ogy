@@ -88,7 +88,13 @@ function needOf(plans: Plan, frame: Frame): number {
   return even(plans.head.bodyTop + PAD * plans.band.u + Math.max(0, ...heights) + frame.lane + PAD * plans.band.u);
 }
 
-function place(scene: WorkflowScene, p: Plan, frame: Frame, height: number): CardGeom {
+function place(
+  scene: WorkflowScene,
+  p: Plan,
+  frame: Frame,
+  height: number,
+  centres?: ReadonlyMap<string, number>,
+): CardGeom {
   const { band } = p;
   const pad = PAD * band.u;
   const parts: Record<string, PartGeom> = {
@@ -112,11 +118,19 @@ function place(scene: WorkflowScene, p: Plan, frame: Frame, height: number): Car
   };
   frame.colSlots.forEach((slots, c) => {
     if (p.laid.size === 0) return;
-    const ordered = c > 0 ? [...slots].sort((a, b) => barycentre(a) - barycentre(b)) : slots;
+    // a band after Detail keeps every slot's centre where Detail put it, so the straight corridor of a border port is the same
+    // in every band (CONTRACT section 4); the slot only grows or shrinks around its centre
+    const fixed = (id: string): number => centres?.get(id) ?? 0;
+    const ordered = centres
+      ? [...slots].sort((a, b) => fixed(a.id) - fixed(b.id))
+      : c > 0
+        ? [...slots].sort((a, b) => barycentre(a) - barycentre(b))
+        : slots;
     const total = ordered.reduce((sum, slot, i) => sum + (p.laid.get(slot.id)?.h ?? 0) + (i ? STACK : 0), 0);
-    let y = even(top + (bottom - top - total) / 2);
+    let y = centres ? top : even(top + (bottom - top - total) / 2);
     for (const slot of ordered) {
       const item = p.laid.get(slot.id) as Piece;
+      if (centres) y = Math.max(y, Math.min(bottom - item.h, even(fixed(slot.id) - item.h / 2)));
       const shifted = emptyPiece();
       translate(item, frame.colX[c] ?? 0, y, shifted);
       Object.assign(parts, shifted.parts);
@@ -144,8 +158,15 @@ export function buildBandTables(scene: WorkflowScene, measure: Measurer, counter
   const plans = BANDS.map((band) => plan(scene, band, frame.width, measure, counters));
   const height = Math.max(...plans.map((p) => needOf(p, frame)));
   const rect = { ...CARD_ORIGIN, w: frame.width, h: height };
+  const detail = plans.find((p) => p.band.name === "detail") as Plan;
+  const fullest = place(scene, detail, frame, height);
+  const centres = new Map(
+    Object.entries(fullest.parts)
+      .filter(([, part]) => part.kind === "slot")
+      .map(([id, part]) => [id, part.y + part.h / 2] as const),
+  );
   const entries = plans.map((p) => {
-    const card = place(scene, p, frame, height);
+    const card = p === detail ? fullest : place(scene, p, frame, height, centres);
     const table: GeomTable = {
       band: p.band.name,
       u: p.band.u,
