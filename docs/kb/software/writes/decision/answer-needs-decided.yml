@@ -1,0 +1,15 @@
+title: An agent answer comes with its decided line
+question: Does `ogy answer` refuse an agent answer whose chosen option has no `decided` and no `--decided`?
+context: Today the gap is `unstated` work, found later by someone without the context. The board, where the owner answers, cannot write the line.
+because:
+- constitution/principle/deterministic-first
+- product/inspection/decision/decision-statement
+options:
+  refuse:
+    label: CLI and MCP answers are refused (exit 3) with the instruction to pass `--decided`; board answers stay `unstated` work.
+  work:
+    label: 'As now: every missing line is `unstated` work.'
+proposal:
+  chose: refuse
+  why: The agent recording the answer holds the context; work found later does not.
+  heard: Deterministic assistance so the agent does not forget a step
