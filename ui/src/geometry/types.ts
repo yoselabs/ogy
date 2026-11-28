@@ -4,13 +4,15 @@ import type { Rect, Side } from "../model/types";
 // The geometry table: DATA, built once per (layout, band). Paint and router both read it and neither measures.
 // Card-local coordinates have their origin at the card's top-left; every length is a world unit.
 
-type PartKind = "card" | "head" | "slot" | "row";
-export type TextRole = "title" | "says" | "row" | "chip";
+type PartKind = "card" | "head" | "slot" | "row" | "chip" | "badge";
+export type TextRole = "title" | "says" | "row" | "chip" | "badge";
 
 export interface PartGeom extends Rect {
   readonly kind: PartKind;
   /** The slot or card whose box carries this part's ports (a row's ports sit on its slot's border). */
   readonly box: string;
+  /** A colour word for paint (a class `t-<tone>`): the end's result, the row's kind, the chip's entity kind. */
+  readonly tone?: string;
 }
 
 export interface TextBlock {
@@ -34,6 +36,8 @@ export interface PortAnchor {
 export interface CardGeom {
   readonly w: number;
   readonly h: number;
+  /** Where the body starts: the routes, the slots and the lanes all live below this line. */
+  readonly bodyTop: number;
   readonly parts: Readonly<Record<string, PartGeom>>;
   /** Slot 0 anchor of each side of each part. Rows have W and E only. */
   readonly ports: Readonly<Record<string, Readonly<Partial<Record<Side, PortAnchor>>>>>;

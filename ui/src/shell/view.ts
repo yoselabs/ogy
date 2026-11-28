@@ -21,12 +21,12 @@ const areaCard = (area: AreaOverview): TemplateResult => html`
     <ul>${repeat(area.kinds, (row) => row.kind, kindRow)}</ul>
   </section>`;
 
-const totals = (table: Overview["totals"]): TemplateResult =>
+const totals = (table: Overview["totals"], note: string | null): TemplateResult =>
   table
     ? html`<dl class="totals">${Object.entries(table).map(([name, value]) => html`<div data-total-name=${name} data-total-value=${value}><dt>${name}</dt><dd>${value}</dd></div>`)}</dl>`
-    : html`<p class="pending" data-standing="pending">standing facts pending</p>`;
+    : html`<p class="pending" data-standing=${note ? "unavailable" : "pending"}>${note ?? "standing facts pending"}</p>`;
 
-export function shell(summary: Overview | null, error: string | null): TemplateResult {
+export function shell(summary: Overview | null, error: string | null, note: string | null = null): TemplateResult {
   if (!summary) {
     return html`<main class="shell"><p class="loading" data-state=${error ? "error" : "loading"}>${error ?? "loading"}</p></main>`;
   }
@@ -35,7 +35,7 @@ export function shell(summary: Overview | null, error: string | null): TemplateR
       <h1>ogy board <span class="app-tag">app</span></h1>
       ${error ? html`<p class="error" role="alert">${error}</p>` : nothing}
       <p class="counts">${summary.nodes} nodes, ${summary.edges} links, ${summary.dangling} unresolved</p>
-      ${totals(summary.totals)}
+      ${totals(summary.totals, note)}
       ${summary.undeclared.length > 0 ? html`<p class="undeclared" data-undeclared=${summary.undeclared.join(" ")}>no view hint: ${summary.undeclared.join(", ")}</p>` : nothing}
       <div class="areas">${repeat(summary.areas, (area) => area.key, areaCard)}</div>
     </main>`;

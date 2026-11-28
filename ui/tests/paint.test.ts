@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { bandOf } from "../src/bands/bands";
+import { bandByName, bandOf } from "../src/bands/bands";
 import { assignEnds, routerInput } from "../src/geometry/ports";
-import { buildFlowTable, CARD_ORIGIN } from "../src/geometry/table";
+import { buildBandTables, CARD_ORIGIN } from "../src/geometry/table";
 import type { Pt, RouterInput, RouterOutput } from "../src/model/types";
 import { shapeOf } from "../src/paint/path";
 import { paintScene } from "../src/paint/scene";
@@ -53,7 +53,8 @@ function flatten(value: unknown): string {
 async function painted() {
   const scene = workflowOf(toGraph(doc), BORROW, (kind) => doc.ontology.kinds[kind]?.parts ?? []);
   if (!scene) throw new Error("no Borrow workflow");
-  const { table, band } = buildFlowTable(scene, measure, { wrap: 0 });
+  const table = buildBandTables(scene, measure, { wrap: 0 }).tables.flow;
+  const band = bandByName("flow");
   const card = table.cards[BORROW];
   if (!card) throw new Error("no card");
   const ends = assignEnds(card, BORROW, CARD_ORIGIN, scene.links);

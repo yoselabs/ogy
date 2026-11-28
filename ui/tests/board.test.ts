@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CameraControl } from "../src/camera/camera";
 import { assignEnds } from "../src/geometry/ports";
-import { buildFlowTable, CARD_ORIGIN } from "../src/geometry/table";
+import { buildBandTables, CARD_ORIGIN } from "../src/geometry/table";
 import { toGraph } from "../src/graph/toGraph";
 import type { Camera } from "../src/model/types";
 import { workflowOf } from "../src/projections/workflow";
@@ -26,7 +26,8 @@ describe("window.__board", () => {
   const scene = workflowOf(toGraph(doc), BORROW, (kind) => doc.ontology.kinds[kind]?.parts ?? []);
   if (!scene) throw new Error("no Borrow workflow");
   const counters = { wrap: 0, geom: 0, layout: 0, route: 0, label: 0, paint: 0 };
-  const { table } = buildFlowTable(scene, (text, px) => text.length * px * 0.5, counters);
+  const built = buildBandTables(scene, (text: string, px: number) => text.length * px * 0.5, counters);
+  const table = built.tables.flow;
   const card = table.cards[BORROW];
   if (!card) throw new Error("no card");
   let camera: Camera = { scale: 1, tx: 0, ty: 0 };
@@ -42,9 +43,13 @@ describe("window.__board", () => {
   };
   const state: BoardState = {
     band: "flow",
-    table,
-    ends: assignEnds(card, BORROW, CARD_ORIGIN, scene.links),
-    routes: [],
+    data: Object.fromEntries(
+      Object.entries(built.tables).map(([name, one]) => [
+        name,
+        { table: one, ends: name === "flow" ? assignEnds(card, BORROW, CARD_ORIGIN, scene.links) : [], routes: [] },
+      ]),
+    ) as unknown as BoardState["data"],
+    settled: () => Promise.resolve(),
     camera: control,
     hover: null,
     counters,
@@ -55,9 +60,21 @@ describe("window.__board", () => {
   it("reports the table the page paints from: nodes, the card geometry per band", () => {
     expect(board.nodes()).toEqual([{ id: BORROW, kind: "workflow", parent: null, rect: table.nodes[0]?.rect }]);
     expect(Object.keys(board.geom("flow"))).toEqual([BORROW]);
-    expect(board.geom("names")).toEqual({});
+    expect(Object.keys(board.geom("names"))).toEqual([BORROW]);
     expect(board.band()).toBe("flow");
     expect(board.counters.wrap).toBeGreaterThan(0);
+  });
+
+  it("reads the current band's routes, the state, and the scenes at the thresholds", async () => {
+    expect(board.routes()).toEqual({});
+    expect(board.state()).toMatchObject({ band: "flow", hat: "all", lens: null, selection: null });
+    expect(board.scene("borrow-143")).toMatchObject({ scale: 1.43 });
+    board.setCamera({ scale: 0.3, tx: 0, ty: 0 });
+    expect(board.getCamera().scale).toBe(0.3);
+    expect(board.hat()).toBe("all");
+    expect(board.lens()).toBeNull();
+    expect(board.select(null)).toBeUndefined();
+    await expect(board.settled()).resolves.toBeUndefined();
   });
 
   it("moves the camera and answers pending for a scene it does not have", () => {

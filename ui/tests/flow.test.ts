@@ -1,8 +1,9 @@
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
+import { bandByName } from "../src/bands/bands";
 import { toGraph } from "../src/graph/toGraph";
 import { assignEnds, resolvePart, routerInput } from "../src/geometry/ports";
-import { buildFlowTable, CARD_ORIGIN } from "../src/geometry/table";
+import { buildBandTables, CARD_ORIGIN } from "../src/geometry/table";
 import { workflowOf } from "../src/projections/workflow";
 import { createElkRouter } from "../src/router/elk";
 import { spread } from "../src/router/polyline";
@@ -42,12 +43,12 @@ describe("workflow projection", () => {
 });
 
 describe("flow geometry table", () => {
-  const built = buildFlowTable(scene(), measure, { wrap: 0 });
-  const card = built.table.cards[BORROW];
+  const built = buildBandTables(scene(), measure, { wrap: 0 });
+  const card = built.tables.flow.cards[BORROW];
 
   it("holds a fixed rectangle per card, with parts inside it", () => {
     expect(card).toBeDefined();
-    for (const part of Object.values(card?.parts ?? {})) {
+    for (const part of Object.values(card?.parts ?? {}) as { x: number; w: number; y: number; h: number }[]) {
       expect(part.x).toBeGreaterThanOrEqual(0);
       expect(part.x + part.w).toBeLessThanOrEqual((card?.w ?? 0) + 0.001);
       expect(part.y + part.h).toBeLessThanOrEqual((card?.h ?? 0) + 0.001);
@@ -78,8 +79,8 @@ describe("flow geometry table", () => {
 
 describe("ports and the ELK router", () => {
   const s = scene();
-  const { table, band } = buildFlowTable(s, measure, { wrap: 0 });
-  const card = table.cards[BORROW];
+  const band = bandByName("flow");
+  const card = buildBandTables(s, measure, { wrap: 0 }).tables.flow.cards[BORROW];
   if (!card) throw new Error("no card");
   const ends = assignEnds(card, BORROW, CARD_ORIGIN, s.links);
   const input = routerInput(card, CARD_ORIGIN, ends, band.u);
@@ -149,5 +150,50 @@ describe("ports and the ELK router", () => {
     );
     expect(first?.pts[1]?.[0]).toBe(10);
     expect(second?.pts.map((p) => p[0])).toEqual([0, 26, 26, 50]);
+  });
+});
+
+describe("band tables", () => {
+  const counters = { wrap: 0 };
+  const built = buildBandTables(scene(), measure, counters);
+  const sizes = Object.values(built.tables).map((table) => [table.cards[BORROW]?.w, table.cards[BORROW]?.h]);
+
+  it("keeps one outer rectangle in every band (C4) and the nodes' rect equal to it", () => {
+    expect(new Set(sizes.map((size) => size.join("x"))).size).toBe(1);
+    for (const table of Object.values(built.tables)) expect(table.nodes[0]?.rect).toEqual(built.rect);
+  });
+
+  it("lays text out at the band's own unit and wraps it once per band", () => {
+    const wrapped = counters.wrap;
+    expect(wrapped).toBeGreaterThan(0);
+    for (const [band, table] of Object.entries(built.tables)) {
+      const sizes = new Set(
+        (table.cards[BORROW]?.texts ?? []).map((text) => Math.round((text.px / table.u) * 100) / 100),
+      );
+      expect(
+        [...sizes].every((size) => size === 11 || size === 14),
+        band,
+      ).toBe(true);
+    }
+  });
+
+  it("shows more as the band goes up: names only the name, map the counts, detail the chips and the effects", () => {
+    const srcs = (band: "areas" | "names" | "map" | "flow" | "detail") =>
+      (built.tables[band].cards[BORROW]?.texts ?? []).map((text) => text.src);
+    expect(srcs("areas")).toEqual([]);
+    expect(srcs("names")).toEqual(["Borrow"]);
+    expect(srcs("map").some((src) => src.startsWith("3 steps"))).toBe(true);
+    expect(srcs("flow")).toContain("Member");
+    expect(srcs("flow")).not.toContain("Lend");
+    expect(srcs("detail")).toEqual(expect.arrayContaining(["Lend", "Late fee", "State Open", "+ Loan"]));
+  });
+
+  it("gives rows ports in Flow and Detail only through slots; Names and Areas hold bare slot blocks", () => {
+    expect(Object.keys(built.tables.names.cards[BORROW]?.parts ?? {}).some((id) => id.includes("/choice/"))).toBe(
+      false,
+    );
+    expect(Object.keys(built.tables.detail.cards[BORROW]?.parts ?? {}).some((id) => id.includes("/choice/"))).toBe(
+      true,
+    );
   });
 });

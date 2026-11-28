@@ -13,6 +13,9 @@ export interface SceneModel {
   readonly routes: readonly RoutedEdge[];
 }
 
+/** Back to front: a slot is drawn before its rows, a row before its badges and chips. */
+const LAYER: Record<PartGeom["kind"], number> = { card: 0, head: 1, slot: 2, row: 3, badge: 4, chip: 5 };
+
 const text = (node: string, block: TextBlock): TemplateResult => svg`
   <text class="txt txt-${block.role}" data-node=${node} data-part=${block.part} data-role=${block.role} data-src=${block.src}
     data-lines=${block.lines.length} data-trunc=${block.trunc ? "1" : nothing} font-size=${block.px} x=${block.x} y=${block.y}>${block.lines.map(
@@ -22,8 +25,8 @@ const text = (node: string, block: TextBlock): TemplateResult => svg`
 const partRect = (node: string, id: string, part: PartGeom, u: number): TemplateResult | typeof nothing =>
   part.kind === "card"
     ? nothing
-    : svg`<rect class="part-rect part-${part.kind}" data-node=${node} data-part=${id} x=${part.x} y=${part.y} width=${part.w}
-        height=${part.h} rx=${part.kind === "row" ? 3 * u : 4 * u} />`;
+    : svg`<rect class="part-rect part-${part.kind} t-${part.tone ?? "none"}" data-node=${node} data-part=${id} x=${part.x} y=${part.y} width=${part.w}
+        height=${part.h} rx=${part.kind === "chip" ? part.h / 2 : part.kind === "row" || part.kind === "badge" ? 3 * u : 4 * u} />`;
 
 function card(node: NodeGeom, geom: CardGeom, band: string, u: number): TemplateResult {
   return svg`
@@ -31,7 +34,9 @@ function card(node: NodeGeom, geom: CardGeom, band: string, u: number): Template
       <g class="content live" data-band=${band}>
         <rect class="outline" data-node=${node.id} data-part="card" x="0" y="0" width=${geom.w} height=${geom.h} rx=${6 * u}
           vector-effect="non-scaling-stroke" />
-        ${Object.entries(geom.parts).map(([id, part]) => partRect(node.id, id, part, u))}
+        ${Object.entries(geom.parts)
+          .sort(([, a], [, b]) => LAYER[a.kind] - LAYER[b.kind])
+          .map(([id, part]) => partRect(node.id, id, part, u))}
         ${geom.texts.map((block) => text(node.id, block))}
       </g>
     </g>`;
@@ -59,12 +64,11 @@ function edge(ends: EdgeEnds, route: RoutedEdge, u: number): TemplateResult {
 export function paintScene(model: SceneModel): TemplateResult {
   const { table, ends, routes } = model;
   return svg`
-    <rect class="bg" x="-100000" y="-100000" width="200000" height="200000" />
     ${table.nodes.map((node) => {
       const geom = table.cards[node.id];
       return geom ? card(node, geom, table.band, table.u) : nothing;
     })}
-    <g class="edges">${ends.map((item) => {
+    <g class="edges" data-band=${table.band}>${ends.map((item) => {
       const route = routes.find((candidate) => candidate.id === item.id);
       return route ? edge(item, route, table.u) : nothing;
     })}</g>`;

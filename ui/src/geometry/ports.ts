@@ -1,6 +1,7 @@
 import type { RouterBox, RouterInput, RouterPort, Side } from "../model/types";
 import type { LinkSpec } from "../projections/workflow";
-import { even, LANE_FIRST, LANE_PITCH } from "./flowTable";
+import { even } from "./blocks";
+import { LANE_FIRST, LANE_PITCH } from "./columns";
 import type { CardGeom, EdgeEnds, EndPort, PartGeom } from "./types";
 
 // Ports: which part and side each end of a link attaches to, and where along the side (slot k, pitch 24, CONTRACT section 1).
@@ -126,12 +127,11 @@ export function routerInput(
     const rect = card.parts[id] as PartGeom;
     return { id, x: origin.x + rect.x, y: origin.y + rect.y, w: rect.w, h: rect.h, ports: list };
   });
-  const headH = card.parts.head?.h ?? 0;
   return {
     boxes,
     edges: ends.map((edge) => ({ id: edge.id, from: `${edge.id}:from`, to: `${edge.id}:to`, hints: { stub } })),
     stub,
-    bounds: { x: origin.x, y: origin.y + headH, w: card.w, h: card.h - headH },
+    bounds: { x: origin.x, y: origin.y + card.bodyTop, w: card.w, h: card.h - card.bodyTop },
     lane: { first: LANE_FIRST, pitch: LANE_PITCH },
   };
 }

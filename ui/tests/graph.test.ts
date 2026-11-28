@@ -39,7 +39,11 @@ describe("graph adapter", () => {
   });
 
   it("counts kinds per area for the overview, constitution without a layer", () => {
-    const summary = overview({ version: doc.snapshot.version, inspection: doc, standing: standing() }, graph, registry);
+    const summary = overview(
+      { version: doc.snapshot.version, inspection: doc, standing: standing(), standingNote: null },
+      graph,
+      registry,
+    );
     expect(summary.areas.map((area) => area.key)).toContain("constitution");
     expect(summary.areas.every((area) => area.total === area.kinds.reduce((sum, row) => sum + row.count, 0))).toBe(
       true,

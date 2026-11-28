@@ -78,6 +78,20 @@ module.exports = {
       to: { path: "^src/(?!camera|model)" },
     },
     {
+      name: "band-layers-are-a-leaf",
+      severity: "error",
+      comment: "the layer cross-fade only knows band names and the DOM: no geometry, no router, no camera, no data",
+      from: { path: "^src/views/layers" },
+      to: { path: "^src/(?!bands|views/layers)" },
+    },
+    {
+      name: "recipes-read-only-the-scene",
+      severity: "error",
+      comment: "a band's geometry recipe (head, slots, columns, table) reads the projected scene and the band table; never the graph",
+      from: { path: "^src/geometry" },
+      to: { path: "^src/(graph|registry)" },
+    },
+    {
       name: "views-not-shell",
       severity: "error",
       from: { path: "^src/views" },

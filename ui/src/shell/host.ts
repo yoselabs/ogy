@@ -36,7 +36,7 @@ export function startHost(host: HTMLElement, store: ReturnType<typeof createStor
       mounted = null;
       if (mine !== generation) return;
       if (!plugin || !snapshot || !graph) {
-        render(shell(summary, error), host);
+        render(shell(summary, error, snapshot?.standingNote ?? null), host);
         return;
       }
       const kinds = snapshot.inspection.ontology.kinds;
@@ -46,6 +46,7 @@ export function startHost(host: HTMLElement, store: ReturnType<typeof createStor
         partsOf: (kind: string) => kinds[kind]?.parts ?? [],
         measure: canvasMeasurer(getComputedStyle(document.body).fontFamily),
         router,
+        notice: snapshot.standingNote,
       };
       try {
         const view = await plugin.mount(host, current.params, deps);

@@ -88,6 +88,28 @@ describe("live reload", () => {
     expect(calls).toEqual(["inspection", "standing"]);
   });
 
+  it("shows the structure without standing facts when the standing route fails, and says why", async () => {
+    const snapshots: Snapshot[] = [];
+    const live = createLive({
+      loadInspection: async () => doc,
+      loadStanding: async () => {
+        throw new DataError("/api/standing", "HTTP 400, ogy.yml names no land branch");
+      },
+      onSnapshot: (snapshot) => snapshots.push(snapshot),
+      onError: () => undefined,
+    });
+    await live.refresh();
+    expect(snapshots[0]?.standing).toBeNull();
+    expect(snapshots[0]?.standingNote).toBe(
+      "standing unavailable: /api/standing: HTTP 400, ogy.yml names no land branch",
+    );
+  });
+
+  it("reads the reason the server gives for a refused route", async () => {
+    const refused = standingLoader(async () => json({ error: ["ogy.yml names no land branch"] }, {}, 400));
+    await expect(refused()).rejects.toThrow("HTTP 400, ogy.yml names no land branch");
+  });
+
   it("withholds standing facts of another version than the entries", async () => {
     const { live, snapshots } = setup({ inspection: ["v1"], standing: ["v0"] });
     await live.refresh();

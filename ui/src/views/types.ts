@@ -11,6 +11,8 @@ export interface ViewDeps {
   readonly partsOf: PartsOf;
   readonly measure: Measurer;
   readonly router: Router;
+  /** A line the page shows as it is (for example `standing unavailable: <reason>`), or null. */
+  readonly notice: string | null;
 }
 
 export interface Mounted {

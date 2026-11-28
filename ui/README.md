@@ -11,14 +11,14 @@ style, no import map, no CDN; vendored libraries are bundled.
 - `src/registry`: kinds, fields (roles), icons, tones, hats and views as data; `resolve.ts` gives defaults and the "no view hint" mark.
 - `src/store`: signals. `src/projections`: pure queries (`workflow.ts`: a workflow's slots, rows and `then` links). `src/shell`: the page,
   the hash router (`#/flow/<address>`, routes declared as URLPattern pathnames in the registry) and the view host. `src/index.ts`: the entry.
-- The flow view (first rendering slice, Flow band only, bead ogy-uvd.14; contract: `docs/design/board/labs/lab30/CONTRACT.md`).
+- The flow view (second rendering slice: five bands of one workflow card, bead ogy-uvd.14; contract: `docs/design/board/labs/lab30/CONTRACT.md`).
   `model` (shared shapes), `bands` (band table, hysteresis) and `text/wrap` (balanced wrap, ported from lab30 with its tests) are leaves;
-  `geometry` builds the per-band table as data once (`flowTable.ts`: sizes, parts, text wrapped once; `ports.ts`: which part and side each
+  `geometry` builds the per-band table as data once (`table.ts`: one table per band inside one outer rectangle that is the same in every band; `head.ts` and `slots.ts` are the recipes (Areas: a mark; Names: the name; Map: sentence, starter, counts, step blocks; Flow: rows; Detail: conditions, effect badges, handler chips); `blocks.ts`: text wrapped once, chips; `ports.ts`: which part and side each
   link end attaches to, slot k at pitch 24, and the router's input); `router` is the `Router` interface (boxes with ports in, orthogonal
   polylines with hops out) with an ELK implementation that runs in a Web Worker (`elkWorker.ts`, `workerRouter.ts`); `paint` is lit-html SVG
   that only reads the table and the routes (no style attribute); `camera` is d3-zoom as one transform on `#vp`; `views/flow.ts` composes them
   and `views/boardApi.ts` exposes `window.__board`. A view is a plugin (`views/types.ts`, `views/plugins.ts`): a `VIEWS` row declares its route, `PLUGINS` mounts it by id, and the host (`shell/host.ts`) knows no view by name. dependency-cruiser enforces it: paint never imports the router, geometry never imports
-  paint, the router sees only `model`. Only the Flow band has content, so the camera is clamped to 0.75 to 1.35.
+  paint, the router sees only `model`. The camera range is the contract's 0.05 to 3.0; a band change (`bandOf`, hysteresis 1.05 up and 0.95 down) paints the new band's table as a layer that fades in over 150 ms by class (`views/layers.ts`), `settled()` resolves when the old layer is gone. Routes are computed once per linked band (Flow, Detail) at mount, never on a zoom. When `/api/standing` fails, the page keeps its structure and shows `standing unavailable: <reason>`.
 - Prove it with the independent harness: `just ui-build`, then
   `QA_TMP=/var/tmp CHROME=<chromium> node docs/design/board/qa/lab30-adapter.mjs -- --checks C1,C2,C3,C5,C8,C9,C10 --expect-hooks`
   (the adapter serves the committed build and the tool-library documents and points `labs/lab30/qa/run.mjs` at them; `?defect=reroute-on-wheel`

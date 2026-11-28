@@ -20,6 +20,19 @@ export class DataError extends Error {
   }
 }
 
+/** The status and, when the server sent `{"error": [lines]}`, its first line: the reason a page can show. */
+async function failure(response: Response): Promise<string> {
+  const code = `HTTP ${response.status}`;
+  try {
+    const body: unknown = await response.json();
+    const lines = typeof body === "object" && body !== null ? (body as { error?: unknown }).error : undefined;
+    const line = Array.isArray(lines) ? lines[0] : lines;
+    return typeof line === "string" ? `${code}, ${line}` : code;
+  } catch {
+    return code;
+  }
+}
+
 /** One conditional-GET loader per route: an unchanged ETag (304) returns the document already parsed. */
 function loader<S extends v.GenericSchema>(path: string, schema: S, fetcher: Fetcher = (p, i) => fetch(p, i)) {
   let document: v.InferOutput<S> | null = null;
@@ -28,7 +41,7 @@ function loader<S extends v.GenericSchema>(path: string, schema: S, fetcher: Fet
     const headers: Record<string, string> = etag ? { "If-None-Match": etag } : {};
     const response = await fetcher(path, { credentials: "same-origin", cache: "no-cache", headers });
     if (response.status === 304 && document) return document;
-    if (!response.ok) throw new DataError(path, `HTTP ${response.status}`, response.status);
+    if (!response.ok) throw new DataError(path, await failure(response), response.status);
     const parsed = v.safeParse(schema, await response.json());
     if (!parsed.success) throw new DataError(path, describe(parsed.issues));
     document = parsed.output;

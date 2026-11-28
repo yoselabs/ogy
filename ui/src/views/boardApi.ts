@@ -15,12 +15,19 @@ interface Counters {
   paint: number;
 }
 
+/** What one band holds: its table, the ends of its links and their routes, all built once and never touched by a zoom. */
+export interface BandData {
+  readonly table: GeomTable;
+  readonly ends: readonly EdgeEnds[];
+  readonly routes: readonly RoutedEdge[];
+}
+
 export interface BoardState {
-  readonly band: BandName;
-  table: GeomTable | null;
-  ends: readonly EdgeEnds[];
-  routes: readonly RoutedEdge[];
+  band: BandName;
+  data: Readonly<Record<BandName, BandData>> | null;
   camera: CameraControl | null;
+  /** Resolves when the cross-fade of the last band change is done. */
+  settled: () => Promise<void>;
   hover: string | null;
   readonly counters: Counters;
   fit(): Camera;
@@ -54,8 +61,9 @@ function need<T>(value: T | null, what: string): T {
 
 function routeTable(state: BoardState): Record<string, unknown> {
   const table: Record<string, unknown> = {};
-  for (const route of state.routes) {
-    const ends = state.ends.find((item) => item.id === route.id);
+  const here = state.data?.[state.band];
+  for (const route of here?.routes ?? []) {
+    const ends = here?.ends.find((item) => item.id === route.id);
     table[route.id] = {
       pieces: [{ kind: "inner", pts: route.pts, hops: route.hops.map((hop) => ({ seg: hop.seg, at: hop.at })) }],
       from: ends
@@ -72,12 +80,12 @@ function routeTable(state: BoardState): Record<string, unknown> {
 }
 
 function geomOf(state: BoardState, band?: string): Record<string, unknown> {
-  const table = state.table;
-  if (!table || (band !== undefined && band !== table.band)) return {};
+  const table = state.data?.[(band ?? state.band) as BandName]?.table;
+  if (!table) return {};
   return Object.fromEntries(
     Object.entries(table.cards).map(([id, card]) => [
       id,
-      { w: card.w, h: card.h, parts: card.parts, ports: card.ports, texts: card.texts },
+      { w: card.w, h: card.h, bodyTop: card.bodyTop, parts: card.parts, ports: card.ports, texts: card.texts },
     ]),
   );
 }
@@ -87,10 +95,12 @@ export function createBoardApi(state: BoardState, ready: Promise<void>): BoardAp
   const scenes: Record<string, () => Camera> = {
     fit: () => state.fit(),
     "borrow-100": () => ({ scale: 1, tx: 16, ty: 16 }),
+    "borrow-127": () => ({ scale: 1.27, tx: 16, ty: 16 }),
+    "borrow-143": () => ({ scale: 1.43, tx: 16, ty: 16 }),
   };
   return {
     version: 1,
-    stage: "slice-flow",
+    stage: "slice-bands",
     ready,
     counters: state.counters,
     bands: BANDS,
@@ -101,9 +111,14 @@ export function createBoardApi(state: BoardState, ready: Promise<void>): BoardAp
     setCamera: (next) => camera().set(next),
     getCamera: () => camera().get(),
     band: () => state.band,
-    settled: () => Promise.resolve(),
+    settled: () => state.settled(),
     nodes: () =>
-      (state.table?.nodes ?? []).map((node) => ({ id: node.id, kind: node.kind, parent: null, rect: node.rect })),
+      (state.data?.[state.band].table.nodes ?? []).map((node) => ({
+        id: node.id,
+        kind: node.kind,
+        parent: null,
+        rect: node.rect,
+      })),
     routes: () => routeTable(state),
     geom: (band) => geomOf(state, band),
     scene(name) {

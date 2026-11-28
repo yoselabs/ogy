@@ -5,6 +5,8 @@ export interface Snapshot {
   readonly version: string;
   readonly inspection: Inspection;
   readonly standing: Standing | null;
+  /** Why the standing facts are missing (the structure still shows): `standing unavailable: <reason>`, else null. */
+  readonly standingNote: string | null;
 }
 
 export interface Live {
@@ -33,10 +35,17 @@ export function createLive(deps: LiveDeps): Live {
     const asked = latest;
     try {
       const inspection = await deps.loadInspection();
-      const standing = await deps.loadStanding();
       const version = inspection.snapshot.version;
+      let standing: Standing | null = null;
+      let standingNote: string | null = null;
+      try {
+        const facts = await deps.loadStanding();
+        standing = facts.version === version ? facts : null;
+      } catch (failure) {
+        standingNote = `standing unavailable: ${failure instanceof Error ? failure.message : String(failure)}`;
+      }
       loaded = version;
-      deps.onSnapshot({ version, inspection, standing: standing.version === version ? standing : null });
+      deps.onSnapshot({ version, inspection, standing, standingNote });
     } catch (error) {
       deps.onError(error);
       return;
