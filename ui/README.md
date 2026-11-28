@@ -1,23 +1,31 @@
 # ui: the board front end (TypeScript, pnpm)
 
-The board front end: `ogy serve` serves it at `/`; there is no other front end. Vite builds it
-into the root of `src/ogy/web/static/` (`index.html`, `assets/`, `icon.svg`); that build is committed and ships as package data. Colours stay in
-CSS: the page bundles `assets/board/tokens.css` (the one owner of every colour) and `src/app.css` maps each tone to one of its tokens. The page keeps to `default-src 'self'` discipline (no CSP is served now): no inline script or
-style, no import map, no CDN; vendored libraries are bundled.
+The board front end: `ogy serve` serves it at `/`; there is no other front end. Vite builds it into the root of
+`src/ogy/web/static/` (`index.html`, `assets/`, `icon.svg`); that build is committed and ships as package data. The chrome is React 19,
+Tailwind v4 and shadcn-style components; the drawing engine under `src/engine/` is framework-free and mounted by one React component
+(`features/area-board/BoardCanvas.tsx`). The layers and their rules are in [ARCHITECTURE.md](ARCHITECTURE.md) and enforced by `just ui-arch`.
+Colours stay in CSS: `src/ui/theme.css` is the one owner of every colour (light and dark through `light-dark()`; the page follows the system,
+the header toggle overrides it). The page keeps to `default-src 'self'` discipline: no inline script or style, no import map, no CDN; the
+Inter font is self-hosted (Latin subset).
 
-- `src/data`: valibot schemas of `/api/inspection` (schema 2) and `/api/standing`, conditional-GET loaders, `/api/events`
-  `version` frames, `createLive` (reload inspection first, then standing). `derive.ts` checks entries against the document's own ontology.
-- `src/graph`: `toGraph`, the one place relations resolve into nodes, edges and in/out indexes. Pure, no DOM.
-- `src/registry`: kinds, fields (roles), icons, tones, hats and views as data; `resolve.ts` gives defaults and the "no view hint" mark.
-- `src/store`: signals. `src/projections`: pure queries (`workflow.ts`: a workflow's slots, rows and `then` links). `src/shell`: the page,
-  the hash router (`#/flow/<address>`, routes declared as URLPattern pathnames in the registry) and the view host. `src/index.ts`: the entry.
+- `src/contracts`: Valibot schemas of `/api/inspection` (schema 2), `/api/standing` and the `/api/events` `version` frame, one file per endpoint,
+  parsed at the API boundary only; `derive.ts` checks entries against the document's own ontology. Tested against `tests/fixtures/*.json`.
+- `src/api`: conditional-GET loaders, the SSE watcher, `loadSnapshot` (inspection first, then the standing facts of the same version) and the
+  TanStack Query `['snapshot']` query that `/api/events` frames invalidate.
+- `src/app`: the shell (header with breadcrumb and theme toggle, wouter hash routes `#/`, `#/board/<area>[/<address>]`, `#/board/*`,
+  `#/flow/<address>`, not found) and `providers/` (query client, model, the zustand bridge of the board's view, theme).
+- `src/features/<slice>`: `overview`, `area-board` (toolbar, lens panel, canvas), `quick-look`, `links` (not found). A slice never imports another.
+- `src/ui`: the design system: theme tokens, fonts, Button, Badge, Card, Tooltip, ToggleGroup and Toggle, a native-overflow ScrollArea.
+- `src/engine` holds everything below (paths in the notes that follow are relative to it): `graph` (`toGraph`, the one place relations resolve into
+  nodes, edges and in/out indexes; pure, no DOM), `registry` (kinds, fields, icons, tones, hats as data), `projections` (pure queries) and the
+  drawing engine itself. The engine writes one `BoardView` into a small store and takes `BoardCommands` back; React never sets hat, lens,
+  selection or camera.
 - The flow view (second rendering slice: five bands of one workflow card, bead ogy-uvd.14; contract: `docs/design/board/labs/lab30/CONTRACT.md`).
   `model` (shared shapes), `bands` (band table, hysteresis) and `text/wrap` (balanced wrap, ported from lab30 with its tests) are leaves;
   `geometry` builds the per-band table as data once (`table.ts`: one table per band inside one outer rectangle that is the same in every band; `head.ts` and `slots.ts` are the recipes (Areas: a mark; Names: the name; Map: sentence, starter, counts, step blocks; Flow: rows; Detail: conditions, effect badges, handler chips); `blocks.ts`: text wrapped once, chips; `ports.ts`: which part and side each
   link end attaches to, slot k at pitch 24, and the router's input); `router` is the `Router` interface (boxes with ports in, orthogonal
   polylines with hops out) with an ELK implementation that runs in a Web Worker (`elkWorker.ts`, `workerRouter.ts`); `paint` is lit-html SVG
-  that only reads the table and the routes (no style attribute); `camera` is d3-zoom as one transform on `#vp`; `views/flow.ts` composes them
-  and `views/boardApi.ts` exposes `window.__board`. A view is a plugin (`views/types.ts`, `views/plugins.ts`): a `VIEWS` row declares its route, `PLUGINS` mounts it by id, and the host (`shell/host.ts`) knows no view by name. dependency-cruiser enforces it: paint never imports the router, geometry never imports
+  that only reads the table and the routes (no style attribute); `camera` is d3-zoom as one transform on `#vp`; `views/area/board.ts` mounts them. dependency-cruiser enforces it: paint never imports the router, geometry never imports
   paint, the router sees only `model`. The camera range is the contract's 0.05 to 3.0; a band change (`bandOf`, hysteresis 1.05 up and 0.95 down) paints the new band's table as a layer that fades in over 150 ms by class (`views/layers.ts`), `settled()` resolves when the old layer is gone. Routes are computed once per linked band (Flow, Detail) at mount, never on a zoom. When `/api/standing` fails, the page keeps its structure and shows `standing unavailable: <reason>`.
 - The area board (third slice, `#/board/<area>`, `views/area/*`): every card of one area (both layers: product above software) in one world,
   five bands, arrows between cards. `projections/cards.ts` projects the cards and links (per-kind items from `registry/recipes.ts`, a status word
@@ -62,7 +70,7 @@ Commands (from the repo root; pnpm and node are pinned in `mise.toml`, no global
 the root `typos.toml`), `ui-build-check` (fails on a stale committed build). `just check` runs all of them; prek runs biome and typos on staged ui files. After changing a kind or field in the ontology, refresh the test documents with
 `OGY_UI_FIXTURES=1 just test tests/test_ui_fixtures.py`.
 
-Add by data, in `src/registry/`: a kind is a row in `kinds.ts` (icon, tone, family, rank); a field role is a row in `fields.ts`;
-a hat is an entry of `HATS` and a view an entry of `VIEWS` in `hats.ts`; a tone needs a `.tone-<name>` rule in `src/app.css`.
-Without a row a kind still renders, with the default view and a visible "no view hint" mark. Real-browser smoke check:
-`node docs/design/board/qa/app-check.mjs` (needs a runnable Chromium; `CHROMIUM=<path>` overrides the default).
+Add by data, in `src/engine/registry/`: a kind is a row in `kinds.ts` (icon, tone, family, rank); a field role is a row in `fields.ts`; a hat is an
+entry of `perspectives.ts`; a tone needs a `--color-tone-<name>` token in `src/ui/theme.css`. Without a row a kind still renders, with the default
+view and a visible "no view hint" mark. Real-browser smoke check: `node docs/design/board/qa/app-check.mjs` (needs a runnable Chromium;
+`CHROMIUM=<path>` overrides the default).
