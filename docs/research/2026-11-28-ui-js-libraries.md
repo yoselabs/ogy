@@ -54,6 +54,16 @@ P20 push, D1 to D9). Where this review reaches a different verdict on one of its
    - Every library beyond elkjs and lit-html is a new option on `software/viewing/decision/frontend-vendored-libraries`
      (answered `layout-and-render`).
    - Which browsers the board must support is unrecorded, and several platform verdicts depend on it (§5).
+8. **Lab31 (the owner's follow-up: a real TypeScript lab with npm libraries, built with pnpm) is in §11.**
+   - Tooling: pnpm 12.21.0 and node 24.22.2, both pinned in mise; TypeScript 7.0.2 (strict, ESM) and Vite 8.4.0.
+   - Rendering and state: lit-html 3.3.3 and @preact/signals-core 1.14.5.
+   - Layout and routing: elkjs 0.12.2 in a worker, for layout and routes. libavoid-js 0.5.0 is only a router for regions:
+     measured, it does not scale to the whole board.
+   - Interaction: d3-zoom 3.0.1, Popover + @floating-ui/dom 1.8.0, tinykeys 4.0.1.
+   - Data: valibot 1.5.0, with types generated from `inspection.ontology`.
+   - Checks: vitest 5.1.2 with browser mode, @playwright/test 1.65.1, and biome from mise.
+   - §11.4 gives measured layout and routing timings on lab30's synthetic set.
+   - In a lab, constraints C1, C3 and C5 fall away. C2 (the CSP) and C7 (light DOM) stay, so the code can come back to production.
 
 ## 1. Method and evidence
 
@@ -179,7 +189,7 @@ Columns:
 | **elkjs 0.12.2** | 2026-11-25, EPL-2.0 OR GPL-3.0+ (used under EPL) | `elk.bundled.js` 1,649,276 (gzip about 480 KB); `elk-api.js` 9,782 plus `elk-worker.min.js` 1,634,903 | Classic script (sets `ELK`) | Bump from 0.12.1. One loader for both views (`elk-layout.js:4-18` and `lifecycle/diagram.js:1,44`), one options builder (about −25 lines). | Production layout stays ELK, as decided | Re-run the flow and lifecycle checks; changelog not read | **ADOPT** (bump plus one loader) |
 | elkjs **worker** build (`elk-api.js` + `elk-worker.min.js` via `new ELK({workerUrl})`) | same | as above | `elk-api.js` is CommonJS/UMD; it loads as a classic script; the worker URL is same-origin (`worker-src` → `'self'`) | Layout off the main thread: the 5000-entry synthetic set and lab30's minutes-long routes no longer freeze input | Same results, async already (`await new ELK().layout`) | Two files instead of one; terminate on unmount | **SPIKE** (half a day, measure first-paint on the synthetic set) |
 | elkjs for lab30 (layered, ORTHOGONAL, FIXED ports, INCLUDE_CHILDREN) | | | | lab30's `layout.js`, `route.js`, `channels.js`, most of `joined.js` | | | **SPIKE** (reuse doc bead 7, unchanged) |
-| libavoid-js | **0.5.0, 2026-11-26**, LGPL-2.1+ | `index.js` 60,329 + **separate `libavoid.wasm` 476,036**, loaded by `new URL("libavoid.wasm", import.meta.url)` and `instantiateStreaming` | Yes (relative wasm) | lab30 A* and nudging (`route.js`, `channels.js`) | Has incremental `moveShape` | **New facts against the reuse doc:** the WASM is no longer inlined base64 (0.5.0, two days old, has a migration guide from 0.4.x). Production would need `'wasm-unsafe-eval'` (C2). LGPL in one standalone HTML file: replacing the library means replacing the inlined bytes, so keep it a separate, replaceable file in `vendor/`. | **SPIKE** (reuse doc bead 7); pin 0.4.5 or 0.5.0 deliberately |
+| libavoid-js | **0.5.0, 2026-11-26**, LGPL-2.1+ | `index.js` 60,329 + **separate `libavoid.wasm` 476,036**, loaded by `new URL("libavoid.wasm", import.meta.url)` and `instantiateStreaming` | Yes (relative wasm) | lab30 A* and nudging (`route.js`, `channels.js`) | Has incremental `moveShape` | **New facts against the reuse doc:** the WASM is no longer inlined base64 (0.5.0, two days old, has a migration guide from 0.4.x). Production would need `'wasm-unsafe-eval'` (C2). LGPL in one standalone HTML file: replacing the library means replacing the inlined bytes, so keep it a separate, replaceable file in `vendor/`. | **SPIKE, for regions only.** Measured in §11.4: 300 boxes and 900 connectors take 32 s, so it cannot route the whole board; ELK does layout and routes in 8.5 s. Pin 0.4.5 or 0.5.0 deliberately. |
 | @dagrejs/dagre | 3.1.4, 2026-11-24, MIT (revived; the old `dagre` 0.8.5 is from 2019) | 48980 / 17080, no imports | Yes | Nothing: no ports, no orthogonal routing | | | **REJECT** |
 | d3-dag | 2.0.0, 2026-11-23, MIT | | Bare deps (`javascript-lp-solver`, `quadprog`) | | Sugiyama without ports | | **REJECT** |
 | WebCola | 3.4.0, **2019**, MIT | | | VPSC for `spread1d` (reuse doc L1) | | Unmaintained | **REJECT** (confirms the reuse doc) |
@@ -665,7 +675,7 @@ Versions are the npm `latest` on 2026-11-28 unless noted. Licences are from the 
 | View state | `@preact/signals-core@1.14.5` | MIT | The architecture review's events (`selection`, `hover`, `band`, `hat`, `lens`, `camera`, `snapshot`) become signals. A hat or lens becomes a `computed` over the graph. One `effect` per view calls `render()`. 2.1 KB gzip, no imports. It replaces monkey-patching (`hats.js:93-94`, `quicklook.js:64-67`) with subscriptions, which is the review's rule 5. |
 | State machines | none at first; `xstate@5.33.4` (MIT) only if a machine outgrows a typed reducer | MIT | Band hysteresis (`bands.js`) is a two-threshold function. The spotlight's idle/typing/request rule is three states. Write each as a typed `switch` over a discriminated union and test it as a table. Bring in XState when a machine needs parallel or history states (a hat switch during a band cross-fade during a quick-look pin is the likely first). |
 | Graph layout (pages and per workflow) | `elkjs@0.12.2` (2026-11-25), run in a module worker | EPL-2.0 (chosen from "EPL-2.0 OR GPL-3.0-or-later") | Production's layout; ports with `FIXED_SIDE`, ORTHOGONAL edges, labels. In a worker through `elk-api.js` with `workerUrl`, or by importing `elk.bundled.js` inside our own worker (simpler under Vite). Spike timings in §11.4. |
-| Orthogonal routing for the canvas (router plugin) | `libavoid-js@0.5.0` (2026-11-26) | LGPL-2.1-or-later | Router plugin behind the review's `Router` interface, beside an ELK router. It routes around fixed boxes, which the canvas needs because positions must not move between bands (strategy D2, D4, D5). Incremental `moveShape` covers the hat switch. It is two days old: pin it exactly and keep `0.4.5` as the fallback. It loads `libavoid.wasm` from a separate URL, which satisfies LGPL replaceability. Production would need `'wasm-unsafe-eval'` (C2). Timing in §11.4. |
+| Orthogonal routing | ELK's own ORTHOGONAL routing (hierarchical, ports) for the whole canvas; `libavoid-js@0.5.0` (2026-11-26) as an optional router plugin for **bounded regions only** | EPL-2.0; LGPL-2.1-or-later | Measured in §11.4: ELK lays out and routes the whole synthetic board in 8.5 s. libavoid grows faster than quadratically (300 boxes and 900 connectors: 32 s), and its incremental re-route costs about as much as a full one. So libavoid stays behind the review's `Router` interface for one workflow frame or one Joined lane (≤ 50 boxes). It is two days old: pin it exactly, keep `0.4.5` as the fallback, and load `libavoid.wasm` as a separate asset (LGPL replaceability). Production would need `'wasm-unsafe-eval'` (C2). |
 | Zoom and pan | `d3-zoom@3.0.1` + `d3-selection@3.0.1` (+ `@types/d3-zoom@3.0.9`) | ISC (types MIT) | Wheel, drag, pinch and touch, with `wheelDelta(e => -e.deltaY / 500)` to keep the contract's `exp(-deltaY/500)`. `scaleExtent` handles the clamps. The transform maps onto `ViewState.camera`. The bundler resolves its five d3 dependencies, which C1 blocked in production. |
 | Text measurement | the platform: `OffscreenCanvas` + `measureText` inside the geometry worker | — | Geometry (layer 6) runs in Node tests through an injected `Measurer`. In the browser it runs where layout runs, so the main thread never measures. Port lab30's `wrap/wrap.js` (balanced DP) to TypeScript with its `node:test` table moved to vitest. No library: pretext predicts greedy CSS wrap (rejected, §4.7). |
 | Popovers and quick look | the Popover API (`popover="manual"`) + `@floating-ui/dom@1.8.0` | MIT | The quick look goes in the top layer, placed beside an SVG card through a virtual reference built from the card's `getBoundingClientRect()`, with `flip` and `shift`. That replaces `qlPlace` (`quicklook.js:33-38`). CSS anchor positioning is not Baseline, and SVG anchors are unverified (§4.8). |
@@ -744,9 +754,45 @@ Setup:
   was installed.
 - Boxes have fixed sizes: step 180×80, end 120×40, card 240×140.
 - Each edge end maps to its nearest step, end or top card. Self links and duplicates are dropped.
-- Scripts: `route.mjs` and `route2.mjs` in the scratchpad. They are throwaway probes, not lab code.
+- Scripts: `route.mjs`, `route2.mjs`, `scale.mjs` and `scale-local.mjs` in the scratchpad. They are throwaway probes, not lab
+  code.
+- Machine: aarch64, 14 cores. Two probes sometimes ran at the same time; each run is single-threaded.
 
-SPIKE_RESULTS
+| Run | Input | Wall time |
+|---|---|---|
+| ELK per workflow (what a page view does) | 40 separate graphs: steps and ends, a port per edge end, `FIXED_SIDE`, ORTHOGONAL | **835 to 947 ms for all 40**, worst single workflow **113 to 154 ms** (two runs) |
+| ELK over the top cards | 288 cards (workflows as boxes sized from the run above), 826 links rolled up to cards, ports, ORTHOGONAL | **1.09 to 1.30 s**; result 20074 × 27149 world units |
+| ELK over everything, hierarchical | area frames > workflow frames > steps and ends, plus the other cards: 552 leaves, 1666 links, `INCLUDE_CHILDREN`, ports, ORTHOGONAL | **8.5 s**; result 14238 × 34435 |
+| libavoid, scaling, random far pairs | N boxes on a grid, 3N connectors between random boxes, shared non-exclusive pins, nudging on | N=50: **7.1 s**; N=100: **43.6 s**; N=200 stopped after more than 3 min. Moving one box and re-routing costs about the same (6.3 s, 36.1 s). |
+| libavoid, scaling, near pairs (neighbours on the grid) | the same with each connector to an adjacent box | N=100, M=300: **5.0 s**; N=300, M=900: **32.4 s**; moving one box: 5.0 s and 22.5 s |
+| libavoid over the whole synthetic placement | 552 boxes at the hierarchical ELK positions, 1549 connectors (many are `serves` links from the `platform` area to all five product areas) | LIBAVOID_FULL |
+
+What the numbers say:
+1. **elkjs is fast enough for lab31**, provided it runs in a worker.
+   - A page's workflow lays out in under 160 ms.
+   - The whole synthetic board lays out hierarchically, ports included, in 8.5 s, once per (layout, band) and cached by
+     snapshot version.
+   - Strategy D5 routes per band. Five bands would cost about 40 s cold if each needed its own run. Card-to-card routes are
+     the same in every band (D2), so in practice one hierarchical run serves the outer routes and only the inner pieces vary.
+   - lab29D's grid router took 281 s on this set (lab30 data README), and lab30's A* "needs minutes". ELK does all of
+     layout and routing in 8.5 s.
+2. **libavoid-js does not scale to the whole board.**
+   - Its cost grows faster than quadratically: random pairs went from 7 s to 44 s when the size doubled, and 300 boxes with
+     900 near connectors took 32 s.
+   - Its incremental `moveShape` does not help: re-routing after moving one box costs about as much as the full route.
+     That removes the main argument for it on a hat switch.
+   - Use it only as a router plugin for a **bounded region**: one workflow frame, or the "Joined" lane under one workflow,
+     where N ≤ 50 boxes routes in seconds; never for the whole board. It needs `setExclusive(false)` on shared directional
+     pins (pins with a direction are exclusive by default, one connector each; the first run hit hundreds of "has no pins
+     with class id" warnings until that was set).
+3. **Recommendation for lab31's `layout/`.**
+   - `elkLayered` does layout and routes for pages and for the canvas, hierarchical with ports, in the worker.
+   - `routers/avoid` is an optional plugin behind the same `Router` interface, for region re-routes (tested against C8 and
+     C9 there).
+   - Lab30's hand router is retired once C1 to C15 pass on the ELK routes. The reuse doc's bead 7 (router spike) becomes:
+     "ELK hierarchical on the canvas, libavoid for regions".
+4. **Not measured.** The quality of the routes: crossings, C8 hop room and C9 no pass-through. Neither probe drew anything.
+   Lab31's first check run must measure them, with ELK's routes painted and checked by C1 to C15.
 
 ### 11.5 Alternatives considered
 
@@ -757,7 +803,7 @@ SPIKE_RESULTS
 | Rendering | lit-html 3.3.3 | Preact 11.2.0 + `@preact/signals` (a VDOM, JSX via the bundler; viable, but production decided lit-html, so code would not port back); Solid 2.0.4 (a major only days old; needs its JSX compiler); Svelte 5 (a compiler, its own file format); hand SVG strings (what lab30 does; C2 and the monkey patches) |
 | State | @preact/signals-core 1.14.5 | nanostores 1.5.5 (similar, less general); `signal-polyfill` 0.2.3 (TC39 proposal, still early); XState 5.33.4 (later, per machine); Redux-style reducer only (no derived values) |
 | Layout | elkjs 0.12.2 | @dagrejs/dagre 3.1.4 (no ports, no orthogonal routing); d3-dag 2.0.0 (no ports); Graphviz WASM (ortho ignores ports) |
-| Routing | libavoid-js 0.5.0 (canvas), ELK ORTHOGONAL (pages) | lab30's hand A* (`route.js`, 281 s at this scale in 29D); JointJS `@joint/router-avoid` (wraps the same libavoid, adds JointJS); `@mr_mint/elkjs-libavoid` (ELK JSON plus libavoid; unread, worth a look) |
+| Routing | ELK ORTHOGONAL everywhere; libavoid-js 0.5.0 for bounded regions only (§11.4) | libavoid for the whole board (measured: does not scale); lab30's hand A* (`route.js`; 29D's grid router took 281 s at this scale); JointJS `@joint/router-avoid` (wraps the same libavoid, adds JointJS); `@mr_mint/elkjs-libavoid` (ELK JSON plus libavoid; unread, worth a look) |
 | Zoom | d3-zoom 3.0.1 | lab30's `camera.js` (mouse only); @panzoom/panzoom 4.6.2 (CSS transforms, not an SVG `transform`); @use-gesture (stale since 2024); @xyflow/system 1.0.1 (pulls d3 anyway and React-Flow-shaped types) |
 | Text | OffscreenCanvas + ported `wrap.ts` | @chenglou/pretext 1.0.0 (greedy, not balanced); tex-linebreak 0.9.0 (a different objective) |
 | Positioning | Popover + @floating-ui/dom 1.8.0 | CSS anchor positioning (not Baseline; SVG anchors unverified); hand `qlPlace` |
@@ -815,6 +861,12 @@ SPIKE_RESULTS
 - Whether esbuild installs through mise: `mise registry` lists no esbuild; other backends were not tried.
 - The `:has()` dimming cost and the elkjs worker gain: not measured.
 - TC39 Signals stage: from memory.
+- Lab31:
+  - pnpm 12's `packageManager` handling (`manage-package-manager-versions`, `package-manager-strict`) and Node 24's default
+    type stripping are from memory.
+  - The quality of the spike's routes (crossings, C8, C9) was not measured; only timings were.
+  - The libavoid timings use a grid placement, not the board's real one, except the full run.
+  - Biome's support for a custom "no kind literal" rule is unverified.
 - Node's minimum version for `node:test`: from memory.
 
 ## Sources
