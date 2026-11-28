@@ -5,6 +5,7 @@ options:
   own-card:
     label: 'Yes: the principle kind gains own_card'
     decided: A principle is agreed only by its own card, never by `yes all`; the `principle` kind gains `own_card`.
+    decided_of: 72c53675a336
   as-today:
     label: 'No: yes all agrees principles too'
 proposal:

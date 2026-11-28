@@ -7,6 +7,7 @@ options:
   computed:
     label: The deciding decision is computed from `sets`; `because` names a decision only when no answered option sets the entry, and check reports one that does
     decided: The deciding decision is computed from `sets`; `because` names one only when no answered option sets the entry.
+    decided_of: 3435e4ec071c
   both:
     label: Both stay; readers take the union
 proposal:

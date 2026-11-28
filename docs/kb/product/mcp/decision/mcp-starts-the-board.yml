@@ -10,6 +10,7 @@ options:
         realizes:
         - product/capture/goal/one-checked-door
     decided: One process serves tools, board and API, started over stdio or from a terminal; a second start on the same worktree joins it.
+    decided_of: d78c7088b3d8
   flag:
     label: ogy mcp --board adds the board and the API; without the flag, tools only
     sets:

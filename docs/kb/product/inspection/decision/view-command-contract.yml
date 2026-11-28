@@ -5,6 +5,7 @@ options:
   serve-default:
     label: ogy view serves on loopback and prints the address; --out writes the file; it is not an MCP tool
     decided: '`ogy view` serves on loopback and prints the address; `--out` writes a file; it is not an MCP tool.'
+    decided_of: 8f2c34afd2d1
   file-default:
     label: ogy view writes a file; --serve is opt-in; it is not an MCP tool
 proposal:

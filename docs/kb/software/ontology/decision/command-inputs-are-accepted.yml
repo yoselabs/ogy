@@ -7,6 +7,7 @@ options:
   checked:
     label: 'Yes: each placeholder must be matched by an accepted entity or attribute, and check reports one that is not'
     decided: Every placeholder in `invoked_as` must match an accepted entity or attribute; `ogy check` reports one that does not.
+    decided_of: 0a5c65dfeaec
 proposal:
   chose: checked
   why: A command whose placeholders are not linked to data cannot be drawn as inputs, impact-checked or compared with the entities it changes; the match is cheap to check.

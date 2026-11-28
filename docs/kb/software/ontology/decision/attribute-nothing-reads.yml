@@ -7,6 +7,7 @@ options:
   unread-is-work:
     label: 'Yes: one requirement on attribute, status `unread`'
     decided: An attribute nothing reads is work left, status `unread`.
+    decided_of: f62fdbb66ee5
   no:
     label: Only `unwritten` is computed
 proposal:

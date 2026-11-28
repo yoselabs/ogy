@@ -5,6 +5,7 @@ options:
   decisions-only:
     label: 'As today: a planned part is an unanswered decision with a proposal; everything else is taken as built, and ogy work of a case is read as owed, not as unbuilt'
     decided: A planned part of a reference case is an unanswered decision with a proposal; everything else counts as built.
+    decided_of: ff3b28ad2394
   foreign-built:
     label: A case may hold built lines that name the other repository and commit its proof ran in
 proposal:

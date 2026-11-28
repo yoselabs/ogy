@@ -5,6 +5,7 @@ options:
   fable-decides:
     label: Fable decides citations-outside-python (adding an option if it finds a better one); the agent answers it under this delegation and ogy dropped lists the answer for the owner's veto
     decided: Fable decides citations-outside-python under delegation; `ogy dropped` lists the answer for the owner's veto.
+    decided_of: c34792246880
   owner-decides:
     label: The owner decides citations-outside-python himself
 proposal:

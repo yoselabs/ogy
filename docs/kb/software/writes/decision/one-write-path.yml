@@ -7,6 +7,7 @@ options:
       software/writes/rule/one-write-path:
         says: '`ogy put` is the one write path for creating and updating entries; it takes an array of records.'
     decided: '`ogy put` is the one command that creates or updates entries from an array of records.'
+    decided_of: 04cd7f5d5f19
   new-from-file:
     label: '`new --from <file>` for many entries, `set` for updates'
     sets:

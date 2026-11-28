@@ -38,7 +38,10 @@ CHANGES = {
         ("dropped: [value]", 'dropped: [value, "on"]'),
         *((line, "") for line in EFFECT_PAIRS),
     ],
-    "answer.yml": [("  note: {note: true}", "  hedge: {note: true}"), ("", "renamed: {note: hedge}\n")],
+    "answer.yml": [
+        ("  note: {note: true, words_on_write: 25", "  hedge: {note: true, words_on_write: 25"),
+        ("", "renamed: {note: hedge}\n"),
+    ],
     "decision.yml": [("  note: note\n", "  note: hedge\n")],
     "timeout.yml": [("[is, unit]", "[is, per]"), (TELLS, "")],
     "case.yml": [(TELLS, "")],

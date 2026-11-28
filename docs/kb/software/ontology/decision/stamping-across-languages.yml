@@ -5,6 +5,7 @@ options:
   skill-now:
     label: 'For now a skill, ogy-build, says how to build with ogy: what needs a proof, how a proof names a test, how stamping works and what it requires; the pytest plugin stays as the Python writer; a deterministic writer for every language is decided later'
     decided: A skill, `ogy-build`, says how to build with ogy in any language; the pytest plugin stays the Python writer; other writers are decided later.
+    decided_of: 66e799c561b6
   junit-report:
     label: 'Now: one ogy command reads a JUnit XML report any runner writes and stamps from it'
   plugin-per-runner:

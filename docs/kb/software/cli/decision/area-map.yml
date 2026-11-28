@@ -8,6 +8,7 @@ options:
       software/cli/rule/show-area-is-a-map:
         says: '`ogy show <layer>/<area>` prints the area as a map: its goals, capabilities, workflows, steps with the rules they follow, decisions and what they set, values, questions, and the entries that link nothing.'
     decided: '`ogy show <layer>/<area>` prints the area as a map.'
+    decided_of: b0f62042e9f7
   index-file:
     label: A generated index file per area
     sets:

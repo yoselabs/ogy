@@ -8,6 +8,7 @@ options:
   term-is-one:
     label: A glossary term (as printed, or plural) counts 1 however many words; a backticked span 1; a lone symbol (→ ≠ ✓ ≤) 1; emoji refused. ogy measures the glossary share per field for a later tighter limit.
     decided: A glossary term, backticked span or lone symbol counts 1 word; emoji are refused.
+    decided_of: 885a0a09de46
   terms-free:
     label: Glossary terms count 0.
   terms-half:

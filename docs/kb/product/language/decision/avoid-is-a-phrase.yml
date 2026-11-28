@@ -7,6 +7,7 @@ options:
   phrase:
     label: A term's avoid list names phrases; a sentence is refused only when it holds the phrase
     decided: A term's avoid list names phrases; a sentence is refused only when it contains the phrase.
+    decided_of: 974d8fb6bad0
   word:
     label: 'As today: the bare word is refused anywhere'
 proposal:

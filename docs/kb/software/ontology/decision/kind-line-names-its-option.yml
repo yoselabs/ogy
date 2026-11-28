@@ -5,6 +5,7 @@ options:
   option-and-landing-check:
     label: 'Yes: because may name <decision>/option/<key>; a line naming an unanswered decision or an option not in force blocks a land'
     decided: A kind file's `because` may name `<decision>/option/<key>`; a line naming an unanswered decision or an option not in force blocks a land.
+    decided_of: 2a8d8844bb60
   decision-only:
     label: 'As today: because names the decision only, and nothing checks the answer'
 proposal:

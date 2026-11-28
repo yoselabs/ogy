@@ -10,6 +10,7 @@ options:
   viewer-only-for-now:
     label: No ontology fields now; keep the descriptor adapter and revisit when a second consumer needs them
     decided: The ontology has no presentation hint fields for now; revisit when a second consumer needs them.
+    decided_of: e5cbe7f3e112
   binding:
     label: Define a binding presentation language instead
 proposal:

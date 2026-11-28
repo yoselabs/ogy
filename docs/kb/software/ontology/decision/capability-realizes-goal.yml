@@ -4,6 +4,7 @@ options:
   work:
     label: Required, listed as work left (unrealized) until the goal is written
     decided: A capability must realize a goal; until one is written it is work left (`unrealized`).
+    decided_of: 3329469890c7
   error:
     label: Required, an error at once
 proposal:

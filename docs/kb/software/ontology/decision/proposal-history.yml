@@ -5,6 +5,7 @@ options:
   proposal-list:
     label: 'A decision keeps its proposals as a list, as it keeps answers: a new one is appended with its time, an earlier one is never edited (checked against the base commit), the last is in force. Its `why` says what moved it. ogy show, the board and ogy history print the current proposal and answer first, then the earlier turns as History, newest first: what was proposed and why, what was answered and said'
     decided: A decision keeps proposals as an append-only list, the last in force; `ogy show`, the board and `ogy history` print earlier ones as History.
+    decided_of: 1db13a122af4
   before-field:
     label: One proposal; it gains `before` (the option it replaced) and `moved` (one line). One step is kept, the others stay in Git
   git-only:

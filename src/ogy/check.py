@@ -11,6 +11,7 @@ from collections.abc import Callable
 lazy from collections.abc import Mapping
 
 from ogy.coverage import check_every_area, product_areas
+from ogy.decidedstamp import check_decided
 from ogy.evidencecheck import check_evidence
 from ogy.fieldtypes import fields_problems
 from ogy.fieldwords import check_words
@@ -180,6 +181,7 @@ CHECKS: tuple[Check, ...] = (
     check_terms,
     check_placeholders,
     check_words,
+    check_decided,
     check_ledgers,
     check_lints,
 )

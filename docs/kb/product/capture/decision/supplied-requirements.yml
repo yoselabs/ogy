@@ -5,6 +5,7 @@ options:
   swap-test:
     label: 'The swap test: keep what we would demand anyway; the supplier is a dependency only when a handler uses it, otherwise nothing is written for it; its own rules stay in its own knowledge base'
     decided: Requirements another product supplies are written only if we would demand them anyway; the supplier is a dependency only when a handler uses it.
+    decided_of: 327a60910289
   one-line:
     label: 'One requirement: comply with the supplier, nothing else'
   copy-each:

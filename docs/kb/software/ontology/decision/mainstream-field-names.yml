@@ -4,6 +4,7 @@ options:
   rename:
     label: Rename by, capability.serves, setting.binds and area.distinct
     decided: The fields are renamed `by`, `capability.serves`, `setting.binds` and `area.distinct`.
+    decided_of: 202fcee2c190
   keep:
     label: Keep the current field names
 proposal:

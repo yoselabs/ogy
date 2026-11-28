@@ -5,6 +5,7 @@ options:
   none-yet:
     label: 'No entry of its own: the handler that answers the call holds it in its sentence, rules and proof. Asked again with three real cases'
     decided: 'No entry for a contract between our own parts: the answering handler holds it; revisited at three real cases.'
+    decided_of: 85014108074c
   handler-link:
     label: A handler may use another handler; the link is the contract
   software-interface:

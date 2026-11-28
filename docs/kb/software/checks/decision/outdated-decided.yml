@@ -8,6 +8,7 @@ options:
   stamped:
     label: ogy stamps a hash of question, chosen label and sets next to `decided` when it is written; a mismatch is error `outdated-decided`, telling the agent to rewrite the line. Agents never write the hash.
     decided: ogy stamps a hash beside `decided`; a changed question, label or sets is error `outdated-decided`.
+    decided_of: 776da2eb94e0
   git-base:
     label: 'No stored hash: at commit, ogy compares with the base revision and errs when question, label or sets changed but `decided` did not.'
   none:

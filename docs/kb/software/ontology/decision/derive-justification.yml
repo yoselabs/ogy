@@ -5,6 +5,7 @@ options:
   derived-chain:
     label: Derive the chain from existing links; an item with no chain is unjustified work, never an error
     decided: ogy derives why an item exists from existing links; an item with no chain is unjustified work, never an error.
+    decided_of: 5ad0c0e28464
   explicit-reason:
     label: Every item stores its own reason
   not-at-all:

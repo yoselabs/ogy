@@ -21,6 +21,7 @@ options:
     sets:
       software/cli/interface/review-cards:
     decided: ogy has one screen, the board served by `ogy view`; printed review rounds and cards are not screens.
+    decided_of: 758b651f7f4f
 proposal:
   chose: one-board
   why: The owner answered a served board as the canvas; the earlier none was about printed commands and says nothing against one web interface.

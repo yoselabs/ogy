@@ -11,6 +11,7 @@ options:
   stated:
     label: "Field `decided`: one line under 25 words fusing question and chosen option, written by the agent recording the answer. It is the decision's sentence once answered, so work, show and the board print it; any kind may declare the same. ogy checks the length; a new answer in force makes it work. The 276 answered decisions get one in a pass; question, options, said and why stay as evidence."
     decided: An answered decision reads as one `decided` line under 25 words, written when the answer is recorded; work, show and the board print it.
+    decided_of: '86e898918129'
   none:
     label: 'Not now: readers keep the question.'
 proposal:

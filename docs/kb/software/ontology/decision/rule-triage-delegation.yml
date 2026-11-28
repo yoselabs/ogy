@@ -5,6 +5,7 @@ options:
   delegated:
     label: 'Delegated: the agent answers each re-ask under this decision, area by area, and ogy dropped lists every one for your veto'
     decided: The agent triages the 74 rules under delegation, area by area; `ogy dropped` lists each answer for the owner's veto.
+    decided_of: 54c6bc34fa0d
   one-by-one:
     label: 'One by one: each re-ask is a card for you'
 proposal:

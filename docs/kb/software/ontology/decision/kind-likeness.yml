@@ -4,6 +4,7 @@ options:
   lines:
     label: like and unlike, one line each, printed by kinds, the map and the glossary
     decided: Each kind carries `like` and `unlike` lines, printed by `kinds`, the map and the glossary.
+    decided_of: 8ae6fb10d22f
   none:
     label: No such lines
 proposal:

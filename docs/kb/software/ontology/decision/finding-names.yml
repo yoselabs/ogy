@@ -4,6 +4,7 @@ options:
   rename:
     label: never-started, link-to-removed; a changed dependency reads changed
     decided: Findings are named `never-started` and `link-to-removed`; a changed dependency reads `changed`.
+    decided_of: 91aa01175d19
   keep:
     label: Keep orphan, broken-link and dependency changed
 proposal:

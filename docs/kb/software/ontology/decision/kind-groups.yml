@@ -8,6 +8,7 @@ options:
   declared:
     label: ontology.yml names each group and its kinds; the map, agents.md and the board print by it
     decided: '`ontology.yml` declares each group of kinds once; the map, `agents.md` and the board print by it.'
+    decided_of: 3f3dcf387151
   each-reader:
     label: Every reader groups the kinds as it likes
 proposal:

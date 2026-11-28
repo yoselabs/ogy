@@ -8,6 +8,7 @@ Git keeps the record, and `ogy check --base` tells the move from a loss (`ogy.mo
 from dataclasses import dataclass
 
 from ogy import built, near, removed, removed_moves
+from ogy.decidedstamp import carried_stamp
 from ogy.edit import Editor
 from ogy.kinds import NAME, Shape
 from ogy.model import Address, Entry, parse_address
@@ -117,8 +118,11 @@ def rename_all(ed: Editor, target: Target, before: Snapshot, table: Table) -> No
     for address, entry in seen.entries.items():
         now = dict(after.entries[address].fields)
         name = ontology.roles.agreed
-        if isinstance(agreed := entry.fields.get(name), dict) and (was := parse_address(back(str(address)), ontology)) is not None:
+        was = parse_address(back(str(address)), ontology)
+        if isinstance(agreed := entry.fields.get(name), dict) and was is not None:
             now[name] = rehash(before, after, was, address, agreed)
+        if was is not None and (stamp := carried_stamp(before, after, was, address)) is not None:
+            now[stamp[0]] = stamp[1]
         if changes := {name: value for name, value in now.items() if value != entry.fields.get(name)}:
             ed.update(address, changes, snap=seen)
     removed_moves.follow(target.repo / target.kb, rename)

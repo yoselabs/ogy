@@ -5,6 +5,7 @@ options:
   no-capability:
     label: 'Yes: a goal nothing delivers reads no-capability'
     decided: A goal that no capability delivers reads `no-capability` in the to-do line.
+    decided_of: 9c80389f033d
   unused:
     label: 'No: keep unused'
 proposal:

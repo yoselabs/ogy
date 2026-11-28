@@ -10,6 +10,7 @@ options:
         is: 15
         unit: minutes
     decided: A detached owner is the one ogy service of a worktree; sessions bridge to it over stdio, and it stops after an idle time.
+    decided_of: abeda0199b53
   first-session-hosts:
     label: The first session's process serves; later sessions bridge to it; when it ends another takes over
     sets:

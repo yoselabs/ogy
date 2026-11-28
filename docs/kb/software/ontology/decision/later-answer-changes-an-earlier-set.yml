@@ -7,6 +7,7 @@ options:
   re-ask-with-heard:
     label: The earlier decision is asked again with a new option, and its proposal carries what the owner just said, so a plain yes confirms it
     decided: A later answer that changes an earlier set re-asks that decision with a new option whose proposal carries `heard`.
+    decided_of: ebdea241ce3d
   takeover:
     label: A later decision may name an address an earlier one set; the newer answer wins
 proposal:

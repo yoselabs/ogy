@@ -4,6 +4,7 @@ options:
   file:
     label: '`shape: file`'
     decided: The shape of a kind whose entries live one per file is `file`.
+    decided_of: c58eec0ff57b
   keep:
     label: 'Keep `shape: entity`'
 proposal:

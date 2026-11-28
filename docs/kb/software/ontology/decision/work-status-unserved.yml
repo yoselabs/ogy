@@ -4,6 +4,7 @@ options:
   unserved:
     label: unserved
     decided: An unmet requirement that is work has status `unserved`.
+    decided_of: a4f631b3670a
   unmet:
     label: unmet requirement
 proposal:

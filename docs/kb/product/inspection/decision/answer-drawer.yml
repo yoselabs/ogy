@@ -5,6 +5,7 @@ options:
   drawer-by-area:
     label: A drawer, opened from anywhere on the board, lists what waits for the owner grouped by area; an item shows its question, context and options on the board, with the entries around it highlighted; the answer is recorded with a paraphrase he can read back
     decided: A board drawer lists what waits for the owner by area, with question, context and options; the answer is recorded with a read-back paraphrase.
+    decided_of: f4e2d95923ff
   one-at-a-time:
     label: The board shows one waiting item at a time, in the order of the review round
   review-only:

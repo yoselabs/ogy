@@ -5,6 +5,7 @@ options:
   skill-lines:
     label: 'Yes: the lines go into skills/ogy-capture/SKILL.md and AGENTS.md, marked untested in the eval ledger'
     decided: A principle is proposed as one decision whose options add, replace, sharpen or null it; the capture skill and AGENTS.md say so, untested.
+    decided_of: e8afed25d7b0
   no-lines:
     label: 'No: the word budget alone forces it'
 proposal:

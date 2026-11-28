@@ -7,6 +7,7 @@ options:
       software/checks/rule/glossary-agreed-by-page:
         says: The terms of a captured glossary wait as a count, not as errors; the owner agrees them page by page in a review round.
     decided: Glossary terms wait as a count; the owner agrees one page of terms at a time with `yes`.
+    decided_of: c6d0975b4765
   all-at-once:
     label: Every term is an error until the owner agrees to all of them
     sets:

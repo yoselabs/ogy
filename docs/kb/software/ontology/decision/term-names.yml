@@ -4,6 +4,7 @@ options:
   names:
     label: The term names the entry and has no sentence of its own
     decided: A term that shares a name with an entry names that entry and has no sentence of its own.
+    decided_of: c8b7fb539e36
   none:
     label: No term for a word an entry defines
   both:

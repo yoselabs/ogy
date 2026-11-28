@@ -10,6 +10,7 @@ lazy from collections.abc import Mapping
 import any_yaml
 
 from ogy import near, removal, removed
+from ogy.decidedstamp import refuse_hand_stamps, restamp
 from ogy.edit import Editor
 from ogy.fieldtypes import fields_problems
 from ogy.kinds import NAME, Holds, Kind, Shape
@@ -154,12 +155,16 @@ def put(target: Target, records: list[Mapping[object, object]], why: str | None 
     same write, so a reshaped step loses nothing silently."""
     editor = Editor(target.repo, target.kb, target.kinds())
     snapshot = editor.snapshot()
-    ordered = sorted(_stamped(snapshot, checked(target, snapshot, records), now or utc_now), key=lambda item: len(item[0].path))
+    found = checked(target, snapshot, records)
+    if hand := refuse_hand_stamps([(address, fields) for address, fields, _ in found], snapshot):
+        raise WriteRefusedError(hand)
+    ordered = sorted(_stamped(snapshot, found, now or utc_now), key=lambda item: len(item[0].path))
     done = [Put(address, new) for address, _, new in ordered]
 
     def act(ed: Editor) -> None:
         for address, fields, new in ordered:
             ed.put(address, fields) if new else ed.update(address, fields)
+        restamp(ed, snapshot)
         _record_dropped(target, snapshot, ed.snapshot(), [address for address, _, _ in ordered], why)
 
     commit(target, lambda _: [address for address, _, _ in ordered], act)

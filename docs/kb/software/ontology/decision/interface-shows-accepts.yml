@@ -4,6 +4,7 @@ options:
   links:
     label: shows and accepts link to entities and attributes (content inputs); one that only shows may serve no step, one that accepts or offers serves a step
     decided: An interface's `shows` and `accepts` link to entities and attributes; one that accepts or offers serves a step.
+    decided_of: c5d834813b9e
   step-shows:
     label: A step's shows field
   step-first:

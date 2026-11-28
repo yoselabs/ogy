@@ -6,6 +6,7 @@ options:
   projection:
     label: Derive shared inspection data, then compose kind recipes in context adapters
     decided: Shared inspection data is derived once; context adapters compose kind recipes from it.
+    decided_of: febb226c99a0
   matrix:
     label: Maintain an independent renderer for every supported kind and context
   generic:

@@ -5,6 +5,7 @@ options:
   add:
     label: Add the principle words-from-known-tools
     decided: 'Constitution principle `words-from-known-tools`: ogy takes its words from vocabularies of popular tools and methods.'
+    decided_of: b4042cc159a4
   no:
     label: No principle
 proposal:

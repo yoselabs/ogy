@@ -5,6 +5,7 @@ options:
   declared:
     label: Declare the board as web interface entries serving the same steps; a step with no web interface is work
     decided: The board is declared as web interfaces serving the same steps as CLI and MCP; a step with no web interface is work.
+    decided_of: 28542da5efc1
   outside:
     label: The board stays outside the knowledge base
 proposal:

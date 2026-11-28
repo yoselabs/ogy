@@ -4,6 +4,7 @@ options:
   delete:
     label: "Delete guard: a refusal is a case to a failure end; who may act is the step's actor; every condition reads at least one entry"
     decided: "The `guard` kind is deleted: a refusal is a case leading to a failure end, and who may act is the step's actor."
+    decided_of: 4fe247bd8368
   across-layers:
     label: Keep guard only for a software entry refusing a product step
   keep:

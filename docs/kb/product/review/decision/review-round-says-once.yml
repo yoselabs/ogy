@@ -9,6 +9,7 @@ options:
       product/review/entity/review-round/state/kept:
       product/review/entity/review-round/transition/save:
     decided: The term keeps the meaning; the entity says how a round is saved; its state kept and transition save are removed.
+    decided_of: 9944daf12fef
   keep:
     label: Keep as is
     sets:

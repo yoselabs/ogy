@@ -13,6 +13,7 @@ options:
   unagreed-ai-waits:
     label: 'As computed-unanswered-only, and an entry an AI wrote that nobody agreed to and no answered decision set waits too: its rows are listed apart and the tracker opens no task for it'
     decided: An entry waits when a question about it is unanswered or an AI wrote it unagreed; its rows list apart, with no task.
+    decided_of: a2dca723d3e2
 proposal:
   chose: unagreed-ai-waits
   why: 'A guess must not reach the work list or the tracker before a person saw it (goal work-follows-the-kb, pain tasks-drift); one of the safeguards before proposal-is-written. Before: computed-unanswered-only.'

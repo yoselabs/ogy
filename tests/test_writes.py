@@ -176,7 +176,7 @@ def test_new_set_agree_and_message_are_gone(repo: Path) -> None:
             w(repo, command, "x")
 
 
-SAID = ("--where", "ai:claude/1", "--at", "2026-11-12T10:05:00+01:00")
+SAID = ("--where", "ai:claude/1", "--at", "2026-11-12T10:05:00+01:00", "--decided", "The fee is set as answered")
 
 
 def test_answer_keeps_a_paraphrase_when_and_where_and_agrees_to_what_it_sets(decided: Path) -> None:

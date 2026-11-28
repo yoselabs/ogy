@@ -5,6 +5,7 @@ options:
   computed:
     label: 'Done is computed: a workflow, capability or goal is done when every provable entry under it is built, and ogy work shows it'
     decided: A workflow, capability or goal is done when every provable entry under it is built; `ogy work` shows it.
+    decided_of: 13da009106c7
   own-proof:
     label: Each carries its own proof, such as an end-to-end test
   not-shown:

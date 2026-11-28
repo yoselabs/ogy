@@ -132,8 +132,9 @@ def _spec(kinds: Mapping[str, Kind], where: str, spec: FieldSpec) -> list[str]:
         found.append(f"{where}: enum fields, and only they, list their members in `of`")
     if spec.placeholders is not None and (spec.type is not FieldType.TEXT or spec.placeholders not in kinds):
         found.append(f"{where}: `placeholders` is on a text field and names a part kind")
-    if spec.words is not None and (spec.type is not FieldType.TEXT or spec.words < 1):
-        found.append(f"{where}: `words` is on a text field and is at least 1")
+    for name, limit in (("words", spec.words), ("words_on_write", spec.words_on_write)):
+        if limit is not None and (spec.type is not FieldType.TEXT or limit < 1):
+            found.append(f"{where}: `{name}` is on a text field and is at least 1")
     if (spec.type is FieldType.URI) != bool(spec.schemes):
         found.append(f"{where}: uri fields, and only they, list their `schemes`")
     return found + _picked(kinds, where, spec, spec.input)

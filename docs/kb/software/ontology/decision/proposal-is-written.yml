@@ -7,6 +7,7 @@ options:
   write-the-entry:
     label: A proposed entry is written and waits for its card; a decision is written only for two or more alternatives one could live with, a no to something that exists, or a choice with no entry
     decided: A proposed entry is written and waits for its card; a decision is written only for real alternatives or a no.
+    decided_of: 3c0e79ebcaab
   decision-first:
     label: 'As today: every proposal becomes a decision before it is acted on'
 proposal:

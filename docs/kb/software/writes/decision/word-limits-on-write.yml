@@ -8,6 +8,7 @@ options:
   paraphrases-and-questions:
     label: '`said`, `note` and `heard` under 25 words; a written or changed question or option label under 40. A decision touched for any reason is shortened then.'
     decided: Writes refuse said, note, heard at 25+ words and new questions or labels at 40+.
+    decided_of: 51e582b3e53d
   paraphrases:
     label: Only `said`, `note` and `heard`, under 25 words; questions and labels stay free.
   none:

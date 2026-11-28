@@ -35,7 +35,7 @@ def test_a_goal_with_no_reason_is_discover_work_and_one_with_a_reason_is_not(rep
     assert lines[heads[0]].startswith("discover (")  # the why: discover, the first type
     end = heads[1] if len(heads) > 1 else len(lines)
     assert any(line.startswith(f"no-reason: {BARE}") for line in lines[heads[0] : end])
-    code, lines = w(repo, "answer", WHY, "share", "--said", "Yes", "--where", "ai:claude/1")
+    code, lines = w(repo, "answer", WHY, "share", "--said", "Yes", "--where", "ai:claude/1", "--decided", "The fee is set as answered")
     assert code == cli.OK, lines
     assert _owed(repo) == {BARE}  # answered: the goal it sets and the goal that cites it have their reason
 

@@ -4,6 +4,7 @@ options:
   work:
     label: Work left, declared in the kind file with work true
     decided: 'An actor step that no interface serves is work left, declared in the kind file with `work: true`.'
+    decided_of: 01d2cd25d252
   error:
     label: A check error, as before
 proposal:

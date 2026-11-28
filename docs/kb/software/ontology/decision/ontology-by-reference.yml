@@ -17,6 +17,7 @@ options:
       software/ontology/rule/repository-names-its-ontology:
         says: A repository names its ontology in ogy.yml; the kinds come from the installed ogy.
     decided: '`ogy.yml` names the ontology and kinds come from the installed ogy; a repository cannot add kinds for now.'
+    decided_of: 538c8b344ccc
 proposal:
   chose: by-name-only
   why: The owner chose that repositories cannot add kinds for now (software/ontology/decision/repository-kinds), so by-name's "may add kinds" contradicts it.

@@ -8,6 +8,7 @@ options:
       product/review/workflow/review-and-reply/step/reply:
         says: The owner replies in the reply grammar, or in natural words that the agent reads as its items and records with a short paraphrase; a reading of what the owner said (You said ..., read as B) is confirmed only by its own letter, never by a bare yes.
     decided: A proposal reading the owner's words is confirmed only by its own letter, never a bare yes; "I don't know" is `later`.
+    decided_of: 0c2321d02d89
   bare-yes:
     label: 'As today: a bare yes confirms every reading'
     sets:

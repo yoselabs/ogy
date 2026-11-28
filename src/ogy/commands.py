@@ -161,6 +161,7 @@ def _answer(target: Target, args: argparse.Namespace, **_: object) -> Result:
         note=args.note,
         delegated=args.delegated,
         decided=args.decided,
+        require_decided=True,
     )
     return done.verdict, [
         f"{done.value.decision}: answered {done.value.option}",

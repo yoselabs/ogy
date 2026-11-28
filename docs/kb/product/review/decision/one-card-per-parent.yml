@@ -7,6 +7,7 @@ options:
       product/review/rule/one-card-per-parent:
         says: A workflow or an entity is one review card that lists its parts; one yes agrees to the parent and every part.
     decided: A workflow or entity is agreed on one card listing its parts; one yes covers them.
+    decided_of: 454ad94c3067
   part:
     label: One card per part
     sets:

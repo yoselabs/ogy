@@ -16,6 +16,7 @@ options:
     sets:
       constitution/principle/missing-is-computed:
     decided: Principle `missing-is-computed` is absorbed into `deterministic-first`, which covers data and prompts.
+    decided_of: b1f600b7b518
 proposal:
   chose: absorbed
   why: 'Decision deterministic-first was answered one-principle (2026-11-27): one sentence holds what a program can know and what a prompt carries; the constitution stays small. Before (2026-11-27): principle.'

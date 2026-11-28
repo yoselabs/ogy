@@ -7,6 +7,7 @@ options:
       software/packaging/rule/ogy-holds-business-logic-only:
         says: ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages.
     decided: Technical code lives in shelf packages; ogy holds business logic only.
+    decided_of: b8e5bce8da26
   in-ogy:
     label: In ogy
     sets:

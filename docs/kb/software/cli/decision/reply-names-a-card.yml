@@ -7,6 +7,7 @@ options:
   address-or-number:
     label: A reply names a card by its number or by its address (yes 3, or yes product/review/pain/x; a question by its decision address)
     decided: A reply names a card by its number or its address.
+    decided_of: 53d2a9f15346
   number-only:
     label: 'As today: numbers in the round only'
 proposal:

@@ -407,6 +407,7 @@ def run_answer(
     note: str | None = None,
     delegated: str | None = None,
     decided: str | None = None,
+    require_decided: bool = False,
     now: writes.Clock = writes.utc_now,
     ensure: Callable[[], None] | None = None,
 ) -> Run[Answered]:
@@ -418,7 +419,14 @@ def run_answer(
             ensure()  # a precondition checked under the same lock as the write (the board's inspection version)
         return Run(
             writes.answer(
-                target, decision, option, writes.said(said, where, at, now, who=who, note=note), delegated, decided=decided, now=now
+                target,
+                decision,
+                option,
+                writes.said(said, where, at, now, who=who, note=note),
+                delegated,
+                decided=decided,
+                require_decided=require_decided,
+                now=now,
             ),
             0,
         )

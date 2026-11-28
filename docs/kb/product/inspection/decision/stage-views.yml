@@ -10,6 +10,7 @@ options:
         realizes:
         - product/inspection/goal/understand-recorded-product
     decided: Six named filters over layer, work status and proof give each work stage its view, the same in CLI and board.
+    decided_of: 3f271564fcbd
   actors:
     label: One actor per stage, with goals for each
     sets:

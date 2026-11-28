@@ -6,6 +6,7 @@ options:
       product/lending/rule/fees-round-up:
         says: A late fee counts every started day.
     decided: A late fee is rounded up to whole days.
+    decided_of: 069b077c3a86
   down:
     label: Whole days only
     sets:

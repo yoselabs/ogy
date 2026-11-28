@@ -7,6 +7,7 @@ options:
       software/mcp/rule/mcp-is-the-ogy-mcp-command:
         says: The MCP server is the subcommand ogy mcp, and each CLI command is a tool.
     decided: The MCP server starts with `ogy mcp`, a subcommand of the CLI.
+    decided_of: 7e072e2f389c
   binary:
     label: A separate executable
     sets:

@@ -12,6 +12,7 @@ options:
         - product/shared/actor/owner
         - product/shared/actor/agent
     decided: 'Inspection has one shared goal: the common inspection result.'
+    decided_of: b7c256b41402
   no:
     label: No common inspection goal for now
     sets:

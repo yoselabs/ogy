@@ -10,6 +10,7 @@ options:
         realizes:
         - product/inspection/goal/work-follows-the-kb
     decided: '`ogy work` prints the items a tracker should hold; a runner outside ogy applies them, for bd a just recipe.'
+    decided_of: 0aa8d432c6f9
   adapter-in-ogy:
     label: ogy talks to each tracker itself
     sets:

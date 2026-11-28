@@ -5,6 +5,7 @@ options:
   computed-row:
     label: 'Yes: a decision answered before a decision it cites was answered with another option is a work item to ask again, computed from the two answer times'
     decided: A decision answered before a cited decision got its current answer is work to ask again, computed from answer times.
+    decided_of: 577a90708d29
   impact-only:
     label: 'No: ogy impact lists them when someone asks'
 proposal:

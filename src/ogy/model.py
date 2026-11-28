@@ -134,6 +134,7 @@ class Problem(StrEnum):
     LINK_CYCLE = "link-cycle"
     UNMATCHED_PLACEHOLDER = "unmatched-placeholder"
     TOO_LONG = "too-long"
+    OUTDATED_DECIDED = "outdated-decided"
     STORED_STATE = "stored-state"
     BAD_KEY = "bad-key"
     DUPLICATE_SAYS = "duplicate-says"

@@ -9,6 +9,7 @@ options:
   not-now:
     label: Nothing now; add it when a second system with another proportion exists
     decided: No proportion field now; it is added when a second system with another proportion exists.
+    decided_of: be22e4488e44
 proposal:
   chose: not-now
   why: One real case does not justify a field or a per-system principle set (rule of three); the constitution cannot differ per system without changing what every agent reads first.

@@ -7,6 +7,7 @@ options:
       product/checks/workflow/check:
         says: ogy checks a commit or the worktree and reports what is wrong.
     decided: check-and-land and pre-commit-check both call one workflow, `check`.
+    decided_of: fbd0f833bd5b
   keep:
     label: Keep both workflows whole
     sets:

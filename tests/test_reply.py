@@ -301,7 +301,20 @@ def fee(repo: Path) -> str:
 def again(asked: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Q1 answered `two` by the owner, then the AI proposes `one` on it: ogy stamps the proposal, the question is asked again."""
     assert (
-        w(asked, "answer", "product/app/decision/fee-amount", "two", "--said", "Two", "--where", "ai:claude/1", "--at", ANSWERED_AT)[0]
+        w(
+            asked,
+            "answer",
+            "product/app/decision/fee-amount",
+            "two",
+            "--said",
+            "Two",
+            "--where",
+            "ai:claude/1",
+            "--at",
+            ANSWERED_AT,
+            "--decided",
+            "The fee is set as answered",
+        )[0]
         == cli.OK
     )
     monkeypatch.setattr("ogy.put.utc_now", lambda: dt.datetime.fromisoformat(PROPOSED_AT))
@@ -344,6 +357,17 @@ def test_a_decision_asked_again_takes_only_its_own_letter(again: Path, reply: st
 def test_an_answer_older_than_the_proposal_asked_again_is_refused(again: Path) -> None:
     """re-ask-conditions (2): an answer to a decision asked again is newer than its proposal."""
     code, lines = w(
-        again, "answer", "product/app/decision/fee-amount", "one", "--said", "One", "--where", "ai:claude/1", "--at", ANSWERED_AT
+        again,
+        "answer",
+        "product/app/decision/fee-amount",
+        "one",
+        "--said",
+        "One",
+        "--where",
+        "ai:claude/1",
+        "--at",
+        ANSWERED_AT,
+        "--decided",
+        "The fee is set as answered",
     )
     assert code == cli.REFUSED and any("asked again since" in line for line in lines)

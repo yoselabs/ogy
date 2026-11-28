@@ -4,6 +4,7 @@ options:
   rows:
     label: Yes; drop step.then; a step that only acts has one otherwise case
     decided: A step's exits live only on its rows; `step.then` is dropped, and a step that only acts has one otherwise case.
+    decided_of: b5e68176bab9
   step-effects:
     label: No; let a step with a plain then hold effects
   both:

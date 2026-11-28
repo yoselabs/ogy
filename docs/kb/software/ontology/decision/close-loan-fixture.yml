@@ -9,6 +9,7 @@ options:
   reacts-with-return-workflow:
     label: close-loan stays the listener; a new workflow return-tool (the member hands the tool back) has the row that fires `return`, so `workflow.event` stays filled.
     decided: '`close-loan` stays the listener; a new workflow `return-tool` fires `return`, so `workflow.event` stays filled.'
+    decided_of: c4e6053af5e7
 proposal:
   chose: reacts-with-return-workflow
   why: close-loan is the only `event:` in the fixture; having it fire its own transition would leave the field unused.

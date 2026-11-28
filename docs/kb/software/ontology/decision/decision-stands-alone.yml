@@ -4,6 +4,7 @@ options:
   alone:
     label: Yes; a rule only where a test could catch it broken
     decided: A decision may stand alone, its chosen option being the record; a rule is written only where a test could catch it broken.
+    decided_of: 136c075a7030
   alone-and-sort:
     label: Yes, and sort the 60 mirror rules now
   always-sets:

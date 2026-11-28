@@ -7,6 +7,7 @@ options:
       product/language/rule/glossary-holds-types:
         says: The glossary holds only types, never instances.
     decided: The glossary holds types only, never instances.
+    decided_of: c59d94233dee
   instances:
     label: Types and instances
     sets:

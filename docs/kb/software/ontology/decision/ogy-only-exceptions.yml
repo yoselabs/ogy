@@ -11,6 +11,7 @@ options:
   covered-by-earned:
     label: "No clause and no second principle: ogy's own knowledge base is one case among the reference cases, judged by earned-on-a-real-case"
     decided: "No clause for ogy-only features: ogy's own knowledge base is one reference case, judged by `earned-on-a-real-case`."
+    decided_of: 9cb4a130d520
 proposal:
   chose: covered-by-earned
   why: 'judged-as-new was answered merged; no-flexibility-until-needed is gone and earned-on-a-real-case holds the test inside the 300-word budget. Before: clause.'

@@ -5,6 +5,7 @@ options:
   own-letter:
     label: 'Yes: a why question needs its own letter, as a re-asked card does'
     decided: A question asking why a goal exists needs its own letter, never `yes all`, like a re-asked card.
+    decided_of: 57294465135b
   yes-all-ok:
     label: 'No: yes all may answer it'
 proposal:

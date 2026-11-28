@@ -5,6 +5,7 @@ options:
   because-too:
     label: 'Yes: with no decision setting it, a row goes under the first decision the entry (or a parent) cites with because'
     decided: With no decision setting an entry, `ogy work` groups its row under the first decision the entry or a parent cites with `because`.
+    decided_of: dcff76083c7a
   settling-only:
     label: 'No: only a decision that sets the entry groups it; because stays a reason, not a cause'
 proposal:

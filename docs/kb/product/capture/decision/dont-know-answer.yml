@@ -11,6 +11,7 @@ options:
   parked:
     label: "\"I do not know\" is `later`: nothing is recorded and the question stays waiting; the agent rewrites the decision's context or proposal so it comes back clearer. The agent decides only when the owner says so for one question or a named group of them, which is the delegation that exists."
     decided: '"I do not know" is `later`: nothing is recorded, the question stays waiting; the agent decides only when the owner delegates that question.'
+    decided_of: bf7be468e234
 proposal:
   chose: parked
   why: 'A blanket delegation turns hesitation into consent (AGENTS.md: delegation only when the owner says decide on my behalf for a named group of questions); an answer needs a chosen option.'

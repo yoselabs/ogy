@@ -13,6 +13,7 @@ options:
       product/removal/capability/remove-with-reason:
         says: An agent deletes an entry only with a reason; an entry the base commit had, one a person agreed to, a decision with an answer or an option of one is kept in its area's removed ledger so its id is never reused.
     decided: A removal is also recorded for an entry a person agreed to, a decision with an answer, or an option of one.
+    decided_of: 848d80643279
   every-commit:
     label: Everything any commit had
     sets:

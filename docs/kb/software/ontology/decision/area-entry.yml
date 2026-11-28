@@ -6,6 +6,7 @@ options:
       software/ontology/rule/area-entry:
         says: 'Each area has an area.yml: says, one sentence of what the area covers, and distinct, what belongs in a neighbouring area; its id is the folder name; it needs no proof and no agreement; which product areas a software area builds is computed from links, never stored.'
     decided: Each area has an `area.yml` with `says` (what the area covers) and `distinct` (what belongs in a neighbouring area).
+    decided_of: b9ed8a513e70
   none:
     label: 'No area entry: an area is only a folder'
     sets:

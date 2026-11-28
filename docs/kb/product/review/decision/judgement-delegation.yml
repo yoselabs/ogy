@@ -5,6 +5,7 @@ options:
   coordinator-decides:
     label: The coordinator decides them; each answer is listed by ogy dropped for the owner's veto, and only the owner agrees sentences
     decided: The coordinator decides the unanswered 2026-11-20 review items; `ogy dropped` lists each for the owner's veto; only the owner agrees sentences.
+    decided_of: ac400d61e277
   owner-decides:
     label: The owner decides each on its own card
 proposal:

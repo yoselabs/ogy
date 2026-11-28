@@ -5,6 +5,7 @@ options:
   of-actor:
     label: of may also name an actor
     decided: An attribute's `of` may also name an actor.
+    decided_of: d9ea773d1e8c
   twin-entity:
     label: An entity of the same name is written beside the actor
   text:

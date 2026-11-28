@@ -34,6 +34,7 @@ options:
         serves:
         - product/inspection/workflow/inspect-kb/step/read
     decided: The command that runs the board server is renamed `ogy serve`.
+    decided_of: 8f13f738d6b6
 proposal:
   chose: serve
   why: The owner said the command should be called ogy serve; it runs a server, it does not render a page.

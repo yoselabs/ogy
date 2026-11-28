@@ -12,6 +12,7 @@ options:
         realizes:
         - product/inspection/goal/understand-recorded-product
     decided: A computed read lists entries that may do the same thing; nothing is deleted, and a merged entry points at the one kept.
+    decided_of: ceadc4549db5
   by-hand:
     label: 'No: the owner reads the knowledge base by hand'
     sets:

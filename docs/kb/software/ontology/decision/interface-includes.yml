@@ -4,6 +4,7 @@ options:
   includes:
     label: includes links to the interfaces inside it, a content input, never a cycle (link-cycle, from `acyclic:` in the kind file)
     decided: An interface holds the cards inside it through `includes`, a content input; a cycle is the finding `link-cycle`.
+    decided_of: 1ff8465260bb
   none:
     label: No link between pages and cards
 proposal:

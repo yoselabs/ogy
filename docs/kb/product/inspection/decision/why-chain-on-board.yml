@@ -17,6 +17,7 @@ options:
   pain-entries:
     label: 'A pain is its own entry; a goal cites with because every pain it relieves. The board shows, under a goal, its pains with whether a person agreed, then the decisions, capability and workflow. A goal citing none reads: purpose not recorded'
     decided: A pain is its own entry; a goal cites each pain it relieves with `because`; the board shows pains, then decisions, capability, workflow.
+    decided_of: fcfbc38bd9cb
 proposal:
   chose: pain-entries
   why: 'Decision product/capture/decision/pain-kind, answered now (2026-11-26): a pain is its own entry, one sentence, agreed by its own card. Before: because-decisions.'

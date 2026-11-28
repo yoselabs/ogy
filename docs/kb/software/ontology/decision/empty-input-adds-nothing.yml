@@ -4,6 +4,7 @@ options:
   nothing:
     label: An input that reads nothing adds nothing; a kind that gains a link field makes no work
     decided: An input that reads nothing adds nothing to the build hash; a kind gaining a link field makes no work.
+    decided_of: f4f58029f469
   positional:
     label: Every declared input enters the build hash, set or not
 proposal:

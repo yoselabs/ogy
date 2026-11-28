@@ -189,7 +189,18 @@ def test_an_entry_a_decision_in_force_sets_can_move_and_the_answer_still_counts(
     decision = {"address": "product/app/decision/fee", "question": "How much?", "options": sets, "proposal": {"chose": "two", "why": "g"}}
     assert w(repo, "put", json.dumps(decision))[0] == cli.OK
     code, lines = w(
-        repo, "answer", "product/app/decision/fee", "one", "--said", "One", "--where", "ai:x", "--at", "2026-11-12T10:05:00+01:00"
+        repo,
+        "answer",
+        "product/app/decision/fee",
+        "one",
+        "--said",
+        "One",
+        "--where",
+        "ai:x",
+        "--at",
+        "2026-11-12T10:05:00+01:00",
+        "--decided",
+        "The fee is set as answered",
     )
     assert code == cli.OK, lines
     commit(repo, "answered")

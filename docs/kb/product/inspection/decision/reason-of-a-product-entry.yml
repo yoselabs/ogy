@@ -5,6 +5,7 @@ options:
   move-the-decisions:
     label: Move both decisions to product/inspection (ogy move); the four entries then cite them with because
     decided: derived-relations-declared and contextual-view-structure move to product/inspection with `ogy move`; the four product entries cite them with `because`.
+    decided_of: 2185b4f33837
   cite-a-pain:
     label: They stay in software; the entries cite a pain or a goal
 proposal:

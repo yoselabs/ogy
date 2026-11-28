@@ -6,6 +6,7 @@ options:
       product/language/rule/area-is-the-word:
         says: The folder under a layer is an area; domain, slice, module and context are not used for it.
     decided: The folder under a layer is called area; domain, slice, module and context are avoided.
+    decided_of: 9fc31a2d7ec2
   other:
     label: Rename it (domain, slice, module or context)
     sets:

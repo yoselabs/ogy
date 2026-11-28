@@ -4,6 +4,7 @@ options:
   by-cause:
     label: Grouped by the deciding decision, then by the capability realized
     decided: '`ogy work` prints work grouped by the deciding decision, then by the capability realized.'
+    decided_of: 5aa2f7138180
   flat:
     label: One flat list
 proposal:

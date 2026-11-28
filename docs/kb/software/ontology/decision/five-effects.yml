@@ -4,6 +4,7 @@ options:
   five:
     label: create, delete, write, transition, tell; count and counter go; a dependency is only told; an effect may carry harm
     decided: A row's effect is create, delete, write, transition or tell; count and counter go; a dependency is only told; an effect may carry harm.
+    decided_of: ecfef17a66f4
   write-external:
     label: The same, and write on an external stays
   six:

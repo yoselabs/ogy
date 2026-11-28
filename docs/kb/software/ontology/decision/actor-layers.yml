@@ -28,6 +28,7 @@ options:
       constitution/principle/layers-split-business-from-technical:
         says: 'What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer.'
     decided: Every actor lives in product; an outside scheduler, CI, Git or MCP client is a program actor.
+    decided_of: 5a81bf0c34b0
 proposal:
   chose: product-only
   why: "The 2 software actors (committer, mcp-client) are named only by the first step of one software workflow each; both are programs outside ogy that call it. A workflow already starts without an actor by schedule or event (tool library: remind, close-loan). Asked again on the owner's words of 2026-11-24."

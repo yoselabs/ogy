@@ -9,6 +9,7 @@ options:
   yes-ui-token:
     label: Add the scheme `ui`, as `ui:board/<token>`; the board stops writing `path:ogy-board/`.
     decided: An answer's `where` may use the scheme `ui`, as `ui:board/<token>`; the board stops writing `path:ogy-board/`.
+    decided_of: ae19d076c33e
 proposal:
   chose: yes-ui-token
   why: The board stretches `path` to mean itself; all 352 existing `where` values are `ai:`, so nothing migrates.

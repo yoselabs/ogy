@@ -9,6 +9,7 @@ options:
         realizes:
         - product/removal/capability/list-dropped
     decided: 'The end-of-session hand-over delivers list-dropped: ogy lists what no person has seen.'
+    decided_of: a585f717409b
   ask-the-owner:
     label: 'It delivers ask-the-owner: the question cards'
     sets:

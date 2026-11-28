@@ -7,6 +7,7 @@ options:
       product/checks/interface/pre-commit-hook:
         invoked_as: git commit (runs the prek entry `ogy hook pre-commit` when the repo has a prek config, else .githooks/pre-commit)
     decided: With a prek config, `ogy init` merges one pre-commit `ogy hook` entry; without one it writes `.githooks` and refuses a foreign `core.hooksPath`.
+    decided_of: e3e24343939b
   githooks-only:
     label: 'Keep today: always `.githooks` and core.hooksPath'
     sets:

@@ -7,6 +7,7 @@ options:
   three-places:
     label: '`ogy kinds` prints the limit (`decided: text, under 25 words`); `ogy glossary` prints a short Fitting the limit block after the constitution; a refusal gives the count, the counting rule and the longest clause.'
     decided: "`ogy kinds`, `ogy glossary` and every refusal teach a field's word limit and how to fit it."
+    decided_of: 3550edf52e93
   refusal-only:
     label: Only the refusal, with the counting rule and the longest clause.
 proposal:

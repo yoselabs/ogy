@@ -4,6 +4,7 @@ options:
   work:
     label: Work left with status unused, computed from links
     decided: An entry nothing uses is work with status `unused`, computed from links.
+    decided_of: a603f2817b8e
   error:
     label: An error in ogy check
 proposal:

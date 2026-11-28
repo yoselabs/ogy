@@ -4,6 +4,7 @@ options:
   work:
     label: 'Each layer commits alone: the three requirements are work (unhandled for the two handler rules, unwritten for never-written), and ogy work takes a layer'
     decided: Each layer commits alone; what a layer leaves unbuilt is work, and `ogy work` takes a layer.
+    decided_of: 4b8a7f7db59c
   fault:
     label: The three requirements stay faults, so a product row with an effect waits for its software
 proposal:

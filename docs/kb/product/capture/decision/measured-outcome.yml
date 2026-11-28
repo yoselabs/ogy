@@ -5,6 +5,7 @@ options:
   not-yet:
     label: 'Not yet: added when the first real number to watch or test appears'
     decided: 'No measured-outcome entry yet: added when the first real number to watch or test appears.'
+    decided_of: b237edc3e6fe
   now:
     label: 'Now: a goal carries the result that says whether its pains were relieved'
 proposal:

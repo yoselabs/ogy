@@ -5,6 +5,7 @@ options:
   both:
     label: 'Two ways: a sketch lives only in the running server, drawn as an illustration and gone when dismissed or when the server stops, and a promote call writes it into the knowledge base; anything written into the knowledge base by the agent stays unagreed by the owner, so it shows as such until he agrees or the agent removes it with a reason'
     decided: A sketch lives only in the running server until dismissed; a promote call writes it into the KB, unagreed until the owner agrees.
+    decided_of: ac82359fb433
   unagreed-entries:
     label: The agent always writes real entries; unagreed ones are the preview and the board marks them
   illustration-only:

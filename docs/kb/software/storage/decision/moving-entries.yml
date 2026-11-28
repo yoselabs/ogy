@@ -22,6 +22,7 @@ options:
       software/storage/rule/move-keeps-history:
         says: A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal.
     decided: '`ogy move` moves an entry and records nothing; `check --base` tells a move by kind and id, with the fingerprint breaking ties.'
+    decided_of: 35219ca16ecd
 proposal:
   chose: move-leaves-no-record
   why: The owner wants a migration to cause no removals and leave no record per move.

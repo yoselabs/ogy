@@ -43,6 +43,7 @@ options:
         src:
         - code:src/ogy/writes.py#answer
     decided: ogy keeps no messages or quotes; an answer and an agreement keep a short paraphrase, who, when and where.
+    decided_of: c44a57ac5a13
 proposal:
   chose: paraphrase
   why: The owner chose it on 2026-11-18, for privacy.

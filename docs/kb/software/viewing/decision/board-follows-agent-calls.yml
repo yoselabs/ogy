@@ -5,6 +5,7 @@ options:
   push:
     label: The server pushes each change to the board over a live connection as soon as the call completes, and a change made by a file edit or the command line reaches it by the server's own file watch
     decided: The server pushes each change to the board over a live connection after a call completes; file edits arrive through its file watch.
+    decided_of: 8382fee7a1d3
   poll:
     label: The board asks the server for the version every second or two and reloads what changed
   manual:

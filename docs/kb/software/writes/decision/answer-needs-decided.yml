@@ -8,6 +8,7 @@ options:
   refuse:
     label: CLI and MCP answers are refused (exit 3) with the instruction to pass `--decided`; board answers stay `unstated` work.
     decided: '`ogy answer` from CLI or MCP refuses a chosen option with no `decided`; board answers stay work.'
+    decided_of: 1ecf7c9406ac
   work:
     label: 'As now: every missing line is `unstated` work.'
 proposal:

@@ -4,6 +4,7 @@ options:
   work:
     label: A capability no workflow realizes is work left (no-workflow) until a workflow realizes it
     decided: A capability no workflow realizes is work left (`no-workflow`).
+    decided_of: c4b0211a793e
   prose:
     label: Drop the requirement; a capability may have no workflow
 proposal:

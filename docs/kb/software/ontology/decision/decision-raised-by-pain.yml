@@ -7,6 +7,7 @@ options:
   because-pain:
     label: because on an entry may also cite a pain directly
     decided: '`because` on an entry may cite a pain directly.'
+    decided_of: 4107267b25b6
   context-only:
     label: "As today: the decision's context names the pain in words"
 proposal:

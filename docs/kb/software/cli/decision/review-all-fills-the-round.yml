@@ -5,6 +5,7 @@ options:
   accepted:
     label: '--all is an accepted input of ogy review: the interface accepts the field everything, which --all fills'
     decided: '`--all` is an accepted input of `ogy review` and fills the `everything` field of the review round.'
+    decided_of: 0348802b3b1f
   text-only:
     label: --all stays text in the command line; the field everything is not linked to it
 proposal:

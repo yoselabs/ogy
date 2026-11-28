@@ -15,6 +15,7 @@ options:
   type-from-rule:
     label: "Each row's type comes from its rule, not from a list of kinds: why missing when the unmet rule follows a why link upward (because, realizes), design for any other gap below, build for a missing proof; the list discover is dropped"
     decided: "A work row's type comes from its rule: why missing, design or build; the discover list is dropped."
+    decided_of: edcea8d2d7cc
 proposal:
   chose: type-from-rule
   why: "Fable audit (2026-11-27): the heading 'the why is missing' is chosen by a hand list of kinds and 7 of its 13 rows in ogy are not about a missing why (no-workflow on a capability). The owner's split, upward and downward missing links, sorts them from the rule itself, as requirements traceability does (orphans upward, uncovered downward)."

@@ -5,6 +5,7 @@ options:
   keep:
     label: Keep product; the term layer is reworded to say the product layer holds every input and output the business agrees, whoever draws it (that rewording comes back to you as its own card)
     decided: The product layer keeps its name; the `layer` term is reworded to say it holds every input and output the business agrees.
+    decided_of: e4110e8007ec
   rename:
     label: Rename the layer to a word free of that bias (behaviour)
 proposal:

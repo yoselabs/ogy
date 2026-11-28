@@ -7,6 +7,7 @@ options:
   many:
     label: workflow.realizes takes one or more capabilities
     decided: '`workflow.realizes` takes one or more capabilities.'
+    decided_of: 99d6901f3e57
   one:
     label: It stays one; a second purpose is a second workflow or a call
 proposal:

@@ -7,6 +7,7 @@ options:
   derived-index:
     label: The YAML files stay the truth; the server keeps a SQLite index rebuilt from them for speed and for what the board needs between requests
     decided: The YAML files stay the truth; the server keeps a SQLite index rebuilt from them, starting as an in-memory snapshot.
+    decided_of: c928f9a70793
   database-truth:
     label: SQLite is the truth and the YAML files are written out from it as projections
 proposal:

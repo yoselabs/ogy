@@ -13,6 +13,7 @@ options:
   guidance-measure:
     label: A guidance line on area (a software area carries the name of the product area it builds, or of a mechanism several areas share, never of a tier such as cli, api or database) and the printed measure; no check
     decided: A guidance line on area says a software area carries the product area it builds or a shared mechanism, never a tier; no check.
+    decided_of: c04c32ddf49b
 proposal:
   chose: guidance-measure
   why: The area guidance says nothing on naming, so the writer had no line to follow. Shared mechanisms (storage, writes) are legitimate, so a check would mark them for good; a guidance line and a printed measure show the mismatch without a row that never clears.

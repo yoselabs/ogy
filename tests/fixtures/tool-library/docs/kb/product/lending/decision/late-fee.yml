@@ -13,6 +13,7 @@ options:
       product/lending/quantity/late-fee:
         is: 2
     decided: The late fee is 2 EUR per day, per tool.
+    decided_of: 0ea1acd92fc3
 proposal:
   chose: two
   why: A small fee should not scare members away; 1 EUR may not cover a reminder.

@@ -8,6 +8,7 @@ options:
   terms:
     label: 'A glossary term for each word, and the clashing use renamed: interface `includes` described as parts not cards; a waiting AI entry is "decided by AI"; a pain no goal answers is `unanswered`; row gets its term; context keeps the decision meaning'
     decided: 'Five clashing words get glossary terms and renamed uses: card, context, row, proposal and unused each keep one meaning.'
+    decided_of: 2f634b280ae9
   qualified:
     label: Qualified terms only (review card, board card), the uses unchanged
   leave:

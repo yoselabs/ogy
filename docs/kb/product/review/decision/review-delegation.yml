@@ -8,6 +8,7 @@ options:
       product/review/rule/review-delegation:
         says: Fable reviews the entries waiting for the owner and fixes what is wrong; an agent records each fix's answer under this delegation, and only the owner agrees to a sentence.
     decided: Fable reviews what waits for the owner and fixes errors; agreements stay the owner's.
+    decided_of: f8a0bb1cb910
   owner-reviews:
     label: The owner reviews each waiting entry first
     sets:

@@ -5,6 +5,7 @@ options:
   mirror-on-shelf:
     label: Mirror a2kay's shape (loopback server, token, health check) on shelf packages and a web library confined to one package; plain static JavaScript with no build step; missing pieces are promoted to shelf so a2kay can reuse them
     decided: The view server mirrors a2kay's shape on shelf packages, with a web library confined to one package and a plain static front end.
+    decided_of: f8d01d40a05c
   front-end-toolchain:
     label: The same server with a front end built by a JavaScript toolchain
 proposal:
