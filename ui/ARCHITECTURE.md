@@ -36,7 +36,7 @@ so the browser traps the focus, closes on Escape and restores it; Radix Dialog i
 `searchIndex.ts` builds one MiniSearch index per graph (a memo on the snapshot's graph, never per keystroke): every entry that has an area, by
 address, kind, sentence and title, all words must hit (like `ogy find`), word starts and one slip from five letters. Results group by kind with the
 registry's icon and tone and are real `<a href>` built by `engine/model/links.ts` (`hrefOf`, already a shared layer, so no helper moved).
-The header (app layer) composes `SearchPalette`; the slice imports no other slice. Real-browser check: `docs/design/board/qa/search-check.mjs`.
+The header (app layer) composes `SearchPalette`; the slice imports no other slice. Real-browser check: `docs/design/board/qa/search-check.ts`.
 
 ## Answering
 

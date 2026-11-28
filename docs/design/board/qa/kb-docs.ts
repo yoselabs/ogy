@@ -1,4 +1,4 @@
-// The documents the area board is pointed at, by data set (used by lab30-adapter.mjs; no check is edited):
+// The documents the area board is pointed at, by data set (used by lab30-adapter.ts; no check is edited):
 //   tool       the committed tool-library documents of ui/tests/fixtures
 //   real       this repository's own knowledge base, as `ogy serve` sends it (generated once with `uv run python` into QA_TMP)
 //   synthetic  docs/design/board/labs/lab30/data/synthetic.json (the lab's 300-card set), turned into an inspection (schema 2)
@@ -10,15 +10,15 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '../../../..');
 const fixtures = path.join(root, 'ui/tests/fixtures');
 const ABSENT = '\u0000ogy';
-const absent = (value) => ({ [ABSENT]: { type: 'absent', value } });
+const absent = (value: string) => ({ [ABSENT]: { type: 'absent', value } });
 
-function read(name) { return fs.readFileSync(path.join(fixtures, name), 'utf8'); }
+function read(name: string) { return fs.readFileSync(path.join(fixtures, name), 'utf8'); }
 
 export function toolDocuments() {
   return { inspection: read('tool-library.inspection.json'), standing: read('tool-library.standing.json') };
 }
 
-export function realDocuments(tmp) {
+export function realDocuments(tmp: string) {
   const dir = path.join(tmp, 'ogyui');
   const files = [path.join(dir, 'real.inspection.json'), path.join(dir, 'real.standing.json')];
   if (!files.every((file) => fs.existsSync(file))) {
@@ -28,7 +28,7 @@ export function realDocuments(tmp) {
     const run = spawnSync('uv', ['run', 'python', script, root, dir], { cwd: root, encoding: 'utf8' });
     if (run.status !== 0) throw new Error(`could not read the real knowledge base: ${run.stderr}`);
   }
-  return { inspection: fs.readFileSync(files[0]), standing: fs.readFileSync(files[1]) };
+  return { inspection: fs.readFileSync(files[0] as string), standing: fs.readFileSync(files[1] as string) };
 }
 
 const GEN_REAL = `import json, sys
@@ -43,9 +43,9 @@ with TestClient(application(Target(repo)), base_url="http://127.0.0.1:8123") as 
 (out / "real.standing.json").write_text(json.dumps(s))
 `;
 
-function placeOf(area) {
+function placeOf(area: string) {
   if (area === 'constitution') return { layer: '', area: 'constitution' };
-  const [layer, name] = area.split('/');
+  const [layer = '', name = ''] = area.split('/');
   return { layer, area: name };
 }
 
@@ -54,12 +54,12 @@ const SKIP = new Set(['id', 'kind', 'key', 'area', 'layer', 'parent', 'top', 'fx
 export function syntheticDocuments() {
   const set = JSON.parse(fs.readFileSync(path.join(root, 'docs/design/board/labs/lab30/data/synthetic.json'), 'utf8'));
   const tool = JSON.parse(read('tool-library.inspection.json'));
-  const nodes = [...set.D.nodes, ...set.XN];
+  const nodes: any[] = [...set.D.nodes, ...set.XN];
   const byId = new Map(nodes.map((node) => [node.id, node]));
-  const fieldsOf = new Map();
-  const relations = [];
-  const add = (id, field, target) => {
-    const owner = fieldsOf.get(id) ?? fieldsOf.set(id, {}).get(id);
+  const fieldsOf = new Map<string, Record<string, any>>();
+  const relations: any[] = [];
+  const add = (id: string, field: string, target: string) => {
+    const owner: Record<string, any> = fieldsOf.get(id) ?? fieldsOf.set(id, {}).get(id)!;
     const list = (owner[field] ??= []);
     list.push(target);
     relations.push({ direction: 'outgoing', field, owner: id, path: [field, list.length - 1], source: id, target, value: target, witness: { owner: id, path: [field, list.length - 1] } });
@@ -67,13 +67,13 @@ export function syntheticDocuments() {
   for (const edge of [...set.D.edges, ...set.XE]) if (byId.has(edge.s) && byId.has(edge.t)) add(edge.s, edge.f, edge.t);
   const single = new Set(['then', 'actor', 'start', 'when', 'on', 'to', 'from', 'default', 'for', 'chose', 'schedule']);
   const entries = [];
-  const parts = [];
+  const parts: any[] = [];
   for (const node of nodes) {
     if (node.kind === 'area' && node.area !== 'constitution') { /* kept: an area entry */ }
     const place = placeOf(node.area);
-    const fields = { says: node.says || node.key };
+    const fields: Record<string, any> = { says: node.says || node.key };
     for (const [name, value] of Object.entries(node)) if (!SKIP.has(name) && value !== null && value !== undefined && !(Array.isArray(value) && !value.length)) fields[name] = value;
-    for (const [name, list] of Object.entries(fieldsOf.get(node.id) ?? {})) fields[name] = single.has(name) ? list[0] : list;
+    for (const [name, list] of Object.entries<any[]>(fieldsOf.get(node.id) ?? {})) fields[name] = single.has(name) ? list[0] : list;
     if (node.kind === 'workflow' && !fields.start) {
       const first = nodes.find((other) => other.parent === node.id && other.kind === 'step');
       if (first) fields.start = first.key;
@@ -83,7 +83,7 @@ export function syntheticDocuments() {
       parent: node.parent ?? absent('root-entry'), sentence: node.says || node.key, sentence_field: 'says',
       source: { line: absent('not-in-snapshot'), path: `${node.id}.yml` }, title: absent('unset'),
     });
-    (node.fx ?? []).forEach((effect, index) => {
+    (node.fx ?? []).forEach((effect: any, index: number) => {
       const on = byId.has(effect.onid) ? effect.onid : [...byId.keys()].find((id) => id.endsWith(`/${effect.on}`));
       parts.push({
         absent_fields: {}, address: absent('unaddressable-part'), area: place.area, fields: { do: effect.do, ...(on ? { on } : {}) }, key: absent('unkeyed-part'), kind: 'effect',
@@ -98,9 +98,9 @@ export function syntheticDocuments() {
     absent: tool.absent, entries, findings: [], ontology: tool.ontology, parts, relations, request: { layer: null }, schema: 2,
     snapshot: { content: version, ontology: tool.snapshot.ontology, revision: absent('not-in-snapshot'), tree: absent('not-in-snapshot'), version },
   };
-  const areas = {};
-  const decisions = {};
-  const entriesStanding = {};
+  const areas: Record<string, any> = {};
+  const decisions: Record<string, any> = {};
+  const entriesStanding: Record<string, any> = {};
   const work = [];
   for (const entry of entries) {
     const extra = set.X[entry.address] ?? {};
@@ -112,7 +112,7 @@ export function syntheticDocuments() {
     if (extra.work) work.push({ address: entry.address, cause: 'unbuilt', text: '' });
     if (entry.kind === 'decision') decisions[entry.address] = { status: extra.status === 'open' ? 'waiting' : 'answered', options: {} };
   }
-  const waiting = Object.values(decisions).filter((item) => item.status === 'waiting').length;
+  const waiting = Object.values(decisions).filter((item: any) => item.status === 'waiting').length;
   const standing = {
     areas, computed: true, decisions, dropped: [], entries: entriesStanding, repository: 'synthetic', revision: 'worktree', version, work,
     totals: { changed: 0, dropped: 0, findings: 0, owed: work.length, unagreed: 0, waiting },

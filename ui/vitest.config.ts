@@ -13,7 +13,7 @@ export default mergeConfig(viteConfig, {
       reportsDirectory: "node_modules/.coverage",
       include: ["src/**/*.ts"],
       // Browser-only code (worker entry, canvas measurer, the board mount, focus and quick look, defect hooks, API fetch) is
-      // exercised by the lab30 harness through docs/design/board/qa/lab30-adapter.mjs; React components (.tsx) by the page tests.
+      // exercised by the lab30 harness through docs/design/board/qa/lab30-adapter.ts; React components (.tsx) by the page tests.
       exclude: [
         "src/engine/views/defects.ts",
         "src/engine/views/area/board.ts",

@@ -1,6 +1,6 @@
 // Scale measurement of the area board (bead ogy-uvd.14): boot, route and first paint per area and data set, per-zoom frame cost.
-// usage: QA_TMP=/var/tmp CHROME=<chromium> node docs/design/board/qa/scale-measure.mjs <tool|real|synthetic> <area> [area...] [--shots DIR]
-// It starts lab30-adapter.mjs --serve for the data set, opens each area in a fresh page, and prints one JSON line per area.
+// usage: QA_TMP=/var/tmp CHROME=<chromium> node docs/design/board/qa/scale-measure.ts <tool|real|synthetic> <area> [area...] [--shots DIR]
+// It starts lab30-adapter.ts --serve for the data set, opens each area in a fresh page, and prints one JSON line per area.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +12,7 @@ const shots = shotAt >= 0 ? args.splice(shotAt, 2)[1] : null;
 const [data, ...areas] = args;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
-const adapter = path.join(import.meta.dirname, 'lab30-adapter.mjs');
+const adapter = path.join(import.meta.dirname, 'lab30-adapter.ts');
 const server = spawn('node', [adapter, `--data=${data}`, '--serve'], { stdio: ['ignore', 'pipe', 'inherit'] });
 const base = await new Promise((resolve) => server.stdout.once('data', (chunk) => resolve(String(chunk).trim().replace(/#.*$/, ''))));
 
@@ -36,7 +36,7 @@ for (const area of areas) {
   const routeMs = await page.ev(`Number(document.querySelector('#stage').getAttribute('data-route-ms'))`);
   const failed = await page.ev(`window.__board.counters ? JSON.stringify(window.__board.counters) : ''`);
   const stats = await page.ev(`(() => { const s = window.__board.stats ? window.__board.stats() : null; return s ? JSON.stringify({ routes: s.routes, edges: s.edges, fallbacks: s.fallbacks, failed: s.failed.length }) : ''; })()`);
-  const row = { data, area, bootMs, routeMs, warmMs: readyAt, counters: failed, stats, paints: fp, cards, errors: page.errors.slice(0, 3) };
+  const row: Record<string, any> = { data, area, bootMs, routeMs, warmMs: readyAt, counters: failed, stats, paints: fp, cards, errors: page.errors.slice(0, 3) };
   const frames = await page.ev(`(async () => {
     const out = {};
     const root = document.querySelector('svg') || document.body;
@@ -46,9 +46,9 @@ for (const area of areas) {
   })()`);
   row.centre = JSON.parse(frames);
   // per-zoom frame cost: a wheel step, then the time until two animation frames have passed
-  const costs = {};
-  for (const [name, dy] of [['out', 240], ['in', -240]]) {
-    const times = [];
+  const costs: Record<string, number[]> = {};
+  for (const [name, dy] of [['out', 240], ['in', -240]] as [string, number][]) {
+    const times: number[] = [];
     for (let i = 0; i < 6; i++) {
       const t = Date.now();
       await page.wheel(row.centre.cx, row.centre.cy, dy);
