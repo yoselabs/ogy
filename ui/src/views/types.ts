@@ -22,6 +22,8 @@ export interface ViewDeps {
 
 export interface Mounted {
   destroy(): void;
+  /** Move to another address of the same open view (a link followed inside it); absent when the view builds again instead. */
+  goto?(address: string | null): void;
 }
 
 export interface ViewPlugin {

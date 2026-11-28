@@ -71,7 +71,44 @@ try {
   })()`);
   check('rendered node count equals entries plus parts of /api/inspection', page.nodes === served.nodes, `${page.nodes} vs ${served.nodes}`);
   check('every kind row adds up to its area, every area to the total', page.kindSum === page.areaSum && page.areaSum === page.nodes, JSON.stringify(page));
-  check('standing totals equal /api/standing', JSON.stringify(page.totals) === JSON.stringify(served.totals), JSON.stringify(page.totals));
+  check('standing totals equal /api/standing', JSON.stringify(page.totals) === JSON.stringify(served.totals), `${JSON.stringify(page.totals)} vs ${JSON.stringify(served.totals)}`);
+  // --- links, with real input (mouse events at the element's own coordinates; back is the browser's history entry) ---
+  const hash = () => evaluate('location.hash');
+  const settle = async (expression, tries = 60) => { for (let i = 0; i < tries; i++) { if (await evaluate(expression)) return true; await sleep(200); } return false; };
+  const click = async selector => {
+    const at = await evaluate(`(() => { document.querySelector(${JSON.stringify(selector)})?.scrollIntoView?.({ block: 'center' }); const seen = [...document.querySelectorAll(${JSON.stringify(selector)})].map(e => e.getBoundingClientRect()).filter(r => r.width > 2 && r.x > 4 && r.y > 4 && r.x + r.width < innerWidth - 4 && r.y + r.height < innerHeight - 4); const r = seen[0]; return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null; })()`);
+    if (!at) return false;
+    for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...at, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 });
+    return true;
+  };
+  const history = async delta => { const h = await send('Page.getNavigationHistory'); const entry = h.entries?.[h.currentIndex + delta]; if (entry) await send('Page.navigateToHistoryEntry', { entryId: entry.id }); };
+  const links = await evaluate(`[...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href'))`);
+  check('every link on the overview is a hash link inside the app', links.length > 0 && links.every(href => href.startsWith('#/')), links.join(' '));
+  check('no link points at the empty shared board', !links.some(href => href.includes('/shared')), '');
+  const overviewHash = await hash();
+  check('click an overview area: its board opens', await click('a.area-link') && await settle("document.querySelector('#stage')?.dataset.state === 'ready'"), await hash());
+  const areaHash = await hash();
+  check('the area link put the board in the hash', areaHash.startsWith('#/board/'), areaHash);
+  await evaluate(`(() => { const n = window.__board.nodes().find(x => x.kind !== 'area'); const k = 0.9; window.__board.setCamera({ scale: k, tx: 40 - n.rect.x * k, ty: 70 - n.rect.y * k }); })()`); await sleep(800);
+  const names = await evaluate(`document.querySelectorAll('a.name-link').length`);
+  check('card names are links', names > 0, String(names));
+  const nameHref = await evaluate(`document.querySelector('a.name-link')?.getAttribute('href')`); // the first one may be off screen; the click takes the first visible one
+  check('click a card name: the hash names the card', await click('a.name-link text') && await settle(`location.hash !== ${JSON.stringify(areaHash)}`), `${await hash()}`);
+  const focused = await settle(`window.__board.state().selection != null`);
+  check('the card is selected and its quick look is open', focused && await evaluate(`document.querySelector('#quicklook')?.matches(':popover-open')`), String(await evaluate('window.__board.state().selection')));
+  const cardHash = await hash();
+  await evaluate(`window.__board.select(window.D.edges.find(e => e.s !== window.__board.state().selection).s)`); await sleep(500); // a card that has links
+  const qlHref = await evaluate(`document.querySelector('#quicklook a.ql-name')?.getAttribute('href')`);
+  check('click a quick-look link: it goes to the other end', qlHref != null && await click('#quicklook a.ql-name') && await settle(`location.hash === ${JSON.stringify(qlHref)}`), `${qlHref} -> ${await hash()}`);
+  await history(-1);
+  check('back returns to the card before the quick-look link', await settle(`location.hash === ${JSON.stringify(cardHash)}`), await hash());
+  await history(-1);
+  await history(-1);
+  check('back again returns to the overview', await settle(`location.hash === ${JSON.stringify(overviewHash)} || location.hash === ''`), await hash());
+  await send('Page.navigate', { url: new URL('/#/board/nowhere/product/nowhere/workflow/x', url).href });
+  check('an unknown address says not found with a way home', await settle(`document.body.innerText.includes('not found:')`) && await evaluate(`!!document.querySelector('a.home-link')`), '');
+  await send('Page.navigate', { url: new URL('/#/garbage/route', url).href });
+  check('an unknown route says not found', await settle(`document.body.innerText.includes('not found: /garbage/route')`), '');
   check('the page threw no error and logged none', problems.length === 0, problems.join(' ;; '));
   fs.writeFileSync(`${out}/app.png`, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
 } finally {

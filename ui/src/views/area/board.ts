@@ -1,6 +1,7 @@
 import { html, nothing, render, svg } from "lit-html";
 import { type BandName, bandOf } from "../../bands/bands";
 import { createCamera } from "../../camera/camera";
+import { cardOf, homeHref } from "../../model/links";
 import { paintBoard } from "../../paint/board";
 import { installDefect } from "../defects";
 import { createLayers } from "../layers";
@@ -30,13 +31,21 @@ declare global {
 }
 
 const message = (host: HTMLElement, text: string, state: string): Mounted => {
-  render(html`<main class="shell"><p class="pending" data-state=${state}>${text}</p></main>`, host);
+  render(
+    html`<main class="shell"><p class="pending" data-state=${state}>${text}</p><p><a class="home-link" href=${homeHref()}>home</a></p></main>`,
+    host,
+  );
   return { destroy: () => render(html``, host) };
 };
 
 const sceneOf = (): string | null => /[#&?]scene=([\w-]+)/.exec(location.hash)?.[1] ?? null;
 
-export async function mountBoard(host: HTMLElement, rawArea: string, deps: AreaDeps): Promise<Mounted> {
+export async function mountBoard(
+  host: HTMLElement,
+  rawArea: string,
+  deps: AreaDeps,
+  target?: string,
+): Promise<Mounted> {
   const area = rawArea.split(/[#&?]/)[0] ?? rawArea;
   const t0 = performance.now();
   const counters: Counters = { wrap: 0, geom: 0, layout: 0, route: 0, label: 0, paint: 0 };
@@ -51,6 +60,7 @@ export async function mountBoard(host: HTMLElement, rawArea: string, deps: AreaD
   const viewport = host.querySelector<SVGGElement>("#vp");
   const root = host.querySelector<HTMLElement>("#stage");
   if (!stage || !viewport || !root) throw new Error("board: the stage did not render");
+  if (target !== undefined && !deps.graph.node(target)) return message(host, `not found: ${target}`, "not-found");
   const board = await assembleArea(area, deps, counters);
   if (board.scene.cards.length === 0) return message(host, `No cards in the area ${area}`, "missing");
 
@@ -156,9 +166,28 @@ export async function mountBoard(host: HTMLElement, rawArea: string, deps: AreaD
   root.setAttribute("data-state", "ready");
   root.setAttribute("data-boot-ms", String(Math.round(performance.now() - t0)));
   root.setAttribute("data-route-ms", String(board.stats.routeMs));
+  /** A followed link: the card the address is drawn as is selected (the quick look opens) and the camera frames it. */
+  const go = (address: string | null): void => {
+    root.querySelector("[data-notice=no-card]")?.remove();
+    if (!address) return;
+    const card = cardOf(address, (candidate) => board.cards.has(candidate));
+    const rect = card ? persp.model(state.band).table.nodes.find((n) => n.id === card)?.rect : undefined;
+    if (!card || !rect) {
+      root.insertAdjacentHTML("beforeend", '<p class="notice" data-notice="no-card" role="status"></p>');
+      const note = root.querySelector("[data-notice=no-card]");
+      if (note) note.textContent = `${address} has no card on this board`;
+      return;
+    }
+    focus.select(card);
+    const { width, height } = size();
+    const k = Math.max(LIMITS.min, Math.min(LIMITS.max, (width - 120) / rect.w, (height - 140) / rect.h));
+    camera.set({ scale: k, tx: width / 2 - (rect.x + rect.w / 2) * k, ty: height / 2 - (rect.y + rect.h / 2) * k });
+  };
+  if (target) go(target);
   const scene = sceneOf();
   if (scene) void ready.then(() => (window.__board as { scene(name: string): unknown }).scene(scene));
   return {
+    goto: go,
     destroy() {
       render(html``, host);
       removeEventListener("keydown", onKey);
