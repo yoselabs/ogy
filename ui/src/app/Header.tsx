@@ -1,6 +1,7 @@
 import { ChevronRight, Monitor, Moon, Network, Sun } from "lucide-react";
 import { Fragment } from "react";
 import { useRoute } from "wouter";
+import { areaOf } from "../engine/model/links";
 import { Button } from "../ui/button";
 import { Tip } from "../ui/tooltip";
 import { type ThemeMode, useTheme } from "./providers/theme";
@@ -34,6 +35,9 @@ export function Header() {
   const [onFlow, flow] = useRoute("/flow/*");
   const area = onBoard ? decoded(board?.area ?? "") : null;
   const address = onBoard ? decoded(board?.["*"] ?? "") || null : onFlow ? decoded(flow?.["*"] ?? "") : null;
+  const [onEntry, entry] = useRoute("/entry/*");
+  const [onWalk, walk] = useRoute("/walk/*");
+  const opened = onEntry ? decoded(entry?.["*"] ?? "") : onWalk ? decoded(walk?.["*"] ?? "") : null;
   const mode = useTheme((state) => state.mode);
   const cycle = useTheme((state) => state.cycle);
   const Icon = ICONS[mode];
@@ -46,7 +50,7 @@ export function Header() {
         ogy board
       </a>
       <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
-        {crumbs(area, address).map((crumb, index) => (
+        {crumbs(opened ? areaOf(opened) : area, opened ?? address).map((crumb, index) => (
           <Fragment key={crumb.href ?? crumb.label}>
             {index > 0 ? <ChevronRight className="size-3.5 shrink-0" /> : null}
             {crumb.href ? (

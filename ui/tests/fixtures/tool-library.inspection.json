@@ -219,12 +219,6 @@
   },
   {
    "absent_fields": {
-    "accepts": {
-     "\u0000ogy": {
-      "type": "absent",
-      "value": "unset"
-     }
-    },
     "agreed": {
      "\u0000ogy": {
       "type": "absent",
@@ -3368,11 +3362,8 @@
    "address": "product/lending/interface/borrow-cli",
    "area": "lending",
    "fields": {
-    "accepts": [
-     "product/lending/entity/tool/attribute/parts"
-    ],
     "form": "cli",
-    "invoked_as": "library borrow <tool> <member>",
+    "invoked_as": "library borrow <tool> <member> [--parts <parts>]",
     "offers": [
      "product/lending/workflow/borrow/step/ask/choice/borrow"
     ],
@@ -3413,12 +3404,207 @@
   },
   {
    "absent_fields": {
-    "accepts": {
+    "agreed": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
      }
     },
+    "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "of": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "optional": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "proof": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "src": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "title": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    }
+   },
+   "address": "product/lending/interface/borrow-cli/input/member",
+   "area": "lending",
+   "fields": {
+    "says": "The card number of the member who borrows."
+   },
+   "key": "member",
+   "kind": "input",
+   "layer": "product",
+   "parent": "product/lending/interface/borrow-cli",
+   "sentence": "The card number of the member who borrows.",
+   "sentence_field": "says",
+   "source": {
+    "line": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "not-in-snapshot"
+     }
+    },
+    "path": "product/lending/interface/borrow-cli.yml"
+   },
+   "title": {
+    "\u0000ogy": {
+     "type": "absent",
+     "value": "unset"
+    }
+   }
+  },
+  {
+   "absent_fields": {
+    "agreed": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "proof": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "src": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "title": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    }
+   },
+   "address": "product/lending/interface/borrow-cli/input/parts",
+   "area": "lending",
+   "fields": {
+    "of": "product/lending/entity/tool/attribute/parts",
+    "optional": true,
+    "says": "The parts that go out with the tool."
+   },
+   "key": "parts",
+   "kind": "input",
+   "layer": "product",
+   "parent": "product/lending/interface/borrow-cli",
+   "sentence": "The parts that go out with the tool.",
+   "sentence_field": "says",
+   "source": {
+    "line": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "not-in-snapshot"
+     }
+    },
+    "path": "product/lending/interface/borrow-cli.yml"
+   },
+   "title": {
+    "\u0000ogy": {
+     "type": "absent",
+     "value": "unset"
+    }
+   }
+  },
+  {
+   "absent_fields": {
+    "agreed": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "optional": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "proof": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "src": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "title": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    }
+   },
+   "address": "product/lending/interface/borrow-cli/input/tool",
+   "area": "lending",
+   "fields": {
+    "of": "product/lending/entity/tool",
+    "says": "The tool lent."
+   },
+   "key": "tool",
+   "kind": "input",
+   "layer": "product",
+   "parent": "product/lending/interface/borrow-cli",
+   "sentence": "The tool lent.",
+   "sentence_field": "says",
+   "source": {
+    "line": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "not-in-snapshot"
+     }
+    },
+    "path": "product/lending/interface/borrow-cli.yml"
+   },
+   "title": {
+    "\u0000ogy": {
+     "type": "absent",
+     "value": "unset"
+    }
+   }
+  },
+  {
+   "absent_fields": {
     "agreed": {
      "\u0000ogy": {
       "type": "absent",
@@ -3512,12 +3698,6 @@
   },
   {
    "absent_fields": {
-    "accepts": {
-     "\u0000ogy": {
-      "type": "absent",
-      "value": "unset"
-     }
-    },
     "agreed": {
      "\u0000ogy": {
       "type": "absent",
@@ -3617,12 +3797,6 @@
   },
   {
    "absent_fields": {
-    "accepts": {
-     "\u0000ogy": {
-      "type": "absent",
-      "value": "unset"
-     }
-    },
     "agreed": {
      "\u0000ogy": {
       "type": "absent",
@@ -7889,6 +8063,7 @@
      "member_harm": {},
      "note": true,
      "of": [],
+     "placeholders": null,
      "required": false,
      "schemes": [],
      "to": [],
@@ -7901,6 +8076,7 @@
      "member_harm": {},
      "note": false,
      "of": [],
+     "placeholders": null,
      "required": false,
      "schemes": [],
      "to": [
@@ -7917,6 +8093,7 @@
      "member_harm": {},
      "note": false,
      "of": [],
+     "placeholders": null,
      "required": false,
      "schemes": [],
      "to": [],
@@ -7929,6 +8106,7 @@
      "member_harm": {},
      "note": true,
      "of": [],
+     "placeholders": null,
      "required": false,
      "schemes": [],
      "to": [],
@@ -7941,6 +8119,7 @@
      "member_harm": {},
      "note": true,
      "of": [],
+     "placeholders": null,
      "required": false,
      "schemes": [],
      "to": [],
@@ -8102,6 +8281,7 @@
        "ai",
        "program"
       ],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -8114,6 +8294,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -8183,6 +8364,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -8195,6 +8377,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [
@@ -8209,6 +8392,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -8223,6 +8407,7 @@
       "member_harm": {},
       "note": true,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [],
@@ -8235,6 +8420,7 @@
       "member_harm": {},
       "note": true,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -8242,13 +8428,15 @@
      },
      "where": {
       "because": [
-       "software/ontology/decision/answer-where-ui"
+       "software/ontology/decision/answer-where-ui",
+       "software/ontology/decision/path-scheme"
       ],
       "harm": [],
       "input": null,
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [
        "ai",
@@ -8321,18 +8509,22 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
       "type": "text"
      },
      "unlike": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/area-unlike-links"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -8393,7 +8585,9 @@
     "asked": true,
     "because": [
      "software/ontology/decision/create-writes-attributes",
-     "software/ontology/decision/attribute-nothing-reads"
+     "software/ontology/decision/attribute-nothing-reads",
+     "software/ontology/decision/attribute-types",
+     "software/ontology/decision/never-written"
     ],
     "dropped": [],
     "every_area": false,
@@ -8412,6 +8606,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -8433,6 +8628,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [],
@@ -8445,6 +8641,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -8461,6 +8658,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -8477,6 +8675,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [],
@@ -8489,6 +8688,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [],
@@ -8508,6 +8708,7 @@
        "flag",
        "money"
       ],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [],
@@ -8571,7 +8772,7 @@
       "work": false
      },
      {
-      "error": "never-written: an attribute that is not derived is written by an effect or accepted by an interface (it or its entity)",
+      "error": "never-written: an attribute that is not derived is written by an effect or carried in by an interface's input (it or its entity)",
       "if_equals": null,
       "if_part": null,
       "if_reaches": [],
@@ -8595,11 +8796,13 @@
        ],
        [
         "^",
-        "<-accepts"
+        "<-of?@kind=input",
+        "^"
        ]
       ],
       "path": [
-       "<-accepts"
+       "<-of?@kind=input",
+       "^"
       ],
       "same": false,
       "status": "unwritten",
@@ -8676,7 +8879,8 @@
     "area": null,
     "asked": true,
     "because": [
-     "software/ontology/decision/capability-realizes-goal"
+     "software/ontology/decision/capability-realizes-goal",
+     "software/ontology/decision/capability-realized-by-workflow"
     ],
     "dropped": [],
     "every_area": false,
@@ -8684,12 +8888,15 @@
     "exactly_one_of": [],
     "fields": {
      "realizes": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/mainstream-field-names"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -8704,6 +8911,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -8804,7 +9012,9 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "software/ontology/decision/guard-is-a-case"
+    ],
     "dropped": [],
     "every_area": false,
     "evidence": null,
@@ -8817,6 +9027,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -8831,6 +9042,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [],
@@ -8843,6 +9055,7 @@
       "member_harm": {},
       "note": true,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -8857,6 +9070,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [
@@ -8873,6 +9087,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -9121,6 +9336,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -9133,6 +9349,7 @@
       "member_harm": {},
       "note": true,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -9147,6 +9364,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [
@@ -9165,6 +9383,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -9414,6 +9633,7 @@
       "member_harm": {},
       "note": true,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [],
@@ -9426,6 +9646,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -9497,7 +9718,9 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "software/ontology/decision/dependency-choice-is-a-decision"
+    ],
     "dropped": [
      "terms"
     ],
@@ -9512,18 +9735,23 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [],
       "type": "text"
      },
      "realizes": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/dependency-actor-word",
+       "software/ontology/decision/dependency-realizes-actor"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -9538,6 +9766,7 @@
       "member_harm": {},
       "note": true,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -9552,6 +9781,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -9641,7 +9871,8 @@
     "area": null,
     "asked": true,
     "because": [
-     "software/ontology/decision/effect-do-words"
+     "software/ontology/decision/effect-do-words",
+     "software/ontology/decision/effect-value"
     ],
     "dropped": [
      "value"
@@ -9651,7 +9882,9 @@
     "exactly_one_of": [],
     "fields": {
      "do": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/five-effects"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {
@@ -9670,6 +9903,7 @@
        "write",
        "tell"
       ],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -9682,6 +9916,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [
@@ -9869,6 +10104,7 @@
        "success",
        "failure"
       ],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -9881,6 +10117,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -9946,6 +10183,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -10022,6 +10260,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -10034,6 +10273,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -10135,6 +10375,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -10149,6 +10390,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -10247,7 +10489,9 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "software/ontology/decision/handler-performs-rows-without-effect"
+    ],
     "dropped": [],
     "every_area": false,
     "evidence": null,
@@ -10260,6 +10504,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -10276,6 +10521,7 @@
       "member_harm": {},
       "note": true,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -10290,6 +10536,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -10307,6 +10554,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -10366,6 +10614,105 @@
     ],
     "widened": []
    },
+   "input": {
+    "about": "one value an actor hands an interface, such as a placeholder of its command line",
+    "acyclic": [],
+    "append_only": false,
+    "area": null,
+    "asked": true,
+    "because": [
+     "software/ontology/decision/inputs-that-are-no-fact",
+     "software/ontology/decision/input-carries-fact"
+    ],
+    "dropped": [],
+    "every_area": false,
+    "evidence": null,
+    "exactly_one_of": [],
+    "fields": {
+     "of": {
+      "because": [],
+      "harm": [],
+      "input": null,
+      "member_harm": {},
+      "note": false,
+      "of": [],
+      "placeholders": null,
+      "required": false,
+      "schemes": [],
+      "to": [
+       "entity",
+       "attribute"
+      ],
+      "type": "link"
+     },
+     "optional": {
+      "because": [],
+      "harm": [],
+      "input": null,
+      "member_harm": {},
+      "note": false,
+      "of": [],
+      "placeholders": null,
+      "required": false,
+      "schemes": [],
+      "to": [],
+      "type": "flag"
+     },
+     "says": {
+      "because": [],
+      "harm": [],
+      "input": null,
+      "member_harm": {},
+      "note": false,
+      "of": [],
+      "placeholders": null,
+      "required": true,
+      "schemes": [],
+      "to": [],
+      "type": "text"
+     }
+    },
+    "file": null,
+    "fingerprint": {
+     "proofs": false
+    },
+    "flow": null,
+    "folded": {},
+    "glossary": null,
+    "guidance": "One value an actor hands an interface: a `<name>` of its `invoked_as`, a form field, a request body. `of` names the entity or attribute it carries when it is a fact the product keeps; a revision, a path or a flag names none. What an interface accepts is the `of` of its inputs.",
+    "harm": [],
+    "holds": null,
+    "input": {},
+    "input_from": {},
+    "key": "inputs",
+    "kind": "input",
+    "layers": [],
+    "like": "a parameter of an OpenAPI operation, or an argument of a command line",
+    "link_fields": [
+     "because",
+     "of"
+    ],
+    "moved_from": null,
+    "must_be_agreed": false,
+    "needs_proof": false,
+    "one_part": null,
+    "own_card": false,
+    "part_of": [
+     "interface"
+    ],
+    "parts": [],
+    "printed_first": null,
+    "renamed": {},
+    "requires": [],
+    "revalued": {},
+    "sentence": "says",
+    "settling": null,
+    "shape": "inline",
+    "shared": false,
+    "unlike": "an attribute: a fact the product keeps, which an input may carry in",
+    "was": [],
+    "widened": []
+   },
    "interface": {
     "about": "a point where an actor reaches the product: what it shows, accepts and offers",
     "acyclic": [
@@ -10376,30 +10723,21 @@
     "asked": true,
     "because": [
      "software/ontology/decision/interface-layer",
-     "software/ontology/decision/own-part-contracts"
+     "software/ontology/decision/own-part-contracts",
+     "software/ontology/decision/command-inputs-are-accepted",
+     "software/ontology/decision/interface-kind"
     ],
-    "dropped": [],
+    "dropped": [
+     "accepts"
+    ],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
-     "accepts": {
-      "because": [],
-      "harm": [],
-      "input": "content",
-      "member_harm": {},
-      "note": false,
-      "of": [],
-      "required": false,
-      "schemes": [],
-      "to": [
-       "entity",
-       "attribute"
-      ],
-      "type": "links"
-     },
      "allows": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/interface-allows"
+      ],
       "harm": [
        "authorization"
       ],
@@ -10407,6 +10745,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -10415,7 +10754,9 @@
       "type": "links"
      },
      "form": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/interface-form"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10428,18 +10769,22 @@
        "file",
        "message"
       ],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
       "type": "enum"
      },
      "includes": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/interface-includes"
+      ],
       "harm": [],
       "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -10454,6 +10799,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": "input",
       "required": false,
       "schemes": [],
       "to": [],
@@ -10466,6 +10812,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -10480,6 +10827,7 @@
       "member_harm": {},
       "note": true,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -10494,6 +10842,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -10511,6 +10860,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -10519,12 +10869,16 @@
       "type": "links"
      },
      "shows": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/interface-shows-accepts",
+       "software/ontology/decision/shows-unreserved"
+      ],
       "harm": [],
       "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -10541,10 +10895,12 @@
     "flow": null,
     "folded": {},
     "glossary": null,
-    "guidance": "Where an actor reaches the product: a screen, command line, API call, file or message (`form`). `serves` names its steps, `offers` their choices; one that only shows may serve none, and `allows` names its users. `includes` names its parts. What it shows and accepts is its contract, tested by its proof; a rule only for more.",
+    "guidance": "Where an actor reaches the product: a screen, command line, API call, file or message (`form`). `serves` names its steps, `offers` their choices; one that only shows may serve none, and `allows` names its users. `includes` names its parts, `inputs` what it takes. What it shows and takes is its contract, tested by its proof.",
     "harm": [],
     "holds": null,
-    "input": {},
+    "input": {
+     "input": "content"
+    },
     "input_from": {},
     "key": null,
     "kind": "interface",
@@ -10553,7 +10909,6 @@
     ],
     "like": "ArchiMate application interface: the point where an actor reaches the product (a screen, a command line, an API call, an MCP tool)",
     "link_fields": [
-     "accepts",
      "allows",
      "because",
      "includes",
@@ -10568,7 +10923,9 @@
     "one_part": null,
     "own_card": false,
     "part_of": [],
-    "parts": [],
+    "parts": [
+     "input"
+    ],
     "printed_first": null,
     "renamed": {},
     "requires": [
@@ -10593,11 +10950,14 @@
       "work": false
      },
      {
-      "error": "an interface that accepts input serves a step",
+      "error": "an interface whose inputs carry a product fact serves a step",
       "if_equals": null,
       "if_part": null,
-      "if_reaches": [],
-      "if_set": "accepts",
+      "if_reaches": [
+       "/input",
+       "of"
+      ],
+      "if_set": null,
       "if_unset": null,
       "kinds": [],
       "needs_field": "serves",
@@ -10695,6 +11055,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -10709,6 +11070,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [],
@@ -10764,7 +11126,9 @@
     "because": [
      "product/capture/decision/pain-kind",
      "software/ontology/decision/pain-owes-a-follower",
-     "software/ontology/decision/one-word-each"
+     "software/ontology/decision/one-word-each",
+     "product/review/decision/why-own-letter",
+     "product/capture/decision/from-pain-to-built"
     ],
     "dropped": [],
     "every_area": false,
@@ -10778,6 +11142,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -10866,6 +11231,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -10878,6 +11244,7 @@
       "member_harm": {},
       "note": true,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [],
@@ -10931,7 +11298,9 @@
     "area": null,
     "asked": true,
     "because": [
-     "software/ontology/decision/unused-values"
+     "software/ontology/decision/unused-values",
+     "software/ontology/decision/mainstream-kind-names",
+     "software/viewing/decision/staged-changes-home"
     ],
     "dropped": [
      "value",
@@ -10943,13 +11312,15 @@
     "fields": {
      "at": {
       "because": [
-       "software/ontology/decision/re-ask-conditions"
+       "software/ontology/decision/re-ask-conditions",
+       "software/ontology/decision/ask-an-answered-decision-again"
       ],
       "harm": [],
       "input": null,
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [],
@@ -10962,6 +11333,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [
@@ -10970,12 +11342,16 @@
       "type": "link"
      },
      "heard": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/heard-is-a-field",
+       "software/ontology/decision/later-answer-changes-an-earlier-set"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
       "note": true,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [],
@@ -10988,6 +11364,7 @@
       "member_harm": {},
       "note": true,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -11064,6 +11441,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -11076,6 +11454,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -11088,6 +11467,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -11186,6 +11566,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -11205,6 +11586,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -11320,6 +11702,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -11335,6 +11718,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -11347,6 +11731,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -11445,6 +11830,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -11497,7 +11883,11 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "software/ontology/decision/exits-on-rows",
+     "software/ontology/decision/unserved-step-is-work",
+     "software/ontology/decision/work-status-unserved"
+    ],
     "dropped": [],
     "every_area": false,
     "evidence": null,
@@ -11510,6 +11900,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -11524,6 +11915,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -11538,6 +11930,7 @@
       "member_harm": {},
       "note": true,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -11552,6 +11945,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [],
@@ -11678,6 +12072,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [],
@@ -11690,6 +12085,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -11702,6 +12098,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -11778,6 +12175,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [
@@ -11792,6 +12190,7 @@
       "member_harm": {},
       "note": true,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -11806,6 +12205,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [
@@ -12038,6 +12438,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -12052,6 +12453,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [
@@ -12145,6 +12547,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -12157,6 +12560,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [
@@ -12241,6 +12645,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -12255,6 +12660,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -12271,6 +12677,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -12285,6 +12692,7 @@
       "member_harm": {},
       "note": true,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -12299,6 +12707,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [],
@@ -12311,6 +12720,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": false,
       "schemes": [],
       "to": [
@@ -12325,6 +12735,7 @@
       "member_harm": {},
       "note": false,
       "of": [],
+      "placeholders": null,
       "required": true,
       "schemes": [],
       "to": [
@@ -13867,25 +14278,6 @@
   },
   {
    "direction": "outgoing",
-   "field": "accepts",
-   "owner": "product/lending/interface/borrow-cli",
-   "path": [
-    "accepts",
-    0
-   ],
-   "source": "product/lending/interface/borrow-cli",
-   "target": "product/lending/entity/tool/attribute/parts",
-   "value": "product/lending/entity/tool/attribute/parts",
-   "witness": {
-    "owner": "product/lending/interface/borrow-cli",
-    "path": [
-     "accepts",
-     0
-    ]
-   }
-  },
-  {
-   "direction": "outgoing",
    "field": "offers",
    "owner": "product/lending/interface/borrow-cli",
    "path": [
@@ -13919,6 +14311,40 @@
     "path": [
      "serves",
      0
+    ]
+   }
+  },
+  {
+   "direction": "outgoing",
+   "field": "of",
+   "owner": "product/lending/interface/borrow-cli/input/parts",
+   "path": [
+    "of"
+   ],
+   "source": "product/lending/interface/borrow-cli/input/parts",
+   "target": "product/lending/entity/tool/attribute/parts",
+   "value": "product/lending/entity/tool/attribute/parts",
+   "witness": {
+    "owner": "product/lending/interface/borrow-cli/input/parts",
+    "path": [
+     "of"
+    ]
+   }
+  },
+  {
+   "direction": "outgoing",
+   "field": "of",
+   "owner": "product/lending/interface/borrow-cli/input/tool",
+   "path": [
+    "of"
+   ],
+   "source": "product/lending/interface/borrow-cli/input/tool",
+   "target": "product/lending/entity/tool",
+   "value": "product/lending/entity/tool",
+   "witness": {
+    "owner": "product/lending/interface/borrow-cli/input/tool",
+    "path": [
+     "of"
     ]
    }
   },
@@ -15161,8 +15587,8 @@
  },
  "schema": 2,
  "snapshot": {
-  "content": "191fcd9093b7a3b25f4791eb7675e75b91e73714f24dde2119bfb9d2f9bdf8cd",
-  "ontology": "94a33b706e069c1d54f42fd86bf9016eae630030d44a3b30d180fabe98f3fad2",
+  "content": "4bcba239426b8bebf7b6845a5bf3facb7907e9ca8f734ebf4aac5e665bc487eb",
+  "ontology": "8a0f44497a88d0ace5d8f740cfa3f74d603b6cbc45e7cd5d08286702243be66e",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -15175,6 +15601,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "69c19b5d7442f404c3478b791d0bf53a913b04b826a78e2a028a569cc55f0a5b"
+  "version": "90e16023346823301d736214768a60c84b84f1b91bf3af58f5f4c327ca0f1868"
  }
 }

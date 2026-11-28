@@ -1,6 +1,7 @@
 import { Minus, Pin, PinOff, Plus, X, ZoomIn } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useBoard } from "../../app/providers/board";
+import { entryHref, walkHref } from "../../engine/model/links";
 import type { QuickPicture } from "../../engine/views/area/view";
 import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
@@ -130,6 +131,20 @@ export function QuickLookPanel() {
                 ))}
               </div>
             )}
+            <div className="ql-open mt-3 flex flex-wrap gap-2">
+              <Button asChild size="sm" variant="outline">
+                <a className="ql-details" href={entryHref(quick.address)}>
+                  Open details
+                </a>
+              </Button>
+              {quick.kind === "workflow" ? (
+                <Button asChild size="sm" variant="outline">
+                  <a className="ql-walk" href={walkHref(quick.address)}>
+                    Walk it
+                  </a>
+                </Button>
+              ) : null}
+            </div>
             <div className="ql-links mt-3 border-t border-border pt-2">
               <div className="ql-lh mb-1 text-xs font-medium text-muted-foreground">Every link of this card</div>
               {quick.links.map((link) => (

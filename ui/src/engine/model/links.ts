@@ -14,6 +14,12 @@ export function areaOf(address: string): string | null {
 /** The board of an area (its layers stand together). */
 export const boardHref = (area: string): string => `#/board/${encodeURIComponent(area)}`;
 
+/** The page of one entry: its says, fields, links both ways, standing and proof. */
+export const entryHref = (address: string): string => `#/entry/${encodeAddress(address)}`;
+
+/** The walk of a workflow, step by step as a person would meet it. */
+export const walkHref = (address: string): string => `#/walk/${encodeAddress(address)}`;
+
 /** Where an address lives: its area's board focused on it, or the overview when no area owns it. */
 export function hrefOf(address: string): string {
   const area = areaOf(address);

@@ -22,6 +22,7 @@ export const KINDS = {
   enum: { icon: "list", tone: "data", family: "table", rank: 34 },
   quantity: { icon: "number", tone: "data", family: "note", rank: 35 },
   setting: { icon: "number", tone: "data", family: "note", rank: 36 },
+  input: { icon: "dot", tone: "data", family: "row", rank: 37 },
   rule: { icon: "diamond", tone: "rule", family: "note", rank: 40 },
   interface: { icon: "box", tone: "behaviour", family: "frame", rank: 41 },
   handler: { icon: "box", tone: "behaviour", family: "note", rank: 42 },

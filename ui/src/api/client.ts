@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import { describe } from "../contracts/common";
+import { type Entry, entrySchema } from "../contracts/entry";
 import { versionEventSchema } from "../contracts/events";
 import { type Inspection, inspectionSchema } from "../contracts/inspection";
 import { type Standing, standingSchema } from "../contracts/standing";
@@ -50,6 +51,10 @@ export const inspectionLoader = (fetcher?: Fetcher): (() => Promise<Inspection>)
   loader("/api/inspection", inspectionSchema, fetcher);
 export const standingLoader = (fetcher?: Fetcher): (() => Promise<Standing>) =>
   loader("/api/standing", standingSchema, fetcher);
+
+/** One entry by address (the address keeps its slashes, each segment escaped). A 404 is a `DataError` with `status` 404. */
+export const entryLoader = (address: string, fetcher?: Fetcher): (() => Promise<Entry>) =>
+  loader(`/api/entry/${address.split("/").map(encodeURIComponent).join("/")}`, entrySchema, fetcher);
 
 export interface EventStream {
   addEventListener(type: string, listener: (event: MessageEvent<string>) => void): void;

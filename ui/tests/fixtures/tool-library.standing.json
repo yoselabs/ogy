@@ -19,7 +19,7 @@
    "you": 0
   },
   "product/lending": {
-   "ai": 7,
+   "ai": 10,
    "answered": 3,
    "changed": 2,
    "code": 18,
@@ -111,9 +111,12 @@
    "delegated": null,
    "options": {
     "product/lending/decision/late-fee/option/one": {
-     "count": 8,
+     "count": 11,
      "reach": [
       "product/lending/interface/borrow-cli",
+      "product/lending/interface/borrow-cli/input/member",
+      "product/lending/interface/borrow-cli/input/parts",
+      "product/lending/interface/borrow-cli/input/tool",
       "product/lending/interface/borrow-page",
       "product/lending/rule/late-fee-is-per-day",
       "product/lending/workflow/borrow/step/ask/choice/borrow",
@@ -128,9 +131,12 @@
      "truncated": false
     },
     "product/lending/decision/late-fee/option/two": {
-     "count": 8,
+     "count": 11,
      "reach": [
       "product/lending/interface/borrow-cli",
+      "product/lending/interface/borrow-cli/input/member",
+      "product/lending/interface/borrow-cli/input/parts",
+      "product/lending/interface/borrow-cli/input/tool",
       "product/lending/interface/borrow-page",
       "product/lending/rule/late-fee-is-per-day",
       "product/lending/workflow/borrow/step/ask/choice/borrow",
@@ -319,6 +325,18 @@
    "changed": false,
    "source": "code"
   },
+  "product/lending/interface/borrow-cli/input/member": {
+   "changed": false,
+   "source": "ai"
+  },
+  "product/lending/interface/borrow-cli/input/parts": {
+   "changed": false,
+   "source": "ai"
+  },
+  "product/lending/interface/borrow-cli/input/tool": {
+   "changed": false,
+   "source": "ai"
+  },
   "product/lending/interface/borrow-page": {
    "changed": false,
    "source": "code"
@@ -483,10 +501,10 @@
   "dropped": 3,
   "findings": 0,
   "owed": 42,
-  "unagreed": 9,
+  "unagreed": 12,
   "waiting": 1
  },
- "version": "69c19b5d7442f404c3478b791d0bf53a913b04b826a78e2a028a569cc55f0a5b",
+ "version": "90e16023346823301d736214768a60c84b84f1b91bf3af58f5f4c327ca0f1868",
  "work": [
   {
    "address": "product/app/interface/page",
