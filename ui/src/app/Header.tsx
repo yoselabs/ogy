@@ -1,8 +1,10 @@
 import { ChevronRight, Monitor, Moon, Network, Sun } from "lucide-react";
 import { Fragment } from "react";
 import { useRoute } from "wouter";
+import { waitingHref } from "../engine/model/links";
 import { Button } from "../ui/button";
 import { Tip } from "../ui/tooltip";
+import { useModel } from "./providers/model";
 import { type ThemeMode, useTheme } from "./providers/theme";
 
 // The header: the product name, a breadcrumb that follows the route (Areas, the area, the entry in focus) and the theme
@@ -34,6 +36,8 @@ export function Header() {
   const [onFlow, flow] = useRoute("/flow/*");
   const area = onBoard ? decoded(board?.area ?? "") : null;
   const address = onBoard ? decoded(board?.["*"] ?? "") || null : onFlow ? decoded(flow?.["*"] ?? "") : null;
+  const model = useModel();
+  const waiting = model.status === "ready" ? (model.snapshot.standing?.totals.waiting ?? null) : null;
   const mode = useTheme((state) => state.mode);
   const cycle = useTheme((state) => state.cycle);
   const Icon = ICONS[mode];
@@ -59,7 +63,15 @@ export function Header() {
           </Fragment>
         ))}
       </nav>
-      <div className="ml-auto">
+      <a
+        href={waitingHref()}
+        data-part="waiting-link"
+        data-waiting={waiting ?? ""}
+        className="ml-auto rounded-md px-2 py-1 text-sm font-medium hover:bg-accent"
+      >
+        Waiting{waiting === null ? "" : ` (${waiting})`}
+      </a>
+      <div>
         <Tip label={`Colour scheme: ${mode}`}>
           <Button size="icon" variant="ghost" aria-label={`Colour scheme: ${mode}`} onClick={cycle}>
             <Icon />

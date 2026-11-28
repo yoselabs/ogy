@@ -13,9 +13,9 @@ Inter font is self-hosted (Latin subset).
 - `src/api`: conditional-GET loaders, the SSE watcher, `loadSnapshot` (inspection first, then the standing facts of the same version) and the
   TanStack Query `['snapshot']` query that `/api/events` frames invalidate.
 - `src/app`: the shell (header with breadcrumb and theme toggle, wouter hash routes `#/`, `#/board/<area>[/<address>]`, `#/board/*`,
-  `#/flow/<address>`, not found) and `providers/` (query client, model, the zustand bridge of the board's view, theme).
-- `src/features/<slice>`: `overview`, `area-board` (toolbar, lens panel, canvas), `quick-look`, `links` (not found). A slice never imports another.
-- `src/ui`: the design system: theme tokens, fonts, Button, Badge, Card, Tooltip, ToggleGroup and Toggle, a native-overflow ScrollArea.
+  `#/flow/<address>`, `#/waiting`, `#/decision/<address>`, not found) and `providers/` (query client, model, the zustand bridge of the board's view, theme).
+- `src/features/<slice>`: `overview`, `area-board` (toolbar, lens panel, canvas), `quick-look`, `links` (not found), `waiting` (the owner's cards: what waits, one decision), `answer` (the answer form: `POST /api/answer`, read-back). A slice never imports another; `app/DecisionRoute.tsx` composes the card and the form. Component tests of the form run in happy-dom (`tests/answer.test.tsx`); `docs/design/board/qa/waiting-check.mjs` answers a decision end to end in Chromium against a copy of the tool library.
+- `src/ui`: the design system: theme tokens, fonts, Button, Badge, Card, Label, Textarea, RadioGroup, Tooltip, ToggleGroup and Toggle, a native-overflow ScrollArea.
 - `src/engine` holds everything below (paths in the notes that follow are relative to it): `graph` (`toGraph`, the one place relations resolve into
   nodes, edges and in/out indexes; pure, no DOM), `registry` (kinds, fields, icons, tones, hats as data), `projections` (pure queries) and the
   drawing engine itself. The engine writes one `BoardView` into a small store and takes `BoardCommands` back; React never sets hat, lens,

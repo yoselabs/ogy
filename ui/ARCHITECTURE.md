@@ -9,7 +9,7 @@ src/
   engine/      the drawing engine: geometry, router, paint, camera, bands, text, graph, registry, projections, views.
                No React, no router, no state or query library; knows no slice, no api, no ui.
   ui/          the design system: theme tokens (theme.css), fonts, shadcn-style components. Imports nothing of ours.
-  features/    one folder per slice: overview, area-board, quick-look, links. Imports contracts, api, engine, ui and
+  features/    one folder per slice: overview, area-board, quick-look, links, waiting, answer. Imports contracts, api, engine, ui and
                app/providers; never another slice.
   app/         the shell (App, Header, routes) and providers/ (query client, model, board bridge, theme).
   main.tsx     the entry.
@@ -22,11 +22,20 @@ src/
   mirrors the store into zustand and the slices read it. React never sets hat, lens, selection or camera; the engine owns them.
 - Server data is TanStack Query (one `snapshot` query: the inspection, then the standing facts of the same version). `/api/events`
   `version` frames invalidate it when the version differs from the one held. Client state is zustand (the board view, the theme).
-- Routing is wouter with the hash location: `#/`, `#/board/<area>`, `#/board/<area>/<address>`, `#/board/*`, `#/flow/<address>`.
+- Routing is wouter with the hash location: `#/`, `#/board/<area>`, `#/board/<area>/<address>`, `#/board/*`, `#/flow/<address>`, `#/waiting`, `#/decision/<address>`.
   Every address is a real `<a href>`.
 - Colours live in `ui/theme.css` only (`light-dark()` tokens, `data-theme` overrides the system); the board's SVG reads them as CSS variables.
   No inline style or script (the page keeps to `default-src 'self'`).
 - A slice is a folder of components; no empty folders, no barrel files.
+
+## Answering
+
+Only a person's click answers. `features/waiting` shows what waits (`#/waiting`) and one decision (`#/decision/<address>`) as an owner card
+that reads alone: why it comes up, the question, EVERY option with what it makes true, the proposal. `features/answer` is the form: no option
+is selected until picked, the paraphrase (`said`) is pre-filled with the option's label and editable, and what the server recorded is shown
+back. The two slices meet in `app/DecisionRoute.tsx`. `contracts/answer.ts` is the request and reply of `POST /api/answer` (the server
+adds `where: ui:board/<token>`); `api/client.ts` posts it and `useAnswer` invalidates the snapshot. A refusal (409 stale, 400) is shown and
+nothing is written.
 
 ## Add a slice
 

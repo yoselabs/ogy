@@ -30,3 +30,9 @@ export function cardOf(address: string, has: (candidate: string) => boolean): st
   }
   return null;
 }
+
+/** The page of what waits for the owner. */
+export const waitingHref = (): string => "#/waiting";
+
+/** The page of one decision (its card and, while it waits, the answer form): a real link, the address as written. */
+export const decisionHref = (address: string): string => `#/decision/${encodeAddress(address)}`;

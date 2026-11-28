@@ -25,6 +25,7 @@ export const KINDS = {
   rule: { icon: "diamond", tone: "rule", family: "note", rank: 40 },
   interface: { icon: "box", tone: "behaviour", family: "frame", rank: 41 },
   handler: { icon: "box", tone: "behaviour", family: "note", rank: 42 },
+  input: { icon: "box", tone: "behaviour", family: "chip", rank: 42 },
   dependency: { icon: "box", tone: "risk", family: "note", rank: 43 },
   workaround: { icon: "bolt", tone: "risk", family: "row", rank: 44 },
   term: { icon: "list", tone: "neutral", family: "chip", rank: 50 },
