@@ -1,4 +1,10 @@
 import * as v from "valibot";
+import {
+  type AnswerRequest,
+  type AnswerResponse,
+  answerRequestSchema,
+  answerResponseSchema,
+} from "../contracts/answer";
 import { describe } from "../contracts/common";
 import { type Entry, entrySchema } from "../contracts/entry";
 import { versionEventSchema } from "../contracts/events";
@@ -72,4 +78,47 @@ export function watchVersions(
     if (parsed.success) onVersion(parsed.output.version);
   });
   return () => stream.close();
+}
+
+/** The server refused an answer (409: the page is stale, 400: a field is wrong): its lines, and nothing was written. */
+class AnswerRefused extends Error {
+  constructor(
+    readonly lines: readonly string[],
+    readonly status: number,
+  ) {
+    super(lines.join(" "));
+  }
+}
+
+/** The error lines of a refusal body, else the bare status. */
+async function refusalLines(response: Response): Promise<string[]> {
+  try {
+    const body: unknown = await response.json();
+    const lines = typeof body === "object" && body !== null ? (body as { error?: unknown }).error : undefined;
+    const list = (Array.isArray(lines) ? lines : [lines]).filter((line): line is string => typeof line === "string");
+    if (list.length > 0) return list;
+  } catch {
+    // not JSON: the status says it
+  }
+  return [`HTTP ${response.status}`];
+}
+
+/** POST /api/answer: the request is checked by its contract first (nothing is sent for a blank paraphrase), the reply parsed. */
+export function answerPoster(
+  fetcher: Fetcher = (p, i) => fetch(p, i),
+): (request: AnswerRequest) => Promise<AnswerResponse> {
+  return async (request) => {
+    const checked = v.safeParse(answerRequestSchema, request);
+    if (!checked.success) throw new AnswerRefused([describe(checked.issues)], 400);
+    const response = await fetcher("/api/answer", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(checked.output),
+    });
+    if (!response.ok) throw new AnswerRefused(await refusalLines(response), response.status);
+    const parsed = v.safeParse(answerResponseSchema, await response.json());
+    if (!parsed.success) throw new DataError("/api/answer", describe(parsed.issues));
+    return parsed.output;
+  };
 }

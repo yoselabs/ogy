@@ -1,6 +1,6 @@
-import { QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
+import { QueryClient, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { entryLoader, inspectionLoader, standingLoader, watchVersions } from "./client";
+import { answerPoster, entryLoader, inspectionLoader, standingLoader, watchVersions } from "./client";
 import { loadSnapshot } from "./snapshot";
 
 // Server data as queries. The snapshot is one query over both endpoints (the inspection, then the standing facts of the
@@ -29,6 +29,17 @@ export const useEntry = (address: string) =>
   });
 
 export const createQueryClient = (): QueryClient => new QueryClient();
+
+const postAnswer = answerPoster();
+
+/** Records one answer; on success the snapshot is read again, so the decision leaves the waiting list. */
+export function useAnswer() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: postAnswer,
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.snapshot }),
+  });
+}
 
 export const useSnapshot = () => useQuery(snapshotQuery);
 

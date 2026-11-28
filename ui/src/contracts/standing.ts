@@ -4,6 +4,21 @@ import * as v from "valibot";
 
 const counts = v.record(v.string(), v.number());
 
+/** What one option reaches: the entries it sets (that exist) and, at most 50, the ones they touch (`count` is all of them). */
+const optionReach = v.looseObject({
+  sets: v.array(v.string()),
+  reach: v.array(v.string()),
+  count: v.number(),
+  truncated: v.boolean(),
+});
+
+const decisionRow = v.looseObject({
+  status: v.picklist(["waiting", "answered"]),
+  chose: v.optional(v.nullable(v.string())),
+  at: v.optional(v.nullable(v.string())),
+  options: v.optional(v.record(v.string(), optionReach)),
+});
+
 export const standingSchema = v.looseObject({
   version: v.string(),
   computed: v.literal(true),
@@ -17,15 +32,7 @@ export const standingSchema = v.looseObject({
     findings: v.number(),
   }),
   areas: v.record(v.string(), counts),
-  decisions: v.record(
-    v.string(),
-    v.looseObject({
-      status: v.picklist(["waiting", "answered"]),
-      chose: v.optional(v.nullable(v.string())),
-      at: v.optional(v.nullable(v.string())),
-      options: v.optional(v.record(v.string(), v.looseObject({ sets: v.array(v.string()) })), {}),
-    }),
-  ),
+  decisions: v.record(v.string(), decisionRow),
   entries: v.record(v.string(), v.looseObject({ source: v.string(), changed: v.boolean() })),
   work: v.array(v.looseObject({ address: v.string(), cause: v.string(), text: v.optional(v.string(), "") })),
   dropped: v.array(v.looseObject({ address: v.string(), text: v.string() })),
