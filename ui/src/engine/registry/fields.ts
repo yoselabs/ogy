@@ -10,7 +10,9 @@ export const FIELDS = {
   covers_ends: { role: "covers", arrow: false, word: "covers" },
   realizes: { role: "realizes", arrow: true, tone: "intent" },
   on: { role: "effect.target", arrow: true, tone: "data" },
-  because: { role: "reference", arrow: false },
+  because: { role: "reference", arrow: false, arrowFrom: ["decision"], tone: "decision" },
+  // an option's `sets` (from the inspection's `settles`): the decision reaches the entry it would change
+  sets: { role: "reference", arrow: true, tone: "decision" },
   satisfies: { role: "reference", arrow: true, tone: "rule" },
   constrains: { role: "reference", arrow: true, tone: "rule" },
   serves: { role: "reference", arrow: true, tone: "behaviour" },

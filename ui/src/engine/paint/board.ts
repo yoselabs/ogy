@@ -1,7 +1,7 @@
 import { nothing, svg, type TemplateResult } from "lit-html";
 import type { CardGeom, EndPort, GeomTable, NodeGeom, PartGeom, TextBlock } from "../geometry/types";
 import type { Hop, Pt } from "../model/types";
-import { areaOf, hrefOf } from "../model/links";
+import { areaOf, boardHref, hrefOf } from "../model/links";
 import { iconPath } from "../registry/icons";
 import { shapeOf } from "./path";
 
@@ -84,10 +84,21 @@ const LAYER: Record<PartGeom["kind"], number> = {
   dot: 6,
 };
 
-const named = (node: string, block: TextBlock, shape: TemplateResult): TemplateResult =>
-  block.role === "title" && areaOf(node) && node.split("/").length >= 4
+/** The chip part that says which product and area a decision belongs to (see geometry/recipes/note.ts). */
+const AREA_BADGE_PART = "chip/area-badge/";
+
+/** A mark that opens the board of the area the node belongs to. */
+const areaLink = (node: string, shape: TemplateResult): TemplateResult => {
+  const area = areaOf(node);
+  return area ? svg`<a class="area-link" href=${boardHref(area)}>${shape}</a>` : shape;
+};
+
+const named = (node: string, block: TextBlock, shape: TemplateResult): TemplateResult => {
+  if (block.part.startsWith(AREA_BADGE_PART)) return areaLink(node, shape);
+  return block.role === "title" && areaOf(node) && node.split("/").length >= 4
     ? svg`<a class="name-link" href=${hrefOf(node)}>${shape}</a>`
     : shape;
+};
 
 const text = (node: string, block: TextBlock): TemplateResult =>
   named(
@@ -118,8 +129,9 @@ function partShape(node: string, id: string, part: PartGeom, u: number, clip: st
       width=${part.w} height=${part.h} clip-path=${`url(#${clip})`} />`;
   }
   const radius = part.kind === "chip" ? part.h / 2 : part.kind === "row" || part.kind === "badge" ? 3 * u : 4 * u;
-  return svg`<rect class="part-rect part-${part.kind} t-${part.tone ?? "none"}" data-node=${node} data-part=${id} x=${part.x} y=${part.y}
+  const shape = svg`<rect class="part-rect part-${part.kind} t-${part.tone ?? "none"}" data-node=${node} data-part=${id} x=${part.x} y=${part.y}
     width=${part.w} height=${part.h} rx=${radius} />`;
+  return id.startsWith(AREA_BADGE_PART) ? areaLink(node, shape) : shape;
 }
 
 function areaFrame(node: NodeGeom, geom: CardGeom, band: string, u: number): TemplateResult {

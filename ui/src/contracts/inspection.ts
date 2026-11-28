@@ -35,6 +35,18 @@ const record = {
   fields: v.unknown(),
 };
 
+/** One entry an option's `sets` names: the decision-to-entry relation (`sets` is a value map, so it is not in `relations`). */
+const settle = v.looseObject({
+  decision: v.string(),
+  option: v.string(),
+  field: v.string(),
+  target: v.string(),
+  exists: v.boolean(),
+  kind: v.nullable(v.string()),
+  fields: v.array(v.string()),
+  removes: v.boolean(),
+});
+
 export const inspectionSchema = v.looseObject({
   schema: v.literal(2),
   snapshot: v.looseObject({ version: v.string(), content: v.string(), ontology: v.string() }),
@@ -53,10 +65,12 @@ export const inspectionSchema = v.looseObject({
       path: v.array(v.union([v.string(), v.number()])),
     }),
   ),
+  settles: v.optional(v.array(settle), []),
   findings: v.array(v.looseObject({ path: v.string(), detail: v.string() })),
 });
 
 export type Inspection = v.InferOutput<typeof inspectionSchema>;
 export type EntryRecord = Inspection["entries"][number];
 export type PartRecord = Inspection["parts"][number];
+export type Settle = Inspection["settles"][number];
 export type Relation = Inspection["relations"][number];

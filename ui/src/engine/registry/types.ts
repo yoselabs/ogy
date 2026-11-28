@@ -16,6 +16,8 @@ export interface KindView {
 export interface FieldView {
   readonly role: FieldRole;
   readonly arrow: boolean;
+  /** Kinds whose own links of this field are drawn as arrows though the field is not an arrow for every kind. */
+  readonly arrowFrom?: readonly string[];
   readonly word?: string;
   /** The colour family of the arrow (default: neutral). */
   readonly tone?: Tone;

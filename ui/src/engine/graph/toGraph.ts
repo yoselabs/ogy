@@ -1,5 +1,5 @@
 import { ABSENT_TAG, isAbsent } from "../../contracts/common";
-import type { EntryRecord, Inspection, PartRecord, Relation } from "../../contracts/inspection";
+import type { EntryRecord, Inspection, PartRecord, Relation, Settle } from "../../contracts/inspection";
 
 // The one place the inspection document becomes nodes and links. Every relation resolves here, once; a view asks the
 // graph and never matches an address or a locator itself. Pure: no DOM, no fetch.
@@ -37,6 +37,8 @@ export interface Graph {
   /** Entries and parts grouped by `layer/area` (the constitution is `constitution`) then kind. */
   count(): ReadonlyMap<string, ReadonlyMap<string, number>>;
   dangling(): readonly GraphEdge[];
+  /** What the options of a decision set (every row of the inspection's `settles` for it), or one option's when given. */
+  settled(decision: string, option?: string): readonly Settle[];
 }
 
 function partId(owner: string, field: string, index: number): string {
@@ -115,7 +117,14 @@ export function toGraph(document: Inspection): Graph {
     const node = partNode(part);
     nodes.set(node.id, node);
   }
-  const edges = document.relations.map(edgeOf);
+  // `sets` is a value map on an option, not a link field: the document lists it as `settles`, and an existing target is an edge
+  const settles = document.settles ?? [];
+  const setEdges = settles
+    .filter((row) => row.exists)
+    .map(
+      (row): GraphEdge => ({ from: row.option, to: row.target, problem: null, field: row.field, value: row.fields }),
+    );
+  const edges = [...document.relations.map(edgeOf), ...setEdges];
   const outgoing = index(edges, (edge) => edge.from);
   const incoming = index(edges, (edge) => edge.to);
   const pick = (table: Map<string, GraphEdge[]>, id: string, field?: string) =>
@@ -126,6 +135,8 @@ export function toGraph(document: Inspection): Graph {
     node: (id) => nodes.get(id),
     out: (id, field) => pick(outgoing, id, field),
     in: (id, field) => pick(incoming, id, field),
+    settled: (decision, option) =>
+      settles.filter((row) => row.decision === decision && (option === undefined || row.option === option)),
     dangling: () => edges.filter((edge) => edge.to === null || !nodes.has(edge.to)),
     count() {
       const table = new Map<string, Map<string, number>>();

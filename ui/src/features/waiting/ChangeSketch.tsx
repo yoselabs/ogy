@@ -27,6 +27,7 @@ function Chip({ item }: { item: MadeTrue }) {
       <span className="font-semibold">{item.change}</span>
       <span className="opacity-70">{item.kind}</span>
       <span className="truncate font-mono">{tail(item.address)}</span>
+      {item.fields.length > 0 ? <span className="opacity-70">[{item.fields.join(", ")}]</span> : null}
     </a>
   );
 }

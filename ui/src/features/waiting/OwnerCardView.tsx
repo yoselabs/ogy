@@ -2,6 +2,7 @@ import { Em } from "../../ui/em";
 import type { ReactNode } from "react";
 import { decisionHref, hrefOf } from "../../engine/model/links";
 import { Card, CardContent, CardHeader, CardTitle } from "../../ui/card";
+import { AreaBadge } from "./AreaBadge";
 import { ChangeSketch } from "./ChangeSketch";
 import type { MadeTrue, OwnerCard, OwnerOption } from "./ownerCard";
 
@@ -86,10 +87,10 @@ export function OwnerCardView({
   return (
     <Card className="flex flex-col" data-decision={card.address} data-waiting={card.waiting}>
       <CardHeader>
-        <p className="text-xs text-muted-foreground">
-          {card.area}
-          {card.waiting ? "" : " - answered"}
-        </p>
+        <div className="flex flex-wrap items-center gap-2" data-part="where">
+          <AreaBadge layer={card.layer} area={card.area} />
+          {card.waiting ? null : <span className="text-xs text-muted-foreground">answered</span>}
+        </div>
         <CardTitle>
           <Em>{card.question}</Em>
         </CardTitle>

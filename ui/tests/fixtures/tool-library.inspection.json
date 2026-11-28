@@ -15586,6 +15586,114 @@
   "layer": null
  },
  "schema": 2,
+ "settles": [
+  {
+   "decision": "product/lending/decision/fee-details",
+   "exists": true,
+   "field": "sets",
+   "fields": [],
+   "kind": "rule",
+   "option": "product/lending/decision/fee-details/option/no",
+   "removes": true,
+   "target": "product/lending/rule/agent-decides-fee-details"
+  },
+  {
+   "decision": "product/lending/decision/fee-details",
+   "exists": true,
+   "field": "sets",
+   "fields": [
+    "says"
+   ],
+   "kind": "rule",
+   "option": "product/lending/decision/fee-details/option/yes",
+   "removes": false,
+   "target": "product/lending/rule/agent-decides-fee-details"
+  },
+  {
+   "decision": "product/lending/decision/fee-rounding",
+   "exists": true,
+   "field": "sets",
+   "fields": [],
+   "kind": "rule",
+   "option": "product/lending/decision/fee-rounding/option/down",
+   "removes": true,
+   "target": "product/lending/rule/fees-round-up"
+  },
+  {
+   "decision": "product/lending/decision/fee-rounding",
+   "exists": true,
+   "field": "sets",
+   "fields": [
+    "says"
+   ],
+   "kind": "rule",
+   "option": "product/lending/decision/fee-rounding/option/up",
+   "removes": false,
+   "target": "product/lending/rule/fees-round-up"
+  },
+  {
+   "decision": "product/lending/decision/late-fee",
+   "exists": true,
+   "field": "sets",
+   "fields": [
+    "is"
+   ],
+   "kind": "quantity",
+   "option": "product/lending/decision/late-fee/option/one",
+   "removes": false,
+   "target": "product/lending/quantity/late-fee"
+  },
+  {
+   "decision": "product/lending/decision/late-fee",
+   "exists": true,
+   "field": "sets",
+   "fields": [
+    "is"
+   ],
+   "kind": "quantity",
+   "option": "product/lending/decision/late-fee/option/two",
+   "removes": false,
+   "target": "product/lending/quantity/late-fee"
+  },
+  {
+   "decision": "product/lending/decision/reply-wait",
+   "exists": true,
+   "field": "sets",
+   "fields": [
+    "is"
+   ],
+   "kind": "quantity",
+   "option": "product/lending/decision/reply-wait/option/two-days",
+   "removes": false,
+   "target": "product/lending/quantity/reply-wait"
+  },
+  {
+   "decision": "software/lending/decision/mailer",
+   "exists": true,
+   "field": "sets",
+   "fields": [
+    "pin",
+    "says"
+   ],
+   "kind": "dependency",
+   "option": "software/lending/decision/mailer/option/service",
+   "removes": false,
+   "target": "software/lending/dependency/mailer"
+  },
+  {
+   "decision": "software/lending/decision/mailer",
+   "exists": true,
+   "field": "sets",
+   "fields": [
+    "pin",
+    "says"
+   ],
+   "kind": "dependency",
+   "option": "software/lending/decision/mailer/option/smtp",
+   "removes": false,
+   "target": "software/lending/dependency/mailer"
+  }
+ ],
  "snapshot": {
   "content": "4bcba239426b8bebf7b6845a5bf3facb7907e9ca8f734ebf4aac5e665bc487eb",
   "ontology": "8a0f44497a88d0ace5d8f740cfa3f74d603b6cbc45e7cd5d08286702243be66e",
@@ -15601,6 +15709,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "1651aff99b6379c4d3f5032e1ac00ec9eca44464b7a743afbce41553789ac138"
+  "version": "8f4a36546340146de51680122d2eb63df5afa4c686b0392dd507009b8f7aed92"
  }
 }
