@@ -73,7 +73,6 @@ def routes(target: Target, cache: InspectionCache | None = None, *extra: Route) 
         Route("/api/entry/{address:path}", entry),
         Route("/", index),
         Route("/board.css", asset),
-        Route("/view-contract.json", asset),
         Mount("/js", app=StaticFiles(directory=static / "js")),
         Mount("/vendor", app=StaticFiles(directory=static / "vendor")),
     ]

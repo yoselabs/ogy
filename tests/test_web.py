@@ -23,7 +23,7 @@ LIBRARY = Path(__file__).parent / "fixtures/tool-library"
 HEADERS = {"X-Ogy-Token": "test-secret"}
 VENDORED = ("vendor/elk.bundled.js", "vendor/lit-html.js")
 STATIC = Path(__file__).resolve().parents[1] / "src/ogy/web/static"
-BOARD_ROUTES = ("/", "/board.css", "/view-contract.json", *("/" + path.relative_to(STATIC).as_posix() for path in STATIC.rglob("*.js")))
+BOARD_ROUTES = ("/", "/board.css", *("/" + path.relative_to(STATIC).as_posix() for path in STATIC.rglob("*.js")))
 
 
 @pytest.mark.parametrize("source", [LIBRARY, Path(__file__).resolve().parents[1]], ids=["tool-library", "ogy"])
@@ -56,7 +56,7 @@ def test_health_is_public_but_every_board_and_mcp_route_requires_auth(tmp_path, 
         assert 'href="board.css"' in page.text
         assert "default-src 'self'" in page.headers["content-security-policy"]
         assert "script-src" not in page.headers["content-security-policy"]
-        for route, content_type in (("/board.css", "text/css"), ("/js/main.js", "javascript"), ("/view-contract.json", "application/json")):
+        for route, content_type in (("/board.css", "text/css"), ("/js/main.js", "javascript")):
             response = client.get(route, headers=HEADERS)
             assert response.status_code == 200
             assert content_type in response.headers["content-type"]
