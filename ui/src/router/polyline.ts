@@ -78,3 +78,36 @@ export function withHops(routes: readonly Omit<RoutedEdge, "hops">[]): RoutedEdg
     hops: (hops.get(route.id) ?? []).sort((a, b) => a.seg - b.seg || a.at[0] - b.at[0]),
   }));
 }
+
+interface Vertical {
+  readonly x: number;
+  readonly y0: number;
+  readonly y1: number;
+}
+
+/**
+ * Two routes must not share a vertical channel: a later route whose vertical run lies within `pitch` of an earlier one's
+ * and overlaps it in y moves right by `pitch` until it is clear. Ends (the ports' own runs) never move.
+ */
+export function spread<T extends { readonly pts: readonly Pt[] }>(routes: readonly T[], pitch: number): T[] {
+  const placed: Vertical[] = [];
+  return routes.map((route) => {
+    const pts = route.pts.map((p) => [p[0], p[1]] as [number, number]);
+    for (let i = 1; i < pts.length - 2; i++) {
+      const a = pts[i] as [number, number];
+      const b = pts[i + 1] as [number, number];
+      if (a[0] !== b[0]) continue;
+      const [y0, y1] = [Math.min(a[1], b[1]), Math.max(a[1], b[1])];
+      let x = a[0];
+      for (let guard = 0; guard < 32; guard++) {
+        const clash = placed.some((v) => Math.abs(v.x - x) < pitch - 1e-6 && v.y0 < y1 - 0.5 && v.y1 > y0 + 0.5);
+        if (!clash) break;
+        x += pitch;
+      }
+      a[0] = x;
+      b[0] = x;
+      placed.push({ x, y0, y1 });
+    }
+    return { ...route, pts };
+  });
+}

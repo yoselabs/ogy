@@ -17,7 +17,7 @@ style, no import map, no CDN; vendored libraries are bundled.
   link end attaches to, slot k at pitch 24, and the router's input); `router` is the `Router` interface (boxes with ports in, orthogonal
   polylines with hops out) with an ELK implementation that runs in a Web Worker (`elkWorker.ts`, `workerRouter.ts`); `paint` is lit-html SVG
   that only reads the table and the routes (no style attribute); `camera` is d3-zoom as one transform on `#vp`; `views/flow.ts` composes them
-  and `views/boardApi.ts` exposes `window.__board`. dependency-cruiser enforces it: paint never imports the router, geometry never imports
+  and `views/boardApi.ts` exposes `window.__board`. A view is a plugin (`views/types.ts`, `views/plugins.ts`): a `VIEWS` row declares its route, `PLUGINS` mounts it by id, and the host (`shell/host.ts`) knows no view by name. dependency-cruiser enforces it: paint never imports the router, geometry never imports
   paint, the router sees only `model`. Only the Flow band has content, so the camera is clamped to 0.75 to 1.35.
 - Prove it with the independent harness: `just ui-build`, then
   `QA_TMP=/var/tmp CHROME=<chromium> node docs/design/board/qa/lab30-adapter.mjs -- --checks C1,C2,C3,C5,C8,C9,C10 --expect-hooks`

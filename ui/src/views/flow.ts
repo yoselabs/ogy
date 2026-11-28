@@ -2,28 +2,16 @@ import { html, render, svg } from "lit-html";
 import { createCamera } from "../camera/camera";
 import { assignEnds, routerInput } from "../geometry/ports";
 import { buildFlowTable, CARD_ORIGIN } from "../geometry/table";
-import type { Graph } from "../graph/toGraph";
-import type { Camera, Measurer, Rect } from "../model/types";
+import type { Camera, Rect } from "../model/types";
 import { paintScene } from "../paint/scene";
-import { type PartsOf, workflowOf } from "../projections/workflow";
-import type { Router } from "../router/types";
+import { workflowOf } from "../projections/workflow";
 import { type BoardState, createBoardApi } from "./boardApi";
 import { installDefect } from "./defects";
+import type { Mounted, ViewDeps } from "./types";
 
 // The flow view plugin: one workflow as a card with its steps, rows and the arrows between them, at the Flow band.
 // Order of work, once: project the workflow, build the geometry table, route from it, paint from both. After that a
 // zoom or a pan is the camera's transform and a hover is a class: nothing here runs again.
-
-export interface FlowDeps {
-  readonly graph: Graph;
-  readonly partsOf: PartsOf;
-  readonly measure: Measurer;
-  readonly router: Router;
-}
-
-export interface Mounted {
-  destroy(): void;
-}
 
 const FLOW_LIMITS = { min: 0.75, max: 1.35 } as const;
 
@@ -62,7 +50,7 @@ function message(host: HTMLElement, text: string, state: string): Mounted {
   return { destroy: () => render(html``, host) };
 }
 
-export async function mountFlow(host: HTMLElement, address: string, deps: FlowDeps): Promise<Mounted> {
+export async function mountFlow(host: HTMLElement, address: string, deps: ViewDeps): Promise<Mounted> {
   const t0 = performance.now();
   const scene = workflowOf(deps.graph, address, deps.partsOf);
   if (!scene) return message(host, `No workflow at ${address}`, "missing");

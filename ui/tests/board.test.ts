@@ -13,11 +13,11 @@ import { inspection } from "./fixtures";
 const BORROW = "product/lending/workflow/borrow";
 
 describe("the URL is the view state", () => {
-  it("opens the flow view for #/flow/<address> and the overview for anything else", () => {
-    expect(routeOf(`#/flow/${BORROW}`, VIEWS)).toEqual({ view: "flow", address: BORROW });
-    expect(routeOf("", VIEWS)).toEqual({ view: "overview" });
-    expect(routeOf("#/product/lending", VIEWS)).toEqual({ view: "overview" });
-    expect(routeOf("#/flow/", VIEWS)).toEqual({ view: "overview" });
+  it("opens the view whose registry route matches, with its captured groups, and no view for anything else", () => {
+    expect(routeOf(`#/flow/${BORROW}`, VIEWS)).toEqual({ view: "flow", params: [BORROW] });
+    expect(routeOf("", VIEWS)).toEqual({ view: null, params: [] });
+    expect(routeOf("#/product/lending", VIEWS)).toEqual({ view: null, params: [] });
+    expect(routeOf("#/canvas", VIEWS)).toEqual({ view: "canvas", params: [] });
   });
 });
 

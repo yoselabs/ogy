@@ -5,6 +5,7 @@ import { assignEnds, resolvePart, routerInput } from "../src/geometry/ports";
 import { buildFlowTable, CARD_ORIGIN } from "../src/geometry/table";
 import { workflowOf } from "../src/projections/workflow";
 import { createElkRouter } from "../src/router/elk";
+import { spread } from "../src/router/polyline";
 import { inspection } from "./fixtures";
 
 const BORROW = "product/lending/workflow/borrow";
@@ -104,5 +105,49 @@ describe("ports and the ELK router", () => {
       const [a, b] = route.pts.slice(-2);
       expect(Math.abs((a?.[0] ?? 0) - (b?.[0] ?? 0))).toBeGreaterThanOrEqual(band.u * 30);
     }
+  });
+  it("keeps every vertical channel to itself: no two routes share an x within 16 where their y ranges overlap", async () => {
+    const { routes } = await createElkRouter(new ELK()).route(input);
+    const verticals = routes.flatMap((route) =>
+      route.pts.slice(1).flatMap((q, i) => {
+        const p = route.pts[i];
+        return p && p[0] === q[0] && p[1] !== q[1]
+          ? [{ id: route.id, x: p[0], y0: Math.min(p[1], q[1]), y1: Math.max(p[1], q[1]) }]
+          : [];
+      }),
+    );
+    for (const a of verticals) {
+      for (const b of verticals) {
+        if (a.id >= b.id) continue;
+        const overlap = a.y0 < b.y1 - 0.5 && b.y0 < a.y1 - 0.5;
+        expect(overlap && Math.abs(a.x - b.x) < 16 - 1e-6, `${a.id} and ${b.id}`).toBe(false);
+      }
+    }
+  });
+
+  it("moves a later route's channel right by the pitch until it clears an earlier one", () => {
+    const [first, second] = spread(
+      [
+        {
+          pts: [
+            [0, 0],
+            [10, 0],
+            [10, 100],
+            [50, 100],
+          ] as const,
+        },
+        {
+          pts: [
+            [0, 40],
+            [10, 40],
+            [10, 200],
+            [50, 200],
+          ] as const,
+        },
+      ],
+      16,
+    );
+    expect(first?.pts[1]?.[0]).toBe(10);
+    expect(second?.pts.map((p) => p[0])).toEqual([0, 26, 26, 50]);
   });
 });

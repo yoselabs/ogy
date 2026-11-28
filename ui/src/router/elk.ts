@@ -1,6 +1,6 @@
 import type { ELK, ElkNode } from "elkjs/lib/elk-api";
 import type { Pt, RouterBox, RouterEdge, RouterInput, RouterOutput, Side } from "../model/types";
-import { pin, simplify, withHops } from "./polyline";
+import { pin, simplify, spread, withHops } from "./polyline";
 import type { Router } from "./types";
 
 // The ELK implementation of Router: layered, ORTHOGONAL, ports FIXED_POS with their side. ELK is a layout engine, and
@@ -10,6 +10,9 @@ import type { Router } from "./types";
 
 /** The slice of elkjs the router uses; the page gives it a worker-backed engine, tests give it the bundled one. */
 export type ElkEngine = Pick<ELK, "layout">;
+
+/** The distance between two vertical channels that would otherwise share a line. */
+const CHANNEL_PITCH = 16;
 
 const SIDE: Record<Side, string> = { N: "NORTH", E: "EAST", S: "SOUTH", W: "WEST" };
 
@@ -89,7 +92,7 @@ function fromElk(input: RouterInput, laid: ElkNode): RouterOutput {
     );
     return { id: edge.id, pts: pin(simplify(raw), [from.x, from.y], [to.x, to.y]) };
   });
-  return { routes: withHops(detour(input, routes)) };
+  return { routes: withHops(spread(detour(input, routes), CHANNEL_PITCH)) };
 }
 
 function throughBox(input: RouterInput, pts: readonly Pt[]): boolean {
