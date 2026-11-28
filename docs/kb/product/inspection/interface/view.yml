@@ -9,7 +9,7 @@ agreed:
   said: The command should be named ogy serve; it runs a server, it does not render a page.
   hash: 111ff936c9d1
 proof:
-- tests/test_view.py::test_view_writes_the_page_where_asked_and_changes_no_entry
+- tests/test_web.py::test_serve_injects_the_worktree_target_and_port
 shows:
 - product/inspection/entity/inspection-projection
 because:
