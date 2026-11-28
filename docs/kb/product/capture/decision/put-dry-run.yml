@@ -7,6 +7,7 @@ options:
     sets:
       product/capture/interface/put:
         says: Add or change entries, one or many records in one checked, atomic write; with --dry-run the whole batch is checked and nothing is written.
+    decided: '`ogy put --dry-run` checks the whole batch and writes nothing.'
   no:
     label: 'No: a batch is checked by writing it'
     sets:

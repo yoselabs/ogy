@@ -7,6 +7,7 @@ options:
     sets:
       product/language/rule/term-is-compressed:
         says: A term holds its word, one line under 15 words, and the words to avoid; nothing else.
+    decided: A term holds a word, one line under 15 words and words to avoid.
   full:
     label: 'Keep the fields: word, says or of, distinct, avoid, example, borrowed, group'
     sets:

@@ -7,6 +7,7 @@ context: 'Found by the ontology audit of 2026-11-28 (both auditors). pet-shop ke
 options:
   actors-only:
     label: No principle is seeded; the actors owner and agent stay, and agents.md names product/shared/actor/owner instead of making a human actor
+    decided: '`ogy init` seeds no principle; it keeps the actors owner and agent.'
   nothing:
     label: Nothing is seeded; agents.md says to make both actors
   as-today:

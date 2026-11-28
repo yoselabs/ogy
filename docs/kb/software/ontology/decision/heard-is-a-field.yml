@@ -3,6 +3,7 @@ context: 'Harmony review 2026-11-19, finding 7 (decision parts): heard was a par
 options:
   field:
     label: '`heard` is a text field of the proposal, a short paraphrase; the heard kind goes'
+    decided: '`heard` is a short-paraphrase text field of a proposal; the `heard` kind is dropped.'
   keep:
     label: Keep heard as a part with `said`
 proposal:

@@ -8,6 +8,7 @@ options:
       software/storage/quantity/source-hash-length:
       software/storage/quantity/round-digest-length:
       software/storage/quantity/removed-ledger-format:
+    decided: '`rounds-kept`, `history-limit` and `near-addresses` stay as values; the four code constants are cut.'
   keep-all:
     label: Keep all seven
     sets:

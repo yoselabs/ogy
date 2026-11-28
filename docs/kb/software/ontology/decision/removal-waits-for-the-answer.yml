@@ -4,6 +4,7 @@ context: Found by the audit of 2026-11-28 (friction ledger, 29 items; independen
 options:
   additions-only:
     label: What a proposal adds is built until answered; what it removes or unsets waits for the answer; null is allowed per field, a single link included
+    decided: A proposal's additions are built until answered; its removals and unset links wait for the answer.
   as-today:
     label: 'As today: a proposal is built whole, so a removing proposal cannot be written'
 proposal:

@@ -6,6 +6,7 @@ options:
     sets:
       software/writes/rule/null-in-sets-is-no:
         says: "`null` in an option's sets is the one way to say no, not now or removed: under that option the entry does not exist."
+    decided: A decision says no, not now or removed with `null` in an option's `sets`.
   status-field:
     label: A status field on the entry
     sets:

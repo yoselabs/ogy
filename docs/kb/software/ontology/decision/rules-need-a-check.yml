@@ -12,6 +12,7 @@ options:
     label: A rule an engine check already enforces stays and is linked with `satisfies` from a handler in software/checks that models that check, keeping its agreement; every other rule set by an answer in force is asked again on its own decision with an option that sets it null, because `ogy remove` alone cannot remove it
   proof-or-decision:
     label: "A rule stays when a test can prove it and no kind file already declares it: it is linked with `satisfies` from the handler or interface whose behaviour it states, or stands for the whole product with its proof, keeps its agreement and is work until it has a proof. A rule that repeats a kind-file check, an absence, a plan or an agent habit goes: its decision is asked again with an option that keeps the answer and sets the rule null; those re-asks are answered under one named delegation and listed for the owner's veto. No handler is written only to carry a rule."
+    decided: A rule stays only if a test can prove it and no kind file declares it; the rest become plain decisions.
 proposal:
   chose: proof-or-decision
   why: "61 of 74 rules are set by an answer in force; the re-asks run under one named delegation (decision named-delegation) and are listed for the owner's veto, so they do not flood the owner with cards. Before (2026-11-25): the same option, each re-ask a card of its own."

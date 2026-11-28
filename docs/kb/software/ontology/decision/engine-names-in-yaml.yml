@@ -3,6 +3,7 @@ context: 'Harmony review 2026-11-19 finding 4 (docs/reviews/2026-11-19-harmony.m
 options:
   all-now:
     label: All of it now, before the kind changes, with a toy ontology as the test
+    decided: 'The engine knows no ontology by name: every kind, field, harm tag and path is declared in YAML, tested by a toy ontology.'
   needed-only:
     label: Only the names the coming kind changes need
   later:

@@ -7,6 +7,7 @@ context: Found while building answered-uncited-is-work (bead ogy-toht), before a
 options:
   code-cites:
     label: ogy reads a citation in code (the text "decision <address>" in a docstring of the source files the ontology names); a decision cited by a kind file, an entry or code is not work; the 143 are cited in batches, and the rest are real work
+    decided: A decision cited by a kind file, an entry or the text "decision <address>" in source files is not work.
   kinds-only:
     label: Only decisions of software/ontology are listed (a kind file can cite them); a decision that changes code stays a decision bead opened by hand
   backfill-first:

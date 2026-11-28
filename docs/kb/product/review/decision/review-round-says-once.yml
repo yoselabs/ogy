@@ -8,6 +8,7 @@ options:
         says: Saved by id in the Git directory, where a reply finds it.
       product/review/entity/review-round/state/kept:
       product/review/entity/review-round/transition/save:
+    decided: The term keeps the meaning; the entity says how a round is saved; its state kept and transition save are removed.
   keep:
     label: Keep as is
     sets:

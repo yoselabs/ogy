@@ -3,6 +3,7 @@ context: 'Prose-rules review 2026-11-20 (L8): the handler about and guidance say
 options:
   may:
     label: A handler may perform a row with no effect; a row with an effect needs one (unhandled), a row without does not
+    decided: A handler may perform a row with no effect; a row with an effect needs a handler (`unhandled`).
   effect-only:
     label: A handler performs only rows with an effect; the check handler's rows lose their handler
 proposal:

@@ -4,6 +4,7 @@ context: 'Owner, 2026-11-27: every new principle is weighed against the existing
 options:
   own-card:
     label: 'Yes: the principle kind gains own_card'
+    decided: A principle is agreed only by its own card, never by `yes all`; the `principle` kind gains `own_card`.
   as-today:
     label: 'No: yes all agrees principles too'
 proposal:

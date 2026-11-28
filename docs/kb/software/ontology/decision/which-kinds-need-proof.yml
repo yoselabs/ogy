@@ -13,6 +13,7 @@ options:
     label: 'As behaviour. A decision proves nothing by itself: when its answer must stay true in the code, its option sets a rule, and the rule needs the proof'
   entry-carries-it:
     label: 'As behaviour. A decision proves nothing by itself. When its answer changes what ogy does, its option sets the entry that states it: the interface, row or handler sentence it changes, or a rule when the statement spans several of them; that entry carries the proof. An answer that lives in a kind file is carried by that kind file citing the decision with because and proved by the tool-library fixture; no rule repeats it'
+    decided: A decision carries no proof; the entry its option sets does, or the kind file citing it with `because`, proved by the tool-library fixture.
 proposal:
   chose: entry-carries-it
   why: 'The answer in force says sets a rule, which clashes with the interface guidance (a rule only for more) and with rules-need-a-check (a rule that repeats a kind-file check goes); one fact, one owner (principles one-owner-per-fact, deterministic-first). Found by the work comparison of 2026-11-28: 31 answers moved 7 work items and 14 tasks were filed by hand. Before: behaviour-rule-carries-it.'

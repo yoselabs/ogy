@@ -6,6 +6,7 @@ context: 'Found by the ontology audit of 2026-11-28 (Fable). A name has three ho
 options:
   title-else-id:
     label: '`title` when written, else the id with dashes as spaces; a term never names an entry, and term.names is dropped'
+    decided: An entry's name is its `title`, else its id with dashes as spaces; a term never names an entry, and `term.names` is dropped.
   term-names:
     label: The glossary word that names the entry, else the id
   id-only:

@@ -17,6 +17,7 @@ options:
     sets:
       product/inspection/capability/see-what-limits-the-product:
         says: ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back.
+    decided: The map has a product view warning on steps the software cannot carry, and a software view showing the steps each limit holds back.
 proposal:
   chose: two-views-with-limits
   why: Product people stay free of technology yet are told when a step has no way to run; technical people see what each limit costs the product. Both read links ogy already keeps.

@@ -3,6 +3,7 @@ context: "Bead ogy-yy9.75, the owner's 'Yes, all' (2026-11-19): `orphan` becomes
 options:
   rename:
     label: never-started, link-to-removed; a changed dependency reads changed
+    decided: Findings are named `never-started` and `link-to-removed`; a changed dependency reads `changed`.
   keep:
     label: Keep orphan, broken-link and dependency changed
 proposal:

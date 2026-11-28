@@ -4,6 +4,7 @@ context: "Found 2026-11-24 (second review, F6). The answer dependency-realizes-a
 options:
   realizes:
     label: Keep `realizes`.
+    decided: The link from a dependency to the program actor it replaces keeps the word `realizes`.
   plays:
     label: 'Rename to `plays`: the dependency plays the program actor; `renamed: {realizes: plays}` in dependency.yml for ogy migrate.'
 proposal:

@@ -10,6 +10,7 @@ options:
     label: 'No: the agent reads the entries itself'
   work-address:
     label: "The brief is ogy work <address>: with a layer or area ogy work lists the work items, with one entry's address it prints that item's context; no second command"
+    decided: "`ogy work <address>` prints one item's context as its brief; with a layer or area it lists work items."
 proposal:
   chose: work-address
   why: 'The owner expected ogy work to be exactly that, and was unsure of a new name; one command with an address adds none. Before (2026-11-27): brief-command.'

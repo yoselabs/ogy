@@ -6,6 +6,7 @@ options:
     sets:
       software/storage/rule/removed-id-is-recorded:
         says: A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again.
+    decided: A removed id is remembered in `<area>/removed.yml`, written only by `ogy remove`.
   git:
     label: Nothing is stored; used ids are read from Git
     sets:

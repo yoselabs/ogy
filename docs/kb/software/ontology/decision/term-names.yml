@@ -3,6 +3,7 @@ context: 'Bead ogy-yy9.75, D6 (harmony finding 6): term.names links the entry th
 options:
   names:
     label: The term names the entry and has no sentence of its own
+    decided: A term that shares a name with an entry names that entry and has no sentence of its own.
   none:
     label: No term for a word an entry defines
   both:

@@ -10,6 +10,7 @@ options:
     label: Only the board composes it
   covered-by-work-address:
     label: ogy work <workflow address> prints this trace as part of the workflow's brief; ogy work <area> keeps meaning the work left in that area; ogy show stays the plain read of one entry
+    decided: "`ogy work <workflow address>` prints the step-by-step trace from product to software as part of the workflow's brief."
 proposal:
   chose: covered-by-work-address
   why: 'The trace is the context needed to build the workflow, which ogy work <address> prints (work-brief, answered work-address): one print for one fact. A richer brief changes no fingerprint, so it can be built before the first tracker sync. Before: show-prints.'

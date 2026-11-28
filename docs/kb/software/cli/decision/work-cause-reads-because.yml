@@ -4,6 +4,7 @@ context: 'Problem, found writing examples/pet-shop (2026-11-26): ogy work groups
 options:
   because-too:
     label: 'Yes: with no decision setting it, a row goes under the first decision the entry (or a parent) cites with because'
+    decided: With no decision setting an entry, `ogy work` groups its row under the first decision the entry or a parent cites with `because`.
   settling-only:
     label: 'No: only a decision that sets the entry groups it; because stays a reason, not a cause'
 proposal:

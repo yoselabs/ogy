@@ -6,6 +6,7 @@ context: Found by the ontology audit of 2026-11-28 (Fable). The board asks for "
 options:
   unread-is-work:
     label: 'Yes: one requirement on attribute, status `unread`'
+    decided: An attribute nothing reads is work left, status `unread`.
   no:
     label: Only `unwritten` is computed
 proposal:

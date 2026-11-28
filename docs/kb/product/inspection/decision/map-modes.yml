@@ -11,6 +11,7 @@ options:
     sets:
       product/inspection/capability/walk-the-product:
         says: 'ogy lets the owner walk a workflow as a person would: the words of each step, the buttons of its choices, the hop into the workflow it calls and what it changes.'
+    decided: 'The map shows the picture and lets the owner walk a workflow: press choices, hop into called workflows, see what changes.'
   walk-and-history:
     label: The picture, the walk-through, and a time slider that replays how the product grew commit by commit
     sets:

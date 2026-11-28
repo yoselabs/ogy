@@ -4,6 +4,7 @@ context: "Example: the command ogy check lives in product/checks and serves the 
 options:
   steps-area:
     label: 'The step exists once: an interface lives in the area of the workflow that owns its step, and another workflow that needs the same step calls that workflow (from its start; when the shared step is not the start, it becomes a workflow of its own that both call). An interface that still serves steps of two areas is listed as work. A command that behaves differently per workflow is split by a flag or subcommand, each served by its own interface, so check --landing gets one'
+    decided: An interface lives in the area of the workflow owning its step; other workflows call that workflow; one still serving two areas is work.
   shared-area:
     label: An interface that serves two areas lives in the shared area of its layer
   form-area:

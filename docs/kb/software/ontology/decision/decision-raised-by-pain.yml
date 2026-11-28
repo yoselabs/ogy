@@ -6,6 +6,7 @@ options:
     label: A decision gains an optional link raised_by to the pains that raised it. An entry's because still names the decision, so entry -> decision -> pain -> goal reads as one chain
   because-pain:
     label: because on an entry may also cite a pain directly
+    decided: '`because` on an entry may cite a pain directly.'
   context-only:
     label: "As today: the decision's context names the pain in words"
 proposal:

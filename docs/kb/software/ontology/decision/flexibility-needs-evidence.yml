@@ -4,6 +4,7 @@ context: "Problem: structure: true was added so ogy's own knowledge base could f
 options:
   add:
     label: Add the principle no-flexibility-until-needed
+    decided: The constitution gains principle `no-flexibility-until-needed`.
   no:
     label: No principle
 proposal:

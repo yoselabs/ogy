@@ -7,6 +7,7 @@ options:
     sets:
       product/review/interface/review:
         says: What the owner is asked, at most 7 cards with a count per area, or a page of what came from docs or code; each card says where its sentence came from, what it rests on (the answered decision, pain or principle it cites) and who agreed; under each option it prints what the option sets and what that reaches; it saves the round and prints its id.
+    decided: 'A review card prints three computed lines: came from, rests on (its `because` citations), agreed by.'
   as-today:
     label: 'As today: one line from whether a decision set it or a person agreed'
     sets:

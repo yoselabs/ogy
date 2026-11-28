@@ -4,6 +4,7 @@ context: "The law made reviews count ogy's own entries, the only data at hand, a
 options:
   record-or-reference-case:
     label: 'The proposed text: a record in the data today, or a record quoted from a named reference case with its source'
+    decided: A term is admitted with a record in the data today, or a record quoted from a named reference case with its source.
   reference-case-only:
     label: Only a named reference case counts; the ontology's own data never does
   keep:

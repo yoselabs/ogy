@@ -24,6 +24,7 @@ options:
       constitution/principle/technology-agnostic:
         says: No part of the ontology names a programming language or a tool of one stack; a repository declares its own.
         why: ogy proves Rust, TypeScript and Python products alike; a kind that knows one stack fails the others.
+    decided: "Principle `stack-agnostic`: no kind, field or check names a language or one stack's tool; a widely shared tool such as Git may stay."
 proposal:
   chose: technology
   why: Your words name technology first and language as the least; the wider one also covers pytest and the .py file types.

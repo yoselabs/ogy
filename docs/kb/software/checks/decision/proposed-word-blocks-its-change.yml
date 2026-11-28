@@ -6,6 +6,7 @@ options:
     sets:
       software/checks/rule/proposed-word-blocks-its-change:
         says: A proposed word blocks only the change that adds it.
+    decided: A proposed new word blocks only the change that adds it.
   every-landing:
     label: It blocks every landing
     sets:

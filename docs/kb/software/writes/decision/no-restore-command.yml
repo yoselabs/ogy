@@ -6,6 +6,7 @@ options:
     sets:
       software/writes/rule/removed-entry-is-restored-by-proposal:
         says: A removed entry is brought back only by an agent's proposal built from its snapshot and Git, and by the owner's decision under a new id.
+    decided: ogy has no restore command; an agent proposes from the snapshot and Git, and the owner decides.
   command:
     label: '`ogy restore` puts the snapshot back as it was'
     sets:

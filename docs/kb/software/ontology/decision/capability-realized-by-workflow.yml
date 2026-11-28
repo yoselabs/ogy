@@ -3,6 +3,7 @@ context: "Prose-rules sweep 2026-11-20 (docs/reviews/2026-11-20-prose-rules.md, 
 options:
   work:
     label: A capability no workflow realizes is work left (no-workflow) until a workflow realizes it
+    decided: A capability no workflow realizes is work left (`no-workflow`).
   prose:
     label: Drop the requirement; a capability may have no workflow
 proposal:

@@ -4,6 +4,7 @@ context: 'Owner, 2026-11-21, reading the board: hovering everything shows a fiel
 options:
   accepted:
     label: '--all is an accepted input of ogy review: the interface accepts the field everything, which --all fills'
+    decided: '`--all` is an accepted input of `ogy review` and fills the `everything` field of the review round.'
   text-only:
     label: --all stays text in the command line; the field everything is not linked to it
 proposal:

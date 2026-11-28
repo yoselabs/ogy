@@ -6,6 +6,7 @@ options:
     sets:
       software/cli/rule/no-why-command:
         says: ogy has no `why` command; `find` and `show` answer who decided something.
+    decided: No `why` command for now; revisit when the owner asks it in real use.
   yes:
     label: Add a `why <address>` command
     sets:

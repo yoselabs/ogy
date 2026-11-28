@@ -3,6 +3,7 @@ context: "Harmony review finding 10 (D12 b'): a read leaves no trace; a page has
 options:
   links:
     label: shows and accepts link to entities and attributes (content inputs); one that only shows may serve no step, one that accepts or offers serves a step
+    decided: An interface's `shows` and `accepts` link to entities and attributes; one that accepts or offers serves a step.
   step-shows:
     label: A step's shows field
   step-first:

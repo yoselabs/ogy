@@ -4,6 +4,7 @@ context: Found 2026-11-24 by the second ontology review (docs/research/2026-11-2
 options:
   proposal-at:
     label: 'The proposal gains `at`. A proposal newer than the newest answer makes the decision a question again, shown with the answer in force beside it: the same option asks for a confirmation, another asks to change. A proposal without `at` stays inert.'
+    decided: A proposal's `at` newer than the newest answer makes the decision a question again; a proposal without `at` stays inert.
   listing-decision:
     label: Re-asking goes through a decision that lists the addresses to revisit, as confirm-hedged-answers does; nothing re-asks by itself.
   not-now:

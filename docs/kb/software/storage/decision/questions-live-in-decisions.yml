@@ -6,6 +6,7 @@ options:
     sets:
       software/storage/rule/a-question-lives-in-its-decision:
         says: A question and its answers live only in a decision entry; a tracker item may mirror them and is never the source.
+    decided: A question and its answers live in the decision entry; a bead only mirrors.
   in-tracker:
     label: In the tracker item
     sets:

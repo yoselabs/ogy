@@ -8,6 +8,7 @@ options:
       product/review/workflow/hand-over:
         realizes:
         - product/removal/capability/list-dropped
+    decided: 'The end-of-session hand-over delivers list-dropped: ogy lists what no person has seen.'
   ask-the-owner:
     label: 'It delivers ask-the-owner: the question cards'
     sets:

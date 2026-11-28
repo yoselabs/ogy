@@ -3,6 +3,7 @@ context: "Bead ogy-yy9.75, the owner's 'Yes, all' (2026-11-19), from Fable's lik
 options:
   lines:
     label: like and unlike, one line each, printed by kinds, the map and the glossary
+    decided: Each kind carries `like` and `unlike` lines, printed by `kinds`, the map and the glossary.
   none:
     label: No such lines
 proposal:

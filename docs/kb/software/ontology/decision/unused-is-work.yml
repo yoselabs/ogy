@@ -3,6 +3,7 @@ context: 'Bead ogy-yy9.75 owner decision (4): unused is computed from links; a k
 options:
   work:
     label: Work left with status unused, computed from links
+    decided: An entry nothing uses is work with status `unused`, computed from links.
   error:
     label: An error in ogy check
 proposal:

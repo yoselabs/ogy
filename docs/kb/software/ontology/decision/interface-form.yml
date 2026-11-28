@@ -3,6 +3,7 @@ context: 'Bead ogy-yy9.75: interface `as` became `form`, fingerprinted, not a no
 options:
   enum:
     label: A required enum form (web, cli, http, mcp, library, file, message); invoked_as kept, required when form is cli
+    decided: An interface has a required `form` enum (web, cli, http, mcp, library, file, message); `invoked_as` is kept and required for cli.
   text:
     label: A free text form, a note
   enum-list:

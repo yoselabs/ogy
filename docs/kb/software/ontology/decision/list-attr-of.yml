@@ -16,6 +16,7 @@ options:
     sets:
       software/ontology/rule/list-attr-of:
         says: An attribute that holds entries names them in `of`; one that holds plain values has a `type`; `many` makes either a list.
+    decided: An attribute names entries in `of` or has a plain `type`, never both; `many` makes either a list.
 proposal:
   chose: one-only
   why: A list of hashes or sources has no entity to name, and inventing one adds kinds of entries nobody asked for.

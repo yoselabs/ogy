@@ -7,6 +7,7 @@ context: Found while building declared-inputs on 2026-11-28. In docs/kb, 28 inte
 options:
   input-of:
     label: An input has `says`, `optional` and `of` (the entity or attribute it carries, only for a product fact); `accepts` is computed from the inputs, and every `<name>` of invoked_as is an input and every input is in invoked_as
+    decided: An input has `says`, `optional` and `of`; `accepts` is computed from the inputs, and every `invoked_as` placeholder is an input.
   accepts-apart:
     label: An input has `says` and `optional` only; `accepts` stays a stored list beside it, and the check matches only placeholders to inputs
 proposal:

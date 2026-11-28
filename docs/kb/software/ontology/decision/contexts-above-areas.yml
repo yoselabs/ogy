@@ -6,6 +6,7 @@ options:
     label: 'Areas only: a system is a naming convention over areas'
   contexts:
     label: 'Contexts: an optional context grouping areas, with commands and the board taking a context filter and showing neighbours as boundary stubs; addresses unchanged'
+    decided: A knowledge base may group areas into an optional context; commands and the board take a context filter; addresses stay unchanged.
   separate-knowledge-bases:
     label: One knowledge base folder per system, with qualified references between them
 proposal:

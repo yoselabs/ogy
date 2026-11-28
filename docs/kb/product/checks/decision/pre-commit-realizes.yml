@@ -4,6 +4,7 @@ context: "Found by the Fable review (2026-11-26): pre-commit-check realizes no c
 options:
   link:
     label: 'Yes: pre-commit-check realizes check-the-kb'
+    decided: pre-commit-check realizes the capability check-the-kb.
   apart:
     label: 'No: it realizes nothing; the applier takes the link out with this decision as the reason (an option cannot set a single link to null yet, bead ogy-o4a)'
 proposal:

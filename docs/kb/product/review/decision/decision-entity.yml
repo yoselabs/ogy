@@ -15,6 +15,7 @@ options:
     sets:
       product/review/entity/decision:
         says: A decision as the product follows it, from a waiting question to an answered one.
+    decided: The review area keeps entity `decision` and its lifecycle; its three attributes, which repeat the kind file, are removed.
 proposal:
   chose: keep
   why: Kept until the owner answers.

@@ -9,6 +9,7 @@ options:
         says: One service, started by an agent over stdio or by a person in a terminal, serves the tools, the board and the API from one process, and the agent can give the owner the board link.
         realizes:
         - product/capture/goal/one-checked-door
+    decided: One process serves tools, board and API, started over stdio or from a terminal; a second start on the same worktree joins it.
   flag:
     label: ogy mcp --board adds the board and the API; without the flag, tools only
     sets:

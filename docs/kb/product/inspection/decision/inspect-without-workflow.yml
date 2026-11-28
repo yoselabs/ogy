@@ -10,6 +10,7 @@ options:
     sets:
       product/inspection/workflow/inspect-kb:
         says: An agent reads the knowledge base without changing it.
+    decided: 'No: a capability needs a workflow, so inspect-kb stays.'
 proposal:
   chose: keep
   why: Kept until the owner answers.

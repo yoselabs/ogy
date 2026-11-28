@@ -7,6 +7,7 @@ options:
     sets:
       software/storage/rule/address-keeps-the-area:
         says: 'Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key.'
+    decided: 'An address keeps its area: `<layer>/<area>/<kind>/<id>`.'
   drop:
     label: 'Drop the area: <layer>/<kind>/<id>'
     sets:

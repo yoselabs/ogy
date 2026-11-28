@@ -3,6 +3,7 @@ context: 'Bead ogy-yy9.75, D5 (harmony review finding 2): ontology.yml orders th
 options:
   never:
     label: 'Never: a link stays in its layer or names an earlier one; software names product (an error)'
+    decided: A product entry never links to a software entry; a link stays in its layer or names an earlier one.
   listed:
     label: Never for new links; existing ones are listed as work
   allowed:

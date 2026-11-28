@@ -4,6 +4,7 @@ context: 'Decision rules-need-a-check was answered proof-or-decision (2026-11-27
 options:
   delegated:
     label: 'Delegated: the agent answers each re-ask under this decision, area by area, and ogy dropped lists every one for your veto'
+    decided: The agent triages the 74 rules under delegation, area by area; `ogy dropped` lists each answer for the owner's veto.
   one-by-one:
     label: 'One by one: each re-ask is a card for you'
 proposal:

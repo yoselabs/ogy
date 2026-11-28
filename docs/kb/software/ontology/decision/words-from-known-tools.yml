@@ -4,6 +4,7 @@ context: "Problem: work-types named a work type 'model'; the owner could not tel
 options:
   add:
     label: Add the principle words-from-known-tools
+    decided: 'Constitution principle `words-from-known-tools`: ogy takes its words from vocabularies of popular tools and methods.'
   no:
     label: No principle
 proposal:

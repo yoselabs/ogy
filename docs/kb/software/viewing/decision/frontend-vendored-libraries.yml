@@ -8,6 +8,7 @@ options:
     label: Vendor a graph layout library (elkjs) only
   layout-and-render:
     label: Vendor elkjs and a 7 KB template-rendering helper (lit-html), each pinned and checked in with its licence
+    decided: The board vendors `elkjs` and `lit-html`, each pinned and checked in with its licence.
 proposal:
   chose: layout-and-render
   why: Layout is the one thing that must not be home-made again, and the helper removes the hand-written update code that caused the jumps.

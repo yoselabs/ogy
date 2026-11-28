@@ -4,6 +4,7 @@ context: Final states stay computed. A second lifecycle is already expressible a
 options:
   reached-check:
     label: Only the check that a state no transition leads to is work `unused`; a second lifecycle is an enum attribute or its own entity
+    decided: ogy reports only a state no transition reaches, as work `unused`; a second lifecycle is an enum attribute or its own entity.
   grouping:
     label: A lifecycle grouping field or kind on states, besides the check
   none:

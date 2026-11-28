@@ -4,6 +4,7 @@ context: "Owner, 2026-11-27: ogy history prints commit lines like git log; do we
 options:
   turns-first:
     label: "Keep it: a decision's turns first, newest on top; for other entries when they changed; commit lines behind a flag"
+    decided: "`ogy history` prints a decision's turns newest first, other entries' changes when they changed, and commit lines behind a flag."
   remove-the-command:
     label: "Remove it: ogy show prints a decision's turns, and Git the rest"
   as-today:

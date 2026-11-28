@@ -6,6 +6,7 @@ options:
     sets:
       software/ontology/rule/actor-program:
         says: An actor's nature is human, ai or program; a third-party system that invokes a workflow is an actor of nature program; a step's actor links only to an actor; a dependency is only what the product calls; a step with no actor is a system step.
+    decided: Actor nature is human, ai or program; a step's actor links only to actors, and a dependency stays what the product calls.
   system:
     label: Actor nature [human, ai, system]; step.actor links only to actors
     sets:

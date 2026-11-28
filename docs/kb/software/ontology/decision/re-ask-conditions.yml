@@ -4,6 +4,7 @@ context: Found 2026-11-24 by Fable's read-only check of ask-an-answered-decision
 options:
   all-four:
     label: "All four, widened: (1) ogy stamps `at` itself on every proposal written to an answered decision, with the same option (a confirmation) or another, and refuses a hand-written `at`; (2) a proposal is never dated later than now, and an answer to a re-ask is newer than the proposal; (3) a re-ask card is answered only by its own letter from the owner: never yes, yes all, decide, Read as, or an answer under a delegation; (4) the kind text and glossary lines of `proposal` and of `question` are reworded, each with the owner's yes; (5) the entries this decision sets keep their status while it is asked again: only the queue changes."
+    decided: A timed proposal reopens an answered decision only if ogy stamps `at` itself, time order holds, and only an explicit re-ask letter answers.
   first-three:
     label: The first three now; the definition of proposal is reworded later
   as-chosen:

@@ -3,6 +3,7 @@ context: "Bead ogy-yy9.75, the owner's 'Yes, all' (2026-11-19): the shape `entit
 options:
   file:
     label: '`shape: file`'
+    decided: The shape of a kind whose entries live one per file is `file`.
   keep:
     label: 'Keep `shape: entity`'
 proposal:

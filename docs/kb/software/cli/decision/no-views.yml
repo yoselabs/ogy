@@ -20,6 +20,7 @@ options:
     label: 'One screen: the board served by ogy view; the printed review round and other printed cards are still not screens'
     sets:
       software/cli/interface/review-cards:
+    decided: ogy has one screen, the board served by `ogy view`; printed review rounds and cards are not screens.
 proposal:
   chose: one-board
   why: The owner answered a served board as the canvas; the earlier none was about printed commands and says nothing against one web interface.

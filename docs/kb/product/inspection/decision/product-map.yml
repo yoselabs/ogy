@@ -26,6 +26,7 @@ options:
     sets:
       product/inspection/capability/see-the-product-map:
         says: 'ogy shows the product as pages to dive through: a map of areas, an area page, and one drawn flow or lifecycle at a time, with every link a click away and the entries that wait for the owner in sight.'
+    decided: 'The map is pages: areas, an area page with why-chains, a drawn graph per workflow or entity, search and waiting list; no free-form canvas.'
   canvas-again:
     label: 'One canvas of the whole product with pages as the zoom levels: areas far out, an area page in the middle, one flow or lifecycle up close; `pages` stays an option'
     sets:

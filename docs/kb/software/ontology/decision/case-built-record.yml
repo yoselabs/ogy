@@ -4,6 +4,7 @@ context: 'Problem, found writing examples/task-loop (2026-11-26): every entry re
 options:
   decisions-only:
     label: 'As today: a planned part is an unanswered decision with a proposal; everything else is taken as built, and ogy work of a case is read as owed, not as unbuilt'
+    decided: A planned part of a reference case is an unanswered decision with a proposal; everything else counts as built.
   foreign-built:
     label: A case may hold built lines that name the other repository and commit its proof ran in
 proposal:

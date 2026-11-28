@@ -3,6 +3,7 @@ context: "Bead ogy-yy9.75, the owner's 'Yes, all' (2026-11-19): `time` becomes `
 options:
   of-and-many:
     label: text, number, flag, money, date, datetime, duration; a link is `of`; `many` makes a list
+    decided: Attribute types are text, number, flag, money, date, datetime and duration; `of` makes a link and `many` a list.
   keep:
     label: Keep time, one and list
 proposal:

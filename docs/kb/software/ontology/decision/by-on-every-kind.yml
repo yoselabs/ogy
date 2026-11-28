@@ -3,6 +3,7 @@ context: "Harmony review finding 1: `by` is on 8 kinds, not on commands or opera
 options:
   common:
     label: Every kind; `by` is a common field like `because`
+    decided: Every kind may name the rules it is held to with `by`, a common field like `because`.
   more:
     label: The 8 kinds plus command, view, operation and capability
   keep:

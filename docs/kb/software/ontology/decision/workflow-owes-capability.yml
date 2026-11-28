@@ -4,6 +4,7 @@ context: 'Found by the ontology-designer review on Fable (2026-11-26) of reason-
 options:
   unrealized-work:
     label: "Yes: a workflow that realizes no capability and that no step calls, no row's then names and no step details is design work, status unrealized; never a finding"
+    decided: A workflow that realizes no capability and is called, named or detailed by nothing is design work, status `unrealized`, never a finding.
   as-today:
     label: 'No: a workflow may realize nothing without a row'
 proposal:

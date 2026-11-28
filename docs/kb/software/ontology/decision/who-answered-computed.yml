@@ -3,6 +3,7 @@ context: 'Harmony review finding 7: a check forces from ai exactly when delegate
 options:
   computed:
     label: Yes; an answer with `delegated` is an agent's, every other answer and agreement a person's
+    decided: "Who answered is computed: an answer with `delegated` is an agent's, every other answer and agreement a person's."
   keep:
     label: Keep `from` as a readable field
 proposal:

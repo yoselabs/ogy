@@ -10,6 +10,7 @@ options:
     label: 'As today: a software workflow repeats the actor step'
   fold-two-detail-two:
     label: 'Mixed: pre-commit-check and call-a-tool move to product with their interfaces (their actors are product now); init-reads-its-files and write-under-the-lock stay in software, lose their repeated actor step and gain a link to the product row they detail'
+    decided: '`pre-commit-check` and `call-a-tool` move to product; two software workflows drop their repeated actor step and link to the product row they detail.'
 proposal:
   chose: fold-two-detail-two
   why: Two of the four reach an outside actor directly, so they are product; the other two read the Git and Claude Code dependencies, which product may not name, and technical-refusal keeps them in software. Two real cases of a detailing flow meet no-flexibility-until-needed. Fable, 2026-11-26.

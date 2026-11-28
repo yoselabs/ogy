@@ -4,6 +4,7 @@ context: 'Found 2026-11-24 (second review, F8). Principle one-owner-per-fact: a 
 options:
   owner-only:
     label: The shipped file is the only owner; the four copies do not exist.
+    decided: The shipped file is the only owner of a list; the four copying enums do not exist.
   keep-and-fix:
     label: Keep the four and correct where-schemes to the schemes answer.yml lists.
 proposal:

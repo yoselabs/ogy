@@ -4,6 +4,7 @@ context: "Fable audit (2026-11-27): unused means 'nothing uses it' on six kinds 
 options:
   no-capability:
     label: 'Yes: a goal nothing delivers reads no-capability'
+    decided: A goal that no capability delivers reads `no-capability` in the to-do line.
   unused:
     label: 'No: keep unused'
 proposal:

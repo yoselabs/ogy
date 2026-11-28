@@ -4,6 +4,7 @@ context: 'Owner, 2026-11-21: everything should be justified, but not by keeping 
 options:
   derived-chain:
     label: Derive the chain from existing links; an item with no chain is unjustified work, never an error
+    decided: ogy derives why an item exists from existing links; an item with no chain is unjustified work, never an error.
   explicit-reason:
     label: Every item stores its own reason
   not-at-all:

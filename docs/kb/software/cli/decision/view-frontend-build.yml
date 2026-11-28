@@ -4,6 +4,7 @@ context: "Owner, 2026-11-22: a proper front end rendered with Tailwind CSS and a
 options:
   tailwind-built:
     label: Tailwind CSS compiled by its standalone tool at release time; the built files ship inside the ogy package and the served page needs no network
+    decided: The board front end uses Tailwind CSS compiled at release time and shipped in the ogy package; the served page needs no network.
   tailwind-script:
     label: Tailwind loaded in the browser from a network address on each start
   plain:

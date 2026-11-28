@@ -6,6 +6,7 @@ options:
     sets:
       software/storage/rule/id-is-permanent:
         says: An id is permanent; the title is the part that can be renamed.
+    decided: An id is permanent; only the title can be renamed.
   renameable:
     label: An id changes with a rename
     sets:

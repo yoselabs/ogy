@@ -4,6 +4,7 @@ context: "Fable, the product-building process (2026-11-27): five of eight known 
 options:
   not-yet:
     label: 'Not yet: added when the first real number to watch or test appears'
+    decided: 'No measured-outcome entry yet: added when the first real number to watch or test appears.'
   now:
     label: 'Now: a goal carries the result that says whether its pains were relieved'
 proposal:

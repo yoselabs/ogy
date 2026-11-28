@@ -8,6 +8,7 @@ options:
       constitution/principle/deterministic-first:
         says: 'What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement.'
         why: A program does the same thing every time and can be tested; a prompt is followed more or less.
+    decided: The constitution gains principle `deterministic-first`; `missing-is-computed` is removed.
   two-principles:
     label: A second principle only about skills and prompts; missing-is-computed stays
     sets:

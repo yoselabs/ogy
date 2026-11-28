@@ -12,6 +12,7 @@ options:
     label: No reference cases; ogy's own knowledge base stays the only case
   start-small:
     label: 'examples/ as chosen, started small: the task loop first, and a simple pet shop storefront to find structural issues early; a2kay and the healthcare sketch later'
+    decided: '`examples/` holds reference knowledge bases, starting with the task loop and a pet shop storefront; a2kay and healthcare come later.'
 proposal:
   chose: examples-dir
   why: A fixture pins what the checker does and must not move; a reference case is design input and must show misfits. Adopting first lets an unproved ontology shape three products.

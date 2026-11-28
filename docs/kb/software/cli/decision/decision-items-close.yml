@@ -9,6 +9,7 @@ options:
     sets:
       product/inspection/interface/beads-runner:
         says: 'The bd runner: just beads shows the plan from ogy work --tracker, just beads --apply writes it; an item labelled ogy-decision closes when a kind file cites its decision with because, and is rewritten when that decision is answered again.'
+    decided: A task labelled ogy-decision closes when a kind file cites its decision with `because`, and is rewritten when answered again.
   list-uncited:
     label: ogy work lists every answered decision that sets nothing and that nothing cites (116 rows today)
     sets:

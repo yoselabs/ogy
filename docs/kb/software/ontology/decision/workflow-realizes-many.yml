@@ -6,6 +6,7 @@ context: Found by the ontology audit of 2026-11-28 (Fable). `realizes` takes man
 options:
   many:
     label: workflow.realizes takes one or more capabilities
+    decided: '`workflow.realizes` takes one or more capabilities.'
   one:
     label: It stays one; a second purpose is a second workflow or a call
 proposal:

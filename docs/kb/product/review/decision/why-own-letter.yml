@@ -4,6 +4,7 @@ context: yes all accepts every proposal of a round; one word would turn five AI-
 options:
   own-letter:
     label: 'Yes: a why question needs its own letter, as a re-asked card does'
+    decided: A question asking why a goal exists needs its own letter, never `yes all`, like a re-asked card.
   yes-all-ok:
     label: 'No: yes all may answer it'
 proposal:

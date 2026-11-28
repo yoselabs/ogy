@@ -7,6 +7,7 @@ options:
     label: 'Not yet: a pain stays in its decision until a real case needs more'
   now:
     label: "Now, minimal: a product kind pain, one sentence (what goes wrong for the people the product serves), no options and no other field; a goal or a decision cites it with because; a goal's reason may be a pain a person agreed to, each by its own card, never yes all"
+    decided: 'A pain is its own minimal product kind: one sentence, no options; a goal or decision cites it with `because`.'
 proposal:
   chose: now
   why: 'Fable, second look: three real cases the decision cannot hold (two pains confirmed apart, one pain behind two entries, five sentences waiting for a yes); the kind stays one field, so no flexibility is added beyond them. Before: not-yet, from counting links instead of reading the words.'

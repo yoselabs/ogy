@@ -4,6 +4,7 @@ context: Stage 1 writes to any --out and the contract snapshot lists it as a rea
 options:
   serve-default:
     label: ogy view serves on loopback and prints the address; --out writes the file; it is not an MCP tool
+    decided: '`ogy view` serves on loopback and prints the address; `--out` writes a file; it is not an MCP tool.'
   file-default:
     label: ogy view writes a file; --serve is opt-in; it is not an MCP tool
 proposal:

@@ -4,6 +4,7 @@ context: 'Owner, 2026-11-22: the MCP server we run should have this API, so chan
 options:
   one-process:
     label: ogy serve serves the board, its API and the MCP tools over HTTP from one process; the stdio MCP server stays for clients that need it
+    decided: '`ogy serve` serves the board, its API and the MCP tools over HTTP from one process; stdio MCP stays.'
   two-processes:
     label: The board server and the MCP server stay separate processes that read the same files
 proposal:

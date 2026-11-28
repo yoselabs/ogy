@@ -6,6 +6,7 @@ options:
     sets:
       software/writes/rule/who-may-say-yes:
         says: Only a human actor confirms; an AI decides for the owner only when the owner says so explicitly in an answer to a decision; today a person is written as human, with no name; a second human actor is a finding.
+    decided: A human actor confirms; an AI answers for the owner only when delegated in a decision's answer; a second human actor is a finding.
   decides-per-layer:
     label: An actor lists the layers it decides
     sets:

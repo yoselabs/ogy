@@ -22,6 +22,7 @@ options:
       product/shared/term/decided-by-ai:
         word: decided by AI
         says: An agent's entry waiting for the owner's yes; not a decision's proposal.
+    decided: The five terms card, context, row, proposal and unused are added to the glossary as written.
   none:
     label: Add none of them
     sets:

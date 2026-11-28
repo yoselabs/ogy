@@ -4,6 +4,7 @@ context: "Problem, on an invented pet shop: the owner first said yes to the goal
 options:
   record-then-work:
     label: The answer is recorded at once; each entry that still links to the absent one prints as work until removed or re-pointed
+    decided: An answer that sets a linked entry to null is recorded at once; each entry still linking to it prints as work.
   refuse:
     label: 'As today: refused until the agent removes every linking entry'
   cascade:

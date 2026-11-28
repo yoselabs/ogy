@@ -6,6 +6,7 @@ options:
     sets:
       software/ontology/rule/workflow-start-is-computed:
         says: 'No workflow declares who starts it: an actor on its first step, a schedule, an event, or a then or calls from a started workflow starts it, and a workflow nothing starts is an error.'
+    decided: '`trigger` is dropped; a workflow is started by an actor, schedule, event or caller, and one nothing starts is an error.'
   declared:
     label: Keep trigger on every workflow
     sets:

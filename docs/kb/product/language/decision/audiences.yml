@@ -24,6 +24,7 @@ options:
       product/shared/actor/architect:
       product/shared/actor/engineer:
       product/shared/actor/operator:
+    decided: 'No audience actors for now: the four proposed (analyst, architect, engineer, operator) are removed; earlier actors stay.'
 proposal:
   chose: four-actors
   why: Goals can then say for whom they are, with no new kind; adding them later is also cheap, so this is only worth doing if the owner wants goals named by audience.

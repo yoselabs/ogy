@@ -3,6 +3,7 @@ context: "Stage 2b: taskloop-fit inserts land candidates by transition and docs/
 options:
   counted:
     label: A create effect on the entity writes its attributes
+    decided: A create effect on an entity writes its attributes.
   not-counted:
     label: Only a write effect or an accepting interface writes an attribute
 proposal:

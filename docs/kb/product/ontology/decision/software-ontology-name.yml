@@ -6,6 +6,7 @@ options:
     sets:
       product/ontology/rule/shipped-ontology-is-named-software:
         says: The shipped ontology is named software.
+    decided: The shipped ontology is called `software`.
   product:
     label: product
     sets:

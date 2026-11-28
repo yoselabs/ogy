@@ -10,6 +10,7 @@ options:
       constitution/principle/intuitive-for-ai:
         says: 'The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words.'
       constitution/principle/precise-wording:
+    decided: Entries are worded concretely, in professional terms and the fewest words, and are rewritten when next touched.
   new:
     label: New principle precise-wording, beside intuitive-for-ai.
     sets:

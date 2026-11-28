@@ -6,6 +6,7 @@ options:
     sets:
       software/storage/rule/built-record-lives-under-built:
         says: The built record lives under built/, one file per source file, written only by the tool; ogy show and the library join it to the entry.
+    decided: Tool-written receipts live one file per source file under `built/`.
   inline:
     label: A block inside each entry
     sets:

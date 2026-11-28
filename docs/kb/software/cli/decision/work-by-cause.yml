@@ -3,6 +3,7 @@ context: 'Bead ogy-yy9.75 safe fix: grouped by cause, first the decision that se
 options:
   by-cause:
     label: Grouped by the deciding decision, then by the capability realized
+    decided: '`ogy work` prints work grouped by the deciding decision, then by the capability realized.'
   flat:
     label: One flat list
 proposal:

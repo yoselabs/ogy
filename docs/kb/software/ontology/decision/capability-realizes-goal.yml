@@ -3,6 +3,7 @@ context: 'Bead ogy-yy9.75 owner decision (5): realizes keeps three senses; a cap
 options:
   work:
     label: Required, listed as work left (unrealized) until the goal is written
+    decided: A capability must realize a goal; until one is written it is work left (`unrealized`).
   error:
     label: Required, an error at once
 proposal:
