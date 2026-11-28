@@ -50,7 +50,7 @@ export function AreaBoardPage({
         ) : null}
         {model.snapshot.standingNote ? (
           <Notice
-            tone="warn"
+            tone={model.snapshot.standingRetry ? "info" : "warn"}
             className="notice absolute bottom-3 left-1/2 z-10 -translate-x-1/2 text-xs"
             data-notice="standing"
             role="status"

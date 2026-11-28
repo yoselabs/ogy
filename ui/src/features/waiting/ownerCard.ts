@@ -12,6 +12,18 @@ export interface MadeTrue {
   readonly sentence: string | null;
   /** `is 2`, `exists`, or `does not exist`. */
   readonly says: string;
+  /** What the option does to it: makes it (it is not there now), changes a field of it, or removes it. */
+  readonly change: "adds" | "changes" | "removes";
+  /** The kind of the entry (from the entry, or from the third segment of its address when it is new). */
+  readonly kind: string;
+  /** Field by field, now and after: `before` is null when the field is not set now, `after` null when it is removed. */
+  readonly diff: readonly FieldChange[];
+}
+
+interface FieldChange {
+  readonly field: string;
+  readonly before: string | null;
+  readonly after: string | null;
 }
 
 export interface OwnerOption {
@@ -59,12 +71,32 @@ function says(given: unknown): string {
     .join(", ");
 }
 
-function made(graph: Graph, sets: unknown): MadeTrue[] {
-  return Object.entries(record(sets)).map(([address, given]) => ({
-    address,
-    sentence: graph.node(address)?.sentence ?? null,
-    says: says(given),
+const shown = (value: unknown): string => (typeof value === "string" ? value : JSON.stringify(value));
+
+/** The fields the option gives against the fields the entry has now; a null set removes the whole entry. */
+function diffOf(now: Record<string, unknown> | null, given: unknown): FieldChange[] {
+  if (given === null) return [{ field: "entry", before: "exists", after: null }];
+  const have = now ?? {};
+  const rows = Object.entries(record(given)).map(([field, value]) => ({
+    field,
+    before: field in have ? shown(have[field]) : null,
+    after: shown(value),
   }));
+  return rows.length > 0 ? rows : [{ field: "entry", before: now ? "exists" : null, after: "exists" }];
+}
+
+function made(graph: Graph, sets: unknown): MadeTrue[] {
+  return Object.entries(record(sets)).map(([address, given]) => {
+    const node = graph.node(address);
+    return {
+      address,
+      sentence: node?.sentence ?? null,
+      says: says(given),
+      change: given === null ? "removes" : node ? "changes" : "adds",
+      kind: node?.kind ?? address.split("/")[2] ?? "entry",
+      diff: diffOf(node ? record(node.fields) : null, given),
+    };
+  });
 }
 
 function lastAnswer(fields: Record<string, unknown>): string | null {

@@ -1,3 +1,4 @@
+import { Em } from "../../ui/em";
 import { Minus, Pin, PinOff, Plus, X, ZoomIn } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useBoard } from "../../app/providers/board";
@@ -119,14 +120,14 @@ export function QuickLookPanel() {
               </div>
             ) : (
               <div className="ql-facts flex flex-col gap-1.5">
-                <div className="ql-says">{quick.says}</div>
+                <div className="ql-says">{quick.says ? <Em>{quick.says}</Em> : null}</div>
                 <div className="ql-meta text-xs text-muted-foreground">
                   {quick.kind}
                   {quick.status ? ` · ${quick.status}` : ""}
                 </div>
                 {quick.lines.map((line) => (
                   <div className="ql-line" key={`${line.word}/${line.text}`}>
-                    {line.word ?? ""} {line.text}
+                    {line.word ?? ""} <Em>{line.text}</Em>
                   </div>
                 ))}
               </div>

@@ -8,4 +8,6 @@ export interface Snapshot {
   readonly standing: Standing | null;
   /** Why the standing facts are missing (the structure still shows): `standing unavailable: <reason>`, else null. */
   readonly standingNote: string | null;
+  /** Attempts made while the repository lock was held by another ogy process (0 or absent: none): a quiet retry, no error. */
+  readonly standingRetry?: number;
 }

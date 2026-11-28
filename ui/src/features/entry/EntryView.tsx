@@ -1,3 +1,4 @@
+import { Em } from "../../ui/em";
 import { LayoutGrid, Route as RouteIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Entry } from "../../contracts/entry";
@@ -224,7 +225,11 @@ export function EntryView({ entry, snapshot, graph }: { entry: Entry; snapshot: 
           <span className="font-mono break-all">{facts.address}</span>
         </div>
         <h1 className="m-0 text-2xl font-semibold tracking-tight">{facts.title}</h1>
-        {facts.says ? <p className="says m-0 text-base">{facts.says}</p> : null}
+        {facts.says ? (
+          <p className="says m-0 text-base">
+            <Em>{facts.says}</Em>
+          </p>
+        ) : null}
         {facts.kindAbout ? (
           <p className="m-0 text-sm text-muted-foreground">
             A {facts.kind} is {facts.kindAbout}

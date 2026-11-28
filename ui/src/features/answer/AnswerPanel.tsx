@@ -1,3 +1,4 @@
+import { Em } from "../../ui/em";
 import { type FormEvent, useState } from "react";
 import { useAnswer } from "../../api/queries";
 import { hrefOf } from "../../engine/model/links";
@@ -57,7 +58,9 @@ function AnswerForm({
           {choices.map((item) => (
             <div key={item.key} className="flex items-start gap-2">
               <RadioGroupItem id={`option-${item.key}`} value={item.key} />
-              <Label htmlFor={`option-${item.key}`}>{item.label}</Label>
+              <Label htmlFor={`option-${item.key}`}>
+                <Em>{item.label}</Em>
+              </Label>
             </div>
           ))}
         </RadioGroup>

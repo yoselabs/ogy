@@ -36,7 +36,7 @@ export function DecisionRoute({ address }: { address: string }) {
         </Notice>
       ) : null}
       {model.snapshot.standing === null ? (
-        <Notice tone="warn" data-standing="unavailable">
+        <Notice tone={model.snapshot.standingRetry ? "info" : "warn"} data-standing="unavailable">
           {model.snapshot.standingNote ?? "standing facts pending"}: whether it waits is not known, so no answer is
           offered.
         </Notice>

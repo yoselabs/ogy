@@ -33,7 +33,7 @@ describe("owner card", () => {
   it("carries every option with what it makes true, and the proposal", () => {
     const card = ownerCard(ADDRESS, snapshot, graph);
     expect(card?.options.map((option) => option.key)).toEqual(["two-days"]);
-    expect(card?.options[0]?.makesTrue).toEqual([
+    expect(card?.options[0]?.makesTrue).toMatchObject([
       {
         address: "product/lending/quantity/reply-wait",
         sentence: "How long the borrow page waits for the member.",
@@ -60,6 +60,18 @@ describe("owner card", () => {
     expect(markup).toContain("Two days fit a weekend.");
     expect(markup).toContain('href="#/decision/product/lending/decision/reply-wait"');
     expect(markup).toContain('href="#/board/lending/product/lending/quantity/reply-wait"');
+  });
+
+  it("sketches what each option changes: a chip per entry and its before and after", () => {
+    const card = ownerCard(ADDRESS, snapshot, graph);
+    const item = card?.options[0]?.makesTrue[0];
+    expect(item).toMatchObject({ change: "changes", kind: "quantity" });
+    expect(item?.diff).toContainEqual({ field: "is", before: "2", after: "2" });
+    if (!card) throw new Error("no card");
+    const markup = renderToStaticMarkup(<OwnerCardView card={card} />);
+    expect(markup).toContain('data-chip="product/lending/quantity/reply-wait"');
+    expect(markup).toContain('data-change="changes"');
+    expect(markup).toContain('data-part="before-after"');
   });
 
   it("says nothing waits when nothing does", () => {

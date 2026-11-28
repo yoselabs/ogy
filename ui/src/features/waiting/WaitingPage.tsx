@@ -31,7 +31,7 @@ export function WaitingView({ snapshot, graph, error }: { snapshot: Snapshot; gr
         </Notice>
       ) : null}
       {snapshot.standing === null ? (
-        <Notice tone="warn" data-standing="unavailable">
+        <Notice tone={snapshot.standingRetry ? "info" : "warn"} data-standing="unavailable">
           {snapshot.standingNote ?? "standing facts pending"}
         </Notice>
       ) : null}

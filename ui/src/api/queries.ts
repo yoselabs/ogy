@@ -1,7 +1,8 @@
 import { QueryClient, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { answerPoster, entryLoader, inspectionLoader, standingLoader, watchVersions } from "./client";
-import { loadSnapshot } from "./snapshot";
+import type { Snapshot } from "../contracts/snapshot";
+import { loadSnapshot, standingBackoff } from "./snapshot";
 
 // Server data as queries. The snapshot is one query over both endpoints (the inspection, then the standing facts of the
 // same version); `/api/events` frames invalidate it, and only when the announced version is not the one held.
@@ -12,10 +13,15 @@ const loaders = { loadInspection: inspectionLoader(), loadStanding: standingLoad
 
 const snapshotQuery = queryOptions({
   queryKey: queryKeys.snapshot,
-  queryFn: () => loadSnapshot(loaders),
+  queryFn: ({ client }) => loadSnapshot(loaders, client.getQueryData<Snapshot>(queryKeys.snapshot)),
   staleTime: Number.POSITIVE_INFINITY,
   retry: false,
   refetchOnWindowFocus: false,
+  // the repository lock is held by another ogy process: ask again after a short backoff, keeping the last good facts
+  refetchInterval: (query) => {
+    const attempt = query.state.data?.standingRetry ?? 0;
+    return attempt > 0 ? standingBackoff(attempt) : false;
+  },
 });
 
 /** One entry of `/api/entry/<address>`; reloaded with the snapshot when the version moves. */

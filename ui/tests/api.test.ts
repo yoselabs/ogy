@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DataError, inspectionLoader, standingLoader, watchVersions } from "../src/api/client";
-import { loadSnapshot } from "../src/api/snapshot";
+import { isLockBusy, loadSnapshot, standingBackoff } from "../src/api/snapshot";
 import { inspection, rawInspection, standing } from "./fixtures";
 
 const json = (body: unknown, headers: Record<string, string> = {}, status = 200) =>
@@ -50,6 +50,30 @@ describe("snapshot", () => {
     });
     expect(snapshot.standing).toBeNull();
     expect(snapshot.standingNote).toBe("standing unavailable: /api/standing: HTTP 400, ogy.yml names no land branch");
+  });
+
+  it("treats the held repository lock as a quiet retry and keeps the last good standing facts", async () => {
+    const busy = standingLoader(async () =>
+      json({ error: ["refused: another ogy operation holds the repository lock; retry after it finishes"] }, {}, 400),
+    );
+    const loaders = { loadInspection: async () => doc, loadStanding: busy };
+    const first = await loadSnapshot(loaders);
+    expect(first.standing).toBeNull();
+    expect(first.standingRetry).toBe(1);
+    expect(first.standingNote).toContain("retrying");
+    expect(first.standingNote).not.toContain("unavailable");
+    const good = { ...first, standing: { ...facts, version: doc.snapshot.version }, standingNote: null };
+    const second = await loadSnapshot(loaders, good);
+    expect(second.standing).toBe(good.standing);
+    expect(second.standingNote).toBeNull();
+    expect(second.standingRetry).toBe(2);
+    const other = await loadSnapshot(loaders, { ...good, standing: { ...facts, version: "older" } });
+    expect(other.standing).toBeNull();
+  });
+
+  it("backs off from half a second to five", () => {
+    expect([1, 2, 3, 4, 5, 9].map(standingBackoff)).toEqual([500, 1000, 2000, 4000, 5000, 5000]);
+    expect(isLockBusy(new Error("/api/standing: HTTP 400, ogy.yml names no land branch"))).toBe(false);
   });
 
   it("reads the reason the server gives for a refused route", async () => {

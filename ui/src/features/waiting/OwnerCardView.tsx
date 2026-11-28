@@ -1,6 +1,8 @@
+import { Em } from "../../ui/em";
 import type { ReactNode } from "react";
 import { decisionHref, hrefOf } from "../../engine/model/links";
 import { Card, CardContent, CardHeader, CardTitle } from "../../ui/card";
+import { ChangeSketch } from "./ChangeSketch";
 import type { MadeTrue, OwnerCard, OwnerOption } from "./ownerCard";
 
 // One decision as a card that reads alone: why it comes up, the question, EVERY option with what it makes true, and the
@@ -18,7 +20,12 @@ function MakesTrue({ item }: { item: MadeTrue }) {
   return (
     <li data-made={item.address} className="text-sm">
       <Address address={item.address} href={hrefOf(item.address)} />
-      {item.sentence ? <span className="text-muted-foreground"> ({item.sentence})</span> : null}
+      {item.sentence ? (
+        <span className="text-muted-foreground">
+          {" "}
+          (<Em>{item.sentence}</Em>)
+        </span>
+      ) : null}
       <span className="font-medium">: {item.says}</span>
     </li>
   );
@@ -44,12 +51,13 @@ function Option({ option }: { option: OwnerOption }) {
   return (
     <li className="rounded-md border border-border px-3 py-2" data-option={option.key} data-proposed={option.proposed}>
       <p className="text-sm font-medium">
-        {option.label}
+        <Em>{option.label}</Em>
         {option.proposed ? <span className="ml-2 text-xs font-normal text-ok">(proposed)</span> : null}
       </p>
+      <ChangeSketch option={option} />
       {option.makesTrue.length > 0 ? (
         <>
-          <p className="mt-1 text-xs text-muted-foreground">then</p>
+          <p className="mt-2 text-xs text-muted-foreground">then, in words</p>
           <ul className="flex flex-col gap-0.5 pl-3">
             {option.makesTrue.map((item) => (
               <MakesTrue key={item.address} item={item} />
@@ -82,7 +90,9 @@ export function OwnerCardView({
           {card.area}
           {card.waiting ? "" : " - answered"}
         </p>
-        <CardTitle>{card.question}</CardTitle>
+        <CardTitle>
+          <Em>{card.question}</Em>
+        </CardTitle>
         {link ? (
           <Address address={card.address} href={decisionHref(card.address)} />
         ) : (
@@ -93,7 +103,7 @@ export function OwnerCardView({
         {card.context ? (
           <p className="text-sm" data-part="why">
             <span className="font-medium">Why it comes up: </span>
-            {card.context}
+            <Em>{card.context}</Em>
           </p>
         ) : null}
         <ul className="flex flex-col gap-2" data-part="options">
@@ -105,14 +115,20 @@ export function OwnerCardView({
           <p className="text-sm" data-part="proposal">
             <span className="font-medium">Proposed: </span>
             {proposed?.label ?? card.proposal.chose}
-            {card.proposal.why ? `. ${card.proposal.why}` : ""}
+            {card.proposal.why ? (
+              <>
+                . <Em>{card.proposal.why}</Em>
+              </>
+            ) : (
+              ""
+            )}
             {card.proposal.heard ? ` You said (paraphrased): ${card.proposal.heard}.` : ""}
           </p>
         ) : null}
         {card.said ? (
           <p className="text-sm" data-part="said">
             <span className="font-medium">You said (paraphrased): </span>
-            {card.said}
+            <Em>{card.said}</Em>
           </p>
         ) : null}
         {children}
