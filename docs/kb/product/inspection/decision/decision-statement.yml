@@ -1,0 +1,18 @@
+title: One line of what a decision decided
+question: What does a reader outside review (a work item, ogy show, the board) get of an answered decision?
+context: A work item's `decided by` prints only the question, never the answer. 277 decisions hold 44.7k words (question, context, labels, why, said); question plus chosen label is 12.3k, median 41 words. Rewording an answered question or label re-asks nothing but changes what the owner agreed to.
+because:
+- product/inspection/pain/decided-costs-tokens
+- constitution/principle/deterministic-first
+- constitution/principle/one-owner-per-fact
+options:
+  computed:
+    label: Print the question and the chosen label together; nothing stored. About 41 words each.
+  stated:
+    label: "Field `decided`: one line under 25 words fusing question and chosen option, written by the agent recording the answer. It is the decision's sentence once answered, so work, show and the board print it; any kind may declare the same. ogy checks the length; a new answer in force makes it work. The 276 answered decisions get one in a pass; question, options, said and why stay as evidence."
+  none:
+    label: 'Not now: readers keep the question.'
+proposal:
+  chose: stated
+  why: A fused line is about 15 words and reads alone; computed keeps 41. Fusing needs judgement, which deterministic-first leaves to the agent; it lives on the decision and follows its answer, so the fact keeps one owner.
+  heard: Once settled, what was said is evidence only; readers need the gist of question and chosen option, short, from one mechanism any kind can reuse

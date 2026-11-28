@@ -120,7 +120,7 @@ def _said_no(snapshot: Snapshot) -> list[Work]:
 
 def _uncited(snapshot: Snapshot, code: Collection[str]) -> list[Work]:
     """An answer built where nothing names it: cite the decision from the kind file, entry or code that carries it."""
-    note = 'cite it: `because` in a kind file or an entry, or "decision <address>" in a docstring'
+    note = 'cite it: `because` in a kind file or an entry, or "decision <address>" in a file ogy.yml lists in `cites`'
     return [Work(str(address), Status.UNCITED, "", None, note) for address in uncited(snapshot, code)]
 
 

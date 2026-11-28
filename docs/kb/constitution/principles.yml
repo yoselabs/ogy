@@ -6,7 +6,7 @@
     said: Yes to all four
     hash: 30d1f93ef082
 - id: intuitive-for-ai
-  says: 'The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions.'
+  says: 'The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words.'
   agreed:
     at: '2026-11-18T17:33:54+01:00'
     where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
