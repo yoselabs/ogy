@@ -1,7 +1,19 @@
 import { BANDS, type Band, type BandName } from "../../bands/bands";
 import type { Measurer } from "../../model/types";
 import type { CardScene } from "../../projections/cards";
-import { AREAS_PAD, addText, type Counters, type Env, emptyPiece, even, PAD, type Piece, titlePxOf } from "../blocks";
+import { areaBadgeText, areaToneKey } from "../../model/areaTone";
+import {
+  AREAS_PAD,
+  addText,
+  type Counters,
+  chipLine,
+  type Env,
+  emptyPiece,
+  even,
+  PAD,
+  type Piece,
+  titlePxOf,
+} from "../blocks";
 import type { CardGeom, PartGeom } from "../types";
 import type { CardBuild } from "./types";
 
@@ -10,6 +22,8 @@ import type { CardBuild } from "./types";
 // at its own unit and shows what CARD-SPEC lists for it: Areas a mark, Names the head (icon, name), Map adds the kind word,
 // the sentence and the Map lines, Flow and Detail their lines. One outer rectangle serves every band.
 
+/** The owner word of the area badge's chip part (`chip/area-badge/0`); paint makes that chip a link. */
+const AREA_BADGE = "area-badge";
 const WIDTHS = [330, 410, 490] as const;
 /** A line is never narrower than its longest word up to 480 world units (CONTRACT D8); the card adds its padding at Map. */
 const WIDTH_CAP = 480 + 2 * 8 * (1 / 0.45);
@@ -50,6 +64,12 @@ function layoutBand(scene: CardScene, band: Band, width: number, measure: Measur
   if (showMore) addText(env, piece, "head", "chip", kindWord(scene), textX, textW, 2 * u);
   const head = even(Math.max(piece.h - (showMore ? 2 : 2) * u, pad + iconW) + pad);
   piece.h = head + pad;
+  // a decision says which product and area it belongs to: a coloured pill, a link to the area's board (paint reads the owner word)
+  const badged = scene.kind === "decision" && scene.area !== "";
+  if (badged) {
+    const label = band.name === "names" ? scene.area : areaBadgeText(scene.layer, scene.area);
+    chipLine(env, piece, AREA_BADGE, null, [label], areaToneKey(scene.area), pad, width - 2 * pad, 2 * u);
+  }
   if (showMore) {
     addText(env, piece, "card", "says", scene.says, pad, width - 2 * pad, 4 * u);
     const key = band.name === "map" ? "map" : band.name === "flow" ? "flow" : "detail";
@@ -66,8 +86,8 @@ function layoutBand(scene: CardScene, band: Band, width: number, measure: Measur
       );
     }
   }
-  const body = showMore ? piece.h - (scene.says || scene.lines.map.length > 0 ? 3 * u : 0) : head;
-  return { piece, head, need: even(Math.max(head, body) + (showMore ? pad : 0)) };
+  const body = showMore ? piece.h - (scene.says || scene.lines.map.length > 0 ? 3 * u : 0) : badged ? piece.h : head;
+  return { piece, head, need: even(Math.max(head, body) + (showMore || badged ? pad : 0)) };
 }
 
 /** The part rectangles of a laid band: the card, its head, the icon box and the status dot. */
@@ -86,6 +106,7 @@ function place(scene: CardScene, band: Band, width: number, height: number, laid
     const d = even(6 * u);
     parts.dot = { x: even(width - pad - d), y: even(pad), w: d, h: d, kind: "dot", box: "card", tone: scene.status };
   }
+  for (const [id, part] of Object.entries(laid.piece.parts)) parts[id] = part;
   const cx = even(width / 2);
   const cy = even(height / 2);
   const ports = {
@@ -110,7 +131,12 @@ function chooseWidth(scene: CardScene, measure: Measurer, counters: Counters): n
       ...scene.title.split(/\s+/).map((word) => measure(word, titlePxOf("areas") * areasU, true)),
     );
     const named = even(2 * PAD * u + titlePxOf("names") * u * 1.25 + 8 * u + (scene.status ? 10 * u : 0) + longest);
-    return Math.max(named, even(2 * AREAS_PAD * areasU + longestAreas));
+    // the area pill of a decision is never wrapped: the card is at least as wide as the pill at the Names band, which shows the area word alone (the other bands say layer / area)
+    const pill =
+      scene.kind === "decision" && scene.area !== ""
+        ? even(4 * PAD * u + 2 * u + measure(scene.area, 11 * u, false))
+        : 0;
+    return Math.max(named, pill, even(2 * AREAS_PAD * areasU + longestAreas));
   })();
   const bodyFloor = (() => {
     const mapU = BANDS[2]?.u ?? 2.2;

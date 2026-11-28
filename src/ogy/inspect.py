@@ -12,6 +12,8 @@ entries.fields: all authored fields, including list parts, without renamed keys.
 parts: one indexed record per unaddressable list item; fields mirror its owner slot.
 relations: one outgoing record per authored link occurrence, including unresolved links.
 relations.witness: owner and field path; source identifies the entry or list item.
+settles: one row per entry an option's `sets` names (the decision-to-entry relation `sets` is a value map, not a link field,
+so it is not in `relations`; `because`, `chose` and `delegated` are links and are).
 absent: reserved typed envelope, distinct from authored mappings and null; dates/times are tagged ISO text.
 """
 
@@ -27,6 +29,8 @@ from ogy.inspection_values import plain as _plain
 from ogy.inspection_values import tagged
 from ogy.kinds import Holds
 from ogy.links import LinkItem, link_items, resolve
+from ogy.settle import decisions
+from ogy.settle import resolve as resolve_set
 
 if TYPE_CHECKING:
     from ogy.kinds import Kind
@@ -164,6 +168,32 @@ def _relations(snapshot: Snapshot, entry: Entry) -> list[Document]:
     return sorted(relations, key=lambda relation: (str(relation["source"]), relation["field"], str(relation["path"])))
 
 
+def _settles(snapshot: Snapshot) -> list[Document]:
+    """What each option of each decision sets: its target (an existing entry, or the address as written when it does not exist
+    yet), the kind, the field names it gives, and whether it removes the entry (`null`). Sorted; the options' own values stay in
+    their `fields.sets`."""
+    rows = []
+    for decision in decisions(snapshot):
+        for key, sets in decision.options.items():
+            option = str(decision.address.part(decision.names.option, key))
+            for text, given in sets.items():
+                found = resolve_set(snapshot, decision.address, text, decision.address.kind)
+                target = str(found) if found is not None else text
+                rows.append(
+                    {
+                        "decision": str(decision.address),
+                        "option": option,
+                        "field": decision.names.sets,
+                        "target": target,
+                        "exists": found is not None,
+                        "kind": snapshot.kind_of(found).kind if found is not None else ([*target.split("/"), "", "", ""])[2] or None,
+                        "fields": sorted(given) if isinstance(given, Mapping) else list[str](),
+                        "removes": given is None,
+                    }
+                )
+    return sorted(rows, key=lambda row: (row["decision"], row["option"], row["target"]))
+
+
 def inspect(snapshot: Snapshot, *, request: InspectionRequest | None = None) -> Document:
     """Return detached JSON data without I/O, guessed labels, graph derivation or write authority.
 
@@ -198,6 +228,7 @@ def inspect(snapshot: Snapshot, *, request: InspectionRequest | None = None) -> 
     entries: list[Document] = []
     parts: list[Document] = []
     relations: list[Document] = []
+    settles = [row for row in _settles(snapshot) if request.layer is None or row["decision"].startswith(f"{request.layer}/")]
     for address, entry in sorted(snapshot.entries.items()):
         if request.layer is not None and address.layer != request.layer:
             continue
@@ -224,6 +255,7 @@ def inspect(snapshot: Snapshot, *, request: InspectionRequest | None = None) -> 
         "entries": entries,
         "parts": parts,
         "relations": relations,
+        "settles": settles,
         "findings": findings,
         "absent": {name: _absent("not-in-snapshot") for name in ("source_text", "built", "removed")},
     }

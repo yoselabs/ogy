@@ -14,6 +14,7 @@ export interface CardScene {
   readonly address: string;
   readonly kind: string;
   readonly layer: string;
+  readonly area: string;
   readonly title: string;
   readonly says: string | null;
   readonly icon: string;
@@ -163,6 +164,7 @@ export function boardOf(
       address: node.id,
       kind: node.kind,
       layer: node.layer,
+      area: node.area,
       title: node.title ?? humanize(node.key ?? last(node.id)),
       says: node.sentence,
       icon: view.icon,
@@ -179,7 +181,8 @@ export function boardOf(
       const view = registry.field(edge.field);
       const from = topOf(edge.from);
       const to = topOf(edge.to);
-      if (!view.arrow || !from || !to || from === to || !ids.has(from) || !ids.has(to)) return [];
+      const arrow = view.arrow || (view.arrowFrom?.includes(graph.node(from ?? "")?.kind ?? "") ?? false);
+      if (!arrow || !from || !to || from === to || !ids.has(from) || !ids.has(to)) return [];
       const owner = graph.node(edge.from)?.part ? (graph.node(edge.from)?.parent ?? edge.from) : edge.from;
       return [
         {

@@ -224,3 +224,31 @@ sketched workflow with the flow renderer at `#/sketch`: dashed violet border, 45
 corner, dashed edges, and no result or failure colour on any node, end, effect or edge. Keep (only when a decision and option were
 named) opens `#/<decision>/option/<key>?keep=1`: the option is chosen and the answer form has the cursor; the owner records it through
 the same `POST /api/answer`. `docs/design/board/qa/sketch-check.mjs` is its real-input check.
+
+## The decision-to-entry relation (`settles`)
+
+`GET /api/inspection` carries `settles` (additive; schema stays 2): one row per entry an option's `sets` names, sorted by
+decision, option and target. An option's `sets` is a value map (`{address: {field: value} | null}`), not a link field, so it
+never was in `relations`. A row is `{decision, option, field, target, exists, kind, fields, removes}`:
+
+| key | meaning |
+|---|---|
+| `decision`, `option` | the decision's address and the option's address (`<decision>/option/<key>`) |
+| `field` | the settling kind's name for `sets` (read from the kind file, not assumed) |
+| `target` | the entry's address when it exists, else the address as written in `sets` |
+| `exists` | the entry is in the snapshot; false means the option would add it |
+| `kind` | the entry's kind, or the third segment of a not-yet-existing address |
+| `fields` | the sorted field names the option gives; empty when it removes the entry |
+| `removes` | the option sets `null`: the entry does not exist under it |
+
+The other decision links are already `relations`: `because` (a decision or principle), `chose` (an answer or proposal to its
+option) and `delegated` (an answer to a decision). The `ui/` graph adds an edge `option -> target` with field `sets` for each
+row whose `exists` is true, so the board draws an arrow from the decision card to the entries its options set and a decision
+with such an edge, or with any other link to another card, is no longer marked "not yet connected". `because` is drawn as an
+arrow only from a decision (`arrowFrom` in the field registry). `ui/src/contracts/inspection.ts` parses `settles` and defaults
+it to none for a server that does not send it. The owner card's change chips read the kind, field names and add/change/remove
+from the rows.
+
+Every decision card on the board and the waiting and decision pages carries a layer / area badge: the pill is the area's own
+colour (`engine/model/areaTone.ts` picks one of eight tokens `--area-N` by the area's name, the same everywhere) and links to
+`#/board/<area>`.

@@ -35,6 +35,22 @@
   --capability: light-dark(#ffd27a, #63431c);
   --entity: light-dark(#eaf4fd, #223a50);
   --entity-line: light-dark(#8ecbf5, #487ba4);
+  --area-0: light-dark(#1d6fb8, #7ab8f0);
+  --area-0-bg: light-dark(#e3f0fb, #14304a);
+  --area-1: light-dark(#0f7b6c, #6fd6c4);
+  --area-1-bg: light-dark(#dff5f0, #12332e);
+  --area-2: light-dark(#a23b8f, #e59ad6);
+  --area-2-bg: light-dark(#f9e6f5, #40203b);
+  --area-3: light-dark(#b05a00, #f0b060);
+  --area-3-bg: light-dark(#fdeedb, #40290f);
+  --area-4: light-dark(#4d57c4, #a3abff);
+  --area-4-bg: light-dark(#e8eafd, #24284a);
+  --area-5: light-dark(#5c7a14, #b4d96a);
+  --area-5-bg: light-dark(#eef5d8, #2a3312);
+  --area-6: light-dark(#b33a4b, #f29aa6);
+  --area-6-bg: light-dark(#fce6e9, #44202a);
+  --area-7: light-dark(#6b5b3e, #d3bf93);
+  --area-7-bg: light-dark(#f1ebdd, #38301f);
   --shadow: light-dark(rgb(16 24 40 / 8%), rgb(0 0 0 / 50%));
   --font: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
@@ -101,3 +117,13 @@
     outline-offset: 2px;
   }
 }
+
+/* One colour per area (engine/model/areaTone.ts picks the number): a mark that says which area a decision is in. */
+.area-tone-0 { --a: var(--area-0); --a-bg: var(--area-0-bg); }
+.area-tone-1 { --a: var(--area-1); --a-bg: var(--area-1-bg); }
+.area-tone-2 { --a: var(--area-2); --a-bg: var(--area-2-bg); }
+.area-tone-3 { --a: var(--area-3); --a-bg: var(--area-3-bg); }
+.area-tone-4 { --a: var(--area-4); --a-bg: var(--area-4-bg); }
+.area-tone-5 { --a: var(--area-5); --a-bg: var(--area-5-bg); }
+.area-tone-6 { --a: var(--area-6); --a-bg: var(--area-6-bg); }
+.area-tone-7 { --a: var(--area-7); --a-bg: var(--area-7-bg); }

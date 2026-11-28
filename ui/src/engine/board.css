@@ -73,6 +73,8 @@
 .edge.l-data .edge-head { fill: var(--entity-line); }
 .edge.l-rule .edge-body { stroke: var(--agent); }
 .edge.l-rule .edge-head { fill: var(--agent); }
+.edge.l-decision .edge-body { stroke: var(--warn-line); stroke-dasharray: 7 4; }
+.edge.l-decision .edge-head { fill: var(--warn-line); }
 .edge.l-risk .edge-body { stroke: var(--fail-line); }
 .edge.l-risk .edge-head { fill: var(--fail-line); }
 .edge.on .edge-body, .edge.sel .edge-body { stroke-width: 3; }
@@ -100,6 +102,7 @@
 .chips-of.l-behaviour .link-chip circle { fill: var(--workflow); }
 .chips-of.l-data .link-chip circle { fill: var(--entity-line); }
 .chips-of.l-rule .link-chip circle { fill: var(--agent); }
+.chips-of.l-decision .link-chip circle { fill: var(--warn-line); }
 .chips-of.l-risk .link-chip circle { fill: var(--fail-line); }
 
 /* A lens is a mark layer: it recolours and moves nothing. Its marks fade in, so a lens switch does not jump. */
@@ -124,3 +127,16 @@
 .lens-badge circle { fill: var(--focus); stroke: var(--card); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .lens-badge text { fill: var(--card); font-weight: 700; font-family: var(--font); pointer-events: none; }
 .card.lens-dim, .edge.lens-dim, .label.lens-dim { opacity: 0.22; }
+
+/* The pill that says which product and area a decision is in; its colour is the area's. */
+.part-chip.t-area-0 { fill: var(--area-0-bg); stroke: var(--area-0); }
+.txt-chip[data-part^="chip/area-badge/"] { fill: var(--fg); font-weight: 600; }
+.part-chip.t-area-1 { fill: var(--area-1-bg); stroke: var(--area-1); }
+.part-chip.t-area-2 { fill: var(--area-2-bg); stroke: var(--area-2); }
+.part-chip.t-area-3 { fill: var(--area-3-bg); stroke: var(--area-3); }
+.part-chip.t-area-4 { fill: var(--area-4-bg); stroke: var(--area-4); }
+.part-chip.t-area-5 { fill: var(--area-5-bg); stroke: var(--area-5); }
+.part-chip.t-area-6 { fill: var(--area-6-bg); stroke: var(--area-6); }
+.part-chip.t-area-7 { fill: var(--area-7-bg); stroke: var(--area-7); }
+.area-link { cursor: pointer; }
+.area-link:hover .part-chip { stroke-width: 2; }

@@ -14,7 +14,7 @@ describe("graph adapter", () => {
   });
 
   it("resolves each relation once, with both ends indexed", () => {
-    expect(graph.edges.length).toBe(doc.relations.length);
+    expect(graph.edges.length).toBe(doc.relations.length + doc.settles.filter((row) => row.exists).length);
     const edge = graph.out("product/lending/capability/lend-tools", "because")[0];
     expect(edge?.to).toBe("constitution/principle/members-first");
     expect(graph.in("constitution/principle/members-first").map((e) => e.from)).toContain(

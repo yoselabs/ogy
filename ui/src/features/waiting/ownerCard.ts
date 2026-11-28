@@ -1,3 +1,4 @@
+import type { Settle } from "../../contracts/inspection";
 import type { Snapshot } from "../../contracts/snapshot";
 import type { Graph } from "../../engine/graph/toGraph";
 
@@ -16,6 +17,8 @@ export interface MadeTrue {
   readonly change: "adds" | "changes" | "removes";
   /** The kind of the entry (from the entry, or from the third segment of its address when it is new). */
   readonly kind: string;
+  /** The names of the fields the option gives (from the inspection's `settles`; empty when it only removes the entry). */
+  readonly fields: readonly string[];
   /** Field by field, now and after: `before` is null when the field is not set now, `after` null when it is removed. */
   readonly diff: readonly FieldChange[];
 }
@@ -46,6 +49,7 @@ interface Proposal {
 
 export interface OwnerCard {
   readonly address: string;
+  readonly layer: string;
   readonly area: string;
   readonly title: string | null;
   readonly question: string;
@@ -85,16 +89,21 @@ function diffOf(now: Record<string, unknown> | null, given: unknown): FieldChang
   return rows.length > 0 ? rows : [{ field: "entry", before: now ? "exists" : null, after: "exists" }];
 }
 
-function made(graph: Graph, sets: unknown): MadeTrue[] {
-  return Object.entries(record(sets)).map(([address, given]) => {
+/** What an option makes true: one row per `sets` key, its kind, existence and field names from the inspection's `settles`. */
+function made(graph: Graph, sets: unknown, rows: readonly Settle[]): MadeTrue[] {
+  const byTarget = new Map(rows.map((row) => [row.target, row]));
+  return Object.entries(record(sets)).map(([address, value]) => {
     const node = graph.node(address);
+    const row = byTarget.get(address);
+    const removes = row ? row.removes : value === null;
     return {
       address,
       sentence: node?.sentence ?? null,
-      says: says(given),
-      change: given === null ? "removes" : node ? "changes" : "adds",
-      kind: node?.kind ?? address.split("/")[2] ?? "entry",
-      diff: diffOf(node ? record(node.fields) : null, given),
+      says: says(value),
+      change: removes ? "removes" : (row ? row.exists : node !== undefined) ? "changes" : "adds",
+      kind: row?.kind ?? node?.kind ?? address.split("/")[2] ?? "entry",
+      fields: row?.fields ?? Object.keys(record(value)),
+      diff: diffOf(node ? record(node.fields) : null, value),
     };
   });
 }
@@ -123,7 +132,7 @@ export function ownerCard(address: string, snapshot: Snapshot, graph: Graph): Ow
         key,
         address: child.id,
         label: text(own.label) ?? key,
-        makesTrue: made(graph, own.sets),
+        makesTrue: made(graph, own.sets, graph.settled(address, child.id)),
         reach: touched?.reach ?? [],
         reachCount: touched?.count ?? 0,
         proposed: chose === key,
@@ -131,6 +140,7 @@ export function ownerCard(address: string, snapshot: Snapshot, graph: Graph): Ow
     });
   return {
     address,
+    layer: node.layer,
     area: node.area,
     title: node.title,
     question: text(fields.question) ?? node.sentence ?? address,
