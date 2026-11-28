@@ -9,7 +9,7 @@ export const busy = () => Boolean(document.activeElement?.matches?.(TYPING));
 
 // The one spotlight of the page: what the agent pointed at, where the owner is in it, and the way back. The server holds the
 // spotlight (in memory, never in the KB); this holds only the owner's position (Back, Next) and the route to return to.
-export function createSpotlight({ router, main, connect = connectEvents }) {
+export function createSpotlight({ router, main, onVersion, connect = connectEvents }) {
   const state = {
     connection: "connecting",
     sequence: 0,
@@ -112,7 +112,7 @@ export function createSpotlight({ router, main, connect = connectEvents }) {
     emit();
   }
 
-  const stop = connect({ onSnapshot: apply, onConnection: (connection) => ((state.connection = connection), emit()) });
+  const stop = connect({ onSnapshot: apply, onVersion, onConnection: (connection) => ((state.connection = connection), emit()) });
   const unwatch = watchMain(main, repaint);
 
   async function dismiss() {

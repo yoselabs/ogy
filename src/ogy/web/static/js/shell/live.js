@@ -1,9 +1,11 @@
-// The standing facts as the page holds them. Computing them reads the whole KB, so they are loaded once and asked again only
-// when the snapshot version moves (checked on a timer and when the tab returns), never on a bare timer.
-export function createLive(load, version, { every = 10000 } = {}) {
+// The standing facts as the page holds them. Computing them reads the whole KB, so they are loaded once and asked again only when
+// the server says the snapshot version moved (a `version` event on the stream, and again on every reconnect), never on a timer.
+// `load` brings the inspection and the standing facts of the same version together.
+export function createLive(load) {
   const listeners = new Set();
   const state = { data: null, error: null, updated: null, loading: false };
   let loaded = null;
+  let latest = null; // the newest version the server announced
   const emit = () => {
     for (const listener of listeners) listener(state);
   };
@@ -21,22 +23,17 @@ export function createLive(load, version, { every = 10000 } = {}) {
     }
     state.loading = false;
     emit();
-  }
-  async function check() {
-    try {
-      if ((await version()) !== loaded) await refresh();
-    } catch {
-      // The next tick asks again; the last facts stay on screen.
-    }
+    if (latest && latest !== loaded && !state.error) return refresh(); // a version came in while this one loaded
   }
   return {
     state,
     refresh,
-    subscribe: (listener) => (listeners.add(listener), listener(state), () => listeners.delete(listener)),
-    start() {
-      setInterval(check, every);
-      document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && check());
-      return refresh();
+    // The server announced a version: ask again only when it is not the one the page holds.
+    notify(version) {
+      latest = version;
+      if (version !== loaded) return refresh();
     },
+    subscribe: (listener) => (listeners.add(listener), listener(state), () => listeners.delete(listener)),
+    start: refresh,
   };
 }

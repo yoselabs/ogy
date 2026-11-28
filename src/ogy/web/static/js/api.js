@@ -36,12 +36,3 @@ export function standingClient(fetcher = globalThis.fetch.bind(globalThis)) {
     fetcher,
   );
 }
-
-// The cheap question: which snapshot is the KB at now? Standing is asked again only when the answer changes.
-export function versionClient(fetcher = globalThis.fetch.bind(globalThis)) {
-  return async function current() {
-    const response = await fetcher("/api/version", { credentials: "same-origin", cache: "no-cache" });
-    if (!response.ok) throw new Error(`Version: HTTP ${response.status}`);
-    return (await response.json()).version;
-  };
-}

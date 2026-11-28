@@ -1,8 +1,14 @@
-// The push channel: server-sent events from `ogy serve`. The server sends the whole state at once and after every call, so a page that
-// joins late or reconnects needs no replay. While the stream is down the page asks `/api/spotlight` every two seconds and says so.
+// The push channel: server-sent events from `ogy serve`. The server sends the whole state at once and after every call, and the
+// inspection version at once and whenever it moves, so a page that joins late or reconnects needs no replay. While the stream is down the page asks `/api/spotlight` every two seconds and says so.
 export const POLL_EVERY = 2000;
 
-export function connectEvents({ onSnapshot, onConnection, Source = globalThis.EventSource, fetcher = globalThis.fetch.bind(globalThis) }) {
+export function connectEvents({
+  onSnapshot,
+  onConnection,
+  onVersion = () => {},
+  Source = globalThis.EventSource,
+  fetcher = globalThis.fetch.bind(globalThis),
+}) {
   let source = null;
   let timer = null;
   let first = true;
@@ -32,6 +38,7 @@ export function connectEvents({ onSnapshot, onConnection, Source = globalThis.Ev
       onSnapshot(JSON.parse(event.data), first);
       first = false;
     });
+    source.addEventListener("version", (event) => onVersion(JSON.parse(event.data).version)); // the KB moved, whoever wrote it
     source.addEventListener("error", () => {
       onConnection("reconnecting");
       if (!timer) timer = setInterval(poll, POLL_EVERY);

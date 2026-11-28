@@ -77,6 +77,8 @@ def test_an_ogy_write_changes_the_next_version_and_inspection(repo):
         expected = inspect(target.read()[1])
         expected["snapshot"]["version"] = received["snapshot"]["version"]
         assert received == expected
+        # The page reloads both on the version event: the standing facts it gets are of the inspection's own version.
+        assert client.get("/api/standing").json()["version"] == received["snapshot"]["version"]
 
 
 @pytest.mark.parametrize("path", ["/healthz", "/api/inspection", "/mcp/", "/"])
