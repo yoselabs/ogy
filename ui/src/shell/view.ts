@@ -15,9 +15,17 @@ const kindRow = (row: KindCount): TemplateResult => html`
     ${row.hint === "default" ? html`<span class="no-hint" title="The registry has no row for this kind">no view hint</span>` : nothing}
   </li>`;
 
+/** The area's board: `product/lending` and `software/lending` both open the board of `lending` (its layers stand together). */
+const boardLink = (key: string): TemplateResult | typeof nothing => {
+  const [layer, name] = key.split("/");
+  return layer && name
+    ? html`<a class="board-link" href=${`#/board/${encodeURIComponent(name)}`} data-board=${name}>board</a>`
+    : nothing;
+};
+
 const areaCard = (area: AreaOverview): TemplateResult => html`
   <section class="area" data-area=${area.key} data-total=${area.total}>
-    <h2>${area.key} <span class="area-total">${area.total}</span></h2>
+    <h2>${area.key} <span class="area-total">${area.total}</span>${boardLink(area.key)}</h2>
     <ul>${repeat(area.kinds, (row) => row.kind, kindRow)}</ul>
   </section>`;
 

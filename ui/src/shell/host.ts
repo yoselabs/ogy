@@ -41,7 +41,17 @@ export function startHost(host: HTMLElement, store: ReturnType<typeof createStor
       }
       const kinds = snapshot.inspection.ontology.kinds;
       router ??= createWorkerRouter(spawnElkWorker());
+      const standing = snapshot.standing;
+      const statusOf = (address: string): string | null => {
+        if (standing?.decisions[address]?.status === "waiting") return "waiting";
+        const entry = standing?.entries[address];
+        if (entry?.changed) return "changed";
+        return entry?.source === "ai" ? "unagreed" : null;
+      };
       const deps = {
+        registry,
+        kinds,
+        statusOf,
         graph,
         partsOf: (kind: string) => kinds[kind]?.parts ?? [],
         measure: canvasMeasurer(getComputedStyle(document.body).fontFamily),

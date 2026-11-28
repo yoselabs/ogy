@@ -19,10 +19,20 @@ style, no import map, no CDN; vendored libraries are bundled.
   that only reads the table and the routes (no style attribute); `camera` is d3-zoom as one transform on `#vp`; `views/flow.ts` composes them
   and `views/boardApi.ts` exposes `window.__board`. A view is a plugin (`views/types.ts`, `views/plugins.ts`): a `VIEWS` row declares its route, `PLUGINS` mounts it by id, and the host (`shell/host.ts`) knows no view by name. dependency-cruiser enforces it: paint never imports the router, geometry never imports
   paint, the router sees only `model`. The camera range is the contract's 0.05 to 3.0; a band change (`bandOf`, hysteresis 1.05 up and 0.95 down) paints the new band's table as a layer that fades in over 150 ms by class (`views/layers.ts`), `settled()` resolves when the old layer is gone. Routes are computed once per linked band (Flow, Detail) at mount, never on a zoom. When `/api/standing` fails, the page keeps its structure and shows `standing unavailable: <reason>`.
+- The area board (third slice, `#/board/<area>`, `views/area/*`): every card of one area (both layers: product above software) in one world,
+  five bands, arrows between cards. `projections/cards.ts` projects the cards and links (per-kind items from `registry/recipes.ts`, a status word
+  from the standing facts); `geometry/recipes/*` is the per-kind card recipe (`note.ts` is the generic card, any kind without a row gets it with
+  a visible "no view hint" mark; `workflow.ts` wraps the frame of `table.ts`): one outer size per card, geometry per band. `geometry/layout.ts` is
+  the `Layout` interface with the Product layout (a second one, Joined, is another entry), `geometry/world.ts` the band tables of the whole
+  layout (areas are nodes of kind `area`), `geometry/border.ts` the border ports of steps and rows, `geometry/worldPorts.ts` the ends, slots and
+  roll-ups of the links. `router/grid.ts` is a second `Router` (orthogonal A* on a grid with walls and stub walls); the world is one request
+  per band, each workflow's `then` links one ELK request in the worker. `views/area/assemble.ts` does all of it once; `focus.ts` (hover lights,
+  click focuses and dims, Esc clears; classes only), `quicklook.ts` (a popover one band deeper than the canvas, zoom-to-this, Backspace, pin)
+  and `api.ts` (`window.__board`) sit on it. `#/flow/<address>` is still the single-workflow view of slices 1 and 2.
 - Prove it with the independent harness: `just ui-build`, then
-  `QA_TMP=/var/tmp CHROME=<chromium> node docs/design/board/qa/lab30-adapter.mjs -- --checks C1,C2,C3,C5,C8,C9,C10 --expect-hooks`
-  (the adapter serves the committed build and the tool-library documents and points `labs/lab30/qa/run.mjs` at them; `?defect=reroute-on-wheel`
-  and `?defect=hover-redraw` are the two behavioural defect hooks built so far). `lab30-adapter.mjs --serve` only prints the URL, for a look.
+  `QA_TMP=/var/tmp CHROME=<chromium> node docs/design/board/qa/lab30-adapter.mjs -- --checks C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C13,C15 --expect-hooks`
+  (the adapter serves the committed build and the tool-library documents and opens the lending board, `[area]` picks another; `?defect=reroute-on-wheel`,
+  `?defect=rewrap-on-wheel` and `?defect=hover-redraw` are the behavioural defect hooks built so far). `lab30-adapter.mjs --serve` only prints the URL, for a look.
 
 Commands (from the repo root; pnpm and node are pinned in `mise.toml`, no global install): `just ui-install`, `ui-build`,
 `ui-test` (vitest, node, with the coverage floor in `vitest.config.ts`; it only rises), `ui-typecheck` (tsc strict), `ui-lint` (biome),

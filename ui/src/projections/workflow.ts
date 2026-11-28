@@ -55,6 +55,8 @@ export interface WorkflowScene {
   readonly start: string | null;
   /** Who starts it: the actor of the start step. */
   readonly starter: string | null;
+  /** A lifecycle word from the standing facts, or null (set by the board; the projection leaves it null). */
+  readonly status: string | null;
   readonly slots: readonly SlotSpec[];
   readonly links: readonly LinkSpec[];
 }
@@ -176,6 +178,7 @@ export function workflowOf(graph: Graph, address: string, partsOf: PartsOf): Wor
     says: card.sentence,
     start: start ? `step/${start}` : null,
     starter,
+    status: null,
     slots,
     links: found.map((edge, i) => ({
       id: `e${String(i).padStart(3, "0")}`,

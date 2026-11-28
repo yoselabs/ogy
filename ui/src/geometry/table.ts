@@ -14,10 +14,12 @@ import type { CardGeom, GeomTable, PartGeom, PortAnchor } from "./types";
 /** Where the workflow's card stands in the world (the margin keeps the first view clear of the stage edge). */
 export const CARD_ORIGIN = { x: 60, y: 60 } as const;
 
-const SLOT_W = 192;
-const END_W = 168;
-const COLUMN_GAP = 132;
+const SLOT_W = 168;
+const END_W = 150;
+const COLUMN_GAP = 110;
 const STACK_GAP = 36;
+/** Between the frame's border and the first or last column: room for the inner piece of an arrow (a run of 22u at Map, 49 world units). */
+const EDGE_MARGIN = 56;
 
 interface Plan {
   readonly band: Band;
@@ -68,14 +70,13 @@ function frameOf(scene: WorkflowScene): Frame {
   const colSlots = Array.from({ length: count }, (_, c) => scene.slots.filter((slot) => columns.get(slot.id) === c));
   const colW = colSlots.map((slots) => Math.max(0, ...slots.map(slotWidth)));
   const gap = even(COLUMN_GAP * flow.u);
-  const pad = PAD * flow.u;
   const colX: number[] = [];
-  let x = even(2 * pad);
+  let x = EDGE_MARGIN;
   for (const w of colW) {
     colX.push(x);
     x += w + gap;
   }
-  return { columns, colSlots, colX, width: even(x - gap + 2 * pad), lane: laneRoom(scene, columns) };
+  return { columns, colSlots, colX, width: even(x - gap + EDGE_MARGIN), lane: laneRoom(scene, columns) };
 }
 
 /** The height a band needs: its head, the tallest column, the lanes under it and the padding. */

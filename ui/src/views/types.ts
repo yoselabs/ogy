@@ -1,6 +1,7 @@
 import type { Graph } from "../graph/toGraph";
 import type { Measurer } from "../model/types";
 import type { PartsOf } from "../projections/workflow";
+import type { Registry } from "../registry/resolve";
 import type { Router } from "../router/types";
 
 // The view plugin contract (architecture review 4.2): a view declares its route in the registry (`VIEWS`) and is mounted
@@ -11,6 +12,10 @@ export interface ViewDeps {
   readonly partsOf: PartsOf;
   readonly measure: Measurer;
   readonly router: Router;
+  /** The registry (kinds, fields, recipes), the ontology's kinds and the standing facts' lifecycle word of an entry. */
+  readonly registry: Registry;
+  readonly kinds: Readonly<Record<string, { readonly parts?: readonly string[] }>>;
+  readonly statusOf: (address: string) => string | null;
   /** A line the page shows as it is (for example `standing unavailable: <reason>`), or null. */
   readonly notice: string | null;
 }

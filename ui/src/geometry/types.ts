@@ -4,7 +4,7 @@ import type { Rect, Side } from "../model/types";
 // The geometry table: DATA, built once per (layout, band). Paint and router both read it and neither measures.
 // Card-local coordinates have their origin at the card's top-left; every length is a world unit.
 
-type PartKind = "card" | "head" | "slot" | "row" | "chip" | "badge";
+type PartKind = "card" | "head" | "slot" | "row" | "chip" | "badge" | "icon" | "dot";
 export type TextRole = "title" | "says" | "row" | "chip" | "badge";
 
 export interface PartGeom extends Rect {
@@ -48,6 +48,8 @@ export interface NodeGeom {
   readonly id: string;
   readonly kind: string;
   readonly rect: Rect;
+  /** The colour family of the card (a class `tone-<tone>`); an area frame has none. */
+  readonly tone?: string;
 }
 
 export interface GeomTable {

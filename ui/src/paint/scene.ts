@@ -14,7 +14,16 @@ export interface SceneModel {
 }
 
 /** Back to front: a slot is drawn before its rows, a row before its badges and chips. */
-const LAYER: Record<PartGeom["kind"], number> = { card: 0, head: 1, slot: 2, row: 3, badge: 4, chip: 5 };
+const LAYER: Record<PartGeom["kind"], number> = {
+  card: 0,
+  head: 1,
+  slot: 2,
+  row: 3,
+  badge: 4,
+  chip: 5,
+  icon: 6,
+  dot: 6,
+};
 
 const text = (node: string, block: TextBlock): TemplateResult => svg`
   <text class="txt txt-${block.role}" data-node=${node} data-part=${block.part} data-role=${block.role} data-src=${block.src}

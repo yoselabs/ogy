@@ -8,7 +8,8 @@ import type { PartGeom, TextBlock, TextRole } from "./types";
 export const even = (n: number): number => Math.round(n / 2) * 2;
 
 export const PAD = 8;
-export const TITLE_PX = 14;
+const TITLE_PX = 14;
+export const titlePxOf = (band: string): number => (band === "names" ? 11 : TITLE_PX);
 const BODY_PX = 11;
 
 export interface Counters {
@@ -17,6 +18,8 @@ export interface Counters {
 
 export interface Env {
   readonly u: number;
+  /** Layout pixels of a title in this band: 11 at Names (CONTRACT section 2), else TITLE_PX. */
+  readonly titlePx?: number;
   readonly measure: Measurer;
   readonly counters: Counters;
 }
@@ -47,7 +50,7 @@ function block(
   top: number,
   width: number,
 ): { block: TextBlock | null; h: number; widest: number } {
-  const px = (role === "title" ? TITLE_PX : BODY_PX) * env.u;
+  const px = (role === "title" ? (env.titlePx ?? TITLE_PX) : BODY_PX) * env.u;
   const strong = bold(role);
   const measure = (text: string, size: number) => env.measure(text, size, strong);
   const wrapped = wrapText(src, { measure, width, fontPx: px, minPx: px, capWidth: width });

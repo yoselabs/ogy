@@ -17,6 +17,9 @@ export default mergeConfig(viteConfig, {
       exclude: [
         "src/views/flow.ts",
         "src/views/defects.ts",
+        "src/views/area/board.ts",
+        "src/views/area/focus.ts",
+        "src/views/area/quicklook.ts",
         "src/shell/host.ts",
         "src/router/elkWorker.ts",
         "src/text/canvasMeasure.ts",

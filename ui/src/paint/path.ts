@@ -32,9 +32,9 @@ function hopArcs(from: Pt, to: Pt, hops: readonly Hop[], radius: number): string
     .join("");
 }
 
-export function shapeOf(pts: readonly Pt[], hops: readonly Hop[], u: number): Shape {
+export function shapeOf(pts: readonly Pt[], hops: readonly Hop[], u: number, withHead = true): Shape {
   const radius = 8 * u;
-  const headLen = 10 * u;
+  const headLen = withHead ? 10 * u : 0;
   const halfW = 4.5 * u;
   const hopRadius = 6 * u;
   const tip = pts[pts.length - 1] as Pt;
@@ -67,5 +67,5 @@ export function shapeOf(pts: readonly Pt[], hops: readonly Hop[], u: number): Sh
   const side: Pt = [-dir[1], dir[0]];
   const wing1 = along(base, side, halfW);
   const wing2 = along(base, side, -halfW);
-  return { shaft, head: `M ${at(tip)} L ${at(wing1)} L ${at(wing2)} Z`, tip, base, hopRadius };
+  return { shaft, head: withHead ? `M ${at(tip)} L ${at(wing1)} L ${at(wing2)} Z` : "", tip, base, hopRadius };
 }

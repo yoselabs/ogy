@@ -17,6 +17,8 @@ export interface FieldView {
   readonly role: FieldRole;
   readonly arrow: boolean;
   readonly word?: string;
+  /** The colour family of the arrow (default: neutral). */
+  readonly tone?: Tone;
 }
 
 export interface Hat {
@@ -31,6 +33,13 @@ export interface ViewSpec {
   readonly family: "page" | "canvas";
   readonly route: string;
   readonly fallback?: boolean;
+}
+
+/** The items a kind's card shows at Map, and what Flow and Detail add (see `recipes.ts` for the item words). */
+export interface Recipe {
+  readonly map: readonly string[];
+  readonly flow: readonly string[];
+  readonly detail: readonly string[];
 }
 
 /** A kind or field the registry does not declare still renders; `hint` says so and the page shows a mark. */

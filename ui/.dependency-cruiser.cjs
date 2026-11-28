@@ -92,6 +92,27 @@ module.exports = {
       to: { path: "^src/(graph|registry)" },
     },
     {
+      name: "layout-is-pure",
+      severity: "error",
+      comment: "a layout (where cards stand in the world) reads only plain shapes: no geometry table, no router, no paint",
+      from: { path: "^src/geometry/layout" },
+      to: { path: "^src/(?!model|geometry/layout)" },
+    },
+    {
+      name: "focus-is-classes-only",
+      severity: "error",
+      comment: "hover and focus toggle classes on what is painted: they import nothing of geometry, router, paint, data or the registry",
+      from: { path: "^src/views/area/focus" },
+      to: { path: "^src/" },
+    },
+    {
+      name: "quicklook-reads-tables",
+      severity: "error",
+      comment: "the quick look is built from the stored tables and card scenes: it never routes, never reads the document or the registry",
+      from: { path: "^src/views/area/quicklook" },
+      to: { path: "^src/(router|data|store|registry|graph|shell|text|camera)" },
+    },
+    {
       name: "views-not-shell",
       severity: "error",
       from: { path: "^src/views" },

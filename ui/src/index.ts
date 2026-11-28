@@ -1,4 +1,5 @@
 import "./app.css";
+import "./area.css";
 import { inspectionLoader, standingLoader, watchVersions } from "./data/client";
 import { createLive } from "./data/live";
 import { registry } from "./registry/resolve";
