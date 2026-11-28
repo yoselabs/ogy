@@ -7867,7 +7867,6 @@
   "declared": {
    "common": {
     "agreed": {
-     "because": [],
      "harm": [],
      "input": null,
      "member_harm": {},
@@ -7879,7 +7878,6 @@
      "type": "agreed"
     },
     "because": {
-     "because": [],
      "harm": [],
      "input": "none",
      "member_harm": {},
@@ -7895,7 +7893,6 @@
      "type": "links"
     },
     "proof": {
-     "because": [],
      "harm": [],
      "input": null,
      "member_harm": {},
@@ -7907,7 +7904,6 @@
      "type": "texts"
     },
     "src": {
-     "because": [],
      "harm": [],
      "input": null,
      "member_harm": {},
@@ -7919,7 +7915,6 @@
      "type": "texts"
     },
     "title": {
-     "because": [],
      "harm": [],
      "input": null,
      "member_harm": {},
@@ -8023,14 +8018,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": "none",
     "exactly_one_of": [],
     "fields": {
      "nature": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8046,7 +8039,6 @@
       "type": "enum"
      },
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8103,7 +8095,6 @@
     "append_only": true,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [
      "from"
     ],
@@ -8112,7 +8103,6 @@
     "exactly_one_of": [],
     "fields": {
      "at": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8124,7 +8114,6 @@
       "type": "time"
      },
      "chose": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8138,7 +8127,6 @@
       "type": "link"
      },
      "delegated": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8152,7 +8140,6 @@
       "type": "link"
      },
      "note": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8164,7 +8151,6 @@
       "type": "text"
      },
      "said": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8176,7 +8162,6 @@
       "type": "text"
      },
      "where": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8239,14 +8224,12 @@
     "append_only": false,
     "area": null,
     "asked": false,
-    "because": [],
     "dropped": [],
     "every_area": true,
     "evidence": "none",
     "exactly_one_of": [],
     "fields": {
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8258,7 +8241,6 @@
       "type": "text"
      },
      "unlike": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8321,7 +8303,6 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
@@ -8333,7 +8314,6 @@
     ],
     "fields": {
      "derived": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8354,7 +8334,6 @@
       "type": "expr"
      },
      "many": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8366,7 +8345,6 @@
       "type": "flag"
      },
      "max": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8380,7 +8358,6 @@
       "type": "link"
      },
      "of": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8396,7 +8373,6 @@
       "type": "link"
      },
      "optional": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8408,7 +8384,6 @@
       "type": "flag"
      },
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8420,7 +8395,6 @@
       "type": "text"
      },
      "type": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8568,14 +8542,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "realizes": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8589,7 +8561,6 @@
       "type": "links"
      },
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8694,14 +8665,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "covers_ends": {
-      "because": [],
       "harm": [],
       "input": "none",
       "member_harm": {},
@@ -8715,7 +8684,6 @@
       "type": "links"
      },
      "order": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8727,7 +8695,6 @@
       "type": "number"
      },
      "satisfies": {
-      "because": [],
       "harm": [],
       "input": "content",
       "member_harm": {},
@@ -8741,7 +8708,6 @@
       "type": "links"
      },
      "then": {
-      "because": [],
       "harm": [],
       "input": "none",
       "member_harm": {},
@@ -8757,7 +8723,6 @@
       "type": "link"
      },
      "when": {
-      "because": [],
       "harm": [],
       "input": "none",
       "member_harm": {},
@@ -8997,14 +8962,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "label": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -9016,7 +8979,6 @@
       "type": "text"
      },
      "satisfies": {
-      "because": [],
       "harm": [],
       "input": "content",
       "member_harm": {},
@@ -9030,7 +8992,6 @@
       "type": "links"
      },
      "then": {
-      "because": [],
       "harm": [],
       "input": "none",
       "member_harm": {},
@@ -9046,7 +9007,6 @@
       "type": "link"
      },
      "when": {
-      "because": [],
       "harm": [
        "authorization"
       ],
@@ -9285,7 +9245,6 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [
      "structure"
     ],
@@ -9294,7 +9253,6 @@
     "exactly_one_of": [],
     "fields": {
      "context": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -9306,7 +9264,6 @@
       "type": "text"
      },
      "question": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -9382,7 +9339,6 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [
      "terms"
     ],
@@ -9391,7 +9347,6 @@
     "exactly_one_of": [],
     "fields": {
      "pin": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -9403,7 +9358,6 @@
       "type": "text"
      },
      "realizes": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -9417,7 +9371,6 @@
       "type": "link"
      },
      "satisfies": {
-      "because": [],
       "harm": [],
       "input": "none",
       "member_harm": {},
@@ -9431,7 +9384,6 @@
       "type": "links"
      },
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -9524,7 +9476,6 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [
      "value"
     ],
@@ -9533,7 +9484,6 @@
     "exactly_one_of": [],
     "fields": {
      "do": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {
@@ -9558,7 +9508,6 @@
       "type": "enum"
      },
      "on": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -9728,14 +9677,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "result": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -9750,7 +9697,6 @@
       "type": "enum"
      },
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -9807,14 +9753,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -9882,14 +9826,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "members": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -9901,7 +9843,6 @@
       "type": "texts"
      },
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -9989,14 +9930,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "for": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10010,7 +9949,6 @@
       "type": "links"
      },
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10113,14 +10051,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "performs": {
-      "because": [],
       "harm": [],
       "input": "content",
       "member_harm": {},
@@ -10136,7 +10072,6 @@
       "type": "links"
      },
      "satisfies": {
-      "because": [],
       "harm": [],
       "input": "none",
       "member_harm": {},
@@ -10150,7 +10085,6 @@
       "type": "links"
      },
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10162,7 +10096,6 @@
       "type": "text"
      },
      "uses": {
-      "because": [],
       "harm": [],
       "input": {
        "fields": [
@@ -10239,14 +10172,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "accepts": {
-      "because": [],
       "harm": [],
       "input": "content",
       "member_harm": {},
@@ -10261,7 +10192,6 @@
       "type": "links"
      },
      "allows": {
-      "because": [],
       "harm": [
        "authorization"
       ],
@@ -10277,7 +10207,6 @@
       "type": "links"
      },
      "form": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10297,7 +10226,6 @@
       "type": "enum"
      },
      "includes": {
-      "because": [],
       "harm": [],
       "input": "content",
       "member_harm": {},
@@ -10311,7 +10239,6 @@
       "type": "links"
      },
      "invoked_as": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10323,7 +10250,6 @@
       "type": "text"
      },
      "offers": {
-      "because": [],
       "harm": [],
       "input": "none",
       "member_harm": {},
@@ -10337,7 +10263,6 @@
       "type": "links"
      },
      "satisfies": {
-      "because": [],
       "harm": [],
       "input": "content",
       "member_harm": {},
@@ -10351,7 +10276,6 @@
       "type": "links"
      },
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10363,7 +10287,6 @@
       "type": "text"
      },
      "serves": {
-      "because": [],
       "harm": [],
       "input": {
        "fields": [],
@@ -10382,7 +10305,6 @@
       "type": "links"
      },
      "shows": {
-      "because": [],
       "harm": [],
       "input": "content",
       "member_harm": {},
@@ -10544,14 +10466,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "label": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10563,7 +10483,6 @@
       "type": "text"
      },
      "sets": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10620,14 +10539,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": "none",
     "exactly_one_of": [],
     "fields": {
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10707,14 +10624,12 @@
     "append_only": false,
     "area": "constitution",
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": "none",
     "exactly_one_of": [],
     "fields": {
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10726,7 +10641,6 @@
       "type": "text"
      },
      "why": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10783,7 +10697,6 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
@@ -10795,7 +10708,6 @@
     ],
     "fields": {
      "at": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10807,7 +10719,6 @@
       "type": "time"
      },
      "chose": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10821,7 +10732,6 @@
       "type": "link"
      },
      "heard": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10833,7 +10743,6 @@
       "type": "text"
      },
      "sets": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10845,7 +10754,6 @@
       "type": "sets"
      },
      "why": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10915,14 +10823,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "is": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10934,7 +10840,6 @@
       "type": "number"
      },
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -10946,7 +10851,6 @@
       "type": "text"
      },
      "unit": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -11034,7 +10938,6 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [
      "on"
     ],
@@ -11043,7 +10946,6 @@
     "exactly_one_of": [],
     "fields": {
      "constrains": {
-      "because": [],
       "harm": [],
       "input": "content",
       "member_harm": {},
@@ -11062,7 +10964,6 @@
       "type": "links"
      },
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -11167,7 +11068,6 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [
      "used_by"
     ],
@@ -11176,7 +11076,6 @@
     "exactly_one_of": [],
     "fields": {
      "default": {
-      "because": [],
       "harm": [],
       "input": "none",
       "member_harm": {},
@@ -11191,7 +11090,6 @@
       "type": "link"
      },
      "name": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -11203,7 +11101,6 @@
       "type": "text"
      },
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -11293,14 +11190,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -11357,14 +11252,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "actor": {
-      "because": [],
       "harm": [],
       "input": "none",
       "member_harm": {},
@@ -11378,7 +11271,6 @@
       "type": "link"
      },
      "calls": {
-      "because": [],
       "harm": [],
       "input": "none",
       "member_harm": {},
@@ -11392,7 +11284,6 @@
       "type": "link"
      },
      "satisfies": {
-      "because": [],
       "harm": [],
       "input": "none",
       "member_harm": {},
@@ -11406,7 +11297,6 @@
       "type": "links"
      },
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -11515,7 +11405,6 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [
      "of",
      "distinct",
@@ -11533,7 +11422,6 @@
     ],
     "fields": {
      "avoid": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -11545,7 +11433,6 @@
       "type": "texts"
      },
      "names": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -11573,7 +11460,6 @@
       "type": "link"
      },
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -11585,7 +11471,6 @@
       "type": "text"
      },
      "word": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -11649,14 +11534,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "after": {
-      "because": [],
       "harm": [],
       "input": {
        "fields": [
@@ -11676,7 +11559,6 @@
       "type": "link"
      },
      "satisfies": {
-      "because": [],
       "harm": [],
       "input": "content",
       "member_harm": {},
@@ -11690,7 +11572,6 @@
       "type": "links"
      },
      "then": {
-      "because": [],
       "harm": [],
       "input": "none",
       "member_harm": {},
@@ -11914,14 +11795,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "from": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -11935,7 +11814,6 @@
       "type": "links"
      },
      "to": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -12020,14 +11898,12 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [],
     "every_area": false,
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -12039,7 +11915,6 @@
       "type": "text"
      },
      "when": {
-      "because": [],
       "harm": [],
       "input": "none",
       "member_harm": {},
@@ -12108,7 +11983,6 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
     "dropped": [
      "trigger"
     ],
@@ -12117,7 +11991,6 @@
     "exactly_one_of": [],
     "fields": {
      "details": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -12131,7 +12004,6 @@
       "type": "link"
      },
      "event": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -12145,7 +12017,6 @@
       "type": "link"
      },
      "realizes": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -12159,7 +12030,6 @@
       "type": "link"
      },
      "satisfies": {
-      "because": [],
       "harm": [],
       "input": "none",
       "member_harm": {},
@@ -12173,7 +12043,6 @@
       "type": "links"
      },
      "says": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -12185,7 +12054,6 @@
       "type": "text"
      },
      "schedule": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -12199,7 +12067,6 @@
       "type": "link"
      },
      "start": {
-      "because": [],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -15042,7 +14909,7 @@
  "schema": 2,
  "snapshot": {
   "content": "f8aa3f396fe19196d28b7922dc8257d3a53f8cdefb29ac802a7cff3507a7ad41",
-  "ontology": "8b56e1297629284eeea8fa6fdd3b31882174bb88bcc1a68e258eea9c2336d4eb",
+  "ontology": "55806bf1f4c5a59c5e043b6fedfa4a7a567d63c5ceab525e5393923bbd4f3c8a",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -15055,6 +14922,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "fd481daf84acbbaed39fcf26d6a8afd0d004f941ecac1237db4ed5f77ce9bd3c"
+  "version": "d18cdbbacfab06828594e54c898401f3b058310999eb554d1e2237cbaae6726d"
  }
 }
