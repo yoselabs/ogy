@@ -406,6 +406,7 @@ def run_answer(
     at: str | None = None,
     note: str | None = None,
     delegated: str | None = None,
+    decided: str | None = None,
     now: writes.Clock = writes.utc_now,
     ensure: Callable[[], None] | None = None,
 ) -> Run[Answered]:
@@ -415,7 +416,12 @@ def run_answer(
     with writes.locked(target, "answer"):
         if ensure is not None:
             ensure()  # a precondition checked under the same lock as the write (the board's inspection version)
-        return Run(writes.answer(target, decision, option, writes.said(said, where, at, now, who=who, note=note), delegated, now=now), 0)
+        return Run(
+            writes.answer(
+                target, decision, option, writes.said(said, where, at, now, who=who, note=note), delegated, decided=decided, now=now
+            ),
+            0,
+        )
 
 
 def run_reply(

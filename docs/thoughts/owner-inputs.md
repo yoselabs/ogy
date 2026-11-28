@@ -293,3 +293,7 @@ Yes, Fable's picks
 ## 2026-11-28: on decision-statement and wording-standard
 
 > I agree with your picks, with recommended picks. Yeah, let's go.
+
+## 2026-11-28: on deterministic assistance
+
+> I wonder what kind of deterministic assistance could we provide there? Like, what if we'll introduce some linting rules, like if decision changed, but decided line is not changed, then that should be a linting error with a proper instruction to the agent, something like that. What do you think? Maybe we could analyze some additional opportunities similar to that to introduce deterministic assistance to the agent, so we won't like accidentally forget something. And then, yeah, feel free to commit stuff and do this stuff like U8D.

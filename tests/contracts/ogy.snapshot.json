@@ -107,6 +107,18 @@
           ],
           "default": null
         },
+        "decided": {
+          "anyOf": [
+            {
+              "description": "the chosen option's one line: question and answer fused, under its word limit",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "decision": {
           "description": "the decision's address",
           "type": "string"

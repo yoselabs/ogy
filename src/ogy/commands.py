@@ -151,7 +151,17 @@ def _put(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
 
 
 def _answer(target: Target, args: argparse.Namespace, **_: object) -> Result:
-    done = ops.run_answer(target, args.decision, args.option, args.said, args.where, at=args.at, note=args.note, delegated=args.delegated)
+    done = ops.run_answer(
+        target,
+        args.decision,
+        args.option,
+        args.said,
+        args.where,
+        at=args.at,
+        note=args.note,
+        delegated=args.delegated,
+        decided=args.decided,
+    )
     return done.verdict, [
         f"{done.value.decision}: answered {done.value.option}",
         *(f"set {text}" for text in done.value.changed),

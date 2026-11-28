@@ -289,10 +289,20 @@ def _again(found: Decision, words: Said) -> None:
         raise WriteRefusedError([f"{found.address} is asked again since {proposed.isoformat()}: an answer to it is newer (--at)"])
 
 
-def answer(target: Target, decision_text: str, option: str, words: Said, delegated: str | None = None, *, now: Clock = utc_now) -> Answered:
+def answer(
+    target: Target,
+    decision_text: str,
+    option: str,
+    words: Said,
+    delegated: str | None = None,
+    *,
+    decided: str | None = None,
+    now: Clock = utc_now,
+) -> Answered:
     """A person (or an agent under `delegated`) chose an option: append the answer and apply the option's `sets`. A person's
     answer also agrees to the entries the option sets, as their cards show them (decision answer-agrees-shown); an agent's
-    agrees to nothing."""
+    agrees to nothing. `decided` is the chosen option's one line, written in the same write (decision
+    product/inspection/decision/decision-statement)."""
     editor = Editor(target.repo, target.kb, target.kinds())
     snapshot = editor.snapshot()
     proof = _delegation(snapshot, words, delegated)
@@ -319,6 +329,8 @@ def answer(target: Target, decision_text: str, option: str, words: Said, delegat
         }
         held = snapshot.entries[found.address].fields.get(key)
         ed.update(found.address, {key: [*(held if isinstance(held, list) else []), item]})
+        if decided and names.decided:
+            ed.update(found.address.part(names.option, option), {names.decided: decided})
         changed, gone = _apply(target, ed, found, option, now)
         if words.who == "human" and changed:
             after = ed.snapshot()

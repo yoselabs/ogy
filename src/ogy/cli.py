@@ -275,6 +275,7 @@ def _answers(commands: Adder) -> None:
     answering.add_argument("--where", required=True, help=WHERE)
     answering.add_argument("--at", help=AT)
     answering.add_argument("--note", help="the person's hedge or condition, paraphrased (`for now`, `on condition that ...`)")
+    answering.add_argument("--decided", help="the chosen option's one line: question and answer fused, under its word limit")
     answering.add_argument(
         "--delegated", help="an agent answers: the decision whose answer, a person's, let it decide this; without it a person answered"
     )
