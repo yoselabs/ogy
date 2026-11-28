@@ -1,12 +1,12 @@
-import { QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
+import { QueryClient, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { inspectionLoader, standingLoader, watchVersions } from "./client";
+import { answerPoster, entryLoader, inspectionLoader, standingLoader, watchVersions } from "./client";
 import { loadSnapshot } from "./snapshot";
 
 // Server data as queries. The snapshot is one query over both endpoints (the inspection, then the standing facts of the
 // same version); `/api/events` frames invalidate it, and only when the announced version is not the one held.
 
-const queryKeys = { snapshot: ["snapshot"] as const };
+const queryKeys = { snapshot: ["snapshot"] as const, entry: ["entry"] as const };
 
 const loaders = { loadInspection: inspectionLoader(), loadStanding: standingLoader() };
 
@@ -18,7 +18,28 @@ const snapshotQuery = queryOptions({
   refetchOnWindowFocus: false,
 });
 
+/** One entry of `/api/entry/<address>`; reloaded with the snapshot when the version moves. */
+export const useEntry = (address: string) =>
+  useQuery({
+    queryKey: [...queryKeys.entry, address],
+    queryFn: entryLoader(address),
+    staleTime: Number.POSITIVE_INFINITY,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+
 export const createQueryClient = (): QueryClient => new QueryClient();
+
+const postAnswer = answerPoster();
+
+/** Records one answer; on success the snapshot is read again, so the decision leaves the waiting list. */
+export function useAnswer() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: postAnswer,
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.snapshot }),
+  });
+}
 
 export const useSnapshot = () => useQuery(snapshotQuery);
 
@@ -31,6 +52,7 @@ export function useVersionEvents(client: QueryClient): void {
         const held = client.getQueryData(snapshotQuery.queryKey);
         if (held && held.version !== version) {
           void client.invalidateQueries({ queryKey: queryKeys.snapshot });
+          void client.invalidateQueries({ queryKey: queryKeys.entry });
         }
       }),
     [client],

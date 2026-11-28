@@ -8,11 +8,13 @@ const fieldSpec = v.looseObject({
   to: v.array(v.string()),
   of: v.array(v.string()),
   required: v.boolean(),
+  because: v.optional(v.array(v.string()), []),
 });
 
 const kindSpec = v.looseObject({
   kind: v.string(),
   sentence: v.nullable(v.string()),
+  about: v.optional(v.nullable(v.string()), null),
   shape: v.string(),
   layers: v.array(v.string()),
   own_card: v.boolean(),

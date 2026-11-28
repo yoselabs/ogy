@@ -1,9 +1,11 @@
 import { ChevronRight, Monitor, Moon, Network, Sun } from "lucide-react";
 import { Fragment } from "react";
 import { useRoute } from "wouter";
+import { areaOf, waitingHref } from "../engine/model/links";
 import { SearchPalette } from "../features/search/SearchPalette";
 import { Button } from "../ui/button";
 import { Tip } from "../ui/tooltip";
+import { useModel } from "./providers/model";
 import { type ThemeMode, useTheme } from "./providers/theme";
 
 // The header: the product name, a breadcrumb that follows the route (Areas, the area, the entry in focus) and the theme
@@ -35,6 +37,11 @@ export function Header() {
   const [onFlow, flow] = useRoute("/flow/*");
   const area = onBoard ? decoded(board?.area ?? "") : null;
   const address = onBoard ? decoded(board?.["*"] ?? "") || null : onFlow ? decoded(flow?.["*"] ?? "") : null;
+  const [onEntry, entry] = useRoute("/entry/*");
+  const [onWalk, walk] = useRoute("/walk/*");
+  const opened = onEntry ? decoded(entry?.["*"] ?? "") : onWalk ? decoded(walk?.["*"] ?? "") : null;
+  const model = useModel();
+  const waiting = model.status === "ready" ? (model.snapshot.standing?.totals.waiting ?? null) : null;
   const mode = useTheme((state) => state.mode);
   const cycle = useTheme((state) => state.cycle);
   const Icon = ICONS[mode];
@@ -47,7 +54,7 @@ export function Header() {
         ogy board
       </a>
       <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
-        {crumbs(area, address).map((crumb, index) => (
+        {crumbs(opened ? areaOf(opened) : area, opened ?? address).map((crumb, index) => (
           <Fragment key={crumb.href ?? crumb.label}>
             {index > 0 ? <ChevronRight className="size-3.5 shrink-0" /> : null}
             {crumb.href ? (
@@ -61,6 +68,14 @@ export function Header() {
         ))}
       </nav>
       <div className="ml-auto flex items-center gap-2">
+        <a
+          href={waitingHref()}
+          data-part="waiting-link"
+          data-waiting={waiting ?? ""}
+          className="rounded-md px-2 py-1 text-sm font-medium hover:bg-accent"
+        >
+          Waiting{waiting === null ? "" : ` (${waiting})`}
+        </a>
         <SearchPalette />
         <Tip label={`Colour scheme: ${mode}`}>
           <Button size="icon" variant="ghost" aria-label={`Colour scheme: ${mode}`} onClick={cycle}>
