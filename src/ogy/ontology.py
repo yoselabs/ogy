@@ -4,6 +4,7 @@ init` writes from it: the entries a knowledge base starts with (`starts.yml`) an
 An ontology is named: a folder shipped in `ogy/ontologies`, or a folder on disk (a name with a `/`, relative to the repository)."""
 
 from collections.abc import Mapping
+from copy import copy
 from importlib.resources import files
 lazy from importlib.resources.abc import Traversable
 lazy from pathlib import Path
@@ -208,3 +209,18 @@ def packaged(name: str = DEFAULT_ONTOLOGY) -> Ontology:
 def named(name: str, repo: Path) -> Ontology:
     """The ontology a repository names: a folder on disk when the name holds a `/` (relative to the repository), else a shipped one."""
     return folder(repo / name, name) if "/" in name else packaged(name)
+
+
+def fitted(ontology: Ontology, evidence: Mapping[str, tuple[str, ...]], proof: tuple[str, ...]) -> Ontology:
+    """The ontology with the file suffixes a repository declares in `ogy.yml` (`evidence: {code: [.py]}`, `proof: [.py]`): the
+    shipped one names no language (principle constitution/principle/technology-agnostic)."""
+    if unknown := sorted(set(evidence) - set(ontology.declared.evidence)):
+        msg = f"ogy.yml: evidence names {', '.join(unknown)}, no scheme of the ontology ({', '.join(ontology.declared.evidence)})"
+        raise OntologyError(msg)
+    if not evidence and not proof:
+        return ontology
+    old = ontology.declared
+    schemes = {name: scheme.model_copy(update={"files": evidence.get(name, scheme.files)}) for name, scheme in old.evidence.items()}
+    made = copy(ontology)
+    made.declared = old.model_copy(update={"evidence": schemes, "proof": old.proof.model_copy(update={"files": proof or old.proof.files})})
+    return made

@@ -94,12 +94,19 @@ def _config(repo: Path, name: str, land: str | None, written: list[str]) -> None
     """`ogy.yml` with the ontology when there is no file, and the land branch when it names none; every other key is kept."""
     held = config.read(repo)
     values = {key: getattr(held, key) for key in config.KEYS}
-    kept = {key: list(value) if isinstance(value, tuple) else value for key, value in values.items() if value not in (None, ())}
+    kept = {key: _plain(value) for key, value in values.items() if value not in (None, (), {})}
     data = dict(kept) if (repo / config.CONFIG_FILE).exists() else {"ontology": name}
     if land is not None:
         data["land"] = land
     if data != kept or not (repo / config.CONFIG_FILE).exists():
         _put(repo, config.CONFIG_FILE, any_yaml.dump(data), written)
+
+
+def _plain(value: object) -> object:
+    """A setting as YAML writes it: tuples as lists, also inside a mapping (`evidence: {code: [.py]}`)."""
+    if isinstance(value, dict):
+        return {key: _plain(item) for key, item in value.items()}
+    return list(value) if isinstance(value, tuple) else value
 
 
 def starts(ontology: Ontology) -> dict[str, str]:

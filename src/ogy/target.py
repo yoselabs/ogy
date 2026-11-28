@@ -10,7 +10,7 @@ from git_porcelain import GitError, MissingRevision, RealRepo, git_dir, head
 from ogy import config
 from ogy.check import check
 from ogy.kindchange import migrated
-from ogy.ontology import DEFAULT_ONTOLOGY, Ontology, named
+from ogy.ontology import DEFAULT_ONTOLOGY, Ontology, fitted, named
 from ogy.snapshot import Snapshot, load
 from ogy.source import KB_DIR, Source, open_source
 from ogy.verdict import MissingTargetError
@@ -40,8 +40,14 @@ class Target:
     def at(self, rev: str) -> Target:
         return replace(self, rev=rev)
 
-    def kinds(self) -> Ontology:
+    def shipped(self) -> Ontology:
+        """The kinds as the ontology names them, before the repository's own declarations."""
         return named(self.ontology, self.repo)
+
+    def kinds(self) -> Ontology:
+        """The kinds with the file suffixes the repository's ogy.yml declares (principle technology-agnostic)."""
+        found = config.read(self.repo)
+        return fitted(self.shipped(), found.evidence, found.proof)
 
     def read(self) -> tuple[Source, Snapshot]:
         source = open_source(self.repo, self.rev, self.kb)

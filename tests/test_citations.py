@@ -10,6 +10,7 @@ from tests.conftest import Kb
 
 from ogy.citations import cited_in, uncited
 from ogy.config import ConfigError, parse
+from ogy.ontology import OntologyError, fitted, packaged
 from ogy.source import listed
 
 type Make = Callable[[Mapping[str, str | None] | None], Kb]
@@ -49,3 +50,17 @@ def test_ogy_yml_lists_the_paths_read_for_citations() -> None:
     assert not listed("docs/research/audit.md", ("src/", "justfile")) and not listed("srcx/y", ("src/",))
     with pytest.raises(ConfigError, match="cites"):
         parse("cites: src/\n")
+
+
+def test_a_repository_declares_its_own_file_suffixes() -> None:
+    """Principle constitution/principle/technology-agnostic: the shipped ontology names no language; ogy.yml gives the suffixes
+    each evidence scheme and a proof name, and a scheme the ontology does not have is refused."""
+    found = parse("land: main\nevidence: {code: [.ts, .tsx]}\nproof: [.test.ts]\n")
+    assert found.evidence == {"code": (".ts", ".tsx")} and found.proof == (".test.ts",)
+    assert packaged().declared.evidence["code"].files == () and packaged().declared.proof.files == ()
+    fit = fitted(packaged(), found.evidence, found.proof)
+    assert fit.declared.evidence["code"].files == (".ts", ".tsx") and fit.declared.proof.files == (".test.ts",)
+    with pytest.raises(OntologyError, match="evidence names java"):
+        fitted(packaged(), {"java": (".java",)}, ())
+    with pytest.raises(ConfigError):
+        parse("land: main\nevidence: {code: .py}\n")

@@ -52,7 +52,7 @@ def unmerged() -> Ontology:
 @dataclass(frozen=True)
 class Unmerged(Target):
     @override
-    def kinds(self) -> Ontology:
+    def shipped(self) -> Ontology:
         return unmerged()
 
 

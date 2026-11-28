@@ -1,1 +1,3 @@
 land: main
+evidence: {code: [.py]}   # the files code: evidence names here; the shipped ontology names no language
+proof: [.py]

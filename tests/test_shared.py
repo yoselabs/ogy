@@ -30,7 +30,7 @@ class Moved(Target):
     """The repository read by an ogy whose term kind moved out of the fixed folder glossary/ (no shipped kind does now)."""
 
     @override
-    def kinds(self) -> Ontology:
+    def shipped(self) -> Ontology:
         ontology = packaged()
         term = ontology.kinds["term"].model_copy(update={"moved_from": "glossary/terms.yml"})
         return Ontology.unchecked({**ontology.kinds, "term": term}, ontology.declared)

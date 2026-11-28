@@ -19,6 +19,8 @@ def _proofs(declared: Declared, entry: Entry, read: Callable[[str], str | None])
     """E5: each proof item is `<repo path><suffix>::<function>`, a suffix of the ontology's `proof.files`, and names a test that
     exists: the file is in the repository and defines the function (`Class::method` for a method) (decision built-line-writer)."""
     name, suffixes = declared.roles.proof, declared.proof.files
+    if not suffixes and entry.fields.get(name):  # the repository names them (principle technology-agnostic)
+        return [Finding(Problem.MISSING_PROOF, entry.path, f"ogy.yml names no file suffix for {name} (proof: [<suffix>])", entry.address)]
     form = re.compile(rf"^[\w./-]+(?:{'|'.join(map(re.escape, suffixes))})(::[A-Za-z_]\w*)+$")
     raw = entry.fields.get(name)
     items: list[object] = raw if isinstance(raw, list) else [] if raw is None else [raw]

@@ -7,11 +7,12 @@ built entry, a rule and a source changed: so the work holds every status a workt
 
 from pathlib import Path
 
+from tests.conftest import python
+
 from ogy.base import read_ledgers
 from ogy.built import read_source
 from ogy.check import check
 from ogy.kinds import Holds
-from ogy.ontology import packaged
 from ogy.receipts import Status, work_left
 from ogy.snapshot import Snapshot, load
 from ogy.source import WorktreeSource
@@ -79,7 +80,7 @@ UNEXERCISED: dict[str, str] = {
 
 def read() -> tuple[Snapshot, WorktreeSource]:
     source = WorktreeSource(ROOT, "docs/kb")
-    return load(source, packaged()), source
+    return load(source, python()), source
 
 
 def test_the_tool_library_has_no_findings_even_for_a_land() -> None:

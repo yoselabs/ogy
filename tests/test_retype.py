@@ -47,7 +47,7 @@ def renamed() -> Ontology:
 @dataclass(frozen=True)
 class Renamed(Target):
     @override
-    def kinds(self) -> Ontology:
+    def shipped(self) -> Ontology:
         return renamed()
 
 

@@ -2,11 +2,12 @@
 
 lazy from pathlib import Path
 
+from tests.conftest import python
+
 from ogy.evidence import EvidenceProblem, Read, check_item, check_items, receipt, section_hash, symbol_hash
 from ogy.model import Problem
-from ogy.ontology import packaged
 
-SCHEMES = packaged().declared.evidence
+SCHEMES = python().declared.evidence
 CODE = """
 FEE = 3
 RATE: float = 0.5

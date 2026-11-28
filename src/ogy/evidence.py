@@ -77,8 +77,12 @@ def check_item(item: str, read: Read, schemes: Mapping[str, Scheme]) -> Evidence
         return link
     if link is None:
         return EvidenceProblem(Problem.BAD_SRC, item, f"src is {' or '.join(form(name, s) for name, s in schemes.items())}")
-    text = read(link.path, link.rev)
     files = schemes[link.scheme].files
+    if not files:  # the repository names the suffixes, the ontology none (principle technology-agnostic)
+        return EvidenceProblem(
+            Problem.BAD_SRC, item, f"ogy.yml names no file suffix for {link.scheme}: (evidence: {{{link.scheme}: [<suffix>]}})"
+        )
+    text = read(link.path, link.rev)
     return _check_doc(item, link, text, files) if link.reads is Reader.SECTION else _check_code(item, link, text, files)
 
 

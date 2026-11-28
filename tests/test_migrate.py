@@ -66,7 +66,7 @@ class Changed(Target):
     """The repository read with the changed kinds, as a newer ogy would ship them."""
 
     @override
-    def kinds(self) -> Ontology:
+    def shipped(self) -> Ontology:
         return changed()
 
 
@@ -197,7 +197,7 @@ class Widened(Target):
     """The repository read with step.actor widened from one link to links, as workflow.realizes was (workflow-realizes-many)."""
 
     @override
-    def kinds(self) -> Ontology:
+    def shipped(self) -> Ontology:
         return changed(WIDE)
 
 
