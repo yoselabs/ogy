@@ -72,34 +72,10 @@ kb:
 
 # The gate's one extension point (see .blueprint/base.just).
 [private]
-check-extra: arch shfmt shell-test kb board-css-check board-js ui-typecheck ui-lint ui-test ui-knip ui-arch ui-typos ui-build-check
-
-# Standalone Tailwind; the built stylesheet ships in the Python package.
-board-css:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    command -v tailwindcss >/dev/null || { echo "board-css: not installed -- run just tools" >&2; exit 2; }
-    tailwindcss -i assets/board/board.css -o src/ogy/web/static/board.css --minify
-
-# Rebuild without touching the shipped stylesheet; stale output is a gate failure.
-[group('gate')]
-board-css-check:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    command -v tailwindcss >/dev/null || { echo "board-css-check: not installed -- run just tools" >&2; exit 2; }
-    built=$(mktemp); trap 'rm -f "$built"' EXIT
-    tailwindcss -i assets/board/board.css -o "$built" --minify
-    cmp "$built" src/ogy/web/static/board.css || { echo "board-css-check: stale CSS -- run just board-css" >&2; exit 1; }
-
-[group('gate')]
-board-js:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    command -v biome >/dev/null || { echo "board-js: not installed -- run mise install" >&2; exit 2; }
-    biome format src/ogy/web/static/js
+check-extra: arch shfmt shell-test kb ui-typecheck ui-lint ui-test ui-knip ui-arch ui-typos ui-build-check
 
 # The TypeScript front end in ui/ (pnpm, versions pinned in mise.toml and ui/package.json). It is built into
-# src/ogy/web/static/app/ and committed, like board.css.
+# src/ogy/web/static/ and committed.
 [group('ui')]
 ui-install:
     #!/usr/bin/env bash
@@ -115,7 +91,7 @@ ui-ready:
     command -v pnpm >/dev/null || { echo "ui: pnpm is not installed -- run mise install" >&2; exit 2; }
     [ -d ui/node_modules ] || { echo "ui: dependencies missing -- run just ui-install" >&2; exit 2; }
 
-# Build into src/ogy/web/static/app/ (commit the result).
+# Build into src/ogy/web/static/ (commit the result).
 [group('ui')]
 ui-build: ui-ready
     pnpm --dir ui exec vite build
@@ -127,7 +103,7 @@ ui-build-check: ui-ready
     set -euo pipefail
     built=$(mktemp -d); trap 'rm -rf "$built"' EXIT
     pnpm --dir ui exec vite build --outDir "$built" --emptyOutDir --logLevel error
-    diff -r "$built" src/ogy/web/static/app >/dev/null || { echo "ui-build-check: stale build -- run just ui-build" >&2; exit 1; }
+    diff -r "$built" src/ogy/web/static >/dev/null || { echo "ui-build-check: stale build -- run just ui-build" >&2; exit 1; }
 
 # Unit tests (vitest, node environment) with the coverage floor in ui/vite.config.ts (a floor only rises).
 [group('gate')]

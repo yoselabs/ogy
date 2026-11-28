@@ -5,7 +5,6 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class ServeOptions:
-    """Loopback port and optional export of the legacy list page."""
+    """Loopback port of the board."""
 
     port: int = 8765
-    out: str | None = None

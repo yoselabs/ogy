@@ -2,6 +2,7 @@ import { html, nothing, svg, type TemplateResult } from "lit-html";
 import { repeat } from "lit-html/directives/repeat.js";
 import type { AreaOverview, KindCount, Overview } from "../projections/overview";
 import { iconPath } from "../registry/icons";
+import { boardHref, homeHref } from "../model/links";
 
 // The minimal shell: it proves the data path (documents in, registry applied, counts out). Every count carries a
 // data attribute, so a check reads what the page shows without parsing prose.
@@ -20,9 +21,16 @@ const boardLink = (area: AreaOverview): TemplateResult | typeof nothing => {
   const [layer, name] = area.key.split("/");
   if (!layer || !name) return nothing;
   // an area with no card (only terms, as the shared areas often are) has no board to open: it says so instead of linking an empty page
-  return area.cards > 0
-    ? html`<a class="board-link" href=${`#/board/${encodeURIComponent(name)}`} data-board=${name}>board</a>`
+  return area.cards > 0 && name !== "shared"
+    ? html`<a class="board-link" href=${boardHref(name)} data-board=${name}>board</a>`
     : html`<span class="no-board" data-no-board=${name}>no cards</span>`;
+};
+
+const areaName = (area: AreaOverview): TemplateResult => {
+  const [layer, name] = area.key.split("/");
+  return layer && name && name !== "shared" && area.cards > 0
+    ? html`<a class="area-link" href=${boardHref(name)}>${area.key}</a>`
+    : html`${area.key}`;
 };
 
 const standingOf = (area: AreaOverview): TemplateResult | typeof nothing =>
@@ -30,9 +38,13 @@ const standingOf = (area: AreaOverview): TemplateResult | typeof nothing =>
     ? nothing
     : html`<span class="area-standing" data-waiting=${area.waiting} data-owed=${area.owed}>${area.waiting} waiting · ${area.owed} owed</span>`;
 
+/** An address or route the page cannot open: said plainly, with the way home. */
+export const notFound = (what: string): TemplateResult =>
+  html`<main class="shell"><p class="error" role="alert" data-state="not-found">not found: ${what}</p><p><a class="home-link" href=${homeHref()}>home</a></p></main>`;
+
 const areaCard = (area: AreaOverview): TemplateResult => html`
   <section class="area" data-area=${area.key} data-total=${area.total}>
-    <h2>${area.key} <span class="area-total">${area.total}</span>${standingOf(area)}${boardLink(area)}</h2>
+    <h2>${areaName(area)} <span class="area-total">${area.total}</span>${standingOf(area)}${boardLink(area)}</h2>
     <ul>${repeat(area.kinds, (row) => row.kind, kindRow)}</ul>
   </section>`;
 
