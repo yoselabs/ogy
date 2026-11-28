@@ -9,4 +9,5 @@ part_of: decision
 key: options
 fields:
   label: {required: true}
+  decided: {note: true, words: 25, because: [product/inspection/decision/decision-statement]}  # once chosen: question and answer fused, one line
   sets: {because: [software/ontology/decision/decision-stands-alone], type: sets}                                 # {address: {field: value} | null}; null: the entry does not exist (no, not now, removed); none: the chosen option is the record (decision software/ontology/decision/decision-stands-alone)

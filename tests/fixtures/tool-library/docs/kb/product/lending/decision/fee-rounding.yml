@@ -5,6 +5,7 @@ options:
     sets:
       product/lending/rule/fees-round-up:
         says: A late fee counts every started day.
+    decided: A late fee is rounded up to whole days.
   down:
     label: Whole days only
     sets:

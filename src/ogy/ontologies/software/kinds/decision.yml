@@ -1,5 +1,5 @@
 kind: decision
-because: [software/ontology/decision/flexibility-needs-evidence]
+because: [software/ontology/decision/flexibility-needs-evidence, product/inspection/decision/decision-statement]
 evidence: none          # a decision is a question; its evidence is the answer
 about: one question, its options, the AI's proposal and the owner's answers; it settles the fields its options and proposal set, and whether an entry exists, and is never a source; business, technical and development (ADR) decisions alike; the only home of a question and its answers (a tracker may mirror them)
 guidance: "A question with options, the AI's proposal and the owner's answers: business, technical or an ADR. A suggestion becomes a decision before it is acted on; no and not now are options that set `null`. Search first (`ogy find`): a new option goes on the decision that already asks the question."
@@ -22,6 +22,7 @@ settling:                                            # makes it the kind that se
   delegated: delegated
   context: context                                   # field of the decision: why the question comes up
   why: why                                           # field of the proposal: its reason
+  decided: decided                                   # field of an option: the one line a work item, show and the board print once it is chosen
 # `null` for an address in an option's or the proposal's `sets` is how an option says no, not now or removed: under that option the entry does not exist.
 dropped: [structure]                                 # no product needs it (decision software/ontology/decision/flexibility-needs-evidence)
 fields:

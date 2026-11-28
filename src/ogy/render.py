@@ -122,6 +122,7 @@ def render_show(found: Shown) -> list[str]:
     lines = _context(found.context)
     lines.append(f"status (computed): {_status(found)}")
     lines += _said(found)
+    lines += [f"decided (computed): {found.decided}"] if found.decided else []
     if found.decided_in is not None:
         decided = found.decided_in
         note = f"; note: {decided.note}" if decided.note else ""

@@ -28,3 +28,8 @@ proposal:
   chose: sharpen
   why: The constitution should not only grow; this is what intuitive-for-ai already means, said exactly.
   heard: 'Write decisions the way a professional would: concrete, precise, short; tokens matter and human laziness must not leak into the wording'
+answers:
+- chose: sharpen
+  said: 'Agrees with the recommended pick: sharpen intuitive-for-ai to concrete, professional, fewest words'
+  at: '2026-11-28T20:11:05+01:00'
+  where: ai:claude/ontology-review-session-749f16

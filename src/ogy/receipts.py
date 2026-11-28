@@ -17,7 +17,7 @@ from ogy.declared import Reader
 from ogy.flowcheck import unoffered
 from ogy.links import link_items
 from ogy.requires import unmet
-from ogy.settle import decisions, said_no
+from ogy.settle import decided, decisions, said_no
 lazy from ogy.built import Line
 lazy from ogy.snapshot import Snapshot
 
@@ -33,6 +33,7 @@ class Status(StrEnum):
     UNOFFERED = "unoffered"  # a serving interface lists `offers` and leaves out a choice of the step
     SAID_NO = "links to an entry said no to"  # an answer took the target away: re-point the link or remove the entry
     UNCITED = "uncited"  # an answered decision that sets no entry and that no kind file, entry or code cites
+    UNSTATED = "unstated"  # an answered decision whose chosen option has no `decided` line
 
 
 @dataclass(frozen=True)
@@ -124,6 +125,17 @@ def _uncited(snapshot: Snapshot, code: Collection[str]) -> list[Work]:
     return [Work(str(address), Status.UNCITED, "", None, note) for address in uncited(snapshot, code)]
 
 
+def _unstated(snapshot: Snapshot) -> list[Work]:
+    """An answered decision whose chosen option has no `decided` line: write it (decision
+    product/inspection/decision/decision-statement, answered stated)."""
+    note = "write `decided` on {}: one line under the kind's word limit, the question and the answer fused"
+    return [
+        Work(str(decision.address), Status.UNSTATED, "", None, note.format(found[0]))
+        for decision in decisions(snapshot)
+        if (found := decided(snapshot, decision.address)) and not found[1]
+    ]
+
+
 def work_left(
     snapshot: Snapshot,
     record: Mapping[str, Line],
@@ -135,6 +147,7 @@ def work_left(
     changed since capture, and answered decisions nothing cites (`code`: the decisions the source files cite)."""
     return [
         *_uncited(snapshot, code),
+        *_unstated(snapshot),
         *_unbuilt(snapshot, record),
         *_unmet(snapshot),
         *_unoffered(snapshot),

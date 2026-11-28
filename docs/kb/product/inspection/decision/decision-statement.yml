@@ -16,3 +16,8 @@ proposal:
   chose: stated
   why: A fused line is about 15 words and reads alone; computed keeps 41. Fusing needs judgement, which deterministic-first leaves to the agent; it lives on the decision and follows its answer, so the fact keeps one owner.
   heard: Once settled, what was said is evidence only; readers need the gist of question and chosen option, short, from one mechanism any kind can reuse
+answers:
+- chose: stated
+  said: 'Agrees with the recommended pick: one short decided line per answered decision'
+  at: '2026-11-28T20:10:58+01:00'
+  where: ai:claude/ontology-review-session-749f16

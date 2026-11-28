@@ -133,6 +133,7 @@ class Problem(StrEnum):
     NEVER_STARTED = "never-started"
     LINK_CYCLE = "link-cycle"
     UNMATCHED_PLACEHOLDER = "unmatched-placeholder"
+    TOO_LONG = "too-long"
     STORED_STATE = "stored-state"
     BAD_KEY = "bad-key"
     DUPLICATE_SAYS = "duplicate-says"

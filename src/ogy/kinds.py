@@ -1,5 +1,4 @@
 """The kind language: what one `kinds/<kind>.yml` file may say. Loading and cross-checking are in `ontology`.
-
 Built here: decision software/ontology/decision/file-shape."""
 
 import re
@@ -60,8 +59,7 @@ class Evidence(StrEnum):
 
 
 class Input(StrEnum):
-    """How a link enters the build hash of the entry that holds it (a build input, as in Bazel and Make). The meaning
-    fingerprint never reads it: agreements and review cards stay as they are."""
+    """How a link enters the build hash of the entry that holds it (as in Bazel and Make); never the meaning fingerprint."""
 
     NONE = "none"  # the default: a change to the target, or a relink of a note field, is no work
     ADDRESS = "address"  # the target's address: a relink of a note field is work (any other field has it in the meaning)
@@ -101,6 +99,7 @@ class FieldSpec(BaseModel):
     input: Input | Picked | None = None
     because: tuple[str, ...] = ()  # the decisions or principles that are this field's reason (decision kind-reasons)
     placeholders: str | None = None  # a text whose every `<name>` is a part of this kind by id, and every such part a `<name>`
+    words: int | None = None  # a text of one line under this many words (`too-long`)
 
 
 class Fingerprint(BaseModel):
@@ -222,6 +221,7 @@ class Settling(BaseModel):
     heard: str  # field of the proposal: what the owner said that it rests on, a short paraphrase, never a quote
     context: str  # field of the settling kind: why the question comes up, so its card reads on its own
     why: str  # field of the proposal: the reason for it
+    decided: str | None = None  # field of an option: one line of what the decision decided under it, printed once answered
 
 
 class Glossary(BaseModel):

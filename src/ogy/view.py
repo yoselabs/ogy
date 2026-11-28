@@ -8,6 +8,7 @@ from html import escape
 
 from ogy.flowcheck import graph, link
 from ogy.model import Address
+from ogy.settle import decided_line
 from ogy.viewpage import PAGE
 lazy from ogy.snapshot import Snapshot
 
@@ -30,7 +31,9 @@ def slug(text: str) -> str:
 
 
 def said(snapshot: Snapshot, address: Address) -> str:
-    """What the entry says: its sentence, else its question (a decision) or its words."""
+    """What the entry says: an answered decision's `decided` line, else its sentence, its question or its words."""
+    if line := decided_line(snapshot, address):
+        return line
     fields = snapshot.entries[address].fields
     for name in ("says", "question", "label", "title"):
         value = fields.get(name)
