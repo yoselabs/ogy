@@ -7,6 +7,7 @@ because:
 options:
   term-is-one:
     label: A glossary term (as printed, or plural) counts 1 however many words; a backticked span 1; a lone symbol (→ ≠ ✓ ≤) 1; emoji refused. ogy measures the glossary share per field for a later tighter limit.
+    decided: A glossary term, backticked span or lone symbol counts 1 word; emoji are refused.
   terms-free:
     label: Glossary terms count 0.
   terms-half:
@@ -19,3 +20,8 @@ proposal:
   chose: term-is-one
   why: 'Fable: the reward that cannot be gamed; a term never costs more than one word, and an agent can predict the count.'
   heard: 'Reward glossary words rather than punish: maybe do not count them, count half, or tighten the limit; or park the idea'
+answers:
+- chose: term-is-one
+  said: 'Agrees with all: a glossary term counts as one word'
+  at: '2026-11-28T20:51:46+01:00'
+  where: ai:claude/ontology-review-session-749f16
