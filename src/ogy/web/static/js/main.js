@@ -1,4 +1,4 @@
-import { inspectionClient, standingClient, versionClient } from "./api.js";
+import { inspectionClient, standingClient } from "./api.js";
 import { createStore } from "./state.js";
 import { mountBreadcrumb } from "./shell/breadcrumb.js";
 import { mountHeader } from "./shell/header.js";
@@ -22,7 +22,17 @@ import { sketchRoute } from "./sketch/view.js";
 
 export const store = createStore();
 const inspection = { error: null };
-const live = createLive(standingClient(), versionClient());
+const loadInspection = inspectionClient();
+const loadStanding = standingClient();
+// One reload brings the inspection and the standing facts of the same version together, so the waiting and owed facts stay on screen.
+const live = createLive(async () => {
+  const document = await loadInspection();
+  if (document.snapshot.version !== store.getState().version) {
+    inspection.error = null;
+    store.dispatch({ type: "applyDocument", document });
+  }
+  return loadStanding();
+});
 const board = [{ text: words.board, href: "#/" }];
 // Every page of the board is one entry here; a route no entry claims is the not-found page.
 const routes = [...mapRoutes, decisionRoute, waitingRoute, areaRoute, lifecycleRoute, owedRoute, flowRoute, sketchRoute];
@@ -31,7 +41,7 @@ const router = createRouter(routes, fallback);
 
 followSystemTheme();
 const part = (id) => document.getElementById(id);
-const spotlight = createSpotlight({ router, main: part("main") });
+const spotlight = createSpotlight({ router, main: part("main"), onVersion: (version) => live.notify(version) });
 const context = { router, live, store, inspection, spotlight };
 mountHeader(part("header"), context);
 mountStatusStrip(part("strip"), context);
@@ -52,7 +62,7 @@ show(router.current());
 
 // The inspection document goes first: the standing facts hold the repository lock for as long as the KB takes to count.
 try {
-  store.dispatch({ type: "applyDocument", document: await inspectionClient()() });
+  store.dispatch({ type: "applyDocument", document: await loadInspection() });
 } catch (error) {
   inspection.error = error;
   path = null;

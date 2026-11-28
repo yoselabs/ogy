@@ -67,6 +67,10 @@ class InspectionCache:
             self.standing_document, self.standing_encoded, self.standing_key = document, encoded, key
             return document, encoded
 
+    def version(self) -> str:
+        """The inspection version now: what the board's pages are told when it moves."""
+        return str(self.current()["snapshot"]["version"])
+
     def version_in_write(self) -> str:
         """The inspection version while the caller already holds the repository's write lock."""
         with self.guard:

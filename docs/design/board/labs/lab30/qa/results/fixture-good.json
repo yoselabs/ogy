@@ -1,0 +1,879 @@
+{
+ "harness": "lab30 qa v1",
+ "page": "qa/fixtures/contract-fixture.html",
+ "args": {
+  "expect-hooks": true,
+  "out": "qa/results/fixture-good.json"
+ },
+ "started": "2026-11-27T20:17:12.234Z",
+ "runs": [
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C1",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "edges": 356,
+    "ends": 712,
+    "outlines": 336,
+    "joins": 20
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 6989
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C1",
+   "defectRun": {
+    "status": "caught",
+    "defect": "outline-height-minus-20",
+    "kind": "dom",
+    "mutated": "outline of product/lending/capability/lend-tools drawn 20 shorter",
+    "first": {
+     "code": "off-border",
+     "subject": "e006",
+     "detail": "to tip 4.60 px from the drawn S border of product/lending/capability/lend-tools / card",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    "data": "tool",
+    "check": "C1"
+   }
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C2",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "ends": 760,
+    "part-rects": 633,
+    "row-ends": 23
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 7065
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C2",
+   "defectRun": {
+    "status": "caught",
+    "defect": "row-rects-shifted",
+    "kind": "dom",
+    "mutated": "2 row rects shifted by 7 per row",
+    "first": {
+     "code": "part-vs-table",
+     "subject": "product/lending/workflow/borrow / step/record/case/granted",
+     "detail": "drawn y=347.0, table 340.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.8,
+      "band": "flow"
+     }
+    },
+    "data": "tool",
+    "check": "C2"
+   }
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C3",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "arrows": 356
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 6571
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C3",
+   "defectRun": {
+    "status": "caught",
+    "defect": "last-run-6",
+    "kind": "dom",
+    "mutated": "3 arrows given a last run of 6",
+    "first": {
+     "code": "last-run-short",
+     "subject": "e001",
+     "detail": "last straight run 56.0 world (12.9 px) < 22u = 110.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    "data": "tool",
+    "check": "C3"
+   }
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C4",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "outlines": 336,
+    "bands-seen": 5,
+    "hyst-steps": 122
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 12119
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C4",
+   "defectRun": {
+    "status": "caught",
+    "defect": "card-height-in-one-band",
+    "kind": "dom",
+    "mutated": "card product/lending/capability/lend-tools hugs its content in map",
+    "first": {
+     "code": "differs-across-bands",
+     "subject": "product/lending/capability/lend-tools",
+     "detail": "band map h=176.0 w=330.0, band names h=206.0 w=330.0",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.48,
+      "band": "map"
+     }
+    },
+    "data": "tool",
+    "check": "C4"
+   }
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C5",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "hashes": 416
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 16769
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C5",
+   "defectRun": {
+    "status": "caught",
+    "defect": "reroute-on-wheel",
+    "kind": "hook",
+    "mutated": null,
+    "first": {
+     "code": "route-changed",
+     "subject": "e002",
+     "detail": "band names: d differs at start of wheel run",
+     "at": {
+      "phase": "wheel-pan",
+      "vp": "1440x1000",
+      "scale": 0.26785714285714285,
+      "band": "names"
+     }
+    },
+    "data": "tool",
+    "check": "C5"
+   }
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C6",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "texts": 57,
+    "width-checked": 52
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 1898
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C6",
+   "defectRun": {
+    "status": "caught",
+    "defect": "split-at-letters",
+    "kind": "dom",
+    "mutated": "1 texts re-split at letters",
+    "first": {
+     "code": "lines-count",
+     "subject": "product/lending / title",
+     "detail": "data-lines=1, 2 tspans",
+     "at": {
+      "phase": "band areas",
+      "scale": 0.08000000000000002,
+      "band": "areas"
+     }
+    },
+    "data": "tool",
+    "check": "C6"
+   }
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C7",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "names": 66
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 2242
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C7",
+   "defectRun": {
+    "status": "caught",
+    "defect": "titles-deleted",
+    "kind": "dom",
+    "mutated": "3 titles deleted (product/lending/workflow/close-loan, product/lending/workflow/remind, product/lending/workflow/notify)",
+    "first": {
+     "code": "no-title",
+     "subject": "product/lending/capability/lend-tools",
+     "detail": "no text.txt[data-role=title] in band names",
+     "at": {
+      "phase": "names@lo",
+      "scale": 0.2,
+      "band": "names"
+     }
+    },
+    "data": "tool",
+    "check": "C7"
+   }
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C8",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "crossings": 48
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 6625
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C8",
+   "defectRun": {
+    "status": "caught",
+    "defect": "hops-stripped",
+    "kind": "dom",
+    "mutated": "1 arcs and 1 hop circles removed",
+    "first": {
+     "code": "no-hop",
+     "subject": "e004 x e006 at (764,1102)",
+     "detail": "0 hop circles within 1 world (need exactly 1)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    "data": "tool",
+    "check": "C8"
+   }
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C9",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "paths": 752,
+    "samples": 311832
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 9119
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C9",
+   "defectRun": {
+    "status": "caught",
+    "defect": "line-through-card",
+    "kind": "dom",
+    "mutated": "arrow e001 drawn straight through software/lending/handler/lend",
+    "first": {
+     "code": "through-card",
+     "subject": "e001 (outer, drawn)",
+     "detail": "inside the outline of software/lending/handler/lend at (1812,2134)",
+     "at": {
+      "phase": "up",
+      "vp": "1440x1000",
+      "scale": 0.23,
+      "band": "names"
+     }
+    },
+    "data": "tool",
+    "check": "C9"
+   }
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C10",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "hovers": 6
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 2792
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C10",
+   "defectRun": {
+    "status": "caught",
+    "defect": "hover-redraw",
+    "kind": "hook",
+    "mutated": null,
+    "first": {
+     "code": "hover-mutated-dom",
+     "subject": "e001",
+     "detail": "childList +0 -10; attribute data-band on g; attribute data-scale on g; childList +1 -0",
+     "at": {
+      "phase": "hover@0.33",
+      "scale": 0.33,
+      "band": "names"
+     }
+    },
+    "data": "tool",
+    "check": "C10"
+   }
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C11",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "clicks": 3
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 4068
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C11",
+   "defectRun": {
+    "status": "n/a",
+    "why": "contract defines no defect for C11",
+    "data": "tool",
+    "check": "C11"
+   }
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C12",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "switches": 20,
+    "edges": 225,
+    "ends": 900,
+    "outlines": 210,
+    "part-rects": 390,
+    "arrows": 225,
+    "texts": 420,
+    "width-checked": 390,
+    "names": 240,
+    "crossings": 30,
+    "paths": 480,
+    "samples": 196890,
+    "joins": 15,
+    "row-ends": 15
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 25455
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C12",
+   "defectRun": {
+    "status": "caught",
+    "defect": "clear-selection-on-hat",
+    "kind": "hook",
+    "mutated": null,
+    "first": {
+     "code": "selection-lost",
+     "subject": "product/lending/workflow/close-loan",
+     "detail": "selection is null after the hat switch",
+     "at": {
+      "scale": 0.6,
+      "band": "map",
+      "phase": "hat business"
+     }
+    },
+    "data": "tool",
+    "check": "C12"
+   }
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C13",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "panels": 4
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 6417
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C13",
+   "defectRun": {
+    "status": "caught",
+    "defect": "panel-fixed-detail",
+    "kind": "hook",
+    "mutated": null,
+    "first": {
+     "code": "panel-band",
+     "subject": "product/lending/workflow/close-loan",
+     "detail": "canvas names: #quicklook[data-band]=detail, want map",
+     "at": {
+      "phase": "quicklook@names",
+      "scale": 0.30000000000000004,
+      "band": "names"
+     }
+    },
+    "data": "tool",
+    "check": "C13"
+   }
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C14",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "links": 150
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 10151
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C14",
+   "defectRun": {
+    "status": "caught",
+    "defect": "drop-field:serves",
+    "kind": "hook",
+    "mutated": null,
+    "first": {
+     "code": "link-lost",
+     "subject": "product/lending/workflow/close-loan>serves>product/lending/entity/loan",
+     "detail": "hat business, band flow: no .edge, rollup member, .link-chip or .ql-link carries it",
+     "at": {
+      "phase": "hat business",
+      "scale": 1,
+      "band": "flow"
+     }
+    },
+    "data": "tool",
+    "check": "C14"
+   }
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C15",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "wheel-ticks": 20,
+    "pans": 1
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 2439
+  },
+  {
+   "data": "tool",
+   "viewport": "1440x1000",
+   "check": "C15",
+   "defectRun": {
+    "status": "caught",
+    "defect": "rewrap-on-wheel",
+    "kind": "hook",
+    "mutated": null,
+    "first": {
+     "code": "counter-moved-on-wheel",
+     "subject": "wrap",
+     "detail": "wrap 5 -> 25 over 20 wheel ticks",
+     "at": {
+      "scale": 0.8,
+      "band": "flow",
+      "phase": "20 wheel ticks"
+     }
+    },
+    "data": "tool",
+    "check": "C15"
+   }
+  },
+  {
+   "data": "tool",
+   "viewport": "1024x700",
+   "check": "C1",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "edges": 356,
+    "ends": 712,
+    "outlines": 336,
+    "joins": 20
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 6898
+  },
+  {
+   "data": "tool",
+   "viewport": "1024x700",
+   "check": "C2",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "ends": 760,
+    "part-rects": 633,
+    "row-ends": 23
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 7476
+  },
+  {
+   "data": "tool",
+   "viewport": "1024x700",
+   "check": "C3",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "arrows": 356
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 6747
+  },
+  {
+   "data": "tool",
+   "viewport": "1024x700",
+   "check": "C4",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "outlines": 336,
+    "bands-seen": 5,
+    "hyst-steps": 122
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 14077
+  },
+  {
+   "data": "tool",
+   "viewport": "1024x700",
+   "check": "C5",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "hashes": 416
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 25133
+  },
+  {
+   "data": "tool",
+   "viewport": "1024x700",
+   "check": "C6",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "texts": 57,
+    "width-checked": 52
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 2658
+  },
+  {
+   "data": "tool",
+   "viewport": "1024x700",
+   "check": "C7",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "names": 66
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 2482
+  },
+  {
+   "data": "tool",
+   "viewport": "1024x700",
+   "check": "C8",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "crossings": 48
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 7856
+  },
+  {
+   "data": "tool",
+   "viewport": "1024x700",
+   "check": "C9",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "paths": 752,
+    "samples": 311832
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 9850
+  },
+  {
+   "data": "tool",
+   "viewport": "1024x700",
+   "check": "C10",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "hovers": 6
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 2908
+  },
+  {
+   "data": "tool",
+   "viewport": "1024x700",
+   "check": "C11",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "clicks": 3
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 4011
+  },
+  {
+   "data": "tool",
+   "viewport": "1024x700",
+   "check": "C12",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "switches": 20,
+    "edges": 225,
+    "ends": 900,
+    "outlines": 210,
+    "part-rects": 390,
+    "arrows": 225,
+    "texts": 420,
+    "width-checked": 390,
+    "names": 240,
+    "crossings": 30,
+    "paths": 480,
+    "samples": 196890,
+    "joins": 15,
+    "row-ends": 15
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 25307
+  },
+  {
+   "data": "tool",
+   "viewport": "1024x700",
+   "check": "C13",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "panels": 4
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 6102
+  },
+  {
+   "data": "tool",
+   "viewport": "1024x700",
+   "check": "C14",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "links": 150
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 9928
+  },
+  {
+   "data": "tool",
+   "viewport": "1024x700",
+   "check": "C15",
+   "status": "pass",
+   "findings": [],
+   "counts": {},
+   "stats": {
+    "wheel-ticks": 20,
+    "pans": 1
+   },
+   "notes": [],
+   "vacuous": [],
+   "mutated": null,
+   "errors": [],
+   "ms": 2385
+  }
+ ],
+ "exit": 0,
+ "finished": "2026-11-27T20:21:57.079Z"
+}

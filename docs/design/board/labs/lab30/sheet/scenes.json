@@ -1,0 +1,9 @@
+[
+ {"name":"fit","title":"1 Whole board at Fit","note":"Names band, all cards"},
+ {"name":"lend-borrow-33","title":"2 Lend, Borrow, Lend tools at 33%","note":"the arrow he reported"},
+ {"name":"borrow-100","title":"3 Borrow at 100%","note":"rows and inner arrows"},
+ {"name":"borrow-127","title":"4a Borrow at 127%","note":"threshold, flow side"},
+ {"name":"borrow-143","title":"4b Borrow at 143%","note":"threshold, detail side"},
+ {"name":"design-coverage","title":"5 Design hat, Coverage lens","note":"what carries Borrow; 30D"},
+ {"name":"loan-selected","title":"6 Loan selected at Fit","note":"quick look open; 30C"}
+]

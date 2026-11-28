@@ -7,9 +7,10 @@ resolution and impact (every link, links and expr field), and the review rank (`
 read a field by its name follow from the roles the kinds declare (`named`): the sentence, the glossary, the
 printed-first kind, the settling names. `ogy show` prints every field and is no reader."""
 
+from functools import partial
 lazy from collections.abc import Iterable
 
-from ogy.kinds import ANY, LINKING, Flow, Holds, Kind, Requirement, where
+from ogy.kinds import ANY, LINKING, FieldSpec, Flow, Holds, Kind, Requirement, where
 from ogy.paths import inputs, inputs_from
 lazy from ogy.ontology import Ontology
 
@@ -40,6 +41,12 @@ def named(ontology: Ontology) -> dict[str, set[str]]:
 
 
 type Reads = dict[tuple[str, str], set[str]]
+type Fields = dict[str, FieldSpec]
+
+
+def _specs(kinds: dict[str, Kind], common: Fields, kind: str) -> Fields:
+    """Every field an entry of the kind may carry: the common ones and the kind's."""
+    return {**common, **kinds[kind].fields} if kind in kinds else {}
 
 
 def _mark(found: Reads, kind: str, field: str, reader: str, kinds: dict[str, Kind]) -> None:
@@ -47,8 +54,9 @@ def _mark(found: Reads, kind: str, field: str, reader: str, kinds: dict[str, Kin
         found.setdefault((kind, field), set()).add(reader)
 
 
-def _walk(found: Reads, kinds: dict[str, Kind], start: str, hops: Iterable[str], reader: str) -> set[str]:
-    """Mark the fields a link path reads from `start`; the kinds a final `=@fingerprint` reaches."""
+def _walk(found: Reads, kinds: dict[str, Kind], start: str, hops: Iterable[str], reader: str, *, common: Fields) -> set[str]:
+    """Mark the fields a link path reads from `start`; the kinds a final `=@fingerprint` reaches. A hop may name a common field."""
+    specs = partial(_specs, kinds, common)
     current = {start}
     for hop in hops:
         if hop.startswith("=@"):
@@ -62,10 +70,10 @@ def _walk(found: Reads, kinds: dict[str, Kind], start: str, hops: Iterable[str],
         elif hop == "^":
             current = {parent for kind in current if kind in kinds for parent in kinds[kind].part_of}
         elif hop == "<-*":
-            current = {k for k, kind in kinds.items() if any({*current, ANY} & set(spec.to) for spec in kind.fields.values())}
+            current = {k for k in kinds if any({*current, ANY} & set(spec.to) for spec in specs(k).values())}
         elif hop.startswith("<-"):
             name, key, _ = where(hop[2:])
-            current = {k for k, kind in kinds.items() if name in kind.fields and {*current, ANY} & set(kind.fields[name].to)}
+            current = {k for k in kinds if name in specs(k) and {*current, ANY} & set(specs(k)[name].to)}
             for kind in current:
                 _mark(found, kind, name, reader, kinds)
                 _mark(found, kind, key, reader, kinds)
@@ -73,20 +81,20 @@ def _walk(found: Reads, kinds: dict[str, Kind], start: str, hops: Iterable[str],
             name, key, _ = where(hop)
             for kind in current:
                 _mark(found, kind, name, reader, kinds)
-            current = {t for k in current if name in kinds[k].fields for t in kinds[k].fields[name].to}
+            current = {t for k in current if name in specs(k) for t in specs(k)[name].to}
             for kind in current:
                 _mark(found, kind, key, reader, kinds)
             current = set(kinds) if ANY in current else current
     return set()
 
 
-def _requirement(found: Reads, kinds: dict[str, Kind], name: str, need: Requirement) -> None:
+def _requirement(found: Reads, kinds: dict[str, Kind], common: Fields, name: str, need: Requirement) -> None:
     """Its condition's field, the field it needs, its path and the `without` fields of the kinds it reaches."""
     for field in (need.if_set, need.if_unset, need.if_equals.field if need.if_equals else None, need.needs_field):
         if field:
             _mark(found, name, field, "requires", kinds)
     for path in (*need.paths, *([need.if_reaches] if need.if_reaches else [])):
-        _walk(found, kinds, name, path, "requires")
+        _walk(found, kinds, name, path, "requires", common=common)
     for target in need.kinds:
         for field in need.without:
             _mark(found, target, field, "requires", kinds)
@@ -138,9 +146,9 @@ def readers(ontology: Ontology) -> dict[tuple[str, str], list[str]]:
     reached: set[str] = set()
     for name, kind in kinds.items():
         for need in kind.requires:
-            _requirement(found, kinds, name, need)
+            _requirement(found, kinds, ontology.common, name, need)
         for path in (*inputs(ontology, kind), *inputs_from(kind)):
-            reached |= _walk(found, kinds, name, path, "build input")
+            reached |= _walk(found, kinds, name, path, "build input", common=ontology.common)
         for group in kind.exactly_one_of:
             for field in group:
                 _mark(found, name, field, "exactly_one_of", kinds)

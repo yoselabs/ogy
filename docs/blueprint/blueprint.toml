@@ -19,3 +19,9 @@ reason = "a failed claude call is judged by the missing scores.md; the guess ste
 decided_by = "owner"
 expires = 2027-03-01
 
+
+[[edge]]
+from = "python-uv"
+to = "node"
+via = "ui/tests/fixtures/tool-library.inspection.json"
+reason = "ogy serve ships the built ui/ (src/ogy/web/static/app/) and the ui tests read the documents the server sends; tests/test_ui_fixtures.py keeps them equal"

@@ -112,6 +112,23 @@ repos:
     stages: [pre-commit]
 - repo: local
   hooks:
+  # The ui/ front end on staged files: biome (pinned in mise.toml) and typos, from ui/ so their configs apply.
+  - id: ui-biome
+    name: biome on staged ui files
+    entry: sh -c 'cd ui && biome check --no-errors-on-unmatched --files-ignore-unknown=true "${@#ui/}"' --
+    language: system
+    files: ^ui/(src|tests)/.*\.ts$|^ui/[^/]*\.(ts|json)$
+    exclude: ^ui/tests/fixtures/
+    stages: [pre-commit]
+  - id: ui-typos
+    name: typos on staged ui files
+    entry: sh -c 'cd ui && typos "${@#ui/}"' --
+    language: system
+    files: ^ui/
+    exclude: ^ui/(pnpm-lock\.yaml|tests/fixtures/)
+    stages: [pre-commit]
+- repo: local
+  hooks:
   - id: gate
     name: just check
     # just is pinned as the `rust-just` dev dependency (ADR 0023); a repo without uv runs `just check` from brew.

@@ -27,3 +27,13 @@ def test_a_field_nothing_reads_is_listed(repo: Path) -> None:
     assert readers(parse_kinds(texts, declared()))[("area", "colour")] == []
     code, lines = ogy(repo, "kinds", "area", "--readers")
     assert code == cli.OK and "area.unlike: links and impact" in lines and lines[-2] == "read by nothing (0): none"
+
+
+def test_a_path_steps_through_a_common_field() -> None:
+    root = files("ogy").joinpath("ontologies", "software", "kinds")
+    texts = {f"kinds/{item.name}": item.read_text() for item in root.iterdir()}
+    texts["kinds/principle.yml"] += "  colour: {note: true}\n"
+    need = '{path: [because, "=colour"], kinds: [principle], work: true, status: no-colour, error: "a colour"}'
+    texts["kinds/area.yml"] += f"requires:\n  - {need}\n"
+    found = readers(parse_kinds(texts, declared()))
+    assert "requires" in found[("principle", "colour")]  # `because` is common: the path reaches principle through it
