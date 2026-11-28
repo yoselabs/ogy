@@ -171,7 +171,7 @@ describe("band tables", () => {
         (table.cards[BORROW]?.texts ?? []).map((text) => Math.round((text.px / table.u) * 100) / 100),
       );
       expect(
-        [...sizes].every((size) => size === 11 || size === 14),
+        [...sizes].every((size) => size === 11 || size === 14 || (band === "areas" && size === 3.4)),
         band,
       ).toBe(true);
     }
@@ -180,7 +180,7 @@ describe("band tables", () => {
   it("shows more as the band goes up: names only the name, map the counts, detail the chips and the effects", () => {
     const srcs = (band: "areas" | "names" | "map" | "flow" | "detail") =>
       (built.tables[band].cards[BORROW]?.texts ?? []).map((text) => text.src);
-    expect(srcs("areas")).toEqual([]);
+    expect(srcs("areas")).toEqual(["Borrow"]);
     expect(srcs("names")).toEqual(["Borrow"]);
     expect(srcs("map").some((src) => src.startsWith("3 steps"))).toBe(true);
     expect(srcs("flow")).toContain("Member");

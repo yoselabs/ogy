@@ -14,11 +14,11 @@ import type { ViewDeps } from "../types";
 // The edges of a band: the routes between cards as arrows with their labels, the roll-ups between areas, and the arrows inside
 // each workflow card (ELK in the worker, the grid router for a card ELK refuses). Pure given the routers; no state.
 
-type InnerDeps = Pick<ViewDeps, "graph" | "partsOf" | "router"> & { readonly registry: Registry };
+type InnerDeps = Pick<ViewDeps, "graph" | "partsOf" | "router" | "measure"> & { readonly registry: Registry };
 
 const LABEL_BANDS: ReadonlySet<BandName> = new Set(["map", "flow", "detail"]);
 
-function labelOf(pts: readonly Pt[], text: string, u: number, measure: Measurer): PaintLabel | null {
+function labelOf(pts: readonly Pt[], text: string, u: number, measure: Measurer, clear = 70): PaintLabel | null {
   const w = measure(text, 11 * u, false) + 10 * u;
   const h = 17 * u;
   let bestLen = 0;
@@ -27,13 +27,31 @@ function labelOf(pts: readonly Pt[], text: string, u: number, measure: Measurer)
     const p = pts[i] as Pt;
     const len = Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]);
     // a label sits on a horizontal run (it reads left to right) and clear of both ends (stub, head and corner)
-    if (p[1] === q[1] && len > bestLen && len >= w + 70 * u) {
+    if (p[1] === q[1] && len > bestLen && len >= w + clear * u) {
       bestLen = len;
       at = [(p[0] + q[0]) / 2, p[1]];
     }
   });
   const found = at as Pt | null;
   return found ? { x: found[0], y: found[1], w, h, text } : null;
+}
+
+/**
+ * The label of an arrow that leaves a branch (a choice, a case, a timeout): the branch's own words, so a reader sees which option
+ * leads where. A short arrow takes the label on its longest run, horizontal or not, never off the line.
+ */
+function branchLabel(pts: readonly Pt[], text: string, u: number, measure: Measurer): PaintLabel | null {
+  const roomy = labelOf(pts, text, u, measure, 8);
+  if (roomy) return roomy;
+  const w = measure(text, 11 * u, false) + 10 * u;
+  let best: { len: number; at: Pt } | null = null;
+  pts.slice(1).forEach((q, i) => {
+    const p = pts[i] as Pt;
+    const len = Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]);
+    if (!best || len > best.len) best = { len, at: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2] };
+  });
+  const found = best as { len: number; at: Pt } | null;
+  return found ? { x: found.at[0], y: found.at[1], w, h: 17 * u, text } : null;
 }
 
 /** An inner piece: the points from `a` to `b`, with the bends the border end needs between them. */
@@ -96,6 +114,12 @@ export function areaLinks(links: readonly WorldLink[], areaOf: (card: string) =>
   });
 }
 
+const BRANCH_BANDS: ReadonlySet<BandName> = new Set(["flow", "detail"]);
+
+function branchOf(text: string | undefined, pts: readonly Pt[], table: GeomTable, deps: InnerDeps): PaintLabel | null {
+  return text && BRANCH_BANDS.has(table.band) ? branchLabel(pts, text, table.u, deps.measure) : null;
+}
+
 export async function innerEdges(
   scene: BoardScene,
   deps: InnerDeps,
@@ -116,7 +140,8 @@ export async function innerEdges(
     const links = flow.links.map((link) => ({ ...link, id: `e${String(next++).padStart(3, "0")}` }));
     const origin = { x: rect.x, y: rect.y };
     const ends = assignEnds(geom, card.address, origin, links);
-    return [{ card: card.address, ends, input: routerInput(geom, origin, ends, table.u) }];
+    const branch = new Map(flow.slots.flatMap((slot) => slot.rows.map((row) => [row.address, row.text] as const)));
+    return [{ card: card.address, ends, branch, input: routerInput(geom, origin, ends, table.u) }];
   });
   const routed = await Promise.all(
     jobs.map(async (job) => {
@@ -146,7 +171,7 @@ export async function innerEdges(
         to: end.to,
         join: null,
         pieces: [{ kind: "inner", pts: hit.pts, hops: hit.hops }],
-        label: null,
+        label: branchOf(job.branch.get(end.fromAddress), hit.pts, table, deps),
       });
     }
   }

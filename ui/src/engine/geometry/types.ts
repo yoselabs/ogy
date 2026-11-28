@@ -50,6 +50,8 @@ export interface NodeGeom {
   readonly rect: Rect;
   /** The colour family of the card (a class `tone-<tone>`); an area frame has none. */
   readonly tone?: string;
+  /** A decision with no link at all: drawn dashed with a "not yet connected" word. */
+  readonly unlinked?: boolean;
 }
 
 export interface GeomTable {

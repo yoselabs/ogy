@@ -1,7 +1,7 @@
 import { BANDS, type Band, type BandName } from "../../bands/bands";
 import type { Measurer } from "../../model/types";
 import type { CardScene } from "../../projections/cards";
-import { addText, type Counters, type Env, emptyPiece, even, PAD, type Piece, titlePxOf } from "../blocks";
+import { AREAS_PAD, addText, type Counters, type Env, emptyPiece, even, PAD, type Piece, titlePxOf } from "../blocks";
 import type { CardGeom, PartGeom } from "../types";
 import type { CardBuild } from "./types";
 
@@ -22,7 +22,10 @@ interface Laid {
   readonly need: number;
 }
 
-const kindWord = (scene: CardScene): string => (scene.hint === "default" ? `${scene.kind} · no view hint` : scene.kind);
+const kindWord = (scene: CardScene): string => {
+  const word = scene.hint === "default" ? `${scene.kind} · no view hint` : scene.kind;
+  return scene.unlinked ? `${word} · not yet connected` : word;
+};
 
 function layoutBand(scene: CardScene, band: Band, width: number, measure: Measurer, counters: Counters): Laid {
   const env: Env = { u: band.u, titlePx: titlePxOf(band.name), measure, counters };
@@ -34,8 +37,11 @@ function layoutBand(scene: CardScene, band: Band, width: number, measure: Measur
   const piece = emptyPiece();
   piece.h = pad;
   if (band.name === "areas") {
-    // a mark: a strip of the kind's colour, no icon and no text (an icon would set the card's height at 17 px of the board)
-    const strip = even(6 * u);
+    // a mark that still says its name: the kind's colour and the title in large type, no icon (an icon would set the height)
+    const edge = even(AREAS_PAD * u);
+    piece.h = edge;
+    addText(env, piece, "head", "title", scene.title, edge, width - 2 * edge, 0);
+    const strip = even(Math.max(piece.h, 6 * u) + edge);
     return { piece, head: strip, need: strip };
   }
   const textW = width - textX - pad - (dot ? dot + 4 * u : 0);
@@ -98,7 +104,13 @@ function chooseWidth(scene: CardScene, measure: Measurer, counters: Counters): n
   const floor = (() => {
     const u = BANDS[1]?.u ?? 5;
     const longest = Math.max(0, ...scene.title.split(/\s+/).map((word) => measure(word, titlePxOf("names") * u, true)));
-    return even(2 * PAD * u + titlePxOf("names") * u * 1.25 + 8 * u + (scene.status ? 10 * u : 0) + longest);
+    const areasU = BANDS[0]?.u ?? 20;
+    const longestAreas = Math.max(
+      0,
+      ...scene.title.split(/\s+/).map((word) => measure(word, titlePxOf("areas") * areasU, true)),
+    );
+    const named = even(2 * PAD * u + titlePxOf("names") * u * 1.25 + 8 * u + (scene.status ? 10 * u : 0) + longest);
+    return Math.max(named, even(2 * AREAS_PAD * areasU + longestAreas));
   })();
   const bodyFloor = (() => {
     const mapU = BANDS[2]?.u ?? 2.2;

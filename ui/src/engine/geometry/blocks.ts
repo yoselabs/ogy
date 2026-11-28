@@ -9,7 +9,12 @@ export const even = (n: number): number => Math.round(n / 2) * 2;
 
 export const PAD = 8;
 const TITLE_PX = 14;
-export const titlePxOf = (band: string): number => (band === "names" ? 11 : TITLE_PX);
+/** A title at the Areas band is 68 world units (3.4 layout pixels at the band's 20 per pixel): about 9 screen pixels at a 13 % fit. */
+const AREAS_TITLE_PX = 3.4;
+/** The margin of a card at the Areas band: a mark, not a padded card. */
+export const AREAS_PAD = 2;
+export const titlePxOf = (band: string): number =>
+  band === "names" ? 11 : band === "areas" ? AREAS_TITLE_PX : TITLE_PX;
 const BODY_PX = 11;
 
 export interface Counters {

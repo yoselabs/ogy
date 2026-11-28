@@ -14,7 +14,7 @@ const ICONS: Readonly<Record<string, string>> = {
   list: "M5 6h14M5 12h14M5 18h14",
   number: "M9 4L7 20M17 4l-2 16M4 9h16M3 15h16",
   frame: "M3 5h18v14H3z",
-  question: "M9 9a3 3 0 1 1 4 3c-1 .7-1 1.5-1 2M12 18v1",
+  question: "M8 9a4 4 0 1 1 6 3.4c-1.3.9-2 1.5-2 3.1M12 19.2v.4",
 };
 
 export function iconPath(name: string): string {

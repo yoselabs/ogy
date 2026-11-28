@@ -41,7 +41,7 @@ function card(node: NodeGeom, geom: CardGeom, band: string, u: number): Template
   return svg`
     <g class="card frame tone-behaviour" data-node=${node.id} data-kind=${node.kind} transform=${`translate(${node.rect.x},${node.rect.y})`}>
       <g class="content live" data-band=${band}>
-        <rect class="outline" data-node=${node.id} data-part="card" x="0" y="0" width=${geom.w} height=${geom.h} rx=${6 * u}
+        <rect class="card-edge" data-node=${node.id} data-part="card" x="0" y="0" width=${geom.w} height=${geom.h} rx=${6 * u}
           vector-effect="non-scaling-stroke" />
         ${Object.entries(geom.parts)
           .sort(([, a], [, b]) => LAYER[a.kind] - LAYER[b.kind])
