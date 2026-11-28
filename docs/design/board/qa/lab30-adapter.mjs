@@ -13,7 +13,7 @@ import path from 'node:path';
 import { realDocuments, syntheticDocuments, toolDocuments } from './kb-docs.mjs';
 
 const root = path.resolve(import.meta.dirname, '../../../..');
-const app = path.join(root, 'src/ogy/web/static/app');
+const app = process.env.APP_DIR || path.join(root, 'src/ogy/web/static/app'); // APP_DIR: serve another build (a baseline) instead of the committed one
 const lab = path.join(root, 'docs/design/board/labs/lab30');
 const argv = process.argv.slice(2);
 const split = argv.indexOf('--');

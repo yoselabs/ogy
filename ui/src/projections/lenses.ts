@@ -84,19 +84,18 @@ export function lensFacts(
     .filter((node) => node.kind === "decision" && !node.part && statusOf(node.id) === "waiting")
     .map((node) => node.id);
   const waitCards = new Set(decisions.map(topOf));
-  // What a waiting decision holds up is what `ogy impact` reaches from the entries its options set: every link followed both ways
-  // (reads, sets, serves, calls, then, ...) and from an entry to its parts and its owner, transitively. A step in that reach waits.
-  const reachOf = (start: readonly string[]): Set<string> => {
+  // What a waiting decision holds up is what `ogy impact` reaches from the entries its options set: two separate closures, what
+  // the entry links to (forward, an owner counts as a link of its part) and what links to it (backward, a part links to its
+  // owner), never the two mixed. A step in either closure waits.
+  const children = new Map<string, string[]>();
+  for (const node of graph.nodes.values()) {
+    if (node.parent !== null) children.set(node.parent, [...(children.get(node.parent) ?? []), node.id]);
+  }
+  const closure = (start: readonly string[], next: (id: string) => readonly string[]): Set<string> => {
     const found = new Set<string>(start);
     const queue = [...start];
     for (let at = queue.pop(); at !== undefined; at = queue.pop()) {
-      const node = graph.node(at);
-      const next = [
-        ...graph.out(at).flatMap((e) => (e.to ? [e.to] : [])),
-        ...graph.in(at).map((e) => e.from),
-        ...(node?.parent ? [node.parent] : []),
-      ];
-      for (const id of next) {
+      for (const id of next(at)) {
         if (found.has(id)) continue;
         found.add(id);
         queue.push(id);
@@ -104,6 +103,13 @@ export function lensFacts(
     }
     return found;
   };
+  const forward = (id: string): string[] => [
+    ...graph.out(id).flatMap((e) => (e.to ? [e.to] : [])),
+    ...(graph.node(id)?.parent ? [graph.node(id)?.parent as string] : []),
+  ];
+  const backward = (id: string): string[] => [...graph.in(id).map((e) => e.from), ...(children.get(id) ?? [])];
+  const reachOf = (start: readonly string[]): Set<string> =>
+    new Set([...closure(start, forward), ...closure(start, backward)]);
   const steps: WaitingFact["steps"][number][] = [];
   const seen = new Set<string>();
   const stepOf = (id: string): string | null => {

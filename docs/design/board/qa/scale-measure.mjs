@@ -35,7 +35,8 @@ for (const area of areas) {
   const bootMs = await page.ev(`Number(document.querySelector('#stage').getAttribute('data-boot-ms'))`);
   const routeMs = await page.ev(`Number(document.querySelector('#stage').getAttribute('data-route-ms'))`);
   const failed = await page.ev(`window.__board.counters ? JSON.stringify(window.__board.counters) : ''`);
-  const row = { data, area, bootMs, routeMs, warmMs: readyAt, counters: failed, paints: fp, cards, errors: page.errors.slice(0, 3) };
+  const stats = await page.ev(`(() => { const s = window.__board.stats ? window.__board.stats() : null; return s ? JSON.stringify({ routes: s.routes, edges: s.edges, fallbacks: s.fallbacks, failed: s.failed.length }) : ''; })()`);
+  const row = { data, area, bootMs, routeMs, warmMs: readyAt, counters: failed, stats, paints: fp, cards, errors: page.errors.slice(0, 3) };
   const frames = await page.ev(`(async () => {
     const out = {};
     const root = document.querySelector('svg') || document.body;

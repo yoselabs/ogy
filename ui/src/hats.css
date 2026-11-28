@@ -13,10 +13,11 @@
 #hatbar .ib:disabled { opacity: 0.4; cursor: default; }
 .lens-why { font: 12px var(--font); color: var(--warn); background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 5px 9px; }
 /* The area line: its name and the areas it is unlike, under the toolbar. */
-#arealine { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 12px var(--font); }
+#arealine { pointer-events: none; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 12px var(--font); }
 .area-home, .area-pill { color: var(--mute); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; text-decoration: none; }
 .area-home:hover, .area-pill:hover { background: var(--chip); color: var(--fg); }
-.area-name { font-weight: 700; color: var(--fg); margin: 0 4px; }
+.area-name { font-weight: 700; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+#arealine > * { pointer-events: auto; }
 .card.ghost { opacity: 0.55; }
 .card.ghost .outline { stroke-dasharray: 10 7; }
 .ql-note { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); z-index: 5; background: var(--warn-bg); color: var(--fg); border: 1px solid var(--warn-line); border-radius: 9px; padding: 6px 12px; font: 12px var(--font); max-width: min(560px, 70vw); }

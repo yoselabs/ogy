@@ -205,7 +205,8 @@ describe("the overview standing", () => {
 });
 
 describe("the waiting lens", () => {
-  /** A small graph by hand: decision -> option -> (sets) rule <- (reads) step one; step one -> (then) step two in another card. */
+  /** A small graph by hand: decision -> option -> (sets) rule <- (reads) step one; step one -> (then) step two in another card;
+   *  step three (a third card) reads step two, which no closure from the rule reaches. */
   const node = (id: string, kind: string, parent: string | null) => ({ id, kind, parent, part: false, area: "a" });
   const nodes = new Map(
     [
@@ -234,9 +235,10 @@ describe("the waiting lens", () => {
 
   it("finds a step through every link that reaches it from what a waiting decision sets, not only a direct reader", () => {
     const facts = lensFacts(fake, [], partsOf, (a) => (a === "d" ? "waiting" : null));
-    expect(facts.waiting.steps.map((s) => s.address).sort()).toEqual(["w1/step/one", "w2/step/two"]);
+    // step one reads what the option sets (backward); step two is only what step one goes on to (neither closure holds it)
+    expect(facts.waiting.steps.map((s) => s.address)).toEqual(["w1/step/one"]);
     expect(facts.waiting.steps.every((s) => s.decision === "d")).toBe(true);
-    expect([...facts.waiting.cards].sort()).toEqual(["d", "r", "w1", "w2"]);
+    expect([...facts.waiting.cards].sort()).toEqual(["d", "r", "w1"]);
   });
 
   it("names no step when nothing waits", () => {

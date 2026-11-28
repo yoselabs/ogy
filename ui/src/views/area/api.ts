@@ -107,6 +107,8 @@ export function createAreaApi(state: AreaState, ready: Promise<void>) {
     stage: "slice-board",
     ready,
     counters: state.counters,
+    /** Routing facts of the board: links routed, links that took the fallback (listed in `failed`, with the hops no room was found for). */
+    stats: () => ({ ...state.board.stats, failed: [...state.board.stats.failed] }),
     bands: BANDS,
     pinned: () => state.pinned(),
     setScale(scale: number, wx?: number, wy?: number): BandName {
