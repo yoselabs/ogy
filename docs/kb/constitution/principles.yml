@@ -78,3 +78,8 @@
 - id: made-for-minds
   says: What a reader must choose from or scan comes grouped under named classes, and every text opens with the line that lets the reader skip the rest.
   why: Human brains and neural networks both decide faster from a few named classes than from a flat list, and read on only while each line narrows what still matters.
+  agreed:
+    at: '2026-11-29T21:55:05+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: Agrees to made-for-minds as Fable worded it
+    hash: dcf3bfd6520d
