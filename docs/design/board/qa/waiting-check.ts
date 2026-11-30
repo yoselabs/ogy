@@ -1,5 +1,5 @@
 // End-to-end check of the waiting list and the answer form (ui/src/features/waiting, features/answer) in real Chromium:
-// serves a COPY of tests/fixtures/tool-library (with a second, two-option question added through `ogy put`), opens
+// serves a COPY of tests/fixtures/tool-library (with a second, two-option question added through the server's MCP `put`), opens
 // #/waiting, reads the cards, answers one decision with real mouse and key input, and reads the recorded answer back out of
 // the copy's YAML. Screenshots land in SHOTS (default docs/design/board/shots/react).
 // usage (from the repository root, after `just ui-build`): CHROMIUM=<path> node docs/design/board/qa/waiting-check.ts
@@ -7,6 +7,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { put } from './seed.ts';
 import { startBoard, stopBoard } from './serve.ts';
 
 const browser = process.env.CHROMIUM || '/nix/store/hm4rnivlsid3bqi1zdzlvfbkdvgv9v13-chromium-unwrapped-156.0.8078.47/libexec/chromium/chromium';
@@ -20,13 +21,12 @@ const run = (cmd: string, args: string[], cwd = repo) => {
   if (done.status !== 0) throw Error(`${cmd} ${args.join(' ')}: ${done.stdout}${done.stderr}`);
   return done.stdout;
 };
-const root = process.cwd();
-const ogy = (...args: string[]) => run('uv', ['--project', root, 'run', '--frozen', 'python', '-I', '-m', 'ogy', '--repo', repo, ...args]);
 fs.writeFileSync(path.join(repo, 'ogy.yml'), 'land: main\n');
 run('git', ['init', '-q', '-b', 'main']);
 run('git', ['add', '-A']);
 run('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'fixture']);
-ogy('put', JSON.stringify([{
+const { server, url } = await startBoard(repo);
+await put(url, [{
   address: 'product/lending/decision/loan-limit',
   question: 'How many tools may one member hold at once?',
   context: 'Members with a workshop ask for more than three tools at a time; the borrow page refuses the fourth today.',
@@ -35,7 +35,7 @@ ogy('put', JSON.stringify([{
     five: { label: 'Five tools', sets: { 'product/lending/quantity/max-loans': { is: 5 } } },
   },
   proposal: { chose: 'three', why: 'The stock can bear three today.' },
-}]));
+}]);
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const port = 9400 + Math.floor(Math.random() * 400);
@@ -70,7 +70,6 @@ const click = async (selector: string) => {
 };
 const key = async (name: string, code: string, vk: number) => { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: name, code, windowsVirtualKeyCode: vk }); };
 
-const { server, url } = await startBoard(repo);
 let failed = false;
 const check = (name: string, ok: boolean, detail?: unknown) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`); failed ||= !ok; };
 const decision = 'product/lending/decision/loan-limit';

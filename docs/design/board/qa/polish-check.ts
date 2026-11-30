@@ -1,12 +1,12 @@
 // Layout check of the owner pages (#/review, #/waiting, #/decision/<address>) and the area badge, in real Chromium on a COPY of
-// tests/fixtures/tool-library (two more questions added through `ogy put`): light and dark (prefers-color-scheme), desktop 1440x800 and
+// tests/fixtures/tool-library (two more questions added through the server's MCP `put`): light and dark (prefers-color-scheme), desktop 1440x800 and
 // phone 390x844. Per page: no horizontal scroll, every control at least 40px high on the phone, the question, options and Record button
 // inside the 1440x800 viewport on the review card (details collapsed), text contrast of at least 4.5:1. Screenshots land in SHOTS/polish.
 // usage (repository root, after `just ui-build`): CHROMIUM=<path> node docs/design/board/qa/polish-check.ts
-// usage (repository root, after `just ui-build`): CHROMIUM=<path> node docs/design/board/qa/review-check.ts
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { put } from './seed.ts';
 import { startBoard, stopBoard } from './serve.ts';
 
 const browser = process.env.CHROMIUM || '/nix/store/hm4rnivlsid3bqi1zdzlvfbkdvgv9v13-chromium-unwrapped-156.0.8078.47/libexec/chromium/chromium';
@@ -20,13 +20,12 @@ const run = (cmd: string, args: string[], cwd = repo) => {
   if (done.status !== 0) throw Error(`${cmd} ${args.join(' ')}: ${done.stdout}${done.stderr}`);
   return done.stdout;
 };
-const root = process.cwd();
-const ogy = (...args: string[]) => run('uv', ['--project', root, 'run', '--frozen', 'python', '-I', '-m', 'ogy', '--repo', repo, ...args]);
 fs.writeFileSync(path.join(repo, 'ogy.yml'), 'land: main\n');
 run('git', ['init', '-q', '-b', 'main']);
 run('git', ['add', '-A']);
 run('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'fixture']);
-ogy('put', JSON.stringify([
+const { server, url } = await startBoard(repo);
+await put(url, [
   {
     address: 'product/lending/decision/loan-limit',
     question: 'How many tools may one member hold at once?',
@@ -48,7 +47,7 @@ ogy('put', JSON.stringify([
     },
     proposal: { chose: 'nothing', why: 'Daily reminders keep tools moving; nobody has complained.' },
   },
-]));
+]);
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const port = 9400 + Math.floor(Math.random() * 400);
@@ -97,7 +96,6 @@ const text = (selector: string) => evaluate(`document.querySelector(${JSON.strin
 const progress = () => text('[data-part=progress]');
 const yamlOf = (name: string) => fs.readFileSync(path.join(repo, `docs/kb/product/lending/decision/${name}.yml`), 'utf8');
 
-const { server, url } = await startBoard(repo);
 let failed = false;
 const check = (name: string, ok: boolean, detail?: unknown) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`); failed ||= !ok; };
 fs.mkdirSync(`${shots}/polish`, { recursive: true });

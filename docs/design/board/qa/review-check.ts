@@ -1,5 +1,5 @@
 // End-to-end check of the review deck (ui/src/features/review, `#/review`) in real Chromium: serves a COPY of
-// tests/fixtures/tool-library (with two more questions added through `ogy put`), opens #/review and drives it with real key presses
+// tests/fixtures/tool-library (with two more questions added through the server's MCP `put`), opens #/review and drives it with real key presses
 // and mouse clicks: the proposal is hidden until its button, a digit key picks an option (and records nothing), arrows move,
 // Enter records through the answer endpoint, U reopens the last answer and a second answer replaces it, the local timing log fills,
 // and no key answers everything. The recorded answers are read back out of the copy's YAML. Screenshots land in SHOTS.
@@ -7,6 +7,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { put } from './seed.ts';
 import { startBoard, stopBoard } from './serve.ts';
 
 const browser = process.env.CHROMIUM || '/nix/store/hm4rnivlsid3bqi1zdzlvfbkdvgv9v13-chromium-unwrapped-156.0.8078.47/libexec/chromium/chromium';
@@ -20,13 +21,12 @@ const run = (cmd: string, args: string[], cwd = repo) => {
   if (done.status !== 0) throw Error(`${cmd} ${args.join(' ')}: ${done.stdout}${done.stderr}`);
   return done.stdout;
 };
-const root = process.cwd();
-const ogy = (...args: string[]) => run('uv', ['--project', root, 'run', '--frozen', 'python', '-I', '-m', 'ogy', '--repo', repo, ...args]);
 fs.writeFileSync(path.join(repo, 'ogy.yml'), 'land: main\n');
 run('git', ['init', '-q', '-b', 'main']);
 run('git', ['add', '-A']);
 run('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'fixture']);
-ogy('put', JSON.stringify([
+const { server, url } = await startBoard(repo);
+await put(url, [
   {
     address: 'product/lending/decision/loan-limit',
     question: 'How many tools may one member hold at once?',
@@ -48,7 +48,7 @@ ogy('put', JSON.stringify([
     },
     proposal: { chose: 'nothing', why: 'Daily reminders keep tools moving; nobody has complained.' },
   },
-]));
+]);
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const port = 9400 + Math.floor(Math.random() * 400);
@@ -97,7 +97,6 @@ const text = (selector: string) => evaluate(`document.querySelector(${JSON.strin
 const progress = () => text('[data-part=progress]');
 const yamlOf = (name: string) => fs.readFileSync(path.join(repo, `docs/kb/product/lending/decision/${name}.yml`), 'utf8');
 
-const { server, url } = await startBoard(repo);
 let failed = false;
 const check = (name: string, ok: boolean, detail?: unknown) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`); failed ||= !ok; };
 try {
