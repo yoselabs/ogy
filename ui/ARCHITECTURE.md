@@ -9,7 +9,7 @@ src/
   engine/      the drawing engine: geometry, router, paint, camera, bands, text, graph, registry, projections, views.
                No React, no router, no state or query library; knows no slice, no api, no ui.
   ui/          the design system: theme tokens (theme.css), fonts, shadcn-style components. Imports nothing of ours.
-  features/    one folder per slice: overview, area-board, quick-look, search, links, entry, walk, waiting, answer. Imports contracts, api, engine, ui and
+  features/    one folder per slice: overview, area-board, quick-look, search, links, entry, walk, waiting, answer, review. Imports contracts, api, engine, ui and
                app/providers; never another slice.
   app/         the shell (App, Header, routes) and providers/ (query client, model, board bridge, theme).
   main.tsx     the entry.
@@ -23,7 +23,7 @@ src/
 - Server data is TanStack Query (one `snapshot` query: the inspection, then the standing facts of the same version). `/api/events`
   `version` frames invalidate it when the version differs from the one held. Client state is zustand (the board view, the theme).
 - Routing is wouter with the hash location: `#/`, `#/board/<area>`, `#/board/<area>/<address>`, `#/board/*`, `#/flow/<address>`,
-  `#/waiting`, `#/decision/<address>`, `#/entry/<address>` (the page of one entry), `#/walk/<workflow>` (a walk through a workflow).
+  `#/waiting`, `#/review`, `#/decision/<address>`, `#/entry/<address>` (the page of one entry), `#/walk/<workflow>` (a walk through a workflow).
   Every address is a real `<a href>`.
 - Colours live in `ui/theme.css` only (`light-dark()` tokens, `data-theme` overrides the system); the board's SVG reads them as CSS variables.
   No inline style or script (the page keeps to `default-src 'self'`).
@@ -46,6 +46,17 @@ is selected until picked, the paraphrase (`said`) is pre-filled with the option'
 back. The two slices meet in `app/DecisionRoute.tsx`. `contracts/answer.ts` is the request and reply of `POST /api/answer` (the server
 adds `where: ui:board/<token>`); `api/client.ts` posts it and `useAnswer` invalidates the snapshot. A refusal (409 stale, 400) is shown and
 nothing is written.
+
+## Review deck
+
+`features/review/` is Design A of `docs/research/2026-11-28-decision-ux.md`: `#/review` shows the waiting decisions one at a time
+(next, back, later, a progress count, keys 1-9 / arrows / U / P / ?, undo of the last answer of the sitting). The proposal stays
+behind a button; every option has the same fields; there is no key that answers for the owner or answers all. It answers through the
+same `POST /api/answer` as the form. The server has no un-answer, so undo reopens the decision and a new answer is recorded after
+the old one (the record keeps both). The slice imports no sibling: `app/ReviewRoute.tsx` hands it the owner cards, the area badge
+and the option sketch of `features/waiting`. Every default the research left open is one constant in `features/review/config.ts`.
+A local timing log (`timing.ts`: memory and localStorage, nothing reads it) keeps answer time and changed-from-proposal.
+Real-browser check: `docs/design/board/qa/review-check.ts`.
 
 ## Add a slice
 

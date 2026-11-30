@@ -48,13 +48,10 @@ function Reach({ option }: { option: OwnerOption }) {
   );
 }
 
-function Option({ option }: { option: OwnerOption }) {
+/** What an option leads to: the change sketch, what it makes true in words, the reach. The caller gives the heading. */
+export function OwnerOptionDetail({ option }: { option: OwnerOption }) {
   return (
-    <li className="rounded-md border border-border px-3 py-2" data-option={option.key} data-proposed={option.proposed}>
-      <p className="text-sm font-medium">
-        <Em>{option.label}</Em>
-        {option.proposed ? <span className="ml-2 text-xs font-normal text-ok">(proposed)</span> : null}
-      </p>
+    <>
       <ChangeSketch option={option} />
       {option.makesTrue.length > 0 ? (
         <>
@@ -69,6 +66,18 @@ function Option({ option }: { option: OwnerOption }) {
         <p className="mt-1 text-xs text-muted-foreground">then nothing else changes; the answer is only recorded</p>
       )}
       <Reach option={option} />
+    </>
+  );
+}
+
+function Option({ option }: { option: OwnerOption }) {
+  return (
+    <li className="rounded-md border border-border px-3 py-2" data-option={option.key} data-proposed={option.proposed}>
+      <p className="text-sm font-medium">
+        <Em>{option.label}</Em>
+        {option.proposed ? <span className="ml-2 text-xs font-normal text-ok">(proposed)</span> : null}
+      </p>
+      <OwnerOptionDetail option={option} />
     </li>
   );
 }

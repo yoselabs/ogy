@@ -6,6 +6,7 @@ const noticeVariants = cva("rounded-lg border px-3 py-2 text-sm", {
   variants: {
     tone: {
       info: "border-border bg-card text-muted-foreground",
+      ok: "border-ok-line bg-ok-soft text-foreground",
       warn: "border-warn-line bg-warn-soft text-warn",
       error: "border-fail bg-fail-soft text-fail",
     },

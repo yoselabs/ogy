@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useModel } from "../../app/providers/model";
 import type { Snapshot } from "../../contracts/snapshot";
 import type { Graph } from "../../engine/graph/toGraph";
+import { reviewHref } from "../../engine/model/links";
 import { Notice } from "../../ui/notice";
 import { OwnerCardView } from "./OwnerCardView";
 import { waitingCards } from "./ownerCard";
@@ -22,7 +23,12 @@ export function WaitingView({ snapshot, graph, error }: { snapshot: Snapshot; gr
         <h1 className="text-2xl font-semibold tracking-tight">Waiting for you</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {cards.length} {cards.length === 1 ? "decision waits" : "decisions wait"} for your answer. Open one to answer
-          it.
+          it.{" "}
+          {cards.length > 0 ? (
+            <a href={reviewHref()} data-part="review-link" className="text-primary underline-offset-2 hover:underline">
+              Review them one at a time
+            </a>
+          ) : null}
         </p>
       </div>
       {error ? (
