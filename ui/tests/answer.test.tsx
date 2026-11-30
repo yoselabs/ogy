@@ -94,7 +94,7 @@ describe("answer form", () => {
     const status = await screen.findByRole("status");
     expect(status.textContent).toContain("Recorded: Two days");
     expect(status.textContent).toContain("You said (paraphrased): Two days it is");
-    expect(status.querySelector("a")?.getAttribute("href")).toMatch(/^#\/board\/lending\//);
+    expect(status.querySelector("a")?.getAttribute("href")).toMatch(/^\/board\/lending\//);
     expect(screen.queryByRole("button", { name: /record my answer/i })).toBeNull();
   });
 

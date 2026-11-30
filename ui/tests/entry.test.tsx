@@ -48,10 +48,10 @@ describe("the entry page", () => {
     await ready();
     const out = section(container, "links-out");
     const realizes = within(out).getByRole("link", { name: /lend tools/i });
-    expect(realizes.getAttribute("href")).toBe("#/entry/product/lending/capability/lend-tools");
+    expect(realizes.getAttribute("href")).toBe("/entry/product/lending/capability/lend-tools");
     const hrefs = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href") ?? "");
     expect(hrefs.length).toBeGreaterThan(5);
-    expect(hrefs.every((href) => href.startsWith("#/"))).toBe(true);
+    expect(hrefs.every((href) => href.startsWith("/"))).toBe(true);
     expect(container.querySelector('[data-section="fields"] a.mention')).not.toBeNull();
   });
 
@@ -60,7 +60,7 @@ describe("the entry page", () => {
     await ready();
     const into = section(container, "links-in");
     expect(into.querySelector('[data-field="realizes"]')?.textContent).toMatch(/Borrow/);
-    expect(into.querySelector("a")?.getAttribute("href")).toMatch(/^#\/entry\/product\/lending\//);
+    expect(into.querySelector("a")?.getAttribute("href")).toMatch(/^\/entry\/product\/lending\//);
   });
 
   it("follows the reasons up: what it realizes comes first", async () => {
@@ -69,7 +69,7 @@ describe("the entry page", () => {
     const why = section(container, "why");
     const first = why.querySelector("li");
     expect([first?.getAttribute("data-field"), first?.getAttribute("data-depth")]).toEqual(["realizes", "1"]);
-    expect(why.querySelector("a")?.getAttribute("href")).toBe("#/entry/product/lending/capability/lend-tools");
+    expect(why.querySelector("a")?.getAttribute("href")).toBe("/entry/product/lending/capability/lend-tools");
   });
 
   it("says where it stands: agreed with the owner's words, and not agreed with where it came from", async () => {
@@ -97,7 +97,7 @@ describe("the entry page", () => {
     await ready();
     const settled = section(container, "settled");
     expect([...settled.querySelectorAll("li")].map((li) => li.getAttribute("data-chosen"))).toContain("true");
-    expect(settled.querySelector("a")?.getAttribute("href")).toBe("#/entry/product/lending/decision/fee-details");
+    expect(settled.querySelector("a")?.getAttribute("href")).toBe("/entry/product/lending/decision/fee-details");
   });
 
   it("shows proof, where it comes from and the file it is stored in", async () => {
@@ -113,9 +113,9 @@ describe("the entry page", () => {
     const { container } = renderAt(BORROW);
     await ready();
     expect(container.querySelector("a.board-link")?.getAttribute("href")).toBe(
-      "#/board/lending/product/lending/workflow/borrow",
+      "/board/lending/product/lending/workflow/borrow",
     );
-    expect(container.querySelector("a.walk-link")?.getAttribute("href")).toBe("#/walk/product/lending/workflow/borrow");
+    expect(container.querySelector("a.walk-link")?.getAttribute("href")).toBe("/walk/product/lending/workflow/borrow");
   });
 
   it("says not found, with the way home, for an address nothing has", async () => {
@@ -123,7 +123,7 @@ describe("the entry page", () => {
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe("not found: product/lending/workflow/nothing");
     expect(container.querySelector("main")?.getAttribute("data-state")).toBe("not-found");
-    expect(container.querySelector("a.home-link")?.getAttribute("href")).toBe("#/");
+    expect(container.querySelector("a.home-link")?.getAttribute("href")).toBe("/");
   });
 
   it("says what broke when the server sends an entry the contract refuses", async () => {

@@ -58,7 +58,7 @@ export function Toolbar() {
       <div className="ml-auto flex items-center gap-2">
         {area?.unlike.map((other) => (
           <Tip key={other} label={`${area.name} is not ${other}: see its board`}>
-            <a className="area-pill" data-unlike={other} href={`#/board/${encodeURIComponent(other)}`}>
+            <a className="area-pill" data-unlike={other} href={`/board/${encodeURIComponent(other)}`}>
               <Badge className="hover:bg-accent hover:text-foreground">not {other}</Badge>
             </a>
           </Tip>

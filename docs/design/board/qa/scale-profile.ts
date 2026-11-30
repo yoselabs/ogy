@@ -11,7 +11,7 @@ const page = await launch({ w: 1440, h: 1000 });
 await page.send('Profiler.enable');
 await page.send('Profiler.setSamplingInterval', { interval: 1000 });
 await page.send('Profiler.start');
-await page.goto(`${base}#/board/${area}`);
+await page.goto(`${base}board/${area}`);
 const t0 = Date.now();
 let state = '';
 if (process.env.BLIND) await sleep(Number(seconds) * 1000);

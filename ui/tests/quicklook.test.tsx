@@ -45,12 +45,12 @@ describe("the quick look", () => {
     const { container } = open("workflow");
     const link = container.querySelector("a.ql-details");
     expect(link?.textContent).toBe("Open details");
-    expect(link?.getAttribute("href")).toBe("#/entry/product/lending/workflow/borrow");
+    expect(link?.getAttribute("href")).toBe("/entry/product/lending/workflow/borrow");
   });
 
   it("offers the walk for a workflow and only for a workflow", () => {
     const { container } = open("workflow");
-    expect(container.querySelector("a.ql-walk")?.getAttribute("href")).toBe("#/walk/product/lending/workflow/borrow");
+    expect(container.querySelector("a.ql-walk")?.getAttribute("href")).toBe("/walk/product/lending/workflow/borrow");
     cleanup();
     expect(open("capability").container.querySelector("a.ql-walk")).toBeNull();
   });

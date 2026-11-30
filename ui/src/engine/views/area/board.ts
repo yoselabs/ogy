@@ -68,7 +68,7 @@ function areaLineOf(deps: AreaDeps, area: string): AreaLine | null {
   return { name: area, unlike: [...others].sort() };
 }
 
-const sceneOf = (): string | null => /[#&?]scene=([\w-]+)/.exec(location.hash)?.[1] ?? null;
+const sceneOf = (): string | null => /[&?]scene=([\w-]+)/.exec(location.search)?.[1] ?? null;
 
 function stageOf(host: HTMLElement): { stage: SVGSVGElement; viewport: SVGGElement } {
   const stage = document.createElementNS(SVG_NS, "svg");

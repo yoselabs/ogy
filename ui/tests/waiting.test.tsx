@@ -58,8 +58,8 @@ describe("owner card", () => {
     expect(markup).toContain("Two days");
     expect(markup).toContain("(proposed)");
     expect(markup).toContain("Two days fit a weekend.");
-    expect(markup).toContain('href="#/decision/product/lending/decision/reply-wait"');
-    expect(markup).toContain('href="#/board/lending/product/lending/quantity/reply-wait"');
+    expect(markup).toContain('href="/decision/product/lending/decision/reply-wait"');
+    expect(markup).toContain('href="/board/lending/product/lending/quantity/reply-wait"');
   });
 
   it("sketches what each option changes: a chip per entry and its before and after", () => {

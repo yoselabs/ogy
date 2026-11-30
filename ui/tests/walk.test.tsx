@@ -29,9 +29,9 @@ describe("the walk page", () => {
     const window = container.querySelector("[data-window]");
     expect(window?.getAttribute("data-at")).toBe("product/lending/workflow/borrow/step/ask");
     expect(container.querySelector(".says")?.textContent).toBe("The member asks for a tool.");
-    expect(container.querySelector("a.actor")?.getAttribute("href")).toBe("#/entry/product/lending/actor/member");
+    expect(container.querySelector("a.actor")?.getAttribute("href")).toBe("/entry/product/lending/actor/member");
     expect(container.querySelector(".served a")?.getAttribute("href")).toMatch(
-      /^#\/entry\/product\/lending\/interface\//,
+      /^\/entry\/product\/lending\/interface\//,
     );
     const buttons = [...container.querySelectorAll(".way button")].map((b) => b.textContent);
     expect(buttons).toEqual(expect.arrayContaining(["Borrow a tool", "Leave"]));
@@ -60,8 +60,8 @@ describe("the walk page", () => {
     press("Borrow a tool");
     const hrefs = [...container.querySelectorAll(".crumb a")].map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual([
-      "#/entry/product/lending/workflow/borrow/step/ask",
-      "#/entry/product/lending/workflow/borrow/step/standing",
+      "/entry/product/lending/workflow/borrow/step/ask",
+      "/entry/product/lending/workflow/borrow/step/standing",
     ]);
   });
 
@@ -125,16 +125,13 @@ describe("the walk page", () => {
     const { container } = renderAt(BORROW);
     await ready();
     const hrefs = [...container.querySelectorAll("main > header p a")].map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual([
-      "#/entry/product/lending/workflow/borrow",
-      "#/board/lending/product/lending/workflow/borrow",
-    ]);
+    expect(hrefs).toEqual(["/entry/product/lending/workflow/borrow", "/board/lending/product/lending/workflow/borrow"]);
   });
 
   it("says not found, with the way home, for an address nothing has", async () => {
     const { container } = renderAt("/walk/product/lending/workflow/nothing");
     expect((await screen.findByRole("alert")).textContent).toBe("not found: product/lending/workflow/nothing");
-    expect(container.querySelector("a.home-link")?.getAttribute("href")).toBe("#/");
+    expect(container.querySelector("a.home-link")?.getAttribute("href")).toBe("/");
   });
 
   it("says not a workflow for an entry of another kind, with the way home", async () => {

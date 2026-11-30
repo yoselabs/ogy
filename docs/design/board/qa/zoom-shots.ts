@@ -25,7 +25,7 @@ const { server, url } = await startBoard(repo);
 try {
   await send('Page.enable'); await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await send('Page.navigate', { url: `${url.replace(/\/$/, '')}/#/board/${area}` }); for (let i = 0; i < 60 && !(await ev('!!window.__board && window.__board.nodes().length > 0')); i++) await sleep(250); await sleep(500);
+  await send('Page.navigate', { url: `${url.replace(/\/$/, '')}/board/${area}` }); for (let i = 0; i < 60 && !(await ev('!!window.__board && window.__board.nodes().length > 0')); i++) await sleep(250); await sleep(500);
   const tag = area.replace(/\//g, '-');
   for (const s of scales.split(',')) {
     if (s === 'fit') await ev('window.__board.setCamera(window.__board.fit())');

@@ -6,7 +6,7 @@ import { defineConfig } from "vite";
 // The page keeps to default-src 'self': no inline script or style, no data: URLs, no import map, nothing from a CDN.
 // The theme (src/ui/theme.css, Tailwind v4) is the one owner of every colour; vite bundles it into the one stylesheet.
 export default defineConfig({
-  base: "./",
+  base: "/",
   plugins: [react(), tailwindcss()],
   // Third-party code is split from ours into stable-named assets/vendor-*.js files, which the Python checks treat as vendored
   // (no colour or size rules for code we do not author; the d3 colour parser alone carries rgb( literals).

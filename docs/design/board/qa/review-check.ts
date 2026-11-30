@@ -1,5 +1,5 @@
-// End-to-end check of the review deck (ui/src/features/review, `#/review`) in real Chromium: serves a COPY of
-// tests/fixtures/tool-library (with two more questions added through the server's MCP `put`), opens #/review and drives it with real key presses
+// End-to-end check of the review deck (ui/src/features/review, `/review`) in real Chromium: serves a COPY of
+// tests/fixtures/tool-library (with two more questions added through the server's MCP `put`), opens /review and drives it with real key presses
 // and mouse clicks: the proposal is hidden until its button, a digit key picks an option (and records nothing), arrows move,
 // Enter records through the answer endpoint, U reopens the last answer and a second answer replaces it, the local timing log fills,
 // and no key answers everything. The recorded answers are read back out of the copy's YAML. Screenshots land in SHOTS.
@@ -101,9 +101,9 @@ let failed = false;
 const check = (name: string, ok: boolean, detail?: unknown) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`); failed ||= !ok; };
 try {
   await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
-  await send('Page.navigate', { url: new URL('/#/waiting', url).href });
-  check('the waiting page links to the review', await settle("!!document.querySelector('[data-part=review-link]')") && await evaluate("document.querySelector('[data-part=review-link]').getAttribute('href')") === '#/review', '');
-  check('click the link: the review opens', await click('[data-part=review-link]') && await settle("location.hash === '#/review' && !!document.querySelector('[data-part=review-card]')"), await evaluate('location.hash'));
+  await send('Page.navigate', { url: new URL('/waiting', url).href });
+  check('the waiting page links to the review', await settle("!!document.querySelector('[data-part=review-link]')") && await evaluate("document.querySelector('[data-part=review-link]').getAttribute('href')") === '/review', '');
+  check('click the link: the review opens', await click('[data-part=review-link]') && await settle("location.pathname === '/review' && !!document.querySelector('[data-part=review-card]')"), await evaluate('location.pathname'));
   const total = Number(await evaluate("document.querySelector('main').dataset.total"));
   check('the deck holds the three waiting decisions and shows one of them', total === 3 && (await progress())?.startsWith('1 of 3'), await progress());
   const first = await evaluate("document.querySelector('[data-part=review-card]').dataset.decision");

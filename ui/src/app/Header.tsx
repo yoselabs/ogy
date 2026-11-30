@@ -22,11 +22,11 @@ const decoded = (value: string): string => {
 };
 
 function crumbs(area: string | null, address: string | null): { label: string; href: string | null }[] {
-  const trail: { label: string; href: string | null }[] = [{ label: "Areas", href: "#/" }];
+  const trail: { label: string; href: string | null }[] = [{ label: "Areas", href: "/" }];
   if (area)
     trail.push({
       label: area === "*" ? "every area" : area,
-      href: address ? `#/board/${encodeURIComponent(area)}` : null,
+      href: address ? `/board/${encodeURIComponent(area)}` : null,
     });
   if (address) trail.push({ label: last(address), href: null });
   return trail;
@@ -48,7 +48,7 @@ export function Header() {
   return (
     <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border bg-card px-4 max-sm:gap-2 max-sm:px-3">
       <a
-        href="#/"
+        href="/"
         className="flex items-center gap-2 whitespace-nowrap font-semibold max-sm:min-h-[40px] tracking-tight"
       >
         <span className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">

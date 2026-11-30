@@ -5,11 +5,11 @@ Built here: decision software/cli/decision/view-topology."""
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, override
 
 from content_digest import digest
 from starlette.responses import FileResponse, JSONResponse, Response
-from starlette.routing import Mount, Route
+from starlette.routing import Match, Mount, Route
 from starlette.staticfiles import StaticFiles
 lazy from starlette.requests import Request
 
@@ -18,7 +18,20 @@ from ogy.web import answers
 from ogy.web.cache import InspectionCache
 
 if TYPE_CHECKING:
+    from starlette.types import Scope
+
     from ogy.target import Target
+
+
+class _Page(Route):
+    """The single-page fallback: any other GET path (`/review`, `/board/<area>`) is the page and the router reads the path.
+    `/api`, `/assets` and `/mcp` are never the page, so their own unknown paths stay a 404 and the MCP mount keeps its paths."""
+
+    @override
+    def matches(self, scope: Scope) -> tuple[Match, Scope]:
+        if scope["path"].split("/", 2)[1] in {"api", "assets", "mcp"}:
+            return Match.NONE, {}
+        return super().matches(scope)
 
 
 def routes(target: Target, cache: InspectionCache | None = None, *extra: Route) -> list[Route | Mount]:
@@ -77,6 +90,7 @@ def routes(target: Target, cache: InspectionCache | None = None, *extra: Route) 
         Route("/", index),
         Route("/icon.svg", asset),
         Mount("/assets", app=StaticFiles(directory=static / "assets")),
+        _Page("/{path:path}", index),
     ]
 
 

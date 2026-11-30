@@ -12,7 +12,7 @@ import { Notice } from "../../ui/notice";
 import { type EntryFacts, factsOf, type Mention } from "./facts";
 import { Value } from "./Value";
 
-// The entry page (#/entry/<address>): everything the document and the standing facts say about one entry, in sections a
+// The entry page (/entry/<address>): everything the document and the standing facts say about one entry, in sections a
 // reader asks for in turn: what it says, where it stands, why it exists, its fields, what it links to and what links to it,
 // what settles it, how it is proven and where it is stored. Every address is a real link to that entry's page.
 

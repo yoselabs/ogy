@@ -5,7 +5,7 @@ import { ownerCard } from "../features/waiting/ownerCard";
 import { Notice } from "../ui/notice";
 import { useModel } from "./providers/model";
 
-// `#/decision/<address>`: one decision as its card, with the answer form while it waits. The two slices (the card, the form)
+// `/decision/<address>`: one decision as its card, with the answer form while it waits. The two slices (the card, the form)
 // are composed here and only here.
 
 export function DecisionRoute({ address }: { address: string }) {

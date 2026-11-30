@@ -215,6 +215,6 @@ describe("card", () => {
 
   it("lists the keys in the help and links the review", () => {
     expect(renderToStaticMarkup(<Help onClose={() => undefined} />)).toContain("undo");
-    expect(reviewHref()).toBe("#/review");
+    expect(reviewHref()).toBe("/review");
   });
 });

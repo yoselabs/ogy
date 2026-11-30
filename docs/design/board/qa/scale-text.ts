@@ -1,4 +1,4 @@
-// What the page says after opening a route (for a board that does not draw): QA_TMP=/var/tmp CHROME=<chromium> node scale-text.ts <data> <route-after-hash> [seconds]
+// What the page says after opening a route (for a board that does not draw): QA_TMP=/var/tmp CHROME=<chromium> node scale-text.ts <data> <route, e.g. board/lending> [seconds]
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { launch, sleep } from '../labs/lab30/qa/lib/cdp.mjs';

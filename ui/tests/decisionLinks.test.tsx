@@ -98,7 +98,7 @@ describe("the area badge", () => {
 
   it("links to the area board", () => {
     const markup = renderToStaticMarkup(<AreaBadge layer="software" area="lending" />);
-    expect(markup).toContain('href="#/board/lending"');
+    expect(markup).toContain('href="/board/lending"');
     expect(markup).toContain("software / lending");
     expect(markup).toContain(areaToneClass("lending"));
   });

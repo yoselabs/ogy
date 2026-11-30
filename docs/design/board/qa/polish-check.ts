@@ -1,4 +1,4 @@
-// Layout check of the owner pages (#/review, #/waiting, #/decision/<address>) and the area badge, in real Chromium on a COPY of
+// Layout check of the owner pages (/review, /waiting, /decision/<address>) and the area badge, in real Chromium on a COPY of
 // tests/fixtures/tool-library (two more questions added through the server's MCP `put`): light and dark (prefers-color-scheme), desktop 1440x800 and
 // phone 390x844. Per page: no horizontal scroll, every control at least 40px high on the phone, the question, options and Record button
 // inside the 1440x800 viewport on the review card (details collapsed), text contrast of at least 4.5:1. Screenshots land in SHOTS/polish.
@@ -128,10 +128,10 @@ const emulate = async (width: number, height: number, mobile: boolean, scheme: '
 };
 try {
   await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
-  await send('Page.navigate', { url: new URL('/#/waiting', url).href });
+  await send('Page.navigate', { url: new URL('/waiting', url).href });
   await settle("!!document.querySelector('[data-decision]')");
   const address = await evaluate("document.querySelector('[data-decision]').dataset.decision");
-  const pages = [['review', '#/review', '[data-part=review-card]'], ['waiting', '#/waiting', '[data-decision]'], ['decision', `#/decision/${address}`, '[data-decision]']] as const;
+  const pages = [['review', 'review', '[data-part=review-card]'], ['waiting', 'waiting', '[data-decision]'], ['decision', `decision/${address}`, '[data-decision]']] as const;
   for (const [device, width, height, mobile] of [['desktop', 1440, 800, false], ['phone', 390, 844, true]] as const) {
     for (const scheme of ['light', 'dark'] as const) {
       await emulate(width, height, mobile, scheme);

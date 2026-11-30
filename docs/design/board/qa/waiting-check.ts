@@ -1,6 +1,6 @@
 // End-to-end check of the waiting list and the answer form (ui/src/features/waiting, features/answer) in real Chromium:
 // serves a COPY of tests/fixtures/tool-library (with a second, two-option question added through the server's MCP `put`), opens
-// #/waiting, reads the cards, answers one decision with real mouse and key input, and reads the recorded answer back out of
+// /waiting, reads the cards, answers one decision with real mouse and key input, and reads the recorded answer back out of
 // the copy's YAML. Screenshots land in SHOTS (default docs/design/board/shots/react).
 // usage (from the repository root, after `just ui-build`): CHROMIUM=<path> node docs/design/board/qa/waiting-check.ts
 import { spawn, spawnSync } from 'node:child_process';
@@ -75,21 +75,21 @@ const check = (name: string, ok: boolean, detail?: unknown) => { console.log(`${
 const decision = 'product/lending/decision/loan-limit';
 try {
   await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
-  await send('Page.navigate', { url: new URL('/#/waiting', url).href });
+  await send('Page.navigate', { url: new URL('/waiting', url).href });
   check('the waiting page is ready', await settle("document.querySelector('main')?.dataset.state === 'ready' && document.querySelector('main')?.dataset.waiting"), '');
   const waiting = Number(await evaluate("document.querySelector('main').dataset.waiting"));
   const served = await evaluate(`fetch('/api/standing').then(r => r.json()).then(s => s.totals.waiting)`);
   check('the list holds every waiting decision of /api/standing', waiting === served && waiting === 2, `${waiting} vs ${served}`);
-  check('the header links to the list with the same count', await evaluate("document.querySelector('[data-part=waiting-link]')?.getAttribute('href')") === '#/waiting' && await evaluate("document.querySelector('[data-part=waiting-link]')?.textContent") === `Waiting (${waiting})`, await evaluate("document.querySelector('[data-part=waiting-link]')?.textContent"));
+  check('the header links to the list with the same count', await evaluate("document.querySelector('[data-part=waiting-link]')?.getAttribute('href')") === '/waiting' && await evaluate("document.querySelector('[data-part=waiting-link]')?.textContent") === `Waiting (${waiting})`, await evaluate("document.querySelector('[data-part=waiting-link]')?.textContent"));
   const card = await evaluate(`(() => { const c = document.querySelector('[data-decision="${decision}"]'); return { options: [...c.querySelectorAll('[data-option]')].map(o => o.dataset.option), why: c.querySelector('[data-part=why]')?.textContent, proposal: c.querySelector('[data-part=proposal]')?.textContent, made: [...c.querySelectorAll('[data-made]')].map(m => m.textContent) }; })()`);
   check('the card shows EVERY option, why it comes up, the proposal and what each makes true', [...card.options].sort().join() === 'five,three' && card.why.includes('Why it comes up') && card.proposal.includes('stock can bear three') && card.made.some((text: string) => text.includes('is 5')), JSON.stringify(card));
   const hrefs = await evaluate(`[...document.querySelectorAll('main a')].map(a => a.getAttribute('href'))`);
-  check('every address on the page is a real hash link', hrefs.length > 0 && hrefs.every((href: string) => href.startsWith('#/')), hrefs.length + ' links');
+  check('every address on the page is a real clean link', hrefs.length > 0 && hrefs.every((href: string) => href.startsWith('/')), hrefs.length + ' links');
   await shot('waiting');
   await evaluate("document.documentElement.dataset.theme = 'dark'"); await sleep(200); await shot('waiting-dark');
   await evaluate("delete document.documentElement.dataset.theme");
 
-  check('click the decision address: its own page opens', await click(`a[href="#/decision/${decision}"]`) && await settle(`location.hash === '#/decision/${decision}' && !!document.querySelector('[data-part=answer-form]')`), await evaluate('location.hash'));
+  check('click the decision address: its own page opens', await click(`a[href="/decision/${decision}"]`) && await settle(`location.pathname === '/decision/${decision}' && !!document.querySelector('[data-part=answer-form]')`), await evaluate('location.pathname'));
   const state = await evaluate(`(() => ({ checked: [...document.querySelectorAll('[role=radio]')].filter(r => r.getAttribute('aria-checked') === 'true').length, disabled: document.querySelector('[data-part=answer-form] button[type=submit]').disabled, said: document.querySelector('#said').value }))()`);
   check('nothing is selected, the submit is disabled, the paraphrase is empty', state.checked === 0 && state.disabled && state.said === '', JSON.stringify(state));
   await shot('decision');
@@ -113,7 +113,7 @@ try {
   const yaml = fs.readFileSync(path.join(repo, 'docs/kb/product/lending/decision/loan-limit.yml'), 'utf8');
   check('the answer is in the copy\'s YAML with said and where ui:board/', yaml.includes('chose: five') && yaml.includes('Five is right, but only until spring') && /where: ui:board\/[0-9a-f]+/.test(yaml), yaml.split('\n').filter(line => /said|where|chose/.test(line)).join(' | '));
   check('the unanswered decision still waits and the answered one left the list', await evaluate(`fetch('/api/standing').then(r => r.json()).then(s => s.totals.waiting)`) === waiting - 1, '');
-  await send('Page.navigate', { url: new URL('/#/waiting', url).href });
+  await send('Page.navigate', { url: new URL('/waiting', url).href });
   await settle(`document.querySelector('main')?.dataset.waiting === '${waiting - 1}'`);
   check('the waiting list no longer shows the answered decision', await evaluate(`!document.querySelector('[data-decision="${decision}"]')`), '');
   await shot('waiting-after');

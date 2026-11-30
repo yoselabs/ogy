@@ -30,7 +30,7 @@ import { type KeyAction, keyAction } from "./keys";
 import { logTiming, timingRow } from "./timing";
 import type { ReviewCard } from "./types";
 
-// `#/review`: the waiting decisions one at a time. The deck is the waiting list as it was when the sitting began (an answered
+// `/review`: the waiting decisions one at a time. The deck is the waiting list as it was when the sitting began (an answered
 // decision stays in it), with next and back, a progress count, keys, and undo of the last answer. Only a click or a key press the
 // owner makes answers, through the same endpoint as the answer form; the proposal is behind a button.
 

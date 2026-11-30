@@ -56,7 +56,7 @@ export function OverviewView({ snapshot, graph, error }: { snapshot: Snapshot; g
           </p>
         </div>
         <Button asChild variant="outline">
-          <a className="board-link" href="#/board/%2A" data-board="*">
+          <a className="board-link" href="/board/%2A" data-board="*">
             <LayoutGrid /> Every area on one board
           </a>
         </Button>

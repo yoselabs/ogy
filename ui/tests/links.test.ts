@@ -13,9 +13,9 @@ describe("link construction", () => {
   });
 
   it("builds a hash link to the area board with the address after it, each segment encoded", () => {
-    expect(boardHref("lending")).toBe("#/board/lending");
-    expect(hrefOf(BORROW)).toBe("#/board/lending/product/lending/workflow/borrow");
-    expect(hrefOf("product/lending/term/a b")).toBe("#/board/lending/product/lending/term/a%20b");
+    expect(boardHref("lending")).toBe("/board/lending");
+    expect(hrefOf(BORROW)).toBe("/board/lending/product/lending/workflow/borrow");
+    expect(hrefOf("product/lending/term/a b")).toBe("/board/lending/product/lending/term/a%20b");
     expect(hrefOf("constitution/principle/graph")).toBe(homeHref());
   });
 

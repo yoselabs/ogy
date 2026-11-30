@@ -21,7 +21,7 @@ const rows = [];
 for (const area of areas) {
   const t0 = Date.now();
   await page.goto('about:blank');
-  await page.goto(`${base}#/board/${area}`);
+  await page.goto(`${base}board/${area}`);
   let ready = null;
   while (Date.now() - t0 < 400000) {
     ready = await page.ev(`window.__board && window.__board.ready ? 'api' : 'no'`).catch(() => 'no');

@@ -23,7 +23,7 @@ def test_the_board_serves_the_built_page_and_assets_with_no_credential(tmp_path)
         assert "<script>" not in page.text
         assert " style=" not in page.text
         assert "importmap" not in page.text
-        urls = re.findall(r'(?:src|href)="\./(assets/[^"]+)"', page.text)
+        urls = re.findall(r'(?:src|href)="/(assets/[^"]+)"', page.text)
         assert urls
         for url in urls:
             asset = client.get("/" + url)
@@ -34,10 +34,10 @@ def test_the_board_serves_the_built_page_and_assets_with_no_credential(tmp_path)
 
 
 def test_nothing_is_served_under_the_old_prefixes(tmp_path):
-    """Given the one front end at /, the old /app/, /js/, /vendor/ and /board.css paths are gone, with no redirect."""
+    """Given the one front end at /, the old /app/assets, /js/, /vendor/ and /board.css files are gone, with no redirect."""
     shutil.copytree(LIBRARY / "docs/kb", tmp_path / "docs/kb")
     with TestClient(application(Target(tmp_path)), base_url="http://127.0.0.1:8123") as client:
-        for path in ("/app/", "/app", "/app/assets/x.js", "/js/main.js", "/vendor/lit-html.js", "/board.css"):
+        for path in ("/app/assets/x.js", "/js/main.js", "/vendor/lit-html.js", "/board.css"):
             response = client.get(path, follow_redirects=False)
-            assert response.status_code == 404, path
+            assert response.status_code == 200 and '<div id="app">' in response.text, path  # the page: the router says not found
             assert "location" not in response.headers

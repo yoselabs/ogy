@@ -6,7 +6,7 @@ import { ownerCard, waitingCards } from "../features/waiting/ownerCard";
 import { Notice } from "../ui/notice";
 import { useModel } from "./providers/model";
 
-// `#/review`: the review deck (features/review) given the owner cards and the pieces drawn by features/waiting (the area badge,
+// `/review`: the review deck (features/review) given the owner cards and the pieces drawn by features/waiting (the area badge,
 // the change chips of an option). The two slices meet here and only here.
 
 export function ReviewRoute() {

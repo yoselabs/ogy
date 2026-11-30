@@ -1,6 +1,6 @@
 // Points the independent lab30 harness (docs/design/board/labs/lab30/qa/run.mjs, bead ogy-uvd.5) at the TypeScript app in ui/.
 // The harness only opens `file://` pages; the app needs /api/inspection, so this adapter (outside qa/, no check is edited):
-//   1. serves the committed build (src/ogy/web/static) at /, and the tool-library test documents at
+//   1. serves the committed build (src/ogy/web/static) at / (and the page at any clean route, /board/<area>), and the tool-library test documents at
 //      /api/inspection and /api/standing, with the same Content-Security-Policy `ogy serve` sends (default-src 'self');
 //   2. writes a one-line redirect page (file://) to the area board (default `lending`), which is the "file" the harness opens (its ?defect= query is forwarded);
 //   3. runs the harness with the arguments after `--` and passes its exit code on.
@@ -51,17 +51,18 @@ const server = http.createServer((req, res) => {
   }
   const file = path.join(app, url.pathname === '/' ? 'index.html' : url.pathname.slice(1));
   if (file.startsWith(app) && fs.existsSync(file) && fs.statSync(file).isFile()) return send(res, 200, fs.readFileSync(file), (types as Record<string, string>)[path.extname(file)] || 'application/octet-stream');
-  return send(res, 404, 'not found', 'text/plain');
+  if (/^\/(api|assets)\//.test(url.pathname)) return send(res, 404, 'not found', 'text/plain');
+  return send(res, 200, fs.readFileSync(path.join(app, 'index.html')), 'text/html'); // a clean URL (/board/lending) is the page, as `ogy serve` answers it
 });
 
 await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
 const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
-const target = `${base}#/board/${area}`;
+const target = `${base}board/${area}`;
 if (mine.includes('--serve')) { console.log(target); await new Promise(() => {}); }
 
 const dir = fs.mkdtempSync(path.join(process.env.QA_TMP || '/var/tmp', 'lab30-adapter-'));
 const page = path.join(dir, 'borrow-flow.html');
 // the harness adds ?defect=<name> to this file's URL for its hook defects: the redirect carries the query to the app
-fs.writeFileSync(page, `<!doctype html><meta charset="utf-8"><title>redirect</title><script>location.replace(${JSON.stringify(base)} + location.search + ${JSON.stringify(`#/board/${area}`)})</script>`);
+fs.writeFileSync(page, `<!doctype html><meta charset="utf-8"><title>redirect</title><script>location.replace(${JSON.stringify(`${base}board/${area}`)} + location.search)</script>`);
 const child = spawn('node', ['qa/run.mjs', page, ...harness], { cwd: lab, stdio: 'inherit', env: process.env });
 child.on('exit', (code) => { server.close(); fs.rmSync(dir, { recursive: true, force: true }); process.exit(code ?? 2); });

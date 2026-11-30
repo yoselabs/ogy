@@ -77,7 +77,7 @@ const click = async (selector: string) => {
 };
 const dialogOpen = "!!document.querySelector('dialog[open]')";
 const options = "document.querySelectorAll('dialog[open] [role=option]')";
-const hash = () => evaluate('location.hash');
+const hash = () => evaluate('location.pathname');
 // from the first typed key to the frame after the results are in the DOM
 const timeSearch = async (word: string) => {
   await evaluate(`(() => { window.__t = { t0: 0, t1: 0 }; const input = document.querySelector('dialog[open] input'); input.addEventListener('keydown', () => { window.__t.t0 ||= performance.now(); }, { once: true, capture: true });
@@ -102,7 +102,7 @@ try {
   console.log(`entries with an area: ${counts.entries}; largest area: ${largest[0]} (${largestCount} entries)`);
   const styleCount = await evaluate("document.querySelectorAll('style').length");
 
-  await send('Page.navigate', { url: new URL(`/#/board/${largestArea}`, url).href });
+  await send('Page.navigate', { url: new URL(`/board/${largestArea}`, url).href });
   check('the largest area board is ready', await settle("document.querySelector('#stage')?.dataset.state === 'ready'", 150), largestArea);
   await sleep(500);
   await evaluate('document.activeElement?.blur?.()');
@@ -117,7 +117,7 @@ try {
   check('typing finds entries, grouped by kind', await evaluate(`${options}.length`) > 0 && await evaluate("document.querySelectorAll('dialog[open] [cmdk-group]').length") > 0, `${await evaluate(`${options}.length`)} results in ${await evaluate("document.querySelectorAll('dialog[open] [cmdk-group]').length")} groups`);
   check('first search is fast (< 100 ms from key to painted results)', (timings.firstSearchLargest ?? Infinity) < 100, `${timings.firstSearchLargest?.toFixed(1)} ms`);
   const rows = await evaluate(`[...${options}].slice(0, 3).map(a => ({ tag: a.tagName, href: a.getAttribute('href'), text: a.innerText.replace(/\\n/g, ' | ') }))`);
-  check('results are real links with a primary and a secondary line', rows.every((row: { tag: string; href: string; text: string }) => row.tag === 'A' && row.href.startsWith('#/board/') && row.text.includes('|')), JSON.stringify(rows[0]));
+  check('results are real links with a primary and a secondary line', rows.every((row: { tag: string; href: string; text: string }) => row.tag === 'A' && row.href.startsWith('/board/') && row.text.includes('|')), JSON.stringify(rows[0]));
   await shot('search-results');
   const first = await evaluate(`${options}[0].getAttribute('data-address')`);
   await press('ArrowDown');
@@ -126,7 +126,7 @@ try {
   check('ArrowDown moves the selection', await evaluate(`${options}[1].getAttribute('aria-selected')`) === 'true', `${first} -> ${second}`);
   await shot('search-arrow');
   await press('Enter');
-  check('Enter closes the palette and goes to the entry on its area board', await settle(`!${dialogOpen}`) && await settle(`location.hash === ${JSON.stringify(secondHref)}`), await hash());
+  check('Enter closes the palette and goes to the entry on its area board', await settle(`!${dialogOpen}`) && await settle(`location.pathname === ${JSON.stringify(secondHref)}`), await hash());
   check('the board shows that card', await settle("document.querySelector('#stage')?.dataset.state === 'ready'", 100), '');
   await sleep(1200);
   await shot('search-landed');
@@ -162,7 +162,7 @@ try {
   await typeText('lens');
   await settle(`${options}.length > 0`);
   const clicked = await click(`dialog[open] [role=option]`);
-  check('a click on a result goes to it', clicked && await settle(`!${dialogOpen}`) && (await hash()).startsWith('#/board/'), await hash());
+  check('a click on a result goes to it', clicked && await settle(`!${dialogOpen}`) && (await hash()).startsWith('/board/'), await hash());
 
   // dark mode
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
@@ -177,7 +177,7 @@ try {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
 
   // the first search of a freshly loaded page, on the whole repository board
-  await send('Page.navigate', { url: new URL('/#/', url).href });
+  await send('Page.navigate', { url: new URL('/', url).href });
   await send('Page.reload');
   await settle("document.querySelector('main')?.dataset.state === 'ready'", 100);
   await sleep(300);

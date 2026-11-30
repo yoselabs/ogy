@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../../ui/card";
 import { Notice } from "../../ui/notice";
 import { makeWalker, type Position, type Way, type Window } from "./walker";
 
-// The walk (#/walk/<workflow>): the current step's words in a window, one button per way out, a hop into a called
+// The walk (/walk/<workflow>): the current step's words in a window, one button per way out, a hop into a called
 // workflow (and back out of it when that one ends), a back button and the path walked so far. The path is state of the
 // page: a new address starts a new walk. Nothing is executed; a button follows what the document declares.
 

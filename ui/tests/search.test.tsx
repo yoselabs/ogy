@@ -27,7 +27,7 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup();
-  window.location.hash = "";
+  window.history.replaceState(null, "", "/");
 });
 
 describe("the index", () => {
@@ -152,8 +152,8 @@ describe("the palette", () => {
     const chosen = options.find((option) => option.getAttribute("aria-selected") === "true");
     expect(chosen).toBe(options[1]);
     await user.keyboard("{Enter}");
-    expect(window.location.hash).toBe(hrefOf(chosen?.getAttribute("data-address") ?? ""));
-    expect(window.location.hash).toMatch(/^#\/board\/[^/]+\/.+/);
+    expect(window.location.pathname).toBe(hrefOf(chosen?.getAttribute("data-address") ?? ""));
+    expect(window.location.pathname).toMatch(/^\/board\/[^/]+\/.+/);
     await waitFor(() => expect(shown()).toBeNull());
   });
 });

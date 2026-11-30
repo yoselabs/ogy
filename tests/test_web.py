@@ -49,6 +49,19 @@ def test_every_board_route_answers_and_inspection_equals_the_library_document(tm
         assert client.get("/assets/missing.js").status_code == 404
 
 
+def test_a_clean_front_end_path_is_the_page_and_api_stays_json_404(tmp_path):
+    """Given a deep path such as /decision/<address>, the page answers; /api, /assets and /mcp paths never become the page."""
+    shutil.copytree(LIBRARY / "docs/kb", tmp_path / "docs/kb")
+    with TestClient(application(Target(tmp_path)), base_url="http://127.0.0.1:8123") as client:
+        for route in ("/review", "/waiting", "/board/lending", "/decision/product/lending/decision/x", "/board/%2A"):
+            page = client.get(route)
+            assert page.status_code == 200 and '<div id="app">' in page.text, route
+            assert page.headers["cache-control"] == "no-store"
+        assert client.get("/api/nothing").status_code == 404
+        assert "app" not in client.get("/api/nothing").text
+        assert client.get("/assets/nothing/else.js").status_code == 404
+
+
 def test_an_ogy_write_changes_the_next_version_and_inspection(repo):
     """Given a running board, a per-write operation is visible without restarting it."""
     shutil.copytree(LIBRARY, repo, dirs_exist_ok=True)
@@ -70,7 +83,12 @@ def test_an_ogy_write_changes_the_next_version_and_inspection(repo):
 def test_board_assets_resolve_locally_and_keep_colours_in_the_stylesheet(tmp_path):
     """Given the shipped build, its imports and page references resolve within the package."""
     assert import_problems(STATIC, vendored=VENDORED) == []
-    assert page_problems(STATIC) == []
+    # The page's references are root-absolute (clean URLs: /review and /board/x load the same files); the checker wants relative
+    # ones, so what it reports is only that, and each such file must exist.
+    problems = page_problems(STATIC)
+    assert all(problem.endswith(": not a relative url") for problem in problems), problems
+    references = re.findall(r'(?:src|href)="(/[^"]+)"', (STATIC / "index.html").read_text())
+    assert references and all((STATIC / ref.lstrip("/")).is_file() for ref in references)
     assert colour_problems(STATIC, next((STATIC / "assets").glob("style-*.css")).relative_to(STATIC).as_posix(), vendored=VENDORED) == []
     authored = tmp_path / "static"
     shutil.copytree(STATIC, authored, ignore=shutil.ignore_patterns("vendor-*.js"))

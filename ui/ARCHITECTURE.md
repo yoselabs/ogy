@@ -22,8 +22,8 @@ src/
   mirrors the store into zustand and the slices read it. React never sets hat, lens, selection or camera; the engine owns them.
 - Server data is TanStack Query (one `snapshot` query: the inspection, then the standing facts of the same version). `/api/events`
   `version` frames invalidate it when the version differs from the one held. Client state is zustand (the board view, the theme).
-- Routing is wouter with the hash location: `#/`, `#/board/<area>`, `#/board/<area>/<address>`, `#/board/*`, `#/flow/<address>`,
-  `#/waiting`, `#/review`, `#/decision/<address>`, `#/entry/<address>` (the page of one entry), `#/walk/<workflow>` (a walk through a workflow).
+- Routing is wouter with the browser-history location (clean paths; the server answers every non-API GET with the page; an old `/path` URL is rewritten to `/path` at load; a click on an in-app link moves the router): `/`, `/board/<area>`, `/board/<area>/<address>`, `/board/*`, `/flow/<address>`,
+  `/waiting`, `/review`, `/decision/<address>`, `/entry/<address>` (the page of one entry), `/walk/<workflow>` (a walk through a workflow).
   Every address is a real `<a href>`.
 - Colours live in `ui/theme.css` only (`light-dark()` tokens, `data-theme` overrides the system); the board's SVG reads them as CSS variables.
   No inline style or script (the page keeps to `default-src 'self'`).
@@ -40,7 +40,7 @@ The header (app layer) composes `SearchPalette`; the slice imports no other slic
 
 ## Answering
 
-Only a person's click answers. `features/waiting` shows what waits (`#/waiting`) and one decision (`#/decision/<address>`) as an owner card
+Only a person's click answers. `features/waiting` shows what waits (`/waiting`) and one decision (`/decision/<address>`) as an owner card
 that reads alone: why it comes up, the question, EVERY option with what it makes true, the proposal. `features/answer` is the form: no option
 is selected until picked, the paraphrase (`said`) is pre-filled with the option's label and editable, and what the server recorded is shown
 back. The two slices meet in `app/DecisionRoute.tsx`. `contracts/answer.ts` is the request and reply of `POST /api/answer` (the server
@@ -49,7 +49,7 @@ nothing is written.
 
 ## Review deck
 
-`features/review/` is Design A of `docs/research/2026-11-28-decision-ux.md`: `#/review` shows the waiting decisions one at a time
+`features/review/` is Design A of `docs/research/2026-11-28-decision-ux.md`: `/review` shows the waiting decisions one at a time
 (next, back, later, a progress count, keys 1-9 / arrows / U / P / ?, undo of the last answer of the sitting). The proposal stays
 behind a button; every option has the same fields; there is no key that answers for the owner or answers all. It answers through the
 same `POST /api/answer` as the form. The server has no un-answer, so undo reopens the decision and a new answer is recorded after

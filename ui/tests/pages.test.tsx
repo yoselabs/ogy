@@ -45,9 +45,9 @@ describe("overview", () => {
   it("links only inside the app, never to a board that has no card", () => {
     const hrefs = attribute(markup, "href");
     expect(hrefs.length).toBeGreaterThan(0);
-    expect(hrefs.every((href) => href.startsWith("#/"))).toBe(true);
+    expect(hrefs.every((href) => href.startsWith("/"))).toBe(true);
     expect(hrefs.some((href) => href.includes("/shared"))).toBe(false);
-    expect(hrefs).toContain("#/board/%2A");
+    expect(hrefs).toContain("/board/%2A");
   });
 
   it("says why the standing facts are missing instead of showing zeroes", () => {
@@ -70,7 +70,7 @@ describe("routes", () => {
     const markup = at("/garbage/route");
     expect(markup).toContain("not found: /garbage/route");
     expect(markup).toMatch(/class="[^"]*\bhome-link"/);
-    expect(markup).toContain('href="#/"');
+    expect(markup).toContain('href="/"');
   });
 
   it("opens the overview, a board and a flow while the document loads", () => {
@@ -81,7 +81,7 @@ describe("routes", () => {
 
   it("builds the link of an entry from the area that owns it", () => {
     const entry = document.entries.find((item) => item.address.startsWith("product/lending/workflow/"));
-    expect(hrefOf(entry?.address ?? "")).toMatch(/^#\/board\/lending\/product\/lending\/workflow\//);
+    expect(hrefOf(entry?.address ?? "")).toMatch(/^\/board\/lending\/product\/lending\/workflow\//);
   });
 
   it("names the thing that was not found", () => {

@@ -1,5 +1,6 @@
 import { Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "wouter";
 import { useModel } from "../../app/providers/model";
 import type { Graph } from "../../engine/graph/toGraph";
 import { hrefOf } from "../../engine/model/links";
@@ -10,7 +11,7 @@ import { toneText } from "../../ui/tone";
 import { buildIndex, groupByKind, type Hit } from "./searchIndex";
 
 // The search palette: "/" or Ctrl/Cmd+K (or the header button) opens it over the board; the words search every entry of
-// the loaded snapshot, grouped by kind; Enter or a click opens the entry on its area's board (`#/board/<area>/<address>`).
+// the loaded snapshot, grouped by kind; Enter or a click opens the entry on its area's board (`/board/<area>/<address>`).
 // The index is built once per snapshot (a memo on its graph), never per keystroke. Each result is a real link.
 
 const TYPING = "input,textarea,select,[contenteditable]";
@@ -25,12 +26,13 @@ function opensPalette(event: KeyboardEvent): boolean {
 
 function Row({ hit, close }: { hit: Hit; close: () => void }) {
   const href = hrefOf(hit.address);
+  const [, navigate] = useLocation();
   return (
     <CommandItem
       asChild
       value={hit.address}
       onSelect={() => {
-        window.location.hash = href;
+        navigate(href);
         close();
       }}
     >
