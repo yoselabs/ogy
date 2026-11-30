@@ -4,7 +4,9 @@ import { assignEnds, routerInput } from "../src/engine/geometry/ports";
 import { buildBandTables, CARD_ORIGIN } from "../src/engine/geometry/table";
 import type { Pt, RouterInput, RouterOutput } from "../src/engine/model/types";
 import { shapeOf } from "../src/engine/paint/path";
-import { paintScene } from "../src/engine/paint/scene";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { SceneSvg } from "../src/engine/paint/scene";
 import { workflowOf } from "../src/engine/projections/workflow";
 import { toGraph } from "../src/engine/graph/toGraph";
 import { withHops } from "../src/engine/router/polyline";
@@ -40,16 +42,6 @@ const elbow: Router = {
   },
 };
 
-/** Lit templates keep their strings and values apart: put them back together to read what paint emits. */
-function flatten(value: unknown): string {
-  if (Array.isArray(value)) return value.map(flatten).join("");
-  if (value && typeof value === "object" && "strings" in value && "values" in value) {
-    const { strings, values } = value as { strings: readonly string[]; values: readonly unknown[] };
-    return strings.map((chunk, i) => chunk + (i < values.length ? flatten(values[i]) : "")).join("");
-  }
-  return typeof value === "symbol" || value === undefined || value === null ? "" : String(value);
-}
-
 async function painted() {
   const scene = workflowOf(toGraph(doc), BORROW, (kind) => doc.ontology.kinds[kind]?.parts ?? []);
   if (!scene) throw new Error("no Borrow workflow");
@@ -59,20 +51,25 @@ async function painted() {
   if (!card) throw new Error("no card");
   const ends = assignEnds(card, BORROW, CARD_ORIGIN, scene.links);
   const output = await elbow.route(routerInput(card, CARD_ORIGIN, ends, band.u));
-  return { markup: flatten(paintScene({ table, ends, routes: output.routes })), ends, table, output };
+  return {
+    markup: renderToStaticMarkup(createElement(SceneSvg, { model: { table, ends, routes: output.routes } })),
+    ends,
+    table,
+    output,
+  };
 }
 
 describe("paint reads the tables", () => {
   it("draws every card part, text and arrow of the tables, with the contract's data attributes", async () => {
     const { markup, ends, table } = await painted();
     const card = table.cards[BORROW];
-    expect(markup).toContain(`class="card frame tone-behaviour" data-node=${BORROW} data-kind=workflow`);
+    expect(markup).toContain(`class="card frame tone-behaviour" data-node="${BORROW}" data-kind="workflow"`);
     for (const id of Object.keys(card?.parts ?? {})) {
-      if (id !== "card") expect(markup).toContain(`data-part=${id} `);
+      if (id !== "card") expect(markup).toContain(`data-part="${id}" `);
     }
     expect(markup.match(/class="txt /g)?.length).toBe(card?.texts.length);
     for (const edge of ends) {
-      expect(markup).toContain(`data-edge=${edge.id} data-from=${edge.fromAddress} data-to=${edge.toAddress}`);
+      expect(markup).toContain(`data-edge="${edge.id}" data-from="${edge.fromAddress}" data-to="${edge.toAddress}"`);
     }
     expect(markup.match(/class="port"/g)).toHaveLength(ends.length * 2);
   });

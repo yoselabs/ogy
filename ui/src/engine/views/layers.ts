@@ -14,8 +14,8 @@ export interface Layers {
 
 export function createLayers(
   viewport: SVGGElement,
-  /** Makes an empty `g` for a layer, and paints one band into it (the only two places that know the DOM and lit). */
-  make: { create(): SVGGElement; paint(band: BandName, layer: SVGGElement): void },
+  /** Makes an empty `g` for a layer, and paints one band into it (the only places that know the DOM and the painter; `dispose` hands a faded layer back to it). */
+  make: { create(): SVGGElement; paint(band: BandName, layer: SVGGElement): void; dispose?(layer: SVGGElement): void },
   initial: BandName,
   onPaint: () => void,
 ): Layers {
@@ -47,6 +47,7 @@ export function createLayers(
     if (!outgoing) return;
     const gone = new Promise<void>((resolve) => {
       setTimeout(() => {
+        make.dispose?.(outgoing);
         outgoing.remove();
         resolve();
       }, FADE_MS);

@@ -13,7 +13,9 @@ import { registry } from "../src/engine/registry/resolve";
 import { createElkRouter } from "../src/engine/router/elk";
 import { assembleArea } from "../src/engine/views/area/assemble";
 import { createHatModels } from "../src/engine/views/area/hatModel";
-import { paintLens } from "../src/engine/paint/lens";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { LensSvg } from "../src/engine/paint/lens";
 import { lensPanel } from "../src/engine/views/area/lensPanel";
 import { inspection } from "./fixtures";
 
@@ -217,8 +219,14 @@ describe("the lens paint and panel", () => {
     );
     const table = board.tables.map;
     const wf = facts.workflows[0] as string;
-    const out = paintLens(table, [{ cls: "m-gap", node: wf, part: "card", pill: "1 of 3 steps not carried" }], measure);
-    expect(JSON.stringify(out.values)).toContain("not carried");
+    const out = renderToStaticMarkup(
+      createElement(LensSvg, {
+        table,
+        marks: [{ cls: "m-gap", node: wf, part: "card", pill: "1 of 3 steps not carried" }],
+        measure,
+      }),
+    );
+    expect(out).toContain("not carried");
     const panel = lensPanel("workflow", { facts, name: (a) => a, workflow: wf, cardOf: (a) => a });
     expect(panel.sections[0]?.rows.length).toBe(facts.stepsOf(wf).length);
     expect(lensPanel("coverage", { facts, name: (a) => a, workflow: null, cardOf: (a) => a }).title).toBe("Coverage");

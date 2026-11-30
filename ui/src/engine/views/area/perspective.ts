@@ -1,9 +1,8 @@
-import { render } from "lit-html";
 import type { BandName } from "../../bands/bands";
 import type { CameraControl } from "../../camera/camera";
 import type { Measurer } from "../../model/types";
 import type { BoardModel } from "../../paint/board";
-import { paintLens } from "../../paint/lens";
+import { paintLensInto } from "../../paint/lens";
 import { type LensFacts, lensFacts } from "../../projections/lenses";
 import { lensBase, marksOf } from "../../projections/lensMarks";
 import { isShown } from "../../projections/perspective";
@@ -164,7 +163,7 @@ export function createPerspective(d: PerspectiveDeps): Perspective {
         })
       : [];
     if (lensGroup.parentNode !== viewport || viewport.lastElementChild !== lensGroup) viewport.append(lensGroup);
-    render(paintLens(shown.table, marks, d.measure), lensGroup);
+    paintLensInto(lensGroup, shown.table, marks, d.measure);
     dim(workflow);
     const ghost = ghostOf();
     const view: ChromeView = {

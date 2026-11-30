@@ -7,7 +7,9 @@ import { buildNoteCard } from "../src/engine/geometry/recipes/note";
 import { assignWorldRoutes, type EndSpec, type WorldLink, worldRouterInput } from "../src/engine/geometry/worldPorts";
 import { toGraph } from "../src/engine/graph/toGraph";
 import type { Pt, RouterInput } from "../src/engine/model/types";
-import { paintBoard } from "../src/engine/paint/board";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { BoardSvg } from "../src/engine/paint/board";
 import { boardOf } from "../src/engine/projections/cards";
 import { RECIPES } from "../src/engine/registry/recipes";
 import { registry } from "../src/engine/registry/resolve";
@@ -268,7 +270,9 @@ describe("the whole area, assembled once", async () => {
 
   it("paints every band to a template and answers the hooks of the harness", () => {
     for (const band of BANDS)
-      expect(JSON.stringify(paintBoard(board.models[band.name]).strings).length).toBeGreaterThan(10);
+      expect(
+        renderToStaticMarkup(createElement(BoardSvg, { model: board.models[band.name] as never })).length,
+      ).toBeGreaterThan(10);
     let camera = { scale: 0.2, tx: 0, ty: 0 };
     const api = createAreaApi(
       {

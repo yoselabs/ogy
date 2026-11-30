@@ -2,7 +2,7 @@
 
 The board front end: `ogy serve` serves it at `/`; there is no other front end. Vite builds it into the root of
 `src/ogy/web/static/` (`index.html`, `assets/`, `icon.svg`); that build is committed and ships as package data. The chrome is React 19,
-Tailwind v4 and shadcn-style components; the drawing engine under `src/engine/` is framework-free and mounted by one React component
+Tailwind v4 and shadcn-style components; the drawing engine under `src/engine/` is framework-free (its `paint/` draws the board SVG as React components) and mounted by one React component
 (`features/area-board/BoardCanvas.tsx`). The layers and their rules are in [ARCHITECTURE.md](ARCHITECTURE.md) and enforced by `just ui-arch`.
 Colours stay in CSS: `src/ui/theme.css` is the one owner of every colour (light and dark through `light-dark()`; the page follows the system,
 the header toggle overrides it). The page keeps to `default-src 'self'` discipline: no inline script or style, no import map, no CDN; the
@@ -25,7 +25,7 @@ Inter font is self-hosted (Latin subset).
   `model` (shared shapes), `bands` (band table, hysteresis) and `text/wrap` (balanced wrap, ported from lab30 with its tests) are leaves;
   `geometry` builds the per-band table as data once (`table.ts`: one table per band inside one outer rectangle that is the same in every band; `head.ts` and `slots.ts` are the recipes (Areas: a mark; Names: the name; Map: sentence, starter, counts, step blocks; Flow: rows; Detail: conditions, effect badges, handler chips); `blocks.ts`: text wrapped once, chips; `ports.ts`: which part and side each
   link end attaches to, slot k at pitch 24, and the router's input); `router` is the `Router` interface (boxes with ports in, orthogonal
-  polylines with hops out) with an ELK implementation that runs in a Web Worker (`elkWorker.ts`, `workerRouter.ts`); `paint` is lit-html SVG
+  polylines with hops out) with an ELK implementation that runs in a Web Worker (`elkWorker.ts`, `workerRouter.ts`); `paint` is typed React SVG (keyed components, memoised per card and edge)
   that only reads the table and the routes (no style attribute); `camera` is d3-zoom as one transform on `#vp`; `views/area/board.ts` mounts them. dependency-cruiser enforces it: paint never imports the router, geometry never imports
   paint, the router sees only `model`. The camera range is the contract's 0.05 to 3.0; a band change (`bandOf`, hysteresis 1.05 up and 0.95 down) paints the new band's table as a layer that fades in over 150 ms by class (`views/layers.ts`), `settled()` resolves when the old layer is gone. Routes are computed once per linked band (Flow, Detail) at mount, never on a zoom. When `/api/standing` fails, the page keeps its structure and shows `standing unavailable: <reason>`.
 - The area board (third slice, `#/board/<area>`, `views/area/*`): every card of one area (both layers: product above software) in one world,

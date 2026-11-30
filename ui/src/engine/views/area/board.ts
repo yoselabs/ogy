@@ -1,8 +1,8 @@
-import { render, svg } from "lit-html";
 import { type BandName, bandOf } from "../../bands/bands";
 import { createCamera } from "../../camera/camera";
 import { cardOf } from "../../model/links";
-import { paintBoard } from "../../paint/board";
+import { paintBoardInto } from "../../paint/board";
+import { unmountFrom } from "../../paint/mount";
 import { EVERY_AREA } from "../../projections/cards";
 import { createStore, type ReadStore } from "../../store";
 import { installDefect } from "../defects";
@@ -169,7 +169,8 @@ export async function mountBoard(
     viewport,
     {
       create: () => document.createElementNS(SVG_NS, "g"),
-      paint: (name: BandName, layer) => render(svg`${paintBoard(persp.model(name))}`, layer),
+      paint: (name: BandName, layer) => paintBoardInto(layer, persp.model(name)),
+      dispose: unmountFrom,
     },
     state.band,
     () => {

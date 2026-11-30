@@ -1,9 +1,8 @@
-import { render, svg } from "lit-html";
 import { BANDS, type BandName } from "../../bands/bands";
 import type { GeomTable } from "../../geometry/types";
 import { hrefOf } from "../../model/links";
 import type { Camera } from "../../model/types";
-import { paintCard } from "../../paint/board";
+import { paintCardInto } from "../../paint/board";
 import type { CardScene, ModelLink } from "../../projections/cards";
 import type { QuickLink, QuickPicture, QuickView } from "./view";
 
@@ -65,7 +64,7 @@ export function createQuickLook(deps: QuickLookDeps): QuickLook {
       width: Math.round(geom.w * s),
       height: Math.round(geom.h * s),
       viewBox: `0 0 ${geom.w} ${geom.h}`,
-      paint: (target) => render(svg`${paintCard(local, geom, band, table.u)}`, target),
+      paint: (target) => paintCardInto(target, local, geom, band, table.u),
     };
   };
   const linkOf = (l: ModelLink, from: string): QuickLink => {

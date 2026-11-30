@@ -16,7 +16,6 @@
     "d3-selection": "3.0.1",
     "d3-zoom": "3.0.1",
     "elkjs": "0.12.2",
-    "lit-html": "3.3.3",
     "lucide-react": "1.82.0",
     "minisearch": "7.2.0",
     "radix-ui": "1.8.1",
