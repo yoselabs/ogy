@@ -1,6 +1,6 @@
 // The architecture of ui/src, enforced (ui/ARCHITECTURE.md): vertical slices under features/, horizontal layers beside them.
 //   contracts  imports nothing                 api       imports contracts
-//   engine     imports no slice; React only in paint (SVG components), nothing else      ui        imports nothing of ours (the design system)
+//   engine     imports no slice (React is fine; router, state and query libraries are not)      ui        imports nothing of ours (the design system)
 //   features   import contracts, api, engine, ui and app/providers, never each other
 //   app        composes the slices (routes, shell, providers)
 // The engine's own layers (below) are the ones the drawing engine grew with: geometry builds tables, routers see boxes, paint
@@ -37,18 +37,11 @@ module.exports = {
       to: { path: "^src/(?!ui)" },
     },
     {
-      name: "engine-has-no-react",
+      name: "engine-has-no-app-libraries",
       severity: "error",
-      comment: "the drawing engine is framework-free: no router, no state library, no query library, no component library; React only in paint (rule below)",
+      comment: "the engine sits below the slices: it uses React but not the app's router, state, query or component libraries",
       from: { path: "^src/engine" },
       to: { path: "node_modules/(wouter|zustand|@tanstack|radix-ui|lucide-react)(/|$)" },
-    },
-    {
-      name: "react-only-in-paint",
-      severity: "error",
-      comment: "paint draws the board's SVG as typed React components; the rest of the engine knows no React",
-      from: { path: "^src/engine", pathNot: "^src/engine/paint/" },
-      to: { path: "node_modules/(react|react-dom)(/|$)" },
     },
     {
       name: "engine-knows-no-slice",

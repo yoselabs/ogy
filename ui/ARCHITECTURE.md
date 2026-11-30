@@ -7,7 +7,7 @@ src/
   contracts/   Valibot schemas, one file per endpoint (inspection, standing, events), inferred types. Imports nothing.
   api/         fetch loaders, the SSE watcher, TanStack Query keys and hooks. Imports contracts.
   engine/      the drawing engine: geometry, router, paint, camera, bands, text, graph, registry, projections, views.
-               No router, no state or query library; React only in paint/ (the board SVG as typed, keyed components); knows no slice, no api, no ui.
+               Uses React (paint/ draws the board SVG as typed, keyed components); no router, state or query library; knows no slice, no api, no ui.
   ui/          the design system: theme tokens (theme.css), fonts, shadcn-style components. Imports nothing of ours.
   features/    one folder per slice: overview, area-board, quick-look, search, links, entry, walk, waiting, answer, review. Imports contracts, api, engine, ui and
                app/providers; never another slice.
