@@ -8,6 +8,7 @@ lazy from pathlib import Path
 import any_yaml
 import pytest
 from fastmcp.exceptions import ToolError
+from tests.conftest import wrote
 from tests.test_writes import OPTIONS, put, tree, w
 
 from ogy import cli
@@ -97,14 +98,14 @@ def test_reply_no_turns_a_sentence_into_a_question(asked: Path) -> None:
 
 
 def test_reply_chooses_an_option_by_letter_or_key(asked: Path) -> None:
-    code, lines = r(asked, "Q1 b")  # the proposal ("two") is A, the other option B
+    code, lines = wrote(r(asked, "Q1 b"))  # the proposal ("two") is A, the other option B
     assert code == cli.OK and lines == ["Q1 b: product/app/decision/fee-amount answered: one"], lines
     assert "is: 1" in (asked / "docs/kb/product/app/quantities.yml").read_text()
     assert w(asked, "check") == (cli.OK, ["ok"])
 
 
 def test_reply_takes_several_items_at_once(asked: Path) -> None:
-    code, lines = r(asked, "yes 1, 2: A member can return a tool., Q1 b, later")
+    code, lines = wrote(r(asked, "yes 1, 2: A member can return a tool., Q1 b, later"))
     assert code == cli.OK and len(lines) == 4, lines
     assert "decided by you" in status(asked, "product/app/capability/a-cap") and "decided by you" in status(
         asked, "product/app/capability/b-cap"

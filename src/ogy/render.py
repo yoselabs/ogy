@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from ogy import rounds
 from ogy.status import Card, Status
+from ogy.workcause import CLASSES
 lazy from ogy.find import Found
 lazy from ogy.history import History
 lazy from ogy.model import Finding
@@ -48,6 +49,7 @@ def render_impact(found: Impact) -> list[str]:
     return lines
 
 
+WORK_CLASSES = {"knowledge base": "done with ogy, before the build it unblocks", "build": "done in code and tests"}
 WORK_TYPES = {
     "discover": "the why is missing (nothing above it)",
     "design": "the description has a gap (nothing below it yet)",
@@ -61,7 +63,10 @@ def render_work(found: list[Work], types: list[Typed] | None = None) -> list[str
     if types is None:
         return [_work_line(item) for item in found] or ["no work left"]
     lines: list[str] = []
-    for name, groups in types:
+    for index, (name, groups) in enumerate(types):
+        if index == 0 or CLASSES[types[index - 1][0]] != CLASSES[name]:
+            count = sum(len(items) for other, found in types if CLASSES[other] == CLASSES[name] for _, _, items in found)
+            lines.append(f"{CLASSES[name]} work ({count}): {WORK_CLASSES[CLASSES[name]]}")
         lines.append(f"{name} ({sum(len(items) for _, _, items in groups)}): {WORK_TYPES.get(name, '')}")
         lines += [
             line

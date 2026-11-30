@@ -11,6 +11,7 @@ from tests.conftest import Kb
 from ogy.citations import cited_in, uncited
 from ogy.config import ConfigError, parse
 from ogy.ontology import OntologyError, fitted, packaged
+from ogy.receipts import _uncited
 from ogy.source import listed
 
 type Make = Callable[[Mapping[str, str | None] | None], Kb]
@@ -31,6 +32,24 @@ def test_an_answer_that_sets_nothing_is_work_until_cited(kb: Make) -> None:
     assert uncited(made.snapshot, {ASKED}) == []  # code cites it
     cited = kb({"product/app/decision/how.yml": DECISION, "product/app/pains.yml": f"- {{id: slow, says: Slow., because: [{ASKED}]}}\n"})
     assert uncited(cited.snapshot, set()) == []  # an entry cites it
+
+
+NO = """\
+question: A fish aisle?
+options:
+  no: {label: No fish aisle, sets: {product/app/rule/fish-aisle: null}}
+proposal: {chose: no, why: Small shop.}
+answers: [{chose: no, said: No, at: '2026-11-12T10:05:00+01:00', where: 'ai:x'}]
+"""
+
+
+def test_a_no_that_sets_the_declined_entry_to_null_is_a_boundary_and_no_work(kb: Make) -> None:
+    """Decision software/cli/decision/answer-that-builds-nothing, answered boundary: the absent entry is the boundary ogy checks,
+    so the answer needs no citation; the work note names the three classes for the no that sets nothing."""
+    made = kb({"product/app/decision/fish.yml": NO})
+    assert uncited(made.snapshot, set()) == []
+    note = _uncited(kb({"product/app/decision/how.yml": DECISION}).snapshot, set())[0].note
+    assert "null" in note and "a rule its proof holds" in note and "judgement" in note
 
 
 def test_an_unanswered_decision_is_no_citation_work(kb: Make) -> None:

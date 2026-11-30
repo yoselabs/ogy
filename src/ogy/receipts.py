@@ -120,8 +120,13 @@ def _said_no(snapshot: Snapshot) -> list[Work]:
 
 
 def _uncited(snapshot: Snapshot, code: Collection[str]) -> list[Work]:
-    """An answer built where nothing names it: cite the decision from the kind file, entry or code that carries it."""
-    note = 'cite it: `because` in a kind file or an entry, or "decision <address>" in a file ogy.yml lists in `cites`'
+    """An answer built where nothing names it: cite the decision from the kind file, entry or code that carries it. A no is a
+    boundary of one of three classes (decision software/cli/decision/answer-that-builds-nothing, answered boundary)."""
+    note = (
+        'built: cite it (`because` in a kind file or an entry, or "decision <address>" in a file ogy.yml lists in `cites`); '
+        "a no is a boundary: its option sets the declined entry to null, or sets a rule its proof holds, "
+        "or a judgement is cited with `because` from the kind file or principle it leaves as is"
+    )
     return [Work(str(address), Status.UNCITED, "", None, note) for address in uncited(snapshot, code)]
 
 

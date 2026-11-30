@@ -164,6 +164,12 @@ def ogy(repo: Path, *argv: str) -> tuple[int, list[str]]:
     return cli.run(["--repo", str(repo), *argv])
 
 
+def wrote(result: tuple[int, list[str]]) -> tuple[int, list[str]]:
+    """A write's own lines, without the `next` lines that say what the written entries still owe (next-on-write)."""
+    code, lines = result
+    return code, [line for line in lines if not line.startswith("  next ")]
+
+
 def entry(snapshot: Snapshot, text: str) -> Address:
     """The address of an entry the snapshot holds."""
     found = snapshot.resolve(text)

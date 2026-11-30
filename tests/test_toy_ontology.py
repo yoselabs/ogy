@@ -8,7 +8,7 @@ from pathlib import Path
 import any_yaml
 import pytest
 from git_porcelain import run_git
-from tests.conftest import IDENTITY, dig, ogy
+from tests.conftest import IDENTITY, dig, ogy, wrote
 
 from ogy import built, cli, ops, writes
 from ogy.model import Address, parse_address
@@ -164,7 +164,7 @@ def test_no_to_a_card_asks_a_ruling_in_the_toy_names(toy: Path) -> None:
     w(toy, "put", entry)
     code, lines = w(toy, "review")
     assert code == cli.OK and "1. yes  business/shop/norm/receipt" in lines
-    code, lines = w(toy, *said("reply", "no 1"))
+    code, lines = wrote(w(toy, *said("reply", "no 1")))
     assert code == cli.OK and lines == ["no 1: business/shop/norm/receipt is now a question: business/shop/ruling/reconsider-receipt"]
     asked = read(toy, "business/shop/ruling/reconsider-receipt.yml")
     assert isinstance(asked, dict) and set(asked) == {"ask", "background", "picks", "hunch"}
