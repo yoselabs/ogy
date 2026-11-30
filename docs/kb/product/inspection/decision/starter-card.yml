@@ -1,0 +1,16 @@
+title: The first write for any sentence
+because:
+- product/inspection/pain/agent-guesses-next-step
+question: What does an agent write first when the person says one sentence (an idea, a pain, a task, a complaint, a tech change)?
+context: "Simulation 2026-11-30: the agent invented the why for the game and the pet shop, the Rust decision went in with no reason, and the owner's own pain showed as \"nothing you said supports it\"."
+options:
+  starter-card:
+    label: 'One decision that heard the sentence; its options are the readings: a pain to relieve, a result wanted without a pain, a change to what exists, or a plain task (null)'
+  per-class:
+    label: A recipe per starter class; the agent classifies the sentence silently and follows the recipe
+  as-today:
+    label: 'As today: the agent picks a kind from ogy kinds --map'
+proposal:
+  chose: starter-card
+  heard: Asked whether any entry change is a healthy start, or some starters should be prevented
+  why: The one judgement, how to read the sentence, lands as a card the owner confirms; it uses sets, heard and null only.
