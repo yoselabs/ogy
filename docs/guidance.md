@@ -91,3 +91,23 @@ Example, a store. Choosing Postgres is a decision plus a dependency. How fields 
 index, a DynamoDB GSI or LSI) is text on that decision, or code, unless a check must read it. What should be true is
 the requirement: a latency quantity plus a rule with a timing proof. Moving to DynamoDB then changes the decision and the
 dependency; the requirement and its proof stay, and the work is what the proof finds no longer true.
+
+## What the ontology declines
+
+A no is a boundary (decision `software/cli/decision/answer-that-builds-nothing`, answered boundary). These answers add
+nothing, so they are cited here, where an agent reads them before it proposes the same thing again:
+
+- No kind for what the owner ships, and no name for one: ask again when one knowledge base holds two shipped things that
+  share no handler (decision software/ontology/decision/system-word).
+- No proportion field (proof of concept, startup, product): added when a second system with another proportion exists
+  (decision software/ontology/decision/proportion-home).
+- No entry for an outside party's contract: a dependency with its pin, a rule and quantities cover it; asked again at the
+  second real interface built to one (decision software/ontology/decision/outside-contracts).
+- No measured-outcome entry: added when the first real number to watch or test appears
+  (decision product/capture/decision/measured-outcome).
+- No presentation hint fields on kinds: the viewer's descriptor adapter holds them until a second consumer needs them
+  (decision software/ontology/decision/view-hint-fields).
+- A reference case marks a planned part as an unanswered decision with a proposal; everything else counts as built
+  (decision software/ontology/decision/case-built-record).
+- A feature only ogy's own knowledge base would use gets no exception: that knowledge base is one reference case, judged by
+  `earned-on-a-real-case` (decision software/ontology/decision/ogy-only-exceptions).
