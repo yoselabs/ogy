@@ -339,3 +339,5 @@ Yes, Fable's picks
 "id be happy if we would create a whole ogy as a system which guides AI agent on everything and at every step"
 
 "Yes, take both" (guided-agent goal and pain)
+
+"E, boundary" (answer-that-builds-nothing)

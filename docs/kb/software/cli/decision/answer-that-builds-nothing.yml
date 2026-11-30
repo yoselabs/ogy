@@ -14,7 +14,14 @@ options:
     label: 'Two marks on an option: `keeps: true` confirms the system as it is; `waits: <trigger>` defers until the trigger; neither is work, and ogy work lists the waiting ones with their triggers'
   boundary:
     label: 'A no is a boundary, of three classes: an absent entry is set to null; forbidden behaviour sets a rule, work until its proof passes; a judgement is cited with `because`'
+    decided: 'A no answer is a boundary: an absent entry set to null, a rule with a proof, or a judgement cited with because.'
+    decided_of: da0d7124ffc2
 proposal:
   chose: boundary
   why: ogy already checks a null set and holds a rule unbuilt until its proof passes; the proof is the analysis. Six of the seven are absent entries, one a judgement.
   heard: A no adds a boundary; some may need the code analysed and rewritten, so the proof must be part of it
+answers:
+- chose: boundary
+  said: 'Chose boundary: a no is checked by its class'
+  at: '2026-11-30T14:29:43+01:00'
+  where: ai:claude/ontology-review-session-749f16
