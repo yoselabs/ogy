@@ -21,3 +21,12 @@
     where: ai:claude/ontology-review-session-749f16
     said: "Yes to Fable's picks: ogy work prints the tracker items and a runner applies them, the tracker names the entry, and the pain and goal of tasks that drift"
     hash: c407314be727
+- id: guided-at-every-step
+  says: At every step, an agent working through ogy is told what it owes next and how to choose among its options.
+  because:
+  - product/inspection/pain/agent-guesses-next-step
+  agreed:
+    at: '2026-11-30T13:49:49+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: Takes both the goal and its pain as worded
+    hash: 104a16843e7d

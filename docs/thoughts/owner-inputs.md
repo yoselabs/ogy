@@ -315,3 +315,27 @@ Yes, Fable's picks
 "Yes, agree" (to the made-for-minds principle as Fable worded it)
 
 "Yes, push" (main to origin)
+
+"I don't know how to handle it. Like… is it like an idea which we didn't unravel enough, or maybe untraveled a bit which means we made some decisions but not enough to do the change? Or is it like decisions which don't change existing system at all, like duplicates?" (on answer-that-builds-nothing)
+
+"But what if system didn't exist yet? Are you saying that those decisions ar explaining how system which exists is already works or what?" (on answer-that-builds-nothing)
+
+"So it becomes like a decision which really adds constraints and boundaries? Is it correct? If so, isn't it leading to two outcomes: system already works like that or we need to trim the system to fit it?" (on answer-that-builds-nothing)
+
+"But are all such constraints obvious that won't require trimming? Bc I'm scared that some boundaries may require us to rewrite software and we won't event try to trim. So the work may be to analyze the code for non compliance. But then evidence and proofs… how will it work. And is it possible tho" (on answer-that-builds-nothing)
+
+"But are all such constraints obvious that won't require trimming? Bc I'm scared that some boundaries may require us to rewrite software and we won't event try to trim. So the work may be to analyze the code for non compliance. But then evidence and proofs… how will it work. And is it possible tho" (on answer-that-builds-nothing)
+
+"I mean theoretically new boundaries shield do nothing since requirement not required means nothing. But what if we will add… silly constant to challenge the mechanism of our ontology? Like to some project add a decision - no English in our code. Then it may lead to a whole rewrite. And… probably that is how it should work, no?" (on answer-that-builds-nothing)
+
+"So we add a proof to decisions as well?" (on answer-that-builds-nothing)
+
+"So where proof goes? I mean previously we had only proofs like test cases. Are you saying that we create what… some subentry to decision and require a test which checks for language?" (on answer-that-builds-nothing)
+
+"Hmm, does it mean that every decision leads to a rule and rule has to be proven? How would we prevent cases when new code appears and test of rule does not cover it?" (on answer-that-builds-nothing)
+
+"Is it all like… up to a model to decide to create or not? Or we have some kinda guided experience like… we create decision first, the agent calls "mcp next" and it tells those options and how to decide?" (on answer-that-builds-nothing)
+
+"id be happy if we would create a whole ogy as a system which guides AI agent on everything and at every step"
+
+"Yes, take both" (guided-agent goal and pain)
