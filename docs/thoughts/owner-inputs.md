@@ -341,3 +341,5 @@ Yes, Fable's picks
 "Yes, take both" (guided-agent goal and pain)
 
 "E, boundary" (answer-that-builds-nothing)
+
+"And guided agent, I think we'll need to think about that because I believe that it means essentially that we need to think about the workflow, how ontology should be used, how it's supposed to be used. Or maybe not workflow, maybe checks or something, like how we detect that some work is pending on ontology. Maybe there are different kind of work. One kind of work is what needs to be done in ontology next. Another kind of work which needs to be done in software to be implemented. But even if we will identify the first work, I don't know how it should be done, how AI will know what's next for the item which is created right now."

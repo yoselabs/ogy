@@ -1,0 +1,16 @@
+title: What an entry owes, told on write
+because:
+- product/inspection/pain/agent-guesses-next-step
+question: How does an agent learn what an entry it has just written owes next?
+context: 'Owner, 2026-11-30: even with the work found, how does the AI know what is next for an item created right now? Today the agent must call ogy work <address> on its own.'
+options:
+  write-prints-next:
+    label: Every write (put, answer, reply) prints under each entry it wrote what that entry still owes and how, by the rules ogy work uses
+  agent-asks:
+    label: 'As today: the agent calls ogy work <address> after a write, as AGENTS.md says'
+  next-command:
+    label: A separate ogy next command and MCP tool that returns the one item to do next
+proposal:
+  chose: write-prints-next
+  heard: Does not know how the AI learns what is next for an item it just created
+  why: The guidance arrives at the moment of the write, with no call the agent may forget; ogy work keeps the whole list.
