@@ -1,6 +1,6 @@
 // The key map of the deck, as a pure function of one key press. Only keys the owner presses; nothing answers by itself.
 //   left / right  back / next      1..9  pick that option      p  show or hide the proposal
-//   u  undo the last answer        l  later                     Enter  record the picked answer (Ctrl+Enter inside a field)
+//   d  open or close the details of every option   u  undo the last answer        l  later                     Enter  record the picked answer (Ctrl+Enter inside a field)
 //   ?  help                        Escape  close help
 // There is no key that answers every decision at once.
 
@@ -10,6 +10,7 @@ export type KeyAction =
   | { readonly kind: "proposal" }
   | { readonly kind: "undo" }
   | { readonly kind: "later" }
+  | { readonly kind: "details" }
   | { readonly kind: "submit" }
   | { readonly kind: "help" }
   | { readonly kind: "close" };
@@ -39,5 +40,6 @@ export function keyAction(press: KeyPress): KeyAction | null {
   if (letter === "p") return { kind: "proposal" };
   if (letter === "u") return { kind: "undo" };
   if (letter === "l") return { kind: "later" };
+  if (letter === "d") return { kind: "details" };
   return null;
 }

@@ -5,7 +5,13 @@ import { Button } from "../../ui/button";
 import { Em } from "../../ui/em";
 import { Notice } from "../../ui/notice";
 import { CardView, emptyForm, type Form } from "./CardView";
-import { ADVANCE_AFTER_ANSWER, BREAK_AFTER_ANSWERS, LATER_MOVES_TO_END, PROPOSAL_HIDDEN_UNTIL_ASKED } from "./config";
+import {
+  ADVANCE_AFTER_ANSWER,
+  BREAK_AFTER_ANSWERS,
+  DETAILS_OPEN_BY_DEFAULT,
+  LATER_MOVES_TO_END,
+  PROPOSAL_HIDDEN_UNTIL_ASKED,
+} from "./config";
 import {
   answered,
   cueOf,
@@ -70,7 +76,10 @@ export function ReviewDeck({ waiting, lookup, version, badge, detail }: ReviewPr
   const onScreen = `${address}|${open}`;
   // biome-ignore lint/correctness/useExhaustiveDependencies: it runs when the decision on screen changes
   useEffect(() => {
-    setForm(emptyForm(!PROPOSAL_HIDDEN_UNTIL_ASKED));
+    setForm({
+      ...emptyForm(!PROPOSAL_HIDDEN_UNTIL_ASKED),
+      open: DETAILS_OPEN_BY_DEFAULT && card ? card.options.map((option) => option.key) : [],
+    });
     opened.current = Date.now();
     window.scrollTo(0, 0);
   }, [onScreen]);
@@ -129,6 +138,12 @@ export function ReviewDeck({ waiting, lookup, version, badge, detail }: ReviewPr
       if (option) pick(option.key);
     } else if (action.kind === "proposal") {
       if (open && PROPOSAL_HIDDEN_UNTIL_ASKED) setForm((now) => ({ ...now, revealed: !now.revealed }));
+    } else if (action.kind === "details") {
+      if (open && card)
+        setForm((now) => ({
+          ...now,
+          open: now.open.length === card.options.length ? [] : card.options.map((option) => option.key),
+        }));
     } else if (action.kind === "undo") {
       update(undo);
       setRecorded(null);
@@ -177,37 +192,39 @@ export function ReviewDeck({ waiting, lookup, version, badge, detail }: ReviewPr
             ? "nothing waits"
             : `${progress.position} of ${progress.total}, ${progress.answered} answered`}
         </span>
-        <Button
-          size="sm"
-          data-part="back"
-          disabled={progress.position <= 1}
-          onClick={() => act({ kind: "move", delta: -1 })}
-        >
-          Back
-        </Button>
-        <Button
-          size="sm"
-          data-part="next"
-          disabled={progress.position >= progress.total}
-          onClick={() => act({ kind: "move", delta: 1 })}
-        >
-          Next
-        </Button>
-        <Button size="sm" variant="ghost" data-part="later" disabled={!open} onClick={() => act({ kind: "later" })}>
-          Later
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          data-part="undo"
-          disabled={deck.log.length === 0}
-          onClick={() => act({ kind: "undo" })}
-        >
-          Undo (U)
-        </Button>
-        <Button size="sm" variant="ghost" aria-label="Keyboard help" onClick={() => act({ kind: "help" })}>
-          ?
-        </Button>
+        <div className="flex items-center gap-2 max-sm:w-full max-sm:justify-between">
+          <Button
+            size="sm"
+            data-part="back"
+            disabled={progress.position <= 1}
+            onClick={() => act({ kind: "move", delta: -1 })}
+          >
+            Back
+          </Button>
+          <Button
+            size="sm"
+            data-part="next"
+            disabled={progress.position >= progress.total}
+            onClick={() => act({ kind: "move", delta: 1 })}
+          >
+            Next
+          </Button>
+          <Button size="sm" variant="ghost" data-part="later" disabled={!open} onClick={() => act({ kind: "later" })}>
+            Later
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            data-part="undo"
+            disabled={deck.log.length === 0}
+            onClick={() => act({ kind: "undo" })}
+          >
+            Undo (U)
+          </Button>
+          <Button size="sm" variant="ghost" aria-label="Keyboard help" onClick={() => act({ kind: "help" })}>
+            ?
+          </Button>
+        </div>
       </div>
       {help ? <Help onClose={() => setHelp(false)} /> : null}
       {recorded ? (

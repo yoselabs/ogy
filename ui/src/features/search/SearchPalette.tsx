@@ -112,14 +112,14 @@ export function SearchView({ graph }: { graph: Graph | null }) {
     <>
       <Button
         variant="outline"
-        className="w-44 justify-start text-muted-foreground"
+        className="w-44 justify-start text-muted-foreground max-sm:w-[40px] max-sm:justify-center max-sm:px-0"
         aria-label="Search entries"
         aria-keyshortcuts="/ Control+K Meta+K"
         onClick={() => change(true)}
       >
         <Search />
-        <span className="flex-1 text-left">Search</span>
-        <kbd className="rounded border border-border px-1 text-xs">/</kbd>
+        <span className="flex-1 text-left max-sm:hidden">Search</span>
+        <kbd className="rounded border border-border px-1 text-xs max-sm:hidden">/</kbd>
       </Button>
       <CommandDialog label="Search entries" open={open} onOpenChange={change} shouldFilter={false} loop>
         <CommandInput

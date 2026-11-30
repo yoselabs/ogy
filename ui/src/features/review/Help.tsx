@@ -8,6 +8,7 @@ const ROWS: readonly (readonly [string, string])[] = [
   ["1 to 9", "pick that option (it is only picked; nothing is recorded)"],
   ["Enter", "record the picked answer (Ctrl+Enter inside a text field)"],
   ["P", "show or hide the proposal"],
+  ["D", "open or close the details of every option (change sketch, in words, reach)"],
   ["L", "later: leave this decision for the end of the sitting"],
   ["U", "undo: reopen the last answer given in this sitting"],
   ["?", "this help"],

@@ -11,7 +11,10 @@ import type { MadeTrue, OwnerCard, OwnerOption } from "./ownerCard";
 
 function Address({ address, href }: { address: string; href: string }) {
   return (
-    <a href={href} className="break-all font-mono text-xs text-primary underline-offset-2 hover:underline">
+    <a
+      href={href}
+      className="break-all font-mono text-xs text-primary underline-offset-2 hover:underline max-sm:flex max-sm:min-h-[40px] max-sm:items-center"
+    >
       {address}
     </a>
   );
@@ -36,7 +39,9 @@ function Reach({ option }: { option: OwnerOption }) {
   if (option.reachCount === 0) return null;
   return (
     <details className="mt-1 text-xs text-muted-foreground" data-reach={option.reachCount}>
-      <summary className="cursor-pointer">potentially affected: {option.reachCount}</summary>
+      <summary className="cursor-pointer max-sm:flex max-sm:min-h-[40px] max-sm:items-center">
+        potentially affected: {option.reachCount}
+      </summary>
       <ul className="mt-1 flex flex-col gap-0.5 pl-3">
         {option.reach.map((address) => (
           <li key={address}>

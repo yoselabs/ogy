@@ -25,3 +25,6 @@ export const TIMING_KEY = "ogy.review.timing";
 
 /** How many timing rows are kept (the oldest drop off). */
 export const TIMING_KEEP = 500;
+
+/** Each option's detail (change sketch, what it makes true in words, reach) is open when a card appears; false keeps the card short. */
+export const DETAILS_OPEN_BY_DEFAULT = false;

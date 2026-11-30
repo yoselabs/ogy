@@ -46,14 +46,20 @@ export function Header() {
   const cycle = useTheme((state) => state.cycle);
   const Icon = ICONS[mode];
   return (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border bg-card px-4">
-      <a href="#/" className="flex items-center gap-2 font-semibold tracking-tight">
+    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border bg-card px-4 max-sm:gap-2 max-sm:px-3">
+      <a
+        href="#/"
+        className="flex items-center gap-2 whitespace-nowrap font-semibold max-sm:min-h-[40px] tracking-tight"
+      >
         <span className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
           <Network className="size-4" />
         </span>
         ogy board
       </a>
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
+      <nav
+        aria-label="Breadcrumb"
+        className="flex min-w-0 max-sm:hidden items-center gap-1 text-sm text-muted-foreground"
+      >
         {crumbs(opened ? areaOf(opened) : area, opened ?? address).map((crumb, index) => (
           <Fragment key={crumb.href ?? crumb.label}>
             {index > 0 ? <ChevronRight className="size-3.5 shrink-0" /> : null}
@@ -72,7 +78,7 @@ export function Header() {
           href={waitingHref()}
           data-part="waiting-link"
           data-waiting={waiting ?? ""}
-          className="rounded-md px-2 py-1 text-sm font-medium hover:bg-accent"
+          className="inline-flex items-center whitespace-nowrap rounded-md px-2 py-1 text-sm font-medium hover:bg-accent max-sm:min-h-[40px]"
         >
           Waiting{waiting === null ? "" : ` (${waiting})`}
         </a>

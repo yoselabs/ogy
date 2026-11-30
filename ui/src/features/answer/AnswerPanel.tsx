@@ -56,7 +56,7 @@ function AnswerForm({
         </p>
         <RadioGroup aria-label="Option" value={choice ?? ""} onValueChange={pick}>
           {choices.map((item) => (
-            <div key={item.key} className="flex items-start gap-2">
+            <div key={item.key} className="flex items-start gap-2 max-sm:min-h-[40px] max-sm:items-center">
               <RadioGroupItem id={`option-${item.key}`} value={item.key} />
               <Label htmlFor={`option-${item.key}`}>
                 <Em>{item.label}</Em>

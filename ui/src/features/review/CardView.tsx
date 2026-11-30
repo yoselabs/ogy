@@ -17,9 +17,18 @@ export interface Form {
   readonly edited: boolean;
   readonly note: string;
   readonly revealed: boolean;
+  /** The options whose details (change sketch, in words, reach) are open; none by default. */
+  readonly open: readonly string[];
 }
 
-export const emptyForm = (revealed: boolean): Form => ({ choice: null, said: "", edited: false, note: "", revealed });
+export const emptyForm = (revealed: boolean): Form => ({
+  choice: null,
+  said: "",
+  edited: false,
+  note: "",
+  revealed,
+  open: [],
+});
 
 function Proposal({ card }: { card: ReviewCard }) {
   const chose = card.options.find((option) => option.key === card.proposal?.chose);
@@ -134,19 +143,43 @@ export function CardView({
                   type="radio"
                   name="review-option"
                   id={`review-option-${option.key}`}
-                  className="mt-1 accent-primary"
+                  className="mt-3 size-4 accent-primary sm:mt-1"
                   checked={form.choice === option.key}
                   onChange={() => onPick(option.key)}
                 />
-                <Label htmlFor={`review-option-${option.key}`} className="font-medium">
+                <Label
+                  htmlFor={`review-option-${option.key}`}
+                  className="block min-h-[40px] flex-1 py-2.5 font-medium leading-snug sm:min-h-0 sm:py-0"
+                >
                   <kbd className="mr-2 rounded border border-border px-1 font-mono text-xs">{index + 1}</kbd>
                   <Em>{option.label}</Em>
                   {form.revealed && card.proposal?.chose === option.key ? (
                     <span className="ml-2 text-xs font-normal text-ok">(proposed)</span>
                   ) : null}
                 </Label>
+                <button
+                  type="button"
+                  className="inline-flex min-h-[40px] shrink-0 items-center rounded-md px-2 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:min-h-7"
+                  aria-expanded={form.open.includes(option.key)}
+                  aria-controls={`review-detail-${option.key}`}
+                  data-part="details-toggle"
+                  onClick={(event) => {
+                    if (event.detail > 0) event.currentTarget.blur(); // a mouse click: Enter then records
+                    onForm({
+                      open: form.open.includes(option.key)
+                        ? form.open.filter((key) => key !== option.key)
+                        : [...form.open, option.key],
+                    });
+                  }}
+                >
+                  {form.open.includes(option.key) ? "Hide details" : "Details"}
+                </button>
               </div>
-              {detail(option.key)}
+              {form.open.includes(option.key) ? (
+                <div id={`review-detail-${option.key}`} data-part="details">
+                  {detail(option.key)}
+                </div>
+              ) : null}
             </div>
           ))}
         </fieldset>

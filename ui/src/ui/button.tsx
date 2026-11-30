@@ -12,7 +12,11 @@ const buttonVariants = cva(
         outline: "border border-border bg-card text-foreground shadow-card hover:bg-accent",
         ghost: "text-muted-foreground hover:bg-accent hover:text-foreground",
       },
-      size: { default: "h-8 px-3", sm: "h-7 px-2 text-xs", icon: "size-8" },
+      size: {
+        default: "h-8 px-3 max-sm:h-[40px]",
+        sm: "h-7 px-2 text-xs max-sm:h-[40px] max-sm:px-3",
+        icon: "size-8 max-sm:size-[40px]",
+      },
     },
     defaultVariants: { variant: "outline", size: "default" },
   },

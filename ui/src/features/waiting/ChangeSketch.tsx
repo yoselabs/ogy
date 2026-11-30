@@ -22,7 +22,7 @@ function Chip({ item }: { item: MadeTrue }) {
       data-chip={item.address}
       data-change={item.change}
       title={item.address}
-      className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-xs no-underline hover:underline ${verbTone[item.change]}`}
+      className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-xs no-underline max-sm:min-h-[40px] hover:underline ${verbTone[item.change]}`}
     >
       <span className="font-semibold">{item.change}</span>
       <span className="opacity-70">{item.kind}</span>
@@ -87,7 +87,9 @@ export function ChangeSketch({ option }: { option: OwnerOption }) {
     <div data-part="sketch">
       <Flow option={option} />
       <details className="mt-1.5" open data-part="before-after">
-        <summary className="cursor-pointer text-xs text-muted-foreground">what changes, before and after</summary>
+        <summary className="cursor-pointer text-xs text-muted-foreground max-sm:flex max-sm:min-h-[40px] max-sm:items-center">
+          what changes, before and after
+        </summary>
         <div className="mt-1 flex flex-col gap-1">
           {option.makesTrue.map((item) => (
             <Changes key={item.address} item={item} />

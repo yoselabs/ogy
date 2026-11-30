@@ -88,6 +88,7 @@ describe("keys", () => {
     expect(keyAction(press("U"))).toEqual({ kind: "undo" });
     expect(keyAction(press("p"))).toEqual({ kind: "proposal" });
     expect(keyAction(press("l"))).toEqual({ kind: "later" });
+    expect(keyAction(press("D"))).toEqual({ kind: "details" });
     expect(keyAction(press("Enter"))).toEqual({ kind: "submit" });
     expect(keyAction(press("Escape"))).toEqual({ kind: "close" });
   });
@@ -100,7 +101,7 @@ describe("keys", () => {
     expect(keyAction(press("1", { ctrl: true }))).toBeNull();
     expect(keyAction(press("a", { alt: true }))).toBeNull();
     for (const key of "abcdefghijklmnopqrstuvwxyz0".split("")) {
-      expect(["undo", "proposal", "later", null]).toContain(keyAction(press(key))?.kind ?? null);
+      expect(["undo", "proposal", "later", "details", null]).toContain(keyAction(press(key))?.kind ?? null);
     }
   });
 });
@@ -165,11 +166,11 @@ const card: ReviewCard = {
   waiting: true,
 };
 
-const draw = (revealed: boolean, hideProposal: boolean) =>
+const draw = (revealed: boolean, hideProposal: boolean, open: readonly string[] = []) =>
   renderToStaticMarkup(
     <CardView
       card={card}
-      form={emptyForm(revealed)}
+      form={{ ...emptyForm(revealed), open }}
       badge={<span>chip</span>}
       detail={(key) => <i data-detail={key} />}
       note={null}
@@ -189,10 +190,17 @@ describe("card", () => {
     expect(page).toContain("Show proposal (P)");
     expect(page).not.toContain("Stock bears three.");
     expect(page).not.toContain("(proposed)");
-    expect(page).toContain('data-detail="three"');
-    expect(page).toContain('data-detail="five"');
+    expect(page).not.toContain("data-detail");
+    expect(page.match(/aria-expanded="false"/g)).toHaveLength(3);
     expect(page).not.toContain("checked");
     expect(page).toContain("disabled");
+  });
+
+  it("opens an option's details only when asked", () => {
+    const page = draw(false, true, ["five"]);
+    expect(page).toContain('data-detail="five"');
+    expect(page).not.toContain('data-detail="three"');
+    expect(page).toContain("Hide details");
   });
 
   it("shows the proposal once asked, and always when the default is flipped", () => {
