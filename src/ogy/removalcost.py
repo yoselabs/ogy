@@ -7,9 +7,9 @@ Built here: decision product/review/decision/removal-cost-on-card.
 
 lazy from collections.abc import Iterable, Mapping
 
-from ogy.graph import PARENT, incoming
+from ogy.links import link_items
+from ogy.links import resolve as follow
 from ogy.settle import decisions, resolve
-lazy from ogy.graph import Edge
 lazy from ogy.model import Address
 lazy from ogy.settle import Decision
 lazy from ogy.snapshot import Snapshot
@@ -28,8 +28,19 @@ def _within(address: Address, roots: Iterable[Address]) -> bool:
     return False
 
 
+def back_links(snapshot: Snapshot) -> dict[Address, set[Address]]:
+    """For each entry, the entries whose links point at it (a part's edge to its parent is no link)."""
+    found: dict[Address, set[Address]] = {address: set() for address in snapshot.entries}
+    for address, entry in snapshot.entries.items():
+        for item in link_items(snapshot.ontology, entry):
+            target = follow(snapshot.ontology, snapshot.entries, address, item).target
+            if target is not None:
+                found[target].add(address)
+    return found
+
+
 def option_cost(
-    snapshot: Snapshot, decision: Decision, sets: Mapping[str, object], back: Mapping[Address, list[Edge]] | None = None
+    snapshot: Snapshot, decision: Decision, sets: Mapping[str, object], back: Mapping[Address, set[Address]] | None = None
 ) -> dict[str, list[str]]:
     """Each `sets` key the option sets to null that names an existing entry -> the addresses that link to it and stay, sorted."""
     named = {
@@ -39,17 +50,11 @@ def option_cost(
     }
     if not named:
         return {}
-    back = incoming(snapshot) if back is None else back
+    back = back_links(snapshot) if back is None else back
     gone = set(named.values())
     cost: dict[str, list[str]] = {}
     for text, root in named.items():
-        linkers = {
-            edge.address
-            for at in snapshot.entries
-            if _within(at, [root])
-            for edge in back.get(at, [])
-            if edge.field != PARENT and not _within(edge.address, gone)
-        }
+        linkers = {linker for at in snapshot.entries if _within(at, [root]) for linker in back.get(at, ()) if not _within(linker, gone)}
         cost[text] = sorted(str(address) for address in linkers)
     return cost
 

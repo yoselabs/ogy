@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ogy.graph import closure, incoming, links_of
-from ogy.removalcost import option_cost
+from ogy.removalcost import back_links, option_cost
 from ogy.settle import decisions, resolve
 
 if TYPE_CHECKING:
@@ -27,6 +27,7 @@ def reach(snapshot: Snapshot) -> dict[str, dict[str, dict[str, object]]]:
     product/review/decision/removal-cost-on-card).
     """
     back = incoming(snapshot)
+    linkers = back_links(snapshot)
     out: dict[str, dict[str, dict[str, object]]] = {}
     for decision in decisions(snapshot):
         options: dict[str, dict[str, object]] = {}
@@ -42,7 +43,7 @@ def reach(snapshot: Snapshot) -> dict[str, dict[str, dict[str, object]]]:
                 "reach": found[:LIMIT],
                 "count": len(found),
                 "truncated": len(found) > LIMIT,
-                "removes": option_cost(snapshot, decision, sets, back),
+                "removes": option_cost(snapshot, decision, sets, linkers),
             }
         out[str(decision.address)] = options
     return out
