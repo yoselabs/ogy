@@ -210,9 +210,16 @@ def test_the_card_of_a_proposal_that_rests_on_the_owner_reads_you_said(heard: Pa
     assert "You said (paraphrased): Two euros seem plenty. Read as A." in text and "AI guess" not in text
 
 
-def test_one_yes_records_the_answer_a_proposal_that_rests_on_the_owner_read(heard: Path) -> None:
-    assert w(heard, "review")[0] == cli.OK
+def test_a_reading_of_the_owners_words_needs_its_own_yes(heard: Path) -> None:
+    """Decision product/review/decision/a-reading-needs-its-own-yes: a bare yes confirms no reading; `yes Q1` does."""
+    shown = w(heard, "review")[1]
+    left = "1 reading(s) of your words (Q1), each confirmed only by its own yes (yes Q1) or yes all"
+    assert f"It leaves {left}." in shown and "A bare `yes` agrees to nothing here: it is refused." in shown, shown
+    before = tree(heard)
     code, lines = r(heard, "yes")
+    assert code == cli.REFUSED and "a bare yes agrees to nothing in round" in lines[0] and lines[0].endswith(left), lines
+    assert tree(heard) == before
+    code, lines = r(heard, "yes Q1")
     assert code == cli.OK and "product/app/decision/fee-amount answered: two" in lines[0], lines
     text = (heard / "docs/kb/product/app/decision/fee-amount.yml").read_text()
     assert "chose: two" in text and "said: Two euros seem plenty" in text and "from:" not in text

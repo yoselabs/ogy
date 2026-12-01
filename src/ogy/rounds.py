@@ -48,6 +48,11 @@ def left_by_ai(labels: list[str]) -> str:
     return f"{len(labels)} card(s) decided by AI ({', '.join(labels)}), which need `yes all` or their numbers (yes {' '.join(labels)})"
 
 
+def readings_left(labels: list[str]) -> str:
+    """The "You said ..., read as B" questions a bare `yes` leaves (product/review/decision/a-reading-needs-its-own-yes)."""
+    return f"{len(labels)} reading(s) of your words ({', '.join(labels)}), each confirmed only by its own yes (yes {labels[0]}) or yes all"
+
+
 def labelled(cards: list[Card]) -> list[tuple[str, Card]]:
     """Questions are `Q1`, `Q2`...; every other card is `1`, `2`..."""
     asked, entries = iter(range(1, len(cards) + 1)), iter(range(1, len(cards) + 1))
