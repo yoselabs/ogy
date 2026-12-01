@@ -4,6 +4,8 @@ context: Board rendering research, 2026-11-28 (D2). The owner asked that positio
 options:
   fixed-rectangle:
     label: One fixed rectangle per card in all bands; content fits the box
+    decided: Each board card keeps one fixed rectangle at every zoom; content fits the box, never the box the content.
+    decided_of: 27e3abdc89ca
   hug-content:
     label: The card hugs its content, so its size differs per band
   two-sizes:
@@ -11,3 +13,8 @@ options:
 proposal:
   chose: fixed-rectangle
   why: It is the owner's retain-position-and-ratio, it makes card-to-card arrows end at the same border in every band, and it needs one layout. The empty space is the smaller cost; two sizes stay the fallback.
+answers:
+- chose: fixed-rectangle
+  said: Agrees with the fixed card box
+  at: '2026-12-01T21:17:00+01:00'
+  where: ai:claude/ontology-review-session-749f16

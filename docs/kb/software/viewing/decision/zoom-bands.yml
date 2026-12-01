@@ -3,11 +3,76 @@ question: Is the board's zoom a handful of discrete bands (Areas, Names, Map, Fl
 context: 'Board rendering research, 2026-11-28 (docs/research/2026-11-28-board-rendering-strategy.md, D1). Today the board redraws on every wheel tick and arrows detach from what they point at. A finite set of states can be checked exhaustively; a continuous one cannot. Proposed bands by zoom: Areas under 20%, Names 20 to 45%, Map 45 to 75%, Flow 75 to 135%, Detail 135% and up, with hysteresis (up at threshold x 1.05, down at x 0.95) so a threshold does not flicker.'
 options:
   discrete-bands:
-    label: Five discrete bands with hysteresis, one geometry table per band; the band is a function of the zoom and the band before
+    label: Five discrete bands with hysteresis, one geometry table per band; the band names and zoom thresholds live only in the board code
+    sets:
+      product/inspection/term/areas-band:
+      product/inspection/term/names-band:
+      product/inspection/term/map-band:
+      product/inspection/term/flow-band:
+      product/inspection/term/detail-band:
+      software/viewing/quantity/names-band-from:
+      software/viewing/quantity/map-band-from:
+      software/viewing/quantity/flow-band-from:
+      software/viewing/quantity/detail-band-from:
   continuous:
     label: One continuous zoom; content fades in and out by its own size thresholds, no shared table
+    sets:
+      product/inspection/term/areas-band:
+      product/inspection/term/names-band:
+      product/inspection/term/map-band:
+      product/inspection/term/flow-band:
+      product/inspection/term/detail-band:
+      software/viewing/quantity/names-band-from:
+      software/viewing/quantity/map-band-from:
+      software/viewing/quantity/flow-band-from:
+      software/viewing/quantity/detail-band-from:
   fewer-bands:
-    label: Three discrete bands only (far, middle, near), each a geometry table
+    label: Three discrete bands only (far, middle, near), each a geometry table; their words come after the answer
+    sets:
+      product/inspection/term/areas-band:
+      product/inspection/term/names-band:
+      product/inspection/term/map-band:
+      product/inspection/term/flow-band:
+      product/inspection/term/detail-band:
+      software/viewing/quantity/names-band-from:
+      software/viewing/quantity/map-band-from:
+      software/viewing/quantity/flow-band-from:
+      software/viewing/quantity/detail-band-from:
+  named-bands:
+    label: Five discrete bands with hysteresis; each band is a glossary term and each threshold a quantity, so decisions that name a band link to it and a test holds the board to them
+    sets:
+      product/inspection/term/areas-band:
+        word: Areas band
+        says: 'The farthest zoom: where things are; area frames with names and counts.'
+      product/inspection/term/names-band:
+        word: Names band
+        says: 'A zoom answering what is here: each card shows its title only.'
+      product/inspection/term/map-band:
+        word: Map band
+        says: 'A zoom answering what it is: cards with their main facts.'
+      product/inspection/term/flow-band:
+        word: Flow band
+        says: 'A zoom answering how it works: workflows with their steps and rows.'
+      product/inspection/term/detail-band:
+        word: Detail band
+        says: 'The nearest zoom answering what exactly: every field of an entry.'
+      software/viewing/quantity/names-band-from:
+        says: The zoom where the Names band starts.
+        is: 20
+        unit: percent
+      software/viewing/quantity/map-band-from:
+        says: The zoom where the Map band starts.
+        is: 45
+        unit: percent
+      software/viewing/quantity/flow-band-from:
+        says: The zoom where the Flow band starts.
+        is: 75
+        unit: percent
+      software/viewing/quantity/detail-band-from:
+        says: The zoom where the Detail band starts.
+        is: 135
+        unit: percent
 proposal:
-  chose: discrete-bands
-  why: A finite set of states can be checked exhaustively, a wheel tick can cost one transform, and the owner keeps one map to remember. Five questions (where, what is here, what is it, how does it work, what exactly) each get one band.
+  chose: named-bands
+  why: A number lives once as a quantity, a word once as a term; the board code and five other band decisions then point at one owner instead of repeating it.
+  heard: Asks whether zoom steps are hard-coded and glossary words, and wants them linked to the other decisions.

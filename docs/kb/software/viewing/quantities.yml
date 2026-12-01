@@ -1,0 +1,16 @@
+- id: names-band-from
+  says: The zoom where the Names band starts.
+  is: 20
+  unit: percent
+- id: map-band-from
+  says: The zoom where the Map band starts.
+  is: 45
+  unit: percent
+- id: flow-band-from
+  says: The zoom where the Flow band starts.
+  is: 75
+  unit: percent
+- id: detail-band-from
+  says: The zoom where the Detail band starts.
+  is: 135
+  unit: percent

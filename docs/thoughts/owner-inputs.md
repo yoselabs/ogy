@@ -434,3 +434,7 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 ## 2026-12-01: review round ra80cee
 
 > yes all
+
+## 2026-12-01: zoom steps
+
+> I agree with that. The only difference potentially is Zoom. Should we hard code Zoom steps? And are those steps defined in glossary? I mean, like, to me, if we could link some things together, that would be awesome, especially if in our requirements somewhere else we also use areas names, and then this decision will be interconnected with our decisions. By the way, I wouldn't mind if it would mean essentially that we also need to work on our ontology shape as well.
