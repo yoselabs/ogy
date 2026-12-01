@@ -18,3 +18,5 @@ answers:
   said: Agrees with the fixed card box
   at: '2026-12-01T21:17:00+01:00'
   where: ai:claude/ontology-review-session-749f16
+because:
+- product/inspection/decision/zoom-bands

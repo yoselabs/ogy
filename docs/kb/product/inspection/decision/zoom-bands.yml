@@ -1,0 +1,39 @@
+title: Whether zoom has a few fixed levels or is continuous
+question: Is the board's zoom a handful of discrete bands (Areas, Names, Map, Flow, Detail), each with its own geometry table that decides what a card and a workflow show, or one continuous zoom where content appears and disappears gradually?
+context: 'Board rendering research, 2026-11-28 (docs/research/2026-11-28-board-rendering-strategy.md, D1). Today the board redraws on every wheel tick and arrows detach from what they point at. A finite set of states can be checked exhaustively; a continuous one cannot. Proposed bands by zoom: Areas under 20%, Names 20 to 45%, Map 45 to 75%, Flow 75 to 135%, Detail 135% and up, with hysteresis (up at threshold x 1.05, down at x 0.95) so a threshold does not flicker.'
+options:
+  discrete-bands:
+    label: Five discrete bands with hysteresis, one geometry table per band; the band names live only in the board code
+    sets:
+      product/inspection/term/band:
+      product/inspection/enum/zoom-band:
+  continuous:
+    label: One continuous zoom; content fades in and out by its own size thresholds, no shared table
+    sets:
+      product/inspection/term/band:
+      product/inspection/enum/zoom-band:
+  fewer-bands:
+    label: Three discrete bands only (far, middle, near), each a geometry table; their words come after the answer
+    sets:
+      product/inspection/term/band:
+      product/inspection/enum/zoom-band:
+  named-bands:
+    label: 'Five discrete bands with hysteresis, named once: the enum zoom-band lists them and each band decision names it'
+    sets:
+      product/inspection/term/band:
+        word: band
+        says: One zoom level of the board; each shows a fixed set of facts.
+      product/inspection/enum/zoom-band:
+        says: The zoom levels of the board, farthest first.
+        members:
+        - areas
+        - names
+        - map
+        - flow
+        - detail
+        src:
+        - doc:834c1d1d8e019afc97d4605bc4548b7e2050096f:docs/research/2026-11-28-board-rendering-strategy.md#31-levels-same-for-every-hat
+proposal:
+  chose: named-bands
+  why: 'A closed list of named members is an enum: one owner, and the decisions that say a band name it with because.'
+  heard: Asks whether zoom steps are hard-coded and glossary words, and wants them linked to the other decisions.

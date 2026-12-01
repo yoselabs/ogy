@@ -438,3 +438,7 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 ## 2026-12-01: zoom steps
 
 > I agree with that. The only difference potentially is Zoom. Should we hard code Zoom steps? And are those steps defined in glossary? I mean, like, to me, if we could link some things together, that would be awesome, especially if in our requirements somewhere else we also use areas names, and then this decision will be interconnected with our decisions. By the way, I wouldn't mind if it would mean essentially that we also need to work on our ontology shape as well.
+
+## 2026-12-01: decisions, glossary or entities first
+
+> What comes first, decisions or glossary or other entities? Because I'm thinking that we need to have rigidity. We need to make sure that those things will be interconnected, but I don't know. I feel like we have chicken and egg problem. Or maybe when we create a decision, we could structure and show what will introduce which concepts. And instead of decision being like single statement, it could be a structured thing. Some mini ontology. I don't know. Ask Fable.

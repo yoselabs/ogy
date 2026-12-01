@@ -1,15 +1,3 @@
-- id: areas-band
-  word: Areas band
-  says: 'The farthest zoom: where things are; area frames with names and counts.'
-- id: names-band
-  word: Names band
-  says: 'A zoom answering what is here: each card shows its title only.'
-- id: map-band
-  word: Map band
-  says: 'A zoom answering what it is: cards with their main facts.'
-- id: flow-band
-  word: Flow band
-  says: 'A zoom answering how it works: workflows with their steps and rows.'
-- id: detail-band
-  word: Detail band
-  says: 'The nearest zoom answering what exactly: every field of an entry.'
+- id: band
+  word: band
+  says: One zoom level of the board; each shows a fixed set of facts.

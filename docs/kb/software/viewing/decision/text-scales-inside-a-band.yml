@@ -14,3 +14,5 @@ answers:
   said: 'Yes to scaling: text inside a card may grow and shrink with zoom within one band, snapping at band thresholds.'
   at: '2026-11-27T20:51:28+01:00'
   where: ai:claude/board-v30-bead-ogy-uvd.1
+because:
+- product/inspection/decision/zoom-bands

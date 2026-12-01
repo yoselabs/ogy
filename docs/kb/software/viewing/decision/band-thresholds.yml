@@ -1,0 +1,44 @@
+title: Where the zoom thresholds live
+because:
+- product/inspection/decision/zoom-bands
+question: Where do the zoom percentages that switch the board between bands live, and what holds the board code to them?
+context: 'Split from zoom-bands on 2026-12-01: a product decision may not set software entries. Research proposal: Names from 20%, Map 45%, Flow 75%, Detail 135%.'
+options:
+  quantities-and-rule:
+    label: Each threshold is a quantity, and a rule with a proof holds the board's band table to the enum and the quantities
+    sets:
+      software/viewing/rule/board-follows-bands:
+        says: The board draws exactly the zoom-band members, switching at the band quantities.
+        constrains:
+        - product/inspection/enum/zoom-band
+        - software/viewing/quantity/names-band-from
+        - software/viewing/quantity/map-band-from
+        - software/viewing/quantity/flow-band-from
+        - software/viewing/quantity/detail-band-from
+      software/viewing/quantity/names-band-from:
+        says: The zoom where the Names band starts.
+        is: 20
+        unit: percent
+      software/viewing/quantity/map-band-from:
+        says: The zoom where the Map band starts.
+        is: 45
+        unit: percent
+      software/viewing/quantity/flow-band-from:
+        says: The zoom where the Flow band starts.
+        is: 75
+        unit: percent
+      software/viewing/quantity/detail-band-from:
+        says: The zoom where the Detail band starts.
+        is: 135
+        unit: percent
+  code-only:
+    label: The thresholds live only in the board code; nothing checks them against the knowledge base
+    sets:
+      software/viewing/rule/board-follows-bands:
+      software/viewing/quantity/names-band-from:
+      software/viewing/quantity/map-band-from:
+      software/viewing/quantity/flow-band-from:
+      software/viewing/quantity/detail-band-from:
+proposal:
+  chose: quantities-and-rule
+  why: A number has one owner, a quantity; the proof keeps code and knowledge base equal (deterministic-first).

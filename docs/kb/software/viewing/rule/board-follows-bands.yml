@@ -1,0 +1,7 @@
+says: The board draws exactly the zoom-band members, switching at the band quantities.
+constrains:
+- product/inspection/enum/zoom-band
+- software/viewing/quantity/names-band-from
+- software/viewing/quantity/map-band-from
+- software/viewing/quantity/flow-band-from
+- software/viewing/quantity/detail-band-from
