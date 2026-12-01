@@ -96,20 +96,15 @@ def _grounded(snapshot: Snapshot, settled: _Settled, address: Address, seen: set
 
 def _remedy(snapshot: Snapshot, settled: _Settled, address: Address) -> str:
     """The state of an entry with no evidence and the one remedy for it."""
-    roles, schemes, names = snapshot.ontology.roles, snapshot.ontology.declared.evidence, settling_of(snapshot)
+    roles, names = snapshot.ontology.roles, settling_of(snapshot)
+    schemes = [name for name, scheme in snapshot.ontology.declared.evidence.items() if scheme.files]  # those a src may name now
     sets = f"`{names.sets}`" if names else "`sets`"
-    cited = _cited(snapshot, address)
-    for found in cited:
+    for found in _cited(snapshot, address):
         if (decision := settled.by.get(found)) is not None and not settled.counts(decision, address):
             return f"{found} is unanswered and does not set this entry: put this entry as an option's {sets} of the decision that heard it"
-    state = (
-        f"its {roles.because} reaches no {roles.src}, no answered decision and no person's yes"
-        if cited
-        else f"no {roles.src}, no {roles.because}, no decision settling it and no person's yes"
-    )
     if schemes:
-        return f"{state}: give it a {roles.src} ({' or '.join(f'{name}:...' for name in schemes)})"
-    return f"{state}: put it as an option's {sets} of a decision for the owner"
+        return f"no {roles.src}: give it a {roles.src} ({' or '.join(f'{name}:...' for name in schemes)})"
+    return f"no {roles.src}: put it as an option's {sets} of a decision for the owner"
 
 
 def _no_evidence(snapshot: Snapshot) -> list[Finding]:
