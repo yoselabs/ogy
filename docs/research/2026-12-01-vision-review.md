@@ -11,7 +11,8 @@ Branch read: `claude/ontology-graph-visualization-87d2a9` at `12b9f776`.
 1. **The product is a place where the owner sees what the agent wrote about his product and answers what it waits for.**
    Two jobs: understand, decide. Deciding is the one that blocks work.
 2. **The effort went the other way.** The drawing engine is 8,447 lines; everything about decisions (review, waiting, answer)
-   is 1,762. Of 157 commits on the UI since 14 November, 7 touched the decision screens.
+   is 1,762. Of 157 commits on the UI since 14 November, 7 touched the decision screens (counted by folder; those screens
+   are only three days old, first added on 28 and 30 November).
 3. **The board works on a product-shaped knowledge base and fails on ogy's own.** The pet shop example fits on one screen and
    its flows read well. ogy's own "inspection" area cannot be fitted on a screen at all: Fit stops at the 5% floor with the
    top cut off and text about 3 pixels high.
@@ -21,7 +22,8 @@ Branch read: `claude/ontology-graph-visualization-87d2a9` at `12b9f776`.
 5. **7 of the 8 questions waiting for the owner are about how the board draws itself** (zoom levels, hover, card sizes, where
    an arrow ends). The tool is asking its user to design it, in the renderer's own vocabulary.
 6. **No answer has ever been recorded from the UI.** All 345 answers in the knowledge base came through a chat with the agent.
-   That is the riskiest assumption: that the owner will decide in a UI at all. It can be tested in 15 minutes.
+   The answer screens are three days old and the working rules make chat the normal path, so this proves nothing yet; it
+   means the riskiest assumption, that the owner will decide in a UI at all, is untested. It can be tested in 15 minutes.
 
 Recommended next step, before any more building: make the agent say what each option changes (a rule and a check, not UI
 work), take the board-drawing questions off the owner's desk, then run the 15-minute test in section 4.5.
@@ -45,6 +47,11 @@ Run: `ogy serve` on this repository's knowledge base and on `examples/pet-shop`,
 - `docs/design/board/design-views.md`, `view-architecture.md`, `spotlight-design.md`,
   `docs/research/2026-11-28-board-rendering-strategy.md` and most of `docs/board-data.md`: headings and first lines only.
 - `docs/design/board/critique.md` was read for its verdict; it judges lab31, from before the React rewrite.
+  `docs/design/board/action-plan.md`: headings only.
+- The per-option change sketch was not seen working on the real base (no waiting decision feeds it). I saw it only in the
+  existing fixture shot `docs/design/board/shots/react/review-card.png`.
+- Owner quotes are copied from `docs/thoughts/owner-inputs.md`; "..." marks words left out. Check any quote there before
+  reusing it.
 - No answer was recorded during this review, so the "recorded" and "undo" states were seen only in the existing shots
   (`docs/design/board/shots/react/review-recorded.png`).
 - The `task-loop` example was not opened in the browser, only counted.
@@ -61,8 +68,8 @@ and every question it could not settle alone. The ogy UI is where you, the perso
 as pictures and plain sentences instead of files, and answer the questions that wait for you. You read and decide; you never
 write an entry. When you leave, the agent knows what to build next and you know what your product is.
 
-**Who the user is.** Today one person: Denis, who owns the product and also does everything else. In his words the first
-audience is "business analysts and product owners" and "initially it is for me" (owner inputs, 23 November, "who is this board
+**Who the user is.** Today one person: Denis, who owns the product and also does everything else. He names business analysts
+and product owners as the first audience and says "initially it is for me" (owner inputs, 23 November, "who is this board
 for"). He is not a developer when he sits here. The solution architect and the engineer are later audiences; nobody in those
 roles has looked at the UI (the waiting decision `two-layouts-hats-and-lenses` says so itself: "no analyst or architect has
 seen them").
@@ -73,8 +80,8 @@ seen them").
    "Looking at a decision, the owner could not see what each choice would change." The numbers agree: 47 of 285 decisions
    (16%) were answered more than once.
 2. *Understand.* The recorded goal is `understand-recorded-product`: owner and agent "understand the recorded product, its
-   reasons and the consequences of a proposed change before changing it". His own test for it: "especially workflows. It was
-   clear to me how did it work... it was also familiar" (23 November).
+   reasons and the consequences of a proposed change before changing it". His own test for it: "I really like canvas,
+   especially workflows. It was clear to me like how did it work... it was also familiar to me" (23 November).
 
 **What must be true after 10 minutes.**
 
@@ -100,9 +107,12 @@ seen them").
 | Decisions whose options say what they change (`sets`) | 97 of 285 | same |
 | Waiting decisions whose options say what they change | 0 of 8 | same |
 | Things that two different decisions both change | 0 of 129 | same |
-| Answers recorded from the UI / from chat | 0 / 345 | `where` of every answer |
+| Cards per area (entries that are not parts of another) | largest: software/ontology 169, of which 148 decisions; inspection 63, of which 29 | same |
+| Cards in all areas / of which decisions | about 502 / 285 | same |
+| Largest area once decisions are left out | inspection, 34 cards | same |
+| Answers recorded from the UI / from chat | 0 / 345 (the answer screens date from 28 and 30 November) | `where` of every answer |
 | Lines: drawing engine / review + waiting + answer | 8,447 / 1,762 | `ui/src` |
-| UI and board commits since 14 Nov / touching decision screens | 157 / 7 | `git log` |
+| UI and board commits since 14 Nov / touching decision screens | 157 / 7, counted by folder | `git log` |
 | QA harness and scripts | 2,469 lines, judging one invented area (lending) | `docs/design/board/qa`, lab30 |
 
 ### 2.2 The board
@@ -121,25 +131,29 @@ Where it serves the job:
 
 Where it does not:
 
-- **It cannot show ogy's own product.** `20-inspection-fit.png` is the inspection area after pressing Fit: 5%, the floor, top
-  cut off, a single column of 29 decision cards with text about 3 pixels high. `13-board-all-fit.png` is "every area": two
-  frames named by layer ("* · product"), not by area, and a column of yellow notes. The promise "overview first" is not kept
-  on the one knowledge base the owner actually has.
-- **Decisions are drawn as cards, and they are most of the cards** (29 of 62 in inspection). They link to almost nothing, so
-  they stack in a column and push everything else off the screen. The owner noticed: "floating decisions... not connected to
-  anything" (28 November).
+- **It cannot show ogy's own product.** `20a-inspection-fit-button.png` is the inspection area after pressing Fit: 5%, the
+  floor, top cut off, a single column of 29 decision cards with text about 3 pixels high. `21-all-fit.png` is "every area"
+  after Fit: the same, a column of unreadable cards. `13-board-all-fit.png` is that board with the zoom set by hand to 12%:
+  the frame is named by layer ("* · product"), not by area. The promise "overview first" is not kept on the one knowledge
+  base the owner actually has.
+- **Decisions are drawn as cards, and they are most of the cards** (285 of about 502; 29 of 63 in inspection; 148 of 169 in
+  software/ontology, which I did not open). They link to almost nothing, so they stack in a column and push everything else
+  off the screen. The owner noticed: "floating decisions... not connected to anything" (28 November).
 - **The same board on a product-shaped base is fine.** `30-pet-all.png`: the whole pet shop at 12%, readable. So the engine
   is not broken; it is fed a decision log and asked to draw it as a map.
 - **Zoomed in, ogy's own flows are drawn well and say little.** `12d-inspection-05.png` and `12e-inspection-10.png`: "Inspect
   kb" is one step and one ending inside a large empty frame. The drawing is correct; there is not much to draw.
-- **Machinery nobody has asked for by using it.** Five hats, of which four (Design, Build, Operate, All) share a second
-  layout that no architect has seen. Five bands. A quick look that shows the card "one band deeper", which in practice is a
-  thumbnail of the same card too small to read (right side of `32-pet-hold-flow.png`). A pool of routing workers and scale
-  work for 300 cards, when the largest real area has 62. Hop arcs, channel packing, defect hooks, repaint counters.
+- **Machinery nobody has yet used.** Five hats, of which four (Design, Build, Operate, All) share a second layout. The owner
+  did ask for a view per stage of work (24 November) and `stage-views` is a recorded capability, so the idea is his; but the
+  waiting decision says no analyst or architect has seen these, and they were built before the Business view worked on the
+  real base. Five bands. A quick look that shows the card "one band deeper", which in practice is a thumbnail of the same
+  card too small to read (right side of `32-pet-hold-flow.png`). A pool of routing workers and scale work for 300 cards:
+  the real base needs that only because decisions are cards; without them no area has more than 34. Hop arcs, channel
+  packing, defect hooks, repaint counters.
 - **The epic's own success test is about drawing, not about the owner.** `ogy-uvd`: "every arrow end touches its port at
-  every zoom; names visible in every band; hats and lenses switch without losing selection." All three can be green while the
-  owner still cannot use it. The owner said this himself on 23 November: "we didn't think about why we're doing that,
-  outcomes and stuff."
+  every zoom (checked); names visible in every band; hats and lenses switch without losing selection." All three can be green
+  while the owner still cannot use it. The owner said this himself on 23 November: "we didn't think about like why we're
+  doing that, outcomes and stuff."
 
 Blunt summary: about two weeks went into making arrows correct at five zoom levels on an invented lending library. That work
 is real and mostly reusable for the one thing the board is good at (one area, one flow). The rest is polish on a view of the
@@ -159,8 +173,10 @@ Where it does not:
 
 - **It cannot show what an option changes, because the questions do not say.** 0 of the 8 waiting decisions carry `sets`. The
   owner's last recorded request was "We need to show examples. Visually. What leads to what" (28 November). The sketch
-  component exists (`ui/src/features/waiting/ChangeSketch.tsx`); it has nothing to draw. This is a gap in how the agent
-  writes questions, not in the UI.
+  component exists (`ui/src/features/waiting/ChangeSketch.tsx`); it has nothing to draw. This is first a gap in how the
+  agent writes questions. Where the data is there (the fixture, `docs/design/board/shots/react/review-card.png`) the sketch
+  does show "is 1 -> 3" per option; but it is a line of text with an address in it, not yet the picture of a flow he asked
+  for.
 - **The questions are written for the person who built the renderer.** First card: "does every card and frame show its title,
   with the Names band showing the title only (kind by colour, status by a dot), or may a far level drop names". The context
   under it cites "D8" and "11 pixels". The 8 waiting questions run 31 to 57 words; 6 of them use band, hat, lens or layout.
@@ -189,7 +205,7 @@ Each ruling names the decision it belongs to. "New" means no decision exists yet
   tile listing its workflows by name), not smaller text.** Keep C6 and C7's size floor. C15 is not a real conflict: zoom was
   made faster at his request and the check's 20 steps now cross into the next band; shorten the check.
 - **Belongs to.** `product/inspection/decision/every-band-shows-names` (waiting): this is a third option beside its two.
-- **What would change my mind.** The owner looks at `20-inspection-fit.png` and says he can work with it.
+- **What would change my mind.** The owner looks at `20a-inspection-fit-button.png` and says he can work with it.
 
 ### (b) Titles at the Areas band are tiny and cut off
 
@@ -207,8 +223,8 @@ Each ruling names the decision it belongs to. "New" means no decision exists yet
   question about a part. Show it as a mark on the thing it would change (the waiting lens already does this) and show the
   change itself on the decision's own page, per option. If the owner wants decisions kept as cards, then yes, the arrow
   should leave the option row, by the same rule the board already uses for workflow rows.
-- **Why.** Decisions are 29 of 62 cards in the largest area and are what breaks Fit. None of the 8 waiting ones names a
-  target, so today such an arrow would start nowhere anyway.
+- **Why.** Decisions are 285 of about 502 cards (29 of 63 in inspection, 148 of 169 in software/ontology) and are what
+  breaks Fit. None of the 8 waiting ones names a target, so today such an arrow would start nowhere anyway.
 - **Belongs to.** New. Related: `software/viewing/decision/arrows-attach-to-parts` (waiting).
 - **What would change my mind.** The owner says he finds decisions by where they sit on the map.
 
@@ -237,7 +253,7 @@ are sorted by whose they are.
 | 3 | One at a time, or also a list? | Both, as one screen: the list is the way in, the card is where he answers. Merge `/waiting`, `/decision` and `/review` |
 | 4 | What is a "topic"? | The area. It is the only grouping he asked for ("in which product it is, in which area") |
 | 5 | Groups made by AI or by him? | Neither for now; see (f) |
-| 6 | Earlier answers beside an open one? | Yes, but first the history of *this* decision (47 were answered more than once, and he asked for exactly this: "we don't recall why we made this decision previously") |
+| 6 | Earlier answers beside an open one? | Yes, but first the history of *this* decision (47 were answered more than once, and he asked for this on 27 November: when a decision is changed back, the reason for the earlier choice must be at hand) |
 | 7 | How many per sitting? | No limit; he can stop any time and nothing is lost. The fatigue evidence is weak (research 1.7) |
 | 8 | Which may be fast, which need full consequences? | Fast: an option that changes nothing. Full: anything that adds, changes or removes an entry |
 | 9 | Swipe on a phone? | No. No evidence, and one owner cannot average out mis-swipes |
@@ -272,7 +288,7 @@ are sorted by whose they are.
   for a product made of products; the examples are separate repositories.
 - **Why it confused him.** The UI writes the layer first as if it were a name: the badge "product / inspection", the frame
   "* · product", the home tile "product/capture". Read cold, that is a product called "product" with parts. His question on
-  28 November ("are we splitting product in multiple sub-products?") is that reading.
+  28 November ("Is it like we're splitting product in multiple sub-products?") is that reading.
 - **Ruling for the UI.** Area first, layer as a side of it: "Inspection · business side", "Inspection · software side". Never
   show the bare word "product" as a container. The frame and the badge also disagree today ("Lending · product" against
   "product / lending"); pick the first.
@@ -293,8 +309,8 @@ are sorted by whose they are.
 
 - **History that matters.** `product/inspection/decision/product-map` has three answers: a sitemap with mock screens (21
   November), a canvas (the same day, hedged "Yes, I guess"), pages (22 November, "follow Fable on all"). Then, after using
-  the pages build on 23 November: "the canvas mode was much more interesting... I'm not seeing the current view to be
-  useful." A proposal to combine them (`canvas-again`: one canvas with pages as its zoom levels) has waited since. He also
+  the pages build on 23 November: "the canvas mode was much more, I don't know, interesting" and "I'm not seeing the
+  current view to be useful." A proposal to combine them (`canvas-again`: one canvas with pages as its zoom levels) has waited since. He also
   said he cannot judge usefulness until he builds a real product with it.
 - **Ruling.** Do not flip a fourth time. Split by what each is good at:
   - *Lists* for what is a list: areas (home tiles), decisions, work left, glossary.
@@ -334,14 +350,14 @@ Each is something the owner does, start to end, and what must be true when he is
 
 | Cut | Why |
 |---|---|
-| Hats Design, Build, Operate and the second "Joined" layout | No architect has seen them; keep one switch, "with software" on or off |
+| Hats Design, Build, Operate and the second "Joined" layout: hide, do not delete | The owner asked for a view per stage (24 November; capability `stage-views`), so this is a pause, not a no: bring each back when a person in that role uses it. Until then one switch, "with software" on or off |
 | Two of the five bands | Three questions are enough: where am I, what is here, how does it work (`zoom-bands` already has a "three bands" option) |
 | Decisions as cards on the canvas | See 3 (c) |
 | "Every area on one board" as an owner screen | Cannot be read on the real base; keep as a stress test |
 | Quick look "one band deeper" | A thumbnail of the same card; replace with the entry's sentences and links |
 | The browser-side similar scorer and its weights | See 3 (f) |
 | The home table of kind counts ("option 28, proposal 9") | Ontology bookkeeping, not what the product is |
-| Scale work beyond about 100 cards per area | The largest real area has 62 |
+| Further scale work, until decisions are off the canvas | With decisions as cards the largest area has 169; without them, 34. Decide (c) first, then see what scale is needed |
 | The lab folders (30 MB under `docs/design/board/labs`) | Archive; lab30's contract stays as the engine's reference |
 
 ### 4.3 What to build next, in order
@@ -350,7 +366,8 @@ Each is something the owner does, start to end, and what must be true when he is
    says it changes nothing. This is a rule for the capture skill plus a check, not UI work. It is first because without it
    journey 2 is impossible whatever the screen looks like.
 2. **Clear his desk of renderer questions.** Ask him once whether the agent may decide how the board draws (question 1 in
-   section 5). Seven of eight waiting questions go away.
+   section 5). Five of the eight waiting questions go away; the two that touch what he asked for himself (names at every
+   zoom, the views per role) stay his.
 3. **One decision screen.** Merge waiting, decision and review: list in, card to answer, one rule for the AI's pick, the
    decision's own history beside it.
 4. **Before and after per option.** Reuse the flow drawing to show the touched flow with the change marked.
@@ -388,8 +405,10 @@ because a class was renamed (`outline` to `card-edge`); I did not check whether 
 ### 4.5 The riskiest assumption and the cheapest test
 
 **The assumption:** that the owner will decide in a UI rather than in a chat with the agent. Everything in the review flow,
-and half the vision above, stands on it. The evidence so far is against it: 345 answers, all from chat, none from the UI;
-and in chat he can say "I don't get it, give me an example", which no screen here can answer.
+and half the vision above, stands on it. It is untested, not disproved: all 345 answers came from chat, but the answer
+screens are three days old and the working rules (`AGENTS.md`, live capture) make chat the normal path. What does weigh
+against it is how he answers: his inputs are full of "I don't get it", "give me an example", "ask Fable", and no screen here
+can answer that.
 
 A second assumption hides behind it: that ogy's own knowledge base is a fair place to test the UI. It is three quarters
 decisions about ogy and has almost no flows.
@@ -413,7 +432,7 @@ Ranked. Each can be answered in one line. None is recorded; each must go to him 
 
 | # | Question | Recommended answer | Where it belongs |
 |---|---|---|---|
-| 1 | May the agent decide by itself how the board draws (zoom levels, hover, card sizes, where arrows end), so that only questions about your product reach you? | Yes | New delegation; it covers 7 waiting decisions: `every-band-shows-names`, `hover-lights-click-dims`, `quick-look-one-band-deeper`, `two-layouts-hats-and-lenses`, `arrows-attach-to-parts`, `card-keeps-one-rectangle`, `zoom-bands` |
+| 1 | May the agent decide by itself how the board draws (zoom levels, hover, card sizes, where arrows end), so that only questions about your product reach you? | Yes | New delegation; it would cover 5 waiting decisions: `hover-lights-click-dims`, `quick-look-one-band-deeper`, `arrows-attach-to-parts`, `card-keeps-one-rectangle`, `zoom-bands`. Not `every-band-shows-names` (his own ask, question 4) and not `two-layouts-hats-and-lenses` (the views per role he asked for, question 11) |
 | 2 | Will you spend 15 minutes answering five questions in the UI only, no chat, on the task loop, and say which you prefer? | Yes | No decision; it is the test in 4.5 |
 | 3 | Must every question the agent asks you say what each option changes, or else not be asked? | Yes | New, `product/review` |
 | 4 | When a card is too small for a readable name, should the board show fewer, bigger things with names instead of tiny text? | Yes | `product/inspection/decision/every-band-shows-names`, as a third option |
@@ -423,9 +442,9 @@ Ranked. Each can be answered in one line. None is recorded; each must go to him 
 | 8 | Instead of "yes all": a button "agent decides these", recorded and listed back to you? | Yes | New, `product/review` |
 | 9 | Where do you answer questions: laptop only, or phone as well? | Laptop for the board, phone for answering | New, small |
 | 10 | In the UI, show an area first and call its two halves "business side" and "software side", never "product / area"? | Yes | New, `product/language` |
-| 11 | Drop the Design, Build and Operate hats until an architect actually uses the board? | Yes; keep one "with software" switch | `product/inspection/decision/two-layouts-hats-and-lenses` |
+| 11 | Hide the Design, Build and Operate views until a person in that role actually uses the board? | Yes; keep one "with software" switch meanwhile | `product/inspection/decision/two-layouts-hats-and-lenses` |
 | 12 | Three zoom levels instead of five? | Yes | `software/viewing/decision/zoom-bands`, option `fewer-bands` |
 | 13 | Do you need one repository to hold several products, each with its own areas? | Not until a real case needs it | New ontology decision, only if yes |
 
-If question 1 is answered yes, questions 4, 11 and 12 need not be put to him at all; they are listed so he can see what the
-agent would then decide.
+If question 1 is answered yes, question 12 falls under it; it is listed so he can see what the agent would then decide.
+Questions 4 and 11 stay his whatever he answers to 1.
