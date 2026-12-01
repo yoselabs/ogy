@@ -1256,6 +1256,18 @@
       "value": "unset"
      }
     },
+    "decided": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "decided_of": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "proof": {
      "\u0000ogy": {
       "type": "absent",
@@ -1341,6 +1353,8 @@
    "address": "product/lending/decision/fee-details/option/yes",
    "area": "lending",
    "fields": {
+    "decided": "The agent decides fee details for the owner.",
+    "decided_of": "adffc999b043",
     "label": "The agent decides fee details",
     "sets": {
      "product/lending/rule/agent-decides-fee-details": {
@@ -1547,6 +1561,18 @@
       "value": "unset"
      }
     },
+    "decided": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "decided_of": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "proof": {
      "\u0000ogy": {
       "type": "absent",
@@ -1632,6 +1658,8 @@
    "address": "product/lending/decision/fee-rounding/option/up",
    "area": "lending",
    "fields": {
+    "decided": "A late fee is rounded up to whole days.",
+    "decided_of": "069b077c3a86",
     "label": "Rounded up",
     "sets": {
      "product/lending/rule/fees-round-up": {
@@ -1823,6 +1851,18 @@
       "value": "unset"
      }
     },
+    "decided": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "decided_of": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "proof": {
      "\u0000ogy": {
       "type": "absent",
@@ -1910,6 +1950,8 @@
    "address": "product/lending/decision/late-fee/option/two",
    "area": "lending",
    "fields": {
+    "decided": "The late fee is 2 EUR per day, per tool.",
+    "decided_of": "0ea1acd92fc3",
     "label": "2 EUR per day, per tool",
     "sets": {
      "product/lending/quantity/late-fee": {
@@ -2097,6 +2139,18 @@
      }
     },
     "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "decided": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "decided_of": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -7365,6 +7419,18 @@
       "value": "unset"
      }
     },
+    "decided": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "decided_of": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "proof": {
      "\u0000ogy": {
       "type": "absent",
@@ -7453,6 +7519,8 @@
    "address": "software/lending/decision/mailer/option/smtp",
    "area": "lending",
    "fields": {
+    "decided": "Reminders are sent over plain SMTP.",
+    "decided_of": "215f98e0e0b7",
     "label": "Plain SMTP",
     "sets": {
      "software/lending/dependency/mailer": {
@@ -8067,7 +8135,9 @@
      "required": false,
      "schemes": [],
      "to": [],
-     "type": "agreed"
+     "type": "agreed",
+     "words": null,
+     "words_on_write": null
     },
     "because": {
      "because": [],
@@ -8084,7 +8154,9 @@
       "decision",
       "pain"
      ],
-     "type": "links"
+     "type": "links",
+     "words": null,
+     "words_on_write": null
     },
     "proof": {
      "because": [],
@@ -8097,7 +8169,9 @@
      "required": false,
      "schemes": [],
      "to": [],
-     "type": "texts"
+     "type": "texts",
+     "words": null,
+     "words_on_write": null
     },
     "src": {
      "because": [],
@@ -8110,7 +8184,9 @@
      "required": false,
      "schemes": [],
      "to": [],
-     "type": "texts"
+     "type": "texts",
+     "words": null,
+     "words_on_write": null
     },
     "title": {
      "because": [],
@@ -8123,7 +8199,9 @@
      "required": false,
      "schemes": [],
      "to": [],
-     "type": "text"
+     "type": "text",
+     "words": null,
+     "words_on_write": null
     }
    },
    "evidence": {
@@ -8285,7 +8363,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "enum"
+      "type": "enum",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -8298,7 +8378,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": "actors.yml",
@@ -8308,7 +8390,7 @@
     "flow": null,
     "folded": {},
     "glossary": null,
-    "guidance": "Different permitted actions make a new actor. A recorded move the product reacts to is an entity's state; a fact that changes the outcome is an attribute tested in a case. A threshold name (a large order) is never an actor. Name a product actor by its role (payment-provider, not a vendor), so swapping the vendor touches software only.",
+    "guidance": "Different permitted actions make a new actor. A recorded move the product reacts to is an entity's state; a fact that changes the outcome is an attribute tested in a case. A threshold name (a large order) is never an actor. Name a product actor by its job (payment-provider, not a vendor), so swapping the vendor touches software only.",
     "harm": [],
     "holds": null,
     "input": {},
@@ -8368,7 +8450,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "time"
+      "type": "time",
+      "words": null,
+      "words_on_write": null
      },
      "chose": {
       "because": [],
@@ -8383,7 +8467,9 @@
       "to": [
        "option"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "delegated": {
       "because": [],
@@ -8398,10 +8484,14 @@
       "to": [
        "decision"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "note": {
-      "because": [],
+      "because": [
+       "software/writes/decision/word-limits-on-write"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8411,10 +8501,14 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": 25
      },
      "said": {
-      "because": [],
+      "because": [
+       "software/writes/decision/word-limits-on-write"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -8424,7 +8518,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": 25
      },
      "where": {
       "because": [
@@ -8445,7 +8541,9 @@
        "ui"
       ],
       "to": [],
-      "type": "uri"
+      "type": "uri",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -8513,7 +8611,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      },
      "unlike": {
       "because": [
@@ -8530,7 +8630,9 @@
       "to": [
        "area"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": "area.yml",
@@ -8619,7 +8721,9 @@
        "setting",
        "actor"
       ],
-      "type": "expr"
+      "type": "expr",
+      "words": null,
+      "words_on_write": null
      },
      "many": {
       "because": [],
@@ -8632,7 +8736,9 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "flag"
+      "type": "flag",
+      "words": null,
+      "words_on_write": null
      },
      "max": {
       "because": [],
@@ -8647,7 +8753,9 @@
       "to": [
        "quantity"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "of": {
       "because": [
@@ -8666,7 +8774,9 @@
        "entity",
        "actor"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "optional": {
       "because": [],
@@ -8679,7 +8789,9 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "flag"
+      "type": "flag",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -8692,7 +8804,9 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      },
      "type": {
       "because": [
@@ -8712,7 +8826,9 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "enum"
+      "type": "enum",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -8902,7 +9018,9 @@
       "to": [
        "goal"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -8915,7 +9033,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": "capabilities.yml",
@@ -9033,7 +9153,9 @@
       "to": [
        "end"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "order": {
       "because": [],
@@ -9046,7 +9168,9 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "number"
+      "type": "number",
+      "words": null,
+      "words_on_write": null
      },
      "satisfies": {
       "because": [],
@@ -9061,7 +9185,9 @@
       "to": [
        "rule"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "then": {
       "because": [],
@@ -9078,7 +9204,9 @@
        "end",
        "workflow"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "when": {
       "because": [],
@@ -9100,7 +9228,9 @@
        "setting",
        "actor"
       ],
-      "type": "expr"
+      "type": "expr",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -9340,7 +9470,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      },
      "satisfies": {
       "because": [],
@@ -9355,7 +9487,9 @@
       "to": [
        "rule"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "then": {
       "because": [],
@@ -9372,7 +9506,9 @@
        "end",
        "workflow"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "when": {
       "because": [],
@@ -9396,7 +9532,9 @@
        "setting",
        "actor"
       ],
-      "type": "expr"
+      "type": "expr",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -9611,13 +9749,15 @@
     "widened": []
    },
    "decision": {
-    "about": "one question, its options, the AI's proposal and the owner's answers; it settles the fields its options and proposal set, and whether an entry exists, and is never a source; business, technical and development (ADR) decisions alike; the only home of a question and its answers (a tracker may mirror them)",
+    "about": "one question, its options, the AI's proposal and the owner's answers; its answer sets the fields its options and proposal name, and whether an entry exists, and is never a source; business, technical and development (ADR) decisions alike; the only home of a question and its answers (a tracker may mirror them)",
     "acyclic": [],
     "append_only": false,
     "area": null,
     "asked": true,
     "because": [
-     "software/ontology/decision/flexibility-needs-evidence"
+     "software/ontology/decision/flexibility-needs-evidence",
+     "product/inspection/decision/decision-statement",
+     "software/checks/decision/outdated-decided"
     ],
     "dropped": [
      "structure"
@@ -9637,10 +9777,14 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      },
      "question": {
-      "because": [],
+      "because": [
+       "software/writes/decision/word-limits-on-write"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -9650,7 +9794,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": 40
      }
     },
     "file": null,
@@ -9696,6 +9842,8 @@
      "at": "at",
      "chose": "chose",
      "context": "context",
+     "decided": "decided",
+     "decided_of": "decided_of",
      "delegated": "delegated",
      "heard": "heard",
      "note": "note",
@@ -9739,7 +9887,9 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      },
      "realizes": {
       "because": [
@@ -9757,7 +9907,9 @@
       "to": [
        "actor"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "satisfies": {
       "because": [],
@@ -9772,7 +9924,9 @@
       "to": [
        "rule"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -9785,7 +9939,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -9907,7 +10063,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "enum"
+      "type": "enum",
+      "words": null,
+      "words_on_write": null
      },
      "on": {
       "because": [],
@@ -9926,7 +10084,9 @@
        "actor",
        "dependency"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -10108,7 +10268,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "enum"
+      "type": "enum",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -10121,7 +10283,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -10187,7 +10351,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -10264,7 +10430,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "texts"
+      "type": "texts",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -10277,7 +10445,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": "enums.yml",
@@ -10381,7 +10551,9 @@
       "to": [
        "actor"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -10394,7 +10566,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": "goals.yml",
@@ -10512,7 +10686,9 @@
        "case",
        "timeout"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "satisfies": {
       "because": [],
@@ -10527,7 +10703,9 @@
       "to": [
        "rule"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -10540,7 +10718,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      },
      "uses": {
       "because": [],
@@ -10560,7 +10740,9 @@
       "to": [
        "dependency"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -10643,7 +10825,9 @@
        "entity",
        "attribute"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "optional": {
       "because": [],
@@ -10656,7 +10840,9 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "flag"
+      "type": "flag",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -10669,7 +10855,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -10751,7 +10939,9 @@
       "to": [
        "actor"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "form": {
       "because": [
@@ -10773,7 +10963,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "enum"
+      "type": "enum",
+      "words": null,
+      "words_on_write": null
      },
      "includes": {
       "because": [
@@ -10790,7 +10982,9 @@
       "to": [
        "interface"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "invoked_as": {
       "because": [],
@@ -10803,7 +10997,9 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      },
      "offers": {
       "because": [],
@@ -10818,7 +11014,9 @@
       "to": [
        "choice"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "satisfies": {
       "because": [],
@@ -10833,7 +11031,9 @@
       "to": [
        "rule"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -10846,7 +11046,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      },
      "serves": {
       "because": [],
@@ -10866,7 +11068,9 @@
       "to": [
        "step"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "shows": {
       "because": [
@@ -10885,7 +11089,9 @@
        "entity",
        "attribute"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -11048,8 +11254,44 @@
     "evidence": null,
     "exactly_one_of": [],
     "fields": {
+     "decided": {
+      "because": [
+       "product/inspection/decision/decision-statement"
+      ],
+      "harm": [],
+      "input": null,
+      "member_harm": {},
+      "note": true,
+      "of": [],
+      "placeholders": null,
+      "required": false,
+      "schemes": [],
+      "to": [],
+      "type": "text",
+      "words": 25,
+      "words_on_write": null
+     },
+     "decided_of": {
+      "because": [
+       "software/checks/decision/outdated-decided"
+      ],
+      "harm": [],
+      "input": null,
+      "member_harm": {},
+      "note": true,
+      "of": [],
+      "placeholders": null,
+      "required": false,
+      "schemes": [],
+      "to": [],
+      "type": "text",
+      "words": null,
+      "words_on_write": null
+     },
      "label": {
-      "because": [],
+      "because": [
+       "software/writes/decision/word-limits-on-write"
+      ],
       "harm": [],
       "input": null,
       "member_harm": {},
@@ -11059,7 +11301,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": 40
      },
      "sets": {
       "because": [
@@ -11074,7 +11318,9 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "sets"
+      "type": "sets",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -11146,7 +11392,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": "pains.yml",
@@ -11235,7 +11483,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      },
      "why": {
       "because": [],
@@ -11248,7 +11498,9 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": "principles.yml",
@@ -11324,7 +11576,9 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "time"
+      "type": "time",
+      "words": null,
+      "words_on_write": null
      },
      "chose": {
       "because": [],
@@ -11339,12 +11593,15 @@
       "to": [
        "option"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "heard": {
       "because": [
        "software/ontology/decision/heard-is-a-field",
-       "software/ontology/decision/later-answer-changes-an-earlier-set"
+       "software/ontology/decision/later-answer-changes-an-earlier-set",
+       "software/writes/decision/word-limits-on-write"
       ],
       "harm": [],
       "input": null,
@@ -11355,7 +11612,9 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": 25
      },
      "why": {
       "because": [],
@@ -11368,7 +11627,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -11445,7 +11706,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "number"
+      "type": "number",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -11458,7 +11721,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      },
      "unit": {
       "because": [],
@@ -11471,7 +11736,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": "quantities.yml",
@@ -11577,7 +11844,9 @@
        "attribute",
        "state"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -11590,7 +11859,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -11709,7 +11980,9 @@
        "quantity",
        "enum"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "name": {
       "because": [],
@@ -11722,7 +11995,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -11735,7 +12010,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": "settings.yml",
@@ -11834,7 +12111,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -11906,7 +12185,9 @@
       "to": [
        "actor"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "calls": {
       "because": [],
@@ -11921,7 +12202,9 @@
       "to": [
        "workflow"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "satisfies": {
       "because": [],
@@ -11936,7 +12219,9 @@
       "to": [
        "rule"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -11949,7 +12234,9 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -12076,7 +12363,9 @@
       "required": false,
       "schemes": [],
       "to": [],
-      "type": "texts"
+      "type": "texts",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -12089,7 +12378,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      },
      "word": {
       "because": [],
@@ -12102,7 +12393,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": "glossary.yml",
@@ -12181,7 +12474,9 @@
       "to": [
        "quantity"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "satisfies": {
       "because": [],
@@ -12196,7 +12491,9 @@
       "to": [
        "rule"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "then": {
       "because": [],
@@ -12213,7 +12510,9 @@
        "end",
        "workflow"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -12444,7 +12743,9 @@
       "to": [
        "state"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "to": {
       "because": [],
@@ -12459,7 +12760,9 @@
       "to": [
        "state"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -12551,7 +12854,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      },
      "when": {
       "because": [],
@@ -12567,7 +12872,9 @@
        "quantity",
        "dependency"
       ],
-      "type": "expr"
+      "type": "expr",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -12651,7 +12958,9 @@
       "to": [
        "step"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "event": {
       "because": [],
@@ -12666,7 +12975,9 @@
       "to": [
        "transition"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "realizes": {
       "because": [
@@ -12683,7 +12994,9 @@
       "to": [
        "capability"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "satisfies": {
       "because": [],
@@ -12698,7 +13011,9 @@
       "to": [
        "rule"
       ],
-      "type": "links"
+      "type": "links",
+      "words": null,
+      "words_on_write": null
      },
      "says": {
       "because": [],
@@ -12711,7 +13026,9 @@
       "required": true,
       "schemes": [],
       "to": [],
-      "type": "text"
+      "type": "text",
+      "words": null,
+      "words_on_write": null
      },
      "schedule": {
       "because": [],
@@ -12726,7 +13043,9 @@
       "to": [
        "quantity"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      },
      "start": {
       "because": [],
@@ -12741,7 +13060,9 @@
       "to": [
        "step"
       ],
-      "type": "link"
+      "type": "link",
+      "words": null,
+      "words_on_write": null
      }
     },
     "file": null,
@@ -15695,8 +16016,8 @@
   }
  ],
  "snapshot": {
-  "content": "4bcba239426b8bebf7b6845a5bf3facb7907e9ca8f734ebf4aac5e665bc487eb",
-  "ontology": "8a0f44497a88d0ace5d8f740cfa3f74d603b6cbc45e7cd5d08286702243be66e",
+  "content": "b50b17265fae9855441fe5149b4e547682b9cb248e6bba82b8b4b2485acbe22b",
+  "ontology": "33ca267198075757cd6c980054600d5c695587333081c0aa2ac253929d9b8f5b",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -15709,6 +16030,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "ff86806d1850b6e1c0836068f5cc8586de7f479248005706d5ba9de1f6d97c68"
+  "version": "216fd720aff1b70992f9b325798069d91e4bbae380a10e0fc12c12dca74a3cc1"
  }
 }
