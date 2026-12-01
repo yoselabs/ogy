@@ -7,10 +7,24 @@ context: 'Haiku sweep of 2026-12-01, 394 entries, not cross-checked in full: abo
 options:
   neighbours-at-put:
     label: A put adding a decision prints the three nearest answered ones; the agent cites each it changes in `because`, and their rules and decided lines are rewritten in that put
+    decided: A new decision cites each answered decision it changes, and their rules and decided lines are rewritten in the same put.
+    sets:
+      software/ontology/rule/new-decision-cites-what-it-changes:
+        says: A decision that changes what an answered decision decided cites it in `because`, and the put rewrites that decision's rules and decided line.
+    decided_of: 9f350ee666a1
   link-only:
     label: 'Nothing printed: a decision that changes an earlier answer names it in `because`, and reason-changed-is-work asks the rest'
+    decided: A decision that changes an earlier answer cites it in because; reason-changed-is-work asks the rest.
+    sets:
+      software/ontology/rule/new-decision-cites-what-it-changes:
+        says: A decision that changes what an answered decision decided cites it in `because`.
+    decided_of: 91b091659e80
   monthly-sweep:
     label: 'Nothing at the write: a near-duplicate sweep runs as an eval each month and its findings become decisions'
+    decided: Near-duplicate decisions are found by a monthly sweep eval, not at the write.
+    sets:
+      software/ontology/rule/new-decision-cites-what-it-changes:
+    decided_of: 48dddba7f731
 proposal:
   chose: neighbours-at-put
   why: Words alone cannot refuse a write, a link can; printing the neighbours at the write is the earliest point the agent sees them.
