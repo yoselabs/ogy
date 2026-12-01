@@ -13,11 +13,13 @@ import { rawInspection, rawStanding } from "../fixtures";
 
 interface Served {
   readonly entry?: "ok" | "broken";
+  /** Fields laid over the served standing document (e.g. a `start` for a knowledge base at zero). */
+  readonly standing?: Record<string, unknown>;
 }
 
 function serve(options: Served): typeof fetch {
   const inspection = rawInspection() as { snapshot: { version: string }; entries: { address: string }[] };
-  const standing = { ...(rawStanding() as object), version: inspection.snapshot.version };
+  const standing = { ...(rawStanding() as object), ...options.standing, version: inspection.snapshot.version };
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
   return vi.fn(async (input: RequestInfo | URL) => {
     const path = String(input);
@@ -36,8 +38,8 @@ function serve(options: Served): typeof fetch {
 export function renderAt(path: string, options: Served = {}) {
   vi.stubGlobal("fetch", serve(options));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const { hook } = memoryLocation({ path });
-  return render(
+  const { hook, history } = memoryLocation({ path, record: true });
+  const rendered = render(
     <QueryClientProvider client={client}>
       <ModelProvider>
         <Router hook={hook}>
@@ -48,4 +50,5 @@ export function renderAt(path: string, options: Served = {}) {
       </ModelProvider>
     </QueryClientProvider>,
   );
+  return Object.assign(rendered, { history });
 }

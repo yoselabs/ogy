@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from ogy import ops
 from ogy.settle import decisions
 from ogy.status import Status, status
+from ogy.web.zero import at_zero
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -61,5 +62,6 @@ def standing(target: Target, options: Mapping[str, Mapping[str, object]], loaded
         },
         "work": [{"address": w.address, "cause": str(w.status), "text": w.note} for w in work],
         "dropped": [{"address": str(address), "text": text} for text, group in groups for address in group],
+        "start": at_zero(snapshot),
         "computed": True,
     }

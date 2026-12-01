@@ -19,7 +19,12 @@ const decisionRow = v.looseObject({
   options: v.optional(v.record(v.string(), optionReach)),
 });
 
+/** A knowledge base that holds only the person's first sentence as starter cards (decision board-at-zero): how many cards
+ * heard a sentence, how many questions wait, the card the board opens on and the line it shows. Null otherwise. */
+const start = v.looseObject({ heard: v.number(), questions: v.number(), open: v.string(), line: v.string() });
+
 export const standingSchema = v.looseObject({
+  start: v.optional(v.nullable(start), null),
   version: v.string(),
   computed: v.literal(true),
   repository: v.string(),

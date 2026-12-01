@@ -9,6 +9,7 @@ import { QuickLookPanel } from "../features/quick-look/QuickLookPanel";
 import { WalkPage } from "../features/walk/WalkPage";
 import { DecisionRoute } from "./DecisionRoute";
 import { ReviewRoute } from "./ReviewRoute";
+import { OpenOnStart } from "./Start";
 import { useModel } from "./providers/model";
 
 // The URL is the view state, as hash routes: `/` the overview, `/board/<area>` an area's board (`*` every area),
@@ -37,6 +38,15 @@ function Flow({ address }: { address: string }) {
 }
 
 export function Routes() {
+  return (
+    <>
+      <OpenOnStart />
+      <Pages />
+    </>
+  );
+}
+
+function Pages() {
   return (
     <Switch>
       <Route path="/">

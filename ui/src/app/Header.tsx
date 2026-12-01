@@ -1,7 +1,7 @@
 import { ChevronRight, Monitor, Moon, Network, Sun } from "lucide-react";
 import { Fragment } from "react";
 import { useRoute } from "wouter";
-import { areaOf, waitingHref } from "../engine/model/links";
+import { areaOf, decisionHref, waitingHref } from "../engine/model/links";
 import { SearchPalette } from "../features/search/SearchPalette";
 import { Button } from "../ui/button";
 import { Tip } from "../ui/tooltip";
@@ -32,6 +32,30 @@ function crumbs(area: string | null, address: string | null): { label: string; h
   return trail;
 }
 
+const LINK =
+  "inline-flex items-center whitespace-nowrap rounded-md px-2 py-1 text-sm font-medium hover:bg-accent max-sm:min-h-[40px]";
+
+/** What waits, as a link. At zero (decision board-at-zero) it says what was heard and links the starter card instead. */
+export function WaitingLink({
+  waiting,
+  start,
+}: {
+  waiting: number | null;
+  start: { open: string; line: string } | null;
+}) {
+  if (start)
+    return (
+      <a href={decisionHref(start.open)} data-part="start-line" className={LINK}>
+        {start.line}
+      </a>
+    );
+  return (
+    <a href={waitingHref()} data-part="waiting-link" data-waiting={waiting ?? ""} className={LINK}>
+      Waiting{waiting === null ? "" : ` (${waiting})`}
+    </a>
+  );
+}
+
 export function Header() {
   const [onBoard, board] = useRoute("/board/:area/*?");
   const [onFlow, flow] = useRoute("/flow/*");
@@ -42,6 +66,7 @@ export function Header() {
   const opened = onEntry ? decoded(entry?.["*"] ?? "") : onWalk ? decoded(walk?.["*"] ?? "") : null;
   const model = useModel();
   const waiting = model.status === "ready" ? (model.snapshot.standing?.totals.waiting ?? null) : null;
+  const start = model.status === "ready" ? (model.snapshot.standing?.start ?? null) : null;
   const mode = useTheme((state) => state.mode);
   const cycle = useTheme((state) => state.cycle);
   const Icon = ICONS[mode];
@@ -74,14 +99,7 @@ export function Header() {
         ))}
       </nav>
       <div className="ml-auto flex items-center gap-2">
-        <a
-          href={waitingHref()}
-          data-part="waiting-link"
-          data-waiting={waiting ?? ""}
-          className="inline-flex items-center whitespace-nowrap rounded-md px-2 py-1 text-sm font-medium hover:bg-accent max-sm:min-h-[40px]"
-        >
-          Waiting{waiting === null ? "" : ` (${waiting})`}
-        </a>
+        <WaitingLink waiting={waiting} start={start} />
         <SearchPalette />
         <Tip label={`Colour scheme: ${mode}`}>
           <Button size="icon" variant="ghost" aria-label={`Colour scheme: ${mode}`} onClick={cycle}>

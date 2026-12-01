@@ -1,13 +1,16 @@
 """Standing facts share the CLI's classifications and the board's conditional reads."""
 
+import os
 import shutil
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+lazy from collections.abc import Mapping
 
+from git_porcelain import run_git
 from starlette.testclient import TestClient
 
-from ogy import ops, wire
+from ogy import cli, ops, wire
 from ogy.target import Target
 from ogy.web import reach as reach_module
 from ogy.web import standing as standing_module
@@ -204,3 +207,44 @@ def test_concurrent_standing_requests_compute_once(repo, monkeypatch):
         results = list(pool.map(lambda _: cache.standing_response()[1], range(8)))
     assert len(calls) == 1
     assert len(set(results)) == 1
+
+
+def _starter(key: str, sentence: str) -> list[Mapping[object, object]]:
+    """A starter card that heard `sentence`, and the pain its proposed reading puts in force."""
+    pain = f"product/shop/pain/{key}"
+    return [
+        {"address": pain, "says": f"Owners cannot {key} online."},
+        {
+            "address": f"product/shop/decision/{key}",
+            "question": f"What does the person want when they say: {sentence}?",
+            "options": {
+                "pain": {"label": "A pain to relieve", "sets": {pain: {"says": f"Owners cannot {key} online."}}},
+                "task": {"label": "A plain task", "sets": {pain: None}},
+            },
+            "proposal": {"chose": "pain", "heard": sentence, "why": "It reads as a pain."},
+        },
+    ]
+
+
+def test_a_knowledge_base_with_only_the_first_sentence_shows_what_was_heard_and_opens_on_its_card(tmp_path):
+    """Given a fresh knowledge base, when only the person's sentence is written as a starter card, the board says what was
+    heard and how many questions wait, and opens on that card; nothing heard, or an answer given, is not the start."""
+    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    assert cli.run(["--repo", str(tmp_path), "init", "--land", "main"])[0] == cli.OK
+    target = Target(tmp_path)
+    card = "product/shop/decision/buy-pets"
+    with TestClient(application(target), base_url="http://127.0.0.1:8123") as client:
+        assert client.get("/api/standing").json()["start"] is None
+        area: Mapping[object, object] = {"address": "product/shop/area/shop", "says": "Selling pets online."}
+        ops.run_put(target, [area, *_starter("buy-pets", "I want to sell pets online")])
+        assert client.get("/api/standing").json()["start"] == {
+            "heard": 1,
+            "questions": 1,
+            "open": card,
+            "line": "Heard: 1 sentence. 1 question for you",
+        }
+        ops.run_put(target, _starter("groom-pets", "and groom them too"))
+        start = client.get("/api/standing").json()["start"]
+        assert (start["line"], start["open"]) == ("Heard: 2 sentences. 2 questions for you", card)
+        ops.run_answer(target, card, "pain", "Yes, a pain", "ai:test/zero", at="2099-11-23T12:00:00+00:00")
+        assert client.get("/api/standing").json()["start"] is None
