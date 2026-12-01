@@ -35,7 +35,7 @@ def _question(name: str) -> dict[object, object]:
         "address": f"product/lending/decision/{name}",
         "question": f"Is {name} wanted?",
         "proposal": {"chose": "yes", "why": "Simpler."},
-        "options": {"yes": {"label": "Yes", "sets": {}}, "no": {"label": "No", "sets": {}}},
+        "options": {"yes": {"label": "Yes", "decided": "Yes", "sets": {}}, "no": {"label": "No", "decided": "No", "sets": {}}},
     }
 
 

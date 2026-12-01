@@ -55,19 +55,23 @@ sentence, whose options are its readings:
    ```
    ogy put '[{"address": "product/inbox/area/inbox", "says": "Starter cards: sentences the person said, before the owner says what each one is."},
    {"address": "product/inbox/decision/checkout-broken", "question": "What does the sentence checkout is broken ask for?", "options": {
-   "pain": {"label": "A pain to relieve, with the goal that answers it", "sets": {"product/inbox/pain/checkout-fails": {"says": "Buyers cannot finish checkout."}, "product/inbox/goal/checkout-works": {"says": "Buyers finish checkout."}}},
-   "relayed": {"label": "Given to me; the reason is not known", "sets": {"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": {"says": "Buyers finish checkout."}}},
-   "task": {"label": "A plain task: nothing to keep", "sets": {"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": null}}},
+   "pain": {"label": "A pain to relieve, with the goal that answers it", "decided": "Checkout is broken names a pain, buyers cannot finish checkout, and the goal that relieves it.", "sets": {"product/inbox/pain/checkout-fails": {"says": "Buyers cannot finish checkout."}, "product/inbox/goal/checkout-works": {"says": "Buyers finish checkout.", "because": ["product/inbox/pain/checkout-fails"]}}},
+   "relayed": {"label": "Given to me; the reason is not known", "decided": "Checkout is broken is a goal given to me; its reason is not known yet.", "sets": {"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": {"says": "Buyers finish checkout.", "because": ["unknown"]}}},
+   "task": {"label": "A plain task: nothing to keep", "decided": "Checkout is broken is a plain task; the knowledge base keeps nothing of it.", "sets": {"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": null}}},
    "proposal": {"chose": "pain", "why": "The words name what goes wrong.", "heard": "Checkout is broken"}},
    {"address": "product/inbox/pain/checkout-fails", "says": "Buyers cannot finish checkout."},
-   {"address": "product/inbox/goal/checkout-works", "says": "Buyers finish checkout."}]'
+   {"address": "product/inbox/goal/checkout-works", "says": "Buyers finish checkout.", "because": ["product/inbox/pain/checkout-fails"]}]'
    ```
    For "I want a babushka game" or "rewrite it in Rust" the words name no pain: the options are `wanted`, `relayed` and
    `task`, each setting the one goal (`task` to `null`).
-5. The owner answers in `ogy review`; the answer writes or removes what the chosen option sets. Then give the goal its
-   `because`: the pain for `pain`; `["unknown"]` for `relayed`; none for `wanted`. `because: [unknown]` is the reason owed by
-   whoever gave the assignment: it waits on the side line of the do-now ("relayed reason(s) owed") and never stops work;
-   replace it when the reason comes, never guess it.
+   Every option carries its `decided` line (under 25 words, the question and that answer fused), and an option that sets a
+   goal gives the goal's `because` in the same option: the pain for `pain`; `["unknown"]` for `relayed` and `wanted`. A put
+   without them is refused (decisions software/writes/decision/answer-needs-decided, answered at-put;
+   software/writes/decision/goal-reason-in-option, answered in-option).
+5. The owner answers in `ogy review`; the answer writes or removes what the chosen option sets, the goal's reason with it.
+   `because: [unknown]` is the reason owed by whoever gave the assignment: it waits on the side line of the do-now
+   ("relayed reason(s) owed") and never stops work; when the reason comes, add an option to the card that sets it and
+   propose that option, never guess it.
 6. `ogy move` the card and each entry it set to their area (a new area brings its `area.yml` first). The inbox then holds
    no entry.
 A detail said in passing inside an agreed goal (the dog is a dachshund called Kolbaska) is no card and stops nothing: write

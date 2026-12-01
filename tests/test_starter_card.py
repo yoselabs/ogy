@@ -1,10 +1,11 @@
 """From `ogy init` and the person's one sentence to a valid starter card: the recipe AGENTS.md prints is put as printed, the
-owner answers a reading, the goal gets its `because` and the card moves out of the inbox.
+owner answers a reading, which gives the goal the `because` its option carries, and the card moves out of the inbox.
 
 Built here: decision product/inspection/decision/starter-card.
 Built here: decision product/inspection/decision/card-area.
 Built here: decision product/inspection/decision/card-readings.
 Built here: decision product/inspection/decision/relayed-reason-wait.
+Built here: decision software/writes/decision/goal-reason-in-option.
 """
 
 import json
@@ -14,9 +15,10 @@ lazy from pathlib import Path
 
 import pytest
 from git_porcelain import run_git
-from tests.conftest import ogy
+from tests.conftest import entry, ogy
 
 from ogy import cli
+from ogy.target import Target
 
 CARD, PAIN, GOAL = "product/inbox/decision/checkout-broken", "product/inbox/pain/checkout-fails", "product/inbox/goal/checkout-works"
 WHERE = ("--where", "ai:test/1")
@@ -53,12 +55,11 @@ def test_a_fresh_init_and_the_printed_starter_card_pass_check(tmp_path: Path) ->
 def test_each_reading_answered_moves_out_of_the_inbox_and_checks_clean(
     tmp_path: Path, reading: str, because: list[str] | None, kept: list[str]
 ) -> None:
-    """In the printed order: answer, the goal's because, then move to the area."""
+    """In the printed order: answer (the option carries the goal's because), then move to the area."""
     assert ogy(tmp_path, "--rev", ".", "put", json.dumps(_fresh(tmp_path)))[0] == cli.OK
     said = ("--said", "Read it so", *WHERE, "--decided", f"The sentence checkout is broken is read as {reading}.")
     assert ogy(tmp_path, "--rev", ".", "answer", CARD, reading, *said)[0] == cli.OK
-    if because:
-        assert ogy(tmp_path, "--rev", ".", "put", json.dumps([{"address": GOAL, "because": because}]))[0] == cli.OK
+    assert _because(tmp_path, GOAL) == because
     assert ogy(tmp_path, "--rev", ".", "put", json.dumps([{"address": "product/shop/area/shop", "says": "Buying."}]))[0] == cli.OK
     for address in [CARD, *(f"product/inbox/{rest}" for rest in kept)]:
         assert ogy(tmp_path, "--rev", ".", "move", address, "shop")[0] == cli.OK
@@ -69,19 +70,43 @@ def test_each_reading_answered_moves_out_of_the_inbox_and_checks_clean(
     side = ogy(tmp_path, "--rev", ".", "work")[1][-2]
     owed = "waiting on the owner, not stopping: 1 relayed reason(s) owed (because: [unknown])"
     assert (side == owed) is (reading == "relayed"), side  # the owed reason rides on the side line and stops nothing
-    if reading == "relayed":  # the marker goes, and so does the side line
-        cleared = {"address": "product/shop/goal/checkout-works", "because": None}
-        assert ogy(tmp_path, "--rev", ".", "put", json.dumps([cleared]))[0] == cli.OK
+    if reading == "relayed":  # the reason comes: an option that sets it, proposed and answered; the side line goes
+        _reason_comes(tmp_path)
         assert not ogy(tmp_path, "--rev", ".", "work")[1][-2].startswith("waiting on the owner")
+
+
+def _because(repo: Path, goal: str) -> list[str] | None:
+    snapshot = Target(repo).read()[1]
+    address = snapshot.resolve(goal)
+    found = snapshot.entries[address].fields.get("because") if address in snapshot.entries else None
+    return found if isinstance(found, list) else None
+
+
+def _reason_comes(repo: Path) -> None:
+    """The relayed card, moved, gets an option that sets the pain and the goal's reason; the owner answers it."""
+    card, goal = "product/shop/decision/checkout-broken", "product/shop/goal/checkout-works"
+    snapshot = Target(repo).read()[1]
+    sets = snapshot.entries[entry(snapshot, f"{card}/option/relayed")].fields["sets"]
+    assert isinstance(sets, dict)
+    pain = next(str(text) for text in sets if "/pain/" in str(text))
+    given = {pain: {"says": "Buyers cannot finish checkout."}, goal: {"says": "Buyers finish checkout.", "because": [pain]}}
+    decided = "Checkout is broken is a goal whose reason came later: buyers cannot finish checkout."
+    option = {"address": f"{card}/option/reason", "label": "The reason came", "decided": decided, "sets": given}
+    proposal = {"address": f"{card}/proposal", "chose": "reason", "why": "The reason came."}
+    code, lines = ogy(repo, "--rev", ".", "put", json.dumps([option, proposal]))
+    assert code == cli.OK, lines
+    said = ("--said", "That is the reason", *WHERE, "--at", "2099-01-01T00:00:00+00:00")
+    code, lines = ogy(repo, "--rev", ".", "answer", card, "reason", *said)
+    assert code == cli.OK, lines
 
 
 def _card(sentence: str, goal: str, says: str) -> dict[str, object]:
     """A starter card whose words name no pain: wanted, relayed and task, the first two giving the one goal the same fields."""
-    given = {goal: {"says": says}}
+    given = {goal: {"says": says, "because": ["unknown"]}}
     options = {
-        "wanted": {"label": "A result wanted, with no pain behind it", "sets": given},
-        "relayed": {"label": "Given to me; the reason is not known", "sets": given},
-        "task": {"label": "A plain task: nothing to keep", "sets": {goal: None}},
+        "wanted": {"label": "A result wanted, with no pain behind it", "decided": f"{sentence} is a result wanted.", "sets": given},
+        "relayed": {"label": "Given to me; the reason is not known", "decided": f"{sentence} was given to me.", "sets": given},
+        "task": {"label": "A plain task: nothing to keep", "decided": f"{sentence} is a plain task.", "sets": {goal: None}},
     }
     proposal = {"chose": "wanted", "why": "The words name a result and no pain.", "heard": sentence}
     address = f"product/inbox/decision/{goal.rsplit('/', 1)[1]}"
@@ -97,7 +122,7 @@ def _card(sentence: str, goal: str, says: str) -> dict[str, object]:
 )
 def test_a_sentence_with_no_pain_is_a_card_of_three_readings(tmp_path: Path, sentence: str, goal: str, says: str) -> None:
     area = _fresh(tmp_path)[0]
-    records = [area, _card(sentence, goal, says), {"address": goal, "says": says}]
+    records = [area, _card(sentence, goal, says), {"address": goal, "says": says, "because": ["unknown"]}]
     code, lines = ogy(tmp_path, "--rev", ".", "put", json.dumps(records))
     assert code == cli.OK and lines[-1].startswith("do now (owner): answer product/inbox/decision/"), lines
     assert ogy(tmp_path, "--rev", ".", "check") == (cli.OK, ["ok"])
@@ -121,7 +146,11 @@ def test_one_answer_to_the_pain_reading_agrees_to_the_pain_and_its_goal(tmp_path
 
 
 def _yes_or_no(address: str, question: str, entry: str, fields: dict[str, str], heard: str) -> dict[str, object]:
-    options = {"yes": {"label": "Yes", "sets": {entry: fields}}, "no": {"label": "No", "sets": {entry: None}}}
+    yes, no = f"{question} Yes.", f"{question} No."
+    options = {
+        "yes": {"label": "Yes", "decided": yes, "sets": {entry: fields}},
+        "no": {"label": "No", "decided": no, "sets": {entry: None}},
+    }
     return {"address": address, "question": question, "options": options, "proposal": {"chose": "yes", "why": "w", "heard": heard}}
 
 

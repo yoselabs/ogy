@@ -46,7 +46,12 @@ def asked(repo: Path) -> Path:
     )
     assert code == cli.OK, lines
     lend = "product/app/decision/lend"  # answered, it sets nothing: a reason an agent may cite (because-as-evidence)
-    assert put(repo, lend, question="Lend tools?", options={"yes": {"label": "Yes"}}, proposal={"chose": "yes", "why": "w"})[0] == cli.OK
+    assert (
+        put(repo, lend, question="Lend tools?", options={"yes": {"label": "Yes", "decided": "Yes"}}, proposal={"chose": "yes", "why": "w"})[
+            0
+        ]
+        == cli.OK
+    )
     said = ("--said", "Yes", "--where", "ai:claude/1", "--at", "2026-11-12T09:00:00+01:00", "--decided", "Members borrow tools.")
     assert w(repo, "answer", lend, "yes", *said)[0] == cli.OK
     for ident, says in (("a-cap", "A member can borrow."), ("b-cap", "A member can return.")):
@@ -298,7 +303,7 @@ def test_a_bare_question_needs_no_proposal_and_is_answered_in_words(repo: Path) 
     assert code == cli.OK and lines[-1].endswith(f"not done: {q} has no options: answer it in words (Q1: <your words>)"), lines
     code, lines = r(repo, "Q1: only cards for now", "--round", round_of(shown))
     assert code == cli.OK and lines[-1].endswith("has no option yet: add one that says it (`put`), then `answer` it with a paraphrase")
-    options = {"address": q, "options": {"yes": {"label": "Yes"}, "no": {"label": "No"}}}
+    options = {"address": q, "options": {"yes": {"label": "Yes", "decided": "Yes"}, "no": {"label": "No", "decided": "No"}}}
     code, lines = w(repo, "put", json.dumps(options))
     assert code == cli.REFUSED and "no-proposal" in lines[0], lines
 

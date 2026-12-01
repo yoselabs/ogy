@@ -93,7 +93,10 @@ def _put_unset_decision(target):
             {
                 "address": "product/lending/decision/reach-probe",
                 "question": "Does the probe set anything?",
-                "options": {"yes": {"label": "Yes, but it names nothing"}, "later": {"label": "Not yet", "sets": {}}},
+                "options": {
+                    "yes": {"label": "Yes, but it names nothing", "decided": "Yes, but it names nothing"},
+                    "later": {"label": "Not yet", "decided": "Not yet", "sets": {}},
+                },
                 "proposal": {"chose": "yes", "why": "The probe only reads."},
             }
         ],
@@ -218,8 +221,12 @@ def _starter(key: str, sentence: str) -> list[Mapping[object, object]]:
             "address": f"product/shop/decision/{key}",
             "question": f"What does the person want when they say: {sentence}?",
             "options": {
-                "pain": {"label": "A pain to relieve", "sets": {pain: {"says": f"Owners cannot {key} online."}}},
-                "task": {"label": "A plain task", "sets": {pain: None}},
+                "pain": {
+                    "label": "A pain to relieve",
+                    "decided": "A pain to relieve",
+                    "sets": {pain: {"says": f"Owners cannot {key} online."}},
+                },
+                "task": {"label": "A plain task", "decided": "A plain task", "sets": {pain: None}},
             },
             "proposal": {"chose": "pain", "heard": sentence, "why": "It reads as a pain."},
         },

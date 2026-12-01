@@ -17,7 +17,10 @@ from ogy import put as putting
 from ogy.mcp_server import build
 from ogy.target import Target
 
-OPTIONS = "{one: {label: One, sets: {product/app/quantity/fee: {is: 1}}}, two: {label: Two, sets: {product/app/quantity/fee: {is: 2}}}}"
+OPTIONS = (
+    "{one: {label: One, decided: One, sets: {product/app/quantity/fee: {is: 1}}},"
+    " two: {label: Two, decided: Two, sets: {product/app/quantity/fee: {is: 2}}}}"
+)
 
 
 def w(repo: Path, *argv: str) -> tuple[int, list[str]]:
@@ -135,8 +138,8 @@ def test_a_batch_that_breaks_the_base_is_put_back(repo: Path) -> None:
 
 def test_a_decision_and_the_entry_its_options_set_arrive_in_one_call(repo: Path) -> None:
     options = {
-        "keep": {"label": "Keep", "sets": {"product/app/capability/late-fee": {"says": "A late fee is charged."}}},
-        "drop": {"label": "Drop", "sets": {"product/app/capability/late-fee": None}},
+        "keep": {"label": "Keep", "decided": "Keep", "sets": {"product/app/capability/late-fee": {"says": "A late fee is charged."}}},
+        "drop": {"label": "Drop", "decided": "Drop", "sets": {"product/app/capability/late-fee": None}},
     }
     records = [
         {
@@ -154,10 +157,41 @@ def test_a_decision_and_the_entry_its_options_set_arrive_in_one_call(repo: Path)
     assert w(repo, "check") == (cli.OK, ["ok"])
 
 
+def test_an_option_that_would_fail_if_chosen_is_refused_at_its_put(repo: Path) -> None:
+    """Decision software/writes/decision/every-option-would-land (answered trial): each option is checked as if chosen, on a
+    trial copy, so the owner's answer is never the write that fails; the trial leaves no file behind."""
+    fee, goal, gone = "product/app/capability/late-fee", "product/app/goal/lend", "product/app/goal/gone"
+    options = {
+        "lend": {
+            "label": "For lending",
+            "decided": "The late fee serves lending.",
+            "sets": {fee: {"says": "A late fee.", "realizes": [goal]}},
+        },
+        "gone": {
+            "label": "For a goal",
+            "decided": "The late fee serves a goal.",
+            "sets": {fee: {"says": "A late fee.", "realizes": [gone]}},
+        },
+    }
+    decision = {"address": "product/app/decision/fee-for", "question": "What is the fee for?", "options": options}
+    records = [
+        {**decision, "proposal": {"chose": "lend", "why": "w"}},
+        {"address": goal, "says": "Members borrow tools.", "src": ["code:app.py#lend"]},
+        {"address": fee, "says": "A late fee.", "realizes": [goal], "src": ["code:app.py#lend"]},
+    ]
+    before = tree(repo)
+    code, lines = w(repo, "put", json.dumps(records))
+    assert code == cli.REFUSED, lines
+    assert any(line.startswith("refused: product/app/decision/fee-for/option/gone, if chosen: ") and gone in line for line in lines), lines
+    assert tree(repo) == before
+    options["gone"]["sets"] = {fee: {"says": "A late fee.", "realizes": [goal]}}
+    assert w(repo, "put", json.dumps(records))[0] == cli.OK
+
+
 def test_put_adds_a_part_under_a_parent_of_the_same_call_and_to_one_that_exists(repo: Path) -> None:
     stay = {"address": "product/app/workflow/borrow/step/ask/choice/stay", "label": "Stay", "then": "product/app/workflow/borrow/end/done"}
     assert w(repo, "put", json.dumps(stay))[0] == cli.OK and "stay" in (repo / "docs/kb/product/app/workflow/borrow.yml").read_text()
-    options = {"keep": {"label": "Keep", "sets": {"product/app/quantity/fee": {"is": 2}}}}
+    options = {"keep": {"label": "Keep", "decided": "Keep", "sets": {"product/app/quantity/fee": {"is": 2}}}}
     records = [
         {"address": "product/app/decision/q2/proposal", "chose": "keep", "why": "built"},
         # the part comes before its parent: still added after
@@ -233,7 +267,13 @@ def test_answer_refusals_leave_everything_as_it_was(decided: Path) -> None:
 
 
 def test_an_agent_answers_only_under_a_persons_answer_and_it_is_listed(decided: Path) -> None:
-    options = {"agent": {"label": "The agent decides fees", "sets": {"product/app/quantity/fee": {"unit": "EUR"}}}}
+    options = {
+        "agent": {
+            "label": "The agent decides fees",
+            "decided": "The agent decides fees",
+            "sets": {"product/app/quantity/fee": {"unit": "EUR"}},
+        }
+    }
     assert (
         put(
             decided,
@@ -258,7 +298,13 @@ def test_an_agent_answers_only_under_a_persons_answer_and_it_is_listed(decided: 
 
 
 def test_an_answered_proposal_is_inert_and_a_delegated_answer_is_shown_in_force(decided: Path) -> None:
-    options = {"agent": {"label": "The agent decides fees", "sets": {"product/app/quantity/fee": {"unit": "EUR"}}}}
+    options = {
+        "agent": {
+            "label": "The agent decides fees",
+            "decided": "The agent decides fees",
+            "sets": {"product/app/quantity/fee": {"unit": "EUR"}},
+        }
+    }
     assert (
         put(
             decided,
@@ -283,8 +329,8 @@ def test_an_answered_proposal_is_inert_and_a_delegated_answer_is_shown_in_force(
 
 def test_answer_that_says_no_removes_the_entry(repo: Path) -> None:
     options = {
-        "keep": {"label": "Keep", "sets": {"product/app/capability/late-fee": {"says": "A late fee is charged."}}},
-        "drop": {"label": "Drop", "sets": {"product/app/capability/late-fee": None}},
+        "keep": {"label": "Keep", "decided": "Keep", "sets": {"product/app/capability/late-fee": {"says": "A late fee is charged."}}},
+        "drop": {"label": "Drop", "decided": "Drop", "sets": {"product/app/capability/late-fee": None}},
     }
     records = [
         {"address": "product/app/capability/late-fee", "says": "A late fee is charged.", "src": ["code:app.py#lend"]},
@@ -340,8 +386,8 @@ def test_an_answer_removes_a_state_after_the_transition_that_links_to_it(repo: P
     states = {"open": {"says": "Lent."}, "closed": {"says": "Back."}}
     sets = {f"{entity}/state/closed": {"says": "Back."}, f"{entity}/transition/close": {"to": "closed"}}
     options = {
-        "keep": {"label": "Keep", "sets": sets},
-        "drop": {"label": "Drop", "sets": {f"{entity}/state/closed": None, f"{entity}/transition/close": None}},
+        "keep": {"label": "Keep", "decided": "Keep", "sets": sets},
+        "drop": {"label": "Drop", "decided": "Drop", "sets": {f"{entity}/state/closed": None, f"{entity}/transition/close": None}},
     }
     records = [
         {
@@ -401,7 +447,7 @@ def test_because_to_a_decision_is_evidence_only_when_answered_or_it_sets_the_ent
         "move this entry from `because` to an option's `sets` of the decision that heard it"
     )
     assert [line for line in lines if "no-evidence" in line] == [remedy], lines
-    sets = {"keep": {"label": "Keep", "sets": {"product/app/capability/late-fee": {"says": late["says"]}}}}
+    sets = {"keep": {"label": "Keep", "decided": "Keep", "sets": {"product/app/capability/late-fee": {"says": late["says"]}}}}
     proposal: dict[str, object] = {"chose": "keep", "why": "heard"}
     proposed = {"address": "product/app/decision/late-fee-q", "question": "Keep the late fee?", "options": sets, "proposal": proposal}
     record = {"address": "product/app/capability/late-fee", **late, "because": ["product/app/decision/late-fee-q"]}
@@ -416,3 +462,29 @@ def test_because_to_a_decision_is_evidence_only_when_answered_or_it_sets_the_ent
     shown = {"says": "The fee is shown.", "because": late["because"]}
     assert wrote(put(decided, "product/app/capability/fee-shown", **shown))[0] == cli.OK  # an answered decision
     assert w(decided, "check") == (cli.OK, ["ok"])
+
+
+def test_a_write_that_causes_a_finding_in_another_area_is_refused(repo: Path) -> None:
+    """A term in the shared area that avoids a word the app's entries use makes a finding there, not in what the write touched:
+    still refused (decision software/writes/decision/write-refuses-any-new-finding, answered anywhere)."""
+    before = tree(repo)
+    code, lines = put(repo, "product/shared/term/item", word="item", says="A thing a member borrows.", avoid=["tool"])
+    assert code == cli.REFUSED, lines
+    assert any("product/app/" in line and "tool" in line for line in lines), lines
+    assert tree(repo) == before
+
+
+def test_a_put_that_adds_a_decision_prints_the_closest_questions_asked_live_and_removed(decided: Path) -> None:
+    """Decision software/writes/decision/question-asked-before (answered print-matches): never a refusal."""
+    gone = {"address": "product/app/decision/late-fee", "question": "Is a late fee charged per day?"}
+    assert put(decided, **gone)[0] == cli.OK
+    commit(decided, "asked")  # a removal is recorded only for what the base had
+    assert w(decided, "remove", gone["address"], "--why", "asked elsewhere")[0] == cli.OK
+    code, lines = put(decided, "product/app/decision/fee-size", question="How much should the late fee be per day?")
+    assert code == cli.OK, lines
+    near = [line.split(" is near ")[1].split(" (")[0] for line in lines if line.startswith("  asked before? ")]
+    assert near == ["product/app/decision/late-fee", "product/app/decision/fee-amount"], lines
+    assert "(removed)" in next(line for line in lines if "late-fee" in line)
+    code, lines = put(decided, "product/app/decision/colour", question="Which colour is the button?")
+    assert code == cli.OK, lines
+    assert not [line for line in lines if "asked before?" in line], lines

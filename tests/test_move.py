@@ -6,7 +6,7 @@ import json
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import commit, ogy
+from tests.conftest import commit, ogy, wrote
 
 from ogy import built, cli
 from ogy.mcp_server import build
@@ -65,7 +65,7 @@ def test_move_keeps_the_fingerprint_and_the_agreement_and_records_nothing(repo: 
     before, printed = status(repo, STEP), fingerprint(repo, "product/app/workflow/borrow")
     assert "decided by you" in before
     code, lines = w(repo, "move", "product/app/workflow/borrow", "product/loans")
-    assert code == cli.OK and lines == ["moved product/app/workflow/borrow to product/loans/workflow/borrow"], lines
+    assert code == cli.OK and wrote((code, lines))[1] == ["moved product/app/workflow/borrow to product/loans/workflow/borrow"], lines
     assert not (repo / KB / "product/app/workflow/borrow.yml").exists() and (repo / KB / "product/loans/workflow/borrow.yml").exists()
     assert fingerprint(repo, "product/loans/workflow/borrow") == printed  # the address is outside the fingerprint
     assert status(repo, "product/loans/workflow/borrow/step/ask") == before
@@ -120,7 +120,7 @@ def test_an_actor_moves_and_the_steps_that_name_it_stay_agreed(repo: Path) -> No
 
 
 def test_a_decision_moves_and_what_cites_it_follows(repo: Path) -> None:
-    sets = {"keep": {"label": "Keep", "sets": {"product/app/quantity/fee": {"is": 2}}}}
+    sets = {"keep": {"label": "Keep", "decided": "Keep", "sets": {"product/app/quantity/fee": {"is": 2}}}}
     decision = {
         "address": "product/app/decision/fee",
         "question": "Keep the fee?",
@@ -185,7 +185,7 @@ def test_move_works_through_the_mcp_tools(repo: Path) -> None:
 
 
 def test_an_entry_a_decision_in_force_sets_can_move_and_the_answer_still_counts(repo: Path) -> None:
-    sets = {n: {"label": n, "sets": {"product/app/quantity/fee": {"is": i}}} for i, n in ((1, "one"), (2, "two"))}
+    sets = {n: {"label": n, "decided": n, "sets": {"product/app/quantity/fee": {"is": i}}} for i, n in ((1, "one"), (2, "two"))}
     decision = {"address": "product/app/decision/fee", "question": "How much?", "options": sets, "proposal": {"chose": "two", "why": "g"}}
     assert w(repo, "put", json.dumps(decision))[0] == cli.OK
     code, lines = w(

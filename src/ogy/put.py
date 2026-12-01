@@ -15,8 +15,10 @@ from ogy.edit import Editor
 from ogy.fieldtypes import fields_problems
 from ogy.kinds import NAME, Holds, Kind, Shape
 from ogy.model import Address, parse_address
+from ogy.optionput import gaps
 from ogy.settle import decisions, settling_of
 from ogy.target import last_seen, removal_base
+from ogy.trial import would_fail
 from ogy.writes import Clock, Data, WriteRefusedError, commit, utc_now
 lazy from ogy.snapshot import Snapshot
 lazy from ogy.target import Target
@@ -166,9 +168,11 @@ def put(target: Target, records: list[Mapping[object, object]], why: str | None 
         for address, fields, new in ordered:
             ed.put(address, fields) if new else ed.update(address, fields)
         restamp(ed, snapshot, given_lines(((address, fields) for address, fields, _ in ordered), snapshot))
+        if problems := gaps(ed.snapshot(), ordered) or would_fail(target, ed, [address for address, _, _ in ordered]):
+            raise WriteRefusedError(problems)
         _record_dropped(target, snapshot, ed.snapshot(), [address for address, _, _ in ordered], why, now=now)
 
-    commit(target, lambda _: [address for address, _, _ in ordered], act)
+    commit(target, act)
     return done
 
 

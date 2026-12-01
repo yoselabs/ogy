@@ -144,4 +144,4 @@ def move(target: Target, text: str, area: str) -> Moved:
         rename_all(ed, target, snapshot, {old: new})
         carry_built(ed, target, snapshot, {old: new})
 
-    return Moved(old, new, commit(target, lambda _: [new], act, renamer({old: new})))
+    return Moved(old, new, commit(target, act, renamer({old: new})))

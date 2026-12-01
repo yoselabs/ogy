@@ -1,10 +1,15 @@
-"""What each command runs and prints: one `ogy.ops` call, then lines for a person or, with `wire`, a table or record for an agent."""
+"""What each command runs and prints: one `ogy.ops` call, then lines for a person or, with `wire`, a table or record for an agent.
+Every write that writes entries (put, answer, reply, move) prints each work item on the entries it wrote, then the do-now line.
+
+Built here: decision software/writes/decision/write-prints-all-owed.
+"""
 
 import sys
 from typing import Protocol
 lazy import argparse
 
 from ogy import ops, put, render, wire
+from ogy.asked import asked_before
 from ogy.kindreasons import unreasoned
 from ogy.model import home_of
 from ogy.nextwork import addresses_in, now, owed
@@ -135,7 +140,7 @@ def _remove(target: Target, args: argparse.Namespace, **_: object) -> Result:
 
 def _move(target: Target, args: argparse.Namespace, **_: object) -> Result:
     done = ops.run_move(target, args.address, args.area)
-    return done.verdict, [str(done.value)]
+    return done.verdict, [str(done.value), *owed(target, [str(done.value.new)])]
 
 
 def _migrate(target: Target, _: argparse.Namespace, **__: object) -> Result:
@@ -152,7 +157,8 @@ def _put(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
         raise ops.WriteRefusedError(message)
     texts = [*args.records, *([sys.stdin.read() if args.file == "-" else path.read_text(encoding="utf-8")] if args.file else [])]
     done = ops.run_put(target, put.read_records(texts), args.why)
-    return done.verdict, [*(str(item) for item in done.value), *owed(target, (str(item.address) for item in done.value))]
+    added = asked_before(target, (item.address for item in done.value if item.created))
+    return done.verdict, [*(str(item) for item in done.value), *added, *owed(target, (str(item.address) for item in done.value))]
 
 
 def _answer(target: Target, args: argparse.Namespace, **_: object) -> Result:

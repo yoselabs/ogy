@@ -14,6 +14,7 @@ from ogy import cli
 from ogy.citations import cited_in, uncited
 from ogy.config import ConfigError, parse
 from ogy.ontology import OntologyError, fitted, packaged
+from ogy.proposalwork import owed as proposal_owed
 from ogy.receipts import CHANGE, _uncited
 from ogy.source import listed
 
@@ -102,7 +103,7 @@ def test_a_technology_change_sets_a_toolchain_dependency_and_a_rule_its_proof_ho
 def test_an_agent_follows_the_note_on_an_answered_technology_change(repo: Path) -> None:
     """Through the command line: the bare decision answered is work naming what it sets; putting the sets on its options
     afterwards clears it, and the rule waits on its proof."""
-    options = {"rust": {"label": "Rust"}, "python": {"label": "Keep Python"}}
+    options = {"rust": {"label": "Rust", "decided": "Rust"}, "python": {"label": "Keep Python", "decided": "Keep Python"}}
     bare = {"address": RUST, "question": "Rewrite it in Rust?", "options": options, "proposal": {"chose": "rust", "why": "Speed."}}
     assert ogy(repo, "--rev", ".", "put", json.dumps([bare]))[0] == cli.OK
     said = ("--said", "Rust", "--where", "ai:test/1", "--decided", "The service is rewritten in Rust.")
@@ -112,8 +113,8 @@ def test_an_agent_follows_the_note_on_an_answered_technology_change(repo: Path) 
     rule = {"says": "The service is built from Rust."}
     toolchain = {"says": "Builds the service.", "pin": "rustc 1.90", "satisfies": [BUILT_WITH_RUST]}
     sets = {
-        "rust": {"label": "Rust", "sets": {TOOLCHAIN: toolchain, BUILT_WITH_RUST: rule}},
-        "python": {"label": "Keep Python", "sets": {TOOLCHAIN: None, BUILT_WITH_RUST: None}},
+        "rust": {"label": "Rust", "decided": "Rust", "sets": {TOOLCHAIN: toolchain, BUILT_WITH_RUST: rule}},
+        "python": {"label": "Keep Python", "decided": "Keep Python", "sets": {TOOLCHAIN: None, BUILT_WITH_RUST: None}},
     }
     records = [{"address": RUST, "options": sets}, {"address": TOOLCHAIN, **toolchain}, {"address": BUILT_WITH_RUST, **rule}]
     code, lines = ogy(repo, "--rev", ".", "put", json.dumps(records))
@@ -155,3 +156,22 @@ def test_a_repository_declares_its_own_file_suffixes() -> None:
         fitted(packaged(), {"java": (".java",)}, ())
     with pytest.raises(ConfigError):
         parse("land: main\nevidence: {code: .py}\n")
+
+
+PROPOSED = """\
+question: Should the late fee be 20% of the price, charged after 3 days?
+options:
+  yes: {label: 'Yes, a fee', sets: {}}
+  "no": {label: 'No fee', sets: {}}
+proposal: {chose: "yes", why: Members return tools sooner; see `ogy work` and commit 447cc15a of 2026-11-27.}
+"""
+
+
+def test_a_proposed_decision_that_sets_nothing_or_holds_a_number_is_agent_work_while_proposed(kb: Make) -> None:
+    """Decision software/cli/decision/proposal-sets-nothing (answered at-proposal): before the owner answers, not after."""
+    made = kb({"product/app/decision/how.yml": PROPOSED}).snapshot
+    found = {(address, status, note.split(":")[0]) for address, status, note in proposal_owed(made, set())}
+    assert found == {(ASKED, "sets nothing", "its options set nothing"), (ASKED, "number in text", "20%, 3 days")}  # no date or hash
+    assert [status for _, status, _ in proposal_owed(made, {ASKED})] == ["number in text"]  # code cites why it sets none
+    answered = PROPOSED + "answers: [{chose: 'no', said: No, at: '2026-11-12T10:05:00+01:00', where: 'ai:x'}]\n"
+    assert proposal_owed(kb({"product/app/decision/how.yml": answered}).snapshot, set()) == []  # answered: never rewritten

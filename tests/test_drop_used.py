@@ -16,7 +16,10 @@ OTHER = "product/shop/goal/find-a-pet"
 CAPABILITY = "product/shop/capability/show-stock"
 DECISION = "product/shop/decision/stock-goal"
 SAYS = "A customer knows before a visit whether a pet can still be bought."
-OPTIONS = {"keep": {"label": "Keep it", "sets": {GOAL: {"says": SAYS}}}, "drop": {"label": "Drop it", "sets": {GOAL: None}}}
+OPTIONS = {
+    "keep": {"label": "Keep it", "decided": "Keep it", "sets": {GOAL: {"says": SAYS, "because": ["unknown"]}}},
+    "drop": {"label": "Drop it", "decided": "Drop it", "sets": {GOAL: None}},
+}
 SAID = ["--said", "the stock goal", "--where", "ai:test/1", "--decided", "The fee is set as answered"]
 ROW = f"links to an entry said no to: {CAPABILITY} "
 
@@ -31,7 +34,7 @@ def shop(repo: Path) -> Path:
     area = {"address": "product/shop/area/shop", "says": "The pet shop's storefront."}
     decision = {"address": DECISION, "question": "Keep the stock goal?", "options": OPTIONS, "proposal": {"chose": "keep", "why": "asked"}}
     other = {"address": OTHER, "says": "A customer finds a pet to buy.", "because": [DECISION], "src": ["code:app.py#lend"]}
-    code, lines = w(repo, "put", json.dumps([area, decision, {"address": GOAL, "says": SAYS}, other]))
+    code, lines = w(repo, "put", json.dumps([area, decision, {"address": GOAL, "says": SAYS, "because": ["unknown"]}, other]))
     assert code == cli.OK, lines
     assert answered(repo, "keep", 10)[0] == cli.OK
     capability = {"address": CAPABILITY, "says": "A customer sees which pets are in stock.", "realizes": [GOAL], "because": [DECISION]}

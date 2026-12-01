@@ -20,7 +20,7 @@ def test_work_is_listed_by_type_and_each_entry_once_under_its_earliest(repo: Pat
     decision = {
         "address": "product/app/decision/loans",
         "question": "One loan at a time?",
-        "options": {"one": {"label": "One", "sets": {RULE: {"says": "A member holds one loan at a time."}}}},
+        "options": {"one": {"label": "One", "decided": "One", "sets": {RULE: {"says": "A member holds one loan at a time."}}}},
         "proposal": {"chose": "one", "why": "simple"},
     }
     capability = {"address": CAPABILITY, "says": "A member borrows a tool.", "because": ["product/app/decision/loans"], "src": SRC}
@@ -40,7 +40,7 @@ def test_work_is_listed_by_type_and_each_entry_once_under_its_earliest(repo: Pat
 
 def test_a_row_set_by_no_decision_goes_under_the_decision_it_cites(repo: Path) -> None:
     """Decision software/cli/decision/work-cause-reads-because: `because` names the cause when no decision sets the entry."""
-    options, proposal = {"yes": {"label": "Yes"}}, {"chose": "yes", "why": "w"}
+    options, proposal = {"yes": {"label": "Yes", "decided": "Yes"}}, {"chose": "yes", "why": "w"}
     decision = {"address": "product/app/decision/loans", "question": "Lend?", "options": options, "proposal": proposal}
     capability = {"address": CAPABILITY, "says": "A member borrows a tool.", "because": ["product/app/decision/loans"], "src": SRC}
     code, lines = w(repo, "put", json.dumps([decision, capability]))

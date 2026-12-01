@@ -1,5 +1,5 @@
-"""The write operations on the worktree. Each runs under the ogy lock, writes, checks the entries it touched and, when the
-check finds a new error, puts every file back and refuses.
+"""The write operations on the worktree. Each runs under the ogy lock, writes, checks the whole knowledge base and, when the
+check finds a new error anywhere, puts every file back and refuses.
 
 `agree` (inside `reply`) and `answer` change the knowledge base, as `put` does; nothing here writes a status. ogy keeps no
 message and no quote: an answer and an agreement keep a short paraphrase of what the person said (`said`), when (`at`) and
@@ -8,6 +8,7 @@ where (`where`, the session), in the names the settling kind gives them; who ans
 Built here: decision product/review/decision/named-delegation.
 Built here: decision software/cli/decision/view-lock-model.
 Built here: decision software/ontology/decision/answer-agrees-shown.
+Built here: decision software/writes/decision/write-refuses-any-new-finding.
 """
 
 import datetime as dt
@@ -26,7 +27,7 @@ from ogy.fieldtypes import AGREED_HASH
 from ogy.fieldwords import write_limits
 from ogy.model import Address, Finding, Problem, parse_address
 from ogy.removal import RemoveRefusedError
-from ogy.settle import Decision, answers_key, decision_of, decisions, moment
+from ogy.settle import Decision, answers_key, decisions, moment
 from ogy.target import Target, last_seen, removal_base, worktree_findings
 from ogy.verdict import RefusalError
 lazy from ogy.kinds import Settling
@@ -93,22 +94,16 @@ def _key(finding: Finding, rename: Callable[[str], str] = str) -> tuple[str, str
     return str(finding.problem), rename(str(finding.address)) if finding.address else finding.path, finding.detail
 
 
-def _area(rel: str) -> str:
-    """The folder a file sits in below its layer (`<layer>/<area>`): a new finding there concerns the write that changed it."""
-    return "/".join(rel.split("/")[:2])
-
-
 def commit(
     target: Target,
-    touched: Callable[[Snapshot], list[Address]],
     act: Callable[[Editor], object],
     moved: Callable[[str], str] = str,
     known: set[tuple[str, str, str]] | None = None,
 ) -> list[str]:
-    """Run `act` on the worktree (the lock is held). A finding that is new and concerns the files changed, their areas, or the
-    entries `touched` names (with the decisions that settle them), puts everything back and refuses; a finding an entry had
-    before it moved (`moved` gives the new address) is not new, nor is one of `known` (`findings_after`). Returns the files
-    changed."""
+    """Run `act` on the worktree (the lock is held). A new finding anywhere in the knowledge base puts everything back and
+    refuses, not only one in what the write touched (decision software/writes/decision/write-refuses-any-new-finding, answered
+    anywhere); a finding an entry had before it moved (`moved` gives the new address) is not new, nor is one of `known`
+    (`findings_after`). Returns the files changed."""
     editor = Editor(target.repo, target.kb, target.kinds())
     before = files(target)
     known = known if known is not None else {_key(item, moved) for item in worktree_findings(target)}
@@ -117,17 +112,8 @@ def commit(
         act(editor)
         after = files(target)
         changed = sorted(rel for rel in after if before.get(rel) != after[rel])
-        snapshot = editor.snapshot()
-        homes = {*touched(snapshot), *(d.address for a in touched(snapshot) if (d := decision_of(decisions(snapshot), a)))}
-        areas = {_area(rel) for rel in changed}
-        new = [item for item in write_limits(snapshot) if _key(item) not in limited]
-        new += [
-            item
-            for item in worktree_findings(target)
-            if _key(item) not in known
-            and item.problem not in PENDING
-            and (item.path in changed or item.address in homes or _area(item.path) in areas)
-        ]
+        new = [item for item in write_limits(editor.snapshot()) if _key(item) not in limited]
+        new += [item for item in worktree_findings(target) if _key(item) not in known and item.problem not in PENDING]
     except BaseException:
         restore(target, before)
         raise
@@ -207,7 +193,7 @@ def agree(target: Target, words: Said, texts: list[str], hashes: Mapping[str, st
         raise WriteRefusedError([near.no_entry(snapshot, text) for text in missing])
     addresses = [address for address in found if address is not None]
     given = hashes if hashes is not None else current(snapshot, addresses)
-    commit(target, lambda _: addresses, lambda ed: stamp(ed, words, {str(a): given[str(a)] for a in addresses}))
+    commit(target, lambda ed: stamp(ed, words, {str(a): given[str(a)] for a in addresses}))
     return addresses
 
 
@@ -353,5 +339,5 @@ def answer(
             stamp(ed, words, {text: after.agreed_print(address) for text in changed if (address := after.resolve(text)) is not None})
         outcome.append(Answered(found.address, option, changed, gone))
 
-    commit(target, lambda snap: [found.address, *(a for text in found.options[option] if (a := snap.resolve(text)))], act)
+    commit(target, act)
     return outcome[0]

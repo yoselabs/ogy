@@ -51,15 +51,17 @@ there; everything else lives in the area that owns it. Change it only through og
   "checkout is broken":
   `{ogy} put '[{{"address": "product/inbox/area/inbox", "says": "Starter cards: sentences the person said, before the owner says what each one is."}},
   {{"address": "product/inbox/decision/checkout-broken", "question": "What does the sentence checkout is broken ask for?", "options": {{
-  "pain": {{"label": "A pain to relieve, with the goal that answers it", "sets": {{"product/inbox/pain/checkout-fails": {{"says": "Buyers cannot finish checkout."}}, "product/inbox/goal/checkout-works": {{"says": "Buyers finish checkout."}}}}}},
-  "relayed": {{"label": "Given to me; the reason is not known", "sets": {{"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": {{"says": "Buyers finish checkout."}}}}}},
-  "task": {{"label": "A plain task: nothing to keep", "sets": {{"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": null}}}}}},
+  "pain": {{"label": "A pain to relieve, with the goal that answers it", "decided": "Checkout is broken names a pain, buyers cannot finish checkout, and the goal that relieves it.", "sets": {{"product/inbox/pain/checkout-fails": {{"says": "Buyers cannot finish checkout."}}, "product/inbox/goal/checkout-works": {{"says": "Buyers finish checkout.", "because": ["product/inbox/pain/checkout-fails"]}}}}}},
+  "relayed": {{"label": "Given to me; the reason is not known", "decided": "Checkout is broken is a goal given to me; its reason is not known yet.", "sets": {{"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": {{"says": "Buyers finish checkout.", "because": ["unknown"]}}}}}},
+  "task": {{"label": "A plain task: nothing to keep", "decided": "Checkout is broken is a plain task; the knowledge base keeps nothing of it.", "sets": {{"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": null}}}}}},
   "proposal": {{"chose": "pain", "why": "The words name what goes wrong.", "heard": "Checkout is broken"}}}},
   {{"address": "product/inbox/pain/checkout-fails", "says": "Buyers cannot finish checkout."}},
-  {{"address": "product/inbox/goal/checkout-works", "says": "Buyers finish checkout."}}]'`
-  The owner answers it in `{ogy} review`; the answer writes or removes what the chosen option sets. Then give the goal its
-  `because`: the pain for `pain`; `["unknown"]` for `relayed` (the reason is owed: it waits on the side line and stops nothing;
-  replace it when the reason comes, never guess it); none for `wanted`. Last, `{ogy} move` the card and each entry it set to
+  {{"address": "product/inbox/goal/checkout-works", "says": "Buyers finish checkout.", "because": ["product/inbox/pain/checkout-fails"]}}]'`
+  Every option carries its `decided` line (one line under 25 words, the question and that answer fused), and an option that
+  sets a goal gives its `because` in the same option: the pain for `pain`; `["unknown"]` for `relayed` and `wanted` (the
+  reason is owed: it waits on the side line and stops nothing; when it comes, add an option that sets it and propose that,
+  never guess it). A put without them is refused. The owner answers it in `{ogy} review`; the answer writes or removes what
+  the chosen option sets, the goal's reason with it. Last, `{ogy} move` the card and each entry it set to
   their area (a new area brings its `area.yml` first); the inbox then holds no entry. A detail said in passing inside an
   agreed goal (the dog is called Kolbaska) is no card: write the entry it belongs to with a decision whose options set it or
   `null` and whose proposal carries `heard`; it stops nothing.

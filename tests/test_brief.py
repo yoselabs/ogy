@@ -24,7 +24,7 @@ def _chain(repo: Path) -> None:
         {
             "address": WHY,
             "question": "How do members borrow?",
-            "options": {"page": {"label": "A page", "sets": {CAP: cap}}},
+            "options": {"page": {"label": "A page", "decided": "A page", "sets": {CAP: cap}}},
             "proposal": {"chose": "page", "why": "Simplest."},
         },
         {"address": CAP, **cap},

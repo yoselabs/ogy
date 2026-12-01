@@ -15,7 +15,7 @@ from ogy.settle import decisions
 lazy from ogy.model import Address
 lazy from ogy.snapshot import Snapshot
 
-__all__ = ["cited_in", "uncited"]
+__all__ = ["cited", "cited_in", "uncited"]
 
 CITE = re.compile(r"\bdecision\s+([a-z0-9_-]+/[a-z0-9_-]+/decision/[a-z0-9_-]+)")
 
@@ -25,14 +25,19 @@ def cited_in(texts: Mapping[str, str]) -> set[str]:
     return {found for text in texts.values() for found in CITE.findall(text)}
 
 
+def cited(snapshot: Snapshot, code: Collection[str]) -> set[str]:
+    """Every decision a kind file or field, an entry (`because`) or code (`code`: the decisions the source files cite) names."""
+    because = snapshot.ontology.roles.because
+    found = kind_cited(snapshot.ontology) | set(code)
+    return found | {str(target) for address in snapshot.entries for target in snapshot.links.forward(address, because)}
+
+
 def uncited(snapshot: Snapshot, code: Collection[str]) -> list[Address]:
     """The answered decisions whose answer in force sets no entry and that nothing cites: work left."""
-    because = snapshot.ontology.roles.because
-    cited = kind_cited(snapshot.ontology) | set(code)
-    cited |= {str(target) for address in snapshot.entries for target in snapshot.links.forward(address, because)}
+    named = cited(snapshot, code)
     found = []
     for decision in decisions(snapshot):
         force = decision.in_force
-        if force is not None and force.by_answer and not force.sets and str(decision.address) not in cited:
+        if force is not None and force.by_answer and not force.sets and str(decision.address) not in named:
             found.append(decision.address)
     return sorted(found)

@@ -109,7 +109,7 @@ def _change(target: Target, words: Said, card: Shown, sentence: str) -> None:
         ed.update(address, {field: sentence.strip()})
         stamp(ed, words, current(ed.snapshot(), [address]))
 
-    commit(target, lambda snap: [a for a in [snap.resolve(card.address)] if a], act)
+    commit(target, act)
 
 
 def _unique(target: Target, kind: str, layer: str, area: str, stem: str) -> Address:
@@ -150,7 +150,7 @@ def _reconsider(target: Target, words: Said, card: Shown) -> Address:
     key = re.sub(r"[^a-z0-9]+", "-", (subject.key or subject.kind).lower()).strip("-")
     kind, fields = _question(snapshot, words, card, field)
     address = _unique(target, kind, layer, subject.area, f"reconsider-{key if NAME.match(key) else subject.kind}")
-    commit(target, lambda _: [address, subject], lambda ed: ed.put(address, fields))
+    commit(target, lambda ed: ed.put(address, fields))
     return address
 
 

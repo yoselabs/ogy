@@ -32,7 +32,7 @@ def _line(lines: list[str]) -> str:
 
 def _decision(question: str, sets: Mapping[str, object]) -> str:
     """A decision file, unanswered: its proposal takes the one option, which sets `sets`."""
-    option = json.dumps({"label": "Yes", "sets": sets})
+    option = json.dumps({"label": "Yes", "decided": "Yes", "sets": sets})
     return f"question: {question}\noptions:\n  yes: {option}\nproposal: {{chose: yes, why: Simple.}}\n"
 
 
@@ -57,9 +57,9 @@ def test_work_in_a_repository_that_names_no_land_branch_still_ends_with_the_line
 
 
 def test_an_unanswered_decision_setting_a_goal_stops_the_agent_until_the_owner_answers(repo: Path) -> None:
-    sets = {GOAL: {"says": "Members borrow tools."}}
-    decision = {"address": WHY, "question": "Why lend?", "options": {"yes": {"label": "Yes", "sets": sets}}}
-    records = [{**decision, "proposal": {"chose": "yes", "why": "w"}}, {"address": GOAL, "says": "Members borrow tools."}]
+    sets = {GOAL: {"says": "Members borrow tools.", "because": ["unknown"]}}
+    decision = {"address": WHY, "question": "Why lend?", "options": {"yes": {"label": "Yes", "decided": "Yes", "sets": sets}}}
+    records = [{**decision, "proposal": {"chose": "yes", "why": "w"}}, {"address": GOAL, **sets[GOAL]}]
     code, lines = ogy(repo, "--rev", ".", "put", json.dumps(records))
     stop = f"do now (owner): answer {WHY} in ogy review (1 question(s) wait on the why); the agent stops here"
     assert code == cli.OK and _line(lines) == stop, lines  # the write ends with it
@@ -72,7 +72,7 @@ def test_an_unanswered_decision_setting_a_goal_stops_the_agent_until_the_owner_a
 def test_an_ordinary_unanswered_design_decision_only_counts_on_the_side_line(repo: Path) -> None:
     rule = "product/app/rule/one-loan"
     sets = {rule: {"says": "A member holds one loan at a time."}}
-    decision = {"address": OPEN, "question": "One loan?", "options": {"yes": {"label": "Yes", "sets": sets}}}
+    decision = {"address": OPEN, "question": "One loan?", "options": {"yes": {"label": "Yes", "decided": "Yes", "sets": sets}}}
     records = [{**decision, "proposal": {"chose": "yes", "why": "w"}}, {"address": rule, "says": "A member holds one loan at a time."}]
     assert ogy(repo, "--rev", ".", "put", json.dumps(records))[0] == cli.OK
     lines = ogy(repo, "--rev", ".", "work")[1]
@@ -184,3 +184,32 @@ def test_each_class_wins_over_the_ones_after_it(
 )
 def test_other_unanswered_decisions_ride_on_the_side_line(kb: Make, files: Mapping[str, str | None]) -> None:
     assert _now(kb, files, []) == DoNow("agent", "nothing owed; a plain task is done outside ogy", 1)
+
+
+def test_a_write_prints_every_item_it_left_owed_then_the_do_now_line(repo: Path) -> None:
+    """Decision software/writes/decision/write-prints-all-owed (answered all-touched): a put whose decision sets a quantity, a
+    setting and an enum that nothing links to prints all three, not the first; a move prints what the moved entry owes."""
+    fee, mode, kinds = "product/app/quantity/late-fee", "software/app/setting/mode", "product/app/enum/tool-kind"
+    given = {
+        fee: {"says": "The late fee.", "is": 3, "unit": "EUR"},
+        mode: {"says": "How loans run.", "name": "LOAN_MODE"},
+        kinds: {"says": "Kinds of tool.", "members": ["drill", "saw"]},
+    }
+    option = {"label": "Yes", "decided": "Late loans pay a fee, set by a mode, per tool kind.", "sets": given}
+    decision = {
+        "address": "software/app/decision/late-fee",
+        "question": "A late fee?",
+        "options": {"yes": option},
+        "proposal": {"chose": "yes", "why": "w"},
+    }
+    code, lines = ogy(repo, "--rev", ".", "put", json.dumps([decision, *({"address": a, **f} for a, f in given.items())]))
+    assert code == cli.OK, lines
+    unused = sorted(line.split()[4].rstrip(":") for line in lines if line.startswith("  next (") and " unused " in line)
+    assert unused == sorted(given), lines
+    assert _line(lines)
+    area = {"address": "product/fees/area/fees", "says": "Fees a member pays."}
+    assert ogy(repo, "--rev", ".", "put", json.dumps(area))[0] == cli.OK
+    code, lines = ogy(repo, "--rev", ".", "move", fee, "product/fees")
+    assert code == cli.OK, lines
+    assert any(line.endswith("unused product/fees/quantity/late-fee: a quantity nothing links to") for line in lines), lines
+    assert _line(lines)

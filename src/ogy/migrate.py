@@ -186,10 +186,9 @@ def migrate(target: Target) -> Migrated:
         lines.extend(_built(target, snapshot, kept, unbuilt))
         moved.extend(_rehome(ed, target, snapshot, table) if table else [])
 
-    touched = sorted({change.address for change in found} | set(agreed) | set(tidied))
     names = renamer(table) if table else work.address
     known = findings_after(target, retyped) if retyped else None
-    written = commit(target, lambda _: [*touched, *(new for _, new in moved)], act, names, known)
+    written = commit(target, act, names, known)
     gone = sorted(text for ids in stale.values() for text in ids)
     return Migrated(found, sorted(agreed), lines, written, moved, pairs, unbuilt, gone)
 
