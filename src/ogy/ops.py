@@ -25,6 +25,7 @@ from ogy.find import Found, find
 from ogy.graph import Impact, impact
 from ogy.history import History, history
 from ogy.init import Initialised, InitRefusedError, init
+from ogy.kindexample import example_lines
 from ogy.kindmap import map_lines
 from ogy.kindtext import kinds_lines
 from ogy.migrate import Migrated, migrate
@@ -378,11 +379,14 @@ def run_history(target: Target, text: str, limit: int = 100) -> Run[History]:
 
 def run_kinds(target: Target, kind: str | None = None, *, with_readers: bool = False, as_map: bool = False) -> Run[list[str]]:
     """The kinds as text (about, guidance, fields, rules); with `with_readers`, what reads each field of them instead; with
-    `as_map`, the whole ontology as an indented tree, then its declared rules."""
+    `as_map`, the whole ontology as an indented tree, then its declared rules. One kind ends with an entry of it from the
+    reference case (decision product/inspection/decision/kind-example)."""
     lines = kinds_lines(target.kinds(), kind)  # also refuses a kind that does not exist
     if as_map:
         return Run(map_lines(target.kinds()), 0)
-    return Run(readers_lines(target.kinds(), kind) if with_readers else lines, 0)
+    if with_readers:
+        return Run(readers_lines(target.kinds(), kind), 0)
+    return Run(lines + (example_lines(kind, target.ontology) if kind is not None else []), 0)
 
 
 def run_init(repo: Path, ontology: str | None = None, land: str | None = None) -> Run[Initialised]:

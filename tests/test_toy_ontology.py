@@ -204,6 +204,8 @@ def test_the_flow_and_the_kind_printers_follow_the_toy_names(toy: Path) -> None:
     assert "move.caption: check avoided-word, fingerprint, printer diagram, printer review, requires" in lines
     code, lines = w(toy, "kinds", "--map")
     assert code == cli.OK and lines[0].endswith("every kind also takes heading, source, reason, held_by, tests, accepted")
+    code, lines = w(toy, "kinds", "journey")  # the reference case is written in the software ontology: no example here
+    assert code == cli.OK and not [line for line in lines if line.startswith("Example")]
 
 
 def test_migrate_follows_a_toy_kind_and_common_field_renamed(toy: Path, tmp_path_factory: pytest.TempPathFactory) -> None:
