@@ -95,7 +95,6 @@ def test_write_next_lines_put_knowledge_base_work_before_build(repo: Path) -> No
 # The order itself, on small knowledge bases: each class wins over every one after it.
 
 PAINS = "- {id: slow, says: Lending is slow.}\n"
-HOOK = "says: Mail.\n"
 NOTIFY = """\
 says: A member is told.
 start: ask
@@ -129,7 +128,6 @@ LATER_ITEM = Work("product/app/workflow/sign-in/step/ask", "unhandled", "", None
 @pytest.mark.parametrize(
     ("sets", "file", "harm"),
     [
-        ("software/app/dependency/mail", HOOK, "tells an outside party"),
         ("product/app/workflow/notify", NOTIFY, "tells an outside party"),
         ("product/app/entity/loan", LOAN, "moves money"),
     ],
@@ -143,8 +141,8 @@ def test_a_design_decision_whose_build_must_wait_stops_with_the_owner(kb: Make, 
 
 WHY_FILES = {"product/app/decision/why.yml": _decision("Why?", {GOAL: {"says": "g"}}), "product/app/goals.yml": "- {id: lend, says: g}\n"}
 HARMFUL = {
-    "product/app/decision/how.yml": _decision("How?", {"software/app/dependency/mail": {"says": "Mail."}}),
-    "software/app/dependency/mail.yml": HOOK,
+    "product/app/decision/how.yml": _decision("How?", {"product/app/workflow/notify": {"says": "A member is told."}}),
+    "product/app/workflow/notify.yml": NOTIFY,
 }
 NOTHING_HEARD = {"product/app/decision/sign-in.yml": None, "product/app/pains.yml": None}
 FINDING = [Finding(Problem.BAD_YAML, "product/app/x.yml", "unreadable")]
@@ -174,6 +172,15 @@ def test_each_class_wins_over_the_ones_after_it(
     assert found.text.startswith(expected), found
 
 
-def test_other_unanswered_decisions_ride_on_the_side_line(kb: Make) -> None:
-    ordinary = {"product/app/decision/loans.yml": _decision("One loan?", {"product/app/rule/one": {"says": "One loan."}})}
-    assert _now(kb, ordinary, []) == DoNow("agent", "nothing owed; a plain task is done outside ogy", 1)
+@pytest.mark.parametrize(
+    "files",
+    [
+        {"product/app/decision/loans.yml": _decision("One loan?", {"product/app/rule/one": {"says": "One loan."}})},
+        {  # a kind's own harm (a capability: authorization) is no row: only the rows' harm stops the build
+            "product/app/decision/lend.yml": _decision("Lend?", {"product/app/capability/lend": {"says": "Lend tools."}}),
+            "product/app/capabilities.yml": "- {id: lend, says: Lend tools.}\n",
+        },
+    ],
+)
+def test_other_unanswered_decisions_ride_on_the_side_line(kb: Make, files: Mapping[str, str | None]) -> None:
+    assert _now(kb, files, []) == DoNow("agent", "nothing owed; a plain task is done outside ogy", 1)

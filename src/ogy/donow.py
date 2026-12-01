@@ -20,7 +20,7 @@ lazy from collections.abc import Iterable
 
 from ogy.model import Address, Finding, home_of, in_scope, parse_address
 from ogy.settle import Decision, decisions, settles
-from ogy.status import harm
+from ogy.status import row_harms
 from ogy.workcause import work_class
 lazy from ogy.receipts import Work
 lazy from ogy.snapshot import Snapshot
@@ -92,13 +92,14 @@ def _money(snapshot: Snapshot, address: Address) -> bool:
 
 def _stop(snapshot: Snapshot, decision: Decision) -> tuple[str, str] | None:
     """The first entry the decision sets (it or one of its parts) whose build must wait, and why (decision
-    stop-exceptions-computed): a harm tag the ontology computes from its rows, or a money marker."""
+    stop-exceptions-computed): a harm tag its rows carry (a field or an enum member, never its kind's own harm, or nearly
+    every capability would stop), or a money marker."""
     for text in sorted(settles(decision)[0]):
         top = snapshot.resolve(text)
         if top is None or top not in snapshot.entries:
             continue
         within = [at for at in sorted(snapshot.entries) if at == top or str(at).startswith(f"{top}/")]
-        tags = sorted((tag for at in within if (tag := harm(snapshot, at)) is not None), key=snapshot.ontology.declared.rank)
+        tags = sorted((tag for at in within for tag in row_harms(snapshot, at)), key=snapshot.ontology.declared.rank)
         if tags:
             return text, HARMS.get(tags[0], f"carries harm {tags[0]}")
         if any(_money(snapshot, at) for at in within):
