@@ -1,0 +1,13 @@
+title: A shape for every kind
+because:
+- product/inspection/pain/agent-guesses-next-step
+question: Where does a weak agent see the shape of an entry (decision sets, workflow steps, cases) before writing one?
+context: 'Simulation 2026-11-30 and walkthrough 2026-12-01: shapes are printed nowhere, so the agent guessed sets, effects, cases and relative ids.'
+options:
+  in-kinds:
+    label: ogy kinds <kind> prints one snippet from a reference case
+  docs:
+    label: Shapes stay in the docs
+proposal:
+  chose: in-kinds
+  why: Shown where the agent already looks before a write.

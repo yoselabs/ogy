@@ -1,0 +1,13 @@
+title: Do-now after a plain task
+because:
+- product/inspection/pain/agent-guesses-next-step
+- product/inspection/decision/do-now
+question: What does the do-now line print after the owner reads the sentence as a plain task with nothing to record?
+options:
+  outside:
+    label: 'do-now: do the task outside ogy; nothing owed'
+  ask-goal:
+    label: It asks for a goal behind the task
+proposal:
+  chose: outside
+  why: The no-software exit ends clearly instead of no work left.

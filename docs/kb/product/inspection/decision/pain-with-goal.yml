@@ -1,0 +1,14 @@
+title: A pain and its goal on one card
+because:
+- product/inspection/pain/agent-guesses-next-step
+- product/inspection/decision/starter-card
+question: Is a pain read from the owner's sentence and the goal that answers it asked on one card?
+context: 'Walkthrough 2026-12-01, research notes: the pain card and then the goal card were two stops before a one-night script.'
+options:
+  one-letter:
+    label: A pain reading may carry one proposed goal; one letter agrees to both
+  two-cards:
+    label: Two cards in turn, as pain-kind says now
+proposal:
+  chose: one-letter
+  why: One round trip; the goal is still shown and can be refused alone.

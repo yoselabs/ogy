@@ -1,0 +1,14 @@
+title: Readings the starter card shows
+because:
+- product/inspection/pain/agent-guesses-next-step
+- product/inspection/decision/starter-card
+question: Which readings does the starter card show, when two can be true at once (relayed and a change, a pain and a change)?
+context: 'Walkthrough 2026-12-01: pet shop was relayed and a change; checkout a pain and a change; one letter forced a false choice.'
+options:
+  detected-change:
+    label: Change to what exists stops being a reading; ogy detects code; the card shows readings the owner's words support, plus relayed
+  multi:
+    label: The owner may pick several readings
+proposal:
+  chose: detected-change
+  why: No new mechanism; baseline-first already acts on code it finds.
