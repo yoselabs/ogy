@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import { answerRequestSchema, answerResponseSchema } from "../src/contracts/answer";
 import type { Snapshot } from "../src/contracts/snapshot";
 import { toGraph } from "../src/engine/graph/toGraph";
-import { OwnerCardView } from "../src/features/waiting/OwnerCardView";
+import { hrefOf } from "../src/engine/model/links";
+import { CardView, emptyForm } from "../src/features/review/CardView";
+import { OwnerCardView, OwnerOptionDetail } from "../src/features/waiting/OwnerCardView";
 import { ownerCard, waitingCards } from "../src/features/waiting/ownerCard";
 import { WaitingView } from "../src/features/waiting/WaitingPage";
 import { inspection, standing } from "./fixtures";
@@ -72,6 +74,64 @@ describe("owner card", () => {
     expect(markup).toContain('data-chip="product/lending/quantity/reply-wait"');
     expect(markup).toContain('data-change="changes"');
     expect(markup).toContain('data-part="before-after"');
+  });
+
+  it("shows what links to an entry an option removes, and the count on the deck's option row", () => {
+    // Decision removal-cost-on-card: the standing facts carry, per option, the entries that link to what it removes.
+    const decision = "product/lending/decision/fee-rounding";
+    const option = `${decision}/option/down`;
+    const rule = "product/lending/rule/fees-round-up";
+    const linker = "product/lending/workflow/close-loan";
+    const facts = snapshot.standing;
+    if (!facts) throw new Error("no standing");
+    const row = facts.decisions[decision];
+    const reach = row?.options?.[option];
+    if (!row || !reach) throw new Error("no reach");
+    const costly: Snapshot = {
+      ...snapshot,
+      standing: {
+        ...facts,
+        decisions: {
+          ...facts.decisions,
+          [decision]: { ...row, options: { ...row.options, [option]: { ...reach, removes: { [rule]: [linker] } } } },
+        },
+      },
+    };
+    const card = ownerCard(decision, costly, graph);
+    const down = card?.options.find((item) => item.key === "down");
+    expect(down?.makesTrue.find((item) => item.address === rule)).toMatchObject({
+      change: "removes",
+      linkedBy: [linker],
+    });
+    expect(down?.removalCost).toBe(1);
+    if (!card || !down) throw new Error("no card");
+    const markup = renderToStaticMarkup(<OwnerOptionDetail option={down} />);
+    expect(markup).toContain('data-linked-by="1"');
+    expect(markup).toContain("1 entry links to it");
+    expect(markup).toContain(`href="${hrefOf(linker)}"`);
+    const plain = ownerCard(decision, snapshot, graph)?.options.find((item) => item.key === "down");
+    if (!plain) throw new Error("no option");
+    expect(plain.removalCost).toBe(0);
+    expect(renderToStaticMarkup(<OwnerOptionDetail option={plain} />)).toContain("nothing links to it");
+    const deck = (removalCost: number) =>
+      renderToStaticMarkup(
+        <CardView
+          card={{ ...card, options: [{ key: "down", label: "Round down", removalCost }] }}
+          form={emptyForm(false)}
+          badge={null}
+          detail={() => null}
+          note={null}
+          refusal={null}
+          pending={false}
+          onPick={() => undefined}
+          onForm={() => undefined}
+          onSubmit={() => undefined}
+          onToggleProposal={() => undefined}
+          hideProposal
+        />,
+      );
+    expect(deck(2)).toContain("(removes what 2 links name)");
+    expect(deck(0)).not.toContain('data-part="removal-cost"');
   });
 
   it("says nothing waits when nothing does", () => {

@@ -21,6 +21,8 @@ export interface MadeTrue {
   readonly fields: readonly string[];
   /** Field by field, now and after: `before` is null when the field is not set now, `after` null when it is removed. */
   readonly diff: readonly FieldChange[];
+  /** For an entry it removes: the entries that link to it and stay (decision removal-cost-on-card); empty otherwise. */
+  readonly linkedBy: readonly string[];
 }
 
 interface FieldChange {
@@ -38,6 +40,8 @@ export interface OwnerOption {
   /** The entries the set ones reach or are reached by (potentially affected), at most 50 listed. */
   readonly reach: readonly string[];
   readonly reachCount: number;
+  /** How many links to the entries it removes stay behind: the said-no work its answer leaves (removal-cost-on-card). */
+  readonly removalCost: number;
   readonly proposed: boolean;
 }
 
@@ -92,7 +96,12 @@ function diffOf(now: Record<string, unknown> | null, given: unknown): FieldChang
 }
 
 /** What an option makes true: one row per `sets` key, its kind, existence and field names from the inspection's `settles`. */
-function made(graph: Graph, sets: unknown, rows: readonly Settle[]): MadeTrue[] {
+function made(
+  graph: Graph,
+  sets: unknown,
+  rows: readonly Settle[],
+  linked: Readonly<Record<string, readonly string[]>>,
+): MadeTrue[] {
   const byTarget = new Map(rows.map((row) => [row.target, row]));
   return Object.entries(record(sets)).map(([address, value]) => {
     const node = graph.node(address);
@@ -106,6 +115,7 @@ function made(graph: Graph, sets: unknown, rows: readonly Settle[]): MadeTrue[] 
       kind: row?.kind ?? node?.kind ?? address.split("/")[2] ?? "entry",
       fields: row?.fields ?? Object.keys(record(value)),
       diff: diffOf(node ? record(node.fields) : null, value),
+      linkedBy: linked[address] ?? [],
     };
   });
 }
@@ -133,13 +143,15 @@ export function ownerCard(address: string, snapshot: Snapshot, graph: Graph): Ow
       const key = child.key ?? child.id.slice(child.id.lastIndexOf("/") + 1);
       const own = record(child.fields);
       const touched = reach[child.id];
+      const makesTrue = made(graph, own.sets, graph.settled(address, child.id), touched?.removes ?? {});
       return {
         key,
         address: child.id,
         label: text(own.label) ?? key,
-        makesTrue: made(graph, own.sets, graph.settled(address, child.id)),
+        makesTrue,
         reach: touched?.reach ?? [],
         reachCount: touched?.count ?? 0,
+        removalCost: makesTrue.reduce((sum, item) => sum + item.linkedBy.length, 0),
         proposed: chose === key,
       };
     });

@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ogy.graph import closure, incoming, links_of
+from ogy.removalcost import option_cost
 from ogy.settle import decisions, resolve
 
 if TYPE_CHECKING:
@@ -21,7 +22,9 @@ def reach(snapshot: Snapshot) -> dict[str, dict[str, dict[str, object]]]:
 
     `sets`: the existing entries the option sets. `reach`: the union of what each one reaches and what reaches it (the two
     lists `ogy impact` prints), without the set entries themselves, sorted, at most `LIMIT`; `count` is the full number.
-    An option that sets nothing, or only entries that do not exist yet, has `sets: []` and `reach: []`.
+    An option that sets nothing, or only entries that do not exist yet, has `sets: []` and `reach: []`. `removes`: each entry
+    the option sets to null that exists -> the entries that link to it and stay (`ogy.removalcost`, decision
+    product/review/decision/removal-cost-on-card).
     """
     back = incoming(snapshot)
     out: dict[str, dict[str, dict[str, object]]] = {}
@@ -39,6 +42,7 @@ def reach(snapshot: Snapshot) -> dict[str, dict[str, dict[str, object]]]:
                 "reach": found[:LIMIT],
                 "count": len(found),
                 "truncated": len(found) > LIMIT,
+                "removes": option_cost(snapshot, decision, sets, back),
             }
         out[str(decision.address)] = options
     return out

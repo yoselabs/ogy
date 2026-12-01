@@ -134,7 +134,7 @@ def test_option_that_sets_nothing_says_so(repo):
     with TestClient(application(target), base_url="http://127.0.0.1:8123") as client:
         data = client.get("/api/standing").json()
     for key in ("yes", "later"):
-        assert _option(data, "reach-probe", key) == {"sets": [], "reach": [], "count": 0, "truncated": False}
+        assert _option(data, "reach-probe", key) == {"sets": [], "reach": [], "count": 0, "truncated": False, "removes": {}}
 
 
 def test_option_reach_is_truncated_past_the_limit_and_cached(repo, monkeypatch):

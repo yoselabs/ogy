@@ -31,7 +31,24 @@ function MakesTrue({ item }: { item: MadeTrue }) {
         </span>
       ) : null}
       <span className="font-medium">: {item.says}</span>
+      {item.change === "removes" ? <LinkedBy linkedBy={item.linkedBy} /> : null}
     </li>
+  );
+}
+
+/** What still links to an entry the option removes: each becomes work to re-point or remove once the answer is in force. */
+function LinkedBy({ linkedBy }: { linkedBy: readonly string[] }) {
+  if (linkedBy.length === 0) return <span className="text-xs text-muted-foreground">; nothing links to it</span>;
+  return (
+    <span className="text-xs text-muted-foreground" data-linked-by={linkedBy.length}>
+      ; {linkedBy.length} {linkedBy.length === 1 ? "entry links" : "entries link"} to it:{" "}
+      {linkedBy.map((address, index) => (
+        <span key={address}>
+          {index > 0 ? ", " : ""}
+          <Address address={address} href={hrefOf(address)} />
+        </span>
+      ))}
+    </span>
   );
 }
 

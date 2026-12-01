@@ -10,6 +10,7 @@ from ogy.fieldtypes import AGREED_HASH
 from ogy.kinds import Holds, Kind
 from ogy.links import link_items, resolve
 from ogy.model import Address, parse_address
+from ogy.removalcost import option_cost, phrase
 from ogy.settle import Decision, decision_of, decisions, moment, settles, settling_of
 lazy from ogy.snapshot import Snapshot
 
@@ -220,19 +221,25 @@ def _asked(snapshot: Snapshot, decision: Decision, count: dict[Address, int], ki
         said if isinstance(said, str) else "",
         _reason(decision),
         context=decision.entry.text(names.context) or "",
-        then=tuple(_then(snapshot, snapshot.entries[address].fields.get(names.sets)) for address in addresses),
+        then=tuple(
+            _then(
+                snapshot, snapshot.entries[address].fields.get(names.sets), option_cost(snapshot, decision, decision.options.get(key, {}))
+            )
+            for key, address in zip(keys, addresses, strict=True)
+        ),
         earlier=_earlier(decision) if kind == "delegated" else _kept(snapshot, decision) if again else "",
     )
 
 
-def _then(snapshot: Snapshot, sets: object) -> tuple[str, ...]:
-    """What an option makes true, one line per entry it sets: its sentence, its other fields, or that it does not exist."""
+def _then(snapshot: Snapshot, sets: object, cost: Mapping[str, list[str]]) -> tuple[str, ...]:
+    """What an option makes true, one line per entry it sets: its sentence, its other fields, or that it does not exist and
+    what links to it (`ogy.removalcost`)."""
     if not isinstance(sets, dict):
         return ()
     lines: list[str] = []
     for target, fields in sets.items():
         if not isinstance(fields, dict):
-            lines.append(f"{target} does not exist")
+            lines.append(f"{target} does not exist" + (f"; {phrase(cost[target])}" if target in cost else ""))
             continue
         address = parse_address(str(target), snapshot.ontology)
         kind = snapshot.ontology.get(address.kind) if address else None

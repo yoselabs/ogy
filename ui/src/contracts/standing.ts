@@ -10,6 +10,8 @@ const optionReach = v.looseObject({
   reach: v.array(v.string()),
   count: v.number(),
   truncated: v.boolean(),
+  /** Each entry the option sets to null that exists -> the entries that link to it and stay (removal-cost-on-card). */
+  removes: v.optional(v.record(v.string(), v.array(v.string())), {}),
 });
 
 const decisionRow = v.looseObject({

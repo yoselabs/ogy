@@ -65,6 +65,9 @@
     "product/lending/decision/fee-details/option/no": {
      "count": 0,
      "reach": [],
+     "removes": {
+      "product/lending/rule/agent-decides-fee-details": []
+     },
      "sets": [
       "product/lending/rule/agent-decides-fee-details"
      ],
@@ -73,6 +76,7 @@
     "product/lending/decision/fee-details/option/yes": {
      "count": 0,
      "reach": [],
+     "removes": {},
      "sets": [
       "product/lending/rule/agent-decides-fee-details"
      ],
@@ -89,6 +93,9 @@
     "product/lending/decision/fee-rounding/option/down": {
      "count": 0,
      "reach": [],
+     "removes": {
+      "product/lending/rule/fees-round-up": []
+     },
      "sets": [
       "product/lending/rule/fees-round-up"
      ],
@@ -97,6 +104,7 @@
     "product/lending/decision/fee-rounding/option/up": {
      "count": 0,
      "reach": [],
+     "removes": {},
      "sets": [
       "product/lending/rule/fees-round-up"
      ],
@@ -125,6 +133,7 @@
       "product/lending/workflow/borrow/step/standing/case/owes",
       "software/lending/handler/lend"
      ],
+     "removes": {},
      "sets": [
       "product/lending/quantity/late-fee"
      ],
@@ -145,6 +154,7 @@
       "product/lending/workflow/borrow/step/standing/case/owes",
       "software/lending/handler/lend"
      ],
+     "removes": {},
      "sets": [
       "product/lending/quantity/late-fee"
      ],
@@ -165,6 +175,7 @@
       "software/lending/dependency/mailer/workaround/slow-at-night",
       "software/lending/handler/lend"
      ],
+     "removes": {},
      "sets": [
       "product/lending/quantity/reply-wait"
      ],
@@ -187,6 +198,7 @@
       "software/lending/handler/send-reminder",
       "software/lending/rule/one-reminder-a-day"
      ],
+     "removes": {},
      "sets": [
       "software/lending/dependency/mailer"
      ],
@@ -201,6 +213,7 @@
       "software/lending/handler/send-reminder",
       "software/lending/rule/one-reminder-a-day"
      ],
+     "removes": {},
      "sets": [
       "software/lending/dependency/mailer"
      ],

@@ -4,6 +4,8 @@
 interface ReviewOption {
   readonly key: string;
   readonly label: string;
+  /** How many links to the entries it removes stay behind (decision removal-cost-on-card); 0 when it removes nothing used. */
+  readonly removalCost?: number;
 }
 
 export interface ReviewCard {

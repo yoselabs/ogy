@@ -156,6 +156,11 @@ export function CardView({
                   {form.revealed && card.proposal?.chose === option.key ? (
                     <span className="ml-2 text-xs font-normal text-ok">(proposed)</span>
                   ) : null}
+                  {option.removalCost ? (
+                    <span className="ml-2 text-xs font-normal text-muted-foreground" data-part="removal-cost">
+                      (removes what {option.removalCost} {option.removalCost === 1 ? "link" : "links"} name)
+                    </span>
+                  ) : null}
                 </Label>
                 <button
                   type="button"

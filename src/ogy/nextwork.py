@@ -13,6 +13,7 @@ from ogy.check import check
 from ogy.config import NoLandError
 from ogy.donow import DoNow, do_now, scope_of
 from ogy.model import Finding, in_scope
+from ogy.removalcost import lines as removal_lines
 from ogy.render import render_do_now
 from ogy.workcause import work_class
 lazy from ogy.receipts import Work
@@ -53,7 +54,7 @@ def owed(target: Target, written: Iterable[str]) -> list[str]:
                 kind = work_class(loaded[1], item)
                 lines.append((kind != "knowledge base", f"  next ({kind}): {item.status} {item.address}{note}"))
     ordered = [line for _, line in sorted(lines, key=lambda pair: pair[0])]  # stable: the address order within each class
-    return [*ordered, *render_do_now(now(here, None, loaded, work, wanted))]
+    return [*ordered, *removal_lines(loaded[1], wanted), *render_do_now(now(here, None, loaded, work, wanted))]
 
 
 def addresses_in(lines: Iterable[str]) -> list[str]:
