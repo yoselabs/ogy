@@ -1,0 +1,16 @@
+title: Avoided words in every sentence
+because:
+- constitution/principle/fix-the-class
+question: The avoided-word check skips decided, said, heard and note, plurals and backticks. Should it read every sentence field and plural forms?
+context: "Fable sweeps, 2026-12-01 (late detection; concepts left in text), after proposal-sets-nothing. Sets nothing: the check is its build, cited from code. Slipped through: an avoided word twice in said, 'users' four times, a backticked `retired`."
+options:
+  every-field:
+    label: Avoided words are refused in every sentence field, plurals included
+    decided: Avoided words are refused in every sentence field, plurals included.
+    decided_of: 0cc90fc7a456
+  as-is:
+    label: 'As today: six fields only'
+proposal:
+  chose: every-field
+  why: A word the glossary avoids is avoided everywhere.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

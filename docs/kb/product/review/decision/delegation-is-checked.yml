@@ -1,0 +1,16 @@
+title: A delegated answer is checked against its delegation
+because:
+- constitution/principle/fix-the-class
+question: '`--delegated <decision>` passes for any decision answered by a person; nothing checks it is a delegation covering this question. Should it?'
+context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after proposal-sets-nothing. Sets nothing: the check is its build, cited from code. writes.py:273-282. review-delegation and structural-delegation are rules nothing links to.'
+options:
+  checked:
+    label: ogy answer refuses --delegated unless the named decision's answer delegates a set of questions that includes this decision
+    decided: ogy answer refuses --delegated unless the named decision delegates this question.
+    decided_of: 3774b5bdef5f
+  unchecked:
+    label: As today
+proposal:
+  chose: checked
+  why: Only the owner hands over a choice, and only for what he named.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

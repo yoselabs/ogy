@@ -1,0 +1,16 @@
+title: What a removal breaks, shown before the answer
+because:
+- constitution/principle/fix-the-class
+question: An option that sets an entry to null shows what links to that entry only after the answer, as work. Should the card show it before?
+context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after proposal-sets-nothing. Sets nothing: the check is its build, cited from code. answer-that-removes-used-entries records then makes work (receipts.py:118); the owner sees the cost late.'
+options:
+  on-card:
+    label: The card and the put print how many entries link to each entry an option removes, with their addresses
+    decided: A card and its put show what links to each entry an option removes, before the answer.
+    decided_of: cee4f502c5c0
+  after:
+    label: 'As today: the links show as work after the answer'
+proposal:
+  chose: on-card
+  why: The owner weighs the cost while choosing, not after.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

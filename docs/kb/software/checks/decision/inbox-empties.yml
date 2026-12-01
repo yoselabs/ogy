@@ -1,0 +1,16 @@
+title: The inbox empties
+because:
+- constitution/principle/fix-the-class
+question: After the answer the agent moves the starter card out of the inbox; nothing checks it did. Should an answered card still in the inbox be work?
+context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after proposal-sets-nothing. Sets nothing: the check is its build, cited from code. Skill step 6; ogy-pdxy: a moved card leaves its null addresses under product/inbox and an empty pains.yml.'
+options:
+  work:
+    label: 'An answered decision or entry still in an inbox area is work: move it; ogy move also carries its null addresses'
+    decided: An answered item left in an inbox area is work, and ogy move carries its null addresses.
+    decided_of: b8c899bfdb37
+  nothing:
+    label: As today
+proposal:
+  chose: work
+  why: The inbox is a queue; an answered item left there is a step skipped.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

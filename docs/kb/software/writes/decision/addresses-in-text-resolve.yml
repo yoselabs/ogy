@@ -1,0 +1,16 @@
+title: Every address resolves
+because:
+- constitution/principle/fix-the-class
+question: Addresses in text and in code citations can point at nothing. Should every address-shaped token in KB text and every cited 'decision <address>' resolve, live or removed?
+context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after proposal-sets-nothing. Sets nothing: the check is its build, cited from code. 51 addresses in prose: 3 dangle (every-reply-is-a-message under product/capture, ogy-is-one-product-among-others, inspection-data). 119 backticked spans resolve to nothing (dropped fields by, accepts; removed ids). Of 99 code citations one is missing.'
+options:
+  resolve:
+    label: A put refuses an address in text that resolves to nothing live or removed; ogy check reports a code citation that does not resolve
+    decided: Every address in KB text and every code citation must resolve to a live or removed entry.
+    decided_of: 7e7e68598f7a
+  nothing:
+    label: As today
+proposal:
+  chose: resolve
+  why: An address that points nowhere is a broken link however it is written.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

@@ -9,9 +9,15 @@ options:
     label: Yes, and sort the 60 mirror rules now
   always-sets:
     label: No; every decision keeps setting an entry
+  rule-needs-link:
+    label: A decision may stand alone; a software rule is refused at put unless it constrains, is satisfied in the same write, or has a proof
+    decided: A decision may stand alone; a software rule is refused unless linked, satisfied in the same write, or proved.
+    decided_of: 8f48552d605c
 proposal:
-  chose: alone
-  why: One sentence per choice.
+  chose: rule-needs-link
+  why: 66 of 75 rules link to nothing and have no proof; a rule nothing reaches checks nothing.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.
+  at: '2026-12-01T22:33:02+01:00'
 answers:
 - chose: alone
   said: "All a: took Fable's harmony picks for round 1"

@@ -1,0 +1,16 @@
+title: A write refuses any new finding
+because:
+- constitution/principle/fix-the-class
+question: A write refuses only new findings in its own files, areas or entries; one it causes elsewhere (an avoided word, a second home) passes. Should any new finding refuse the write?
+context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after proposal-sets-nothing. Sets nothing: the check is its build, cited from code. writes.py:124-130 scopes the refusal. Landing-only checks (checks-fault-landing-work) stay as answered.'
+options:
+  anywhere:
+    label: A write is refused when it causes a new finding anywhere; old findings stay excluded
+    decided: A write that causes a new finding anywhere is refused, not only in what it touched.
+    decided_of: 0adfee604a8b
+  touched-only:
+    label: 'As today: only findings in what it touched'
+proposal:
+  chose: anywhere
+  why: The writer is the one who can fix it, and only at that moment.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

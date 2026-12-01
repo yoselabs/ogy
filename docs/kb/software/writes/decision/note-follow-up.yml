@@ -1,0 +1,16 @@
+title: A note that promises a follow-up
+because:
+- constitution/principle/fix-the-class
+question: An answer's note can say 'to be settled in a separate decision', and nothing tracks it. Should a promised follow-up name its decision?
+context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after proposal-sets-nothing. Sets nothing: the check is its build, cited from code. 47 answers in force carry a note; view-command-contract promises a separate decision. Most notes are hedges, so no text check is possible.'
+options:
+  follow-flag:
+    label: '`ogy answer --follow <decision>` names the follow-up; ogy dropped lists a note without one until the named decision exists'
+    decided: An answer's promised follow-up names its decision with --follow; ogy dropped lists notes without one.
+    decided_of: 42d4ba364a30
+  nothing:
+    label: 'As today: notes are read by people only'
+proposal:
+  chose: follow-flag
+  why: A promise becomes a link ogy can check.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.
