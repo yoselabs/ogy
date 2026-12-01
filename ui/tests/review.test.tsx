@@ -164,6 +164,7 @@ const card: ReviewCard = {
   proposal: { chose: "three", why: "Stock bears three.", heard: null },
   said: null,
   waiting: true,
+  chose: null,
 };
 
 const draw = (revealed: boolean, hideProposal: boolean, open: readonly string[] = []) =>

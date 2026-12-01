@@ -11,6 +11,9 @@ import {
   DETAILS_OPEN_BY_DEFAULT,
   LATER_MOVES_TO_END,
   PROPOSAL_HIDDEN_UNTIL_ASKED,
+  SIMILAR_MAX,
+  SIMILAR_STRIP,
+  SIMILAR_THRESHOLD,
 } from "./config";
 import {
   answered,
@@ -18,6 +21,7 @@ import {
   currentOf,
   type Deck,
   isDone,
+  jumpTo,
   later,
   move,
   progressOf,
@@ -27,6 +31,8 @@ import {
 } from "./deck";
 import { Help } from "./Help";
 import { type KeyAction, keyAction } from "./keys";
+import { prepare, type SimilarCandidate, similarTo } from "./similar";
+import { SimilarStrip, stripItem } from "./SimilarStrip";
 import { logTiming, timingRow } from "./timing";
 import type { ReviewCard } from "./types";
 
@@ -41,9 +47,13 @@ export interface ReviewProps {
   readonly lookup: (address: string) => ReviewCard | null;
   /** The inspection version the page read; an answer names it and the server refuses a stale one. */
   readonly version: string;
-  readonly badge: (card: ReviewCard) => ReactNode;
+  readonly badge: (place: { layer: string; area: string }) => ReactNode;
   /** What an option leads to (the change chips and the words), the same for every option. */
   readonly detail: (card: ReviewCard, optionKey: string) => ReactNode;
+  /** Every decision as the similarity scorer reads it, with the glossary words; the strip is hidden when this is empty. */
+  readonly similar?:
+    | { readonly candidates: readonly SimilarCandidate[]; readonly glossary: readonly string[] }
+    | undefined;
 }
 
 const typingIn = (target: EventTarget | null): boolean =>
@@ -53,7 +63,7 @@ const typingIn = (target: EventTarget | null): boolean =>
 const controlIn = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement && target.closest("button, a, summary") !== null;
 
-export function ReviewDeck({ waiting, lookup, version, badge, detail }: ReviewProps) {
+export function ReviewDeck({ waiting, lookup, version, badge, detail, similar }: ReviewProps) {
   const addresses = useMemo(() => waiting.map((card) => card.address), [waiting]);
   const [held, setHeld] = useState<Deck | null>(null);
   const deck = useMemo(() => syncDeck(held ?? startDeck(addresses), addresses), [held, addresses]);
@@ -63,6 +73,10 @@ export function ReviewDeck({ waiting, lookup, version, badge, detail }: ReviewPr
   const [own, setOwn] = useState<{ base: string; version: string } | null>(null);
   const opened = useRef(Date.now());
   const answer = useAnswer();
+  const pool = useMemo(
+    () => (SIMILAR_STRIP && similar ? prepare(similar.candidates, similar.glossary) : []),
+    [similar],
+  );
 
   const address = currentOf(deck);
   const card = address === null ? null : lookup(address);
@@ -70,6 +84,13 @@ export function ReviewDeck({ waiting, lookup, version, badge, detail }: ReviewPr
   const cue = cueOf(deck);
   const cueCard = cue === null ? null : lookup(cue);
   const progress = progressOf(deck);
+  const strip =
+    !SIMILAR_STRIP || !card
+      ? []
+      : similarTo(card.address, pool, SIMILAR_THRESHOLD, SIMILAR_MAX).flatMap((row) => {
+          const other = lookup(row.address);
+          return other ? [stripItem(other, deck.done[row.address], row.why)] : [];
+        });
   const sent = own && own.base === version ? own.version : version;
 
   // a new decision on screen (or this one reopened): a fresh form, the proposal hidden again, the clock restarted
@@ -178,7 +199,7 @@ export function ReviewDeck({ waiting, lookup, version, badge, detail }: ReviewPr
 
   return (
     <main
-      className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-6 py-8"
+      className={`mx-auto flex w-full ${strip.length > 0 ? "max-w-5xl" : "max-w-3xl"} flex-col gap-4 px-6 py-8`}
       data-state="ready"
       data-version={version}
       data-part="review"
@@ -241,43 +262,56 @@ export function ReviewDeck({ waiting, lookup, version, badge, detail }: ReviewPr
           nothing waits for you. <a href={waitingHref()}>Back to the waiting list</a>
         </Notice>
       ) : null}
-      {card ? (
-        <CardView
-          card={card}
-          form={
-            open
-              ? form
-              : { ...form, choice: deck.done[card.address]?.option ?? null, said: deck.done[card.address]?.said ?? "" }
-          }
-          badge={badge(card)}
-          detail={(key) => detail(card, key)}
-          note={
-            open && !card.waiting ? (
-              <Notice data-part="reopened">
-                Reopened: this decision is already answered
-                {card.said ? (
-                  <>
-                    {" "}
-                    (you said, paraphrased: <Em>{card.said}</Em>)
-                  </>
-                ) : null}
-                . A new answer is recorded after it.
-              </Notice>
-            ) : open ? null : (
-              <Notice tone="ok" data-part="answered-here">
-                Answered in this sitting. Use Undo to answer it again.
-              </Notice>
-            )
-          }
-          refusal={refused}
-          pending={answer.isPending}
-          onPick={pick}
-          onForm={(change) => setForm((now) => ({ ...now, ...change }))}
-          onSubmit={submit}
-          onToggleProposal={() => act({ kind: "proposal" })}
-          hideProposal={PROPOSAL_HIDDEN_UNTIL_ASKED}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+        {card ? (
+          <div className="min-w-0 flex-1">
+            <CardView
+              card={card}
+              form={
+                open
+                  ? form
+                  : {
+                      ...form,
+                      choice: deck.done[card.address]?.option ?? null,
+                      said: deck.done[card.address]?.said ?? "",
+                    }
+              }
+              badge={badge(card)}
+              detail={(key) => detail(card, key)}
+              note={
+                open && !card.waiting ? (
+                  <Notice data-part="reopened">
+                    Reopened: this decision is already answered
+                    {card.said ? (
+                      <>
+                        {" "}
+                        (you said, paraphrased: <Em>{card.said}</Em>)
+                      </>
+                    ) : null}
+                    . A new answer is recorded after it.
+                  </Notice>
+                ) : open ? null : (
+                  <Notice tone="ok" data-part="answered-here">
+                    Answered in this sitting. Use Undo to answer it again.
+                  </Notice>
+                )
+              }
+              refusal={refused}
+              pending={answer.isPending}
+              onPick={pick}
+              onForm={(change) => setForm((now) => ({ ...now, ...change }))}
+              onSubmit={submit}
+              onToggleProposal={() => act({ kind: "proposal" })}
+              hideProposal={PROPOSAL_HIDDEN_UNTIL_ASKED}
+            />
+          </div>
+        ) : null}
+        <SimilarStrip
+          items={strip}
+          badge={(item) => badge(item)}
+          onJump={(target) => update((current) => jumpTo(current, target))}
         />
-      ) : null}
+      </div>
       {cueCard ? (
         <p className="text-sm text-muted-foreground" data-part="next-cue">
           Next: <Em>{cueCard.question}</Em> ({cueCard.area})

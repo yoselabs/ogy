@@ -28,3 +28,24 @@ export const TIMING_KEEP = 500;
 
 /** Each option's detail (change sketch, what it makes true in words, reach) is open when a card appears; false keeps the card short. */
 export const DETAILS_OPEN_BY_DEFAULT = false;
+
+/** Show the "Similar decisions" strip beside the open card (research 3, Design B's side panel). False hides it. */
+export const SIMILAR_STRIP = true;
+
+/** A decision joins the strip only when its score is above this (a shared `settles` target passes; a source tag passes only with the same area or a rare word). */
+export const SIMILAR_THRESHOLD = 2;
+
+/** At most this many similar decisions are shown. */
+export const SIMILAR_MAX = 3;
+
+/** A source tag (a bead id or a doc path in the context) counts only when this many decisions or fewer carry it. */
+export const SIMILAR_TAG_MAX_GROUP = 8;
+
+/** A glossary term is "rare" when no more than this share of the decisions use it. */
+export const SIMILAR_RARE_SHARE = 0.05;
+
+/** The signal weights of research section 3: shared `settles` targets, same source tag, rare shared terms, same area. */
+export const SIMILAR_WEIGHTS = { sets: 3, tag: 2, term: 1, area: 0.5 } as const;
+
+/** Shared targets and shared terms count up to this many each (one big overlap must not drown the other signals). */
+export const SIMILAR_COUNT_CAP = 3;

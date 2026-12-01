@@ -6,7 +6,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { put } from './seed.ts';
+import { put, seedRelated } from './seed.ts';
 import { startBoard, stopBoard } from './serve.ts';
 
 const browser = process.env.CHROMIUM || '/nix/store/hm4rnivlsid3bqi1zdzlvfbkdvgv9v13-chromium-unwrapped-156.0.8078.47/libexec/chromium/chromium';
@@ -29,7 +29,7 @@ await put(url, [
   {
     address: 'product/lending/decision/loan-limit',
     question: 'How many tools may one member hold at once?',
-    context: 'Members with a workshop ask for more than three tools at a time; the borrow page refuses the fourth today.',
+    context: 'Lending review, 2026-11-28 (L1). Members with a workshop ask for more than three tools at a time; the borrow page refuses the fourth today.',
     options: {
       three: { label: 'Three tools', sets: { 'product/lending/quantity/max-loans': { is: 3 } } },
       five: { label: 'Five tools', sets: { 'product/lending/quantity/max-loans': { is: 5 } } },
@@ -48,6 +48,7 @@ await put(url, [
     proposal: { chose: 'nothing', why: 'Daily reminders keep tools moving; nobody has complained.' },
   },
 ]);
+await seedRelated(url);
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const port = 9400 + Math.floor(Math.random() * 400);
@@ -141,6 +142,15 @@ try {
         await evaluate('location.reload()');
         await settle(`!!document.querySelector(${JSON.stringify(ready)})`); await sleep(500);
         check(`${label}: the scheme is applied`, await evaluate("matchMedia('(prefers-color-scheme: dark)').matches") === (scheme === 'dark'));
+        if (name === 'review') {
+          // the deck's cards are in address order: step to loan-limit, which has an answered and an open sibling
+          for (let i = 0; i < 6 && !String(await evaluate("document.querySelector('[data-part=review-card]').dataset.decision")).endsWith('/loan-limit'); i++) await KEY.right();
+          await sleep(200);
+          const items = await evaluate("document.querySelectorAll('[data-part=similar-item]').length");
+          check(`${label}: the similar strip shows its two items`, items === 2, items);
+          const placed = await evaluate(`(() => { const s = document.querySelector('[data-part=similar]').getBoundingClientRect(), c = document.querySelector('[data-part=review-card]').getBoundingClientRect(); return ${mobile} ? s.top >= c.bottom - 1 : s.left >= c.right - 1; })()`);
+          check(`${label}: the strip ${mobile ? 'stacks below' : 'sits beside'} the card`, placed === true);
+        }
         const found = await evaluate(MEASURE);
         check(`${label}: no horizontal scroll`, found.overflow <= 0, found.overflow);
         check(`${label}: text contrast at least 4.5:1`, found.low.length === 0, found.low.join(' | '));

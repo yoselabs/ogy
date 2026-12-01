@@ -32,6 +32,12 @@ export function move(deck: Deck, delta: 1 | -1): Deck {
   return index === deck.index ? deck : { ...deck, index };
 }
 
+/** The deck stands on `address` (a decision of the deck); unchanged when it is not in it. */
+export function jumpTo(deck: Deck, address: string): Deck {
+  const index = deck.order.indexOf(address);
+  return index < 0 || index === deck.index ? deck : { ...deck, index };
+}
+
 /** The index of the next decision not answered yet, looking forward from `from` and then from the start; null when none is left. */
 export function nextOpen(deck: Deck, from: number): number | null {
   const count = deck.order.length;

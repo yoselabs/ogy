@@ -15,5 +15,7 @@ export interface ReviewCard {
   readonly options: readonly ReviewOption[];
   readonly proposal: { readonly chose: string; readonly why: string | null; readonly heard: string | null } | null;
   readonly said: string | null;
+  /** The key of the option its answer in force chose; null while it waits. */
+  readonly chose: string | null;
   readonly waiting: boolean;
 }

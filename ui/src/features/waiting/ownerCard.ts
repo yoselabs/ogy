@@ -59,6 +59,8 @@ export interface OwnerCard {
   readonly waiting: boolean;
   /** The answer in force, as the person said it (paraphrased), when the decision is answered. */
   readonly said: string | null;
+  /** The key of the option the answer in force chose, when the decision is answered (from the standing facts). */
+  readonly chose: string | null;
 }
 
 const record = (value: unknown): Record<string, unknown> =>
@@ -113,6 +115,9 @@ function lastAnswer(fields: Record<string, unknown>): string | null {
   return text(record(answers.at(-1)).said);
 }
 
+const chosenKey = (address: string | null): string | null =>
+  address ? address.slice(address.lastIndexOf("/") + 1) : null;
+
 /** The card of one decision, or null when the address is no decision of this document. */
 export function ownerCard(address: string, snapshot: Snapshot, graph: Graph): OwnerCard | null {
   const node = graph.node(address);
@@ -149,6 +154,7 @@ export function ownerCard(address: string, snapshot: Snapshot, graph: Graph): Ow
     proposal: given ? { chose: chose ?? "", why: text(given.why), heard: text(given.heard) } : null,
     waiting: snapshot.standing?.decisions[address]?.status === "waiting",
     said: lastAnswer(fields),
+    chose: chosenKey(snapshot.standing?.decisions[address]?.chose ?? null),
   };
 }
 

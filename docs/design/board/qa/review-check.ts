@@ -7,7 +7,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { put } from './seed.ts';
+import { put, seedRelated } from './seed.ts';
 import { startBoard, stopBoard } from './serve.ts';
 
 const browser = process.env.CHROMIUM || '/nix/store/hm4rnivlsid3bqi1zdzlvfbkdvgv9v13-chromium-unwrapped-156.0.8078.47/libexec/chromium/chromium';
@@ -30,7 +30,7 @@ await put(url, [
   {
     address: 'product/lending/decision/loan-limit',
     question: 'How many tools may one member hold at once?',
-    context: 'Members with a workshop ask for more than three tools at a time; the borrow page refuses the fourth today.',
+    context: 'Lending review, 2026-11-28 (L1). Members with a workshop ask for more than three tools at a time; the borrow page refuses the fourth today.',
     options: {
       three: { label: 'Three tools', sets: { 'product/lending/quantity/max-loans': { is: 3 } } },
       five: { label: 'Five tools', sets: { 'product/lending/quantity/max-loans': { is: 5 } } },
@@ -49,6 +49,7 @@ await put(url, [
     proposal: { chose: 'nothing', why: 'Daily reminders keep tools moving; nobody has complained.' },
   },
 ]);
+await seedRelated(url);
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const port = 9400 + Math.floor(Math.random() * 400);
@@ -105,7 +106,7 @@ try {
   check('the waiting page links to the review', await settle("!!document.querySelector('[data-part=review-link]')") && await evaluate("document.querySelector('[data-part=review-link]').getAttribute('href')") === '/review', '');
   check('click the link: the review opens', await click('[data-part=review-link]') && await settle("location.pathname === '/review' && !!document.querySelector('[data-part=review-card]')"), await evaluate('location.pathname'));
   const total = Number(await evaluate("document.querySelector('main').dataset.total"));
-  check('the deck holds the three waiting decisions and shows one of them', total === 3 && (await progress())?.startsWith('1 of 3'), await progress());
+  check('the deck holds the four waiting decisions and shows one of them', total === 4 && (await progress())?.startsWith('1 of 4'), await progress());
   const first = await evaluate("document.querySelector('[data-part=review-card]').dataset.decision");
   check('one card: the area badge, the question and every option with its number', await evaluate(`(() => { const c = document.querySelector('[data-part=review-card]'); return !!c.querySelector('[data-area-badge]') && c.querySelectorAll('[data-option]').length >= 2 && [...c.querySelectorAll('[data-option] kbd')].map(k => k.textContent).join() === [...c.querySelectorAll('[data-option]')].map((_, i) => i + 1).join(); })()`), first);
   // The change sketch lives behind each option's Details toggle (c40fe24b), so the fields are checked closed (number, label, toggle) and open (chip).
@@ -121,6 +122,20 @@ try {
   check('the next cue names the next decision', ((await text('[data-part=next-cue]')) ?? '').startsWith('Next: '), await text('[data-part=next-cue]'));
   await shot('review-card');
 
+  // Similar decisions: loan-limit has an answered sibling and a waiting one (same quantity, same area); the deck's first card has none.
+  const stripOf = () => evaluate(`[...document.querySelectorAll('[data-part=similar-item]')].map(i => i.dataset.state + ':' + i.dataset.decision.split('/').pop()).sort()`);
+  const here = () => evaluate("document.querySelector('[data-part=review-card]').dataset.decision");
+  for (let i = 0; i < 4 && !String(await here()).endsWith('/loan-limit'); i++) await KEY.right();
+  check('a card with similar decisions shows them: one answered, one open', JSON.stringify(await stripOf()) === JSON.stringify(['answered:loan-limit-staff', 'open:loan-limit-weekend']), JSON.stringify(await stripOf()));
+  check('the answered one says "You answered earlier" with its option and paraphrase; no answer-all control', await evaluate(`(() => { const t = document.querySelector('[data-part=similar-answered]')?.textContent ?? ''; return t.includes('You answered earlier') && t.includes('Ten tools') && t.includes('Volunteers get ten tools') && !/answer all|all as/i.test(document.body.textContent); })()`), await text('[data-part=similar-answered]'));
+  await shot('review-similar');
+  await evaluate("document.querySelector('[data-part=similar-jump]').focus()");
+  await KEY.enter();
+  check('Enter on the focused open item jumps to it and records nothing', String(await here()).endsWith('/loan-limit-weekend') && await evaluate("document.querySelector('main').dataset.answered") === '0', await progress());
+  check('the jumped-to card lists loan-limit as open, and no strip appears on a card with nothing similar', (await stripOf()).includes('open:loan-limit') && await evaluate("document.querySelectorAll('[data-part=similar-item]').length") === 2, JSON.stringify(await stripOf()));
+  while (!(await progress())?.startsWith('1 of 4')) await KEY.left();
+  check('the deck is back at its first card, whose strip is hidden', await evaluate("!document.querySelector('[data-part=similar]')"), await here());
+
   await KEY.help();
   check('? opens the key help', await evaluate("!!document.querySelector('[data-part=help]')"), '');
   await shot('review-help');
@@ -128,11 +143,11 @@ try {
   check('Escape closes it', await evaluate("!document.querySelector('[data-part=help]')"), '');
 
   await KEY.right();
-  check('the right arrow goes to the next decision', (await progress())?.startsWith('2 of 3') && await evaluate("document.querySelector('[data-part=review-card]').dataset.decision") !== first, await progress());
+  check('the right arrow goes to the next decision', (await progress())?.startsWith('2 of 4') && await evaluate("document.querySelector('[data-part=review-card]').dataset.decision") !== first, await progress());
   await KEY.left();
-  check('the left arrow goes back', (await progress())?.startsWith('1 of 3'), await progress());
+  check('the left arrow goes back', (await progress())?.startsWith('1 of 4'), await progress());
   await KEY.y(); await KEY.a();
-  check('no key answers for the owner: y and a changed nothing', await evaluate("document.querySelector('main').dataset.answered") === '0' && (await progress())?.startsWith('1 of 3'), '');
+  check('no key answers for the owner: y and a changed nothing', await evaluate("document.querySelector('main').dataset.answered") === '0' && (await progress())?.startsWith('1 of 4'), '');
 
   await KEY.digit(2);
   const picked = await evaluate(`({ checked: [...document.querySelectorAll('input[type=radio]:checked')].map(r => r.id), said: document.querySelector('#review-said').value, answered: document.querySelector('main').dataset.answered, disabled: document.querySelector('[data-part=record]').disabled })`);
@@ -163,7 +178,7 @@ try {
   const y2 = yamlOf(first.split('/').pop());
   check('the copy now holds both answers, the last one in force', (y2.match(/where: ui:board\//g) ?? []).length === 2, (y2.match(/where: ui:board\//g) ?? []).length);
 
-  for (let i = 0; i < 4 && Number(await evaluate("document.querySelector('main').dataset.answered")) < 3; i++) {
+  for (let i = 0; i < 8 && Number(await evaluate("document.querySelector('main').dataset.answered")) < 4; i++) {
     await KEY.digit(1); await KEY.enter(); await sleep(400);
   }
   check('answering the rest finishes the sitting', await settle("!!document.querySelector('[data-part=all-done]')"), await progress());

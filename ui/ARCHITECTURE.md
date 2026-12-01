@@ -56,6 +56,11 @@ same `POST /api/answer` as the form. The server has no un-answer, so undo reopen
 the old one (the record keeps both). The slice imports no sibling: `app/ReviewRoute.tsx` hands it the owner cards, the area badge
 and the option sketch of `features/waiting`. Every default the research left open is one constant in `features/review/config.ts`.
 A local timing log (`timing.ts`: memory and localStorage, nothing reads it) keeps answer time and changed-from-proposal.
+Beside the open card a "Similar decisions" strip (`SimilarStrip.tsx`, switch `SIMILAR_STRIP`) lists up to 3 decisions the pure scorer
+`similar.ts` ranks above `SIMILAR_THRESHOLD`: shared `settles` targets, the same source note (bead id, doc path or the opening note of
+the context), rare glossary words, the same area (research section 3). Each stays its own decision: an open one jumps to it in the
+deck, an answered one shows "You answered earlier" with its option and `said`; the strip is hidden when nothing scores, and there is no
+way to answer several at once. `app/ReviewRoute.tsx` builds the scorer's input from the graph.
 Real-browser check: `docs/design/board/qa/review-check.ts`.
 
 ## Add a slice
