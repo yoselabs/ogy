@@ -8,3 +8,8 @@
   - detail
   src:
   - doc:834c1d1d8e019afc97d4605bc4548b7e2050096f:docs/research/2026-11-28-board-rendering-strategy.md#31-levels-same-for-every-hat
+  agreed:
+    at: '2026-12-01T22:16:13+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: Yes to the band list as an enum
+    hash: d8441fc01b1d

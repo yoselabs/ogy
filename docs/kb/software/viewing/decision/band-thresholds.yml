@@ -31,6 +31,8 @@ options:
         says: The zoom where the Detail band starts.
         is: 135
         unit: percent
+    decided: The zoom thresholds are quantities, and a rule with a proof holds the board's band table to them and the enum.
+    decided_of: 06f40dc95245
   code-only:
     label: The thresholds live only in the board code; nothing checks them against the knowledge base
     sets:
@@ -42,3 +44,8 @@ options:
 proposal:
   chose: quantities-and-rule
   why: A number has one owner, a quantity; the proof keeps code and knowledge base equal (deterministic-first).
+answers:
+- chose: quantities-and-rule
+  said: Yes to thresholds as quantities with a rule
+  at: '2026-12-01T22:16:34+01:00'
+  where: ai:claude/ontology-review-session-749f16

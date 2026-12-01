@@ -1,0 +1,18 @@
+title: Preventive detection
+question: Should the constitution say a gap is caught at the earliest write that can see it, not later at answer, build or review?
+context: Owner, 2026-12-01, after a proposed decision that set nothing was flagged only once answered (proposal-sets-nothing). fix-the-class says a found gap becomes a check, work or a listed item, but not when it fires.
+options:
+  sharpen-fix-the-class:
+    label: 'Sharpen fix-the-class: a gap found becomes a check that fires at the earliest write where the gap is visible, for its whole class'
+    sets:
+      constitution/principle/fix-the-class:
+        says: A gap found is fixed for its whole class, by a check that fires at the earliest write where the gap is visible.
+  keep:
+    label: Keep fix-the-class as it is; timing is decided per check
+    sets:
+      constitution/principle/fix-the-class:
+        says: 'A gap found is fixed for its whole class: every fix asks where else the same cause applies, and the answer becomes a check, work, or a listed item.'
+proposal:
+  chose: sharpen-fix-the-class
+  why: One principle already owns the whole-class fix; adding when it fires keeps one owner instead of a second principle.
+  heard: 'Preventive detection is our constitution: find every similar case and fix it all.'

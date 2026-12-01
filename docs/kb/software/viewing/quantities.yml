@@ -2,15 +2,35 @@
   says: The zoom where the Names band starts.
   is: 20
   unit: percent
+  agreed:
+    at: '2026-12-01T22:16:34+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: Yes to thresholds as quantities with a rule
+    hash: 154d835cca13
 - id: map-band-from
   says: The zoom where the Map band starts.
   is: 45
   unit: percent
+  agreed:
+    at: '2026-12-01T22:16:34+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: Yes to thresholds as quantities with a rule
+    hash: d814c74f3406
 - id: flow-band-from
   says: The zoom where the Flow band starts.
   is: 75
   unit: percent
+  agreed:
+    at: '2026-12-01T22:16:34+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: Yes to thresholds as quantities with a rule
+    hash: c7ac57d486d2
 - id: detail-band-from
   says: The zoom where the Detail band starts.
   is: 135
   unit: percent
+  agreed:
+    at: '2026-12-01T22:16:34+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: Yes to thresholds as quantities with a rule
+    hash: ebd9aed3312f

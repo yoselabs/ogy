@@ -5,3 +5,8 @@ constrains:
 - software/viewing/quantity/map-band-from
 - software/viewing/quantity/flow-band-from
 - software/viewing/quantity/detail-band-from
+agreed:
+  at: '2026-12-01T22:16:34+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Yes to thresholds as quantities with a rule
+  hash: 8ffe578d8183

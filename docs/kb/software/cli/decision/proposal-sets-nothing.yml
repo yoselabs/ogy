@@ -7,6 +7,8 @@ context: "Found 2026-12-01: Fable's eight board-rendering proposals (2026-11-27,
 options:
   at-proposal:
     label: "While proposed: a decision whose options set nothing, or whose text holds a number with a unit, is the agent's work until it sets its entries or cites why none"
+    decided: A proposed decision that sets nothing or holds a number with a unit is agent work before the owner answers.
+    decided_of: 8819360c133f
   sets-only:
     label: While proposed, only the decision that sets nothing is work; numbers in text stay unchecked
   after-answer:
@@ -15,3 +17,8 @@ proposal:
   chose: at-proposal
   why: The entries a decision introduces are written before the owner reads it, so the review shows them and other decisions can link them.
   heard: Asks why the problem happened if decisions and entries land together.
+answers:
+- chose: at-proposal
+  said: Yes; flag it while proposed, preventive detection
+  at: '2026-12-01T22:17:06+01:00'
+  where: ai:claude/ontology-review-session-749f16

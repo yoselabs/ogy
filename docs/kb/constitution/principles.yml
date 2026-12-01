@@ -36,7 +36,7 @@
     said: 'Owner: I agree those (the two new principles)'
     hash: 4a55e35eb0a6
 - id: fix-the-class
-  says: 'A gap found is fixed for its whole class: every fix asks where else the same cause applies, and the answer becomes a check, work, or a listed item.'
+  says: A gap found is fixed for its whole class, by a check that fires at the earliest write where the gap is visible.
   why: A fix that closes one case leaves its siblings hidden.
   agreed:
     at: '2026-11-20T20:53:04+01:00'

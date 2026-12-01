@@ -1,3 +1,8 @@
 - id: band
   word: band
   says: One zoom level of the board; each shows a fixed set of facts.
+  agreed:
+    at: '2026-12-01T22:16:13+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: Yes to the band list as an enum
+    hash: 95c99522497d
