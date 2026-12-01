@@ -77,7 +77,10 @@ def test_a_product_delegation_may_scope_a_software_area(repo: Path) -> None:
     """A scope is bookkeeping, not a requirement link: it may name a later layer (no layer-direction)."""
     _delegated(repo, ["software/app/area/app"])
     store = "software/app/decision/store"
-    options = {"files": {"label": "Files"}, "database": {"label": "A database"}}
+    options = {
+        "files": {"label": "Files", "decided": "Kept in files."},
+        "database": {"label": "A database", "decided": "Kept in a database."},
+    }
     assert (
         w(
             repo,

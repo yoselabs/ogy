@@ -83,7 +83,10 @@ def test_a_follow_up_may_be_a_decision_of_a_later_layer(repo: Path) -> None:
     _asked(repo)
     later = "software/app/decision/fee-storage"
     assert _answer(repo, "--note", "storage decided later", "--follow", later)[0] == cli.OK
-    options = {"files": {"label": "Files"}, "database": {"label": "A database"}}
+    options = {
+        "files": {"label": "Files", "decided": "Kept in files."},
+        "database": {"label": "A database", "decided": "Kept in a database."},
+    }
     code, lines = w(
         repo,
         "put",
