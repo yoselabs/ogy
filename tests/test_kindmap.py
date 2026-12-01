@@ -1,12 +1,18 @@
 """`ogy kinds <kind>` with its guidance, and `ogy kinds --map`: the ontology on one screen."""
 
+import asyncio
+import textwrap
 lazy from pathlib import Path
 
+import any_yaml
+import pytest
 from tests.conftest import ogy
 
+import ogy as ogy_package
 from ogy import cli
 from ogy.declared import group_problems, ungrouped
 from ogy.kindmap import map_lines
+from ogy.mcp_server import build
 lazy from ogy.ontology import Ontology
 
 
@@ -66,3 +72,63 @@ def test_a_kind_in_two_groups_is_refused(ontology: Ontology) -> None:
         "groups: goal is in why and more",
         "groups: capability is in why and more",
     ]
+
+
+def example(lines: list[str]) -> tuple[str, object]:
+    """The `Example (from <path>):` line's path and its snippet, parsed."""
+    start = next(i for i, line in enumerate(lines) if line.startswith("Example (from "))
+    snippet = textwrap.dedent("\n".join(lines[start + 1 :]))
+    assert len(lines) - start - 1 <= 30, snippet
+    return lines[start].removeprefix("Example (from ").removesuffix("):"), any_yaml.load(snippet)
+
+
+@pytest.mark.parametrize(
+    ("kind", "path", "shape"),
+    [
+        ("decision", "decision/", {"question": str, "options": dict, "proposal": dict}),
+        ("workflow", "workflow/", {"says": str, "start": str, "steps": dict, "ends": dict}),
+        ("step", "workflow/", {"steps": dict}),
+        ("option", "decision/", {"question": str, "options": dict}),
+    ],
+)
+def test_a_kind_ends_with_an_entry_of_it_from_the_reference_case(tmp_path: Path, kind: str, path: str, shape: dict[str, type]) -> None:
+    """Decision product/inspection/decision/kind-example, answered in-kinds: the shape of an entry, from data shipped with
+    ogy, so a repository just set up shows it too; a part is shown inside its owner."""
+    cli.run(["--repo", str(tmp_path), "init"])
+    code, lines = ogy(tmp_path, "kinds", kind)
+    source, data = example(lines)
+    assert code == cli.OK and source.startswith("tool-library/") and path in source
+    assert isinstance(data, dict) and {name: type(data.get(name)) for name in shape} == shape
+    parts = {"step": ("steps", "says"), "option": ("options", "label")}
+    if kind in parts:
+        key, field = parts[kind]
+        assert all(field in part for part in data[key].values() if part is not None)
+    if kind == "decision":
+        option = next(iter(data["options"].values()))
+        assert {"label", "sets"} <= set(option) and "chose" in data["proposal"]
+
+
+def test_the_mcp_kinds_tool_shows_the_same_example(tmp_path: Path) -> None:
+    cli.run(["--repo", str(tmp_path), "init"])
+    result = asyncio.run(build().call_tool("kinds", {"repo": str(tmp_path), "rev": ".", "kind": "workflow"}))
+    assert result.structured_content is not None
+    output = result.structured_content["output"]
+    assert "Example (from tool-library/" in output
+    assert output == "\n".join(cli.run(["--repo", str(tmp_path), "--rev", ".", "kinds", "workflow"], agent=True)[1])
+
+
+def test_another_ontology_prints_no_example(repo: Path) -> None:
+    """The reference case is written in the shipped ontology; under any other one, even a copy of it, no example is printed."""
+    copy = Path(ogy_package.__file__).parent / "ontologies" / "software"
+    code, lines = ogy(repo, "--ontology", str(copy), "kinds", "decision")
+    assert code == cli.OK and lines[0].startswith("decision:")
+    assert not [line for line in lines if line.startswith("Example")]
+
+
+def test_no_example_shows_what_only_ogy_writes(repo: Path, ontology: Ontology) -> None:
+    """Answers, agreements and hashes are written by ogy alone: an agent that copies an example must not write them by hand."""
+    shown = {kind: ogy(repo, "kinds", kind)[1] for kind in ontology.kinds}
+    for kind, lines in shown.items():
+        snippet = lines[next(i for i, line in enumerate(lines) if line.startswith("Example")) :]
+        assert not [line for line in snippet if line.strip().startswith(("answers:", "agreed:", "decided_of:"))], kind
+    assert shown["answer"][-1] == "Example: none; an answer is written only by ogy answer or ogy reply, never by put"
