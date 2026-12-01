@@ -3,7 +3,7 @@ because:
 - constitution/principle/fix-the-class
 - software/ontology/decision/later-answer-changes-an-earlier-set
 question: A new decision often decides again what an answered one decided, and the earlier decision and its rule keep the old sentence. How is that caught at the write?
-context: 'Haiku sweep of 2026-12-01, 394 entries, not cross-checked in full: about 30 chains where an earlier answer still reads as current. Five rules checked by hand still say what a later answer changed (area-entry says `distinct`, constitution-is-one-folder says printed whole). later-answer-changes-an-earlier-set already says re-ask the earlier decision; nothing checks it, and reason-changed-is-work follows only `because` links these pairs lack.'
+context: 'Haiku sweep of 2026-12-01, 394 entries, not cross-checked in full: about 30 chains where an earlier answer still reads as current; five rules checked by hand still say what a later answer changed. question-asked-before (answered print-matches, built on ogy-3am1, not merged) prints the nearest questions at the put and never refuses; this decision asks what the agent must do with them.'
 options:
   neighbours-at-put:
     label: A put adding a decision prints the three nearest answered ones; the agent cites each it changes in `because`, and their rules and decided lines are rewritten in that put
