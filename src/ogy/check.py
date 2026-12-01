@@ -40,6 +40,8 @@ class Checker:
     def __init__(self, snapshot: Snapshot) -> None:
         self.snapshot = snapshot
         self.findings: list[Finding] = []
+        kind = snapshot.ontology.settling_kind()
+        self.follow = kind.settling.follow if kind is not None and kind.settling is not None else None
         self.said_no = said_no(decisions(snapshot))  # a link to one of them is work, not a finding (`receipts`)
 
     def run(self) -> list[Finding]:
@@ -106,8 +108,8 @@ class Checker:
         declared = self.snapshot.ontology.declared
         for item in link_items(self.snapshot.ontology, entry):
             found = resolve(self.snapshot.ontology, self.snapshot.entries, entry.address, item)
-            if found.problem is Problem.DANGLING_LINK and item.text in self.said_no:
-                continue
+            if found.problem is Problem.DANGLING_LINK and (item.text in self.said_no or item.field == self.follow):
+                continue  # said no to: work (`receipts`); a promised follow-up: `ogy dropped` (`ogy.followup`)
             if found.problem is not None:
                 self._add(found.problem, entry, found.detail)
             elif (target := found.target) is not None and declared.reversed_link(entry.address.layer, target.layer):

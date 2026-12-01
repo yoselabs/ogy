@@ -135,6 +135,18 @@
           ],
           "default": null
         },
+        "follow": {
+          "anyOf": [
+            {
+              "description": "the decision the --note promises (it may not exist yet); `ogy dropped` lists the note until it does",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "note": {
           "anyOf": [
             {

@@ -20,7 +20,7 @@ from atomic_io import atomic_write_text
 from git_porcelain import git_dir
 from process_lock import LockHeldError, ProcessLock
 
-from ogy import delegation, near, removal
+from ogy import delegation, followup, near, removal
 from ogy.decidedstamp import restamp
 from ogy.edit import Editor
 from ogy.fieldtypes import AGREED_HASH
@@ -153,17 +153,20 @@ class Said:
     at: str
     who: str = "human"
     note: str | None = None
+    follow: str | None = None  # the decision the note promises (`ogy.followup`)
 
     def stamp(self, names: Settling) -> Data:
         return {names.at: self.at, names.where: self.where, names.said: self.said}
 
 
-def said(text: str, where: str, at: str | None, now: Clock = utc_now, *, who: str = "human", note: str | None = None) -> Said:
+def said(
+    text: str, where: str, at: str | None, now: Clock = utc_now, *, who: str = "human", note: str | None = None, follow: str | None = None
+) -> Said:
     if not text.strip():
         raise WriteRefusedError(["said is a short paraphrase of what the person said, in one line"])
     if who not in ("human", "ai"):
         raise WriteRefusedError([f"from is human or ai, not {who!r}"])
-    return Said(" ".join(text.split()), where, at or now().isoformat(timespec="seconds"), who, note)
+    return Said(" ".join(text.split()), where, at or now().isoformat(timespec="seconds"), who, note, follow)
 
 
 def current(snapshot: Snapshot, addresses: list[Address]) -> dict[str, str]:
@@ -312,6 +315,8 @@ def answer(
     _again(found, words)
     if proof and (unscoped := delegation.refused(snapshot, proof, str(found.address))):
         raise WriteRefusedError(unscoped)
+    if promised := followup.refused(snapshot, words.follow, words.note):
+        raise WriteRefusedError(promised)
     outcome: list[Answered] = []
 
     names, key = settling(snapshot), answers_key(snapshot)
@@ -327,7 +332,7 @@ def answer(
         )
 
     def act(ed: Editor) -> None:
-        extra = ((names.note, words.note), (names.delegated, proof))
+        extra = ((names.note, words.note), (names.follow or names.note, words.follow), (names.delegated, proof))
         item: Data = {
             names.chose: option,
             names.said: words.said,

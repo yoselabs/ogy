@@ -76,6 +76,7 @@ WORK = {
 # kind.field -> why this knowledge base leaves it empty
 UNEXERCISED: dict[str, str] = {
     "proposal.at": "stamped only on a proposal written to an answered decision; the fixture asks none again (test_reply.py does)",
+    "answer.follow": "answers are append-only and the fixture's notes promise no decision (test_followup.py writes one)",
     "workflow.details": "the fixture has no software workflow behind a product step (test_v5_check.py starts one through it)",
 }
 

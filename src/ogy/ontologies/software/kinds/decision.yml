@@ -20,6 +20,7 @@ settling:                                            # makes it the kind that se
   where: where
   note: note
   delegated: delegated
+  follow: follow                                     # field of an answer: the decision its note promises, which may not exist yet
   delegates: delegates                               # field of an option: the decisions and areas an agent answers under it
   context: context                                   # field of the decision: why the question comes up
   why: why                                           # field of the proposal: its reason

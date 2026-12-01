@@ -16,4 +16,5 @@ fields:
   at: {type: time, required: true}                   # date, time and timezone offset; the newest is in force
   where: {because: [software/ontology/decision/answer-where-ui, software/ontology/decision/path-scheme], type: uri, schemes: [ai, bd, path, ui], required: true}   # the session, e.g. ai:claude/<session-id>; ui:board/<token> for a click on the board
   note: {note: true, words_on_write: 25, because: [software/writes/decision/word-limits-on-write]}                                 # the person's hedge or condition, paraphrased ("for now", "on condition that ..."); outside the fingerprint
+  follow: {type: link, to: [decision], because: [software/writes/decision/note-follow-up]}  # the decision the note promises; it may not exist yet (`ogy dropped` lists the note until it does)
   delegated: {type: link, to: [decision]}            # an agent answered, under the person's answer to this decision; without it a person answered

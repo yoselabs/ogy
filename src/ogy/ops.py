@@ -413,6 +413,7 @@ def run_answer(
     delegated: str | None = None,
     decided: str | None = None,
     require_decided: bool = False,
+    follow: str | None = None,
     now: writes.Clock = writes.utc_now,
     ensure: Callable[[], None] | None = None,
 ) -> Run[Answered]:
@@ -427,7 +428,7 @@ def run_answer(
                 target,
                 decision,
                 option,
-                writes.said(said, where, at, now, who=who, note=note),
+                writes.said(said, where, at, now, who=who, note=note, follow=follow),
                 delegated,
                 decided=decided,
                 require_decided=require_decided,

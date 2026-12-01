@@ -6,6 +6,7 @@ Built here: decision product/review/decision/judgement-delegation."""
 from collections import Counter
 from dataclasses import dataclass, field
 
+from ogy.followup import open_note
 from ogy.model import in_scope
 from ogy.pages import pages
 from ogy.removed import Item, is_address
@@ -126,7 +127,7 @@ class Dropped:
 def dropped(snapshot: Snapshot, ledger: list[Item]) -> Dropped:
     found = decisions(snapshot)
     proposed = [d.address for d in found if (force := d.in_force) and not force.by_answer and None in force.sets.values()]
-    noted = [d.address for d in found if any(a.note for a in d.answers)]
+    noted = [d.address for d in found if open_note(snapshot, d)]  # until a promised follow-up exists (decision note-follow-up)
     delegated = [d.address for d in found if any(a.who == "ai" for a in d.answers)]
     plain = [item.id for item in ledger if item.why is not None and not is_address(item.why)]
     return Dropped(tuple(proposed), tuple(item.id for item in ledger if item.why is None), tuple(plain), tuple(noted), tuple(delegated))

@@ -172,6 +172,7 @@ def _answer(target: Target, args: argparse.Namespace, **_: object) -> Result:
         note=args.note,
         delegated=args.delegated,
         decided=args.decided,
+        follow=args.follow,
         require_decided=True,
     )
     return done.verdict, [

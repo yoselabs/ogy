@@ -8539,6 +8539,25 @@
       "words": null,
       "words_on_write": null
      },
+     "follow": {
+      "because": [
+       "software/writes/decision/note-follow-up"
+      ],
+      "harm": [],
+      "input": null,
+      "member_harm": {},
+      "note": false,
+      "of": [],
+      "placeholders": null,
+      "required": false,
+      "schemes": [],
+      "to": [
+       "decision"
+      ],
+      "type": "link",
+      "words": null,
+      "words_on_write": null
+     },
      "note": {
       "because": [
        "software/writes/decision/word-limits-on-write"
@@ -8616,7 +8635,8 @@
     "link_fields": [
      "because",
      "chose",
-     "delegated"
+     "delegated",
+     "follow"
     ],
     "moved_from": null,
     "must_be_agreed": false,
@@ -9914,7 +9934,7 @@
      "decided_of": "decided_of",
      "delegated": "delegated",
      "delegates": "delegates",
-     "follow": null,
+     "follow": "follow",
      "heard": "heard",
      "note": "note",
      "option": "option",
@@ -13418,6 +13438,12 @@
       "value": "unset"
      }
     },
+    "follow": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "note": {
      "\u0000ogy": {
       "type": "absent",
@@ -13507,6 +13533,12 @@
      }
     },
     "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "follow": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -13608,6 +13640,12 @@
      }
     },
     "delegated": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "follow": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -14133,6 +14171,12 @@
      }
     },
     "delegated": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "follow": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -16155,7 +16199,7 @@
  ],
  "snapshot": {
   "content": "ec091d782742d0a13acaafc05e1442a97ed141794f1f9122279fa51c4589bafd",
-  "ontology": "81aadc89795a2847247e2ce4e75f074f0ba75481491103c33870dd879da81383",
+  "ontology": "c6656077f7662c1ce09493145d91cbe240d9b4d2aa6965ad8242f68d94b4c488",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -16168,6 +16212,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "60117d8b2c15c22fa499ae6c4b62122af723006e25342b24f1a37b64996890ea"
+  "version": "74cab42ddba82468d9eafb347f34858d6132e289644d5bd4960ad1342bb546bf"
  }
 }

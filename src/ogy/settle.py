@@ -30,6 +30,7 @@ class Answer:
     where: str = ""
     note: str | None = None  # the person's hedge or condition; outside the fingerprint
     delegated: Address | None = None  # an agent's answer: the decision whose human answer let the agent decide
+    follow: str | None = None  # the decision the note promises, which may not exist yet (decision note-follow-up)
 
 
 @dataclass(frozen=True)
@@ -164,6 +165,7 @@ def _answer(snapshot: Snapshot, decision: Address, names: Settling, item: Mappin
         _text(item, names.where) or "",
         _text(item, names.note),
         resolve(snapshot, decision, item.get(names.delegated), decision.kind),
+        _text(item, names.follow) if names.follow else None,
     )
 
 
