@@ -8,6 +8,7 @@ import any_yaml
 import pytest
 from tests.conftest import ogy
 
+import ogy as ogy_package
 from ogy import cli
 from ogy.declared import group_problems, ungrouped
 from ogy.kindmap import map_lines
@@ -114,3 +115,11 @@ def test_the_mcp_kinds_tool_shows_the_same_example(tmp_path: Path) -> None:
     output = result.structured_content["output"]
     assert "Example (from tool-library/" in output
     assert output == "\n".join(cli.run(["--repo", str(tmp_path), "--rev", ".", "kinds", "workflow"], agent=True)[1])
+
+
+def test_another_ontology_prints_no_example(repo: Path) -> None:
+    """The reference case is written in the shipped ontology; under any other one, even a copy of it, no example is printed."""
+    copy = Path(ogy_package.__file__).parent / "ontologies" / "software"
+    code, lines = ogy(repo, "--ontology", str(copy), "kinds", "decision")
+    assert code == cli.OK and lines[0].startswith("decision:")
+    assert not [line for line in lines if line.startswith("Example")]

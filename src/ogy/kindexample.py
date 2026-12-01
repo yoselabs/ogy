@@ -7,8 +7,8 @@ so the example reads the same in any repository, an empty one too, and the fixtu
 default ontology describes it: under another ontology no example is printed.
 
 The entry is the first, in address order, of those of the kind that fill the most fields; a part is shown inside its owner's
-entry. The owner is trimmed: the `agreed` stamps go (ogy writes them, never an agent), the other parts of a part key and the
-items of a list after the second leave a `# ... N more` line, and the snippet stops at `LIMIT` lines.
+entry. The owner is trimmed: the `agreed` and `decided_of` stamps go (ogy writes them, never an agent), the other parts of a
+part key and the items of a list after the second leave a `# ... N more` line, and the snippet stops at `LIMIT` lines.
 
 Built here: decision product/inspection/decision/kind-example.
 """
@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 CASE = "tool-library"
 LIMIT = 30  # lines of the snippet, its `# ...` lines included
 LISTED = 2  # items of a list kept before `# ... N more`
-STAMP = "agreed"  # written by ogy when the owner agrees; never part of what an agent writes
+STAMPS = frozenset({"agreed", "decided_of"})  # written by ogy (an agreement, a hash), never by an agent
 _MORE = re.compile(r"^(\s*)(?:- )?__more_(\d+)__:?.*$")
 
 __all__ = ["example_lines"]
@@ -57,7 +57,7 @@ def _case_files() -> dict[str, str]:
 
 
 def _filled(entry: Entry) -> int:
-    return len([name for name in entry.fields if name != STAMP])
+    return len([name for name in entry.fields if name not in STAMPS])
 
 
 def _keys(ontology: Ontology, address: Address) -> list[str]:
@@ -91,7 +91,7 @@ def _chosen(ontology: Ontology, entries: dict[Address, Entry], kind: str) -> tup
 def _trim(value: object, keep: list[str], parts: frozenset[str], key: str | None = None) -> object:
     """The value without stamps, a part key down to one part (the kept one) and a list down to `LISTED` items."""
     if isinstance(value, dict):
-        items = [(name, inner) for name, inner in value.items() if name != STAMP]
+        items = [(name, inner) for name, inner in value.items() if name not in STAMPS]
         if key in parts and len(items) > 1:
             first = next((pair for pair in items if keep and pair[0] == keep[0]), items[0])
             items = [first, (f"__more_{len(items) - 1}__", None)]
