@@ -6,6 +6,8 @@ context: 'Simulation 2026-11-30, six starters in empty repos: after init ogy wor
 options:
   head-line:
     label: 'ogy work and every write end with one do-now line: the first non-empty class in a fixed order (finding, nothing heard, owner wait on the why, uncaptured, this layer, owner wait, next layer, build)'
+    decided: 'ogy work and every write end with one do-now line: the first owed class in a fixed order.'
+    decided_of: bdf5bc9e6f85
   next-command:
     label: A separate ogy next command returns the one action; this asks next-on-write again, which chose write-prints-next
   as-today:
@@ -14,3 +16,8 @@ proposal:
   chose: head-line
   heard: Wants ogy to take the AI by the hand from what the person said to pending work, ideally deterministically
   why: The order is derived from work ogy already computes, so no stored state; one line where the agent already looks.
+answers:
+- chose: head-line
+  said: 'Yes: one do-now line from the fixed order'
+  at: '2026-12-01T03:33:17+01:00'
+  where: ai:claude/ontology-review-session-749f16

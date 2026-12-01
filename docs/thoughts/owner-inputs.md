@@ -357,3 +357,4 @@ Yes, Fable's picks
 
 2026-12-01: "what fable thinks about that?" (starter-card)
 "ok" (starter-card, A)
+"Yes, A" (do-now)
