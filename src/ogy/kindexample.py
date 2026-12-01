@@ -7,8 +7,9 @@ so the example reads the same in any repository, an empty one too, and the fixtu
 default ontology describes it: under another ontology no example is printed.
 
 The entry is the first, in address order, of those of the kind that fill the most fields; a part is shown inside its owner's
-entry. The owner is trimmed: the `agreed` and `decided_of` stamps go (ogy writes them, never an agent), the other parts of a
-part key and the items of a list after the second leave a `# ... N more` line, and the snippet stops at `LIMIT` lines.
+entry. The owner is trimmed: `agreed`, `decided_of` and `answers` go (only ogy writes them; `ogy kinds answer` says so instead
+of an example), the other parts of a part key and the items of a list after the second leave a `# ... N more` line, and the
+snippet stops at `LIMIT` lines.
 
 Built here: decision product/inspection/decision/kind-example.
 """
@@ -33,7 +34,9 @@ if TYPE_CHECKING:
 CASE = "tool-library"
 LIMIT = 30  # lines of the snippet, its `# ...` lines included
 LISTED = 2  # items of a list kept before `# ... N more`
-STAMPS = frozenset({"agreed", "decided_of"})  # written by ogy (an agreement, a hash), never by an agent
+# written only by ogy (an agreement, a hash, the owner's answers), never by an agent: a weak agent copies what it sees
+STAMPS = frozenset({"agreed", "decided_of", "answers"})
+NO_EXAMPLE = "Example: none; an answer is written only by ogy answer or ogy reply, never by put"
 _MORE = re.compile(r"^(\s*)(?:- )?__more_(\d+)__:?.*$")
 
 __all__ = ["example_lines"]
@@ -122,6 +125,8 @@ def example_lines(kind: str, ontology_name: str) -> list[str]:
     ontology, texts = packaged(), _case_files()
     if kind not in ontology.kinds or not texts:
         return []
+    if ontology.kinds[kind].key in STAMPS:
+        return [NO_EXAMPLE]
     entries = build(ontology, texts).entries
     chosen = _chosen(ontology, entries, kind)
     if chosen is None:

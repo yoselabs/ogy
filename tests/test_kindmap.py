@@ -123,3 +123,12 @@ def test_another_ontology_prints_no_example(repo: Path) -> None:
     code, lines = ogy(repo, "--ontology", str(copy), "kinds", "decision")
     assert code == cli.OK and lines[0].startswith("decision:")
     assert not [line for line in lines if line.startswith("Example")]
+
+
+def test_no_example_shows_what_only_ogy_writes(repo: Path, ontology: Ontology) -> None:
+    """Answers, agreements and hashes are written by ogy alone: an agent that copies an example must not write them by hand."""
+    shown = {kind: ogy(repo, "kinds", kind)[1] for kind in ontology.kinds}
+    for kind, lines in shown.items():
+        snippet = lines[next(i for i, line in enumerate(lines) if line.startswith("Example")) :]
+        assert not [line for line in snippet if line.strip().startswith(("answers:", "agreed:", "decided_of:"))], kind
+    assert shown["answer"][-1] == "Example: none; an answer is written only by ogy answer or ogy reply, never by put"
