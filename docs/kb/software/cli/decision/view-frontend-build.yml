@@ -10,10 +10,13 @@ options:
     label: Tailwind loaded in the browser from a network address on each start
   plain:
     label: Plain CSS and JavaScript files, no Tailwind and no build step
+  react-built:
+    label: React 19, Tailwind v4 and shadcn/ui in TypeScript, installed with pnpm and built at release; the built files ship in the ogy package and one process serves them
 proposal:
-  chose: tailwind-built
-  why: It gives the Tailwind look the owner asked for, works offline on a local server, and the built files are package data, not a running toolchain.
-  heard: Wants a proper front end rendered with Tailwind CSS.
+  chose: react-built
+  why: Main already builds the board this way (ui/, pnpm, React); the answer on record still says Tailwind's standalone tool only.
+  heard: 'Do proper mainstream React: React 19, Tailwind v4, shadcn/ui; a build stage is fine, one process serves it.'
+  at: '2026-12-01T19:12:15+01:00'
 answers:
 - chose: tailwind-built
   said: 'Reuse the exact front-end setup he already has in a2kay: it builds Tailwind CSS, bundles, and ships the static files.'

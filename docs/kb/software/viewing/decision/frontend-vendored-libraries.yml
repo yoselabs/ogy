@@ -10,9 +10,13 @@ options:
     label: Vendor elkjs and a 7 KB template-rendering helper (lit-html), each pinned and checked in with its licence
     decided: The board vendors `elkjs` and `lit-html`, each pinned and checked in with its licence.
     decided_of: 711f1211db61
+  packaged:
+    label: "No vendored files: the board's libraries, elkjs among them, are pnpm packages pinned in the lock file and bundled at build; lit-html is gone"
 proposal:
-  chose: layout-and-render
-  why: Layout is the one thing that must not be home-made again, and the helper removes the hand-written update code that caused the jumps.
+  chose: packaged
+  why: Main bundles every library through pnpm and removed lit-html; after a yes the lit-html dependency is removed citing this decision.
+  heard: Use pnpm and proper libraries; do not care about the old front end.
+  at: '2026-12-01T19:12:15+01:00'
 answers:
 - chose: layout-and-render
   said: Vendor elkjs and the small rendering helper, pinned with their licences.
