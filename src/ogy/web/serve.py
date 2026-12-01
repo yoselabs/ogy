@@ -1,7 +1,9 @@
 """One loopback process for the current board API and the existing MCP tools. Local only: no authentication.
 
 Built here: decision software/cli/decision/serve-includes-mcp.
-Built here: decision software/cli/decision/view-server-substrate."""
+Built here: decision software/cli/decision/view-server-substrate.
+Built here: decision software/cli/decision/view-frontend-build (it serves the React bundle `just ui-build` makes with pnpm).
+Built here: decision software/viewing/decision/frontend-vendored-libraries (the bundle holds pnpm packages; nothing vendored)."""
 
 from __future__ import annotations
 

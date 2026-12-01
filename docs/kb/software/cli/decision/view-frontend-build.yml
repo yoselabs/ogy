@@ -12,6 +12,8 @@ options:
     label: Plain CSS and JavaScript files, no Tailwind and no build step
   react-built:
     label: React 19, Tailwind v4 and shadcn/ui in TypeScript, installed with pnpm and built at release; the built files ship in the ogy package and one process serves them
+    decided: The board front end is React 19, Tailwind v4 and shadcn/ui in TypeScript, built with pnpm at release, served by one process.
+    decided_of: 6a7aeb274039
 proposal:
   chose: react-built
   why: Main already builds the board this way (ui/, pnpm, React); the answer on record still says Tailwind's standalone tool only.
@@ -23,3 +25,7 @@ answers:
   at: '2026-11-22T03:27:53+01:00'
   where: ai:claude/f6fcc5ed
   note: I found no Tailwind or package build in the a2kay or shelf checkouts; the setup's location is to be confirmed before it is copied. Anything common goes into shelf at the same time.
+- chose: react-built
+  said: 'Yes to all three stack readings: React built with pnpm'
+  at: '2026-12-01T19:31:56+01:00'
+  where: ai:claude/ontology-review-session-749f16

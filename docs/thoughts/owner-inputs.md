@@ -426,3 +426,7 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 ## 2026-11-28 — answers to the check-in
 
 > Subproducts, forget about this question. I will ask this question later. It is more like a question about our ontology, because I didn't understood, like, are we having like multiple products in a single project and we just split it into projects, or we have multiple areas, and what actually is higher, products or areas, like one product has multiple areas or one area has multiple products. That was the question. Hardness, yeah, do it all. Decision links, yeah. It's just important thing that in the UI I want to see like the decision in which product it is, in which area it is visually. I don't know. Maybe we need to make it like a Tinder or something. I don't know. Maybe we also need to merge similar decisions. Not really merge, but show side to side or in the same area or something. I don't know. But decisions are really complex to make, and we need to apply a lot of science. Science from interpretation to make it work better.
+
+## 2026-12-01: the stack readings
+
+> Yes, all three

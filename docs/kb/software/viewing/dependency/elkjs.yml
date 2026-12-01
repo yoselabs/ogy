@@ -1,4 +1,4 @@
-says: The graph layout library the board draws its maps with, vendored unmodified.
-pin: elkjs 0.12.1
+says: The graph layout library the board draws its maps with, a pnpm package pinned in the lock file.
+pin: elkjs 0.12.2
 because:
 - software/viewing/decision/frontend-vendored-libraries

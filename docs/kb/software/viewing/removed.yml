@@ -1,0 +1,18 @@
+format: 1
+items:
+  - id: software/viewing/dependency/lit-html
+    kind: dependency
+    parent:
+    title:
+    said: The template library the board renders its pages with, vendored unmodified.
+    why: software/viewing/decision/frontend-vendored-libraries
+    replaced_by:
+    at: 2026-12-01 18:32:44+00:00
+    last_seen: c8e66f82c2caad4b1aaf50d2f046a3de8282bd70
+    hash: 75b440c45838
+    ontology: software
+    snapshot:
+      says: The template library the board renders its pages with, vendored unmodified.
+      pin: lit-html 3.3.3
+      because:
+      - software/viewing/decision/frontend-vendored-libraries

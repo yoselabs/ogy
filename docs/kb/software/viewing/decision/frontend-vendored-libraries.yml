@@ -12,6 +12,8 @@ options:
     decided_of: 711f1211db61
   packaged:
     label: "No vendored files: the board's libraries, elkjs among them, are pnpm packages pinned in the lock file and bundled at build; lit-html is gone"
+    decided: 'The board vendors no files: its libraries are pnpm packages pinned in the lock file and bundled at build.'
+    decided_of: d326c3df58ba
 proposal:
   chose: packaged
   why: Main bundles every library through pnpm and removed lit-html; after a yes the lit-html dependency is removed citing this decision.
@@ -22,3 +24,7 @@ answers:
   said: Vendor elkjs and the small rendering helper, pinned with their licences.
   at: '2026-11-22T17:11:44+01:00'
   where: ai:claude/f6fcc5ed
+- chose: packaged
+  said: 'Yes to all three stack readings: pnpm packages, nothing vendored'
+  at: '2026-12-01T19:32:12+01:00'
+  where: ai:claude/ontology-review-session-749f16

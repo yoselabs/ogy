@@ -10,6 +10,8 @@ options:
     label: The same server with a front end built by a JavaScript toolchain
   local-no-auth:
     label: A loopback server and health check on shelf packages, with no authentication (ogy is local only; a security strategy comes later as a shelf package)
+    decided: The view server is a local loopback server with a health check and no authentication; security comes later as a shelf package.
+    decided_of: e1f924bc2824
 proposal:
   chose: local-no-auth
   why: The owner said ogy is local only and a security strategy will arrive later as a shelf package; the token is removed from the server.
@@ -21,3 +23,7 @@ answers:
   at: '2026-11-22T03:12:40+01:00'
   where: ai:claude/f6fcc5ed
   note: Tailwind CSS in the front end conflicts with the option's no-build-step wording; the front end form needs a follow-up decision.
+- chose: local-no-auth
+  said: 'Yes to all three stack readings: no login, local only'
+  at: '2026-12-01T19:31:39+01:00'
+  where: ai:claude/ontology-review-session-749f16
