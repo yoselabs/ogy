@@ -101,7 +101,8 @@ def _remedy(snapshot: Snapshot, settled: _Settled, address: Address) -> str:
     sets = f"`{names.sets}`" if names else "`sets`"
     for found in _cited(snapshot, address):
         if (decision := settled.by.get(found)) is not None and not settled.counts(decision, address):
-            return f"{found} is unanswered and does not set this entry: put this entry as an option's {sets} of the decision that heard it"
+            move = f"move this entry from `{roles.because}` to an option's {sets} of the decision that heard it"
+            return f"{found} is unanswered and does not set this entry: {move}"
     if schemes:
         return f"no {roles.src}: give it a {roles.src} ({' or '.join(f'{name}:...' for name in schemes)})"
     return f"no {roles.src}: put it as an option's {sets} of a decision for the owner"

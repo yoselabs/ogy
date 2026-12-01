@@ -55,7 +55,7 @@ def test_no_evidence_names_one_remedy_by_state(kb: MakeKb) -> None:
         "": "no src: give it a src (code:... or doc:...)",
         ", because: [product/app/decision/q]": (
             "product/app/decision/q is unanswered and does not set this entry: "
-            "put this entry as an option's `sets` of the decision that heard it"
+            "move this entry from `because` to an option's `sets` of the decision that heard it"
         ),
     }
     for extra, remedy in cases.items():
