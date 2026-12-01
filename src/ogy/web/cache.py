@@ -98,10 +98,11 @@ class InspectionCache:
             snapshot = load(source, target.kinds())
             document = inspect(snapshot)
             config = target.repo / "ogy.yml"
+            # ontology paths are relative: the version must not depend on where the checkout lives
             identity = digest(
                 {
                     "listing": source.listing(),
-                    "ontology": {str(path): path.read_bytes().hex() for path in ontology_files if path.is_file()},
+                    "ontology": {path.relative_to(root).as_posix(): path.read_bytes().hex() for path in ontology_files if path.is_file()},
                     "config": config.read_bytes().hex() if config.is_file() else None,
                 },
                 length=64,
