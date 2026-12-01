@@ -442,3 +442,7 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 ## 2026-12-01: decisions, glossary or entities first
 
 > What comes first, decisions or glossary or other entities? Because I'm thinking that we need to have rigidity. We need to make sure that those things will be interconnected, but I don't know. I feel like we have chicken and egg problem. Or maybe when we create a decision, we could structure and show what will introduce which concepts. And instead of decision being like single statement, it could be a structured thing. Some mini ontology. I don't know. Ask Fable.
+
+## 2026-12-01: why the problem then
+
+> hmmm.. then why we had a problem rn?

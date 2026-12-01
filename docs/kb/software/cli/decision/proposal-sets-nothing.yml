@@ -1,0 +1,17 @@
+title: A proposed decision that names no entry
+because:
+- constitution/principle/fix-the-class
+- constitution/principle/deterministic-first
+question: Eight board decisions went in as text that set no entry, with zoom numbers in their context; ogy flags that only after the answer. When should it be flagged?
+context: "Found 2026-12-01: Fable's eight board-rendering proposals (2026-11-27, commit 447cc15a) set nothing; the bands and thresholds became entries only after the owner asked why nothing linked them. answered-uncited-is-work lists such a decision only once answered."
+options:
+  at-proposal:
+    label: "While proposed: a decision whose options set nothing, or whose text holds a number with a unit, is the agent's work until it sets its entries or cites why none"
+  sets-only:
+    label: While proposed, only the decision that sets nothing is work; numbers in text stay unchecked
+  after-answer:
+    label: 'As today: only an answered decision that sets nothing and nothing cites is work'
+proposal:
+  chose: at-proposal
+  why: The entries a decision introduces are written before the owner reads it, so the review shows them and other decisions can link them.
+  heard: Asks why the problem happened if decisions and entries land together.
