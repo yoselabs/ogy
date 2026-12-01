@@ -10,7 +10,7 @@ import pytest
 from fastmcp.exceptions import ToolError
 from git_porcelain import git_dir
 from process_lock import ProcessLock
-from tests.conftest import commit, dig, ogy, wrote
+from tests.conftest import commit, dig, ogy, quiet, wrote
 
 from ogy import cli, ops
 from ogy import put as putting
@@ -21,7 +21,7 @@ OPTIONS = "{one: {label: One, sets: {product/app/quantity/fee: {is: 1}}}, two: {
 
 
 def w(repo: Path, *argv: str) -> tuple[int, list[str]]:
-    return ogy(repo, "--rev", ".", *argv)
+    return quiet(ogy(repo, "--rev", ".", *argv))
 
 
 def put(repo: Path, address: str, **fields: object) -> tuple[int, list[str]]:

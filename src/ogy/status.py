@@ -147,14 +147,22 @@ def _member_harms(kind: Kind, fields: Mapping[str, object]) -> list[str]:
 def harm(snapshot: Snapshot, address: Address) -> str | None:
     """The worst harm the entry's kind declares, a field it sets declares (`harm:` in the kind file), or an enum member it or
     one of its list parts holds declares (`member_harm:`, e.g. a row whose effect deletes); None when none."""
+    found = [*snapshot.kind_of(address).harm, *row_harms(snapshot, address)]
+    return min(found, default=None, key=snapshot.ontology.declared.rank)
+
+
+def row_harms(snapshot: Snapshot, address: Address) -> list[str]:
+    """The harms the entry's rows carry, without its kind's own: a field it sets (`harm:`) or an enum member it or one of its
+    list parts holds (`member_harm:`). What stops a build is computed from rows (decision
+    product/inspection/decision/stop-exceptions-computed)."""
     kind, fields = snapshot.kind_of(address), snapshot.entries[address].fields
-    found = [*kind.harm, *(h for name, spec in kind.fields.items() if fields.get(name) is not None for h in spec.harm)]
+    found = [h for name, spec in kind.fields.items() if fields.get(name) is not None for h in spec.harm]
     found += _member_harms(kind, fields)
     for part in snapshot.ontology.parts_of(kind.kind):
         items = fields.get(part.key or "")
         if part.holding is Holds.LIST and isinstance(items, list):
             found += [tag for item in items if isinstance(item, dict) for tag in _member_harms(part, item)]
-    return min(found, default=None, key=snapshot.ontology.declared.rank)
+    return found
 
 
 def dependants(snapshot: Snapshot) -> dict[Address, int]:

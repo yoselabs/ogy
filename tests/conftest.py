@@ -164,9 +164,20 @@ def ogy(repo: Path, *argv: str) -> tuple[int, list[str]]:
     return cli.run(["--repo", str(repo), *argv])
 
 
-def wrote(result: tuple[int, list[str]]) -> tuple[int, list[str]]:
-    """A write's own lines, without the `next` lines that say what the written entries still owe (next-on-write)."""
+DO_NOW = ("do now (", "waiting on the owner, not stopping: ")  # the lines `ogy.donow` ends work and every write with
+
+
+def quiet(result: tuple[int, list[str]]) -> tuple[int, list[str]]:
+    """The output without the do-now line and its side line (decision product/inspection/decision/do-now), for a test of
+    something else; tests/test_do_now.py reads them."""
     code, lines = result
+    return code, [line for line in lines if not line.startswith(DO_NOW)]
+
+
+def wrote(result: tuple[int, list[str]]) -> tuple[int, list[str]]:
+    """A write's own lines, without the `next` lines that say what the written entries still owe (next-on-write) and the
+    do-now lines."""
+    code, lines = quiet(result)
     return code, [line for line in lines if not line.startswith("  next ")]
 
 

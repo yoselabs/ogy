@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from ogy import rounds
 from ogy.status import Card, Status
 from ogy.workcause import CLASSES
+lazy from ogy.donow import DoNow
 lazy from ogy.find import Found
 lazy from ogy.history import History
 lazy from ogy.model import Finding
@@ -74,6 +75,13 @@ def render_work(found: list[Work], types: list[Typed] | None = None) -> list[str
             for line in (f"by {decision or 'no decision'}, for {realized or 'nothing realized'} ({len(items)}):", *map(_work_line, items))
         ]
     return lines or ["no work left"]
+
+
+def render_do_now(found: DoNow) -> list[str]:
+    """The side line when other owner waits do not stop the agent, then the one do-now line (decision
+    product/inspection/decision/do-now)."""
+    side = [f"waiting on the owner, not stopping: {found.side} decision(s) (ogy review)"] if found.side else []
+    return [*side, f"do now ({found.who}): {found.text}"]
 
 
 def _work_line(item: Work) -> str:
