@@ -430,3 +430,7 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 ## 2026-12-01: the stack readings
 
 > Yes, all three
+
+## 2026-12-01: review round ra80cee
+
+> yes all

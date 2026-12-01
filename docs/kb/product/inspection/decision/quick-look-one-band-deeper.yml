@@ -4,6 +4,8 @@ context: Board rendering research, 2026-11-28 (section 4). One renderer serves c
 options:
   one-band-deeper:
     label: Always one band deeper than the canvas; at Detail it shows connections, answers, because, src and proof
+    decided: The hover card and quick look show one band deeper than the canvas; at Detail, connections, answers and sources.
+    decided_of: f75dd5c10d55
   fixed-detail:
     label: Always the same full detail, whatever the canvas shows
   no-panel:
@@ -11,3 +13,8 @@ options:
 proposal:
   chose: one-band-deeper
   why: The panel adds what the canvas cannot show at that zoom and never repeats it; one renderer keeps it small.
+answers:
+- chose: one-band-deeper
+  said: 'Takes every recommendation of the round: board drawing, the delegated citation answer and the whole-code proof'
+  at: '2026-12-01T20:43:14+01:00'
+  where: ai:claude/ontology-review-session-749f16

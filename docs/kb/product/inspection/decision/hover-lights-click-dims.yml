@@ -4,6 +4,8 @@ context: Board rendering research, 2026-11-28 (D9). Hover is a class toggle with
 options:
   hover-lights-click-dims:
     label: Hover lights its arrows and labels, nothing dims; click lights the same, dims the unrelated and opens the quick look
+    decided: Hover lights a card's arrows and labels and dims nothing; a click also dims the unrelated and opens the quick look.
+    decided_of: 67fe5899e8cd
   both-dim:
     label: Hover and click both dim everything unrelated
   click-only:
@@ -11,3 +13,8 @@ options:
 proposal:
   chose: hover-lights-click-dims
   why: Hover is a cheap peek that never changes the picture; focus is a deliberate click, so the dimming never flickers.
+answers:
+- chose: hover-lights-click-dims
+  said: 'Takes every recommendation of the round: board drawing, the delegated citation answer and the whole-code proof'
+  at: '2026-12-01T20:43:14+01:00'
+  where: ai:claude/ontology-review-session-749f16

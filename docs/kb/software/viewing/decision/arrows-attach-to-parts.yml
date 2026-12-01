@@ -4,6 +4,8 @@ context: "Board rendering research, 2026-11-28 (D5 and D6). An arrow whose true 
 options:
   parts-fallback-fixed:
     label: Attach to the part with the fallback row, step, card; routes computed per layout and band, never on zoom
+    decided: An arrow ends at its row, else step, else card; routes are computed per layout and band, never on zoom.
+    decided_of: 2c5d1b80f78e
   card-only:
     label: Attach to the card only; routes computed per layout and band
   recompute-on-zoom:
@@ -11,3 +13,8 @@ options:
 proposal:
   chose: parts-fallback-fixed
   why: The arrow says what it is about, the fallback keeps it attached in every band, and fixed routes keep the map stable and let every state be checked.
+answers:
+- chose: parts-fallback-fixed
+  said: 'Takes every recommendation of the round: board drawing, the delegated citation answer and the whole-code proof'
+  at: '2026-12-01T20:43:14+01:00'
+  where: ai:claude/ontology-review-session-749f16

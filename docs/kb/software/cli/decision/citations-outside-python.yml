@@ -23,3 +23,7 @@ answers:
   at: '2026-11-28T15:51:35+01:00'
   where: ai:claude/ontology-review-session-749f16
   delegated: software/cli/decision/fable-decides-citations
+- chose: entry-or-declared-file
+  said: 'Takes every recommendation of the round: board drawing, the delegated citation answer and the whole-code proof'
+  at: '2026-12-01T20:43:14+01:00'
+  where: ai:claude/ontology-review-session-749f16

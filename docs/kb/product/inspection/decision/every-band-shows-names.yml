@@ -4,8 +4,15 @@ context: "Board rendering research, 2026-11-28 (D8). The owner's complaint: name
 options:
   names-always:
     label: Every band shows every title; the Names band shows the title only
+    decided: Every board card and frame shows its title at every zoom; the Names band shows the title only.
+    decided_of: 9a2d91b8078d
   names-may-drop:
     label: A far band may drop titles when a card is too small
 proposal:
   chose: names-always
   why: A card without its name cannot be recognised; the Areas band keeps a big board readable without dropping any name.
+answers:
+- chose: names-always
+  said: 'Takes every recommendation of the round: board drawing, the delegated citation answer and the whole-code proof'
+  at: '2026-12-01T20:43:14+01:00'
+  where: ai:claude/ontology-review-session-749f16

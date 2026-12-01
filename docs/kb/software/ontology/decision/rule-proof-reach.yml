@@ -4,6 +4,8 @@ context: 'Owner, 2026-11-30, on answer-that-builds-nothing: a no about behaviour
 options:
   scans:
     label: 'The rule kind guidance says: a rule for the whole code is proved by a test that reads every file the evidence scheme reads, never chosen examples; the gate runs it on every commit'
+    decided: A rule for the whole code is proved by a test reading every evidence file, never chosen examples, run every commit.
+    decided_of: 9e5ee1284954
   gate-only:
     label: 'Nothing new: the gate already runs every proof on every commit'
   new-file-reopens:
@@ -12,3 +14,8 @@ proposal:
   chose: scans
   heard: Afraid new code slips past a rule test that does not cover it
   why: A test that reads all files covers new code by construction; reopening on a new file is restamped by the same passing run, so it adds nothing.
+answers:
+- chose: scans
+  said: 'Takes every recommendation of the round: board drawing, the delegated citation answer and the whole-code proof'
+  at: '2026-12-01T20:43:14+01:00'
+  where: ai:claude/ontology-review-session-749f16

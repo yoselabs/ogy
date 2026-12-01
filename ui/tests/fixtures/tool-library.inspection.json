@@ -11818,7 +11818,9 @@
     "append_only": false,
     "area": null,
     "asked": true,
-    "because": [],
+    "because": [
+     "software/ontology/decision/rule-proof-reach"
+    ],
     "dropped": [
      "on"
     ],
@@ -11871,7 +11873,7 @@
     "flow": null,
     "folded": {},
     "glossary": null,
-    "guidance": "A statement that must stay true, proved by a test. It `constrains` the data it holds to (quantity, enum, setting, entity, attribute, state): a change there is work. Behaviour (step, row, interface, handler, dependency, workflow) names it with `satisfies`. `because` cites a principle or a decision. No kind fits: a rule with links and a proof, never a new kind.",
+    "guidance": "A statement that must stay true, proved by a test. It `constrains` the data it holds to (quantity, enum, setting, entity, attribute, state): a change there is work. Behaviour (step, row, interface, handler, dependency, workflow) names it with `satisfies`. No kind fits: a rule, never a new kind. A whole-code rule's proof reads every evidence file, not examples.",
     "harm": [],
     "holds": null,
     "input": {},
@@ -16017,7 +16019,7 @@
  ],
  "snapshot": {
   "content": "b50b17265fae9855441fe5149b4e547682b9cb248e6bba82b8b4b2485acbe22b",
-  "ontology": "d5b6be0b2c8b6028267235647c89616c6308e095d095a213d89404b10585ea2e",
+  "ontology": "0d69471dda87ba87fd9e076305deb2792e31df2c5a28344da60ca0b5a3e1ebe5",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -16030,6 +16032,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "7e9ffd38e0ceadd2d79b4d340cd5422a8488f598601f291adac004db73f9f6e6"
+  "version": "a03339eae42906785980422b5b1f6c8178f53d6bf2c7df4de4ac2a42e6811238"
  }
 }
