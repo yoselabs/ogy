@@ -3,6 +3,8 @@ context: 'Prose-rules review 2026-11-20 (docs/reviews/2026-11-20-prose-rules.md,
 options:
   work:
     label: A goal no capability realizes is work left (unused) until a capability realizes it
+    decided: A goal no capability realizes is `unused` work until a capability realizes it.
+    decided_of: b62c0daca56a
   prose:
     label: Drop the requirement; a goal may have no capability
 proposal:

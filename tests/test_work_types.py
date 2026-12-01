@@ -62,3 +62,24 @@ def _typed(repo: Path) -> list[tuple[Work, str]]:
     target = Target(repo)
     snapshot = target.read()[1]
     return [(item, work_type(snapshot, item)) for item in ops.run_work(target, "product").value]
+
+
+def test_work_comes_in_two_classes_for_a_person_and_an_agent(repo: Path) -> None:
+    """Decision product/inspection/decision/work-classes, answered two-classes: knowledge-base work (discover, design) and build
+    work, each class over its types; the agents' table names each row's class."""
+    code, lines = w(repo, "put", json.dumps([{"address": RULE, "says": "A member holds one loan at a time.", "src": ["code:app.py#lend"]}]))
+    assert code == cli.OK, lines
+    lines = w(repo, "work", "product")[1]
+    heads = [line.split(" (")[0] for line in lines if " work (" in line]
+    assert heads == ["knowledge base work", "build work"], lines
+    table = cli.run(["--repo", str(repo), "--rev", ".", "work", "product"], agent=True)[1][0].splitlines()
+    assert table[0].split("\t")[0] == "class"
+    rows = {(row.split("\t")[0], row.split("\t")[1]) for row in table[1:] if RULE in row}
+    assert rows == {("knowledge base", "unused"), ("build", "unbuilt")}
+
+
+def test_a_reply_names_the_addresses_it_touched() -> None:
+    """Decision product/inspection/decision/next-on-write: the next lines of a reply follow the addresses its lines name."""
+    from ogy.nextwork import addresses_in  # noqa: PLC0415
+
+    assert addresses_in(["Q1 b: product/app/decision/fee answered: one", "yes: agreed to (a/b) `x/y`"]) == ["product/app/decision/fee"]

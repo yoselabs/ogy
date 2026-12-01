@@ -21,6 +21,9 @@
     `ogy reply "<grammar line>" --said ... --where ...` for a review round, `ogy answer <decision> <option> --said ...
     --where ...` for a choice (one per decision when one sentence decides several). Never rebuild answers from a
     transcript later. Words that fit two options, or a bare `no`: ask at once.
+  - With every answer, write the chosen option's `decided`: one line under 25 words fusing question and answer, worded as
+    a professional writes it (`ogy answer ... --decided "..."`, or `ogy put` on `<decision>/option/<id>`); unwritten it is
+    `unstated` work. Work items, `ogy show` and the board print it instead of the question.
   - Natural words that do not parse as the reply grammar ("Fine, go ahead, I suppose."): give your reading as the grammar
     line, `ogy reply "yes all" --said "<paraphrase>" --where ... --round <id> --note "<hedge, paraphrased>"`.
   - Search before proposing (`ogy find`, `ogy history`). Deleting a mechanism lists its jobs and where each one goes.

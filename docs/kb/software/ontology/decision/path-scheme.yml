@@ -3,6 +3,8 @@ context: "Bead ogy-yy9.75, the owner's 'Yes, all' (2026-11-19): `file:` reads as
 options:
   path:
     label: '`path:`'
+    decided: The `uri` scheme for a repository file in an answer's `where` is `path:`.
+    decided_of: 6966d885eba9
   keep:
     label: Keep `file:`
 proposal:

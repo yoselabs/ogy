@@ -14,6 +14,8 @@ options:
     label: 'A kind `system`: one thing the owner ships and names, with a sentence (`says`); areas of both layers link to it with a new field `area.system`; a system holds rules and cites principles'
   computed-until-second-system:
     label: 'Nothing stored now: which product areas a software area builds is computed from `performs`, `serves` and `offers` and printed with the area; a kind for what the owner ships is asked again when one knowledge base holds two shipped things that share no handler.'
+    decided: 'A context stores nothing now: the product areas a software area builds are computed from `performs`, `serves` and `offers`.'
+    decided_of: 87ae6bc1fb2e
   one-kb-each:
     label: Each shipped thing keeps its own knowledge base with both layers; another one reads its product interfaces as its dependencies. No kind for a shipped thing inside one knowledge base. Asked when a second knowledge base exists
 proposal:

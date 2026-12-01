@@ -8,6 +8,8 @@ options:
     label: A field on interface holding the frame reference
   not-now:
     label: Nothing until the first entry has a real frame; then the scheme
+    decided: No design reference field now; the scheme is added when the first entry has a real frame.
+    decided_of: 80161093a0a2
 proposal:
   chose: not-now
   why: No real frame exists to reference; when one does, src already means where an entry comes from and covers workflow, step and interface alike.

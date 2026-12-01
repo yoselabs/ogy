@@ -1,0 +1,21 @@
+title: Two classes of work
+because:
+- product/inspection/pain/agent-guesses-next-step
+question: Does ogy work sort what is owed into knowledge-base work and build work, each item saying which?
+context: 'Owner, 2026-11-30, on guided-at-every-step: one kind of work is what the ontology needs next, another is what the software must implement. ogy work lists both in one list today.'
+options:
+  two-classes:
+    label: 'Two classes: knowledge-base work (an answer, a decided line, an agreement, a citation, an entry the next layer owes) and build work (unbuilt, changed, a failing proof)'
+    decided: ogy work sorts owed work into knowledge-base work and build work, each item naming its class.
+    decided_of: 9ba3ed905c9d
+  one-list:
+    label: One list as today; the status word says what it is
+proposal:
+  chose: two-classes
+  heard: Work in the ontology and work in the software are different kinds
+  why: 'A different person or agent does each, at a different time: knowledge-base work comes before the build it unblocks.'
+answers:
+- chose: two-classes
+  said: 'Yes: two classes of work'
+  at: '2026-11-30T14:35:35+01:00'
+  where: ai:claude/ontology-review-session-749f16

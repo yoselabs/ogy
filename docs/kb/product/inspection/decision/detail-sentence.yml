@@ -1,0 +1,21 @@
+title: A detail said in passing
+because:
+- product/inspection/pain/agent-guesses-next-step
+- product/inspection/decision/later-sentence
+question: Is a detail the owner says in passing (the dog is a dachshund called Kolbaska) a starter card that stops work?
+context: 'Walkthrough 2026-12-01, babushka: no reading fits a detail, and as a card it stopped the whole game.'
+options:
+  heard-entry:
+    label: A detail inside an agreed goal becomes an entry the AI wrote with proposal.heard; it stops nothing
+    decided: A detail inside an agreed goal becomes an AI entry with proposal.heard and stops nothing.
+    decided_of: 5a6ebf03f7aa
+  card:
+    label: A card, as later-sentence says now
+proposal:
+  chose: heard-entry
+  why: The owner's words still show on review; only a new end or pain needs a card.
+answers:
+- chose: heard-entry
+  said: Take all the agent's picks
+  at: '2026-12-01T14:21:17+01:00'
+  where: ai:claude/ontology-review-session-749f16

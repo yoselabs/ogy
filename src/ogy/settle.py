@@ -211,6 +211,24 @@ def decision_of(found: list[Decision], address: Address) -> Decision | None:
     return next((decision for decision in found if str(address) in settles(decision)[0]), None)
 
 
+def decided(snapshot: Snapshot, address: Address) -> tuple[Address, str | None] | None:
+    """For an answered decision, the option its answer in force chose and that option's `decided` line (None when unwritten);
+    None for any other entry (decision product/inspection/decision/decision-statement, answered stated)."""
+    names = settling_of(snapshot)
+    found = next((item for item in decisions(snapshot) if item.address == address), None) if names and names.decided else None
+    force = found.in_force if found else None
+    if names is None or names.decided is None or force is None or not force.by_answer:
+        return None
+    option = address.part(names.option, force.option)
+    entry = snapshot.entries.get(option)
+    return option, entry.text(names.decided) if entry else None
+
+
+def decided_line(snapshot: Snapshot, address: Address) -> str | None:
+    """The one line a reader outside review gets of an answered decision, when written."""
+    return found[1] if (found := decided(snapshot, address)) else None
+
+
 def _finding(decision: Decision, problem: Problem, detail: str) -> Finding:
     return Finding(problem, decision.entry.path, detail, decision.address)
 

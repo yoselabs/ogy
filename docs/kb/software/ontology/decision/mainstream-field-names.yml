@@ -3,6 +3,8 @@ context: "Bead ogy-yy9.75, the owner's 'Yes, all' (2026-11-19). Each field with 
 options:
   rename:
     label: Rename by, capability.serves, setting.binds and area.distinct
+    decided: The fields are renamed `by`, `capability.serves`, `setting.binds` and `area.distinct`.
+    decided_of: 202fcee2c190
   keep:
     label: Keep the current field names
 proposal:

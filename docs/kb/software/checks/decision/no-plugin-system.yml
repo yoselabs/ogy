@@ -6,6 +6,8 @@ options:
     sets:
       software/checks/rule/ogy-has-no-plugin-system:
         says: ogy has no plugin system; checks are built in and switched on by kind data.
+    decided: 'No plugin system: ogy is one package with built-in checks and ontology data.'
+    decided_of: 70155bf68e80
   dynamic:
     label: Plugins loaded by name at run time
     sets:

@@ -3,6 +3,8 @@ context: ontology.yml reserved `shows` as a sentence name; interface.shows is a 
 options:
   unreserve:
     label: Remove shows from the reserved sentence names
+    decided: '`shows` is no longer a reserved sentence name; a kind may have a field named `shows`.'
+    decided_of: 47cad0b3fcb0
   keep:
     label: Keep it reserved and name the field otherwise
 proposal:

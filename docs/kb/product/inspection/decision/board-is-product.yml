@@ -4,6 +4,8 @@ context: "The owner is the actor of 3 product workflows only the board serves (i
 options:
   product:
     label: 'Product: board, entry-details, view and view-server live in product/inspection; the 2 entities and each of the 7 rules are judged one by one (what is promised moves, how it renders stays); handlers stay in software/viewing'
+    decided: 'The board is product: board, entry-details, view and view-server live in product/inspection; handlers stay in software/viewing.'
+    decided_of: 75bd4b271db0
   build-tool:
     label: 'A build tool: the board leaves the product layer, with the 3 workflows whose actor is the owner'
   own-kb:

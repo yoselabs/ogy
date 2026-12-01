@@ -1,0 +1,34 @@
+title: ogy guides the agent at every step
+question: Does ogy become a system that tells an agent, at every step, what it owes next and how to choose?
+context: 'Owner, 2026-11-30, after seeing that an uncited no answer gets a brief it cannot follow. Guidance today: kind texts before a write, refusals at the write, ogy work briefs after it.'
+options:
+  goal:
+    label: 'A goal with the pain it relieves: every step tells the agent what it owes next and how to choose; each gap found becomes a decision'
+    sets:
+      product/inspection/goal/guided-at-every-step:
+        says: At every step, an agent working through ogy is told what it owes next and how to choose among its options.
+        because:
+        - product/inspection/pain/agent-guesses-next-step
+      product/inspection/pain/agent-guesses-next-step:
+        says: An agent working through ogy works out alone what it owes next and how to choose; ogy speaks only after a wrong write.
+    decided: ogy gains the goal that an agent is guided at every step, relieving the pain of guessing what it owes next.
+    decided_of: 9427f821ebf1
+  sharpen:
+    label: 'No new goal: work-follows-the-kb gains that each work item says how to do it and how to choose'
+    sets:
+      product/inspection/goal/guided-at-every-step:
+      product/inspection/pain/agent-guesses-next-step:
+  not-now:
+    label: Not now
+    sets:
+      product/inspection/goal/guided-at-every-step:
+      product/inspection/pain/agent-guesses-next-step:
+proposal:
+  chose: goal
+  heard: Wants ogy to guide an AI agent on everything, at every step
+  why: A result the product exists to reach is a goal; its pain names the gap, and each unguided step found later is a decision under it.
+answers:
+- chose: goal
+  said: Takes both the goal and its pain as worded
+  at: '2026-11-30T13:49:49+01:00'
+  where: ai:claude/ontology-review-session-749f16

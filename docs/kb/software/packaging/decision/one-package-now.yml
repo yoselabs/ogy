@@ -6,6 +6,8 @@ options:
     sets:
       software/packaging/rule/ogy-is-one-package-for-now:
         says: ogy is one package that ships the software ontology; the split into a generic engine is revisited later.
+    decided: ogy stays one package for now; splitting the engine from the software ontology is revisited later.
+    decided_of: b38ad2bb42d2
   split:
     label: Split now
     sets:

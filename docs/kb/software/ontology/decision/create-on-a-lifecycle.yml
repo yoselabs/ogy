@@ -4,6 +4,8 @@ context: 'Found 2026-11-24 (second review, F7): the fixture creates loan with bo
 options:
   create-always:
     label: A create brings any entity into being and writes its attributes; a delete ends any entity; a transition without `from` only names the state the entity is created in, and it is work `unused` until some row creates its entity. The guidance changes; no entry moves.
+    decided: A create brings any entity into being and writes its attributes; a transition without `from` only names the creation state.
+    decided_of: 633e13c1e18b
   transition-creates:
     label: A transition without `from` creates an entity with a lifecycle and counts as writing its attributes; a create names only an entity without one. The fixture's borrow row drops its create.
 proposal:

@@ -1,0 +1,21 @@
+title: How an agent learns a limit and how to fit it
+question: Where does an agent learn a field limit and the ways to fit a line under it?
+context: 'Today only the refusal says it ("under 25 words, not 31"); `ogy kinds option` prints `decided: text, note` with no limit. The owner points to the intro and per-entity guidance of his other tool.'
+because:
+- constitution/principle/intuitive-for-ai
+options:
+  three-places:
+    label: '`ogy kinds` prints the limit (`decided: text, under 25 words`); `ogy glossary` prints a short Fitting the limit block after the constitution; a refusal gives the count, the counting rule and the longest clause.'
+    decided: "`ogy kinds`, `ogy glossary` and every refusal teach a field's word limit and how to fit it."
+    decided_of: 3550edf52e93
+  refusal-only:
+    label: Only the refusal, with the counting rule and the longest clause.
+proposal:
+  chose: three-places
+  why: Agents read `ogy glossary` first and `ogy kinds` before a write; the limit has one source, the field `words`.
+  heard: Agents need an intro and guidance to learn the limits and the tricks to fit them, such as symbols and glossary words
+answers:
+- chose: three-places
+  said: 'Agrees with all: teach the limits in kinds, glossary and the refusal'
+  at: '2026-11-28T20:51:53+01:00'
+  where: ai:claude/ontology-review-session-749f16

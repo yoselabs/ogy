@@ -3,6 +3,8 @@ context: 'Harmony review finding 5: view and command both serve actor steps and 
 options:
   interface:
     label: 'One kind, interface: where an actor reaches the product; like an ArchiMate application interface, unlike a UML, Java or TypeScript interface'
+    decided: '`interface` is one kind: where an actor reaches the product, as in ArchiMate, not a UML, Java or TypeScript interface.'
+    decided_of: 72ea66259ded
   keep:
     label: Keep view and command apart
 proposal:

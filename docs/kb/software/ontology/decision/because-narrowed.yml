@@ -3,6 +3,8 @@ context: 'Bead ogy-yy9.75 (harmony finding 11): because linked to any kind and m
 options:
   principle-or-decision:
     label: 'A principle or a decision: the reason, never a source'
+    decided: '`because` cites a principle or a decision, the reason, never a source.'
+    decided_of: e62e84c5de54
   any:
     label: Any entry, as before
   goal-or-capability-too:

@@ -1,5 +1,4 @@
 """The kind language: what one `kinds/<kind>.yml` file may say. Loading and cross-checking are in `ontology`.
-
 Built here: decision software/ontology/decision/file-shape."""
 
 import re
@@ -60,8 +59,7 @@ class Evidence(StrEnum):
 
 
 class Input(StrEnum):
-    """How a link enters the build hash of the entry that holds it (a build input, as in Bazel and Make). The meaning
-    fingerprint never reads it: agreements and review cards stay as they are."""
+    """How a link enters the build hash of the entry that holds it (as in Bazel and Make); never the meaning fingerprint."""
 
     NONE = "none"  # the default: a change to the target, or a relink of a note field, is no work
     ADDRESS = "address"  # the target's address: a relink of a note field is work (any other field has it in the meaning)
@@ -101,11 +99,12 @@ class FieldSpec(BaseModel):
     input: Input | Picked | None = None
     because: tuple[str, ...] = ()  # the decisions or principles that are this field's reason (decision kind-reasons)
     placeholders: str | None = None  # a text whose every `<name>` is a part of this kind by id, and every such part a `<name>`
+    words: int | None = None  # a text of one line under this many words (`too-long`)
+    words_on_write: int | None = None  # the same, checked only when a write changes the text
 
 
 class Fingerprint(BaseModel):
-    """What besides the meaning and the inputs (`input`, `input_from`) enters the build hash, which only the built record
-    compares."""
+    """What besides the meaning and the inputs (`input`, `input_from`) enters the build hash."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
     proofs: bool = False  # the set of proof test ids: appending a proof (bug triage) makes the entry work again
@@ -222,6 +221,8 @@ class Settling(BaseModel):
     heard: str  # field of the proposal: what the owner said that it rests on, a short paraphrase, never a quote
     context: str  # field of the settling kind: why the question comes up, so its card reads on its own
     why: str  # field of the proposal: the reason for it
+    decided: str | None = None  # field of an option: one line of what the decision decided under it, printed once answered
+    decided_of: str | None = None  # field of an option: ogy's hash of question, label and sets when `decided` was written
 
 
 class Glossary(BaseModel):
@@ -317,8 +318,7 @@ class Kind(BaseModel):
     part_of: tuple[str, ...] = ()  # an inline kind's parent kinds
     key: str | None = None  # an inline part's key inside the parent entry
     fingerprint: Fingerprint = Fingerprint()
-    # the input of what the entry holds besides its own fields: a common field (rows: `satisfies: content`) or a part kind
-    # (an entity: `attribute: content`); a field of its own declares its `input` itself
+    # input of a common field (`satisfies: content`) or a part kind (`attribute: content`); own fields declare their own
     input: dict[str, Input | Picked] = {}
     # reverse inputs: the entries that link here by the field named, these fields of theirs, only where set (a kind that
     # gains such a field stales nothing): a rule reads the pin of a dependency held to it, `satisfies: {fields: [pin]}`

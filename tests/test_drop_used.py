@@ -17,7 +17,7 @@ CAPABILITY = "product/shop/capability/show-stock"
 DECISION = "product/shop/decision/stock-goal"
 SAYS = "A customer knows before a visit whether a pet can still be bought."
 OPTIONS = {"keep": {"label": "Keep it", "sets": {GOAL: {"says": SAYS}}}, "drop": {"label": "Drop it", "sets": {GOAL: None}}}
-SAID = ["--said", "the stock goal", "--where", "ai:test/1"]
+SAID = ["--said", "the stock goal", "--where", "ai:test/1", "--decided", "The fee is set as answered"]
 ROW = f"links to an entry said no to: {CAPABILITY} "
 
 

@@ -4,6 +4,8 @@ context: The three inspection workflows have one step, one choice and one succes
 options:
   model-steps:
     label: Model the real steps (look, pin, search, walk, preview), each with its refusal cases such as an unknown address or invalid proposed records
+    decided: Inspection workflows are modelled as real steps (look, pin, search, walk, preview), each with refusal cases such as an unknown address.
+    decided_of: 79e0008981bf
   outside-workflows:
     label: Inspection stays outside workflows; the board is described by its interfaces and rules only
 proposal:

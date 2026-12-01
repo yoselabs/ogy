@@ -4,6 +4,8 @@ context: "Owner, 2026-11-21: the micro decisions together are a brand or style b
 options:
   entries-and-viewer-tokens:
     label: Principles for the big rules, rule entries for the small ones, decisions for the reasons; colours, icon names and spacing stay viewer data
+    decided: 'UI style: principles hold the big rules, rule entries the small ones, decisions the reasons; colours, icons and spacing stay viewer data.'
+    decided_of: d020f63df5d1
   viewer-only:
     label: Everything stays in the viewer's own configuration and documentation
   new-kind:

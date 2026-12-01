@@ -7,6 +7,8 @@ options:
     sets:
       software/cli/rule/intro-prints-an-area:
         says: "`ogy intro <area>` prints the constitution, the shared terms of its layer, the area's glossary and its map."
+    decided: "`ogy intro <area>` prints the constitution, shared words, and the area's glossary and map."
+    decided_of: a776127e11fe
   separate:
     label: No intro; run glossary and show one after the other
     sets:

@@ -12,7 +12,7 @@ from git_porcelain import run_git
 from ogy import cli
 from ogy.check import check
 from ogy.model import Problem, parse_address
-from ogy.ontology import Ontology, packaged
+from ogy.ontology import Ontology, fitted, packaged
 from ogy.snapshot import Snapshot, load
 from ogy.source import KB_DIR, WorktreeSource
 lazy from ogy.declared import Declared
@@ -85,9 +85,14 @@ def declared(*layers: str) -> Declared:
     return found.model_copy(update={"layers": layers}) if layers else found
 
 
+def python() -> Ontology:
+    """The shipped ontology fitted with the suffixes a Python repository declares in its ogy.yml (`FILES`)."""
+    return fitted(packaged(), {"code": (".py",)}, (".py",))
+
+
 @pytest.fixture
 def ontology() -> Ontology:
-    return packaged()
+    return python()
 
 
 @pytest.fixture
@@ -108,7 +113,7 @@ def kb(tmp_path: Path, ontology: Ontology) -> Callable[[Mapping[str, str | None]
 
 IDENTITY = ("-c", "user.name=ogy-test", "-c", "user.email=test@ogy.invalid", "-c", "commit.gpgsign=false")
 FILES = {
-    "ogy.yml": "land: main\n",  # what `ogy init` records in a repository on main
+    "ogy.yml": "land: main\nevidence: {code: [.py]}\nproof: [.py]\n",  # what `ogy init` records on main, and the suffixes
     **{f"docs/kb/{rel}": text for rel, text in AREAS.items()},
     "app.py": CODE,
     "docs/kb/product/app/actors.yml": "- {id: member, says: A person who borrows., nature: human, src: ['code:app.py#lend']}\n",
@@ -157,6 +162,12 @@ def repo(tmp_path: Path) -> Path:
 
 def ogy(repo: Path, *argv: str) -> tuple[int, list[str]]:
     return cli.run(["--repo", str(repo), *argv])
+
+
+def wrote(result: tuple[int, list[str]]) -> tuple[int, list[str]]:
+    """A write's own lines, without the `next` lines that say what the written entries still owe (next-on-write)."""
+    code, lines = result
+    return code, [line for line in lines if not line.startswith("  next ")]
 
 
 def entry(snapshot: Snapshot, text: str) -> Address:

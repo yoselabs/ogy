@@ -3,6 +3,8 @@ context: 'Bead ogy-yy9.75: area.unlike was text naming areas (29 texts in 17 are
 options:
   links-and-says:
     label: unlike links the areas; their clauses move into says
+    decided: '`unlike` links the areas; its clauses move into `says`.'
+    decided_of: b291be697f6d
   items:
     label: unlike holds items, each an area link with its text
 proposal:

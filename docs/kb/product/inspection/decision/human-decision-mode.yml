@@ -4,6 +4,8 @@ context: 'Owner, 2026-11-21: humans should decide in the board, not through past
 options:
   board-mode:
     label: 'Yes: a decision mode in the board over a JSON read model, answering through the existing write path'
+    decided: The board has a decision mode over a JSON read model, answering through the existing write path.
+    decided_of: 04a1a65b494c
   review-only:
     label: 'No: decisions stay in ogy review for humans and agents alike'
 proposal:

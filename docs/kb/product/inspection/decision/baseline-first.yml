@@ -1,0 +1,22 @@
+title: What exists before what changes
+because:
+- product/inspection/pain/agent-guesses-next-step
+question: When a sentence changes a product that exists in code, what does the agent capture first?
+context: 'Simulation 2026-11-30: the pet shop agent ignored the storefront; Python to Rust left "no work left" because nothing current was recorded.'
+options:
+  touched-area:
+    label: The area the sentence touches, with src from code, down to the rows the change reads; a software decision whose options set nothing is work
+    decided: Before a change, the agent captures from code the area it touches; a software decision setting nothing is work.
+    decided_of: e8216048c7df
+  whole-product:
+    label: The whole product first, before any change is written
+  as-today:
+    label: 'As today: capture is left to the agent'
+proposal:
+  chose: touched-area
+  why: A change is a difference; with no baseline ogy computes no work. One area keeps the cost proportional.
+answers:
+- chose: touched-area
+  said: 'Yes: capture the area the change touches first'
+  at: '2026-12-01T04:03:08+01:00'
+  where: ai:claude/ontology-review-session-749f16

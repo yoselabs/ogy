@@ -4,6 +4,8 @@ context: 'Fable, the product-building process (2026-11-27): whatever the entry p
 options:
   discover-work:
     label: 'Yes: a pain no goal or decision cites is discover work, status unused, never a finding'
+    decided: A pain cited by no goal or decision is `unused` discover work, never a finding.
+    decided_of: efedd35e685b
   as-today:
     label: 'No: a pain may stand alone without a row'
 proposal:

@@ -11,7 +11,7 @@ from collections import deque
 from dataclasses import dataclass
 
 from ogy.graph import PARENT, Edge, incoming, links_of
-from ogy.settle import decision_of, decisions
+from ogy.settle import decided_line, decision_of, decisions
 lazy from ogy.built import Line
 lazy from ogy.model import Address
 lazy from ogy.receipts import Work
@@ -87,10 +87,12 @@ def brief(snapshot: Snapshot, address: Address, work: list[Work], record: dict[s
 
 
 def sentence(snapshot: Snapshot, address: Address) -> str:
-    """What the entry says: its kind's sentence field, else its title, else nothing."""
+    """What the entry says: an answered decision's `decided` line, else its kind's sentence field, else its title."""
     entry, kind = snapshot.entries.get(address), snapshot.kind_of(address)
     if entry is None:
         return ""
+    if line := decided_line(snapshot, address):
+        return line
     for name in (kind.sentence, snapshot.ontology.roles.title):
         if name and isinstance(value := entry.fields.get(name), str):
             return value

@@ -4,6 +4,8 @@ context: 'One real case exists: product/mcp/interface/mcp (form mcp) is built to
 options:
   as-today:
     label: "Nothing new now: a dependency with its pin (the standard's version), a rule the interface satisfies, quantities for limits. Asked again with the second real interface built to an outside contract"
+    decided: "No entry for an outside party's contract: a dependency with its pin, a rule and quantities cover it; revisited at the second real interface."
+    decided_of: 2b78f19fb856
   follows-link:
     label: An interface gains a link to the dependency whose contract it follows
   shipped-list:

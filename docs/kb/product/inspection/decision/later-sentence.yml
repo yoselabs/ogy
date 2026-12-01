@@ -1,0 +1,19 @@
+title: A new sentence in a knowledge base that has entries
+because:
+- product/inspection/pain/agent-guesses-next-step
+question: Is a later sentence from the person, once the knowledge base has entries, also a starter card?
+options:
+  card-after-find:
+    label: Yes, after ogy find; it becomes a new option of an old decision when one asks the same question
+    decided: Every later sentence becomes a starter card after ogy find, or a new option of a decision asking the same.
+    decided_of: e7a8cef11762
+  free:
+    label: No; once the first chain exists the agent writes entries directly
+proposal:
+  chose: card-after-find
+  why: Every sentence the owner says gets the same path, so a weak agent has one rule.
+answers:
+- chose: card-after-find
+  said: 'Yes: every later sentence is a card after a search'
+  at: '2026-12-01T06:18:40+01:00'
+  where: ai:claude/ontology-review-session-749f16

@@ -98,7 +98,7 @@ def _reads(commands: Adder) -> None:
         commands,
         "serve",
         "serve the board API and MCP on 127.0.0.1",
-        "Local only, no authentication. Reads current files per request.",
+        "Local only, no authentication. Reads current files per request. --out exports the legacy list page instead.",
     )
     vc.to_argparse(board, vc.flags_of(ServeOptions))
     between = _verb(commands, "diff", "the entries changed between two commits or the worktree")
@@ -275,6 +275,7 @@ def _answers(commands: Adder) -> None:
     answering.add_argument("--where", required=True, help=WHERE)
     answering.add_argument("--at", help=AT)
     answering.add_argument("--note", help="the person's hedge or condition, paraphrased (`for now`, `on condition that ...`)")
+    answering.add_argument("--decided", help="the chosen option's one line: question and answer fused, under its word limit")
     answering.add_argument(
         "--delegated", help="an agent answers: the decision whose answer, a person's, let it decide this; without it a person answered"
     )
@@ -325,6 +326,8 @@ def target_of(args: argparse.Namespace) -> Target:
 def _server(args: argparse.Namespace, serve: Callable[..., None] | None, mcp: Callable[[], None] | None) -> Result:
     if args.command == "serve" and args.rev is not None:
         return REFUSED, ["refused: serve reads the worktree; --rev is not supported"]
+    if args.command == "serve" and args.out is not None:
+        return HANDLERS["serve"](target_of(args).at("."), args, agent=False)
     starter = mcp if args.command == "mcp" else serve
     if starter is None:
         return USAGE, [f"the server starts from the console entry: run `ogy {args.command}`"]

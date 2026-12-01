@@ -11,6 +11,8 @@ options:
         - product/shared/actor/owner
         because:
         - product/ontology/decision/target-products
+    decided: One goal in product/ontology names the sorts of product the ontology must describe; reference cases are worked examples; answering again adds or drops one.
+    decided_of: 85547e06a047
   goal-per-product:
     label: One goal per named product
     sets:

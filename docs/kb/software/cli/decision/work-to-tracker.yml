@@ -9,6 +9,8 @@ options:
         says: ogy prints the work left as items a tracker can hold, each with its entry's address, fingerprint and context; a runner outside ogy creates, rewrites and closes them.
         realizes:
         - product/inspection/goal/work-follows-the-kb
+    decided: '`ogy work` prints the items a tracker should hold; a runner outside ogy applies them, for bd a just recipe.'
+    decided_of: 0aa8d432c6f9
   adapter-in-ogy:
     label: ogy talks to each tracker itself
     sets:

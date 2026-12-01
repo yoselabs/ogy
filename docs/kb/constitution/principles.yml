@@ -6,12 +6,12 @@
     said: Yes to all four
     hash: 30d1f93ef082
 - id: intuitive-for-ai
-  says: 'The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions.'
+  says: 'The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words.'
   agreed:
-    at: '2026-11-18T17:33:54+01:00'
-    where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
-    said: Yes to all four
-    hash: d4a70ec388eb
+    at: '2026-11-28T20:11:05+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: 'Agrees with the recommended pick: sharpen intuitive-for-ai to concrete, professional, fewest words'
+    hash: 68c9a1d16853
 - id: layers-split-business-from-technical
   says: 'What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer.'
   agreed:
@@ -75,3 +75,11 @@
     where: ai:claude/ontology-review-session-749f16
     said: Programming languages are out, and so is a tool of one stack; a tool most popular languages share is fine
     hash: 0e5bdf17bf15
+- id: made-for-minds
+  says: What a reader must choose from or scan comes grouped under named classes, and every text opens with the line that lets the reader skip the rest.
+  why: Human brains and neural networks both decide faster from a few named classes than from a flat list, and read on only while each line narrows what still matters.
+  agreed:
+    at: '2026-11-29T21:55:05+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: Agrees to made-for-minds as Fable worded it
+    hash: dcf3bfd6520d

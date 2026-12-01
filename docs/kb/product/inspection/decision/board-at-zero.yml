@@ -1,0 +1,20 @@
+title: The board of an empty knowledge base
+because:
+- product/inspection/pain/agent-guesses-next-step
+question: What does the board show the owner when the knowledge base has only the first sentence?
+options:
+  heard-and-asked:
+    label: 'Heard: one sentence. One question for you; the first view is the starter card'
+    decided: With only the first sentence, the board shows what was heard and opens on the starter card.
+    decided_of: 7867c291e83c
+  zeros:
+    label: 'As today: counts of zero'
+proposal:
+  chose: heard-and-asked
+  heard: The ogy interface is how the person learns what is going on, is asked and decides
+  why: The owner's first view is the question that unblocks everything.
+answers:
+- chose: heard-and-asked
+  said: 'Yes: show what was heard and the question'
+  at: '2026-12-01T04:34:03+01:00'
+  where: ai:claude/ontology-review-session-749f16

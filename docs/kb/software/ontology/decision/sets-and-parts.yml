@@ -4,6 +4,8 @@ context: "Problem, found writing examples/task-loop (2026-11-26): the planned ou
 options:
   fields-only:
     label: "Only the workflow's own fields: its parts come in the same write; null still removes the whole workflow"
+    decided: An option that brings a workflow sets only the workflow's own fields; its parts come in the same write.
+    decided_of: b8bf617a40e0
   parts-too:
     label: sets may hold the parts too, compared as written while the option is in force
 proposal:

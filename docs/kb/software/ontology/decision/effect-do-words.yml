@@ -6,6 +6,8 @@ context: Found by the ontology audit of 2026-11-28 (Fable). 15 of the 30 effects
 options:
   move:
     label: 'The value is `move` ("do: move, on: <transition>"), declared for `ogy migrate`'
+    decided: 'The effect value `transition` becomes `move` ("do: move, on: <transition>"), declared for `ogy migrate`.'
+    decided_of: 8e3e3652718e
   keep:
     label: The value stays `transition`
 proposal:

@@ -10,6 +10,8 @@ options:
     label: A kind for one deployed unit that handlers and interfaces name
   units-later:
     label: Computed now from performs, serves and uses, drawn per software area with counted crossings (an area is a grouping, not a deployed unit); a kind for a deployed unit when a second unit exists; cloud resources later, with the first product that needs them described
+    decided: ogy computes the infrastructure view from performs, serves and uses, per software area; deployed-unit and cloud-resource kinds wait for a second case.
+    decided_of: 3b2b79748ab6
 proposal:
   chose: units-later
   why: 'No second deployed unit exists to place yet; the first will come with the detached service (service-owner). Cloud resources are described when the first product that needs them is: later, not never (principle earned-on-a-real-case).'

@@ -3,6 +3,8 @@ context: 'Bead ogy-yy9.75 safe fix (capture guidance in skills/ogy-capture/SKILL
 options:
   entry-with-src:
     label: Code behaviour is an entry with src agreed in review; a decision needs an alternative the owner could pick
+    decided: Code behaviour is an entry with `src`, agreed in review; a question is a decision only when the owner could pick an alternative.
+    decided_of: e03f9a2baad7
   decision:
     label: Code behaviour is recorded as a decision with the code as its option
 proposal:

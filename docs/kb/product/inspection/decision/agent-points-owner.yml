@@ -4,6 +4,8 @@ context: 'Owner, 2026-11-22: the board is a projection of the same entries the a
 options:
   focus-request:
     label: 'The agent posts a request over MCP: a target entry, what it asks (look, assess a decision, confirm a structure) and one sentence; the board shows it as a card and moves to the target'
+    decided: The agent posts an MCP request with a target entry, what it asks and one sentence; the board shows a card and moves there.
+    decided_of: 02765845de5e
   link-in-chat:
     label: The agent sends a link in the chat that opens the board focused on the entry; no request is stored
   no:

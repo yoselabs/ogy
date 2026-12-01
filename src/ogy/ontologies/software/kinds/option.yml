@@ -8,5 +8,7 @@ sentence: label
 part_of: decision
 key: options
 fields:
-  label: {required: true}
+  label: {required: true, words_on_write: 40, because: [software/writes/decision/word-limits-on-write]}
+  decided: {note: true, words: 25, because: [product/inspection/decision/decision-statement]}  # once chosen: question and answer fused, one line
+  decided_of: {note: true, because: [software/checks/decision/outdated-decided]}  # stamped by ogy with `decided`, never written by hand
   sets: {because: [software/ontology/decision/decision-stands-alone], type: sets}                                 # {address: {field: value} | null}; null: the entry does not exist (no, not now, removed); none: the chosen option is the record (decision software/ontology/decision/decision-stands-alone)

@@ -4,6 +4,8 @@ context: 'Problem, on a pet shop: the owner drops reservations; today the button
 options:
   not-now:
     label: 'Not now: a dropped thing is removed, and its removal is build work'
+    decided: 'No archiving for now: a dropped workflow or data is removed, and its removal is build work.'
+    decided_of: 92d122584961
   archive:
     label: A dropped workflow is disabled and its data archived, never deleted
   ask-when-data:

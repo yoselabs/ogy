@@ -7,9 +7,10 @@ lazy import argparse
 from ogy import ops, put, render, wire
 from ogy.kindreasons import unreasoned
 from ogy.model import home_of
+from ogy.nextwork import addresses_in, owed
 from ogy.tracker import items_json
 from ogy.verdict import Verdict
-from ogy.workcause import typed
+from ogy.workcause import typed, work_class
 lazy from ogy.target import Target
 
 type Result = tuple[int, list[str]]
@@ -68,6 +69,11 @@ def _diagram(target: Target, args: argparse.Namespace, **_: object) -> Result:
     return done.verdict, done.value
 
 
+def _export(target: Target, args: argparse.Namespace, **_: object) -> Result:
+    done = ops.run_export(target, args.out)
+    return done.verdict, [f"wrote {done.value}", f"open {done.value.resolve().as_uri()}"]
+
+
 def _diff(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
     done = ops.run_diff(target, args.before, args.after)
     return done.verdict, wire.diff(done.value) if agent else render.render_diff(done.value)
@@ -83,7 +89,8 @@ def _work(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
         return found.verdict, wire.brief(found.value) if agent else render.render_brief(found.value)
     done = ops.run_work(target, args.area)
     if agent:  # the agents' table stays flat: the cause is for a person to read
-        return done.verdict, wire.work(done.value)
+        snapshot = target.read()[1]
+        return done.verdict, wire.work(done.value, [work_class(snapshot, item) for item in done.value])
     return done.verdict, render.render_work(done.value, typed(target.read()[1], done.value))
 
 
@@ -142,15 +149,27 @@ def _put(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
         raise ops.WriteRefusedError(message)
     texts = [*args.records, *([sys.stdin.read() if args.file == "-" else path.read_text(encoding="utf-8")] if args.file else [])]
     done = ops.run_put(target, put.read_records(texts), args.why)
-    return done.verdict, [str(item) for item in done.value]
+    return done.verdict, [*(str(item) for item in done.value), *owed(target, (str(item.address) for item in done.value))]
 
 
 def _answer(target: Target, args: argparse.Namespace, **_: object) -> Result:
-    done = ops.run_answer(target, args.decision, args.option, args.said, args.where, at=args.at, note=args.note, delegated=args.delegated)
+    done = ops.run_answer(
+        target,
+        args.decision,
+        args.option,
+        args.said,
+        args.where,
+        at=args.at,
+        note=args.note,
+        delegated=args.delegated,
+        decided=args.decided,
+        require_decided=True,
+    )
     return done.verdict, [
         f"{done.value.decision}: answered {done.value.option}",
         *(f"set {text}" for text in done.value.changed),
         *(f"removed {text}" for text in done.value.removed),
+        *owed(target, [str(done.value.decision), *done.value.changed]),
     ]
 
 
@@ -158,7 +177,11 @@ def _reply(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
     if agent and args.round is None:  # an agent names the round it means; only a person at a terminal may take the newest
         raise ops.WriteRefusedError(["name the round: --round <id> (the id is printed by `review`)"])
     done = ops.run_reply(target, args.text, args.said, args.where, at=args.at, round_id=args.round, note=args.note)
-    return done.verdict, [*done.value.applied, *(f"refused {line}" for line in done.value.refused)]
+    return done.verdict, [
+        *done.value.applied,
+        *(f"refused {line}" for line in done.value.refused),
+        *owed(target, addresses_in(done.value.applied)),
+    ]
 
 
 HANDLERS: dict[str, Handler] = {
@@ -170,6 +193,7 @@ HANDLERS: dict[str, Handler] = {
     "find": _find,
     "impact": _impact,
     "diagram": _diagram,
+    "serve": _export,
     "diff": _diff,
     "work": _work,
     "review": _review,

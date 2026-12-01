@@ -21,6 +21,8 @@ options:
     sets:
       software/storage/rule/glossary-is-yaml-only:
         says: The glossary is YAML only; no glossary document is generated or kept.
+    decided: The glossary is YAML only; there is no separate glossary document.
+    decided_of: 512ab27fb03c
 proposal:
   chose: yaml-per-area
   why: The files mirror the areas, so reading the folder reads the same model.

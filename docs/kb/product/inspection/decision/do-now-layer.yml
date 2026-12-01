@@ -1,0 +1,21 @@
+title: Do-now and the agent's layer
+because:
+- product/inspection/pain/agent-guesses-next-step
+- product/inspection/decision/do-now
+question: Does the do-now line send an agent into the next layer's work?
+context: 'Walkthrough 2026-12-01, pet shop: the line said go on to software while AGENTS.md says stop at your layer and hand over.'
+options:
+  hand-over:
+    label: 'ogy work <layer> stops before the next layer with do-now: hand over, naming what the next layer owes'
+    decided: 'At the layer boundary, ogy work <layer> ends with do-now: hand over, naming what the next layer owes.'
+    decided_of: a38ba6b6f2d1
+  every-layer:
+    label: One agent works every layer in the order
+proposal:
+  chose: hand-over
+  why: Keeps the staged work AGENTS.md describes.
+answers:
+- chose: hand-over
+  said: Take all the agent's picks
+  at: '2026-12-01T14:21:29+01:00'
+  where: ai:claude/ontology-review-session-749f16

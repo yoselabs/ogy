@@ -34,11 +34,13 @@ def findings(found: list[Finding]) -> list[str]:
     )
 
 
-def work(found: list[Work]) -> list[str]:
-    return _table(
-        [{"status": str(w.status), "address": w.address, "now": w.build_hash, "built": w.built or "", "note": w.note} for w in found],
-        ["status", "address", "now", "built", "note"],
-    )
+def work(found: list[Work], classes: list[str]) -> list[str]:
+    """`classes`: each row's class, knowledge base or build (decision product/inspection/decision/work-classes)."""
+    rows = [
+        {"class": c, "status": str(w.status), "address": w.address, "now": w.build_hash, "built": w.built or "", "note": w.note}
+        for w, c in zip(found, classes, strict=True)
+    ]
+    return _table(rows, ["class", "status", "address", "now", "built", "note"])
 
 
 def brief(found: list[tuple[str, str, str, str]]) -> list[str]:

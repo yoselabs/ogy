@@ -14,6 +14,8 @@ options:
         form: web
         serves:
         - product/inspection/workflow/inspect-kb/step/read
+    decided: '`ogy view --serve` prints a local address and reads the KB on each reload; `--out` still writes a file.'
+    decided_of: '330e63558334'
 proposal:
   chose: server
   why: A canvas that follows the knowledge base is something to leave up beside the work; a file is out of date as soon as an entry changes.

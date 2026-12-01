@@ -3,6 +3,8 @@ context: "Harmony review 2026-11-19 (docs/reviews/2026-11-19-harmony.md), decisi
 options:
   rename:
     label: Rename all eight kinds to the mainstream names; the glossary word guess becomes proposal
+    decided: All eight kinds take mainstream names (UML, SysML, ISO 80000, ADR); the glossary word `guess` becomes `proposal`.
+    decided_of: 97ff1bd3c180
   keep:
     label: Keep the current kind names
 proposal:

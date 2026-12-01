@@ -4,6 +4,7 @@ from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING
 
 from ogy.constitution import printed_lines
+from ogy.fieldwords import FITTING
 from ogy.find import find
 from ogy.graph import context
 from ogy.layout import locate, path_for
@@ -59,4 +60,6 @@ def test_agents_read_the_constitution_before_the_glossary(kb: Make) -> None:
     none = kb({"constitution/principles.yml": "[]\n", "product/shared/glossary.yml": glossary}).snapshot
     lines = printed_lines(none)
     assert lines[:3] == ["product/shared:", "  land: To finish a delivery.", ""]
-    assert lines[3] == "kinds, like and unlike:" and "  actor: like a UML actor; unlike" in lines[4]  # the kinds, after the words
+    assert lines[3 : 3 + len(FITTING)] == list(FITTING)  # how to fit a word limit, after the words
+    kinds = lines.index("kinds, like and unlike:")
+    assert kinds == 4 + len(FITTING) and "  actor: like a UML actor; unlike" in lines[kinds + 1]  # the kinds, last

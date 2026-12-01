@@ -8,6 +8,8 @@ options:
     label: Each viewer computes what it needs
   reverse-by-field-word:
     label: The engine gives every reverse link under the field word it came from (an effect's `on` under its `do` word), the same in show, MCP, inspection and the board; no reverse gets a second name. A path of two hops or more is written in a kind file in the `requires` hop syntax, with no name of its own, only when a check or a shipped view reads it.
+    decided: Every reverse link carries the field word it came from, in show, MCP, inspection and the board; longer paths are declared only when read.
+    decided_of: ca22014880f5
 proposal:
   chose: reverse-by-field-word
   why: The shipped board reads 4 single-hop reverses and composes 2 longer paths in its own code (goal chain, what a workflow touches); derived is already a field name and acts_in would be a second name for actor.

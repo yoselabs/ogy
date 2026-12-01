@@ -20,8 +20,10 @@ from git_porcelain import git_dir
 from process_lock import LockHeldError, ProcessLock
 
 from ogy import near, removal
+from ogy.decidedstamp import restamp
 from ogy.edit import Editor
 from ogy.fieldtypes import AGREED_HASH
+from ogy.fieldwords import write_limits
 from ogy.model import Address, Finding, Problem, parse_address
 from ogy.removal import RemoveRefusedError
 from ogy.settle import Decision, answers_key, decision_of, decisions, moment
@@ -110,6 +112,7 @@ def commit(
     editor = Editor(target.repo, target.kb, target.kinds())
     before = files(target)
     known = known if known is not None else {_key(item, moved) for item in worktree_findings(target)}
+    limited = {_key(item, moved) for item in write_limits(editor.snapshot())}  # a text the write leaves alone keeps its finding
     try:
         act(editor)
         after = files(target)
@@ -117,7 +120,8 @@ def commit(
         snapshot = editor.snapshot()
         homes = {*touched(snapshot), *(d.address for a in touched(snapshot) if (d := decision_of(decisions(snapshot), a)))}
         areas = {_area(rel) for rel in changed}
-        new = [
+        new = [item for item in write_limits(snapshot) if _key(item) not in limited]
+        new += [
             item
             for item in worktree_findings(target)
             if _key(item) not in known
@@ -289,10 +293,21 @@ def _again(found: Decision, words: Said) -> None:
         raise WriteRefusedError([f"{found.address} is asked again since {proposed.isoformat()}: an answer to it is newer (--at)"])
 
 
-def answer(target: Target, decision_text: str, option: str, words: Said, delegated: str | None = None, *, now: Clock = utc_now) -> Answered:
+def answer(
+    target: Target,
+    decision_text: str,
+    option: str,
+    words: Said,
+    delegated: str | None = None,
+    *,
+    decided: str | None = None,
+    require_decided: bool = False,
+    now: Clock = utc_now,
+) -> Answered:
     """A person (or an agent under `delegated`) chose an option: append the answer and apply the option's `sets`. A person's
     answer also agrees to the entries the option sets, as their cards show them (decision answer-agrees-shown); an agent's
-    agrees to nothing."""
+    agrees to nothing. `decided` is the chosen option's one line, written in the same write (decision
+    product/inspection/decision/decision-statement); `require_decided` refuses an answer with none (the CLI and MCP)."""
     editor = Editor(target.repo, target.kb, target.kinds())
     snapshot = editor.snapshot()
     proof = _delegation(snapshot, words, delegated)
@@ -307,6 +322,16 @@ def answer(target: Target, decision_text: str, option: str, words: Said, delegat
     outcome: list[Answered] = []
 
     names, key = settling(snapshot), answers_key(snapshot)
+    chosen = snapshot.entries.get(found.address.part(names.option, option))
+    if require_decided and names.decided and not decided and not (chosen and chosen.text(names.decided)):
+        raise WriteRefusedError(  # decision software/writes/decision/answer-needs-decided, answered refuse
+            [
+                (
+                    f"{found.address}/{names.option}/{option} has no `{names.decided}`: pass --{names.decided} with one line, the "
+                    "question and the answer fused (`ogy kinds option` prints its limit)"
+                )
+            ]
+        )
 
     def act(ed: Editor) -> None:
         extra = ((names.note, words.note), (names.delegated, proof))
@@ -319,6 +344,9 @@ def answer(target: Target, decision_text: str, option: str, words: Said, delegat
         }
         held = snapshot.entries[found.address].fields.get(key)
         ed.update(found.address, {key: [*(held if isinstance(held, list) else []), item]})
+        if decided and names.decided:
+            ed.update(found.address.part(names.option, option), {names.decided: decided})
+        restamp(ed, snapshot, frozenset([found.address.part(names.option, option)]) if decided else frozenset())
         changed, gone = _apply(target, ed, found, option, now)
         if words.who == "human" and changed:
             after = ed.snapshot()

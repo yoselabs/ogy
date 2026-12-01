@@ -3,6 +3,8 @@ context: 'Bead ogy-yy9.75, D5: dependency.realizes -> actor; an effect that tell
 options:
   realizes:
     label: A program actor that rows tell; the dependency realizes it and the handler uses the dependency
+    decided: An outside system the product tells is a program actor that rows tell; the dependency realizes it and the handler uses the dependency.
+    decided_of: a8cb8d3c9621
   dependency:
     label: Rows tell the dependency directly
 proposal:

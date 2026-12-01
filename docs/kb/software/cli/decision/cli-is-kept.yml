@@ -4,6 +4,8 @@ context: 'Owner, 2026-11-27: argparse-mcp is used only because it is the shortes
 options:
   kept:
     label: 'Kept: people, hooks and the gate run ogy as a command, and the MCP tools are generated from it'
+    decided: ogy keeps a command line; people, hooks and the gate run it, and the MCP tools are generated from it.
+    decided_of: e683d7b38d17
   mcp-only:
     label: 'MCP only: the command line goes, and the MCP server is written on fastmcp directly'
 proposal:

@@ -22,6 +22,8 @@ options:
         - software/ontology/quantity/constitution-budget
         because:
         - product/capture/pain/too-much-to-read-first
+    decided: ogy prints only the principles' sentences to every agent, within 300 words, checked by a test.
+    decided_of: 1f503ba4924a
   with-reasons-420:
     label: 'Yes: sentences and reasons printed together, within 420 words, checked by a test'
     sets:

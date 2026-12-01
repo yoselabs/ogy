@@ -7,6 +7,8 @@ context: 'Found by the ontology audit of 2026-11-28 (Fable and the independent r
 options:
   computed:
     label: 'Yes: `ogy work` lists such a decision as `uncited`, and the tracker runner takes it from there; decision beads opened by hand stop'
+    decided: '`ogy work` lists an answered decision that sets no entry and is cited by no kind file as `uncited`; the tracker runner handles it.'
+    decided_of: 918396c74cf8
   by-hand:
     label: 'As today: the session that records the answer opens a decision bead'
 proposal:

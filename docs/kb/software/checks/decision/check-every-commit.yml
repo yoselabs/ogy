@@ -7,6 +7,8 @@ options:
     label: Only a commit that changes docs/kb is checked; a broken code source waits for the next one
   affected-only:
     label: A commit is checked only when it changes the knowledge base or a file its `src` items cite; any other commit makes the hook do no work (two Git commands, no entry read), proved by a test that bounds the commands it runs
+    decided: The pre-commit hook checks only commits changing the KB or a file its `src` cites; other commits do no work, proved by a test.
+    decided_of: 5a806589d9ea
 proposal:
   chose: affected-only
   why: The check reads the knowledge base and the files it cites, so a commit that changes none of them has nothing new to find; a renamed code file that a `code:` source cites still changes a cited file and is checked.

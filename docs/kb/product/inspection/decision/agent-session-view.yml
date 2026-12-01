@@ -8,6 +8,8 @@ options:
     label: The agent describes changes in the chat; the board only shows what is already recorded
   one-board-session-log:
     label: 'One shared board at a time: the agent shows its staged change on it through MCP and a log says which session wrote each update; a second session waits or replaces it'
+    decided: 'One shared board at a time: the agent shows its staged change through MCP and a log names the session of each update.'
+    decided_of: ce67f6f9b814
 proposal:
   chose: one-board-session-log
   why: The owner works one tree in one session at a time, so one shared board with a session log is enough to start, and a tab per session can follow when sessions run in parallel.

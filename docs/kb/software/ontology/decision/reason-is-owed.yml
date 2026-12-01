@@ -4,6 +4,8 @@ context: "Owner, 2026-11-26, answering work-cause-reads-because: every entry tha
 options:
   goal-owes:
     label: A goal with no because is discover work ('reason not given'); every other entry takes its reason from its chain to a goal, and an entry with no chain is already work
+    decided: A goal with no `because` is discover work; other entries take their reason from their chain to a goal.
+    decided_of: efcbee9fe931
   every-proven:
     label: Every entry that carries a proof owes its own because; an empty one is work. Reopens derive-justification
   board-only:

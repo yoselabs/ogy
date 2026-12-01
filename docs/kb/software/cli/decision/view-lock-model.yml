@@ -4,6 +4,8 @@ context: a2kay holds one owner lock and routes everything through its server bec
 options:
   per-write-lock:
     label: A stateless server; each write takes the repository lock as today; agents and the command line keep writing directly
+    decided: The view server is stateless; each write takes the repository lock, and agents and the command line write directly.
+    decided_of: 1fa2f0cd63a7
   single-owner:
     label: The server is the one owner; every write from an agent session goes through it
 proposal:

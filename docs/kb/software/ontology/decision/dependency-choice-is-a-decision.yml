@@ -5,6 +5,8 @@ options:
     label: A dependency with no because to a decision is work left
   prose:
     label: Keep it as guidance; a dependency need not link a decision
+    decided: Choosing a dependency is guidance only; a dependency need not link a decision.
+    decided_of: 949ed51558b7
 proposal:
   chose: prose
   why: Most dependencies (Git, uv, the shelf packages) were never a choice worth a card; requiring one would fill review with decisions nobody made.

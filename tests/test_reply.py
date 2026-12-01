@@ -8,6 +8,7 @@ lazy from pathlib import Path
 import any_yaml
 import pytest
 from fastmcp.exceptions import ToolError
+from tests.conftest import wrote
 from tests.test_writes import OPTIONS, put, tree, w
 
 from ogy import cli
@@ -97,14 +98,14 @@ def test_reply_no_turns_a_sentence_into_a_question(asked: Path) -> None:
 
 
 def test_reply_chooses_an_option_by_letter_or_key(asked: Path) -> None:
-    code, lines = r(asked, "Q1 b")  # the proposal ("two") is A, the other option B
+    code, lines = wrote(r(asked, "Q1 b"))  # the proposal ("two") is A, the other option B
     assert code == cli.OK and lines == ["Q1 b: product/app/decision/fee-amount answered: one"], lines
     assert "is: 1" in (asked / "docs/kb/product/app/quantities.yml").read_text()
     assert w(asked, "check") == (cli.OK, ["ok"])
 
 
 def test_reply_takes_several_items_at_once(asked: Path) -> None:
-    code, lines = r(asked, "yes 1, 2: A member can return a tool., Q1 b, later")
+    code, lines = wrote(r(asked, "yes 1, 2: A member can return a tool., Q1 b, later"))
     assert code == cli.OK and len(lines) == 4, lines
     assert "decided by you" in status(asked, "product/app/capability/a-cap") and "decided by you" in status(
         asked, "product/app/capability/b-cap"
@@ -301,7 +302,20 @@ def fee(repo: Path) -> str:
 def again(asked: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Q1 answered `two` by the owner, then the AI proposes `one` on it: ogy stamps the proposal, the question is asked again."""
     assert (
-        w(asked, "answer", "product/app/decision/fee-amount", "two", "--said", "Two", "--where", "ai:claude/1", "--at", ANSWERED_AT)[0]
+        w(
+            asked,
+            "answer",
+            "product/app/decision/fee-amount",
+            "two",
+            "--said",
+            "Two",
+            "--where",
+            "ai:claude/1",
+            "--at",
+            ANSWERED_AT,
+            "--decided",
+            "The fee is set as answered",
+        )[0]
         == cli.OK
     )
     monkeypatch.setattr("ogy.put.utc_now", lambda: dt.datetime.fromisoformat(PROPOSED_AT))
@@ -344,6 +358,17 @@ def test_a_decision_asked_again_takes_only_its_own_letter(again: Path, reply: st
 def test_an_answer_older_than_the_proposal_asked_again_is_refused(again: Path) -> None:
     """re-ask-conditions (2): an answer to a decision asked again is newer than its proposal."""
     code, lines = w(
-        again, "answer", "product/app/decision/fee-amount", "one", "--said", "One", "--where", "ai:claude/1", "--at", ANSWERED_AT
+        again,
+        "answer",
+        "product/app/decision/fee-amount",
+        "one",
+        "--said",
+        "One",
+        "--where",
+        "ai:claude/1",
+        "--at",
+        ANSWERED_AT,
+        "--decided",
+        "The fee is set as answered",
     )
     assert code == cli.REFUSED and any("asked again since" in line for line in lines)

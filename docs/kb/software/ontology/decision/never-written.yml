@@ -3,6 +3,8 @@ context: 'Bead ogy-yy9.75: finding never-written, a non-derived attribute neithe
 options:
   finding:
     label: 'never-written: an attribute that is not derived is written by an effect on it or its entity, or accepted by an interface (it or its entity)'
+    decided: '`never-written` is a finding: an underived attribute must be written by an effect or accepted by an interface.'
+    decided_of: 7ebfc6b49079
   none:
     label: No check
 proposal:

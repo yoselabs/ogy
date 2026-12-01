@@ -10,6 +10,8 @@ options:
     label: One kind `row` with a `trigger` value (choice, case, timeout) and the fields optional by trigger
   set-in-flow:
     label: The workflow kind's flow block names the set of its three row kinds once (choice, case, timeout); that name is accepted wherever kinds are listed; the 4 rules that are the same on all three are written once for it, the 2 that differ stay; fields stay on each kind; no parent kind; `row` is the glossary word, and a line of ogy work is a work item
+    decided: The workflow kind's flow block names choice, case and timeout once as a set; shared rules are written once, with no parent kind.
+    decided_of: bd00c6df5583
 proposal:
   chose: set-in-flow
   why: 'The three are processed differently (which may sit on which step; each has its own required field), so they stay three kinds. The flow block already owns them; naming the set there once removes the triple from 9 kind files with one owner. A parent kind would give the set two owners. Before (2026-11-27, earlier today): family.'

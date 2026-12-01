@@ -13,6 +13,8 @@ options:
       product/shared/term/capture:
       product/shared/term/card:
       product/shared/term/glossary:
+    decided: The glossary holds only words with a meaning of their own; plain words leave.
+    decided_of: ff72f9918a3e
   all:
     label: Keep all 38
     sets:

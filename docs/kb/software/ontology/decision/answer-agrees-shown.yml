@@ -3,6 +3,8 @@ context: 'Harmony review finding 17: 47 rules read nobody agreed although the ow
 options:
   agrees:
     label: Yes; the answer agrees to the sentences the card showed
+    decided: An answer agrees to the sentences its card showed.
+    decided_of: 2b085aabfb4d
   status-only:
     label: No, but the status says chosen by you in the decision
   keep:

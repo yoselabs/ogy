@@ -29,6 +29,8 @@ options:
       product/setup/workflow/init-repository/step/write/case/unreadable:
       product/setup/workflow/init-repository/end/refused:
       product/capture/workflow/capture-entries/step/check/case/locked:
+    decided: A software step of the handler refuses a technical failure of a product step, such as unreadable settings or a held lock.
+    decided_of: 8ead5a92e271
 proposal:
   chose: build-facts
   why: Nothing in the product layer reads them, and inventing a read to pass the check is worse.

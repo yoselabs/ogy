@@ -16,6 +16,8 @@ options:
     sets:
       product/review/rule/no-n-keeps-the-sentence-built:
         says: '`no N` stores the words and opens a decision that asks whether the sentence is still right; a sentence nobody agreed to and no answer set stops being built until it is answered, an agreed one stays built; ogy blocks nothing.'
+    decided: After `no N`, an entry nobody agreed to and no answer set stops being built until answered; an agreed entry stays built.
+    decided_of: 22da410ba92b
 proposal:
   chose: unbuild-unagreed
   why: 'A refused AI guess should not stay in the work list and the tracker (pain guesses-look-decided, goal requirements-agreed); an agreed sentence stays built. Found by the audit of 2026-11-28. Before: question-opens.'

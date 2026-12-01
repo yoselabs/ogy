@@ -6,6 +6,8 @@ context: Found by the ontology audit of 2026-11-28 (the independent review). ins
 options:
   software-viewing:
     label: The five move to software/viewing with `ogy move`; product/inspection keeps what the board promises
+    decided: The board's read-model entries (inspection-request, inspection-projection, two enums, one-mention-path) move to software/viewing; product/inspection keeps what the board promises.
+    decided_of: 75a11ec256ff
   stay:
     label: They stay in product/inspection
 proposal:

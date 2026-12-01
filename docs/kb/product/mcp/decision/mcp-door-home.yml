@@ -10,6 +10,8 @@ options:
       product/mcp/workflow/call-a-tool:
         realizes:
         - product/mcp/capability/tools-over-mcp
+    decided: 'A new capability: a program calls every ogy command as an MCP tool.'
+    decided_of: e3e9e179dd94
   write-entries:
     label: It delivers write-entries only
     sets:

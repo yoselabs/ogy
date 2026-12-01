@@ -4,6 +4,8 @@ context: "Nine kinds list both layers: actor, area, decision, entity, enum, quan
 options:
   links-decide:
     label: 'Three computed rules for entity, enum, quantity, rule and workflow: an entry that names a software entry is software (checked today); an entry that a product entry names is product (the same check); an entry that neither rule places and that only software entries name is software (new, reported as work). An entry no link places is listed as placed by hand. Actor and interface take one layer from the kind file. A decision, a term and an area take the layer of the folder they are written in; no rule'
+    decided: 'Layer placement is computed from links: an entry naming software or named only by software is software; one named by product is product.'
+    decided_of: e6918214ee78
   one-layer-per-kind:
     label: Every kind has one layer; a kind of both layers is split in two kinds or folded into one layer
   as-today:

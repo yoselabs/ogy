@@ -16,6 +16,8 @@ options:
     sets:
       product/inspection/capability/preview-a-new-requirement:
         says: ogy shows a proposed requirement on the map as ghosts while the owner chats, lights what it would impact and shows what else it recommends linking it to, before any entry exists.
+    decided: A proposed requirement shows on the map as a ghost with its links, lit impact and dashed recommended links the owner takes or leaves.
+    decided_of: 1f867ba5704d
 proposal:
   chose: ghost-impact-advice
   why: A requirement is judged by what it touches and by what it forgot to touch; the map already draws links and ogy impact already computes reach, so the chat only has to supply the draft records.

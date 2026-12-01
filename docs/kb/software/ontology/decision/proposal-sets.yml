@@ -6,6 +6,8 @@ options:
     sets:
       software/ontology/rule/proposal-sets:
         says: A proposal that chooses no option gives its values with `sets`, the same field and shape an option uses.
+    decided: A proposal gives its values with `sets`, as an option does.
+    decided_of: 34daf34ec8f0
   keep-value:
     label: Keep guess.value
     sets:

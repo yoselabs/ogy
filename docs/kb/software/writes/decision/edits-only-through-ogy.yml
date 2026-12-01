@@ -6,6 +6,8 @@ options:
     sets:
       software/writes/rule/agents-edit-only-through-ogy:
         says: An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy.
+    decided: No direct edits of knowledge base files; changes go only through the CLI or MCP commands.
+    decided_of: 5fe65621deb6
   by-hand:
     label: Yes, then run `ogy check`
     sets:

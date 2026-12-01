@@ -6,6 +6,8 @@ options:
     label: The viewer owns all presentation; the ontology says nothing about it
   shared-hints:
     label: 'Optional shared hints: a view block on a kind with icon and colour tokens, display modes and a click action; renderers stay in the viewer'
+    decided: A kind may carry an optional `view` block of shared hints (icon, colour token, display modes, click action); renderers stay in the viewer.
+    decided_of: a3086febe337
   rendering-language:
     label: A binding rendering language in the ontology that every viewer must follow
 proposal:

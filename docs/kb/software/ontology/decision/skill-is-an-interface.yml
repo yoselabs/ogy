@@ -10,6 +10,8 @@ options:
     label: Skills stay outside the knowledge base; workflows an agent performs are never proven
   rendered-then-eval:
     label: An interface of form skill that serves workflow steps is rendered from those steps and proved by the render check; an eval proves only its hand-written parts; a guide is an interface of form skill, one concept
+    decided: A skill is an interface of form skill, rendered from its steps and proved by the render check; an eval proves hand-written parts.
+    decided_of: 643905b30de9
 proposal:
   chose: rendered-then-eval
   why: 'Decision guide-kind was answered rendered: a guide for steps an actor performs is rendered from the workflow. A rendered skill is built when the file equals the render, a plain test; an eval checks only whether an agent follows it. Before (2026-11-27): interface-proved-by-eval, which missed guide-kind.'

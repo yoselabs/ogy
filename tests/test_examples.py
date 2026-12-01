@@ -7,10 +7,10 @@ from pathlib import Path
 from typing import override
 
 import pytest
+from tests.conftest import python
 
 from ogy.check import check
 from ogy.model import Problem
-from ogy.ontology import packaged
 from ogy.snapshot import load
 from ogy.source import WorktreeSource
 
@@ -43,7 +43,7 @@ class Stand(WorktreeSource):
 
 def findings(folder: str, root: Path = V5, source: WorktreeSource | None = None, *, landing: bool = True) -> set[tuple[Problem, str]]:
     source = source or WorktreeSource(root, folder)
-    return {(item.problem, str(item.address)) for item in check(load(source, packaged()), source, landing=landing)}
+    return {(item.problem, str(item.address)) for item in check(load(source, python()), source, landing=landing)}
 
 
 AWAITING = {Problem.TERM_NOT_AGREED}  # a term waits for the owner's yes: an error only when a land is asked for
@@ -61,6 +61,6 @@ def test_an_example_loads_and_finds_nothing_but_terms_awaiting_the_owner(root: P
     """Decision software/ontology/decision/taskloop-fit-fixture (replace): an example pins that it loads and that `check` finds
     nothing but terms awaiting the owner's yes; no entry counts and no exact addresses, so it may grow."""
     source = Stand(root, folder)
-    assert load(source, packaged()).entries
+    assert load(source, python()).entries
     assert {problem for problem, _ in findings(folder, root, source)} <= AWAITING
     assert not findings(folder, root, source, landing=False)

@@ -1,0 +1,22 @@
+title: Which unanswered decision stops the agent
+because:
+- product/inspection/pain/agent-guesses-next-step
+question: Which unanswered decisions stop an agent from going on to build work?
+context: Simulation 2026-11-30, every starter wrote a decision and its next lines pointed straight at build work.
+options:
+  the-why:
+    label: Only the decision that sets the pain or goal stops everything; others go on under their proposal, except money, an outside party, an irreversible end or a permission
+    decided: Only an unanswered why stops the agent; other decisions build under their proposal unless money, an outside party, irreversibility or a permission.
+    decided_of: 881a8d98f0d7
+  every:
+    label: Every unanswered decision stops build work until the owner answers
+  none:
+    label: 'As today: none stops; work goes on under every proposal'
+proposal:
+  chose: the-why
+  why: Building under a proposal is how decisions work; only an unagreed why makes every build a guess.
+answers:
+- chose: the-why
+  said: 'Yes: only the why stops the agent'
+  at: '2026-12-01T03:43:42+01:00'
+  where: ai:claude/ontology-review-session-749f16

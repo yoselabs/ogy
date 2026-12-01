@@ -1,0 +1,25 @@
+title: Word limits checked when an entry is written
+question: Which fields does a write refuse past a word limit?
+context: 'Words today: said median 12, 57 of 346 at 25 or more; heard 12 of 89 at 25 or more; question 88 of 279 at 25 or more; label 152 of 782 at 25 or more, 60 at 40 or more, longest 113. Recorded answers are never edited, so a limit binds new writes only, not `ogy check`.'
+because:
+- constitution/principle/intuitive-for-ai
+- constitution/principle/deterministic-first
+options:
+  paraphrases-and-questions:
+    label: '`said`, `note` and `heard` under 25 words; a written or changed question or option label under 40. A decision touched for any reason is shortened then.'
+    decided: Writes refuse said, note, heard at 25+ words and new questions or labels at 40+.
+    decided_of: 51e582b3e53d
+  paraphrases:
+    label: Only `said`, `note` and `heard`, under 25 words; questions and labels stay free.
+  none:
+    label: 'No limit: length stays a habit.'
+proposal:
+  chose: paraphrases-and-questions
+  why: wording-standard asks for the fewest words; a refusal at write time enforces it on what is touched, with no backfill.
+  heard: Deterministic assistance so the agent does not forget a step
+answers:
+- chose: paraphrases-and-questions
+  said: Agrees with the limits on write, and asks how agents learn to fit them
+  at: '2026-11-28T20:47:38+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  note: Asks whether glossary words should count less, or the limit be tighter

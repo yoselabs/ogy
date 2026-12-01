@@ -4,6 +4,8 @@ context: ogy stores no messages; every answer carries a short paraphrase of what
 options:
   click-and-paraphrase:
     label: The click chooses the option and a one-line paraphrase is filled in with the option's label, editable by him, and shown back to him after it is recorded
+    decided: A board click chooses the option and fills an editable one-line paraphrase from its label, shown back to the owner after recording.
+    decided_of: 3de4a9bc8f9c
   click-only:
     label: The click alone is recorded, with the option's label as the paraphrase
   typed-paraphrase:

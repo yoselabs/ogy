@@ -5,6 +5,8 @@ options:
     sets:
       product/lending/rule/agent-decides-fee-details:
         says: The agent decides the details of fees and lists them at session end.
+    decided: The agent decides fee details for the owner.
+    decided_of: adffc999b043
   no:
     label: The owner decides every fee detail
     sets:

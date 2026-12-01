@@ -2,7 +2,7 @@
 decision that set the entry (or one of its parents), else the one it cites with `because`, then what its flow realizes (the
 container's `flow.group` link). Display only: nothing routes on it, and the agents' table stays flat.
 
-Built here: decision software/cli/decision/work-by-cause.
+Built here: decisions software/cli/decision/work-by-cause and product/inspection/decision/work-classes.
 """
 
 lazy from collections.abc import Iterable
@@ -18,6 +18,7 @@ type Group = tuple[str, str, list[Work]]  # decision, what the flow realizes (""
 type Typed = tuple[str, list[Group]]  # a type of work and its groups
 
 TYPES = ("discover", "design", "build")  # in order: the why, the description's gaps, what to implement or prove
+CLASSES = {"discover": "knowledge base", "design": "knowledge base", "build": "build"}  # who does it: ogy writes, or code
 BUILD = frozenset({Status.UNBUILT, Status.CHANGED, Status.REMOVED, Status.CODE_CHANGED, Status.DOC_CHANGED})
 
 
@@ -58,6 +59,12 @@ def work_type(snapshot: Snapshot, item: Work) -> str:
     why = why_fields(snapshot)  # the same set the brief walks up by
     need = next((need for need in snapshot.kind_of(address).requires if str(need.status) == str(item.status)), None)
     return "discover" if need is not None and need.path and where(need.path[0])[0] in why else "design"
+
+
+def work_class(snapshot: Snapshot, item: Work) -> str:
+    """knowledge base: the why or the description owes it, done with ogy; build: the software owes it, done in code and tests
+    (decision product/inspection/decision/work-classes, answered two-classes)."""
+    return CLASSES[work_type(snapshot, item)]
 
 
 def typed(snapshot: Snapshot, work: list[Work]) -> list[Typed]:

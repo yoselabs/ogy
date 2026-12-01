@@ -3,6 +3,8 @@ context: "Bead ogy-yy9.75: interface.allows links to actors, harm authorization;
 options:
   no-step-only:
     label: allows only on an interface that serves no step; for one that serves steps, who may use it comes from their actors
+    decided: "`allows` appears only on an interface serving no step; otherwise who may use it comes from its steps' actors."
+    decided_of: cc6358cee147
   always:
     label: allows on any interface
 proposal:

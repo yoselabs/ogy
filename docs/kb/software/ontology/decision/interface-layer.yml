@@ -14,6 +14,8 @@ options:
     label: 'A kind of both layers, as actor is: an interface that serves a product step lives in product, also when it serves a software step too; one that serves only software steps, or shows or accepts a software entity, lives in software; one that serves no step, in the layer of the actors it allows. No new kind and no new field'
   product-only:
     label: 'A product kind only: an interface is where an actor outside the product reaches it, whatever its form (web, cli, http, mcp, message, file); the kind file says layers: product, so a software address is refused at write. A contract between two of our own parts is not an interface (see own-part-contracts)'
+    decided: '`interface` is a product kind only; a software address is refused, and a contract between our own parts is not an interface.'
+    decided_of: 7b64f2e49d54
 proposal:
   chose: product-only
   why: "The both-layers rule gives two answers for 5 of 26 interfaces (they serve product steps and show software/viewing entities), and product may not name software. Only 2 of 26 serve software steps alone, and both reach an outside party (Git, an MCP client). One layer per kind needs no judgement per entry. Cost: 26 moves and 23 links to repair. Before: both-layers (third pass); moved by the zero-base pass on the owner's view that every interface faces the outside."

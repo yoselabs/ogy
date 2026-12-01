@@ -22,6 +22,8 @@ def fresh(tmp_path: Path) -> Path:
     ready to land (init itself seeds no principle: decision what-a-new-kb-starts-with)."""
     run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
     assert cli.run(["--repo", str(tmp_path), "init", "--land", "main"])[0] == cli.OK
+    with (tmp_path / "ogy.yml").open("a") as settings:  # the suffixes a Python repository declares
+        settings.write("evidence: {code: [.py]}\nproof: [.py]\n")
     waits(tmp_path)
     run_git(tmp_path, "add", "-A", ambient=os.environ)
     return tmp_path

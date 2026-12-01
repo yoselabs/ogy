@@ -7,6 +7,8 @@ options:
     sets:
       software/ontology/rule/no-answer-is-a-failure-end:
         says: 'A row that tells a program actor or a dependency owes a no-answer path: a timeout, or a case ending in failure, on its step or the next, and a rule it satisfies on whether a repeat is safe; end.result stays success or failure.'
+    decided: No answer from an outside system is a failure end; the row owes a no-answer path and a repeat-safety rule, as work.
+    decided_of: 40da53a7ebb2
   third-result:
     label: Add a third value to end.result for a call nobody answered
     sets:

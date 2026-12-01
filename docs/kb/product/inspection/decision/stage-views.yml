@@ -9,6 +9,8 @@ options:
         says: ogy shows the work of one stage (product design, solution design, code design, implementation, QA, release) through a named filter over layer, work status and proof, the same on the command line and the board.
         realizes:
         - product/inspection/goal/understand-recorded-product
+    decided: Six named filters over layer, work status and proof give each work stage its view, the same in CLI and board.
+    decided_of: 3f271564fcbd
   actors:
     label: One actor per stage, with goals for each
     sets:

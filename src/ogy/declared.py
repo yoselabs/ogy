@@ -38,7 +38,7 @@ class Scheme(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
     reads: Reader
-    files: tuple[str, ...]  # the file suffixes it may name
+    files: tuple[str, ...] = ()  # the file suffixes it may name; a repository's ogy.yml gives them for a language's files
     pinned: bool = False  # it pins a Git revision: the file may be deleted later, its history stays
 
 
@@ -46,7 +46,7 @@ class Proof(BaseModel):
     """The form of a proof item: `<path><suffix>::<function>[::<function>...]`."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
-    files: tuple[str, ...]
+    files: tuple[str, ...] = ()  # the repository's ogy.yml gives them (`proof: [.py]`)
 
 
 class Shared(BaseModel):
@@ -114,15 +114,14 @@ class Declared(BaseModel):
 
 
 def problems(declared: Declared) -> list[str]:
-    """Each role names a common field; every scheme and the proof name file suffixes."""
+    """Each role names a common field."""
     found = [
         f"roles: {role} names no common field {name}" for role, name in declared.roles.model_dump().items() if name not in declared.common
     ]
     found += [
         f"renamed: {old} is now {new}, which is no common field" for old, new in declared.renamed.items() if new not in declared.common
     ]
-    found += [f"evidence: {name} reads no files" for name, scheme in declared.evidence.items() if not scheme.files]
-    return found + ([] if declared.proof.files else ["proof: names no file suffix"])
+    return found
 
 
 def group_problems(declared: Declared) -> list[str]:

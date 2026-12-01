@@ -5,7 +5,7 @@ lazy from collections.abc import Mapping
 
 from ogy.graph import Context, context
 from ogy.model import Address, link_values
-from ogy.settle import Decision, decision_of, decisions, settles
+from ogy.settle import Decision, decided_line, decision_of, decisions, settles
 from ogy.status import Agreed, Label, Status, agreed_of, label, status
 lazy from ogy.built import Line
 lazy from ogy.receipts import Work
@@ -39,6 +39,7 @@ class Shown:
     built: Line | None = None
     build_hash: str = ""
     work: tuple[Work, ...] = ()
+    decided: str = ""  # an answered decision's one line (decision product/inspection/decision/decision-statement)
 
 
 def _decided(decision: Decision) -> Decided:
@@ -85,4 +86,5 @@ def show(snapshot: Snapshot, address: Address, record: Mapping[str, Line], work:
         record.get(str(address)),
         snapshot.build_hash(address),
         tuple(item for item in work if item.address == str(address)),
+        decided_line(snapshot, address) or "",
     )

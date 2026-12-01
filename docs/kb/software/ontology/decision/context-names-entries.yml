@@ -4,6 +4,8 @@ context: 'Found by the audit of 2026-11-28 (friction ledger, 29 items; independe
 options:
   text-and-links:
     label: "Text and links: an address in a context or an option's label is a link, or a finding when it names nothing; a label naming an entry its option does not set is a finding; counts are printed by ogy review at print time, never written"
+    decided: A decision's context is text plus links; an address in it is a link or a finding, and counts are printed, never written.
+    decided_of: 964f8018e41a
   plain-text:
     label: 'As today: plain text, checked by nobody'
 proposal:

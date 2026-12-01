@@ -4,6 +4,8 @@ context: Found 2026-11-24 by the ontology review (finding N6). The redesign's de
 options:
   derive:
     label: "Derived from links, never stored: told when an effect `tell` names it, calling us when a step or `allows` names it; the actor kind's `about` is reworded to say so (a kind-file change, filed as a tracker item)"
+    decided: "A program actor's direction is derived from links: told when an effect `tell` names it, calling us when a step or `allows` names it."
+    decided_of: a69403e20bea
   nature-value:
     label: Split nature `program` into two values, one we tell and one that calls us
   none:

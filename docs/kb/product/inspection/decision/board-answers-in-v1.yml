@@ -6,6 +6,8 @@ options:
     label: The board only inspects and walks; answers stay in ogy review and ogy answer
   with-answers:
     label: 'The board also takes an answer: the server gets write endpoints and checks the preview is still current'
+    decided: 'The first board takes answers: the server has write endpoints and checks the preview is still current.'
+    decided_of: 459af34b8a25
 proposal:
   chose: read-only
   why: Halves the server work and keeps one place where an owner's agreement is recorded; answering on the board is the next stage.

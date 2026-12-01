@@ -5,6 +5,8 @@ options:
     sets:
       software/ontology/rule/no-repository-kinds:
         says: A repository cannot define its own kinds; it uses the kinds of the ontology it names.
+    decided: No custom kinds in a repository's ontology for now; possibly later.
+    decided_of: a9dcc4eaf04c
   repo-kinds:
     label: A repository extends the ontology with its own kinds
     sets:

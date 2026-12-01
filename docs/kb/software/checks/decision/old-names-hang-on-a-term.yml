@@ -6,6 +6,8 @@ options:
     sets:
       software/checks/rule/old-names-hang-on-a-term:
         says: A plain old word is dropped; a distinctive one is an avoid of the nearest term; there is no glossary-level avoid list.
+    decided: The glossary keeps no list of banned old plain words; a distinctive old word becomes an avoid on the nearest term.
+    decided_of: e703d6f792ca
   list:
     label: A glossary-level list of old words
     sets:

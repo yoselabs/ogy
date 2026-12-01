@@ -4,6 +4,8 @@ context: "Owner, 2026-11-26: the AI may design an initial product vision and mak
 options:
   named:
     label: 'Yes: one decision per such request names what it covers (for example: decide the goals and their reasons for me; I review later)'
+    decided: A request to draft a first vision and decide for now is recorded as a decision naming what the delegation covers.
+    decided_of: 6f2626ab965c
   free:
     label: 'No: the agent decides under capture-judgement as today'
 proposal:

@@ -10,6 +10,8 @@ options:
     label: Add a dedicated read-only inspection command and MCP tool
   no:
     label: Keep existing reads without a contextual inspection envelope
+    decided: 'No contextual inspection envelope for agents: existing reads stay as they are.'
+    decided_of: c39c0e44ec05
 proposal:
   chose: show-mode
   why: Reuses entry selection and an existing agent tool while keeping process and file delivery out of read-only MCP.

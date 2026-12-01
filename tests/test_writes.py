@@ -10,7 +10,7 @@ import pytest
 from fastmcp.exceptions import ToolError
 from git_porcelain import git_dir
 from process_lock import ProcessLock
-from tests.conftest import commit, dig, ogy
+from tests.conftest import commit, dig, ogy, wrote
 
 from ogy import cli, ops
 from ogy import put as putting
@@ -50,14 +50,15 @@ WAIT = {"says": "The wait.", "is": 3, "unit": "days", "src": ["code:app.py#lend"
 
 def test_put_adds_an_entry_that_checks_clean(repo: Path) -> None:
     code, lines = put(repo, "product/app/quantity/wait", **WAIT)
-    assert (code, lines) == (cli.OK, ["added product/app/quantity/wait"])
+    assert (code, lines[0]) == (cli.OK, "added product/app/quantity/wait")
+    assert lines[1:] == ["  next (knowledge base): unused product/app/quantity/wait: a quantity nothing links to"]  # next-on-write
     assert "id: wait" in (repo / "docs/kb/product/app/quantities.yml").read_text()
     assert w(repo, "check")[0] == cli.OK
 
 
 def test_put_takes_kind_area_and_id_for_an_address(repo: Path) -> None:
     record = json.dumps({"kind": "quantity", "layer": "product", "area": "app", "id": "wait", **WAIT})
-    assert w(repo, "put", record) == (cli.OK, ["added product/app/quantity/wait"])
+    assert wrote(w(repo, "put", record)) == (cli.OK, ["added product/app/quantity/wait"])
 
 
 def test_put_takes_an_array_in_one_call_and_changes_what_exists(repo: Path) -> None:
@@ -66,7 +67,8 @@ def test_put_takes_an_array_in_one_call_and_changes_what_exists(repo: Path) -> N
         {"address": "product/app/quantity/fee", "is": 5},
         {"address": "product/app/quantity/fee", "title": "A fee"},
     ]
-    assert w(repo, "put", json.dumps(records[:2])) == (cli.OK, ["added product/app/quantity/wait", "changed product/app/quantity/fee"])
+    done = wrote(w(repo, "put", json.dumps(records[:2])))
+    assert done == (cli.OK, ["added product/app/quantity/wait", "changed product/app/quantity/fee"])
     text = (repo / "docs/kb/product/app/quantities.yml").read_text()
     assert "is: 5" in text and "The fee." in text  # the fields not named stay
     fee = "product/app/quantity/fee"
@@ -76,11 +78,12 @@ def test_put_takes_an_array_in_one_call_and_changes_what_exists(repo: Path) -> N
 
 def test_put_reads_yaml_arguments_a_file_and_several_arguments(repo: Path, tmp_path: Path) -> None:
     yaml_text = "- {address: product/app/quantity/wait, says: The wait., is: 3, unit: days, src: [code:app.py#lend]}\n"
-    assert w(repo, "put", yaml_text) == (cli.OK, ["added product/app/quantity/wait"])
+    assert wrote(w(repo, "put", yaml_text)) == (cli.OK, ["added product/app/quantity/wait"])
     file = tmp_path / "more.yml"
     file.write_text("- {address: product/app/quantity/late, says: Late., is: 1, unit: days, src: [code:app.py#lend]}\n")
     two = json.dumps({"address": "product/app/quantity/fee", "is": 9})
-    assert w(repo, "put", two, "--file", str(file)) == (cli.OK, ["changed product/app/quantity/fee", "added product/app/quantity/late"])
+    done = wrote(w(repo, "put", two, "--file", str(file)))
+    assert done == (cli.OK, ["changed product/app/quantity/fee", "added product/app/quantity/late"])
 
 
 def test_put_checks_the_batch_together_and_writes_nothing_when_one_is_refused(repo: Path) -> None:
@@ -144,7 +147,7 @@ def test_a_decision_and_the_entry_its_options_set_arrive_in_one_call(repo: Path)
         },
         {"address": "product/app/capability/late-fee", "says": "A late fee is charged.", "src": ["code:app.py#lend"]},
     ]
-    assert w(repo, "put", json.dumps(records)) == (
+    assert wrote(w(repo, "put", json.dumps(records))) == (
         cli.OK,
         ["added product/app/decision/late-fee-q", "added product/app/capability/late-fee"],
     )
@@ -160,7 +163,8 @@ def test_put_adds_a_part_under_a_parent_of_the_same_call_and_to_one_that_exists(
         # the part comes before its parent: still added after
         {"address": "product/app/decision/q2", "question": "Keep the fee?", "options": options},
     ]
-    assert w(repo, "put", json.dumps(records)) == (cli.OK, ["added product/app/decision/q2", "added product/app/decision/q2/proposal"])
+    done = wrote(w(repo, "put", json.dumps(records)))
+    assert done == (cli.OK, ["added product/app/decision/q2", "added product/app/decision/q2/proposal"])
     assert w(repo, "check") == (cli.OK, ["ok"])
 
 
@@ -178,7 +182,7 @@ def test_new_set_agree_and_message_are_gone(repo: Path) -> None:
             w(repo, command, "x")
 
 
-SAID = ("--where", "ai:claude/1", "--at", "2026-11-12T10:05:00+01:00")
+SAID = ("--where", "ai:claude/1", "--at", "2026-11-12T10:05:00+01:00", "--decided", "The fee is set as answered")
 
 
 def test_answer_keeps_a_paraphrase_when_and_where_and_agrees_to_what_it_sets(decided: Path) -> None:

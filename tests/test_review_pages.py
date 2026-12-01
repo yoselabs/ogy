@@ -115,7 +115,18 @@ def test_a_decision_reads_answered_by_you_with_the_date(repo: Path) -> None:
         PROPOSES.format(word="x", says="Said.").replace("product/app/term/x", "product/app/quantity/fee").replace("says: Said.", "is: 3")
     )
     done = w(
-        repo, "answer", "product/app/decision/fee", "a", "--said", "Option a", "--where", "ai:claude/1", "--at", "2026-11-12T10:05:00+01:00"
+        repo,
+        "answer",
+        "product/app/decision/fee",
+        "a",
+        "--said",
+        "Option a",
+        "--where",
+        "ai:claude/1",
+        "--at",
+        "2026-11-12T10:05:00+01:00",
+        "--decided",
+        "The fee is set as answered",
     )
     assert done[0] == cli.OK, done
     shown = w(repo, "show", "product/app/decision/fee")[1]

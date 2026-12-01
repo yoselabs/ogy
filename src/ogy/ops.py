@@ -43,6 +43,7 @@ from ogy.target import Target, last_seen, merge_base, removal_base
 from ogy.terms import waiting
 from ogy.tracker import Item, items
 from ogy.verdict import NotFoundError, RefusalError, Verdict
+from ogy.view import render as render_view
 from ogy.writes import Answered, WriteRefusedError
 lazy from ogy.ontology import Ontology
 lazy from ogy.snapshot import Snapshot
@@ -247,6 +248,16 @@ def run_diagram(target: Target, text: str) -> Run[list[str]]:
     return Run(mermaid(snapshot, flow, address), source.reads)
 
 
+def run_export(target: Target, out: str | None = None) -> Run[Path]:
+    """Write the product map page: to `out`, else into the Git directory (never committed)."""
+    source, snapshot = target.read()
+    git = git_dir(target.repo)
+    path = Path(out) if out else (git / "ogy" / "view.html" if git else target.repo / "ogy-view.html")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(render_view(snapshot), encoding="utf-8")
+    return Run(path, source.reads)
+
+
 def run_review(
     target: Target, *, everything: bool = False, area: str | None = None, source_of: str | None = None, page: int = 1
 ) -> Run[Review]:
@@ -395,6 +406,8 @@ def run_answer(
     at: str | None = None,
     note: str | None = None,
     delegated: str | None = None,
+    decided: str | None = None,
+    require_decided: bool = False,
     now: writes.Clock = writes.utc_now,
     ensure: Callable[[], None] | None = None,
 ) -> Run[Answered]:
@@ -404,7 +417,19 @@ def run_answer(
     with writes.locked(target, "answer"):
         if ensure is not None:
             ensure()  # a precondition checked under the same lock as the write (the board's inspection version)
-        return Run(writes.answer(target, decision, option, writes.said(said, where, at, now, who=who, note=note), delegated, now=now), 0)
+        return Run(
+            writes.answer(
+                target,
+                decision,
+                option,
+                writes.said(said, where, at, now, who=who, note=note),
+                delegated,
+                decided=decided,
+                require_decided=require_decided,
+                now=now,
+            ),
+            0,
+        )
 
 
 def run_reply(

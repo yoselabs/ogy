@@ -1,0 +1,34 @@
+title: Shaped to how minds read
+question: 'Does the constitution gain a principle that ogy is shaped to how human and neural minds read: grouped under labels, and text that unfolds?'
+context: 'Owner, 2026-11-28. Cases today: review cards list options flat, labels up to 113 words; kind-groups (answered declared, unbuilt) groups the kinds; the decided line is the first fold of a decision.'
+options:
+  principle:
+    label: 'New principle made-for-minds: what a reader chooses from comes grouped under named classes; each text opens with what lets the reader skip the rest.'
+    sets:
+      constitution/principle/made-for-minds:
+        says: What a reader must choose from or scan comes grouped under named classes, and every text opens with the line that lets the reader skip the rest.
+        why: Human brains and neural networks both decide faster from a few named classes than from a flat list, and read on only while each line narrows what still matters.
+    decided: 'The constitution gains made-for-minds: choices come grouped under named classes, and every text opens with what lets the reader skip the rest.'
+    decided_of: a8e6ac1de203
+  research:
+    label: 'No principle yet: a research note in a2kay, linked to ogy, gathers the idea and its cases first.'
+    sets:
+      constitution/principle/made-for-minds:
+  later:
+    label: Not now.
+    sets:
+      constitution/principle/made-for-minds:
+proposal:
+  chose: principle
+  why: Three cases already rest on it; a principle lets decisions cite it with because and judge cards, the board and the glossary by it.
+  heard: 'ogy capitalises on how human brains and neural networks work: categories and labels make choices easier, and text should unfold so each step shows what to skip'
+answers:
+- chose: principle
+  said: "Fable chose it under the owner's delegation: a principle, worded as a rule cards and texts pass or fail"
+  at: '2026-11-28T22:18:52+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  delegated: software/ontology/decision/fable-decides-minds
+- chose: principle
+  said: Agrees to made-for-minds as Fable worded it
+  at: '2026-11-29T21:55:05+01:00'
+  where: ai:claude/ontology-review-session-749f16

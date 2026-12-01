@@ -24,6 +24,8 @@ def _field(name: str, spec: FieldSpec) -> str:
     if spec.schemes:
         detail.append("schemes " + "|".join(spec.schemes))
     detail += [word for word, on in (("required", spec.required), ("note", spec.note)) if on]
+    detail += [f"under {spec.words} words"] if spec.words else []
+    detail += [f"under {spec.words_on_write} words when written"] if spec.words_on_write else []
     if spec.harm:
         detail.append("harm if wrong: " + "|".join(spec.harm))
     if spec.input is not None:

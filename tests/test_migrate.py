@@ -38,7 +38,10 @@ CHANGES = {
         ("dropped: [value]", 'dropped: [value, "on"]'),
         *((line, "") for line in EFFECT_PAIRS),
     ],
-    "answer.yml": [("  note: {note: true}", "  hedge: {note: true}"), ("", "renamed: {note: hedge}\n")],
+    "answer.yml": [
+        ("  note: {note: true, words_on_write: 25", "  hedge: {note: true, words_on_write: 25"),
+        ("", "renamed: {note: hedge}\n"),
+    ],
     "decision.yml": [("  note: note\n", "  note: hedge\n")],
     "timeout.yml": [("[is, unit]", "[is, per]"), (TELLS, "")],
     "case.yml": [(TELLS, "")],
@@ -63,7 +66,7 @@ class Changed(Target):
     """The repository read with the changed kinds, as a newer ogy would ship them."""
 
     @override
-    def kinds(self) -> Ontology:
+    def shipped(self) -> Ontology:
         return changed()
 
 
@@ -194,7 +197,7 @@ class Widened(Target):
     """The repository read with step.actor widened from one link to links, as workflow.realizes was (workflow-realizes-many)."""
 
     @override
-    def kinds(self) -> Ontology:
+    def shipped(self) -> Ontology:
         return changed(WIDE)
 
 

@@ -10,6 +10,8 @@ options:
     label: As computed, plus a stored task field
   tracker-names-the-entry:
     label: "Nothing new stored in the entry: a tracker item names the entry's address and fingerprint; show prints proof, built and the Git facts"
+    decided: 'A built entry stores nothing new: a tracker item names its address and fingerprint, and `ogy show` prints proof, built and Git facts.'
+    decided_of: 5bc018400361
 proposal:
   chose: tracker-names-the-entry
   why: "What a task is for is a fact about the task, so the tracker holds it, keyed by the entry's permanent address; a bead id on the entry would be one fact in two homes and name one tracker (principle one-owner-per-fact). Decision work-to-tracker builds on it. Before: computed."

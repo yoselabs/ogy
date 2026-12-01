@@ -3,6 +3,8 @@ context: 'Added with interface (stage 2b): an actor step no interface serves is 
 options:
   unserved:
     label: unserved
+    decided: An unmet requirement that is work has status `unserved`.
+    decided_of: a4f631b3670a
   unmet:
     label: unmet requirement
 proposal:

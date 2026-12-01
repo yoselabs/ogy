@@ -6,6 +6,8 @@ options:
     sets:
       product/capture/rule/live-answer-is-in-force:
         says: An answer recorded live is in force at once and listed at the session end for the owner's veto.
+    decided: A live answer is in force at once and listed at session end for the owner's veto.
+    decided_of: 80bbb114bc7a
   waits:
     label: It waits for the owner's yes
     sets:

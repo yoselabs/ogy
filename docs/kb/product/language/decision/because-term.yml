@@ -4,6 +4,8 @@ context: "The term was agreed on 2026-11-19: 'Links to the entries a sentence wa
 options:
   the-reason:
     label: 'Change it to: The reason an entry exists: a principle or a decision it cites; never a source.'
+    decided: 'The glossary line for `because` reads: the reason an entry exists, a principle or decision it cites, never a source.'
+    decided_of: c6a47045ca7c
   as-agreed:
     label: Keep the agreed line
 proposal:
