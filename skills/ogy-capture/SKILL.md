@@ -44,8 +44,8 @@ When the person says one sentence ("I want a babushka game",
 "checkout is broken", "rewrite it in Rust"), do not pick a kind, an area or a reason. Write one decision that heard the
 sentence, whose options are its readings:
 1. Search first: `ogy find <words>`. A decision that already asks the same question gets a new option, not a new card.
-2. Put the card into the inbox area of its layer: `product/inbox` (`software/inbox` for a sentence about the software
-   alone). The first card brings `product/inbox/area/inbox` in the same call.
+2. Put the card into the inbox area of its layer: `product/inbox`, always for the first sentence (`software/inbox` for a
+   later sentence about the software alone). The first card brings `product/inbox/area/inbox` in the same call.
 3. Offer only the readings the person's words support, plus `relayed` and `task`. `pain`: what goes wrong, with the one goal
    that answers it, so one letter agrees to both. `wanted`: a result wanted with no pain named. `relayed`: given to me, reason
    not known. `task`: a plain task; every address `null`. A change to code that exists is no reading: ogy finds the code.
@@ -68,10 +68,10 @@ sentence, whose options are its readings:
    `because`: the pain for `pain`; `["unknown"]` for `relayed`; none for `wanted`. `because: [unknown]` is the reason owed by
    whoever gave the assignment: it waits on the side line of the do-now ("relayed reason(s) owed") and never stops work;
    replace it when the reason comes, never guess it.
-6. `ogy move` the card and each entry it set to their area (a new area brings its `area.yml` first). The inbox keeps only
-   its `area.yml`.
+6. `ogy move` the card and each entry it set to their area (a new area brings its `area.yml` first). The inbox then holds
+   no entry.
 A detail said in passing inside an agreed goal (the dog is a dachshund called Kolbaska) is no card and stops nothing: write
-the entry it belongs to with a decision whose proposal sets it and carries `heard`.
+the entry it belongs to with a decision whose options set it or `null` and whose proposal carries `heard`.
 
 ## 2. Capture (evaluated: E8-E10)
 - Write each entry with evidence: `src` (`code:<path>#<symbol>` or `doc:<commit>:<path>#<anchor>`) or `because` (a principle,
