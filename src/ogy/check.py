@@ -42,6 +42,8 @@ class Checker:
         self.findings: list[Finding] = []
         kind = snapshot.ontology.settling_kind()
         self.follow = kind.settling.follow if kind is not None and kind.settling is not None else None
+        delegates = kind.settling.delegates if kind is not None and kind.settling is not None else None
+        self.records = {name for name in (self.follow, delegates) if name}
         self.said_no = said_no(decisions(snapshot))  # a link to one of them is work, not a finding (`receipts`)
 
     def run(self) -> list[Finding]:
@@ -112,7 +114,11 @@ class Checker:
                 continue  # said no to: work (`receipts`); a promised follow-up: `ogy dropped` (`ogy.followup`)
             if found.problem is not None:
                 self._add(found.problem, entry, found.detail)
-            elif (target := found.target) is not None and declared.reversed_link(entry.address.layer, target.layer):
+            elif (
+                (target := found.target) is not None
+                and item.field not in self.records  # a delegation's scope or a promised follow-up may name any layer
+                and declared.reversed_link(entry.address.layer, target.layer)
+            ):
                 self._add(
                     Problem.LAYER_DIRECTION,
                     entry,

@@ -77,3 +77,20 @@ def test_the_mcp_answer_tool_takes_follow(repo: Path) -> None:
     result = asyncio.run(build().call_tool("answer", {**arguments, **extra}))
     assert (result.structured_content or {}).get("exit_code") == cli.OK
     assert f"follow: {LATER}" in (repo / f"docs/kb/{FEE}.yml").read_text()
+
+
+def test_a_follow_up_may_be_a_decision_of_a_later_layer(repo: Path) -> None:
+    _asked(repo)
+    later = "software/app/decision/fee-storage"
+    assert _answer(repo, "--note", "storage decided later", "--follow", later)[0] == cli.OK
+    options = {"files": {"label": "Files"}, "database": {"label": "A database"}}
+    code, lines = w(
+        repo,
+        "put",
+        json.dumps(
+            {"address": later, "question": "Where is the fee kept?", "options": options, "proposal": {"chose": "files", "why": "small"}}
+        ),
+    )
+    assert code == cli.OK, lines
+    assert w(repo, "check") == (cli.OK, ["ok"])
+    assert NOTED not in w(repo, "dropped")[1]

@@ -71,3 +71,24 @@ def test_a_delegation_over_an_area_covers_its_decisions(repo: Path) -> None:
     assert code == cli.OK, lines
     assert not any(line.startswith("unscoped") for line in w(repo, "work")[1])
     assert w(repo, "check") == (cli.OK, ["ok"])
+
+
+def test_a_product_delegation_may_scope_a_software_area(repo: Path) -> None:
+    """A scope is bookkeeping, not a requirement link: it may name a later layer (no layer-direction)."""
+    _delegated(repo, ["software/app/area/app"])
+    store = "software/app/decision/store"
+    options = {"files": {"label": "Files"}, "database": {"label": "A database"}}
+    assert (
+        w(
+            repo,
+            "put",
+            json.dumps(
+                {"address": store, "question": "Where are loans kept?", "options": options, "proposal": {"chose": "files", "why": "small"}}
+            ),
+        )[0]
+        == cli.OK
+    )
+    assert w(repo, "check") == (cli.OK, ["ok"])
+    code, lines = w(repo, "answer", store, "files", "--said", "Files will do", *SAID, "--delegated", DELEGATION)
+    assert code == cli.OK, lines
+    assert _agent_answers(repo)[0] == cli.REFUSED  # product/app is not in the scope

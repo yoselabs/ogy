@@ -4,7 +4,7 @@ work; `ogy move` takes the card's null addresses out of the inbox with it, and n
 import json
 lazy from pathlib import Path
 
-from tests.conftest import ogy
+from tests.conftest import commit, ogy
 from tests.test_starter_card import CARD, GOAL, _fresh
 
 from ogy import cli
@@ -24,6 +24,7 @@ def _relayed(repo: Path) -> None:
     """The printed starter card, answered `relayed`: the pain is said no to, the goal is written in the inbox."""
     assert w(repo, "put", json.dumps(_fresh(repo)))[0] == cli.OK
     assert _left(repo) == []  # waiting for its answer: the inbox is its place
+    commit(repo, "the card")  # committed: the answer records the pain it removes in the inbox ledger
     said = ("--said", "Given to me", "--where", "ai:test/1", "--decided", "The sentence is relayed.")
     assert w(repo, "answer", CARD, "relayed", *said)[0] == cli.OK
     shop = [{"address": GOAL, "because": ["unknown"]}, {"address": f"{SHOP}/area/shop", "says": "Buying."}]
@@ -43,7 +44,9 @@ def test_an_answered_card_left_in_the_inbox_is_work_until_it_moves_with_its_null
     assert w(tmp_path, "move", GOAL, "shop")[0] == cli.OK
     assert _left(tmp_path) == []
     assert w(tmp_path, "check") == (cli.OK, ["ok"])
-    assert sorted(p.name for p in (tmp_path / "docs/kb/product/inbox").rglob("*.yml")) == ["area.yml"]
+    assert sorted(p.name for p in (tmp_path / "docs/kb/product/inbox").rglob("*.yml")) == ["area.yml", "removed.yml"]
+    commit(tmp_path, "moved")
+    assert ogy(tmp_path, "--rev", "HEAD", "check") == (cli.OK, ["ok"])
 
 
 def test_a_null_address_that_would_land_on_an_entry_refuses_the_move(tmp_path: Path) -> None:
