@@ -1,15 +1,22 @@
 """The `src` of every entry: items of the ontology's evidence schemes that exist (E2, E3, E6); an entry whose kind needs its own
 evidence has it (E1, E4): a src, a decision settling it, a person's yes to it, or a `because` that reaches one; `proof` items
-are `path::function` naming a test that exists (E5). The common fields are read in the roles `ontology.yml` gives them."""
+are `path::function` naming a test that exists (E5). The common fields are read in the roles `ontology.yml` gives them.
+
+A `because` to a decision is evidence only when that decision is answered or one of its options sets the entry, and the
+no-evidence finding names one remedy, chosen by the entry's state.
+
+Built here: decision product/inspection/decision/because-as-evidence.
+"""
 
 import re
+from dataclasses import dataclass
 lazy from collections.abc import Callable
 
 from ogy.evidence import check_items, symbol_hash
 from ogy.kinds import Evidence
 from ogy.links import link_items, resolve
 from ogy.model import Address, Entry, Finding, Problem, link_values
-from ogy.settle import decisions, settles
+from ogy.settle import Decision, decisions, settles, settling_of
 lazy from ogy.declared import Declared
 lazy from ogy.snapshot import Snapshot
 lazy from ogy.source import Source
@@ -43,8 +50,31 @@ def _absent(item: str, read: Callable[[str], str | None]) -> str | None:
     return None if symbol_hash(text, ".".join(names)) is not None else f"{path} defines no {'.'.join(names)}"
 
 
-def _grounded(snapshot: Snapshot, settled: set[str], address: Address, seen: set[Address]) -> bool:
-    """E1/E4: the entry has `src`, is settled by a decision, a person agreed to it, or a `because` of it is grounded."""
+@dataclass(frozen=True)
+class _Settled:
+    """The decisions by address, and every address some option of one sets."""
+
+    by: dict[Address, Decision]
+    sets: set[str]
+
+    def counts(self, decision: Decision, address: Address) -> bool:
+        """A decision a `because` cites is evidence only when it is answered or one of its options sets the entry
+        (product/inspection/decision/because-as-evidence, answered answered-or-sets)."""
+        force = decision.in_force
+        return (force is not None and force.by_answer) or str(address) in settles(decision)[0]
+
+
+def _cited(snapshot: Snapshot, address: Address) -> list[Address]:
+    """The entries the entry's `because` names, in order."""
+    because = snapshot.ontology.roles.because
+    items = [item for item in link_items(snapshot.ontology, snapshot.entries[address]) if item.field == because]
+    targets = (resolve(snapshot.ontology, snapshot.entries, address, item).target for item in items)
+    return [target for target in targets if target is not None]
+
+
+def _grounded(snapshot: Snapshot, settled: _Settled, address: Address, seen: set[Address]) -> bool:
+    """E1/E4: the entry has `src`, is settled by a decision, a person agreed to it, or a `because` of it is grounded; a
+    decision it cites grounds it only when answered or when one of its options sets the entry."""
     if address in seen:
         return False
     seen.add(address)
@@ -55,30 +85,43 @@ def _grounded(snapshot: Snapshot, settled: set[str], address: Address, seen: set
         parent = address.parent()
         return parent is None or parent not in snapshot.entries or _grounded(snapshot, settled, parent, seen)
     roles = snapshot.ontology.roles
-    if link_values(entry.fields.get(roles.src)) or str(address) in settled or isinstance(entry.fields.get(roles.agreed), dict):
+    if link_values(entry.fields.get(roles.src)) or str(address) in settled.sets or isinstance(entry.fields.get(roles.agreed), dict):
         return True
-    for item in link_items(snapshot.ontology, entry):
-        found = resolve(snapshot.ontology, snapshot.entries, address, item).target if item.field == roles.because else None
-        if found is not None and _grounded(snapshot, settled, found, seen):
+    for found in _cited(snapshot, address):
+        decision = settled.by.get(found)
+        if settled.counts(decision, address) if decision is not None else _grounded(snapshot, settled, found, seen):
             return True
     return False
 
 
+def _remedy(snapshot: Snapshot, settled: _Settled, address: Address) -> str:
+    """The state of an entry with no evidence and the one remedy for it."""
+    roles, schemes, names = snapshot.ontology.roles, snapshot.ontology.declared.evidence, settling_of(snapshot)
+    sets = f"`{names.sets}`" if names else "`sets`"
+    cited = _cited(snapshot, address)
+    for found in cited:
+        if (decision := settled.by.get(found)) is not None and not settled.counts(decision, address):
+            return f"{found} is unanswered and does not set this entry: put this entry as an option's {sets} of the decision that heard it"
+    state = (
+        f"its {roles.because} reaches no {roles.src}, no answered decision and no person's yes"
+        if cited
+        else f"no {roles.src}, no {roles.because}, no decision settling it and no person's yes"
+    )
+    if schemes:
+        return f"{state}: give it a {roles.src} ({' or '.join(f'{name}:...' for name in schemes)})"
+    return f"{state}: put it as an option's {sets} of a decision for the owner"
+
+
 def _no_evidence(snapshot: Snapshot) -> list[Finding]:
     found = decisions(snapshot)
-    settled = {text for decision in found for text in settles(decision)[0]}
+    settled = _Settled({decision.address: decision for decision in found}, {text for decision in found for text in settles(decision)[0]})
     out: list[Finding] = []
     for address, entry in snapshot.entries.items():
         kind = snapshot.kind_of(address)
         if kind.evidence_mode is not Evidence.OWN or _grounded(snapshot, settled, address, set()):
             continue
-        roles = snapshot.ontology.roles
-        why = (
-            f"a {roles.because} chain that reaches no {roles.src}, no decision and no agreement"
-            if link_values(entry.fields.get(roles.because))
-            else f"no {roles.src}, no {roles.because}, no decision settling it and no person's yes"
-        )
-        out.append(Finding(Problem.NO_EVIDENCE, entry.path, f"{kind.kind} needs evidence of its own: {why}", address))
+        detail = f"{kind.kind} needs evidence of its own: {_remedy(snapshot, settled, address)}"
+        out.append(Finding(Problem.NO_EVIDENCE, entry.path, detail, address))
     return out
 
 

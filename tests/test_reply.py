@@ -45,8 +45,12 @@ def asked(repo: Path) -> Path:
         proposal={"chose": "two", "why": "a guess"},
     )
     assert code == cli.OK, lines
+    lend = "product/app/decision/lend"  # answered, it sets nothing: a reason an agent may cite (because-as-evidence)
+    assert put(repo, lend, question="Lend tools?", options={"yes": {"label": "Yes"}}, proposal={"chose": "yes", "why": "w"})[0] == cli.OK
+    said = ("--said", "Yes", "--where", "ai:claude/1", "--at", "2026-11-12T09:00:00+01:00", "--decided", "Members borrow tools.")
+    assert w(repo, "answer", lend, "yes", *said)[0] == cli.OK
     for ident, says in (("a-cap", "A member can borrow."), ("b-cap", "A member can return.")):
-        assert put(repo, f"product/app/capability/{ident}", says=says, because=["product/app/decision/fee-amount"])[0] == cli.OK
+        assert put(repo, f"product/app/capability/{ident}", says=says, because=[lend])[0] == cli.OK
     code, lines = w(repo, "review")
     assert code == cli.OK, lines
     return repo

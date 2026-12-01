@@ -373,3 +373,27 @@ def test_a_put_that_drops_parts_needs_a_why_and_records_each(repo: Path) -> None
     assert code == cli.OK, lines
     removed_yml = (repo / "docs/kb/product/app/removed.yml").read_text()
     assert f"{step}/choice/skip" in removed_yml and "Nobody skips" in removed_yml
+
+
+def test_because_to_a_decision_is_evidence_only_when_answered_or_it_sets_the_entry(decided: Path) -> None:
+    """product/inspection/decision/because-as-evidence, answered answered-or-sets (ogy-t1jb): an unanswered decision that sets
+    nothing of the entry grounds nothing, and the refusal names one remedy."""
+    late = {"says": "A late fee is charged.", "because": ["product/app/decision/fee-amount"]}
+    before = tree(decided)
+    code, lines = put(decided, "product/app/capability/late-fee", **late)
+    assert code == cli.REFUSED and tree(decided) == before
+    remedy = (
+        "refused: no-evidence: product/app/capabilities.yml product/app/capability/late-fee: capability needs evidence of its own: "
+        "product/app/decision/fee-amount is unanswered and does not set this entry: "
+        "put this entry as an option's `sets` of the decision that heard it"
+    )
+    assert [line for line in lines if "no-evidence" in line] == [remedy], lines
+    sets = {"keep": {"label": "Keep", "sets": {"product/app/capability/late-fee": {"says": late["says"]}}}}
+    proposal: dict[str, object] = {"chose": "keep", "why": "heard"}
+    proposed = {"address": "product/app/decision/late-fee-q", "question": "Keep the late fee?", "options": sets, "proposal": proposal}
+    record = {"address": "product/app/capability/late-fee", **late, "because": ["product/app/decision/late-fee-q"]}
+    assert wrote(w(decided, "put", json.dumps([proposed, record])))[0] == cli.OK  # an unanswered decision that sets it
+    assert w(decided, "answer", "product/app/decision/fee-amount", "one", "--said", "One euro", *SAID)[0] == cli.OK
+    shown = {"says": "The fee is shown.", "because": late["because"]}
+    assert wrote(put(decided, "product/app/capability/fee-shown", **shown))[0] == cli.OK  # an answered decision
+    assert w(decided, "check") == (cli.OK, ["ok"])
