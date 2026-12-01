@@ -41,6 +41,10 @@ class Source(Protocol):
         """`{repository path: text}` of every tracked file of this snapshot that is one of `paths` or under one (`dir/`)."""
         ...
 
+    def repo_paths(self) -> list[str]:
+        """Every tracked repository path of this snapshot, none of them read."""
+        ...
+
 
 def listed(path: str, paths: tuple[str, ...]) -> bool:
     """Whether a repository path is one of `paths` or lies under one that names a folder (`dir/`)."""
@@ -123,6 +127,11 @@ class GitSource(_TreeSource):
         self.reads += len(paths)
         return {path: data.decode(errors="replace") for path, data in self._commit.read_many(paths).items() if data is not None}
 
+    def repo_paths(self) -> list[str]:
+        if self._commit is None:
+            self._commit = self._git.tree(self.rev)
+        return [] if self._commit is None else sorted(self._commit.files)
+
 
 class WorktreeSource(_TreeSource):
     """The files on disk, including uncommitted edits."""
@@ -159,6 +168,12 @@ class WorktreeSource(_TreeSource):
         found = {path: self.root / path for path in tracked if (self.root / path).is_file()}
         self.reads += len(found)
         return {path: target.read_text(errors="replace") for path, target in found.items()}
+
+    def repo_paths(self) -> list[str]:
+        try:
+            return sorted(path for path in ls_files(self.root, ambient=os.environ) if (self.root / path).is_file())
+        except GitError:
+            return []
 
 
 def open_source(repo: Path, rev: str, kb: str, *, required: bool = True) -> Source:

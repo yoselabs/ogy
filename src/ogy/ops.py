@@ -15,6 +15,7 @@ from ogy import affected, config, hooks, near, put, removal, removed, reply, rou
 from ogy.base import read_ledgers
 from ogy.brief import Row, brief, rows
 from ogy.built import Line, read_source
+from ogy.capture import code_files, uncaptured
 from ogy.check import check
 from ogy.citations import cited_in
 from ogy.constitution import printed_lines
@@ -191,11 +192,11 @@ def _code(source: Source, _snapshot: Snapshot) -> set[str]:
 
 def run_work(target: Target, scope: str | None = None, loaded: Loaded | None = None) -> Run[list[Work]]:
     """What the built record says is still to do; given a scope, only in one layer (`product`: what the business still
-    has to say, without the build behind it), one `<layer>/<area>`, or one area in every layer."""
+    has to say, without the build behind it), one `<layer>/<area>`, or one area in every layer. Uncaptured areas come first."""
     source, snapshot = loaded or target.read()
     _scope(snapshot, scope)
     left = work_left(snapshot, _record(source), source.repo_file, _ledger(source), _code(source, snapshot))
-    work = [item for item in left if owes(item, scope, snapshot.ontology)]
+    work = [*uncaptured(snapshot, code_files(source, snapshot.ontology), scope), *(i for i in left if owes(i, scope, snapshot.ontology))]
     return Run(work, source.reads, Verdict.FINDINGS if work else Verdict.OK)
 
 

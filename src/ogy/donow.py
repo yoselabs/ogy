@@ -16,7 +16,7 @@ Built here: decision product/inspection/decision/relayed-reason-wait.
 """
 
 from dataclasses import dataclass
-lazy from collections.abc import Iterable
+lazy from collections.abc import Iterable, Sequence
 
 from ogy.model import Address, Finding, home_of, in_scope, parse_address
 from ogy.settle import Decision, decisions, settles
@@ -113,10 +113,14 @@ def relayed(_snapshot: Snapshot) -> int:
     return 0
 
 
-def uncaptured(_snapshot: Snapshot, _here: _Scope) -> DoNow | None:
-    """Code exists and the touched area has no `src`: capture it before the why wait (decision
-    product/inspection/decision/capture-before-why). Nothing computes it yet; bead ogy-m96n fills this."""
-    return None
+def _uncaptured(snapshot: Snapshot, captures: Sequence[Work]) -> DoNow | None:
+    """Code exists and the touched area cites none: capture it before the why wait (decision
+    product/inspection/decision/capture-before-why); `ogy.capture` computes the areas."""
+    if not captures:
+        return None
+    first = captures[0]
+    home = home_of(first.address, snapshot.ontology)
+    return DoNow("agent", f"capture from code what {home} holds ({len(captures)} area(s)): {first.note}")
 
 
 def _heard(snapshot: Snapshot) -> bool:
@@ -175,14 +179,21 @@ def _line(item: Work, text: str) -> str:
 
 
 def _classes(
-    snapshot: Snapshot, work: list[Work], scoped: list[Work], findings: list[Finding], *, here: _Scope, waits: _Waits
+    snapshot: Snapshot,
+    work: list[Work],
+    scoped: list[Work],
+    findings: list[Finding],
+    *,
+    here: _Scope,
+    waits: _Waits,
+    captures: Sequence[Work],
 ) -> Iterable[DoNow | None]:
     """Each class in the order, computed only when the one before it is empty."""
     if findings:
         first = findings[0]
         yield DoNow("agent", f"fix {first.problem} on {first.address or first.path}: {first.detail}")
     yield None if _heard(snapshot) else DoNow("agent", STARTER)
-    yield uncaptured(snapshot, here)
+    yield _uncaptured(snapshot, captures)
     yield waits.why
     mine = [item for item in scoped if here.layer is None or _owing(snapshot, item) == here.layer]
     knowledge = [item for item in mine if work_class(snapshot, item) == KB]
@@ -194,11 +205,15 @@ def _classes(
     yield DoNow("agent", "nothing owed; a plain task is done outside ogy")
 
 
-def do_now(snapshot: Snapshot, work: list[Work], scoped: list[Work], findings: list[Finding], here: _Scope) -> DoNow:
-    """The first non-empty class in the order; `work` is the whole work left, `scoped` the part in the command's scope. The
-    side count (owner waits that do not stop the agent) rides on every line."""
+def do_now(
+    snapshot: Snapshot, work: list[Work], scoped: list[Work], findings: list[Finding], here: _Scope, *, captures: Sequence[Work] = ()
+) -> DoNow:
+    """The first non-empty class in the order; `work` is the whole work left, `scoped` the part in the command's scope,
+    `captures` the touched areas whose code no entry cites (`ogy.capture`). The side count (owner waits that do not stop the
+    agent) rides on every line."""
     waits = _waits(snapshot, here)
-    found = next(item for item in _classes(snapshot, work, scoped, findings, here=here, waits=waits) if item is not None)
+    classes = _classes(snapshot, work, scoped, findings, here=here, waits=waits, captures=captures)
+    found = next(item for item in classes if item is not None)
     return DoNow(found.who, found.text, waits.side)
 
 

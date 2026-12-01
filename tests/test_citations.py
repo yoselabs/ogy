@@ -3,15 +3,18 @@ software/cli/decision/answered-uncited-is-work, answered computed): a kind file,
 "decision <address>" in a file `ogy.yml` lists in `cites`, read as plain text (decision
 software/cli/decision/citations-outside-python, answered entry-or-declared-file)."""
 
+import json
 from collections.abc import Callable, Mapping
+lazy from pathlib import Path
 
 import pytest
-from tests.conftest import Kb
+from tests.conftest import Kb, ogy
 
+from ogy import cli
 from ogy.citations import cited_in, uncited
 from ogy.config import ConfigError, parse
 from ogy.ontology import OntologyError, fitted, packaged
-from ogy.receipts import _uncited
+from ogy.receipts import CHANGE, _uncited
 from ogy.source import listed
 
 type Make = Callable[[Mapping[str, str | None] | None], Kb]
@@ -50,6 +53,75 @@ def test_a_no_that_sets_the_declined_entry_to_null_is_a_boundary_and_no_work(kb:
     assert uncited(made.snapshot, set()) == []
     note = _uncited(kb({"product/app/decision/how.yml": DECISION}).snapshot, set())[0].note
     assert "null" in note and "a rule its proof holds" in note and "judgement" in note
+
+
+RUST = "software/app/decision/rust"
+TOOLCHAIN = "software/app/dependency/rust-toolchain"
+BUILT_WITH_RUST = "software/app/rule/built-with-rust"
+ANSWER = "answers: [{chose: rust, said: Rust, at: '2026-11-12T10:05:00+01:00', where: 'ai:x'}]\n"
+BARE = f"""\
+question: Rewrite it in Rust?
+options:
+  rust: {{label: Rust}}
+  python: {{label: Keep Python}}
+proposal: {{chose: rust, why: Speed.}}
+{ANSWER}"""
+SETS = f"""\
+question: Rewrite it in Rust?
+options:
+  rust:
+    label: Rust
+    sets:
+      {TOOLCHAIN}: {{says: Builds the service., pin: rustc 1.90, satisfies: [{BUILT_WITH_RUST}]}}
+      {BUILT_WITH_RUST}: {{says: The service is built from Rust.}}
+  python: {{label: Keep Python, sets: {{{TOOLCHAIN}: null, {BUILT_WITH_RUST}: null}}}}
+proposal: {{chose: rust, why: Speed.}}
+{ANSWER}"""
+
+
+def test_a_technology_change_sets_a_toolchain_dependency_and_a_rule_its_proof_holds(kb: Make) -> None:
+    """Decision product/inspection/decision/tech-change-sets: answered as a bare software decision it is work whose note leads
+    with what it must set; once its option sets the dependency and the rule (the docs/guidance.md example), it is no citation
+    work and the rule waits on its proof."""
+    bare = _uncited(kb({f"{RUST}.yml": BARE}).snapshot, set())
+    assert [item.address for item in bare] == [RUST] and bare[0].note.startswith(CHANGE)
+    product = _uncited(kb({"product/app/decision/how.yml": DECISION}).snapshot, set())[0].note
+    assert not product.startswith(CHANGE)  # the first layer's answers keep the plain note
+    sets = {
+        f"{RUST}.yml": SETS,
+        f"{TOOLCHAIN}.yml": f"says: Builds the service.\npin: rustc 1.90\nsatisfies: [{BUILT_WITH_RUST}]\n",
+        f"{BUILT_WITH_RUST}.yml": "says: The service is built from Rust.\n",
+    }
+    made = kb(sets)
+    assert RUST not in {str(address) for address in uncited(made.snapshot, set())}  # the fixture keeps how.yml from above
+    rule = made.snapshot.resolve(BUILT_WITH_RUST)
+    assert rule is not None and made.snapshot.needs_proof(rule)
+    assert made.findings() == set()  # the guidance example is a valid knowledge base
+
+
+def test_an_agent_follows_the_note_on_an_answered_technology_change(repo: Path) -> None:
+    """Through the command line: the bare decision answered is work naming what it sets; putting the sets on its options
+    afterwards clears it, and the rule waits on its proof."""
+    options = {"rust": {"label": "Rust"}, "python": {"label": "Keep Python"}}
+    bare = {"address": RUST, "question": "Rewrite it in Rust?", "options": options, "proposal": {"chose": "rust", "why": "Speed."}}
+    assert ogy(repo, "--rev", ".", "put", json.dumps([bare]))[0] == cli.OK
+    said = ("--said", "Rust", "--where", "ai:test/1", "--decided", "The service is rewritten in Rust.")
+    assert ogy(repo, "--rev", ".", "answer", RUST, "rust", *said)[0] == cli.OK
+    lines = ogy(repo, "--rev", ".", "work")[1]
+    assert any(line.startswith(f"uncited: {RUST} ") and CHANGE in line for line in lines), lines
+    rule = {"says": "The service is built from Rust."}
+    toolchain = {"says": "Builds the service.", "pin": "rustc 1.90", "satisfies": [BUILT_WITH_RUST]}
+    sets = {
+        "rust": {"label": "Rust", "sets": {TOOLCHAIN: toolchain, BUILT_WITH_RUST: rule}},
+        "python": {"label": "Keep Python", "sets": {TOOLCHAIN: None, BUILT_WITH_RUST: None}},
+    }
+    records = [{"address": RUST, "options": sets}, {"address": TOOLCHAIN, **toolchain}, {"address": BUILT_WITH_RUST, **rule}]
+    code, lines = ogy(repo, "--rev", ".", "put", json.dumps(records))
+    assert code == cli.OK, lines
+    assert ogy(repo, "--rev", ".", "check")[0] == cli.OK
+    lines = ogy(repo, "--rev", ".", "work")[1]
+    assert not any(line.startswith(f"uncited: {RUST}") for line in lines), lines
+    assert any(line.startswith(f"unbuilt: {BUILT_WITH_RUST} ") for line in lines), lines
 
 
 def test_an_unanswered_decision_is_no_citation_work(kb: Make) -> None:

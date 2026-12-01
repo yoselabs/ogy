@@ -92,6 +92,53 @@ index, a DynamoDB GSI or LSI) is text on that decision, or code, unless a check 
 the requirement: a latency quantity plus a rule with a timing proof. Moving to DynamoDB then changes the decision and the
 dependency; the requirement and its proof stay, and the work is what the proof finds no longer true.
 
+## Capture what exists before a change
+
+Built here: decision product/inspection/decision/baseline-first.
+
+A change is a difference, and a difference needs a baseline. When the repository holds code (files with the suffixes
+`ogy.yml` declares under `evidence`) and no entry of the area a change touches cites any (a `src: [code:<path>#<symbol>]`
+or a `proof`), `ogy work` lists the area as `uncaptured` and the do-now line says to capture it. Capture comes before
+waiting on the owner's why: reading code costs the owner nothing (decision
+product/inspection/decision/capture-before-why). With no scope, `ogy work` lists every area while no entry anywhere cites
+code; `ogy work <area>` and a write check the areas they touch.
+
+## A technology change
+
+Built here: decision product/inspection/decision/tech-change-sets.
+
+A decision to change technology is never a bare decision: no entry would change, so no work would follow. Its option
+sets a toolchain `dependency` and a `rule` that the dependency `satisfies`, with a proof that checks the rewrite. The rule
+is work until its proof passes; the rewrite is done when it does. `ogy work` lists an answered software decision that
+sets nothing as `uncited`, and its note names this remedy first.
+
+Example, moving a service from Python to Rust. First capture what the Python code does (the section above), so the
+requirements the rewrite must keep are entries. Then one decision:
+
+```yaml
+# software/lending/decision/rust.yml
+question: Do we rewrite the lending service in Rust?
+options:
+  rust:
+    label: Rewrite it in Rust
+    sets:
+      software/lending/dependency/rust-toolchain:
+        says: Builds the lending service.
+        pin: rustc 1.90
+        satisfies: [software/lending/rule/built-with-rust]
+      software/lending/rule/built-with-rust:
+        says: The lending service is built from Rust; no Python module serves it.
+  python:
+    label: Keep Python
+    sets: {software/lending/dependency/rust-toolchain: null, software/lending/rule/built-with-rust: null}
+```
+
+Once answered `rust`, the rule carries its proof, a test that checks the rewrite from outside it (for instance
+`proof: [tests/test_lending.py::test_served_by_the_rust_build]`), and the work is what that proof and the captured rules'
+proofs find not yet true. The requirements the service already had (a latency quantity, a rule with a timing proof) stay as
+they are: the rewrite keeps them true. Today ogy reads code symbols and proof functions in Python files only, so a
+`code:` item or a proof naming a `.rs` file cannot be checked yet: keep the proofs in Python until it can.
+
 ## What the ontology declines
 
 A no is a boundary (decision `software/cli/decision/answer-that-builds-nothing`, answered boundary). These answers add

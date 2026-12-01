@@ -8,6 +8,7 @@ Built here: decision product/inspection/decision/do-now.
 lazy from collections.abc import Iterable
 
 from ogy import ops
+from ogy.capture import code_files, uncaptured
 from ogy.check import check
 from ogy.config import NoLandError
 from ogy.donow import DoNow, do_now, scope_of
@@ -31,9 +32,10 @@ def _findings(target: Target, scope: str | None, loaded: ops.Loaded) -> list[Fin
 
 def now(target: Target, scope: str | None, loaded: ops.Loaded, work: list[Work], written: Iterable[str] = ()) -> DoNow:
     """The do-now of `ogy work [scope]` (`work`: the whole work left) or of a write (`written`: the addresses it wrote)."""
-    snapshot = loaded[1]
+    source, snapshot = loaded
     scoped = work if scope is None else [item for item in work if ops.owes(item, scope, snapshot.ontology)]
-    return do_now(snapshot, work, scoped, _findings(target, scope, loaded), scope_of(snapshot, scope, written))
+    captures = uncaptured(snapshot, code_files(source, snapshot.ontology), scope, written)
+    return do_now(snapshot, work, scoped, _findings(target, scope, loaded), scope_of(snapshot, scope, written), captures=captures)
 
 
 def owed(target: Target, written: Iterable[str]) -> list[str]:

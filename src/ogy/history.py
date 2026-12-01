@@ -62,6 +62,9 @@ class Nothing:
         del paths
         return {}
 
+    def repo_paths(self) -> list[str]:
+        return []
+
 
 def covers(subject: str, text: str) -> bool:
     """The address or area `subject` is `text` or holds it."""

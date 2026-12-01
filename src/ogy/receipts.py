@@ -34,6 +34,14 @@ class Status(StrEnum):
     SAID_NO = "links to an entry said no to"  # an answer took the target away: re-point the link or remove the entry
     UNCITED = "uncited"  # an answered decision that sets no entry and that no kind file, entry or code cites
     UNSTATED = "unstated"  # an answered decision whose chosen option has no `decided` line
+    UNCAPTURED = "uncaptured"  # the repository has code and no entry of the touched area cites any (`ogy.capture`)
+
+
+# What an answer that changes what should be true sets, in a later layer (decision tech-change-sets): never a bare decision.
+CHANGE = (
+    "a change of what should be true sets its entries: a technology change sets the toolchain `dependency` and a `rule` "
+    "the dependency `satisfies`, whose proof checks the rewrite"
+)
 
 
 @dataclass(frozen=True)
@@ -121,13 +129,22 @@ def _said_no(snapshot: Snapshot) -> list[Work]:
 
 def _uncited(snapshot: Snapshot, code: Collection[str]) -> list[Work]:
     """An answer built where nothing names it: cite the decision from the kind file, entry or code that carries it. A no is a
-    boundary of one of three classes (decision software/cli/decision/answer-that-builds-nothing, answered boundary)."""
+    boundary of one of three classes (decision software/cli/decision/answer-that-builds-nothing, answered boundary). In a later
+    layer the note leads with what a change of what should be true sets, so a technology change (Python to Rust) never stays a
+    bare decision (decision product/inspection/decision/tech-change-sets, answered dependency-rule).
+
+    Built here: decision product/inspection/decision/tech-change-sets.
+    """
     note = (
         'built: cite it (`because` in a kind file or an entry, or "decision <address>" in a file ogy.yml lists in `cites`); '
         "a no is a boundary: its option sets the declined entry to null, or sets a rule its proof holds, "
         "or a judgement is cited with `because` from the kind file or principle it leaves as is"
     )
-    return [Work(str(address), Status.UNCITED, "", None, note) for address in uncited(snapshot, code)]
+    first = snapshot.ontology.layers[0] if snapshot.ontology.layers else ""
+    return [
+        Work(str(address), Status.UNCITED, "", None, note if address.layer in ("", first) else f"{CHANGE}; else {note}")
+        for address in uncited(snapshot, code)
+    ]
 
 
 def _unstated(snapshot: Snapshot) -> list[Work]:
