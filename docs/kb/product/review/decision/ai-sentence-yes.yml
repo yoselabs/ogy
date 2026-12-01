@@ -1,13 +1,21 @@
 title: What a bare yes agrees to
 because:
+- product/review/pain/guesses-look-decided
 - product/inspection/pain/agent-guesses-next-step
 question: Does a bare yes in a review round agree to sentences the AI decided with nothing the owner said behind them?
-context: 'Simulation 2026-11-30: a bare yes agreed to 9 sentences, among them an invented goal shown as "Decided by AI: nothing you said supports it".'
+context: "Simulation 2026-11-30: a bare yes agreed to 9 sentences, among them an invented goal shown as \"Decided by AI: nothing you said supports it\". A reading of the owner's words already needs its own letter (a-reading-needs-its-own-yes, answered own-letter)."
 options:
   said-only:
-    label: A bare yes agrees to the readings of what the owner said and to src sentences; AI-decided sentences need yes all or their numbers
+    label: A bare yes agrees only to src sentences; AI-decided sentences, like readings already, need yes all or their numbers
+    decided: A bare yes agrees only to sentences from code; AI-decided sentences need yes all or their numbers.
+    decided_of: c933b6c955b3
   everything:
     label: 'As today: a bare yes agrees to every sentence of the round'
 proposal:
   chose: said-only
   why: An invented sentence gets the owner's eye before it becomes agreed.
+answers:
+- chose: said-only
+  said: 'Yes: a bare yes covers only code sentences'
+  at: '2026-12-01T06:23:30+01:00'
+  where: ai:claude/ontology-review-session-749f16

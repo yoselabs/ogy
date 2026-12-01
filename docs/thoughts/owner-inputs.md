@@ -364,3 +364,4 @@ Yes, Fable's picks
 "Yes, A" (relayed-why)
 "Yes, A" (board-at-zero)
 "Yes, A" (later-sentence)
+"Yes, A" (ai-sentence-yes)
