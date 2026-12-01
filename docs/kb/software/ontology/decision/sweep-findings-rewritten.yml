@@ -1,0 +1,15 @@
+title: The sweep's findings are rewritten
+because:
+- software/ontology/decision/later-answer-changes-an-earlier-set
+question: The sweep found about 30 earlier rules, decided lines and instruction lines that a later answer already changed, and about 20 merge candidates. How are they fixed?
+context: 'Rewrites, all where the later answer wins: rules area-entry, rigid-where-checked, constitution-is-one-folder, guide-is-rendered, write-is-put-back-on-a-new-error; eight decisions that still name `ogy view`; the view-contract, style-book-home and view-hint-fields trio; AGENTS.md against proposal-is-written. Merges: dependency-realizes-actor with dependency-actor-word, four re-ask mechanisms, three delegation restatements.'
+options:
+  rewrite-then-review:
+    label: An agent checks each finding, rewrites the earlier entry to match the later answer with it in `because`, and removes a merged one with --why; each comes back to you as changed
+  card-each:
+    label: Each pair comes to you as one re-asked card before anything changes
+  not-now:
+    label: 'Not now: they wait until neighbours-at-put is built'
+proposal:
+  chose: rewrite-then-review
+  why: Each later answer is already yours; the rewrite builds it, and the changed-since-agreed list shows you every one.

@@ -1,0 +1,17 @@
+title: A new decision meets its answered neighbours
+because:
+- constitution/principle/fix-the-class
+- software/ontology/decision/later-answer-changes-an-earlier-set
+question: A new decision often decides again what an answered one decided, and the earlier decision and its rule keep the old sentence. How is that caught at the write?
+context: 'Haiku sweep of 2026-12-01, 394 entries, not cross-checked in full: about 30 chains where an earlier answer still reads as current. Five rules checked by hand still say what a later answer changed (area-entry says `distinct`, constitution-is-one-folder says printed whole). later-answer-changes-an-earlier-set already says re-ask the earlier decision; nothing checks it, and reason-changed-is-work follows only `because` links these pairs lack.'
+options:
+  neighbours-at-put:
+    label: A put adding a decision prints the three nearest answered ones; the agent cites each it changes in `because`, and their rules and decided lines are rewritten in that put
+  link-only:
+    label: 'Nothing printed: a decision that changes an earlier answer names it in `because`, and reason-changed-is-work asks the rest'
+  monthly-sweep:
+    label: 'Nothing at the write: a near-duplicate sweep runs as an eval each month and its findings become decisions'
+proposal:
+  chose: neighbours-at-put
+  why: Words alone cannot refuse a write, a link can; printing the neighbours at the write is the earliest point the agent sees them.
+  heard: Many decisions and rules are near the same; the system, its instructions or the way AI works may be at fault

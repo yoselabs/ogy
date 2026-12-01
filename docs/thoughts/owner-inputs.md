@@ -454,3 +454,7 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 > yes to the constitution
 
 > Yes, all 18
+
+## 2026-12-01: near-duplicate decisions and rules
+
+> I also think that there are plenty of decisions and rules which are kinda the same or too close to each other, which might lead to a hypothesis that our system is not perfect, either ontology or instructions, or the way AI works with that. But that could lead to potential hypothesis that we might need to do much less work. So we need to research it with Haiku.
