@@ -7,6 +7,8 @@ options:
     sets:
       constitution/principle/fix-the-class:
         says: A gap found is fixed for its whole class, by a check that fires at the earliest write where the gap is visible.
+    decided: fix-the-class now says a found gap is fixed for its class by a check at the earliest write that sees it.
+    decided_of: cd708796f083
   keep:
     label: Keep fix-the-class as it is; timing is decided per check
     sets:
@@ -16,3 +18,8 @@ proposal:
   chose: sharpen-fix-the-class
   why: One principle already owns the whole-class fix; adding when it fires keeps one owner instead of a second principle.
   heard: 'Preventive detection is our constitution: find every similar case and fix it all.'
+answers:
+- chose: sharpen-fix-the-class
+  said: 'Yes to sharpening fix-the-class: catch a gap at the earliest write'
+  at: '2026-12-01T22:29:01+01:00'
+  where: ai:claude/ontology-review-session-749f16

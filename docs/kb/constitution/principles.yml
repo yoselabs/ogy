@@ -39,10 +39,10 @@
   says: A gap found is fixed for its whole class, by a check that fires at the earliest write where the gap is visible.
   why: A fix that closes one case leaves its siblings hidden.
   agreed:
-    at: '2026-11-20T20:53:04+01:00'
-    where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
-    said: 'Owner: I agree those (the two new principles)'
-    hash: a101fa87c7fd
+    at: '2026-12-01T22:29:01+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: 'Yes to sharpening fix-the-class: catch a gap at the earliest write'
+    hash: 6c622171d523
 - id: words-from-known-tools
   says: ogy takes its words from vocabularies people already know from popular tools and methods, such as GitHub, Figma and Domain-Driven Design, each for its own domain; a word none of them uses needs a decision.
   why: Most readers know technical or business English, not native English.

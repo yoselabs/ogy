@@ -450,3 +450,5 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 ## 2026-12-01: take all three, fix the whole class
 
 > yeah. and find and research all possible other cases of similar problem with other processes and entities. we need to fix it all. preventive detection is our constitution
+
+> yes to the constitution
