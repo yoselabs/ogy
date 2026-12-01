@@ -28,7 +28,7 @@ from content_digest import digest
 from ogy.inspection_values import plain as _plain
 from ogy.inspection_values import tagged
 from ogy.kinds import Holds
-from ogy.links import LinkItem, link_items, resolve
+from ogy.links import LinkItem, link_items, owed_reason, resolve
 from ogy.settle import decisions
 from ogy.settle import resolve as resolve_set
 
@@ -147,7 +147,9 @@ def _relations(snapshot: Snapshot, entry: Entry) -> list[Document]:
             key = tuple(path)
             occurrence = occurrences.get(key, 0)
             # link_items ignores non-text list members; the witness still names the authored slot.
-            indices = [index for index, found in enumerate(value) if isinstance(found, str)]
+            # ... and the `because: [unknown]` marker, which is no link.
+            kinds = snapshot.ontology
+            indices = [i for i, found in enumerate(value) if isinstance(found, str) and not owed_reason(kinds, item.field, found)]
             path.append(indices[occurrence])
             occurrences[key] = occurrence + 1
         resolution = resolve(snapshot.ontology, snapshot.entries, entry.address, item)

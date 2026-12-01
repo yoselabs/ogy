@@ -40,6 +40,29 @@ there; everything else lives in the area that owns it. Change it only through og
   `{ogy} put '[{{"address": "product/<area>/area/<area>", "says": "..."}}]'`. The person who decides is
   `product/shared/actor/owner` and the agent is `product/shared/actor/agent`, which `{ogy} init` starts with; link to them, never
   make a second actor for the same person.
+- Every sentence the person says (an idea, a pain, a task, a complaint, a technology change) starts as a starter card: one
+  decision that heard it, whose options are its readings, written into the inbox area of its layer (`product/inbox`;
+  `software/inbox` for a sentence about the software alone). Never guess the area, the reason or the kind first. Search first
+  (`{ogy} find <words>`): a decision that already asks the same question gets a new option instead. The readings are only those
+  the person's words support, plus `relayed` and `task`: `pain` (what goes wrong, with the one goal that answers it), `wanted` (a
+  result wanted, no pain named), `relayed` (given to me, the reason not known), `task` (a plain task: every address `null`).
+  A change to code that exists is no reading: ogy finds the code. Every option names the same addresses and gives each the
+  same fields; the proposal picks one and `heard` paraphrases the sentence; what it sets is written in the same call. For
+  "checkout is broken":
+  `{ogy} put '[{{"address": "product/inbox/area/inbox", "says": "Starter cards: sentences the person said, before the owner says what each one is."}},
+  {{"address": "product/inbox/decision/checkout-broken", "question": "What does the sentence checkout is broken ask for?", "options": {{
+  "pain": {{"label": "A pain to relieve, with the goal that answers it", "sets": {{"product/inbox/pain/checkout-fails": {{"says": "Buyers cannot finish checkout."}}, "product/inbox/goal/checkout-works": {{"says": "Buyers finish checkout."}}}}}},
+  "relayed": {{"label": "Given to me; the reason is not known", "sets": {{"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": {{"says": "Buyers finish checkout."}}}}}},
+  "task": {{"label": "A plain task: nothing to keep", "sets": {{"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": null}}}}}},
+  "proposal": {{"chose": "pain", "why": "The words name what goes wrong.", "heard": "Checkout is broken"}}}},
+  {{"address": "product/inbox/pain/checkout-fails", "says": "Buyers cannot finish checkout."}},
+  {{"address": "product/inbox/goal/checkout-works", "says": "Buyers finish checkout."}}]'`
+  The owner answers it in `{ogy} review`; the answer writes or removes what the chosen option sets. Then give the goal its
+  `because`: the pain for `pain`; `["unknown"]` for `relayed` (the reason is owed: it waits on the side line and stops nothing;
+  replace it when the reason comes, never guess it); none for `wanted`. Last, `{ogy} move` the card and each entry it set to
+  their area (a new area brings its `area.yml` first); the inbox keeps only its `area.yml`. A detail said in passing inside an
+  agreed goal (the dog is called Kolbaska) is no card: write the entry it belongs to with a decision whose proposal sets it and
+  carries `heard`; it stops nothing.
 - ogy stores no messages and no quotes. When the owner speaks, record the answer at once with a short paraphrase:
   `{ogy} answer <decision> <option> --said "<one plain line>" --where ai:<agent>/<session-id>` (`--note` for a hedge or condition), or
   `{ogy} reply "<grammar line>" --said "..." --where ...` for a review round (only a person agrees; an agent's answer carries `--delegated`). Show each

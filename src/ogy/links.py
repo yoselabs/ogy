@@ -1,4 +1,9 @@
-"""Links: which values of an entry are links, and what a link names (a full address, or a local key of a nearby part)."""
+"""Links: which values of an entry are links, and what a link names (a full address, or a local key of a nearby part).
+
+`because: [unknown]` is no link: it marks a reason the person relayed without knowing, owed by whoever gave the assignment.
+
+Built here: decision product/inspection/decision/relayed-why.
+"""
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -9,6 +14,14 @@ lazy from ogy.ontology import Ontology
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping
+
+
+UNKNOWN = "unknown"  # the one value of the `because` role that names nothing: the reason is owed (decision relayed-why)
+
+
+def owed_reason(ontology: Ontology, field: str, text: object) -> bool:
+    """The value is the marker of a relayed reason not known yet, not a link."""
+    return field == ontology.roles.because and text == UNKNOWN
 
 
 @dataclass(frozen=True)
@@ -46,7 +59,8 @@ def link_items(ontology: Ontology, entry: Entry) -> Iterator[LinkItem]:
         return
     for name, spec in ontology.specs(kind).items():
         for text in _values(spec.type, entry.fields.get(name)) if spec.to else ():
-            yield LinkItem(name, text, spec.to)
+            if not owed_reason(ontology, name, text):
+                yield LinkItem(name, text, spec.to)
     for part in ontology.parts_of(kind.kind):
         items = entry.fields.get(part.key or "")
         if part.holding is not Holds.LIST or not isinstance(items, list):

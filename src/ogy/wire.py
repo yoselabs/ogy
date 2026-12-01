@@ -46,7 +46,8 @@ def work(found: list[Work], classes: list[str]) -> list[str]:
 
 def do_now(found: DoNow) -> list[str]:
     """The one thing to do now, as a record after the table (decision product/inspection/decision/do-now)."""
-    return _record({"do_now": {"who": found.who, "what": found.text, "waiting_not_stopping": found.side}})
+    record = {"who": found.who, "what": found.text, "waiting_not_stopping": found.side, "relayed_reasons_owed": found.relayed}
+    return _record({"do_now": record})
 
 
 def brief(found: list[tuple[str, str, str, str]]) -> list[str]:

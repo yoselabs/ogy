@@ -3,7 +3,7 @@ derived from what ogy already computes (the findings, the work left, the decisio
 
 The order: a finding; nothing heard; uncaptured code; an owner wait on the why; this layer's knowledge-base work; an owner
 wait on a design decision whose build must wait; hand over to the next layer; build. Other unanswered decisions never stop the
-agent: they are counted on a side line.
+agent: they are counted on a side line, with the relayed reasons owed (`because: [unknown]`).
 
 Built here: decision product/inspection/decision/do-now.
 Built here: decision product/inspection/decision/why-stops.
@@ -18,7 +18,8 @@ Built here: decision product/inspection/decision/relayed-reason-wait.
 from dataclasses import dataclass
 lazy from collections.abc import Iterable, Sequence
 
-from ogy.model import Address, Finding, home_of, in_scope, parse_address
+from ogy.links import UNKNOWN
+from ogy.model import Address, Finding, home_of, in_scope, link_values, parse_address
 from ogy.settle import Decision, decisions, settles
 from ogy.status import row_harms
 from ogy.workcause import work_class
@@ -38,11 +39,13 @@ MONEY = "money"
 
 @dataclass(frozen=True)
 class DoNow:
-    """The one action: who does it (`agent` or `owner`), what, and how many other owner waits do not stop the agent."""
+    """The one action: who does it (`agent` or `owner`), what, and how many other owner waits do not stop the agent: unanswered
+    decisions (`side`) and relayed reasons owed (`relayed`)."""
 
     who: str
     text: str
     side: int = 0
+    relayed: int = 0
 
 
 @dataclass(frozen=True)
@@ -107,10 +110,12 @@ def _stop(snapshot: Snapshot, decision: Decision) -> tuple[str, str] | None:
     return None
 
 
-def relayed(_snapshot: Snapshot) -> int:
-    """Goals whose reason is owed by someone the owner relays (`because: unknown`): they wait on the side line and never stop
-    work (decision product/inspection/decision/relayed-reason-wait). Nothing marks them yet; bead ogy-pdxy fills this."""
-    return 0
+def relayed(snapshot: Snapshot, scope: str | None) -> int:
+    """Entries whose reason is owed by someone the owner relays (`because: [unknown]`): they wait on the side line and never
+    stop work, until the reason replaces the marker (decision product/inspection/decision/relayed-reason-wait)."""
+    because = snapshot.ontology.roles.because
+    owed = (at for at, entry in snapshot.entries.items() if UNKNOWN in link_values(entry.fields.get(because)))
+    return sum(1 for at in owed if in_scope(at.home, scope))
 
 
 def _uncaptured(snapshot: Snapshot, captures: Sequence[Work]) -> DoNow | None:
@@ -142,6 +147,7 @@ class _Waits:
     why: DoNow | None
     design: DoNow | None
     side: int
+    relayed: int
 
 
 def _waits(snapshot: Snapshot, here: _Scope) -> _Waits:
@@ -151,7 +157,7 @@ def _waits(snapshot: Snapshot, here: _Scope) -> _Waits:
     why = [d for d in open_ if _sets_why(snapshot, d)]  # the why stops everything, whatever the scope
     rest = [d for d in open_ if d not in why and in_scope(d.address.home, here.scope)]
     stops = [(d, found) for d in rest if (found := _stop(snapshot, d)) is not None]
-    side = len(rest) - len(stops) + len(again) + relayed(snapshot)
+    side = len(rest) - len(stops) + len(again)
     first = (
         DoNow("owner", f"answer {why[0].address} in ogy review ({len(why)} question(s) wait on the why); the agent stops here")
         if why
@@ -161,7 +167,7 @@ def _waits(snapshot: Snapshot, here: _Scope) -> _Waits:
     if stops:
         decision, (entry, what) = stops[0]
         design = DoNow("owner", f"answer {decision.address} in ogy review: it sets {entry}, which {what}; build of it waits")
-    return _Waits(first, design, side)
+    return _Waits(first, design, side, relayed(snapshot, here.scope))
 
 
 def _later(snapshot: Snapshot, work: list[Work], layer: str | None) -> DoNow | None:
@@ -214,7 +220,7 @@ def do_now(
     waits = _waits(snapshot, here)
     classes = _classes(snapshot, work, scoped, findings, here=here, waits=waits, captures=captures)
     found = next(item for item in classes if item is not None)
-    return DoNow(found.who, found.text, waits.side)
+    return DoNow(found.who, found.text, waits.side, waits.relayed)
 
 
 def scope_of(snapshot: Snapshot, scope: str | None, written: Iterable[str] = ()) -> _Scope:

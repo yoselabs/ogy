@@ -3,9 +3,11 @@ evidence has it (E1, E4): a src, a decision settling it, a person's yes to it, o
 are `path::function` naming a test that exists (E5). The common fields are read in the roles `ontology.yml` gives them.
 
 A `because` to a decision is evidence only when that decision is answered or one of its options sets the entry, and the
-no-evidence finding names one remedy, chosen by the entry's state.
+no-evidence finding names one remedy, chosen by the entry's state. `because: [unknown]` is accepted and names nothing: it
+marks a relayed reason owed, which is no evidence; the answered starter card that sets the entry is.
 
 Built here: decision product/inspection/decision/because-as-evidence.
+Built here: decision product/inspection/decision/relayed-why.
 """
 
 import re
@@ -14,7 +16,7 @@ lazy from collections.abc import Callable
 
 from ogy.evidence import check_items, symbol_hash
 from ogy.kinds import Evidence
-from ogy.links import link_items, resolve
+from ogy.links import UNKNOWN, link_items, resolve
 from ogy.model import Address, Entry, Finding, Problem, link_values
 from ogy.settle import Decision, decisions, settles, settling_of
 lazy from ogy.declared import Declared
@@ -103,6 +105,9 @@ def _remedy(snapshot: Snapshot, settled: _Settled, address: Address) -> str:
         if (decision := settled.by.get(found)) is not None and not settled.counts(decision, address):
             move = f"move this entry from `{roles.because}` to an option's {sets} of the decision that heard it"
             return f"{found} is unanswered and does not set this entry: {move}"
+    if UNKNOWN in link_values(snapshot.entries[address].fields.get(roles.because)):
+        owed = f"`{roles.because}: [{UNKNOWN}]` is a relayed reason owed, not evidence"
+        return f"{owed}: put it as an option's {sets} of the card that heard it"
     if schemes:
         return f"no {roles.src}: give it a {roles.src} ({' or '.join(f'{name}:...' for name in schemes)})"
     return f"no {roles.src}: put it as an option's {sets} of a decision for the owner"

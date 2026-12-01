@@ -80,7 +80,9 @@ def render_work(found: list[Work], types: list[Typed] | None = None) -> list[str
 def render_do_now(found: DoNow) -> list[str]:
     """The side line when other owner waits do not stop the agent, then the one do-now line (decision
     product/inspection/decision/do-now)."""
-    side = [f"waiting on the owner, not stopping: {found.side} decision(s) (ogy review)"] if found.side else []
+    waits = [f"{found.side} decision(s) (ogy review)"] if found.side else []
+    waits += [f"{found.relayed} relayed reason(s) owed (because: [unknown])"] if found.relayed else []
+    side = [f"waiting on the owner, not stopping: {', '.join(waits)}"] if waits else []
     return [*side, f"do now ({found.who}): {found.text}"]
 
 

@@ -30,6 +30,49 @@ Read the sources:
   round; it is never a decision, because nobody chose it in front of you. The owner reads those only when asked
   (decision `code-facts-are-read-by-area`).
 
+## 1a. Every sentence is a starter card first (untested)
+Built here: decision product/inspection/decision/starter-card.
+Built here: decision product/inspection/decision/card-area.
+Built here: decision product/inspection/decision/card-readings.
+Built here: decision product/inspection/decision/pain-with-goal.
+Built here: decision product/inspection/decision/relayed-why.
+Built here: decision product/inspection/decision/relayed-reason-wait.
+Built here: decision product/inspection/decision/later-sentence.
+Built here: decision product/inspection/decision/detail-sentence.
+
+When the person says one sentence ("I want a babushka game",
+"checkout is broken", "rewrite it in Rust"), do not pick a kind, an area or a reason. Write one decision that heard the
+sentence, whose options are its readings:
+1. Search first: `ogy find <words>`. A decision that already asks the same question gets a new option, not a new card.
+2. Put the card into the inbox area of its layer: `product/inbox` (`software/inbox` for a sentence about the software
+   alone). The first card brings `product/inbox/area/inbox` in the same call.
+3. Offer only the readings the person's words support, plus `relayed` and `task`. `pain`: what goes wrong, with the one goal
+   that answers it, so one letter agrees to both. `wanted`: a result wanted with no pain named. `relayed`: given to me, reason
+   not known. `task`: a plain task; every address `null`. A change to code that exists is no reading: ogy finds the code.
+4. Every option names the same addresses and gives each the same fields. The proposal picks the reading the words support;
+   `heard` paraphrases the sentence. Write what the proposal sets in the same call. The exact put, for "checkout is
+   broken", is the one `ogy init` prints into AGENTS.md (tested by `tests/test_starter_card.py`):
+   ```
+   ogy put '[{"address": "product/inbox/area/inbox", "says": "Starter cards: sentences the person said, before the owner says what each one is."},
+   {"address": "product/inbox/decision/checkout-broken", "question": "What does the sentence checkout is broken ask for?", "options": {
+   "pain": {"label": "A pain to relieve, with the goal that answers it", "sets": {"product/inbox/pain/checkout-fails": {"says": "Buyers cannot finish checkout."}, "product/inbox/goal/checkout-works": {"says": "Buyers finish checkout."}}},
+   "relayed": {"label": "Given to me; the reason is not known", "sets": {"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": {"says": "Buyers finish checkout."}}},
+   "task": {"label": "A plain task: nothing to keep", "sets": {"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": null}}},
+   "proposal": {"chose": "pain", "why": "The words name what goes wrong.", "heard": "Checkout is broken"}},
+   {"address": "product/inbox/pain/checkout-fails", "says": "Buyers cannot finish checkout."},
+   {"address": "product/inbox/goal/checkout-works", "says": "Buyers finish checkout."}]'
+   ```
+   For "I want a babushka game" or "rewrite it in Rust" the words name no pain: the options are `wanted`, `relayed` and
+   `task`, each setting the one goal (`task` to `null`).
+5. The owner answers in `ogy review`; the answer writes or removes what the chosen option sets. Then give the goal its
+   `because`: the pain for `pain`; `["unknown"]` for `relayed`; none for `wanted`. `because: [unknown]` is the reason owed by
+   whoever gave the assignment: it waits on the side line of the do-now ("relayed reason(s) owed") and never stops work;
+   replace it when the reason comes, never guess it.
+6. `ogy move` the card and each entry it set to their area (a new area brings its `area.yml` first). The inbox keeps only
+   its `area.yml`.
+A detail said in passing inside an agreed goal (the dog is a dachshund called Kolbaska) is no card and stops nothing: write
+the entry it belongs to with a decision whose proposal sets it and carries `heard`.
+
 ## 2. Capture (evaluated: E8-E10)
 - Write each entry with evidence: `src` (`code:<path>#<symbol>` or `doc:<commit>:<path>#<anchor>`) or `because` (a principle,
   a decision or a pain: the reason, never a source) or a decision that settles it, or the owner's yes in a review round. What the owner said
