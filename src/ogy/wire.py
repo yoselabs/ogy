@@ -6,6 +6,7 @@ import any_yaml
 from lean_wire import encode_tsv
 
 from ogy.render import plain
+lazy from ogy.donow import DoNow
 lazy from ogy.find import Found
 lazy from ogy.graph import Impact
 lazy from ogy.model import Finding
@@ -41,6 +42,11 @@ def work(found: list[Work], classes: list[str]) -> list[str]:
         for w, c in zip(found, classes, strict=True)
     ]
     return _table(rows, ["class", "status", "address", "now", "built", "note"])
+
+
+def do_now(found: DoNow) -> list[str]:
+    """The one thing to do now, as a record after the table (decision product/inspection/decision/do-now)."""
+    return _record({"do_now": {"who": found.who, "what": found.text, "waiting_not_stopping": found.side}})
 
 
 def brief(found: list[tuple[str, str, str, str]]) -> list[str]:

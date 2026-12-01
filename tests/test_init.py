@@ -7,7 +7,7 @@ lazy from pathlib import Path
 
 import pytest
 from git_porcelain import run_git
-from tests.conftest import GOOD, commit, ogy
+from tests.conftest import GOOD, commit, ogy, quiet
 
 from ogy import cli, config, init
 
@@ -122,7 +122,7 @@ def test_the_commands_the_agents_block_names_parse_and_bootstrap_the_first_actor
         assert parser.parse_args(shlex.split(snippet)[1:] if "<" not in snippet else ["--rev", "HEAD", "show", "x"])
     actor = next(snippet for snippet in block.split("`") if snippet.startswith('ogy put \'[{"address": "product/'))
     argv = shlex.split(actor.replace("<area>", "owner-area").replace("...", "A person."))[1:]
-    code, lines = cli.run(["--repo", str(tmp_path), *argv])  # an area needs no evidence
+    code, lines = quiet(cli.run(["--repo", str(tmp_path), *argv]))  # an area needs no evidence
     assert code == cli.OK and lines == ["added product/owner-area/area/owner-area"], lines
     answer = next(snippet for snippet in block.split("`") if snippet.startswith("ogy answer <decision>"))
     assert parser.parse_args(shlex.split(answer.replace("<decision>", "d").replace("<option>", "o").replace("<", "").replace(">", ""))[1:])

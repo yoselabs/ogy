@@ -173,7 +173,7 @@ def _ledger(source: Source) -> dict[str, removed.Item]:
     return {item.id: item for ledger in read_ledgers(source)[0].values() for item in ledger.items}
 
 
-def _owes(item: Work, scope: str | None, ontology: Ontology) -> bool:
+def owes(item: Work, scope: str | None, ontology: Ontology) -> bool:
     """The work is in the scope: by the entry's own home; for a requirement a later layer owes, by that layer, by the entry's
     own bare area (an area in every layer), or by that area in the owing layer once it has one (`_scope` refuses it before)."""
     home = home_of(item.address, ontology)
@@ -195,7 +195,7 @@ def run_work(target: Target, scope: str | None = None, loaded: Loaded | None = N
     source, snapshot = loaded or target.read()
     _scope(snapshot, scope)
     left = work_left(snapshot, _record(source), source.repo_file, _ledger(source), _code(source, snapshot))
-    work = [item for item in left if _owes(item, scope, snapshot.ontology)]
+    work = [item for item in left if owes(item, scope, snapshot.ontology)]
     return Run(work, source.reads, Verdict.FINDINGS if work else Verdict.OK)
 
 
