@@ -7,8 +7,15 @@ context: 'Walkthrough 2026-12-01: every starter made the agent pick an area and 
 options:
   inbox:
     label: In an inbox area of its layer; ogy move takes it to its area after the answer
+    decided: A starter card is written into its layer's inbox area and moved to its area after the answer.
+    decided_of: efac4d3708e7
   agent-picks:
     label: The agent picks the area, as today
 proposal:
   chose: inbox
   why: The guess moves after the owner's answer, and move keeps every agreement.
+answers:
+- chose: inbox
+  said: Take all the agent's picks
+  at: '2026-12-01T14:21:43+01:00'
+  where: ai:claude/ontology-review-session-749f16

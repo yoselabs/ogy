@@ -8,6 +8,8 @@ context: 'Walkthrough 2026-12-01: ordinary design decisions headed the line and 
 options:
   exceptions-only:
     label: Only the decisions why-stops excepts (money, an outside party, an irreversible end, a permission); others go on a side line
+    decided: Only design decisions moving money, telling outsiders, ending irreversibly or needing permission head do-now; others wait on a side line.
+    decided_of: 4b7fc7e94a96
   after-build:
     label: All design waits move after build in the order
   as-ordered:
@@ -15,3 +17,8 @@ options:
 proposal:
   chose: exceptions-only
   why: Matches why-stops word for word.
+answers:
+- chose: exceptions-only
+  said: Take all the agent's picks
+  at: '2026-12-01T14:20:23+01:00'
+  where: ai:claude/ontology-review-session-749f16

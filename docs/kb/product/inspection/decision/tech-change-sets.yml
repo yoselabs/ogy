@@ -7,8 +7,15 @@ context: 'Walkthrough 2026-12-01: baseline-first makes a decision that sets noth
 options:
   dependency-rule:
     label: A dependency (the toolchain) and a rule its proof holds
+    decided: A technology change sets a toolchain dependency and a rule whose proof checks the rewrite.
+    decided_of: 02d8235a9511
   setting:
     label: A setting of the software area
 proposal:
   chose: dependency-rule
   why: Uses kinds that exist; the rule's proof makes the rewrite checkable.
+answers:
+- chose: dependency-rule
+  said: Take all the agent's picks
+  at: '2026-12-01T14:22:11+01:00'
+  where: ai:claude/ontology-review-session-749f16

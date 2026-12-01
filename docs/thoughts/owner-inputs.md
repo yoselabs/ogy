@@ -366,3 +366,4 @@ Yes, Fable's picks
 "Yes, A" (later-sentence)
 "Yes, A" (ai-sentence-yes)
 "Based on it revise the experience" (after the nine guided-workflow answers)
+"Take all picks" (the twelve walkthrough decisions)

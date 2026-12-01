@@ -7,8 +7,15 @@ context: 'Walkthrough 2026-12-01: moves-money was dropped from harm names, harm 
 options:
   from-rows:
     label: Computed from rows (tells-outside, irreversible and authorization effects, a money attribute); such a row no answer set waits
+    decided: 'ogy computes the stop exceptions from rows: outside, irreversible and authorization effects, and a money attribute.'
+    decided_of: cb309750467c
   agent-tags:
     label: The agent tags the decision that sets it
 proposal:
   chose: from-rows
   why: Deterministic and closes the write-around; the harm-tag term would be sharpened.
+answers:
+- chose: from-rows
+  said: Take all the agent's picks
+  at: '2026-12-01T14:20:36+01:00'
+  where: ai:claude/ontology-review-session-749f16

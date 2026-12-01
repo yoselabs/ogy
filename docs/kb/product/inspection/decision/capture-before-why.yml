@@ -8,8 +8,15 @@ context: 'Walkthrough 2026-12-01, pet shop and checkout: the agent idles on the 
 options:
   capture-first:
     label: 'Order finding, nothing heard, uncaptured, then the why wait; captured goals carry because: unknown with no card until the change is agreed'
+    decided: 'Capturing existing code comes before the why wait; captured goals carry because: unknown until the change is agreed.'
+    decided_of: de8a37bfd04c
   as-ordered:
     label: Keep the order as answered in do-now
 proposal:
   chose: capture-first
   why: Reading code costs the owner nothing; a card per pain applies only to pains the change rests on.
+answers:
+- chose: capture-first
+  said: Take all the agent's picks
+  at: '2026-12-01T14:20:09+01:00'
+  where: ai:claude/ontology-review-session-749f16

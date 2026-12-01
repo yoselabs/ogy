@@ -8,6 +8,8 @@ context: "Walkthrough 2026-12-01, pet shop: the answered card satisfies the goal
 options:
   side-wait:
     label: 'The goal carries because: unknown, listed as an owner wait that never stops work and stays until answered'
+    decided: 'A relayed reason waits as because: unknown on a side line that never stops work until answered.'
+    decided_of: b45fa04bc59c
   stops:
     label: The owed reason is a why wait and stops everything until it is answered
   bead:
@@ -15,3 +17,8 @@ options:
 proposal:
   chose: side-wait
   why: Keeps the reason never guessed, and a third party's silence does not freeze the work.
+answers:
+- chose: side-wait
+  said: Take all the agent's picks
+  at: '2026-12-01T14:19:55+01:00'
+  where: ai:claude/ontology-review-session-749f16

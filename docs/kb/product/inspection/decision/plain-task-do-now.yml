@@ -6,8 +6,15 @@ question: What does the do-now line print after the owner reads the sentence as 
 options:
   outside:
     label: 'do-now: do the task outside ogy; nothing owed'
+    decided: 'A plain task ends with do-now: do the task outside ogy; nothing owed.'
+    decided_of: 2634c45a58c2
   ask-goal:
     label: It asks for a goal behind the task
 proposal:
   chose: outside
   why: The no-software exit ends clearly instead of no work left.
+answers:
+- chose: outside
+  said: Take all the agent's picks
+  at: '2026-12-01T14:21:04+01:00'
+  where: ai:claude/ontology-review-session-749f16
