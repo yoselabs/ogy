@@ -350,7 +350,7 @@ def test_answer_that_says_no_removes_the_entry(repo: Path) -> None:
     commit(repo, "late fee")  # a removal is recorded against what was committed
     code, lines = w(repo, "answer", "product/app/decision/late-fee-q", "drop", "--said", "No late fee", *SAID)
     assert code == cli.OK and "removed product/app/capability/late-fee" in lines, lines
-    assert "late-fee" not in (repo / "docs/kb/product/app/capabilities.yml").read_text().replace("late-fee-q", "")
+    assert not (repo / "docs/kb/product/app/capabilities.yml").exists()  # its last item removed: no empty list file (ogy-pdxy)
     assert w(repo, "find", "late", "--removed")[1][0].startswith("product/app/capability/late-fee")
 
 

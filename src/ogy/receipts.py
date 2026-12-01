@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 lazy from collections.abc import Collection, Mapping
 
-from ogy import built, delegation, evidence, removed
+from ogy import built, delegation, evidence, inbox, removed
 from ogy.citations import uncited
 from ogy.declared import Reader
 from ogy.flowcheck import unoffered
@@ -180,7 +180,7 @@ def work_left(
         *_unmet(snapshot),
         *_unoffered(snapshot),
         *_said_no(snapshot),
-        *(Work(address, status, "", None, note) for address, status, note in delegation.unscoped(snapshot)),
+        *(Work(address, status, "", None, note) for address, status, note in [*delegation.unscoped(snapshot), *inbox.left(snapshot)]),
         *_gone(record, snapshot, ledger or {}),
         *_sourced(record, snapshot, read),
         *(

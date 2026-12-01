@@ -87,6 +87,7 @@ class Declared(BaseModel):
     layers: tuple[str, ...]  # the top folders entries live under, in order
     link_direction: Direction | None = None  # which way a link may cross the layers (`layer-direction`); unset: any way
     shared: Shared
+    inbox: str | None = None  # the area of every layer where a starter card waits for its answer; empty once answered
     common: dict[str, FieldSpec]  # fields every entry may carry beside its kind's
     renamed: dict[str, str] = {}  # old common field name -> new: an entry written before holds the old one until `ogy migrate`
     roles: Roles

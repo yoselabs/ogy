@@ -65,7 +65,7 @@ def test_each_reading_answered_moves_out_of_the_inbox_and_checks_clean(
         assert ogy(tmp_path, "--rev", ".", "move", address, "shop")[0] == cli.OK
     assert ogy(tmp_path, "--rev", ".", "check") == (cli.OK, ["ok"])
     shown = [ogy(tmp_path, "--rev", ".", "show", address) for address in (CARD, PAIN, GOAL)]
-    # the inbox holds no entry; an address the answer said no to stays named, as not existing, by the moved card
+    # the inbox holds no entry; an address the answer said no to moved with the card (tests/test_inbox.py)
     assert all(code == cli.NOT_FOUND or ": does not exist: decided no in " in lines[0] for code, lines in shown), shown
     side = ogy(tmp_path, "--rev", ".", "work")[1][-2]
     owed = "waiting on the owner, not stopping: 1 relayed reason(s) owed (because: [unknown])"

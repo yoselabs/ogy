@@ -7,7 +7,7 @@ Git keeps the record, and `ogy check --base` tells the move from a loss (`ogy.mo
 
 from dataclasses import dataclass
 
-from ogy import built, near, removed, removed_moves
+from ogy import built, inbox, near, removed, removed_moves
 from ogy.decidedstamp import carried_stamp
 from ogy.edit import Editor
 from ogy.kinds import NAME, Shape
@@ -139,9 +139,11 @@ def move(target: Target, text: str, area: str) -> Moved:
     if reasons := _taken(target, snapshot, new):
         raise WriteRefusedError(reasons)
 
+    table = {old: new, **inbox.carried(snapshot, old, new)}  # a card out of the inbox takes its null addresses along
+
     def act(ed: Editor) -> None:
         ed.relocate(old, new.home, new.key if new.key != old.key else "")
-        rename_all(ed, target, snapshot, {old: new})
-        carry_built(ed, target, snapshot, {old: new})
+        rename_all(ed, target, snapshot, table)
+        carry_built(ed, target, snapshot, table)
 
-    return Moved(old, new, commit(target, act, renamer({old: new})))
+    return Moved(old, new, commit(target, act, renamer(table)))

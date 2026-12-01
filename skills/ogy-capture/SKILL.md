@@ -72,7 +72,8 @@ sentence, whose options are its readings:
    `because: [unknown]` is the reason owed by whoever gave the assignment: it waits on the side line of the do-now
    ("relayed reason(s) owed") and never stops work; when the reason comes, add an option to the card that sets it and
    propose that option, never guess it.
-6. `ogy move` the card and each entry it set to their area (a new area brings its `area.yml` first). The inbox then holds
+6. `ogy move` the card and each entry it set to their area (a new area brings its `area.yml` first; the card takes its null
+   addresses along, and `ogy work` lists an answered card or entry left behind as `inbox-left`). The inbox then holds
    no entry.
 A detail said in passing inside an agreed goal (the dog is a dachshund called Kolbaska) is no card and stops nothing: write
 the entry it belongs to with a decision whose options set it or `null` and whose proposal carries `heard`.

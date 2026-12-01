@@ -8320,6 +8320,7 @@
     "irreversible",
     "authorization"
    ],
+   "inbox": "inbox",
    "layers": [
     "product",
     "software"
@@ -16199,7 +16200,7 @@
  ],
  "snapshot": {
   "content": "ec091d782742d0a13acaafc05e1442a97ed141794f1f9122279fa51c4589bafd",
-  "ontology": "c6656077f7662c1ce09493145d91cbe240d9b4d2aa6965ad8242f68d94b4c488",
+  "ontology": "cd10047401c913098f3ac32659d3c1090081f966fabb155cce601fd4fa21e91f",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -16212,6 +16213,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "74cab42ddba82468d9eafb347f34858d6132e289644d5bd4960ad1342bb546bf"
+  "version": "e3ff67a91569e38aa7d36d5ce047b5e9de326c062734aad6f56579b5231b4a15"
  }
 }

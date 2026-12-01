@@ -10,6 +10,8 @@ link_direction: later-to-earlier                     # a link stays in its layer
 shared:                                              # the reserved area of every layer: what two of its areas use
   area: shared
   says: "What two or more areas of this layer use: their shared terms, actors and enums."
+inbox: inbox                                         # the area of every layer a starter card waits in; an answered card and what it
+                                                     # set are moved out (`inbox-left` work; decision software/checks/decision/inbox-empties)
 # Fields every entry may carry beside its kind's. `src` says where a sentence came from; `agreed` is the person's yes to it in
 # a review round (written only by `reply`).
 common:

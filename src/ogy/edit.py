@@ -115,6 +115,9 @@ class Editor:
         data = self._read(rel)
         if parent is None and isinstance(data, list):
             data = [item for item in data if not (isinstance(item, dict) and item.get("id") == address.key)]
+            if not data:  # the last item: no empty list file is left behind (ogy-pdxy, decision inbox-empties)
+                (self.root / self.kb / rel).unlink()
+                return [f"{self.kb}/{rel}"]
         else:
             node = self._node(data, parent) if parent is not None else None
             held = node.get(kind.key or "") if node is not None else None
