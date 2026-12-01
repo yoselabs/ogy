@@ -14,3 +14,8 @@ proposal:
   chose: on-card
   why: The owner weighs the cost while choosing, not after.
   heard: Find every similar case and fix it all; preventive detection is our constitution.
+answers:
+- chose: on-card
+  said: Yes to all 18 sweep recommendations
+  at: '2026-12-01T22:48:16+01:00'
+  where: ai:claude/ontology-review-session-749f16

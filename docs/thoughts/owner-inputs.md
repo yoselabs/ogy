@@ -452,3 +452,5 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 > yeah. and find and research all possible other cases of similar problem with other processes and entities. we need to fix it all. preventive detection is our constitution
 
 > yes to the constitution
+
+> Yes, all 18

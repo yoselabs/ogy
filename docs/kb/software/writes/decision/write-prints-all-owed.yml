@@ -14,3 +14,8 @@ proposal:
   chose: all-touched
   why: The agent sees what its own write left owed while it still holds the context.
   heard: Find every similar case and fix it all; preventive detection is our constitution.
+answers:
+- chose: all-touched
+  said: Yes to all 18 sweep recommendations
+  at: '2026-12-01T22:48:57+01:00'
+  where: ai:claude/ontology-review-session-749f16

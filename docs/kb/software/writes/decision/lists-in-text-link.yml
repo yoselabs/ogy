@@ -14,3 +14,8 @@ proposal:
   chose: link-required
   why: A copied list drifts; a link cannot.
   heard: Find every similar case and fix it all; preventive detection is our constitution.
+answers:
+- chose: link-required
+  said: Yes to all 18 sweep recommendations
+  at: '2026-12-01T22:49:51+01:00'
+  where: ai:claude/ontology-review-session-749f16

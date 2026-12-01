@@ -14,3 +14,8 @@ proposal:
   chose: report
   why: Shared means used by two; otherwise it belongs to its area.
   heard: Find every similar case and fix it all; preventive detection is our constitution.
+answers:
+- chose: report
+  said: Yes to all 18 sweep recommendations
+  at: '2026-12-01T22:51:00+01:00'
+  where: ai:claude/ontology-review-session-749f16

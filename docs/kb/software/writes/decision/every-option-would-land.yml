@@ -14,3 +14,8 @@ proposal:
   chose: trial
   why: The owner's choice never fails after the fact; the precedent is the reason-twice trial in settle.py.
   heard: Find every similar case and fix it all; preventive detection is our constitution.
+answers:
+- chose: trial
+  said: Yes to all 18 sweep recommendations
+  at: '2026-12-01T22:48:02+01:00'
+  where: ai:claude/ontology-review-session-749f16

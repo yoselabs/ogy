@@ -14,3 +14,8 @@ proposal:
   chose: checked
   why: Only the owner hands over a choice, and only for what he named.
   heard: Find every similar case and fix it all; preventive detection is our constitution.
+answers:
+- chose: checked
+  said: Yes to all 18 sweep recommendations
+  at: '2026-12-01T22:50:46+01:00'
+  where: ai:claude/ontology-review-session-749f16

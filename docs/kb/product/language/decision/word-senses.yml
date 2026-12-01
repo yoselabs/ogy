@@ -16,3 +16,8 @@ proposal:
   chose: split-terms
   why: Two meanings need two words; the glossary already owns words.
   heard: Find every similar case and fix it all; preventive detection is our constitution.
+answers:
+- chose: split-terms
+  said: Yes to all 18 sweep recommendations
+  at: '2026-12-01T22:50:04+01:00'
+  where: ai:claude/ontology-review-session-749f16

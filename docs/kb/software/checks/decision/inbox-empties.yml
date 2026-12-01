@@ -14,3 +14,8 @@ proposal:
   chose: work
   why: The inbox is a queue; an answered item left there is a step skipped.
   heard: Find every similar case and fix it all; preventive detection is our constitution.
+answers:
+- chose: work
+  said: Yes to all 18 sweep recommendations
+  at: '2026-12-01T22:51:28+01:00'
+  where: ai:claude/ontology-review-session-749f16

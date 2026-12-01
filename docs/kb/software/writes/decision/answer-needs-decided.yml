@@ -25,3 +25,7 @@ answers:
   said: 'Agrees: agent answers without a decided line are refused'
   at: '2026-11-28T20:47:31+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: at-put
+  said: Yes to all 18 sweep recommendations
+  at: '2026-12-01T22:51:41+01:00'
+  where: ai:claude/ontology-review-session-749f16

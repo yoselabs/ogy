@@ -23,3 +23,7 @@ answers:
   said: "All a: took Fable's harmony picks for round 1"
   at: '2026-11-19T20:57:05+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+- chose: rule-needs-link
+  said: Yes to all 18 sweep recommendations
+  at: '2026-12-01T22:51:55+01:00'
+  where: ai:claude/ontology-review-session-749f16

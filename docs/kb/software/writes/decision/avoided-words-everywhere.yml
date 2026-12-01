@@ -14,3 +14,8 @@ proposal:
   chose: every-field
   why: A word the glossary avoids is avoided everywhere.
   heard: Find every similar case and fix it all; preventive detection is our constitution.
+answers:
+- chose: every-field
+  said: Yes to all 18 sweep recommendations
+  at: '2026-12-01T22:50:18+01:00'
+  where: ai:claude/ontology-review-session-749f16
