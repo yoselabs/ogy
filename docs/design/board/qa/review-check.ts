@@ -108,7 +108,14 @@ try {
   check('the deck holds the three waiting decisions and shows one of them', total === 3 && (await progress())?.startsWith('1 of 3'), await progress());
   const first = await evaluate("document.querySelector('[data-part=review-card]').dataset.decision");
   check('one card: the area badge, the question and every option with its number', await evaluate(`(() => { const c = document.querySelector('[data-part=review-card]'); return !!c.querySelector('[data-area-badge]') && c.querySelectorAll('[data-option]').length >= 2 && [...c.querySelectorAll('[data-option] kbd')].map(k => k.textContent).join() === [...c.querySelectorAll('[data-option]')].map((_, i) => i + 1).join(); })()`), first);
-  check('every option has the same fields (a number, a label, a change sketch)', await evaluate(`[...document.querySelectorAll('[data-option]')].every(o => o.querySelector('kbd') && o.querySelector('label') && o.querySelector('[data-chip]'))`), '');
+  // The change sketch lives behind each option's Details toggle (c40fe24b), so the fields are checked closed (number, label, toggle) and open (chip).
+  const optionFields = (needChip: boolean) => evaluate(`[...document.querySelectorAll('[data-option]')].every(o => o.querySelector('kbd') && o.querySelector('label') && o.querySelector('[data-part=details-toggle]') && (${needChip} ? o.querySelector('[data-chip]') : !o.querySelector('[data-chip]')))`);
+  const closedFields = await optionFields(false);
+  const toggles = Number(await evaluate("document.querySelectorAll('[data-part=details-toggle]').length"));
+  for (let i = 0; i < toggles; i++) await evaluate(`document.querySelectorAll('[data-part=details-toggle]')[${i}].click()`);
+  const openFields = await settle(`[...document.querySelectorAll('[data-option]')].every(o => o.querySelector('[data-chip]'))`) && await optionFields(true);
+  for (let i = 0; i < toggles; i++) await evaluate(`document.querySelectorAll('[data-part=details-toggle]')[${i}].click()`);
+  check('every option has the same fields (a number, a label, a details toggle that opens to a change sketch)', closedFields && openFields && await optionFields(false), '');
   check('the proposal is HIDDEN: not in the page, no (proposed) mark, only its button', await evaluate(`!document.querySelector('[data-part=proposal]') && !document.body.textContent.includes('(proposed)') && !document.body.textContent.includes('stock can bear') && !!document.querySelector('[data-part=proposal-slot] button')`), '');
   check('no option is picked, the record button is disabled, the say line is empty', await evaluate(`document.querySelectorAll('input[type=radio]:checked').length === 0 && document.querySelector('[data-part=record]').disabled && document.querySelector('#review-said').value === ''`), '');
   check('the next cue names the next decision', ((await text('[data-part=next-cue]')) ?? '').startsWith('Next: '), await text('[data-part=next-cue]'));
