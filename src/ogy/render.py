@@ -186,19 +186,22 @@ def _from(found: Review) -> list[str]:
 
 
 def bare_yes(cards: list[tuple[str, Card]]) -> list[str]:
-    """What a bare `yes` will change, and what it leaves for a letter of its own: the same rule as `reply`."""
+    """What a bare `yes` will change, and what it leaves for a yes of its own: the same rule as `reply`."""
     keys = {label: [key for key, _ in card.options] for label, card in cards}
-    confirms = [
-        f"{label} as {string.ascii_uppercase[keys[label].index(card.proposal)]}"
-        for label, card in cards
-        if card.kind not in (*rounds.ENTRY_CARDS, "again") and card.heard and card.proposal in keys[label]
+    # decision product/review/decision/a-reading-needs-its-own-yes: a bare yes confirms no "You said" reading
+    readings = [
+        label for label, card in cards if card.kind not in (*rounds.ENTRY_CARDS, "again") and card.heard and card.proposal in keys[label]
     ]
-    agrees = [label for label, card in cards if card.kind in rounds.ENTRY_CARDS]
-    will = [
-        *([f"confirm {', '.join(confirms)}"] if confirms else []),
-        *([f"agree to {len(agrees)} sentence(s) ({', '.join(agrees)})"] if agrees else []),
+    # decision product/review/decision/ai-sentence-yes: a bare yes leaves a sentence decided by AI
+    agrees = [label for label, card in cards if card.kind in rounds.ENTRY_CARDS and not card.ai]
+    left = [label for label, card in cards if card.kind in rounds.ENTRY_CARDS and card.ai]
+    lines = [
+        f"A bare `yes` will: agree to {len(agrees)} sentence(s) not decided by AI ({', '.join(agrees)})."
+        if agrees
+        else "A bare `yes` agrees to nothing here: it is refused."
     ]
-    lines = [f"A bare `yes` will: {'; '.join(will)}." if will else "A bare `yes` changes nothing."]
+    lines += [f"It leaves {rounds.left_by_ai(left)}."] if left else []
+    lines += [f"It leaves {rounds.readings_left(readings)}."] if readings else []
     own = [label for label, card in cards if card.kind == "again"]
     return lines + ([f"Asked again, not covered by yes or yes all: {', '.join(own)}; each needs its own letter."] if own else [])
 
@@ -216,7 +219,7 @@ def render_review(found: Review) -> list[str]:
             "",
             *bare_yes(rounds.labelled(found.cards)),
             REPLY,
-            "yes agrees to the sentences and confirms every 'You said' reading; yes Q2 confirms one;",
+            "yes agrees to the sentences not decided by AI; a 'You said' reading needs its own yes (yes Q2); yes 1 takes one card;",
             "yes all (or decide) takes every recommendation",
         ]
     return lines or ["nothing to ask"]

@@ -9,6 +9,7 @@ from process_lock import ProcessLock
 from tests.conftest import AGREED, GOOD, SOURCE, Kb, commit, ogy
 
 from ogy import cli, ops, removal
+from ogy.check import check
 from ogy.history import delivery_commit
 from ogy.kinds import FieldSpec
 from ogy.mcp_server import build
@@ -45,6 +46,29 @@ def test_because_cites_a_principle_or_a_decision_never_a_source(kb: MakeKb) -> N
     assert (Problem.LINK_KIND, "product/app/capability/borrow") in kb({"product/app/capabilities.yml": other + chain}).findings()
     cited = CAPABILITY.format("borrow", "A member can borrow.", ", because: [product/app/decision/sign-in]")
     assert evidence(kb({"product/app/capabilities.yml": cited})) == set()
+
+
+def test_no_evidence_names_one_remedy_by_state(kb: MakeKb) -> None:
+    """product/inspection/decision/because-as-evidence (ogy-t1jb): one remedy, from the entry's state and what the repository declares."""
+    asked = "question: Q?\noptions:\n  a: {label: A}\nproposal: {chose: a, why: Likely.}\n"
+    cases = {
+        "": "no src: give it a src (code:... or doc:...)",
+        ", because: [product/app/decision/q]": (
+            "product/app/decision/q is unanswered and does not set this entry: "
+            "move this entry from `because` to an option's `sets` of the decision that heard it"
+        ),
+    }
+    for extra, remedy in cases.items():
+        files = {"product/app/capabilities.yml": CAPABILITY.format("borrow", "A member can borrow.", extra)}
+        base = kb({**files, "product/app/decision/q.yml": asked})
+        found = [item.detail for item in check(base.snapshot, base.source) if item.problem is Problem.NO_EVIDENCE]
+        assert found == [f"capability needs evidence of its own: {remedy}"], extra
+    bare = kb({"product/app/capabilities.yml": CAPABILITY.format("borrow", "A member can borrow.", "")})
+    ontology = bare.snapshot.ontology
+    schemes = {name: scheme.model_copy(update={"files": ()}) for name, scheme in ontology.declared.evidence.items()}
+    loaded = load(bare.source, Ontology(ontology.kinds, ontology.declared.model_copy(update={"evidence": schemes})))
+    found = [item.detail for item in check(loaded, bare.source) if item.problem is Problem.NO_EVIDENCE]
+    assert found == ["capability needs evidence of its own: no src: put it as an option's `sets` of a decision for the owner"]
 
 
 def test_a_decision_settling_the_entry_stands_for_its_src(kb: MakeKb) -> None:

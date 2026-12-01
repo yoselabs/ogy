@@ -129,7 +129,7 @@ def test_put_adds_and_refuses_by_the_toy_roles(toy: Path) -> None:
     code, lines = w(toy, "put", f'{{"address": "business/shop/word_entry/till", "spelling": "till", "tells": "{long}"}}')
     assert code == cli.REFUSED and "a word_entry says one line of under 10 words, not 10" in lines[0]
     code, lines = w(toy, "put", '{"address": "business/shop/norm/receipt", "tells": "A purchase prints a receipt."}')
-    assert code == cli.REFUSED and "no source, no reason, no decision settling it and no person's yes" in lines[0]
+    assert code == cli.REFUSED and "norm needs evidence of its own: no source: give it a source (py:... or md:...)" in lines[0]
     entry = '{"address": "business/shop/norm/receipt", "tells": "A purchase prints a receipt.", "reason": ["charter/tenet/plain-words"]}'
     assert w(toy, "put", entry)[0] == cli.OK and w(toy, "check")[0] == cli.OK
 

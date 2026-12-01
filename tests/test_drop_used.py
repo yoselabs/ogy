@@ -30,7 +30,7 @@ def shop(repo: Path) -> Path:
     """The pet shop: the owner said yes to the stock goal, then a capability was written that realizes it."""
     area = {"address": "product/shop/area/shop", "says": "The pet shop's storefront."}
     decision = {"address": DECISION, "question": "Keep the stock goal?", "options": OPTIONS, "proposal": {"chose": "keep", "why": "asked"}}
-    other = {"address": OTHER, "says": "A customer finds a pet to buy.", "because": [DECISION]}
+    other = {"address": OTHER, "says": "A customer finds a pet to buy.", "because": [DECISION], "src": ["code:app.py#lend"]}
     code, lines = w(repo, "put", json.dumps([area, decision, {"address": GOAL, "says": SAYS}, other]))
     assert code == cli.OK, lines
     assert answered(repo, "keep", 10)[0] == cli.OK

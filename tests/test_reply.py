@@ -45,8 +45,12 @@ def asked(repo: Path) -> Path:
         proposal={"chose": "two", "why": "a guess"},
     )
     assert code == cli.OK, lines
+    lend = "product/app/decision/lend"  # answered, it sets nothing: a reason an agent may cite (because-as-evidence)
+    assert put(repo, lend, question="Lend tools?", options={"yes": {"label": "Yes"}}, proposal={"chose": "yes", "why": "w"})[0] == cli.OK
+    said = ("--said", "Yes", "--where", "ai:claude/1", "--at", "2026-11-12T09:00:00+01:00", "--decided", "Members borrow tools.")
+    assert w(repo, "answer", lend, "yes", *said)[0] == cli.OK
     for ident, says in (("a-cap", "A member can borrow."), ("b-cap", "A member can return.")):
-        assert put(repo, f"product/app/capability/{ident}", says=says, because=["product/app/decision/fee-amount"])[0] == cli.OK
+        assert put(repo, f"product/app/capability/{ident}", says=says, because=[lend])[0] == cli.OK
     code, lines = w(repo, "review")
     assert code == cli.OK, lines
     return repo
@@ -65,8 +69,8 @@ def test_review_numbers_questions_and_cards_and_names_the_round(asked: Path) -> 
 
 
 def test_reply_agrees_to_every_card_on_the_entry_with_the_paraphrase(asked: Path) -> None:
-    code, lines = r(asked, "yes")
-    assert code == cli.OK and lines == ["yes: agreed to 4 sentence(s)"], lines
+    code, lines = r(asked, "yes 1 2 3")
+    assert code == cli.OK and lines == ["yes 1 2 3: agreed to 4 sentence(s)"], lines
     found = agreed_in(asked)
     assert {"product/app/capability/a-cap", "product/app/capability/b-cap"} <= set(found)
     assert {(item.said, item.where) for item in found.values()} == {("Agreed to the cards", "ai:claude/1")}
@@ -115,7 +119,7 @@ def test_reply_takes_several_items_at_once(asked: Path) -> None:
 def test_a_card_that_changed_since_it_was_shown_is_refused_and_stays(asked: Path) -> None:
     assert put(asked, "product/app/capability/a-cap", says="A member can borrow twice.")[0] == cli.OK
     before = tree(asked)
-    code, lines = r(asked, "yes")
+    code, lines = r(asked, "yes 1 2")
     assert code == cli.REFUSED and "changed since it was shown" in lines[0], lines
     assert tree(asked) == before  # nothing applied: nothing is written
     assert "nobody agreed" in status(asked, "product/app/capability/a-cap")
@@ -210,9 +214,16 @@ def test_the_card_of_a_proposal_that_rests_on_the_owner_reads_you_said(heard: Pa
     assert "You said (paraphrased): Two euros seem plenty. Read as A." in text and "AI guess" not in text
 
 
-def test_one_yes_records_the_answer_a_proposal_that_rests_on_the_owner_read(heard: Path) -> None:
-    assert w(heard, "review")[0] == cli.OK
+def test_a_reading_of_the_owners_words_needs_its_own_yes(heard: Path) -> None:
+    """Decision product/review/decision/a-reading-needs-its-own-yes: a bare yes confirms no reading; `yes Q1` does."""
+    shown = w(heard, "review")[1]
+    left = "1 reading(s) of your words (Q1), each confirmed only by its own yes (yes Q1) or yes all"
+    assert f"It leaves {left}." in shown and "A bare `yes` agrees to nothing here: it is refused." in shown, shown
+    before = tree(heard)
     code, lines = r(heard, "yes")
+    assert code == cli.REFUSED and "a bare yes agrees to nothing in round" in lines[0] and lines[0].endswith(left), lines
+    assert tree(heard) == before
+    code, lines = r(heard, "yes Q1")
     assert code == cli.OK and "product/app/decision/fee-amount answered: two" in lines[0], lines
     text = (heard / "docs/kb/product/app/decision/fee-amount.yml").read_text()
     assert "chose: two" in text and "said: Two euros seem plenty" in text and "from:" not in text
@@ -224,7 +235,7 @@ def test_yes_to_a_named_question_confirms_only_it_and_a_question_without_words_i
     code, lines = r(asked, "yes Q1")
     assert code == cli.REFUSED and "rests on nothing you said" in lines[0], lines
     assert not (asked / "docs/kb/product/app/decision/fee-amount.yml").read_text().count("answers")
-    assert r(asked, "yes")[0] == cli.OK  # a bare yes agrees to the sentences and leaves the question for the owner to choose
+    assert r(asked, "yes")[0] == cli.REFUSED  # a bare yes leaves the sentences decided by AI and the question to choose
     assert "answers" not in (asked / "docs/kb/product/app/decision/fee-amount.yml").read_text()
 
 
@@ -253,9 +264,12 @@ def test_yes_all_reports_a_stale_card_and_applies_the_rest(asked: Path) -> None:
     assert "decided by you" in status(asked, "product/app/capability/b-cap")
 
 
-def test_a_rewritten_card_then_yes_agrees_to_the_others(asked: Path) -> None:
-    code, lines = r(asked, "1: A member can borrow for 30 days., yes")
-    assert code == cli.OK and not any("refused" in line or "changed since" in line for line in lines), lines
+def test_a_rewritten_card_then_yes_leaves_it_out(asked: Path) -> None:
+    code, lines = r(asked, "1: A member can borrow for 30 days., yes")  # the others are decided by AI: the bare yes leaves them
+    assert code == cli.FINDINGS and "decided by AI (2, 3)" in lines[1] and "changed since" not in "\n".join(lines), lines
+    assert "decided by you" in status(asked, "product/app/capability/a-cap")
+    assert "nobody agreed" in status(asked, "product/app/capability/b-cap")
+    assert r(asked, "yes all")[0] == cli.OK
     assert all("decided by you" in status(asked, f"product/app/capability/{k}") for k in ("a-cap", "b-cap"))
 
 
@@ -372,3 +386,39 @@ def test_an_answer_older_than_the_proposal_asked_again_is_refused(again: Path) -
         "The fee is set as answered",
     )
     assert code == cli.REFUSED and any("asked again since" in line for line in lines)
+
+
+@pytest.fixture
+def mixed(asked: Path) -> Path:
+    """The `asked` round plus card 3: a sentence from code, agreed once and changed since (decided by AI: 1, 2 and 4)."""
+    cited = {"because": ["product/app/decision/fee-amount"], "src": ["code:app.py#lend"]}
+    assert put(asked, "product/app/capability/c-cap", says="A member can renew.", **cited)[0] == cli.OK
+    assert r(asked, "yes", "--round", round_of(w(asked, "review", "--from", "code")[1]))[0] == cli.OK
+    assert put(asked, "product/app/capability/c-cap", says="A member can renew twice.")[0] == cli.OK
+    return asked
+
+
+def test_a_bare_yes_agrees_only_to_sentences_not_decided_by_ai_and_says_what_it_left(mixed: Path) -> None:
+    """Decision product/review/decision/ai-sentence-yes: a sentence decided by AI needs `yes all` or its number."""
+    shown = w(mixed, "review")[1]
+    text = "\n".join(shown)
+    assert "3. changed  product/app/capability/c-cap" in text and "4. yes  product/app/workflow/borrow" in text
+    assert "decided by AI, with nothing you said behind them: 2 of the parts it lists" in text  # card 4's parts
+    left = "3 card(s) decided by AI (1, 2, 4), which need `yes all` or their numbers (yes 1 2 4)"
+    assert "A bare `yes` will: agree to 1 sentence(s) not decided by AI (3)." in shown and f"It leaves {left}." in shown
+    code, lines = r(mixed, "yes")
+    assert code == cli.OK and lines == [f"yes: agreed to 1 sentence(s) not decided by AI; left {left}"], lines
+    assert "decided by you" in status(mixed, "product/app/capability/c-cap")
+    assert all("nobody agreed" in status(mixed, f"product/app/capability/{k}") for k in ("a-cap", "b-cap"))
+    assert r(mixed, "yes 1")[0] == cli.OK and "decided by you" in status(mixed, "product/app/capability/a-cap")
+
+
+def test_a_bare_yes_that_agrees_to_nothing_is_refused_and_says_so(asked: Path) -> None:
+    shown = w(asked, "review")[1]
+    assert "A bare `yes` agrees to nothing here: it is refused." in shown, shown
+    before = tree(asked)
+    code, lines = r(asked, "yes")
+    assert code == cli.REFUSED and "a bare yes agrees to nothing in round" in lines[0] and "(yes 1 2 3)" in lines[0], lines
+    assert tree(asked) == before
+    code, lines = r(asked, "yes all")
+    assert code == cli.OK and "agreed to 4 sentence(s)" in lines[0], lines

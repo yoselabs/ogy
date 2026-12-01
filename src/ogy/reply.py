@@ -7,9 +7,14 @@ item applies, nothing is written.
     yes all | decide  accept every recommendation of the round: each question gets its recommended option (the proposal), each card is
                       agreed to, except a decision asked again, which needs its own letter (`Q1 a`);
                       a card that changed since shown stays in the queue and is reported. Allowed in an --all round
-    yes | yes 1 3     agree to the sentences as shown (all of them, or those cards); a bare yes is refused for a round shown with --all.
-                      It also confirms every question that says "You said (paraphrased): .... Read as B.": the answer is what
-                      the owner said earlier, read as that option, except a decision asked again. `yes Q2` confirms one
+    yes | yes 1 3     agree to the sentences as shown: a bare yes to those not decided by AI, `yes 1 3` to those cards. A
+                      sentence decided by AI, with nothing the owner said behind it, needs `yes all` or its number (decision
+                      product/review/decision/ai-sentence-yes); the reply says what a bare yes agreed to and what it left,
+                      and a bare yes that agrees to nothing is refused. A bare yes is refused for a round shown with --all.
+                      A question that says "You said (paraphrased): .... Read as B." is a reading of the owner's words: only
+                      its own yes (`yes Q2`) or `yes all` confirms it, never a bare yes (decision
+                      product/review/decision/a-reading-needs-its-own-yes); the answer is what the owner said earlier, read
+                      as that option, except a decision asked again
     2: <sentence>     the owner's own sentence replaces card 2's and is agreed
     no 4              card 4 becomes a question (why, paraphrased, goes in --said); nothing is built new on it until it is answered
     Q1 b              the owner chose option B of question 1 (or its key)
@@ -179,21 +184,28 @@ def _yes(target: Target, found: Round, words: Said, group: str | None) -> str:
     if not group and found.everything:
         raise WriteRefusedError([f"round {found.id} was shown with --all: name the cards (yes 1 3), or reply to a round of 7"])
     labels = re.findall(r"Q?\d+", group, re.IGNORECASE) if group else [c.label for c in found.cards]
-    wanted = [label for label in labels if label.upper().startswith("Q")]
-    if not group:  # a bare yes confirms a "You said" reading, never a decision asked again
-        shown = {label: _card(found, label, entry=False) for label in wanted}
-        wanted = [label for label in wanted if shown[label].kind != "again" and _heard(target, shown[label])]
+    asked = [label for label in labels if label.upper().startswith("Q")]
+    # a bare yes confirms no "You said" reading (decision product/review/decision/a-reading-needs-its-own-yes)
+    wanted: list[str] = asked if group else []
+    shown = {label: _card(found, label, entry=False) for label in asked if not group}
+    readings = [label for label, card in shown.items() if card.kind != "again" and _heard(target, card)]
     if again := [label for label in wanted if _card(found, label, entry=False).kind == "again"]:
         raise WriteRefusedError([f"{label} is asked again: choose its letter ({label} a), never yes" for label in again])
     cards = [_card(found, label, entry=True) for label in labels if not label.upper().startswith("Q")]
-    if not group:
+    leaves: list[str] = []
+    if not group:  # a bare yes leaves a sentence decided by AI (decision product/review/decision/ai-sentence-yes)
         cards = [card for card in cards if card.kind in rounds.ENTRY_CARDS]
+        left = [card.label for card in cards if card.ai]
+        cards = [card for card in cards if not card.ai]
+        leaves = [*([rounds.left_by_ai(left)] if left else []), *([rounds.readings_left(readings)] if readings else [])]
+        if not cards:
+            raise WriteRefusedError([f"a bare yes agrees to nothing in round {found.id}{': ' if leaves else ''}{'; '.join(leaves)}"])
     for card in cards:
         _fresh(target, card)
     confirmed = [_confirm(target, found, label, words) for label in wanted]
-    if not cards and confirmed:
-        return "; ".join(confirmed)
-    return "; ".join([*confirmed, f"agreed to {_agree(target, words, cards)} sentence(s)"])
+    if group:
+        return "; ".join([*confirmed, *([f"agreed to {_agree(target, words, cards)} sentence(s)"] if cards or not confirmed else [])])
+    return "; ".join([f"agreed to {_agree(target, words, cards)} sentence(s) not decided by AI", *(f"left {why}" for why in leaves)])
 
 
 def _agree(target: Target, words: Said, cards: list[Shown]) -> int:

@@ -31,6 +31,7 @@ class Shown(BaseModel):
     fingerprint: str
     options: tuple[str, ...] = ()
     members: tuple[tuple[str, str], ...] = ()  # a parent's card: the address and fingerprint of each entry one yes agrees to
+    ai: bool = True  # decided by AI: a bare yes leaves it; a round saved before the flag is read as all decided by AI
 
 
 class Round(BaseModel):
@@ -40,6 +41,16 @@ class Round(BaseModel):
     everything: bool  # shown with --all: a bare `yes` would agree to cards the owner may not have read
     cards: tuple[Shown, ...]
     seq: int = 0  # the order of saving; the newest has the largest
+
+
+def left_by_ai(labels: list[str]) -> str:
+    """What a bare `yes` leaves, in the words both the review and the reply print (product/review/decision/ai-sentence-yes)."""
+    return f"{len(labels)} card(s) decided by AI ({', '.join(labels)}), which need `yes all` or their numbers (yes {' '.join(labels)})"
+
+
+def readings_left(labels: list[str]) -> str:
+    """The "You said ..., read as B" questions a bare `yes` leaves (product/review/decision/a-reading-needs-its-own-yes)."""
+    return f"{len(labels)} reading(s) of your words ({', '.join(labels)}), each confirmed only by its own yes (yes {labels[0]}) or yes all"
 
 
 def labelled(cards: list[Card]) -> list[tuple[str, Card]]:
@@ -58,6 +69,7 @@ def make(cards: list[Card], *, everything: bool) -> Round:
             fingerprint=card.fingerprint,
             options=tuple(key for key, _ in card.options),
             members=tuple((str(address), fingerprint) for address, _, fingerprint in card.members),
+            ai=card.ai,
         )
         for label, card in labelled(cards)
     )

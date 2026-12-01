@@ -25,7 +25,7 @@ def test_a_goal_with_no_reason_is_discover_work_and_one_with_a_reason_is_not(rep
         decision,
         {"address": SET, "says": "Neighbours share tools."},
         {"address": BARE, "says": "Tools are found.", "src": ["code:app.py#lend"]},  # read from code: no reason
-        {"address": CITES, "says": "Tools come back.", "because": [WHY]},
+        {"address": CITES, "says": "Tools come back.", "because": [WHY], "src": ["code:app.py#lend"]},  # unanswered: no evidence
     ]
     code, lines = w(repo, "put", json.dumps(records))
     assert code == cli.OK, lines

@@ -327,6 +327,23 @@ def _reason_twice(snapshot: Snapshot, found: list[Decision]) -> list[Finding]:
         if cited := sorted(str(item) for item in snapshot.links.forward(address, because) if item in named):
             detail = f"set by {', '.join(map(str, by))}; drop {', '.join(cited)} from {because}: the answer that sets it is its reason"
             problems.append(Finding(Problem.REASON_TWICE, snapshot.entries[address].path, detail, address))
+    return problems + _cites_its_setter(snapshot, found, {item.address for item in problems})
+
+
+def _cites_its_setter(snapshot: Snapshot, found: list[Decision], reported: set[Address | None]) -> list[Finding]:
+    """An entry whose `because` names a decision an option of which sets it, answered or not: refused at once, so the owner's
+    answer is never refused later (software/ontology/decision/reason-one-home, answered computed; ogy-t1jb). A `because` the
+    option itself writes is the owner's and stays."""
+    because, problems = snapshot.ontology.roles.because, list[Finding]()
+    for decision in found:
+        texts = {text for sets in decision.sets_all() for text, given in sets.items() if isinstance(given, dict) and because not in given}
+        for text in sorted(texts):
+            address = snapshot.resolve(text)
+            if address is None or address not in snapshot.entries or address in reported:
+                continue
+            if decision.address in snapshot.links.forward(address, because):
+                detail = f"drop {decision.address} from {because}: the option that sets this entry is its reason"
+                problems.append(Finding(Problem.REASON_TWICE, snapshot.entries[address].path, detail, address))
     return problems
 
 
