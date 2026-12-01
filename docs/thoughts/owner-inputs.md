@@ -360,3 +360,4 @@ Yes, Fable's picks
 "Yes, A" (do-now)
 "Yes, A" (why-stops)
 "Yes, A" (because-as-evidence)
+"Yes, A" (baseline-first)
