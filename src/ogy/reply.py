@@ -7,7 +7,10 @@ item applies, nothing is written.
     yes all | decide  accept every recommendation of the round: each question gets its recommended option (the proposal), each card is
                       agreed to, except a decision asked again, which needs its own letter (`Q1 a`);
                       a card that changed since shown stays in the queue and is reported. Allowed in an --all round
-    yes | yes 1 3     agree to the sentences as shown (all of them, or those cards); a bare yes is refused for a round shown with --all.
+    yes | yes 1 3     agree to the sentences as shown: a bare yes to those not decided by AI, `yes 1 3` to those cards. A
+                      sentence decided by AI, with nothing the owner said behind it, needs `yes all` or its number (decision
+                      product/review/decision/ai-sentence-yes); the reply says what a bare yes agreed to and what it left,
+                      and a bare yes that agrees to nothing is refused. A bare yes is refused for a round shown with --all.
                       It also confirms every question that says "You said (paraphrased): .... Read as B.": the answer is what
                       the owner said earlier, read as that option, except a decision asked again. `yes Q2` confirms one
     2: <sentence>     the owner's own sentence replaces card 2's and is agreed
@@ -186,14 +189,21 @@ def _yes(target: Target, found: Round, words: Said, group: str | None) -> str:
     if again := [label for label in wanted if _card(found, label, entry=False).kind == "again"]:
         raise WriteRefusedError([f"{label} is asked again: choose its letter ({label} a), never yes" for label in again])
     cards = [_card(found, label, entry=True) for label in labels if not label.upper().startswith("Q")]
-    if not group:
+    left: list[str] = []
+    if not group:  # a bare yes leaves a sentence decided by AI (decision product/review/decision/ai-sentence-yes)
         cards = [card for card in cards if card.kind in rounds.ENTRY_CARDS]
+        left = [card.label for card in cards if card.ai]
+        cards = [card for card in cards if not card.ai]
+        if not cards and not wanted:
+            why = f": {rounds.left_by_ai(left)}" if left else ""
+            raise WriteRefusedError([f"a bare yes agrees to nothing in round {found.id}{why}"])
     for card in cards:
         _fresh(target, card)
     confirmed = [_confirm(target, found, label, words) for label in wanted]
-    if not cards and confirmed:
-        return "; ".join(confirmed)
-    return "; ".join([*confirmed, f"agreed to {_agree(target, words, cards)} sentence(s)"])
+    if group:
+        return "; ".join([*confirmed, *([f"agreed to {_agree(target, words, cards)} sentence(s)"] if cards or not confirmed else [])])
+    agreed = [f"agreed to {_agree(target, words, cards)} sentence(s) not decided by AI"] if cards else ["agreed to no sentence"]
+    return "; ".join([*confirmed, *agreed, *([f"left {rounds.left_by_ai(left)}"] if left else [])])
 
 
 def _agree(target: Target, words: Said, cards: list[Shown]) -> int:

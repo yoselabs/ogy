@@ -69,7 +69,7 @@ def test_review_from_docs_pages_by_section_and_yes_agrees_to_the_page(repo: Path
     assert "land: To finish a delivery." in text and "not: merge; complete" in text
     assert "From docs: doc:" in text and ":docs/spec.md#land" in text
     assert "slot" not in text and lines[0].startswith("round r")
-    assert r(repo, "yes", "--round", round_of(lines))[1] == ["yes: agreed to 2 sentence(s)"]
+    assert r(repo, "yes", "--round", round_of(lines))[1] == ["yes: agreed to 2 sentence(s) not decided by AI"]
     again = w(repo, "review", "--from", "docs")[1]
     assert "page 1 of 1: product/shared: terms" in "\n".join(again) and "gate" not in "\n".join(again)
     assert w(repo, "review", "--from", "docs", "--page", "2")[0] == cli.NOT_FOUND

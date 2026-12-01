@@ -59,6 +59,7 @@ class Card:
     earlier: str = ""  # a delegated card: the owner's own earlier answer, which the agent's answer replaced
     members: tuple[tuple[Address, str, str], ...] = ()  # a parent's card: each waiting entry, sentence, fingerprint
     changes: tuple[str, ...] = ()  # a `changed` card: what changed since the person's yes, `field: old -> new` (`ogy.since`)
+    ai: bool = False  # decided by AI, or lists a part that is: a bare yes leaves it (product/review/decision/ai-sentence-yes)
 
 
 @dataclass(frozen=True)
@@ -291,6 +292,7 @@ def entry_card(snapshot: Snapshot, kind: str, address: Address, count: dict[Addr
         evidence=evidence(snapshot, address),
         word=word,
         avoid=tuple(str(item) for item in avoid) if word and isinstance(avoid, list) else (),
+        ai=label(snapshot, address) is Label.AI,
     )
 
 
@@ -345,6 +347,10 @@ def _by_parent(snapshot: Snapshot, cards: list[Card], count: dict[Address, int])
         members.sort(key=lambda card: (card.address != top, str(card.address)))
         kind = "changed" if any(card.kind == "changed" for card in members) else "yes"
         worst = min((card.harm for card in members), key=snapshot.ontology.declared.rank, default=None)
+        parts = sum(card.ai for card in members if card.address != top)
+        said = evidence(snapshot, top)
+        if parts and label(snapshot, top) is not Label.AI:
+            said += f"; decided by AI, with nothing you said behind them: {parts} of the parts it lists"
         alone.append(
             Card(
                 kind,
@@ -353,8 +359,9 @@ def _by_parent(snapshot: Snapshot, cards: list[Card], count: dict[Address, int])
                 count.get(top, 0),
                 _says(snapshot, top),
                 fingerprint=snapshot.agreed_print(top),
-                evidence=evidence(snapshot, top),
+                evidence=said,
                 members=tuple((card.address, card.text, card.fingerprint) for card in members),
+                ai=any(card.ai for card in members),
             )
         )
     return alone
