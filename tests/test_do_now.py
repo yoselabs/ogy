@@ -50,6 +50,12 @@ def test_a_finding_heads_the_line(repo: Path) -> None:
     assert line.startswith("do now (agent): fix bad-yaml on "), line
 
 
+def test_work_in_a_repository_that_names_no_land_branch_still_ends_with_the_line(repo: Path) -> None:
+    (repo / "ogy.yml").write_text("evidence: {code: [.py]}\nproof: [.py]\n")
+    code, lines = ogy(repo, "--rev", ".", "work")
+    assert code != cli.REFUSED and _line(lines) == f"do now (agent): {STARTER}", lines
+
+
 def test_an_unanswered_decision_setting_a_goal_stops_the_agent_until_the_owner_answers(repo: Path) -> None:
     sets = {GOAL: {"says": "Members borrow tools."}}
     decision = {"address": WHY, "question": "Why lend?", "options": {"yes": {"label": "Yes", "sets": sets}}}
@@ -80,10 +86,10 @@ def test_the_agents_table_carries_the_do_now_after_it(repo: Path) -> None:
 
 
 def test_write_next_lines_put_knowledge_base_work_before_build(repo: Path) -> None:
-    capability = {"address": "product/app/capability/lend", "says": "A member borrows a tool.", "src": ["code:app.py#lend"]}
-    lines = ogy(repo, "--rev", ".", "put", json.dumps([capability]))[1]
+    rule = {"address": "product/app/rule/one-loan", "says": "A member holds one loan at a time.", "src": ["code:app.py#lend"]}
+    lines = ogy(repo, "--rev", ".", "put", json.dumps([rule]))[1]
     classes = [line.split("(")[1].split(")")[0] for line in lines if line.startswith("  next (")]
-    assert classes and classes == sorted(classes, key=lambda name: name != "knowledge base"), lines
+    assert classes == ["knowledge base", "build"], lines  # unused, then unbuilt
 
 
 # The order itself, on small knowledge bases: each class wins over every one after it.
@@ -116,6 +122,7 @@ def _now(
 
 KB_ITEM = Work("product/app/interface/sign-in-page", "unused", "", None, "nothing serves it")
 BUILD_ITEM = Work("product/app/workflow/sign-in", Status.UNBUILT, "", None)
+SOFTWARE_BUILD = Work("software/app/handler/lend", Status.UNBUILT, "", None)
 LATER_ITEM = Work("product/app/workflow/sign-in/step/ask", "unhandled", "", None, "no handler", owed_by="software")
 
 
@@ -153,6 +160,7 @@ FINDING = [Finding(Problem.BAD_YAML, "product/app/x.yml", "unreadable")]
         (HARMFUL, [LATER_ITEM, BUILD_ITEM], ("product", []), "answer product/app/decision/how in ogy review: it sets"),
         ({}, [LATER_ITEM, BUILD_ITEM], ("product", []), "hand over: run ogy work software (1 item(s) it owes)"),
         ({}, [LATER_ITEM, KB_ITEM], ("product", []), "unused product/app/interface/sign-in-page"),
+        ({}, [SOFTWARE_BUILD], ("product", []), "hand over: run ogy work software (1 item(s) it owes)"),  # build work counts too
         ({}, [LATER_ITEM, BUILD_ITEM], (None, []), "unhandled product/app/workflow/sign-in/step/ask: no handler"),  # no layer: no hand over
         ({}, [BUILD_ITEM], (None, []), "build product/app/workflow/sign-in: unbuilt"),
         ({}, [], (None, []), "nothing owed; a plain task is done outside ogy"),

@@ -69,7 +69,8 @@ def _owing(snapshot: Snapshot, item: Work) -> str:
 
 
 def _unanswered(found: list[Decision]) -> list[Decision]:
-    return [decision for decision in found if not ((force := decision.in_force) and force.by_answer)]
+    """The questions `ogy review` asks the owner: no answer yet. One asked again keeps its answer in force, so it only waits."""
+    return [decision for decision in found if not decision.answers]
 
 
 def _sets_why(snapshot: Snapshot, decision: Decision) -> bool:
@@ -139,11 +140,13 @@ class _Waits:
 
 
 def _waits(snapshot: Snapshot, here: _Scope) -> _Waits:
-    open_ = _unanswered(decisions(snapshot))
+    every = decisions(snapshot)
+    open_ = _unanswered(every)
+    again = [d for d in every if d.asked_again and in_scope(d.address.home, here.scope)]
     why = [d for d in open_ if _sets_why(snapshot, d)]  # the why stops everything, whatever the scope
     rest = [d for d in open_ if d not in why and in_scope(d.address.home, here.scope)]
     stops = [(d, found) for d in rest if (found := _stop(snapshot, d)) is not None]
-    side = len(rest) - len(stops) + relayed(snapshot)
+    side = len(rest) - len(stops) + len(again) + relayed(snapshot)
     first = (
         DoNow("owner", f"answer {why[0].address} in ogy review ({len(why)} question(s) wait on the why); the agent stops here")
         if why
