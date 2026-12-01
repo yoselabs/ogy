@@ -73,8 +73,9 @@ def test_an_ordinary_unanswered_design_decision_only_counts_on_the_side_line(rep
     rule = "product/app/rule/one-loan"
     sets = {rule: {"says": "A member holds one loan at a time."}}
     decision = {"address": OPEN, "question": "One loan?", "options": {"yes": {"label": "Yes", "decided": "Yes", "sets": sets}}}
-    records = [{**decision, "proposal": {"chose": "yes", "why": "w"}}, {"address": rule, "says": "A member holds one loan at a time."}]
-    assert ogy(repo, "--rev", ".", "put", json.dumps(records))[0] == cli.OK
+    (repo / "docs/kb/product/app/rule").mkdir(parents=True)
+    (repo / "docs/kb/product/app/rule/one-loan.yml").write_text("says: A member holds one loan at a time.\n")  # a bare rule: backlog
+    assert ogy(repo, "--rev", ".", "put", json.dumps([{**decision, "proposal": {"chose": "yes", "why": "w"}}]))[0] == cli.OK
     lines = ogy(repo, "--rev", ".", "work")[1]
     assert lines[-2] == "waiting on the owner, not stopping: 1 decision(s) (ogy review)", lines[-3:]
     assert _line(lines).startswith("do now (agent): "), lines
@@ -86,8 +87,10 @@ def test_the_agents_table_carries_the_do_now_after_it(repo: Path) -> None:
 
 
 def test_write_next_lines_put_knowledge_base_work_before_build(repo: Path) -> None:
+    (repo / "docs/kb/product/app/rule").mkdir(parents=True, exist_ok=True)  # a bare rule, written before put refused one: backlog
+    (repo / "docs/kb/product/app/rule/one-loan.yml").write_text("says: A member holds one loan.\n")
     rule = {"address": "product/app/rule/one-loan", "says": "A member holds one loan at a time.", "src": ["code:app.py#lend"]}
-    lines = ogy(repo, "--rev", ".", "put", json.dumps([rule]))[1]
+    lines = ogy(repo, "--rev", ".", "put", json.dumps([rule]))[1]  # a change to a backlog rule is no new gap
     classes = [line.split("(")[1].split(")")[0] for line in lines if line.startswith("  next (")]
     assert classes == ["knowledge base", "build"], lines  # unused, then unbuilt
 

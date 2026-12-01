@@ -8876,6 +8876,7 @@
        "attribute"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [],
@@ -8901,6 +8902,7 @@
        "timeout"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [
        [
@@ -8939,6 +8941,7 @@
        "attribute"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [
        [
@@ -9085,6 +9088,7 @@
        "goal"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -9106,6 +9110,7 @@
        "workflow"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -9281,6 +9286,7 @@
        "handler"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -9306,6 +9312,7 @@
        "timeout"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -9333,6 +9340,7 @@
        "end"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [
        [
@@ -9368,6 +9376,7 @@
        "rule"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -9392,6 +9401,7 @@
        "end"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [
        [
@@ -9427,6 +9437,7 @@
        "rule"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -9584,6 +9595,7 @@
        "handler"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -9609,6 +9621,7 @@
        "timeout"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -9636,6 +9649,7 @@
        "end"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [
        [
@@ -9670,6 +9684,7 @@
        "rule"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -9694,6 +9709,7 @@
        "end"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [
        [
@@ -9728,6 +9744,7 @@
        "rule"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -9845,6 +9862,8 @@
      "decided": "decided",
      "decided_of": "decided_of",
      "delegated": "delegated",
+     "delegates": null,
+     "follow": null,
      "heard": "heard",
      "note": "note",
      "option": "option",
@@ -9992,6 +10011,7 @@
        "any"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -10137,6 +10157,7 @@
        "transition"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -10164,6 +10185,7 @@
        "entity"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -10189,6 +10211,7 @@
        "entity"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -10216,6 +10239,7 @@
        "dependency"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -10493,6 +10517,7 @@
        "any"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -10614,6 +10639,7 @@
        "capability"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -10637,6 +10663,7 @@
        "pain"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": true,
       "or_paths": [],
       "path": [
@@ -11147,6 +11174,7 @@
       "if_unset": null,
       "kinds": [],
       "needs_field": "invoked_as",
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [],
@@ -11167,6 +11195,7 @@
       "if_unset": null,
       "kinds": [],
       "needs_field": "serves",
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [],
@@ -11184,6 +11213,7 @@
       "if_unset": null,
       "kinds": [],
       "needs_field": "serves",
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [],
@@ -11203,6 +11233,7 @@
        "interface"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [],
@@ -11440,6 +11471,7 @@
        "decision"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -11784,6 +11816,7 @@
        "any"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -11907,12 +11940,12 @@
     "renamed": {},
     "requires": [
      {
-      "error": "a rule nothing satisfies and that constrains nothing",
+      "error": "a rule nothing satisfies, that constrains nothing and has no proof",
       "if_equals": null,
       "if_part": null,
       "if_reaches": [],
       "if_set": null,
-      "if_unset": null,
+      "if_unset": "proof",
       "kinds": [
        "step",
        "choice",
@@ -11930,6 +11963,7 @@
        "state"
       ],
       "needs_field": null,
+      "on_put": true,
       "or_answered": false,
       "or_paths": [
        [
@@ -12062,6 +12096,7 @@
        "any"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -12290,6 +12325,7 @@
        "interface"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -12311,6 +12347,7 @@
        "choice"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -12564,6 +12601,7 @@
        "handler"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -12589,6 +12627,7 @@
        "timeout"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -12616,6 +12655,7 @@
        "end"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [
        [
@@ -12646,6 +12686,7 @@
        "rule"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -12670,6 +12711,7 @@
        "end"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [
        [
@@ -12700,6 +12742,7 @@
        "rule"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -12813,6 +12856,7 @@
        "timeout"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [],
       "path": [
@@ -13148,6 +13192,7 @@
        "timeout"
       ],
       "needs_field": null,
+      "on_put": false,
       "or_answered": false,
       "or_paths": [
        [
@@ -16019,7 +16064,7 @@
  ],
  "snapshot": {
   "content": "b50b17265fae9855441fe5149b4e547682b9cb248e6bba82b8b4b2485acbe22b",
-  "ontology": "7e37d5960f65bb15a7d28b70c7138f99e4c187a221a67ac88f7fc522bc3714ee",
+  "ontology": "928b7ea887d169eda96f602bdee340b0faa6dd62f011557f9fe397adcf1db466",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -16032,6 +16077,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "2ca6956eb32f757305a825e5cad51996092783c2c951fb13f770aa02b22469fe"
+  "version": "250266c7e173a182032748df7d497adbe6548c4841f18e793f0db3ca9e1d88c1"
  }
 }

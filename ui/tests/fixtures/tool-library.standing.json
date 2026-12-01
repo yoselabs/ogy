@@ -505,7 +505,7 @@
   "unagreed": 12,
   "waiting": 1
  },
- "version": "2ca6956eb32f757305a825e5cad51996092783c2c951fb13f770aa02b22469fe",
+ "version": "250266c7e173a182032748df7d497adbe6548c4841f18e793f0db3ca9e1d88c1",
  "work": [
   {
    "address": "product/app/interface/page",
@@ -675,12 +675,12 @@
   {
    "address": "product/lending/rule/agent-decides-fee-details",
    "cause": "unused",
-   "text": "a rule nothing satisfies and that constrains nothing"
+   "text": "a rule nothing satisfies, that constrains nothing and has no proof"
   },
   {
    "address": "product/lending/rule/fees-round-up",
    "cause": "unused",
-   "text": "a rule nothing satisfies and that constrains nothing"
+   "text": "a rule nothing satisfies, that constrains nothing and has no proof"
   },
   {
    "address": "product/lending/workflow/close-loan",

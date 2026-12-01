@@ -43,7 +43,7 @@ def problems(kinds: Mapping[str, Kind], declared: Declared) -> list[str]:
         found += [f"{name}: layer {layer!r} is not a layer of the ontology" for layer in kind.layers if layer not in layers]
         found += _shape(kinds, name, kind) + _per_area(name, kind)
         found += _fields(kinds, declared, name, kind)
-        found += _rules(kinds, name, kind) + _inputs(kinds, declared, name, kind)
+        found += _rules(kinds, name, kind, frozenset(declared.common)) + _inputs(kinds, declared, name, kind)
         found += migration(declared, name, kind) + moved(name, kind) + was(kinds, declared, name, kind)
     found += [
         problem for field, spec in declared.common.items() for problem in _picked(kinds, f"common {field}", spec, spec.input, common=True)
@@ -230,7 +230,7 @@ def _inputs(kinds: Mapping[str, Kind], declared: Declared, name: str, kind: Kind
     return found
 
 
-def _rules(kinds: Mapping[str, Kind], name: str, kind: Kind) -> list[str]:
+def _rules(kinds: Mapping[str, Kind], name: str, kind: Kind, common: frozenset[str] = frozenset()) -> list[str]:
     found: list[str] = []
     for group in kind.exactly_one_of:
         found += [f"{name}: exactly_one_of names no field {field}" for field in group if field not in kind.fields]
@@ -243,7 +243,7 @@ def _rules(kinds: Mapping[str, Kind], name: str, kind: Kind) -> list[str]:
         found += [
             f"{name}: requirement {key} names no field {field}"
             for key, field in (("if_set", need.if_set), ("if_unset", need.if_unset))
-            if field is not None and field not in kind.fields
+            if field is not None and field not in kind.fields and field not in common  # a common field (`proof`) is every kind's
         ]
         if need.if_part is not None and not (need.if_part in kinds and kinds[need.if_part].is_part(name)):
             found.append(f"{name}: requirement if_part names no part kind {need.if_part}")

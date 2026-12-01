@@ -24,7 +24,7 @@ steps:
         when:
           text: the checked commit does not apply to origin's main
           reads:
-          - product/shared/actor/code-host
+          - product/land/actor/code-host
         then: held
       otherwise:
         then: push
@@ -36,7 +36,7 @@ steps:
         when:
           text: origin rejected the push, or main moved on every pass
           reads:
-          - product/shared/actor/code-host
+          - product/land/actor/code-host
         then: held
       otherwise:
         then: close
@@ -44,7 +44,7 @@ steps:
         - product/land/rule/rerun-does-what-is-missing
         effects:
         - do: tell
-          on: product/shared/actor/code-host
+          on: product/land/actor/code-host
   close:
     says: The land closes the task in the person's local tracker.
     satisfies:

@@ -25,6 +25,7 @@ from ogy.model import Entry, Finding, Problem, parse_address
 from ogy.placeholders import check_placeholders
 from ogy.requires import applies, reaching, satisfied, unmet
 from ogy.settle import check_decisions, decisions, said_no
+from ogy.sharedusers import check_shared_users
 from ogy.snapshot import Snapshot, load
 from ogy.source import Source
 from ogy.terms import check_proposed_terms, check_term_agreement, check_terms
@@ -186,6 +187,7 @@ CHECKS: tuple[Check, ...] = (
     check_ledgers,
     check_lints,
     check_citations,
+    check_shared_users,
 )
 # Errors only when a land is asked for: nobody has agreed yet is waiting for the owner, not a fault (`ogy check` counts it).
 # A workflow whose end nothing reaches or that nothing starts is a layer not finished yet: a branch commits it, a land refuses it.

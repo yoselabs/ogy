@@ -371,6 +371,7 @@ def test_writes_work_through_the_mcp_tools(repo: Path) -> None:
 
 def test_a_put_into_a_new_area_brings_its_area_entry_whose_id_is_the_folder(repo: Path) -> None:
     rule = {"address": "product/loans/rule/late", "says": "A late tool costs a fee.", "src": ["code:app.py#lend"]}
+    rule["constrains"] = ["product/app/quantity/fee"]
     code, lines = w(repo, "put", json.dumps(rule))
     assert code == cli.REFUSED and "missing-entry" in lines[0] and "product/loans/area/loans" in lines[0]
     wrong = {"address": "product/loans/area/fees", "says": "Fees."}
@@ -488,3 +489,36 @@ def test_a_put_that_adds_a_decision_prints_the_closest_questions_asked_live_and_
     code, lines = put(decided, "product/app/decision/colour", question="Which colour is the button?")
     assert code == cli.OK, lines
     assert not [line for line in lines if "asked before?" in line], lines
+
+
+RULE = "product/app/rule/one-loan"
+ASK = "product/app/workflow/borrow/step/ask"
+BARE = {"address": RULE, "says": "One loan.", "src": ["code:app.py#lend"]}
+
+
+@pytest.mark.parametrize(
+    ("records", "code"),
+    [
+        ([BARE], cli.REFUSED),
+        ([{**BARE, "constrains": ["product/app/quantity/fee"]}], cli.OK),
+        ([BARE, {"address": ASK, "satisfies": [RULE]}], cli.OK),
+        ([{**BARE, "proof": ["app.py::lend"]}], cli.OK),
+    ],
+)
+def test_a_put_refuses_a_rule_that_links_to_nothing_and_has_no_proof(repo: Path, records: list[object], code: int) -> None:
+    """Decision software/ontology/decision/decision-stands-alone, answered rule-needs-link: linked, satisfied in the same write,
+    or proved; anything else is refused and nothing is written."""
+    before = tree(repo)
+    found, lines = w(repo, "put", json.dumps(records))
+    assert found == code, lines
+    if code == cli.REFUSED:
+        assert tree(repo) == before and "a rule nothing satisfies, that constrains nothing and has no proof" in lines[0], lines
+
+
+def test_a_put_that_cuts_a_rules_last_link_is_refused_and_a_backlog_rule_stays_work(repo: Path) -> None:
+    assert w(repo, "put", json.dumps([BARE, {"address": ASK, "satisfies": [RULE]}]))[0] == cli.OK
+    code, lines = w(repo, "put", json.dumps([{"address": ASK, "satisfies": None}]))
+    assert code == cli.REFUSED and lines[0].startswith(f"refused: {RULE}: a rule nothing satisfies"), lines
+    (repo / "docs/kb/product/app/rule/old.yml").write_text("says: Written before.\nsrc: ['code:app.py#lend']\n")  # the backlog
+    code, lines = w(repo, "put", json.dumps([{"address": "product/app/rule/old", "says": "Written before put refused it."}]))
+    assert code == cli.OK and any(line.startswith("  next (knowledge base): unused product/app/rule/old") for line in lines), lines

@@ -24,7 +24,8 @@ def test_work_is_listed_by_type_and_each_entry_once_under_its_earliest(repo: Pat
         "proposal": {"chose": "one", "why": "simple"},
     }
     capability = {"address": CAPABILITY, "says": "A member borrows a tool.", "because": ["product/app/decision/loans"], "src": SRC}
-    code, lines = w(repo, "put", json.dumps([decision, {"address": RULE, "says": "A member holds one loan at a time."}, capability]))
+    _bare_rule(repo, "A member holds one loan at a time.")
+    code, lines = w(repo, "put", json.dumps([decision, capability]))
     assert code == cli.OK, lines
     lines = w(repo, "work", "product")[1]
     heads = [line for line in lines if line.split(" (")[0] in ("discover", "design", "build")]
@@ -59,6 +60,12 @@ def test_a_row_is_typed_by_the_direction_of_its_rule(repo: Path) -> None:
     assert types == {("unrealized", "discover"), ("no-workflow", "design")}
 
 
+def _bare_rule(repo: Path, says: str) -> None:
+    """A rule that links to nothing, as the backlog holds them: `put` refuses a new one (decision-stands-alone)."""
+    (repo / "docs/kb/product/app/rule").mkdir(parents=True, exist_ok=True)
+    (repo / "docs/kb/product/app/rule/one-loan.yml").write_text(f"says: {says}\nsrc: ['code:app.py#lend']\n")
+
+
 def _typed(repo: Path) -> list[tuple[Work, str]]:
     target = Target(repo)
     snapshot = target.read()[1]
@@ -68,8 +75,7 @@ def _typed(repo: Path) -> list[tuple[Work, str]]:
 def test_work_comes_in_two_classes_for_a_person_and_an_agent(repo: Path) -> None:
     """Decision product/inspection/decision/work-classes, answered two-classes: knowledge-base work (discover, design) and build
     work, each class over its types; the agents' table names each row's class."""
-    code, lines = w(repo, "put", json.dumps([{"address": RULE, "says": "A member holds one loan at a time.", "src": ["code:app.py#lend"]}]))
-    assert code == cli.OK, lines
+    _bare_rule(repo, "A member holds one loan at a time.")
     lines = w(repo, "work", "product")[1]
     heads = [line.split(" (")[0] for line in lines if " work (" in line]
     assert heads == ["knowledge base work", "build work"], lines

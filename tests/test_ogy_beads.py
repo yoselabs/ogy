@@ -8,7 +8,6 @@ import pytest
 from beads_client import Bd, Bead
 from beads_client.testing import Script
 from tests.conftest import SOURCE, commit
-from tests.test_writes import w
 from tools.ogy_beads import (
     ADDRESS,
     DECIDED,
@@ -25,8 +24,6 @@ from tools.ogy_beads import (
     plan_decided,
     read_items,
 )
-
-from ogy import cli
 
 A, B, C = "product/app/rule/a", "product/app/rule/b", "product/app/rule/c"
 
@@ -69,8 +66,8 @@ def test_apply_creates_with_the_label_then_writes_the_address_and_fingerprint() 
 
 
 def test_main_shows_the_plan_and_writes_only_with_apply(repo: Path) -> None:
-    rule = {"address": A, "says": "It holds.", "src": [SOURCE]}
-    assert w(repo, "put", json.dumps([rule]))[0] == cli.OK
+    (repo / "docs/kb/product/app/rule").mkdir(parents=True)  # a bare rule, as the backlog holds them: put refuses a new one
+    (repo / "docs/kb/product/app/rule/a.yml").write_text(f"says: It holds.\nsrc: ['{SOURCE}']\n")
     commit(repo, "a rule")  # the runner reads HEAD
     shown = Script().say("[]").say("[]")  # bd list of ogy-work, then of ogy-decision: none yet
     assert main(["--repo", str(repo)], Bd("test", exe="bd", run=shown)) == 0

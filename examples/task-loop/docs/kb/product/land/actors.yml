@@ -1,0 +1,5 @@
+- id: code-host
+  says: The Git host whose main branch tasks land on.
+  nature: program
+  src:
+  - code:src/taskloop/land_push.py#REMOTE

@@ -145,6 +145,7 @@ class Requirement(BaseModel):
     or_answered: bool = False  # a decision counts once answered, any other entry once agreed; one whose answer sets the entry meets it
     work: bool = False  # set by hand for work in the same layer; a requirement a later layer owes is made work on load
     status: str | None = None  # the work status an unmet `work` requirement is listed under
+    on_put: bool = False  # a `put` that leaves an entry it writes unmet is refused: work for the backlog, a refusal for a new write
     error: str
 
     @model_validator(mode="after")
@@ -218,6 +219,8 @@ class Settling(BaseModel):
     where: str
     note: str
     delegated: str
+    delegates: str | None = None  # field of an option: the decisions and areas whose questions an agent answers under it
+    follow: str | None = None  # field of an answer: the decision its note promises, which may not exist yet
     heard: str  # field of the proposal: what the owner said that it rests on, a short paraphrase, never a quote
     context: str  # field of the settling kind: why the question comes up, so its card reads on its own
     why: str  # field of the proposal: the reason for it
@@ -242,14 +245,11 @@ class PrintedFirst(BaseModel):
 
 
 class Flow(BaseModel):
-    """Makes a container kind (a workflow) a graph: its parts are steps and ends; a step's parts are rows.
-
-    Every name is a kind or field of this ontology, written out in its kind file, so another ontology can rename them; the
-    checks are fixed:
-    step shapes, every step reachable from the start, every step reaching an end or a hand-off, every end reached,
-    a calling step naming every end of its callee, the serving entries offering every choice, and every container started: a root
-    (an actor on its first step, or a `roots` field set) or led to from a started one.
-    """
+    """Makes a container kind (a workflow) a graph: its parts are steps and ends; a step's parts are rows. Every name is a kind or
+    field of this ontology, written out in its kind file, so another ontology can rename them; the checks are fixed: step shapes,
+    every step reachable from the start, every step reaching an end or a hand-off, every end reached, a calling step naming every
+    end of its callee, the serving entries offering every choice, and every container started: a root (an actor on its first
+    step, or a `roots` field set) or led to from a started one."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
     start: str  # container field: the first step

@@ -166,6 +166,7 @@ class Problem(StrEnum):
     LINK_TO_REMOVED = "link-to-removed"
     PRODUCT_AREA = "product-area"
     MISSING_ENTRY = "missing-entry"
+    SHARED_BY_ONE = "shared-by-one"
     NEEDS_MIGRATION = "needs-migration"
 
 

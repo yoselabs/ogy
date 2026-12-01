@@ -7,7 +7,7 @@ start: plan
 steps:
   plan:
     says: The implementing agent writes the task's plan.
-    actor: product/shared/actor/implementing-agent
+    actor: product/loop/actor/implementing-agent
     choices:
       planned:
         label: Plan written
@@ -20,7 +20,7 @@ steps:
         then: gave-up
   implement:
     says: The implementing agent writes the code and commits it in its slot.
-    actor: product/shared/actor/implementing-agent
+    actor: product/loop/actor/implementing-agent
     choices:
       committed:
         label: Committed

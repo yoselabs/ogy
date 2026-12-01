@@ -9,7 +9,7 @@ lazy from collections.abc import Mapping
 
 import any_yaml
 
-from ogy import near, removal, removed
+from ogy import near, putneeds, removal, removed
 from ogy.decidedstamp import given_lines, refuse_hand_stamps, restamp
 from ogy.edit import Editor
 from ogy.fieldtypes import fields_problems
@@ -168,9 +168,12 @@ def put(target: Target, records: list[Mapping[object, object]], why: str | None 
         for address, fields, new in ordered:
             ed.put(address, fields) if new else ed.update(address, fields)
         restamp(ed, snapshot, given_lines(((address, fields) for address, fields, _ in ordered), snapshot))
-        if problems := gaps(ed.snapshot(), ordered) or would_fail(target, ed, [address for address, _, _ in ordered]):
+        written = [address for address, _, _ in ordered]
+        after = ed.snapshot()
+        problems = gaps(after, ordered) or putneeds.refused(snapshot, after, written) or would_fail(target, ed, written)
+        if problems:
             raise WriteRefusedError(problems)
-        _record_dropped(target, snapshot, ed.snapshot(), [address for address, _, _ in ordered], why, now=now)
+        _record_dropped(target, snapshot, ed.snapshot(), written, why, now=now)
 
     commit(target, act)
     return done

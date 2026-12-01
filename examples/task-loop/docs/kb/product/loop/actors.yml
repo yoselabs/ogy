@@ -1,3 +1,9 @@
 - id: automation-trigger
   says: A program outside the factory, such as a scheduled automation, that asks for a round.
   nature: program
+- id: implementing-agent
+  title: Implementing agent
+  says: The model that writes a task's code in a slot; its environment refuses every push.
+  nature: ai
+  src:
+  - code:src/taskloop/agent_credentials.py#PUSH_REFUSED

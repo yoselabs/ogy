@@ -13,4 +13,4 @@ workarounds:
     - code:src/taskloop/land_push.py#_raced
 satisfies:
 - software/land/rule/never-forced
-realizes: product/shared/actor/code-host
+realizes: product/land/actor/code-host
