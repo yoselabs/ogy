@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ogy.links import link_items, resolve
+from ogy.prose import named_in_text
+from ogy.termuse import users
 lazy from ogy.snapshot import Snapshot
 
 if TYPE_CHECKING:
@@ -13,6 +15,7 @@ if TYPE_CHECKING:
     from ogy.model import Address, Entry
 
 PARENT = "of"  # the edge from a part to its parent
+TEXT = "text"  # the edge from an entry to one its sentences name by address (decision software/writes/decision/named-entries-are-links)
 
 
 @dataclass(frozen=True)
@@ -56,18 +59,26 @@ def closure(start: Address, step: Callable[[Address], Iterable[Address]]) -> set
 
 @dataclass(frozen=True)
 class Impact:
-    """`reaches`: everything the entry's links lead to, transitively. `reached_by`: everything that leads to it."""
+    """`reaches`: everything the entry's links lead to, transitively. `reached_by`: everything that leads to it. `names` and
+    `named_by`: the entries its sentences name by address and those whose sentences name it (`ogy.prose`); `used_by`: for a
+    term, the entries whose sentences say its word (`ogy.termuse`)."""
 
     address: Address
     reaches: frozenset[Address]
     reached_by: frozenset[Address]
+    names: frozenset[Address] = frozenset()
+    named_by: frozenset[Address] = frozenset()
+    used_by: frozenset[Address] = frozenset()
 
 
 def impact(snapshot: Snapshot, address: Address) -> Impact:
     back = incoming(snapshot)
     reaches = closure(address, lambda at: (edge.address for edge in links_of(snapshot, at)))
     reached_by = closure(address, lambda at: (edge.address for edge in back[at]))
-    return Impact(address, frozenset(reaches), frozenset(reached_by))
+    text = named_in_text(snapshot)
+    named_by = frozenset(at for at, targets in text.items() if address in targets)
+    used_by = frozenset(users(snapshot, address))
+    return Impact(address, frozenset(reaches), frozenset(reached_by), frozenset(text.get(address, [])), named_by, used_by)
 
 
 @dataclass(frozen=True)
@@ -80,6 +91,7 @@ class Context:
     parts: tuple[Address, ...]
     links: tuple[Edge, ...]
     referenced_by: tuple[Edge, ...]
+    used_by: tuple[Address, ...] = ()  # a term: the entries whose sentences say its word (`ogy.termuse`)
 
 
 def context(snapshot: Snapshot, address: Address) -> Context:
@@ -90,6 +102,11 @@ def context(snapshot: Snapshot, address: Address) -> Context:
         at = at.parent()
     back = incoming(snapshot)
     parts = tuple(sorted(edge.address for edge in back[address] if edge.field == PARENT))
-    referenced = tuple(edge for edge in back[address] if edge.field != PARENT)
-    links = tuple(edge for edge in links_of(snapshot, address) if edge.field != PARENT)
-    return Context(snapshot.entries[address], snapshot.fingerprint(address), tuple(parents), parts, links, referenced)
+    text = named_in_text(snapshot)  # an address in a sentence is a link of its own field, `text`
+    referenced = (
+        *(edge for edge in back[address] if edge.field != PARENT),
+        *(Edge(TEXT, at) for at, targets in sorted(text.items()) if address in targets),
+    )
+    links = (*(edge for edge in links_of(snapshot, address) if edge.field != PARENT), *(Edge(TEXT, at) for at in text.get(address, [])))
+    found = (snapshot.entries[address], snapshot.fingerprint(address), tuple(parents), parts, links, referenced)
+    return Context(*found, tuple(users(snapshot, address)))

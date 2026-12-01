@@ -20,6 +20,8 @@ from ogy.optionput import reasons_owed
 from ogy.proposalwork import owed as proposal_owed
 from ogy.requires import unmet
 from ogy.settle import decided, decisions, said_no
+from ogy.termuse import unused_terms
+from ogy.textwork import text_work
 lazy from ogy.built import Line
 lazy from ogy.snapshot import Snapshot
 
@@ -168,8 +170,8 @@ def work_left(
     code: Collection[str] = (),
 ) -> list[Work]:
     """Unbuilt and changed entries, unmet requirements that are work, links to an entry said no to, removal work, sources that
-    changed since capture, proposed decisions that owe their entries (`ogy.proposalwork`), and answered decisions nothing
-    cites (`code`: the decisions the source files cite)."""
+    changed since capture, proposed decisions that owe their entries (`ogy.proposalwork`), answered decisions nothing
+    cites (`code`: the decisions the source files cite), and the gaps in the sentences (`ogy.textwork`)."""
     return [
         *(Work(address, status, "", None, note) for address, status, note in [*proposal_owed(snapshot, code), *reasons_owed(snapshot)]),
         *_uncited(snapshot, code),
@@ -180,4 +182,8 @@ def work_left(
         *_said_no(snapshot),
         *_gone(record, snapshot, ledger or {}),
         *_sourced(record, snapshot, read),
+        *(
+            Work(text, status, "", None, note)
+            for text, status, note in [*text_work(snapshot, (ledger or {}).keys()), *unused_terms(snapshot)]
+        ),
     ]

@@ -322,3 +322,9 @@
     where: ai:claude/ontology-review-session-749f16
     said: Add the five one-word-each terms as written
     hash: 9c79fc459da1
+- id: review-round-card
+  word: review card
+  says: One numbered item of a review round, a question or a sentence to agree.
+- id: board-card
+  word: board card
+  says: One box on the board that stands for an entry.

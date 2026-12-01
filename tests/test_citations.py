@@ -131,8 +131,9 @@ def test_an_unanswered_decision_is_no_citation_work(kb: Make) -> None:
 
 
 def test_any_language_cites_a_decision_in_plain_text() -> None:
-    texts = {"a.py": f'"""Reads it (decision {ASKED})."""\n', "b.js": "// decision product/app/decision/other\n", "c.md": "No citation."}
-    assert cited_in(texts) == {ASKED, "product/app/decision/other"}
+    other = "product/app/decision/other"  # built from parts: this file is read for citations, and no decision of ogy has this address
+    texts = {"a.py": f'"""Reads it (decision {ASKED})."""\n', "b.js": f"// decision {other}\n", "c.md": "No citation."}
+    assert cited_in(texts) == {ASKED, other}
 
 
 def test_ogy_yml_lists_the_paths_read_for_citations() -> None:

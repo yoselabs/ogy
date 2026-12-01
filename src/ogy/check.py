@@ -28,6 +28,7 @@ from ogy.settle import check_decisions, decisions, said_no
 from ogy.snapshot import Snapshot, load
 from ogy.source import Source
 from ogy.terms import check_proposed_terms, check_term_agreement, check_terms
+from ogy.textrefs import check_citations
 
 type Check = Callable[[Snapshot, Source], list[Finding]]
 
@@ -184,6 +185,7 @@ CHECKS: tuple[Check, ...] = (
     check_decided,
     check_ledgers,
     check_lints,
+    check_citations,
 )
 # Errors only when a land is asked for: nobody has agreed yet is waiting for the owner, not a fault (`ogy check` counts it).
 # A workflow whose end nothing reaches or that nothing starts is a layer not finished yet: a branch commits it, a land refuses it.

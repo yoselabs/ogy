@@ -35,6 +35,7 @@ def _context(found: Context) -> list[str]:
     lines += [f"part: {address}" for address in found.parts]
     lines += [f"links {edge.field} -> {edge.address}" for edge in found.links]
     lines += [f"referenced by {edge.address} ({edge.field})" for edge in found.referenced_by]
+    lines += [f"used by {address}" for address in found.used_by]
     return lines
 
 
@@ -47,6 +48,9 @@ def render_impact(found: Impact) -> list[str]:
     lines = [f"impact of {found.address}"]
     lines += [f"reaches {address}" for address in sorted(found.reaches)]
     lines += [f"reached by {address}" for address in sorted(found.reached_by)]
+    lines += [f"names in text {address}" for address in sorted(found.names)]
+    lines += [f"named in text by {address}" for address in sorted(found.named_by)]
+    lines += [f"used by {address}" for address in sorted(found.used_by)]
     return lines
 
 

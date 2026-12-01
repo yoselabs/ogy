@@ -59,6 +59,8 @@ WORK = {
     (f"{P}/workflow/remind", "unrealized"),
     # it tells the mail relay, a program: its failed case is the no-answer path, no rule says whether a repeat is safe
     (f"{P}/workflow/notify/step/send/case/ok", "no-answer-path"),
+    # its sentence names the quantity max-loans by its id, not by its backticked address
+    (f"{P}/rule/at-most-max-loans", "named bare"),
     # unused: nothing satisfies or is constrained by the rule; nothing links to the setting; no effect fires the transition
     *(
         (address, "unused")

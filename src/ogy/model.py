@@ -151,6 +151,8 @@ class Problem(StrEnum):
     NO_PROPOSAL = "no-proposal"
     WORD_CLASH = "word-clash"
     AVOIDED_WORD = "avoided-word"
+    NAMED_BARE = "named-bare"
+    DANGLING_ADDRESS = "dangling-address"
     TERM_TOO_LONG = "term-too-long"
     TERM_NOT_AGREED = "term-not-agreed"
     PROPOSED_TERM = "proposed-term"

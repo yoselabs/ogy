@@ -1,1 +1,7 @@
 says: A term keeps no sources. Where a term is used is computed from the sentences of the knowledge base, never from source code; a term that no area uses is an error.
+src:
+- code:src/ogy/termuse.py#all_users
+- code:src/ogy/termuse.py#unused_terms
+proof:
+- tests/test_termuse.py::test_impact_and_show_on_a_term_list_the_entries_that_say_its_word
+- tests/test_termuse.py::test_a_term_no_sentence_says_is_work

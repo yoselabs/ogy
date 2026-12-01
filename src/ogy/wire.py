@@ -66,7 +66,13 @@ def entries(found: list[Found]) -> list[str]:
 
 
 def impact(found: Impact) -> list[str]:
-    groups = (("reaches", found.reaches), ("reached_by", found.reached_by))
+    groups = (
+        ("reaches", found.reaches),
+        ("reached_by", found.reached_by),
+        ("names", found.names),
+        ("named_by", found.named_by),
+        ("used_by", found.used_by),
+    )
     rows = [{"direction": direction, "address": str(a)} for direction, group in groups for a in sorted(group)]
     return _table(rows, ["direction", "address"])
 
@@ -140,6 +146,7 @@ def show(found: Shown) -> list[str]:
             "parts": [str(a) for a in around.parts],
             "links": [{"field": e.field, "to": str(e.address)} for e in around.links],
             "referenced_by": [{"field": e.field, "from": str(e.address)} for e in around.referenced_by],
+            "used_by": [str(a) for a in around.used_by],
             "status": str(found.status or ""),
             "label": str(found.label or ""),
             "agreed": {"at": found.agreed.at.isoformat(), "where": found.agreed.where, "said": found.agreed.said} if found.agreed else "",

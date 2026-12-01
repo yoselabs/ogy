@@ -54,21 +54,33 @@ def phrases(snapshot: Snapshot) -> list[tuple[str, ...]]:
     return sorted((item for item in words if len(item) > 1), key=len, reverse=True)
 
 
-def _same(token: str, word: str) -> bool:
+def same(token: str, word: str) -> bool:
+    """A token is the word, or its plural."""
     return token in {word, f"{word}s", f"{word}es"}
 
 
 def _starts(tokens: list[str], at: int, phrase: tuple[str, ...]) -> bool:
     window = tokens[at : at + len(phrase)]
-    return len(window) == len(phrase) and all(_same(token, word) for token, word in zip(window, phrase, strict=True))
+    return len(window) == len(phrase) and all(same(token, word) for token, word in zip(window, phrase, strict=True))
+
+
+def tokens(text: str) -> list[str]:
+    """The words of a text as the word limit reads them, lower case; a backticked span is one token."""
+    return [word for token in _TICKS.sub(" ` ", text).split() if (word := token.strip(_EDGE).lower())]  # bare punctuation is no word
+
+
+def uses(found: list[str], phrase: tuple[str, ...]) -> bool:
+    """The tokens of a text (`tokens`) say the phrase (a glossary word), any word of it in its plural: the matcher of the word
+    limit."""
+    return bool(phrase) and any(_starts(found, at, phrase) for at in range(len(found)))
 
 
 def count(text: str, terms_of: list[tuple[str, ...]]) -> int:
     """Words as a reader pays for them: a multi-word glossary term, a backticked span or a lone symbol is one."""
-    tokens = [word for token in _TICKS.sub(" ` ", text).split() if (word := token.strip(_EDGE).lower())]  # bare punctuation is no word
+    found = tokens(text)
     total = at = 0
-    while at < len(tokens):
-        size = next((len(p) for p in terms_of if _starts(tokens, at, p)), 1)
+    while at < len(found):
+        size = next((len(p) for p in terms_of if _starts(found, at, p)), 1)
         at += size
         total += 1
     return total

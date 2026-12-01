@@ -1,0 +1,27 @@
+title: The two senses of `card`
+because:
+- product/language/decision/word-senses
+question: The term `product/shared/term/review-card` gives `card` the review round sense, yet most uses mean a box on the board. Do review card and board card become terms?
+context: Build of `product/language/decision/word-senses` (answered split-terms). On 2026-11-28 `software/ontology/decision/one-word-each` chose one meaning per word over its option `software/ontology/decision/one-word-each/option/qualified` (review card, board card); the newer answer asks for the split. An agreed term cannot be reworded by a proposal and an agent removes none, so `product/shared/term/review-card` stays until you answer; with split it is then removed, citing this decision.
+options:
+  split:
+    label: Add review card and board card; the term with the bare word `card` is then removed
+    sets:
+      product/shared/term/review-round-card:
+        word: review card
+        says: One numbered item of a review round, a question or a sentence to agree.
+      product/shared/term/board-card:
+        word: board card
+        says: One box on the board that stands for an entry.
+    decided: Review card and board card become two terms; the term with the bare word `card` is removed.
+    decided_of: 424ba140c519
+  nothing:
+    label: Keep `card` with its review round sense only, and add no term
+    sets:
+      product/shared/term/review-round-card:
+      product/shared/term/board-card:
+    decided: '`card` keeps its one review round sense; no term for the board sense is added.'
+    decided_of: 392a11021666
+proposal:
+  chose: split
+  why: The answered decision asks for one term per sense; the board sense has no term today, so text cannot tell the two apart.

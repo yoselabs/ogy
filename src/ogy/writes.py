@@ -29,6 +29,7 @@ from ogy.model import Address, Finding, Problem, parse_address
 from ogy.removal import RemoveRefusedError
 from ogy.settle import Decision, answers_key, decisions, moment
 from ogy.target import Target, last_seen, removal_base, worktree_findings
+from ogy.textwork import on_write
 from ogy.verdict import RefusalError
 lazy from ogy.kinds import Settling
 lazy from ogy.snapshot import Snapshot
@@ -107,12 +108,16 @@ def commit(
     editor = Editor(target.repo, target.kb, target.kinds())
     before = files(target)
     known = known if known is not None else {_key(item, moved) for item in worktree_findings(target)}
-    limited = {_key(item, moved) for item in write_limits(editor.snapshot())}  # a text the write leaves alone keeps its finding
+    first = editor.snapshot()
+    limited = {
+        _key(item, moved) for item in [*write_limits(first), *on_write(first, before)]
+    }  # a text the write leaves alone keeps its finding
     try:
         act(editor)
         after = files(target)
         changed = sorted(rel for rel in after if before.get(rel) != after[rel])
-        new = [item for item in write_limits(editor.snapshot()) if _key(item) not in limited]
+        snapshot = editor.snapshot()
+        new = [item for item in [*write_limits(snapshot), *on_write(snapshot, after)] if _key(item) not in limited]
         new += [item for item in worktree_findings(target) if _key(item) not in known and item.problem not in PENDING]
     except BaseException:
         restore(target, before)

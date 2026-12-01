@@ -501,7 +501,7 @@
   "changed": 4,
   "dropped": 3,
   "findings": 0,
-  "owed": 42,
+  "owed": 43,
   "unagreed": 12,
   "waiting": 1
  },
@@ -716,6 +716,11 @@
    "address": "product/lending/rule/late-fee-is-per-day",
    "cause": "code changed since captured",
    "text": "code:src/library/loans.py#late_fee"
+  },
+  {
+   "address": "product/lending/rule/at-most-max-loans",
+   "cause": "named bare",
+   "text": "says names max-loans bare: write `product/lending/quantity/max-loans`"
   }
  ]
 }
