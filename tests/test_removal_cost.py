@@ -26,8 +26,8 @@ def _decision(repo: Path) -> list[str]:
         "address": DECISION,
         "question": "Is there a fee?",
         "options": {
-            "keep": {"label": "Keep the fee", "sets": {FEE: {"is": 2}}},
-            "drop": {"label": "No fee", "sets": {FEE: None}},
+            "keep": {"label": "Keep the fee", "decided": "The fee stays.", "sets": {FEE: {"is": 2}}},
+            "drop": {"label": "No fee", "decided": "There is no fee.", "sets": {FEE: None}},
         },
         "proposal": {"chose": "keep", "why": "Loans cost."},
     }

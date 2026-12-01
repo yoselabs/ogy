@@ -266,12 +266,16 @@ def test_answer_refusals_leave_everything_as_it_was(decided: Path) -> None:
     assert tree(decided) == before
 
 
+SCOPE = {"delegates": ["product/app/decision/fee-amount"]}  # what the delegation covers (decision delegation-is-checked)
+
+
 def test_an_agent_answers_only_under_a_persons_answer_and_it_is_listed(decided: Path) -> None:
     options = {
         "agent": {
             "label": "The agent decides fees",
             "decided": "The agent decides fees",
             "sets": {"product/app/quantity/fee": {"unit": "EUR"}},
+            **SCOPE,
         }
     }
     assert (
@@ -303,6 +307,7 @@ def test_an_answered_proposal_is_inert_and_a_delegated_answer_is_shown_in_force(
             "label": "The agent decides fees",
             "decided": "The agent decides fees",
             "sets": {"product/app/quantity/fee": {"unit": "EUR"}},
+            **SCOPE,
         }
     }
     assert (

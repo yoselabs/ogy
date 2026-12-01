@@ -20,7 +20,7 @@ from atomic_io import atomic_write_text
 from git_porcelain import git_dir
 from process_lock import LockHeldError, ProcessLock
 
-from ogy import near, removal
+from ogy import delegation, near, removal
 from ogy.decidedstamp import restamp
 from ogy.edit import Editor
 from ogy.fieldtypes import AGREED_HASH
@@ -310,6 +310,8 @@ def answer(
     if option not in found.options:
         raise WriteRefusedError([f"{decision_text} has no option {option!r} (options: {', '.join(sorted(found.options)) or 'none'})"])
     _again(found, words)
+    if proof and (unscoped := delegation.refused(snapshot, proof, str(found.address))):
+        raise WriteRefusedError(unscoped)
     outcome: list[Answered] = []
 
     names, key = settling(snapshot), answers_key(snapshot)

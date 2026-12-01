@@ -1268,6 +1268,12 @@
       "value": "unset"
      }
     },
+    "delegates": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "proof": {
      "\u0000ogy": {
       "type": "absent",
@@ -1355,6 +1361,9 @@
    "fields": {
     "decided": "The agent decides fee details for the owner.",
     "decided_of": "adffc999b043",
+    "delegates": [
+     "product/lending/decision/fee-rounding"
+    ],
     "label": "The agent decides fee details",
     "sets": {
      "product/lending/rule/agent-decides-fee-details": {
@@ -1573,6 +1582,12 @@
       "value": "unset"
      }
     },
+    "delegates": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "proof": {
      "\u0000ogy": {
       "type": "absent",
@@ -1631,6 +1646,12 @@
      }
     },
     "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "delegates": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -1863,6 +1884,12 @@
       "value": "unset"
      }
     },
+    "delegates": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "proof": {
      "\u0000ogy": {
       "type": "absent",
@@ -1923,6 +1950,12 @@
      }
     },
     "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "delegates": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -2151,6 +2184,12 @@
      }
     },
     "decided_of": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "delegates": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -7431,6 +7470,12 @@
       "value": "unset"
      }
     },
+    "delegates": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "proof": {
      "\u0000ogy": {
       "type": "absent",
@@ -7492,6 +7537,12 @@
      }
     },
     "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "delegates": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -9862,7 +9913,7 @@
      "decided": "decided",
      "decided_of": "decided_of",
      "delegated": "delegated",
-     "delegates": null,
+     "delegates": "delegates",
      "follow": null,
      "heard": "heard",
      "note": "note",
@@ -11319,6 +11370,26 @@
       "words": null,
       "words_on_write": null
      },
+     "delegates": {
+      "because": [
+       "product/review/decision/delegation-is-checked"
+      ],
+      "harm": [],
+      "input": null,
+      "member_harm": {},
+      "note": false,
+      "of": [],
+      "placeholders": null,
+      "required": false,
+      "schemes": [],
+      "to": [
+       "decision",
+       "area"
+      ],
+      "type": "links",
+      "words": null,
+      "words_on_write": null
+     },
      "label": {
       "because": [
        "software/writes/decision/word-limits-on-write"
@@ -11371,7 +11442,8 @@
     "layers": [],
     "like": "an ADR's considered option: one way to answer, with what it sets",
     "link_fields": [
-     "because"
+     "because",
+     "delegates"
     ],
     "moved_from": null,
     "must_be_agreed": false,
@@ -14342,6 +14414,25 @@
   },
   {
    "direction": "outgoing",
+   "field": "delegates",
+   "owner": "product/lending/decision/fee-details/option/yes",
+   "path": [
+    "delegates",
+    0
+   ],
+   "source": "product/lending/decision/fee-details/option/yes",
+   "target": "product/lending/decision/fee-rounding",
+   "value": "product/lending/decision/fee-rounding",
+   "witness": {
+    "owner": "product/lending/decision/fee-details/option/yes",
+    "path": [
+     "delegates",
+     0
+    ]
+   }
+  },
+  {
+   "direction": "outgoing",
    "field": "chose",
    "owner": "product/lending/decision/fee-details/proposal",
    "path": [
@@ -16063,8 +16154,8 @@
   }
  ],
  "snapshot": {
-  "content": "b50b17265fae9855441fe5149b4e547682b9cb248e6bba82b8b4b2485acbe22b",
-  "ontology": "928b7ea887d169eda96f602bdee340b0faa6dd62f011557f9fe397adcf1db466",
+  "content": "ec091d782742d0a13acaafc05e1442a97ed141794f1f9122279fa51c4589bafd",
+  "ontology": "81aadc89795a2847247e2ce4e75f074f0ba75481491103c33870dd879da81383",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -16077,6 +16168,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "250266c7e173a182032748df7d497adbe6548c4841f18e793f0db3ca9e1d88c1"
+  "version": "60117d8b2c15c22fa499ae6c4b62122af723006e25342b24f1a37b64996890ea"
  }
 }
