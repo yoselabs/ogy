@@ -359,3 +359,4 @@ Yes, Fable's picks
 "ok" (starter-card, A)
 "Yes, A" (do-now)
 "Yes, A" (why-stops)
+"Yes, A" (because-as-evidence)

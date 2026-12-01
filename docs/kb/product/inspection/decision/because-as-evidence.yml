@@ -6,8 +6,15 @@ context: "Simulation 2026-11-30: because to any decision, even unanswered and un
 options:
   answered-or-sets:
     label: Only when that decision is answered, or one of its options sets this entry; the refusal names the one remedy for the kind and state
+    decided: Because to a decision is evidence only when it is answered or one of its options sets the entry.
+    decided_of: cdcd41832e04
   any:
     label: 'As today: because to any decision is evidence'
 proposal:
   chose: answered-or-sets
   why: Closes the cheapest door at the check, with no new mechanism.
+answers:
+- chose: answered-or-sets
+  said: 'Yes: only an answered decision or one that sets it'
+  at: '2026-12-01T03:46:09+01:00'
+  where: ai:claude/ontology-review-session-749f16
