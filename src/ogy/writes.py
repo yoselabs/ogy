@@ -28,7 +28,7 @@ from ogy.fieldwords import write_limits
 from ogy.model import Address, Finding, Problem, parse_address
 from ogy.removal import RemoveRefusedError
 from ogy.settle import Decision, answers_key, decisions, moment
-from ogy.target import Target, last_seen, removal_base, worktree_findings
+from ogy.target import Target, last_seen, removal_base, removal_snapshot, worktree_findings
 from ogy.textwork import on_write
 from ogy.verdict import RefusalError
 lazy from ogy.kinds import Settling
@@ -235,6 +235,7 @@ def _remove_all(target: Target, decision: Decision, doomed: list[str], now: Cloc
     """Remove every entry of `doomed`, in passes; a pass that removes nothing refuses with the reasons. An entry that still
     links to one of them stays: it is work until re-pointed or removed (decision answer-that-removes-used-entries)."""
     gone: list[str] = []
+    shown = removal_snapshot(target)
     base = removal_base(target)
     while doomed:
         refused: list[str] = []
@@ -253,6 +254,7 @@ def _remove_all(target: Target, decision: Decision, doomed: list[str], now: Cloc
                     last_seen=last_seen(target.repo),
                     base=base,
                     links_stay=True,
+                    shown=shown,
                 )
             except (RemoveRefusedError, LookupError) as error:
                 refused += error.reasons if isinstance(error, RemoveRefusedError) else [str(error)]

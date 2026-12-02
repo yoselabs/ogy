@@ -8,11 +8,11 @@ Built here: decision software/writes/decision/every-option-would-land.
 
 lazy from collections.abc import Iterable
 
-from ogy.model import Address, Finding, parse_address
 from ogy.settle import Decision, answers_key, decisions, settling_of
 from ogy.target import worktree_findings
-from ogy.writes import PENDING, files, restore
+from ogy.writes import PENDING, WriteRefusedError, _apply, files, restore, utc_now
 lazy from ogy.edit import Editor
+lazy from ogy.model import Address, Finding
 lazy from ogy.target import Target
 
 AT = "9999-12-31T23:59:59+00:00"  # newer than every answer: the trial answer is the one in force
@@ -31,22 +31,15 @@ def _parents(address: Address) -> Iterable[Address]:
         at = at.parent()
 
 
-def _choose(editor: Editor, decision: Decision, option: str) -> None:
-    """The option as the owner's answer would leave it: an answer in force, then its `sets` written and its `null`s removed."""
+def _choose(target: Target, editor: Editor, decision: Decision, option: str) -> None:
+    """The option as the owner's answer would leave it: an answer in force, then its `sets` applied by the answer's own path,
+    so a `null` on an existing entry is a removal recorded with the decision as its why (`writes._apply`)."""
     snapshot = editor.snapshot()
     names, key = decision.names, answers_key(snapshot)
     held = snapshot.entries[decision.address].fields.get(key)
     answer = {names.chose: option, names.said: "trial", names.at: AT, names.where: "ai:ogy/trial"}
     editor.update(decision.address, {key: [*(held if isinstance(held, list) else []), answer]})
-    for text, given in sorted(decision.options[option].items()):
-        now = editor.snapshot()
-        address = now.resolve(text) or parse_address(text, now.ontology)
-        if address is None:
-            continue
-        if given is None and address in now.entries:
-            editor.remove(address)
-        elif isinstance(given, dict):
-            editor.update(address, given) if address in now.entries else editor.put(address, given)
+    _apply(target, editor, decision, option, utc_now)
 
 
 def _key(finding: Finding) -> tuple[str, str, str]:
@@ -68,8 +61,10 @@ def would_fail(target: Target, editor: Editor, written: Iterable[Address]) -> li
     problems: list[str] = []
     for decision, option in trials:
         try:
-            _choose(editor, decision, option)
+            _choose(target, editor, decision, option)
             new = [item for item in worktree_findings(target) if _key(item) not in known and item.problem not in PENDING]
+        except WriteRefusedError as error:
+            new = list(error.reasons)
         finally:
             restore(target, before)
         problems += [f"{decision.address}/{decision.names.option}/{option}, if chosen: {item}" for item in new]

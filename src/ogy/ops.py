@@ -41,7 +41,7 @@ from ogy.semdiff import SemanticDiff, diff
 from ogy.show import Shown, absent, show
 from ogy.since import card_changes
 from ogy.source import Source, open_source
-from ogy.target import Target, last_seen, merge_base, removal_base
+from ogy.target import Target, last_seen, merge_base, removal_base, removal_snapshot
 from ogy.terms import waiting
 from ogy.tracker import Item, items
 from ogy.verdict import NotFoundError, RefusalError, Verdict
@@ -343,6 +343,7 @@ def run_remove(target: Target, text: str, why: str | None = None, to: str | None
         raise RemoveRefusedError([f"{target.repo} is not a Git repository"])
     try:
         with ProcessLock.acquire(git / "ogy.lock", label="ogy remove"):  # both writes under one lock
+            shown = removal_snapshot(target)
             item = removal.remove(
                 target.repo,
                 target.kb,
@@ -354,6 +355,7 @@ def run_remove(target: Target, text: str, why: str | None = None, to: str | None
                 now=clock(),
                 last_seen=last_seen(target.repo),
                 base=removal_base(target),
+                shown=shown,
             )
     except LockHeldError as error:
         raise RemoveRefusedError([f"another ogy write holds {error.path}"]) from error

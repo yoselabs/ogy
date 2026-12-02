@@ -32,10 +32,17 @@ options:
       software/ontology/rule/new-decision-cites-what-it-changes:
         says: A decision that changes what an answered decision decided links it with `changes`, and the put rewrites that decision's rules and decided line.
     decided_of: 7f4b9e64b81c
+  changes-asks-again:
+    label: A field `changes` links each answered decision the new one changes; each changed decision is asked again as its own review card, never rewritten in that put
+    decided: A new decision links what it changes with `changes`; each changed decision is asked again on its own review card.
+    sets:
+      software/ontology/rule/new-decision-cites-what-it-changes:
+        says: A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card.
+    decided_of: 86ae37bba91b
 proposal:
-  chose: changes-link
-  why: '`because` reads the other way: `software/ontology/decision/reason-changed-is-work` asks the citing decision again when the cited one changes, so `because` would put the new decision back to you, not the old one.'
-  at: '2026-12-02T03:32:09+01:00'
+  chose: changes-asks-again
+  why: "Fable's probe: a rule changes only through its own decision, so one put cannot rewrite it; asking it again brings the change to you as its own review card."
+  at: '2026-12-02T17:12:05+01:00'
 answers:
 - chose: neighbours-at-put
   said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'

@@ -167,9 +167,11 @@ def remove(
     last_seen: str,
     base: Collection[Address],
     links_stay: bool = False,
+    shown: Snapshot | None = None,
 ) -> Removed:
     """Delete the entry at `text` from the worktree and append its ledger item when `base` had it; refuses before writing anything.
-    `links_stay`: an answer said no to it, so what links to it stays and is work (decision answer-that-removes-used-entries)."""
+    `links_stay`: an answer said no to it, so what links to it stays and is work (decision answer-that-removes-used-entries).
+    `shown`: the knowledge base at HEAD; the item records the entry's last committed version (R7)."""
     if not why or not why.strip():
         raise RemoveRefusedError(["why is required: the address of the decision that said so, or the reason in plain words"])
     editor = Editor(root, kb, ontology)
@@ -183,7 +185,8 @@ def remove(
     reasons = refusals(snapshot, address, links_stay=links_stay)
     if snapshot.kind_of(address).holding is Holds.ONE and address.parent() is not None:
         reasons.append(f"{address} is the single {address.kind} of its parent: change it, or remove the parent")
-    item = build_item(snapshot, address, why, to, at=now, last_seen=last_seen, ontology=name)
+    then = shown if shown is not None and address in shown.entries else snapshot
+    item = build_item(then, address, why, to, at=now, last_seen=last_seen, ontology=name)
     problems = removed.check_why([item], known_addresses(snapshot), snapshot.ontology.roles.agreed)
     problems += removed.check_replacements([item], [str(a) for a in snapshot.entries])
     reasons += [f"{p.code}: {p.detail}" for p in problems]
@@ -191,7 +194,7 @@ def remove(
         raise RemoveRefusedError(reasons)
     kept = recorded(base, address, snapshot.ontology)
     if kept:
-        removed.append(root / kb, address.home, item, lambda new: snapshot_problems(snapshot, new))
+        removed.append(root / kb, address.home, item, lambda new: snapshot_problems(then, new))
     editor.remove(address)
     return Removed(item, kept)
 

@@ -112,6 +112,17 @@ def removal_source(target: Target) -> Source | None:
     return older if older.listing() else None
 
 
+def removal_snapshot(target: Target) -> Snapshot | None:
+    """The knowledge base at HEAD, read under today's kinds: a ledger item records the entry's last committed version, so an
+    entry changed in the worktree and removed in the same write is recorded as it was last seen (R7)."""
+    here = target.at(".")
+    try:
+        older = open_source(here.repo, "HEAD", here.kb, required=False)
+    except MissingTargetError:  # no commit yet: nothing was ever seen
+        return None
+    return load(older, target.kinds(), retyped=True) if older.listing() else None
+
+
 def removal_base(target: Target) -> frozenset[Address]:
     """What a removal is recorded against: the addresses of the knowledge base at `removal_source`, as written and as `ogy
     migrate` would write them. An entry it lacks was born since: Git keeps it, and no ledger item is written (`check --base`

@@ -3,12 +3,13 @@
 import asyncio
 import datetime as dt
 import json
+import os
 lazy from pathlib import Path
 
 import any_yaml
 import pytest
 from fastmcp.exceptions import ToolError
-from git_porcelain import git_dir
+from git_porcelain import git_dir, run_git
 from process_lock import ProcessLock
 from tests.conftest import commit, dig, ogy, quiet, wrote
 
@@ -155,6 +156,34 @@ def test_a_decision_and_the_entry_its_options_set_arrive_in_one_call(repo: Path)
         ["added product/app/decision/late-fee-q", "added product/app/capability/late-fee"],
     )
     assert w(repo, "check") == (cli.OK, ["ok"])
+
+
+def test_an_option_that_removes_an_entry_changed_in_the_same_put_trials_as_a_recorded_removal(repo: Path) -> None:
+    """Friction #58: an option that sets a committed entry to null is tried as the answer would remove it, its ledger item
+    recording the entry as the base had it, so a put that changes that entry is not refused as removed-unrecorded."""
+    fee = "product/app/capability/late-fee"
+
+    def options(says: str) -> dict[str, object]:
+        return {
+            "keep": {"label": "Keep", "decided": "Keep", "sets": {fee: {"says": says}}},
+            "drop": {"label": "Drop", "decided": "Drop", "sets": {fee: None}},
+        }
+
+    decision = {"address": "product/app/decision/late-fee-q", "question": "Keep the late fee?", "proposal": {"chose": "keep", "why": "w"}}
+    fee_record = {"address": fee, "says": "A late fee is charged.", "src": ["code:app.py#lend"]}
+    records = [{**decision, "options": options("A late fee is charged.")}, fee_record]
+    old = {"address": "product/app/capability/old-fee", "says": "An old fee.", "src": ["code:app.py#lend"]}
+    assert w(repo, "put", json.dumps([*records, old]))[0] == cli.OK
+    commit(repo, "late fee")
+    run_git(repo, "checkout", "-q", "-b", "work", ambient=os.environ)  # a branch ahead of main: checked against main
+    assert w(repo, "remove", old["address"], "--why", "no longer charged")[0] == cli.OK
+    commit(repo, "old fee gone")
+    per_day = "A late fee is charged per day."
+    changed = [{"address": decision["address"], "options": options(per_day)}, {"address": fee, "says": per_day}]
+    before = tree(repo)
+    code, lines = w(repo, "put", json.dumps(changed))
+    assert code == cli.OK, lines
+    assert tree(repo) != before and not any("removed.yml" in path for path in set(tree(repo)) - set(before))  # the trial left no ledger
 
 
 def test_an_option_that_would_fail_if_chosen_is_refused_at_its_put(repo: Path) -> None:
