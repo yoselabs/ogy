@@ -1,0 +1,34 @@
+title: ogy speaks through the agent's hooks
+because:
+- product/capture/decision/plan-reads-per-session
+question: Does ogy install hooks into the agents it supports, as beads does, so it tells the agent what is owed at session start, after compaction and at stop, instead of relying on instruction text alone?
+context: Owner, 2026-12-02. Beads already injects its context at session start in this repository's .claude/settings.json. Claude Code has session start, compaction and stop hooks; Codex has its own. A hook re-prints after compaction what the agent lost, without ogy keeping any session record. AGENTS.md text is read once and forgotten.
+options:
+  start-and-stop:
+    label: "ogy init installs hooks for Claude Code and Codex: session start and after compaction print the waiting count and the agent's owed work; stop refuses while a fixable finding is left"
+    decided: ogy installs agent hooks that print owed work at start and after compaction, and block stopping with a fixable finding.
+    sets:
+      product/capture/rule/agent-hooks-print-what-is-owed:
+        says: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix.
+        constrains:
+        - product/capture/entity/entry
+    decided_of: 0ef8e589cddc
+  start-only:
+    label: Only session start and after compaction print; stop is never blocked
+    decided: ogy installs agent hooks that print owed work at start and after compaction; stopping is never blocked.
+    sets:
+      product/capture/rule/agent-hooks-print-what-is-owed:
+        says: A hook that ogy init installs for each supported agent prints, at session start and after compaction, what waits on the owner and what the agent owes.
+        constrains:
+        - product/capture/entity/entry
+    decided_of: 4a5103a80586
+  text-only:
+    label: 'As today: instruction text in AGENTS.md only'
+    decided: ogy installs no agent hooks; agents follow the AGENTS.md text.
+    sets:
+      product/capture/rule/agent-hooks-print-what-is-owed:
+    decided_of: 0777b5880506
+proposal:
+  chose: start-and-stop
+  why: 'A hook reaches the agent at the moments it forgets: a new session, a compaction, and the urge to stop early.'
+  heard: Hooks like beads, for Claude Code and Codex, telling what is still pending at start or stop

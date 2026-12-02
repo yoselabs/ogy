@@ -11,12 +11,16 @@ options:
         for:
         - product/shared/actor/owner
         - product/shared/actor/agent
+        because:
+        - product/inspection/pain/decisions-go-back-and-forth
     decided: 'Inspection has one shared goal: the common inspection result.'
-    decided_of: b7c256b41402
+    decided_of: 9f7ca0d9a0f1
   no:
     label: No common inspection goal for now
     sets:
       product/inspection/goal/understand-recorded-product:
+    decided: Inspection has no common goal for now.
+    decided_of: 855ffa4c4b42
 proposal:
   chose: understand
   why: One result connects the existing inspection capabilities without making canvas mechanics a product goal.
