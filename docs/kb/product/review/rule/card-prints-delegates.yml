@@ -1,0 +1,3 @@
+says: A review card prints, under each option that names `delegates`, the decisions and areas the option lets the agent answer for the owner.
+constrains:
+- product/review/entity/decision
