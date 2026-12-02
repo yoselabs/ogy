@@ -20,3 +20,8 @@ options:
 proposal:
   chose: render-and-test
   why: Two homes drift; a test that the copy equals its render fires at the commit that breaks it.
+answers:
+- chose: render-and-test
+  said: 'Agrees with all nine: write plan, area ranking, verdict home, split, ranked neighbours, commands resolve, changes link, unknown words, one home'
+  at: '2026-12-02T06:22:08+01:00'
+  where: ai:claude/ontology-review-session-749f16

@@ -15,3 +15,8 @@ options:
 proposal:
   chose: split
   why: An area is the unit an agent reads whole; one area holding nearly half the decisions is where the duplicates are.
+answers:
+- chose: split
+  said: 'Agrees with all nine: write plan, area ranking, verdict home, split, ranked neighbours, commands resolve, changes link, unknown words, one home'
+  at: '2026-12-02T06:22:08+01:00'
+  where: ai:claude/ontology-review-session-749f16

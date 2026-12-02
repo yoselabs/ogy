@@ -20,3 +20,8 @@ options:
 proposal:
   chose: tool-record
   why: An audit trail is no meaning of an entry; kept beside the built lines it stays out of every reader's way and is still checkable.
+answers:
+- chose: tool-record
+  said: 'Agrees with all nine: write plan, area ranking, verdict home, split, ranked neighbours, commands resolve, changes link, unknown words, one home'
+  at: '2026-12-02T06:22:08+01:00'
+  where: ai:claude/ontology-review-session-749f16

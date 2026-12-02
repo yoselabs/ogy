@@ -27,3 +27,8 @@ proposal:
   chose: plan-with-verdicts
   why: The read set is computed from kind files, so a new kind or link needs no code; the digest proves it was shown and the verdict records the agent's claim, which you and the sweep can check.
   heard: Enforce the steps deterministically; the agent must have it all; generic, evolving with the ontology; cost no object
+answers:
+- chose: plan-with-verdicts
+  said: 'Agrees with all nine: write plan, area ranking, verdict home, split, ranked neighbours, commands resolve, changes link, unknown words, one home'
+  at: '2026-12-02T06:22:08+01:00'
+  where: ai:claude/ontology-review-session-749f16

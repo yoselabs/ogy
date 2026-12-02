@@ -20,3 +20,8 @@ proposal:
   chose: capitalised-hint
   why: The refusal would flag a third to half of all entries and still miss zoom; the capitalised hint caught the band names at 17 flags.
   heard: Words a new entry uses that the glossary lacks raise an error, or are marked as entities
+answers:
+- chose: capitalised-hint
+  said: 'Agrees with all nine: write plan, area ranking, verdict home, split, ranked neighbours, commands resolve, changes link, unknown words, one home'
+  at: '2026-12-02T06:22:08+01:00'
+  where: ai:claude/ontology-review-session-749f16

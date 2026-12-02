@@ -16,3 +16,8 @@ proposal:
   chose: sketch-and-warn
   why: The area decides the read set; a wrong area hides the neighbours, and the ranking is right often enough to warn.
   heard: How would the agent realise which area it needs to work with?
+answers:
+- chose: sketch-and-warn
+  said: 'Agrees with all nine: write plan, area ranking, verdict home, split, ranked neighbours, commands resolve, changes link, unknown words, one home'
+  at: '2026-12-02T06:22:08+01:00'
+  where: ai:claude/ontology-review-session-749f16
