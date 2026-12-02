@@ -21,9 +21,9 @@ options:
     decided: Every address and every backticked ogy line in KB text must resolve, its command, flags and argument forms included.
     decided_of: 583f2c671b46
 proposal:
-  chose: forms-resolve
-  why: 'The command name alone missed a real case: a waiting option named `ogy show <layer>/<area>`, a command that exists and exits 4 on that form. The in-force answer checks names only and is not built yet.'
-  at: '2026-12-02T22:13:31+01:00'
+  chose: commands-too
+  why: 'The case that moved the proposal to parsing whole command lines was wrong: `ogy show <layer>/<area>` is a form `software/cli/decision/area-map` decided and ogy has not built, and `show` takes a free string, so a parser would refuse a decided form. Checking command names, as answered on 2026-12-02, stays the proposal; parsing every form remains the alternative.'
+  at: '2026-12-02T23:07:27+01:00'
   heard: Catch these with checks, so a second model is not needed to read every batch of decisions
 answers:
 - chose: resolve

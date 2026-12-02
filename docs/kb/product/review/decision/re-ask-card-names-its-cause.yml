@@ -1,19 +1,19 @@
 title: A review card asked again names its cause
 because:
 - constitution/principle/made-for-minds
-- product/review/decision/re-ask-card-shows-drops
 question: A review card asked again reads as catching up with a later answer even when no later answer exists. How does it show whether it follows a later answer or changes yours?
-context: 'Fable, 2026-12-02, reading 30 waiting decisions: four review cards asked again read as catching up, among them `product/review/decision/accept-all-skips-new-ai-entries`, `product/capture/decision/from-pain-to-built` and `product/inspection/decision/later-sentence`; on some no later answer stood behind it.'
+context: "Fable, 2026-12-02, reading 30 waiting decisions: on review cards asked again the cause stood in prose, so such a review card read as catching up whether or not a later answer stood behind it; `product/inspection/decision/view-command-contract` and `product/inspection/decision/view-delivery` name their later answers only in the context. Two answers of 2026-12-02 make the `changes` link the cause: `software/ontology/decision/new-decision-meets-its-neighbours` (a new decision links each answered decision it changes) and `software/ontology/decision/changed-by-is-shown` (the changed decision prints changed by it wherever it prints). This asks what that adds on the review card: the later answer's decided line beside the new option, and the reading of a review card with no such link. The `changes` field is not built yet. The rule holds print behaviour; `product/review/interface/review`, which prints the review card, is agreed and gains `satisfies` to it only after the owner's yes, so
+  until then the rule constrains the decision entity."
 options:
   cause-shown:
-    label: A review card whose proposal cites a later answered decision prints that answer's decided line beside the new option; one citing none is shown as a new choice that changes your answer
-    decided: A review card asked again prints the later answer it follows, or else reads as a new choice changing your answer.
+    label: A review card asked again whose decision a later answered decision links with `changes` prints that answer's decided line beside the new option; with no such link it is shown as a new choice that changes your answer
+    decided: A review card asked again prints the decided line of the later answer that changes it, or reads as a new choice.
     sets:
       product/review/rule/re-ask-card-names-its-cause:
-        says: A review card asked again prints the decided line of the later answer its proposal cites beside the new option; with none cited it is shown as a new choice that changes the owner's answer.
+        says: A review card asked again prints, beside the new option, the decided line of each later answered decision that links it with `changes`; with no such link it is shown as a new choice that changes the owner's answer.
         constrains:
         - product/review/entity/decision
-    decided_of: ce31dfdf9b8c
+    decided_of: c2e4a2aa6ae7
   all-new:
     label: Every review card asked again is shown as a new choice that changes your answer; no cause is printed
     decided: Every review card asked again reads as a new choice that changes your answer.
@@ -29,7 +29,16 @@ options:
     sets:
       product/review/rule/re-ask-card-names-its-cause:
     decided_of: 148f2ee61d0e
+  why-cited:
+    label: "The cause stays prose: a review card whose proposal cites a later answered decision in `why` prints that answer's decided line beside the new option; one citing none is shown as a new choice that changes your answer"
+    decided: A review card asked again prints the decided line of the later answer its why cites, or else reads as a new choice.
+    sets:
+      product/review/rule/re-ask-card-names-its-cause:
+        says: A review card asked again prints the decided line of the later answer its proposal cites in `why` beside the new option; with none cited it is shown as a new choice that changes the owner's answer.
+        constrains:
+        - product/review/entity/decision
+    decided_of: b1d36635495a
 proposal:
   chose: cause-shown
-  why: A catch-up needs only your nod, a new choice needs your thought; the review card must say which it is from a fact, not from the agent's wording.
+  why: A catch-up needs only your nod, a new choice needs your thought; the review card must say which from a link, not from the agent's wording, and the answers of 2026-12-02 made that link `changes`.
   heard: Catch these with checks, so a second model is not needed to read every batch of decisions

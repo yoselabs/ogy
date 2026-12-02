@@ -1,6 +1,6 @@
 title: The word because
 question: Does the glossary line for because change to say what the field means since `software/ontology/decision/because-narrowed`?
-context: "The term was agreed on 2026-11-19: 'Links to the entries a sentence was concluded from; the chain must reach evidence.' A day later `software/ontology/decision/because-narrowed` made because a principle or a decision, never a source (ontology.yml). The glossary is printed first to every agent and still teaches the older meaning. An agreed term changes only with the owner's yes to the new line. Found by the Fable review. No option sets the term: a term line is under 15 words and the new line counts 19, and an option cannot set a term that cites this decision with because (reason-twice); the line is shortened and written when the owner answers."
+context: 'The term was agreed on 2026-11-19 as: Links to the entries a sentence was concluded from; the chain must reach evidence. A day later `software/ontology/decision/because-narrowed` made because a principle or a decision, never a source, and on 2026-11-27 the owner agreed the term again in the line of the answer in force: The reason an entry exists: a principle or decision it cites, never a source. The ontology now also lets because link a pain. `unknown`, a reason still owed, is stated by `product/inspection/decision/relayed-reason-wait`, not by the term. A term line is under 15 words. A decision may not set an agreed term (ogy refuses it), so no option sets the term: after the answer the agent writes the chosen line and the owner agrees the term on its changed review card.'
 options:
   the-reason:
     label: 'Change it to: The reason an entry exists: a principle or a decision it cites; never a source.'
@@ -11,13 +11,13 @@ options:
     decided: The glossary line for `because` keeps the line agreed on 2026-11-19.
     decided_of: bd7a652519c2
   pain-and-unknown:
-    label: 'Change it to: The reason an entry exists: a principle, decision or pain it cites, or `unknown` while owed; never a source.'
-    decided: 'The glossary line for `because` reads: the reason an entry exists, a cited principle, decision or pain, or `unknown` while owed.'
-    decided_of: d8b89daec463
+    label: 'Change it to: Why an entry exists: a principle, decision or pain it cites; never a source.'
+    decided: 'The glossary line for `because` reads: why an entry exists, a principle, decision or pain it cites; never a source.'
+    decided_of: 2129fe58d17b
 proposal:
   chose: pain-and-unknown
-  why: 'The ontology lets `because` link a pain (src/ogy/ontologies/software/ontology.yml), a goal cites its pain, and `product/inspection/decision/relayed-reason-wait` (answered 2026-12-01) writes `unknown`; the line here still names a principle or decision only. Codex cross-vendor reading 2026-12-02, section 4. Before: the-reason.'
-  at: '2026-12-02T21:01:10+01:00'
+  why: 'The ontology lets `because` link a pain (src/ogy/ontologies/software/ontology.yml) and a goal cites its pain; the line in force names a principle or decision only. `unknown` stays stated where `product/inspection/decision/relayed-reason-wait` writes it. Codex cross-vendor reading 2026-12-02, section 4. Before: the-reason.'
+  at: '2026-12-02T23:05:44+01:00'
 answers:
 - chose: the-reason
   said: 'Agrees with Fable: because means the reason, a principle or decision, never a source'

@@ -3,26 +3,26 @@ because:
 - constitution/principle/made-for-minds
 - constitution/principle/deterministic-first
 question: A review card asked again shows the new option and the answer in force, but not what the new option leaves out. Does it print what it drops?
-context: 'Fable, 2026-12-02, reading 30 waiting decisions: on four review cards asked again the new option silently dropped part of the answer in force, among them `product/inspection/decision/view-command-contract` and `product/language/decision/because-term`. Asking an answered decision again is decided; this asks only what its review card prints.'
+context: "Fable, 2026-12-02, reading 30 waiting decisions: on four review cards asked again the new option silently dropped part of the answer in force, among them `product/inspection/decision/view-command-contract` and `product/language/decision/because-term` (both since fixed). Asking an answered decision again is decided; this asks only what its review card prints. The review card prints each option's label and what it sets, not its decided line, and 13 of the 25 decisions asked again set nothing, so a difference read from decided lines or set values alone would miss most drops: the difference is taken from labels and set values. The rule holds print behaviour; `product/review/interface/review`, which prints the review card, is agreed and gains `satisfies` to it only after the owner's yes, so until then the rule constrains the decision entity."
 options:
   drops-line:
-    label: 'A review card asked again prints a drops line: the words of the in-force decided line and the set values that the new option leaves out'
-    decided: A review card asked again prints what the new option drops from the answer in force.
+    label: 'A review card asked again prints a drops line: the words of the in-force label and the set values that the new option leaves out'
+    decided: A review card asked again prints what the new option drops from the in-force label and set values.
     sets:
       product/review/rule/re-ask-card-shows-drops:
-        says: A review card asked again prints what the proposed option drops from the option in force, from its decided line and its set values.
+        says: 'A review card asked again prints what the proposed option drops from the option in force: words of its label and its set values.'
         constrains:
         - product/review/entity/decision
-    decided_of: bfcdb4fce523
+    decided_of: 4446ff37b863
   full-diff:
-    label: A review card asked again prints both what the new option drops and what it adds, from decided lines and set values
-    decided: A review card asked again prints what the new option drops and adds against the answer in force.
+    label: A review card asked again prints both what the new option drops and what it adds, from labels and set values
+    decided: A review card asked again prints what the new option drops and adds, from labels and set values.
     sets:
       product/review/rule/re-ask-card-shows-drops:
-        says: A review card asked again prints what the proposed option drops from and adds to the option in force, from decided lines and set values.
+        says: A review card asked again prints what the proposed option drops from and adds to the option in force, from labels and set values.
         constrains:
         - product/review/entity/decision
-    decided_of: 1ce5505e138c
+    decided_of: e397244cd59e
   nothing:
     label: 'As today: the review card shows both options whole'
     decided: A review card asked again shows both options whole and no difference.
@@ -31,5 +31,5 @@ options:
     decided_of: bb9b226ab695
 proposal:
   chose: drops-line
-  why: A drop is what you lose without noticing; what the new option adds already reads in its own line.
+  why: A drop is what you lose without noticing; what the new option adds already reads in its own line. Labels and set values are what the review card prints, and most options asked again set nothing.
   heard: Catch these with checks, so a second model is not needed to read every batch of decisions

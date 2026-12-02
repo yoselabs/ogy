@@ -1,3 +1,1 @@
-says: No two options of one decision set the same entries to the same values, unless every value is null.
-constrains:
-- product/review/entity/decision
+says: No two options of one decision set the same entries to the same values, unless every value is null or one of them is the option in force, which a re-ask that only rewords it repeats.

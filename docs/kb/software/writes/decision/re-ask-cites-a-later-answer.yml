@@ -2,27 +2,24 @@ title: A re-ask cites a later answer
 because:
 - constitution/principle/fix-the-class
 - software/ontology/decision/re-ask-conditions
+- software/ontology/decision/new-decision-meets-its-neighbours
 question: A proposal that asks an answered decision again often names a later answer as its cause. Must each answered decision it names be answered after the answer in force?
-context: "Fable, 2026-12-02, reading 30 waiting decisions: one re-ask named an older answer as the later one. Today a proposal names its cause as a backticked address in `why`; `software/ontology/decision/new-decision-meets-its-neighbours` chose a `changes` link that is not built yet. The check compares the newest answer's `at` of each."
+context: "Fable, 2026-12-02, reading 30 waiting decisions: one re-ask named an older answer as the later one. Two answers of 2026-12-02 make the `changes` link the cause of a re-ask: `software/ontology/decision/new-decision-meets-its-neighbours` (a new decision links each answered decision it changes) and `software/ontology/decision/changed-by-is-shown` (the changed one prints so). The field is not built yet; until it is, a proposal names its cause in `why` and nothing is checked. The check compares the newest answer's `at` of each. The rule holds write behaviour: `software/writes/handler/put` satisfies it; `product/capture/interface/put` is agreed, so it gains `satisfies` to the rule only after the owner's yes."
 options:
   why-names-later:
-    label: Each answered decision a re-ask proposal names in `why` has its newest answer after the answer in force; one answered earlier is refused at write
+    label: 'The cause stays prose: each answered decision a re-ask proposal names in `why` has its newest answer after the answer in force; one answered earlier is refused at write'
     decided: A re-ask proposal names in `why` only answered decisions answered after the answer in force; an older one is refused.
     sets:
       software/writes/rule/re-ask-cites-a-later-answer:
         says: Each answered decision a proposal on an answered decision names in `why` has its newest answer after the answer in force; a put naming an older one is refused.
-        constrains:
-        - product/review/entity/decision
-    decided_of: 3cc6603c3112
+    decided_of: 239121c7aef7
   changes-link-later:
-    label: The cause is the `changes` link from the later decision; a `changes` link from a decision answered before the answer in force is refused at write
+    label: The cause is the `changes` link from the later decision; a `changes` link from a decision answered before the answer in force is refused at write; nothing is checked until the field is built
     decided: A re-ask's cause is the changes link from a later decision; a link from an earlier-answered one is refused.
     sets:
       software/writes/rule/re-ask-cites-a-later-answer:
         says: A decision that links an answered decision with `changes` has its newest answer after that decision's answer in force; a put linking from an older one is refused.
-        constrains:
-        - product/review/entity/decision
-    decided_of: bf38c50532d6
+    decided_of: 384accc6e566
   nothing:
     label: "As today: the dates of a re-ask's cause are not checked"
     decided: A re-ask's cause is not checked against the date of the answer in force.
@@ -30,6 +27,6 @@ options:
       software/writes/rule/re-ask-cites-a-later-answer:
     decided_of: 4245516014a5
 proposal:
-  chose: why-names-later
-  why: The address is already in `why` on every re-ask written so far; the `changes` link is not built and would leave these unchecked until it is.
+  chose: changes-link-later
+  why: The answers of 2026-12-02 on `software/ontology/decision/new-decision-meets-its-neighbours` and `software/ontology/decision/changed-by-is-shown` make the `changes` link the cause of a re-ask; a check on the prose in `why` would hold a form those answers replace.
   heard: Catch these with checks, so a second model is not needed to read every batch of decisions

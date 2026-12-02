@@ -1,3 +1,1 @@
-says: An option's label and decided line say what the option does; neither names another option of its decision by id.
-constrains:
-- product/review/entity/decision
+says: An option's label and decided line say what the option does; neither names another option of its decision as a backticked id or, for a hyphenated id, as a whole word. An option an answer chose is exempt.

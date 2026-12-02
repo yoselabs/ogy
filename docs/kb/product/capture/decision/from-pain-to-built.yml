@@ -20,9 +20,9 @@ options:
     decided: The order is not written down; the capture skill starts from words, documents or code.
     decided_of: 0bf88c95dd72
   same-decision:
-    label: As decision-first, and a later pain about a goal that a decision already wrote is asked again on that decision as a new option, each pain kept as its own dated line
-    decided: As decision-first; a later pain about a goal a decision wrote is a new option on that decision.
-    decided_of: c970b659f097
+    label: A pain or idea is written first as a decision; a later pain about a goal a decision wrote becomes a new option of that decision, each pain its own dated line
+    decided: A pain or idea starts as a decision; a later pain about its goal is a new option on that decision.
+    decided_of: 64a71b5ee401
   pain-first:
     label: A pain is written first as a pain entry, one sentence the owner agrees to by its own review card; a decision is written when there is a choice and cites the pain with because; the goal cites every pain it relieves. Capability, workflow, interface and handler follow as ogy work lists them
     decided: A pain is written first as a pain entry agreed by its own review card; decisions and goals cite it with `because`.
@@ -32,9 +32,9 @@ options:
     decided: Work starts from what exists, written as its own kind (pain, decision, goal, entry with `src`); `ogy work` lists what is missing.
     decided_of: 74cf2032dff8
   starter-card-first:
-    label: 'Start with what you have: a sentence the person says enters as a starter review card (`product/inspection/decision/starter-card`), except a detail inside an agreed goal (`product/inspection/decision/detail-sentence`); code, documents and agreed entries start as entries of their kind'
-    decided: A person's sentence starts as a starter review card, except a detail inside an agreed goal; code and documents start as entries.
-    decided_of: 472f09d345b4
+    label: "Start with what you have: a person's sentence is a starter review card (`product/inspection/decision/starter-card`), a detail inside an agreed goal excepted (`product/inspection/decision/detail-sentence`); code, documents and agreed entries are entries of their kind; `ogy work` lists what is missing"
+    decided: Sentences start as starter review cards, details in an agreed goal excepted; code, documents and agreed entries as entries; `ogy work` lists what is missing.
+    decided_of: d49e5a8d765b
 proposal:
   chose: starter-card-first
   why: '`product/inspection/decision/starter-card` (answered 2026-12-01) made a starter review card the first write for any sentence the person says; the chosen line here still writes a pain first as a pain entry. Codex cross-vendor reading 2026-12-02, finding 1.8. Before: start-anywhere.'

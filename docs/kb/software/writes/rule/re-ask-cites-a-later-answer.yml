@@ -1,3 +1,1 @@
-says: Each answered decision a proposal on an answered decision names in `why` has its newest answer after the answer in force; a put naming an older one is refused.
-constrains:
-- product/review/entity/decision
+says: A decision that links an answered decision with `changes` has its newest answer after that decision's answer in force; a put linking from an older one is refused.

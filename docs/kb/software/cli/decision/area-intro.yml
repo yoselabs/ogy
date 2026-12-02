@@ -1,6 +1,6 @@
 title: An intro for working on an area
 question: What does an agent run before it works on an area?
-context: An agent working on an area needs the constitution and the glossary, maybe in separate calls. Today `ogy glossary <layer>/<area>` prints the constitution, the shared terms and the area's terms; no command prints an area map. Option B, `ogy intro`, is work to build.
+context: An agent working on an area needs the constitution and the glossary, maybe in separate calls. Today `ogy glossary <layer>/<area>` prints the constitution, the shared terms and the area's terms. `software/cli/decision/area-map` (answered 2026-11-18) decided that `ogy show <layer>/<area>` prints the area as a map; that form is owed, not built. An `ogy intro` command is work to build.
 options:
   intro:
     label: "`ogy intro <area>`: constitution, shared words, the area's glossary and map"
@@ -10,16 +10,16 @@ options:
     decided: "`ogy intro <area>` prints the constitution, shared words, and the area's glossary and map."
     decided_of: a776127e11fe
   separate:
-    label: 'No intro: run `ogy glossary <layer>/<area>`; no command prints an area map'
+    label: 'No intro: run `ogy glossary <layer>/<area>`, then `ogy show <layer>/<area>` for the area map'
     sets:
       software/cli/rule/intro-prints-an-area:
-        says: There is no intro command; an agent runs `ogy glossary <layer>/<area>`, which prints the constitution, the shared terms of its layer and the area's terms; no command prints an area map.
-    decided: There is no `intro` command; an agent runs `ogy glossary <layer>/<area>`; no command prints an area map.
-    decided_of: b312330e601f
+        says: There is no intro command; an agent runs `ogy glossary <layer>/<area>`, which prints the constitution, the shared terms of its layer and the area's terms, then `ogy show <layer>/<area>`, which prints the area map that `software/cli/decision/area-map` owes.
+    decided: There is no intro command; an agent runs `ogy glossary <layer>/<area>`, then `ogy show <layer>/<area>` for the area map.
+    decided_of: 7b2b0183bbdf
 proposal:
   chose: separate
-  why: "ogy has no `intro` command today: `ogy glossary <layer>/<area>` prints the constitution, the shared terms and the area's terms, and no command prints an area map. The rule `software/cli/rule/intro-prints-an-area` still names the absent command."
-  at: '2026-12-02T22:30:44+01:00'
+  why: 'ogy has no `intro` command, and two commands already cover it: `ogy glossary <layer>/<area>` prints the constitution and the terms, and `ogy show <layer>/<area>` is decided to print the area map (`software/cli/decision/area-map`, owed). The rule `software/cli/rule/intro-prints-an-area` still names the absent command.'
+  at: '2026-12-02T23:06:36+01:00'
 answers:
 - chose: intro
   said: Liked the area intro
