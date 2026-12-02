@@ -1,5 +1,5 @@
 ontology: software
 land: main
-cites: [src/, tests/, tools/, skills/, justfile, docs/guidance.md, examples/README.md]   # where "decision <address>" cites an answer
+cites: [src/, ui/src/, tests/, tools/, skills/, justfile, docs/guidance.md, examples/README.md]   # where "decision <address>" cites an answer
 evidence: {code: [.py]}   # the files code: evidence names here; the shipped ontology names no language
 proof: [.py]              # <path>.py::<function>
