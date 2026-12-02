@@ -11,9 +11,16 @@ options:
     decided_of: 3be2844e87f9
   keep:
     label: Keep the 8
+    decided: Only the kinds that name rules with `by` today keep it.
+    decided_of: 78087bece7b5
+  behaviour-kinds:
+    label: Only the behaviour kinds the kind files declare; the field is `satisfies`, no common field
+    decided: Only behaviour kinds name the rules they are held to, with `satisfies`; the kind files say which kinds.
+    decided_of: b1b7e5e28e61
 proposal:
-  chose: common
-  why: A rule may hold any entry.
+  chose: behaviour-kinds
+  why: '`software/ontology/decision/rule-linked-by-follower` later chose `satisfies` on the behaviour kinds the kind files declare; the decided line here still says every kind and `by`.'
+  at: '2026-12-02T20:12:08+01:00'
 answers:
 - chose: common
   said: "All a: took Fable's harmony picks for round 1"

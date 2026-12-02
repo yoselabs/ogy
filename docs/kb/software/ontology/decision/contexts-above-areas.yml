@@ -4,16 +4,24 @@ context: 'Owner, 2026-11-21: the viewer is effectively a separate product from t
 options:
   areas-only:
     label: 'Areas only: a system is a naming convention over areas'
+    decided: A knowledge base keeps areas only; a system is a naming convention over areas.
+    decided_of: 039b407af57b
   contexts:
     label: 'Contexts: an optional context grouping areas, with commands and the board taking a context filter and showing neighbours as boundary stubs; addresses unchanged'
     decided: A knowledge base may group areas into an optional context; commands and the board take a context filter; addresses stay unchanged.
     decided_of: e2d0415d0bd0
   separate-knowledge-bases:
     label: One knowledge base folder per system, with qualified references between them
+    decided: Each system keeps its own knowledge base folder, with qualified references between them.
+    decided_of: 4748ebbfb6c2
+  nothing-stored:
+    label: 'Areas only for now: nothing is stored for a context and no command takes a context filter; which product areas a software area builds is computed from links'
+    decided: A knowledge base keeps areas only; nothing is stored for a context, and what a software area builds is computed from links.
+    decided_of: 555a40b7cead
 proposal:
-  chose: contexts
-  why: Keeps one history and cross-system links with the smallest change; the first step is a context filter prototype on the board with a temporary area-to-context mapping.
-  heard: The viewer, the engine and the default ontology are different systems; one repository should hold them without too many areas.
+  chose: nothing-stored
+  why: '`software/ontology/decision/context-form` later chose that a context stores nothing now; the decided line here still promises an optional context and a context filter, which nothing builds.'
+  at: '2026-12-02T20:12:28+01:00'
 answers:
 - chose: contexts
   said: 'Approved the verdict table: contexts group areas, glossary isolation not approved.'

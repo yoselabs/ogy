@@ -7,11 +7,20 @@ options:
     decided_of: c8b7fb539e36
   none:
     label: No term for a word an entry defines
+    decided: A word that an entry defines gets no term.
+    decided_of: 2135e8c1c977
   both:
     label: Keep both sentences
+    decided: A term and the entry of the same name each keep their own sentence.
+    decided_of: 44be61b0311e
+  never-names:
+    label: 'A term never names an entry: `term.names` is dropped and every term keeps its own sentence'
+    decided: A term never names an entry; every term keeps its own sentence.
+    decided_of: 93c70b44086a
 proposal:
-  chose: names
-  why: One sentence per concept.
+  chose: never-names
+  why: '`software/ontology/decision/entry-name` later dropped `term.names`: a term never names an entry. The decided line here still says a term names its entry.'
+  at: '2026-12-02T20:14:24+01:00'
 answers:
 - chose: names
   said: 'Yes, all: D6 a, a term names its entry, exactly one of says and names'

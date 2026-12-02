@@ -11,10 +11,19 @@ options:
     label: 'No area entry: an area is only a folder'
     sets:
       software/ontology/rule/area-entry:
+    decided: 'No area has an entry of its own: an area is only a folder.'
+    decided_of: aabcafc9070c
+  area-yml-unlike:
+    label: 'An area.yml per area: `says` (what the area covers, ending with what is not here) and `unlike` (links to the neighbouring areas)'
+    decided: Each area has an `area.yml` with `says` (what the area covers) and `unlike` (links to its neighbouring areas).
+    sets:
+      software/ontology/rule/area-entry:
+        says: 'Each area has an area.yml: `says`, one sentence of what the area covers that ends with what is not here, and `unlike`, links to the neighbouring areas; its id is the folder name; it needs no proof and no agreement; which product areas a software area builds is computed from links, never stored.'
+    decided_of: 0a4ce69b0328
 proposal:
-  chose: area-yml
-  why: An agent starting on an area needs one sentence of what belongs there and what does not; one small file per area holds it, with nothing to prove or agree.
-  heard: Fine with it
+  chose: area-yml-unlike
+  why: '`software/ontology/decision/area-unlike-links` renamed `distinct` to `unlike` and made it links to areas; the rule and the decided line here still say `distinct`.'
+  at: '2026-12-02T20:11:27+01:00'
 answers:
 - chose: area-yml
   said: Fine with an area entry
