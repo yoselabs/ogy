@@ -70,7 +70,7 @@ steps:
 ends:
   removed:
     result: success
-    says: The entry is gone from its file. removed.yml holds its item if the base commit had the entry or ogy init starts with it; otherwise none (Git keeps it).
+    says: The entry is gone from its file. removed.yml holds its item if the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one; otherwise none.
     agreed:
       at: '2026-11-28T05:11:55+01:00'
       where: ai:claude/ontology-review-session-749f16

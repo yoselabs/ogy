@@ -1,0 +1,21 @@
+title: What the end of a removal says
+question: Does the end removed of the remove workflow say what `product/removal/decision/what-a-removal-records` answered, a removed item also for what a person agreed to and for answered decisions and their options?
+context: "Codex cross-vendor reading 2026-12-02, finding 1.5: `product/removal/workflow/remove-entry/end/removed`, agreed on 2026-11-28, records only what the base had or ogy init starts with, as `ogy remove` is built; the answer of 2026-11-27 records more. Its check step's otherwise case creates an item every time, a third reading the build splits."
+options:
+  as-answered:
+    label: 'Yes: the end names every entry the answer records'
+    decided: The removal end says an item is kept for what the base had, init starts with, a person agreed to, and answered decisions.
+    sets:
+      product/removal/workflow/remove-entry/end/removed:
+        says: The entry is gone from its file. removed.yml holds its item if the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one; otherwise none.
+    decided_of: 7ae41be50452
+  as-built:
+    label: 'As built: only what the base had or ogy init starts with'
+    decided: The removal end says an item is kept only for what the base had or ogy init starts with.
+    sets:
+      product/removal/workflow/remove-entry/end/removed:
+        says: The entry is gone from its file. removed.yml holds its item if the base commit had the entry or ogy init starts with it; otherwise none.
+    decided_of: 9477f0e449e1
+proposal:
+  chose: as-answered
+  why: The end follows the answer in force of `product/removal/decision/what-a-removal-records`; the build then follows the end.

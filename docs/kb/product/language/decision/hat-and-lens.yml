@@ -11,8 +11,8 @@ options:
         says: 'A board filter by job (business, design, build, operate): selects which data shows.'
       product/inspection/term/lens:
         word: lens
-        says: 'A board colouring (coverage, waiting, work left, impact): recolours, moves nothing.'
-    decided_of: 587bc497a692
+        says: 'A board colouring (coverage, waiting, work left, one workflow, impact): recolours, moves nothing.'
+    decided_of: 6318cef78970
   none:
     label: "No: the decision's text is enough"
     decided: Hat and lens stay out of the glossary.

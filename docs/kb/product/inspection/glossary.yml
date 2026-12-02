@@ -11,4 +11,4 @@
   says: 'A board filter by job (business, design, build, operate): selects which data shows.'
 - id: lens
   word: lens
-  says: 'A board colouring (coverage, waiting, work left, impact): recolours, moves nothing.'
+  says: 'A board colouring (coverage, waiting, work left, one workflow, impact): recolours, moves nothing.'
