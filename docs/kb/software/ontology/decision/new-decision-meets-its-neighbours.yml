@@ -29,3 +29,8 @@ proposal:
   chose: neighbours-at-put
   why: Words alone cannot refuse a write, a link can; printing the neighbours at the write is the earliest point the agent sees them.
   heard: Many decisions and rules are near the same; the system, its instructions or the way AI works may be at fault
+answers:
+- chose: neighbours-at-put
+  said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
+  at: '2026-12-02T03:02:25+01:00'
+  where: ai:claude/ontology-review-session-749f16

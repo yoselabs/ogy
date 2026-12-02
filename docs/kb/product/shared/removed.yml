@@ -273,3 +273,22 @@ items:
   snapshot:
     says: The person who runs the AI factory and watches what is ready, running and blocked.
     nature: human
+- id: product/shared/term/review-card
+  kind: term
+  parent:
+  title:
+  said: 'One numbered item of a review round: a question or a sentence to agree.'
+  why: product/language/decision/card-senses
+  replaced_by:
+  at: 2026-12-02 02:05:07+00:00
+  last_seen: 73ebc279c5afa336cc76853828ed34915bb7fc57
+  hash: 281f3d1b5c4c
+  ontology: software
+  snapshot:
+    word: card
+    says: 'One numbered item of a review round: a question or a sentence to agree.'
+    agreed:
+      at: '2026-11-19T20:32:19+01:00'
+      where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+      said: 'Owner delegated to Fable: agreed to the round Fable judged true against the code'
+      hash: 281f3d1b5c4c

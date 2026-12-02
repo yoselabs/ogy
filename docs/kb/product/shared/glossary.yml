@@ -244,14 +244,6 @@
     where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
     said: 'Owner delegated to Fable: agreed to the round Fable judged true against the code'
     hash: 228e972fda31
-- id: review-card
-  word: card
-  says: 'One numbered item of a review round: a question or a sentence to agree.'
-  agreed:
-    at: '2026-11-19T20:32:19+01:00'
-    where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
-    said: 'Owner delegated to Fable: agreed to the round Fable judged true against the code'
-    hash: 281f3d1b5c4c
 - id: proposal
   word: proposal
   says: "The AI's pick for a decision: its additions built until answered; its removals wait."
@@ -325,6 +317,16 @@
 - id: review-round-card
   word: review card
   says: One numbered item of a review round, a question or a sentence to agree.
+  agreed:
+    at: '2026-12-02T03:02:25+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
+    hash: 6a84fbfa5f61
 - id: board-card
   word: board card
   says: One box on the board that stands for an entry.
+  agreed:
+    at: '2026-12-02T03:02:25+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
+    hash: 5c46b70576c8

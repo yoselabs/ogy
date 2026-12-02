@@ -3,22 +3,57 @@ attributes:
   target:
     type: text
     says: The full entry address, or an area address for an overview.
+    agreed:
+      at: '2026-12-02T03:02:25+01:00'
+      where: ai:claude/ontology-review-session-749f16
+      said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
+      hash: b5032357406f
   revision:
     type: text
     says: The revision selector resolved before deriving inspection data.
+    agreed:
+      at: '2026-12-02T03:02:25+01:00'
+      where: ai:claude/ontology-review-session-749f16
+      said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
+      hash: 916586da01fd
   context:
     of: software/viewing/enum/inspection-context
     says: The requested presentation situation.
+    agreed:
+      at: '2026-12-02T03:02:25+01:00'
+      where: ai:claude/ontology-review-session-749f16
+      said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
+      hash: a0f8e5adf16d
   detail:
     of: software/viewing/enum/inspection-detail
     says: The requested local detail profile.
+    agreed:
+      at: '2026-12-02T03:02:25+01:00'
+      where: ai:claude/ontology-review-session-749f16
+      said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
+      hash: c9048c52d62e
   layer:
     type: text
     optional: true
     says: A layer name validated against the ontology rather than copied into another enum.
+    agreed:
+      at: '2026-12-02T03:02:25+01:00'
+      where: ai:claude/ontology-review-session-749f16
+      said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
+      hash: f203ac5f8ac5
   change:
     type: text
     optional: true
     says: Serialized proposed records, kept apart from the live entries and validated before preview.
+    agreed:
+      at: '2026-12-02T03:02:25+01:00'
+      where: ai:claude/ontology-review-session-749f16
+      said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
+      hash: d1c1c9c33b14
 because:
 - product/inspection/decision/contextual-view-structure
+agreed:
+  at: '2026-12-02T03:02:25+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
+  hash: ce505889077e

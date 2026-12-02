@@ -6,6 +6,8 @@ context: 'Rewrites, all where the later answer wins: rules area-entry, rigid-whe
 options:
   rewrite-then-review:
     label: An agent checks each finding, rewrites the earlier entry to match the later answer with it in `because`, and removes a merged one with --why; each comes back to you as changed
+    decided: An agent checks each sweep finding, rewrites the earlier entry to match the later answer, and removes merged ones with a reason.
+    decided_of: a214c656466d
   card-each:
     label: Each pair comes to you as one re-asked card before anything changes
   not-now:
@@ -13,3 +15,8 @@ options:
 proposal:
   chose: rewrite-then-review
   why: Each later answer is already yours; the rewrite builds it, and the changed-since-agreed list shows you every one.
+answers:
+- chose: rewrite-then-review
+  said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
+  at: '2026-12-02T03:02:25+01:00'
+  where: ai:claude/ontology-review-session-749f16

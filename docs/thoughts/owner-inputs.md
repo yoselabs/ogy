@@ -460,3 +460,9 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 > I also think that there are plenty of decisions and rules which are kinda the same or too close to each other, which might lead to a hypothesis that our system is not perfect, either ontology or instructions, or the way AI works with that. But that could lead to potential hypothesis that we might need to do much less work. So we need to research it with Haiku.
 
 > Yes, commit it
+
+> Push, yes all
+
+## 2026-12-02: prevention, root causes of agent errors
+
+> I want you to think a lot about those issues which you face, prevention. How would you prevent those? Is it that you were not aware of some information because not the whole knowledge base is in your memory? Is it that maybe something is not logical or rational so that you could find some additional data to prevent some duplications? Is it like maybe we need to add some help to you? Like when you create an entity, we need to find some potential duplicates and show those duplicates, maybe. And do some kind of workflow which would hint AI agent what potentially is not necessary. Or maybe you need to have something like deterministic logic. For every entity added, find unique words, and if those unique words are not in glossary, then throw it as an error. But having something like a wide list of common words, or if some words are not found as entities, then tell it that, oh, mark it as an entity or something, or automatically mark it. I don't know. What kind of rigidity, what kind of help we could provide? And what's wrong? I need to have as many as possible problems investigated with root cause analysis, but more importantly with the recommendation how to do it mentally correctly. do initial goal to collect all the problems and some hypotheses, then ask Fable for some additional opinion on what's potentially wrong and how to fix it.

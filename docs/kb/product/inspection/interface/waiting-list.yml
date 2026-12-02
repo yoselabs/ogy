@@ -7,3 +7,8 @@ shows:
 - product/review/entity/decision
 because:
 - product/inspection/decision/answer-drawer
+agreed:
+  at: '2026-12-02T03:02:25+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
+  hash: 893d04b5d514

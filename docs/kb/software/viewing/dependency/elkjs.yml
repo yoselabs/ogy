@@ -2,3 +2,8 @@ says: The graph layout library the board draws its maps with, a pnpm package pin
 pin: elkjs 0.12.2
 because:
 - software/viewing/decision/frontend-vendored-libraries
+agreed:
+  at: '2026-12-02T03:02:25+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
+  hash: f95f94ecde79
