@@ -3,13 +3,13 @@ because:
 - product/inspection/pain/agent-guesses-next-step
 - product/inspection/decision/relayed-why
 - product/inspection/decision/because-as-evidence
-question: Where does the reason of a relayed assignment wait, once the card is answered "given to me, reason not known"?
-context: "Walkthrough 2026-12-01, pet shop: the answered card satisfies the goal's because, so the owed reason shows nowhere; as an owner wait on the why it would stop all work until the manager replies."
+question: Where does the reason of a relayed assignment wait, once the review card is answered "given to me, reason not known"?
+context: "Walkthrough 2026-12-01, pet shop: the answered review card satisfies the goal's because, so the owed reason shows nowhere; as an owner wait on the why it would stop all work until the manager replies."
 options:
   side-wait:
     label: 'The goal carries because: unknown, listed as an owner wait that never stops work and stays until answered'
     decided: 'A relayed reason waits as because: unknown on a side line that never stops work until answered.'
-    decided_of: b45fa04bc59c
+    decided_of: 51fc33006d8d
   stops:
     label: The owed reason is a why wait and stops everything until it is answered
   bead:

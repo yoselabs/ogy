@@ -8,7 +8,7 @@ because:
 start: walk
 steps:
   walk:
-    says: The owner selects the workflow and its choices or cases, following calls and the ends they cover as an inspection.
+    says: The owner picks a workflow and its choices or cases one by one, following each call and the end it covers; nothing is performed.
     actor: product/shared/actor/owner
     choices:
       walk:

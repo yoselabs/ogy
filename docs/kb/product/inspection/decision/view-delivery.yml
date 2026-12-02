@@ -1,11 +1,13 @@
 title: How the product view reaches the owner
 question: Does ogy view only write a page file, or also serve the view from a local server that reads the knowledge base again on each reload?
-context: 'Owner, 2026-11-21: maybe a server rather than a page. A served view is a screen, an interface of form web, which software/cli/decision/no-views kept out for the printed commands only. The server must not become an MCP tool and `--help` must start nothing.'
+context: 'Owner, 2026-11-21: maybe a server rather than a page. A served view is a screen, an interface whose `interface.form` is web, which software/cli/decision/no-views kept out for the printed commands only. The server must not become an MCP tool and `--help` must start nothing. Asked again 2026-12-02: `software/cli/decision/product-map-command` named the command ogy serve, and `software/cli/decision/board-replaces-list` removes the list page that --out writes.'
 options:
   file:
     label: A page file only; nothing runs after ogy view
     sets:
       product/inspection/interface/view-server:
+    decided: ogy writes a page file only; nothing runs after the command.
+    decided_of: fd3e2ba4946e
   server:
     label: 'A local server as well: ogy view --serve prints its address; the page and its data are read from the knowledge base on each reload; --out still writes a file'
     sets:
@@ -16,10 +18,20 @@ options:
         - product/inspection/workflow/inspect-kb/step/read
     decided: '`ogy view --serve` prints a local address and reads the KB on each reload; `--out` still writes a file.'
     decided_of: '330e63558334'
+  serve-command:
+    label: 'A local server only: ogy serve prints its address; the page and its data are read from the knowledge base on each reload; no page file is written once the list page is removed'
+    decided: '`ogy serve` prints a local address and reads the knowledge base on each reload; no page file is written.'
+    sets:
+      product/inspection/interface/view-server:
+        says: Serve the product view from a local server the owner opens in a browser; each reload reads the knowledge base again.
+        form: web
+        serves:
+        - product/inspection/workflow/inspect-kb/step/read
+    decided_of: d0da119ea20c
 proposal:
-  chose: server
-  why: A canvas that follows the knowledge base is something to leave up beside the work; a file is out of date as soon as an entry changes.
-  heard: Maybe it is not just a page but a server the owner clicks and sees.
+  chose: serve-command
+  why: 'Two later answers changed the answered line, which still says ogy view --serve and --out: the command is ogy serve, and the list page that --out writes is removed.'
+  at: '2026-12-02T19:50:05+01:00'
 answers:
 - chose: server
   said: 'Approved the verdict table: delivery by a local server.'

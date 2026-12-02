@@ -1,5 +1,5 @@
 - id: inspection-context
-  says: The supported situations in which inspection data is presented.
+  says: The places where the board shows an entry; each has its own layout of the same facts.
   members:
   - board
   - tooltip
@@ -10,8 +10,9 @@
   - legend
   because:
   - product/inspection/decision/contextual-view-structure
+  - product/inspection/decision/board-read-model-home
 - id: inspection-detail
-  says: The local detail profiles selected over ontology structure, independently of layer and context.
+  says: 'How much of an entry one view shows: a named set of facts, chosen apart from layer and place.'
   members:
   - area
   - purpose
@@ -20,3 +21,4 @@
   - contract
   because:
   - product/inspection/decision/contextual-view-structure
+  - product/inspection/decision/board-read-model-home

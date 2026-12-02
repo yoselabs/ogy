@@ -1,4 +1,4 @@
-says: The owner inspects the prospective differences and impact of a proposed requirement before it is written.
+says: The owner sees what a proposed requirement would change and reach, before it is written.
 realizes:
 - product/inspection/capability/preview-a-new-requirement
 satisfies:
@@ -8,7 +8,7 @@ because:
 start: preview
 steps:
   preview:
-    says: The owner supplies a proposed change and inspects its prospective differences, impact and separately identified advice.
+    says: The owner gives a proposed change and sees what it would change, what it reaches and, apart, what the AI advises linking.
     actor: product/shared/actor/owner
     choices:
       preview:

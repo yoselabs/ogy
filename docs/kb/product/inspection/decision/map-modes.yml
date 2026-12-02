@@ -1,6 +1,6 @@
 title: What the map lets the owner do besides look
 question: Besides the picture of areas, flows and links, does the map let the owner walk a workflow as a person would (a window with the step's words and the buttons of its choices, hopping into the workflows it calls), and watch the product grow along its Git history?
-context: 'Owner, 2026-11-21: wants to feel the product, see how it develops, and see how flows connect to other flows; asked for creativity. Prototype of the walk-through in the session scratchpad on the real knowledge base: lines are workflows, stations are steps, a call is a transfer onto the other line, the window is the mock the earlier decision product-map asked for, drawn from the step, its actor, the interface that serves it and its choices. History would replay `ogy history` commit by commit.'
+context: 'Owner, 2026-11-21: wants to feel the product, see how it develops, and see how flows connect to other flows; asked for creativity. Prototype of the walk-through in the session scratchpad on the real knowledge base: lines are workflows, stations are steps, a call is a transfer onto the other line, the window is the mock the earlier decision `product/inspection/decision/product-map` asked for, drawn from the step, its actor, the interface that serves it and its choices. History would replay `ogy history` commit by commit.'
 options:
   picture:
     label: 'The picture only: areas, flows and links to zoom and follow'

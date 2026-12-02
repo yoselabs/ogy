@@ -2,15 +2,17 @@ title: A detail said in passing
 because:
 - product/inspection/pain/agent-guesses-next-step
 - product/inspection/decision/later-sentence
-question: Is a detail the owner says in passing (the dog is a dachshund called Kolbaska) a starter card that stops work?
-context: 'Walkthrough 2026-12-01, babushka: no reading fits a detail, and as a card it stopped the whole game.'
+question: Is a detail the owner says in passing (the dog is a dachshund called Kolbaska) a starter review card that stops work?
+context: 'Walkthrough 2026-12-01, babushka: no reading fits a detail, and as a review card it stopped the whole game.'
 options:
   heard-entry:
     label: A detail inside an agreed goal becomes an entry the AI wrote with proposal.heard; it stops nothing
     decided: A detail inside an agreed goal becomes an AI entry with proposal.heard and stops nothing.
-    decided_of: 5a6ebf03f7aa
+    decided_of: 406ee889a1e4
   card:
-    label: A card, as later-sentence says now
+    label: A review card, as `product/inspection/decision/later-sentence` says now
+    decided: A detail said in passing is a starter review card, as `product/inspection/decision/later-sentence` says.
+    decided_of: 7c450a684f70
 proposal:
   chose: heard-entry
   why: The owner's words still show on review; only a new end or pain needs a card.

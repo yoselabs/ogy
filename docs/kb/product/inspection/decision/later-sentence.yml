@@ -1,19 +1,27 @@
 title: A new sentence in a knowledge base that has entries
 because:
 - product/inspection/pain/agent-guesses-next-step
-question: Is a later sentence from the person, once the knowledge base has entries, also a starter card?
+question: Is a later sentence from the person, once the knowledge base has entries, also a starter review card?
 options:
   card-after-find:
     label: Yes, after ogy find; it becomes a new option of an old decision when one asks the same question
-    decided: Every later sentence becomes a starter card after ogy find, or a new option of a decision asking the same.
-    decided_of: e7a8cef11762
+    decided: Every later sentence becomes a starter review card after ogy find, or a new option of a decision asking the same.
+    decided_of: 57060720d6e0
   free:
     label: No; once the first chain exists the agent writes entries directly
+    decided: Once the first chain exists, the agent writes entries directly, with no starter review card.
+    decided_of: b59fbe62a337
+  card-unless-detail:
+    label: Yes, after ogy find, or a new option of an old decision that asks the same question; a detail inside an agreed goal is an entry with proposal.heard and no review card
+    decided: A later sentence becomes a starter review card after ogy find, or a new option; a detail inside an agreed goal stops nothing.
+    decided_of: 5c931bfb908f
 proposal:
-  chose: card-after-find
-  why: Every sentence the owner says gets the same path, so a weak agent has one rule.
+  chose: card-unless-detail
+  why: '`product/inspection/decision/detail-sentence` (answered heard-entry) took a detail inside an agreed goal out of every later sentence; this option states both in one line.'
+  at: '2026-12-02T19:39:56+01:00'
 answers:
 - chose: card-after-find
   said: 'Yes: every later sentence is a card after a search'
   at: '2026-12-01T06:18:40+01:00'
   where: ai:claude/ontology-review-session-749f16
+context: 'Asked again 2026-12-02: `product/inspection/decision/detail-sentence` (answered heard-entry) lets a detail inside an agreed goal skip the starter review card, so every later sentence no longer holds.'

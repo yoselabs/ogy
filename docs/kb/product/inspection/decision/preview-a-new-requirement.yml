@@ -7,10 +7,12 @@ options:
     sets:
       product/inspection/capability/preview-a-new-requirement:
   ghost:
-    label: A proposal or draft shows on the map as dashed cards with dashed links to the entries they would join; accepting it makes them real
+    label: A proposal or draft shows on the map as dashed board cards with dashed links to the entries they would join; accepting it makes them real
     sets:
       product/inspection/capability/preview-a-new-requirement:
         says: ogy shows a proposed requirement on the map as ghosts with the links they would make, before any entry exists.
+    decided: A proposal or draft shows on the map as dashed board cards with dashed links; accepting it makes them real.
+    decided_of: ee9912f00fa1
   ghost-impact-advice:
     label: 'The ghost as a chat with the AI goes on: the map shows where the idea connects, lights what it impacts (what it reaches and what reaches it), and shows what else the AI recommends linking it to, each recommendation as a dashed card the owner can take or leave'
     sets:

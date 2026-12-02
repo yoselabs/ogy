@@ -1,13 +1,15 @@
 title: Whether the board is part of the product
 question: Is the board part of what ogy promises its owner and agents, or a tool used only to build ogy?
-context: "The owner is the actor of 3 product workflows only the board serves (inspect-map, walk-product, preview-requirement); 13 of 16 decisions of this area are about the board. Its built side is software/viewing: 3 interfaces, 3 handlers, 2 entities, 7 rules. With interface-layer answered product-only, 19 links from the board's interfaces to software/viewing entities and rules need a home."
+context: "The owner is the actor of 3 product workflows only the board serves (`product/inspection/workflow/inspect-map`, `product/inspection/workflow/walk-product`, `product/inspection/workflow/preview-requirement`); 13 of 16 decisions of this area are about the board. Its built side is software/viewing: 3 interfaces, 3 handlers, 2 entities, 7 rules. With `software/ontology/decision/interface-layer` answered product-only, 19 links from the board's interfaces to software/viewing entities and rules need a home."
 options:
   product:
-    label: 'Product: board, entry-details, view and view-server live in product/inspection; the 2 entities and each of the 7 rules are judged one by one (what is promised moves, how it renders stays); handlers stay in software/viewing'
-    decided: 'The board is product: board, entry-details, view and view-server live in product/inspection; handlers stay in software/viewing.'
-    decided_of: 75bd4b271db0
+    label: 'Product: board, `product/inspection/interface/entry-details`, view and `product/inspection/interface/view-server` live in product/inspection; both entities and each of the rules are judged one by one (what is promised moves, how it renders stays); handlers stay in software/viewing'
+    decided: 'The board is product: board, `product/inspection/interface/entry-details`, view and `product/inspection/interface/view-server` live in product/inspection; handlers stay in software/viewing.'
+    decided_of: 314b91705ec9
   build-tool:
-    label: 'A build tool: the board leaves the product layer, with the 3 workflows whose actor is the owner'
+    label: 'A build tool: the board leaves the product layer, with the workflows whose actor is the owner'
+    decided: The board is a build tool and leaves the product layer, with the workflows whose actor is the owner.
+    decided_of: 0a24fb94d0c6
   own-kb:
     label: A second shipped thing with its own knowledge base
 proposal:

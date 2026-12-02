@@ -1,14 +1,14 @@
-title: Readings the starter card shows
+title: Readings the starter review card shows
 because:
 - product/inspection/pain/agent-guesses-next-step
 - product/inspection/decision/starter-card
-question: Which readings does the starter card show, when two can be true at once (relayed and a change, a pain and a change)?
+question: Which readings does the starter review card show, when two can be true at once (relayed and a change, a pain and a change)?
 context: 'Walkthrough 2026-12-01: pet shop was relayed and a change; checkout a pain and a change; one letter forced a false choice.'
 options:
   detected-change:
-    label: Change to what exists stops being a reading; ogy detects code; the card shows readings the owner's words support, plus relayed
-    decided: The card shows readings the owner's words support, plus relayed; ogy detects a change to existing code itself.
-    decided_of: 70f13e5cd3e4
+    label: Change to what exists stops being a reading; ogy detects code; the review card shows readings the owner's words support, plus relayed
+    decided: The review card shows readings the owner's words support, plus relayed; ogy detects a change to existing code itself.
+    decided_of: fde9c6be3547
   multi:
     label: The owner may pick several readings
 proposal:

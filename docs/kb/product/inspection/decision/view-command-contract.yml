@@ -1,6 +1,6 @@
 title: How the ogy view command behaves
 question: Does ogy view serve the board on a loopback address by default, or write a file by default?
-context: Stage 1 writes to any --out and the contract snapshot lists it as a read-only MCP tool. view-delivery was answered as server; agents already have show, find and diagram.
+context: 'Stage 1 writes to any --out and the contract snapshot lists it as a read-only MCP tool. `product/inspection/decision/view-delivery` was answered as server; agents already have show, find and diagram. Asked again 2026-12-02: `software/cli/decision/product-map-command` named the command ogy serve, `software/cli/decision/serve-includes-mcp` put MCP in its server, and `software/cli/decision/board-replaces-list` removes the list page that --out writes.'
 options:
   serve-default:
     label: ogy view serves on loopback and prints the address; --out writes the file; it is not an MCP tool
@@ -8,9 +8,16 @@ options:
     decided_of: 8f2c34afd2d1
   file-default:
     label: ogy view writes a file; --serve is opt-in; it is not an MCP tool
+    decided: ogy view writes a file by default and serves only with --serve; it is not an MCP tool.
+    decided_of: ae706668b551
+  serve-named:
+    label: ogy serve serves the board on loopback and prints the address; it writes no page file once the list page is removed; the command is no MCP tool, and the server it starts also speaks MCP
+    decided: '`ogy serve` serves the board on loopback and prints the address; it writes no page file and is no MCP tool.'
+    decided_of: 021406a89c0d
 proposal:
-  chose: serve-default
-  why: It matches the answered delivery by server, and a served board follows the knowledge base on each reload.
+  chose: serve-named
+  why: 'Three later answers changed the answered line, which still says ogy view and --out: the command is ogy serve, its server speaks MCP, and the list page that --out writes is removed.'
+  at: '2026-12-02T19:50:05+01:00'
 answers:
 - chose: serve-default
   said: The command serves the board; he wants it named ogy serve rather than ogy view.

@@ -7,7 +7,9 @@ because:
 - constitution/principle/one-owner-per-fact
 options:
   computed:
-    label: Print the question and the chosen label together; nothing stored. About 41 words each.
+    label: Print the question and the chosen label together; nothing stored.
+    decided: An answered decision reads as its question and chosen label printed together; nothing is stored.
+    decided_of: 98206aa27e7c
   stated:
     label: "Field `decided`: one line under 25 words fusing question and chosen option, written by the agent recording the answer. It is the decision's sentence once answered, so work, show and the board print it; any kind may declare the same. ogy checks the length; a new answer in force makes it work. The 276 answered decisions get one in a pass; question, options, said and why stay as evidence."
     decided: An answered decision reads as one `decided` line under 25 words, written when the answer is recorded; work, show and the board print it.

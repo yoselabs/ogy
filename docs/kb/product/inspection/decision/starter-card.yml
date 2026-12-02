@@ -6,7 +6,7 @@ context: "Simulation 2026-11-30: the agent invented the why for the game and the
 options:
   starter-card:
     label: 'One decision that heard the sentence; its options are the readings: a pain to relieve, a result wanted without a pain, a change to what exists, or a plain task (null)'
-    decided: 'The first write for any sentence is a starter card: a decision that heard it, whose options are its readings.'
+    decided: 'The first write for any sentence is a starter review card: a decision that heard it, whose options are its readings.'
     decided_of: 1ea9d64bc22f
   per-class:
     label: A recipe per starter class; the agent classifies the sentence silently and follows the recipe

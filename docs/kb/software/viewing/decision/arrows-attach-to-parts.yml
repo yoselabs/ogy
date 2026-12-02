@@ -1,13 +1,15 @@
 title: Where an arrow attaches and when its route is computed
-question: Does an arrow end at the named part it is about (a row, then a step, then the card as a fallback chain), with every route computed once per layout and band and never recomputed on zoom, or does it end at the card and get recomputed whenever the zoom changes?
+question: Does an arrow end at the named part it is about (a row, else a step, else the board card), with every route computed once per layout and band, or at the board card, recomputed whenever the zoom changes?
 context: "Board rendering research, 2026-11-28 (D5 and D6). An arrow whose true end is a row (performs, an effect, then) or a step (serves, actor) is drawn in two pieces: an outer piece to a fixed port on the workflow frame's border, the same in all bands, and an inner piece to the part, drawn only in bands where the part exists. At Names and Map the arrow ends on the frame at the same place. Arrows that reach one port merge into a roll-up with a count. Computed routes keep the picture a map the owner can remember, and a wheel tick costs no path search."
 options:
   parts-fallback-fixed:
-    label: Attach to the part with the fallback row, step, card; routes computed per layout and band, never on zoom
-    decided: An arrow ends at its row, else step, else card; routes are computed per layout and band, never on zoom.
-    decided_of: 2c5d1b80f78e
+    label: Attach to the part with the fallback row, step, board card; routes computed per layout and band, never on zoom
+    decided: An arrow ends at its row, else step, else board card; routes are computed per layout and band, never on zoom.
+    decided_of: 94a485b6c62e
   card-only:
-    label: Attach to the card only; routes computed per layout and band
+    label: Attach to the board card only; routes computed per layout and band
+    decided: An arrow ends at the board card only; routes are computed per layout and band.
+    decided_of: f467bd07c56c
   recompute-on-zoom:
     label: Attach to the part and recompute routes whenever the zoom changes
 proposal:

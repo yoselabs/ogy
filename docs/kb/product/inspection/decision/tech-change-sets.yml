@@ -3,7 +3,7 @@ because:
 - product/inspection/pain/agent-guesses-next-step
 - product/inspection/decision/baseline-first
 question: What does a decision to change technology (Python to Rust) set, so it is work?
-context: 'Walkthrough 2026-12-01: baseline-first makes a decision that sets nothing work, but no entry holds a language; new kinds wait on examples.'
+context: 'Walkthrough 2026-12-01: `product/inspection/decision/baseline-first` makes a decision that sets nothing work, but no entry holds a language; new kinds wait on examples.'
 options:
   dependency-rule:
     label: A dependency (the toolchain) and a rule its proof holds

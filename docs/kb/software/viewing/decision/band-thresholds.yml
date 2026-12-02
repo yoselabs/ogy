@@ -2,13 +2,13 @@ title: Where the zoom thresholds live
 because:
 - product/inspection/decision/zoom-bands
 question: Where do the zoom percentages that switch the board between bands live, and what holds the board code to them?
-context: 'Split from zoom-bands on 2026-12-01: a product decision may not set software entries. Research proposal: Names from 20%, Map 45%, Flow 75%, Detail 135%.'
+context: 'Split from `product/inspection/decision/zoom-bands` on 2026-12-01: a product decision may not set software entries. Research proposal for the bands of `product/inspection/enum/zoom-band`: Names from 20%, Map 45%, Flow 75%, Detail 135%.'
 options:
   quantities-and-rule:
     label: Each threshold is a quantity, and a rule with a proof holds the board's band table to the enum and the quantities
     sets:
       software/viewing/rule/board-follows-bands:
-        says: The board draws exactly the zoom-band members, switching at the band quantities.
+        says: The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities.
         constrains:
         - product/inspection/enum/zoom-band
         - software/viewing/quantity/names-band-from
@@ -32,7 +32,7 @@ options:
         is: 135
         unit: percent
     decided: The zoom thresholds are quantities, and a rule with a proof holds the board's band table to them and the enum.
-    decided_of: 06f40dc95245
+    decided_of: 2dc82c8ecebd
   code-only:
     label: The thresholds live only in the board code; nothing checks them against the knowledge base
     sets:

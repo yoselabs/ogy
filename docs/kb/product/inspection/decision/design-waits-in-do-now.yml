@@ -4,12 +4,12 @@ because:
 - product/inspection/decision/do-now
 - product/inspection/decision/why-stops
 question: Which owner waits on design decisions head the do-now line?
-context: 'Walkthrough 2026-12-01: ordinary design decisions headed the line and stopped the agent, against why-stops.'
+context: 'Walkthrough 2026-12-01: ordinary design decisions headed the line and stopped the agent, against `product/inspection/decision/why-stops`.'
 options:
   exceptions-only:
-    label: Only the decisions why-stops excepts (money, an outside party, an irreversible end, a permission); others go on a side line
+    label: Only the decisions `product/inspection/decision/why-stops` excepts (money, an outside party, an irreversible end, a permission); others go on a side line
     decided: Only design decisions moving money, telling outsiders, ending irreversibly or needing permission head do-now; others wait on a side line.
-    decided_of: 4b7fc7e94a96
+    decided_of: ae2b509bdd72
   after-build:
     label: All design waits move after build in the order
   as-ordered:

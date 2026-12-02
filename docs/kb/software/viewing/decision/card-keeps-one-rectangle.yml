@@ -1,15 +1,19 @@
-title: Whether a card keeps one size in all bands
-question: Does each card keep one fixed rectangle in board coordinates in every band and at every zoom (content fits the box, the box never fits the content), or does a card grow and shrink to hug what it shows in each band?
-context: Board rendering research, 2026-11-28 (D2). The owner asked that positions and ratios be retained while zooming. Cards that hug their content are what detached arrows from their targets. The cost of one fixed rectangle is some empty space in a few cards at some bands; the item list fills by priority, so it stays small. The rectangle is the size the richest band needs.
+title: Whether a board card keeps one size in all bands
+question: Does each board card keep one fixed rectangle in board coordinates at every zoom (content fits the box, never the box the content), or does it grow and shrink to hug what it shows in each band?
+context: Board rendering research, 2026-11-28 (D2). The owner asked that positions and ratios be retained while zooming. Board cards that hug their content are what detached arrows from their targets. The cost of one fixed rectangle is some empty space in a few board cards at some bands; the item list fills by priority, so it stays small. The rectangle is the size the richest band needs. The bands are `product/inspection/enum/zoom-band`.
 options:
   fixed-rectangle:
-    label: One fixed rectangle per card in all bands; content fits the box
+    label: One fixed rectangle per board card in all bands; content fits the box
     decided: Each board card keeps one fixed rectangle at every zoom; content fits the box, never the box the content.
-    decided_of: 27e3abdc89ca
+    decided_of: 8bd2b165f5b0
   hug-content:
-    label: The card hugs its content, so its size differs per band
+    label: The board card hugs its content, so its size differs per band
+    decided: A board card hugs its content, so its size differs per band.
+    decided_of: 2101237e60d4
   two-sizes:
-    label: Two card sizes (Names and Map; Flow and Detail), with a second layout and a slide at one threshold
+    label: Two board card sizes (Names and Map; Flow and Detail), with a second layout and a slide at one threshold
+    decided: A board card has two sizes, one for Names and Map, one for Flow and Detail, with a slide at one threshold.
+    decided_of: 0ea8b98dd352
 proposal:
   chose: fixed-rectangle
   why: It is the owner's retain-position-and-ratio, it makes card-to-card arrows end at the same border in every band, and it needs one layout. The empty space is the smaller cost; two sizes stay the fallback.
