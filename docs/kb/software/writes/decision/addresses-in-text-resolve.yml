@@ -10,10 +10,16 @@ options:
     decided_of: 7e7e68598f7a
   nothing:
     label: As today
+    decided: Addresses in KB text and code citations are not checked.
+    decided_of: f835a13d819c
+  commands-too:
+    label: As resolve, and a backticked `ogy <command>` must name a command ogy has; a removed command is refused at write and work where it already stands
+    decided: Every address and every backticked ogy command in KB text must resolve; a removed command name is refused at write.
+    decided_of: 598f28f5e602
 proposal:
-  chose: resolve
-  why: An address that points nowhere is a broken link however it is written.
-  heard: Find every similar case and fix it all; preventive detection is our constitution.
+  chose: commands-too
+  why: 'Fable counted 20 mentions of 5 commands ogy no longer has, in 12 files: `ogy intro` 10 times, `ogy view` 6.'
+  at: '2026-12-02T03:32:09+01:00'
 answers:
 - chose: resolve
   said: Yes to all 18 sweep recommendations

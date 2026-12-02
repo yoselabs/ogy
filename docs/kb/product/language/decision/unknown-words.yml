@@ -1,0 +1,22 @@
+title: Words the glossary does not know
+because:
+- constitution/principle/fix-the-class
+question: Should a word in new text that is neither common English nor a glossary term nor an entry id be refused, or flagged as a term candidate?
+context: "Fable, 2026-12-02, run on today's base: a 10,000-word list flags 57% of entries, a 50,000-word list 31%; top hits are worktree, typescript, markdown. It misses the zoom case: areas, names, map, flow, detail, band and zoom are all common English. A capitalised word mid-sentence that is no term flags 17 of 341 questions, among them the five band names."
+options:
+  capitalised-hint:
+    label: 'No refusal: a capitalised word mid-sentence that is no term, entry or known tool name is work, asking for a term or an enum'
+    decided: A capitalised word mid-sentence that no term, entry or tool names is work; unknown common words are never refused.
+    decided_of: 0943a60aef16
+  refuse-unknown:
+    label: A word outside a common-English list, the glossary and entry ids is refused at write
+    decided: A word outside common English, the glossary and entry ids is refused at write.
+    decided_of: 1e480674d471
+  nothing:
+    label: 'As today: special words are caught by the bare-word and named-entry checks only'
+    decided: Unknown words are not checked beyond the bare-word and named-entry checks.
+    decided_of: 5aa4f8ce7e33
+proposal:
+  chose: capitalised-hint
+  why: The refusal would flag a third to half of all entries and still miss zoom; the capitalised hint caught the band names at 17 flags.
+  heard: Words a new entry uses that the glossary lacks raise an error, or are marked as entities

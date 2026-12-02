@@ -1,0 +1,22 @@
+title: An instruction has one home
+because:
+- constitution/principle/fix-the-class
+- software/ontology/decision/agents-text-from-kinds
+question: About 21% of instruction sentences repeat another home, and the AGENTS.md block differs from its source agents.md. How is each instruction kept in one place?
+context: 'Fable, 2026-12-02 (estimate, word overlap, 9 of 12 sampled real): 126 of 454 sentences across AGENTS.md, skills, docs/guidance.md and kind files restate another; 53 diff lines between the AGENTS.md block and src/ogy/ontologies/software/agents.md. AGENTS.md says every proposal becomes a decision; `software/ontology/decision/proposal-is-written` says only real alternatives or a no.'
+options:
+  render-and-test:
+    label: The AGENTS.md block is the render of agents.md, checked by a test; a skill or guidance line links its source instead of restating it; the proposal line is rewritten to match the answer
+    decided: The AGENTS.md block equals the render of agents.md, checked by a test; other homes link their source, never restate it.
+    decided_of: d6d3bd384091
+  fix-once:
+    label: Fix the differences and the proposal line by hand once, with no test
+    decided: The instruction copies are aligned once by hand, with no test.
+    decided_of: dd516cf29cd6
+  nothing:
+    label: As today
+    decided: Instruction copies stay as they are.
+    decided_of: 6397be913e4c
+proposal:
+  chose: render-and-test
+  why: Two homes drift; a test that the copy equals its render fires at the commit that breaks it.

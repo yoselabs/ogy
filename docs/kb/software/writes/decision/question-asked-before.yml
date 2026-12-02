@@ -10,10 +10,16 @@ options:
     decided_of: 674a562b42e6
   nothing:
     label: "As today: search is the agent's habit"
+    decided: A put adding a decision prints nothing; searching first is the agent's habit.
+    decided_of: c38df3de57ec
+  ranked-with-rules:
+    label: The put ranks the 3 nearest by rare words, with word stems, over id, title, question, labels and decided lines of decisions and rules; it never refuses
+    decided: A put adding a decision prints the 3 nearest decisions and rules, ranked by rare shared word stems; it never refuses.
+    decided_of: fa09cdd1557d
 proposal:
-  chose: print-matches
-  why: Search before proposing becomes something ogy does, not a habit to remember.
-  heard: Find every similar case and fix it all; preventive detection is our constitution.
+  chose: ranked-with-rules
+  why: 'Fable measured it on 15 known pairs: the built printer found the older decision 3 times, this ranking 14 times, and it ranked the 5 outdated rules first or second.'
+  at: '2026-12-02T03:32:09+01:00'
 answers:
 - chose: print-matches
   said: Yes to all 18 sweep recommendations

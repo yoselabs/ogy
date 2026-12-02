@@ -25,10 +25,17 @@ options:
     sets:
       software/ontology/rule/new-decision-cites-what-it-changes:
     decided_of: 48dddba7f731
+  changes-link:
+    label: A field `changes` on the new decision links each answered decision it changes; that put restamps their decided lines and rewrites the rules they set
+    decided: A new decision links each answered decision it changes with `changes`; the same put rewrites their decided lines and rules.
+    sets:
+      software/ontology/rule/new-decision-cites-what-it-changes:
+        says: A decision that changes what an answered decision decided links it with `changes`, and the put rewrites that decision's rules and decided line.
+    decided_of: 7f4b9e64b81c
 proposal:
-  chose: neighbours-at-put
-  why: Words alone cannot refuse a write, a link can; printing the neighbours at the write is the earliest point the agent sees them.
-  heard: Many decisions and rules are near the same; the system, its instructions or the way AI works may be at fault
+  chose: changes-link
+  why: '`because` reads the other way: `software/ontology/decision/reason-changed-is-work` asks the citing decision again when the cited one changes, so `because` would put the new decision back to you, not the old one.'
+  at: '2026-12-02T03:32:09+01:00'
 answers:
 - chose: neighbours-at-put
   said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
