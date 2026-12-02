@@ -1,6 +1,6 @@
 title: Preventive detection
 question: Should the constitution say a gap is caught at the earliest write that can see it, not later at answer, build or review?
-context: Owner, 2026-12-01, after a proposed decision that set nothing was flagged only once answered (`software/cli/decision/proposal-sets-nothing`). `constitution/principle/fix-the-class` says a found gap becomes a check, work or a listed item, but not when it fires.
+context: 'Owner, 2026-12-01, after a proposed decision that set nothing was flagged only once answered (`software/cli/decision/proposal-sets-nothing`). Asked again 2026-12-02: after Fable found a review-card bug, the owner said never fix only a bug, prevent its kind even at extra token cost, and keep improving how ogy is worked; the answer in force covers knowledge-base gaps only.'
 options:
   sharpen-fix-the-class:
     label: 'Sharpen `constitution/principle/fix-the-class`: a gap found becomes a check that fires at the earliest write where the gap is visible, for its whole class'
@@ -17,12 +17,12 @@ options:
     decided: The constitution keeps `constitution/principle/fix-the-class` as it is; when a gap is caught is decided per check.
     decided_of: de86ca5a5f92
   prevent-the-cause:
-    label: 'Widen `constitution/principle/fix-the-class` to every bug or problem, in code, knowledge base or the way of working: name the root cause, prevent the class, whatever it costs'
-    decided: 'Every bug or problem found is fixed for its class: its root cause named, then a check or a process change prevents it.'
+    label: Widen `constitution/principle/fix-the-class` from knowledge-base gaps to every bug or problem, with its root cause, even at extra token cost
+    decided: 'Every bug or problem is fixed for its class: root cause named, prevented at the earliest point visible, even at extra token cost.'
     sets:
       constitution/principle/fix-the-class:
-        says: 'Every bug or problem found, in code, knowledge base or how the work is done, is fixed for its whole class: its root cause named, a check or a process change stops it where it first shows.'
-    decided_of: 424ed66506cd
+        says: 'Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost.'
+    decided_of: 3fc57c010cc9
 proposal:
   chose: prevent-the-cause
   why: The answer of 2026-12-01 covers knowledge-base gaps caught at write; the owner now extends it to code bugs and process problems, cost no reason to stop.
