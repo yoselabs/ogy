@@ -23,3 +23,8 @@ proposal:
   chose: command-only
   why: The MCP server is configured by init itself, so before init there is no server to call; agents that use ogy also have a shell.
   heard: Init will probably need to run over MCP, not sure
+answers:
+- chose: command-only
+  said: No init over MCP; agrees with the recommendation
+  at: '2026-12-02T19:09:09+01:00'
+  where: ai:claude/ontology-review-session-749f16

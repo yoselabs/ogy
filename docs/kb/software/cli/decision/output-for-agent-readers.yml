@@ -24,3 +24,8 @@ proposal:
   chose: condensed
   why: Every printed word is paid in every session; the agent rewords for the owner anyway.
   heard: Output may look ugly but must use few tokens and stay informative; only AI reads it
+answers:
+- chose: condensed
+  said: Yes, condensed output for agent readers; likes it
+  at: '2026-12-02T19:10:01+01:00'
+  where: ai:claude/ontology-review-session-749f16

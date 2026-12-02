@@ -1,3 +1,8 @@
 says: 'Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item.'
 constrains:
 - product/capture/entity/entry
+agreed:
+  at: '2026-12-02T19:10:01+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Yes, condensed output for agent readers; likes it
+  hash: 546c4f8c52c6
