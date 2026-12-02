@@ -1,0 +1,35 @@
+title: Review cards decided together
+because:
+- constitution/principle/made-for-minds
+- product/review/decision/signal-cards-asked-alone
+question: Two waiting decisions may set or cite the same entry, or cite each other, yet a round shows them far apart. Does each review card name the other, and does the round place them together?
+context: 'Fable, 2026-12-02, reading 30 waiting decisions: three such pairs sat apart in one round, among them `product/review/decision/accept-all-skips-new-ai-entries` with `product/review/decision/ai-sentence-yes`, and `product/removal/decision/what-a-removal-records` with `product/removal/decision/removal-end-line`. A pair does not mean the agent is wrong, so what a yes takes is a separate question (`product/review/decision/bulk-reply-one-table`).'
+options:
+  side-by-side:
+    label: Each review card prints decide with Qn for the other; the round places the pair next to each other and never splits it across rounds; what a yes takes is unchanged
+    decided: Related waiting decisions print decide with Qn and sit together in one round; what a yes takes is unchanged.
+    sets:
+      product/review/rule/related-cards-side-by-side:
+        says: Two waiting decisions that set or cite the same entry, or cite each other, print decide with the other's number on their review cards and sit next to each other in one round.
+        constrains:
+        - product/review/entity/review-round
+    decided_of: f734773d42c8
+  together-and-alone:
+    label: Each review card prints decide with Qn and the pair sits together in one round; the pair is also a structural signal, so each needs its own yes
+    decided: Related waiting decisions sit together, print decide with Qn, and each needs its own yes.
+    sets:
+      product/review/rule/related-cards-side-by-side:
+        says: Two waiting decisions that set or cite the same entry, or cite each other, print decide with the other's number, sit next to each other in one round, and each needs its own yes.
+        constrains:
+        - product/review/entity/review-round
+    decided_of: 632e4d041e33
+  nothing:
+    label: 'As today: rounds order review cards without regard to pairs'
+    decided: Review rounds place related decisions wherever they fall.
+    sets:
+      product/review/rule/related-cards-side-by-side:
+    decided_of: ebce6dae78b3
+proposal:
+  chose: side-by-side
+  why: You see both halves of one choice at once; a pair does not mean a mistake, so yes all may still take it.
+  heard: Catch these with checks, so a second model is not needed to read every batch of decisions

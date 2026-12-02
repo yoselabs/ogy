@@ -1,0 +1,3 @@
+says: A review card asked again prints the decided line of the later answer its proposal cites beside the new option; with none cited it is shown as a new choice that changes the owner's answer.
+constrains:
+- product/review/entity/decision

@@ -16,10 +16,15 @@ options:
     label: As resolve, and a backticked `ogy <command>` must name a command ogy has; a removed command is refused at write and work where it already stands
     decided: Every address and every backticked ogy command in KB text must resolve; a removed command name is refused at write.
     decided_of: 598f28f5e602
+  forms-resolve:
+    label: "Every address resolves, and every backticked `ogy` line parses against ogy's command-line parser: command, flags and the form of each argument; refused at write, work where it already stands"
+    decided: Every address and every backticked ogy line in KB text must resolve, its command, flags and argument forms included.
+    decided_of: 583f2c671b46
 proposal:
-  chose: commands-too
-  why: 'Fable counted 20 mentions of 5 commands ogy no longer has, in 12 files: `ogy intro` 10 times, `ogy view` 6.'
-  at: '2026-12-02T03:32:09+01:00'
+  chose: forms-resolve
+  why: 'The command name alone missed a real case: a waiting option named `ogy show <layer>/<area>`, a command that exists and exits 4 on that form. The in-force answer checks names only and is not built yet.'
+  at: '2026-12-02T22:13:31+01:00'
+  heard: Catch these with checks, so a second model is not needed to read every batch of decisions
 answers:
 - chose: resolve
   said: Yes to all 18 sweep recommendations

@@ -1,0 +1,44 @@
+title: Two options set different values
+because:
+- constitution/principle/fix-the-class
+- constitution/principle/rigid-where-checked
+question: Two options of one decision can set the same entries to the same values, so the review card shows the same then-lines twice. Is such a pair refused?
+context: 'Fable, 2026-12-02: on `software/writes/decision/capture-judgement` two options set the same rule word for word and differ only in `delegates`. Counted then in 362 decisions: 3 pairs set equal values, at least one not null (also `product/inspection/decision/view-delivery` and `software/cli/decision/decision-items-close`); 20 pairs set only the same entries to null, as a no and a not now do. Options that set nothing are not compared.'
+options:
+  equal-values:
+    label: Two options whose sets give the same values, at least one not null, are refused at write and are work where they stand; options setting only null may match
+    decided: No two options of a decision set the same values; options that set only null may match.
+    sets:
+      software/writes/rule/options-set-different-values:
+        says: No two options of one decision set the same entries to the same values, unless every value is null.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 4e23d3b2639a
+  delegates-count:
+    label: Only a pair equal in both sets and delegates is refused, at least one value not null; a difference in delegates alone is allowed
+    decided: Two options equal in sets and delegates are refused; a difference in delegates alone is allowed.
+    sets:
+      software/writes/rule/options-set-different-values:
+        says: No two options of one decision set the same values and delegate the same decisions, unless every value is null.
+        constrains:
+        - product/review/entity/decision
+    decided_of: ac2063b20ca6
+  every-pair:
+    label: Any two options with equal sets are refused, null-only sets included
+    decided: No two options of a decision have equal sets, null-only sets included.
+    sets:
+      software/writes/rule/options-set-different-values:
+        says: No two options of one decision have equal sets, sets of only null included.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 4e8d9051535b
+  nothing:
+    label: 'As today: options may set the same values'
+    decided: Two options of a decision may set the same values.
+    sets:
+      software/writes/rule/options-set-different-values:
+    decided_of: 6f817fa43138
+proposal:
+  chose: equal-values
+  why: What a delegation covers is part of the rule the owner reads on the review card, so it belongs in the set values; a no and a not now both set null by design.
+  heard: Catch these with checks, so a second model is not needed to read every batch of decisions

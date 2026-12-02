@@ -1,0 +1,35 @@
+title: A review card asked again names its cause
+because:
+- constitution/principle/made-for-minds
+- product/review/decision/re-ask-card-shows-drops
+question: A review card asked again reads as catching up with a later answer even when no later answer exists. How does it show whether it follows a later answer or changes yours?
+context: 'Fable, 2026-12-02, reading 30 waiting decisions: four review cards asked again read as catching up, among them `product/review/decision/accept-all-skips-new-ai-entries`, `product/capture/decision/from-pain-to-built` and `product/inspection/decision/later-sentence`; on some no later answer stood behind it.'
+options:
+  cause-shown:
+    label: A review card whose proposal cites a later answered decision prints that answer's decided line beside the new option; one citing none is shown as a new choice that changes your answer
+    decided: A review card asked again prints the later answer it follows, or else reads as a new choice changing your answer.
+    sets:
+      product/review/rule/re-ask-card-names-its-cause:
+        says: A review card asked again prints the decided line of the later answer its proposal cites beside the new option; with none cited it is shown as a new choice that changes the owner's answer.
+        constrains:
+        - product/review/entity/decision
+    decided_of: ce31dfdf9b8c
+  all-new:
+    label: Every review card asked again is shown as a new choice that changes your answer; no cause is printed
+    decided: Every review card asked again reads as a new choice that changes your answer.
+    sets:
+      product/review/rule/re-ask-card-names-its-cause:
+        says: Every review card asked again is shown as a new choice that changes the owner's answer.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 2a863d366330
+  nothing:
+    label: "As today: the proposal's why alone says the cause"
+    decided: A review card asked again shows its cause only in the proposal's why.
+    sets:
+      product/review/rule/re-ask-card-names-its-cause:
+    decided_of: 148f2ee61d0e
+proposal:
+  chose: cause-shown
+  why: A catch-up needs only your nod, a new choice needs your thought; the review card must say which it is from a fact, not from the agent's wording.
+  heard: Catch these with checks, so a second model is not needed to read every batch of decisions

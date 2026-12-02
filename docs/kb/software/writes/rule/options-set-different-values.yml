@@ -1,0 +1,3 @@
+says: No two options of one decision set the same entries to the same values, unless every value is null.
+constrains:
+- product/review/entity/decision

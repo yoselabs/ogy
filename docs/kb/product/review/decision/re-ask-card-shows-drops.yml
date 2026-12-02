@@ -1,0 +1,35 @@
+title: A review card asked again shows what it drops
+because:
+- constitution/principle/made-for-minds
+- constitution/principle/deterministic-first
+question: A review card asked again shows the new option and the answer in force, but not what the new option leaves out. Does it print what it drops?
+context: 'Fable, 2026-12-02, reading 30 waiting decisions: on four review cards asked again the new option silently dropped part of the answer in force, among them `product/inspection/decision/view-command-contract` and `product/language/decision/because-term`. Asking an answered decision again is decided; this asks only what its review card prints.'
+options:
+  drops-line:
+    label: 'A review card asked again prints a drops line: the words of the in-force decided line and the set values that the new option leaves out'
+    decided: A review card asked again prints what the new option drops from the answer in force.
+    sets:
+      product/review/rule/re-ask-card-shows-drops:
+        says: A review card asked again prints what the proposed option drops from the option in force, from its decided line and its set values.
+        constrains:
+        - product/review/entity/decision
+    decided_of: bfcdb4fce523
+  full-diff:
+    label: A review card asked again prints both what the new option drops and what it adds, from decided lines and set values
+    decided: A review card asked again prints what the new option drops and adds against the answer in force.
+    sets:
+      product/review/rule/re-ask-card-shows-drops:
+        says: A review card asked again prints what the proposed option drops from and adds to the option in force, from decided lines and set values.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 1ce5505e138c
+  nothing:
+    label: 'As today: the review card shows both options whole'
+    decided: A review card asked again shows both options whole and no difference.
+    sets:
+      product/review/rule/re-ask-card-shows-drops:
+    decided_of: bb9b226ab695
+proposal:
+  chose: drops-line
+  why: A drop is what you lose without noticing; what the new option adds already reads in its own line.
+  heard: Catch these with checks, so a second model is not needed to read every batch of decisions

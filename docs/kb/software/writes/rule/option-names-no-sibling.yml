@@ -1,0 +1,3 @@
+says: An option's label and decided line say what the option does; neither names another option of its decision by id.
+constrains:
+- product/review/entity/decision
