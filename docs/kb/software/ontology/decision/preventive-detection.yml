@@ -10,12 +10,12 @@ options:
     decided: '`constitution/principle/fix-the-class` now says a found gap is fixed for its class by a check at the earliest write that sees it.'
     decided_of: 62b6d67a128e
   keep:
-    label: Keep `constitution/principle/fix-the-class` as it is; timing is decided per check
+    label: Go back to `constitution/principle/fix-the-class` as it read before 2026-12-01; timing is decided per check
     sets:
       constitution/principle/fix-the-class:
         says: 'A gap found is fixed for its whole class: every fix asks where else the same cause applies, and the answer becomes a check, work, or a listed item.'
-    decided: The constitution keeps `constitution/principle/fix-the-class` as it is; when a gap is caught is decided per check.
-    decided_of: de86ca5a5f92
+    decided: '`constitution/principle/fix-the-class` goes back to its sentence before 2026-12-01; when a gap is caught is decided per check.'
+    decided_of: b34482777b9a
   prevent-the-cause:
     label: Widen `constitution/principle/fix-the-class` from knowledge-base gaps to every bug or problem, with its root cause, even at extra token cost
     decided: 'Every bug or problem is fixed for its class: root cause named, prevented at the earliest point visible, even at extra token cost.'
