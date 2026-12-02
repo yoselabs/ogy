@@ -1,0 +1,22 @@
+title: Where plan verdicts are kept
+because:
+- product/capture/decision/write-plan
+- software/storage/decision/receipts-in-built
+question: A put records same, changes or apart per neighbour. Where does an apart verdict stay, so the review card and the sweep can check it?
+context: 'Fable, 2026-12-02: same refuses the write and stores nothing; changes is meaning and becomes a link on the entry. Apart is an audit trail, three to five per new entry.'
+options:
+  tool-record:
+    label: "In a tool-written record beside the built lines, keyed by the entry's address: neighbour, its fingerprint, the verdict; no kind file changes"
+    decided: Plan verdicts are kept in a tool-written record beside the built lines, keyed by entry, read by review cards and sweeps.
+    decided_of: ff17f3026bfb
+  entry-field:
+    label: An optional field on every entry listing the neighbours it was judged apart from
+    decided: Each entry lists the neighbours it was judged apart from in an optional field.
+    decided_of: 04acca2b41aa
+  nowhere:
+    label: 'Not kept: an apart verdict lasts only for its put'
+    decided: Apart verdicts are not kept after the put.
+    decided_of: 174c53d249f7
+proposal:
+  chose: tool-record
+  why: An audit trail is no meaning of an entry; kept beside the built lines it stays out of every reader's way and is still checkable.

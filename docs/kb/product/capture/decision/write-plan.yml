@@ -5,12 +5,12 @@ because:
 - product/inspection/decision/guided-agent
 - product/inspection/decision/overlap-read
 question: How does ogy make sure an agent writing any entry has seen every entry it might repeat or change, for every kind, without a hand-kept list?
-context: "Fable, 2026-12-02 (estimates in line-words). Hops through links miss most duplicates: 232 of 343 decisions and every term have no link out. A read set taken from the kind files (constitution, the area's glossary and area file, the whole area one line each, every entry of the same kind one line each, the draft's link closure) held the older entry in all 15 known decision pairs and all 5 outdated rules, at 1k to 8k words per write. No mechanism proves a model noticed; `ogy reply` already refuses a card whose fingerprint changed since it was shown."
+context: "Fable, 2026-12-02 (estimates in words). Hops through links miss most duplicates: 232 of 343 decisions and every term have no link out. A read set taken from the kind files (constitution, the area's glossary and area file, the whole area one line each, every entry of the same kind one line each, the draft's link closure) held the older entry in all 15 known decision pairs and all 5 outdated rules. Read whole: constitution, glossary, kind guidance, about 1,100 words. One line each: decided line, else question; 340 of 341 answered decisions have one. A plan costs 3k to 8k words; the agent passes back digests it holds and only changes are printed again. A verdict names the neighbour's fingerprint, so a changed draft costs only new neighbours. No mechanism proves a model read; `ogy reply` already refuses a card whose fingerprint changed."
 options:
   plan-with-verdicts:
-    label: 'Staged: an eval of noticing first; then put --dry-run prints the ranked read set and a digest; then a new entry needs that digest and a verdict per top neighbour: same, changes or apart'
-    decided: A write first gets a plan of entries it might repeat; the put needs its digest and a verdict per neighbour.
-    decided_of: 4a5d97a0ab98
+    label: 'Staged, noticing eval first: put --dry-run takes the full draft, prints the frame whole, other entries one line each, top neighbours whole; a put needs a verdict per neighbour fingerprint'
+    decided: A write first gets a plan of entries it might repeat; the put needs a same, changes or apart verdict per neighbour fingerprint.
+    decided_of: 4bf2a9481ed2
   receipt-only:
     label: The put needs the digest of the printed read set, and no verdicts
     decided: A put needs the digest of the read set ogy printed for it; no verdicts are asked.

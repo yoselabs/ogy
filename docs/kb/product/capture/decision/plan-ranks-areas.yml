@@ -1,0 +1,18 @@
+title: The plan ranks areas
+because:
+- product/capture/decision/write-plan
+question: Before writing, how does an agent learn which area a new entry belongs to?
+context: "Fable, 2026-12-02: with the area of 558 entries hidden, a lexical ranking over each area's area file and entries put the right area first for 73% and in the top three for 94%; the area file alone, 44% and 69%. So it can warn, never refuse. A warning would fire on 32 of 558 entries today, if today's placements are right."
+options:
+  sketch-and-warn:
+    label: A sketch (kind and sentence, no area) prints the top three areas with their says and unlike; a plan whose area is not in the top three warns, never refuses
+    decided: The plan ranks areas for a sketched entry and warns when the chosen area is not in its top three.
+    decided_of: f97739282902
+  agent-chooses:
+    label: 'As today: the agent reads the areas list and chooses; nothing ranks or warns'
+    decided: The agent chooses the area from the areas list; ogy neither ranks nor warns.
+    decided_of: ea4b2b598986
+proposal:
+  chose: sketch-and-warn
+  why: The area decides the read set; a wrong area hides the neighbours, and the ranking is right often enough to warn.
+  heard: How would the agent realise which area it needs to work with?
