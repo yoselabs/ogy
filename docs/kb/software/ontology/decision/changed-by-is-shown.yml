@@ -22,3 +22,8 @@ options:
 proposal:
   chose: shown-and-work
   why: A reader sees at once that an answer no longer holds, with no search.
+answers:
+- chose: shown-and-work
+  said: Yes all to the eight recommendations on write safety
+  at: '2026-12-02T17:42:19+01:00'
+  where: ai:claude/ontology-review-session-749f16

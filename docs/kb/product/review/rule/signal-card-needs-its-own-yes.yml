@@ -1,3 +1,8 @@
 says: A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all.
 constrains:
 - product/review/entity/decision
+agreed:
+  at: '2026-12-02T17:41:51+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Yes all to the eight recommendations on write safety
+  hash: 722cbb46b613

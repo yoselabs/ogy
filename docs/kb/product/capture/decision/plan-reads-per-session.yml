@@ -24,3 +24,8 @@ proposal:
   chose: digest-only
   why: A session record survives compaction and then claims the agent holds what it lost; a lost digest fails safe and costs one full plan.
   heard: Thinking of keeping state per agent session id, unsure it adds anything
+answers:
+- chose: digest-only
+  said: Yes all to the eight recommendations on write safety
+  at: '2026-12-02T17:40:57+01:00'
+  where: ai:claude/ontology-review-session-749f16

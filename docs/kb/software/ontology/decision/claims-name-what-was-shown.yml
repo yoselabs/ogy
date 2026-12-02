@@ -31,3 +31,8 @@ options:
 proposal:
   chose: fingerprint-everywhere
   why: Today a reply can agree to a sentence you never saw, against `software/ontology/decision/answer-agrees-shown`; a version on every claim is the one fix for all three gaps.
+answers:
+- chose: fingerprint-everywhere
+  said: Yes all to the eight recommendations on write safety
+  at: '2026-12-02T17:42:47+01:00'
+  where: ai:claude/ontology-review-session-749f16

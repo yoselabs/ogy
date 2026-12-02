@@ -22,3 +22,8 @@ options:
 proposal:
   chose: one-table
   why: Each new signal would otherwise be a new rule and a new branch; one table keeps policy apart from the reply mechanism.
+answers:
+- chose: one-table
+  said: Yes all to the eight recommendations on write safety
+  at: '2026-12-02T17:43:15+01:00'
+  where: ai:claude/ontology-review-session-749f16

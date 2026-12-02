@@ -28,3 +28,8 @@ options:
 proposal:
   chose: asked-alone
   why: Your attention is the scarce part; it goes where a fact says the agent may be wrong.
+answers:
+- chose: asked-alone
+  said: Yes all to the eight recommendations on write safety
+  at: '2026-12-02T17:41:51+01:00'
+  where: ai:claude/ontology-review-session-749f16

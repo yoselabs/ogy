@@ -1,3 +1,8 @@
 says: Which review cards a bare yes, yes all or only their own yes takes is one table of signal to level; a new signal is a row in it.
 constrains:
 - product/review/entity/review-round
+agreed:
+  at: '2026-12-02T17:43:15+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Yes all to the eight recommendations on write safety
+  hash: a2ac7bce13ae

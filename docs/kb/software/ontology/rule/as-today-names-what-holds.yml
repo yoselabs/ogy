@@ -1,3 +1,8 @@
 says: An option that keeps things as they are links with `holds` the decisions, rules or sources that make today so, or states that none does.
 constrains:
 - product/review/entity/decision
+agreed:
+  at: '2026-12-02T17:41:22+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Yes all to the eight recommendations on write safety
+  hash: 4bf856f8f2e0

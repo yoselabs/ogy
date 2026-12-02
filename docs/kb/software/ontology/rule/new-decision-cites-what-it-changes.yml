@@ -1,6 +1,6 @@
-says: A decision that changes what an answered decision decided links it with `changes`, and the put rewrites that decision's rules and decided line.
+says: A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card.
 agreed:
-  at: '2026-12-02T06:24:04+01:00'
+  at: '2026-12-02T17:44:06+01:00'
   where: ai:claude/ontology-review-session-749f16
-  said: Agrees with everything proposed, including the three re-asked options
-  hash: 61a3fb7e5c59
+  said: Yes all to the eight recommendations on write safety
+  hash: eef1ea2362c7

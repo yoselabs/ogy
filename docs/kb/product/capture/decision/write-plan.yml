@@ -41,3 +41,7 @@ answers:
   said: 'Agrees with all nine: write plan, area ranking, verdict home, split, ranked neighbours, commands resolve, changes link, unknown words, one home'
   at: '2026-12-02T06:22:08+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: binds-predict-as-eval
+  said: Yes all to the eight recommendations on write safety
+  at: '2026-12-02T17:43:43+01:00'
+  where: ai:claude/ontology-review-session-749f16

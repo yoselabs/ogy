@@ -52,3 +52,7 @@ answers:
   said: Agrees with everything proposed, including the three re-asked options
   at: '2026-12-02T06:24:04+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: changes-asks-again
+  said: Yes all to the eight recommendations on write safety
+  at: '2026-12-02T17:44:06+01:00'
+  where: ai:claude/ontology-review-session-749f16

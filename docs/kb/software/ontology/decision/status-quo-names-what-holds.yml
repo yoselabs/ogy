@@ -24,3 +24,8 @@ proposal:
   chose: names-it
   why: The agent must state a checkable fact before writing; ogy then deduces re-ask or change instead of judging text.
   heard: Something smart and deductive that rests on facts and the nature of things, not only code
+answers:
+- chose: names-it
+  said: Yes all to the eight recommendations on write safety
+  at: '2026-12-02T17:41:22+01:00'
+  where: ai:claude/ontology-review-session-749f16
