@@ -1,0 +1,21 @@
+title: Cards with a structural signal are asked alone
+because:
+- product/capture/decision/write-plan
+question: Your answer equals the agent's proposal on most decisions, often in batches. Should a card where a structural signal fired be left out of yes all?
+context: 'Fable, 2026-12-02, not cross-checked: the newest answer equals the proposal in 323 of 347 decisions; 140 answers share a paraphrase with four or more others. So a duplicate must be caught before the card, and the card should spend your attention where a signal fired: a `changes` verdict, an as-today option naming nothing, an apart verdict on a neighbour sharing a build site.'
+options:
+  asked-alone:
+    label: A card where such a signal fired shows the signal first and is left out of yes all; it needs its own yes
+    decided: A review card with a structural signal shows it first and needs its own yes, never yes all.
+    decided_of: ee32683c837d
+  shown-only:
+    label: The signal shows on the card; yes all still takes it
+    decided: A review card shows its structural signal; yes all still takes it.
+    decided_of: 83a575d1bf38
+  nothing:
+    label: As today
+    decided: Review cards show no structural signals.
+    decided_of: 6ab61b255dfa
+proposal:
+  chose: asked-alone
+  why: Your attention is the scarce part; it goes where a fact says the agent may be wrong.

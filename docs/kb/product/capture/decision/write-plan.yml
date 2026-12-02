@@ -23,10 +23,15 @@ options:
     label: The agent reads the whole base, one line per entry, before every write
     decided: Before every write the agent reads the whole base at one line per entry.
     decided_of: 59eef9b7e7c9
+  plan-predicts-and-binds:
+    label: 'As plan-with-verdicts, plus: the sketch takes one line of what the agent believes is decided today before any neighbour prints, and neighbours sharing a build site or a rare backticked name need a verdict whatever their rank'
+    decided: A plan records the agent's prediction first, and neighbours sharing a build site or a rare backticked name always need a verdict.
+    decided_of: 08d94639ff60
 proposal:
-  chose: plan-with-verdicts
-  why: The read set is computed from kind files, so a new kind or link needs no code; the digest proves it was shown and the verdict records the agent's claim, which you and the sweep can check.
-  heard: Enforce the steps deterministically; the agent must have it all; generic, evolving with the ontology; cost no object
+  chose: plan-predicts-and-binds
+  why: "Fable, 2026-12-02: true pairs share a citing file 3 of 15 against 0.9% for random pairs, and a rare backticked name 3 of 15 against 0.4%; a stated prediction is the stage-0 eval's second arm, against rubber-stamped apart."
+  heard: Something smart and deductive that rests on facts and the nature of things, not only code
+  at: '2026-12-02T06:28:00+01:00'
 answers:
 - chose: plan-with-verdicts
   said: 'Agrees with all nine: write plan, area ranking, verdict home, split, ranked neighbours, commands resolve, changes link, unknown words, one home'

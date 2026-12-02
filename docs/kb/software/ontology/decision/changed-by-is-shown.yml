@@ -1,0 +1,17 @@
+title: A changed decision says so wherever it prints
+because:
+- software/ontology/decision/new-decision-meets-its-neighbours
+question: Once a later decision links an earlier one with `changes`, does the earlier one print as changed by it in every list, plan line and show, and does an entry citing it become work?
+context: "Fable, 2026-12-02 (law: overruling). Derived from the `changes` link, nothing stored. It catches the next writer building on an answer a later one changed, the outdated-rule class seen from the reader's side."
+options:
+  shown-and-work:
+    label: It prints changed by the later decision everywhere, and an entry citing it in `because` is work, as when a reason changes
+    decided: A decision a later one changes prints changed-by everywhere, and entries citing it become work.
+    decided_of: 8bc24e5de343
+  nothing:
+    label: The link is kept; nothing prints it
+    decided: A changed decision prints as before; only the link records it.
+    decided_of: 3f5529659caa
+proposal:
+  chose: shown-and-work
+  why: A reader sees at once that an answer no longer holds, with no search.
