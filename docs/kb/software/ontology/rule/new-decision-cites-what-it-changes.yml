@@ -1,6 +1,6 @@
-says: A decision that changes what an answered decision decided cites it in `because`, and the put rewrites that decision's rules and decided line.
+says: A decision that changes what an answered decision decided links it with `changes`, and the put rewrites that decision's rules and decided line.
 agreed:
-  at: '2026-12-02T03:02:25+01:00'
+  at: '2026-12-02T06:24:04+01:00'
   where: ai:claude/ontology-review-session-749f16
-  said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
-  hash: f6701c4f1326
+  said: Agrees with everything proposed, including the three re-asked options
+  hash: 61a3fb7e5c59

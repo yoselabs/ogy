@@ -25,3 +25,7 @@ answers:
   said: Yes to all 18 sweep recommendations
   at: '2026-12-01T22:51:15+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: ranked-with-rules
+  said: Agrees with everything proposed, including the three re-asked options
+  at: '2026-12-02T06:24:40+01:00'
+  where: ai:claude/ontology-review-session-749f16

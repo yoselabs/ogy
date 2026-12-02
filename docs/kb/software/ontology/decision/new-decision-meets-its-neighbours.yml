@@ -41,3 +41,7 @@ answers:
   said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
   at: '2026-12-02T03:02:25+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: changes-link
+  said: Agrees with everything proposed, including the three re-asked options
+  at: '2026-12-02T06:24:04+01:00'
+  where: ai:claude/ontology-review-session-749f16
