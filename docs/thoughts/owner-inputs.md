@@ -497,3 +497,17 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 > then I want you to run codex astra to assess things and connections and duplciates completely to find more hypothesis, and actually potentially misinterpretations and changes in perception of other models. I think another value of project is that our KBs should try to be equally correctly understood by models of both vendors, and humans. but not taking much words, be token-conservative, but understood
 
 > but first finish the clean up
+
+## 2026-12-02 (on the 30 waiting decisions after the Codex reading)
+
+> check that stuff with fable
+
+> fable verified? if not, check
+
+> fix what fable finds, then show me
+
+> have fable verify the fixes too
+
+> loop fix and verify until fable clears all
+
+> For every found bug or problem from this point forward, as a constitution, we should not fix just a bug. We should find how to prevent such bugs from happening from now on, even at the cost of additional tokens being spent. We should always think about improving the way we do things in ogy.

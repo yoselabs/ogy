@@ -16,10 +16,18 @@ options:
         says: 'A gap found is fixed for its whole class: every fix asks where else the same cause applies, and the answer becomes a check, work, or a listed item.'
     decided: The constitution keeps `constitution/principle/fix-the-class` as it is; when a gap is caught is decided per check.
     decided_of: de86ca5a5f92
+  prevent-the-cause:
+    label: 'Widen `constitution/principle/fix-the-class` to every bug or problem, in code, knowledge base or the way of working: name the root cause, prevent the class, whatever it costs'
+    decided: 'Every bug or problem found is fixed for its class: its root cause named, then a check or a process change prevents it.'
+    sets:
+      constitution/principle/fix-the-class:
+        says: 'Every bug or problem found, in code, knowledge base or how the work is done, is fixed for its whole class: its root cause named, a check or a process change stops it where it first shows.'
+    decided_of: 424ed66506cd
 proposal:
-  chose: sharpen-fix-the-class
-  why: One principle already owns the whole-class fix; adding when it fires keeps one owner instead of a second principle.
-  heard: 'Preventive detection is our constitution: find every similar case and fix it all.'
+  chose: prevent-the-cause
+  why: The answer of 2026-12-01 covers knowledge-base gaps caught at write; the owner now extends it to code bugs and process problems, cost no reason to stop.
+  heard: 'Never fix only a bug: find how to prevent its kind, even at extra token cost, and keep improving how ogy is worked'
+  at: '2026-12-02T23:57:28+01:00'
 answers:
 - chose: sharpen-fix-the-class
   said: 'Yes to sharpening fix-the-class: catch a gap at the earliest write'
