@@ -1,3 +1,1 @@
-says: A write refuses a quoted span, in double or single quotation marks, in an answer's `said` and `note` and in a proposal's `heard`.
-constrains:
-- product/review/entity/decision
+says: A write refuses a quoted span, in double or single quotation marks, in an answer's `said` and `note`, an agreement's `agreed.said` and a proposal's `heard`; a single quotation mark after a letter is an apostrophe, never a span.

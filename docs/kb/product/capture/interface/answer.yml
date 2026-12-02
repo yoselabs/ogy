@@ -37,3 +37,4 @@ inputs:
 satisfies:
 - product/capture/rule/live-answer-is-in-force
 - product/capture/rule/no-stored-words
+- product/capture/rule/no-quote-marks

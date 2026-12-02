@@ -11,15 +11,15 @@ options:
     decided: The owner decides each unanswered decision and listed item of the 2026-11-20 reviews on its own review card.
     decided_of: e96a187fb65c
   coordinator-decided-named:
-    label: The coordinator decided them; this delegation names the five decisions it covered and no other; `ogy dropped` lists each for the owner's veto, and only the owner agrees sentences
-    decided: The coordinator decided the 2026-11-20 review items under a delegation naming the five decisions it covered; `ogy dropped` lists each.
+    label: "The coordinator decided them; this closes the delegation: it names the five decisions it covered and no other; `ogy dropped` lists each for the owner's veto, and only the owner agrees sentences"
+    decided: The 2026-11-20 review delegation is closed; it names the five decisions the coordinator decided; `ogy dropped` lists each.
     delegates:
     - product/language/decision/shared-entries-home
     - software/ontology/decision/dependency-choice-is-a-decision
     - software/ontology/decision/goal-realized-by-capability
     - software/ontology/decision/handler-performs-rows-without-effect
     - software/setup/decision/init-hook-owner
-    decided_of: 4db02e22db3f
+    decided_of: 7c993120c7f2
 proposal:
   chose: coordinator-decided-named
   why: "`product/review/decision/delegation-is-checked` (answered checked) refuses an answer under a delegation whose chosen option names no `delegates`; five answers rest on this one. The option names exactly those five decisions, so nothing new is delegated; a wider delegation is the owner's to name. Before: coordinator-decides."

@@ -12,9 +12,9 @@ options:
     decided: Once the first chain exists, the agent writes entries directly, with no starter review card.
     decided_of: b59fbe62a337
   card-unless-detail:
-    label: Yes, after ogy find, or a new option of an old decision that asks the same question; a detail inside an agreed goal is an entry with proposal.heard and no review card
+    label: Yes, after ogy find, or a new option of an old decision that asks the same question; a detail inside an agreed goal is an entry with proposal.heard and stops nothing
     decided: A later sentence becomes a starter review card after ogy find, or a new option; a detail inside an agreed goal stops nothing.
-    decided_of: 5c931bfb908f
+    decided_of: 17d03a0260af
 proposal:
   chose: card-unless-detail
   why: '`product/inspection/decision/detail-sentence` (answered heard-entry) took a detail inside an agreed goal out of every later sentence; this option states both in one line.'

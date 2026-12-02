@@ -1,5 +1,5 @@
 question: Can an id change?
-context: Links, decisions, answers and removed items name addresses.
+context: 'Links, decisions, answers and removed items name addresses. Keeping the answered line, the id is permanent, takes out the rename by `ogy move` (`software/storage/rule/rename-is-a-move`). Whether a removed id is reused depends on `product/removal/decision/what-a-removal-records`: an id the base never had leaves no removed item and is free again (src/ogy/removal.py).'
 options:
   permanent:
     label: The id is permanent and the title can be renamed
@@ -16,12 +16,12 @@ options:
     decided: An id changes when the entry is renamed.
     decided_of: 2018dd681bea
   changed-only-by-move:
-    label: An id changes only through `ogy move` to a new address of the same kind, every address following in the same write; a removed id is never reused
-    decided: An id changes only through `ogy move`, with every address following in the same write; a removed id is never reused.
+    label: An id changes only through `ogy move` to a new address of the same kind, every address following in the same write
+    decided: An id changes only through `ogy move`, with every address following in the same write.
     sets:
       software/storage/rule/id-is-permanent:
-        says: An id changes only through `ogy move`, which names the new address wherever the old one was in the same write; a removed id is never reused; the title is renamed freely.
-    decided_of: 525266d7e6ba
+        says: An id changes only through `ogy move`, which names the new address wherever the old one was in the same write; the title is renamed freely.
+    decided_of: dd81e261c02d
 proposal:
   chose: changed-only-by-move
   why: '`software/storage/rule/rename-is-a-move` (from code, with a test) lets `ogy move` give an entry a new id, against `software/storage/rule/id-is-permanent`. Every address follows in the same write, so what the answer protected still holds: links, answers and removed items keep naming the same entry.'

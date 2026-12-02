@@ -16,8 +16,8 @@ options:
     decided: The owner answers each of the four structural questions of the ontology review on its own review card.
     decided_of: 09adf2189d83
   fable-decided-named:
-    label: Fable decided the four structural questions; this delegation names the five decisions it covered and no other, so its prose rule goes; the owner may veto each
-    decided: Fable decided the four structural questions under a delegation naming the five decisions it covered; the owner may veto each.
+    label: 'Fable decided the four structural questions; this closes the delegation: it names the five decisions it covered (shared homes took two) and no other, and its prose rule goes; the owner may veto each'
+    decided: The structural delegation is closed; it names the five decisions Fable decided for the four questions; the owner may veto each.
     delegates:
     - product/language/decision/glossary-per-layer
     - product/language/decision/shared-entries-home
@@ -26,7 +26,7 @@ options:
     - software/ontology/decision/rule-linked-by-follower
     sets:
       product/review/rule/structural-delegation:
-    decided_of: 6c719d6438fd
+    decided_of: 90c2531161e5
 proposal:
   chose: fable-decided-named
   why: "`product/review/decision/delegation-is-checked` (answered checked) refuses an answer under a delegation whose chosen option names no `delegates`; five answers rest on this one. The option names exactly those five decisions, so nothing new is delegated; a wider delegation is the owner's to name. The `delegates` link then owns what `product/review/rule/structural-delegation` says in prose, a rule nothing links to. Before: fable-decides."
@@ -37,3 +37,4 @@ answers:
   said: Let Fable decide the four structural questions
   at: '2026-11-18T23:21:43+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+context: 'The four questions took five decisions: actor nature `software/ontology/decision/actor-program`, rule `by` `software/ontology/decision/rule-linked-by-follower`, guess `sets` `software/ontology/decision/proposal-sets`, and shared homes two, `product/language/decision/shared-entries-home` and the fifth, `product/language/decision/glossary-per-layer` (where terms live).'

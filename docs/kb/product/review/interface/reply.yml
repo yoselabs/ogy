@@ -25,3 +25,4 @@ inputs:
     optional: true
 satisfies:
 - product/review/rule/no-n-keeps-the-sentence-built
+- product/capture/rule/no-quote-marks

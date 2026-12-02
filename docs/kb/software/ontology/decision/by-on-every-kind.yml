@@ -19,8 +19,8 @@ options:
     decided_of: b1b7e5e28e61
 proposal:
   chose: behaviour-kinds
-  why: '`software/ontology/decision/rule-linked-by-follower` later chose `satisfies` on the behaviour kinds the kind files declare; the decided line here still says every kind and `by`.'
-  at: '2026-12-02T20:12:08+01:00'
+  why: '`software/ontology/decision/mainstream-field-names` (answered 2026-11-20) renamed the common `by` to `satisfies`, and `software/ontology/decision/rule-constrains` (answered 2026-11-27) declared `satisfies` on the behaviour kinds only; the decided line here still says every kind and `by`.'
+  at: '2026-12-02T22:30:44+01:00'
 answers:
 - chose: common
   said: "All a: took Fable's harmony picks for round 1"

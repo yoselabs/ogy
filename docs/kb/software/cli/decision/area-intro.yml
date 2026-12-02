@@ -1,6 +1,6 @@
 title: An intro for working on an area
 question: What does an agent run before it works on an area?
-context: An agent working on an area needs the constitution and the glossary, maybe in separate calls.
+context: An agent working on an area needs the constitution and the glossary, maybe in separate calls. Today `ogy glossary <layer>/<area>` prints the constitution, the shared terms and the area's terms; no command prints an area map. Option B, `ogy intro`, is work to build.
 options:
   intro:
     label: "`ogy intro <area>`: constitution, shared words, the area's glossary and map"
@@ -10,16 +10,16 @@ options:
     decided: "`ogy intro <area>` prints the constitution, shared words, and the area's glossary and map."
     decided_of: a776127e11fe
   separate:
-    label: No intro; run glossary and show one after the other
+    label: 'No intro: run `ogy glossary <layer>/<area>`; no command prints an area map'
     sets:
       software/cli/rule/intro-prints-an-area:
-        says: There is no intro command; an agent runs `ogy glossary` and `ogy show <layer>/<area>` one after the other.
-    decided: There is no `intro` command; an agent runs `ogy glossary`, then `ogy show <layer>/<area>`.
-    decided_of: '656319756600'
+        says: There is no intro command; an agent runs `ogy glossary <layer>/<area>`, which prints the constitution, the shared terms of its layer and the area's terms; no command prints an area map.
+    decided: There is no `intro` command; an agent runs `ogy glossary <layer>/<area>`; no command prints an area map.
+    decided_of: b312330e601f
 proposal:
   chose: separate
-  why: "ogy has no `intro` command today: `ogy glossary <layer>/<area>` prints the constitution, the shared terms and the area's terms, and `ogy show <layer>/<area>` prints the map. The rule `software/cli/rule/intro-prints-an-area` still names the absent command."
-  at: '2026-12-02T19:44:31+01:00'
+  why: "ogy has no `intro` command today: `ogy glossary <layer>/<area>` prints the constitution, the shared terms and the area's terms, and no command prints an area map. The rule `software/cli/rule/intro-prints-an-area` still names the absent command."
+  at: '2026-12-02T22:30:44+01:00'
 answers:
 - chose: intro
   said: Liked the area intro

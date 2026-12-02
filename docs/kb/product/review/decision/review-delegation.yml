@@ -17,8 +17,8 @@ options:
     decided: The owner reviews each waiting entry before any fix.
     decided_of: '69e165173829'
   fable-reviewed-named:
-    label: Fable reviewed what waited for the owner and fixed what was wrong; this delegation names the four decisions it answered and no other, so its prose rule goes; agreements stay the owner's
-    decided: Fable reviewed what waited and fixed errors under a delegation naming the four decisions it answered; agreements stay the owner's.
+    label: "Fable reviewed what waited for the owner and fixed what was wrong; this closes the delegation: it names the four decisions it answered and no other, and its prose rule goes; agreements stay the owner's"
+    decided: The review delegation is closed; it names the four decisions Fable answered; its prose rule goes; agreements stay the owner's.
     delegates:
     - product/language/decision/glossary-is-in-the-ontology
     - software/ontology/decision/constitution-home
@@ -26,7 +26,7 @@ options:
     - software/storage/decision/moving-entries
     sets:
       product/review/rule/review-delegation:
-    decided_of: 75d3de1a1842
+    decided_of: a992260d3cc1
 proposal:
   chose: fable-reviewed-named
   why: "`product/review/decision/delegation-is-checked` (answered checked) refuses an answer under a delegation whose chosen option names no `delegates`; four answers rest on this one. The option names exactly those four decisions, so nothing new is delegated; a wider delegation (an area) is the owner's to name. The `delegates` link then owns what `product/review/rule/review-delegation` says in prose, a rule nothing links to. Before: fable-reviews."
