@@ -3,26 +3,27 @@ because:
 - constitution/principle/made-for-minds
 - product/review/decision/signal-cards-asked-alone
 question: Two related waiting decisions may sit far apart in a round. Does each review card name the other, and does the round place them together?
-context: "Fable, 2026-12-02, reading 30 waiting decisions: three such pairs sat apart in one round, among them `product/review/decision/accept-all-skips-new-ai-entries` with `product/review/decision/ai-sentence-yes`, and `product/removal/decision/what-a-removal-records` with `product/removal/decision/removal-end-line`. Related means: two waiting decisions whose options set the same entry, or one of which names the other in a `changes` or `because` link. An address named only in text does not count: counted so, 17 waiting decisions form one cluster, against a round of at most 7 review cards. A pair does not mean the agent is wrong, so what a yes takes is a separate question (`product/review/decision/bulk-reply-one-table`). The rule holds print and round behaviour; `product/review/interface/review` is agreed and gains `satisfies` to it only after the owner's yes, so until then the rule constrains the review round."
+context: "Fable, 2026-12-02, reading 30 waiting decisions: three such pairs sat apart in one round, among them `product/review/decision/accept-all-skips-new-ai-entries` with `product/review/decision/ai-sentence-yes`, and `product/removal/decision/what-a-removal-records` with `product/removal/decision/removal-end-line`. Related means: two waiting decisions whose options set the same entry, one of which names the other in a `changes` or `because` link, or which both cite one entry other than a principle in `because`. A principle does not count: `constitution/principle/fix-the-class` alone is cited by 35 entries. An address named only in text does not count either: counted so, the 37 waiting decisions of round r1dc8ca form clusters of 11 and 6, against a round of at most 7 review cards. Counted by the definition above, after `product/removal/decision/removal-end-line` cites `product/removal/decision/what-a-removal-records` in `because`, the same 37 form one group of 3 (both examples above and
+  `product/inspection/decision/later-sentence`, all citing `product/review/pain/guesses-look-decided`) and one pair. A pair does not mean the agent is wrong, so what a yes takes is a separate question (`product/review/decision/bulk-reply-one-table`). The rule holds print and round behaviour; `product/review/interface/review` is agreed and gains `satisfies` to it only after the owner's yes, so until then the rule constrains the review round."
 options:
   side-by-side:
-    label: Two waiting decisions that set the same entry, or link the other with `changes` or `because`, print decide with Qn for each other and sit next to each other in one round; what a yes takes is unchanged
-    decided: Waiting decisions that set the same entry or link each other print decide with Qn and sit together in one round.
+    label: Waiting decisions that set the same entry, link each other with `changes` or `because`, or share a reason other than a principle print decide with Qn and sit together; a yes takes what it takes today
+    decided: Waiting decisions that set the same entry, link each other or cite one non-principle reason print decide with Qn and sit together.
     sets:
       product/review/rule/related-cards-side-by-side:
-        says: Two waiting decisions whose options set the same entry, or one of which links the other with `changes` or `because`, print decide with the other's number on their review cards and sit next to each other in one round; an address in text does not relate them.
+        says: Two waiting decisions whose options set the same entry, one of which links the other with `changes` or `because`, or which both cite one entry other than a principle in `because`, print decide with the other's number on their review cards and sit next to each other in one round; an address in text does not relate them.
         constrains:
         - product/review/entity/review-round
-    decided_of: 48b2f011a0cb
+    decided_of: bad1d5d05218
   together-and-alone:
-    label: Such a pair prints decide with Qn and sits together in one round; the pair is also a structural signal, so each needs its own yes
-    decided: Waiting decisions that set the same entry or link each other sit together, print decide with Qn, and each needs its own yes.
+    label: Waiting decisions that set the same entry, link each other with `changes` or `because`, or share a reason other than a principle sit together; as a structural signal each needs its own yes
+    decided: Waiting decisions that set the same entry, link each other or cite one non-principle reason sit together, and each needs its own yes.
     sets:
       product/review/rule/related-cards-side-by-side:
-        says: Two waiting decisions whose options set the same entry, or one of which links the other with `changes` or `because`, print decide with the other's number, sit next to each other in one round, and each needs its own yes; an address in text does not relate them.
+        says: Two waiting decisions whose options set the same entry, one of which links the other with `changes` or `because`, or which both cite one entry other than a principle in `because`, print decide with the other's number, sit next to each other in one round, and each needs its own yes; an address in text does not relate them.
         constrains:
         - product/review/entity/review-round
-    decided_of: 08b4f5f79d4b
+    decided_of: 03e133d8c5bb
   nothing:
     label: 'As today: rounds order review cards without regard to pairs'
     decided: Review rounds place related waiting decisions wherever they fall.

@@ -23,3 +23,5 @@ options:
 proposal:
   chose: as-answered
   why: The end follows the answer in force of `product/removal/decision/what-a-removal-records`; the build then follows the end.
+because:
+- product/removal/decision/what-a-removal-records

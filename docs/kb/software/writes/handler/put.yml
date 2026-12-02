@@ -9,6 +9,3 @@ src:
 satisfies:
 - software/writes/rule/one-write-path
 - software/writes/rule/write-is-put-back-on-a-new-error
-- software/writes/rule/re-ask-cites-a-later-answer
-- software/writes/rule/option-names-no-sibling
-- software/writes/rule/options-set-different-values

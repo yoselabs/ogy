@@ -6,14 +6,14 @@ context: "Fable, 2026-12-02, reading 30 waiting decisions: on review cards asked
   until then the rule constrains the decision entity."
 options:
   cause-shown:
-    label: A review card asked again whose decision a later answered decision links with `changes` prints that answer's decided line beside the new option; with no such link it is shown as a new choice that changes your answer
+    label: A review card asked again prints the decided line of each later answer whose decision links it with `changes`; with no such link it reads as a new choice; until `changes` is built it prints as today
     decided: A review card asked again prints the decided line of the later answer that changes it, or reads as a new choice.
     sets:
       product/review/rule/re-ask-card-names-its-cause:
-        says: A review card asked again prints, beside the new option, the decided line of each later answered decision that links it with `changes`; with no such link it is shown as a new choice that changes the owner's answer.
+        says: A review card asked again prints, beside the new option, the decided line of each later answered decision that links it with `changes`; with no such link it is shown as a new choice that changes the owner's answer. Until the `changes` field is built, the review card prints as it does today.
         constrains:
         - product/review/entity/decision
-    decided_of: c2e4a2aa6ae7
+    decided_of: e5f6edb99292
   all-new:
     label: Every review card asked again is shown as a new choice that changes your answer; no cause is printed
     decided: Every review card asked again reads as a new choice that changes your answer.

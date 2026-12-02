@@ -1,6 +1,6 @@
 title: Who judges what to keep during capture
 question: When an agent re-absorbs a product's knowledge, does it decide what to keep and fix, or ask the owner each time?
-context: 'The owner trims and corrects little by hand; asking each time floods the review. Asked again 2026-12-02: `product/review/decision/delegation-is-checked` refuses an answer under a delegation whose chosen option names no `delegates`. Two answers rest on this one, `software/cli/decision/no-views` and `software/checks/decision/glossary-keeps-only-distinctions`, in two areas, so naming those two decisions is the narrowest cover that keeps them valid; a later capture judgement outside it is answered by the owner unless he widens the cover.'
+context: "The owner trims and corrects little by hand; asking each time floods the review. Asked again 2026-12-02: `product/review/decision/delegation-is-checked` refuses an answer under a delegation whose chosen option names no `delegates`, and a delegation covers named decisions or areas, never a kind of work such as capture. Two answers rest on this one, `software/cli/decision/no-views` and `software/checks/decision/glossary-keeps-only-distinctions`, in the areas software/cli and software/checks. Naming those two areas is the narrowest cover that keeps both answers valid and lets the agent keep deciding there; it also lets any other decision in those two areas be answered under it. A capture judgement in another area is the owner's until he adds that area."
 options:
   agent-judges:
     label: The agent judges critically and decides; decisions are listed at session end for veto
@@ -17,19 +17,19 @@ options:
     decided: The agent asks the owner about each change during capture.
     decided_of: 295012b69f93
   agent-judges-named-decisions:
-    label: The agent keeps judging and deciding during capture, listed at session end for veto; the delegation names the two decisions answered under it
-    decided: The agent keeps judging during capture, listed for veto; the delegation covers the two decisions answered under it.
+    label: The agent keeps judging and deciding during capture in the areas software/cli and software/checks, listed at session end for veto; in other areas the owner answers until he adds one
+    decided: The agent judges and decides during capture in software/cli and software/checks, listed for veto; elsewhere the owner answers.
     delegates:
-    - software/cli/decision/no-views
-    - software/checks/decision/glossary-keeps-only-distinctions
+    - software/cli/area/cli
+    - software/checks/area/checks
     sets:
       software/writes/rule/capture-judges-critically:
-        says: When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own; every such decision is listed at session end for the owner's veto.
-    decided_of: dd1e9e43421d
+        says: When an agent captures a product's knowledge in the areas software/cli and software/checks, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own, every such decision listed at session end for the owner's veto; in any other area the owner answers each one until he adds that area.
+    decided_of: 33f11e5c7bc5
 proposal:
   chose: agent-judges-named-decisions
-  why: "Delegated answers rest on this decision and its chosen option names nothing it covers. Naming the two decisions answered under it keeps them valid and changes nothing else: the agent keeps judging, as skills/ogy-capture/SKILL.md says. A wider cover, such as an area, is the owner's to name."
-  at: '2026-12-02T23:08:22+01:00'
+  why: On 2026-11-17 the owner answered that the agent judges and decides, as skills/ogy-capture/SKILL.md says. `product/review/decision/delegation-is-checked` now needs the chosen option to name what it covers, and it covers decisions and areas only. Naming the two areas of the answers under it keeps both valid and keeps the agent deciding there; a wider cover is the owner's to name.
+  at: '2026-12-03T00:05:45+01:00'
 answers:
 - chose: agent-judges
   said: During capture the agent judges critically and decides

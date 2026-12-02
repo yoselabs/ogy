@@ -1,3 +1,3 @@
-says: A review card asked again prints, beside the new option, the decided line of each later answered decision that links it with `changes`; with no such link it is shown as a new choice that changes the owner's answer.
+says: A review card asked again prints, beside the new option, the decided line of each later answered decision that links it with `changes`; with no such link it is shown as a new choice that changes the owner's answer. Until the `changes` field is built, the review card prints as it does today.
 constrains:
 - product/review/entity/decision

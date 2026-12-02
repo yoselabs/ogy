@@ -3,7 +3,8 @@ because:
 - constitution/principle/fix-the-class
 - constitution/principle/intuitive-for-ai
 question: A label such as "As `agent-judges`, and ..." makes the owner look up another option. Is a label or decided line naming another option of its decision by id refused?
-context: "Fable, 2026-12-02, reading 30 waiting decisions: on `software/cli/decision/fable-decides-citations` and `software/writes/decision/capture-judgement` the new option's label began with a sibling's id, so two options read alike. A match is another option's id in backticks, or a hyphenated id as a whole word; a one-word id unquoted is a plain word (move, system, sets) and never matches. An option an answer chose is exempt: its text is never edited. Counted so on 2026-12-02, after this round's fixes, in 368 decisions: 4 matches in 4 decisions, one of them a backticked field name equal to an option id:`product/capture/decision/write-plan`, `product/inspection/decision/product-map`, `software/ontology/decision/rule-constrains`, and `software/ontology/decision/proposal-sets` (the field). The rule holds write behaviour: `software/writes/handler/put` satisfies it; `product/capture/interface/put` is agreed, so it gains `satisfies` to the rule only after the owner's yes."
+context: "Fable, 2026-12-02, reading 30 waiting decisions: on `software/cli/decision/fable-decides-citations` and `software/writes/decision/capture-judgement` the new option's label began with a sibling's id, so two options read alike. A match is another option's id in backticks, or a hyphenated id as a whole word; a one-word id unquoted is a plain word (move, system, sets) and never matches. An option an answer chose is exempt: its text is never edited. Counted so on 2026-12-02, after this round's fixes, in 368 decisions: 4 matches in 4 decisions, one of them a backticked field name equal to an option id:`product/capture/decision/write-plan`, `product/inspection/decision/product-map`, `software/ontology/decision/rule-constrains`, and `software/ontology/decision/proposal-sets` (the field). The rule holds write behaviour. One field of one entry is set by one decision only, and three waiting decisions add rules the put handler holds, so no option sets `software/writes/handler/put`: it and
+  the agreed `product/capture/interface/put` gain `satisfies` to the rule with the build after the owner's yes, and a no leaves nothing linked; until then the rule constrains `product/review/entity/decision`, the entry whose options it checks."
 options:
   refused:
     label: A label or decided line naming another option of its decision, as a backticked id or a hyphenated id as a whole word, is refused at write, work where it stands; a chosen option is exempt
@@ -11,14 +12,18 @@ options:
     sets:
       software/writes/rule/option-names-no-sibling:
         says: An option's label and decided line say what the option does; neither names another option of its decision as a backticked id or, for a hyphenated id, as a whole word. An option an answer chose is exempt.
-    decided_of: 2a19f070ceb8
+        constrains:
+        - product/review/entity/decision
+    decided_of: a52471281b07
   printed:
     label: The put prints each such mention, a backticked id or a hyphenated id as a whole word, as a hint and refuses nothing
     decided: A put prints a label or decided line that names a sibling option's id; nothing is refused.
     sets:
       software/writes/rule/option-names-no-sibling:
         says: A put prints each label or decided line that names another option of its decision as a backticked id or, for a hyphenated id, as a whole word; it refuses nothing.
-    decided_of: 544f3ae36eb5
+        constrains:
+        - product/review/entity/decision
+    decided_of: 22eea0074609
   nothing:
     label: 'As today: option text may name another option'
     decided: Option labels and decided lines may name other options by id.
