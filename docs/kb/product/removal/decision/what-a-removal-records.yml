@@ -24,12 +24,12 @@ options:
     decided: A removal is recorded for an entry any commit had.
     decided_of: ae74740938db
   seen-and-said-so:
-    label: As answered; ogy remove is built to record also what a person agreed to, an answered decision and its options (the end line is asked in `product/removal/decision/removal-end-line`)
-    decided: A removal is recorded for what the base had, what `ogy init` starts with, what a person agreed to, and answered decisions and options.
+    label: 'As answered: `ogy remove` will be built to record also what a person agreed to and answered decisions with their options; `ogy migrate`, which today takes out items the base never had, will keep them (end line: `product/removal/decision/removal-end-line`)'
+    decided: A removal will be recorded for what the base had, `ogy init` starts with, a person agreed to, and answered decisions and options.
     sets:
       product/removal/capability/remove-with-reason:
         says: An agent deletes an entry only with a reason; an entry the base commit had, one ogy init starts with, one a person agreed to, an answered decision or an option of one is kept in its area's removed ledger so its id is never reused.
-    decided_of: b15351b28e21
+    decided_of: e5392f467237
   as-built:
     label: 'As built: only an entry the base commit had or ogy init starts with; the answer of 2026-11-27 is withdrawn'
     decided: A removal is recorded only for an entry the base commit had or ogy init starts with.

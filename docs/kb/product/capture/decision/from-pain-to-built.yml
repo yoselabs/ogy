@@ -32,9 +32,9 @@ options:
     decided: Work starts from what exists, written as its own kind (pain, decision, goal, entry with `src`); `ogy work` lists what is missing.
     decided_of: 74cf2032dff8
   starter-card-first:
-    label: 'Start with what you have: a sentence the person says enters as a starter review card (`product/inspection/decision/starter-card`); code, documents and agreed entries start as entries of their kind'
-    decided: A sentence the person says starts as a starter review card; code, documents and agreed entries start as entries; `ogy work` lists what is missing.
-    decided_of: b9a4b1c1b774
+    label: 'Start with what you have: a sentence the person says enters as a starter review card (`product/inspection/decision/starter-card`), except a detail inside an agreed goal (`product/inspection/decision/detail-sentence`); code, documents and agreed entries start as entries of their kind'
+    decided: A person's sentence starts as a starter review card, except a detail inside an agreed goal; code and documents start as entries.
+    decided_of: 472f09d345b4
 proposal:
   chose: starter-card-first
   why: '`product/inspection/decision/starter-card` (answered 2026-12-01) made a starter review card the first write for any sentence the person says; the chosen line here still writes a pain first as a pain entry. Codex cross-vendor reading 2026-12-02, finding 1.8. Before: start-anywhere.'

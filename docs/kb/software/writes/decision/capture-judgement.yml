@@ -17,15 +17,15 @@ options:
     decided: The agent asks the owner about each change during capture.
     decided_of: 295012b69f93
   agent-judges-named-decisions:
-    label: 'As `agent-judges`, with what it covers named: the delegation covers the decisions already answered under it'
-    decided: The agent judges and decides during capture; the delegation covers only the decisions already answered under it.
+    label: The agent judged what to keep during capture; this closes the delegation, which covers only the two decisions already answered under it; the agent asks the owner about each later change
+    decided: The capture delegation is closed, covering only the two decisions already answered; the agent asks the owner about each later change.
     delegates:
     - software/cli/decision/no-views
     - software/checks/decision/glossary-keeps-only-distinctions
     sets:
       software/writes/rule/capture-judges-critically:
-        says: When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own; every such decision is listed at session end for the owner's veto.
-    decided_of: 07209e14ff30
+        says: When an agent captures a product's knowledge, glossary included, it judges the sources critically and asks the owner before trimming or correcting anything; the two decisions decided under this closed delegation stay listed for the owner's veto.
+    decided_of: f093981cc67f
 proposal:
   chose: agent-judges-named-decisions
   why: Delegated answers rest on this decision and its chosen option names nothing it covers. The narrowest cover that keeps them valid is the decisions already answered under it; a wider one, such as an area, is the owner's to name.

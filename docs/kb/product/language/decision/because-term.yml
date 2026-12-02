@@ -1,6 +1,6 @@
 title: The word because
 question: Does the glossary line for because change to say what the field means since `software/ontology/decision/because-narrowed`?
-context: "The term was agreed on 2026-11-19: 'Links to the entries a sentence was concluded from; the chain must reach evidence.' A day later `software/ontology/decision/because-narrowed` made because a principle or a decision, never a source (ontology.yml). The glossary is printed first to every agent and still teaches the older meaning. An agreed term changes only with the owner's yes to the new line. Found by the Fable review."
+context: "The term was agreed on 2026-11-19: 'Links to the entries a sentence was concluded from; the chain must reach evidence.' A day later `software/ontology/decision/because-narrowed` made because a principle or a decision, never a source (ontology.yml). The glossary is printed first to every agent and still teaches the older meaning. An agreed term changes only with the owner's yes to the new line. Found by the Fable review. No option sets the term: a term line is under 15 words and the new line counts 19, and an option cannot set a term that cites this decision with because (reason-twice); the line is shortened and written when the owner answers."
 options:
   the-reason:
     label: 'Change it to: The reason an entry exists: a principle or a decision it cites; never a source.'
@@ -11,9 +11,9 @@ options:
     decided: The glossary line for `because` keeps the line agreed on 2026-11-19.
     decided_of: bd7a652519c2
   pain-and-unknown:
-    label: "Change it to: An entry's cited principle, decision or pain, or `unknown` while owed; never a source."
-    decided: The glossary line for `because` names a cited principle, decision or pain, or `unknown` while a reason is owed.
-    decided_of: d9309fdb9b9e
+    label: 'Change it to: The reason an entry exists: a principle, decision or pain it cites, or `unknown` while owed; never a source.'
+    decided: 'The glossary line for `because` reads: the reason an entry exists, a cited principle, decision or pain, or `unknown` while owed.'
+    decided_of: d8b89daec463
 proposal:
   chose: pain-and-unknown
   why: 'The ontology lets `because` link a pain (src/ogy/ontologies/software/ontology.yml), a goal cites its pain, and `product/inspection/decision/relayed-reason-wait` (answered 2026-12-01) writes `unknown`; the line here still names a principle or decision only. Codex cross-vendor reading 2026-12-02, section 4. Before: the-reason.'

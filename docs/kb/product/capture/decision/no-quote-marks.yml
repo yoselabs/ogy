@@ -1,33 +1,54 @@
 title: A write refuses a quoted span
 because:
 - constitution/principle/fix-the-class
-question: Does a write refuse a quoted span, in double or single quotation marks, in an answer's said and note and a proposal's heard, so no quote of the person is stored?
-context: 'Codex cross-vendor reading 2026-12-02, finding 1.6: `product/capture/rule/no-stored-words` says no quotes, yet answers in 18 decision files hold double-quoted words (eight `Hedged: "Yes, I guess."` notes among them) and about 9 a single-quoted span, such as the first answer of `software/ontology/decision/goal-realized-by-capability`. Answers are never edited, so those stay; a check stops the next one. A single quotation mark after a letter is an apostrophe, never a span.'
+question: Does a write refuse a quoted span, in double or single quotation marks, in an answer's said and note, an agreement's said and a proposal's heard, so no quote of the person is stored?
+context: "Codex cross-vendor reading 2026-12-02, finding 1.6: `product/capture/rule/no-stored-words` says no quotes, yet answers in 18 decision files hold double-quoted words (eight `Hedged: \"Yes, I guess.\"` notes among them) and about 9 a single-quoted span, such as the first answer of `software/ontology/decision/goal-realized-by-capability`. Answers are never edited, so those stay; a check stops the next one. The rule holds behaviour, so `ogy answer` and `ogy reply`, which write said, note and agreed.said, satisfy it; `product/capture/interface/put`, which writes heard, is agreed and gains the link only with the owner's yes."
 options:
   refuse:
-    label: 'Yes: a write refuses a quoted span, double or single, in `said`, `note` and `heard`'
-    decided: A write refuses a quoted span, double or single, in an answer's said and note and a proposal's heard.
+    label: 'Yes: a write refuses a quoted span, double or single, in `said`, `note`, `agreed.said` and `heard`; a single mark after a letter is an apostrophe'
+    decided: A write refuses a quoted span, double or single, in said, note, agreed.said and heard; an apostrophe passes.
     sets:
       product/capture/rule/no-quote-marks:
-        says: A write refuses a quoted span, in double or single quotation marks, in an answer's `said` and `note` and in a proposal's `heard`.
-        constrains:
-        - product/review/entity/decision
-    decided_of: dc1cfcf3bd5d
+        says: A write refuses a quoted span, in double or single quotation marks, in an answer's `said` and `note`, an agreement's `agreed.said` and a proposal's `heard`; a single quotation mark after a letter is an apostrophe, never a span.
+      product/capture/interface/answer:
+        satisfies:
+        - product/capture/rule/live-answer-is-in-force
+        - product/capture/rule/no-stored-words
+        - product/capture/rule/no-quote-marks
+      product/review/interface/reply:
+        satisfies:
+        - product/review/rule/no-n-keeps-the-sentence-built
+        - product/capture/rule/no-quote-marks
+    decided_of: 0b6f056e2b4c
   as-today:
     label: 'No: the rule stays prose and the agent keeps to it'
     decided: No check refuses quotation marks; agents keep to the no-quotes rule by hand.
     sets:
       product/capture/rule/no-quote-marks:
-    decided_of: c475f9cc1efe
+      product/capture/interface/answer:
+        satisfies:
+        - product/capture/rule/live-answer-is-in-force
+        - product/capture/rule/no-stored-words
+      product/review/interface/reply:
+        satisfies:
+        - product/review/rule/no-n-keeps-the-sentence-built
+    decided_of: ccfbe451f4b8
   double-only:
-    label: Only double quotation marks are refused; a single-quoted span is left to the agent
-    decided: A write refuses double quotation marks in an answer's said and note and a proposal's heard; single quotes pass.
+    label: Only double quotation marks are refused, in `said`, `note`, `agreed.said` and `heard`; a single-quoted span is left to the agent
+    decided: A write refuses double quotation marks in said, note, agreed.said and heard; single quotes pass.
     sets:
       product/capture/rule/no-quote-marks:
-        says: A write refuses double quotation marks in an answer's `said` and `note` and in a proposal's `heard`.
-        constrains:
-        - product/review/entity/decision
-    decided_of: ac36908ef63f
+        says: A write refuses double quotation marks in an answer's `said` and `note`, an agreement's `agreed.said` and a proposal's `heard`.
+      product/capture/interface/answer:
+        satisfies:
+        - product/capture/rule/live-answer-is-in-force
+        - product/capture/rule/no-stored-words
+        - product/capture/rule/no-quote-marks
+      product/review/interface/reply:
+        satisfies:
+        - product/review/rule/no-n-keeps-the-sentence-built
+        - product/capture/rule/no-quote-marks
+    decided_of: f4bb44858ef5
 proposal:
   chose: refuse
   why: Both quote styles got past the prose rule in about 27 decision files; a check at the write is the earliest point the gap is visible.

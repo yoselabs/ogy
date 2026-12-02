@@ -12,7 +12,7 @@ options:
     decided_of: ae706668b551
   serve-named:
     label: ogy serve serves the board on loopback and prints the address; it writes no page file once the list page is removed; the command is no MCP tool, and the server it starts also speaks MCP
-    decided: '`ogy serve` serves the board on loopback and prints the address; it writes no page file and is no MCP tool.'
+    decided: '`ogy serve` serves the board on loopback, writes no page file once the list page is removed, is no MCP tool; its server speaks MCP.'
     decided_of: 021406a89c0d
 proposal:
   chose: serve-named
