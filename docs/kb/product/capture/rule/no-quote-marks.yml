@@ -1,0 +1,3 @@
+says: A write refuses double quotation marks in an answer's `said` and `note` and in a proposal's `heard`.
+constrains:
+- product/review/entity/decision

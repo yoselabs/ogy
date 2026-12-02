@@ -5,14 +5,24 @@ context: "Problem, on an invented pet shop storefront: the owner says customers 
 options:
   decision-first:
     label: 'A pain or an idea is written first as a decision: the pain opens its context, the options say what to do about it, not now is one of them, and the proposal is not now until the owner answers. Its answer writes the goal; capability, workflow, interface and handler follow as ogy work lists them. Decisions come at every stage, in both layers. No new kind'
+    decided: A pain or an idea is written first as a decision whose answer writes the goal; the rest follows as `ogy work` lists it.
+    decided_of: d496e30ca26b
   goal-first:
     label: A pain is written first as a goal that nothing realizes yet; a decision is written only when a choice appears
+    decided: A pain is written first as a goal nothing realizes yet; a decision comes only with a choice.
+    decided_of: 138e4864461d
   pain-kind:
     label: A new kind holds pains and ideas that belong to no goal yet
+    decided: A new kind holds pains and ideas that belong to no goal yet.
+    decided_of: 6f0e004c7316
   no:
     label: 'As today: the order is not written down; the capture skill starts from words, documents or code'
+    decided: The order is not written down; the capture skill starts from words, documents or code.
+    decided_of: 0bf88c95dd72
   same-decision:
     label: As decision-first, and a later pain about a goal that a decision already wrote is asked again on that decision as a new option, each pain kept as its own dated line
+    decided: As decision-first; a later pain about a goal a decision wrote is a new option on that decision.
+    decided_of: c970b659f097
   pain-first:
     label: A pain is written first as a pain entry, one sentence the owner agrees to by its own review card; a decision is written when there is a choice and cites the pain with because; the goal cites every pain it relieves. Capability, workflow, interface and handler follow as ogy work lists them
     decided: A pain is written first as a pain entry agreed by its own review card; decisions and goals cite it with `because`.
@@ -21,10 +31,14 @@ options:
     label: 'Start with what you have, written as what it is: a pain as a pain entry agreed by its own review card, an idea as a decision whose options set what it would build with not now among them, a goal as a goal, code as entries with their source. Nothing has to come first; ogy work lists what is missing above and below'
     decided: Work starts from what exists, written as its own kind (pain, decision, goal, entry with `src`); `ogy work` lists what is missing.
     decided_of: 74cf2032dff8
+  starter-card-first:
+    label: 'Start with what you have: a sentence the person says enters as a starter review card (`product/inspection/decision/starter-card`); code, documents and agreed entries start as entries of their kind'
+    decided: A sentence the person says starts as a starter review card; code, documents and agreed entries start as entries; `ogy work` lists what is missing.
+    decided_of: b9a4b1c1b774
 proposal:
-  chose: start-anywhere
-  why: 'Fable, the product-building process (2026-11-27): the known methods (Opportunity Solution Tree, Impact Mapping, Double Diamond, Value Proposition Canvas, Shape Up) agree the problem sits above the solution and the chain is read both ways, and none forces one entry point. ogy already has a kind for each start and a work row for each missing link. pain-first covered pains only. Before: pain-first.'
-  at: '2026-11-27T02:36:02+01:00'
+  chose: starter-card-first
+  why: '`product/inspection/decision/starter-card` (answered 2026-12-01) made a starter review card the first write for any sentence the person says; the chosen line here still writes a pain first as a pain entry. Codex cross-vendor reading 2026-12-02, finding 1.8. Before: start-anywhere.'
+  at: '2026-12-02T20:50:14+01:00'
   heard: Should I start with an idea, a pain point, a decision, or what? This is how we will build products, not just work with ogy.
 answers:
 - chose: decision-first

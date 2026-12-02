@@ -7,6 +7,8 @@ options:
     sets:
       product/removal/capability/remove-with-reason:
         says: An agent deletes an entry only with a reason; an entry the base commit had is kept in its area's removed ledger so its id is never reused.
+    decided: A removal is recorded only for an entry the pushed land branch had.
+    decided_of: 4b2298a3c81f
   landed-or-seen:
     label: Also an entry a person agreed to, a decision with an answer, or an option of one
     sets:
@@ -19,9 +21,26 @@ options:
     sets:
       product/removal/capability/remove-with-reason:
         says: An agent deletes an entry only with a reason; an entry any commit had is kept in its area's removed ledger so its id is never reused.
+    decided: A removal is recorded for an entry any commit had.
+    decided_of: ae74740938db
+  seen-and-said-so:
+    label: As answered, and the end of `product/removal/workflow/remove-entry` and ogy remove follow it, recording also what a person agreed to, an answered decision and its options
+    decided: A removal is recorded for what the base had, what `ogy init` starts with, what a person agreed to, and answered decisions and options.
+    sets:
+      product/removal/capability/remove-with-reason:
+        says: An agent deletes an entry only with a reason; an entry the base commit had, one ogy init starts with, one a person agreed to, an answered decision or an option of one is kept in its area's removed ledger so its id is never reused.
+    decided_of: 17e4d178563e
+  as-built:
+    label: 'As built: only an entry the base commit had or ogy init starts with; the answer of 2026-11-27 is withdrawn'
+    decided: A removal is recorded only for an entry the base commit had or ogy init starts with.
+    sets:
+      product/removal/capability/remove-with-reason:
+        says: An agent deletes an entry only with a reason; an entry the base commit had or ogy init starts with is kept in its area's removed ledger so its id is never reused.
+    decided_of: 119ca293fb1c
 proposal:
-  chose: landed-or-seen
-  why: "Capability remove-with-reason realizes goal nothing-silently-dropped, which answers pain silent-drops: an option is a refused idea. Every commit would fill the ledger with the agent's own drafts."
+  chose: seen-and-said-so
+  why: "The owner answered landed-or-seen on 2026-11-27, but `ogy remove` records only what the base had or ogy init starts with (src/ogy/removal.py), the end sentence agreed on 2026-11-28 says so, and the check step's otherwise case creates an item every time; the build that follows the answer splits that case (an effect cannot be set by an option). Codex cross-vendor reading 2026-12-02, finding 1.5. Before: landed-or-seen."
+  at: '2026-12-02T20:53:41+01:00'
 answers:
 - chose: landed-or-seen
   said: "Yes to Fable's picks on the friction triage: record removals a person had seen, replies may name a card by address, re-ask the earlier decision with what was heard, show likely duplicate decisions on put, and the pain that design errors pass checks"

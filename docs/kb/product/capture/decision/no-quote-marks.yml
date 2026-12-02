@@ -1,0 +1,24 @@
+title: A write refuses quotation marks
+because:
+- constitution/principle/fix-the-class
+question: Does a write refuse double quotation marks in an answer's said and note and a proposal's heard, so no quote of the person is stored?
+context: 'Codex cross-vendor reading 2026-12-02, finding 1.6: `product/capture/rule/no-stored-words` says no quotes, yet answer notes on `product/inspection/decision/answer-drawer`, `software/cli/decision/product-map-command` and `product/inspection/decision/map-layers` quote the owner. Answers are never edited, so those stay; a check stops the next one.'
+options:
+  refuse:
+    label: 'Yes: a write refuses double quotation marks in `said`, `note` and `heard`'
+    decided: A write refuses double quotation marks in an answer's said and note and a proposal's heard.
+    sets:
+      product/capture/rule/no-quote-marks:
+        says: A write refuses double quotation marks in an answer's `said` and `note` and in a proposal's `heard`.
+        constrains:
+        - product/review/entity/decision
+    decided_of: d841359c2aa9
+  as-today:
+    label: 'No: the rule stays prose and the agent keeps to it'
+    decided: No check refuses quotation marks; agents keep to the no-quotes rule by hand.
+    sets:
+      product/capture/rule/no-quote-marks:
+    decided_of: 473837cba5fb
+proposal:
+  chose: refuse
+  why: Three quotes got past the prose rule; a check at the write is the earliest point the gap is visible.

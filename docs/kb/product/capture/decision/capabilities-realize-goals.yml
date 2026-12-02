@@ -1,0 +1,35 @@
+title: Goals for three capabilities
+question: Which goal does each of the three capabilities that realize none realize?
+context: 'Codex cross-vendor reading 2026-12-02, section 3: `ogy work` lists each as unrealized, the row `software/ontology/decision/capability-realizes-goal` (answered) made work. `product/inspection/decision/inspection-outcome` gave inspection one shared goal.'
+options:
+  named-goals:
+    label: Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes `product/inspection/goal/understand-recorded-product`
+    decided: Storing words and delegated answers realize `product/review/goal/requirements-agreed`; seeing product limits realizes `product/inspection/goal/understand-recorded-product`.
+    sets:
+      product/capture/capability/store-words:
+        realizes:
+        - product/review/goal/requirements-agreed
+      product/capture/capability/answer-under-delegation:
+        realizes:
+        - product/review/goal/requirements-agreed
+      product/inspection/capability/see-what-limits-the-product:
+        realizes:
+        - product/inspection/goal/understand-recorded-product
+    decided_of: 30e6d6861ded
+  capture-and-guidance:
+    label: Storing words and answering under a delegation realize `product/capture/goal/one-checked-door`; seeing what limits the product realizes `product/inspection/goal/guided-at-every-step`
+    decided: Storing words and delegated answers realize `product/capture/goal/one-checked-door`; seeing product limits realizes `product/inspection/goal/guided-at-every-step`.
+    sets:
+      product/capture/capability/store-words:
+        realizes:
+        - product/capture/goal/one-checked-door
+      product/capture/capability/answer-under-delegation:
+        realizes:
+        - product/capture/goal/one-checked-door
+      product/inspection/capability/see-what-limits-the-product:
+        realizes:
+        - product/inspection/goal/guided-at-every-step
+    decided_of: 5e7c924875f5
+proposal:
+  chose: named-goals
+  why: A recorded answer and a delegated answer keep every requirement agreed or still answerable; showing the product's limits is understanding the recorded product.

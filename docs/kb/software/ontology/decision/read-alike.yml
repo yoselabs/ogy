@@ -1,0 +1,28 @@
+title: Read the same by every reader
+question: Does the constitution require that the knowledge base reads the same to people and to models of any vendor, in the fewest words that keep one reading?
+context: 'Owner, 2026-12-02, after the Codex cross-vendor reading (docs/research/2026-12-02-codex-cross-vendor-reading.md): a model of another vendor misread ten entries that read as clear to the models that wrote them. `constitution/principle/intuitive-for-ai` names AI agents only; its line belongs to `software/ontology/decision/wording-standard`, so sharpening it is asked there.'
+options:
+  sharpen:
+    label: 'No new principle: sharpen `constitution/principle/intuitive-for-ai` instead, as `software/ontology/decision/wording-standard` asks again'
+    decided: No new principle; `constitution/principle/intuitive-for-ai` is sharpened to name people and models of any vendor.
+    sets:
+      constitution/principle/read-alike:
+    decided_of: 51efdb079680
+  add:
+    label: New principle read-alike, beside `constitution/principle/intuitive-for-ai`
+    decided: The constitution gains read-alike, beside `constitution/principle/intuitive-for-ai`.
+    sets:
+      constitution/principle/read-alike:
+        says: 'Every entry reads the same to people and to models of any vendor: one meaning, in the fewest words that keep it one.'
+        why: A sentence one vendor's model reads as clear can carry a convention only that vendor shares.
+    decided_of: 8bd6f55ef61e
+  none:
+    label: 'No principle: the existing principles are enough'
+    decided: The constitution stays as it is; no principle names people or other vendors.
+    sets:
+      constitution/principle/read-alike:
+    decided_of: 4ec39b431f8e
+proposal:
+  chose: sharpen
+  why: The constitution should not only grow; `constitution/principle/intuitive-for-ai` already asks for no hidden conventions and the fewest words, and lacks only people and other vendors.
+  heard: The base should be understood equally well by both vendors' models and by people, without many words

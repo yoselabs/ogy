@@ -1,1 +1,3 @@
 says: A workflow or an entity is one review card that lists its parts; one yes agrees to the parent and every part.
+proof:
+- tests/test_reply.py::test_a_workflow_is_one_card_and_one_yes_agrees_to_its_parts

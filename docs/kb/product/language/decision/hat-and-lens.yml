@@ -1,0 +1,25 @@
+title: Hat and lens in the glossary
+question: Do hat and lens get glossary terms beside band?
+context: 'Codex cross-vendor reading 2026-12-02, section 4: `product/inspection/decision/two-layouts-hats-and-lenses` (answered) uses hat and lens; both read as view filters, and only `product/inspection/term/band` is in the glossary.'
+options:
+  terms:
+    label: 'Yes: hat selects data, lens recolours'
+    decided: Hat and lens are glossary terms; a hat selects data, a lens recolours.
+    sets:
+      product/inspection/term/hat:
+        word: hat
+        says: 'A board filter by job (business, design, build, operate): selects which data shows.'
+      product/inspection/term/lens:
+        word: lens
+        says: 'A board colouring (coverage, waiting, work left, impact): recolours, moves nothing.'
+    decided_of: 587bc497a692
+  none:
+    label: "No: the decision's text is enough"
+    decided: Hat and lens stay out of the glossary.
+    sets:
+      product/inspection/term/hat:
+      product/inspection/term/lens:
+    decided_of: d34cc8ccb1f8
+proposal:
+  chose: terms
+  why: Two words a reader meets on the board and cannot tell apart from their names alone.

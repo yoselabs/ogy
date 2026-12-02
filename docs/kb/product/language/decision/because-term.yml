@@ -8,9 +8,16 @@ options:
     decided_of: b5e3284c40a5
   as-agreed:
     label: Keep the agreed line
+    decided: The glossary line for `because` keeps the line agreed on 2026-11-19.
+    decided_of: bd7a652519c2
+  pain-and-unknown:
+    label: "Change it to: An entry's cited principle, decision or pain, or `unknown` while owed; never a source."
+    decided: The glossary line for `because` names a cited principle, decision or pain, or `unknown` while a reason is owed.
+    decided_of: d9309fdb9b9e
 proposal:
-  chose: the-reason
-  why: 'One name, one meaning: the line agrees with the field.'
+  chose: pain-and-unknown
+  why: 'The ontology lets `because` link a pain (src/ogy/ontologies/software/ontology.yml), a goal cites its pain, and `product/inspection/decision/relayed-reason-wait` (answered 2026-12-01) writes `unknown`; the line here still names a principle or decision only. Codex cross-vendor reading 2026-12-02, section 4. Before: the-reason.'
+  at: '2026-12-02T21:01:10+01:00'
 answers:
 - chose: the-reason
   said: 'Agrees with Fable: because means the reason, a principle or decision, never a source'

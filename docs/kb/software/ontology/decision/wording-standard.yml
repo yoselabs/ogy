@@ -28,10 +28,21 @@ options:
       constitution/principle/precise-wording:
       constitution/principle/intuitive-for-ai:
         says: 'The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions.'
+    decided: No principle on wording; wording stays a habit.
+    decided_of: d0a3b0764268
+  every-reader:
+    label: 'Sharpen `constitution/principle/intuitive-for-ai` further: people and AI agents of any vendor read each entry the same, in the fewest words that keep one reading'
+    decided: '`constitution/principle/intuitive-for-ai` names people and models of any vendor: each entry reads the same to all, in the fewest words.'
+    sets:
+      constitution/principle/intuitive-for-ai:
+        says: 'The ontology reads the same to people and to AI agents of any vendor: a reader of the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words that keep one reading.'
+      constitution/principle/precise-wording:
+    decided_of: 8d3f98ff4511
 proposal:
-  chose: sharpen
-  why: The constitution should not only grow; this is what intuitive-for-ai already means, said exactly.
-  heard: 'Write decisions the way a professional would: concrete, precise, short; tokens matter and human laziness must not leak into the wording'
+  chose: every-reader
+  why: 'The owner asked on 2026-12-02 that people and models of any vendor read the base alike (`software/ontology/decision/read-alike`); a model of another vendor misread ten entries. Sharpening keeps the constitution from only growing. Before: sharpen.'
+  heard: The base should be understood equally well by both vendors' models and by people, without many words
+  at: '2026-12-02T21:05:04+01:00'
 answers:
 - chose: sharpen
   said: 'Agrees with the recommended pick: sharpen intuitive-for-ai to concrete, professional, fewest words'

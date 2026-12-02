@@ -1,0 +1,21 @@
+title: What a waiting question builds
+question: Does the state question-waiting say that a proposal's additions are built while its removals wait?
+context: 'Codex cross-vendor reading 2026-12-02, finding 1.4: `product/review/entity/decision/state/question-waiting` says the proposal is built, which reads as a removal applied too; `software/ontology/decision/removal-waits-for-the-answer` (answered 2026-11-28) builds only the additions.'
+options:
+  additions:
+    label: 'Yes: the state says the additions are built and the removals wait'
+    decided: A waiting question builds its proposal's additions; its removals wait for the answer.
+    sets:
+      product/review/entity/decision/state/question-waiting:
+        says: No answer yet; the proposal's additions are built, its removals wait.
+    decided_of: 5ffe9ada27fd
+  as-today:
+    label: 'As today: the state says the proposal is built'
+    decided: A waiting question's state says only that its proposal is built.
+    sets:
+      product/review/entity/decision/state/question-waiting:
+        says: No answer yet; the proposal is built.
+    decided_of: f54f1c815866
+proposal:
+  chose: additions
+  why: The state repeats what `software/ontology/decision/removal-waits-for-the-answer` decided, so it says what that answer built.

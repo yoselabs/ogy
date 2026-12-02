@@ -12,9 +12,18 @@ options:
     label: Keep guess.value
     sets:
       software/ontology/rule/proposal-sets:
+    decided: A guess keeps its own field `value`; no rule about `sets` is kept.
+    decided_of: 5a5c7ce8b02e
+  chooses-an-option:
+    label: 'No values of its own: a proposal chooses an option and builds its sets, as `software/ontology/decision/unused-values` decided later; the rule goes'
+    decided: A proposal has no values of its own; it chooses an option and builds that option's sets.
+    sets:
+      software/ontology/rule/proposal-sets:
+    decided_of: b1a9b2d64b0f
 proposal:
-  chose: sets
-  why: One shape, one name; `value` also names a kind.
+  chose: chooses-an-option
+  why: '`software/ontology/decision/unused-values` (answered 2026-11-28) dropped `proposal.sets` from the kind (src/ogy/ontologies/software/kinds/proposal.yml); the rule this decision set still tells an author to write it. Codex cross-vendor reading 2026-12-02, finding 1.9. Before: sets.'
+  at: '2026-12-02T20:47:57+01:00'
 answers:
 - chose: sets
   said: Rename guess.value to sets.

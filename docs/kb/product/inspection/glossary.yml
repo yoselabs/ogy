@@ -6,3 +6,9 @@
     where: ai:claude/ontology-review-session-749f16
     said: Yes to the band list as an enum
     hash: 95c99522497d
+- id: hat
+  word: hat
+  says: 'A board filter by job (business, design, build, operate): selects which data shows.'
+- id: lens
+  word: lens
+  says: 'A board colouring (coverage, waiting, work left, impact): recolours, moves nothing.'
