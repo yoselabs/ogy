@@ -8,7 +8,7 @@ src:
 form: cli
 inputs:
   line:
-    says: The owner's reply as one grammar line.
+    says: The owner's reply as one grammar line of `product/review/enum/reply-items`.
   paraphrase:
     says: One plain line in the agent's words of what the owner said.
   uri:
@@ -23,3 +23,5 @@ inputs:
   words:
     says: A hedge or condition the owner gave, paraphrased.
     optional: true
+satisfies:
+- product/review/rule/no-n-keeps-the-sentence-built

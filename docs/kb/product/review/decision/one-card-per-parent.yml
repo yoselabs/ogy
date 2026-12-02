@@ -1,17 +1,19 @@
-question: Does the owner agree to a workflow or an entity once, on one card that lists its steps, ends, states and attributes?
-context: 'Fable review 2026-11-19: about 46 of 63 waiting cards were parts of about 14 parents.'
+question: Does the owner agree to a workflow or an entity once, on one review card that lists its steps, ends, states and attributes?
+context: 'Fable review 2026-11-19: about 46 of 63 waiting review cards were parts of about 14 parents.'
 options:
   parent:
-    label: One card per parent, its parts listed on it; one yes covers them
+    label: One review card per parent, its parts listed on it; one yes covers them
     sets:
       product/review/rule/one-card-per-parent:
         says: A workflow or an entity is one review card that lists its parts; one yes agrees to the parent and every part.
-    decided: A workflow or entity is agreed on one card listing its parts; one yes covers them.
-    decided_of: 454ad94c3067
+    decided: A workflow or entity is agreed on one review card listing its parts; one yes covers them.
+    decided_of: ed93862cc06e
   part:
-    label: One card per part
+    label: One review card per part
     sets:
       product/review/rule/one-card-per-parent:
+    decided: Each part of a workflow or an entity is agreed on its own review card.
+    decided_of: f64aa5bfa770
 proposal:
   chose: parent
   why: The owner's time is the scarce thing.

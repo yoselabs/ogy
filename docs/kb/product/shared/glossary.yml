@@ -1,6 +1,6 @@
 - id: actor
   word: actor
-  says: 'Who uses or operates the product: human, ai or program; never a dependency.'
+  says: 'Who uses or operates the product: human, ai or program (`actor.nature`); never a dependency.'
   avoid:
   - persona
   - role
@@ -61,6 +61,8 @@
     where: ai:claude/ontology-review-session-749f16
     said: "Yes to Fable's picks: the principle that what is missing is computed, row type from its rule, no-capability for goals, both to-do rules, card 13 as reworded, the because line as shortened"
     hash: fe0afda5b926
+  because:
+  - product/language/decision/because-term
 - id: constitution
   word: constitution
   says: 'The fixed folder constitution/: every principle, printed whole to every agent first.'
@@ -181,7 +183,7 @@
     hash: eb217092bd47
 - id: question
   word: question
-  says: A decision with no answer, or one asked again; not a card.
+  says: A decision with no answer, or one asked again; not a review card.
   avoid:
   - ?open
   - open question
@@ -211,7 +213,7 @@
     hash: ea4048181080
 - id: review-round
   word: review round
-  says: The cards one ogy review showed, kept so ogy reply answers exactly them.
+  says: The review cards one ogy review showed, kept so ogy reply answers exactly them.
   agreed:
     at: '2026-11-19T20:32:19+01:00'
     where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157

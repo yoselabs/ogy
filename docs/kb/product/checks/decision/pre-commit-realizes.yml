@@ -1,11 +1,11 @@
 title: What the pre-commit check is for
-question: Does the pre-commit check realize the capability check-the-kb?
-context: "Found by the Fable review (2026-11-26): pre-commit-check realizes no capability, and check-the-kb has a no-workflow row. Every commit passing ogy check is ogy's own promise to its users (goal kb-checked-in-git); the hook runner is only how. Written as the proposal says; a no takes the link out."
+question: Does the pre-commit check realize the capability `product/checks/capability/check-the-kb`?
+context: "Found by the Fable review (2026-11-26): `product/checks/workflow/pre-commit-check` realizes no capability, and `product/checks/capability/check-the-kb` has a no-workflow row. Every commit passing ogy check is ogy's own promise to the people it serves (goal `product/checks/goal/kb-checked-in-git`); the hook runner is only how. Written as the proposal says; a no takes the link out."
 options:
   link:
-    label: 'Yes: pre-commit-check realizes check-the-kb'
-    decided: pre-commit-check realizes the capability check-the-kb.
-    decided_of: f3575853ae06
+    label: 'Yes: `product/checks/workflow/pre-commit-check` realizes `product/checks/capability/check-the-kb`'
+    decided: '`product/checks/workflow/pre-commit-check` realizes the capability `product/checks/capability/check-the-kb`.'
+    decided_of: 24d24b285202
   apart:
     label: 'No: it realizes nothing; the applier takes the link out with this decision as the reason (an option cannot set a single link to null yet, bead ogy-o4a)'
 proposal:

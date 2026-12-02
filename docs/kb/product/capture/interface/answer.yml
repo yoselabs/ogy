@@ -25,3 +25,6 @@ inputs:
     says: The decision where the owner let the agent answer for him.
     of: product/review/entity/decision
     optional: true
+satisfies:
+- product/capture/rule/live-answer-is-in-force
+- product/capture/rule/no-stored-words

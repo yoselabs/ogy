@@ -1,4 +1,4 @@
-says: The agent shows the owner a round of cards and applies the owner's reply to it.
+says: The agent shows the owner a review round of review cards and applies the owner's reply to it.
 src:
 - code:src/ogy/reply.py#reply
 realizes:
@@ -65,7 +65,7 @@ steps:
 ends:
   applied:
     result: success
-    says: Each item is applied to its card, and what it records carries a short paraphrase of what the owner said.
+    says: Each item is applied to its review card, and what it records carries a short paraphrase of what the owner said.
     agreed:
       at: '2026-11-19T19:50:03+01:00'
       where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
@@ -73,7 +73,7 @@ ends:
       hash: 84d2f41c5f42
   refused:
     result: failure
-    says: The item is refused and its card stays in the queue.
+    says: The item is refused and its review card stays in the queue.
     agreed:
       at: '2026-11-19T18:56:21+01:00'
       where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157

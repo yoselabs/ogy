@@ -3,7 +3,7 @@ because:
 - product/review/pain/guesses-look-decided
 - product/inspection/pain/agent-guesses-next-step
 question: Does a bare yes in a review round agree to sentences the AI decided with nothing the owner said behind them?
-context: "Simulation 2026-11-30: a bare yes agreed to 9 sentences, among them an invented goal shown as \"Decided by AI: nothing you said supports it\". A reading of the owner's words already needs its own letter (a-reading-needs-its-own-yes, answered own-letter)."
+context: "Simulation 2026-11-30: a bare yes agreed to 9 sentences, among them an invented goal shown as \"Decided by AI: nothing you said supports it\". A reading of the owner's words already needs its own letter (`product/review/decision/a-reading-needs-its-own-yes`, answered own-letter)."
 options:
   said-only:
     label: A bare yes agrees only to src sentences; AI-decided sentences, like readings already, need yes all or their numbers

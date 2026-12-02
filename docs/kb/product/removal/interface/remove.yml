@@ -1,4 +1,4 @@
-says: Delete an entry and record it in its area's removed.yml; --why is required.
+says: Delete an entry and record it in its area's removed ledger; --why is required.
 invoked_as: ogy remove <address> --why <why> [--to <replacement>]
 serves:
 - product/removal/workflow/remove-entry/step/ask
@@ -15,3 +15,5 @@ inputs:
     says: The entry that replaces it.
     of: product/capture/entity/entry
     optional: true
+satisfies:
+- product/removal/rule/remove-needs-a-reason

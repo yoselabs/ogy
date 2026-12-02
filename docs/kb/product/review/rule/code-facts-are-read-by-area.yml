@@ -1,3 +1,5 @@
-says: Facts read from code rest until an agent changes one; the owner reads them on request as cards, one area at a time (`review --from code <area>`).
+says: Facts read from code rest until an agent changes one; the owner reads them on request as review cards, one area at a time (`review --from code <area>`).
 src:
 - code:src/ogy/pages.py#pages
+proof:
+- tests/test_review_pages.py::test_review_from_code_pages_by_area_and_filters_by_area

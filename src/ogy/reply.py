@@ -21,6 +21,7 @@ item applies, nothing is written.
     Q1: <words>       the owner answers a question that has no options; nothing is written: an agent adds an option that says it
                       and answers with it
     later             nothing changes
+                      (the owner's "I do not know" is given as `later`: decision product/capture/decision/dont-know-answer)
 
 Items are separated by lines, `;`, or a comma before another item. A card whose entry changed since it was shown is
 refused and stays in the queue; the other items still apply."""

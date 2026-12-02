@@ -2,17 +2,24 @@ title: yes all skips new AI entries
 because:
 - product/review/pain/guesses-look-decided
 question: Does yes all agree to an entry an AI wrote that cites no answered decision?
-context: Found by the audit of 2026-11-28 (friction ledger; reconciled with the independent review). In round rea07bb 5 of 31 cards were contracts an AI wrote with nothing the owner said behind them; a bare yes would have agreed them all.
+context: Found by the audit of 2026-11-28 (friction ledger; reconciled with the independent review). In round rea07bb 5 of 31 review cards were contracts an AI wrote with nothing the owner said behind them; a bare yes would have agreed them all.
 options:
   own-number:
     label: 'No: such an entry is agreed only by its own number; yes all leaves it and says so'
     decided: '`yes all` does not agree an AI entry citing no answered decision; only its own number does, and `yes all` says it left it.'
     decided_of: 474794f84a9a
   as-today:
-    label: 'As today: yes all agrees every card'
+    label: 'As today: yes all agrees every review card'
+    decided: '`yes all` agrees every review card, an AI entry citing no answered decision included.'
+    decided_of: eb788c1f84e6
+  ai-needs-yes-all:
+    label: 'Yes: `yes all` or its own number agrees it, and only a bare yes leaves it, as `product/review/decision/ai-sentence-yes` decided later; a pain and a review card with a structural signal still need their own yes'
+    decided: '`yes all` or its own number agrees an AI entry citing no answered decision, pains and signal review cards excepted; a bare yes leaves it.'
+    decided_of: 68fbdc6a3ed4
 proposal:
-  chose: own-number
-  why: Pains guesses-look-decided and design-errors-pass-checks; one of the safeguards before proposal-is-written.
+  chose: ai-needs-yes-all
+  why: '`product/review/decision/ai-sentence-yes` (answered said-only on 2026-12-01) decided later that a sentence decided by AI needs yes all or its number, and `ogy reply` is built so; the decided line here still says yes all leaves it. Pains `product/review/pain/guesses-look-decided` and `product/review/pain/design-errors-pass-checks`. Before: own-number.'
+  at: '2026-12-02T19:48:35+01:00'
 answers:
 - chose: own-number
   said: "A on all five of the audit's second batch: unagreed AI entries wait, yes all skips them, proposals are written as entries once the safeguards are built, a computed overlap read, avoided words refused as phrases"

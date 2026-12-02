@@ -1,13 +1,15 @@
 title: Asking the AI to draft a first vision
 question: When the owner asks the AI to design a first product vision and decide for now, is that request recorded as a delegation that names what it covers?
-context: "Owner, 2026-11-26: the AI may design an initial product vision and make decisions the owner reviews later, without blocking work. A delegated answer is in force, shows as 'AI, for you', waits as a card and is listed by ogy dropped; the owner's yes makes it his. Fable review: an agent answers a why for the owner only under a delegation that names it; capture-judgement does not name giving reasons."
+context: "Owner, 2026-11-26: the AI may design an initial product vision and make decisions the owner reviews later, without blocking work. A delegated answer is in force, shows as 'AI, for you', waits as a review card and is listed by ogy dropped; the owner's yes makes it his. Fable review: an agent answers a why for the owner only under a delegation that names it; `software/writes/decision/capture-judgement` does not name giving reasons."
 options:
   named:
-    label: 'Yes: one decision per such request names what it covers (for example: decide the goals and their reasons for me; I review later)'
+    label: 'Yes: one decision per such request names what it covers (for example: decide the goals and their reasons for me; I review afterwards)'
     decided: A request to draft a first vision and decide for now is recorded as a decision naming what the delegation covers.
-    decided_of: 6f2626ab965c
+    decided_of: 8745d1b3bded
   free:
-    label: 'No: the agent decides under capture-judgement as today'
+    label: 'No: the agent decides under `software/writes/decision/capture-judgement` as today'
+    decided: The agent decides under `software/writes/decision/capture-judgement` as today; the request is recorded as no delegation.
+    decided_of: 4dd79eed8b5d
 proposal:
   chose: named
   why: The owner sees what he handed over, and a reason is given for him only where he said so.

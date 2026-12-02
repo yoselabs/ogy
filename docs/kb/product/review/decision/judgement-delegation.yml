@@ -1,16 +1,29 @@
 title: Who decides what the 2026-11-20 reviews left to the owner
 question: Does the coordinator decide the unanswered decisions and listed items of the 2026-11-20 reviews (prose rules L1-L11, the init hook owner, the MVP cut), or does the owner decide each?
-context: Four models reviewed the prose-rules items, three review cards, init-hook-owner and the MVP decisions; the owner said he relies on the coordinator's judgment.
+context: Four models reviewed the prose-rules items, three review cards, `software/setup/decision/init-hook-owner` and the MVP decisions; the owner said he relies on the coordinator's judgment.
 options:
   coordinator-decides:
     label: The coordinator decides them; each answer is listed by ogy dropped for the owner's veto, and only the owner agrees sentences
     decided: The coordinator decides the unanswered 2026-11-20 review items; `ogy dropped` lists each for the owner's veto; only the owner agrees sentences.
     decided_of: ac400d61e277
   owner-decides:
-    label: The owner decides each on its own card
+    label: The owner decides each on its own review card
+    decided: The owner decides each unanswered decision and listed item of the 2026-11-20 reviews on its own review card.
+    decided_of: e96a187fb65c
+  coordinator-decided-named:
+    label: The coordinator decided them; this delegation names the five decisions it covered and no other; `ogy dropped` lists each for the owner's veto, and only the owner agrees sentences
+    decided: The coordinator decided the 2026-11-20 review items under a delegation naming the five decisions it covered; `ogy dropped` lists each.
+    delegates:
+    - product/language/decision/shared-entries-home
+    - software/ontology/decision/dependency-choice-is-a-decision
+    - software/ontology/decision/goal-realized-by-capability
+    - software/ontology/decision/handler-performs-rows-without-effect
+    - software/setup/decision/init-hook-owner
+    decided_of: 4db02e22db3f
 proposal:
-  chose: coordinator-decides
-  why: The owner said he relies on the coordinator's judgment.
+  chose: coordinator-decided-named
+  why: "`product/review/decision/delegation-is-checked` (answered checked) refuses an answer under a delegation whose chosen option names no `delegates`; five answers rest on this one. The option names exactly those five decisions, so nothing new is delegated; a wider delegation is the owner's to name. Before: coordinator-decides."
+  at: '2026-12-02T19:48:35+01:00'
 answers:
 - chose: coordinator-decides
   said: "Owner delegated to the coordinator: 'I rely on your judgment finally'"

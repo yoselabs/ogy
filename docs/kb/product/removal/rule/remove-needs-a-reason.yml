@@ -1,3 +1,5 @@
 says: '`ogy remove` always needs `--why`: a decision address, or plain text; an address stays required when a person had agreed; text-only reasons are listed by `dropped`.'
 src:
 - code:src/ogy/removal.py#remove
+proof:
+- tests/test_removed.py::test_agreed_entry_needs_why_as_an_address_and_plain_words_do_for_the_rest

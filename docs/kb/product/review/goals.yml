@@ -7,7 +7,7 @@
   because:
   - product/review/pain/guesses-look-decided
 - id: fewest-questions
-  says: The owner is asked only what the sources do not answer, a few cards at a time, each with a recommended answer.
+  says: The owner is asked only what the sources do not answer, a few review cards at a time, each with a recommended answer.
   for:
   - product/shared/actor/owner
   src:
