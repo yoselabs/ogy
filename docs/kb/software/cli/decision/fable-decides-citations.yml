@@ -1,13 +1,15 @@
 title: Who decides citations outside Python
-question: Does Fable, given the full context, decide citations-outside-python, with the agent answering it under this delegation, or does the owner decide it?
+question: Does Fable, given the full context, decide `software/cli/decision/citations-outside-python`, with the agent answering it under this delegation, or does the owner decide it?
 context: 'Owner, 2026-11-28, after asking why not B: ask Fable with proper context and follow its decision.'
 options:
   fable-decides:
-    label: Fable decides citations-outside-python (adding an option if it finds a better one); the agent answers it under this delegation and ogy dropped lists the answer for the owner's veto
-    decided: Fable decides citations-outside-python under delegation; `ogy dropped` lists the answer for the owner's veto.
-    decided_of: c34792246880
+    label: Fable decides `software/cli/decision/citations-outside-python` (adding an option if it finds a better one); the agent answers it under this delegation and ogy dropped lists the answer for the owner's veto
+    decided: Fable decides `software/cli/decision/citations-outside-python` under delegation; `ogy dropped` lists the answer for the owner's veto.
+    decided_of: 695efee4117c
   owner-decides:
-    label: The owner decides citations-outside-python himself
+    label: The owner decides `software/cli/decision/citations-outside-python` himself
+    decided: The owner decides `software/cli/decision/citations-outside-python` himself.
+    decided_of: 0396f34ad8e6
 proposal:
   chose: fable-decides
   why: The owner asked for it.

@@ -2,10 +2,12 @@ question: Are `message` and `answer` commands agents use, and does `agree` stay?
 context: '`agree` lets an agent agree to sentences nobody was shown (Q11).'
 options:
   keep-two:
-    label: Keep `message` and `answer`; remove `agree` from the CLI and MCP
+    label: Keep `message` and `answer`; remove the `agree` command
     sets:
       software/cli/rule/answer-and-reply-are-public:
         says: '`message` and `answer` are public commands for words said outside a review round; `agree` is not a command, a review round is the only road to agreement.'
+    decided: Agents use `message` and `answer`; there is no `agree` command.
+    decided_of: ba7ac0a5f33b
   keep-all:
     label: Keep all three
     sets:

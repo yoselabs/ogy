@@ -2,7 +2,7 @@ title: Every option checked as if chosen
 because:
 - constitution/principle/fix-the-class
 question: Today only the proposed option's entries are fully checked; another option may fail when the owner picks it. Should each option be checked as if chosen, at its put?
-context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after proposal-sets-nothing. Sets nothing: the check is its build, cited from code. settle.py:277 checks the option in force; sets are read partial (fieldtypes.py:103). Picking another option is refused only at answer.'
+context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after `software/cli/decision/proposal-sets-nothing`. Sets nothing: the check is its build, cited from code. settle.py:277 checks the option in force; sets are read partial (fieldtypes.py:103). Picking another option is refused only at answer.'
 options:
   trial:
     label: At put, each option is applied to a trial copy and checked; an option that would fail is refused

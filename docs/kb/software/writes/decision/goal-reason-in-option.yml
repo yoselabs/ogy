@@ -1,13 +1,13 @@
 title: A goal's reason given with the option that sets it
 because:
 - constitution/principle/fix-the-class
-question: The starter card sets a goal, and its `because` is written after the answer. Should an option that sets a goal give its reason in the same option?
-context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after proposal-sets-nothing. Sets nothing: the check is its build, cited from code. Skill step 5 answers first and adds `because` later; goal no-reason is work (kinds/goal.yml:15). Evenness asks every option to give the same fields, so a reading with no reason gives `because: [unknown]`.'
+question: The starter decision sets a goal, and its `because` is written after the answer. Should an option that sets a goal give its reason in the same option?
+context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after `software/cli/decision/proposal-sets-nothing`. Sets nothing: the check is its build, cited from code. Skill step 5 answers first and adds `because` later; goal no-reason is work (kinds/goal.yml:15). Evenness asks every option to give the same fields, so a reading with no reason gives `because: [unknown]`.'
 options:
   in-option:
     label: An option that sets a goal gives its `because` (the pain, or [unknown]) in the same option; missing is refused
     decided: An option that sets a goal gives its because in the same option, or the put is refused.
-    decided_of: 2a8865604de6
+    decided_of: d0c1e9c10c9f
   after:
     label: 'As today: the reason is put after the answer'
 proposal:

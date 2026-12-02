@@ -1,5 +1,5 @@
 question: Who may confirm a sentence or answer a question for the owner?
-context: 'Today any actor with `nature: human` agrees and answers, and the agent sets `--from-owner` (Q13, card E1).'
+context: 'Today any actor with `nature: human` agrees and answers, and the agent sets `--from-owner` (Q13, review card E1).'
 options:
   human:
     label: A human actor confirms; an AI decides for the owner only when the owner says so in an answer to a decision; a second human actor is a finding

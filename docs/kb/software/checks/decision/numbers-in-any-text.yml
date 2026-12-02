@@ -1,15 +1,17 @@
 title: Numbers in any sentence
 because:
 - constitution/principle/fix-the-class
-question: proposal-sets-nothing reads numbers only in decisions. Should a number with a unit in the says, label, decided or question of any kind be work until it is a quantity or links one?
-context: "Fable sweeps, 2026-12-01 (late detection; concepts left in text), after proposal-sets-nothing. Sets nothing: the check is its build, cited from code. 81 numbers with a unit sit in prose: about 8 have no owner (300ms hover, 11 px), about 20 copy a quantity unlinked (review 'at most 7 cards' vs cards-per-round). Context and why hold measurements, so they are skipped. Limits a kind file owns are exempt."
+question: '`software/cli/decision/proposal-sets-nothing` reads numbers only in decisions. Should a number with a unit in the says, label, decided or question of any kind be work until it is a quantity or links one?'
+context: "Fable sweeps, 2026-12-01 (late detection; concepts left in text), after `software/cli/decision/proposal-sets-nothing`. Sets nothing: the check is its build, cited from code. 81 numbers with a unit sit in prose: about 8 have no owner (300ms hover, 11 px), about 20 copy a quantity unlinked (review 'at most 7 review cards' vs `product/review/quantity/cards-per-round`). Context and why hold measurements, so they are skipped. Limits a kind file owns are exempt."
 options:
   sentences:
     label: Work in says, label, decided and question of every kind; context and why skipped; a limit a kind file owns is exempt
     decided: A number with a unit in any says, label, decided or question is work until a quantity owns it.
-    decided_of: 3b1585e20c5b
+    decided_of: 501bfcc46917
   decisions-only:
-    label: Only decisions, as proposal-sets-nothing answers
+    label: Only decisions, as `software/cli/decision/proposal-sets-nothing` answers
+    decided: A number with a unit is work only in decisions, as `software/cli/decision/proposal-sets-nothing` answers.
+    decided_of: af6ed39a43f1
 proposal:
   chose: sentences
   why: Every number has one owner; context keeps its measurements.

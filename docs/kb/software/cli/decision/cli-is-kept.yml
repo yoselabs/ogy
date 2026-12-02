@@ -1,6 +1,6 @@
 title: A command line beside MCP
 question: Does ogy keep a command line beside MCP?
-context: 'Owner, 2026-11-27: argparse-mcp is used only because it is the shortest path to deliver both the CLI and MCP; if the CLI were dropped, ogy would fall back to plain fastmcp. Today people, the Git hook and the gate run ogy as a command; the MCP tools are generated from it (decision mcp-is-a-subcommand).'
+context: 'Owner, 2026-11-27: `software/mcp/dependency/argparse-mcp` is used only because it is the shortest path to deliver both the CLI and MCP; if the CLI were dropped, ogy would fall back to plain fastmcp. Today people, the Git hook and the gate run ogy as a command; the MCP tools are generated from it (decision `software/mcp/decision/mcp-is-a-subcommand`).'
 options:
   kept:
     label: 'Kept: people, hooks and the gate run ogy as a command, and the MCP tools are generated from it'

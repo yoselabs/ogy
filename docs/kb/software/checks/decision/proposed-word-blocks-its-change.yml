@@ -1,5 +1,5 @@
 question: Does a proposed new word block every landing, only the change that adds it, or none?
-context: A name spreads into code and a rename is a hard cut (Q7, card E3). The owner left it to the agent.
+context: A name spreads into code and a rename is a hard cut (Q7, review card E3). The owner left it to the agent.
 options:
   change-only:
     label: It blocks only the change that adds the word

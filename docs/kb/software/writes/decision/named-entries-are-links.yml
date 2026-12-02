@@ -1,13 +1,13 @@
 title: An entry named in text is a link
 because:
 - constitution/principle/fix-the-class
-question: 364 mentions of a live id sit in text with no link from the entry. Should a hyphenated id in text be refused unless written as a backticked address that resolves?
-context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after proposal-sets-nothing. Sets nothing: the check is its build, cited from code. By target: 223 decisions, 42 principles, 40 workflows. One-word ids (board: 93 entries) are too common to read; hyphenated ids are safe. A reference that is no reason has no field, so the backticked address is the link.'
+question: Mentions of a live id sit in text with no link from the entry. Should a hyphenated id in text be refused unless written as a backticked address that resolves?
+context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after `software/cli/decision/proposal-sets-nothing`. Sets nothing: the check is its build, cited from code. 364 such mentions; by target: 223 decisions, 42 principles, 40 workflows. One-word ids (board: 93 entries) are too common to read; hyphenated ids are safe. A reference that is no reason has no field, so the backticked address is the link.'
 options:
   backticked-address:
     label: A hyphenated live id in text must be a backticked full address; ogy resolves it, lists it as a link and refuses one that resolves to nothing
     decided: A hyphenated live id in text is written as a backticked full address that ogy resolves as a link.
-    decided_of: 68d87977056d
+    decided_of: 478b43d4c8c4
   see-field:
     label: A new `see` link field on every kind for references that are no reason
   nothing:
