@@ -1,25 +1,29 @@
 title: A program before a prompt
-question: Does the constitution gain the principle that what a program can compute, check or render is done by the program, and does it take the place of missing-is-computed?
-context: "Owner, 2026-11-27: prefer deterministic logic over skills and prompts. missing-is-computed is the same value applied to data. Proposed sentence: 'What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement.' Why: a program does the same thing every time and can be tested; a prompt is followed more or less. Applied already: guide-kind answered rendered."
+question: Does the constitution gain the principle that what a program can compute, check or render is done by the program, and does it take the place of `constitution/principle/missing-is-computed`?
+context: "Owner, 2026-11-27: prefer deterministic logic over skills and prompts. `constitution/principle/missing-is-computed` is the same value applied to data. Proposed sentence: 'What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement.' Why: a program does the same thing every time and can be tested; a prompt is followed more or less. Applied already: `software/ontology/decision/guide-kind` answered rendered."
 options:
   one-principle:
-    label: One principle deterministic-first with the sentence above; missing-is-computed is removed with this decision as its reason
+    label: One principle deterministic-first with the sentence above; `constitution/principle/missing-is-computed` is removed with this decision as its reason
     sets:
       constitution/principle/deterministic-first:
         says: 'What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement.'
         why: A program does the same thing every time and can be tested; a prompt is followed more or less.
-    decided: The constitution gains principle `deterministic-first`; `missing-is-computed` is removed.
-    decided_of: cfa524e37f52
+    decided: The constitution gains principle `deterministic-first`; `constitution/principle/missing-is-computed` is removed.
+    decided_of: ec78fb2b3dc2
   two-principles:
-    label: A second principle only about skills and prompts; missing-is-computed stays
+    label: A second principle only about skills and prompts; `constitution/principle/missing-is-computed` stays
     sets:
       constitution/principle/deterministic-first:
         says: What a skill or a prompt carries is only what needs judgement; a program does the rest.
         why: A program does the same thing every time and can be tested; a prompt is followed more or less.
+    decided: The constitution gains a second principle on skills and prompts only; `constitution/principle/missing-is-computed` stays.
+    decided_of: 8eec2fc04ce0
   no-principle:
-    label: No principle; the note on skill-is-an-interface stays
+    label: No principle; the note on `software/ontology/decision/skill-is-an-interface` stays
     sets:
       constitution/principle/deterministic-first:
+    decided: The constitution gains no principle on what a program can do; the note on `software/ontology/decision/skill-is-an-interface` stays.
+    decided_of: 84b63e50eb7c
 proposal:
   chose: one-principle
   why: 'One value, one sentence: fewer principles for every agent to read first, as the owner asked.'

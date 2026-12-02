@@ -1,13 +1,15 @@
-title: Who decides made-for-minds
-question: Does Fable, given the full context, decide made-for-minds, with the agent answering it under this delegation, or does the owner decide it?
-context: 'Owner, 2026-11-28, asked whether made-for-minds goes into the constitution: up to Fable.'
+title: Who decides `software/ontology/decision/made-for-minds`
+question: Does Fable, given the full context, decide `software/ontology/decision/made-for-minds`, with the agent answering it under this delegation, or does the owner decide it?
+context: 'Owner, 2026-11-28, asked whether `software/ontology/decision/made-for-minds` goes into the constitution: up to Fable.'
 options:
   fable-decides:
-    label: Fable decides made-for-minds (adding an option if it finds a better one); the agent answers it under this delegation and ogy dropped lists the answer for the owner veto
-    decided: Fable decides made-for-minds under delegation; `ogy dropped` lists the answer for the owner's veto.
-    decided_of: afde1c208cb2
+    label: Fable decides `software/ontology/decision/made-for-minds` (adding an option if it finds a better one); the agent answers it under this delegation and ogy dropped lists the answer for the owner veto
+    decided: Fable decides `software/ontology/decision/made-for-minds` under delegation; `ogy dropped` lists the answer for the owner's veto.
+    decided_of: c5881b3ca772
   owner-decides:
-    label: The owner decides made-for-minds himself
+    label: The owner decides `software/ontology/decision/made-for-minds` himself
+    decided: The owner decides `software/ontology/decision/made-for-minds` himself.
+    decided_of: 601c4af36185
 proposal:
   chose: fable-decides
   why: The owner asked for it.

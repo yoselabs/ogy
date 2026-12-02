@@ -1,7 +1,8 @@
 """An ontology: one ontology folder, its `ontology.yml`, its kinds (`kinds/*.yml`), checked against each other, and what `ogy
 init` writes from it: the entries a knowledge base starts with (`starts.yml`) and the agents block (`agents.md`).
 
-An ontology is named: a folder shipped in `ogy/ontologies`, or a folder on disk (a name with a `/`, relative to the repository)."""
+An ontology is named: a folder shipped in `ogy/ontologies`, or a folder on disk (a name with a `/`, relative to the repository).
+Built here: decision software/ontology/decision/engine-names-in-yaml."""
 
 from collections.abc import Mapping
 from copy import copy

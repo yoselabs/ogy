@@ -1,10 +1,10 @@
-question: Does creating an entity write its attributes, for never-written?
+question: Does creating an entity write its attributes, for `software/ontology/decision/never-written`?
 context: "Stage 2b: taskloop-fit inserts land candidates by transition and docs/kb saves review rounds by create; a single declared switch (`|create` in attribute.yml's path) decides it."
 options:
   counted:
     label: A create effect on the entity writes its attributes
     decided: A create effect on an entity writes its attributes.
-    decided_of: c3b946a7b59f
+    decided_of: 76e4389c43c2
   not-counted:
     label: Only a write effect or an accepting interface writes an attribute
 proposal:

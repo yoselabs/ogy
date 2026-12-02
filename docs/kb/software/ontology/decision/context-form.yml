@@ -1,6 +1,6 @@
 title: What a context is
 question: The owner answered that areas group into contexts. Is a context a field of an area, its own kind, or only something the viewer computes?
-context: The answer contexts-above-areas created nothing. The word context is already avoided for area, used for a decision's field and for an enum in the viewing area.
+context: The answer `software/ontology/decision/contexts-above-areas` created nothing. The word context is already avoided for area, used for a decision's field and for an enum in the viewing area.
 options:
   area-field:
     label: A field of area naming its context, with a new word that is not context

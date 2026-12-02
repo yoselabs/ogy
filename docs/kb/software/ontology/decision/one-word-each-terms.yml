@@ -1,8 +1,8 @@
-title: The five words of one-word-each
+title: The five words of `software/ontology/decision/one-word-each`
 because:
 - software/ontology/decision/one-word-each
-question: one-word-each (answered terms) gives card, context, row, proposal and unused one meaning each. Are these five terms the words it adds?
-context: Written while building one-word-each on 2026-11-28; a term lands only when agreed or proposed by a decision. card and proposal had terms already.
+question: '`software/ontology/decision/one-word-each` (answered terms) gives `card`, context, row, proposal and unused one meaning each. Are these five terms the words it adds?'
+context: Written while building `software/ontology/decision/one-word-each` on 2026-11-28; a term lands only when agreed or proposed by a decision. `card` and proposal had terms already.
 options:
   add:
     label: Add the five terms as written
@@ -22,8 +22,8 @@ options:
       product/shared/term/decided-by-ai:
         word: decided by AI
         says: An agent's entry waiting for the owner's yes; not a decision's proposal.
-    decided: The five terms card, context, row, proposal and unused are added to the glossary as written.
-    decided_of: d95ceef1dea6
+    decided: The five terms `card`, context, row, proposal and unused are added to the glossary as written.
+    decided_of: c4162995f9a9
   none:
     label: Add none of them
     sets:

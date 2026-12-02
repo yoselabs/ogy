@@ -1,5 +1,5 @@
 question: Do a step's exits live only on its rows?
-context: "Harmony review finding 10: a step's own then cannot hold effects, so a step that acts needs a row anyway (checkout: charge card then create the order)."
+context: "Harmony review finding 10: a step's own then cannot hold effects, so a step that acts needs a row anyway (checkout: take the payment then create the order)."
 options:
   rows:
     label: Yes; drop step.then; a step that only acts has one otherwise case

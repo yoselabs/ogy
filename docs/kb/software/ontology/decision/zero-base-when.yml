@@ -1,6 +1,6 @@
-title: When the judged-as-new test runs
-question: When does the judged-as-new test run, given what one run costs?
-context: "Measured 2026-11-24: one Fable pass used 110 to 160 thousand tokens and 4 to 10 minutes. One concept with an independent review is two passes: 220 to 320 thousand tokens, 8 to 20 minutes. The 29 kinds form about 14 neighbourhoods (a kind with its parts): 3 to 4.5 million tokens, 2 to 4.5 hours one after another (estimate). judged-as-new's option principle says every audit runs the test."
+title: When the `software/ontology/decision/judged-as-new` test runs
+question: When does the `software/ontology/decision/judged-as-new` test run, given what one run costs?
+context: "Measured 2026-11-24: one Fable pass used 110 to 160 thousand tokens and 4 to 10 minutes. One concept with an independent review is two passes: 220 to 320 thousand tokens, 8 to 20 minutes. The 29 kinds form about 14 neighbourhoods (a kind with its parts): 3 to 4.5 million tokens, 2 to 4.5 hours one after another (estimate). `software/ontology/decision/judged-as-new`'s option principle says every audit runs the test."
 options:
   on-challenge:
     label: 'Only on a challenge: the owner or a reviewer names the concept and a competency question that fails on a reference case; one concept per run'
@@ -10,8 +10,8 @@ options:
     label: The whole ontology in every audit
   trial-then-monthly:
     label: 'First one trial, when the backlog is ready: the owner and an agent design a few small new products with ogy, and the owner makes them harder step by step. After that, a test of the whole ontology at most once a month'
-    decided: One trial when the backlog is ready, designing small products with ogy; afterwards a whole-ontology judged-as-new test at most monthly.
-    decided_of: b97e55696dfd
+    decided: One trial when the backlog is ready, designing small products with ogy; afterwards a whole-ontology `software/ontology/decision/judged-as-new` test at most monthly.
+    decided_of: 250d13394f75
 proposal:
   chose: challenge-change-and-new-case
   why: A verdict moves only on a new record, and a new case or question is the one event that brings new records for every kind. A whole run on the same evidence can only repeat or flip without cause.

@@ -1,5 +1,5 @@
 question: Must a capability realize a goal?
-context: 'Bead ogy-yy9.75 owner decision (5): realizes keeps three senses; a capability must realize a goal. Declared on capability as a work requirement with its own status unrealized (a requirement names its work status in YAML), so a capability decided before its goal is work left, not a red check. docs/kb: 6 of the capabilities realize no goal (capture answer-under-delegation, store-words, write-entries; inspection inspect; setup doctor, set-up-a-repository).'
+context: 'Bead ogy-yy9.75 owner decision (5): realizes keeps three senses; a capability must realize a goal. Declared on capability as a work requirement with its own status unrealized (a requirement names its work status in YAML), so a capability decided before its goal is work left, not a red check. docs/kb: 6 of the capabilities realize no goal (capture `product/capture/capability/answer-under-delegation`, `product/capture/capability/store-words`, `product/capture/capability/write-entries`; inspection inspect; setup doctor, `product/setup/capability/set-up-a-repository`).'
 options:
   work:
     label: Required, listed as work left (unrealized) until the goal is written

@@ -1,10 +1,10 @@
 question: Which effects may a row have?
-context: 'Harmony review finding 9: create and a transition without from say one thing; count and write overlap; tell and write on an external overlap; harm cannot sit on an effect.'
+context: 'Harmony review finding 9, on `effect.do`: create and a transition without from say one thing; count and write overlap; tell and write on an external overlap; harm cannot sit on an effect.'
 options:
   five:
-    label: create, delete, write, transition, tell; count and counter go; a dependency is only told; an effect may carry harm
-    decided: A row's effect is create, delete, write, transition or tell; count and counter go; a dependency is only told; an effect may carry harm.
-    decided_of: ecfef17a66f4
+    label: '`effect.do`: create, delete, write, transition, tell; count and counter go; a dependency is only told; an effect may carry harm'
+    decided: A row's `effect.do` is create, delete, write, transition or tell; count and counter go; a dependency is only told; an effect may carry harm.
+    decided_of: 5209c6061eef
   write-external:
     label: The same, and write on an external stays
   six:

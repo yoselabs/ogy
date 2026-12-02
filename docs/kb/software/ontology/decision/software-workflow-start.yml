@@ -1,17 +1,19 @@
 title: How a software workflow is started
 question: Product may not name software, so no product step can lead to a software workflow. How is a software workflow started without repeating an actor step?
-context: '4 of 4 software workflows start with an actor step: 2 repeat a product actor step (init-reads-its-files, write-under-the-lock), 2 use the only software actors (pre-commit-check, call-a-tool). All four end in something the actor sees (refused, tool error, committed). 4 interface serves links point at these steps.'
+context: '4 of 4 software workflows start with an actor step: 2 repeat a product actor step (`software/setup/workflow/init-reads-its-files`, `software/writes/workflow/write-under-the-lock`), 2 use the only software actors (`product/checks/workflow/pre-commit-check`, `product/mcp/workflow/call-a-tool`). All four end in something the actor sees (refused, tool error, committed). 4 interface serves links point at these steps.'
 options:
   fold-into-product:
-    label: The four become cases of the product rows they detail, or product workflows (pre-commit-check, call-a-tool); a software workflow has no actor step and starts by schedule or event only
+    label: The four become cases of the product rows they detail, or product workflows (`product/checks/workflow/pre-commit-check`, `product/mcp/workflow/call-a-tool`); a software workflow has no actor step and starts by schedule or event only
+    decided: A software workflow has no actor step and starts by schedule or event only; the four fold into product rows or workflows.
+    decided_of: 215fb5797b9e
   details-link:
     label: A software workflow gains a link to the product row it details and counts as started through it; no actor step
   as-today:
     label: 'As today: a software workflow repeats the actor step'
   fold-two-detail-two:
-    label: 'Mixed: pre-commit-check and call-a-tool move to product with their interfaces (their actors are product now); init-reads-its-files and write-under-the-lock stay in software, lose their repeated actor step and gain a link to the product row they detail'
-    decided: '`pre-commit-check` and `call-a-tool` move to product; two software workflows drop their repeated actor step and link to the product row they detail.'
-    decided_of: ca90cda1c96c
+    label: 'Mixed: `product/checks/workflow/pre-commit-check` and `product/mcp/workflow/call-a-tool` move to product with their interfaces (their actors are product now); `software/setup/workflow/init-reads-its-files` and `software/writes/workflow/write-under-the-lock` stay in software, lose their repeated actor step and gain a link to the product row they detail'
+    decided: '`product/checks/workflow/pre-commit-check` and `product/mcp/workflow/call-a-tool` move to product; two software workflows drop their repeated actor step and link to the product row they detail.'
+    decided_of: e7736ac9555e
 proposal:
   chose: fold-two-detail-two
   why: Two of the four reach an outside actor directly, so they are product; the other two read the Git and Claude Code dependencies, which product may not name, and technical-refusal keeps them in software. Two real cases of a detailing flow meet no-flexibility-until-needed. Fable, 2026-11-26.

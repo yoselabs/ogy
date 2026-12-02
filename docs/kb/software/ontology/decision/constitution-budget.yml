@@ -2,7 +2,7 @@ title: A word budget for the constitution
 question: Does the constitution have a word budget that a test checks, so a new principle must replace or sharpen one instead of being appended, and what does it count?
 because:
 - product/capture/pain/too-much-to-read-first
-context: 'Owner, 2026-11-27: care about context size; principles must not be append only. Counted 2026-11-27: the constitution is 394 words, about 405 after the two merges proposed (missing-is-computed absorbed, judged-as-new merged): the merges alone do not shrink it. The sentences are about 285 words after the merges, the reasons (why) about 120; the reasons can be read with ogy show instead of printed to every agent. Asked after missing-is-computed and judged-as-new.'
+context: 'Owner, 2026-11-27: care about context size; principles must not be append only. Counted 2026-11-27: the constitution is 394 words, about 405 after the two merges proposed (`software/ontology/decision/missing-is-computed` absorbed, `software/ontology/decision/judged-as-new` merged): the merges alone do not shrink it. The sentences are about 285 words after the merges, the reasons (why) about 120; the reasons can be read with ogy show instead of printed to every agent. Asked after `software/ontology/decision/missing-is-computed` and `software/ontology/decision/judged-as-new`.'
 options:
   no-budget:
     label: No budget; each new principle is checked by judgement

@@ -1,13 +1,13 @@
 title: The effect values are verbs
 because:
 - constitution/principle/words-from-known-tools
-question: The effect value `transition` has the name of a kind, while the other four (create, delete, write, tell) are verbs. Does it become a verb?
+question: The `effect.do` value `transition` has the name of a kind, while the other four (create, delete, write, tell) are verbs. Does it become a verb?
 context: Found by the ontology audit of 2026-11-28 (Fable). 15 of the 30 effects in the four knowledge bases use it. A transition is "one allowed move between states" in its own definition. The owner said on the board to use only the ontology's own words.
 options:
   move:
     label: 'The value is `move` ("do: move, on: <transition>"), declared for `ogy migrate`'
     decided: 'The effect value `transition` becomes `move` ("do: move, on: <transition>"), declared for `ogy migrate`.'
-    decided_of: 8e3e3652718e
+    decided_of: 63e476ed51b7
   keep:
     label: The value stays `transition`
 proposal:

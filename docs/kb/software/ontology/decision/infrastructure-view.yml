@@ -1,6 +1,6 @@
 title: Where the infrastructure view comes from
 question: How does ogy hold which deployed units build a workflow, and does it hold cloud resources at all?
-context: "The owner listed cloud compute, microservices, service composition, and repositories and routers inside one service. ogy and the fixture each ship one unit (the service-owner decision will add a second: the detached service and the stdio bridge). A workflow's steps may be performed by handlers of several software areas; a picture per area shows each area once, a walk of the workflow shows the order."
+context: "The owner listed cloud compute, microservices, service composition, and repositories and routers inside one service. ogy and the fixture each ship one unit (the `software/mcp/decision/service-owner` decision will add a second: the detached service and the stdio bridge). A workflow's steps may be performed by handlers of several software areas; a picture per area shows each area once, a walk of the workflow shows the order."
 options:
   computed:
     label: Computed from performs, serves and uses; nothing stored

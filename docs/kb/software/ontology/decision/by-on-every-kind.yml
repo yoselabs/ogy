@@ -6,7 +6,9 @@ options:
     decided: Every kind may name the rules it is held to with `by`, a common field like `because`.
     decided_of: b3a39e11edc5
   more:
-    label: The 8 kinds plus command, view, operation and capability
+    label: The kinds that have it today plus command, view, operation and capability
+    decided: The kinds that name rules with `by` today keep it; command, view, operation and capability gain it.
+    decided_of: 3be2844e87f9
   keep:
     label: Keep the 8
 proposal:

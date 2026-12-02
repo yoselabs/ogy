@@ -1,6 +1,6 @@
 title: When a workflow, capability or goal is done
 question: Is a workflow, a capability or a goal done when every entry under it that needs a proof is built, computed, or does it carry a proof of its own?
-context: "Owner, 2026-11-27: almost everything could be proven, even a capability; workflows and their cases for sure; a pain no; a decision maybe not. A capability's own proof beside the proofs of the parts under it would be a second home for the same fact (principle one-owner-per-fact)."
+context: "Owner, 2026-11-27: almost everything could be proven, even a capability; workflows and their cases for sure; a pain no; a decision maybe not. A capability's own proof beside the proofs of the parts under it would be a second home for the same fact (principle `constitution/principle/one-owner-per-fact`)."
 options:
   computed:
     label: 'Done is computed: a workflow, capability or goal is done when every provable entry under it is built, and ogy work shows it'

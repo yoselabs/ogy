@@ -1,19 +1,21 @@
 title: Preventive detection
 question: Should the constitution say a gap is caught at the earliest write that can see it, not later at answer, build or review?
-context: Owner, 2026-12-01, after a proposed decision that set nothing was flagged only once answered (proposal-sets-nothing). fix-the-class says a found gap becomes a check, work or a listed item, but not when it fires.
+context: Owner, 2026-12-01, after a proposed decision that set nothing was flagged only once answered (`software/cli/decision/proposal-sets-nothing`). `constitution/principle/fix-the-class` says a found gap becomes a check, work or a listed item, but not when it fires.
 options:
   sharpen-fix-the-class:
-    label: 'Sharpen fix-the-class: a gap found becomes a check that fires at the earliest write where the gap is visible, for its whole class'
+    label: 'Sharpen `constitution/principle/fix-the-class`: a gap found becomes a check that fires at the earliest write where the gap is visible, for its whole class'
     sets:
       constitution/principle/fix-the-class:
         says: A gap found is fixed for its whole class, by a check that fires at the earliest write where the gap is visible.
-    decided: fix-the-class now says a found gap is fixed for its class by a check at the earliest write that sees it.
-    decided_of: cd708796f083
+    decided: '`constitution/principle/fix-the-class` now says a found gap is fixed for its class by a check at the earliest write that sees it.'
+    decided_of: 62b6d67a128e
   keep:
-    label: Keep fix-the-class as it is; timing is decided per check
+    label: Keep `constitution/principle/fix-the-class` as it is; timing is decided per check
     sets:
       constitution/principle/fix-the-class:
         says: 'A gap found is fixed for its whole class: every fix asks where else the same cause applies, and the answer becomes a check, work, or a listed item.'
+    decided: The constitution keeps `constitution/principle/fix-the-class` as it is; when a gap is caught is decided per check.
+    decided_of: de86ca5a5f92
 proposal:
   chose: sharpen-fix-the-class
   why: One principle already owns the whole-class fix; adding when it fires keeps one owner instead of a second principle.

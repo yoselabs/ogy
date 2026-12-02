@@ -1,6 +1,6 @@
 title: A decision names the pain that raised it
 question: How does a decision link to the pain that made someone ask it?
-context: "Problem: a goal now holds pains (why we do things), and a decision also says why (why this way); nothing connects them. Example: the pain 'the owner cannot read a decision plainly' (2026-11-24) raised decision-reads-plain; today only its context text says so. A pain is something that happened: no options, no choice. A decision is a choice among options. One pain can raise several decisions, and a pain may need none. Asked only if why-chain-on-board is answered pains-list."
+context: "Problem: a goal now holds pains (why we do things), and a decision also says why (why this way); nothing connects them. Example: the pain 'the owner cannot read a decision plainly' (2026-11-24) raised `software/ontology/decision/decision-reads-plain`; today only its context text says so. A pain is something that happened: no options, no choice. A decision is a choice among options. One pain can raise several decisions, and a pain may need none. Asked only if `product/inspection/decision/why-chain-on-board` is answered pains-list."
 options:
   raised-by:
     label: A decision gains an optional link raised_by to the pains that raised it. An entry's because still names the decision, so entry -> decision -> pain -> goal reads as one chain

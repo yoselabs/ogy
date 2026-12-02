@@ -5,21 +5,23 @@ because:
 - product/inspection/pain/decided-costs-tokens
 options:
   sharpen:
-    label: 'Sharpen intuitive-for-ai: entries are worded concretely, in professional terms and the fewest words. Entries are rewritten when next touched.'
+    label: 'Sharpen `constitution/principle/intuitive-for-ai`: entries are worded concretely, in professional terms and the fewest words. Entries are rewritten when next touched.'
     sets:
       constitution/principle/intuitive-for-ai:
         says: 'The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words.'
       constitution/principle/precise-wording:
     decided: Entries are worded concretely, in professional terms and the fewest words, and are rewritten when next touched.
-    decided_of: 8567b4f0a138
+    decided_of: 3b6c9b250778
   new:
-    label: New principle precise-wording, beside intuitive-for-ai.
+    label: New principle precise-wording, beside `constitution/principle/intuitive-for-ai`.
     sets:
       constitution/principle/precise-wording:
         says: Every entry is worded concretely, in professional terms and the fewest words; each word costs every reader tokens.
         why: Wording varies by session; readers pay for every word.
       constitution/principle/intuitive-for-ai:
         says: 'The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions.'
+    decided: The constitution gains a new principle on precise wording, beside `constitution/principle/intuitive-for-ai`.
+    decided_of: ef266bbdca5f
   none:
     label: 'No principle: wording stays a habit.'
     sets:
