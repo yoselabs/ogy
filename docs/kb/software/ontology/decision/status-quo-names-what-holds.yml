@@ -8,11 +8,18 @@ options:
   names-it:
     label: 'A status-quo option carries `holds`: links to the decisions, rules or sources that make today so, or says none explicitly, which makes the plan demand verdicts on the top neighbours'
     decided: An as-today option links what holds today, or states none; a named decision makes the new one a re-ask or a change.
-    decided_of: 25b59a761ccb
+    sets:
+      software/ontology/rule/as-today-names-what-holds:
+        says: An option that keeps things as they are links with `holds` the decisions, rules or sources that make today so, or states that none does.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 8434ea08a6e5
   nothing:
     label: 'As today: a status-quo option is a label only'
     decided: A status-quo option stays a label with no link.
-    decided_of: 7aac863bc80f
+    sets:
+      software/ontology/rule/as-today-names-what-holds:
+    decided_of: 14caece04c18
 proposal:
   chose: names-it
   why: The agent must state a checkable fact before writing; ogy then deduces re-ask or change instead of judging text.

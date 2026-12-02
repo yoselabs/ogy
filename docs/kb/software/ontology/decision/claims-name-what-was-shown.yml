@@ -1,0 +1,33 @@
+title: A claim names the version it was about
+because:
+- software/ontology/decision/answer-agrees-shown
+question: An answer, a reply or an update claims something about what its writer saw. Does each carry the fingerprint of what was shown, and is it refused when that changed?
+context: "Fable, 2026-12-02, probes on a scratch clone: a question review card's fingerprint leaves out its options, so a changed option label or a changed sentence an option sets was still taken by `ogy reply`, and the rule got agreed on a sentence the round never showed. `ogy answer` takes no fingerprint; only the board sends one. Full study: docs/research/2026-12-02-system-of-guarantees.md."
+options:
+  fingerprint-everywhere:
+    label: A question review card's fingerprint covers each option's label and sets; `ogy answer` and a put on an existing entry take the fingerprint seen and refuse a changed one
+    decided: Every answer, reply and update names the fingerprint its writer saw, options included, and a changed one is refused.
+    sets:
+      software/ontology/rule/claim-names-what-was-shown:
+        says: An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 8c95d041169d
+  options-only:
+    label: Only the question review card's fingerprint grows to cover options; `ogy answer` and put take no fingerprint
+    decided: A question review card's fingerprint covers its options; answers and updates name no fingerprint.
+    sets:
+      software/ontology/rule/claim-names-what-was-shown:
+        says: A question review card's fingerprint covers each option's label and the sentences it sets; a reply to a changed card is refused.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 3aa7949cbc90
+  as-today:
+    label: 'As today: the fingerprint covers the question only'
+    decided: A question review card's fingerprint covers the question only; options may change under a round.
+    sets:
+      software/ontology/rule/claim-names-what-was-shown:
+    decided_of: 852de60c80e4
+proposal:
+  chose: fingerprint-everywhere
+  why: Today a reply can agree to a sentence you never saw, against `software/ontology/decision/answer-agrees-shown`; a version on every claim is the one fix for all three gaps.

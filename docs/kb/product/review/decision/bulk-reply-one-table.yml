@@ -1,0 +1,24 @@
+title: What a bulk reply takes is one table
+because:
+- product/review/decision/signal-cards-asked-alone
+question: Several rules each say what a bare yes, yes all or an own yes takes. Are they one table of signal to level, where a new signal is a row and not a new branch in code?
+context: 'Fable, 2026-12-02: seven rules say what a bulk reply takes, at three levels; `product/review/decision/signal-cards-asked-alone` would add rows at the third level.'
+options:
+  one-table:
+    label: One table maps each signal to the level of yes it needs; kind files declare signals; the separate rules are merged into it
+    decided: What each reply takes is one table of signal to level of yes; a new signal is a row.
+    sets:
+      product/review/rule/bulk-reply-levels:
+        says: Which review cards a bare yes, yes all or only their own yes takes is one table of signal to level; a new signal is a row in it.
+        constrains:
+        - product/review/entity/review-round
+    decided_of: 824ed27c1c0e
+  as-today:
+    label: 'As today: each rule says its own part'
+    decided: Each reply rule states on its own which review cards a bulk yes takes.
+    sets:
+      product/review/rule/bulk-reply-levels:
+    decided_of: 000008a126b6
+proposal:
+  chose: one-table
+  why: Each new signal would otherwise be a new rule and a new branch; one table keeps policy apart from the reply mechanism.

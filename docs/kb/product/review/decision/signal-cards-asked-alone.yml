@@ -19,6 +19,12 @@ options:
     sets:
       product/review/rule/signal-card-needs-its-own-yes:
     decided_of: d1c9b98f9cd1
+  nothing:
+    label: As today
+    decided: Review cards show no structural signals.
+    sets:
+      product/review/rule/signal-card-needs-its-own-yes:
+    decided_of: 260d9f8b389b
 proposal:
   chose: asked-alone
   why: Your attention is the scarce part; it goes where a fact says the agent may be wrong.

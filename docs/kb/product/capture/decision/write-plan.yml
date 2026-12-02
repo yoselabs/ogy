@@ -27,11 +27,15 @@ options:
     label: 'As plan-with-verdicts, plus: the sketch takes one line of what the agent believes is decided today before any neighbour prints, and neighbours sharing a build site or a rare backticked name need a verdict whatever their rank'
     decided: A plan records the agent's prediction first, and neighbours sharing a build site or a rare backticked name always need a verdict.
     decided_of: 08d94639ff60
+  binds-predict-as-eval:
+    label: 'As plan-with-verdicts, plus: neighbours sharing a build site or a rare backticked name always need a verdict; the prediction line runs only in the noticing eval until it shows an effect'
+    decided: Neighbours sharing a build site or a rare backticked name always need a verdict; the prediction line stays an eval arm.
+    decided_of: 7922fb43c803
 proposal:
-  chose: plan-predicts-and-binds
-  why: "Fable, 2026-12-02: true pairs share a citing file 3 of 15 against 0.9% for random pairs, and a rare backticked name 3 of 15 against 0.4%; a stated prediction is the stage-0 eval's second arm, against rubber-stamped apart."
+  chose: binds-predict-as-eval
+  why: 'Fable split plan-predicts-and-binds: the binding set defines a neighbour and is measured; the prediction is unproven, so it belongs to the eval first.'
   heard: Something smart and deductive that rests on facts and the nature of things, not only code
-  at: '2026-12-02T06:28:00+01:00'
+  at: '2026-12-02T14:36:01+01:00'
 answers:
 - chose: plan-with-verdicts
   said: 'Agrees with all nine: write plan, area ranking, verdict home, split, ranked neighbours, commands resolve, changes link, unknown words, one home'
