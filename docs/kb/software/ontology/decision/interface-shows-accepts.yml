@@ -8,7 +8,9 @@ options:
   step-shows:
     label: A step's shows field
   step-first:
-    label: A step says what its actor is shown and gives; an interface serving it takes both from the step, as it takes its users; its own shows and accepts stay for one that serves no step
+    label: A step says what its actor is shown and gives; an interface serving it takes both from the step, as it takes who may use it; its own shows and accepts stay for one that serves no step
+    decided: A step says what its actor is shown and gives; an interface serving it takes both from the step.
+    decided_of: 23d4fbdf99b7
   step-and-interface:
     label: A step says what its actor is shown and gives, in product entities; an interface keeps shows and accepts for what only the build has
 proposal:

@@ -8666,7 +8666,9 @@
     "append_only": false,
     "area": null,
     "asked": false,
-    "because": [],
+    "because": [
+     "software/ontology/decision/context-form"
+    ],
     "dropped": [],
     "every_area": true,
     "evidence": "none",
@@ -9210,7 +9212,8 @@
     "area": null,
     "asked": true,
     "because": [
-     "software/ontology/decision/guard-is-a-case"
+     "software/ontology/decision/guard-is-a-case",
+     "software/ontology/decision/program-actor-direction"
     ],
     "dropped": [],
     "every_area": false,
@@ -9846,7 +9849,8 @@
     "because": [
      "software/ontology/decision/flexibility-needs-evidence",
      "product/inspection/decision/decision-statement",
-     "software/checks/decision/outdated-decided"
+     "software/checks/decision/outdated-decided",
+     "software/ontology/decision/which-kinds-need-proof"
     ],
     "dropped": [
      "structure"
@@ -11012,7 +11016,8 @@
      "software/ontology/decision/interface-layer",
      "software/ontology/decision/own-part-contracts",
      "software/ontology/decision/command-inputs-are-accepted",
-     "software/ontology/decision/interface-kind"
+     "software/ontology/decision/interface-kind",
+     "software/ontology/decision/design-reference"
     ],
     "dropped": [
      "accepts"
@@ -11945,7 +11950,8 @@
     "area": null,
     "asked": true,
     "because": [
-     "software/ontology/decision/rule-proof-reach"
+     "software/ontology/decision/rule-proof-reach",
+     "software/ontology/decision/rules-need-a-check"
     ],
     "dropped": [
      "on"
@@ -11955,7 +11961,9 @@
     "exactly_one_of": [],
     "fields": {
      "constrains": {
-      "because": [],
+      "because": [
+       "software/ontology/decision/rule-constrains"
+      ],
       "harm": [],
       "input": "content",
       "member_harm": {},
@@ -16200,7 +16208,7 @@
  ],
  "snapshot": {
   "content": "ec091d782742d0a13acaafc05e1442a97ed141794f1f9122279fa51c4589bafd",
-  "ontology": "469a0b36aa7481e24f37a204c86a818f1bdeaf3a291e4114f4122b8691000785",
+  "ontology": "06f0d7df601c209314bcd788a5ec6b6a824034141e42ca6e78c8212a08b51433",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -16213,6 +16221,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "5d9cb60e00e61e694959c74f3d8f2a161177554b4cd5758d2939f9e8be9fb8ce"
+  "version": "875d8dc47684886ef81f51422df2cb50ef718fb3a7836389f8d665ab357428e2"
  }
 }

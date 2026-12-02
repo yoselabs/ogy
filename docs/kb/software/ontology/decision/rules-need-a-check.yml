@@ -1,6 +1,6 @@
 title: Which rules the knowledge base keeps
-question: Of the 74 rules in the knowledge base, 66 are linked to nothing and none carries a proof. Does the knowledge base keep only rules a check or a test could catch, and turn the rest into plain decisions, or keep every rule as it is?
-context: 'Found 2026-11-22 by the ontology review. Most rules restate an answered decision or an agent habit. On 2026-11-27: 74 rules, 66 linked to nothing, none with a proof, 61 set by an answer in force; they make 66 of the 88 design rows of work left.'
+question: Most rules are linked to nothing and none carries a proof. Does the knowledge base keep only rules a check or a test could catch, and turn the rest into plain decisions, or keep every rule?
+context: 'Found 2026-11-22 by the ontology review. Most rules restate an answered decision or an agent habit. On 2026-11-27: 74 rules, 66 linked to nothing, none with a proof, 61 set by an answer in force; they make 66 of the 88 design rows of work left. When asked: 74 rules, 66 linked to nothing.'
 options:
   keep-checkable:
     label: A rule stays only when a handler, interface, test or check can satisfy it; the others become plain decisions or are removed with a reason
@@ -13,7 +13,7 @@ options:
   proof-or-decision:
     label: "A rule stays when a test can prove it and no kind file already declares it: it is linked with `satisfies` from the handler or interface whose behaviour it states, or stands for the whole product with its proof, keeps its agreement and is work until it has a proof. A rule that repeats a kind-file check, an absence, a plan or an agent habit goes: its decision is asked again with an option that keeps the answer and sets the rule null; those re-asks are answered under one named delegation and listed for the owner's veto. No handler is written only to carry a rule."
     decided: A rule stays only if a test can prove it and no kind file declares it; the rest become plain decisions.
-    decided_of: db38637d85a6
+    decided_of: d459ed15a42b
 proposal:
   chose: proof-or-decision
   why: "61 of 74 rules are set by an answer in force; the re-asks run under one named delegation (decision named-delegation) and are listed for the owner's veto, so they do not flood the owner with cards. Before (2026-11-25): the same option, each re-ask a card of its own."

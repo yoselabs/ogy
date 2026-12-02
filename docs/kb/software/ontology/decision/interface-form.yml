@@ -2,9 +2,9 @@ question: How does an interface say how it is reached?
 context: 'Bead ogy-yy9.75: interface `as` became `form`, fingerprinted, not a note. A check reads it (a cli interface says invoked_as), so it is an enum.'
 options:
   enum:
-    label: A required enum form (web, cli, http, mcp, library, file, message); invoked_as kept, required when form is cli
-    decided: An interface has a required `form` enum (web, cli, http, mcp, library, file, message); `invoked_as` is kept and required for cli.
-    decided_of: 90750ecab498
+    label: A required enum form, `interface.form` (web, cli, http, mcp, library, file, message); invoked_as kept, required when form is cli
+    decided: An interface has a required `form` enum, `interface.form` (web, cli, http, mcp, library, file, message); `invoked_as` is kept and required for cli.
+    decided_of: 1e16c79259bb
   text:
     label: A free text form, a note
   enum-list:

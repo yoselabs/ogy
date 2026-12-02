@@ -1,6 +1,6 @@
 title: Where an earlier proposal stays
 question: When an agent changes the proposal of a decision, where do the earlier proposal and what moved it stay?
-context: "Today a proposal is rewritten in place. Example: actor-layers proposed by-layer, then product-only on 2026-11-24; nothing in the knowledge base shows the change, and ogy history prints only answers. With a list, each proposal stays with its time and what moved it, as answers do. Only a decision's proposals and answers are a log; entries (workflows, rules, interfaces) still change and get removed, and removed.yml keeps why. About 224 decisions migrate."
+context: "Today a proposal is rewritten in place. Example: `software/ontology/decision/actor-layers` proposed by-layer, then product-only on 2026-11-24; nothing in the knowledge base shows the change, and ogy history prints only answers. With a list, each proposal stays with its time and what moved it, as answers do. Only a decision's proposals and answers are a log; entries (workflows, rules, interfaces) still change and get removed, and removed.yml keeps why. About 224 decisions migrate."
 options:
   proposal-list:
     label: 'A decision keeps its proposals as a list, as it keeps answers: a new one is appended with its time, an earlier one is never edited (checked against the base commit), the last is in force. Its `why` says what moved it. ogy show, the board and ogy history print the current proposal and answer first, then the earlier turns as History, newest first: what was proposed and why, what was answered and said'

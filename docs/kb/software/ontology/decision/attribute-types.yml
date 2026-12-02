@@ -1,10 +1,10 @@
 question: Which types does an attribute take?
-context: "Bead ogy-yy9.75, the owner's 'Yes, all' (2026-11-19): `time` becomes `datetime` (date, time and offset, as SQL says), and `one` and `list` give way to `of` (what it holds, an entity or an enum) and the flag `many`, so a list of plain values is a type with `many`. Exactly one of `type` and `of` is set; the decision list-attr-of gets the option that says so."
+context: "Bead ogy-yy9.75, the owner's 'Yes, all' (2026-11-19): `time` becomes `datetime` (date, time and offset, as SQL says), and `one` and `list` give way to `of` (what it holds, an entity or an enum) and the flag `many`, so a list of plain values is a type with `many`. Exactly one of `type` and `of` is set; the decision `software/ontology/decision/list-attr-of` gets the option that says so."
 options:
   of-and-many:
-    label: text, number, flag, money, date, datetime, duration; a link is `of`; `many` makes a list
-    decided: Attribute types are text, number, flag, money, date, datetime and duration; `of` makes a link and `many` a list.
-    decided_of: ac5385bc4868
+    label: '`attribute.type`: text, number, flag, money, date, datetime, duration; a link is `of`; `many` makes a list'
+    decided: Attribute types (`attribute.type`) are text, number, flag, money, date, datetime and duration; `of` makes a link and `many` a list.
+    decided_of: 05d2a43d246e
   keep:
     label: Keep time, one and list
 proposal:

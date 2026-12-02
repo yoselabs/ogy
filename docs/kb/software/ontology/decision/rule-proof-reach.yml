@@ -1,6 +1,6 @@
 title: A rule proof that sees new code
 question: A rule for the whole code is proved by a test; how does that proof hold for code written after it?
-context: 'Owner, 2026-11-30, on answer-that-builds-nothing: a no about behaviour sets a rule; new code may escape a test that checks only examples. ogy reopens a rule when its fields, its proof or its src symbols change, not when a new file appears.'
+context: 'Owner, 2026-11-30, on `software/cli/decision/answer-that-builds-nothing`: a no about behaviour sets a rule; new code may escape a test that checks only examples. ogy reopens a rule when its fields, its proof or its src symbols change, not when a new file appears.'
 options:
   scans:
     label: 'The rule kind guidance says: a rule for the whole code is proved by a test that reads every file the evidence scheme reads, never chosen examples; the gate runs it on every commit'

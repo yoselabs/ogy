@@ -1,4 +1,4 @@
-because: [software/ontology/decision/rule-proof-reach]
+because: [software/ontology/decision/rule-proof-reach, software/ontology/decision/rules-need-a-check]
 kind: rule
 about: a statement that must stay true; the behaviour held to it names it with `satisfies`, the data it holds to it names with `constrains`
 guidance: "A statement that must stay true, proved by a test. It `constrains` the data it holds to (quantity, enum, setting, entity, attribute, state): a change there is work. Behaviour (step, row, interface, handler, dependency, workflow) names it with `satisfies`. No kind fits: a rule, never a new kind. A whole-code rule's proof reads every evidence file, not examples."
@@ -14,5 +14,5 @@ requires:
   - {if_unset: proof, path: ["<-satisfies"], or_paths: [[constrains]], kinds: [step, choice, case, timeout, interface, handler, dependency, workflow, quantity, enum, setting, entity, attribute, state], work: true, status: unused, on_put: true, error: "a rule nothing satisfies, that constrains nothing and has no proof"}   # on_put: decision software/ontology/decision/decision-stands-alone, answered rule-needs-link
 fields:
   says: {required: true}
-  constrains: {type: links, to: [quantity, enum, setting, entity, attribute, state], input: content}   # the data it holds to: a change is work
+  constrains: {because: [software/ontology/decision/rule-constrains], type: links, to: [quantity, enum, setting, entity, attribute, state], input: content}   # the data it holds to: a change is work
 dropped: ["on"]                                      # the entries held to it name it with `satisfies`

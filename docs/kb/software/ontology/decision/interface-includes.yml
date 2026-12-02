@@ -1,12 +1,14 @@
-question: How does a page hold the cards inside it?
-context: "Bead ogy-yy9.75 (D12 b'): a card is an interface that serves no step; the page names it."
+question: How does a page hold the parts inside it?
+context: "Bead ogy-yy9.75 (D12 b'): a part of a page is an interface that serves no step; the page names it."
 options:
   includes:
     label: includes links to the interfaces inside it, a content input, never a cycle (link-cycle, from `acyclic:` in the kind file)
-    decided: An interface holds the cards inside it through `includes`, a content input; a cycle is the finding `link-cycle`.
-    decided_of: 1ff8465260bb
+    decided: An interface holds the parts inside it through `includes`, a content input; a cycle is the finding `link-cycle`.
+    decided_of: 9481138f3205
   none:
-    label: No link between pages and cards
+    label: No link between pages and their parts
+    decided: 'No link holds the parts of a page: an interface names none.'
+    decided_of: 0f8da9318d5b
 proposal:
   chose: includes
   why: A changed card makes the pages that include it work, and a cycle is caught by a generic check.

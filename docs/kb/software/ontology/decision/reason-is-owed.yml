@@ -1,13 +1,15 @@
 title: A reason nobody gave is work
 question: Which entries owe a because, and does a missing one show as work in ogy work?
-context: "Owner, 2026-11-26, answering work-cause-reads-because: every entry that must be proven might need a because; read from code, it stays empty until someone gives the reason, never 'the code does it'. Today because is optional everywhere and may cite only a principle or a decision (because-narrowed), so code can never be the reason. Justification is derived along workflow, capability, goal (derive-justification, answered 2026-11-21: no reason stored on every item). A goal citing nothing reads 'purpose not recorded' on the board (why-chain-on-board) but is no row in ogy work: examples/task-loop has goals read from code with no because and no work for them."
+context: "Owner, 2026-11-26, answering `software/cli/decision/work-cause-reads-because`: every entry that must be proven might need a because; read from code, it stays empty until someone gives the reason, never 'the code does it'. Today because is optional everywhere and may cite only a principle or a decision (`software/ontology/decision/because-narrowed`), so code can never be the reason. Justification is derived along workflow, capability, goal (`software/ontology/decision/derive-justification`, answered 2026-11-21: no reason stored on every item). A goal citing nothing reads 'purpose not recorded' on the board (`product/inspection/decision/why-chain-on-board`) but is no row in ogy work: examples/task-loop has goals read from code with no because and no work for them."
 options:
   goal-owes:
     label: A goal with no because is discover work ('reason not given'); every other entry takes its reason from its chain to a goal, and an entry with no chain is already work
     decided: A goal with no `because` is discover work; other entries take their reason from their chain to a goal.
     decided_of: efcbee9fe931
   every-proven:
-    label: Every entry that carries a proof owes its own because; an empty one is work. Reopens derive-justification
+    label: Every entry that carries a proof owes its own because; an empty one is work. Reopens `software/ontology/decision/derive-justification`
+    decided: Every entry that carries a proof owes its own `because`; an empty one is work.
+    decided_of: 5a5d7bd722a7
   board-only:
     label: 'As today: a missing reason shows only on the board'
 proposal:

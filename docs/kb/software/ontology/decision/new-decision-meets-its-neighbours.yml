@@ -3,7 +3,7 @@ because:
 - constitution/principle/fix-the-class
 - software/ontology/decision/later-answer-changes-an-earlier-set
 question: A new decision often decides again what an answered one decided, and the earlier decision and its rule keep the old sentence. How is that caught at the write?
-context: 'Haiku sweep of 2026-12-01, 394 entries, not cross-checked in full: about 30 chains where an earlier answer still reads as current; five rules checked by hand still say what a later answer changed. question-asked-before (answered print-matches, built on ogy-3am1, not merged) prints the nearest questions at the put and never refuses; this decision asks what the agent must do with them.'
+context: 'Haiku sweep of 2026-12-01, 394 entries, not cross-checked in full: about 30 chains where an earlier answer still reads as current; five rules checked by hand still say what a later answer changed. `software/writes/decision/question-asked-before` (answered print-matches, built on ogy-3am1, not merged) prints the nearest questions at the put and never refuses; this decision asks what the agent must do with them.'
 options:
   neighbours-at-put:
     label: A put adding a decision prints the three nearest answered ones; the agent cites each it changes in `because`, and their rules and decided lines are rewritten in that put
@@ -13,12 +13,12 @@ options:
         says: A decision that changes what an answered decision decided cites it in `because`, and the put rewrites that decision's rules and decided line.
     decided_of: 9f350ee666a1
   link-only:
-    label: 'Nothing printed: a decision that changes an earlier answer names it in `because`, and reason-changed-is-work asks the rest'
-    decided: A decision that changes an earlier answer cites it in because; reason-changed-is-work asks the rest.
+    label: 'Nothing printed: a decision that changes an earlier answer names it in `because`, and `software/ontology/decision/reason-changed-is-work` asks the rest'
+    decided: A decision that changes an earlier answer cites it in because; `software/ontology/decision/reason-changed-is-work` asks the rest.
     sets:
       software/ontology/rule/new-decision-cites-what-it-changes:
         says: A decision that changes what an answered decision decided cites it in `because`.
-    decided_of: 91b091659e80
+    decided_of: 730bfd1e4f28
   monthly-sweep:
     label: 'Nothing at the write: a near-duplicate sweep runs as an eval each month and its findings become decisions'
     decided: Near-duplicate decisions are found by a monthly sweep eval, not at the write.

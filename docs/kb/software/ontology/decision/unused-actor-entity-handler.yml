@@ -1,15 +1,15 @@
 title: Unused checks for actor, entity and handler
 question: Do actors, entities and handlers that nothing uses (an actor no step or goal names, an entity no attribute or row reads, a handler that performs no row) become work `unused`, as rules, quantities and enums already are?
-context: 'Decision unused-is-work made unused work left, computed from links, and a kind declares it. Actor, entity and handler declare none, so an orphan stays invisible. Fix-the-class: the same cause applies to these three kinds. The library fixture may gain `unused` rows in its work table; it keeps its two unused rules on purpose.'
+context: 'Decision `software/ontology/decision/unused-is-work` made unused work left, computed from links, and a kind declares it. Actor, entity and handler declare none, so an orphan stays invisible. Fix-the-class: the same cause applies to these three kinds. The library fixture may gain `unused` rows in its work table; it keeps its two unused rules on purpose. When asked: 11 handlers, none with an inbound link.'
 options:
   yes:
     label: Each of the three kinds declares an unused work requirement
   no:
     label: Leave them as they are
   yes-handler-performs:
-    label: 'Each of the three declares unused work: an actor nothing links to; an entity nothing outside its own parts links to; a handler that performs no row (not a handler nothing links to: all 11 handlers have no inbound link).'
+    label: 'Each of the three declares unused work: an actor nothing links to; an entity nothing outside its own parts links to; a handler that performs no row (not a handler nothing links to: no handler has an inbound link).'
     decided: 'Actors, entities and handlers declare `unused` work: no inbound link for actors and entities, no performed row for handlers.'
-    decided_of: f9722e381259
+    decided_of: ffff7fde5839
 proposal:
   chose: yes-handler-performs
   why: An orphan stays invisible otherwise (fix-the-class); a check written on inbound links would flag all 11 handlers.

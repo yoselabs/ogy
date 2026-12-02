@@ -10,6 +10,8 @@ options:
         why: An all-rigid model grows as detailed as code and lags behind it; text that a check needs is a second, unchecked spec. Each fact takes the cheapest form that still lets the checks read it.
       software/ontology/rule/rigid-where-checked:
         says: A fact read by a check, the work derivation (fingerprint) or impact is a field or a link; a fact read only by a person or agent is text (`says`) on its entry; text naming another entry makes that part a link; a decided number is a value; when no kind fits, a rule with links and a proof, never a new kind; a new kind or field names the check that reads it. `ogy init` ships the principle rigid-where-checked and this guidance (docs/guidance.md, "Rigid where checked") to every repository.
+    decided: A fact a check, work left or impact reads is a field or a link; the rest is text; one rule holds the whole test.
+    decided_of: fef2974fe46c
   all-rigid:
     label: 'All rigid: every fact is a field or a link'
     sets:
@@ -18,6 +20,8 @@ options:
         why: What the checks cannot read cannot be kept true.
       software/ontology/rule/rigid-where-checked:
         says: Every fact is a field or a link; a fact with no field gets a new field or kind.
+    decided: Every fact of an entry is a field or a link; a fact with no field gets a new field or kind.
+    decided_of: dbb74a9e851d
   hybrid-how-only:
     label: Hybrid, with the rule holding only the how-tos; the principle says why
     sets:
@@ -28,10 +32,20 @@ options:
         says: Text naming another entry makes that part a link; a decided number is a value; when no kind fits, a rule with links and a proof, never a new kind; a new kind or field names the check that reads it. `ogy init` ships the principle rigid-where-checked and docs/guidance.md ("Rigid where checked") to every repository.
     decided: Rigid-where-checked is a principle for why; the rule that carries it holds only the how-tos.
     decided_of: 134c4bb71dc8
+  how-only-not-seeded:
+    label: Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships neither to a new repository
+    decided: Rigid-where-checked is a principle for why; its rule holds only the how-tos, and `ogy init` seeds neither.
+    sets:
+      constitution/principle/rigid-where-checked:
+        says: A fact that a check, work left or impact reads is a field or a link; a fact only a reader needs is text on its entry.
+        why: An all-rigid model grows as detailed as code and lags behind it; text that a check needs is a second, unchecked spec. Each fact takes the cheapest form that still lets the checks read it.
+      software/ontology/rule/rigid-where-checked:
+        says: Text naming another entry makes that part a link; a decided number is a quantity; when no kind fits, a rule with links and a proof, never a new kind; a new kind or field names the check that reads it.
+    decided_of: 508ce1d6224b
 proposal:
-  chose: hybrid
-  why: Checks, the work and impact need rigid facts; everything else as fields makes the model as detailed as code and it lags.
-  heard: Adopt the hybrid; the test goes into the constitution and the guide, for every ontology, shipped with init.
+  chose: how-only-not-seeded
+  why: '`software/ontology/decision/what-a-new-kb-starts-with` chose that `ogy init` seeds no principle, and the kind value is now quantity; the rule still says init ships the principle and its guidance.'
+  at: '2026-12-02T20:17:07+01:00'
 answers:
 - chose: hybrid
   said: Adopt the hybrid; the test goes into the constitution and the guide, for every ontology, shipped with init.

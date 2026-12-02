@@ -1,4 +1,5 @@
 kind: area
+because: [software/ontology/decision/context-form]
 about: "what one area of a layer covers, so an agent knows what belongs there and what belongs next door; which product areas a software area builds is computed from links, never stored"
 guidance: "One topic of a layer, named for what it covers, never after the product. An entry goes where `says` covers it; `unlike` links the areas next door, and `says` ends `Not here: <what>: <area>`. What two areas use (a term, an actor, an enum) goes in `shared`. Change an entry's area only with `ogy move`."
 like: "a module or product area: one topic of a layer"
