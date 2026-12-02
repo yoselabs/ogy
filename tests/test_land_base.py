@@ -8,7 +8,7 @@ lazy from pathlib import Path
 
 import pytest
 from git_porcelain import run_git
-from tests.conftest import commit, ogy
+from tests.conftest import commit, ogy, write
 
 from ogy import cli
 
@@ -18,7 +18,7 @@ GO = {"label": "Borrow", "then": "done", "effects": [{"do": "tell", "on": "produ
 
 
 def w(repo: Path, *argv: str) -> tuple[int, list[str]]:
-    return ogy(repo, "--rev", ".", *argv)
+    return write(repo, "--rev", ".", *argv)
 
 
 def agreed(repo: Path) -> None:

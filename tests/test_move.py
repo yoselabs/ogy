@@ -6,7 +6,7 @@ import json
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import commit, ogy, wrote
+from tests.conftest import commit, write, wrote
 
 from ogy import built, cli
 from ogy.mcp_server import build
@@ -22,7 +22,7 @@ KB = "docs/kb"
 
 
 def w(repo: Path, *argv: str) -> tuple[int, list[str]]:
-    return ogy(repo, "--rev", ".", *argv)
+    return write(repo, "--rev", ".", *argv)
 
 
 @pytest.fixture(autouse=True)

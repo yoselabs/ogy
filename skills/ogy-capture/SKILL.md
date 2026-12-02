@@ -90,7 +90,8 @@ the entry it belongs to with a decision whose options set it or `null` and whose
 - Never fill an optional slot without evidence. If you do not know a slot, leave it out and ask.
 - Keep operational facts (labels, commands, what a person sees), not only structure (E6).
 - Write with `ogy put`: a record or an array of records, one atomic, checked write per
-  batch. Each write is checked and refused when it adds an error.
+  batch. Each write is checked and refused when it adds an error. A record for an address that exists names `"seen":
+  "<fingerprint>"`, the fingerprint `ogy show <address>` printed when you read it; a changed entry is refused: read it again.
 - Derive before asking (E9-E10: derived 6-8 of 8): what two sources entail, what is technical, what a stated rule
   already covers is held to it (`satisfies` on behaviour, `constrains` from the rule to the data). Never ask the owner what the words already settle.
 
@@ -142,7 +143,9 @@ decision; `where` names the session (`ai:claude/<session-id>`); `at` defaults to
 - in a review round: `ogy reply "<grammar line>" --said "<paraphrase>" --where <uri> --round <id> [--note "<their hedge>"]`.
   When the owner spoke in natural words ("Fine, go ahead, I suppose."), the grammar line is your reading (`yes`) and the
   hedge goes to `--note`;
-- choosing an option outside a round: `ogy answer <decision> <option> --said "<paraphrase>" --where <uri> [--note ...]`;
+- choosing an option outside a round: `ogy answer <decision> <option> --seen <fingerprint> --said "<paraphrase>" --where <uri>
+  [--note ...]`; `--seen` is the decision's fingerprint as `ogy show <decision>` (or its review card) printed it when you showed
+  the owner its options; a decision changed since is refused: show it again and ask again;
   one sentence deciding several questions is one `answer` per decision, each with its own paraphrase;
 - a rule, a correction, a delegation: write the decision that asks it, then `answer` it with what the owner said.
 Never rebuild answers from a transcript later; the second pass already missed two of sixteen. Never answer or agree

@@ -37,7 +37,8 @@ carries one: what is above the provable entries is done when they are (`ogy kind
    is wrong: change it through `ogy put` (the owner sees it again), never the code alone.
 3. **Prove**: write the test at the highest level that shows the behaviour (`docs/agents/testing.md`), one scenario per row or
    rule. See it red before it is trusted: break the code, watch it fail, restore.
-4. **Name it**: `ogy put '[{"address": "<entry>", "proof": ["tests/test_x.py::test_y"]}]'`. Several tests may prove one entry;
+4. **Name it**: `ogy put '[{"address": "<entry>", "seen": "<fingerprint>", "proof": ["tests/test_x.py::test_y"]}]'` (`seen`: the
+   fingerprint `ogy show <entry>` printed). Several tests may prove one entry;
    all must pass for it to be built.
 5. **Stamp**: run the tests with stamping (section 3). Commit the built lines with the code and the entry.
 6. **Hand over**: `ogy work <layer>` no longer lists the entry; `ogy check` is clean.

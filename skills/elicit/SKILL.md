@@ -85,8 +85,8 @@ Q<n>. <short title>
 - Live capture, before your next action: record the answer with a short paraphrase at once and show it to the person in
   the read-back. ogy stores no messages and no quotes: `said` is one plain line in your words, fitted to the decision,
   never theirs verbatim. `ogy reply "<grammar line>" --said "<paraphrase>" --where <session>` for a round (natural words:
-  give your reading as the grammar line), `ogy answer <decision> <option> --said "<paraphrase>" --where <session>` for a
-  choice outside a round (one sentence deciding several questions: one `answer` per decision). What leans without
+  give your reading as the grammar line), `ogy answer <decision> <option> --seen <fingerprint> --said "<paraphrase>" --where
+  <session>` for a choice outside a round (`--seen`: the fingerprint `ogy show <decision>` printed when you showed it) (one sentence deciding several questions: one `answer` per decision). What leans without
   choosing goes to `proposal.heard` as a paraphrase, never into prose.
   Words that fit two options, or a bare `no`, are asked again at once, while the owner is there (untested).
 - Answers reshape the tree. Recompute the frontier, then ask the next round.

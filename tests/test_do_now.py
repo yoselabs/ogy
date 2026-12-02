@@ -10,7 +10,7 @@ lazy from pathlib import Path
 
 import pytest
 from git_porcelain import run_git
-from tests.conftest import Kb, ogy
+from tests.conftest import Kb, ogy, write
 
 from ogy import cli, ops
 from ogy.donow import STARTER, DoNow, do_now, scope_of
@@ -60,12 +60,12 @@ def test_an_unanswered_decision_setting_a_goal_stops_the_agent_until_the_owner_a
     sets = {GOAL: {"says": "Members borrow tools.", "because": ["unknown"]}}
     decision = {"address": WHY, "question": "Why lend?", "options": {"yes": {"label": "Yes", "decided": "Yes", "sets": sets}}}
     records = [{**decision, "proposal": {"chose": "yes", "why": "w"}}, {"address": GOAL, **sets[GOAL]}]
-    code, lines = ogy(repo, "--rev", ".", "put", json.dumps(records))
+    code, lines = write(repo, "--rev", ".", "put", json.dumps(records))
     stop = f"do now (owner): answer {WHY} in ogy review (1 question(s) wait on the why); the agent stops here"
     assert code == cli.OK and _line(lines) == stop, lines  # the write ends with it
     assert _line(ogy(repo, "--rev", ".", "work")[1]) == stop
     said = ("--said", "Yes", "--where", "ai:test/1", "--decided", "Members borrow tools, which is why the tool library lends.")
-    code, lines = ogy(repo, "--rev", ".", "answer", WHY, "yes", *said)
+    code, lines = write(repo, "--rev", ".", "answer", WHY, "yes", *said)
     assert code == cli.OK and _line(lines).startswith("do now (agent): "), lines  # the why answered: the agent goes on
 
 
@@ -75,7 +75,7 @@ def test_an_ordinary_unanswered_design_decision_only_counts_on_the_side_line(rep
     decision = {"address": OPEN, "question": "One loan?", "options": {"yes": {"label": "Yes", "decided": "Yes", "sets": sets}}}
     (repo / "docs/kb/product/app/rule").mkdir(parents=True)
     (repo / "docs/kb/product/app/rule/one-loan.yml").write_text("says: A member holds one loan at a time.\n")  # a bare rule: backlog
-    assert ogy(repo, "--rev", ".", "put", json.dumps([{**decision, "proposal": {"chose": "yes", "why": "w"}}]))[0] == cli.OK
+    assert write(repo, "--rev", ".", "put", json.dumps([{**decision, "proposal": {"chose": "yes", "why": "w"}}]))[0] == cli.OK
     lines = ogy(repo, "--rev", ".", "work")[1]
     assert lines[-2] == "waiting on the owner, not stopping: 1 decision(s) (ogy review)", lines[-3:]
     assert _line(lines).startswith("do now (agent): "), lines
@@ -90,7 +90,7 @@ def test_write_next_lines_put_knowledge_base_work_before_build(repo: Path) -> No
     (repo / "docs/kb/product/app/rule").mkdir(parents=True, exist_ok=True)  # a bare rule, written before put refused one: backlog
     (repo / "docs/kb/product/app/rule/one-loan.yml").write_text("says: A member holds one loan.\n")
     rule = {"address": "product/app/rule/one-loan", "says": "A member holds one loan at a time.", "src": ["code:app.py#lend"]}
-    lines = ogy(repo, "--rev", ".", "put", json.dumps([rule]))[1]  # a change to a backlog rule is no new gap
+    lines = write(repo, "--rev", ".", "put", json.dumps([rule]))[1]  # a change to a backlog rule is no new gap
     classes = [line.split("(")[1].split(")")[0] for line in lines if line.startswith("  next (")]
     assert classes == ["knowledge base", "build"], lines  # unused, then unbuilt
 
@@ -205,13 +205,13 @@ def test_a_write_prints_every_item_it_left_owed_then_the_do_now_line(repo: Path)
         "options": {"yes": option},
         "proposal": {"chose": "yes", "why": "w"},
     }
-    code, lines = ogy(repo, "--rev", ".", "put", json.dumps([decision, *({"address": a, **f} for a, f in given.items())]))
+    code, lines = write(repo, "--rev", ".", "put", json.dumps([decision, *({"address": a, **f} for a, f in given.items())]))
     assert code == cli.OK, lines
     unused = sorted(line.split()[4].rstrip(":") for line in lines if line.startswith("  next (") and " unused " in line)
     assert unused == sorted(given), lines
     assert _line(lines)
     area = {"address": "product/fees/area/fees", "says": "Fees a member pays."}
-    assert ogy(repo, "--rev", ".", "put", json.dumps(area))[0] == cli.OK
+    assert write(repo, "--rev", ".", "put", json.dumps(area))[0] == cli.OK
     code, lines = ogy(repo, "--rev", ".", "move", fee, "product/fees")
     assert code == cli.OK, lines
     assert any(line.endswith("unused product/fees/quantity/late-fee: a quantity nothing links to") for line in lines), lines

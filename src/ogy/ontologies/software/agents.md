@@ -18,7 +18,8 @@ there; everything else lives in the area that owns it. Change it only through og
 - Add and change entries with ONE command, `{ogy} put`: one or many records, JSON or YAML, as arguments, `--file` or standard input
   (`{ogy} put '[{{"address": "<layer>/<area>/<kind>/<id>", "says": "..."}}]'`). An address that exists is changed (`"field": null` removes a
   field), a new one is added; the whole call is checked together (a decision may come with the entries its options set) and written whole
-  or not at all. A choice goes in with `{ogy} answer`, a reply to a review round with `{ogy} reply "<grammar line>"`;
+  or not at all. A record for an address that exists names `"seen": "<fingerprint>"`, the fingerprint `{ogy} show <address>` printed
+  when you read it (a decision's covers its options and what they set); a changed entry is refused: show it again. A choice goes in with `{ogy} answer`, a reply to a review round with `{ogy} reply "<grammar line>"`;
   `{ogy} remove --why` always says why (a decision address, or plain words); remove only when a requirement changes,
   never to reorganise. To change an entry's area use `{ogy} move <address> <area>` (`<layer>/<area>` to change the layer too): the id
   and the owner's agreements stay, every address follows in the same write, and nothing is recorded (Git keeps it); never remove
@@ -66,7 +67,8 @@ there; everything else lives in the area that owns it. Change it only through og
   agreed goal (the dog is called Kolbaska) is no card: write the entry it belongs to with a decision whose options set it or
   `null` and whose proposal carries `heard`; it stops nothing.
 - ogy stores no messages and no quotes. When the owner speaks, record the answer at once with a short paraphrase:
-  `{ogy} answer <decision> <option> --said "<one plain line>" --where ai:<agent>/<session-id>` (`--note` for a hedge or condition), or
+  `{ogy} answer <decision> <option> --seen <fingerprint> --said "<one plain line>" --where ai:<agent>/<session-id>` (`--seen`: the
+  decision's fingerprint as `{ogy} show <decision>` or the review card printed it, the one you showed the owner; `--note` for a hedge or condition), or
   `{ogy} reply "<grammar line>" --said "..." --where ...` for a review round (only a person agrees; an agent's answer carries `--delegated`). Show each
   paraphrase to the owner in the read-back. A proposal that rests on what the owner said carries a paraphrase (`proposal.heard`),
   so the review reads "You said (paraphrased): .... Read as B." and one yes records the answer.

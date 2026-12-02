@@ -4,7 +4,7 @@ chose in d names, in `delegates`, the decision answered or its area; a delegatio
 import json
 lazy from pathlib import Path
 
-from tests.conftest import ogy
+from tests.conftest import write
 
 from ogy import cli
 
@@ -18,7 +18,7 @@ OPTIONS = {
 
 
 def w(repo: Path, *argv: str) -> tuple[int, list[str]]:
-    return ogy(repo, "--rev", ".", *argv)
+    return write(repo, "--rev", ".", *argv)
 
 
 def _delegated(repo: Path, scope: list[str] | None) -> None:

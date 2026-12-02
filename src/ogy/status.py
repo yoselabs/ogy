@@ -11,6 +11,7 @@ from ogy.kinds import Holds, Kind
 from ogy.links import link_items, resolve
 from ogy.model import Address, parse_address
 from ogy.removalcost import option_cost, phrase
+from ogy.seen import shown_print
 from ogy.settle import Decision, decision_of, decisions, moment, settles, settling_of
 lazy from ogy.snapshot import Snapshot
 
@@ -216,7 +217,7 @@ def _asked(snapshot: Snapshot, decision: Decision, count: dict[Address, int], ki
         sum(count.get(found, 0) for found in settled),
         snapshot.sentence(decision.address) or "",
         proposal if isinstance(proposal, str) else "",
-        snapshot.agreed_print(decision.address),
+        shown_print(snapshot, decision.address),
         options,
         said if isinstance(said, str) else "",
         _reason(decision),

@@ -1,11 +1,14 @@
 """Small knowledge bases written into a temporary folder, read with the software ontology."""
 
+import json
 import os
+import re
 import shutil
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
+import any_yaml
 import pytest
 from git_porcelain import run_git
 
@@ -19,7 +22,7 @@ lazy from ogy.declared import Declared
 lazy from ogy.model import Address
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Mapping, Sequence
 
 SOURCE = "code:app.py#lend"  # the repository fixture's one Python file
 CODE = "def lend():\n    return True\n"
@@ -162,6 +165,62 @@ def repo(tmp_path: Path) -> Path:
 
 def ogy(repo: Path, *argv: str) -> tuple[int, list[str]]:
     return cli.run(["--repo", str(repo), *argv])
+
+
+SHOWN = re.compile(r", fingerprint ([0-9a-f]+)\)$")
+
+
+def printed(repo: Path, address: str) -> str | None:
+    """The fingerprint `ogy show` prints for an entry, or None when it does not exist."""
+    code, lines = cli.run(["--repo", str(repo), "show", address])
+    found = SHOWN.search(lines[0]) if code == cli.OK and lines else None
+    return found.group(1) if found else None
+
+
+def seen(repo: Path, address: str) -> str:
+    """What a writer names when it answers or updates an entry, as an agent does after reading it with `ogy show`
+    (software/ontology/rule/claim-names-what-was-shown)."""
+    found = printed(repo, address)
+    assert found is not None, address
+    return found
+
+
+def shown(repo: Path, records: list[dict[str, object]]) -> list[dict[str, object]]:
+    """The records as a writer sends them after reading: each one for an existing address names the fingerprint it was shown."""
+    return [
+        {**record, "seen": found} if "seen" not in record and (found := printed(repo, str(record.get("address")))) else record
+        for record in records
+    ]
+
+
+def as_shown(repo: Path, argv: Sequence[str]) -> list[str]:
+    """An `answer` or `put` command line as an agent sends it after reading what it changes with `ogy show`: the answer names
+    the decision's fingerprint (`--seen`), each put record for an existing address its own (`seen`). For a test of something
+    else; tests of the claim itself call `ogy` with what they mean."""
+    found = [*argv]
+    at = next((index for index, arg in enumerate(found) if arg in ("answer", "put")), None)
+    if at is None:
+        return found
+    if found[at] == "answer":
+        shown_print = printed(repo, found[at + 1]) or "0" * 12  # no such decision: ogy says so before it reads the fingerprint
+        return found if "--seen" in found else [*found[: at + 2], "--seen", shown_print, *found[at + 2 :]]
+    for index in range(at + 1, len(found)):
+        if found[index].startswith("--") or found[index - 1] in ("--why", "--file"):
+            continue
+        try:
+            data = any_yaml.load(found[index])
+        except any_yaml.YAMLError:
+            continue  # a test of a record that does not parse
+        records = [*data] if isinstance(data, list) else [data]
+        mappings = [item for item in records if isinstance(item, dict)]
+        if len(mappings) == len(records):
+            found[index] = json.dumps(shown(repo, mappings), default=str)
+    return found
+
+
+def write(repo: Path, *argv: str) -> tuple[int, list[str]]:
+    """`ogy` with an `answer` or `put` sent as an agent sends it after reading (`as_shown`)."""
+    return cli.run(["--repo", str(repo), *as_shown(repo, argv)])
 
 
 DO_NOW = ("do now (", "waiting on the owner, not stopping: ")  # the lines `ogy.donow` ends work and every write with

@@ -5,7 +5,7 @@ import json
 lazy from collections.abc import Mapping
 lazy from pathlib import Path
 
-from tests.conftest import commit, ogy
+from tests.conftest import commit, ogy, write
 
 from ogy import cli
 
@@ -14,7 +14,7 @@ LOANS = {"address": "product/app/quantity/max-loans", "says": "The most tools a 
 
 
 def put(repo: Path, *records: Mapping[str, object]) -> tuple[int, list[str]]:
-    return ogy(repo, "put", json.dumps(list(records)))
+    return write(repo, "put", json.dumps(list(records)))
 
 
 def actor(says: str, key: str = "lender") -> dict[str, object]:
@@ -92,7 +92,7 @@ def test_an_avoided_word_is_refused_in_every_sentence_field_plurals_included(rep
     }
     assert put(repo, decision, actor("A member who opens the page."))[0] == cli.OK
     said = ("--said", "Yes", "--where", "ai:test/1", "--decided", "Members borrow tools.")
-    code, lines = ogy(repo, "answer", "product/app/decision/lend", "yes", *said, "--note", "for users only")
+    code, lines = write(repo, "answer", "product/app/decision/lend", "yes", *said, "--note", "for users only")
     assert code == cli.REFUSED and "note uses 'user'" in " ".join(lines)
 
 

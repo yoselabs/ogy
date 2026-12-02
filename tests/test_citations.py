@@ -8,7 +8,7 @@ from collections.abc import Callable, Mapping
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import Kb, ogy
+from tests.conftest import Kb, ogy, write
 
 from ogy import cli
 from ogy.citations import cited_in, uncited
@@ -105,9 +105,9 @@ def test_an_agent_follows_the_note_on_an_answered_technology_change(repo: Path) 
     afterwards clears it, and the rule waits on its proof."""
     options = {"rust": {"label": "Rust", "decided": "Rust"}, "python": {"label": "Keep Python", "decided": "Keep Python"}}
     bare = {"address": RUST, "question": "Rewrite it in Rust?", "options": options, "proposal": {"chose": "rust", "why": "Speed."}}
-    assert ogy(repo, "--rev", ".", "put", json.dumps([bare]))[0] == cli.OK
+    assert write(repo, "--rev", ".", "put", json.dumps([bare]))[0] == cli.OK
     said = ("--said", "Rust", "--where", "ai:test/1", "--decided", "The service is rewritten in Rust.")
-    assert ogy(repo, "--rev", ".", "answer", RUST, "rust", *said)[0] == cli.OK
+    assert write(repo, "--rev", ".", "answer", RUST, "rust", *said)[0] == cli.OK
     lines = ogy(repo, "--rev", ".", "work")[1]
     assert any(line.startswith(f"uncited: {RUST} ") and CHANGE in line for line in lines), lines
     rule = {"says": "The service is built from Rust."}
@@ -117,7 +117,7 @@ def test_an_agent_follows_the_note_on_an_answered_technology_change(repo: Path) 
         "python": {"label": "Keep Python", "decided": "Keep Python", "sets": {TOOLCHAIN: None, BUILT_WITH_RUST: None}},
     }
     records = [{"address": RUST, "options": sets}, {"address": TOOLCHAIN, **toolchain}, {"address": BUILT_WITH_RUST, **rule}]
-    code, lines = ogy(repo, "--rev", ".", "put", json.dumps(records))
+    code, lines = write(repo, "--rev", ".", "put", json.dumps(records))
     assert code == cli.OK, lines
     assert ogy(repo, "--rev", ".", "check")[0] == cli.OK
     lines = ogy(repo, "--rev", ".", "work")[1]

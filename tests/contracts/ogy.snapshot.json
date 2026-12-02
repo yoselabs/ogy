@@ -91,7 +91,7 @@
       "openWorldHint": false,
       "readOnlyHint": false
     },
-    "description": "choose an option of a decision, with a short paraphrase of what the person said. ogy keeps no message and no quote: the answer is `chose`, `said` (one short line, your paraphrase of what the person said, fitted to the decision), `from` (human, or ai with --delegated), `at` and `where`. It applies the option's sets and agrees to no sentence: only a review round's yes does. Show the paraphrase to the person in the read-back.",
+    "description": "choose an option of a decision, with a short paraphrase of what the person said. ogy keeps no message and no quote: the answer is `chose`, `said` (one short line, your paraphrase of what the person said, fitted to the decision), `from` (human, or ai with --delegated), `at` and `where`. It applies the option's sets and agrees to no sentence: only a review round's yes does. Show the paraphrase to the person in the read-back. --seen names the decision's fingerprint as you showed it (`ogy show <decision>` prints it, options included); a decision changed since is refused: show it again.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -203,6 +203,10 @@
           "description": "one short line: your paraphrase of what the person said, plain and fitted to the decision; never their words verbatim",
           "type": "string"
         },
+        "seen": {
+          "description": "the decision's fingerprint you were shown (`ogy show <decision>`)",
+          "type": "string"
+        },
         "where": {
           "description": "a uri of a scheme the answer kind accepts (`ogy kinds <answer kind>` lists them), e.g. ai:claude/<session-id>",
           "type": "string"
@@ -211,6 +215,7 @@
       "required": [
         "decision",
         "option",
+        "seen",
         "said",
         "where"
       ],
@@ -1296,7 +1301,7 @@
       "openWorldHint": false,
       "readOnlyHint": false
     },
-    "description": "add or change entries: one or many records in one checked, atomic write. A record is a mapping: `address` (or `kind`, `layer`, `area`, `id`) and the fields of the entry; an address that exists is changed (`field: null` removes a field), a new one is added. The records are JSON or YAML (a mapping, or an array of them), as arguments, from --file (- is standard input), or both. The batch is checked together: a decision and the entries its options set may come in one call. Nothing is written when any record is refused.",
+    "description": "add or change entries: one or many records in one checked, atomic write. A record is a mapping: `address` (or `kind`, `layer`, `area`, `id`) and the fields of the entry; an address that exists is changed (`field: null` removes a field), a new one is added. The records are JSON or YAML (a mapping, or an array of them), as arguments, from --file (- is standard input), or both. The batch is checked together: a decision and the entries its options set may come in one call. A record for an address that exists names `seen`: the fingerprint `ogy show <address>` printed when you read it (never stored); one that changed since is refused, and a new address takes none. Nothing is written when any record is refused.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {

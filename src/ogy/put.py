@@ -2,7 +2,8 @@
 changes it, a record for a new one adds it. The whole batch is checked together and written under the lock, or nothing is.
 
 A record is a mapping: `address: <area>/<kind>/<id>[/<part kind>/<key>...]` (or `kind`, `area` and `id`), and the fields of
-the entry as the kind declares them, typed as YAML. For an existing entry a field is replaced and `field: null` removes it."""
+the entry as the kind declares them, typed as YAML. For an existing entry a field is replaced and `field: null` removes it,
+and the record names `seen`, the fingerprint its writer was shown (`ogy show`), which is checked and never stored."""
 
 from dataclasses import dataclass
 lazy from collections.abc import Mapping
@@ -16,6 +17,7 @@ from ogy.fieldtypes import fields_problems
 from ogy.kinds import NAME, Holds, Kind, Shape
 from ogy.model import Address, parse_address
 from ogy.optionput import gaps
+from ogy.seen import SEEN, missing, stale
 from ogy.settle import decisions, settling_of
 from ogy.target import last_seen, removal_base
 from ogy.trial import would_fail
@@ -73,7 +75,23 @@ def _removed_ids(target: Target) -> set[str]:
 def _fields(record: Mapping[object, object]) -> Data:
     if bad := [key for key in record if not isinstance(key, str)]:
         raise WriteRefusedError([f"field names are text, not {bad[0]!r}"])
-    return {str(key): value for key, value in record.items() if key not in KEYS}
+    return {str(key): value for key, value in record.items() if key not in KEYS and key != SEEN}
+
+
+def unseen(snapshot: Snapshot, records: list[Mapping[object, object]], found: list[tuple[Address, Data, bool]]) -> list[str]:
+    """Each record for an existing address names the fingerprint its writer was shown, and it is current; a new address names
+    none (rule software/ontology/rule/claim-names-what-was-shown). All are read against the base before the batch."""
+    problems: list[str] = []
+    for number, (record, (address, _, new)) in enumerate(zip(records, found, strict=True), 1):
+        given = record.get(SEEN)
+        if new:
+            why = f"{address} is new: it has no fingerprint to name; drop `{SEEN}`" if given is not None else None
+        elif not isinstance(given, str):
+            why = missing(address)
+        else:
+            why = stale(snapshot, address, given)
+        problems += [f"record {number}: {why}"] if why else []
+    return problems
 
 
 def _new(snapshot: Snapshot, kind: Kind, address: Address, batch: set[Address], gone: set[str]) -> list[str]:
@@ -159,6 +177,8 @@ def put(target: Target, records: list[Mapping[object, object]], why: str | None 
     snapshot = editor.snapshot()
     now = now or utc_now
     found = checked(target, snapshot, records)
+    if problems := unseen(snapshot, records, found):
+        raise WriteRefusedError(problems)
     if hand := refuse_hand_stamps([(address, fields) for address, fields, _ in found], snapshot):
         raise WriteRefusedError(hand)
     ordered = sorted(_stamped(snapshot, found, now), key=lambda item: len(item[0].path))

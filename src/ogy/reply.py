@@ -34,6 +34,7 @@ from ogy import rounds
 from ogy.edit import Editor
 from ogy.kinds import NAME
 from ogy.model import Address
+from ogy.seen import shown_print
 from ogy.settle import Decision, decisions
 from ogy.status import delegated
 from ogy.verdict import NotFoundError
@@ -62,7 +63,9 @@ class Replied:
 def _stale(target: Target, card: Shown) -> str | None:
     snapshot = Editor(target.repo, target.kb, target.kinds()).snapshot()
     address = snapshot.resolve(card.address)
-    if address is None or snapshot.agreed_print(address) != card.fingerprint:
+    entry = card.kind in rounds.ENTRY_CARDS  # a sentence card shows what was agreed; a question card its options too
+    shown = None if address is None else snapshot.agreed_print(address) if entry else shown_print(snapshot, address)
+    if shown != card.fingerprint:
         return f"{card.address} changed since it was shown; it stays in the queue"
     return None
 
@@ -176,7 +179,7 @@ def _confirm(target: Target, found: Round, label: str, words: Said) -> str:
     heard = _heard(target, card)
     if heard is None:
         raise WriteRefusedError([f"{card.label} rests on nothing you said: choose an option ({card.label} b)"])
-    answer(target, card.address, heard[0], Said(heard[1], words.where, words.at, words.who, words.note))
+    answer(target, card.address, heard[0], Said(heard[1], words.where, words.at, words.who, words.note), seen=card.fingerprint)
     return f"{card.address} answered: {heard[0]}"
 
 
@@ -254,7 +257,7 @@ def _accept_all(target: Target, found: Round, words: Said) -> str:
             if not isinstance(chose, str) or chose not in card.options:
                 kept.append(f"{card.address} has no recommended option: choose one ({card.label} a)")
                 continue
-            answer(target, card.address, chose, words)
+            answer(target, card.address, chose, words, seen=card.fingerprint)
             done.append(f"{card.address} answered: {chose}")
     if fresh:
         done.append(f"agreed to {_agree(target, words, fresh)} sentence(s)")
@@ -291,7 +294,7 @@ def _apply(target: Target, found: Round, words: Said, item: str) -> str:
     if match := CHOOSE.fullmatch(item):
         card = _card(found, f"Q{match.group(1)}", entry=False)
         _fresh(target, card)
-        done = answer(target, card.address, _option(card, match.group(2)), words)
+        done = answer(target, card.address, _option(card, match.group(2)), words, seen=card.fingerprint)
         return f"{done.decision} answered: {done.option}"
     if match := FILL.fullmatch(item):
         return _fill(target, found, match.group(1))

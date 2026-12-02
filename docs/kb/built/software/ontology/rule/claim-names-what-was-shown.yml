@@ -1,0 +1,1 @@
+software/ontology/rule/claim-names-what-was-shown: {own: 52eac7e85be1, covers: [], sourced: {code:src/ogy/put.py#unseen: c11b9c69ee2c, code:src/ogy/reply.py#_stale: dfa56301110d, code:src/ogy/seen.py#shown_print: 157e53c1df2f, code:src/ogy/seen.py#stale: 8c6808c2507f, code:src/ogy/writes.py#answer: 79ccc47727ba}}

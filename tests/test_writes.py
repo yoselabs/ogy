@@ -11,7 +11,7 @@ import pytest
 from fastmcp.exceptions import ToolError
 from git_porcelain import git_dir, run_git
 from process_lock import ProcessLock
-from tests.conftest import commit, dig, ogy, quiet, wrote
+from tests.conftest import commit, dig, ogy, quiet, seen, write, wrote
 
 from ogy import cli, ops
 from ogy import put as putting
@@ -25,7 +25,7 @@ OPTIONS = (
 
 
 def w(repo: Path, *argv: str) -> tuple[int, list[str]]:
-    return quiet(ogy(repo, "--rev", ".", *argv))
+    return quiet(write(repo, "--rev", ".", *argv))
 
 
 def put(repo: Path, address: str, **fields: object) -> tuple[int, list[str]]:
@@ -295,6 +295,52 @@ def test_answer_refusals_leave_everything_as_it_was(decided: Path) -> None:
     assert tree(decided) == before
 
 
+FEE_QUESTION = "product/app/decision/fee-amount"
+
+
+def test_an_answer_names_what_it_was_shown_and_a_changed_decision_is_refused(decided: Path) -> None:
+    """Rule software/ontology/rule/claim-names-what-was-shown (probe P4): `answer` takes the fingerprint `show` and the
+    review card print, options included; an answer naming an old one is refused and writes nothing."""
+    shown = seen(decided, FEE_QUESTION)
+    review = "\n".join(w(decided, "review")[1])
+    assert f"fingerprint {shown} (ogy answer --seen)" in review, review
+    option = {"address": f"{FEE_QUESTION}/option/one", "label": "One euro", "decided": "One euro"}
+    assert w(decided, "put", json.dumps(option))[0] == cli.OK  # only a label changed, as in probe P1
+    before = tree(decided)
+    code, lines = quiet(ogy(decided, "--rev", ".", "answer", FEE_QUESTION, "one", "--seen", shown, "--said", "One", *SAID))
+    assert code == cli.REFUSED and f"{FEE_QUESTION} changed since you were shown it" in lines[0], lines
+    assert f"show it again (ogy show {FEE_QUESTION})" in lines[0] and tree(decided) == before
+    with pytest.raises(SystemExit):  # every answer names it: a usage error
+        ogy(decided, "--rev", ".", "answer", FEE_QUESTION, "one", "--said", "One", *SAID)
+    assert tree(decided) == before
+    now = seen(decided, FEE_QUESTION)
+    assert quiet(ogy(decided, "--rev", ".", "answer", FEE_QUESTION, "one", "--seen", now, "--said", "One", *SAID))[0] == cli.OK
+    tools = {tool.name: tool for tool in asyncio.run(build().list_tools())}
+    assert "seen" in tools["answer"].parameters["required"]  # the same contract over MCP
+
+
+def test_put_of_an_existing_entry_names_what_it_was_shown(decided: Path) -> None:
+    """An update names the fingerprint its writer was shown (`seen`, never stored); a new address names none. In one batch,
+    each existing record is read against the base as it was before the batch."""
+    fee = "product/app/quantity/fee"
+
+    def raw(*records: dict[str, object]) -> tuple[int, list[str]]:
+        return quiet(ogy(decided, "--rev", ".", "put", json.dumps(list(records))))
+
+    before, shown = tree(decided), seen(decided, fee)
+    code, lines = raw({"address": fee, "says": "The fee, per day."})
+    assert code == cli.REFUSED and f"{fee} exists: name the fingerprint you were shown" in lines[0], lines
+    code, lines = raw({"address": "product/app/quantity/wait", **WAIT, "seen": shown})
+    assert code == cli.REFUSED and "product/app/quantity/wait is new: it has no fingerprint to name" in lines[0], lines
+    assert tree(decided) == before
+    assert raw({"address": fee, "says": "The fee, per day.", "seen": shown})[0] == cli.OK
+    assert "seen" not in (decided / "docs/kb/product/app/quantities.yml").read_text()
+    code, lines = raw({"address": fee, "says": "The fee, per hour.", "seen": shown}, {"address": "product/app/quantity/wait", **WAIT})
+    assert code == cli.REFUSED and f"record 1: {fee} changed since you were shown it" in lines[0], lines
+    now: dict[str, object] = {"address": fee, "says": "The fee, per hour.", "seen": seen(decided, fee)}
+    assert raw(now, {"address": "product/app/quantity/wait", **WAIT})[0] == cli.OK
+
+
 SCOPE = {"delegates": ["product/app/decision/fee-amount"]}  # what the delegation covers (decision delegation-is-checked)
 
 
@@ -463,7 +509,7 @@ def test_a_dropped_part_is_recorded_at_the_injected_clock(repo: Path) -> None:
     assert w(repo, "put", json.dumps({"address": f"{step}/choice/skip", "label": "Skip", "then": "done"}))[0] == cli.OK
     commit(repo, "skip")
     fixed = dt.datetime(2031, 2, 3, 4, 5, 6, tzinfo=dt.UTC)
-    record: dict[object, object] = {"address": step, "choices": {"go": {"label": "Borrow", "then": "done"}}}
+    record: dict[object, object] = {"address": step, "choices": {"go": {"label": "Borrow", "then": "done"}}, "seen": seen(repo, step)}
     putting.put(Target(repo, rev="."), [record], "Nobody skips", now=lambda: fixed)
     assert "2031-02-03 04:05:06" in (repo / "docs/kb/product/app/removed.yml").read_text()
 

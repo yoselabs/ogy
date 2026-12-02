@@ -8,7 +8,7 @@ from pathlib import Path
 import any_yaml
 import pytest
 from git_porcelain import run_git
-from tests.conftest import IDENTITY, dig, ogy, wrote
+from tests.conftest import IDENTITY, dig, write, wrote
 
 from ogy import built, cli, ops, writes
 from ogy.model import Address, parse_address
@@ -80,7 +80,7 @@ def toy(tmp_path: Path) -> Path:
 
 
 def w(repo: Path, *argv: str) -> tuple[int, list[str]]:
-    return ogy(repo, "--rev", ".", *argv)
+    return write(repo, "--rev", ".", *argv)
 
 
 def said(*argv: str) -> tuple[str, ...]:

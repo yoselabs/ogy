@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from ogy.links import link_items, resolve
 from ogy.prose import named_in_text
+from ogy.seen import shown_print
 from ogy.termuse import users
 lazy from ogy.snapshot import Snapshot
 
@@ -108,5 +109,5 @@ def context(snapshot: Snapshot, address: Address) -> Context:
         *(Edge(TEXT, at) for at, targets in sorted(text.items()) if address in targets),
     )
     links = (*(edge for edge in links_of(snapshot, address) if edge.field != PARENT), *(Edge(TEXT, at) for at in text.get(address, [])))
-    found = (snapshot.entries[address], snapshot.fingerprint(address), tuple(parents), parts, links, referenced)
+    found = (snapshot.entries[address], shown_print(snapshot, address), tuple(parents), parts, links, referenced)
     return Context(*found, tuple(users(snapshot, address)))

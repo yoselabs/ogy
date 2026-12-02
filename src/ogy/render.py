@@ -185,7 +185,9 @@ def _card(label: str, card: Card) -> list[str]:
     keys = [key for key, _ in card.options]
     if card.heard and card.proposal in keys:
         lines.append(f"   You said (paraphrased): {card.heard}. Read as {string.ascii_uppercase[keys.index(card.proposal)]}.")
-    return lines + ([f"   {card.evidence}"] if card.evidence else [])
+    lines += [f"   {card.evidence}"] if card.evidence else []
+    # an answer outside the round names what was shown (software/ontology/rule/claim-names-what-was-shown)
+    return lines + ([f"   fingerprint {card.fingerprint} (ogy answer --seen)"] if card.kind not in rounds.ENTRY_CARDS else [])
 
 
 REPLY = "Reply: yes | yes all | yes 1 Q2 | 2: <new sentence> | no 4 | Q1 b | Q1: <your words> | later  (ogy reply)"

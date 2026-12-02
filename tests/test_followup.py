@@ -5,7 +5,7 @@ import asyncio
 import json
 lazy from pathlib import Path
 
-from tests.conftest import ogy
+from tests.conftest import seen, write
 
 from ogy import cli
 from ogy.mcp_server import build
@@ -21,7 +21,7 @@ NOTED = f"answer with a note (the owner's hedge or condition): {FEE}"
 
 
 def w(repo: Path, *argv: str) -> tuple[int, list[str]]:
-    return ogy(repo, "--rev", ".", *argv)
+    return write(repo, "--rev", ".", *argv)
 
 
 def _asked(repo: Path) -> None:
@@ -72,7 +72,8 @@ def test_the_mcp_answer_tool_takes_follow(repo: Path) -> None:
     tools = {tool.name: tool for tool in asyncio.run(build().list_tools())}
     assert "follow" in tools["answer"].parameters["properties"]
     _asked(repo)
-    arguments = {"repo": str(repo), "decision": FEE, "option": "one", "said": "One for now", "where": "ai:claude/1"}
+    arguments = {"repo": str(repo), "decision": FEE, "option": "one", "seen": seen(repo, FEE)}
+    arguments |= {"said": "One for now", "where": "ai:claude/1"}
     extra = {"decided": "The fee is one euro for now", "note": "groups later", "follow": LATER}
     result = asyncio.run(build().call_tool("answer", {**arguments, **extra}))
     assert (result.structured_content or {}).get("exit_code") == cli.OK

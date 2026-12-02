@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import override
 lazy from pathlib import Path
 
-from tests.conftest import SOURCE, Kb, commit, ogy
+from tests.conftest import SOURCE, Kb, commit, write
 
 from ogy import ops, writes
 from ogy.model import Problem
@@ -22,7 +22,7 @@ NAMES = "question: Drop the old word?\noptions:\n  drop: {label: Drop it, sets: 
 
 
 def w(repo: Path, *argv: str) -> tuple[int, list[str]]:
-    return ogy(repo, "--rev", ".", *argv)
+    return write(repo, "--rev", ".", *argv)
 
 
 @dataclass(frozen=True)

@@ -8,7 +8,7 @@ import shutil
 from pathlib import Path
 lazy from collections.abc import Mapping
 
-from tests.conftest import ogy
+from tests.conftest import ogy, write
 
 from ogy import cli
 from ogy.fieldwords import Limited, count, problems
@@ -25,7 +25,7 @@ def library(repo: Path) -> Path:
 
 
 def put(repo: Path, *records: Mapping[str, object]) -> tuple[int, list[str]]:
-    return ogy(repo, "--rev", ".", "put", json.dumps(list(records)))
+    return write(repo, "--rev", ".", "put", json.dumps(list(records)))
 
 
 def test_a_term_a_backticked_span_and_a_symbol_each_count_one() -> None:
@@ -59,13 +59,13 @@ def test_the_stamp_is_never_given_by_hand(repo: Path) -> None:
 
 def test_an_answer_brings_the_line_and_keeps_its_paraphrase_short(repo: Path) -> None:
     library(repo)
-    code, lines = ogy(repo, "--rev", ".", "answer", ROUNDING, "down", "--said", "Whole days", *WHERE)
+    code, lines = write(repo, "--rev", ".", "answer", ROUNDING, "down", "--said", "Whole days", *WHERE)
     assert code == cli.REFUSED and "has no `decided`: pass --decided" in lines[0]
     wordy = " ".join(["word"] * 30)
-    code, lines = ogy(repo, "--rev", ".", "answer", ROUNDING, "down", "--said", wordy, "--decided", "Fees count whole days.", *WHERE)
+    code, lines = write(repo, "--rev", ".", "answer", ROUNDING, "down", "--said", wordy, "--decided", "Fees count whole days.", *WHERE)
     assert code == cli.REFUSED and "too-long" in " ".join(lines)
     said = ("--said", "Whole days", "--decided", "Fees count whole days only.")
-    assert ogy(repo, "--rev", ".", "answer", ROUNDING, "down", *said, *WHERE)[0] == cli.OK
+    assert write(repo, "--rev", ".", "answer", ROUNDING, "down", *said, *WHERE)[0] == cli.OK
 
 
 def test_the_same_line_given_again_confirms_it_for_the_changed_question(repo: Path) -> None:

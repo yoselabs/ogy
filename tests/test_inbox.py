@@ -4,7 +4,7 @@ work; `ogy move` takes the card's null addresses out of the inbox with it, and n
 import json
 lazy from pathlib import Path
 
-from tests.conftest import commit, ogy
+from tests.conftest import commit, ogy, write
 from tests.test_starter_card import CARD, GOAL, _fresh
 
 from ogy import cli
@@ -13,7 +13,7 @@ SHOP = "product/shop"
 
 
 def w(repo: Path, *argv: str) -> tuple[int, list[str]]:
-    return ogy(repo, "--rev", ".", *argv)
+    return write(repo, "--rev", ".", *argv)
 
 
 def _left(repo: Path) -> list[str]:

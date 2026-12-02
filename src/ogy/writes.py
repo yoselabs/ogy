@@ -27,6 +27,7 @@ from ogy.fieldtypes import AGREED_HASH
 from ogy.fieldwords import write_limits
 from ogy.model import Address, Finding, Problem, parse_address
 from ogy.removal import RemoveRefusedError
+from ogy.seen import stale
 from ogy.settle import Decision, answers_key, decisions, moment
 from ogy.target import Target, last_seen, removal_base, removal_snapshot, worktree_findings
 from ogy.textwork import on_write
@@ -298,12 +299,15 @@ def answer(
     *,
     decided: str | None = None,
     require_decided: bool = False,
+    seen: str | None = None,
     now: Clock = utc_now,
 ) -> Answered:
     """A person (or an agent under `delegated`) chose an option: append the answer and apply the option's `sets`. A person's
     answer also agrees to the entries the option sets, as their cards show them (decision answer-agrees-shown); an agent's
     agrees to nothing. `decided` is the chosen option's one line, written in the same write (decision
-    product/inspection/decision/decision-statement); `require_decided` refuses an answer with none (the CLI and MCP)."""
+    product/inspection/decision/decision-statement); `require_decided` refuses an answer with none (the CLI and MCP).
+    `seen` is the fingerprint of the decision as its writer was shown it, options included; a changed one is refused (the CLI
+    and MCP require it, a reply passes its card's, the board checks its own version)."""
     editor = Editor(target.repo, target.kb, target.kinds())
     snapshot = editor.snapshot()
     proof = _delegation(snapshot, words, delegated)
@@ -314,6 +318,8 @@ def answer(
         )
     if option not in found.options:
         raise WriteRefusedError([f"{decision_text} has no option {option!r} (options: {', '.join(sorted(found.options)) or 'none'})"])
+    if seen is not None and (unseen := stale(snapshot, found.address, seen)):
+        raise WriteRefusedError([unseen])
     _again(found, words)
     if proof and (unscoped := delegation.refused(snapshot, proof, str(found.address))):
         raise WriteRefusedError(unscoped)

@@ -211,8 +211,9 @@ def _writes(commands: Adder) -> None:
         "A record is a mapping: `address` (or `kind`, `layer`, `area`, `id`) and the fields of the entry; an address that "
         "exists is changed (`field: null` removes a field), a new one is added. The records are JSON or YAML "
         "(a mapping, or an array of them), as arguments, from --file (- is standard input), or both. The batch is "
-        "checked together: a decision and the entries its options set may come in one call. Nothing is written "
-        "when any record is refused.",
+        "checked together: a decision and the entries its options set may come in one call. A record for an address that "
+        "exists names `seen`: the fingerprint `ogy show <address>` printed when you read it (never stored); one that changed "
+        "since is refused, and a new address takes none. Nothing is written when any record is refused.",
     )
     putting.add_argument("records", nargs="*", metavar="records", help="a JSON or YAML mapping or array of mappings")
     putting.add_argument("--why", help="why the parts a record drops are removed: a decision address, or plain words")
@@ -267,10 +268,12 @@ def _answers(commands: Adder) -> None:
         "ogy keeps no message and no quote: the answer is `chose`, `said` (one short line, your paraphrase of what the "
         "person said, fitted to the decision), `from` (human, or ai with --delegated), `at` and `where`. It applies "
         "the option's sets and agrees to no sentence: only a review round's yes does. Show the paraphrase to the person "
-        "in the read-back.",
+        "in the read-back. --seen names the decision's fingerprint as you showed it (`ogy show <decision>` prints it, options "
+        "included); a decision changed since is refused: show it again.",
     )
     answering.add_argument("decision", help="the decision's address")
     answering.add_argument("option", help="the key of the option chosen")
+    answering.add_argument("--seen", required=True, help="the decision's fingerprint you were shown (`ogy show <decision>`)")
     answering.add_argument("--said", required=True, help=SAID)
     answering.add_argument("--where", required=True, help=WHERE)
     answering.add_argument("--at", help=AT)

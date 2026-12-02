@@ -11,6 +11,7 @@ from fastmcp import Client
 from fastmcp.client.transports import StreamableHttpTransport
 from starlette.testclient import TestClient
 from static_page_check import budget_problems, colour_problems, import_problems, page_problems
+from tests.conftest import write
 
 from ogy import cli
 from ogy.inspect import inspect
@@ -69,7 +70,7 @@ def test_an_ogy_write_changes_the_next_version_and_inspection(repo):
     with TestClient(application(target), base_url="http://127.0.0.1:8123") as client:
         before = client.get("/api/version").json()
         record = '{"address":"product/lending/actor/member","says":"A person borrowing tools."}'
-        code, lines = cli.run(["--repo", str(repo), "put", record])
+        code, lines = write(repo, "put", record)
         assert code == 0, lines
         assert client.get("/api/version").json() != before
         received = client.get("/api/inspection").json()

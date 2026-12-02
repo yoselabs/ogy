@@ -5,7 +5,7 @@ import json
 lazy from pathlib import Path
 
 from starlette.testclient import TestClient
-from tests.conftest import ogy
+from tests.conftest import write
 
 from ogy import ops
 from ogy.receipts import Status
@@ -18,7 +18,7 @@ LINKER = "product/app/workflow/borrow/step/ask/timeout"
 
 
 def w(repo: Path, *argv: str) -> tuple[int, list[str]]:
-    return ogy(repo, "--rev", ".", *argv)
+    return write(repo, "--rev", ".", *argv)
 
 
 def _decision(repo: Path) -> list[str]:

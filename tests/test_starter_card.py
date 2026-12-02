@@ -15,7 +15,7 @@ lazy from pathlib import Path
 
 import pytest
 from git_porcelain import run_git
-from tests.conftest import entry, ogy
+from tests.conftest import entry, ogy, write
 
 from ogy import cli
 from ogy.target import Target
@@ -38,7 +38,7 @@ def _fresh(tmp_path: Path) -> list[object]:
 
 def test_a_fresh_init_and_the_printed_starter_card_pass_check(tmp_path: Path) -> None:
     records = _fresh(tmp_path)
-    code, lines = ogy(tmp_path, "--rev", ".", "put", json.dumps(records))
+    code, lines = write(tmp_path, "--rev", ".", "put", json.dumps(records))
     assert code == cli.OK, lines
     assert lines[-1].startswith(f"do now (owner): answer {CARD} in ogy review"), lines  # the why waits on the owner
     assert ogy(tmp_path, "--rev", ".", "check") == (cli.OK, ["ok"])
@@ -56,11 +56,11 @@ def test_each_reading_answered_moves_out_of_the_inbox_and_checks_clean(
     tmp_path: Path, reading: str, because: list[str] | None, kept: list[str]
 ) -> None:
     """In the printed order: answer (the option carries the goal's because), then move to the area."""
-    assert ogy(tmp_path, "--rev", ".", "put", json.dumps(_fresh(tmp_path)))[0] == cli.OK
+    assert write(tmp_path, "--rev", ".", "put", json.dumps(_fresh(tmp_path)))[0] == cli.OK
     said = ("--said", "Read it so", *WHERE, "--decided", f"The sentence checkout is broken is read as {reading}.")
-    assert ogy(tmp_path, "--rev", ".", "answer", CARD, reading, *said)[0] == cli.OK
+    assert write(tmp_path, "--rev", ".", "answer", CARD, reading, *said)[0] == cli.OK
     assert _because(tmp_path, GOAL) == because
-    assert ogy(tmp_path, "--rev", ".", "put", json.dumps([{"address": "product/shop/area/shop", "says": "Buying."}]))[0] == cli.OK
+    assert write(tmp_path, "--rev", ".", "put", json.dumps([{"address": "product/shop/area/shop", "says": "Buying."}]))[0] == cli.OK
     for address in [CARD, *(f"product/inbox/{rest}" for rest in kept)]:
         assert ogy(tmp_path, "--rev", ".", "move", address, "shop")[0] == cli.OK
     assert ogy(tmp_path, "--rev", ".", "check") == (cli.OK, ["ok"])
@@ -93,10 +93,10 @@ def _reason_comes(repo: Path) -> None:
     decided = "Checkout is broken is a goal whose reason came later: buyers cannot finish checkout."
     option = {"address": f"{card}/option/reason", "label": "The reason came", "decided": decided, "sets": given}
     proposal = {"address": f"{card}/proposal", "chose": "reason", "why": "The reason came."}
-    code, lines = ogy(repo, "--rev", ".", "put", json.dumps([option, proposal]))
+    code, lines = write(repo, "--rev", ".", "put", json.dumps([option, proposal]))
     assert code == cli.OK, lines
     said = ("--said", "That is the reason", *WHERE, "--at", "2099-01-01T00:00:00+00:00")
-    code, lines = ogy(repo, "--rev", ".", "answer", card, "reason", *said)
+    code, lines = write(repo, "--rev", ".", "answer", card, "reason", *said)
     assert code == cli.OK, lines
 
 
@@ -123,7 +123,7 @@ def _card(sentence: str, goal: str, says: str) -> dict[str, object]:
 def test_a_sentence_with_no_pain_is_a_card_of_three_readings(tmp_path: Path, sentence: str, goal: str, says: str) -> None:
     area = _fresh(tmp_path)[0]
     records = [area, _card(sentence, goal, says), {"address": goal, "says": says, "because": ["unknown"]}]
-    code, lines = ogy(tmp_path, "--rev", ".", "put", json.dumps(records))
+    code, lines = write(tmp_path, "--rev", ".", "put", json.dumps(records))
     assert code == cli.OK and lines[-1].startswith("do now (owner): answer product/inbox/decision/"), lines
     assert ogy(tmp_path, "--rev", ".", "check") == (cli.OK, ["ok"])
 
@@ -132,15 +132,15 @@ def test_an_owed_reason_is_no_evidence_without_the_card(tmp_path: Path) -> None:
     _fresh(tmp_path)
     goal = {"address": "product/shop/goal/lend", "says": "Members borrow tools.", "because": ["unknown"]}
     area = {"address": "product/shop/area/shop", "says": "Lending."}
-    code, lines = ogy(tmp_path, "--rev", ".", "put", json.dumps([area, goal]))
+    code, lines = write(tmp_path, "--rev", ".", "put", json.dumps([area, goal]))
     assert code == cli.REFUSED and "`because: [unknown]` is a relayed reason owed, not evidence" in " ".join(lines), lines
 
 
 def test_one_answer_to_the_pain_reading_agrees_to_the_pain_and_its_goal(tmp_path: Path) -> None:
     """Decision product/inspection/decision/pain-with-goal: the pain gets no card of its own after the card's answer."""
-    assert ogy(tmp_path, "--rev", ".", "put", json.dumps(_fresh(tmp_path)))[0] == cli.OK
+    assert write(tmp_path, "--rev", ".", "put", json.dumps(_fresh(tmp_path)))[0] == cli.OK
     said = ("--said", "Read it so", *WHERE, "--decided", "The sentence checkout is broken is read as pain.")
-    assert ogy(tmp_path, "--rev", ".", "answer", CARD, "pain", *said)[0] == cli.OK
+    assert write(tmp_path, "--rev", ".", "answer", CARD, "pain", *said)[0] == cli.OK
     review = ogy(tmp_path, "--rev", ".", "review")[1]
     assert not [line for line in review if PAIN in line or GOAL in line], review
 
@@ -160,7 +160,7 @@ def test_a_detail_said_in_passing_stops_nothing(tmp_path: Path) -> None:
     dog, says = "product/game/entity/dog", {"says": "The dog is a dachshund called Kolbaska."}
     detail = _yes_or_no("product/game/decision/dog", "Is the dog a dachshund called Kolbaska?", dog, says, "The dog is Kolbaska")
     area = {"address": "product/game/area/game", "says": "The babushka game."}
-    code, lines = ogy(tmp_path, "--rev", ".", "put", json.dumps([area, detail, {"address": dog, **says}]))
+    code, lines = write(tmp_path, "--rev", ".", "put", json.dumps([area, detail, {"address": dog, **says}]))
     assert code == cli.OK and lines[-2] == "waiting on the owner, not stopping: 1 decision(s) (ogy review)", lines
     assert lines[-1].startswith("do now (agent): "), lines
 
@@ -171,5 +171,5 @@ def test_a_software_sentence_goes_to_the_software_inbox(tmp_path: Path) -> None:
     rust, says = "software/inbox/dependency/rust", {"says": "The Rust toolchain builds the code."}
     card = _yes_or_no("software/inbox/decision/rust", "What does rewrite it in Rust ask for?", rust, says, "Rewrite it in Rust")
     inbox = {"address": "software/inbox/area/inbox", "says": "Starter cards: sentences about the software alone."}
-    assert ogy(tmp_path, "--rev", ".", "put", json.dumps([inbox, card, {"address": rust, **says}]))[0] == cli.OK
+    assert write(tmp_path, "--rev", ".", "put", json.dumps([inbox, card, {"address": rust, **says}]))[0] == cli.OK
     assert ogy(tmp_path, "--rev", ".", "check") == (cli.OK, ["ok"])

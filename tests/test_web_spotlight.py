@@ -11,8 +11,8 @@ import pytest
 from fastmcp import Client
 from fastmcp.client.transports import StreamableHttpTransport
 from fastmcp.exceptions import ToolError
+from tests.conftest import write
 
-from ogy import cli
 from ogy.mcp_server import build
 from ogy.target import Target
 from ogy.verdict import RefusalError
@@ -151,7 +151,7 @@ def test_a_write_by_another_process_is_pushed_as_a_version_event(repo):
             first = (await asyncio.wait_for(next_event(lines, "version"), 5))["version"]
             assert first == (await browser.get(url + "/api/version")).json()["version"]
             record = '{"address":"product/lending/actor/member","says":"A person borrowing tools, said again."}'
-            code, out = await asyncio.to_thread(cli.run, ["--repo", str(repo), "put", record])
+            code, out = await asyncio.to_thread(write, repo, "put", record)
             assert code == 0, out
             moved = (await asyncio.wait_for(next_event(lines, "version"), 5))["version"]
             assert moved != first

@@ -416,11 +416,13 @@ def run_answer(
     decided: str | None = None,
     require_decided: bool = False,
     follow: str | None = None,
+    seen: str | None = None,
     now: writes.Clock = writes.utc_now,
     ensure: Callable[[], None] | None = None,
 ) -> Run[Answered]:
     """Choose the option: the answer keeps a short paraphrase of what was said, when and where (no message, no quote);
-    with `delegated` an agent answered, under the decision whose person's answer let it decide; who is never a field."""
+    with `delegated` an agent answered, under the decision whose person's answer let it decide; who is never a field.
+    `seen` (or the board's `ensure`) is the fingerprint the writer was shown; a changed decision is refused."""
     who = "ai" if delegated is not None else "human"
     with writes.locked(target, "answer"):
         if ensure is not None:
@@ -434,6 +436,7 @@ def run_answer(
                 delegated,
                 decided=decided,
                 require_decided=require_decided,
+                seen=seen,
                 now=now,
             ),
             0,

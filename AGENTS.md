@@ -18,8 +18,8 @@
     proposal before it reports; the owner is asked from `ogy review`, never from a pasted list.
   - Live capture: ogy stores no messages and no quotes. When the owner speaks, record the answer at once with a short
     paraphrase (`said`: one plain line in your words, fitted to the decision) and show it to the owner in the read-back:
-    `ogy reply "<grammar line>" --said ... --where ...` for a review round, `ogy answer <decision> <option> --said ...
-    --where ...` for a choice (one per decision when one sentence decides several). Never rebuild answers from a
+    `ogy reply "<grammar line>" --said ... --where ...` for a review round, `ogy answer <decision> <option> --seen <fingerprint> --said ...
+    --where ...` for a choice (`--seen`: the decision's fingerprint as `ogy show` printed it when you showed the owner) (one per decision when one sentence decides several). Never rebuild answers from a
     transcript later. Words that fit two options, or a bare `no`: ask at once.
   - With every answer, write the chosen option's `decided`: one line under 25 words fusing question and answer, worded as
     a professional writes it (`ogy answer ... --decided "..."`, or `ogy put` on `<decision>/option/<id>`); unwritten it is
@@ -38,7 +38,8 @@
   - Session end: `ogy check`, `ogy dropped`, then the read-back opens with "Recorded today: N answers, M with a note",
     listing the answers recorded live with their paraphrases and any given for the owner under a delegation, so the owner
     can correct or veto one.
-  - Write with `ogy put` (one batch for create and update; new, untested). Never write kb YAML by hand.
+  - Write with `ogy put` (one batch for create and update; new, untested); a record for an existing address names `seen`, the
+    fingerprint `ogy show` printed when you read it, and is refused when the entry changed since. Never write kb YAML by hand.
 - AGENTS.md is the only instructions file; there is no CLAUDE.md (owner, 2026-11-20).
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:1105d646 -->
@@ -128,20 +129,21 @@ at its top. Each layer has the area `shared` (`product/shared/`): only the terms
 there; everything else lives in the area that owns it. Change it only through ogy (CLI or MCP); never edit its YAML by hand.
 - Run `just ogy glossary` first, before reading code or writing a sentence: it prints the constitution (the principles every decision is
   judged against; cite one with `because`), then the glossary: the shared terms, then each area's (`<layer>/<area>/glossary.yml`);
-  `just ogy glossary <layer>/<area>` prints one area's terms with the shared ones it reads. Read both; use the words it prints. A term
-  is `word`, `says` (one line of under 15 words) and `avoid`, nothing else; it needs no source. A word one area uses goes in that
+  `just ogy glossary <layer>/<area>` prints one area's terms with the shared ones it reads. Read both; use the words it prints. A term's
+  fields are printed by `just ogy kinds term`; it needs no source. A word one area uses goes in that
   area's glossary, one that two areas use in the `shared` area of their layer. `just ogy status` shows where things
   stand; `just ogy find <words>` searches live and removed entries (search before you propose); `just ogy show <address>` reads one.
 - Before you create an entry of a kind, read `just ogy kinds <kind>`: what it is, its guidance (when to use it rather than its
-  neighbours: an actor, a lifecycle state or an attribute; `satisfies` holds an entry to a rule, `because` cites a principle or a decision
-  as the reason) and its fields. `just ogy kinds --map` prints the whole ontology on one screen, with its rules.
+  neighbours: an actor, a lifecycle state or an attribute) and its fields and links, with the kinds each link may name; these facts
+  live only in the kind files, so read them there and never from memory. `just ogy kinds --map` prints the whole ontology on one screen by its groups (why, data, flows, build, record), with its rules.
 - The constitution is small and never only grows: a new principle comes as one decision whose options add it, replace a named
   principle, sharpen a named principle, or set it `null`. When two principles pull apart on a real decision, that decision cites
   both and proposes a sharper sentence for each.
 - Add and change entries with ONE command, `just ogy put`: one or many records, JSON or YAML, as arguments, `--file` or standard input
   (`just ogy put '[{"address": "<layer>/<area>/<kind>/<id>", "says": "..."}]'`). An address that exists is changed (`"field": null` removes a
   field), a new one is added; the whole call is checked together (a decision may come with the entries its options set) and written whole
-  or not at all. A choice goes in with `just ogy answer`, a reply to a review round with `just ogy reply "<grammar line>"`;
+  or not at all. A record for an address that exists names `"seen": "<fingerprint>"`, the fingerprint `just ogy show <address>` printed
+  when you read it (a decision's covers its options and what they set); a changed entry is refused: show it again. A choice goes in with `just ogy answer`, a reply to a review round with `just ogy reply "<grammar line>"`;
   `just ogy remove --why` always says why (a decision address, or plain words); remove only when a requirement changes,
   never to reorganise. To change an entry's area use `just ogy move <address> <area>` (`<layer>/<area>` to change the layer too): the id
   and the owner's agreements stay, every address follows in the same write, and nothing is recorded (Git keeps it); never remove
@@ -159,16 +161,42 @@ there; everything else lives in the area that owns it. Change it only through og
 - Every write is checked; fix what it refuses. Run `just ogy check` before you hand over: every finding is an error, there are no
   warnings. Exit codes: 0 ok, 1 findings, 2 usage, 3 refused, 4 not found.
 - Every area folder holds its `area.yml` (`says`: what the area covers; `unlike`: what belongs in a neighbouring area); a put
-  into a new area brings it in the same call. The first actor is the person:
-  `just ogy put '[{"address": "product/<area>/area/<area>", "says": "..."}, {"address": "product/<area>/actor/human", "says": "...",
-  "nature": "human"}]'`
-  (an actor needs no evidence).
+  into a new area brings it in the same call:
+  `just ogy put '[{"address": "product/<area>/area/<area>", "says": "..."}]'`. The person who decides is
+  `product/shared/actor/owner` and the agent is `product/shared/actor/agent`, which `just ogy init` starts with; link to them, never
+  make a second actor for the same person.
+- Every sentence the person says (an idea, a pain, a task, a complaint, a technology change) starts as a starter card: one
+  decision that heard it, whose options are its readings, written into the inbox area of its layer: `product/inbox`, always for the first
+  sentence; `software/inbox` for a later one about the software alone. Never guess the area, the reason or the kind first. Search first
+  (`just ogy find <words>`): a decision that already asks the same question gets a new option instead. The readings are only those
+  the person's words support, plus `relayed` and `task`: `pain` (what goes wrong, with the one goal that answers it), `wanted` (a
+  result wanted, no pain named), `relayed` (given to me, the reason not known), `task` (a plain task: every address `null`).
+  A change to code that exists is no reading: ogy finds the code. Every option names the same addresses and gives each the
+  same fields; the proposal picks one and `heard` paraphrases the sentence; what it sets is written in the same call. For
+  "checkout is broken":
+  `just ogy put '[{"address": "product/inbox/area/inbox", "says": "Starter cards: sentences the person said, before the owner says what each one is."},
+  {"address": "product/inbox/decision/checkout-broken", "question": "What does the sentence checkout is broken ask for?", "options": {
+  "pain": {"label": "A pain to relieve, with the goal that answers it", "decided": "Checkout is broken names a pain, buyers cannot finish checkout, and the goal that relieves it.", "sets": {"product/inbox/pain/checkout-fails": {"says": "Buyers cannot finish checkout."}, "product/inbox/goal/checkout-works": {"says": "Buyers finish checkout.", "because": ["product/inbox/pain/checkout-fails"]}}},
+  "relayed": {"label": "Given to me; the reason is not known", "decided": "Checkout is broken is a goal given to me; its reason is not known yet.", "sets": {"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": {"says": "Buyers finish checkout.", "because": ["unknown"]}}},
+  "task": {"label": "A plain task: nothing to keep", "decided": "Checkout is broken is a plain task; the knowledge base keeps nothing of it.", "sets": {"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": null}}},
+  "proposal": {"chose": "pain", "why": "The words name what goes wrong.", "heard": "Checkout is broken"}},
+  {"address": "product/inbox/pain/checkout-fails", "says": "Buyers cannot finish checkout."},
+  {"address": "product/inbox/goal/checkout-works", "says": "Buyers finish checkout.", "because": ["product/inbox/pain/checkout-fails"]}]'`
+  Every option carries its `decided` line (one line under 25 words, the question and that answer fused), and an option that
+  sets a goal gives its `because` in the same option: the pain for `pain`; `["unknown"]` for `relayed` and `wanted` (the
+  reason is owed: it waits on the side line and stops nothing; when it comes, add an option that sets it and propose that,
+  never guess it). A put without them is refused. The owner answers it in `just ogy review`; the answer writes or removes what
+  the chosen option sets, the goal's reason with it. Last, `just ogy move` the card and each entry it set to
+  their area (a new area brings its `area.yml` first); the inbox then holds no entry. A detail said in passing inside an
+  agreed goal (the dog is called Kolbaska) is no card: write the entry it belongs to with a decision whose options set it or
+  `null` and whose proposal carries `heard`; it stops nothing.
 - ogy stores no messages and no quotes. When the owner speaks, record the answer at once with a short paraphrase:
-  `just ogy answer <decision> <option> --said "<one plain line>" --where ai:<agent>/<session-id>` (`--note` for a hedge or condition), or
-  `just ogy reply "<grammar line>" --said "..." --where ...` for a review round (`from: human`: only a person agrees). Show each
+  `just ogy answer <decision> <option> --seen <fingerprint> --said "<one plain line>" --where ai:<agent>/<session-id>` (`--seen`: the
+  decision's fingerprint as `just ogy show <decision>` or the review card printed it, the one you showed the owner; `--note` for a hedge or condition), or
+  `just ogy reply "<grammar line>" --said "..." --where ...` for a review round (only a person agrees; an agent's answer carries `--delegated`). Show each
   paraphrase to the owner in the read-back. A proposal that rests on what the owner said carries a paraphrase (`proposal.heard`),
   so the review reads "You said (paraphrased): .... Read as B." and one yes records the answer.
-- Never answer for the owner. Only when the owner said "decide on my behalf" for a scope (an answer `from: human` of a decision),
+- Never answer for the owner. Only when the owner said "decide on my behalf" for a scope (an answer the person gave to a decision),
   answer with `just ogy answer ... --delegated <that decision>`; `just ogy dropped` lists those answers, and you list them to the
   owner at session end.
 <!-- END OGY -->

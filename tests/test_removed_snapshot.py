@@ -6,7 +6,7 @@ lazy from pathlib import Path
 
 import any_yaml
 from git_porcelain import run_git
-from tests.conftest import IDENTITY, SOURCE, commit, ogy
+from tests.conftest import IDENTITY, SOURCE, commit, ogy, write
 
 from ogy import cli, ops
 from ogy.model import Problem
@@ -97,9 +97,9 @@ def test_an_entry_born_on_the_branch_leaves_no_item_and_the_base_still_guards_it
     assert not (repo / LEDGER).exists() and not ops.run_check(ops.Target(repo)).value
     run_git(repo, "checkout", "-q", "--", ".", ambient=os.environ)
     step = "product/app/workflow/borrow/step/ask"
-    assert ogy(repo, "put", f'{{"address": "{step}/choice/skip", "label": "Skip", "then": "done"}}')[0] == cli.OK
+    assert write(repo, "put", f'{{"address": "{step}/choice/skip", "label": "Skip", "then": "done"}}')[0] == cli.OK
     commit(repo, "a choice born on the branch")
-    assert ogy(repo, "put", f'{{"address": "{step}", "choices": {{"go": {{"label": "Borrow", "then": "done"}}}}}}')[0] == cli.OK
+    assert write(repo, "put", f'{{"address": "{step}", "choices": {{"go": {{"label": "Borrow", "then": "done"}}}}}}')[0] == cli.OK
     assert not (repo / LEDGER).exists() and not ops.run_check(ops.Target(repo)).value
     (repo / "docs/kb/software/app/handler/lend.yml").unlink()  # the base had it: deleted by hand, it is caught
     assert ("removed-unrecorded", "software/app/handler/lend") in {

@@ -132,6 +132,42 @@ def test_a_card_that_changed_since_it_was_shown_is_refused_and_stays(asked: Path
     assert "product/app/capability/a-cap" in cards and "borrow twice" in cards
 
 
+FEE_QUESTION = "product/app/decision/fee-amount"
+
+
+def _refused_since_shown(asked: Path, text: str) -> None:
+    """The reply to Q1 is refused as changed since shown, writes nothing, and Q1 is asked again with what it says now."""
+    before = tree(asked)
+    code, lines = r(asked, text)
+    assert code == cli.REFUSED and f"{FEE_QUESTION} changed since it was shown" in lines[0], lines
+    assert tree(asked) == before
+    assert "product/app/quantity/fee" not in agreed_in(asked)
+
+
+def test_a_question_whose_option_label_changed_since_shown_is_refused(asked: Path) -> None:
+    """Rule software/ontology/rule/claim-names-what-was-shown (probe P1): a question card's fingerprint covers each label."""
+    assert put(asked, f"{FEE_QUESTION}/option/one", label="One euro, no more", decided="One euro, no more")[0] == cli.OK
+    _refused_since_shown(asked, "Q1 b")
+
+
+def test_a_question_whose_option_sets_changed_since_shown_is_refused(asked: Path) -> None:
+    """Probe P2: what an option sets changed after the round; a yes to it would agree to a sentence never shown."""
+    option = {"address": f"{FEE_QUESTION}/option/two", "sets": {"product/app/quantity/fee": {"is": 3}}, "decided": "Three"}
+    in_force = {"address": "product/app/quantity/fee", "is": 3}  # the proposal is in force while the question waits
+    assert w(asked, "put", json.dumps([option, in_force]))[0] == cli.OK
+    _refused_since_shown(asked, "Q1 a")
+    code, lines = r(asked, "yes all")  # the sentence cards are taken; the question stays
+    assert code == cli.OK and f"not done: {FEE_QUESTION} changed since it was shown" in "\n".join(lines), lines
+    assert "product/app/quantity/fee" not in agreed_in(asked) and "answers" not in (asked / f"docs/kb/{FEE_QUESTION}.yml").read_text()
+
+
+def test_a_question_whose_question_changed_since_shown_is_refused(asked: Path) -> None:
+    """Probe P3: the question itself changed."""
+    options = [{"address": f"{FEE_QUESTION}/option/{key}", "decided": key.capitalize()} for key in ("one", "two")]
+    assert w(asked, "put", json.dumps([{"address": FEE_QUESTION, "question": "How much per day?"}, *options]))[0] == cli.OK
+    _refused_since_shown(asked, "Q1 a")
+
+
 def test_other_items_still_apply_when_one_card_is_stale(asked: Path) -> None:
     assert put(asked, "product/app/capability/a-cap", says="A member can borrow twice.")[0] == cli.OK
     code, lines = r(asked, "yes 1, yes 2")
