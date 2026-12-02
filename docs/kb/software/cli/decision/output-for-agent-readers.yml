@@ -1,0 +1,26 @@
+title: Output is written for an agent reader
+because:
+- product/inspection/pain/decided-costs-tokens
+- product/capture/pain/too-much-to-read-first
+question: Only agents read ogy's command and MCP output; the owner hears it from the agent. Is every output written for the fewest tokens that keep it informative, even if it reads rough to a person?
+context: 'Owner, 2026-12-02, answering `product/capture/decision/agent-hooks`: hook output and every command output may look rough but must cost few tokens and still inform. Today review cards repeat prose per review card, and a put prints whole sentences per finding.'
+options:
+  condensed:
+    label: 'Condensed everywhere: one line per item, short labels, a legend printed once, no prose repeated per item; a person reads only through the agent or the board'
+    decided: 'Every ogy output is condensed for an agent reader: one line per item, a legend once, nothing repeated.'
+    sets:
+      software/cli/rule/output-is-condensed-for-agents:
+        says: 'Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item.'
+        constrains:
+        - product/capture/entity/entry
+    decided_of: 159810d25095
+  as-today:
+    label: 'As today: output is written as plain sentences a person could read'
+    decided: ogy output stays in plain sentences a person could read.
+    sets:
+      software/cli/rule/output-is-condensed-for-agents:
+    decided_of: 057d537e13fa
+proposal:
+  chose: condensed
+  why: Every printed word is paid in every session; the agent rewords for the owner anyway.
+  heard: Output may look ugly but must use few tokens and stay informative; only AI reads it

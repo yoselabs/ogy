@@ -1,0 +1,25 @@
+title: ogy init as an MCP tool
+because:
+- product/capture/decision/agent-hooks
+question: ogy init, which will also install the agent hooks, is a command only, not an MCP tool. Does it become an MCP tool too?
+context: 'Owner, 2026-12-02, unsure: init will probably need to run over MCP. Today `software/mcp/rule/init-and-mcp-are-no-tools` keeps init out of the MCP tools.'
+options:
+  tool-too:
+    label: ogy init is also an MCP tool; the rule that keeps it out is changed
+    decided: ogy init is also an MCP tool, so an agent can set up a repository without a shell.
+    sets:
+      software/mcp/rule/init-is-a-tool:
+        says: ogy init is also an MCP tool, so an agent sets up a repository without a shell.
+        constrains:
+        - product/capture/entity/entry
+    decided_of: 4d79a518b67a
+  command-only:
+    label: 'As today: init stays a command an agent runs in a shell'
+    decided: ogy init stays a shell command, not an MCP tool.
+    sets:
+      software/mcp/rule/init-is-a-tool:
+    decided_of: cfaff45a06e9
+proposal:
+  chose: command-only
+  why: The MCP server is configured by init itself, so before init there is no server to call; agents that use ogy also have a shell.
+  heard: Init will probably need to run over MCP, not sure

@@ -32,3 +32,9 @@ proposal:
   chose: start-and-stop
   why: 'A hook reaches the agent at the moments it forgets: a new session, a compaction, and the urge to stop early.'
   heard: Hooks like beads, for Claude Code and Codex, telling what is still pending at start or stop
+answers:
+- chose: start-and-stop
+  said: Agrees with agent hooks; keep their output condensed for AI readers
+  at: '2026-12-02T18:58:00+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  note: Output may be ugly but few tokens and informative; init may need to run over MCP

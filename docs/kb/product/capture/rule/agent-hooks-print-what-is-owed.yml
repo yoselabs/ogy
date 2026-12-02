@@ -1,3 +1,8 @@
 says: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix.
 constrains:
 - product/capture/entity/entry
+agreed:
+  at: '2026-12-02T18:58:00+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Agrees with agent hooks; keep their output condensed for AI readers
+  hash: 16721354985c
