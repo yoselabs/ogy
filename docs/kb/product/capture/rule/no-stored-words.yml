@@ -1,1 +1,3 @@
 says: "ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated)."
+proof:
+- tests/test_writes.py::test_answer_keeps_a_paraphrase_when_and_where_and_agrees_to_what_it_sets

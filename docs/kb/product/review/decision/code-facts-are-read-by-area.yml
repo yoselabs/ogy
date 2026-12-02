@@ -1,5 +1,5 @@
 question: What happens to facts read from code that nobody decided?
-context: On a real repository most entries come from code (Q8, card E2).
+context: On a real repository most entries come from code (Q8, item E2).
 options:
   rest:
     label: They rest until an agent changes one; the owner reads them only on request
@@ -7,22 +7,26 @@ options:
       product/review/rule/code-facts-are-read-by-area:
         says: Facts read from code rest until an agent changes one.
   harm-cards:
-    label: Those with a harm tag become cards
+    label: Those with a harm tag become review cards
     sets:
       product/review/rule/code-facts-are-read-by-area:
         says: Facts read from code that carry a harm tag become cards.
+    decided: Facts read from code that carry a harm tag become review cards.
+    decided_of: cff98de9f84c
   all-cards:
-    label: All become cards
+    label: All become review cards
     sets:
       product/review/rule/code-facts-are-read-by-area:
         says: Every fact read from code becomes a card.
+    decided: Every fact read from code becomes a review card.
+    decided_of: 0d60f8459eb7
   review-by-area:
     label: They rest until touched, and the owner can read them page by page, one area at a time
     sets:
       product/review/rule/code-facts-are-read-by-area:
-        says: Facts read from code rest until an agent changes one; the owner reads them on request as cards, one area at a time (`review --from code <area>`).
+        says: Facts read from code rest until an agent changes one; the owner reads them on request as review cards, one area at a time (`review --from code <area>`).
     decided: Facts read from code rest until touched; the owner reads them page by page, one area at a time.
-    decided_of: 8b9b7fdd62a3
+    decided_of: fd9771c84ca5
 proposal:
   chose: rest
   why: Facts nobody chose are not decisions of anyone; reading them is the owner's choice.

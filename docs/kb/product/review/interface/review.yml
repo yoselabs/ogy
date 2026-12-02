@@ -1,4 +1,4 @@
-says: What the owner is asked, at most 7 cards with a count per area, or a page of what came from docs or code; each card says where its sentence came from, what it rests on (the answered decision, pain or principle it cites) and who agreed; under each option it prints what the option sets and what that reaches; it saves the round and prints its id.
+says: What the owner is asked, at most `product/review/quantity/cards-per-round` review cards with a count per area, or a page of what came from docs or code; each review card says where its sentence came from, what it rests on (the answered decision, pain or principle it cites) and who agreed; under each option it prints what the option sets and what that reaches; it saves the round and prints its id.
 invoked_as: ogy review [area] [--all] [--from docs|code] [--page <n>] [--md]
 serves:
 - product/review/workflow/review-and-reply/step/show
@@ -12,5 +12,10 @@ agreed:
   hash: 87aa4e80762f
 inputs:
   n:
-    says: The page of cards shown.
+    says: The page shown, of at most `product/review/quantity/cards-per-page` review cards.
     optional: true
+shows:
+- product/review/entity/review-round/attribute/id
+- product/review/entity/review-round/attribute/cards
+satisfies:
+- product/review/rule/code-facts-are-read-by-area

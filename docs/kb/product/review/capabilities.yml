@@ -1,11 +1,11 @@
 - id: ask-the-owner
-  says: ogy shows the owner the questions and the entries nobody agreed to as numbered cards, the most harmful first, and keeps them as a review round.
+  says: ogy shows the owner the questions and the entries nobody agreed to as numbered review cards, the most harmful first, and keeps them as a review round.
   src:
   - code:src/ogy/status.py#queue
   realizes:
   - product/review/goal/fewest-questions
 - id: apply-a-reply
-  says: "ogy applies the owner's reply to the round it answers: agree to sentences, choose an option, replace a sentence, reopen a sentence as a question, or leave a card for later."
+  says: "ogy applies the owner's reply to the round it answers: agree to sentences, choose an option, replace a sentence, reopen a sentence as a question, or leave a review card for later."
   src:
   - code:src/ogy/reply.py#reply
   realizes:

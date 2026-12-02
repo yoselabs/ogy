@@ -1,13 +1,13 @@
 title: Words used in two senses
 because:
 - constitution/principle/fix-the-class
-question: The term card means a review-round item, yet 80 uses mean a board card; board (294 uses) and Fable (125) have no term. How are two senses kept apart?
-context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after proposal-sets-nothing. Sets nothing: the check is its build, cited from code. term-sources (answered computed) is unbuilt (bead ogy-562c). Others: context (term says not a board situation; enum inspection-context is one), case, part, state.'
+question: The term `card` means an item of a review round, yet many uses mean a board card; board and Fable have no term. How are two senses kept apart?
+context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after `software/cli/decision/proposal-sets-nothing`. Counted then: 80 uses of `card` mean a board card; board has 294 uses and Fable 125. Sets nothing: the check is its build, cited from code. `product/language/decision/term-sources` (answered computed) is unbuilt (bead ogy-562c). Others: context (term says not a board situation; enum `software/viewing/enum/inspection-context` is one), case, part, state.'
 options:
   split-terms:
     label: Each second sense becomes its own term (board card, review card); the bare word in text is then work in the areas where both live
     decided: A word with two senses becomes two terms, such as board card and review card.
-    decided_of: 334f1f313f56
+    decided_of: 66c23995f805
   collocations:
     label: Each term lists the phrases of its other senses; ogy reports the bare word outside them
   nothing:

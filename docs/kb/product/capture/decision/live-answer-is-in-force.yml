@@ -1,5 +1,5 @@
 question: Is an answer recorded while the owner speaks in force at once?
-context: Live capture means the agent decides on the spot that the owner's words chose option B (card E5).
+context: Live capture means the agent decides on the spot that the owner's words chose option B (item E5).
 options:
   in-force-listed:
     label: In force at once, listed at the session end for the owner's veto

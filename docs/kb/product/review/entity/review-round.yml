@@ -20,7 +20,7 @@ attributes:
       hash: 7b13919ea25c
   cards:
     type: text
-    says: 'Each card as shown: its label, the address, the sentence and its fingerprint.'
+    says: 'Each review card as shown: its label, the address, the sentence and its fingerprint.'
     max: product/review/quantity/cards-per-round
     agreed:
       at: '2026-11-19T19:12:53+01:00'

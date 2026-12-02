@@ -1,5 +1,5 @@
 question: What does `no N` do in a review reply?
-context: The owner may answer a card with `no 4 [words]` (Q14).
+context: The owner may answer a review card with `no 4 [words]` (Q14).
 options:
   question-opens:
     label: 'The words are stored, a decision "Is this still right: ..." opens, and the sentence stays built until it is answered'

@@ -1,5 +1,5 @@
 - id: eval-suite
-  says: An eval compares two arms that differ in one thing, runs each several times, renames the runs blind, splits them into scorer groups of two runs per arm and records the result in the ledger and the metrics.
+  says: An eval compares two arms that differ in one thing, runs each `product/evals/quantity/runs-per-arm` times, renames the runs blind, splits them into scorer groups of `product/evals/quantity/runs-per-arm-per-group` runs per arm and records the result in the ledger and the metrics.
   src:
   - code:evals/blind.py#main
   realizes:
