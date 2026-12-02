@@ -1,1 +1,4 @@
 says: A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal.
+proof:
+- tests/test_move.py::test_move_keeps_the_fingerprint_and_the_agreement_and_records_nothing
+- tests/test_move.py::test_move_rewrites_every_address_and_no_words

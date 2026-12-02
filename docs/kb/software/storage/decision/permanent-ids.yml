@@ -13,9 +13,19 @@ options:
     sets:
       software/storage/rule/id-is-permanent:
         says: An id changes when the entry is renamed.
+    decided: An id changes when the entry is renamed.
+    decided_of: 2018dd681bea
+  changed-only-by-move:
+    label: An id changes only through `ogy move` to a new address of the same kind, every address following in the same write; a removed id is never reused
+    decided: An id changes only through `ogy move`, with every address following in the same write; a removed id is never reused.
+    sets:
+      software/storage/rule/id-is-permanent:
+        says: An id changes only through `ogy move`, which names the new address wherever the old one was in the same write; a removed id is never reused; the title is renamed freely.
+    decided_of: 525266d7e6ba
 proposal:
-  chose: permanent
-  why: Links, answers and removed items must keep naming the same entry.
+  chose: changed-only-by-move
+  why: '`software/storage/rule/rename-is-a-move` (from code, with a test) lets `ogy move` give an entry a new id, against `software/storage/rule/id-is-permanent`. Every address follows in the same write, so what the answer protected still holds: links, answers and removed items keep naming the same entry.'
+  at: '2026-12-02T19:51:06+01:00'
 answers:
 - chose: permanent
   said: Ids are permanent; titles may change

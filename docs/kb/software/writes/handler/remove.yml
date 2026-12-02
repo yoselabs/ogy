@@ -5,3 +5,6 @@ uses:
 - software/storage/dependency/git
 src:
 - code:src/ogy/removal.py#remove
+satisfies:
+- software/storage/rule/removed-id-is-recorded
+- software/storage/rule/removed-item-keeps-snapshot

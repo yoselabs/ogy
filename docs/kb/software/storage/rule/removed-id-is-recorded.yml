@@ -4,3 +4,6 @@ agreed:
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157#6636
   said: Null means no, the ledger is a file, questions live in decisions
   hash: 0ac774feb5cc
+proof:
+- tests/test_ops.py::test_remove_records_the_item_and_refuses_linked_entries
+- tests/test_ops.py::test_remove_part_keeps_its_place_and_the_id_is_not_reused

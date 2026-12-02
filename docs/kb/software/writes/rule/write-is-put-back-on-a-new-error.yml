@@ -1,3 +1,7 @@
-says: A write that adds an error to the files or entries it touched puts every file back and is refused; a term that waits for the owner's agreement is no reason to refuse it.
+says: A write that adds a finding anywhere in the knowledge base puts every file back and is refused; a term that waits for the owner's agreement is no reason to refuse it.
 src:
 - code:src/ogy/writes.py#commit
+proof:
+- tests/test_writes.py::test_a_batch_that_breaks_the_base_is_put_back
+because:
+- software/writes/decision/write-refuses-any-new-finding

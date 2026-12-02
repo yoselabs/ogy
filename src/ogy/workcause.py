@@ -2,7 +2,7 @@
 decision that set the entry (or one of its parents), else the one it cites with `because`, then what its flow realizes (the
 container's `flow.group` link). Display only: nothing routes on it, and the agents' table stays flat.
 
-Built here: decisions software/cli/decision/work-by-cause and product/inspection/decision/work-classes.
+Built here: decision software/cli/decision/work-by-cause, decision product/inspection/decision/work-classes.
 """
 
 lazy from collections.abc import Iterable

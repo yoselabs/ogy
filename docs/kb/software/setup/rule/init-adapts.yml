@@ -1,1 +1,3 @@
 says: '`ogy init` writes the actors owner (human) and agent (ai) in product/shared as ordinary entries nobody has agreed; it adapts like a migration: with nothing there it creates, with something there it finds what is missing or outdated and addresses it, and it never re-adds what was removed.'
+proof:
+- tests/test_init.py::test_init_starts_with_the_ontologys_entries_and_never_re_adds_a_removed_one

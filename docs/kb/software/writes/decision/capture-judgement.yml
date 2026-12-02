@@ -14,9 +14,22 @@ options:
     sets:
       software/writes/rule/capture-judges-critically:
         says: When an agent captures a product's knowledge, it asks the owner before trimming or correcting anything.
+    decided: The agent asks the owner about each change during capture.
+    decided_of: 295012b69f93
+  agent-judges-named-decisions:
+    label: 'As `agent-judges`, with what it covers named: the delegation covers the decisions already answered under it'
+    decided: The agent judges and decides during capture; the delegation covers only the decisions already answered under it.
+    delegates:
+    - software/cli/decision/no-views
+    - software/checks/decision/glossary-keeps-only-distinctions
+    sets:
+      software/writes/rule/capture-judges-critically:
+        says: When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own; every such decision is listed at session end for the owner's veto.
+    decided_of: 07209e14ff30
 proposal:
-  chose: agent-judges
-  why: The owner said so.
+  chose: agent-judges-named-decisions
+  why: Delegated answers rest on this decision and its chosen option names nothing it covers. The narrowest cover that keeps them valid is the decisions already answered under it; a wider one, such as an area, is the owner's to name.
+  at: '2026-12-02T19:52:51+01:00'
 answers:
 - chose: agent-judges
   said: During capture the agent judges critically and decides

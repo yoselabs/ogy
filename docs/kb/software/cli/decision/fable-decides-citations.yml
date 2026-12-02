@@ -10,10 +10,17 @@ options:
     label: The owner decides `software/cli/decision/citations-outside-python` himself
     decided: The owner decides `software/cli/decision/citations-outside-python` himself.
     decided_of: 0396f34ad8e6
+  fable-decides-that-one:
+    label: 'As `fable-decides`, with what it covers named: the delegation covers `software/cli/decision/citations-outside-python` only'
+    decided: Fable decides `software/cli/decision/citations-outside-python` under a delegation that covers only that decision.
+    delegates:
+    - software/cli/decision/citations-outside-python
+    decided_of: 2be5bbfa2c19
 proposal:
-  chose: fable-decides
-  why: The owner asked for it.
+  chose: fable-decides-that-one
+  why: The answer named one decision in words; `delegates` names it as a link, so `ogy answer --delegated` can check it and the delegated answer rests on a named decision.
   heard: Ask Fable with proper context and follow that decision
+  at: '2026-12-02T19:52:12+01:00'
 answers:
 - chose: fable-decides
   said: Ask Fable with proper context and follow that decision

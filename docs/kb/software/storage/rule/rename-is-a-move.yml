@@ -3,3 +3,5 @@ says: '`ogy move` to a full address of the same kind gives an entry a new id: ev
 src:
 - code:src/ogy/relocate.py#destination
 - code:src/ogy/moves.py#detect
+proof:
+- tests/test_move.py::test_a_rename_gives_a_new_id_every_link_follows_and_check_base_tells_it_from_a_loss

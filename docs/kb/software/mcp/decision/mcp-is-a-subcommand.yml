@@ -13,9 +13,19 @@ options:
     sets:
       software/mcp/rule/mcp-is-the-ogy-mcp-command:
         says: The MCP server is a separate executable.
+    decided: The MCP server is a separate executable.
+    decided_of: b8d60414abae
+  subcommand-only:
+    label: '`ogy mcp`, a subcommand of the CLI; which commands are tools is left to the rule `software/mcp/rule/init-and-mcp-are-no-tools`'
+    decided: The MCP server starts with `ogy mcp`, a subcommand of the CLI; another rule says which commands are tools.
+    sets:
+      software/mcp/rule/mcp-is-the-ogy-mcp-command:
+        says: The MCP server is the subcommand `ogy mcp` of the CLI.
+    decided_of: 61bb8670de2a
 proposal:
-  chose: subcommand
-  why: One entry point to install and to name in .mcp.json.
+  chose: subcommand-only
+  why: "The rule's second half, each CLI command is a tool, repeats `software/mcp/rule/init-and-mcp-are-no-tools` and contradicts it: that rule lists the commands that are no tools. `constitution/principle/one-owner-per-fact`: the list stays in one rule."
+  at: '2026-12-02T19:57:36+01:00'
 answers:
 - chose: subcommand
   said: MCP is a subcommand of the ogy CLI

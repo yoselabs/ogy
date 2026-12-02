@@ -2,3 +2,6 @@ says: The terms of a captured glossary wait as a count, not as errors; the owner
 src:
 - code:src/ogy/pages.py#pages
 - code:src/ogy/ops.py#run_waiting
+proof:
+- tests/test_review_pages.py::test_unagreed_terms_wait_and_are_errors_only_on_a_land
+- tests/test_review_pages.py::test_review_from_docs_pages_by_section_and_yes_agrees_to_the_page
