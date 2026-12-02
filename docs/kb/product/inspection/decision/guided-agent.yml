@@ -14,10 +14,12 @@ options:
     decided: ogy gains the goal that an agent is guided at every step, relieving the pain of guessing what it owes next.
     decided_of: 9427f821ebf1
   sharpen:
-    label: 'No new goal: work-follows-the-kb gains that each work item says how to do it and how to choose'
+    label: 'No new goal: `product/inspection/goal/work-follows-the-kb` gains that each work item says how to do it and how to choose'
     sets:
       product/inspection/goal/guided-at-every-step:
       product/inspection/pain/agent-guesses-next-step:
+    decided: 'No new goal: `product/inspection/goal/work-follows-the-kb` gains that each work item says how to do it and how to choose.'
+    decided_of: 750decbdd4b6
   not-now:
     label: Not now
     sets:

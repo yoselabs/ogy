@@ -1,6 +1,6 @@
 title: Whether a click on the board is the owner speaking
 question: When the owner clicks an option on the board, what is recorded as his answer?
-context: ogy stores no messages; every answer carries a short paraphrase of what the person said, and only a person agrees. The decision human-decision-mode says a deliberate choose click can count.
+context: ogy stores no messages; every answer carries a short paraphrase of what the person said, and only a person agrees. The decision `product/inspection/decision/human-decision-mode` says a deliberate choose click can count.
 options:
   click-and-paraphrase:
     label: The click chooses the option and a one-line paraphrase is filled in with the option's label, editable by him, and shown back to him after it is recorded

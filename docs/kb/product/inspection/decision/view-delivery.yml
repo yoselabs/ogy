@@ -1,11 +1,13 @@
 title: How the product view reaches the owner
 question: Does ogy view only write a page file, or also serve the view from a local server that reads the knowledge base again on each reload?
-context: 'Owner, 2026-11-21: maybe a server rather than a page. A served view is a screen, an interface of form web, which software/cli/decision/no-views kept out for the printed commands only. The server must not become an MCP tool and `--help` must start nothing.'
+context: 'Owner, 2026-11-21: maybe a server rather than a page. A served view is a screen, an interface whose `interface.form` is web, which software/cli/decision/no-views kept out for the printed commands only. The server must not become an MCP tool and `--help` must start nothing.'
 options:
   file:
     label: A page file only; nothing runs after ogy view
     sets:
       product/inspection/interface/view-server:
+    decided: ogy writes a page file only; nothing runs after the command.
+    decided_of: fd3e2ba4946e
   server:
     label: 'A local server as well: ogy view --serve prints its address; the page and its data are read from the knowledge base on each reload; --out still writes a file'
     sets:
@@ -16,10 +18,21 @@ options:
         - product/inspection/workflow/inspect-kb/step/read
     decided: '`ogy view --serve` prints a local address and reads the KB on each reload; `--out` still writes a file.'
     decided_of: '330e63558334'
+  serve-command:
+    label: 'A local server: ogy serve prints its address; the page and its data are read from the knowledge base on each reload; --out still writes a file'
+    decided: '`ogy serve` prints a local address and reads the knowledge base on each reload; `--out` still writes a file.'
+    sets:
+      product/inspection/interface/view-server:
+        says: Serve the product view from a local server the owner opens in a browser; each reload reads the knowledge base again.
+        form: web
+        serves:
+        - product/inspection/workflow/inspect-kb/step/read
+    decided_of: 8a44708cf77c
 proposal:
-  chose: server
-  why: A canvas that follows the knowledge base is something to leave up beside the work; a file is out of date as soon as an entry changes.
+  chose: serve-command
+  why: '`software/cli/decision/product-map-command` (answered serve) renamed the command; the answered line still says ogy view --serve. Nothing else changes.'
   heard: Maybe it is not just a page but a server the owner clicks and sees.
+  at: '2026-12-02T19:39:56+01:00'
 answers:
 - chose: server
   said: 'Approved the verdict table: delivery by a local server.'

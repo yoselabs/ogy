@@ -1,13 +1,15 @@
 title: Whether every zoom level shows every name
-question: At every zoom level, does every card and frame show its title, with the Names band showing the title only (kind by colour, status by a dot), or may a far level drop names to stay readable?
-context: "Board rendering research, 2026-11-28 (D8). The owner's complaint: names must stay readable. Titles are wrapped at spaces and after hyphens, never in pieces; the card widens to the longest word at 11 pixels, up to a cap, and only then ends in an ellipsis with the full name on hover. A board too big to fit at the Names band fits at the Areas band, where area frames carry names and counts."
+question: At every zoom level, does every board card and frame show its title, with the Names band showing the title only (kind by colour, status by a dot), or may a far level drop names to stay readable?
+context: "Board rendering research, 2026-11-28 (D8). The owner's complaint: names must stay readable. Titles are wrapped at spaces and after hyphens, never in pieces; the board card widens to the longest word at 11 pixels, up to a cap, and only then ends in an ellipsis with the full name on hover. A board too big to fit at the Names band fits at the Areas band, where area frames carry names and counts."
 options:
   names-always:
     label: Every band shows every title; the Names band shows the title only
     decided: Every board card and frame shows its title at every zoom; the Names band shows the title only.
-    decided_of: 9a2d91b8078d
+    decided_of: b4348c7eb516
   names-may-drop:
-    label: A far band may drop titles when a card is too small
+    label: A far band may drop titles when a board card is too small
+    decided: A far band may drop titles when a board card is too small.
+    decided_of: 48292b199c03
 proposal:
   chose: names-always
   why: A card without its name cannot be recognised; the Areas band keeps a big board readable without dropping any name.

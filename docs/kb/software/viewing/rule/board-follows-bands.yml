@@ -1,4 +1,4 @@
-says: The board draws exactly the zoom-band members, switching at the band quantities.
+says: The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities.
 constrains:
 - product/inspection/enum/zoom-band
 - software/viewing/quantity/names-band-from

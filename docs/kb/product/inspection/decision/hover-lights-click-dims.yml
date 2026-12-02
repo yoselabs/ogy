@@ -1,11 +1,11 @@
 title: What hover and click do to the board
-question: Does hovering a card or arrow only light its arrows and labels without dimming anything, while a click also dims everything unrelated and opens the quick look, or do both dim?
+question: Does hovering a board card or arrow only light its arrows and labels without dimming anything, while a click also dims everything unrelated and opens the quick look, or do both dim?
 context: Board rendering research, 2026-11-28 (D9). Hover is a class toggle with no redraw; the pointer leaving undoes it. Click focuses; Esc clears. A hover that dims makes the board flicker as the pointer travels.
 options:
   hover-lights-click-dims:
     label: Hover lights its arrows and labels, nothing dims; click lights the same, dims the unrelated and opens the quick look
-    decided: Hover lights a card's arrows and labels and dims nothing; a click also dims the unrelated and opens the quick look.
-    decided_of: 67fe5899e8cd
+    decided: Hover lights a board card's arrows and labels and dims nothing; a click also dims the unrelated and opens the quick look.
+    decided_of: 0e7dbf5e21bd
   both-dim:
     label: Hover and click both dim everything unrelated
   click-only:

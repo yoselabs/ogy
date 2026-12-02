@@ -1,6 +1,6 @@
 title: A map of the product as a web page
 question: 'Does ogy show a product built with it as a map: a sitemap of every area, each one going down to its goals, workflows and entities, with a plain narrative of how it should work, rendered as a web page?'
-context: 'Owner, 2026-11-21: wants a command (name not chosen: ogy map, view, ui or graph) that renders a web page of the product itself, not of the ontology: a picture of all the areas you can dive into, with narrative on what happens and how, maybe with simple fake screens drawn from workflows. Today ogy diagram prints one workflow as Mermaid; software/cli/decision/no-views says ogy has no screens, which this would change for a generated file only. The map reads the knowledge base and changes nothing.'
+context: 'Owner, 2026-11-21: wants a command (name not chosen: ogy map, view, ui or graph) that renders a web page of the product itself, not of the ontology: a picture of all the areas you can dive into, with narrative on what happens and how, maybe with simple fake screens drawn from workflows. Today ogy diagram prints one workflow as Mermaid; software/cli/decision/no-views says ogy has no screens, which this would change for a generated file only (an interface whose `interface.form` is file). The map reads the knowledge base and changes nothing.'
 options:
   none:
     label: 'No: the text commands (find, show, diagram, glossary) are enough'
@@ -17,10 +17,12 @@ options:
       product/inspection/capability/see-the-product-map:
         says: ogy renders the product's areas as one web page with a narrative per area and, per workflow, a clickable mock of its steps and choices that shows how it could work.
   canvas:
-    label: 'A zoomable canvas of the whole product, like a Miro board: areas far out, workflows, entities and capabilities as cards in the middle, steps and choices up close; every typed link drawn; a click lights what a thing reaches and what reaches it; a workflow can be stepped through'
+    label: 'A zoomable canvas of the whole product, like a Miro board: areas far out, workflows, entities and capabilities as board cards in the middle, steps and choices up close; every typed link drawn; a click lights what a thing reaches and what reaches it; a workflow can be stepped through'
     sets:
       product/inspection/capability/see-the-product-map:
         says: 'ogy shows the product as a canvas to zoom, expand and follow: areas far out, workflows and entities in the middle, steps up close, every link drawn, and a click lights what a thing reaches and what reaches it.'
+    decided: 'The map is a zoomable canvas of the whole product: areas far out, board cards in the middle, steps up close, every link drawn.'
+    decided_of: 27165ad5eb4e
   pages:
     label: 'Pages to dive through: a map of areas, an area page that tells why-chains and lists, and a drawn graph for one workflow or one entity at a time, with search and the waiting list always at hand; no free-form canvas'
     sets:

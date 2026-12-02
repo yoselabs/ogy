@@ -1,15 +1,15 @@
 title: Which third-party code the board front end may carry
 question: May the board's static front end include a graph layout library and a small rendering helper as vendored files, or must it be hand-written?
-context: Hand-written layout and hand-written DOM updates are where four generations of the board went wrong. Both libraries are single files served as static assets, so they work with or without a bundler. AGENTS asks the owner before a new dependency.
+context: Hand-written layout and hand-written DOM updates are where four generations of the board went wrong. Both libraries are single files served as static assets, so they work with or without a bundler; lit-html is about 7 KB. AGENTS asks the owner before a new dependency.
 options:
   none:
     label: No third-party code in the front end; everything hand-written
   layout-only:
     label: Vendor a graph layout library (elkjs) only
   layout-and-render:
-    label: Vendor elkjs and a 7 KB template-rendering helper (lit-html), each pinned and checked in with its licence
+    label: Vendor elkjs and a small template-rendering helper (lit-html), each pinned and checked in with its licence
     decided: The board vendors `elkjs` and `lit-html`, each pinned and checked in with its licence.
-    decided_of: 711f1211db61
+    decided_of: b7683c696bd8
   packaged:
     label: "No vendored files: the board's libraries, elkjs among them, are pnpm packages pinned in the lock file and bundled at build; lit-html is gone"
     decided: 'The board vendors no files: its libraries are pnpm packages pinned in the lock file and bundled at build.'

@@ -9,7 +9,9 @@ options:
     decided: 'ogy work and every write end with one do-now line: the first owed class in a fixed order.'
     decided_of: bdf5bc9e6f85
   next-command:
-    label: A separate ogy next command returns the one action; this asks next-on-write again, which chose write-prints-next
+    label: A separate ogy next command returns the one action; this asks `product/inspection/decision/next-on-write` again, which chose write-prints-next
+    decided: A separate ogy next command returns the one action to take now.
+    decided_of: 0373a992ce54
   as-today:
     label: 'As today: the agent reads ogy work and the next lines and picks'
 proposal:

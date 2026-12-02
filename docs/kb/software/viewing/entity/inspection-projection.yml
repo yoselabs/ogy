@@ -1,4 +1,4 @@
-says: The reproducible transient inspection result computed from the requested knowledge base snapshot and its ontology.
+says: 'What one inspection returns: the entries, parts, links and findings of one state of the knowledge base; computed on each request, never stored.'
 attributes:
   snapshot:
     type: text
@@ -44,3 +44,4 @@ src:
 - code:src/ogy/inspect.py#inspect
 because:
 - product/inspection/decision/contextual-view-structure
+- product/inspection/decision/board-read-model-home

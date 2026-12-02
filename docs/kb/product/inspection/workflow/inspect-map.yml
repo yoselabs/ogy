@@ -9,7 +9,7 @@ because:
 start: inspect
 steps:
   inspect:
-    says: The owner selects an entry and follows its recorded parts, typed links and reasons.
+    says: The owner selects an entry and follows its recorded parts, links and reasons.
     actor: product/shared/actor/owner
     choices:
       inspect:
@@ -17,5 +17,5 @@ steps:
         then: done
 ends:
   done:
-    says: The owner has inspected the requested declarations and their gaps.
+    says: The owner has seen the entries he asked for and what they still lack.
     result: success

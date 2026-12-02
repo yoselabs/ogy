@@ -4,11 +4,13 @@ because:
 question: When the person relays an assignment (add subscriptions to the pet shop) without its reason, whose why is written?
 options:
   reason-not-known:
-    label: The starter card offers given to me, reason not known; the goal owes its reason as an owner wait, never an AI guess
+    label: The starter review card offers given to me, reason not known; the goal owes its reason as an owner wait, never an AI guess
     decided: A relayed assignment's reason is recorded as not known and waits on the owner; the agent never guesses it.
-    decided_of: 35e6e149720d
+    decided_of: 8a8fb9f421da
   agent-proposes:
-    label: The agent proposes a why on the card for the owner to confirm
+    label: The agent proposes a why on the review card for the owner to confirm
+    decided: The agent proposes the why of a relayed assignment on the review card for the owner to confirm.
+    decided_of: b49d4d77b32f
 proposal:
   chose: reason-not-known
   why: A guessed why looks like an agreed one a month later.

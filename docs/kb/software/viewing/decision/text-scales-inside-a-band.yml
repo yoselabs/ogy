@@ -1,9 +1,11 @@
 title: Whether text scales with zoom inside a band
-question: Inside one band, does the text of a card grow and shrink with the zoom like a picture (about 11 to 20 pixels), snapping to the next band's content at the threshold, or does text always keep one pixel size on screen so it re-wraps on every zoom step?
-context: "Board rendering research, 2026-11-28 (D3, the one question for the owner). Scaling lets content be laid out once per band, so nothing re-wraps and no row shifts while zooming; zoom is a single transform and an arrow to a row stays attached. Constant pixel size forces a re-wrap on every wheel tick (today's behaviour) and an arrow to a row can stay attached only by ending on the row's step or by being recomputed on zoom. Fallback if the owner dislikes the range: more, narrower bands."
+question: Inside one band, does a board card's text grow and shrink with the zoom like a picture, snapping to the next band's content at the threshold, or keep one pixel size on screen, re-wrapping on every zoom step?
+context: "Board rendering research, 2026-11-28 (D3, the one question for the owner). Scaled text is about 11 to 20 pixels on screen. Scaling lets content be laid out once per band, so nothing re-wraps and no row shifts while zooming; zoom is a single transform and an arrow to a row stays attached. Constant pixel size forces a re-wrap on every wheel tick (today's behaviour) and an arrow to a row can stay attached only by ending on the row's step or by being recomputed on zoom. Fallback if the owner dislikes the range: more, narrower bands."
 options:
   scales-inside-band:
-    label: Text scales with zoom inside a band (about 11 to 20 px), content cross-fades at a band threshold
+    label: Text scales with zoom inside a band, content cross-fades at a band threshold
+    decided: Inside one band a board card's text scales with the zoom; content cross-fades at a band threshold.
+    decided_of: c37fd6bb9692
   constant-pixel-size:
     label: Text keeps one pixel size on screen and re-wraps as the zoom changes
 proposal:

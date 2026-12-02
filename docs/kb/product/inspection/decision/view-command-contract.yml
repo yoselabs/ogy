@@ -1,6 +1,6 @@
 title: How the ogy view command behaves
 question: Does ogy view serve the board on a loopback address by default, or write a file by default?
-context: Stage 1 writes to any --out and the contract snapshot lists it as a read-only MCP tool. view-delivery was answered as server; agents already have show, find and diagram.
+context: Stage 1 writes to any --out and the contract snapshot lists it as a read-only MCP tool. `product/inspection/decision/view-delivery` was answered as server; agents already have show, find and diagram.
 options:
   serve-default:
     label: ogy view serves on loopback and prints the address; --out writes the file; it is not an MCP tool
@@ -8,9 +8,16 @@ options:
     decided_of: 8f2c34afd2d1
   file-default:
     label: ogy view writes a file; --serve is opt-in; it is not an MCP tool
+    decided: ogy view writes a file by default and serves only with --serve; it is not an MCP tool.
+    decided_of: ae706668b551
+  serve-named:
+    label: ogy serve serves the board on loopback and prints the address; --out writes the list page as a file; the command is no MCP tool, and the server it starts also speaks MCP
+    decided: '`ogy serve` serves the board on loopback and prints the address; `--out` writes a file; the command is no MCP tool.'
+    decided_of: 3e4bc3721528
 proposal:
-  chose: serve-default
-  why: It matches the answered delivery by server, and a served board follows the knowledge base on each reload.
+  chose: serve-named
+  why: The command was renamed and its server now speaks MCP (`software/cli/decision/product-map-command` answered serve, `software/cli/decision/serve-includes-mcp` answered one-process); the answered line still says ogy view. Nothing else changes.
+  at: '2026-12-02T19:39:56+01:00'
 answers:
 - chose: serve-default
   said: The command serves the board; he wants it named ogy serve rather than ogy view.

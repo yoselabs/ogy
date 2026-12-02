@@ -7,6 +7,7 @@ changes an entry, so the inspection version stays what it was.
 
 Built here: decision product/inspection/decision/agent-points-owner.
 Built here: decision product/inspection/decision/agent-session-view.
+Built here: decision software/viewing/decision/board-follows-agent-calls (`/api/events` pushes each call and each version move).
 """
 
 from __future__ import annotations

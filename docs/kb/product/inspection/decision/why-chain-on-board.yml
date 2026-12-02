@@ -3,7 +3,9 @@ question: For the question what problem a workflow solves, does ogy first show t
 context: 'Owner, 2026-11-21: looking at a workflow it makes sense, but what problem does it solve. Codex read: goal says, goal for, capability realizes and workflow realizes express outcome and beneficiary; pain can live in the goal sentence; a problem kind is premature without a check that needs it; a missing chain must read purpose not recorded, not useless.'
 options:
   expose-existing:
-    label: 'Expose the existing chain: goal text on the board, and need to goal to capability to workflow on a workflow card'
+    label: "Expose the existing chain: goal text on the board, and need to goal to capability to workflow on a workflow's board card"
+    decided: "The board shows the existing chain: goal text, and need, goal, capability and workflow on a workflow's board card."
+    decided_of: 64ac7a6b3c4d
   goal-pain:
     label: Also add an optional pain text to a goal, read by a missing-pain work check
   problem-kind:

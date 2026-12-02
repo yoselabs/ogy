@@ -4,9 +4,9 @@ because:
 question: What does the board show the owner when the knowledge base has only the first sentence?
 options:
   heard-and-asked:
-    label: 'Heard: one sentence. One question for you; the first view is the starter card'
-    decided: With only the first sentence, the board shows what was heard and opens on the starter card.
-    decided_of: 7867c291e83c
+    label: 'Heard: one sentence. One question for you; the first view is the starter review card'
+    decided: With only the first sentence, the board shows what was heard and opens on the starter review card.
+    decided_of: d207b6a20002
   zeros:
     label: 'As today: counts of zero'
 proposal:

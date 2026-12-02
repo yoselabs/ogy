@@ -1,6 +1,6 @@
 title: Whether inspection is modelled as real steps
 question: Are the board's inspection workflows modelled as real steps with refusal cases, or left as one step each?
-context: The three inspection workflows have one step, one choice and one success end; tooltip, pin, search and walk live only in prose and two enums. Levels of detail derived from the ontology need steps to derive from.
+context: The three inspection workflows have one step, one choice and one success end; tooltip, pin, search and walk live only in prose and two enums (`software/viewing/enum/inspection-context`, `software/viewing/enum/inspection-detail`). Levels of detail derived from the ontology need steps to derive from.
 options:
   model-steps:
     label: Model the real steps (look, pin, search, walk, preview), each with its refusal cases such as an unknown address or invalid proposed records
