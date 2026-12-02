@@ -474,3 +474,5 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 > Oh, and another thing I want to add, I'm kind of curious. If we'll invent something, if we'll add anything, should it be generic? Could it be generic? Because I envision that our ontology will change. Fields will change, new relations will be added, and some relations will be removed. I don't know how much of that system which we'll add there will need to be changed, but it needs also to live with OGY, right, and evolve, kind of, if it makes sense.
 
 > But explain me visually how an agent will fall into pits of success. Essentially, will follow the whole thing. Because I'm concerned. And are you like, I don't know, enforcing AI agent to do those steps, and in which kind of way? Like Fable calls it the read set. Alright, before writing an entry, agent sees stuff. Alright, but how it sees stuff? How we enforce it to load it in that order?
+
+> Right, and how will we enforce that it will run through a plan? Does it need to provide an evidence of a plan into put? And what plan is? Do we put the plan in our ontology, or it's just ephemeral, stored in the session, or what?
