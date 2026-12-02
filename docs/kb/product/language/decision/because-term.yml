@@ -7,9 +7,9 @@ options:
     decided: 'The glossary line for `because` reads: the reason an entry exists, a principle or decision it cites, never a source.'
     decided_of: b5e3284c40a5
   as-agreed:
-    label: Keep the agreed line
-    decided: The glossary line for `because` keeps the line agreed on 2026-11-19.
-    decided_of: bd7a652519c2
+    label: 'Go back to the line agreed on 2026-11-19: Links to the entries a sentence was concluded from; the chain must reach evidence.'
+    decided: The glossary line for `because` goes back to the line agreed on 2026-11-19.
+    decided_of: 90dd7fb235a2
   pain-and-unknown:
     label: 'Change it to: Why an entry exists: a principle, decision or pain it cites; never a source.'
     decided: 'The glossary line for `because` reads: why an entry exists, a principle, decision or pain it cites; never a source.'

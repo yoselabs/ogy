@@ -1,1 +1,3 @@
-says: A decision that links an answered decision with `changes` has its newest answer after that decision's answer in force; a put linking from an older one is refused.
+says: A put that adds a `changes` link is refused when the linking decision's newest answer is older than the linked decision's answer in force; a linking decision with no answer passes, and the link is not checked again later.
+constrains:
+- product/review/entity/decision

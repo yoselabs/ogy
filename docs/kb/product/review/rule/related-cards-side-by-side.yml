@@ -1,3 +1,3 @@
-says: Two waiting decisions whose options set the same entry, or one of which links the other with `changes` or `because`, print decide with the other's number on their review cards and sit next to each other in one round; an address in text does not relate them.
+says: Two waiting decisions whose options set the same entry, one of which links the other with `changes` or `because`, or which both cite one entry other than a principle in `because`, print decide with the other's number on their review cards and sit next to each other in one round; an address in text does not relate them.
 constrains:
 - product/review/entity/review-round

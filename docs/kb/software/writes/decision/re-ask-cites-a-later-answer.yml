@@ -4,7 +4,8 @@ because:
 - software/ontology/decision/re-ask-conditions
 - software/ontology/decision/new-decision-meets-its-neighbours
 question: A proposal that asks an answered decision again often names a later answer as its cause. Must each answered decision it names be answered after the answer in force?
-context: "Fable, 2026-12-02, reading 30 waiting decisions: one re-ask named an older answer as the later one. Two answers of 2026-12-02 make the `changes` link the cause of a re-ask: `software/ontology/decision/new-decision-meets-its-neighbours` (a new decision links each answered decision it changes) and `software/ontology/decision/changed-by-is-shown` (the changed one prints so). The field is not built yet; until it is, a proposal names its cause in `why` and nothing is checked. The check compares the newest answer's `at` of each. The rule holds write behaviour: `software/writes/handler/put` satisfies it; `product/capture/interface/put` is agreed, so it gains `satisfies` to the rule only after the owner's yes."
+context: "Fable, 2026-12-02, reading 30 waiting decisions: one re-ask named an older answer as the later one. Two answers of 2026-12-02 make the `changes` link the cause of a re-ask: `software/ontology/decision/new-decision-meets-its-neighbours` (a new decision links each answered decision it changes) and `software/ontology/decision/changed-by-is-shown` (the changed one prints so). The field is not built yet; until it is, a proposal names its cause in `why` and nothing is checked. The check runs once, when a put adds the link, and compares the `at` of the two answers. The rule holds write behaviour. One field of one entry is set by one decision only, and three waiting decisions add rules the put handler holds, so no option sets `software/writes/handler/put`: it and the agreed `product/capture/interface/put` gain `satisfies` to the rule with the build after the owner's yes, and a no leaves nothing linked; until then the rule constrains `product/review/entity/decision`, the entry whose options
+  it checks."
 options:
   why-names-later:
     label: 'The cause stays prose: each answered decision a re-ask proposal names in `why` has its newest answer after the answer in force; one answered earlier is refused at write'
@@ -12,14 +13,18 @@ options:
     sets:
       software/writes/rule/re-ask-cites-a-later-answer:
         says: Each answered decision a proposal on an answered decision names in `why` has its newest answer after the answer in force; a put naming an older one is refused.
-    decided_of: 239121c7aef7
+        constrains:
+        - product/review/entity/decision
+    decided_of: 1c58ce8b7790
   changes-link-later:
-    label: The cause is the `changes` link from the later decision; a `changes` link from a decision answered before the answer in force is refused at write; nothing is checked until the field is built
-    decided: A re-ask's cause is the changes link from a later decision; a link from an earlier-answered one is refused.
+    label: "The cause is the `changes` link: a put adding one is refused when the linking decision's newest answer is older than the linked decision's answer in force; an unanswered linking decision passes; it is not checked again later"
+    decided: A put adding a changes link is refused when the linking decision's newest answer predates the linked one's answer in force.
     sets:
       software/writes/rule/re-ask-cites-a-later-answer:
-        says: A decision that links an answered decision with `changes` has its newest answer after that decision's answer in force; a put linking from an older one is refused.
-    decided_of: 384accc6e566
+        says: A put that adds a `changes` link is refused when the linking decision's newest answer is older than the linked decision's answer in force; a linking decision with no answer passes, and the link is not checked again later.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 4685aa4868be
   nothing:
     label: "As today: the dates of a re-ask's cause are not checked"
     decided: A re-ask's cause is not checked against the date of the answer in force.
