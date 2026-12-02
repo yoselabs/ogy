@@ -7,7 +7,6 @@ and no area (one-word and short ids are everyday words). The entry's own id is n
 
 Built here: decision software/writes/decision/named-entries-are-links.
 Built here: decision software/writes/decision/addresses-in-text-resolve.
-Built here: decision software/ontology/decision/context-names-entries.
 """
 
 import re

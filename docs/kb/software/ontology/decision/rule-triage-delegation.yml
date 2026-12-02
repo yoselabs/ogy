@@ -1,15 +1,15 @@
 title: The rule triage under a delegation
-question: May the agent triage every rule under proof-or-decision for you, each answer listed for your veto, or is each re-ask a review card of its own?
+question: May the agent triage the rules counted when asked, under proof-or-decision for you, each answer listed for your veto, or is each re-ask a review card of its own?
 context: 'Decision `software/ontology/decision/rules-need-a-check` was answered proof-or-decision (2026-11-27): a rule stays when a test can prove it and no kind file declares it; the rest go, each through its own decision asked again. 61 rules are set by an answer; one review card each would flood the owner (pain `product/review/pain/flooded-with-questions`). Already found to go: the rule that repeats principle `constitution/principle/rigid-where-checked` and two delegations written as rules. 15 areas hold rules. When asked: 74 rules.'
 options:
   delegated:
     label: 'Delegated: the agent answers each re-ask under this decision, area by area, and ogy dropped lists every one for your veto'
-    decided: The agent triages every rule under delegation, area by area; `ogy dropped` lists each answer for the owner's veto.
-    decided_of: e19fb8b480f7
+    decided: The agent triages the rules counted when asked, under delegation, area by area; `ogy dropped` lists each answer for the owner's veto.
+    decided_of: 840d7b06e2ce
   one-by-one:
     label: 'One by one: each re-ask is a review card for you'
     decided: Each rule triaged is asked again on its own review card; the agent decides none.
-    decided_of: df23010d3e3d
+    decided_of: dfcce7cff46e
 proposal:
   chose: delegated
   why: The re-asks follow one rule you already answered; listing them for veto keeps every one visible without a flood of cards.
