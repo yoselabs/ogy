@@ -2,7 +2,7 @@ title: A shared entry only one area uses
 because:
 - constitution/principle/fix-the-class
 question: An entry in a shared area must be used by two areas; ogy checks only its kind. Should it report a shared entry one area uses?
-context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after proposal-sets-nothing. Sets nothing: the check is its build, cited from code. layout.py:86 checks the kind. No instance found among actors and enums; terms not scanned.'
+context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after `software/cli/decision/proposal-sets-nothing`. Sets nothing: the check is its build, cited from code. layout.py:86 checks the kind. No instance found among actors and enums; terms not scanned.'
 options:
   report:
     label: ogy check reports a shared entry that links from one area only, with ogy move as the fix

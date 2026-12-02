@@ -1,8 +1,8 @@
 title: Citations outside Python
 because:
 - constitution/principle/rigid-where-checked
-question: "where-a-code-answer-lands (answered code-cites) reads the text \"decision <address>\" only in Python docstrings, the files of the code evidence scheme. Seven answers are built in other files: the board's JavaScript, the justfile, skills SKILL.md files, examples and vendored files. How are they cited?"
-context: 'Found while citing the uncited answers on 2026-11-28: view-frontend-build (justfile), answer-drawer and view-hint-fields (board JavaScript), frontend-vendored-libraries (web/static/vendor), code-is-an-entry and stamping-across-languages (skills), reference-cases (examples). Five more were done as knowledge-base changes (board-read-model-home, reason-of-a-product-entry, because-term, words-from-known-tools, lists-copied-from-shipped-files): the entries they moved can cite them with `because` today, which brings those entries back to the owner as changed.'
+question: "`software/cli/decision/where-a-code-answer-lands` (answered code-cites) reads the text \"decision <address>\" only in Python docstrings, the files of the code evidence scheme. Seven answers are built in other files: the board's JavaScript, the justfile, skills SKILL.md files, examples and vendored files. How are they cited?"
+context: 'Found while citing the uncited answers on 2026-11-28: `software/cli/decision/view-frontend-build` (justfile), `product/inspection/decision/answer-drawer` and `software/ontology/decision/view-hint-fields` (board JavaScript), `software/viewing/decision/frontend-vendored-libraries` (web/static/vendor), `product/capture/decision/code-is-an-entry` and `software/ontology/decision/stamping-across-languages` (skills), `software/ontology/decision/reference-cases` (examples). Five more were done as knowledge-base changes (`product/inspection/decision/board-read-model-home`, `product/inspection/decision/reason-of-a-product-entry`, `product/language/decision/because-term`, `software/ontology/decision/words-from-known-tools`, `software/storage/decision/lists-copied-from-shipped-files`): the entries they moved can cite them with `because` today, which brings those entries back to the owner as changed.'
 options:
   any-tracked-file:
     label: ogy reads "decision <address>" in a comment or Markdown line of any tracked text file, not only Python docstrings
@@ -13,7 +13,7 @@ options:
   entry-or-declared-file:
     label: An answer that changes what an actor sees or what ogy depends on is stated by an entry that cites it with `because`; any other is cited by the text "decision <address>" in a file the repository lists in ogy.yml, read as plain text whatever its language
     decided: Answers outside Python are cited by an entry's `because` or by "decision <address>" text in files listed in ogy.yml.
-    decided_of: '959836760075'
+    decided_of: 37f705edca1a
 proposal:
   chose: any-tracked-file
   why: The citation sits beside what was built, whatever the language; the Rust and TypeScript products ogy will prove need it too.

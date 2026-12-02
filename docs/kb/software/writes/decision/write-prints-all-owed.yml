@@ -2,7 +2,7 @@ title: A write lists everything it left owed
 because:
 - constitution/principle/fix-the-class
 question: A write prints one do-now line; other things it created that link to nothing (unused quantities, settings, enums) appear only in ogy work. Should a write list every item it left owed?
-context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after proposal-sets-nothing. Sets nothing: the check is its build, cited from code. nextwork.py:56 prints the first owed item. 7 quantities, 4 settings, 3 dependencies and 1 enum link to nothing today.'
+context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after `software/cli/decision/proposal-sets-nothing`. Sets nothing: the check is its build, cited from code. nextwork.py:56 prints the first owed item. 7 quantities, 4 settings, 3 dependencies and 1 enum link to nothing today.'
 options:
   all-touched:
     label: A write prints every work item on the entries it wrote, then the do-now line

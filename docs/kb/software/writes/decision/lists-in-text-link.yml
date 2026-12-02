@@ -2,7 +2,7 @@ title: A list in text names its owner
 because:
 - constitution/principle/fix-the-class
 question: 'Sentences copy closed lists (interface forms, inspection contexts) and drift: one decided line lists `library`, which the kind no longer has. Should naming three members of one enum or kind-file list require a link to it?'
-context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after proposal-sets-nothing. Sets nothing: the check is its build, cited from code. 81 lists of three or more items in 65 entries; interface-form decided lists library, kind file has none; board-read-model-home lists all 7 inspection-context members.'
+context: 'Fable sweeps, 2026-12-01 (late detection; concepts left in text), after `software/cli/decision/proposal-sets-nothing`. Sets nothing: the check is its build, cited from code. 81 lists of three or more items in 65 entries; `software/ontology/decision/interface-form` decided lists library, kind file has none; `product/inspection/decision/board-read-model-home` lists all 7 `software/viewing/enum/inspection-context` members.'
 options:
   link-required:
     label: Text that names three or more members of one enum or kind-file list must link to it (a backticked address); otherwise work

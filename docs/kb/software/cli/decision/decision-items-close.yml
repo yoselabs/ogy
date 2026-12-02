@@ -2,7 +2,7 @@ title: How a task named by a decision closes
 because:
 - product/inspection/pain/tasks-drift
 question: An answer that changes a kind file leaves no work item, so its task is a tracker item that names the decision, not an entry. How does such a task close?
-context: 'Found by the work comparison of 2026-11-28 (docs/research/work-snapshots): 31 answers moved 7 work items; 14 tasks were filed by hand with metadata ogy_decision and no ogy-work label, and the runner (tools/ogy_beads.py) never touches them. Opening one cannot be computed: 116 answered decisions set nothing and nothing names them, most rightly (a keep or a not now). Closing can: once kind files cite their decisions with because (kind-reasons, answered), a task is done when a kind file cites its decision.'
+context: 'Found by the work comparison of 2026-11-28 (docs/research/work-snapshots): 31 answers moved 7 work items; 14 tasks were filed by hand with metadata ogy_decision and no ogy-work label, and the runner (tools/ogy_beads.py) never touches them. Opening one cannot be computed: 116 answered decisions set nothing and nothing names them, most rightly (a keep or a not now). Closing can: once kind files cite their decisions with because (`software/ontology/decision/kind-reasons`, answered), a task is done when a kind file cites its decision.'
 options:
   computed-close:
     label: 'The runner also reads items labelled ogy-decision: it closes one when a kind file cites its decision with because, and rewrites or closes it when that decision is answered again with another option; the session that records the answer opens it'
@@ -12,10 +12,12 @@ options:
     decided: A task labelled ogy-decision closes when a kind file cites its decision with `because`, and is rewritten when answered again.
     decided_of: 23aeca90b210
   list-uncited:
-    label: ogy work lists every answered decision that sets nothing and that nothing cites (116 rows today)
+    label: ogy work lists every answered decision that sets nothing and that nothing cites
     sets:
       product/inspection/interface/beads-runner:
         says: 'The bd runner: just beads shows the plan from ogy work --tracker, just beads --apply writes it.'
+    decided: A task named by a decision is not closed; `ogy work` lists every answered decision that sets nothing and nothing cites.
+    decided_of: 8351c98e07a4
   manual:
     label: 'As today: such tasks are closed by hand'
     sets:

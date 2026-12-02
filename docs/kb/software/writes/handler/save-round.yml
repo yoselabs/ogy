@@ -1,4 +1,4 @@
-says: Saves the round of cards ogy review showed, by id, in the Git directory.
+says: Saves the round of review cards ogy review showed, by id, in the Git directory.
 performs:
 - product/review/workflow/review-and-reply/step/show/choice/shown
 uses:
