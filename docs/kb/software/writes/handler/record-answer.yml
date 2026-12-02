@@ -5,3 +5,6 @@ uses:
 - software/storage/dependency/git
 src:
 - code:src/ogy/writes.py#answer
+satisfies:
+- software/writes/rule/who-may-say-yes
+- software/writes/rule/null-in-sets-is-no

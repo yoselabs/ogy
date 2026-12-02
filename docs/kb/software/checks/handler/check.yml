@@ -5,3 +5,7 @@ uses:
 - software/storage/dependency/git
 src:
 - code:src/ogy/check.py#check
+satisfies:
+- software/checks/rule/area-named-like-the-product-is-an-error
+- software/checks/rule/proposed-word-blocks-its-change
+- software/checks/rule/glossary-agreed-by-page

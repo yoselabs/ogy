@@ -1,1 +1,4 @@
 says: "A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it."
+proof:
+- tests/test_reply.py::test_reply_agrees_to_every_card_on_the_entry_with_the_paraphrase
+- tests/test_reply.py::test_an_agreement_is_only_a_persons

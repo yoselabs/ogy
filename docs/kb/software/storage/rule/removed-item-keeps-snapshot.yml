@@ -4,3 +4,5 @@ agreed:
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157#6668
   said: Agreed on a ledger snapshot and restore by proposal
   hash: 7a388c771978
+proof:
+- tests/test_removed.py::test_snapshot_checked_only_when_appended

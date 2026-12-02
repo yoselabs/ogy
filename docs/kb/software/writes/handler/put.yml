@@ -3,5 +3,9 @@ performs:
 - product/capture/workflow/capture-entries/step/check/case/otherwise
 uses:
 - software/storage/dependency/git
+- software/storage/dependency/shelf
 src:
 - code:src/ogy/put.py#put
+satisfies:
+- software/writes/rule/one-write-path
+- software/writes/rule/write-is-put-back-on-a-new-error

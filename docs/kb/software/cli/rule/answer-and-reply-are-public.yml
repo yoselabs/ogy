@@ -1,3 +1,5 @@
 says: '`answer` and `reply` are the public commands for what a person said; there is no `message` and no `agree` command; a review round is the only road to agreement.'
 src:
 - code:src/ogy/cli.py#_writes
+proof:
+- tests/test_writes.py::test_new_set_agree_and_message_are_gone

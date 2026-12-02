@@ -1,3 +1,5 @@
 says: The knowledge base is always the folder docs/kb of the repository; no flag or setting moves it.
 src:
 - code:src/ogy/source.py#KB_DIR
+proof:
+- tests/test_init.py::test_the_folder_is_always_docs_kb_and_nothing_moves_it

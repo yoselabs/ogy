@@ -1,3 +1,5 @@
 says: '`ogy put` is the one write path for creating and updating entries; it takes an array of records.'
 src:
 - code:src/ogy/put.py#put
+proof:
+- tests/test_writes.py::test_put_takes_an_array_in_one_call_and_changes_what_exists

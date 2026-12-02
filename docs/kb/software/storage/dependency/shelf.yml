@@ -4,3 +4,5 @@ src:
 - code:src/ogy/writes.py#locked
 because:
 - software/packaging/decision/technical-code-in-shelf
+satisfies:
+- software/packaging/rule/ogy-holds-business-logic-only

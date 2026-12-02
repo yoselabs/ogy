@@ -1,5 +1,7 @@
-says: ogy init, ogy mcp, hook and ogy view are no MCP tools; the other commands become tools generated from the CLI and return the same operation results.
+says: '`ogy init`, `ogy mcp`, `ogy hook` and `ogy serve` are no MCP tools; the other commands become tools generated from the CLI and return the same operation results.'
 src:
 - code:src/ogy/mcp_server.py#NO_TOOL
 because:
 - product/inspection/decision/view-command-contract
+proof:
+- tests/test_stdio_serves.py::test_the_real_server_lists_its_tools_answers_a_call_and_survives_a_bad_one

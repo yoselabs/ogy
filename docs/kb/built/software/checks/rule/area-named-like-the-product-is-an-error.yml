@@ -1,0 +1,1 @@
+software/checks/rule/area-named-like-the-product-is-an-error: {own: 299e53bc65c3, covers: [], sourced: {code:src/ogy/coverage.py#product_areas: 93dcfcf02a21}}

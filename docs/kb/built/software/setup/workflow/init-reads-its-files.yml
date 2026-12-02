@@ -1,0 +1,2 @@
+software/setup/workflow/init-reads-its-files/step/read/case/otherwise: {own: 535c0f00ff4f, covers: [], sourced: {}}
+software/setup/workflow/init-reads-its-files/step/read/case/unreadable: {own: 6d38426dbbe3, covers: [], sourced: {}}

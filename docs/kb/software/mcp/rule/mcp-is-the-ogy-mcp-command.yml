@@ -4,3 +4,6 @@ agreed:
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157#7054
   said: MCP is a subcommand of the CLI
   hash: d351b91730ed
+proof:
+- tests/test_gaps.py::test_mcp_is_a_subcommand_and_no_tool
+- tests/test_stdio_serves.py::test_the_real_server_lists_its_tools_answers_a_call_and_survives_a_bad_one

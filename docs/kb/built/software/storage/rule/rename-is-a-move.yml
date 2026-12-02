@@ -1,0 +1,1 @@
+software/storage/rule/rename-is-a-move: {own: c3eeee0b3860, covers: [], sourced: {code:src/ogy/moves.py#detect: 8dcc84fd3705, code:src/ogy/relocate.py#destination: cc97d916e15d}}

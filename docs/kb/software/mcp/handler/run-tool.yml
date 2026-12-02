@@ -4,5 +4,9 @@ performs:
 - product/mcp/workflow/call-a-tool/step/run/case/error
 uses:
 - software/mcp/dependency/fastmcp
+- software/mcp/dependency/argparse-mcp
 src:
 - code:src/ogy/mcp_server.py#_run
+satisfies:
+- software/mcp/rule/mcp-is-the-ogy-mcp-command
+- software/mcp/rule/init-and-mcp-are-no-tools

@@ -13,8 +13,12 @@ steps:
           reads:
           - software/storage/dependency/git
         then: refused
+        proof:
+        - tests/test_writes.py::test_a_second_writer_is_refused_while_the_lock_is_held
       otherwise:
         then: held
+        proof:
+        - tests/test_writes.py::test_put_takes_an_array_in_one_call_and_changes_what_exists
     agreed:
       at: '2026-11-20T20:52:40+01:00'
       where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157

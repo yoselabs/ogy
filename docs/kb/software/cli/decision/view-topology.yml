@@ -4,7 +4,7 @@ context: 'Owner, 2026-11-22: ogy view is not a thing that renders HTML; it is a 
 options:
   api-and-frontend:
     label: A server with a JSON API over the inspection data and a static frontend that calls it; the CLI and the agent read the same API's data through show
-    decided: '`ogy view` is a server with a JSON API over the inspection data and a static frontend that calls it.'
+    decided: '`ogy serve` is a server with a JSON API over the inspection data and a static frontend that calls it.'
     decided_of: fbc40c4cf690
   server-rendered:
     label: A server that builds each page as HTML on the request; the browser holds no logic of its own

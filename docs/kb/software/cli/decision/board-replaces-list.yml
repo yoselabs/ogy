@@ -4,7 +4,7 @@ context: The list page tells each area as a narrative with folds. The owner answ
 options:
   replace:
     label: The board is the one page of ogy view; the list code is removed
-    decided: The board is the only page of `ogy view`; the list page code is removed.
+    decided: The board is the only page of `ogy serve`; the list page code is removed.
     decided_of: d3a1046ffc06
   keep-both:
     label: Both pages stay; each is kept in the ontology's words

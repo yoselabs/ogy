@@ -9,3 +9,6 @@ src:
 - code:src/ogy/init.py#init
 - code:src/ogy/init.py#missing_starts
 - code:src/ogy/prek.py#merged
+satisfies:
+- software/setup/rule/init-adapts
+- software/storage/rule/kb-is-docs-kb

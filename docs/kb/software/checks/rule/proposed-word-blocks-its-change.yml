@@ -1,3 +1,5 @@
 says: A proposed word blocks only the change that adds it.
 src:
 - code:src/ogy/terms.py#proposed_terms
+proof:
+- tests/test_review_pages.py::test_a_proposed_word_blocks_only_the_change_that_adds_it
