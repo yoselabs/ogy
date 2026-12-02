@@ -1,0 +1,29 @@
+title: A write plan with a verdict per neighbour
+because:
+- constitution/principle/fix-the-class
+- product/capture/decision/put-dry-run
+- product/inspection/decision/guided-agent
+- product/inspection/decision/overlap-read
+question: How does ogy make sure an agent writing any entry has seen every entry it might repeat or change, for every kind, without a hand-kept list?
+context: "Fable, 2026-12-02 (estimates in line-words). Hops through links miss most duplicates: 232 of 343 decisions and every term have no link out. A read set taken from the kind files (constitution, the area's glossary and area file, the whole area one line each, every entry of the same kind one line each, the draft's link closure) held the older entry in all 15 known decision pairs and all 5 outdated rules, at 1k to 8k words per write. No mechanism proves a model noticed; `ogy reply` already refuses a card whose fingerprint changed since it was shown."
+options:
+  plan-with-verdicts:
+    label: 'Staged: an eval of noticing first; then put --dry-run prints the ranked read set and a digest; then a new entry needs that digest and a verdict per top neighbour: same, changes or apart'
+    decided: A write first gets a plan of entries it might repeat; the put needs its digest and a verdict per neighbour.
+    decided_of: 4a5d97a0ab98
+  receipt-only:
+    label: The put needs the digest of the printed read set, and no verdicts
+    decided: A put needs the digest of the read set ogy printed for it; no verdicts are asked.
+    decided_of: 50aff13f689b
+  print-only:
+    label: put --dry-run prints the read set; nothing is refused
+    decided: ogy prints the read set a write must read; it refuses nothing.
+    decided_of: ab169856d070
+  whole-base:
+    label: The agent reads the whole base, one line per entry, before every write
+    decided: Before every write the agent reads the whole base at one line per entry.
+    decided_of: 59eef9b7e7c9
+proposal:
+  chose: plan-with-verdicts
+  why: The read set is computed from kind files, so a new kind or link needs no code; the digest proves it was shown and the verdict records the agent's claim, which you and the sweep can check.
+  heard: Enforce the steps deterministically; the agent must have it all; generic, evolving with the ontology; cost no object

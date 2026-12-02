@@ -1,0 +1,17 @@
+title: Split software/ontology
+because:
+- product/capture/decision/write-plan
+question: '`software/ontology` holds 153 of 343 decisions and 22 of 24 entries in the known duplicate chains. Is it split into smaller areas?'
+context: 'Fable, 2026-12-02: its write plan is about 8k words against about 3k elsewhere; splitting it shrinks every plan in it more than any ranking.'
+options:
+  split:
+    label: An agent proposes four to six areas, each with its area file, as one decision; after your yes it moves each entry with ogy move
+    decided: '`software/ontology` is split into smaller areas proposed as one decision, then moved with ogy move.'
+    decided_of: 4566eac129d3
+  keep:
+    label: Keep one area
+    decided: '`software/ontology` stays one area.'
+    decided_of: 4b16c3add748
+proposal:
+  chose: split
+  why: An area is the unit an agent reads whole; one area holding nearly half the decisions is where the duplicates are.
