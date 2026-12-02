@@ -1,4 +1,4 @@
-says: 'What one inspection returns: the entries, parts, links and findings of one state of the knowledge base; computed on each request, never stored.'
+says: 'What one inspection returns: the entries, parts, links and findings of one state of the knowledge base; reproducible from that state and never kept in the knowledge base.'
 attributes:
   snapshot:
     type: text
