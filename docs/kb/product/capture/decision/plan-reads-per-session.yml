@@ -1,0 +1,26 @@
+title: What ogy remembers of an agent session
+because:
+- product/capture/decision/write-plan
+- product/capture/pain/too-much-to-read-first
+question: Does ogy keep, per agent session, what it printed to that session, so a later plan prints only what changed, or does the plan digest the agent passes back stay the only record?
+context: "Owner, 2026-12-02: every command could take the agent's session id. Neither way proves a model read anything. A session id survives compaction while the model's memory does not: this session was compacted today and kept its id. A digest lost in compaction makes the next plan print whole again; a session record would make ogy print only changes to an agent that no longer holds the rest. The session id is already in every answer's `where`."
+options:
+  digest-only:
+    label: 'No session record: the agent passes back the digests it holds; a digest it lost brings the full plan again'
+    decided: ogy keeps no record per agent session; the plan digest the agent passes back is the only proof of what it was shown.
+    sets:
+      product/capture/rule/session-read-record:
+    decided_of: 6f622817521f
+  session-record:
+    label: ogy keeps per session id the fingerprints it printed; later plans print only changes; the agent resets the record after compaction
+    decided: ogy remembers per agent session what it printed, prints only changes, and the agent resets it after compaction.
+    sets:
+      product/capture/rule/session-read-record:
+        says: ogy keeps, per agent session id, the fingerprints it printed; a later plan in that session prints only what changed, until the agent resets it.
+        constrains:
+        - product/capture/entity/entry
+    decided_of: b29cca3d3d19
+proposal:
+  chose: digest-only
+  why: A session record survives compaction and then claims the agent holds what it lost; a lost digest fails safe and costs one full plan.
+  heard: Thinking of keeping state per agent session id, unsure it adds anything
