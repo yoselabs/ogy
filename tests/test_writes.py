@@ -339,6 +339,11 @@ def test_put_of_an_existing_entry_names_what_it_was_shown(decided: Path) -> None
     assert code == cli.REFUSED and f"record 1: {fee} changed since you were shown it" in lines[0], lines
     now: dict[str, object] = {"address": fee, "says": "The fee, per hour.", "seen": seen(decided, fee)}
     assert raw(now, {"address": "product/app/quantity/wait", **WAIT})[0] == cli.OK
+    step = "product/app/workflow/borrow/step/ask"  # its fingerprint covers its keyed parts, which a record may give inline
+    old = seen(decided, step)
+    assert w(decided, "put", json.dumps({"address": f"{step}/choice/go", "label": "Borrow it"}))[0] == cli.OK
+    code, lines = raw({"address": step, "choices": {"go": {"label": "Borrow", "then": "done"}}, "seen": old})
+    assert code == cli.REFUSED and f"{step} changed since you were shown it" in lines[0], lines
 
 
 SCOPE = {"delegates": ["product/app/decision/fee-amount"]}  # what the delegation covers (decision delegation-is-checked)

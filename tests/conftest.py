@@ -213,8 +213,9 @@ def as_shown(repo: Path, argv: Sequence[str]) -> list[str]:
             continue  # a test of a record that does not parse
         records = [*data] if isinstance(data, list) else [data]
         mappings = [item for item in records if isinstance(item, dict)]
-        if len(mappings) == len(records):
-            found[index] = json.dumps(shown(repo, mappings), default=str)
+        named = shown(repo, mappings) if len(mappings) == len(records) else mappings
+        if named != mappings:  # a record that needs no `seen` goes as the test wrote it (YAML, a bare mapping)
+            found[index] = json.dumps(named, default=str)
     return found
 
 

@@ -2,9 +2,10 @@
 of what its writer was shown, options and their sets included, and is refused when that changed (rule
 software/ontology/rule/claim-names-what-was-shown).
 
-The shown fingerprint is the entry's agreed fingerprint; for an entry of the settling kind (a decision) it adds each option's
-own fingerprint, which the option kind's fields decide (its label and `sets`; its notes, `decided` among them, stay out).
-`ogy show` prints it, a question card holds it, `reply` and `answer` and `put` compare it.
+The shown fingerprint is the entry's agreed fingerprint plus that of each keyed part (`holds: map` in the kind files): a
+decision's options, a step's choices. A part's own fields decide it (an option's label and `sets`; notes, `decided` among
+them, stay out). `ogy show` prints it, a question card holds it, `reply` and `answer` and `put` compare it; a sentence card
+keeps the agreed fingerprint, which agreements hold.
 
 Built here: decision software/ontology/decision/claims-name-what-was-shown."""
 
@@ -12,6 +13,7 @@ from typing import TYPE_CHECKING
 
 from content_digest import digest
 
+from ogy.kinds import Holds
 from ogy.snapshot import FINGERPRINT_LENGTH
 
 if TYPE_CHECKING:
@@ -22,13 +24,16 @@ SEEN = "seen"  # the key of a `put` record that names the fingerprint its writer
 
 
 def shown_print(snapshot: Snapshot, address: Address) -> str:
-    """The fingerprint of what a reader of the entry is shown: the agreed fingerprint, with a decision's options."""
+    """The fingerprint of what a reader of the entry is shown: the agreed fingerprint, with its keyed parts' (a decision's
+    options); an entry with none keeps the agreed fingerprint."""
     agreed = snapshot.agreed_print(address)
-    settler = snapshot.ontology.settling_kind()
-    if settler is None or settler.settling is None or address.kind != settler.kind:
-        return agreed
-    options = [[option.key, snapshot.fingerprint(option)] for option in snapshot.links.parts(address, settler.settling.option)]
-    return digest({"shown": agreed, "options": options}, length=FINGERPRINT_LENGTH) if options else agreed
+    parts = [
+        [str(part), shown_print(snapshot, part)]
+        for kind in sorted(snapshot.ontology.parts_of(address.kind), key=lambda kind: kind.kind)
+        if kind.holding is Holds.MAP
+        for part in snapshot.links.parts(address, kind.kind)
+    ]
+    return digest({"shown": agreed, "parts": parts}, length=FINGERPRINT_LENGTH) if parts else agreed
 
 
 def stale(snapshot: Snapshot, address: Address, seen: str) -> str | None:
