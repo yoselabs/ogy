@@ -517,3 +517,5 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 > how in a future make it easier to detect needing a fix so we won't need fable every time?
 
 > Yes, write them
+
+[The bare yes above answers the coordinator's offer to write the card checks (commands resolve, re-asks cite a later answer, no option ids in labels, options differ, related cards together, re-ask cards show drops and cause) as decisions.]
