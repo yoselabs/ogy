@@ -191,6 +191,13 @@ def _asks(commands: Adder) -> None:
     )
     hooking.add_argument("name", choices=["pre-commit", "pre-push", "gate"], help="the hook that runs, or the gate")
     hooking.add_argument("hook_args", nargs="*", metavar="arg", help="what Git passes the hook (pre-push: the remote and its URL)")
+    _verb(
+        commands,
+        "agent-hook",
+        "what an agent hook `ogy init` installs runs: prompt logs the owner's words, start prints what is owed, stop refuses "
+        "to end with a finding you may fix",
+        "Reads the agent's JSON on standard input. Never blocks a prompt. Not an MCP tool: the agent runs it.",
+    ).add_argument("event", choices=["prompt", "start", "stop"], help="the moment: a submitted prompt, a session start, a stop")
 
 
 def _writes(commands: Adder) -> None:
@@ -218,6 +225,9 @@ def _writes(commands: Adder) -> None:
     putting.add_argument("records", nargs="*", metavar="records", help="a JSON or YAML mapping or array of mappings")
     putting.add_argument("--why", help="why the parts a record drops are removed: a decision address, or plain words")
     putting.add_argument("--file", help="a file of records (- for standard input)")
+    putting.add_argument(
+        "--dry-run", action="store_true", help="check the whole batch as the write would, print what it would add or change, write nothing"
+    )
     removing = _verb(
         commands,
         "remove",
@@ -361,6 +371,11 @@ def dispatch(
             f"ogy is set up for the {done.value.ontology} ontology in {done.value.kb}/",
             *(f"wrote {path}" for path in done.value.written),
         ]
+    if args.command == "agent-hook":  # exit 2 would block the owner's prompt: a hook that cannot read ogy.yml stays silent
+        try:
+            return HANDLERS[args.command](target_of(args), args, agent=agent)
+        except RefusalError:
+            return OK, []
     return HANDLERS[args.command](target_of(args), args, agent=agent)
 
 

@@ -3,7 +3,8 @@ branch `ogy init` records (`land`: its `--land`, else the remote's default branc
 `cites` lists the repository paths (a folder ends in `/`) whose text ogy reads for the citation "decision <address>", whatever
 their language (decision software/cli/decision/citations-outside-python, answered entry-or-declared-file). `evidence` gives the file
 suffixes each evidence scheme may name here and `proof` those a proof item names: the shipped ontology names no language, a
-repository declares its own (principle constitution/principle/technology-agnostic)."""
+repository declares its own (principle constitution/principle/technology-agnostic). `inputs` names the file the prompt hook
+logs the owner's words to (default `docs/owner-inputs.md`)."""
 
 from dataclasses import dataclass, field
 lazy from pathlib import Path
@@ -15,7 +16,7 @@ from ogy.verdict import UnusableError
 
 CONFIG_FILE = "ogy.yml"
 CONFIG_ENV = "OGY_CONFIG"  # points at another file; the repository's own is the default
-KEYS = ("ontology", "rev", "land", "cites", "evidence", "proof")
+KEYS = ("ontology", "rev", "land", "cites", "evidence", "proof", "inputs")
 NO_LAND = f"{CONFIG_FILE} names no land branch (`land:`): run `ogy init`"
 
 
@@ -39,6 +40,7 @@ class Config:
     cites: tuple[str, ...] = ()  # the paths read for citations; none: no file cites a decision
     evidence: dict[str, tuple[str, ...]] = field(default_factory=dict)  # scheme -> the file suffixes it names (`code: [.py]`)
     proof: tuple[str, ...] = ()  # the file suffixes a proof item names (`[.py]`)
+    inputs: str | None = None  # the inputs file the prompt hook appends the owner's words to (`ogy.agenthooks`)
 
 
 def path_of(repo: Path) -> Path | None:

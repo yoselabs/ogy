@@ -1,1 +1,1 @@
-software/cli/rule/answer-and-reply-are-public: {own: 1967fe0a9bbc, covers: [], sourced: {code:src/ogy/cli.py#_writes: b4fb47a53f2d}}
+software/cli/rule/answer-and-reply-are-public: {own: 1967fe0a9bbc, covers: [], sourced: {code:src/ogy/cli.py#_writes: 9a7193ba56ad}}

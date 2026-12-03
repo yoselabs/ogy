@@ -14,3 +14,6 @@ inputs:
   path:
     says: A file of records, or - for standard input.
     optional: true
+proof:
+- tests/test_writes.py::test_a_dry_run_put_checks_the_whole_batch_and_writes_nothing
+- tests/test_writes.py::test_put_checks_the_batch_together_and_writes_nothing_when_one_is_refused

@@ -6,3 +6,5 @@ agreed:
   where: ai:claude/ontology-review-session-749f16
   said: Takes the recommended option A on all 12 prevention cards Fable cleared
   hash: 65c542a45dd9
+proof:
+- tests/test_capture_skill.py::test_re_asks_delegations_and_rule_setters_are_read_by_another_model_before_review

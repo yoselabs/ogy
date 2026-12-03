@@ -1,7 +1,8 @@
 """What the owner is asked: a count per area, and what no person has seen yet. Computed from a snapshot.
 
 Built here: decision product/review/decision/confirm-hedged-answers.
-Built here: decision product/review/decision/judgement-delegation."""
+Built here: decision product/review/decision/judgement-delegation.
+Built here: decision product/capture/decision/prevention-built-first."""
 
 from collections import Counter
 from dataclasses import dataclass, field
@@ -82,13 +83,24 @@ class Review:
     page: int = 0
     pages: int = 0
     title: str = ""  # the page's document section, the terms of an area, or an area
+    held: int = 0  # new decisions held out of the round while prevention is unbuilt (`ogy.held`)
+    holding: tuple[str, ...] = ()  # the unbuilt rules that hold them
 
 
 def _headers(snapshot: Snapshot, area: str | None) -> list[Header]:
     return [item for item in headers(snapshot) if in_scope(item.area, area)]
 
 
-def review(snapshot: Snapshot, *, everything: bool = False, area: str | None = None, source: str | None = None, page: int = 1) -> Review:
+def review(
+    snapshot: Snapshot,
+    *,
+    everything: bool = False,
+    area: str | None = None,
+    source: str | None = None,
+    page: int = 1,
+    held: frozenset[Address] = frozenset(),
+) -> Review:
+    """The cards asked; a decision in `held` is left out of them (`ogy.held`)."""
     if source is not None:
         found = pages(snapshot, source, area)
         if found and not 1 <= page <= len(found):
@@ -105,7 +117,7 @@ def review(snapshot: Snapshot, *, everything: bool = False, area: str | None = N
             pages=len(found),
             title=shown.title if shown else "",
         )
-    cards = [card for card in queue(snapshot, None) if in_scope(card.address.home, area)]
+    cards = [card for card in queue(snapshot, None) if in_scope(card.address.home, area) and card.address not in held]
     shown = cards if everything else cards[:MAX_CARDS]
     return Review(_headers(snapshot, area), shown, len(cards) - len(shown), area=area or "")
 

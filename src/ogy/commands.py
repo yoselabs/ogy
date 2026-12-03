@@ -4,17 +4,18 @@ Every write that writes entries (put, answer, reply, move) prints each work item
 Built here: decision software/writes/decision/write-prints-all-owed.
 """
 
+import contextlib
 import sys
 from typing import Protocol
 lazy import argparse
 
-from ogy import ops, put, render, wire
+from ogy import agenthooks, held, hookowed, ops, put, render, wire
 from ogy.asked import asked_before
 from ogy.kindreasons import unreasoned
 from ogy.model import home_of
 from ogy.nextwork import addresses_in, now, owed
 from ogy.tracker import items_json
-from ogy.verdict import Verdict
+from ogy.verdict import RefusalError, Verdict
 from ogy.workcause import typed, work_class
 lazy from ogy.target import Target
 
@@ -40,6 +41,16 @@ def _hook(target: Target, args: argparse.Namespace, **_: object) -> Result:
     for update, found in done.value:
         lines += [f"{'land' if update.land else 'check'} {update.ref} at {update.rev[:12]}", *render.render_findings(found)]
     return done.verdict, lines
+
+
+def _agent_hook(target: Target, args: argparse.Namespace, **_: object) -> Result:
+    """Always OK: an agent hook never fails a session; `prompt` prints nothing, so the prompt reaches the agent unchanged."""
+    payload = sys.stdin.read()
+    if args.event == "prompt":
+        with contextlib.suppress(OSError, RefusalError):
+            agenthooks.log_prompt(target.repo, payload)
+        return Verdict.OK, []
+    return Verdict.OK, hookowed.start_lines(target) if args.event == "start" else hookowed.stop_lines(target, payload)
 
 
 def _status(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
@@ -104,7 +115,8 @@ def _work(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
 
 def _review(target: Target, args: argparse.Namespace, **_: object) -> Result:
     asked = ops.run_review(target, everything=args.all, area=args.area, source_of=args.source, page=args.page)
-    return asked.verdict, render.render_review_md(asked.value) if args.md else render.render_review(asked.value)
+    lines = render.render_review_md(asked.value) if args.md else render.render_review(asked.value)
+    return asked.verdict, [*lines, *held.line(asked.value.held, asked.value.holding)]
 
 
 def _dropped(target: Target, _: argparse.Namespace, *, agent: bool) -> Result:
@@ -156,7 +168,12 @@ def _put(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
         message = "file must stay inside the repository (including symlink targets)"
         raise ops.WriteRefusedError(message)
     texts = [*args.records, *([sys.stdin.read() if args.file == "-" else path.read_text(encoding="utf-8")] if args.file else [])]
-    done = ops.run_put(target, put.read_records(texts), args.why)
+    done = ops.run_put(target, put.read_records(texts), args.why, dry_run=args.dry_run)
+    if args.dry_run:
+        return done.verdict, [
+            *(f"would {'add' if item.created else 'change'} {item.address}" for item in done.value),
+            "dry run: every check passed; nothing was written",
+        ]
     added = asked_before(target, (item.address for item in done.value if item.created))
     return done.verdict, [*(str(item) for item in done.value), *added, *owed(target, (str(item.address) for item in done.value))]
 
@@ -198,6 +215,7 @@ def _reply(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
 HANDLERS: dict[str, Handler] = {
     "check": _check,
     "hook": _hook,
+    "agent-hook": _agent_hook,
     "anchors": _anchors,
     "status": _status,
     "show": _show,

@@ -3,3 +3,4 @@ land: main
 cites: [src/, ui/src/, tests/, tools/, skills/, justfile, docs/guidance.md, examples/README.md]   # where "decision <address>" cites an answer
 evidence: {code: [.py]}   # the files code: evidence names here; the shipped ontology names no language
 proof: [.py]              # <path>.py::<function>
+inputs: docs/thoughts/owner-inputs.md   # the file the prompt hook `ogy init` installs logs the owner's words to

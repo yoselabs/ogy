@@ -1,7 +1,7 @@
 """`ogy mcp`: the `ogy` commands as MCP tools over stdio, one tool per subcommand.
 
 The tools are built from the argparse structure of `ogy.cli.parser()` by shelf's `argparse-mcp`, so a new subcommand appears
-here without an edit; its description is the command's own (`init`, `mcp`, `serve` and `hook` are no tools).
+here without an edit; its description is the command's own (`init`, `mcp`, `serve`, `hook` and `agent-hook` are no tools).
 Each tool calls `ogy.cli.run` in this process, the same operation the CLI uses.
 The global options (`--repo`, `--rev`, ...) are inputs of every tool. The result is
 the exit code and the output: a table or a record for an agent.
@@ -38,7 +38,7 @@ from ogy.target import Target
 from ogy.verdict import RefusalError
 from ogy.writes import reading
 
-NO_TOOL = ("mcp", "init", "hook", "serve")  # server starters, setup and the Git hook are not tools
+NO_TOOL = ("mcp", "init", "hook", "agent-hook", "serve")  # server starters, setup and the Git and agent hooks are not tools
 
 # Annotations are hints to the client, all four set: the read tools change nothing; `review` saves a round; `answer` and `reply`
 # add agreements; `put`, `remove`, `move` and `migrate` overwrite or rewrite entries. Every tool works on one local repository.
