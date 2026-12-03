@@ -17,8 +17,8 @@ options:
 proposal:
   chose: no-typed-facts
   why: "Fable's prevention review found contexts among the waiting decisions answered before it that type counts against the answer in force, because the number check skips context and `why` (src/ogy/textwork.py, `_numbers`); `software/checks/decision/numbers-in-any-text`, asked again with this one, decides whether it reads them. Typed answer dates and round ids drift from the record the same way, and Fable found a label and its decided line giving different dates; printed dates close both. The number matcher of src/ogy/textwork.py, run over context and `why` by a script outside the repository, shows what would be flagged; `software/writes/decision/rule-decision-runs-its-check` asks where such output would be printed from. This changes your answer: it keeps all it says and adds answer dates and round ids anywhere in a decision. A count of entries is never written; a measurement with a unit becomes a quantity. Typed answer dates and the round id in the contexts of the decisions written with
-    this one become findings; A put checks only the text it writes; answered decisions keep their text."
-  at: '2026-12-03T03:19:52+01:00'
+    this one become findings. A put checks only the text it writes; answered decisions keep their text."
+  at: '2026-12-03T03:29:06+01:00'
 answers:
 - chose: text-and-links
   said: "A on all eight of the audit's first batch: readings need their own letter, put dry run, the two decisions move to product, cards say what they rest on, a refused AI entry stops being built, contexts link entries, kind lines name their option, removals wait for the answer"
