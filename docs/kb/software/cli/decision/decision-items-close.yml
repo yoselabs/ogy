@@ -7,21 +7,21 @@ options:
   computed-close:
     label: 'The runner also reads items labelled ogy-decision: it closes one when a kind file cites its decision with because, and rewrites or closes it when that decision is answered again with another option; the session that records the answer opens it'
     sets:
-      product/inspection/interface/beads-runner:
+      product/inspection/interface/tasks-runner:
         says: 'The bd runner: just beads shows the plan from ogy work --tracker, just beads --apply writes it; an item labelled ogy-decision closes when a kind file cites its decision with because, and is rewritten when that decision is answered again.'
     decided: A task labelled ogy-decision closes when a kind file cites its decision with `because`, and is rewritten when answered again.
-    decided_of: 23aeca90b210
+    decided_of: 31d422106ae1
   list-uncited:
     label: ogy work lists every answered decision that sets nothing and that nothing cites
     sets:
-      product/inspection/interface/beads-runner:
+      product/inspection/interface/tasks-runner:
         says: 'The bd runner: just beads shows the plan from ogy work --tracker, just beads --apply writes it.'
     decided: A task named by a decision is not closed; `ogy work` lists every answered decision that sets nothing and nothing cites.
-    decided_of: 8351c98e07a4
+    decided_of: 6433745a1e4f
   manual:
     label: 'As today: such tasks are closed by hand'
     sets:
-      product/inspection/interface/beads-runner:
+      product/inspection/interface/tasks-runner:
         says: 'The bd runner: just beads shows the plan from ogy work --tracker, just beads --apply writes it.'
 proposal:
   chose: computed-close

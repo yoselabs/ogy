@@ -83,3 +83,6 @@
     where: ai:claude/ontology-review-session-749f16
     said: Agrees to made-for-minds as Fable worded it
     hash: dcf3bfd6520d
+- id: error-first
+  says: A problem a program finds fails the run with an error that names it, at the first step that can see it; nothing is repaired silently, smoothed over or left as a warning only.
+  why: A failure seen early is cheap to fix and shows the imperfection; a warning or a quiet repair lets it drift unseen.

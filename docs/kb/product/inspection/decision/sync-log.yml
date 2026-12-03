@@ -4,7 +4,7 @@ because:
 - product/inspection/pain/tasks-drift
 question: Each tracker sync prints what it did to each task; where else is that log kept?
 context: "The owner's words of 2026-12-03 (docs/thoughts/owner-inputs.md, the entry on the tracker sync): he wants a log of what each sync did to tasks, what it created, closed, moved, renamed, regenerated or decided to close, printed on stdout while ogy syncs to the tracker. Today `just beads` prints its plan (one line per create, rewrite and close, then the counts) before `--apply` writes, and keeps nothing after (tools/ogy_beads.py `main`). Every option prints the log on stdout: one line per task the sync created, rewrote, closed, set back to work or warned about, with the task's id and the work item's key; a move shows as one close and one create. Keeping a task across a move is not asked yet (`product/inspection/decision/task-identity`); what the sync does with a task and its work item that disagree is asked in `product/inspection/decision/task-and-work-disagree`. A comment written on each changed task is read with `bd show <id> --json --include-comments`. A log file in the repository
-  is written from many worktrees that share one tracker. Answering as today removes the rule `product/inspection/rule/sync-logs-its-changes`, so `product/inspection/interface/beads-runner` must lose its `satisfies` line for it."
+  is written from many worktrees that share one tracker. Later the same day (the entry on the six tracker cards) the owner doubted comments: a task's history might come from rewriting its description, since the tracker keeps each task's history. Checked on a sync task, 2026-12-03: `bd history <id> --json` prints the task as it stood at each commit of the tracker's database, description included, one row per commit whether the task changed or not. Answering as today removes the rule `product/inspection/rule/sync-logs-its-changes`, so `product/inspection/interface/tasks-runner` must lose its `satisfies` line for it."
 options:
   as-today:
     label: 'As today: the plan is printed before the write; nothing says afterwards what was done'
@@ -35,7 +35,14 @@ options:
       product/inspection/rule/sync-logs-its-changes:
         says: "`just tasks --apply` prints on stdout one line per task it created, rewrote, closed, set back to work or warned about, with the task's id and the work item's key; a move shows as one close and one create. It adds the same lines to a log file in the repository."
     decided_of: 2e24a67d331a
+  stdout-and-tracker-history:
+    label: The sync prints the log on stdout and writes no log comments; a task's history is the tracker's own record of its rewritten text
+    decided: A tracker sync prints what it did on stdout; a task's history is the tracker's record of its rewritten text, not comments.
+    sets:
+      product/inspection/rule/sync-logs-its-changes:
+        says: "`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today)."
+    decided_of: 9e7b5521f17d
 proposal:
-  chose: task-comment
-  why: The tracker is the only source of a task's state, so its history belongs on the task, where the agent that takes it reads it. A repository file is written from many worktrees and conflicts on merge; stdout alone is lost when the run ends (`constitution/principle/deterministic-first`).
-  heard: Keep a log of what each sync did to tasks, removed, moved, renamed, regenerated or closed, and print it on stdout.
+  chose: stdout-and-tracker-history
+  why: The tracker already keeps every version of a task, so a comment per change repeats it and buries the comments people write; a repository file conflicts across worktrees. The only comment left is the reason a claimed or touched task was closed (`product/inspection/decision/task-and-work-disagree`).
+  heard: Not sure comments are right for the history; the tracker may already keep each task's history if the description is rewritten.

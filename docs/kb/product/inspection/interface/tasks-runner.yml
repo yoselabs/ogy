@@ -19,6 +19,8 @@ agreed:
 satisfies:
 - product/inspection/rule/tracker-written-from-main
 - product/inspection/rule/tracker-task-identity
-- product/inspection/rule/bead-is-linked
+- product/inspection/rule/task-is-labelled
 - product/inspection/rule/task-follows-its-work
 - product/inspection/rule/sync-logs-its-changes
+- product/inspection/rule/task-text-carries-the-work
+- product/inspection/rule/task-label-is-a-value

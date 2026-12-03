@@ -23,11 +23,18 @@ options:
       constitution/principle/fix-the-class:
         says: 'Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost.'
     decided_of: 3fc57c010cc9
+  fail-fast:
+    label: 'Sharpen `constitution/principle/fix-the-class` further: a problem found first fails fast as an error naming it, then is fixed for its whole class'
+    decided: '`constitution/principle/fix-the-class` now says a problem found fails fast as an error, then is fixed for its whole class.'
+    sets:
+      constitution/principle/fix-the-class:
+        says: 'Every bug or problem found, in code, knowledge base or how work is done, fails fast as an error that names it, and is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost.'
+    decided_of: 6c0686f4d53a
 proposal:
   chose: prevent-the-cause
-  why: The answer of 2026-12-01 covers knowledge-base gaps caught at write; the owner now extends it to code bugs and process problems, cost no reason to stop.
-  heard: 'Never fix only a bug: find how to prevent its kind, even at extra token cost, and keep improving how ogy is worked'
-  at: '2026-12-02T23:57:28+01:00'
+  why: Asked again with fail-fast, the alternative to the new principle `software/ontology/decision/error-first` proposes; reporting a problem at once is a value of its own, so `constitution/principle/fix-the-class` stays as answered.
+  heard: 'Be error first: fail fast so imperfections are found; put it in the constitution if it is not there.'
+  at: '2026-12-03T19:24:03+01:00'
 answers:
 - chose: sharpen-fix-the-class
   said: 'Yes to sharpening fix-the-class: catch a gap at the earliest write'

@@ -13,3 +13,7 @@
     where: ai:claude/ontology-review-session-749f16
     said: Yes to the band list as an enum
     hash: d8441fc01b1d
+- id: task-label
+  says: 'The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.'
+  members:
+  - kb
