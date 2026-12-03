@@ -26,3 +26,9 @@ proposal:
   chose: external-ref
   why: Portable to any tracker that holds an external ref, and a task counts as adjusted exactly when its text differs, so a new status or brief is seen; a text printed by rule gives the same task for the same knowledge base (`constitution/principle/deterministic-first`).
   heard: Tasks ogy creates are written by rule, not by an AI at sync time; the AI that takes a task plans it.
+answers:
+- chose: external-ref
+  said: "Yes to 3: the tracker's external ref keys a task; a fingerprint over its rule-printed text marks a change"
+  at: '2026-12-03T18:53:32+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  note: The task body also carries what is needed to start the work, mainly for history and people

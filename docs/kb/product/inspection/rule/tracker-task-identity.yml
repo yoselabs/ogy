@@ -1,1 +1,6 @@
 says: A tracker task is keyed by its work item's key (an entry's address, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.
+agreed:
+  at: '2026-12-03T18:53:32+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: "Yes to 3: the tracker's external ref keys a task; a fingerprint over its rule-printed text marks a change"
+  hash: 14423ea47d76

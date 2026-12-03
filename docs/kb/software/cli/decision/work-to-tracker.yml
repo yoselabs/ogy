@@ -56,3 +56,7 @@ answers:
   said: "Yes to Fable's picks: ogy work prints the tracker items and a runner applies them, the tracker names the entry, and the pain and goal of tasks that drift"
   at: '2026-11-27T23:16:53+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: ogy-writes-staged
+  said: "Number 2 is all right: ogy writes the tracker itself through shelf's tracker package, staged"
+  at: '2026-12-03T18:52:02+01:00'
+  where: ai:claude/ontology-review-session-749f16
