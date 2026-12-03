@@ -1,0 +1,41 @@
+title: Where a tracker sync's log is kept
+because:
+- constitution/principle/deterministic-first
+- product/inspection/pain/tasks-drift
+question: Each tracker sync prints what it did to each task; where else is that log kept?
+context: "The owner's words of 2026-12-03 (docs/thoughts/owner-inputs.md, the entry on the tracker sync): he wants a log of what each sync did to tasks, what it created, closed, moved, renamed, regenerated or decided to close, printed on stdout while ogy syncs to the tracker. Today `just beads` prints its plan (one line per create, rewrite and close, then the counts) before `--apply` writes, and keeps nothing after (tools/ogy_beads.py `main`). Every option prints the log on stdout: one line per task the sync created, rewrote, closed, set back to unclosed, gave a new key after a move, or warned about, with the task's id and the work item's address. Whether a task keeps its key across a move is asked in `product/inspection/decision/task-identity`; what the sync does with a task and its work item that disagree in `product/inspection/decision/task-and-work-disagree`. A comment written on each changed task is read with `bd show <id> --json --include-comments`. A log file in the repository is
+  written from many worktrees that share one tracker."
+options:
+  as-today:
+    label: 'As today: the plan is printed before the write; nothing says afterwards what was done'
+    decided: A tracker sync prints its plan before writing and keeps no log of what it did, as today.
+    sets:
+      product/inspection/rule/sync-logs-its-changes:
+    keeps:
+    - code:tools/ogy_beads.py#main
+    decided_of: 33146fc9f159
+  stdout-only:
+    label: The sync prints the log of what it did on stdout; nothing keeps it
+    decided: A tracker sync prints what it did to each task on stdout and keeps the log nowhere else.
+    sets:
+      product/inspection/rule/sync-logs-its-changes:
+        says: "`just tasks --apply` prints on stdout one line per task it created, rewrote, closed, set back to unclosed, gave a new key or warned about, with the task's id and the work item's address; the log is kept nowhere else."
+    decided_of: da6830e91327
+  task-comment:
+    label: The sync prints the log on stdout and writes a comment on each task it changed, so the tracker keeps each task's history
+    decided: A tracker sync prints what it did on stdout and comments on each task it changed; the tracker keeps the history.
+    sets:
+      product/inspection/rule/sync-logs-its-changes:
+        says: "`just tasks --apply` prints on stdout one line per task it created, rewrote, closed, set back to unclosed, gave a new key or warned about, with the task's id and the work item's address, and writes a comment on each task it changed saying what it did and why."
+    decided_of: 44c711f9a124
+  repo-file:
+    label: The sync prints the log on stdout and adds it to a log file in the repository
+    decided: A tracker sync prints what it did on stdout and adds the same lines to a log file in the repository.
+    sets:
+      product/inspection/rule/sync-logs-its-changes:
+        says: "`just tasks --apply` prints on stdout one line per task it created, rewrote, closed, set back to unclosed, gave a new key or warned about, with the task's id and the work item's address, and adds the same lines to a log file in the repository."
+    decided_of: de7c5e74cb66
+proposal:
+  chose: task-comment
+  why: The tracker is the only source of a task's state, so its history belongs on the task, where the agent that takes it reads it. A repository file is written from many worktrees and conflicts on merge; stdout alone is lost when the run ends (`constitution/principle/deterministic-first`).
+  heard: Keep a log of what each sync did to tasks, removed, moved, renamed, regenerated or closed, and print it on stdout.

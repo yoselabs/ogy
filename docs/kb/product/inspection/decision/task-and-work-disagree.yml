@@ -1,0 +1,34 @@
+title: A task and its work item that disagree
+because:
+- constitution/principle/deterministic-first
+- product/inspection/pain/tasks-drift
+question: What does the tracker sync do with a task whose work item is gone, and with a closed task whose work is still owed?
+context: "The owner's words of 2026-12-03 (docs/thoughts/owner-inputs.md, the entries on closing touched tasks and on a done task whose work is owed): the tasks ogy creates are made, and may be closed, by rule, unless someone made progress on one or wrote in it; a touched task whose work item is gone is a problem to warn about, not to close; a closed task whose work item is still owed, its proof missing, is a problem too. He wavered between a warning and changing the task's status, worried that agents forget to attach the proof and nobody notices. This question covers tasks keyed to a work item; a task that names a decision closes as `software/cli/decision/decision-items-close` says. Today (tools/ogy_beads.py `plan` and `apply`) a task whose item left the work list is closed, claimed or not, and a closed task is never read, so one closed by hand while its item is still owed is created again (Fable's tracker strategy, 2026-12-03). Touched means the tracker shows a claim, a changed status
+  or a comment: `bd show <id> --json --include-comments` prints all three. Cost: the plan reads the unclosed linked tasks (`bd list --label ogy-work --json`) and, for the last case, only the closed tasks whose key is still in the work list: one lookup per owed item (`bd list --status closed --external-ref <key> --json`, under the key `product/inspection/decision/task-identity` decides), or a cache later. Listing every closed task (`bd list --status closed --label ogy-work --json`) is several times slower than listing the unclosed ones on the coordinator's measure of 2026-12-03 and grows forever; count them with `bd count --status closed --label ogy-work`."
+options:
+  as-today:
+    label: 'As today: a task whose work item is gone closes, touched or not; a closed task is not read, so one closed while its work is owed is created again'
+    decided: A task closes when its work item is gone, touched or not; a closed task with owed work is created again, as today.
+    sets:
+      product/inspection/rule/task-follows-its-work:
+    keeps:
+    - code:tools/ogy_beads.py#plan
+    decided_of: 09b34fa7cdb1
+  warn:
+    label: An untouched task whose work is gone closes; a touched one, and a closed task whose work is still owed, are warned about on every run
+    decided: An untouched task without work closes; a touched one, or a closed task with owed work, is warned about every run.
+    sets:
+      product/inspection/rule/task-follows-its-work:
+        says: When a task's work item is gone, `just tasks --apply` closes the task if nobody touched it (no claim, no status change, no comment); a touched one stays unclosed and `just tasks` warns about it on every run until a person closes it. A closed task whose work item is gone is left alone. A closed task whose work item is still owed stays closed and `just tasks` warns about it on every run, naming what is owed.
+    decided_of: befa9a42b420
+  back-to-work:
+    label: An untouched task whose work is gone closes, a touched one is warned about on every run; a closed task whose work is still owed is unclosed with a note naming what is owed
+    decided: An untouched task without work closes, a touched one is warned each run; a closed task with owed work is unclosed.
+    sets:
+      product/inspection/rule/task-follows-its-work:
+        says: When a task's work item is gone, `just tasks --apply` closes the task if nobody touched it (no claim, no status change, no comment); a touched one stays unclosed and `just tasks` warns about it on every run until a person closes it. A closed task whose work item is gone is left alone. A closed task whose work item is still owed is set back to unclosed by `just tasks --apply`, with a note naming what is owed, such as the missing proof.
+    decided_of: 77a75c8216b4
+proposal:
+  chose: back-to-work
+  why: The owner's worry is that a closed task with owed work goes unnoticed. A warning lives only in a sync run nobody may read; an unclosed task stands among the tracker's ready tasks with a note naming what is owed, and keeps the claim and comments that today's recreate loses (`constitution/principle/deterministic-first`).
+  heard: A done task with work still owed is a problem too; maybe change its status, not warn, since agents forget the proof.

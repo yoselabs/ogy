@@ -1,1 +1,1 @@
-says: "`just beads --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails."
+says: "`just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails."

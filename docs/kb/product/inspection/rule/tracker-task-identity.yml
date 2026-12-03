@@ -1,1 +1,1 @@
-says: A tracker task is keyed by its entry's address in the tracker's external ref, and rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.
+says: A tracker task is keyed by its entry's address in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.

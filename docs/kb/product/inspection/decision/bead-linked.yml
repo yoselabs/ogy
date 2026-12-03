@@ -1,32 +1,33 @@
-title: What an unclosed bead may be
+title: What an unclosed task may be
 because:
 - constitution/principle/deterministic-first
 - product/inspection/pain/tasks-drift
-question: What may an unclosed bead be, and what does the bd runner do with one tied to nothing?
-context: Fable's tracker strategy, 2026-12-03. A bead that names no ogy entry or decision (metadata `ogy_address` or `ogy_decision`) has nothing that computes when it is done, which is `product/inspection/pain/tasks-drift`. Without a fixed label for real work outside the knowledge base, a new orphan cannot be told from a legitimate bead; without one triage the dead ones stay; a periodic triage alone repeats its cost. List the unclosed beads with neither runner label with `bd list -n 0 --exclude-label ogy-work,ogy-decision`. Answering as today removes the rule `product/inspection/rule/bead-is-linked`, so `product/inspection/interface/beads-runner` must lose its `satisfies` line for it.
+question: What may an unclosed task in the tracker be, and what does the tracker sync do with one tied to nothing?
+context: "Fable's tracker strategy, 2026-12-03. A task that names no ogy entry or decision (bd metadata `ogy_address` or `ogy_decision` today) has nothing that computes when it is done, which is `product/inspection/pain/tasks-drift`. Without a fixed label for real work outside the knowledge base, a new orphan cannot be told from a legitimate task; without one triage the dead ones stay; a periodic triage alone repeats its cost. The owner, 2026-12-03 (docs/thoughts/owner-inputs.md): he wants to add his own tasks to the tracker, ideas or refactors. List the unclosed tasks with neither runner label with `bd list -n 0 --exclude-label ogy-work,ogy-decision`. Listed as unlinked is a line in the sync's output, not a warning repeated about a task ogy owns (`product/inspection/decision/task-and-work-disagree`). Answering as today removes the rule `product/inspection/rule/bead-is-linked`, so `product/inspection/interface/beads-runner` must lose its `satisfies` line for it."
 options:
   anything:
-    label: 'As today: a bead may be anything; the runner touches only beads labelled ogy-work or ogy-decision'
-    decided: An unclosed bead may be anything; the bd runner touches only beads labelled ogy-work or ogy-decision, as today.
+    label: 'As today: a task may be anything; the sync touches only tasks labelled ogy-work or ogy-decision'
+    decided: An unclosed task may be anything; the tracker sync touches only tasks labelled ogy-work or ogy-decision, as today.
     sets:
       product/inspection/rule/bead-is-linked:
     keeps:
     - code:tools/ogy_beads.py#plan
-    decided_of: 49a37ec7bfdd
+    decided_of: a3f493ac4584
   linked-or-manual:
-    label: An unclosed bead names an ogy entry or decision, or carries the label manual; `just beads` lists the rest as unlinked and never closes them, after one triage
-    decided: An unclosed bead names an ogy entry or decision or is labelled manual; `just beads` lists others as unlinked, never closing them.
+    label: An unclosed task names an ogy entry or decision, or carries the label manual (the owner's own tasks); after one triage `just tasks` lists the rest as unlinked, never closing or warning about them
+    decided: An unclosed task is linked to ogy or labelled manual; ogy lists the others as unlinked, never changing or warning about them.
     sets:
       product/inspection/rule/bead-is-linked:
-        says: Every unclosed bead names an ogy entry or decision, or carries the label manual; `just beads` lists every other unclosed bead as unlinked and never closes it.
-    decided_of: 8b035685c305
+        says: Every unclosed task names an ogy entry or decision, or carries the label manual, as the owner's own ideas and refactors do; `just tasks` lists every other unclosed task as unlinked; ogy never closes, rewrites or warns about a task it is not linked to.
+    decided_of: e9707a0f705b
   ogy-linked-only:
-    label: Only a bead that names an ogy entry or decision may stay unclosed
-    decided: Every unclosed bead names an ogy entry or decision; `just beads` lists others as unlinked, never closing them.
+    label: Only a task that names an ogy entry or decision may stay unclosed
+    decided: Every unclosed task names an ogy entry or decision; `just tasks` lists others as unlinked, never closing them.
     sets:
       product/inspection/rule/bead-is-linked:
-        says: Every unclosed bead names an ogy entry or decision; `just beads` lists every other unclosed bead as unlinked and never closes it.
-    decided_of: 34b82f514deb
+        says: Every unclosed task names an ogy entry or decision; `just tasks` lists every other unclosed task as unlinked and never closes it.
+    decided_of: df3ec7b45f54
 proposal:
   chose: linked-or-manual
-  why: A link or a label says why each unclosed bead exists, so the runner can flag every new orphan; real work outside the knowledge base keeps a home without an entry, and one triage clears the dead ones once (`constitution/principle/deterministic-first`).
+  why: 'The owner wants his own tasks in the tracker: the label manual gives them a home without an entry, a link or a label says why each unclosed task exists so a new orphan shows, and one triage clears the dead ones once (`constitution/principle/deterministic-first`).'
+  heard: He wants to add his own tasks to the tracker, such as ideas or refactors.
