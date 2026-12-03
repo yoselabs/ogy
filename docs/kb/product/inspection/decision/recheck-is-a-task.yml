@@ -2,23 +2,31 @@ title: A recheck and the tracker
 because:
 - product/inspection/pain/tasks-drift
 question: The tracker sync makes one task per work item; does a recheck of an entry that reads a changed one become a task?
-context: "Fable's change-detection design, 2026-12-03 (docs/thoughts/change-detection-design.md, sections 3.3 and 6): if `software/ontology/decision/readers-are-rechecked` gives the readers of a changed entry a recheck, today's sync (src/ogy/tracker.py `items`) makes each recheck a task of its own, and one reworded actor would create a task for every reader (`ogy impact <address>` lists them). Neighbours: `product/inspection/decision/task-and-work-disagree` (waiting), `product/inspection/decision/task-identity`, and `product/inspection/decision/text-rows-grouped`, which already groups the rows of one text check into one task. What each answer makes true: inside the change's task makes a task only for an item that needs hands, keyed by what changed (the entry, the code symbol, or the removal), with its rechecks printed as lines of that task and of `ogy work`; a recheck that goes red deletes its line, and that unbuilt entry is a task. That key needs a code symbol as a task key, which `product/inspection/decision/task-identity`
-  is asked again for; without it a code change stays one task per entry naming the symbol. A task each, as the sync does today for every work item, creates one task per reader, each closing by itself on the next green run. Not shown keeps rechecks out of every task and list, so a reader held back is invisible until its run is red. Answer with `software/ontology/decision/readers-are-rechecked`, in the round of `product/inspection/decision/task-and-work-disagree` and `product/inspection/decision/task-body`, which decide what a task is."
+context: "Fable's change-detection design, 2026-12-03 (docs/thoughts/change-detection-design.md, sections 3.3 and 6): if `software/ontology/decision/readers-are-rechecked` gives the readers of a changed entry a recheck, today's sync (src/ogy/tracker.py `items`) makes each recheck a task of its own, and one reworded actor would create a task for every reader (`ogy impact <address>` lists them). Neighbours: `product/inspection/decision/task-and-work-disagree` (waiting), `product/inspection/decision/task-identity`, and `product/inspection/decision/text-rows-grouped`, which already groups the rows of one text check into one task. The answer is held by the rule `product/inspection/rule/recheck-in-the-tracker`, which `product/inspection/interface/tasks-runner` satisfies. What each answer makes true: keeping rechecks inside the change's task makes the rule say that a task is made only for an item that needs hands, keyed by what changed (the entry, the code symbol, or the removal), with its rechecks
+  printed as lines of that task and of `ogy work`; a recheck that goes red deletes its line, and that unbuilt entry is a task. That key needs a code symbol as a task key, which `product/inspection/decision/task-identity` is asked again for; without it a code change stays one task per entry naming the symbol. A task for each recheck, as the sync does today for every work item, needs no rule: the rule is removed and the runner loses its `satisfies` line for it, and one task per reader closes by itself on the next green run. Hiding rechecks makes the rule say that no recheck appears in a task or a list, so a reader held back is invisible until its run is red, which the answered `software/ontology/decision/error-first` (a change not shown to be in order is work) argues against. Answer with `software/ontology/decision/readers-are-rechecked`, in the round of `product/inspection/decision/task-and-work-disagree` and `product/inspection/decision/task-body`, which decide what a task is."
 options:
   inside-the-change-task:
     label: 'A task per item that needs hands, keyed by what changed: entry, code symbol or removal; rechecks are lines of that task and of ogy work; a red recheck leaves an unbuilt entry, a task'
     decided: Only items needing hands become tasks; a recheck is a line of its change's task until it goes red and its entry is unbuilt.
-    decided_of: 52a5077be3f0
+    sets:
+      product/inspection/rule/recheck-in-the-tracker:
+        says: A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands, keyed by what changed (the entry, the code symbol or the removal), and prints each recheck that change caused as a line of that task and under the change in `ogy work`. A recheck that goes red leaves its line, and its entry, now unbuilt, is a task of its own.
+    decided_of: 911ade5caa35
   task-each:
     label: 'As the sync does today for every work item: each recheck is its own task, closing by itself on the next green run'
     decided: Every recheck becomes its own tracker task, closed by itself on the next green run, as the sync does today.
     keeps:
     - code:src/ogy/tracker.py#items
-    decided_of: 4475ce62e317
+    sets:
+      product/inspection/rule/recheck-in-the-tracker:
+    decided_of: 455440b57561
   not-shown:
     label: Rechecks appear in no task and no list; a reader held back shows only once its run is red
     decided: Rechecks appear in no task or list; a reader held back shows only once its run is red.
-    decided_of: f3212315e873
+    sets:
+      product/inspection/rule/recheck-in-the-tracker:
+        says: A recheck appears in no tracker task and not in `ogy work`; the sync makes no task for it, and a reader held back by a change shows only once its run is red and its entry is unbuilt.
+    decided_of: 00a1361ab4d9
 proposal:
   chose: inside-the-change-task
   why: A task is work a person takes; a recheck clears itself in the next green run, so a task for each would bury the one item that needs hands. Printing rechecks under the change keeps them in view.

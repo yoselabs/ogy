@@ -24,3 +24,4 @@ satisfies:
 - product/inspection/rule/sync-logs-its-changes
 - product/inspection/rule/task-text-carries-the-work
 - product/inspection/rule/task-label-is-a-value
+- product/inspection/rule/recheck-in-the-tracker

@@ -1,0 +1,1 @@
+says: A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands, keyed by what changed (the entry, the code symbol or the removal), and prints each recheck that change caused as a line of that task and under the change in `ogy work`. A recheck that goes red leaves its line, and its entry, now unbuilt, is a task of its own.
