@@ -19,15 +19,15 @@ options:
     decided: Built work closes its task; other gone work closes untouched tasks, warns on touched; a closed task with owed work is warned about.
     sets:
       product/inspection/rule/task-follows-its-work:
-        says: When a task's work item is gone because its entry is built, `just tasks --apply` closes the task, touched or not. When it is gone otherwise, `just tasks --apply` closes the task if nobody touched it (no claim, not in progress, no comment but the sync's own); a touched one stays unclosed and `just tasks` warns about it on every run until a person closes it. A closed task whose work item is gone is left alone. When a work item is still owed and no unclosed task holds its key, its closed task stays closed and `just tasks` warns about it on every run, naming what is owed.
-    decided_of: 42da1ab74460
+        says: When a task's work item is gone because its entry is built, `just tasks --apply` closes the task, touched or not. When it is gone otherwise, `just tasks --apply` closes the task if nobody touched it (no claim, not in progress, no comment but the sync's own); a touched one stays unclosed and `just tasks` warns about it on every run until a person closes it. A closed task whose work item is gone is left alone. When a work item is still owed and no unclosed task holds its key, its most recently closed task stays closed and `just tasks` warns about it on every run, naming what is owed.
+    decided_of: d9ac7392a0b7
   back-to-work:
     label: A task whose work is built closes; one whose work is otherwise gone closes if untouched, else is warned about; a closed task with owed work is set back to work with a note naming what is owed
     decided: Built work closes its task; other gone work closes untouched tasks, warns on touched; closed tasks with owed work go back to work.
     sets:
       product/inspection/rule/task-follows-its-work:
-        says: When a task's work item is gone because its entry is built, `just tasks --apply` closes the task, touched or not. When it is gone otherwise, `just tasks --apply` closes the task if nobody touched it (no claim, not in progress, no comment but the sync's own); a touched one stays unclosed and `just tasks` warns about it on every run until a person closes it. A closed task whose work item is gone is left alone. When a work item is still owed and no unclosed task holds its key, `just tasks --apply` sets its closed task back to work, with a note naming what is owed, such as the missing proof.
-    decided_of: 4387a5e81d4a
+        says: When a task's work item is gone because its entry is built, `just tasks --apply` closes the task, touched or not. When it is gone otherwise, `just tasks --apply` closes the task if nobody touched it (no claim, not in progress, no comment but the sync's own); a touched one stays unclosed and `just tasks` warns about it on every run until a person closes it. A closed task whose work item is gone is left alone. When a work item is still owed and no unclosed task holds its key, `just tasks --apply` sets its most recently closed task back to work, with a note naming what is owed, such as the missing proof.
+    decided_of: 817137083aad
 proposal:
   chose: back-to-work
   why: The owner's worry is that a closed task with owed work goes unnoticed. A warning lives only in a sync run nobody may read; a task set back to work stands among the tracker's ready tasks with a note naming what is owed, and keeps the claim and comments that today's recreate loses (`constitution/principle/deterministic-first`).
