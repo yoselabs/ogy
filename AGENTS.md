@@ -169,8 +169,8 @@ there; everything else lives in the area that owns it. Change it only through og
   decision that heard it, whose options are its readings, written into the inbox area of its layer: `product/inbox`, always for the first
   sentence; `software/inbox` for a later one about the software alone. Never guess the area, the reason or the kind first. Search first
   (`just ogy find <words>`): a decision that already asks the same question gets a new option instead. The readings are only those
-  the person's words support, plus `relayed` and `task`: `pain` (what goes wrong, with the one goal that answers it), `wanted` (a
-  result wanted, no pain named), `relayed` (given to me, the reason not known), `task` (a plain task: every address `null`).
+  the person's words support, plus `relayed` and `task`: `pain` (what goes wrong, with the one goal that answers it), `relayed` (a result wanted with no pain
+  named, or given to me: the reason not known; the heard line keeps the owner's wording), `task` (a plain task: every address `null`).
   A change to code that exists is no reading: ogy finds the code. Every option names the same addresses and gives each the
   same fields; the proposal picks one and `heard` paraphrases the sentence; what it sets is written in the same call. For
   "checkout is broken":
@@ -183,7 +183,7 @@ there; everything else lives in the area that owns it. Change it only through og
   {"address": "product/inbox/pain/checkout-fails", "says": "Buyers cannot finish checkout."},
   {"address": "product/inbox/goal/checkout-works", "says": "Buyers finish checkout.", "because": ["product/inbox/pain/checkout-fails"]}]'`
   Every option carries its `decided` line (one line under 25 words, the question and that answer fused), and an option that
-  sets a goal gives its `because` in the same option: the pain for `pain`; `["unknown"]` for `relayed` and `wanted` (the
+  sets a goal gives its `because` in the same option: the pain for `pain`; `["unknown"]` for `relayed` (the
   reason is owed: it waits on the side line and stops nothing; when it comes, add an option that sets it and propose that,
   never guess it). A put without them is refused. The owner answers it in `just ogy review`; the answer writes or removes what
   the chosen option sets, the goal's reason with it. Last, `just ogy move` the card and each entry it set to

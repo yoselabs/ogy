@@ -213,7 +213,7 @@ def test_an_option_that_would_fail_if_chosen_is_refused_at_its_put(repo: Path) -
     assert code == cli.REFUSED, lines
     assert any(line.startswith("refused: product/app/decision/fee-for/option/gone, if chosen: ") and gone in line for line in lines), lines
     assert tree(repo) == before
-    options["gone"]["sets"] = {fee: {"says": "A late fee.", "realizes": [goal]}}
+    options["gone"]["sets"] = {fee: {"says": "A fee for returning late.", "realizes": [goal]}}
     assert w(repo, "put", json.dumps(records))[0] == cli.OK
 
 
