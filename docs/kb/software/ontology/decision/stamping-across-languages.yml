@@ -1,6 +1,7 @@
 title: Proving builds beyond Python
 question: Products proven with ogy are Python, TypeScript and soon Rust, and ogy itself will be rewritten in Rust; only a pytest plugin writes built lines today. How do builds in other languages get proven for now?
-context: 'Owner, 2026-11-27: do not tie ogy too much to pytest; deterministic stamping later for sure, but which way is better is not clear yet. Built: pytest --ogy-stamp (decision `software/ontology/decision/built-line-writer`, answered test-run-writes-fingerprint). Ways known: a JUnit XML report that most runners write (pytest, vitest, jest, cargo nextest), read by one ogy command; a plugin per test runner.'
+context: "Owner, 2026-11-27: do not tie ogy too much to pytest; deterministic stamping later for sure, but which way is better is not clear yet. Built: pytest --ogy-stamp (decision `software/ontology/decision/built-line-writer`, answered test-run-writes-fingerprint). Ways known: a JUnit XML report that most runners write (pytest, vitest, jest, cargo nextest), read by one ogy command; a plugin per test runner. Asked again 2026-12-03 from Fable's change-detection design (docs/thoughts/change-detection-design.md, sections 3.7 and 6), with no new answer: the owner said that Python, TypeScript and Rust products must all be proved, the clearing rules `software/ontology/decision/built-line-writer` is asked again for need one writer instead of one per runner, and entries of `software/viewing` are built in TypeScript (`ogy work software/viewing` lists them). What each answer makes true: one command reading a JUnit XML report, which pytest, vitest, jest and cargo nextest write, stamps every language
+  and leaves the pytest plugin only producing the report; a plugin per runner writes the clearing rules once per runner; the skill in force leaves only Python products stamped by a program. Not checked: whether vitest and nextest test ids map to `<path>::<name>`."
 options:
   skill-now:
     label: 'For now a skill, ogy-build, says how to build with ogy: what needs a proof, how a proof names a test, how stamping works and what it requires; the pytest plugin stays as the Python writer; a deterministic writer for every language is decided later'
@@ -8,12 +9,17 @@ options:
     decided_of: 66e799c561b6
   junit-report:
     label: 'Now: one ogy command reads a JUnit XML report any runner writes and stamps from it'
+    decided: One ogy command reads a JUnit XML report any test runner writes and stamps built lines from it.
+    decided_of: 9921190e743a
   plugin-per-runner:
     label: 'Now: a plugin per test runner (pytest, vitest, cargo)'
+    decided: A plugin per test runner (pytest, vitest, cargo) writes built lines.
+    decided_of: 0b2ccd0265a3
 proposal:
-  chose: skill-now
-  why: The owner is not sure yet which deterministic way is better; a skill costs nothing to change, and the pytest plugin already proves Python.
-  heard: For now, skill it is.
+  chose: junit-report
+  why: The clearing rules asked in `software/ontology/decision/built-line-writer` then have one writer for every language, and a Rust ogy needs an XML reader, nothing of a product's toolchain; a plugin per runner writes those rules once per runner.
+  heard: Python, TypeScript and Rust products must all be proved; do not tie ogy to pytest.
+  at: '2026-12-03T21:39:29+01:00'
 answers:
 - chose: skill-now
   said: Deterministic proofs for every language are interesting, but it is not clear which way is better; for now a skill

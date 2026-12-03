@@ -1,6 +1,7 @@
 title: Error first
 question: Does the constitution gain the principle that a problem found fails fast as an error, so imperfections are found?
-context: "The owner, 2026-12-03 (docs/thoughts/owner-inputs.md, the entry on the six tracker cards): a closed task whose work is still owed should be an error for a person to decide; ogy should be error first and fail fast, so imperfections are found, and the constitution should say so if it does not. No principle says it today; the nearest is `constitution/principle/fix-the-class`, which fixes a problem for its whole class once it is found but not how it is reported. Its sentence is set by the answered `software/ontology/decision/preventive-detection`, so sharpening it instead is that decision's new option fail-fast; answer the two together. First case: `product/inspection/decision/task-and-work-disagree`."
+context: "The owner, 2026-12-03 (docs/thoughts/owner-inputs.md, the entry on the six tracker decisions): a closed task whose work is still owed should be an error for a person to decide; ogy should be error first and fail fast, so imperfections are found, and the constitution should say so if it does not. Later that day (same file, the entries on change detection) the owner added that any change to an entry should make work, and that a work item which turns out to need nothing is better than a change nobody saw. Fable's change-detection design (docs/thoughts/change-detection-design.md, section 6, 2026-12-03) reads the two as one value, nothing passes silently, so both are asked here and not on a second question. The nearest principle, `constitution/principle/fix-the-class`, fixes a problem for its whole class once it is found but says nothing of how it is reported; its sentence is owned by the answered `software/ontology/decision/preventive-detection`, which is asked again and offers to
+  sharpen it to fail fast. Answer the two together: take that sharpening there only when you answer here that no new principle is added and `constitution/principle/fix-the-class` is sharpened instead; any other answer here leaves `software/ontology/decision/preventive-detection` as answered. What each answer makes true: the narrow sentence covers a problem a program finds, not a change nobody looked at; the wide sentence also makes a change ogy cannot show to be in order a work item, and leaving something unchecked a written reason, in one principle under the same id; two principles give that second half its own id; sharpening instead, or not now, leaves both ids empty. `constitution/principle/deterministic-first` and `constitution/principle/earned-on-a-real-case` are owned by other decisions and are not touched. First case: `product/inspection/decision/task-and-work-disagree`; the change-detection decisions cite this one with `because`."
 options:
   add:
     label: 'New principle error-first: a problem a program finds fails the run with an error naming it; nothing is smoothed over or left as a warning'
@@ -9,20 +10,43 @@ options:
       constitution/principle/error-first:
         says: A problem a program finds fails the run with an error that names it, at the first step that can see it; nothing is repaired silently, smoothed over or left as a warning only.
         why: A failure seen early is cheap to fix and shows the imperfection; a warning or a quiet repair lets it drift unseen.
-    decided_of: 29895b550db9
+      constitution/principle/nothing-passes-silently:
+    decided_of: dcf2f0a2194b
   sharpen-instead:
     label: 'No new principle: the principle that fixes a problem for its class is sharpened instead, by a re-ask of the decision that set it'
     decided: No new principle; `constitution/principle/fix-the-class` is sharpened instead to say a problem found fails fast as an error.
     sets:
       constitution/principle/error-first:
-    decided_of: 4b333474b612
+      constitution/principle/nothing-passes-silently:
+    decided_of: 7be0e429ff83
   not-now:
     label: 'Not now: no principle on how a problem is reported'
     decided: The constitution gains no principle on reporting a problem as an error; `constitution/principle/fix-the-class` stays as it is.
     sets:
       constitution/principle/error-first:
-    decided_of: 142db406f88b
+      constitution/principle/nothing-passes-silently:
+    decided_of: 379a8955fbf0
+  add-wide:
+    label: 'New principle error-first, worded wide: a problem found fails fast as an error, a change ogy cannot show to be in order is work, and leaving something unchecked takes a written reason'
+    decided: 'The constitution gains error-first: a problem found fails fast, an unproven change is work, and leaving something unchecked takes a reason.'
+    sets:
+      constitution/principle/error-first:
+        says: 'A problem a program finds fails the run with an error that names it, at the first step that can see it, a change it cannot show to be in order is a work item naming what changed and what to do, and leaving something unchecked takes a written reason: nothing is repaired silently, smoothed over or left as a warning.'
+        why: A failure seen early is cheap to fix; a default of silence makes forgetting look like a decision.
+      constitution/principle/nothing-passes-silently:
+    decided_of: 48e7da9c4d94
+  two-principles:
+    label: 'Two new principles: error-first as worded narrow, and nothing-passes-silently: a change ogy cannot show to be in order is a work item, and leaving something unchecked takes a written reason'
+    decided: 'The constitution gains error-first and nothing-passes-silently: problems fail fast, an unproven change is work, unchecked needs a reason.'
+    sets:
+      constitution/principle/error-first:
+        says: A problem a program finds fails the run with an error that names it, at the first step that can see it; nothing is repaired silently, smoothed over or left as a warning only.
+        why: A failure seen early is cheap to fix and shows the imperfection; a warning or a quiet repair lets it drift unseen.
+      constitution/principle/nothing-passes-silently:
+        says: Whatever ogy cannot show to be in order is a work item that names what changed and what to do; leaving something unchecked takes a written reason, and an item that needs nothing is cheaper than a change nobody saw.
+        why: A default of silence makes forgetting look like a decision.
+    decided_of: d5d32af4e5da
 proposal:
-  chose: add
-  why: 'Fixing a problem for its class and reporting it at once are two values: a run can fail loudly on a problem it cannot fix. Its own sentence lets a decision cite it with `because`, as `product/inspection/decision/task-and-work-disagree` does.'
-  heard: 'Be error first: fail fast so imperfections are found; put it in the constitution if it is not there.'
+  chose: add-wide
+  why: "The owner's two sentences of 2026-12-03, fail fast and any change makes work, are one value: nothing passes silently. One principle keeps the id that `product/inspection/decision/task-and-work-disagree` already cites, and the narrow sentence leaves a change nobody looked at uncovered."
+  heard: Be error first and fail fast; any change to an entry should make work, even work that turns out to need nothing.

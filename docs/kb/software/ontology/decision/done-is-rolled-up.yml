@@ -1,6 +1,7 @@
 title: When a workflow, capability or goal is done
 question: Is a workflow, a capability or a goal done when every entry under it that needs a proof is built, computed, or does it carry a proof of its own?
-context: "Owner, 2026-11-27: almost everything could be proven, even a capability; workflows and their cases for sure; a pain no; a decision maybe not. A capability's own proof beside the proofs of the parts under it would be a second home for the same fact (principle `constitution/principle/one-owner-per-fact`)."
+context: "Owner, 2026-11-27: almost everything could be proven, even a capability; workflows and their cases for sure; a pain no; a decision maybe not. A capability's own proof beside the proofs of the parts under it would be a second home for the same fact (principle `constitution/principle/one-owner-per-fact`). Asked again 2026-12-03 from Fable's change-detection design (docs/thoughts/change-detection-design.md, sections 3.5 and 6): if `software/ontology/decision/which-kinds-need-proof` gives every tracked entry a built line, done can be computed over those lines instead of over proved entries only, so a changed step under a workflow reopens it. What each answer makes true: in force, done is computed over the entries that need a proof, and a changed step does not reopen anything; computed over built lines, done needs a current line for every tracked entry under it, and entries whose line was written at adoption without a run are counted apart, so done reads with how many were never checked;
+  its own proof makes each carry an end-to-end test; not shown leaves done unprinted. Answer after `software/ontology/decision/which-kinds-need-proof`: it has no meaning without it."
 options:
   computed:
     label: 'Done is computed: a workflow, capability or goal is done when every provable entry under it is built, and ogy work shows it'
@@ -8,12 +9,21 @@ options:
     decided_of: 13da009106c7
   own-proof:
     label: Each carries its own proof, such as an end-to-end test
+    decided: A workflow, capability or goal is done when its own proof, such as an end-to-end test, passes.
+    decided_of: 2f73c6e6be11
   not-shown:
     label: Done is not shown above the provable entries
+    decided: Done is not shown for a workflow, capability or goal, only for the provable entries under it.
+    decided_of: d8deed5c4b20
+  computed-over-lines:
+    label: 'Done is computed over built lines: a workflow, capability or goal is done when every tracked entry under it has a current line; lines written at adoption without a run are counted apart'
+    decided: A workflow, capability or goal is done when every tracked entry under it has a current line; baseline lines are counted apart.
+    decided_of: 721d613f2d26
 proposal:
-  chose: computed
-  why: It follows missing-is-computed and one-owner-per-fact; an end-to-end test is still a proof of an interface or a rule under it.
-  heard: Isn't everything provable, even a capability? Workflows and cases for sure.
+  chose: computed-over-lines
+  why: It keeps done computed, as answered, and lets a changed step or actor under a workflow reopen it; counting baseline lines apart keeps done from hiding what was never checked (`software/ontology/decision/error-first`).
+  heard: Any change to an entry should make work; a work item that needs nothing is better than a change nobody saw.
+  at: '2026-12-03T21:19:35+01:00'
 answers:
 - chose: computed
   said: Good with the proof design

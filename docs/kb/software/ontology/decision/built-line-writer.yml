@@ -1,21 +1,38 @@
 title: Who writes a built line
 question: "A built line records that an entry was as it is when its proof passed. Today no command writes one: only a move and the tests call it, ogy's own knowledge base has 0 built files and 82 unbuilt rows, and a proof is checked only for its spelling. Who writes a built line?"
-context: 'Owner, 2026-11-27: worried that the proof and built system is untested and guarantees nothing. Found: built.stamp is called only by relocate.py; evidencecheck.py reads only that a proof looks like path.py::function; the task-loop case read unbuilt for all 52 rows though the code exists.'
+context: "Owner, 2026-11-27: worried that the proof and built system is untested and guarantees nothing. Found: built.stamp is called only by relocate.py; evidencecheck.py reads only that a proof looks like path.py::function; the task-loop case read unbuilt for all 52 rows though the code exists. Asked again 2026-12-03 from Fable's change-detection design (docs/thoughts/change-detection-design.md, sections 3.2, 3.4 and 6): under the answer in force a green rerun clears a changed entry though neither its test nor its code moved, a run rewrites a code receipt that moved alone, and nothing clears a removed entry. What each new answer makes true: with pairs or a statement, a line holds one hash per field, one per input and one receipt per proof; a stamp run clears a change only when the entry's own test or place moved with it; a code change and a removal never clear on a green run; a carried or reason entry clears only by a statement, given by a new command with what was done or why nothing
+  was needed, from the agent that did the work, and `ogy dropped` and the session read-back list every statement to the owner. With a sealed statement the same holds, and a statement is taken only from a second agent or the owner, never from the one that did the work: one more pass per statement, as the owner's note on this decision suggested. Jobs of the answer in force and where each goes: a line written when proofs pass and deleted on a red proof stays; code receipts stay stored and are no longer overwritten when one moved alone; no command writing a line is given up for that new statement command, the declined answer that an agent writes a line by command, narrowed to statements the program checks or lists; `covers` goes, as every run writes it empty. Either new answer rewords the agreed term `software/shared/term/built-record` (each entry's built hash), agreed on its own. The decided lines of `software/ontology/decision/delivery-record`, `software/ontology/decision/empty-input-adds-nothing`
+  and `software/ontology/decision/archive-instead-of-remove` stay true and are not asked again. Answer after `software/ontology/decision/error-first`, `software/ontology/decision/which-kinds-need-proof` and `software/ontology/decision/links-read-unless-reasoned`, whose words it reads, and with `software/ontology/decision/stamping-across-languages`: the test report is what the run reads."
 options:
   test-run-writes:
     label: The test run in the gate reports which proofs passed and ogy writes their built lines, with fingerprint and commit; a proof must name a test that exists
+    decided: The gate's test run reports which proofs passed and ogy writes their built lines; a proof names a test that exists.
+    decided_of: f19062511ff2
   agent-command:
     label: An agent stamps a built line by a command after running the tests
+    decided: An agent writes a built line by a command after running the tests.
+    decided_of: 9bca22c1b091
   no-record:
     label: 'No built record: an entry with a proof counts as built'
+    decided: No built record is kept; an entry with a proof counts as built.
+    decided_of: 8819b3d93e60
   test-run-writes-fingerprint:
     label: 'As test-run-writes, built with two differences: the lines are written by a test run asked for with --ogy-stamp (just stamp), not by every gate run, because the gate runs in the Git hooks and writing there would leave files uncommitted; and a line holds the build hash and the src receipts, while the commit that adds it is read from Git, since a line cannot name the commit that holds it. A failed proof deletes its line'
     decided: A test run with `--ogy-stamp` (just stamp) writes built lines holding the build hash and src receipts; a failed proof deletes its line.
     decided_of: 44d16631fac5
+  pairs-or-statement:
+    label: A line holds a hash per field, input and proof; a green run clears a change only when the entry's own test or place moved too; else the working agent's statement, listed to the owner
+    decided: A change clears when the entry and its own test or place move together, or by the working agent's statement, listed to the owner.
+    decided_of: 667c8eb7af62
+  pairs-or-sealed:
+    label: As a line per field, input and proof cleared by the entry and its own test or place moving together, but a statement is taken only from a second agent or the owner
+    decided: A change clears when the entry and its own test or place move together, or by a second agent's or the owner's statement.
+    decided_of: 00e5566aed3d
 proposal:
-  chose: test-run-writes-fingerprint
-  why: 'Built 2026-11-27 (ogy-3ud) and run on this knowledge base: 3 lines written. Writing in the hooks would dirty the tree after a push; a line cannot name the commit that holds it. Before (2026-11-27): test-run-writes.'
-  at: '2026-11-27T22:11:43+01:00'
+  chose: pairs-or-statement
+  why: 'A green rerun then clears nothing a person owes: an entry and its witness move together, or someone says why one moved alone, in words the owner is shown (`software/ontology/decision/error-first`). A second agent for every statement doubles the passes while listing already shows each statement to the owner.'
+  at: '2026-12-03T21:39:29+01:00'
+  heard: The agent gives the test ids and says whether it is built; maybe a separate agent seals a provable entry.
 answers:
 - chose: test-run-writes
   said: Good with the proof design
@@ -27,3 +44,5 @@ answers:
   at: '2026-11-27T22:22:10+01:00'
   where: ai:claude/ontology-review-session-749f16
   note: deterministic stamping later for sure; for now a skill on how to build with ogy is fine
+because:
+- software/ontology/decision/error-first

@@ -1,0 +1,3 @@
+says: '`ogy check --base` refuses a chosen option whose `sets` differ from the base when no answer newer than the base was given: what an answer in force set changes only by a new answer or a re-ask.'
+constrains:
+- product/review/entity/decision

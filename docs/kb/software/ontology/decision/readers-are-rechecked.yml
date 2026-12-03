@@ -1,0 +1,29 @@
+title: What readers owe when an entry changes
+because:
+- software/ontology/decision/error-first
+question: When an entry changes, what do the entries that read it owe, and how far does the change travel?
+context: "Fable's change-detection design, 2026-12-03 (docs/thoughts/change-detection-design.md, sections 3.1, 3.3, 3.4 and 7). The owner, the same day (docs/thoughts/owner-inputs.md, the entry on hashing): if a hash includes what an entry depends on, one changed value changes every dependent hash and marks much work, though changing that one value should be enough. Today a change travels through every input that reads content, past the first reader, and `ogy impact <address>` follows every link backward with no stop; run it on `product/shared/actor/agent` to see the reach. `product/inspection/decision/work-classes` stays true: a recheck is build work with a status of its own, not a third class; the term `product/shared/term/work-left` lists the build statuses, and a recheck joins them under the first two answers. What each answer makes true: rechecking the nearest readers gives the changed entry the one hand item, and its nearest tracked readers a recheck that the next green run clears
+  once the changed entry is cleared; the change travels no further, a reader with no built line gets nothing new, and `ogy impact` and the brief print the marked set first with the rest below it as not marked. A hand item for each reader asks every reader for its own evidence: about three times the hand items, and it closes the one miss the design still allows, a reader whose code holds its own copy of a value and passes its recheck green. As today, the change travels as far as content inputs reach and every entry reached is changed. Not marked makes only the changed entry work. Answer with `software/ontology/decision/links-read-unless-reasoned` (which links are read) and `product/inspection/decision/recheck-is-a-task` (whether a recheck becomes a tracker task)."
+options:
+  recheck-nearest-readers:
+    label: The changed entry has the one hand item; its nearest tracked readers get a recheck, cleared by a green run once the changed entry is cleared; the change travels no further
+    decided: A change is one hand item; its nearest tracked readers are rechecked by the next green run, and it travels no further.
+    decided_of: 8058f7d9945f
+  hand-item-each:
+    label: Every tracked reader of a changed entry needs its own evidence, a hand item each
+    decided: Every tracked reader of a changed entry is a hand item that needs its own evidence.
+    decided_of: 7fee7da66ff8
+  transitive:
+    label: 'As today: a change travels through every input that reads content, as far as it reaches, and each entry reached is changed'
+    decided: A change travels through every content input as far as it reaches, and every entry reached is changed, as today.
+    keeps:
+    - code:src/ogy/snapshot.py#Snapshot.build_hash
+    decided_of: cfe19bd57816
+  not-marked:
+    label: Only the changed entry is work; the entries that read it are not marked
+    decided: Only the changed entry is work; the entries that read it are not marked.
+    decided_of: 644c79102133
+proposal:
+  chose: recheck-nearest-readers
+  why: Only the changed value needs a person, and its readers clear in the next run, which answers the worry that one value marks a whole tree; the residue, a reader holding its own copy of a value, is printed on the value's item, and a hand item for each reader is the way to close it.
+  heard: A changed lower value should not mark every dependent for rework; changing the one value should be enough.
