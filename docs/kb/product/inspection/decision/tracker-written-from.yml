@@ -31,3 +31,4 @@ options:
 proposal:
   chose: main-tip
   why: "One knowledge base state gives one tracker state: main's tip is the only commit every worktree agrees on, so a worktree behind main cannot close or create tasks to match an older knowledge base. The cost is an order of work: design on a branch, merge the knowledge base into main, sync, then take the tasks; a feature has no tasks before its entries reach main. A hook alone takes the write from the session that needs it now."
+  heard: Only main writes the tracker, so a feature's knowledge base is merged into main before its tasks exist.
