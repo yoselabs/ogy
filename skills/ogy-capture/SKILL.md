@@ -33,7 +33,7 @@ Read the sources:
 ## 1a. Every sentence is a starter card first (untested)
 Built here: decision product/inspection/decision/starter-card.
 Built here: decision product/inspection/decision/card-area.
-Built here: decision product/inspection/decision/card-readings.
+Built here: decision product/inspection/decision/card-readings, answered one-unknown-reason.
 Built here: decision product/inspection/decision/pain-with-goal.
 Built here: decision product/inspection/decision/relayed-why.
 Built here: decision product/inspection/decision/relayed-reason-wait.
@@ -47,8 +47,8 @@ sentence, whose options are its readings:
 2. Put the card into the inbox area of its layer: `product/inbox`, always for the first sentence (`software/inbox` for a
    later sentence about the software alone). The first card brings `product/inbox/area/inbox` in the same call.
 3. Offer only the readings the person's words support, plus `relayed` and `task`. `pain`: what goes wrong, with the one goal
-   that answers it, so one letter agrees to both. `wanted`: a result wanted with no pain named. `relayed`: given to me, reason
-   not known. `task`: a plain task; every address `null`. A change to code that exists is no reading: ogy finds the code.
+   that answers it, so one letter agrees to both. `relayed`: a result wanted with no pain named, or given to me; reason
+   not known (decision product/inspection/decision/card-readings, answered one-unknown-reason). `task`: a plain task; every address `null`. A change to code that exists is no reading: ogy finds the code.
 4. Every option names the same addresses and gives each the same fields. The proposal picks the reading the words support;
    `heard` paraphrases the sentence. Write what the proposal sets in the same call. The exact put, for "checkout is
    broken", is the one `ogy init` prints into AGENTS.md (tested by `tests/test_starter_card.py`):
@@ -62,10 +62,10 @@ sentence, whose options are its readings:
    {"address": "product/inbox/pain/checkout-fails", "says": "Buyers cannot finish checkout."},
    {"address": "product/inbox/goal/checkout-works", "says": "Buyers finish checkout.", "because": ["product/inbox/pain/checkout-fails"]}]'
    ```
-   For "I want a babushka game" or "rewrite it in Rust" the words name no pain: the options are `wanted`, `relayed` and
+   For "I want a babushka game" or "rewrite it in Rust" the words name no pain: the options are `relayed` and
    `task`, each setting the one goal (`task` to `null`).
    Every option carries its `decided` line (under 25 words, the question and that answer fused), and an option that sets a
-   goal gives the goal's `because` in the same option: the pain for `pain`; `["unknown"]` for `relayed` and `wanted`. A put
+   goal gives the goal's `because` in the same option: the pain for `pain`; `["unknown"]` for `relayed`. A put
    without them is refused (decisions software/writes/decision/answer-needs-decided, answered at-put;
    software/writes/decision/goal-reason-in-option, answered in-option).
 5. The owner answers in `ogy review`; the answer writes or removes what the chosen option sets, the goal's reason with it.

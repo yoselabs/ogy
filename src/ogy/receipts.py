@@ -16,6 +16,7 @@ from ogy.citations import rebuilt, uncited
 from ogy.declared import Reader
 from ogy.flowcheck import unoffered
 from ogy.links import link_items
+from ogy.optionpairs import standing
 from ogy.optionput import reasons_owed
 from ogy.proposalwork import owed as proposal_owed
 from ogy.requires import unmet
@@ -210,7 +211,10 @@ def work_left(
         *_unmet(snapshot),
         *_unoffered(snapshot),
         *_said_no(snapshot),
-        *(Work(address, status, "", None, note) for address, status, note in [*delegation.unscoped(snapshot), *inbox.left(snapshot)]),
+        *(
+            Work(address, status, "", None, note)
+            for address, status, note in [*delegation.unscoped(snapshot), *inbox.left(snapshot), *standing(snapshot)]
+        ),
         *_gone(record, snapshot, ledger or {}),
         *_sourced(record, snapshot, read),
         *(

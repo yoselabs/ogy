@@ -3,7 +3,7 @@ owner answers a reading, which gives the goal the `because` its option carries, 
 
 Built here: decision product/inspection/decision/starter-card.
 Built here: decision product/inspection/decision/card-area.
-Built here: decision product/inspection/decision/card-readings.
+Built here: decision product/inspection/decision/card-readings, answered one-unknown-reason.
 Built here: decision product/inspection/decision/relayed-reason-wait.
 Built here: decision software/writes/decision/goal-reason-in-option.
 """
@@ -89,7 +89,7 @@ def _reason_comes(repo: Path) -> None:
     sets = snapshot.entries[entry(snapshot, f"{card}/option/relayed")].fields["sets"]
     assert isinstance(sets, dict)
     pain = next(str(text) for text in sets if "/pain/" in str(text))
-    given = {pain: {"says": "Buyers cannot finish checkout."}, goal: {"says": "Buyers finish checkout.", "because": [pain]}}
+    given = {pain: {"says": "Buyers give up at the checkout step."}, goal: {"says": "Buyers finish checkout.", "because": [pain]}}
     decided = "Checkout is broken is a goal whose reason came later: buyers cannot finish checkout."
     option = {"address": f"{card}/option/reason", "label": "The reason came", "decided": decided, "sets": given}
     proposal = {"address": f"{card}/proposal", "chose": "reason", "why": "The reason came."}
@@ -101,14 +101,13 @@ def _reason_comes(repo: Path) -> None:
 
 
 def _card(sentence: str, goal: str, says: str) -> dict[str, object]:
-    """A starter card whose words name no pain: wanted, relayed and task, the first two giving the one goal the same fields."""
+    """A starter card whose words name no pain: relayed and task, the first giving the one goal."""
     given = {goal: {"says": says, "because": ["unknown"]}}
     options = {
-        "wanted": {"label": "A result wanted, with no pain behind it", "decided": f"{sentence} is a result wanted.", "sets": given},
         "relayed": {"label": "Given to me; the reason is not known", "decided": f"{sentence} was given to me.", "sets": given},
         "task": {"label": "A plain task: nothing to keep", "decided": f"{sentence} is a plain task.", "sets": {goal: None}},
     }
-    proposal = {"chose": "wanted", "why": "The words name a result and no pain.", "heard": sentence}
+    proposal = {"chose": "relayed", "why": "The words name a result and no pain.", "heard": sentence}
     address = f"product/inbox/decision/{goal.rsplit('/', 1)[1]}"
     return {"address": address, "question": f"What does {sentence} ask for?", "options": options, "proposal": proposal}
 
