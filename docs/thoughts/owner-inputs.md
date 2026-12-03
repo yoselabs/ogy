@@ -551,3 +551,7 @@ group. also, do we have mechanism which associates ogy work with ticket and back
 - 2026-12-03: "Fable checks first" (to: close the 85 beads the triage marks done, superseded, duplicate or empty epic?)
 
 - 2026-12-03: "yes, commit and merge it. also, is linking deterministic? like when we run work, can we automatically detect which beads need to be removed, and which adjusted? Maybe we can use task-adapter interface and use beads library from shelf fo rexample. ask fable on strategy"
+
+- 2026-12-03: "A Python interface would not survive the Rust rewrite - we will write shelf packages mirrors in rust, so topology of packages holds. does it change it?\nAlso ogy should work with any trackers, maybe wiht caching later"
+
+- 2026-12-03: "yea" (to: write Fable's four tracker cards as decisions for review?)
