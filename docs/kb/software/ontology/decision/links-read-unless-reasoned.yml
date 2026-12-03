@@ -1,0 +1,25 @@
+title: A link is read unless a reason says no
+because:
+- software/ontology/decision/error-first
+question: When an entry links to another, does a change to the target reach it unless the kind file says why not?
+context: "Fable's change-detection design, 2026-12-03 (docs/thoughts/change-detection-design.md, sections 2 and 3.1): a link is read only where a kind that needs a proof declared its input, so leaving a link unread is the default and needs no reason; forgetting looks the same as deciding, and how far a change travels is a side effect of those declarations. The owner, the same day (docs/thoughts/owner-inputs.md, the entries on change detection): links should tell what a change impacts. `ogy kinds <kind>` prints each link field's build input today. What each answer makes true: read unless reasoned makes every link field of a tracked kind state its input, an input of none carry a written reason, a part able to read its parent (a row its step, a step its workflow), and a reason kind (pain, goal, capability) name the links that follow from it; a kind lint checks the four, and the answer sets nothing: the kind files cite it. Always read gives no opt-out, so a reworded pain or the next step in
+  a workflow marks every entry that names it. As today, only kinds that need a proof declare their inputs, and a link may read nothing with no reason given. Answer with `software/ontology/decision/which-kinds-need-proof`, which says what is tracked, and with `software/ontology/decision/readers-are-rechecked` and `software/ontology/decision/satisfier-reaches-its-rule`, which say what a read link does."
+options:
+  read-unless-reasoned:
+    label: Every link field of a tracked kind states its input; an input of none carries a written reason; a part may read its parent; a reason kind names the links that follow from it; a kind lint checks them
+    decided: A link of a tracked kind is read unless its kind file writes why not; a part may read its parent.
+    decided_of: cebfa648b4b9
+  always-read:
+    label: "No opt-out: every link reads its target's content"
+    decided: Every link reads its target's content; a change to any target reaches every entry that links to it.
+    decided_of: f53952545a6c
+  as-today:
+    label: 'As today: a link is read only where a kind that needs a proof declared its input, and none needs no reason'
+    decided: A link is read only where a kind that needs a proof declared its input; none needs no reason, as today.
+    keeps:
+    - code:src/ogy/kindlint.py#_inputs
+    decided_of: d2eb44ca3bac
+proposal:
+  chose: read-unless-reasoned
+  why: A link left unread then always carries a written reason, so forgetting can no longer pass as a choice (`software/ontology/decision/error-first`); reading every link with no opt-out would mark whole workflows for a reworded reason.
+  heard: Relationships should tell more about what a change impacts and what needs to change.

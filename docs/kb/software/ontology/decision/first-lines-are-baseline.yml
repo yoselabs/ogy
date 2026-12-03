@@ -1,0 +1,28 @@
+title: First built lines
+because:
+- software/ontology/decision/error-first
+question: How does a tracked entry that has never been through a test run get its first built line?
+context: "Fable's change-detection design, 2026-12-03 (docs/thoughts/change-detection-design.md, sections 3.5 and 6): if `software/ontology/decision/which-kinds-need-proof` tracks every kind, the carried and reason entries, and the place entries whose `src` already names their place, have no run that could write their first line. `ogy status` would count them. What each answer makes true: listed as baseline writes their line marked as never checked against code, counts them in `ogy status` and in what `software/ontology/decision/done-is-rolled-up` computes, and drops the mark at their first real change; all unbuilt is the strict reading of `software/ontology/decision/error-first` and makes each a hand item now, a statement that nothing changed; on the next change writes no line until an entry changes, so its first change is unbuilt and has no old value to print; as today, only a test run writes a line, and these entries stay without one. The tension: a baseline line is written without a
+  check, which the principle on silent repair asks to list, not to smooth over. Answer after `software/ontology/decision/error-first` and `software/ontology/decision/which-kinds-need-proof`."
+options:
+  baseline-listed:
+    label: Their first line is written as a baseline, never checked against code; ogy status counts them, done counts them apart, and the mark goes at their first real change
+    decided: A tracked entry's first line without a run is a listed baseline, counted in ogy status, until its first real change.
+    decided_of: bea909dfda02
+  all-unbuilt:
+    label: 'No first line without a run: each is unbuilt, a hand item cleared by a statement that nothing changed'
+    decided: A tracked entry with no run has no line; each is unbuilt work until someone states that nothing changed.
+    decided_of: 7bf92abde4ec
+  on-next-change:
+    label: 'No line until the entry changes: its first change is unbuilt, with no old value to print'
+    decided: A tracked entry gets no line until it changes; its first change is unbuilt and prints no old value.
+    decided_of: 7b443700a97e
+  as-today:
+    label: 'As today: only a test run writes a built line; an entry with no run has none'
+    decided: Only a test run writes a built line; a tracked entry with no run has none, as today.
+    keeps:
+    - code:src/ogy/stamping.py#stamp_passed
+    decided_of: 8e6ad8fbbcf5
+proposal:
+  chose: baseline-listed
+  why: Every entry then has an old value to compare with from the start, and the mark keeps what was never checked in view instead of smoothing it over (`software/ontology/decision/error-first`); making each a hand item now would bury real changes under statements that nothing changed.

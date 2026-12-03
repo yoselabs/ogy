@@ -1,27 +1,45 @@
 question: Which kinds need a proof?
-context: 'Bead ogy-yy9.75, D15 (harmony finding 14): rows (choice, case, timeout), rule, interface, setting and workaround need a proof; an entity only while it has transitions, declared in YAML as needs_proof {if_part: transition}; not step, handler, quantity. One owner: Snapshot.needs_proof per entry, Kind.proves per kind. A built line on a live entry that needs no proof is removal work and ogy migrate deletes it. The handler uses pin input no longer counts; a dependency pin still reaches the rules it is held to (rule input_from satisfies pin). docs/kb work left 174 to 130; fixtures: the late-fee proof moved from the quantity to its rule. The option keep: 13 kinds needed a proof when asked.'
+context: "Asked again 2026-12-03 from Fable's change-detection design (docs/thoughts/change-detection-design.md, sections 2, 3.1 and 6; its review is docs/thoughts/change-detection-review.md). The owner, the same day (docs/thoughts/owner-inputs.md, the entries on change detection): changing a value such as the tracker's label must make work, any change to an entry should, and a work item that needs nothing is better than a change nobody saw. Today only a kind that needs a proof is tracked, so a quantity, step, handler, actor, pain, goal or capability can change in every field and make no build work (`ogy work software` lists what is tracked; `ogy impact <address>` lists what a change would reach). What each answer makes true: in force, a decision carries no proof and only the kinds that need a proof are tracked. Every kind stating how it is tracked gives each kind file one line: proof (tested: case, choice, timeout, rule, interface, workaround, an entity with a transition), place (a named
+  place in code: quantity, enum, setting, dependency, handler), carried (built by what reads it: step, end, workflow, attribute, state, transition, input, effect, actor), reason (pain, goal, capability) or record with a written reason (decision, option, answer, proposal, principle, term, area); every tracked entry is compared with a built line, and a kind lint checks the line; its first line is asked in `software/ontology/decision/first-lines-are-baseline`. Only proved and placed entries tracked gives lines to proof and place kinds alone, so a change to a step or a capability is seen only through the rechecks on what reads it. Jobs of the answer in force and where each goes: a number proved by the rule that constrains it stays as a recheck on that rule and the number gets its own place; step, handler and quantity, which needed no proof, become carried, place and place; a setting moves from a test to a place. Answer after `software/ontology/decision/error-first`, in the same round as `software/ontology/decision/value-names-its-place`,
+  `software/ontology/decision/first-lines-are-baseline` and `software/ontology/decision/done-is-rolled-up`, which follow from it. History: first asked in bead ogy-yy9.75 (D15, harmony finding 14), and answered three times since (`ogy show` prints when); in code `Snapshot.needs_proof` judges an entry and `Kind.proves` a kind."
 options:
   behaviour:
     label: Rows, rule, interface, setting, workaround; entity only with transitions; not step, handler, quantity
+    decided: Rows, rule, interface, setting and workaround need a proof, an entity only with transitions; step, handler and quantity do not.
+    decided_of: ad7261942d93
   rule-and-quantity:
     label: Only rule and quantity
+    decided: Only rules and quantities need a proof.
+    decided_of: f9ed200db586
   keep:
     label: Keep every kind that needs a proof today
     decided: Every kind that needs a proof today keeps needing one.
     decided_of: 98cbfbb78a86
   behaviour-and-built-decisions:
     label: 'As behaviour, and an answered decision marked `structure` whose option in force sets nothing is work until it carries a `proof`: a test that reads the kind files and fails when they stop matching that answer; a new answer makes the proof out of date.'
+    decided: The behaviour kinds need a proof; an answered structure decision setting nothing is work until a kind-file test proves it.
+    decided_of: d6b1644f9c9c
   behaviour-rule-carries-it:
     label: 'As behaviour. A decision proves nothing by itself: when its answer must stay true in the code, its option sets a rule, and the rule needs the proof'
+    decided: The behaviour kinds need a proof; a decision proves nothing, and an answer that must stay true in code sets a rule carrying it.
+    decided_of: 85fc340f5255
   entry-carries-it:
     label: 'As behaviour. A decision proves nothing by itself. When its answer changes what ogy does, its option sets the entry that states it: the interface, row or handler sentence it changes, or a rule when the statement spans several of them; that entry carries the proof. An answer that lives in a kind file is carried by that kind file citing the decision with because and proved by the tool-library fixture; no rule repeats it'
     decided: A decision carries no proof; the entry its option sets does, or the kind file citing it with `because`, proved by the tool-library fixture.
     decided_of: d46227d224d2
+  every-kind-says-how-it-is-tracked:
+    label: 'Every kind file states how it is tracked: proof, place, carried, reason, or record with a written reason; every tracked entry is compared with a built line, checked by a kind lint'
+    decided: Every kind file states how its entries are tracked; every tracked entry is compared with a built line, so any change makes work.
+    decided_of: f3fd82bdb3f1
+  proved-and-placed-only:
+    label: Every kind file states how it is tracked, but only proved and placed entries get a built line; a change to a carried or reason entry shows only as rechecks on its readers
+    decided: Only proved and placed entries get a built line; a change to a carried or reason entry shows only as rechecks on its readers.
+    decided_of: a27f56bdcb90
 proposal:
-  chose: entry-carries-it
-  why: 'The answer in force says sets a rule, which clashes with the interface guidance (a rule only for more) and with rules-need-a-check (a rule that repeats a kind-file check goes); one fact, one owner (principles one-owner-per-fact, deterministic-first). Found by the work comparison of 2026-11-28: 31 answers moved 7 work items and 14 tasks were filed by hand. Before: behaviour-rule-carries-it.'
-  at: '2026-11-28T02:46:16+01:00'
-  heard: 'The flow is: add to the knowledge base, use ogy work, create tracker items; a task tied to nothing drifts.'
+  chose: every-kind-says-how-it-is-tracked
+  why: Detection is opt-in today, so forgetting a kind looks the same as deciding to leave it out; a line per kind with no default turns that round, and a reason is written wherever something is left out (`software/ontology/decision/error-first`). Lines for proved and placed entries alone would leave a reworded actor or step with no work of its own.
+  at: '2026-12-03T21:19:35+01:00'
+  heard: Any change to an entry should make work; a work item that needs nothing is better than a change nobody saw.
 answers:
 - chose: behaviour
   said: 'Yes, all: D15, proof on rows, rule, interface, setting, workaround; entity only with transitions; not step, handler, quantity'
@@ -35,3 +53,5 @@ answers:
   said: 'Yes: decision-named tasks close when a kind file cites the decision, and an answer that changes behaviour sets the entry that states it'
   at: '2026-11-28T02:58:03+01:00'
   where: ai:claude/ontology-review-session-749f16
+because:
+- software/ontology/decision/error-first

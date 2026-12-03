@@ -1,6 +1,6 @@
 title: Preventive detection
 question: Should the constitution say a gap is caught at the earliest write that can see it, not later at answer, build or review?
-context: 'Owner, 2026-12-01, after a proposed decision that set nothing was flagged only once answered (`software/cli/decision/proposal-sets-nothing`). Asked again 2026-12-02: after Fable found a review-card bug, the owner said never fix only a bug, prevent its kind even at extra token cost, and keep improving how ogy is worked; the answer in force covers knowledge-base gaps only.'
+context: 'Owner, 2026-12-01, after a proposed decision that set nothing was flagged only once answered (`software/cli/decision/proposal-sets-nothing`). Asked again 2026-12-02: after Fable found a review-card bug, the owner said never fix only a bug, prevent its kind even at extra token cost, and keep improving how ogy is worked; the answer in force covers knowledge-base gaps only. Asked again 2026-12-03 with fail-fast: choose it only if `software/ontology/decision/error-first` is answered with sharpening instead; otherwise choose the answer in force, widening to every problem with its root cause, again.'
 options:
   sharpen-fix-the-class:
     label: 'Sharpen `constitution/principle/fix-the-class`: a gap found becomes a check that fires at the earliest write where the gap is visible, for its whole class'
@@ -33,8 +33,7 @@ options:
 proposal:
   chose: prevent-the-cause
   why: Asked again with fail-fast, the alternative to the new principle `software/ontology/decision/error-first` proposes; reporting a problem at once is a value of its own, so `constitution/principle/fix-the-class` stays as answered.
-  heard: 'Be error first: fail fast so imperfections are found; put it in the constitution if it is not there.'
-  at: '2026-12-03T19:24:03+01:00'
+  at: '2026-12-03T22:12:47+01:00'
 answers:
 - chose: sharpen-fix-the-class
   said: 'Yes to sharpening fix-the-class: catch a gap at the earliest write'

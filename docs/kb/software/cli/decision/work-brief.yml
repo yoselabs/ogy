@@ -1,22 +1,33 @@
 title: A brief for one work item
 question: 'When an agent takes one work item from ogy work, does ogy print its whole context: its step and workflow, the capability, goal and pains above, the decisions that set or are cited by them, the rules it is held to, the rules of its area and of shared that name nothing, the data it reads and their rules, its interface and handler, and its proof and built state?'
-context: 'Owner, 2026-11-27: a build item becomes a work item compiled from its context, most of all decisions, rules, goals and the global rules. Today ogy show and ogy impact print one hop (fields, parents, then, the handler) and no goal, pain, decision or rule; 66 of 74 rules are linked to nothing and never loaded. Near decision `software/cli/decision/trace-print` asks a printed trace for a workflow or area, not for one work item.'
+context: "Owner, 2026-11-27: a build item becomes a work item compiled from its context, most of all decisions, rules, goals and the global rules. Today ogy show and ogy impact print one hop (fields, parents, then, the handler) and no goal, pain, decision or rule; 66 of 74 rules are linked to nothing and never loaded. Near decision `software/cli/decision/trace-print` asks a printed trace for a workflow or area, not for one work item. Asked again 2026-12-03 from Fable's change-detection design (docs/thoughts/change-detection-design.md, sections 2, 3.6 and 6): a changed item prints only two hashes today, so an agent handed one must find out for itself what changed, and the owner asked the same day (docs/thoughts/owner-inputs.md, the entries on change detection) that work be explicit about what it should do. What the new answer makes true: for a changed, code changed, removed or recheck item the brief starts with what changed, with its old and new value, where it is built and the code there
+  now, what to do, what clears it and what is rechecked after, all printed by rule from the built line, the knowledge base and the repository history; the context printed today follows, and a kind lint makes every work status name what clears it. Answer after `product/inspection/decision/task-body` (waiting), which decides what a task's text carries: the brief is that text, and if that decision is answered with what, why, how and when, this start is its what. The difference to a tracker task: the brief prints code text and repository history, while the rule `product/inspection/rule/tracker-task-identity` prints a task's text from the knowledge base only, so a task carries the brief's knowledge-base part."
 options:
   brief-command:
     label: 'Yes: one command prints the brief for an address, computed, never stored; a ticket in a tracker is a print of it'
+    decided: One command prints an address's brief, computed and never stored; a tracker ticket is a print of it.
+    decided_of: b988ab5e79ed
   show-prints-brief:
     label: Yes, as a mode of ogy show
+    decided: "`ogy show` prints an entry's whole context as its brief, in a mode of its own."
+    decided_of: 776f79e5362f
   no-brief:
     label: 'No: the agent reads the entries itself'
+    decided: ogy prints no brief for a work item; the agent reads the entries itself.
+    decided_of: 299a216a36fb
   work-address:
     label: "The brief is ogy work <address>: with a layer or area ogy work lists the work items, with one entry's address it prints that item's context; no second command"
     decided: "`ogy work <address>` prints one item's context as its brief; with a layer or area it lists work items."
     decided_of: d7a1b9f93d9b
+  brief-leads-with-the-change:
+    label: A changed, code changed, removed or recheck item's brief starts with what changed, old and new, where it is built, what to do, what clears it and what is rechecked after
+    decided: "`ogy work <address>` starts a changed item's brief with what changed, where it is built, what to do and what clears it."
+    decided_of: 279c35df7318
 proposal:
-  chose: work-address
-  why: 'The owner expected ogy work to be exactly that, and was unsure of a new name; one command with an address adds none. Before (2026-11-27): brief-command.'
-  heard: My expectation was that ogy work is really that; maybe ogy work compile, ogy compile or ogy prepare.
-  at: '2026-11-27T20:15:04+01:00'
+  chose: brief-leads-with-the-change
+  why: An item that names the field, the old and new value and what clears it can be done without rediscovering the change; the context printed today still follows, so the answer in force stays whole.
+  heard: Work created should be explicit about what it should do, with no hidden side effects.
+  at: '2026-12-03T22:12:47+01:00'
 answers:
 - chose: brief-command
   said: "Likes the work brief: ogy work gives the list, the brief gives one item's whole context"
