@@ -3,7 +3,8 @@ because:
 - product/inspection/pain/agent-guesses-next-step
 - product/inspection/decision/starter-card
 question: Which readings does the starter review card show, when two can be true at once (relayed and a change, a pain and a change)?
-context: "Walkthrough 2026-12-01: pet shop was relayed and a change; checkout a pain and a change; one letter forced a false choice. Fable's catch-at-write study, 2026-12-03: the reading for a result wanted with no pain and the relayed reading set the same goal with the same fields, so the software rule that two options of a decision set different values refuses every starter review card offering both (bead ogy-grfx); the goal kind has only `says` and `for`, so nothing stored tells the two apart. A merge makes these lines false: AGENTS.md 172-173 and 186; src/ogy/ontologies/software/agents.md 48-49 and 62; skills/ogy-capture/SKILL.md 50 and 65-68; in `tests/test_starter_card.py` the payload `_card` and the parametrised test that puts it; and the label of the answered `product/inspection/decision/starter-card`. Keeping both readings needs the software decision on equal options asked again with the exemption."
+context: "Walkthrough 2026-12-01: pet shop was relayed and a change; checkout a pain and a change; one letter forced a false choice. Fable's catch-at-write study, 2026-12-03: the reading for a result wanted with no pain and the relayed reading set the same goal with the same fields, so the software rule that two options of a decision set different values refuses every starter review card offering both (bead ogy-grfx); the goal kind has only `says` and `for`, so nothing stored tells the two apart. A merge makes these lines false: AGENTS.md 172-173 and 186; src/ogy/ontologies/software/agents.md 48-49 and 62; skills/ogy-capture/SKILL.md 50 and 65-68; in `tests/test_starter_card.py` the payload `_card` and the parametrised test that puts it; and the label of the answered `product/inspection/decision/starter-card`. Keeping both readings needs the software decision on equal options asked again with the exemption. The answer in force stays refused by that rule until one of the two new options is
+  chosen."
 options:
   detected-change:
     label: Change to what exists stops being a reading; ogy detects code; the review card shows readings the owner's words support, plus relayed
@@ -18,9 +19,9 @@ options:
     decided: The review card shows readings the owner's words support plus relayed, which also covers a result wanted with no pain named.
     decided_of: 71b12c98f8f1
   both-kept-exempt:
-    label: As in force, the two readings stay apart, and the rule that refuses two options setting the same values exempts starter review card readings
-    decided: Starter review cards keep a wanted reading beside relayed; the rule on equal options exempts starter review card readings.
-    decided_of: 57f402aaa2fe
+    label: As in force, the two readings stay apart; the decision on equal options is asked again to exempt starter review card readings
+    decided: Starter review cards keep a wanted reading beside relayed; the decision on equal options is asked again to exempt them.
+    decided_of: 5c732531573c
 proposal:
   chose: one-unknown-reason
   why: Fable's catch-at-write study, 2026-12-03, picks the merge; nothing stored tells the two readings apart, and the proposal's heard line keeps the owner's wording. This changes your answer in force by folding one reading into another; the files the context names are fixed with the build.
