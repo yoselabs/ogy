@@ -1,0 +1,3 @@
+says: A context or `why` that says the owner said, asked, ruled or chose something names the decision whose answer records it, or a heading of the inputs file; a put whose new text does not is refused.
+constrains:
+- product/review/entity/decision

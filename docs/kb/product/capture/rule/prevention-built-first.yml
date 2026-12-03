@@ -1,0 +1,3 @@
+says: While a rule that an answered decision set to hold decisions or review rounds is unbuilt, a put adding a new decision is refused; a starter review card is excepted.
+constrains:
+- product/review/entity/decision

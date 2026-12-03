@@ -8,9 +8,16 @@ options:
     decided_of: 964f8018e41a
   plain-text:
     label: 'As today: plain text, checked by nobody'
+    decided: A decision's context stays plain text that no check reads.
+    decided_of: 7dad87546bea
+  no-typed-facts:
+    label: "Text and links, nothing typed that ogy can print: a count, an answer's date or a round id in a context or `why` is a finding; the number check reads both fields"
+    decided: Contexts and whys hold text and links; counts, answer dates and round ids are printed by ogy, never typed.
+    decided_of: 1e622805fea1
 proposal:
-  chose: text-and-links
-  why: A moved or removed entry then updates or flags the context; a count cannot go out of date if it is computed (principle deterministic-first).
+  chose: no-typed-facts
+  why: "Fable's prevention review, 2026-12-03, found four contexts of round r6f56cb that type counts against the answer in force, because the number check skips context and `why` (src/ogy/textwork.py, `_numbers`), as `software/checks/decision/numbers-in-any-text` (answered) chose; that skip is the gap, and dates and round ids drift from the record the same way. Counted on 2026-12-03 with the number matcher of src/ogy/textwork.py run over every decision's context and `why` (a script, before this check exists): 199 numbers with a unit in 102 decisions; `software/writes/decision/rule-decision-runs-its-check` asks where such counts would be printed from. This changes your answer: it widens it."
+  at: '2026-12-03T02:28:43+01:00'
 answers:
 - chose: text-and-links
   said: "A on all eight of the audit's first batch: readings need their own letter, put dry run, the two decisions move to product, cards say what they rest on, a refused AI entry stops being built, contexts link entries, kind lines name their option, removals wait for the answer"

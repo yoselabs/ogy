@@ -1,0 +1,3 @@
+says: A decision whose option sets a rule that refuses or makes work links a script under `evals/` that prints what the rule refuses on today's base and whether the rule's own examples match; a put without that link is refused, and the review card prints the script's output.
+constrains:
+- product/review/entity/decision

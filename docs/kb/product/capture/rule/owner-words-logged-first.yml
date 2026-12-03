@@ -1,0 +1,3 @@
+says: A hook that ogy init installs for each supported agent appends each prompt the owner submits under a dated heading of the inputs file before the agent acts on it.
+constrains:
+- product/capture/entity/entry

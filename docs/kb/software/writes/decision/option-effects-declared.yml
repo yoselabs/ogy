@@ -1,0 +1,35 @@
+title: The fields with an effect are declared once
+because:
+- constitution/principle/fix-the-class
+- constitution/principle/one-owner-per-fact
+question: Each reader of an option picks by hand which of its fields to read, so a field with an effect, such as `delegates`, hides from some of them. Are those fields declared once and read from that list?
+context: "Fable's prevention review, 2026-12-03: `product/review/decision/card-prints-delegates` (answered) found `delegates` missing from the review card, and Fable names bead ogy-xdtq (a fingerprint misses a change to a link alone) and bead ogy-81h5 (a review card asked again hides `heard`) as the same cause, field lists picked by hand in code. Fable suggested this as a further option of `product/review/decision/card-prints-delegates`; that decision sets only `product/review/rule/card-prints-delegates`, which holds the review card alone, so this asks it apart. Counted on 2026-12-03: `grep -rlE \"settling\\.sets|names\\.sets\" src/ogy | wc -l` gives 11 files that read an option's `sets`; `grep -rlE \"settling\\.delegates|names\\.delegates\" src/ogy` gives 2 (src/ogy/check.py, src/ogy/delegation.py) that read its `delegates`. The settling block of the decision kind file (class `Settling` in src/ogy/kinds.py) names each field but not which have an effect. The rule refuses no entry: it holds
+  the code, by a test per declared field."
+options:
+  option-fields:
+    label: The decision kind file lists the option fields that have an effect, today `sets` and `delegates`; the review card, the fingerprint, the comparison of options and the trial of each option read that list, with a test per field
+    decided: Option fields with an effect are listed once in the decision kind file; every reader of options reads that list.
+    sets:
+      software/writes/rule/option-effects-declared:
+        says: The decision kind file lists the option fields that have an effect; the review card, the fingerprint, the comparison of two options and the trial of each option read that list and no list of their own, and a test per listed field proves each one reads it.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 56574015fce6
+  every-kind:
+    label: "For every kind, not options alone: the fingerprint, the review card and the comparison read each kind file's fields and links that carry meaning, never a list kept in code, with a test per field"
+    decided: Every reader of an entry's meaning, fingerprint and review card included, reads the fields its kind file declares, never a list in code.
+    sets:
+      software/writes/rule/option-effects-declared:
+        says: The fingerprint, the review card, the comparison of two options and the trial of each option read the fields and links that a kind file declares as carrying meaning, for every kind and part, and no list kept in code; a test per declared field proves each one reads it.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 506c96df9b9b
+  nothing:
+    label: 'As today: each reader keeps its own list of fields'
+    decided: Each reader of options keeps its own list of the fields it reads.
+    sets:
+      software/writes/rule/option-effects-declared:
+    decided_of: 005303bc0cb4
+proposal:
+  chose: every-kind
+  why: Fable traces `delegates`, a link change the fingerprint misses and a hidden `heard` to one cause, a list of fields kept by hand; `constitution/principle/fix-the-class` asks for the whole class, and bead ogy-xdtq is a field of an entry, not of an option.

@@ -1,0 +1,34 @@
+title: A decision that sets a rule shows what the rule refuses
+because:
+- constitution/principle/fix-the-class
+- constitution/principle/deterministic-first
+question: A decision that sets a refusing rule reaches the owner without anyone running the rule on today's base or on its own examples. Must it link a script that prints both?
+context: "Fable's prevention review, 2026-12-03, ranks this third: by its count, five faults of round r6f56cb came from a proposed check never run on today's base or on its own examples (a wrong motivating case, false positives, a definition that matched no example, a rule refusing every new decision, two rules that contradict). Counted on 2026-12-03: `just ogy status` prints 0 questions in every area, so nothing waiting would be refused now; `grep -rlE \"^question:\" docs/kb --include=*.yml | xargs grep -lE \"^      [a-z]+/[a-z0-9-]+/rule/\" | wc -l` gives 80 decisions whose options set a rule, and none links such a script; the decisions written with this one that set a rule would be refused. Counts typed into a context are what `software/ontology/decision/context-names-entries` (answered) says are never written; the script's printed output is where they would come from instead."
+options:
+  refused-at-put:
+    label: The decision links a script under `evals/` printing what the rule refuses on today's base and whether its examples match; a put without the link is refused; the review card prints the output
+    decided: A decision setting a refusing rule links a script printing what it refuses today; without it the put is refused.
+    sets:
+      software/writes/rule/rule-decision-runs-its-check:
+        says: A decision whose option sets a rule that refuses or makes work links a script under `evals/` that prints what the rule refuses on today's base and whether the rule's own examples match; a put without that link is refused, and the review card prints the script's output.
+        constrains:
+        - product/review/entity/decision
+    decided_of: a65e74538b25
+  printed-only:
+    label: When such a decision links a script, the review card prints its output; no put is refused without one
+    decided: A review card prints the output of a script a rule-setting decision links; a decision without one is allowed.
+    sets:
+      software/writes/rule/rule-decision-runs-its-check:
+        says: When a decision whose option sets a rule links a script under `evals/`, the review card prints what the script reports the rule refuses on today's base; a decision with no such link is allowed.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 40941af16b19
+  nothing:
+    label: 'As today: a rule is run first when it is built'
+    decided: A proposed rule is first run on the knowledge base when it is built.
+    sets:
+      software/writes/rule/rule-decision-runs-its-check:
+    decided_of: 8a73fc10e418
+proposal:
+  chose: refused-at-put
+  why: Running the rule before the owner sees it turns a reader's simulation into a printed count; `constitution/principle/deterministic-first` asks the program to compute what it can, and the earliest write that can see the gap is the put of the decision.

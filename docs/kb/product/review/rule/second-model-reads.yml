@@ -1,0 +1,3 @@
+says: A waiting decision that asks an answered decision again, names `delegates` or sets a rule is read once, on its change, by a model other than the one that wrote it, before it enters a review round, whichever agent wrote it; its findings are fixed or written as options first.
+constrains:
+- product/review/entity/decision

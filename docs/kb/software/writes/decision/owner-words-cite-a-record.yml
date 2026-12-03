@@ -1,0 +1,33 @@
+title: Words given to the owner cite a record
+because:
+- constitution/principle/fix-the-class
+question: A context or `why` can say the owner said or ruled something with no record behind it. Must such a sentence name a recorded answer or a heading of the inputs file?
+context: "Bead ogy-nch9: Fable's fifth review round found a context saying the owner ruled, where the words were a reviewer's request. Fable's prevention review, 2026-12-03, puts it with a fixer reversing and widening answers: an agent speaking for the owner. Counted on 2026-12-03 with a script over every decision file (match: owner followed in one sentence by said, ruled, asked, wants, chose or decided, or a context opening with Owner,): 81 context or `why` fields match and name no decision address in backticks and not the inputs file; most stand on answered decisions whose own answer may be the record, so the match is a first draft and the build fixes the exact test. `heard` is left out: it is a paraphrase of the owner by definition, shown to the owner on the review card. A put checks only the text it writes."
+options:
+  refused:
+    label: A context or `why` that says the owner said, asked, ruled or chose something names the decision that records it or a heading of the inputs file; a put whose new text does not is refused
+    decided: Text saying the owner said or ruled something names the recording decision or inputs heading, or the put is refused.
+    sets:
+      software/writes/rule/owner-words-cite-a-record:
+        says: A context or `why` that says the owner said, asked, ruled or chose something names the decision whose answer records it, or a heading of the inputs file; a put whose new text does not is refused.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 7ecd36d86330
+  printed:
+    label: A put prints each such sentence that names no record, as a hint, and refuses nothing
+    decided: A put prints text that gives words to the owner with no record named; nothing is refused.
+    sets:
+      software/writes/rule/owner-words-cite-a-record:
+        says: A put prints each context or `why` sentence that says the owner said, asked, ruled or chose something and names no decision recording it and no heading of the inputs file; it refuses nothing.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 02f2d89cad2f
+  nothing:
+    label: 'As today: such sentences are not checked'
+    decided: Text that gives words to the owner is not checked for a record.
+    sets:
+      software/writes/rule/owner-words-cite-a-record:
+    decided_of: 3071d7a99b76
+proposal:
+  chose: refused
+  why: Words wrongly given to the owner turn a reviewer's or an agent's view into a ruling the owner never made; naming the record at the write that adds the sentence is the earliest point, as `constitution/principle/fix-the-class` asks.

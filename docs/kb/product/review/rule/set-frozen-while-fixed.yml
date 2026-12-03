@@ -1,0 +1,3 @@
+says: From a reviewer's findings on a set of waiting decisions until the reviewer clears them, a new decision is held out of that set's review round, and each fix is re-read against its own finding rather than the whole set again.
+constrains:
+- product/review/entity/review-round

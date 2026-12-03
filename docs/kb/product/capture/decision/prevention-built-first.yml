@@ -1,0 +1,33 @@
+title: Answered prevention is built before new decisions
+because:
+- constitution/principle/fix-the-class
+question: Rules the owner answered to hold how decisions are written wait unbuilt while new decisions are written, and those decisions repeat the faults the rules would catch. Is that build done before new decisions are written?
+context: "Fable's prevention review, 2026-12-03, ranks this first: of the faults its review traced in round r6f56cb it estimates about 7 fall under answers already given and not built. Counted on 2026-12-03: `just ogy work` lists 27 unbuilt rules; 11 of them constrain `product/review/entity/decision` or `product/review/entity/review-round` (each rule file grepped for those addresses), all set by answered decisions, among them `software/writes/rule/options-set-different-values` and `software/ontology/rule/as-today-names-what-holds`. On today's base the refusing option would refuse every new decision but a starter review card, the decisions written with it on 2026-12-03 included. `product/inspection/decision/do-now` (answered) orders the do-now line with build last; the ranking option changes that order for these rules alone."
+options:
+  refused:
+    label: While a rule an answered decision set to hold decisions or review rounds is unbuilt, a put adding a new decision is refused, a starter review card excepted
+    decided: No new decision is written while an answered rule holding decisions or review rounds is unbuilt; starter review cards excepted.
+    sets:
+      product/capture/rule/prevention-built-first:
+        says: While a rule that an answered decision set to hold decisions or review rounds is unbuilt, a put adding a new decision is refused; a starter review card is excepted.
+        constrains:
+        - product/review/entity/decision
+    decided_of: c137817b44bd
+  ranked:
+    label: The do-now line names such an unbuilt rule before any other build work; writing new decisions is not refused
+    decided: The do-now line ranks unbuilt rules holding decisions or review rounds first among build work; nothing is refused.
+    sets:
+      product/capture/rule/prevention-built-first:
+        says: The do-now line names an unbuilt rule that an answered decision set to hold decisions or review rounds before any other build work; no put is refused for it.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 74287954d4e8
+  nothing:
+    label: 'As today: build and new decisions go in any order'
+    decided: Build of answered rules and new decisions go in any order.
+    sets:
+      product/capture/rule/prevention-built-first:
+    decided_of: 5b31468c5259
+proposal:
+  chose: refused
+  why: A decision written before the rule that checks it is built goes to the owner unchecked; per `constitution/principle/fix-the-class` the gap is stopped at the earliest write, and a starter review card is still written so the owner's words are never held back.

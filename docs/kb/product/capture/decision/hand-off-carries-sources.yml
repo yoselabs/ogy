@@ -1,0 +1,33 @@
+title: A hand-off carries its sources
+because:
+- constitution/principle/fix-the-class
+question: When one agent hands work to another, it states facts from memory and passes a reviewer's findings in its own words. Must a hand-off give each fact's source and each finding's exact text?
+context: "Fable's prevention review, 2026-12-03: several faults of round r6f56cb came from facts the coordinating agent stated from memory when handing work to fixers (a claim that no command prints an area map, a line length, an instruction to add `satisfies`, counts made by hand), and from findings it passed as its own paraphrase. Agents' working rules live in skills/ogy-capture/SKILL.md and AGENTS.md; `software/ontology/decision/instructions-one-home` (answered) gives each instruction one home, so the rule's text would land in the skill. No hand-off passes through ogy, so the rule refuses no entry."
+options:
+  in-skill:
+    label: "The capture skill says: every fact in a hand-off names the address or command output it rests on, and a reviewer's finding goes on as the reviewer's exact text or a condition the receiver can check"
+    decided: A hand-off gives each fact with its address or command output, and each finding in the reviewer's exact words.
+    sets:
+      product/capture/rule/hand-off-carries-sources:
+        says: An agent handing work to another agent gives each fact with the address or command output it rests on, and a reviewer's finding as the reviewer's exact text or a condition the receiver can check, never its own paraphrase.
+        constrains:
+        - product/capture/entity/entry
+    decided_of: e3100280853f
+  checked-file:
+    label: A hand-off is written to a file, and ogy refuses it unless each fact line names an address that resolves or a command; findings go on as exact text
+    decided: 'A hand-off is a file ogy checks: each fact line names a resolving address or a command; findings stay exact.'
+    sets:
+      product/capture/rule/hand-off-carries-sources:
+        says: "An agent hands work to another agent in a file that ogy checks: each fact line names an address that resolves or a command whose output it rests on, and a reviewer's finding is the reviewer's exact text."
+        constrains:
+        - product/capture/entity/entry
+    decided_of: b08e0971f3dd
+  nothing:
+    label: 'As today: each agent words its hand-off as it sees fit'
+    decided: An agent words a hand-off as it sees fit; nothing names its sources.
+    sets:
+      product/capture/rule/hand-off-carries-sources:
+    decided_of: f1171343258e
+proposal:
+  chose: in-skill
+  why: A check could prove only that a line names a source, not that the fact follows from it; the faults Fable traced were facts with no source at all, which the skill's sentence stops at the moment of writing.

@@ -1,0 +1,34 @@
+title: A second model reads the decisions checks cannot judge
+because:
+- constitution/principle/fix-the-class
+question: Checks cannot tell whether a reason holds or an answer was reversed. Is a waiting decision that asks again, delegates or sets a rule read once by another model before it enters a review round?
+context: "Fable's prevention review, 2026-12-03, ranks this fifth. Fable estimates that checks reach about 20 of the 31 faults it traced; a reason that does not hold, a missing option, words that read two ways and a fixer reversing or widening an answer stay a reader's work. Fable proposes the read once, on the decision's change, for these three classes only, at a cost it estimates at about 20k tokens a pass; the cost is not measured. The owner asked how fixes can be found without Fable every time (docs/thoughts/owner-inputs.md, heading 2026-12-02, earlier), so the read is limited. Fable notes that the writers and the reader came from one vendor, and that the coordinating agent's own decision (`software/ontology/decision/preventive-detection`, asked again) skipped review; the rule covers every writer. Counted on 2026-12-03: `just ogy status` prints 0 questions in every area, so nothing waits for the read now; of 369 decision files, 80 set a rule in an option (grep for a rule address under
+  options), 5 name `delegates` (`grep -rlE \"^    delegates:\" docs/kb --include=*.yml | wc -l`) and 79 hold more than one answer (`grep -c \"^- chose:\"` per decision file)."
+options:
+  three-classes:
+    label: A waiting decision that asks again, names `delegates` or sets a rule is read once, on its change, by a model other than its writer's, before it enters a review round; whoever wrote it
+    decided: Re-asks, delegations and rule-setting decisions are read once by another model before the owner sees them.
+    sets:
+      product/review/rule/second-model-reads:
+        says: A waiting decision that asks an answered decision again, names `delegates` or sets a rule is read once, on its change, by a model other than the one that wrote it, before it enters a review round, whichever agent wrote it; its findings are fixed or written as options first.
+        constrains:
+        - product/review/entity/decision
+    decided_of: a246b21d76b8
+  every-decision:
+    label: Every waiting decision is read once, on its change, by a model other than its writer's, before it enters a review round
+    decided: Every waiting decision is read once by another model before the owner sees it.
+    sets:
+      product/review/rule/second-model-reads:
+        says: Every waiting decision is read once, on its change, by a model other than the one that wrote it, before it enters a review round, whichever agent wrote it; its findings are fixed or written as options first.
+        constrains:
+        - product/review/entity/decision
+    decided_of: b26adf013278
+  nothing:
+    label: 'As today: checks alone; a second model reads only when asked'
+    decided: No second model reads waiting decisions unless asked; checks alone guard them.
+    sets:
+      product/review/rule/second-model-reads:
+    decided_of: ef3e635ebadb
+proposal:
+  chose: three-classes
+  why: These three classes carry the faults Fable says no check reaches (a reversed or widened answer, a rule that does not hold), and limiting the read to them keeps a second model off most batches, as the owner's question asks.
