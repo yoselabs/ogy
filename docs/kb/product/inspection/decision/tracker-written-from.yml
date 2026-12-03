@@ -3,13 +3,15 @@ because:
 - constitution/principle/deterministic-first
 - product/inspection/pain/tasks-drift
 question: From which commit may the bd runner write the tracker?
-context: "The owner asked whether linking is deterministic (docs/thoughts/owner-inputs.md, 2026-12-03). Fable's tracker strategy, 2026-12-03: planning is stable (items sort by key, closes by address, no clock in the plan), but every worktree shares one bd database (`bd where` prints the same folder from each), while `just beads` reads the work left from the commit of the worktree it runs in (`--rev HEAD` by default, tools/ogy_beads.py `main`). Run `just beads` in a worktree behind main and compare its plan with main's: `--apply` there closes and creates tasks to match an older knowledge base."
+context: "The owner asked whether linking is deterministic (docs/thoughts/owner-inputs.md, 2026-12-03). Fable's tracker strategy, 2026-12-03: planning is stable (items sort by key, closes by address, no clock in the plan), but every worktree shares one bd database (`bd where` prints the same folder from each), while `just beads` reads the work left from the commit of the worktree it runs in (`--rev HEAD` by default, tools/ogy_beads.py `main`). Run `just beads` in a worktree behind main and compare its plan with main's: `--apply` there closes and creates tasks to match an older knowledge base. Answering as today removes the rule `product/inspection/rule/tracker-written-from-main`, so `product/inspection/interface/beads-runner` must lose its `satisfies` line for it."
 options:
   any-head:
     label: 'As today: `just beads --apply` writes from whatever commit it reads'
     decided: The bd runner writes the tracker from any commit it reads, as today.
     sets:
       product/inspection/rule/tracker-written-from-main:
+    keeps:
+    - code:tools/ogy_beads.py#main
     decided_of: b90e1e4c9141
   main-tip:
     label: "Only from main's tip: `just beads --apply` on any other commit prints the plan and refuses to write"
@@ -28,4 +30,3 @@ options:
 proposal:
   chose: main-tip
   why: "One knowledge base state gives one tracker state: main's tip is the only commit every worktree agrees on. A hook alone takes the write from the session that needs it now."
-  heard: Is linking deterministic, so work tells which beads to remove and which to adjust?

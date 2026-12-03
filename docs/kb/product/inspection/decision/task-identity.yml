@@ -3,7 +3,7 @@ because:
 - constitution/principle/deterministic-first
 - product/inspection/pain/tasks-drift
 question: What keys a tracker task to its work item, and what marks that the task must be rewritten?
-context: "Fable's tracker strategy, 2026-12-03. Today the bd runner keys a task by the address in its bd metadata (`ogy_address`, tools/ogy_beads.py `plan`) and marks a change with the entry's meaning fingerprint (src/ogy/snapshot.py `fingerprint`), so a new status or brief with the same meaning is not seen; a removal item has an empty fingerprint and is never rewritten; the title carries the statuses, yet a rewrite changes only description and metadata (beads-client's update takes no title); a bead that loses its label is created again. See the held keys with `bd list --label ogy-work --json`. `ogy move` changes an address and records nothing: under today's key the runner closes the task and creates a new one, losing its claim and comments. Fable's reports do not say what the external ref holds; if it is the address, a move closes and recreates the task under the new key too. Keeping a task across a move is not decided here. The way ogy reaches a tracker is asked in `software/cli/decision/work-to-tracker`."
+context: "Fable's tracker strategy, 2026-12-03. Today the bd runner keys a task by the address in its bd metadata (`ogy_address`, tools/ogy_beads.py `plan`) and marks a change with the entry's meaning fingerprint (src/ogy/snapshot.py `fingerprint`), so a new status or brief with the same meaning is not seen; a removal item has an empty fingerprint and is never rewritten; the title carries the statuses, yet a rewrite changes only description and metadata (beads-client's update takes no title); a bead that loses its label is created again. See the held keys with `bd list --label ogy-work --json`. `ogy move` changes an address and records nothing: under today's key the runner closes the task and creates a new one, losing its claim and comments. The external ref holds the item's key, the entry's address, so a move closes and recreates the task under this key too. Keeping a task across a move is not decided here. The way ogy reaches a tracker is asked in `software/cli/decision/work-to-tracker`."
 options:
   address-meaning:
     label: "As today: the address in the tracker's metadata keys a task; the entry's meaning fingerprint marks a change"
@@ -11,14 +11,16 @@ options:
     sets:
       product/inspection/rule/tracker-task-identity:
         says: A tracker task is keyed by its entry's address in the tracker's metadata, and rewritten when the entry's meaning fingerprint differs from the one the task holds.
+    keeps:
+    - code:tools/ogy_beads.py#plan
     decided_of: 9ec27f2a4f70
   external-ref:
     label: The tracker's external ref keys a task; a fingerprint over its title and brief marks a change
     decided: A tracker task is keyed by its external ref; a fingerprint over its title and brief marks a change.
     sets:
       product/inspection/rule/tracker-task-identity:
-        says: A tracker task is keyed by its external ref, held by the tracker, and rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.
-    decided_of: b8c31ee2f71c
+        says: A tracker task is keyed by its entry's address in the tracker's external ref, and rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.
+    decided_of: 082ded4f07c3
 proposal:
   chose: external-ref
   why: Portable to any tracker that holds an external ref, and a task counts as adjusted exactly when its text differs, so a new status or brief is seen (`constitution/principle/deterministic-first`).
