@@ -6,3 +6,8 @@ agreed:
   where: ai:claude/ontology-review-session-749f16
   said: Takes the recommended option A on all 39 cards Fable cleared
   hash: a9f5497a65c1
+proof:
+- tests/test_changes_link.py::test_a_put_adding_a_link_to_a_decision_answered_later_is_refused
+- tests/test_changes_link.py::test_a_linking_decision_with_no_answer_passes_and_the_link_is_not_checked_again
+src:
+- code:src/ogy/changeslater.py#refused

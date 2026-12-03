@@ -1177,6 +1177,12 @@
       "value": "unset"
      }
     },
+    "changes": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "context": {
      "\u0000ogy": {
       "type": "absent",
@@ -1485,6 +1491,12 @@
      }
     },
     "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "changes": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -1807,6 +1819,12 @@
       "value": "unset"
      }
     },
+    "changes": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "proof": {
      "\u0000ogy": {
       "type": "absent",
@@ -2101,6 +2119,12 @@
      }
     },
     "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "changes": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -7379,6 +7403,12 @@
       "value": "unset"
      }
     },
+    "changes": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "context": {
      "\u0000ogy": {
       "type": "absent",
@@ -9859,6 +9889,25 @@
     "evidence": "none",
     "exactly_one_of": [],
     "fields": {
+     "changes": {
+      "because": [
+       "software/ontology/decision/new-decision-meets-its-neighbours"
+      ],
+      "harm": [],
+      "input": "none",
+      "member_harm": {},
+      "note": false,
+      "of": [],
+      "placeholders": null,
+      "required": false,
+      "schemes": [],
+      "to": [
+       "decision"
+      ],
+      "type": "links",
+      "words": null,
+      "words_on_write": null
+     },
      "context": {
       "because": [],
       "harm": [],
@@ -9912,7 +9961,8 @@
     ],
     "like": "an ADR: question, options, the owner's answer",
     "link_fields": [
-     "because"
+     "because",
+     "changes"
     ],
     "moved_from": null,
     "must_be_agreed": false,
@@ -16208,7 +16258,7 @@
  ],
  "snapshot": {
   "content": "ec091d782742d0a13acaafc05e1442a97ed141794f1f9122279fa51c4589bafd",
-  "ontology": "06f0d7df601c209314bcd788a5ec6b6a824034141e42ca6e78c8212a08b51433",
+  "ontology": "e235099c6a9117f1ae382964947b1bf9151f01c991a5a9b33c700657a753931c",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -16221,6 +16271,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "875d8dc47684886ef81f51422df2cb50ef718fb3a7836389f8d665ab357428e2"
+  "version": "0eb48c7978eafe2d71c5ca99cee15781e6d4da3544e80c4c8ba3edff4ea632f0"
  }
 }

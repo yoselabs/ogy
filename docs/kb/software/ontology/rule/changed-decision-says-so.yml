@@ -6,3 +6,10 @@ agreed:
   where: ai:claude/ontology-review-session-749f16
   said: Yes all to the eight recommendations on write safety
   hash: bf0aff79c864
+proof:
+- tests/test_changes_link.py::test_a_changed_decision_is_shown_changed_by_and_what_cites_it_is_work
+- tests/test_changes_link.py::test_the_base_of_this_repository_has_no_changed_decision
+src:
+- code:src/ogy/changed.py#changed_by
+- code:src/ogy/changed.py#work
+- code:src/ogy/show.py#show

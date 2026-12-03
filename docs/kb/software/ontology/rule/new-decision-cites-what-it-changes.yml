@@ -4,3 +4,8 @@ agreed:
   where: ai:claude/ontology-review-session-749f16
   said: Yes all to the eight recommendations on write safety
   hash: eef1ea2362c7
+proof:
+- tests/test_changes_link.py::test_a_proposal_asks_it_again_and_an_answer_after_the_change_ends_the_work
+src:
+- code:src/ogy/changed.py#standing
+- code:src/ogy/changed.py#work

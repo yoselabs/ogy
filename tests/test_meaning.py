@@ -85,7 +85,7 @@ def declared(*, note: bool) -> list[tuple[str, str]]:
     return found
 
 
-UNEXERCISED = {"proposal.at", "answer.follow", "workflow.details"}  # tests/test_tool_library.py says why
+UNEXERCISED = {"proposal.at", "answer.follow", "decision.changes", "workflow.details"}  # tests/test_tool_library.py says why
 COMMON = [  # each common field that carries meaning, on the first entry that gives it
     (next(a.kind for a, e in sorted(SNAPSHOT.entries.items()) if e.fields.get(field) is not None), field)
     for field in meaning(ONTOLOGY.common)

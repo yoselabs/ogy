@@ -1,1 +1,1 @@
-software/mcp/rule/init-and-mcp-are-no-tools: {own: 298e71be9af5, covers: [], sourced: {code:src/ogy/mcp_server.py#NO_TOOL: d2bd418dbdcd}}
+software/mcp/rule/init-and-mcp-are-no-tools: {own: 298e71be9af5, covers: [], sourced: {code:src/ogy/mcp_server.py#NO_TOOL: 8be5cb1915f0}}

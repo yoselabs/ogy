@@ -1,1 +1,1 @@
-software/writes/rule/option-effects-declared: {own: 153e95e9c2b6, covers: [], sourced: {code:src/ogy/meaning.py#effects: 4e34b0ce9ca2, code:src/ogy/meaning.py#meaning: 50cffb55f7f4, code:src/ogy/optioncard.py#then_lines: f2a99733a827, code:src/ogy/seen.py#shown_print: 3bb4a654d715}}
+software/writes/rule/option-effects-declared: {own: 153e95e9c2b6, covers: [], sourced: {code:src/ogy/meaning.py#effects: 4e34b0ce9ca2, code:src/ogy/meaning.py#meaning: 50cffb55f7f4, code:src/ogy/optioncard.py#then_lines: aea545963023, code:src/ogy/seen.py#shown_print: 3bb4a654d715}}

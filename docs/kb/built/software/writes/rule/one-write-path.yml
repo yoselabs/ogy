@@ -1,1 +1,1 @@
-software/writes/rule/one-write-path: {own: e6ab4b992478, covers: [], sourced: {code:src/ogy/put.py#put: d60d7ae489e1}}
+software/writes/rule/one-write-path: {own: e6ab4b992478, covers: [], sourced: {code:src/ogy/put.py#put: 5fcff52890ec}}
