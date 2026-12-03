@@ -1,12 +1,13 @@
 """Entries named in text. A hyphenated id of a live entry named bare is a gap: it is written as its backticked full address,
 which ogy resolves and lists as a link (`ogy.prose.mentions`). An address in text resolves to a live or a removed entry, or
-to one an option would add; a "decision <address>" in a file `ogy.yml` lists in `cites` resolves too (`ogy check`).
+to one an option would add; a "decision <address>" in a file `ogy.yml` lists in `cites` resolves too (`ogy check`). A
+backticked `ogy <command>` names a command ogy has (a placeholder such as `ogy <command>` names none).
 
 What is read as a name: the id of a top-level entry, with a hyphen and at least `LEAST` characters, that is no glossary word
 and no area (one-word and short ids are everyday words). The entry's own id is not read in its own text.
 
 Built here: decision software/writes/decision/named-entries-are-links.
-Built here: decision software/writes/decision/addresses-in-text-resolve.
+Built here: decision software/writes/decision/addresses-in-text-resolve, answered commands-too.
 """
 
 import re
@@ -15,6 +16,7 @@ lazy from collections.abc import Collection, Iterator, Mapping
 from ogy import config, removed
 from ogy.base import read_ledgers
 from ogy.citations import CITE
+from ogy.commandnames import COMMANDS
 from ogy.layout import REMOVED_FILE
 from ogy.model import Address, Finding, Problem, parse_address
 from ogy.prose import TICKS, Text, addresses, heads, sentences
@@ -25,6 +27,7 @@ lazy from ogy.source import Source
 LEAST = 8  # shorter hyphenated ids (do-now) are compounds a sentence uses as words
 BARE = "named bare"
 DANGLING = "dangling address"
+COMMAND = "unknown command"
 
 
 def named(snapshot: Snapshot) -> dict[str, list[Address]]:
@@ -84,6 +87,15 @@ def dangling(snapshot: Snapshot, gone: Collection[str]) -> Iterator[tuple[Text, 
         for token in dict.fromkeys(addresses(item.text, starts, ontology)):
             if token not in known and not any(token.startswith(f"{old}/") for old in gone):
                 yield item, token
+
+
+def commands(snapshot: Snapshot) -> Iterator[tuple[Text, str]]:
+    """Each sentence naming, backticked, an `ogy` command ogy does not have (one it never had, or one it removed)."""
+    for item in sentences(snapshot):
+        for span in dict.fromkeys(TICKS.findall(item.text)):
+            words = span.split()
+            if len(words) > 1 and words[0] == "ogy" and words[1][0] not in "-<" and words[1] not in COMMANDS:
+                yield item, words[1]
 
 
 def check_citations(snapshot: Snapshot, source: Source) -> list[Finding]:

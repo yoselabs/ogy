@@ -138,7 +138,7 @@ def _question(snapshot: Snapshot, words: Said, card: Shown, field: str) -> tuple
 
     return kind.kind, {
         kind.sentence: f"Is this still right: {card.shown}",
-        names.context: f"The owner said no on {words.at[:10]} ({words.where}): {words.said}. Built as it is until answered.",
+        names.context: f"The owner said no ({words.where}): {words.said}. Built as it is until answered.",
         option.key or "": {"keep": choice("Keep it as it is", {field: card.shown}), "drop": choice("Drop it", None)},
         proposal.key or "": {names.chose: "keep", names.why: "Built as it is until the owner answers."},
     }

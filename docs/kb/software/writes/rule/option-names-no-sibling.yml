@@ -6,3 +6,7 @@ agreed:
   where: ai:claude/ontology-review-session-749f16
   said: Takes the recommended option A on all 39 cards Fable cleared
   hash: 8f1db2adbc7b
+proof:
+- tests/test_typedfacts.py::test_option_text_naming_a_sibling_is_refused_and_a_chosen_option_is_exempt
+src:
+- code:src/ogy/typedfacts.py#options

@@ -12,7 +12,7 @@ from enum import StrEnum
 lazy from collections.abc import Collection, Mapping
 
 from ogy import built, delegation, evidence, inbox, removed
-from ogy.citations import uncited
+from ogy.citations import rebuilt, uncited
 from ogy.declared import Reader
 from ogy.flowcheck import unoffered
 from ogy.links import link_items
@@ -37,6 +37,7 @@ class Status(StrEnum):
     UNOFFERED = "unoffered"  # a serving interface lists `offers` and leaves out a choice of the step
     SAID_NO = "links to an entry said no to"  # an answer took the target away: re-point the link or remove the entry
     UNCITED = "uncited"  # an answered decision that sets no entry and that no kind file, entry or code cites
+    REBUILD = "answered since built"  # code cites the decision, and its newer answer chose an option no citation names
     UNSTATED = "unstated"  # an answered decision whose chosen option has no `decided` line
     UNCAPTURED = "uncaptured"  # the repository has code and no entry of the touched area cites any (`ogy.capture`)
 
@@ -151,6 +152,21 @@ def _uncited(snapshot: Snapshot, code: Collection[str]) -> list[Work]:
     ]
 
 
+def _rebuild(snapshot: Snapshot, code: Mapping[str, Collection[str]]) -> list[Work]:
+    """A decision code cites whose answer in force is newer than the build: build the option and name it in the citation."""
+    return [
+        Work(
+            str(address),
+            Status.REBUILD,
+            "",
+            None,
+            f"answered {option}; code cites {', '.join(named) or 'no option'}: build {option}, then cite "
+            f'"decision {address}, answered {option}"',
+        )
+        for address, option, named in rebuilt(snapshot, code)
+    ]
+
+
 def _unstated(snapshot: Snapshot) -> list[Work]:
     """An answered decision whose chosen option has no `decided` line: write it (decision
     product/inspection/decision/decision-statement, answered stated)."""
@@ -167,14 +183,17 @@ def work_left(
     record: Mapping[str, Line],
     read: evidence.Read,
     ledger: Mapping[str, removed.Item] | None = None,
-    code: Collection[str] = (),
+    code: Mapping[str, Collection[str]] | None = None,
 ) -> list[Work]:
     """Unbuilt and changed entries, unmet requirements that are work, links to an entry said no to, removal work, sources that
     changed since capture, proposed decisions that owe their entries (`ogy.proposalwork`), answered decisions nothing
-    cites (`code`: the decisions the source files cite), and the gaps in the sentences (`ogy.textwork`)."""
+    cites or cites as built under an older answer (`code`: the decisions the source files cite, with the options each citation
+    names), and the gaps in the sentences (`ogy.textwork`)."""
+    code = code or {}
     return [
         *(Work(address, status, "", None, note) for address, status, note in [*proposal_owed(snapshot, code), *reasons_owed(snapshot)]),
         *_uncited(snapshot, code),
+        *_rebuild(snapshot, code),
         *_unstated(snapshot),
         *_unbuilt(snapshot, record),
         *_unmet(snapshot),

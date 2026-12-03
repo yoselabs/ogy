@@ -4,6 +4,10 @@ answered code-cites). A decision is cited by a kind file or field (`because`), b
 "decision <address>" in a file `ogy.yml` lists in `cites`, read as plain text (decision
 software/cli/decision/citations-outside-python). Computed, never stored.
 
+A citation may name the option it built: "decision <address>, answered <option>" (or "(answered <option>)"). A decision cited
+in code whose answer in force chose an option no citation names is work while a citation names another option, or while its
+answers chose more than one option: the newer answer is not built yet (`rebuilt`).
+
 Built here: decision software/cli/decision/answered-uncited-is-work.
 """
 
@@ -15,14 +19,37 @@ from ogy.settle import decisions
 lazy from ogy.model import Address
 lazy from ogy.snapshot import Snapshot
 
-__all__ = ["cited", "cited_in", "uncited"]
+__all__ = ["built_as", "cited", "cited_in", "rebuilt", "uncited"]
 
 CITE = re.compile(r"\bdecision\s+([a-z0-9_-]+/[a-z0-9_-]+/decision/[a-z0-9_-]+)")
+_BUILT_AS = re.compile(CITE.pattern + r"(?:,\s*|\s*\(|\s+)answered\s+([a-z0-9_-]+)")
 
 
 def cited_in(texts: Mapping[str, str]) -> set[str]:
     """Every decision address the files name as "decision <address>"."""
     return {found for text in texts.values() for found in CITE.findall(text)}
+
+
+def built_as(texts: Mapping[str, str]) -> dict[str, frozenset[str]]:
+    """Every decision the files cite, with the options its citations name as built (none: no citation names one)."""
+    found: dict[str, set[str]] = {address: set() for address in cited_in(texts)}
+    for text in texts.values():
+        for address, option in _BUILT_AS.findall(text):
+            found[address].add(option)
+    return {address: frozenset(options) for address, options in found.items()}
+
+
+def rebuilt(snapshot: Snapshot, code: Mapping[str, Collection[str]]) -> list[tuple[Address, str, list[str]]]:
+    """The decisions cited in code whose answer in force chose an option no citation names, while a citation names another or
+    its answers chose more than one: each with that option and the options the citations name."""
+    found = []
+    for decision in decisions(snapshot):
+        force, named = decision.in_force, code.get(str(decision.address))
+        if force is None or not force.by_answer or named is None or force.option in named:
+            continue
+        if named or len({answer.chose for answer in decision.answers}) > 1:
+            found.append((decision.address, force.option, sorted(named)))
+    return found
 
 
 def cited(snapshot: Snapshot, code: Collection[str]) -> set[str]:

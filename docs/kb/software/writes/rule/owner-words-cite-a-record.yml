@@ -6,3 +6,7 @@ agreed:
   where: ai:claude/ontology-review-session-749f16
   said: Takes the recommended option A on all 12 prevention cards Fable cleared
   hash: 93ac5eaaa177
+proof:
+- tests/test_typedfacts.py::test_a_put_prints_words_given_to_the_owner_with_no_record_and_refuses_nothing
+src:
+- code:src/ogy/ownerwords.py#hints
