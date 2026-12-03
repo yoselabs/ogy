@@ -1,11 +1,10 @@
 """The review card's signals: one table of signal to level (bulk-reply-one-table), a signal card taken only by its own yes
 (signals-asked-alone), related cards side by side (related-cards-side-by-side), and a card asked again naming its cause
-(re-ask-card-names-its-cause). The `changes` link is not in any kind file yet, so tests stand `because` in for it."""
+(re-ask-card-names-its-cause)."""
 
 import json
 lazy from pathlib import Path
 
-import pytest
 from tests.conftest import seen
 from tests.test_reply import r, round_of
 from tests.test_writes import put, w
@@ -30,13 +29,6 @@ def _lend(repo: Path) -> None:
     assert w(repo, "answer", LEND, "yes", *SAID, "--at", "2026-11-12T09:00:00+01:00", "--seen", seen(repo, LEND))[0] == cli.OK
 
 
-@pytest.fixture
-def changes(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Until a kind declares `changes`, `because` plays it: a link field every decision has."""
-    for module in (levels, related, cause):
-        monkeypatch.setattr(module, "CHANGES", "because")
-
-
 def test_the_table_is_the_one_place_a_reply_reads_a_level() -> None:
     assert level(()) is Level.BARE and level(("ai-sentence",)) is Level.ALL
     assert level(("ai-sentence", "own-card")) is Level.OWN and level(("asked-again",)) is Level.LETTER
@@ -46,17 +38,16 @@ def test_the_table_is_the_one_place_a_reply_reads_a_level() -> None:
 
 
 def test_a_card_without_a_changes_link_has_no_signal_today(repo: Path) -> None:
-    """On today's base no kind declares `changes`: no card carries the structural signal, and none prints a cause."""
+    """A decision that only cites a reason carries no structural signal."""
     _lend(repo)
     _decision(repo, OLD, because=[LEND])
     text = "\n".join(w(repo, "review", "--all")[1])
     assert "Signal, asked alone" not in text and "Decide with" not in text
 
 
-@pytest.mark.usefixtures("changes")
 def test_a_signal_card_shows_the_signal_first_and_only_its_own_yes_takes_it(repo: Path) -> None:
     _lend(repo)
-    _decision(repo, OLD, because=[LEND])
+    _decision(repo, OLD, changes=[LEND])
     shown = w(repo, "review")[1]
     text = "\n".join(shown)
     first = shown.index(next(line for line in shown if "product/app/decision/old-fee" in line and line[:1] == "Q"))
@@ -69,7 +60,6 @@ def test_a_signal_card_shows_the_signal_first_and_only_its_own_yes_takes_it(repo
     assert code == cli.OK and "answered: two (its own yes)" in "\n".join(lines), lines
 
 
-@pytest.mark.usefixtures("changes")
 def test_related_cards_sit_together_and_name_each_other(repo: Path) -> None:
     """a-fee and c-fee both cite the answered `lend`; b-fee cites nothing: the order is a, c, b."""
     _lend(repo)
@@ -100,11 +90,10 @@ def test_a_group_is_never_cut_by_the_round() -> None:
     assert len(related.take(cards[1:], 2)) == 2  # a group that starts the round is cut at the limit
 
 
-@pytest.mark.usefixtures("changes")
 def test_a_card_asked_again_prints_the_decided_line_of_the_answer_that_changes_it(repo: Path) -> None:
     _decision(repo, OLD)
     assert w(repo, "answer", OLD, "one", *SAID, "--at", "2026-11-12T09:00:00+01:00", "--seen", seen(repo, OLD))[0] == cli.OK
-    _decision(repo, NEW, because=[OLD])
+    _decision(repo, NEW, changes=[OLD])
     assert (
         w(
             repo,
@@ -130,7 +119,6 @@ def test_a_card_asked_again_prints_the_decided_line_of_the_answer_that_changes_i
     assert f"Follows {NEW}: The fee is two." in text, text
 
 
-@pytest.mark.usefixtures("changes")
 def test_a_card_asked_again_with_no_link_reads_as_a_new_choice(repo: Path) -> None:
     _decision(repo, OLD)
     assert w(repo, "answer", OLD, "one", *SAID, "--at", "2026-11-12T09:00:00+01:00", "--seen", seen(repo, OLD))[0] == cli.OK
@@ -139,10 +127,20 @@ def test_a_card_asked_again_with_no_link_reads_as_a_new_choice(repo: Path) -> No
     assert cause.NEW_CHOICE in "\n".join(w(repo, "review", "--all")[1])
 
 
-def test_a_card_asked_again_prints_as_today_while_changes_is_unbuilt(repo: Path) -> None:
+def test_an_answer_older_than_yours_is_no_cause_of_a_card_asked_again(repo: Path) -> None:
     _decision(repo, OLD)
     assert w(repo, "answer", OLD, "one", *SAID, "--at", "2026-11-12T09:00:00+01:00", "--seen", seen(repo, OLD))[0] == cli.OK
+    _decision(repo, NEW, changes=[OLD])
+    said = ("--said", "Two", "--where", "ai:claude/1", "--decided", "The fee is two.", "--at", "2026-11-11T09:00:00+01:00")
+    assert w(repo, "answer", NEW, "two", *said, "--seen", seen(repo, NEW))[0] == cli.OK
     records = [{"address": f"{OLD}/proposal", "chose": "two", "why": "a guess", "seen": seen(repo, f"{OLD}/proposal")}]
     assert w(repo, "put", json.dumps(records))[0] == cli.OK
     text = "\n".join(w(repo, "review", "--all")[1])
-    assert "proposed again" in text and cause.NEW_CHOICE not in text and "Follows" not in text
+    assert cause.NEW_CHOICE in text and "Follows" not in text
+
+
+def test_show_prints_the_decisions_that_change_it(repo: Path) -> None:
+    _decision(repo, OLD)
+    assert w(repo, "answer", OLD, "one", *SAID, "--at", "2026-11-12T09:00:00+01:00", "--seen", seen(repo, OLD))[0] == cli.OK
+    _decision(repo, NEW, changes=[OLD])
+    assert f"changed by (computed): {NEW}" in "\n".join(w(repo, "show", OLD)[1])

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 lazy from collections.abc import Collection, Mapping
 
-from ogy import built, delegation, evidence, inbox, removed
+from ogy import built, changed, delegation, evidence, inbox, removed
 from ogy.citations import rebuilt, uncited
 from ogy.declared import Reader
 from ogy.flowcheck import unoffered
@@ -39,6 +39,8 @@ class Status(StrEnum):
     UNCITED = "uncited"  # an answered decision that sets no entry and that no kind file, entry or code cites
     REBUILD = "answered since built"  # code cites the decision, and its newer answer chose an option no citation names
     UNSTATED = "unstated"  # an answered decision whose chosen option has no `decided` line
+    CHANGED_BY = "changed by a later decision"  # a decision a later one links with `changes`, no proposal asks it again
+    CITES_CHANGED = "cites a changed decision"  # an entry citing in `because` a decision a later one changes
     UNCAPTURED = "uncaptured"  # the repository has code and no entry of the touched area cites any (`ogy.capture`)
 
 
@@ -178,6 +180,14 @@ def _unstated(snapshot: Snapshot) -> list[Work]:
     ]
 
 
+def _changed(snapshot: Snapshot) -> list[Work]:
+    """A decision a later one changes (decision software/ontology/decision/changed-by-is-shown, new-decision-meets-its-neighbours)."""
+    return [
+        Work(address, Status.CHANGED_BY if itself else Status.CITES_CHANGED, "", None, note)
+        for address, itself, note in changed.work(snapshot)
+    ]
+
+
 def work_left(
     snapshot: Snapshot,
     record: Mapping[str, Line],
@@ -195,6 +205,7 @@ def work_left(
         *_uncited(snapshot, code),
         *_rebuild(snapshot, code),
         *_unstated(snapshot),
+        *_changed(snapshot),
         *_unbuilt(snapshot, record),
         *_unmet(snapshot),
         *_unoffered(snapshot),

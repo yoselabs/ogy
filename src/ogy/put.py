@@ -15,7 +15,7 @@ lazy from collections.abc import Mapping
 
 import any_yaml
 
-from ogy import near, putneeds, removal, removed
+from ogy import changeslater, near, putneeds, removal, removed
 from ogy.decidedstamp import given_lines, refuse_hand_stamps, restamp
 from ogy.edit import Editor
 from ogy.fieldtypes import fields_problems
@@ -198,7 +198,12 @@ def put(
         restamp(ed, snapshot, given_lines(((address, fields) for address, fields, _ in ordered), snapshot))
         written = [address for address, _, _ in ordered]
         after = ed.snapshot()
-        problems = gaps(after, ordered) or putneeds.refused(snapshot, after, written) or would_fail(target, ed, written)
+        problems = (
+            gaps(after, ordered)
+            or putneeds.refused(snapshot, after, written)
+            or changeslater.refused(snapshot, after, written)
+            or would_fail(target, ed, written)
+        )
         if problems:
             raise WriteRefusedError(problems)
         _record_dropped(target, snapshot, ed.snapshot(), written, why, now=now)

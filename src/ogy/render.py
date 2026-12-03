@@ -152,6 +152,7 @@ def render_show(found: Shown) -> list[str]:
         lines.append(f"Came from (computed): {', '.join(found.came_from)}" + (", through the decision" if found.through_decision else ""))
     if found.settles:
         lines.append(f"Settles (computed): {', '.join(found.settles)}")
+    lines += [f"changed by (computed): {', '.join(found.changed_by)}"] if found.changed_by else []
     return [*lines, _built(found)] if found.work or found.built else lines
 
 

@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 lazy from collections.abc import Mapping
 
+from ogy.changed import changed_by
 from ogy.graph import Context, context
 from ogy.model import Address, link_values
 from ogy.settle import Decision, decided_line, decision_of, decisions, settles
@@ -39,6 +40,7 @@ class Shown:
     built: Line | None = None
     build_hash: str = ""
     work: tuple[Work, ...] = ()
+    changed_by: tuple[str, ...] = ()  # the decisions that link this one with `changes`, computed
     decided: str = ""  # an answered decision's one line (decision product/inspection/decision/decision-statement)
 
 
@@ -86,5 +88,6 @@ def show(snapshot: Snapshot, address: Address, record: Mapping[str, Line], work:
         record.get(str(address)),
         snapshot.build_hash(address),
         tuple(item for item in work if item.address == str(address)),
+        tuple(map(str, changed_by(snapshot).get(address, ()))),
         decided_line(snapshot, address) or "",
     )

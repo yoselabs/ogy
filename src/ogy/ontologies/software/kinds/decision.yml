@@ -31,3 +31,4 @@ dropped: [structure]                                 # no product needs it (deci
 fields:
   question: {required: true, words_on_write: 40, because: [software/writes/decision/word-limits-on-write]}
   context: {note: true}
+  changes: {because: [software/ontology/decision/new-decision-meets-its-neighbours], type: links, to: [decision], input: none}   # the answered decisions this one changes: each prints changed by this one, and what cites it is work
