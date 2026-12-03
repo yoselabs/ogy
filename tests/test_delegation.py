@@ -4,7 +4,7 @@ chose in d names, in `delegates`, the decision answered or its area; a delegatio
 import json
 lazy from pathlib import Path
 
-from tests.conftest import write
+from tests.conftest import seen, write
 
 from ogy import cli
 
@@ -116,3 +116,24 @@ def test_a_review_card_prints_what_each_option_lets_the_agent_answer(repo: Path)
     assert card[agent_at + 1] == f"      then the agent may answer for you: {FEE}, product/app/area/app", card
     owner_at = next(index for index, line in enumerate(card) if "The owner decides fees" in line)
     assert not card[owner_at + 1].startswith("      then"), card
+
+
+def test_a_card_asked_again_shows_a_widened_delegation(repo: Path) -> None:
+    """Decision product/review/decision/re-ask-card-shows-drops: a new option that widens the delegation in force says what it
+    adds; one that narrows it would say what it drops."""
+    _delegated(repo, [FEE])
+    wider = {
+        "label": "The agent decides fees",
+        "decided": "The agent decides fees and the app.",
+        "delegates": [FEE, "product/app/area/app"],
+    }
+    shown = seen(repo, f"{DELEGATION}/proposal")
+    records = [
+        {"address": f"{DELEGATION}/option/wider", **wider},
+        {"address": f"{DELEGATION}/proposal", "chose": "wider", "why": "more", "seen": shown},
+    ]
+    code, lines = w(repo, "put", json.dumps(records))
+    assert code == cli.OK, lines
+    text = "\n".join(w(repo, "review", "--all")[1])
+    assert "   Drops from the answer in force: nothing" in text, text
+    assert "   Adds to it: the agent may answer for you: product/app/area/app" in text, text

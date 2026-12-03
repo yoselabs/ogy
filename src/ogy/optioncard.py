@@ -1,10 +1,13 @@
 """The lines a review card prints under one option: what choosing it makes true, one line per field the option kind declares as
 carrying meaning beside its label (`ogy.meaning.effects`): an entry it sets, the decisions and areas it lets the agent answer for
-the owner (`delegates`), and every other field it gives.
+the owner (`delegates`), and every other field it gives. On a card asked again, what the proposed option drops from and adds to
+the option in force: the words of its label, each value it sets and each other effect it gives.
 
 Built here: decision software/writes/decision/option-effects-declared.
-Built here: decision product/review/decision/card-prints-delegates."""
+Built here: decision product/review/decision/card-prints-delegates.
+Built here: decision product/review/decision/re-ask-card-shows-drops."""
 
+import re
 lazy from collections.abc import Mapping
 
 from ogy.meaning import effect
@@ -54,3 +57,55 @@ def then_lines(snapshot: Snapshot, names: Settling, option: Address, cost: Mappi
     found = effect(kind, entry.fields) if kind and entry else {}
     lines = set_lines(snapshot, found.pop(names.sets, None), cost)
     return (*lines, *(field_line(names, name, value) for name, value in found.items()))
+
+
+_WORD = re.compile(r"[\w'-]+")
+
+
+def _words(text: str | None) -> list[str]:
+    return list(dict.fromkeys(word.lower() for word in _WORD.findall(text or "")))
+
+
+def _items(names: Settling, found: Mapping[str, object]) -> dict[tuple[str, str], object]:
+    """An option's effect as single facts: (entry, field) -> value it sets, (entry, "") -> None for one that does not exist,
+    (field, item) -> True for each item of a list field, (field, "") -> its value otherwise."""
+    items: dict[tuple[str, str], object] = {}
+    for name, value in found.items():
+        if name == names.sets and isinstance(value, Mapping):
+            for target, fields in value.items():
+                given = fields.items() if isinstance(fields, Mapping) else [("", None)]
+                items |= {(str(target), str(field)): item for field, item in given}
+        elif isinstance(value, list):
+            items |= {(name, str(item)): True for item in value}
+        else:
+            items[(name, "")] = value
+    return items
+
+
+def _fact(names: Settling, key: tuple[str, str], value: object) -> str:
+    first, second = key
+    if value is True:
+        return field_line(names, first, second)
+    if not second:
+        return f"{first} does not exist" if value is None else f"{first}: {plain(value)}"
+    return f"{first}: {second} = {plain(value)}"
+
+
+def _side(names: Settling, words: list[str], facts: dict[tuple[str, str], object], other: dict[tuple[str, str], object]) -> str:
+    left = [_fact(names, key, value) for key, value in facts.items() if key not in other or other[key] != value]
+    return "; ".join([*([f"words: {' '.join(words)}"] if words else []), *left]) or "nothing"
+
+
+def difference(snapshot: Snapshot, names: Settling, kept: Address, proposed: Address) -> tuple[str, ...]:
+    """What the proposed option drops from the option in force and what it adds: label words, set values, other effects."""
+    kind = snapshot.ontology.get(kept.kind)
+    sides = [(snapshot.entries.get(at), snapshot.sentence(at) if at in snapshot.entries else None) for at in (kept, proposed)]
+    (old, old_label), (new, new_label) = sides
+    if kind is None or old is None or new is None:
+        return ()
+    was, now = _items(names, effect(kind, old.fields)), _items(names, effect(kind, new.fields))
+    old_words, new_words = _words(old_label), _words(new_label)
+    return (
+        f"Drops from the answer in force: {_side(names, [w for w in old_words if w not in new_words], was, now)}",
+        f"Adds to it: {_side(names, [w for w in new_words if w not in old_words], now, was)}",
+    )

@@ -3,6 +3,8 @@
 Status: **record**, kept current by every eval. One row per metric. "Moved" = the arms differed beyond scorer noise
 (±1 on most counts, see [protocol](README.md)). Add a row before using a new metric; update the row after every eval.
 
+Re-ask card shows drops (2026-12-03, ogy-m65r) is untested as an agent eval: tests only, no capture metric changed.
+
 Card prints delegates (2026-12-03, ogy-fkj8) is untested as an agent eval: tests only, no capture metric changed.
 
 Option effects declared (2026-12-03, ogy-d9py) is untested as an agent eval: tests only, no capture metric changed.

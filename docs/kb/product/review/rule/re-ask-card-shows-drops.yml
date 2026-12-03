@@ -6,3 +6,9 @@ agreed:
   where: ai:claude/ontology-review-session-749f16
   said: Takes the recommended option A on all 12 prevention cards Fable cleared
   hash: 99599307af0e
+proof:
+- tests/test_reply.py::test_a_proposal_written_to_an_answered_decision_is_stamped_and_asks_it_again
+- tests/test_delegation.py::test_a_card_asked_again_shows_a_widened_delegation
+src:
+- code:src/ogy/optioncard.py#difference
+- code:src/ogy/status.py#_differs

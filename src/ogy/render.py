@@ -178,6 +178,7 @@ def _card(label: str, card: Card) -> list[str]:
         lines += [f"      then {line}" for line in (card.then[index] if index < len(card.then) else ())]
     if card.earlier:
         lines.append(f"   {card.earlier}")
+    lines += [f"   {line}" for line in card.differs]
     if card.kind == "again":
         lines.append(f"   Asked again: answer with its own letter ({label} {string.ascii_lowercase[0]}); yes and yes all leave it.")
     if card.kind == "question" and not card.options:

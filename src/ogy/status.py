@@ -9,7 +9,7 @@ from ogy.declared import Reader, Scheme
 from ogy.fieldtypes import AGREED_HASH
 from ogy.kinds import Holds, Kind
 from ogy.links import link_items, resolve
-from ogy.optioncard import then_lines
+from ogy.optioncard import difference, then_lines
 from ogy.removalcost import option_cost
 from ogy.seen import shown_print
 from ogy.settle import Decision, decision_of, decisions, moment, settles, settling_of
@@ -61,6 +61,7 @@ class Card:
     then: tuple[tuple[str, ...], ...] = ()  # a decision card: what each option (same order as `options`) makes true
     earlier: str = ""  # a delegated card: the owner's own earlier answer, which the agent's answer replaced
     members: tuple[tuple[Address, str, str], ...] = ()  # a parent's card: each waiting entry, sentence, fingerprint
+    differs: tuple[str, ...] = ()  # a card asked again: what the proposed option drops from and adds to the option in force
     changes: tuple[str, ...] = ()  # a `changed` card: what changed since the person's yes, `field: old -> new` (`ogy.since`)
     ai: bool = False  # decided by AI, or lists a part that is: a bare yes leaves it (product/review/decision/ai-sentence-yes)
 
@@ -228,7 +229,16 @@ def _asked(snapshot: Snapshot, decision: Decision, count: dict[Address, int], ki
             for key, address in zip(keys, addresses, strict=True)
         ),
         earlier=_earlier(decision) if kind == "delegated" else _kept(snapshot, decision) if again else "",
+        differs=_differs(snapshot, decision, proposal) if again else (),
     )
+
+
+def _differs(snapshot: Snapshot, decision: Decision, proposal: object) -> tuple[str, ...]:
+    """For a decision asked again: what the proposed option drops from and adds to the answer in force."""
+    force, option = decision.in_force, decision.names.option
+    if force is None or not force.by_answer or not isinstance(proposal, str) or proposal == force.option:
+        return ()
+    return difference(snapshot, decision.names, decision.address.part(option, force.option), decision.address.part(option, proposal))
 
 
 def _kept(snapshot: Snapshot, decision: Decision) -> str:

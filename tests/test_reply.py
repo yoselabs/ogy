@@ -385,6 +385,9 @@ def test_a_proposal_written_to_an_answered_decision_is_stamped_and_asks_it_again
     text = "\n".join(w(again, "review")[1])
     assert "Q1. again  product/app/decision/fee-amount" in text and "A. One  (proposed again)" in text
     assert "In force until you choose: Two (your answer of 2026-11-12: Two)" in text and "one keeps members" in text
+    # what the proposed option drops from and adds to the one in force (product/review/rule/re-ask-card-shows-drops)
+    assert "   Drops from the answer in force: words: two; product/app/quantity/fee: is = 2" in text, text
+    assert "   Adds to it: words: one; product/app/quantity/fee: is = 1" in text, text
     assert fee(again) == "is: 2"
 
 

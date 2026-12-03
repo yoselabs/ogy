@@ -1,0 +1,1 @@
+product/review/rule/re-ask-card-shows-drops: {own: 37ae98e2ea0c, covers: [], sourced: {code:src/ogy/optioncard.py#difference: 248b5aeab1a4, code:src/ogy/status.py#_differs: 292d7c63d06c}}
