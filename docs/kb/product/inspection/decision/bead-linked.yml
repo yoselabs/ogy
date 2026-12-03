@@ -21,12 +21,12 @@ options:
         says: Every unclosed task names an ogy entry or decision, or carries the label manual, as the owner's own ideas and refactors do; `just tasks` lists every other unclosed task as unlinked; ogy never closes, rewrites or warns about a task it is not linked to.
     decided_of: e9707a0f705b
   ogy-linked-only:
-    label: Only a task that names an ogy entry or decision may stay unclosed
+    label: Every unclosed task must name an ogy entry or decision; the owner's own tasks are listed as unlinked every run
     decided: Every unclosed task names an ogy entry or decision; `just tasks` lists others as unlinked, never closing them.
     sets:
       product/inspection/rule/bead-is-linked:
         says: Every unclosed task names an ogy entry or decision; `just tasks` lists every other unclosed task as unlinked and never closes it.
-    decided_of: df3ec7b45f54
+    decided_of: da897db66eae
 proposal:
   chose: linked-or-manual
   why: 'The owner wants his own tasks in the tracker: the label manual gives them a home without an entry, a link or a label says why each unclosed task exists so a new orphan shows, and one triage clears the dead ones once (`constitution/principle/deterministic-first`).'

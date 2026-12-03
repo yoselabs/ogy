@@ -20,8 +20,8 @@ options:
     decided: A tracker task is keyed by its external ref; a fingerprint over its rule-printed title and brief marks a change.
     sets:
       product/inspection/rule/tracker-task-identity:
-        says: A tracker task is keyed by its entry's address in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.
-    decided_of: 7793c07fa53b
+        says: A tracker task is keyed by its work item's key (an entry's address, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.
+    decided_of: 614b9e35803e
 proposal:
   chose: external-ref
   why: Portable to any tracker that holds an external ref, and a task counts as adjusted exactly when its text differs, so a new status or brief is seen; a text printed by rule gives the same task for the same knowledge base (`constitution/principle/deterministic-first`).
