@@ -1,0 +1,3 @@
+says: A rule or option that names a new field declares it as data, the kind, the field name and its type; the put's trial applies the declaration to that kind in memory and runs the kind lint, and a put whose new field is undeclared or fails the lint is refused.
+constrains:
+- product/review/entity/decision

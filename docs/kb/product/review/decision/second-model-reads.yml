@@ -2,8 +2,8 @@ title: A second model reads the decisions checks cannot judge
 because:
 - constitution/principle/fix-the-class
 question: Checks cannot tell whether a reason holds or an answer was reversed. Is a waiting decision that asks again, delegates or sets a rule read once by another model before it enters a review round?
-context: Fable's prevention review, 2026-12-03, ranks this fifth. Fable estimates that checks reach about 20 of the 31 faults it traced; a reason that does not hold, a missing option, words that read two ways and a fixer reversing or widening an answer stay a reader's work. Fable proposes the read once, on the decision's change, for these three classes only, at a cost it estimates at about 20k tokens a pass; the cost is not measured. The owner asked how fixes can be found without Fable every time (docs/thoughts/owner-inputs.md, heading 2026-12-02, earlier), and the answered `software/writes/decision/option-names-no-sibling` carries in its proposal's `heard` the paraphrase that checks, not a second model on every batch, should catch such faults; Fable limits the read to three classes for that reason. Fable notes that the writers and the reader came from one vendor, and that the coordinating agent's own decision (`software/ontology/decision/preventive-detection`, asked again) skipped 
-  review; the rule covers every writer. All decisions written with this one fall in the three classes, so the limit saves little today; the coordinating agent's own decisions are covered only here and only in those classes. On base commit b426c7ad the decisions in each class are listed by a grep for a rule address under options, by `grep -rlE "^    delegates:" docs/kb --include=*.yml`, and by `grep -c "^- chose:"` per decision file.
+context: Fable's prevention review, 2026-12-03, ranks this fifth. Fable estimates that checks reach about two thirds of the faults it traced; a reason that does not hold, a missing option, words that read two ways and a fixer reversing or widening an answer stay a reader's work. Fable proposes the read once, on the decision's change, for these three classes only, at a cost per pass it estimates; the cost is not measured. The owner asked how fixes can be found without Fable every time (docs/thoughts/owner-inputs.md, heading 2026-12-02, earlier), and the answered `software/writes/decision/option-names-no-sibling` carries in its proposal's `heard` the paraphrase that checks, not a second model on every batch, should catch such faults; Fable limits the read to three classes for that reason. Fable notes that the writers and the reader came from one vendor, and that the coordinating agent's own decision (`software/ontology/decision/preventive-detection`, asked again) skipped review; the rule
+  covers every writer. All decisions written with this one fall in the three classes, so the limit saves little today; the coordinating agent's own decisions are covered only here and only in those classes. On base commit b426c7ad the decisions in each class are listed by a grep for a rule address under options, by `grep -rlE "^    delegates:" docs/kb --include=*.yml`, and by `grep -c "^- chose:"` per decision file.
 options:
   three-classes:
     label: A waiting decision that asks again, names `delegates` or sets a rule is read once, on its change, by a model other than its writer's, before it enters a review round; whoever wrote it
@@ -29,9 +29,19 @@ options:
     sets:
       product/review/rule/second-model-reads:
     decided_of: ef3e635ebadb
+  lists-false-files:
+    label: As in force, and the reader also lists every file outside the knowledge base that the decision makes false
+    decided: Re-asks, delegations and rule-setting decisions are read once by another model, which lists every file outside docs/kb they make false.
+    sets:
+      product/review/rule/second-model-reads:
+        says: A waiting decision that asks an answered decision again, names `delegates` or sets a rule is read once, on its change, by a model other than the one that wrote it, before it enters a review round, whichever agent wrote it; the reader lists every file outside docs/kb that the decision makes false, and its findings are fixed or written as options first.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 636b42349086
 proposal:
-  chose: three-classes
-  why: These three classes carry the faults Fable says no check reaches (a reversed or widened answer, a rule that does not hold); Fable limits the read to them so that checks, not a second model, guard most batches.
+  chose: lists-false-files
+  why: "Fable's catch-at-write study, 2026-12-03: whether a decision makes prose instructions with no payload false is a reader's work, and the second read is its cheapest place, given one added line: list every file outside docs/kb this rule makes false. The two builds that stopped (beads ogy-grfx and ogy-t5zw) each met a file outside the knowledge base. This changes your answer in force by that one line. Not run on today's base."
+  at: '2026-12-03T06:28:16+01:00'
 answers:
 - chose: three-classes
   said: Takes the recommended option A on all 12 prevention cards Fable cleared
