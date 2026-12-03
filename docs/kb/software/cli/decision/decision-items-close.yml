@@ -2,9 +2,9 @@ title: How a task named by a decision closes
 because:
 - product/inspection/pain/tasks-drift
 question: An answer that changes a kind file leaves no work item, so its task is a tracker item that names the decision, not an entry. How does such a task close?
-context: "Found by the work comparison of 2026-11-28 (docs/research/work-snapshots): tasks filed by hand named a decision in bd metadata (`ogy_decision`) and carried no ogy-work label, and the runner touched none of them. Opening such a task cannot be computed: most answered decisions set nothing and nothing names them, rightly (a keep or a not now). Closing can: once kind files cite their decisions with because (`software/ontology/decision/kind-reasons`, answered), a task is done when a kind file cites its decision. The answer in force is what the runner does today (tools/ogy_beads.py `plan_decided`): it reads tasks labelled ogy-decision, keyed by the decision in bd metadata; list them with `bd list --label ogy-decision --json`. Asked again on 2026-12-03: `product/inspection/decision/task-identity` is answered so that a task is keyed by the tracker's external ref and a fingerprint over its rule-printed title and brief marks a change, and `software/cli/decision/work-to-tracker` is answered
-  so that ogy writes any tracker through shelf's any-tracker, staged (`just tasks` prints the plan, `just tasks --apply` writes it). A task named by a decision has no work item, so neither answer gives it a key. The owner, 2026-12-03 (docs/thoughts/owner-inputs.md): ogy writes the tracker itself, staged, and the tasks it creates are made by rule and carry the label kb, which `product/inspection/decision/task-labelled` asks; its proposed rule `product/inspection/rule/task-is-labelled` already keys a decision's task as `decision:<address>`. What each answer makes true: keying by the external ref puts such a task in the one key space of every task the sync holds, as `decision:<address>`, with the close rule unchanged (done when a kind file cites the decision with because, rewritten when the decision is answered again), and no bd metadata is read for it. Closing on a citation under today's label keeps the metadata key and the ogy-decision label beside the external ref. Listing uncited decisions
-  closes no task and prints in `ogy work` every answered decision that sets nothing and nothing cites. Closing by hand leaves the sync blind to such tasks. A task keyed to a work item that disagrees with it is asked in `product/inspection/decision/task-and-work-disagree`."
+context: "Asked again on 2026-12-03 because two answers of that day leave a task named by a decision without a key: `product/inspection/decision/task-identity` is answered so that a task is keyed by the tracker's external ref and a fingerprint over its rule-printed title and brief marks a change, and `software/cli/decision/work-to-tracker` is answered so that ogy writes any tracker through shelf's any-tracker, staged; that decision owns the runner's name and how it writes. A task named by a decision has no work item, so neither gives it a key. This decision owns that key, `decision:<address>`; the proposed rule of `product/inspection/decision/task-labelled` states only the label and the link, so answer with it so the two answers cannot disagree. The owner, 2026-12-03 (docs/thoughts/owner-inputs.md): the tasks ogy creates are made by rule and carry the label kb, which that decision asks. History: the work comparison of 2026-11-28 (docs/research/work-snapshots) found tasks filed by hand that
+  named a decision in bd metadata (`ogy_decision`) with no ogy-work label, and the runner touched none of them. Opening such a task cannot be computed: most answered decisions set nothing and nothing names them, rightly (a keep or a not now). Closing can: once kind files cite their decisions with because (`software/ontology/decision/kind-reasons`, answered), a task is done when a kind file cites its decision. The answer in force is today's behaviour (tools/ogy_beads.py `plan_decided`): the runner reads tasks labelled ogy-decision, keyed by the decision in bd metadata; list them with `bd list --label ogy-decision --json`. What each answer makes true: keying by the external ref changes only the key, to `decision:<address>`, the one key space of every task the sync holds; the session that records the answer still opens the task, the close rule stays (done when a kind file cites the decision with because, rewritten when it is answered again), and a task opened by hand without that key and the
+  sync's label is never read and closes by hand. Closing on a citation under today's label keeps the metadata key and the ogy-decision label. Listing uncited decisions closes no task and makes `ogy work` list every answered decision that sets nothing and nothing cites. Closing by hand leaves the sync blind to such tasks. A task keyed to a work item that disagrees with it is asked in `product/inspection/decision/task-and-work-disagree`."
 options:
   computed-close:
     label: 'The runner also reads items labelled ogy-decision: it closes one when a kind file cites its decision with because, and rewrites or closes it when that decision is answered again with another option; the session that records the answer opens it'
@@ -17,9 +17,9 @@ options:
     label: ogy work lists every answered decision that sets nothing and that nothing cites
     sets:
       product/inspection/interface/tasks-runner:
-        says: 'The bd runner: just beads shows the plan from ogy work --tracker, just beads --apply writes it.'
+        says: 'The bd runner: just beads shows the plan from ogy work --tracker, just beads --apply writes it; it opens, reads and closes no task named by a decision, and ogy work lists every answered decision that sets nothing and that nothing cites as uncited.'
     decided: A task named by a decision is not closed; `ogy work` lists every answered decision that sets nothing and nothing cites.
-    decided_of: 6433745a1e4f
+    decided_of: afbcfcb4ab8b
   manual:
     label: Such tasks are closed by hand; the runner never reads a task named by a decision
     sets:
@@ -28,16 +28,16 @@ options:
     decided: A task named by a decision is closed by hand; the tracker sync never reads it.
     decided_of: af20aa3a38b0
   external-ref-key:
-    label: The sync keys such a task by the external ref decision:<address>, as it keys every task, closes it when a kind file cites its decision with because, and rewrites it when answered again
+    label: Such a task is keyed by the external ref decision:<address>; the session that records the answer opens it, and it closes when a kind file cites its decision with because
     sets:
       product/inspection/interface/tasks-runner:
-        says: "The tracker sync: just tasks prints the plan from ogy work, just tasks --apply writes it through shelf's any-tracker; a task named by an answered decision is keyed by the external ref decision:<address>, closes when a kind file cites that decision with because, and is rewritten when the decision is answered again."
+        says: "The bd runner: just beads shows the plan from ogy work --tracker, just beads --apply writes it; a task named by an answered decision is keyed by the external ref decision:<address>, opened by the session that records the answer, closed when a kind file cites that decision with because, and rewritten when the decision is answered again; a task opened by hand without that key and the sync's label is never read and closes by hand."
     decided: A task named by a decision is keyed by the external ref `decision:<address>` and closes when a kind file cites it.
-    decided_of: 89f171a1e0d5
+    decided_of: 3ae4e84802f8
 proposal:
   chose: external-ref-key
   why: The tracker's external ref now keys every task the sync holds; a decision's task keyed `decision:<address>` joins that one key space, so no second key lives in tracker metadata, and the close rule in force stays.
-  at: '2026-12-03T23:33:38+01:00'
+  at: '2026-12-03T23:57:32+01:00'
 answers:
 - chose: computed-close
   said: 'Yes: decision-named tasks close when a kind file cites the decision, and an answer that changes behaviour sets the entry that states it'
