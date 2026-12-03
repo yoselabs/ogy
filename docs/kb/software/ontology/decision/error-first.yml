@@ -1,0 +1,28 @@
+title: Error first
+question: Does the constitution gain the principle that a problem found fails fast as an error, so imperfections are found?
+context: "The owner, 2026-12-03 (docs/thoughts/owner-inputs.md, the entry on the six tracker cards): a closed task whose work is still owed should be an error for a person to decide; ogy should be error first and fail fast, so imperfections are found, and the constitution should say so if it does not. No principle says it today; the nearest is `constitution/principle/fix-the-class`, which fixes a problem for its whole class once it is found but not how it is reported. Its sentence is set by the answered `software/ontology/decision/preventive-detection`, so sharpening it instead is that decision's new option fail-fast; answer the two together. First case: `product/inspection/decision/task-and-work-disagree`."
+options:
+  add:
+    label: 'New principle error-first: a problem a program finds fails the run with an error naming it; nothing is smoothed over or left as a warning'
+    decided: 'The constitution gains error-first: a problem a program finds fails fast as an error, never smoothed over or only warned.'
+    sets:
+      constitution/principle/error-first:
+        says: A problem a program finds fails the run with an error that names it, at the first step that can see it; nothing is repaired silently, smoothed over or left as a warning only.
+        why: A failure seen early is cheap to fix and shows the imperfection; a warning or a quiet repair lets it drift unseen.
+    decided_of: 29895b550db9
+  sharpen-instead:
+    label: 'No new principle: the principle that fixes a problem for its class is sharpened instead, by a re-ask of the decision that set it'
+    decided: No new principle; `constitution/principle/fix-the-class` is sharpened instead to say a problem found fails fast as an error.
+    sets:
+      constitution/principle/error-first:
+    decided_of: 4b333474b612
+  not-now:
+    label: 'Not now: no principle on how a problem is reported'
+    decided: The constitution gains no principle on reporting a problem as an error; `constitution/principle/fix-the-class` stays as it is.
+    sets:
+      constitution/principle/error-first:
+    decided_of: 142db406f88b
+proposal:
+  chose: add
+  why: 'Fixing a problem for its class and reporting it at once are two values: a run can fail loudly on a problem it cannot fix. Its own sentence lets a decision cite it with `because`, as `product/inspection/decision/task-and-work-disagree` does.'
+  heard: 'Be error first: fail fast so imperfections are found; put it in the constitution if it is not there.'

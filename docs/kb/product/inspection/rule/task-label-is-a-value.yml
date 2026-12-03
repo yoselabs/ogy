@@ -1,0 +1,3 @@
+says: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.
+constrains:
+- product/inspection/enum/task-label
