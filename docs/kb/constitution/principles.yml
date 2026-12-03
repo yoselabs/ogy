@@ -39,9 +39,9 @@
   says: 'Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost.'
   why: A fix that closes one case leaves its siblings hidden.
   agreed:
-    at: '2026-12-03T01:47:01+01:00'
+    at: '2026-12-03T22:52:08+01:00'
     where: ai:claude/ontology-review-session-749f16
-    said: Takes the recommended option A on all 39 cards Fable cleared
+    said: Keeps the widened answer, as Fable advised alongside the wide principle on software/ontology/decision/error-first
     hash: 0c8b9bb00cbb
 - id: words-from-known-tools
   says: ogy takes its words from vocabularies people already know from popular tools and methods, such as GitHub, Figma and Domain-Driven Design, each for its own domain; a word none of them uses needs a decision.

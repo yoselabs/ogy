@@ -43,3 +43,7 @@ answers:
   said: Takes the recommended option A on all 39 cards Fable cleared
   at: '2026-12-03T01:47:01+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: prevent-the-cause
+  said: Keeps the widened answer, as Fable advised alongside the wide principle on software/ontology/decision/error-first
+  at: '2026-12-03T22:52:08+01:00'
+  where: ai:claude/ontology-review-session-749f16

@@ -593,3 +593,4 @@ group. also, do we have mechanism which associates ogy work with ticket and back
 - 2026-12-03: "You might need to explain it to me visually, and I'll consult fable please." (on the error-first card)
 - 2026-12-03: "Wide, as Fable says" (error-first card; Fable also advised re-choosing the answered option on preventive-detection)
 - 2026-12-03: "But is it right decision? Isn't it lazy one? I just want to make sure that we're doing the right thing, not skipping corners without a reason, and we're not making things over-engineered."
+- 2026-12-03: "Keep wide"
