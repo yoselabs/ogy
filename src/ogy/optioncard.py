@@ -1,7 +1,9 @@
 """The lines a review card prints under one option: what choosing it makes true, one line per field the option kind declares as
-carrying meaning beside its label (`ogy.meaning.effects`): an entry it sets, and every other field it gives.
+carrying meaning beside its label (`ogy.meaning.effects`): an entry it sets, the decisions and areas it lets the agent answer for
+the owner (`delegates`), and every other field it gives.
 
-Built here: decision software/writes/decision/option-effects-declared."""
+Built here: decision software/writes/decision/option-effects-declared.
+Built here: decision product/review/decision/card-prints-delegates."""
 
 lazy from collections.abc import Mapping
 
@@ -39,8 +41,10 @@ def set_lines(snapshot: Snapshot, sets: object, cost: Mapping[str, list[str]]) -
     return lines
 
 
-def field_line(name: str, value: object) -> str:
+def field_line(names: Settling, name: str, value: object) -> str:
     """One effect field other than `sets`, as the card prints it."""
+    if name == names.delegates:
+        return f"the agent may answer for you: {plain(value)}"
     return f"{name}: {plain(value)}"
 
 
@@ -49,4 +53,4 @@ def then_lines(snapshot: Snapshot, names: Settling, option: Address, cost: Mappi
     kind, entry = snapshot.ontology.get(option.kind), snapshot.entries.get(option)
     found = effect(kind, entry.fields) if kind and entry else {}
     lines = set_lines(snapshot, found.pop(names.sets, None), cost)
-    return (*lines, *(field_line(name, value) for name, value in found.items()))
+    return (*lines, *(field_line(names, name, value) for name, value in found.items()))

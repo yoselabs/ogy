@@ -6,3 +6,7 @@ agreed:
   where: ai:claude/ontology-review-session-749f16
   said: Takes the recommended option A on all 39 cards Fable cleared
   hash: 88d0e0729459
+proof:
+- tests/test_delegation.py::test_a_review_card_prints_what_each_option_lets_the_agent_answer
+src:
+- code:src/ogy/optioncard.py#field_line

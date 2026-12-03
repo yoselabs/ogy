@@ -95,3 +95,24 @@ def test_a_product_delegation_may_scope_a_software_area(repo: Path) -> None:
     code, lines = w(repo, "answer", store, "files", "--said", "Files will do", *SAID, "--delegated", DELEGATION)
     assert code == cli.OK, lines
     assert _agent_answers(repo)[0] == cli.REFUSED  # product/app is not in the scope
+
+
+def test_a_review_card_prints_what_each_option_lets_the_agent_answer(repo: Path) -> None:
+    """Decision product/review/decision/card-prints-delegates: two options that set nothing and differ only in `delegates` read
+    apart on the card; an option that names none prints no such line."""
+    agent = {"label": "The agent decides fees", "decided": "The agent decides fees.", "delegates": [FEE, "product/app/area/app"]}
+    owner = {"label": "The owner decides fees", "decided": "The owner decides fees."}
+    asked = {"agent": agent, "owner": owner}
+    records = [
+        {"address": FEE, "question": "How much is the fee?", "options": OPTIONS, "proposal": {"chose": "two", "why": "a guess"}},
+        {"address": DELEGATION, "question": "Who decides fees?", "options": asked, "proposal": {"chose": "agent", "why": "asked"}},
+    ]
+    assert w(repo, "put", json.dumps(records))[0] == cli.OK
+    code, lines = w(repo, "review", "--all")
+    assert code == cli.OK, lines
+    start = next(index for index, line in enumerate(lines) if line.endswith(DELEGATION))
+    card = lines[start : next(index for index in range(start + 1, len(lines)) if not lines[index].startswith("   "))]
+    agent_at = next(index for index, line in enumerate(card) if "The agent decides fees" in line)
+    assert card[agent_at + 1] == f"      then the agent may answer for you: {FEE}, product/app/area/app", card
+    owner_at = next(index for index, line in enumerate(card) if "The owner decides fees" in line)
+    assert not card[owner_at + 1].startswith("      then"), card
