@@ -1,0 +1,1 @@
+product/review/rule/related-cards-side-by-side: {own: 5782fe1f7a38, covers: [], sourced: {code:src/ogy/related.py#arrange: cadfdf22786d, code:src/ogy/related.py#groups: 3f9966a75dec, code:src/ogy/related.py#related_pair: a89756c105bf, code:src/ogy/related.py#take: 478dcf677178}}

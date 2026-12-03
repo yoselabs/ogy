@@ -27,7 +27,7 @@ def test_a_pain_is_a_reason_only_once_a_person_agreed_to_it_by_its_own_card(repo
     shown = w(repo, "review")[1]
     label = next(line.split(".")[0] for line in shown if line[:1].isdigit() and PAIN in line)
     code, lines = r(repo, "yes all", "--round", round_of(shown))
-    assert f"{PAIN} is agreed only by its own card" in "\n".join(lines), lines
+    assert f"{PAIN} needs its own yes (yes {label}): its kind is agreed only by its own card" in "\n".join(lines), lines
     assert "nobody agreed" in status(repo, PAIN) and GOAL in _owed(repo)
     shown = w(repo, "review")[1]
     label = next(line.split(".")[0] for line in shown if line[:1].isdigit() and PAIN in line)

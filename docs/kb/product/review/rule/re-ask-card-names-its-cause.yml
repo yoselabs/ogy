@@ -6,3 +6,10 @@ agreed:
   where: ai:claude/ontology-review-session-749f16
   said: Takes the recommended option A on all 39 cards Fable cleared
   hash: a76ebc07bdd9
+src:
+- code:src/ogy/cause.py#cause
+- code:src/ogy/cause.py#changes_built
+proof:
+- tests/test_review_levels.py::test_a_card_asked_again_prints_the_decided_line_of_the_answer_that_changes_it
+- tests/test_review_levels.py::test_a_card_asked_again_with_no_link_reads_as_a_new_choice
+- tests/test_review_levels.py::test_a_card_asked_again_prints_as_today_while_changes_is_unbuilt

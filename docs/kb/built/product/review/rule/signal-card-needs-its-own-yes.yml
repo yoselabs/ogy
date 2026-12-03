@@ -1,0 +1,1 @@
+product/review/rule/signal-card-needs-its-own-yes: {own: 6c89bf03653a, covers: [], sourced: {code:src/ogy/levels.py#decision_signals: c9cc43f6fe5b, code:src/ogy/levels.py#first_line: dffebf88541c, code:src/ogy/levels.py#why_not: db0fc4ee228e}}

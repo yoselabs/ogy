@@ -6,3 +6,12 @@ agreed:
   where: ai:claude/ontology-review-session-749f16
   said: Takes the recommended option A on all 39 cards Fable cleared
   hash: e6bfafdf54a3
+src:
+- code:src/ogy/related.py#groups
+- code:src/ogy/related.py#related_pair
+- code:src/ogy/related.py#arrange
+- code:src/ogy/related.py#take
+proof:
+- tests/test_review_levels.py::test_related_cards_sit_together_and_name_each_other
+- tests/test_review_levels.py::test_a_principle_or_a_mention_in_text_relates_nothing
+- tests/test_review_levels.py::test_a_group_is_never_cut_by_the_round

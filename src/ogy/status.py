@@ -5,11 +5,14 @@ from enum import StrEnum
 lazy from collections.abc import Mapping
 lazy from datetime import datetime
 
+from ogy.cause import cause
 from ogy.declared import Reader, Scheme
 from ogy.fieldtypes import AGREED_HASH
 from ogy.kinds import Holds, Kind
+from ogy.levels import decision_signals, entry_signals
 from ogy.links import link_items, resolve
 from ogy.optioncard import difference, then_lines
+from ogy.related import arrange, take
 from ogy.removalcost import option_cost
 from ogy.seen import shown_print
 from ogy.settle import Decision, decision_of, decisions, moment, settles, settling_of
@@ -64,6 +67,9 @@ class Card:
     differs: tuple[str, ...] = ()  # a card asked again: what the proposed option drops from and adds to the option in force
     changes: tuple[str, ...] = ()  # a `changed` card: what changed since the person's yes, `field: old -> new` (`ogy.since`)
     ai: bool = False  # decided by AI, or lists a part that is: a bare yes leaves it (product/review/decision/ai-sentence-yes)
+    signals: tuple[str, ...] = ()  # rows of `ogy.levels.SIGNALS` that fired: what a bare yes, yes all or an own yes may take
+    related: tuple[Address, ...] = ()  # the waiting decisions that sit with this one (`ogy.related`)
+    cause: tuple[str, ...] = ()  # a card asked again: what makes it asked (`ogy.cause`)
 
 
 @dataclass(frozen=True)
@@ -230,6 +236,8 @@ def _asked(snapshot: Snapshot, decision: Decision, count: dict[Address, int], ki
         ),
         earlier=_earlier(decision) if kind == "delegated" else _kept(snapshot, decision) if again else "",
         differs=_differs(snapshot, decision, proposal) if again else (),
+        signals=decision_signals(snapshot, decision, again=again, reading=kind == "question" and bool(said) and proposal in keys),
+        cause=cause(snapshot, decision) if again else (),
     )
 
 
@@ -296,7 +304,8 @@ def entry_card(snapshot: Snapshot, kind: str, address: Address, count: dict[Addr
         evidence=evidence(snapshot, address),
         word=word,
         avoid=tuple(str(item) for item in avoid) if word and isinstance(avoid, list) else (),
-        ai=label(snapshot, address) is Label.AI,
+        ai=(ai := label(snapshot, address) is Label.AI),
+        signals=entry_signals(snapshot, address, ai=ai),
     )
 
 
@@ -324,7 +333,7 @@ def queue(snapshot: Snapshot, limit: int | None = MAX_CARDS) -> list[Card]:
     def order(card: Card) -> tuple[int, int, str]:
         return snapshot.ontology.declared.rank(card.harm), -card.dependants, str(card.address)
 
-    return [*sorted(questions, key=order), *sorted(_by_parent(snapshot, cards, count), key=order)][:limit]
+    return take([*arrange(snapshot, sorted(questions, key=order)), *sorted(_by_parent(snapshot, cards, count), key=order)], limit)
 
 
 def _top(address: Address) -> Address:
@@ -366,6 +375,7 @@ def _by_parent(snapshot: Snapshot, cards: list[Card], count: dict[Address, int])
                 evidence=said,
                 members=tuple((card.address, card.text, card.fingerprint) for card in members),
                 ai=any(card.ai for card in members),
+                signals=entry_signals(snapshot, top, ai=any(card.ai for card in members)),
             )
         )
     return alone
