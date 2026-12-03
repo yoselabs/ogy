@@ -1,0 +1,21 @@
+title: Text-check rows reach the tracker grouped by check
+question: 'How do work rows from the text checks (a number in text, a bare name, a typed fact and the like) reach the tracker: one task per entry, or one task per check?'
+context: '`just ogy work --tracker` prints one item per entry, so each entry a text check flags gets its own task, and `just beads` files them one by one; count them with `just ogy work --tracker`. Such rows are fixed check by check, the same edit across many entries, so a task per entry hides the one job behind many tasks. Rows of other kinds (unbuilt, uncited, unused and the like) stay one task per entry. The tracker only mirrors the work left (`software/cli/decision/work-to-tracker`).'
+options:
+  per-entry:
+    label: 'As today: one task per entry, text-check rows included'
+    decided: "Text-check work rows reach the tracker as today: one task per entry, every check's row inside it."
+    decided_of: 507417f1e6d2
+  per-check:
+    label: One task per text check, listing the entries it flags; other rows stay one task per entry
+    decided: Text-check work rows reach the tracker as one task per check listing its entries; other rows stay one task per entry.
+    decided_of: dacb7d32c1e5
+proposal:
+  chose: per-check
+  why: 'One check is one job: the same fix across its entries; a task per entry buries it.'
+  heard: 'Group the text-check rows: one task per check'
+answers:
+- chose: per-check
+  said: 'Group them: one tracker task per text check, not one per entry'
+  at: '2026-12-03T07:37:08+01:00'
+  where: ai:claude/ontology-review-session-749f16

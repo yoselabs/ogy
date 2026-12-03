@@ -545,3 +545,5 @@ why not sonnet?
 ah, then opus is ok
 
 A on all 4
+
+group. also, do we have mechanism which associates ogy work with ticket and backward? bc i bet many beads tickets are no longer necessary
