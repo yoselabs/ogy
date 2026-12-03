@@ -15,24 +15,24 @@ options:
         - product/review/entity/decision
     decided_of: 4446ff37b863
   full-diff:
-    label: A review card asked again prints both what the new option drops and what it adds, from labels and set values
-    decided: A review card asked again prints what the new option drops and adds, from labels and set values.
+    label: A review card asked again prints what the proposed option drops from and adds to the option in force, from labels, set values and `delegates`
+    decided: A review card asked again prints what the new option drops and adds, from labels, set values and delegates.
     sets:
       product/review/rule/re-ask-card-shows-drops:
-        says: A review card asked again prints what the proposed option drops from and adds to the option in force, from labels and set values.
+        says: A review card asked again prints what the proposed option drops from and adds to the option in force, from labels, set values and `delegates`.
         constrains:
         - product/review/entity/decision
-    decided_of: e397244cd59e
+    decided_of: da8df7d84ded
   nothing:
-    label: 'As today: the review card shows both options whole'
-    decided: A review card asked again shows both options whole and no difference.
+    label: 'No difference line: the review card shows both options whole'
+    decided: A review card asked again shows both options whole, with no difference line.
     sets:
       product/review/rule/re-ask-card-shows-drops:
-    decided_of: bb9b226ab695
+    decided_of: c228e09e32b1
 proposal:
   chose: full-diff
   why: "Fable's prevention review, section 2: a drops line misses an option that widens the answer in force, such as a fixer widening a delegation, and printing what the option adds shows it. This changes your answer: the review card prints additions as well as drops."
-  at: '2026-12-03T03:07:55+01:00'
+  at: '2026-12-03T03:19:52+01:00'
 answers:
 - chose: drops-line
   said: Takes the recommended option A on all 39 cards Fable cleared

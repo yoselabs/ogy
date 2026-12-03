@@ -13,13 +13,13 @@ options:
     decided: A number with a unit is work only in decisions, as `software/cli/decision/proposal-sets-nothing` answers.
     decided_of: af6ed39a43f1
   every-text:
-    label: 'Work in every text field, context and `why` included: a number with a unit is work until a quantity owns it or ogy prints it; a limit a kind file owns is exempt'
-    decided: A number with a unit in any text, context and why included, is work until a quantity owns it or ogy prints it.
-    decided_of: 01cb035bc34b
+    label: 'Work in every text field, context and `why` included: a number with a unit is work until a quantity owns it; a count of entries is never written; a limit a kind file owns is exempt'
+    decided: A number with a unit in any text, context and why included, is work until a quantity owns it; entry counts are never written.
+    decided_of: 4b173063bcf9
 proposal:
   chose: every-text
-  why: "`software/ontology/decision/context-names-entries`, asked again with this one, makes counts typed into a context or `why` findings; the skip of context and `why` in the answer in force is the gap Fable's prevention review names in src/ogy/textwork.py (`_numbers`). This changes your answer: it drops that skip."
-  at: '2026-12-03T03:07:55+01:00'
+  why: "`software/ontology/decision/context-names-entries`, asked again with this one, makes counts typed into a context or `why` findings; the skip of context and `why` in the answer in force is the gap Fable's prevention review names in src/ogy/textwork.py (`_numbers`). This changes your answer: it drops that skip. A count of entries is never written; a measurement with a unit becomes a quantity. Every estimate typed in a context or `why` becomes work, such as 'about 20k tokens a pass' in `product/review/decision/second-model-reads` and the numbers in this decision's own context; a put checks only the text it writes."
+  at: '2026-12-03T03:19:52+01:00'
 answers:
 - chose: sentences
   said: Yes to all 18 sweep recommendations
