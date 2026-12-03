@@ -48,3 +48,7 @@ answers:
   said: Takes the recommended option A on all 12 prevention cards Fable cleared
   at: '2026-12-03T03:57:12+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: base-and-corpus
+  said: Takes the recommended option A on all 4 catch-at-write cards Fable read
+  at: '2026-12-03T07:10:39+01:00'
+  where: ai:claude/ontology-review-session-749f16

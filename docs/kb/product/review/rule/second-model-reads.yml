@@ -1,10 +1,10 @@
-says: A waiting decision that asks an answered decision again, names `delegates` or sets a rule is read once, on its change, by a model other than the one that wrote it, before it enters a review round, whichever agent wrote it; its findings are fixed or written as options first.
+says: A waiting decision that asks an answered decision again, names `delegates` or sets a rule is read once, on its change, by a model other than the one that wrote it, before it enters a review round, whichever agent wrote it; the reader lists every file outside the knowledge base that the decision makes false, and its findings are fixed or written as options first.
 constrains:
 - product/review/entity/decision
 agreed:
-  at: '2026-12-03T03:57:12+01:00'
+  at: '2026-12-03T07:10:39+01:00'
   where: ai:claude/ontology-review-session-749f16
-  said: Takes the recommended option A on all 12 prevention cards Fable cleared
-  hash: 65c542a45dd9
+  said: Takes the recommended option A on all 4 catch-at-write cards Fable read
+  hash: 36e52426ded9
 proof:
 - tests/test_capture_skill.py::test_re_asks_delegations_and_rule_setters_are_read_by_another_model_before_review

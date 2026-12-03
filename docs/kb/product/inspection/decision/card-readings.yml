@@ -31,3 +31,7 @@ answers:
   said: Take all the agent's picks
   at: '2026-12-01T14:20:51+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: one-unknown-reason
+  said: Takes the recommended option A on all 4 catch-at-write cards Fable read
+  at: '2026-12-03T07:10:39+01:00'
+  where: ai:claude/ontology-review-session-749f16

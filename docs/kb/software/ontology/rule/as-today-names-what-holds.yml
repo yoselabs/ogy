@@ -1,8 +1,8 @@
-says: An option that keeps things as they are links with `holds` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused.
+says: An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused.
 constrains:
 - product/review/entity/decision
 agreed:
-  at: '2026-12-03T03:57:12+01:00'
+  at: '2026-12-03T07:10:39+01:00'
   where: ai:claude/ontology-review-session-749f16
-  said: Takes the recommended option A on all 12 prevention cards Fable cleared
-  hash: '954137673724'
+  said: Takes the recommended option A on all 4 catch-at-write cards Fable read
+  hash: 0d5d0d132872
