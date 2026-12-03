@@ -547,3 +547,7 @@ ah, then opus is ok
 A on all 4
 
 group. also, do we have mechanism which associates ogy work with ticket and backward? bc i bet many beads tickets are no longer necessary
+
+- 2026-12-03: "Fable checks first" (to: close the 85 beads the triage marks done, superseded, duplicate or empty epic?)
+
+- 2026-12-03: "yes, commit and merge it. also, is linking deterministic? like when we run work, can we automatically detect which beads need to be removed, and which adjusted? Maybe we can use task-adapter interface and use beads library from shelf fo rexample. ask fable on strategy"
