@@ -11,13 +11,13 @@ options:
     decided: A decision's context is plain text that no check reads.
     decided_of: 7dad87546bea
   no-typed-facts:
-    label: An address in a context or label links or is a finding; so is a label naming an entry its option leaves unset, and a typed count, answer date or round id in a context or `why`
-    decided: Context addresses link or are findings, as are labels naming unset entries and typed counts, answer dates or round ids in context or why.
-    decided_of: 271fb435c3d9
+    label: An address in a context or label links or is a finding, as is a label naming an entry its option leaves unset; counts are printed by ogy review, never written; so are answer dates and round ids anywhere
+    decided: Addresses in contexts and labels link; labels name only set entries; counts, answer dates and round ids are printed by ogy, never typed.
+    decided_of: 315c84b6414c
 proposal:
   chose: no-typed-facts
-  why: "Fable's prevention review, 2026-12-03, found four contexts among the waiting decisions the owner answered on 2026-12-03 that type counts against the answer in force, because the number check skips context and `why` (src/ogy/textwork.py, `_numbers`), as `software/checks/decision/numbers-in-any-text` (answered) chose; that skip is the gap, and dates and round ids drift from the record the same way. Counted on base commit b426c7ad, before these decisions were written, with the number matcher of src/ogy/textwork.py run over every decision's context and `why` (a script, before this check exists): 199 numbers with a unit in 102 decisions; `software/writes/decision/rule-decision-runs-its-check` asks where such counts would be printed from. This changes your answer: it keeps all it says and adds answer dates, round ids and `why`, and makes the number check read context and `why`."
-  at: '2026-12-03T02:43:48+01:00'
+  why: "Fable's prevention review found contexts among the waiting decisions answered before it that type counts against the answer in force, because the number check skips context and `why` (src/ogy/textwork.py, `_numbers`); `software/checks/decision/numbers-in-any-text`, asked again with this one, decides whether it reads them. Typed answer dates and round ids drift from the record the same way, and Fable found a label and its decided line giving different dates; printed dates close both. The number matcher of src/ogy/textwork.py, run over context and `why` by a script outside the repository, shows what would be flagged; `software/writes/decision/rule-decision-runs-its-check` asks where such output would be printed from. This changes your answer: it keeps all it says and adds answer dates and round ids. Typed answer dates and the round id in the contexts of the decisions written with this one become findings; whether answered decisions are exempt is not said."
+  at: '2026-12-03T03:07:55+01:00'
 answers:
 - chose: text-and-links
   said: "A on all eight of the audit's first batch: readings need their own letter, put dry run, the two decisions move to product, cards say what they rest on, a refused AI entry stops being built, contexts link entries, kind lines name their option, removals wait for the answer"

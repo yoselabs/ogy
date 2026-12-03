@@ -31,8 +31,8 @@ options:
     decided_of: fb98db95272b
 proposal:
   chose: names-and-matches
-  why: "Bead ogy-nch9: Fable's fifth review round found, on a decision asked again, an option labelled as today that set an older value, not the one in force; linking what holds does not by itself check the values set. Fable's prevention review, 2026-12-03, says this nearly repeats the answer in force. Run by hand on the two decisions asked again in this commit, the wider rule refuses nothing: on each, the option labelled as today was written before the answer in force, and an option that old is exempt because its label speaks of the day it was written. This is no later answer: it changes your answer by adding the value check."
-  at: '2026-12-03T02:43:48+01:00'
+  why: "Bead ogy-nch9: Fable's fifth review round found, on a decision asked again, an option labelled as today that set an older value, not the one in force; linking what holds does not by itself check the values set. Fable's prevention review, 2026-12-03, says this nearly repeats the answer in force. Not run on its motivating case, `software/ontology/decision/preventive-detection`. Run by hand on `software/ontology/decision/context-names-entries` and this decision, the wider rule refuses nothing: on each, the option labelled as today was written before the answer in force, and an option that old is exempt because its label speaks of the day it was written. This is no later answer: it changes your answer by adding the value check."
+  at: '2026-12-03T03:07:55+01:00'
 answers:
 - chose: names-it
   said: Yes all to the eight recommendations on write safety

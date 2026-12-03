@@ -2,33 +2,34 @@ title: A decision that sets a rule shows what the rule refuses
 because:
 - constitution/principle/fix-the-class
 - constitution/principle/deterministic-first
-question: A decision that sets a refusing rule reaches the owner without anyone running the rule on today's base or on its own examples. Must it link a script that prints both?
-context: "Fable's prevention review, 2026-12-03, ranks this third: by its count, five faults in the waiting decisions the owner answered on 2026-12-03 came from a proposed check never run on today's base or on its own examples (a wrong motivating case, false positives, a definition that matched no example, a rule refusing every new decision, two rules that contradict). Counted on base commit b426c7ad, before these decisions were written: `just ogy status` prints 0 questions in every area, so nothing waiting would have been refused; `grep -rlE \"^question:\" docs/kb --include=*.yml | xargs grep -lE \"^      [a-z]+/[a-z0-9-]+/rule/\" | wc -l` gives 80 decisions whose options set a rule, and none links such a script; the decisions written with this one that set a rule would each be refused. Counts typed into a context are what `software/ontology/decision/context-names-entries` (answered) says are never written; the script's printed output is where they would come from instead."
+question: A decision that sets a rule that refuses or makes work reaches the owner without anyone running the rule on today's base or on its own examples. Must it link a script that prints both?
+context: "Fable's prevention review, 2026-12-03, ranks this third: by its count, five faults in the waiting decisions the owner answered on 2026-12-03 came from a proposed check never run on today's base or on its own examples (a wrong motivating case, false positives, a definition that matched no example, a rule refusing every new decision, two rules that contradict). On base commit b426c7ad, `just ogy status` showed no waiting decision, and `grep -rlE \"^question:\" docs/kb --include=*.yml | xargs grep -lE \"^      [a-z]+/[a-z0-9-]+/rule/\"` lists the decisions whose options set a rule; none links such a script. Of the decisions written with this one, those whose rule refuses a put would be refused. A decision that adds a check by its build and sets no rule, as `software/ontology/decision/context-names-entries` and `software/checks/decision/numbers-in-any-text` do, escapes this rule. ogy runs no program from its own code (AGENTS.md bans `subprocess` in src), so the review card prints the
+  script's stored output and the commit it ran on. Counts typed into a context are what `software/ontology/decision/context-names-entries` (answered) says are never written; the script's stored output is where they would come from instead."
 options:
   refused-at-put:
-    label: The decision links a script under `evals/` printing what the rule refuses on today's base and whether its examples match; a put without the link is refused; the review card prints the output
-    decided: A decision setting a refusing rule links a script printing what it refuses today; without it the put is refused.
+    label: The decision links a script under `evals/` storing what the rule refuses or makes work on its base commit and whether its examples match; a put without the link is refused; the review card prints the stored output
+    decided: A decision setting a rule that refuses or makes work links a script's stored output; without it the put is refused.
     sets:
       software/writes/rule/rule-decision-runs-its-check:
-        says: A decision whose option sets a rule that refuses or makes work links a script under `evals/` that prints what the rule refuses on today's base and whether the rule's own examples match; a put without that link is refused, and the review card prints the script's output.
+        says: A decision whose option sets a rule that refuses or makes work links a script under `evals/` whose stored output, with the commit it ran on, says what the rule refuses or makes work on that base and whether the rule's own examples match; a put without that link is refused, and the review card prints the stored output and its commit.
         constrains:
         - product/review/entity/decision
-    decided_of: a65e74538b25
+    decided_of: 4b0d88c0c4f7
   printed-only:
-    label: When such a decision links a script, the review card prints its output; no put is refused without one
-    decided: A review card prints the output of a script a rule-setting decision links; a decision without one is allowed.
+    label: When such a decision links a script, the review card prints its stored output and commit; no put is refused without one
+    decided: A review card prints the stored output of a script a rule-setting decision links; a decision without one is allowed.
     sets:
       software/writes/rule/rule-decision-runs-its-check:
-        says: When a decision whose option sets a rule links a script under `evals/`, the review card prints what the script reports the rule refuses on today's base; a decision with no such link is allowed.
+        says: When a decision whose option sets a rule that refuses or makes work links a script under `evals/`, the review card prints the script's stored output and the commit it ran on; a decision with no such link is allowed.
         constrains:
         - product/review/entity/decision
-    decided_of: 40941af16b19
+    decided_of: 1bf8fea2783a
   nothing:
     label: 'As today: a rule is run first when it is built'
     decided: A proposed rule is first run on the knowledge base when it is built.
     sets:
       software/writes/rule/rule-decision-runs-its-check:
-    decided_of: 8a73fc10e418
+    decided_of: 5ea850daee1d
 proposal:
   chose: refused-at-put
   why: Running the rule before the owner sees it turns a reader's simulation into a printed count; `constitution/principle/deterministic-first` asks the program to compute what it can, and the earliest write that can see the gap is the put of the decision.

@@ -30,9 +30,9 @@ options:
       product/review/rule/re-ask-card-shows-drops:
     decided_of: bb9b226ab695
 proposal:
-  chose: drops-line
-  why: A drop is what you lose without noticing; what the new option adds already reads in its own line. Labels and set values are what the review card prints, and most options asked again set nothing.
-  heard: Catch these with checks, so a second model is not needed to read every batch of decisions
+  chose: full-diff
+  why: "Fable's prevention review, section 2: a drops line misses an option that widens the answer in force, such as a fixer widening a delegation, and printing what the option adds shows it. This changes your answer: the review card prints additions as well as drops."
+  at: '2026-12-03T03:07:55+01:00'
 answers:
 - chose: drops-line
   said: Takes the recommended option A on all 39 cards Fable cleared

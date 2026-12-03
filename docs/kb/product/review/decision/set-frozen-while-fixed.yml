@@ -2,7 +2,7 @@ title: No new decisions join a set while it is fixed
 because:
 - constitution/principle/fix-the-class
 question: While a reviewer's findings on a set of waiting decisions are fixed, new decisions join the set and the whole set is read again. Is the set frozen until the reviewer clears it?
-context: "Fable's prevention review, 2026-12-03: the loop that fixed the waiting decisions the owner answered on 2026-12-03 was a regression loop; Fable estimates about two thirds of its faults were made while fixing, and recommends one pass when the set is frozen, findings arrive as exact text and each fix is re-read against its finding. Bead ogy-nch9 held two new decisions back until round rf793df was cleared, as its description says. AGENTS.md says a proposal becomes a decision before it is acted on, so a frozen set holds new decisions apart rather than unwritten. The rule refuses no entry."
+context: "Fable's prevention review, 2026-12-03: the loop that fixed the waiting decisions the owner answered on 2026-12-03 was a regression loop; Fable estimates about two thirds of its faults were made while fixing, and recommends one pass when the set is frozen, findings arrive as exact text and each fix is re-read against its finding. Bead ogy-nch9 held two new decisions back until round rf793df was cleared, as its description says; Fable's report calls that way correct, and it is the option that notes proposals in the issue tracker, not the one proposed here. AGENTS.md says a proposal becomes a decision before it is acted on, so a frozen set holds new decisions apart rather than unwritten. The rule refuses no entry."
 options:
   held-apart:
     label: From a reviewer's findings until the reviewer clears them, a new decision is written but held out of that set's review round, and each fix is re-read against its own finding, not the whole set
@@ -14,14 +14,14 @@ options:
         - product/review/entity/review-round
     decided_of: a1285d65ea87
   noted-later:
-    label: From a reviewer's findings until the reviewer clears them, a new proposal is noted in the issue tracker and written as a decision after the clear, as bead ogy-nch9 did
-    decided: While a set of waiting decisions is fixed, new proposals wait in the issue tracker until the reviewer clears it.
+    label: From a reviewer's findings until the reviewer clears them, a new proposal is noted in the issue tracker and written as a decision after the clear, and each fix is re-read against its own finding
+    decided: While a set of waiting decisions is fixed, new proposals wait in the issue tracker and each fix is re-read alone.
     sets:
       product/review/rule/set-frozen-while-fixed:
-        says: From a reviewer's findings on a set of waiting decisions until the reviewer clears them, a new proposal is noted in the issue tracker and written as a decision only after the clear.
+        says: From a reviewer's findings on a set of waiting decisions until the reviewer clears them, a new proposal is noted in the issue tracker and written as a decision only after the clear, and each fix is re-read against its own finding rather than the whole set again.
         constrains:
         - product/review/entity/review-round
-    decided_of: 926f95b536b5
+    decided_of: 0384fd83dc50
   nothing:
     label: 'As today: new decisions may join a set while it is fixed'
     decided: New decisions may join a set of waiting decisions while its findings are fixed.
@@ -30,4 +30,4 @@ options:
     decided_of: a7b45ae30c71
 proposal:
   chose: held-apart
-  why: The set under review stops growing while each proposal still becomes a decision at once, as AGENTS.md asks; re-reading a fix against its finding alone stops the regressions Fable traced.
+  why: The set under review stops growing while each proposal still becomes a decision before it is acted on, as AGENTS.md asks; re-reading a fix against its finding alone stops the regressions Fable traced.

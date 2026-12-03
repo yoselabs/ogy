@@ -1,34 +1,34 @@
 title: Answered prevention is built before new decisions
 because:
 - constitution/principle/fix-the-class
-question: Rules the owner answered to hold how decisions are written wait unbuilt while new decisions are written, and those decisions repeat the faults the rules would catch. Is that build done before new decisions are written?
-context: "Fable's prevention review, 2026-12-03, ranks this first: of the faults its review traced in the waiting decisions the owner answered on 2026-12-03, it estimates about 7 fall under answers already given and not built. Counted on base commit b426c7ad, before these decisions were written: `just ogy work` lists 27 unbuilt rules; 11 of them constrain `product/review/entity/decision` or `product/review/entity/review-round` (each rule file grepped for those addresses), all set by answered decisions, among them `software/writes/rule/options-set-different-values` and `software/ontology/rule/as-today-names-what-holds`. On that base the holding option would hold back every new decision but a starter review card, the decisions written with this one included; a refusal at put would leave a proposal no decision to live in, against the rule that a proposal is a decision first. `product/inspection/decision/do-now` (answered) orders the do-now line with build last; the ranking option changes that
-  order for these rules alone."
+question: Rules the owner answered to hold how decisions are written wait unbuilt while new decisions are written, and those decisions repeat the faults the rules would catch. Do new decisions stay out of review rounds until that build is done?
+context: "Fable's prevention review, 2026-12-03, ranks this first: of the faults its review traced in the waiting decisions the owner answered on 2026-12-03, it estimates about 7 fall under answers already given and not built. On base commit b426c7ad, `just ogy work` lists the unbuilt rules; those whose file names `product/review/entity/decision` or `product/review/entity/review-round` are all set by answered decisions, among them `software/writes/rule/options-set-different-values` and `software/ontology/rule/as-today-names-what-holds`. Fable named no mechanism; holding decisions out of review rounds is the writer's. A held decision's proposal is still built while the owner cannot see it. On that base the holding option would hold back every new decision but a starter review card, the decisions written with this one included; a refusal at put would leave a proposal no decision to live in, against the rule that a proposal is a decision first. `product/inspection/decision/do-now` (answered)
+  orders the do-now line with build last."
 options:
   ranked:
     label: The do-now line names such an unbuilt rule before any other build work; writing new decisions is not refused
-    decided: The do-now line ranks unbuilt rules holding decisions or review rounds first among build work; nothing is refused.
+    decided: New decisions enter review rounds as now; the do-now line ranks unbuilt rules holding decisions or review rounds first among build work.
     sets:
       product/capture/rule/prevention-built-first:
         says: The do-now line names an unbuilt rule that an answered decision set to hold decisions or review rounds before any other build work; no put is refused for it.
         constrains:
         - product/review/entity/decision
-    decided_of: 74287954d4e8
+    decided_of: e44721c469ef
   nothing:
     label: 'As today: build and new decisions go in any order'
-    decided: Build of answered rules and new decisions go in any order.
+    decided: New decisions enter review rounds whether or not answered rules holding them are built.
     sets:
       product/capture/rule/prevention-built-first:
-    decided_of: 5b31468c5259
+    decided_of: 88a18be71974
   held-back:
     label: While a rule an answered decision set to hold decisions or review rounds is unbuilt, a new decision is written but held out of review rounds; starter review cards excepted
-    decided: New decisions wait outside review rounds while an answered rule holding decisions or review rounds is unbuilt.
+    decided: New decisions stay out of review rounds while an answered rule holding decisions or review rounds is unbuilt.
     sets:
       product/capture/rule/prevention-built-first:
         says: While a rule that an answered decision set to hold decisions or review rounds is unbuilt, a new decision is written but held out of every review round until that rule is built; a starter review card is excepted.
         constrains:
         - product/review/entity/decision
-    decided_of: ef189b45d9dd
+    decided_of: 3f8cab0c5956
 proposal:
   chose: held-back
   why: A decision that reaches the owner before the rule that checks it is built goes unchecked; holding it out of review rounds stops the gap at the earliest step, as `constitution/principle/fix-the-class` asks, while every proposal is still written as a decision and the owner's words still reach a starter review card.
