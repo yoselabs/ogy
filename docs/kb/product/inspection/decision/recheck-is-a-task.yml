@@ -30,3 +30,8 @@ options:
 proposal:
   chose: inside-the-change-task
   why: A task is work a person takes; a recheck clears itself in the next green run, so a task for each would bury the one item that needs hands. Printing rechecks under the change keeps them in view.
+answers:
+- chose: inside-the-change-task
+  said: "Yes: rechecks are listed inside the change's task"
+  at: '2026-12-04T00:32:47+01:00'
+  where: ai:claude/ontology-review-session-749f16

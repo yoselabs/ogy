@@ -594,3 +594,4 @@ group. also, do we have mechanism which associates ogy work with ticket and back
 - 2026-12-03: "Wide, as Fable says" (error-first card; Fable also advised re-choosing the answered option on preventive-detection)
 - 2026-12-03: "But is it right decision? Isn't it lazy one? I just want to make sure that we're doing the right thing, not skipping corners without a reason, and we're not making things over-engineered."
 - 2026-12-03: "Keep wide"
+- 2026-12-04: "Yes, all three" (decision-items-close external-ref-key, task-labelled label kb, recheck-is-a-task inside the change task)

@@ -1,3 +1,8 @@
 says: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.
 constrains:
 - product/inspection/enum/task-label
+agreed:
+  at: '2026-12-04T00:32:03+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: 'Yes: tasks the sync creates or holds by key carry the label kb'
+  hash: c913bb8b6e33

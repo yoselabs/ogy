@@ -84,3 +84,8 @@ proposal:
   chose: label-kb
   why: kb names where the task comes from, the knowledge base, and outlives a rename of the product; spec reads as a document, derived says nothing of its source. One label marks the sync's own tasks, so every other task is left alone with no triage and no manual label; the name is a value in an enum, so a rename is work (`constitution/principle/deterministic-first`).
   heard: Label kb for filtering; the link stays; the name is a value that can change.
+answers:
+- chose: label-kb
+  said: 'Yes: tasks the sync creates or holds by key carry the label kb'
+  at: '2026-12-04T00:32:03+01:00'
+  where: ai:claude/ontology-review-session-749f16

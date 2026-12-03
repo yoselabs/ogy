@@ -1,4 +1,4 @@
-says: 'The bd runner: just beads shows the plan from ogy work --tracker, just beads --apply writes it; an item labelled ogy-decision closes when a kind file cites its decision with because, and is rewritten when that decision is answered again.'
+says: "The bd runner: just beads shows the plan from ogy work --tracker, just beads --apply writes it; a task named by an answered decision is keyed by the external ref decision:<address>, opened by the session that records the answer, closed when a kind file cites that decision with because, and rewritten when the decision is answered again; a task opened by hand without that key and the sync's label is never read and closes by hand."
 invoked_as: just beads [--rev HEAD] [--apply]
 form: cli
 serves:
@@ -12,10 +12,10 @@ proof:
 - tests/test_ogy_beads.py::test_apply_creates_with_the_label_then_writes_the_address_and_fingerprint
 - tests/test_ogy_beads.py::test_a_decision_bead_closes_when_a_kind_file_cites_it_and_follows_a_new_answer
 agreed:
-  at: '2026-11-28T02:58:03+01:00'
+  at: '2026-12-04T00:31:27+01:00'
   where: ai:claude/ontology-review-session-749f16
-  said: 'Yes: decision-named tasks close when a kind file cites the decision, and an answer that changes behaviour sets the entry that states it'
-  hash: '007307664e75'
+  said: "Yes: key a decision's task by the external ref decision:<address>"
+  hash: 0ebc8032de9c
 satisfies:
 - product/inspection/rule/tracker-written-from-main
 - product/inspection/rule/tracker-task-identity

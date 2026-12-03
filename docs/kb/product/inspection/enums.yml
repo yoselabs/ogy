@@ -17,3 +17,8 @@
   says: 'The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.'
   members:
   - kb
+  agreed:
+    at: '2026-12-04T00:32:03+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: 'Yes: tasks the sync creates or holds by key carry the label kb'
+    hash: 6b66279e8525

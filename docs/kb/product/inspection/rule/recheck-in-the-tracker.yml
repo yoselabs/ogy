@@ -1,1 +1,6 @@
 says: A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own.
+agreed:
+  at: '2026-12-04T00:32:47+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: "Yes: rechecks are listed inside the change's task"
+  hash: 369fef81373d

@@ -1,1 +1,6 @@
 says: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.
+agreed:
+  at: '2026-12-04T00:32:03+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: 'Yes: tasks the sync creates or holds by key carry the label kb'
+  hash: 83aabbd6def0
