@@ -86,3 +86,8 @@
 - id: error-first
   says: 'A problem a program finds fails the run with an error that names it, at the first step that can see it; a change ogy cannot show to be in order is a work item naming what changed and what to do; leaving something unchecked takes a written reason: nothing is repaired silently, smoothed over or left as a warning.'
   why: A failure seen early is cheap to fix; a default of silence makes forgetting look like a decision.
+  agreed:
+    at: '2026-12-03T22:42:11+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: 'Wide, as Fable advised: one principle, found problems fail fast and an unseen change is work'
+    hash: 6f513a0653f4

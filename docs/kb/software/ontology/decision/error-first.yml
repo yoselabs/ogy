@@ -51,3 +51,8 @@ proposal:
   chose: add-wide
   why: "The owner's two sentences of 2026-12-03, fail fast and any change makes work, are one value: nothing passes silently. One principle, not two, says it; the narrow sentence leaves a change nobody looked at uncovered."
   heard: Be error first and fail fast; any change to an entry should make work, even work that turns out to need nothing.
+answers:
+- chose: add-wide
+  said: 'Wide, as Fable advised: one principle, found problems fail fast and an unseen change is work'
+  at: '2026-12-03T22:42:11+01:00'
+  where: ai:claude/ontology-review-session-749f16
