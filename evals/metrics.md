@@ -9,6 +9,9 @@ Card prints delegates (2026-12-03, ogy-fkj8) is untested as an agent eval: tests
 
 Option effects declared (2026-12-03, ogy-d9py) is untested as an agent eval: tests only, no capture metric changed.
 
+Answered prevention text checks (2026-12-03: typed facts, sibling options, owner words, numbers in context, `ogy` commands,
+answers newer than their code) are untested as an agent eval: tests only, no agent comparison ran and no capture metric changed.
+
 Claims name what was shown (2026-12-02, ogy-8l2y) is untested as an agent eval: tests only, no agent comparison ran and no
 capture metric changed.
 

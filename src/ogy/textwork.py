@@ -1,11 +1,13 @@
-"""Gaps in the sentences of the knowledge base. A write that adds one of the first three is refused, and those that stand are
-work: an avoided word in any sentence field, plurals included; a hyphenated id named bare and an address that resolves to
-nothing (`ogy.textrefs`). Three more are only work: a number with a unit that no quantity owns, three members of a closed list
-with no link to it, and a bare word two terms share. A recorded answer (`said`, `note`) is refused at its write and is never
-work: no agent rewrites it.
+"""Gaps in the sentences of the knowledge base. A write that adds one of the first kinds is refused, and those that stand are
+work: an avoided word in any sentence field, plurals included; a hyphenated id named bare, an address that resolves to
+nothing and a backticked `ogy` command ogy does not have (`ogy.textrefs`); a typed answer date or round id, an option label
+naming an entry its option leaves unset, and option text naming a sibling option (`ogy.typedfacts`). Three more are only
+work: a number with a unit that no quantity owns, in any text field, context and `why` included (a count of entries is never
+written: no quantity owns it), three members of a closed list with no link to it, and a bare word two terms share. A
+recorded answer (`said`, `note`) is refused at its write and is never work: no agent rewrites it.
 
 Built here: decision software/writes/decision/avoided-words-everywhere.
-Built here: decision software/checks/decision/numbers-in-any-text.
+Built here: decision software/checks/decision/numbers-in-any-text, answered every-text.
 Built here: decision software/writes/decision/lists-in-text-link.
 Built here: decision product/language/decision/word-senses.
 """
@@ -14,7 +16,7 @@ import re
 from dataclasses import dataclass
 lazy from collections.abc import Collection, Iterator, Mapping
 
-from ogy import textrefs
+from ogy import textrefs, typedfacts
 from ogy.fieldwords import same
 from ogy.graph import links_of
 from ogy.kinds import FieldType
@@ -31,7 +33,10 @@ UNITS = frozenset({"ms", "px", "pt", "em", "kb", "mb", "gb", "k", "eur", "usd", 
 _NOT_UNITS = frozenset({"is", "was", "has", "does", "this", "its", "as", "us", "yes", "less", "plus", "thus", "unless", "across"})
 SHARE = 3  # a word of fewer letters (of, by) is no word two terms share
 LEAST = 3  # members of one closed list a sentence names before it links the list
-REFUSED = frozenset({"avoided word", textrefs.BARE, textrefs.DANGLING})
+REFUSED = frozenset(
+    {"avoided word", textrefs.BARE, textrefs.DANGLING, textrefs.COMMAND, typedfacts.TYPED, typedfacts.UNSET, typedfacts.SIBLING}
+)
+COUNT = "entries"  # with each kind's name: a count of entries is printed by ogy, never written
 
 
 @dataclass(frozen=True)
@@ -95,13 +100,14 @@ def _unit(word: str) -> bool:
 
 def _owned(snapshot: Snapshot, address: Address, text: Mapping[Address, list[Address]], numbers: Mapping[str, str]) -> set[float]:
     """The values of the quantities the entry, or an entry it is part of, links to in a field, names by address in text, or
-    sets (an option: the value it gives)."""
+    sets (an option: the value it gives; a decision: the values its options give, which its context and reason weigh)."""
     kind = snapshot.ontology.settling_kind()
     sets = kind.settling.sets if kind and kind.settling else ""
     found: set[float] = set()
     for at in (at for at in _lineage(address) if at in snapshot.entries):
-        given = snapshot.entries[at].fields.get(sets)
-        values = [given.get(target) for target in given] if isinstance(given, Mapping) else []
+        options: list[Address] = snapshot.links.parts(at, kind.settling.option) if kind and kind.settling and at.kind == kind.kind else []
+        given = [snapshot.entries[item].fields.get(sets) for item in [at, *options] if item in snapshot.entries]
+        values = [one.get(target) for one in given if isinstance(one, Mapping) for target in one]
         targets = [edge.address for edge in links_of(snapshot, at)] + text.get(at, [])
         values += [snapshot.entries[target].fields for target in targets if target.kind in numbers]
         found |= {float(v) for item in values if isinstance(item, Mapping) for v in item.values() if isinstance(v, int | float)}
@@ -109,18 +115,20 @@ def _owned(snapshot: Snapshot, address: Address, text: Mapping[Address, list[Add
 
 
 def _numbers(snapshot: Snapshot, text: Mapping[Address, list[Address]]) -> Iterator[Gap]:
-    """A number with a unit in a sentence (says, label, question) or a `decided` line, that no linked quantity holds and that is
-    no word limit a kind file owns; `context` and `why` hold measurements and are not read."""
-    kind = snapshot.ontology.settling_kind()
-    decided = kind.settling.decided if kind and kind.settling else None
-    names = frozenset({k.sentence for k in snapshot.ontology.kinds.values() if k.sentence} | ({decided} if decided else set()))
+    """A number with a unit in any text field, `context` and `why` included, that no linked quantity holds and that is no word
+    limit a kind file owns; a count of entries (a number before a kind's name, or entries) no quantity owns: ogy prints it."""
+    counted = {COUNT, *(name for kind in snapshot.ontology.kinds.values() for name in (kind.kind, f"{kind.kind}s"))}
     numbers, limits = _kinds(snapshot, FieldType.NUMBER), _limits(snapshot)
-    for item in sentences(snapshot, names):
+    for item in sentences(snapshot):
+        if item.recorded:
+            continue
         for match in _NUMBER.finditer(_SKIP.sub(" ", plain(item.text))):
             value, unit = float(match.group(1)), match.group(2)
             if not _unit(unit) or (unit.lower().startswith("word") and value in limits):
                 continue
-            if value not in _owned(snapshot, item.address, text, numbers):
+            if unit.lower() in counted:
+                yield Gap("number in text", item, f"{item.field} holds {match.group(0)}: a count of entries is printed by ogy, not written")
+            elif value not in _owned(snapshot, item.address, text, numbers):
                 yield Gap("number in text", item, f"{item.field} holds {match.group(0)}: link the quantity that owns it, or put one")
 
 
@@ -193,6 +201,11 @@ def gaps(snapshot: Snapshot, gone: Collection[str], *, refused_only: bool = Fals
         Gap(textrefs.DANGLING, item, f"{item.field} names {token}, which is no entry, live or removed")
         for item, token in textrefs.dangling(snapshot, gone)
     ]
+    found += [
+        Gap(textrefs.COMMAND, item, f"{item.field} names `ogy {name}`, a command ogy does not have")
+        for item, name in textrefs.commands(snapshot)
+    ]
+    found += [Gap(rule, item, detail) for item, rule, detail in [*typedfacts.typed(snapshot), *typedfacts.options(snapshot)]]
     found += _avoided(snapshot)
     if refused_only:
         return found
@@ -200,7 +213,15 @@ def gaps(snapshot: Snapshot, gone: Collection[str], *, refused_only: bool = Fals
     return [*found, *_numbers(snapshot, text), *_lists(snapshot, text), *_bare(snapshot)]
 
 
-PROBLEMS = {"avoided word": Problem.AVOIDED_WORD, textrefs.BARE: Problem.NAMED_BARE, textrefs.DANGLING: Problem.DANGLING_ADDRESS}
+PROBLEMS = {
+    "avoided word": Problem.AVOIDED_WORD,
+    textrefs.BARE: Problem.NAMED_BARE,
+    textrefs.DANGLING: Problem.DANGLING_ADDRESS,
+    textrefs.COMMAND: Problem.UNKNOWN_COMMAND,
+    typedfacts.TYPED: Problem.TYPED_FACT,
+    typedfacts.UNSET: Problem.LABEL_UNSET,
+    typedfacts.SIBLING: Problem.SIBLING_OPTION,
+}
 
 
 def on_write(snapshot: Snapshot, texts: Mapping[str, str]) -> list[Finding]:

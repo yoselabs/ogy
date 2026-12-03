@@ -14,6 +14,7 @@ from ogy.asked import asked_before
 from ogy.kindreasons import unreasoned
 from ogy.model import home_of
 from ogy.nextwork import addresses_in, now, owed
+from ogy.ownerwords import hints
 from ogy.tracker import items_json
 from ogy.verdict import RefusalError, Verdict
 from ogy.workcause import typed, work_class
@@ -168,14 +169,17 @@ def _put(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
         message = "file must stay inside the repository (including symlink targets)"
         raise ops.WriteRefusedError(message)
     texts = [*args.records, *([sys.stdin.read() if args.file == "-" else path.read_text(encoding="utf-8")] if args.file else [])]
-    done = ops.run_put(target, put.read_records(texts), args.why, dry_run=args.dry_run)
+    records = put.read_records(texts)
+    done = ops.run_put(target, records, args.why, dry_run=args.dry_run)
     if args.dry_run:
         return done.verdict, [
             *(f"would {'add' if item.created else 'change'} {item.address}" for item in done.value),
+            *hints(target.kinds(), records),
             "dry run: every check passed; nothing was written",
         ]
     added = asked_before(target, (item.address for item in done.value if item.created))
-    return done.verdict, [*(str(item) for item in done.value), *added, *owed(target, (str(item.address) for item in done.value))]
+    lines = [*(str(item) for item in done.value), *added, *hints(target.kinds(), records)]
+    return done.verdict, [*lines, *owed(target, (str(item.address) for item in done.value))]
 
 
 def _answer(target: Target, args: argparse.Namespace, **_: object) -> Result:

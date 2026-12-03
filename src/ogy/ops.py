@@ -17,7 +17,7 @@ from ogy.brief import Row, brief, rows
 from ogy.built import Line, read_source
 from ogy.capture import code_files, uncaptured
 from ogy.check import check
-from ogy.citations import cited_in
+from ogy.citations import built_as
 from ogy.constitution import printed_lines
 from ogy.coverage import uncovered
 from ogy.diagram import mermaid
@@ -184,10 +184,11 @@ def owes(item: Work, scope: str | None, ontology: Ontology) -> bool:
     return scope in (None, item.owed_by, area, f"{item.owed_by}/{area}")
 
 
-def _code(source: Source, _snapshot: Snapshot) -> set[str]:
-    """The decisions the files `ogy.yml` lists in `cites` name (decision software/cli/decision/citations-outside-python)."""
+def _code(source: Source, _snapshot: Snapshot) -> dict[str, frozenset[str]]:
+    """The decisions the files `ogy.yml` lists in `cites` name, each with the options its citations name as built (decision
+    software/cli/decision/citations-outside-python)."""
     text = source.repo_file(config.CONFIG_FILE)
-    return cited_in(source.cited_texts(config.parse(text).cites)) if text else set()
+    return built_as(source.cited_texts(config.parse(text).cites)) if text else {}
 
 
 def run_work(target: Target, scope: str | None = None, loaded: Loaded | None = None) -> Run[list[Work]]:

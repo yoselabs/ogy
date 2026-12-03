@@ -11,7 +11,7 @@ import pytest
 from tests.conftest import Kb, ogy, write
 
 from ogy import cli
-from ogy.citations import cited_in, uncited
+from ogy.citations import built_as, cited_in, rebuilt, uncited
 from ogy.config import ConfigError, parse
 from ogy.ontology import OntologyError, fitted, packaged
 from ogy.proposalwork import owed as proposal_owed
@@ -176,3 +176,20 @@ def test_a_proposed_decision_that_sets_nothing_or_holds_a_number_is_agent_work_w
     assert [status for _, status, _ in proposal_owed(made, {ASKED})] == ["number in text"]  # code cites why it sets none
     answered = PROPOSED + "answers: [{chose: 'no', said: No, at: '2026-11-12T10:05:00+01:00', where: 'ai:x'}]\n"
     assert proposal_owed(kb({"product/app/decision/how.yml": answered}).snapshot, set()) == []  # answered: never rewritten
+
+
+TWICE = DECISION.replace("  quick: {label: Quickly}", "  quick: {label: Quickly}\n  slow: {label: Slowly}").replace(
+    "where: 'ai:x'}]", "where: 'ai:x'}, {chose: slow, said: Slowly, at: '2026-11-13T10:05:00+01:00', where: 'ai:x'}]"
+)
+
+
+def test_a_newer_answer_of_a_decision_code_cites_is_work_until_a_citation_names_it(kb: Make) -> None:
+    """A decision cited in code whose answer in force chose an option no citation names, after its answers chose another, is
+    work: the code was built for the older answer. A citation names its option as "decision <address>, answered <option>"."""
+    assert built_as({"a.py": f"Built here: decision {ASKED}, answered slow.\n", "b.py": f"(decision {ASKED})"}) == {ASKED: {"slow"}}
+    made = kb({"product/app/decision/how.yml": TWICE})
+    assert rebuilt(made.snapshot, {ASKED: frozenset()}) == [(made.snapshot.resolve(ASKED), "slow", [])]
+    assert rebuilt(made.snapshot, {ASKED: frozenset({"quick"})}) == [(made.snapshot.resolve(ASKED), "slow", ["quick"])]
+    assert rebuilt(made.snapshot, {ASKED: frozenset({"slow"})}) == []
+    once = kb({"product/app/decision/how.yml": DECISION})
+    assert rebuilt(once.snapshot, {ASKED: frozenset()}) == []  # one answer: the code built it
