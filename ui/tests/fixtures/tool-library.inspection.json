@@ -1280,6 +1280,12 @@
       "value": "unset"
      }
     },
+    "keeps": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "proof": {
      "\u0000ogy": {
       "type": "absent",
@@ -1338,6 +1344,12 @@
      }
     },
     "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "keeps": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -1600,6 +1612,12 @@
       "value": "unset"
      }
     },
+    "keeps": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "proof": {
      "\u0000ogy": {
       "type": "absent",
@@ -1693,6 +1711,9 @@
    "fields": {
     "decided": "A late fee is rounded up to whole days.",
     "decided_of": "069b077c3a86",
+    "keeps": [
+     "code:src/library/loans.py#late_fee"
+    ],
     "label": "Rounded up",
     "sets": {
      "product/lending/rule/fees-round-up": {
@@ -1908,6 +1929,12 @@
       "value": "unset"
      }
     },
+    "keeps": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "proof": {
      "\u0000ogy": {
       "type": "absent",
@@ -1974,6 +2001,12 @@
      }
     },
     "delegates": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "keeps": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -2214,6 +2247,12 @@
      }
     },
     "delegates": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "keeps": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -7506,6 +7545,12 @@
       "value": "unset"
      }
     },
+    "keeps": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "proof": {
      "\u0000ogy": {
       "type": "absent",
@@ -7573,6 +7618,12 @@
      }
     },
     "delegates": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "keeps": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -9991,6 +10042,7 @@
      "delegates": "delegates",
      "follow": "follow",
      "heard": "heard",
+     "keeps": "keeps",
      "note": "note",
      "option": "option",
      "proposal": "proposal",
@@ -11463,6 +11515,23 @@
        "area"
       ],
       "type": "links",
+      "words": null,
+      "words_on_write": null
+     },
+     "keeps": {
+      "because": [
+       "software/ontology/decision/status-quo-names-what-holds"
+      ],
+      "harm": [],
+      "input": null,
+      "member_harm": {},
+      "note": false,
+      "of": [],
+      "placeholders": null,
+      "required": false,
+      "schemes": [],
+      "to": [],
+      "type": "texts",
       "words": null,
       "words_on_write": null
      },
@@ -16257,8 +16326,8 @@
   }
  ],
  "snapshot": {
-  "content": "ec091d782742d0a13acaafc05e1442a97ed141794f1f9122279fa51c4589bafd",
-  "ontology": "e235099c6a9117f1ae382964947b1bf9151f01c991a5a9b33c700657a753931c",
+  "content": "319a71b49eead8f62996ca304cb4582a0e6b1e4e84d7eda3043e4aa6a4cc026a",
+  "ontology": "69d1283d5b942f5c7372c0655e25a6be654062dd2316396c08d0f48f4a8ddfe1",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -16271,6 +16340,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "0eb48c7978eafe2d71c5ca99cee15781e6d4da3544e80c4c8ba3edff4ea632f0"
+  "version": "ec755513d2c0579c9b1a80d58527d59ba3841067b385f91e957a94b623b98a83"
  }
 }

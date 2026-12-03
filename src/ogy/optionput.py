@@ -12,6 +12,7 @@ Built here: decision software/writes/decision/goal-reason-in-option.
 
 lazy from collections.abc import Iterable, Mapping
 
+from ogy.astoday import refused as as_today
 from ogy.model import parse_address
 from ogy.settle import decisions, settling_of
 lazy from ogy.model import Address
@@ -65,12 +66,14 @@ def reasonless(snapshot: Snapshot, option: Address) -> list[str]:
 
 
 def gaps(snapshot: Snapshot, records: Iterable[Record]) -> list[str]:
-    """Why the put is refused: each option it writes with no `decided`, or that sets an entry without the reason it owes."""
+    """Why the put is refused: each option it writes with no `decided`, that sets an entry without the reason it owes, or that
+    keeps things as they are but names or sets otherwise (`ogy.astoday`)."""
     names = settling_of(snapshot)
     if names is None:
         return []
-    problems: list[str] = []
-    for option in sorted(written(snapshot, records)):
+    options = sorted(written(snapshot, records))
+    problems: list[str] = as_today(snapshot, options)
+    for option in options:
         if names.decided and not snapshot.entries[option].text(names.decided):
             problems.append(
                 f"{option} has no `{names.decided}`: every option carries its one line from its put, the question and this answer "

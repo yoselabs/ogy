@@ -7,6 +7,8 @@ options:
         says: A late fee counts every started day.
     decided: A late fee is rounded up to whole days.
     decided_of: 069b077c3a86
+    keeps:
+    - code:src/library/loans.py#late_fee
   down:
     label: Whole days only
     sets:

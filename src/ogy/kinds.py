@@ -205,8 +205,7 @@ class OnePart(BaseModel):
 
 
 class Settling(BaseModel):
-    """Makes a kind the one that settles entries: the parts and fields the fixed checks of a decision read. The kind file
-    names every one; the engine knows none."""
+    """Makes a kind the one that settles entries: the parts and fields a decision's fixed checks read, each named by its kind file."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
     option: str
@@ -225,6 +224,7 @@ class Settling(BaseModel):
     context: str  # field of the settling kind: why the question comes up, so its card reads on its own
     why: str  # field of the proposal: the reason for it
     decided: str | None = None  # field of an option: one line of what the decision decided under it, printed once answered
+    keeps: str | None = None  # field of an option that keeps things as they are: what makes today so, or `none`
     decided_of: str | None = None  # field of an option: ogy's hash of question, label and sets when `decided` was written
 
 
