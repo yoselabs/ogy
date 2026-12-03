@@ -511,3 +511,9 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 > loop fix and verify until fable clears all
 
 > For every found bug or problem from this point forward, as a constitution, we should not fix just a bug. We should find how to prevent such bugs from happening from now on, even at the cost of additional tokens being spent. We should always think about improving the way we do things in ogy.
+
+## 2026-12-02, earlier (logged late on 2026-12-03; said mid-turn, after Fable checked the 30 cards)
+
+> how in a future make it easier to detect needing a fix so we won't need fable every time?
+
+> Yes, write them
