@@ -38,3 +38,7 @@ answers:
   at: '2026-11-21T22:31:48+01:00'
   where: ai:claude/f6fcc5ed
   note: 'Hedged: "Yes, I guess."'
+- chose: serve-command
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16

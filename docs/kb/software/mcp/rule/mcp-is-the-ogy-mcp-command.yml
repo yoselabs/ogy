@@ -1,9 +1,9 @@
-says: The MCP server is the subcommand ogy mcp, and each CLI command is a tool.
+says: The MCP server is the subcommand `ogy mcp` of the CLI.
 agreed:
-  at: '2026-11-17T20:09:24.780+00:00'
-  where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157#7054
-  said: MCP is a subcommand of the CLI
-  hash: d351b91730ed
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  hash: a776331b06e2
 proof:
 - tests/test_gaps.py::test_mcp_is_a_subcommand_and_no_tool
 - tests/test_stdio_serves.py::test_the_real_server_lists_its_tools_answers_a_call_and_survives_a_bad_one

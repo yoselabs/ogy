@@ -34,3 +34,8 @@ proposal:
   chose: refused
   why: The owner reads each option alone on the review card; a sibling's id sends him to another line and hides what differs. Matching backticked ids and whole hyphenated ids leaves plain words alone.
   heard: Catch these with checks, so a second model is not needed to read every batch of decisions
+answers:
+- chose: refused
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16

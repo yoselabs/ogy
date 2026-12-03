@@ -33,3 +33,8 @@ proposal:
   chose: drops-line
   why: A drop is what you lose without noticing; what the new option adds already reads in its own line. Labels and set values are what the review card prints, and most options asked again set nothing.
   heard: Catch these with checks, so a second model is not needed to read every batch of decisions
+answers:
+- chose: drops-line
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16

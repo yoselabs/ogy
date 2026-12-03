@@ -1,14 +1,14 @@
 - id: remove-with-reason
-  says: An agent deletes an entry only with a reason; an entry the base commit had, one a person agreed to, a decision with an answer or an option of one is kept in its area's removed ledger so its id is never reused.
+  says: An agent deletes an entry only with a reason; an entry the base commit had, one ogy init starts with, one a person agreed to, an answered decision or an option of one is kept in its area's removed ledger so its id is never reused.
   src:
   - code:src/ogy/removal.py#remove
   realizes:
   - product/removal/goal/nothing-silently-dropped
   agreed:
-    at: '2026-11-27T22:48:07+01:00'
+    at: '2026-12-03T01:47:01+01:00'
     where: ai:claude/ontology-review-session-749f16
-    said: "Yes to Fable's picks on the friction triage: record removals a person had seen, replies may name a card by address, re-ask the earlier decision with what was heard, show likely duplicate decisions on put, and the pain that design errors pass checks"
-    hash: 5b42531a81b4
+    said: Takes the recommended option A on all 39 cards Fable cleared
+    hash: 68ddc508a8bc
 - id: list-dropped
   says: 'ogy lists what no person has seen: proposals that say no, removals whose reason is plain words, proposals that differ from the answer, answers with a hedge and answers given under a delegation.'
   src:

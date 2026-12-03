@@ -1,3 +1,8 @@
 says: A review card prints, under each option that names `delegates`, the decisions and areas the option lets the agent answer for the owner.
 constrains:
 - product/review/entity/decision
+agreed:
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  hash: 88d0e0729459

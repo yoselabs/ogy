@@ -35,3 +35,8 @@ proposal:
   chose: changes-link-later
   why: The answers of 2026-12-02 on `software/ontology/decision/new-decision-meets-its-neighbours` and `software/ontology/decision/changed-by-is-shown` make the `changes` link the cause of a re-ask; a check on the prose in `why` would hold a form those answers replace.
   heard: Catch these with checks, so a second model is not needed to read every batch of decisions
+answers:
+- chose: changes-link-later
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16

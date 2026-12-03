@@ -72,10 +72,10 @@ ends:
     result: success
     says: The entry is gone from its file. removed.yml holds its item if the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one; otherwise none.
     agreed:
-      at: '2026-11-28T05:11:55+01:00'
+      at: '2026-12-03T01:47:01+01:00'
       where: ai:claude/ontology-review-session-749f16
-      said: Agreed the twenty cards the review found true or resting on answers already given
-      hash: d2423f23ccba
+      said: Takes the recommended option A on all 39 cards Fable cleared
+      hash: 19b767a0a865
   refused:
     result: failure
     says: Nothing is written; the refusal says why.
@@ -84,3 +84,8 @@ ends:
       where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
       said: Agreed to the seven, with CI's check sentence and the answered state corrected
       hash: 8d068712ca8c
+agreed:
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  hash: 3dc9c00189e5

@@ -33,3 +33,8 @@ options:
 proposal:
   chose: named-goals
   why: A recorded answer and a delegated answer keep every requirement agreed or still answerable; showing the product's limits is understanding the recorded product.
+answers:
+- chose: named-goals
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16

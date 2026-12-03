@@ -26,3 +26,8 @@ inputs:
 satisfies:
 - product/review/rule/no-n-keeps-the-sentence-built
 - product/capture/rule/no-quote-marks
+agreed:
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  hash: 504b7ccc8c72

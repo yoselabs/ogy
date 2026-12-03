@@ -24,4 +24,8 @@ answers:
   said: 'Yes: every later sentence is a card after a search'
   at: '2026-12-01T06:18:40+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: card-unless-detail
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16
 context: 'Asked again 2026-12-02: `product/inspection/decision/detail-sentence` (answered heard-entry) lets a detail inside an agreed goal skip the starter review card, so every later sentence no longer holds.'

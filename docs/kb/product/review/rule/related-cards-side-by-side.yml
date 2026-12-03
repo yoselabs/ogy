@@ -1,3 +1,8 @@
 says: Two waiting decisions whose options set the same entry, one of which links the other with `changes` or `because`, or which both cite one entry other than a principle in `because`, print decide with the other's number on their review cards and sit next to each other in one round; an address in text does not relate them.
 constrains:
 - product/review/entity/review-round
+agreed:
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  hash: e6bfafdf54a3

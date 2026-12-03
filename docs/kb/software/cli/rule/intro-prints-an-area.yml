@@ -1,1 +1,6 @@
-says: "`ogy intro <area>` prints the constitution, the shared terms of its layer, the area's glossary and its map."
+says: There is no intro command; an agent runs `ogy glossary <layer>/<area>`, which prints the constitution, the shared terms of its layer and the area's terms, then `ogy show <layer>/<area>`, which prints the area map that `software/cli/decision/area-map` owes.
+agreed:
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  hash: 33c03ce803ea

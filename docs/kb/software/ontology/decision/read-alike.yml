@@ -26,3 +26,8 @@ proposal:
   chose: sharpen
   why: The constitution should not only grow; `constitution/principle/intuitive-for-ai` already asks for no hidden conventions and the fewest words, and lacks only people and other vendors.
   heard: The base should be understood equally well by both vendors' models and by people, without many words
+answers:
+- chose: sharpen
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16

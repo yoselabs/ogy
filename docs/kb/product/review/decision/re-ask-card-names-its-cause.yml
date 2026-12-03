@@ -42,3 +42,8 @@ proposal:
   chose: cause-shown
   why: A catch-up needs only your nod, a new choice needs your thought; the review card must say which from a link, not from the agent's wording, and the answers of 2026-12-02 made that link `changes`.
   heard: Catch these with checks, so a second model is not needed to read every batch of decisions
+answers:
+- chose: cause-shown
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16

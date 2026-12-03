@@ -1,3 +1,8 @@
 says: A review card asked again prints, beside the new option, the decided line of each later answered decision that links it with `changes`; with no such link it is shown as a new choice that changes the owner's answer. Until the `changes` field is built, the review card prints as it does today.
 constrains:
 - product/review/entity/decision
+agreed:
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  hash: a76ebc07bdd9

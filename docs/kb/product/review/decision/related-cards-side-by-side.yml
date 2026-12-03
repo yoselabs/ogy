@@ -34,3 +34,8 @@ proposal:
   chose: side-by-side
   why: You see both halves of one choice at once; a pair does not mean a mistake, so yes all may still take it.
   heard: Catch these with checks, so a second model is not needed to read every batch of decisions
+answers:
+- chose: side-by-side
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16

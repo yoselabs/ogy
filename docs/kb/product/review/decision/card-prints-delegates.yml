@@ -23,3 +23,8 @@ options:
 proposal:
   chose: print
   why: A review card must print every option field that has an effect; `delegates` decides which answers the agent may give, and today two options that differ only there print identical lines.
+answers:
+- chose: print
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16

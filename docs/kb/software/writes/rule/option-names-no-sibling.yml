@@ -1,3 +1,8 @@
 says: An option's label and decided line say what the option does; neither names another option of its decision as a backticked id or, for a hyphenated id, as a whole word. An option an answer chose is exempt.
 constrains:
 - product/review/entity/decision
+agreed:
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  hash: 8f1db2adbc7b

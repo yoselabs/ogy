@@ -6,12 +6,12 @@
     said: Yes to all four
     hash: 30d1f93ef082
 - id: intuitive-for-ai
-  says: 'The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words.'
+  says: 'The ontology reads the same to people and to models of any vendor: a reader of the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words that keep one reading.'
   agreed:
-    at: '2026-11-28T20:11:05+01:00'
+    at: '2026-12-03T01:47:01+01:00'
     where: ai:claude/ontology-review-session-749f16
-    said: 'Agrees with the recommended pick: sharpen intuitive-for-ai to concrete, professional, fewest words'
-    hash: 68c9a1d16853
+    said: Takes the recommended option A on all 39 cards Fable cleared
+    hash: 614523a67026
 - id: layers-split-business-from-technical
   says: 'What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer.'
   agreed:
@@ -23,9 +23,9 @@
   says: A fact that a check, work left or impact reads is a field or a link; a fact only a reader needs is text on its entry.
   why: An all-rigid model grows as detailed as code and lags behind it; text that a check needs is a second, unchecked spec. Each fact takes the cheapest form that still lets the checks read it.
   agreed:
-    at: '2026-11-19T19:11:42+01:00'
-    where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
-    said: 'Owner delegated this round to Fable: keep inspect-kb, trim the decision entity, agree to committer and both principles'
+    at: '2026-12-03T01:47:01+01:00'
+    where: ai:claude/ontology-review-session-749f16
+    said: Takes the recommended option A on all 39 cards Fable cleared
     hash: 8ea41892be00
 - id: one-owner-per-fact
   says: 'Each fact has one owner: a rule is a check or prose on its entry, never both; a copy elsewhere points to its owner.'
@@ -36,13 +36,13 @@
     said: 'Owner: I agree those (the two new principles)'
     hash: 4a55e35eb0a6
 - id: fix-the-class
-  says: A gap found is fixed for its whole class, by a check that fires at the earliest write where the gap is visible.
+  says: 'Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost.'
   why: A fix that closes one case leaves its siblings hidden.
   agreed:
-    at: '2026-12-01T22:29:01+01:00'
+    at: '2026-12-03T01:47:01+01:00'
     where: ai:claude/ontology-review-session-749f16
-    said: 'Yes to sharpening fix-the-class: catch a gap at the earliest write'
-    hash: 6c622171d523
+    said: Takes the recommended option A on all 39 cards Fable cleared
+    hash: 0c8b9bb00cbb
 - id: words-from-known-tools
   says: ogy takes its words from vocabularies people already know from popular tools and methods, such as GitHub, Figma and Domain-Driven Design, each for its own domain; a word none of them uses needs a decision.
   why: Most readers know technical or business English, not native English.

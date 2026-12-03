@@ -243,3 +243,29 @@ items:
         where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
         said: 'Yes, all: mainstream renames'
         hash: 976ee7900176
+  - id: product/review/rule/review-delegation
+    kind: rule
+    parent:
+    title:
+    said: Fable reviews the entries waiting for the owner and fixes what is wrong; an agent records each fix's answer under this delegation, and only the owner agrees to a sentence.
+    why: product/review/decision/review-delegation
+    replaced_by:
+    at: 2026-12-03 01:55:31+01:00
+    last_seen: 2187508c3d556a01f32abcb71ebe4f1b21afd305
+    hash: 61ec31e3a961
+    ontology: software
+    snapshot:
+      says: Fable reviews the entries waiting for the owner and fixes what is wrong; an agent records each fix's answer under this delegation, and only the owner agrees to a sentence.
+  - id: product/review/rule/structural-delegation
+    kind: rule
+    parent:
+    title:
+    said: Fable answers the four structural questions of the ontology review (actor nature, shared homes, rule `by`, guess `sets`) under this delegation; each answer is listed by `ogy dropped` for the owner's veto.
+    why: product/review/decision/structural-delegation
+    replaced_by:
+    at: 2026-12-03 01:55:55+01:00
+    last_seen: 2187508c3d556a01f32abcb71ebe4f1b21afd305
+    hash: cbfb0ff90310
+    ontology: software
+    snapshot:
+      says: Fable answers the four structural questions of the ontology review (actor nature, shared homes, rule `by`, guess `sets`) under this delegation; each answer is listed by `ogy dropped` for the owner's veto.

@@ -1,3 +1,8 @@
 says: A put that adds a `changes` link is refused when the linking decision's newest answer is older than the linked decision's answer in force; a linking decision with no answer passes, and the link is not checked again later.
 constrains:
 - product/review/entity/decision
+agreed:
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  hash: a9f5497a65c1

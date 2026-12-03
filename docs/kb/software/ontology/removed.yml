@@ -261,3 +261,16 @@ items:
   ontology: software
   snapshot:
     says: The ontology adds `choice.when` and `attr.derived` only; a `when` condition may name actors; there is no `actor.is` and no `actor.kept_as`; an actor step keeps one unconditional choice; a derived attribute is never written.
+- id: software/ontology/rule/proposal-sets
+  kind: rule
+  parent:
+  title:
+  said: A proposal that chooses no option gives its values with `sets`, the same field and shape an option uses.
+  why: software/ontology/decision/proposal-sets
+  replaced_by:
+  at: 2026-12-03 01:58:45+01:00
+  last_seen: 2187508c3d556a01f32abcb71ebe4f1b21afd305
+  hash: a6582af6556d
+  ontology: software
+  snapshot:
+    says: A proposal that chooses no option gives its values with `sets`, the same field and shape an option uses.

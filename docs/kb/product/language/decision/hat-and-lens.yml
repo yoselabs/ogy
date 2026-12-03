@@ -23,3 +23,8 @@ options:
 proposal:
   chose: terms
   why: Two words a reader meets on the board and cannot tell apart from their names alone.
+answers:
+- chose: terms
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16

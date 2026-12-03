@@ -65,3 +65,7 @@ answers:
   said: 'All a: took the three recommended trims'
   at: '2026-11-19T19:42:40+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+- chose: how-only-not-seeded
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16

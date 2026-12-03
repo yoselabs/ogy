@@ -26,3 +26,7 @@ answers:
   said: 'Yes, all: D6 a, a term names its entry, exactly one of says and names'
   at: '2026-11-20T03:09:31+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+- chose: never-names
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16

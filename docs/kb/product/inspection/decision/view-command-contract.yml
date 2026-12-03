@@ -24,3 +24,7 @@ answers:
   at: '2026-11-22T03:12:37+01:00'
   where: ai:claude/f6fcc5ed
   note: Rename to ogy serve; the rename itself is not yet recorded in the command-name decision. He also wants an agent to be able to create and refresh a view over MCP, which goes against the option's no-MCP-tool clause; to be settled in a separate decision.
+- chose: serve-named
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16

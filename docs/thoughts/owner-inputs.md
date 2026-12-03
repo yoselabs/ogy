@@ -519,3 +519,7 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 > Yes, write them
 
 [The bare yes above answers the coordinator's offer to write the card checks (commands resolve, re-asks cite a later answer, no option ids in labels, options differ, related cards together, re-ask cards show drops and cause) as decisions.]
+
+> okay, now, what could have prevented such issues? or did we intro prevention already? what fable thinkgs
+
+> A on all 39

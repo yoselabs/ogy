@@ -1,1 +1,6 @@
 says: A write refuses a quoted span, in double or single quotation marks, in an answer's `said` and `note`, an agreement's `agreed.said` and a proposal's `heard`; a single quotation mark after a letter is an apostrophe, never a span.
+agreed:
+  at: '2026-12-03T01:47:01+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 39 cards Fable cleared
+  hash: 50aed29dbe99
