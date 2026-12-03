@@ -563,3 +563,5 @@ group. also, do we have mechanism which associates ogy work with ticket and back
 - 2026-12-03: "Yes, rewrite them" (to: rewrite the tracker cards with the warning rule and the three changes)
 
 - 2026-12-03: "I was thinking that maybe we could exclude tasks which are done. Or maybe we shouldn't, because like if work is still indicated as work and has no proof, but task is done, that's actually also a problem which we need to warn about."
+
+- 2026-12-03: "Or maybe not warn, maybe change status of the task to something. But at the same time, I'm worried that the problem could go unnoticed, that AI agents are forgetting to mark that something is proven or something, attaching a receipt." (on a done task whose work is still owed)
