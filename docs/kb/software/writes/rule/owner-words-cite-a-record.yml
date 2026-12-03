@@ -1,3 +1,8 @@
 says: A put prints each context or `why` sentence that says the owner said, asked, ruled or chose something and names no decision recording it and no heading of the inputs file; it refuses nothing.
 constrains:
 - product/review/entity/decision
+agreed:
+  at: '2026-12-03T03:57:12+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 12 prevention cards Fable cleared
+  hash: 93ac5eaaa177

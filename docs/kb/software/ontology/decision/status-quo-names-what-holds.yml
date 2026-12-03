@@ -38,3 +38,7 @@ answers:
   said: Yes all to the eight recommendations on write safety
   at: '2026-12-02T17:41:22+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: names-and-matches
+  said: Takes the recommended option A on all 12 prevention cards Fable cleared
+  at: '2026-12-03T03:57:12+01:00'
+  where: ai:claude/ontology-review-session-749f16

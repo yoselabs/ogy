@@ -1,3 +1,8 @@
 says: From a reviewer's findings on a set of waiting decisions until the reviewer clears them, a new decision is held out of that set's review round, and each fix is re-read against its own finding rather than the whole set again.
 constrains:
 - product/review/entity/review-round
+agreed:
+  at: '2026-12-03T03:57:12+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 12 prevention cards Fable cleared
+  hash: cb188594caac

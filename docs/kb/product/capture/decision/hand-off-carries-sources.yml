@@ -31,3 +31,8 @@ options:
 proposal:
   chose: in-skill
   why: A check could prove only that a line names a source, not that the fact follows from it; the faults Fable traced were facts with no source at all, which the skill's sentence stops at the moment of writing.
+answers:
+- chose: in-skill
+  said: Takes the recommended option A on all 12 prevention cards Fable cleared
+  at: '2026-12-03T03:57:12+01:00'
+  where: ai:claude/ontology-review-session-749f16

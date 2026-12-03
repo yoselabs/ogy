@@ -1,3 +1,8 @@
 says: A hook that ogy init installs for each supported agent appends each prompt the owner submits under a dated heading of the inputs file before the agent acts on it.
 constrains:
 - product/capture/entity/entry
+agreed:
+  at: '2026-12-03T03:57:12+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 12 prevention cards Fable cleared
+  hash: db6978117dcb

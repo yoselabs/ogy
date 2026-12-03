@@ -33,3 +33,8 @@ options:
 proposal:
   chose: refused-at-put
   why: Running the rule before the owner sees it turns a reader's simulation into a printed count; `constitution/principle/deterministic-first` asks the program to compute what it can, and the earliest write that can see the gap is the put of the decision.
+answers:
+- chose: refused-at-put
+  said: Takes the recommended option A on all 12 prevention cards Fable cleared
+  at: '2026-12-03T03:57:12+01:00'
+  where: ai:claude/ontology-review-session-749f16

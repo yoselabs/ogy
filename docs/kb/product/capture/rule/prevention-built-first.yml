@@ -1,3 +1,8 @@
 says: While a rule that an answered decision set to hold decisions or review rounds is unbuilt, a new decision is written but held out of every review round until that rule is built; a starter review card is excepted.
 constrains:
 - product/review/entity/decision
+agreed:
+  at: '2026-12-03T03:57:12+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 12 prevention cards Fable cleared
+  hash: a711f2382c6c

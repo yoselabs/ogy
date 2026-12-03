@@ -31,3 +31,8 @@ options:
 proposal:
   chose: printed
   why: The only match written so far is a first draft whose hits are mostly legitimate; a printed hint shows the writer each sentence at the write that adds it, as `constitution/principle/fix-the-class` asks, without refusing sound text until the exact match is known.
+answers:
+- chose: printed
+  said: Takes the recommended option A on all 12 prevention cards Fable cleared
+  at: '2026-12-03T03:57:12+01:00'
+  where: ai:claude/ontology-review-session-749f16

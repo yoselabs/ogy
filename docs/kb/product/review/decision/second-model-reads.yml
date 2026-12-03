@@ -32,3 +32,8 @@ options:
 proposal:
   chose: three-classes
   why: These three classes carry the faults Fable says no check reaches (a reversed or widened answer, a rule that does not hold); Fable limits the read to them so that checks, not a second model, guard most batches.
+answers:
+- chose: three-classes
+  said: Takes the recommended option A on all 12 prevention cards Fable cleared
+  at: '2026-12-03T03:57:12+01:00'
+  where: ai:claude/ontology-review-session-749f16

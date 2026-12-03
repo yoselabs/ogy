@@ -1,3 +1,8 @@
 says: A decision whose option sets a rule that refuses or makes work links a script under `evals/` whose stored output, with the commit it ran on, says what the rule refuses or makes work on that base and whether the rule's own examples match; a put without that link is refused, and the review card prints the stored output and its commit.
 constrains:
 - product/review/entity/decision
+agreed:
+  at: '2026-12-03T03:57:12+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 12 prevention cards Fable cleared
+  hash: 0e494c14db3c

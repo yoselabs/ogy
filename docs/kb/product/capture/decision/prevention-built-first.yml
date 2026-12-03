@@ -32,3 +32,8 @@ options:
 proposal:
   chose: held-back
   why: A decision that reaches the owner before the rule that checks it is built goes unchecked; holding it out of review rounds stops the gap at the earliest step, as `constitution/principle/fix-the-class` asks, while every proposal is still written as a decision and the owner's words still reach a starter review card.
+answers:
+- chose: held-back
+  said: Takes the recommended option A on all 12 prevention cards Fable cleared
+  at: '2026-12-03T03:57:12+01:00'
+  where: ai:claude/ontology-review-session-749f16

@@ -523,3 +523,9 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 > okay, now, what could have prevented such issues? or did we intro prevention already? what fable thinkgs
 
 > A on all 39
+
+## 2026-12-03
+
+A on all 12
+
+now build the answered prevention first

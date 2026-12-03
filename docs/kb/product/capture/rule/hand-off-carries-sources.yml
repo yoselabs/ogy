@@ -1,3 +1,8 @@
 says: An agent handing work to another agent gives each fact with the address or command output it rests on, and a reviewer's finding as the reviewer's exact text or a condition the receiver can check, never its own paraphrase.
 constrains:
 - product/capture/entity/entry
+agreed:
+  at: '2026-12-03T03:57:12+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: Takes the recommended option A on all 12 prevention cards Fable cleared
+  hash: af5a0536b5ab

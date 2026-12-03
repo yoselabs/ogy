@@ -32,3 +32,8 @@ options:
 proposal:
   chose: hook
   why: A hook logs every prompt the same way, before any agent can act or forget; `constitution/principle/deterministic-first` gives such a step to the program, and `product/capture/decision/agent-hooks` already installs hooks.
+answers:
+- chose: hook
+  said: Takes the recommended option A on all 12 prevention cards Fable cleared
+  at: '2026-12-03T03:57:12+01:00'
+  where: ai:claude/ontology-review-session-749f16
