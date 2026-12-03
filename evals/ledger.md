@@ -136,3 +136,4 @@ Full outputs stay in the eval's own folder under `evals/`; probes are in `docs/p
 2. **Mis-cites:** the rate is about 3% per citation (E11). Test a second-agent review pass against the owner's read-back.
 3. **E8 rerun:** tray cards vs prose on the tool-library scenario, without asking for gaps.
 4. **Hazard grid A/B:** grid vs free hunt on the same code area, false-alarm rate and real finds (bead .10.6).
+| (untested) 2026-12-03 | text-rows-grouped answered per-check: `ogy work --tracker` prints one item per text check (`check:<status>`, `ogy.textwork.TEXT_CHECKS`) listing its entries, and an entry keeps an item only for its other statuses; `just beads` closes the per-entry beads whose keys left the list | none | none | untested as an agent eval; `tests/test_brief.py` (tracker items through the CLI and the grouping unit), seen red first | a check item's bead is rewritten whenever any flagged entry or detail changes | none |

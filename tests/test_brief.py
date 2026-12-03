@@ -8,7 +8,8 @@ lazy from pathlib import Path
 from tests.conftest import SOURCE
 from tests.test_writes import w
 
-from ogy import cli, ops
+from ogy import cli, ops, textwork, tracker
+from ogy.receipts import Work
 from ogy.target import Target
 
 A = "product/app"
@@ -91,7 +92,36 @@ def test_the_tracker_items_are_the_whole_work_left_keyed_by_address(repo: Path) 
     code, lines = w(repo, "work", "--tracker")
     assert code == cli.FINDINGS, lines
     found = {item["key"]: item for item in json.loads("\n".join(lines))}
-    assert set(found) == {item.address for item in ops.run_work(Target(repo)).value}  # every address, once
+    texts = textwork.TEXT_CHECKS
+    left = list(ops.run_work(Target(repo)).value)
+    assert set(found) == {row.address for row in left if str(row.status) not in texts} | {
+        f"check:{row.status}" for row in left if str(row.status) in texts
+    }
     assert ROW in found
     assert found[ROW]["fingerprint"] and found[ROW]["brief"].startswith(f"brief of {ROW}")
     assert w(repo, "work", "--tracker", A)[0] == cli.USAGE  # a scoped list would make every other item look gone
+
+
+def test_text_checks_are_one_item_each_and_an_entry_keeps_its_other_statuses(repo: Path) -> None:
+    """Decision product/inspection/decision/text-rows-grouped, answered per-check: a text check is one item listing its entries."""
+    _chain(repo)
+    _, snapshot = Target(repo).read()
+    num, bare = "number in text", "named bare"
+    work = [
+        Work(CAP, num, "", None, "says holds 5 ms"),
+        Work(GOAL, num, "", None, "says holds 7 ms"),
+        Work(GOAL, bare, "", None, "says x bare"),
+        Work(GOAL, "unbuilt", "", None, "no line"),
+        Work(PAIN, bare, "", None, "says y bare"),
+    ]
+    found = {item.key: item for item in tracker.items(snapshot, work, {})}
+    assert set(found) == {f"check:{num}", f"check:{bare}", GOAL}  # PAIN has only a text status: no entry item
+    assert found[GOAL].statuses == ("unbuilt",)
+    check = found[f"check:{num}"]
+    assert "2 entries" in check.title and num in check.title
+    assert f"{CAP}: says holds 5 ms" in check.brief and f"{GOAL}: says holds 7 ms" in check.brief
+    again = tracker.items(snapshot, work, {})
+    assert {i.key: i.fingerprint for i in again} == {k: v.fingerprint for k, v in found.items()}  # stable
+    fewer = {i.key: i.fingerprint for i in tracker.items(snapshot, work[1:], {})}
+    assert fewer[f"check:{num}"] != check.fingerprint  # one entry left the list: the item is rewritten
+    assert tracker.TEXT_CHECKS is textwork.TEXT_CHECKS
