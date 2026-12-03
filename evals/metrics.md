@@ -3,6 +3,8 @@
 Status: **record**, kept current by every eval. One row per metric. "Moved" = the arms differed beyond scorer noise
 (±1 on most counts, see [protocol](README.md)). Add a row before using a new metric; update the row after every eval.
 
+Option effects declared (2026-12-03, ogy-d9py) is untested as an agent eval: tests only, no capture metric changed.
+
 Claims name what was shown (2026-12-02, ogy-8l2y) is untested as an agent eval: tests only, no agent comparison ran and no
 capture metric changed.
 

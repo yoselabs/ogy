@@ -9,10 +9,11 @@ from ogy.declared import Reader, Scheme
 from ogy.fieldtypes import AGREED_HASH
 from ogy.kinds import Holds, Kind
 from ogy.links import link_items, resolve
-from ogy.model import Address, parse_address
-from ogy.removalcost import option_cost, phrase
+from ogy.optioncard import then_lines
+from ogy.removalcost import option_cost
 from ogy.seen import shown_print
 from ogy.settle import Decision, decision_of, decisions, moment, settles, settling_of
+lazy from ogy.model import Address
 lazy from ogy.snapshot import Snapshot
 
 MAX_CARDS = 7
@@ -223,34 +224,11 @@ def _asked(snapshot: Snapshot, decision: Decision, count: dict[Address, int], ki
         _reason(decision),
         context=decision.entry.text(names.context) or "",
         then=tuple(
-            _then(
-                snapshot, snapshot.entries[address].fields.get(names.sets), option_cost(snapshot, decision, decision.options.get(key, {}))
-            )
+            then_lines(snapshot, names, address, option_cost(snapshot, decision, decision.options.get(key, {})))
             for key, address in zip(keys, addresses, strict=True)
         ),
         earlier=_earlier(decision) if kind == "delegated" else _kept(snapshot, decision) if again else "",
     )
-
-
-def _then(snapshot: Snapshot, sets: object, cost: Mapping[str, list[str]]) -> tuple[str, ...]:
-    """What an option makes true, one line per entry it sets: its sentence, its other fields, or that it does not exist and
-    what links to it (`ogy.removalcost`)."""
-    if not isinstance(sets, dict):
-        return ()
-    lines: list[str] = []
-    for target, fields in sets.items():
-        if not isinstance(fields, dict):
-            lines.append(f"{target} does not exist" + (f"; {phrase(cost[target])}" if target in cost else ""))
-            continue
-        address = parse_address(str(target), snapshot.ontology)
-        kind = snapshot.ontology.get(address.kind) if address else None
-        sentence = kind.sentence if kind else None
-        says = fields.get(sentence) if sentence else None
-        rest = ", ".join(f"{name} = {value}" for name, value in fields.items() if name != sentence)
-        lines.append(f"{target}: {says}" if isinstance(says, str) else f"{target}")
-        if rest:
-            lines[-1] += ("; " if isinstance(says, str) else ": ") + rest
-    return tuple(lines)
 
 
 def _kept(snapshot: Snapshot, decision: Decision) -> str:

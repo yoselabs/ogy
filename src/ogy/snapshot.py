@@ -10,6 +10,7 @@ from content_digest import digest
 
 from ogy.kinds import Holds, Kind
 from ogy.layout import BUILT_DIR, read_files
+from ogy.meaning import meaning, notes
 from ogy.model import Address, Entry, Finding, Problem, link_values, parse_address
 from ogy.paths import LinkIndex, inputs, inputs_from
 from ogy.retype import Retype, applied, problems
@@ -40,11 +41,7 @@ def fingerprint(kind: Kind, entry: Entry, parts: Sequence[object] = (), also: Se
     its inputs read (`input`, then `input_from` only where set: `also`)."""
     payload: dict[str, object] = {
         "kind": kind.kind,
-        **{
-            name: _plain(entry.fields[name])
-            for name, spec in sorted(kind.fields.items())
-            if not spec.note and entry.fields.get(name) is not None
-        },
+        **{name: _plain(entry.fields[name]) for name in meaning(kind.fields) if entry.fields.get(name) is not None},
     }
     if parts:
         payload["parts"] = list(parts)
@@ -153,17 +150,17 @@ class Snapshot:
         """The content of the `holds: list` and `holds: one` parts, notes left out: they have no fingerprint of their own."""
         found: list[object] = []
         for part in self.ontology.parts_of(address.kind):
-            notes = {name for name, spec in part.fields.items() if spec.note}
+            left = notes(part.fields)
             if part.holding is Holds.LIST:
                 items = self.entries[address].fields.get(part.key or "")
                 kept = (
-                    [{k: v for k, v in item.items() if k not in notes} if isinstance(item, dict) else item for item in items]
+                    [{k: v for k, v in item.items() if k not in left} if isinstance(item, dict) else item for item in items]
                     if isinstance(items, list)
                     else items
                 )
                 found.append([part.key, kept])
             elif part.holding is Holds.ONE and (one := address.part(part.kind)) in self.entries:
-                found.append([part.key, {k: v for k, v in self.entries[one].fields.items() if k not in notes}])
+                found.append([part.key, {k: v for k, v in self.entries[one].fields.items() if k not in left}])
         return found
 
     def _along(self, address: Address, path: tuple[str, ...], *, only_set: bool = False) -> list[str]:
