@@ -27,6 +27,7 @@ from ogy.fieldtypes import AGREED_HASH
 from ogy.fieldwords import write_limits
 from ogy.model import Address, Finding, Problem, parse_address
 from ogy.removal import RemoveRefusedError
+from ogy.scratch import scratch, write_all
 from ogy.seen import stale
 from ogy.settle import Decision, answers_key, decisions, moment
 from ogy.target import Target, last_seen, removal_base, removal_snapshot, worktree_findings
@@ -130,19 +131,12 @@ def commit(
 
 
 def findings_after(target: Target, changed: Mapping[str, str | None]) -> set[tuple[str, str, str]]:
-    """The findings of the worktree with `changed` written (`{path: text}`, None deletes), as keys; the files are put back. A
-    file a kind rename moves is read nowhere before it moves, so what it held is known only after (`ogy migrate`)."""
-    before, base = files(target), target.repo / target.kb
-    try:
-        for rel, text in changed.items():
-            if text is None:
-                (base / rel).unlink()
-            else:
-                (base / rel).parent.mkdir(parents=True, exist_ok=True)
-                atomic_write_text(base / rel, text)
-        return {_key(item) for item in worktree_findings(target)}
-    finally:
-        restore(target, before)
+    """The findings of the knowledge base with `changed` written (`{path: text}`, None deletes), as keys, read in a scratch copy:
+    the worktree is never written. A file a kind rename moves is read nowhere before it moves, so what it held is known only
+    after (`ogy migrate`)."""
+    with scratch(target) as copy:
+        write_all(copy, changed)
+        return {_key(item) for item in worktree_findings(copy)}
 
 
 @dataclass(frozen=True)

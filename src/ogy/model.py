@@ -168,6 +168,7 @@ class Problem(StrEnum):
     BAD_SNAPSHOT = "bad-snapshot"
     REMOVED_WITHOUT_WHY = "removed-without-why"
     LINK_TO_REMOVED = "link-to-removed"
+    TRIAL_ANSWER = "trial-answer"
     PRODUCT_AREA = "product-area"
     MISSING_ENTRY = "missing-entry"
     SHARED_BY_ONE = "shared-by-one"
