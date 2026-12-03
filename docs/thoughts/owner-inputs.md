@@ -589,3 +589,5 @@ group. also, do we have mechanism which associates ogy work with ticket and back
 - 2026-12-03: "yes, push" (to: push local main to origin)
 
 - 2026-12-03: "Answer it after Fable" (to: push blocked by the unanswered error-first principle)
+
+- 2026-12-03: "You might need to explain it to me visually, and I'll consult fable please." (on the error-first card)
