@@ -1,0 +1,1 @@
+says: A tracker task is keyed by its external ref, held by the tracker, and rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.

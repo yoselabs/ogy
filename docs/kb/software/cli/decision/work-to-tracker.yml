@@ -1,6 +1,7 @@
 title: How the work left reaches a tracker
 question: How does the work left reach a tracker such as bd, so a recalculated work list creates, rewrites or closes its tasks?
-context: "Owner, 2026-11-27: the flow is knowledge base, ogy work, beads, work; a bead should follow its work item, regenerated when it changes and removed when it is gone. Today 20 beads were filed by hand and tied to nothing (friction ledger item 19). A tracker item names the entry's address and fingerprint (bd create --external-ref, --metadata); nothing is stored in the knowledge base (`software/storage/decision/questions-live-in-decisions`: a tracker only mirrors). A work item with no tracker item is created, one whose fingerprint differs is rewritten from the fresh brief (ogy work <address>), one whose entry left the work list is closed. Items with no ogy reference are never touched."
+context: "Owner, 2026-11-27 (docs/thoughts/owner-inputs.md): the flow is knowledge base, ogy work, beads, work; a bead should follow its work item, regenerated when it changes and removed when it is gone. Beads filed by hand were tied to nothing (friction ledger item 19). A tracker item names the entry's address and fingerprint (bd create --external-ref, --metadata); nothing is stored in the knowledge base (`software/storage/decision/questions-live-in-decisions`: a tracker only mirrors). A work item with no tracker item is created, one whose fingerprint differs is rewritten from the fresh brief (ogy work <address>), one whose entry left the work list is closed. Items with no ogy reference are never touched. Asked again on two premises the owner gave on 2026-12-03 (docs/thoughts/owner-inputs.md): shelf packages will get Rust mirrors, so the topology of packages survives the Rust rewrite; and ogy should work with any tracker, maybe with caching later. Fable's tracker strategy, 2026-12-03:
+  with a runner per tracker, each re-implements the plan, the fences and the duplicate handling; a shelf package `any-tracker` holds a protocol (list, create, update and close, keyed by external ref), the pure plan function, a beads adapter built on shelf's beads-client (which must gain title on update and the external ref) and a real bd round-trip test in the same change; ogy itself still talks to no tracker. Four choices are made now so a cache can come later: the plan takes the held (key, fingerprint) pairs as plain input, never a live client; the key is the external ref, held by the tracker; every write is fenced on the state that was read, so a cache that is out of date fails loudly instead of duplicating; the tracker stays the only source and a cache is disposable."
 options:
   print-and-runner:
     label: ogy work prints the items a tracker should hold (address, title, status, fingerprint, brief); a runner outside ogy applies them; for bd a just recipe until the task loop hosts it
@@ -18,14 +19,28 @@ options:
         says: ogy creates, rewrites and closes the tracker's items itself, through an adapter per tracker.
         realizes:
         - product/inspection/goal/work-follows-the-kb
+    decided: ogy creates, rewrites and closes each tracker's tasks itself, through an adapter per tracker inside ogy.
+    decided_of: 2bad09dec2b9
   by-hand:
     label: 'As today: tasks are written by hand'
     sets:
       product/inspection/capability/work-as-tracker-items:
+    decided: Tracker tasks are written by hand; ogy prints nothing for a tracker.
+    decided_of: 38c43e98f309
+  shelf-adapter:
+    label: ogy prints the items and the plan; one runner applies it through a tracker adapter from shelf
+    decided: ogy prints the work items and the plan; one tracker-blind runner applies it through a tracker adapter from shelf.
+    sets:
+      product/inspection/capability/work-as-tracker-items:
+        says: ogy prints the work left as items a tracker can hold, each keyed by its external ref, and the plan that brings a tracker in line; one runner applies the plan to any tracker through a tracker adapter from shelf.
+        realizes:
+        - product/inspection/goal/work-follows-the-kb
+    decided_of: 14871468d4fa
 proposal:
-  chose: print-and-runner
-  why: "Computed and tool-neutral: ogy prints, a script applies (principle deterministic-first); another tracker needs only another runner, and the README's ogy has no tracker adapters stands. Capability work-as-tracker-items realizes goal work-follows-the-kb, which answers pain tasks-drift."
-  heard: Mark which bead is the task for which work, so that when work is recalculated the bead is regenerated or removed.
+  chose: shelf-adapter
+  why: Any tracker and Rust mirrors of shelf packages remove the reasons against a tracker protocol. A runner per tracker fixes every hole once per tracker; ogy talking to each tracker itself makes every tracker client an ogy dependency. A shelf package keeps ogy tracker-blind and fixes the plan once (`constitution/principle/deterministic-first`).
+  heard: ogy should work with any tracker; shelf packages get Rust mirrors, so the package topology holds.
+  at: '2026-12-03T09:04:37+01:00'
 answers:
 - chose: print-and-runner
   said: "Yes to Fable's picks: ogy work prints the tracker items and a runner applies them, the tracker names the entry, and the pain and goal of tasks that drift"

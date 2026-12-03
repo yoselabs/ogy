@@ -16,3 +16,7 @@ agreed:
   where: ai:claude/ontology-review-session-749f16
   said: 'Yes: decision-named tasks close when a kind file cites the decision, and an answer that changes behaviour sets the entry that states it'
   hash: '007307664e75'
+satisfies:
+- product/inspection/rule/tracker-written-from-main
+- product/inspection/rule/tracker-task-identity
+- product/inspection/rule/bead-is-linked
