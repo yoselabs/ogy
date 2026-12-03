@@ -3,10 +3,11 @@
 Writes `ogy.yml` (the ontology, and the land branch: `--land`, else the remote's default branch; with neither it refuses), the
 knowledge-base folder with the (empty) lists of its fixed folders and the entry of the shared area of the first layer, the
 ontology's agents block (its `agents.md`) as a marked block in AGENTS.md (and CLAUDE.md when it exists), the ogy server in
-`.mcp.json` and Claude Code deny rules for editing the folder by hand, and the entries the ontology starts with (its
-`starts.yml`), unless removed. Every name in them comes from the ontology folder. The Git hooks follow the repository
-(`ogy.prek`): with a prek config, one pre-commit entry merged into it and `core.hooksPath` left alone; without one, `.githooks`
-and `core.hooksPath` pointing at it, refused when another tool already owns `core.hooksPath`.
+`.mcp.json`, Claude Code deny rules for editing the folder by hand, the agent hooks for Claude Code and Codex
+(`ogy.agenthooks`), and the entries the ontology starts with (its `starts.yml`), unless removed. Every name in them comes from
+the ontology folder. The Git hooks follow the repository (`ogy.prek`): with a prek config, one pre-commit entry merged into it
+and `core.hooksPath` left alone; without one, `.githooks` and `core.hooksPath` pointing at it, refused when another tool already
+owns `core.hooksPath`.
 
 Built here: decision software/ontology/decision/what-a-new-kb-starts-with.
 """
@@ -22,7 +23,7 @@ from atomic_io import atomic_write_text
 from git_porcelain import RealRepo, config_get, git_dir, symbolic_ref
 from managed_region import replace_region
 
-from ogy import config, prek, removed
+from ogy import agenthooks, config, prek, removed
 from ogy.edit import Editor
 from ogy.kinds import Shape
 from ogy.model import Address, parse_address
@@ -263,16 +264,26 @@ def _deny(repo: Path) -> str:
     folder = f"/{KB_DIR}/**/*.yml"  # the YAML only: a README beside it is for people to edit
     deny[:] = [rule for rule in deny if rule not in (f"Edit({wide})", f"Write({wide})")]  # what an earlier init wrote
     deny.extend(rule for rule in (f"Edit({folder})", f"Write({folder})") if rule not in deny)
-    return _dump(data)
+    return _agent_hooks(repo, rel, data)
+
+
+def _agent_hooks(repo: Path, rel: str, data: dict[str, object]) -> str:
+    """`data` with the agent hooks merged in (`ogy.agenthooks`); refuses (InitRefusedError) a `hooks` of the wrong shape."""
+    try:
+        return _dump(agenthooks.merged(data, invocation(repo), rel))
+    except agenthooks.HookSettingsError as error:
+        raise InitRefusedError(str(error)) from error
 
 
 def _merged(repo: Path, ontology: Ontology) -> dict[str, str]:
-    """Every file init merges into, as it will write it: AGENTS.md (and CLAUDE.md when it exists), `.mcp.json` and
-    `.claude/settings.json`. All of them are read and checked here, so a refusal comes before anything is written."""
+    """Every file init merges into, as it will write it: AGENTS.md (and CLAUDE.md when it exists), `.mcp.json`,
+    `.claude/settings.json` and `.codex/hooks.json`. All of them are read and checked here, so a refusal comes before anything
+    is written."""
     found = {
         rel: block(repo, ontology, _text(repo, rel)) for rel in ("AGENTS.md", "CLAUDE.md") if rel == "AGENTS.md" or (repo / rel).exists()
     }
-    return {**found, ".mcp.json": _mcp(repo), ".claude/settings.json": _deny(repo)}
+    codex = _agent_hooks(repo, agenthooks.CODEX, _json(repo, agenthooks.CODEX))
+    return {**found, ".mcp.json": _mcp(repo), agenthooks.CLAUDE: _deny(repo), agenthooks.CODEX: codex}
 
 
 def init(repo: Path, ontology: str | None = None, land: str | None = None) -> Initialised:

@@ -11,7 +11,7 @@ lazy from pathlib import Path
 from git_porcelain import git_dir
 from process_lock import LockHeldError, ProcessLock
 
-from ogy import affected, config, hooks, near, put, removal, removed, reply, rounds, writes
+from ogy import affected, config, held, hooks, near, put, removal, removed, reply, rounds, writes
 from ogy.base import read_ledgers
 from ogy.brief import Row, brief, rows
 from ogy.built import Line, read_source
@@ -266,7 +266,10 @@ def run_review(
     """The cards asked (of one area when given), or one page of what came from `docs` or `code`; they are kept, by id and by
     knowledge base, as the round `reply --round` resolves."""
     source, snapshot = target.read()
-    found = review(snapshot, everything=everything, area=_scope(snapshot, area), source=source_of, page=page)
+    only, (holds, rules) = _scope(snapshot, area), held.held(snapshot, read_source(source)[0])  # decision prevention-built-first
+    found = review(snapshot, everything=everything, area=only, source=source_of, page=page, held=holds)
+    count = sum(1 for address in holds if in_scope(address.home, only))
+    found = replace(found, held=count, holding=tuple(map(str, rules)) if count else ())
     found = replace(found, cards=[replace(card, changes=card_changes(target.repo, target.kb, snapshot, card)) for card in found.cards])
     kept = rounds.save(target.repo, rounds.make(found.cards, everything=everything)) if found.cards else None
     return Run(replace(found, round_id=kept.id if kept else ""), source.reads)
@@ -396,11 +399,11 @@ def run_init(repo: Path, ontology: str | None = None, land: str | None = None) -
     return Run(init(repo, ontology, land), 0)
 
 
-def run_put(target: Target, records: list[Mapping[object, object]], why: str | None = None) -> Run[list[put.Put]]:
+def run_put(target: Target, records: list[Mapping[object, object]], why: str | None = None, *, dry_run: bool = False) -> Run[list[put.Put]]:
     """Add or change one or many entries in one atomic, checked write; the batch is put back when it breaks the knowledge base.
-    Parts a record drops are recorded as removed, with `why`."""
+    Parts a record drops are recorded as removed, with `why`. `dry_run`: checked the same way, and nothing is written."""
     with writes.locked(target, "put"):
-        return Run(put.put(target, records, why), 0)
+        return Run(put.put(target, records, why, dry_run=dry_run), 0)
 
 
 def run_answer(

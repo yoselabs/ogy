@@ -514,6 +514,34 @@ def test_a_put_that_drops_parts_needs_a_why_and_records_each(repo: Path) -> None
     assert f"{step}/choice/skip" in removed_yml and "Nobody skips" in removed_yml
 
 
+def test_a_dry_run_put_checks_the_whole_batch_and_writes_nothing(repo: Path) -> None:
+    """product/capture/decision/put-dry-run, answered dry-run: `ogy put --dry-run` runs every check the write would (the
+    records, the whole base after it, the parts it drops) and leaves every file as it was, refused or not."""
+    step = "product/app/workflow/borrow/step/ask"
+    assert w(repo, "put", json.dumps({"address": f"{step}/choice/skip", "label": "Skip", "then": "done"}))[0] == cli.OK
+    commit(repo, "skip")
+    before = tree(repo)
+    good = {"address": "product/app/quantity/wait", **WAIT}
+    assert w(repo, "put", "--dry-run", json.dumps(good)) == (
+        cli.OK,
+        ["would add product/app/quantity/wait", "dry run: every check passed; nothing was written"],
+    )
+    assert tree(repo) == before
+    dangling = {"address": "product/app/interface/page2", "says": "Another page.", "form": "web", "src": ["code:app.py#lend"]}
+    dangling["serves"] = ["product/app/workflow/borrow/step/nowhere"]
+    code, lines = w(repo, "put", "--dry-run", json.dumps([good, dangling]))  # refused only after the write: the base is broken
+    assert code == cli.REFUSED and "dangling-link" in lines[0] and tree(repo) == before
+    drop = json.dumps({"address": step, "choices": {"go": {"label": "Borrow", "then": "done"}}})
+    code, lines = w(repo, "put", "--dry-run", drop)
+    assert code == cli.REFUSED and "--why" in lines[0] and tree(repo) == before
+    code, lines = w(repo, "put", "--dry-run", drop, "--why", "Nobody skips")  # the removed.yml item is written, then put back
+    assert (code, lines[0]) == (cli.OK, f"would change {step}") and tree(repo) == before
+    assert (
+        w(repo, "put", drop, "--why", "Nobody skips")[0] == cli.OK
+        and "Nobody skips" in (repo / "docs/kb/product/app/removed.yml").read_text()
+    )
+
+
 def test_a_dropped_part_is_recorded_at_the_injected_clock(repo: Path) -> None:
     step = "product/app/workflow/borrow/step/ask"
     assert w(repo, "put", json.dumps({"address": f"{step}/choice/skip", "label": "Skip", "then": "done"}))[0] == cli.OK

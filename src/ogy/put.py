@@ -3,7 +3,12 @@ changes it, a record for a new one adds it. The whole batch is checked together 
 
 A record is a mapping: `address: <area>/<kind>/<id>[/<part kind>/<key>...]` (or `kind`, `area` and `id`), and the fields of
 the entry as the kind declares them, typed as YAML. For an existing entry a field is replaced and `field: null` removes it,
-and the record names `seen`, the fingerprint its writer was shown (`ogy show`), which is checked and never stored."""
+and the record names `seen`, the fingerprint its writer was shown (`ogy show`), which is checked and never stored.
+
+A dry run (`--dry-run`) makes the same write and every check of it under the lock, then puts every file back: it says what the
+put would write or refuse and writes nothing.
+
+Built here: decision product/capture/decision/put-dry-run."""
 
 from dataclasses import dataclass
 lazy from collections.abc import Mapping
@@ -21,7 +26,7 @@ from ogy.seen import SEEN, missing, stale
 from ogy.settle import decisions, settling_of
 from ogy.target import last_seen, removal_base
 from ogy.trial import would_fail
-from ogy.writes import Clock, Data, WriteRefusedError, commit, utc_now
+from ogy.writes import Clock, Data, WriteRefusedError, commit, files, restore, utc_now
 lazy from ogy.snapshot import Snapshot
 lazy from ogy.target import Target
 
@@ -169,10 +174,13 @@ def _try(snapshot: Snapshot, record: Mapping[object, object]) -> Address | None:
         return None
 
 
-def put(target: Target, records: list[Mapping[object, object]], why: str | None = None, *, now: Clock | None = None) -> list[Put]:
+def put(
+    target: Target, records: list[Mapping[object, object]], why: str | None = None, *, now: Clock | None = None, dry_run: bool = False
+) -> list[Put]:
     """Add or change every record in one atomic, checked write (the lock is held); parents are written before their parts.
     A record that drops parts (`cases: null`, a part left out) needs `why`: each dropped part gets its removed.yml item in the
-    same write, so a reshaped step loses nothing silently."""
+    same write, so a reshaped step loses nothing silently. `dry_run`: every check runs on the write, then every file is put
+    back, refused or not."""
     editor = Editor(target.repo, target.kb, target.kinds())
     snapshot = editor.snapshot()
     now = now or utc_now
@@ -195,7 +203,12 @@ def put(target: Target, records: list[Mapping[object, object]], why: str | None 
             raise WriteRefusedError(problems)
         _record_dropped(target, snapshot, ed.snapshot(), written, why, now=now)
 
-    commit(target, act)
+    kept = files(target) if dry_run else None
+    try:
+        commit(target, act)
+    finally:
+        if kept is not None:
+            restore(target, kept)
     return done
 
 

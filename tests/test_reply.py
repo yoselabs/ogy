@@ -11,7 +11,7 @@ from fastmcp.exceptions import ToolError
 from tests.conftest import wrote
 from tests.test_writes import OPTIONS, put, tree, w
 
-from ogy import cli
+from ogy import built, cli
 from ogy import status as status_of
 from ogy.mcp_server import build
 from ogy.target import Target
@@ -466,3 +466,52 @@ def test_a_bare_yes_that_agrees_to_nothing_is_refused_and_says_so(asked: Path) -
     assert tree(asked) == before
     code, lines = r(asked, "yes all")
     assert code == cli.OK and "agreed to 4 sentence(s)" in lines[0], lines
+
+
+def test_new_decisions_are_held_out_of_review_while_an_answered_prevention_rule_is_unbuilt(repo: Path) -> None:
+    """product/capture/rule/prevention-built-first: an answered decision set a rule that constrains the product's decision
+    entity; until that rule is built a new decision is written but held out of every review round (the review says how many
+    and which rules), a starter review card in the inbox is still asked, and once the rule's built line matches, the decision
+    is asked."""
+    rule = "product/review/rule/hold-first"
+    hold = {"says": "New decisions wait for the build.", "constrains": ["product/review/entity/decision"]}
+    options = {
+        "hold": {"label": "Hold", "decided": "New decisions wait.", "sets": {rule: hold}},
+        "no": {"label": "No", "decided": "Nothing waits.", "sets": {rule: None}},
+    }
+    prevention: dict[str, object] = {"address": "product/review/decision/prevention", "question": "Hold new decisions?", "options": options}
+    prevention["proposal"] = {"chose": "hold", "why": "Fix the class."}
+    records = [
+        {"address": "product/review/area/review", "says": "What the owner is asked."},
+        {"address": "product/review/entity/decision", "says": "A question to the owner.", "src": ["code:app.py#lend"]},
+        prevention,
+        {"address": rule, **hold},
+    ]
+    code, lines = w(repo, "put", json.dumps(records))
+    assert code == cli.OK, lines
+    said = ("--said", "Hold them", "--where", "ai:claude/1")
+    guess = {"chose": "two", "why": "a guess"}
+    assert w(repo, "answer", "product/review/decision/prevention", "hold", *said)[0] == cli.OK
+    code, lines = put(
+        repo, "product/app/decision/fee-amount", question="How much is the fee?", options=any_yaml.load(OPTIONS), proposal=guess
+    )
+    assert code == cli.OK, lines
+    starter: dict[str, object] = {"address": "product/inbox/decision/fee-heard", "question": "What does the fee sentence ask for?"}
+    starter["options"], starter["proposal"] = (
+        {
+            "one": {"label": "One", "decided": "One", "sets": {"product/inbox/capability/fee": {"says": "A fee is charged."}}},
+            "two": {"label": "Two", "decided": "Two", "sets": {"product/inbox/capability/fee": None}},
+        },
+        guess,
+    )
+    inbox = {"address": "product/inbox/area/inbox", "says": "Starter cards."}
+    code, lines = w(repo, "put", json.dumps([inbox, starter]))
+    assert code == cli.OK, lines
+    text = "\n".join(w(repo, "review", "--all")[1])
+    assert "product/app/decision/fee-amount" not in text and "product/inbox/decision/fee-heard" in text, text
+    assert f"held out of review: 1 new decision(s) until built: {rule} (ogy work)" in text
+    snapshot = Target(repo).read()[1]
+    address = next(a for a in snapshot.entries if str(a) == rule)
+    built.stamp(repo / "docs/kb", "product/review/rule/hold-first.yml", rule, built.Line(snapshot.build_hash(address)))
+    text = "\n".join(w(repo, "review", "--all")[1])
+    assert "product/app/decision/fee-amount" in text and "held out of review" not in text, text

@@ -188,6 +188,25 @@ replies with `yes`, `yes all` (every recommendation), `yes 1 3`, `Q1 b`, `2: <ne
    paraphrase, so the owner can correct or veto one; any answer given for the owner under a delegation is listed as such (P6).
 A checker counterexample counts as a defect only if its trace is code-captured.
 
+## 9. Hand-offs, second reads and fixing a reviewed set (untested)
+Built here: decision product/capture/decision/hand-off-carries-sources.
+Built here: decision product/review/decision/second-model-reads.
+Built here: decision product/review/decision/set-frozen-while-fixed.
+
+- **A hand-off carries its sources.** When you hand work to another agent, give each fact with the address or the command
+  output it rests on (`ogy show <address>`, the line `ogy work` printed), never from memory; pass a reviewer's finding as the
+  reviewer's exact text, or as a condition the receiver can check, never in your own words.
+- **A second model reads what checks cannot judge.** A waiting decision that asks an answered decision again, names
+  `delegates` or sets a rule is read once, on its change, by a model other than the one that wrote it, before it enters a
+  review round, whichever agent wrote it. Fix each finding, or write it as an option of that decision, before `ogy review`.
+- **A reviewed set is frozen while it is fixed.** From a reviewer's findings on a set of waiting decisions until the reviewer
+  clears them, a new decision is still written (a proposal is a decision first) but held out of that set's review round; each
+  fix is re-read against its own finding, not the whole set again.
+- `ogy review` itself holds every new decision out while a rule an answered decision set to hold decisions or review rounds is
+  unbuilt (a starter review card excepted), and says which rules; build them first (`ogy work`). The owner's own words reach
+  the inputs file through the prompt hook `ogy init` installs, before you act on them; the session start and stop hooks print
+  what is owed and refuse a stop while a finding you may fix is left.
+
 ## Output
 1. The entries written (addresses).
 2. Owner questions: from `ogy review`, at most 7, most important first.

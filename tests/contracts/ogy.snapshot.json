@@ -1305,6 +1305,18 @@
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
+        "dry_run": {
+          "anyOf": [
+            {
+              "description": "check the whole batch as the write would, print what it would add or change, write nothing (default False)",
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "file": {
           "anyOf": [
             {
