@@ -529,3 +529,11 @@ Before adding more features, "I want to kind of harden our setup, ensuring that 
 A on all 12
 
 now build the answered prevention first
+
+from now on, for building, use sonnet only
+
+Two tickets can't be built as you answered them - is it like conflicting decisions or what? any why we didn't find it earlier?
+
+ask fable how to prevent such problems systematically and catch at the moment we introduce a record
+
+yes, commit and merge them
