@@ -29,13 +29,13 @@ options:
     decided_of: 38c43e98f309
   shelf-adapter:
     label: ogy prints the items and the plan; one runner applies it through a tracker adapter from shelf
-    decided: ogy prints the work items and the plan; one tracker-blind runner applies it through a tracker adapter from shelf.
+    decided: ogy prints the work items and the plan; one tracker-blind runner applies the plan through a tracker adapter from shelf.
     sets:
       product/inspection/capability/work-as-tracker-items:
-        says: ogy prints the work left as items a tracker can hold, each keyed by its external ref, and the plan that brings a tracker in line; one runner applies the plan to any tracker through a tracker adapter from shelf.
+        says: ogy prints the work left as items a tracker can hold, and the plan that brings a tracker in line; one runner applies the plan to any tracker through a tracker adapter from shelf.
         realizes:
         - product/inspection/goal/work-follows-the-kb
-    decided_of: 14871468d4fa
+    decided_of: 839823ba9060
 proposal:
   chose: shelf-adapter
   why: Any tracker and Rust mirrors of shelf packages remove the reasons against a tracker protocol. A runner per tracker fixes every hole once per tracker; ogy talking to each tracker itself makes every tracker client an ogy dependency. A shelf package keeps ogy tracker-blind and fixes the plan once (`constitution/principle/deterministic-first`).

@@ -3,14 +3,14 @@ because:
 - constitution/principle/deterministic-first
 - product/inspection/pain/tasks-drift
 question: What may an unclosed bead be, and what does the bd runner do with one tied to nothing?
-context: Fable's tracker strategy, 2026-12-03. A bead that names no ogy entry or decision (metadata `ogy_address` or `ogy_decision`) has nothing that computes when it is done, which is `product/inspection/pain/tasks-drift`. Without a fixed label for real work outside the knowledge base, a new orphan cannot be told from a legitimate bead; without one triage the dead ones stay; a periodic triage alone repeats its cost. List the unclosed beads with neither runner label with `bd list --exclude-label ogy-work,ogy-decision`.
+context: Fable's tracker strategy, 2026-12-03. A bead that names no ogy entry or decision (metadata `ogy_address` or `ogy_decision`) has nothing that computes when it is done, which is `product/inspection/pain/tasks-drift`. Without a fixed label for real work outside the knowledge base, a new orphan cannot be told from a legitimate bead; without one triage the dead ones stay; a periodic triage alone repeats its cost. List the unclosed beads with neither runner label with `bd list -n 0 --exclude-label ogy-work,ogy-decision`.
 options:
   anything:
-    label: 'As today: an unclosed bead may be anything; the runner touches only beads it labelled'
-    decided: An unclosed bead may be anything; the bd runner touches only the beads it labelled, as today.
+    label: 'As today: a bead may be anything; the runner touches only beads labelled ogy-work or ogy-decision'
+    decided: An unclosed bead may be anything; the bd runner touches only beads labelled ogy-work or ogy-decision, as today.
     sets:
       product/inspection/rule/bead-is-linked:
-    decided_of: f21568ff6f66
+    decided_of: 49a37ec7bfdd
   linked-or-manual:
     label: An unclosed bead names an ogy entry or decision, or carries the label manual; `just beads` lists the rest as unlinked and never closes them, after one triage
     decided: An unclosed bead names an ogy entry or decision or is labelled manual; `just beads` lists others as unlinked, never closing them.
@@ -19,12 +19,12 @@ options:
         says: Every unclosed bead names an ogy entry or decision, or carries the label manual; `just beads` lists every other unclosed bead as unlinked and never closes it.
     decided_of: 8b035685c305
   ogy-linked-only:
-    label: Only a bead that names an ogy entry or decision may stay unclosed; work outside the knowledge base gets an entry first
-    decided: Every unclosed bead names an ogy entry or decision; work outside the knowledge base gets an entry first.
+    label: Only a bead that names an ogy entry or decision may stay unclosed
+    decided: Every unclosed bead names an ogy entry or decision.
     sets:
       product/inspection/rule/bead-is-linked:
-        says: Every unclosed bead names an ogy entry or decision; `just beads` lists every other unclosed bead as unlinked and never closes it.
-    decided_of: 8a9ac33a7f11
+        says: Every unclosed bead names an ogy entry or decision.
+    decided_of: 9e6c3d3ad0c3
 proposal:
   chose: linked-or-manual
   why: A link or a label says why each unclosed bead exists, so the runner can flag every new orphan; real work outside the knowledge base keeps a home without an entry, and one triage clears the dead ones once (`constitution/principle/deterministic-first`).
