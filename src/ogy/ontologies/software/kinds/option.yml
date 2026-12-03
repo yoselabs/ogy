@@ -13,3 +13,4 @@ fields:
   decided_of: {note: true, because: [software/checks/decision/outdated-decided]}  # stamped by ogy with `decided`, never written by hand
   delegates: {type: links, to: [decision, area], because: [product/review/decision/delegation-is-checked]}  # chosen by a person: the decisions and areas whose questions an agent answers under `--delegated` this decision
   sets: {because: [software/ontology/decision/decision-stands-alone], type: sets}                                 # {address: {field: value} | null}; null: the entry does not exist (no, not now, removed); none: the chosen option is the record (decision software/ontology/decision/decision-stands-alone)
+  keeps: {type: texts, because: [software/ontology/decision/status-quo-names-what-holds]}   # an option that keeps things as they are: the decisions, rules or sources (`code:`, `doc:`) that make today so, or [none]; on a decision answered already it sets what the answer in force sets

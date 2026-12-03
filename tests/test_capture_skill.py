@@ -27,6 +27,8 @@ def test_re_asks_delegations_and_rule_setters_are_read_by_another_model_before_r
     text = section()
     assert "asks an answered decision again, names `delegates` or sets a rule is read once, on its change" in text
     assert "by a model other than the one that wrote it, before it enters a review round, whichever agent wrote it" in text
+    assert "The reader also lists every file outside the knowledge base that the decision" in text
+    assert "makes false. Fix each finding" in text
     assert "Fix each finding, or write it as an option of that decision" in text
 
 
