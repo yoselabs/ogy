@@ -1,0 +1,35 @@
+title: A rule that names a new field declares it
+because:
+- constitution/principle/fix-the-class
+- constitution/principle/deterministic-first
+question: A rule can coin a field the kind lint first sees at build. Is a rule or option naming a new field refused unless it declares the field and the field passes the kind lint at put?
+context: "Fable's catch-at-write study, 2026-12-03: `software/ontology/decision/status-quo-names-what-holds` was answered with a rule naming a field `holds`, a name the kind lint refuses as a reserved sentence name (src/ogy/kindlint.py; the reserved names are in src/ogy/ontologies/software/ontology.yml), so the build stopped (bead ogy-t5zw). A rule's `says` is free text, and the put's trial (src/ogy/trial.py) checks entries, never the kind-file change a rule implies. `grep -rln '`holds`' docs/kb --include=*.yml` lists the files that name it. Fable found that most backticked words in rules and options are no field, so looking up every backticked word cannot tell a coined field from a plain word; the stronger form has the rule declare the field as data (kind, name, type), applies it to that kind in memory and runs the kind lint. The lookup alone would also refuse a reserved computed name backticked as a plain word; Fable found such uses and did not inspect them. Fable's `ogy find` searches
+  found no decision asking this; the nearest neighbour is `software/ontology/rule/rigid-where-checked` (a new kind or field names the check that reads it). Not run on today's base."
+options:
+  declared-and-linted:
+    label: A rule or option adding a field declares it as data (kind, name, type); the put's trial runs the kind lint on it; a new field undeclared or failing the lint is refused
+    decided: A rule or option adding a field declares it as data; the put trials it through the kind lint and refuses a failure.
+    sets:
+      software/writes/rule/new-field-declared-and-linted:
+        says: A rule or option that names a new field declares it as data, the kind, the field name and its type; the put's trial applies the declaration to that kind in memory and runs the kind lint, and a put whose new field is undeclared or fails the lint is refused.
+        constrains:
+        - product/review/entity/decision
+    decided_of: ff8cb554035d
+  reserved-names-only:
+    label: Each backticked single word in a rule's or option's text is looked up in the reserved names; a hit is refused; nothing is declared
+    decided: A rule or option whose text backticks a reserved name is refused at put; new fields are not declared.
+    sets:
+      software/writes/rule/new-field-declared-and-linted:
+        says: A put is refused when a rule's or option's text holds a backticked single word that is a reserved computed or sentence name; nothing else about a new field is checked before it is built.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 9f962f4806f9
+  nothing:
+    label: 'As today: a field a rule names is first linted when the field is built; no rule checks it earlier'
+    decided: A field a rule or option names is first linted when it is built.
+    sets:
+      software/writes/rule/new-field-declared-and-linted:
+    decided_of: 1c8f0da1328d
+proposal:
+  chose: declared-and-linted
+  why: Fable's catch-at-write study, 2026-12-03, picks the declared form; a lookup alone cannot tell a coined field from a plain word, and the earliest write that can see a field the kind lint refuses is the put of the decision that names it.

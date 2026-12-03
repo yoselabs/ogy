@@ -3,7 +3,7 @@ because:
 - product/capture/decision/write-plan
 - software/ontology/decision/new-decision-meets-its-neighbours
 question: An option that keeps things as they are claims to know what is decided today. Must it name the entry, decision or source that makes it so?
-context: 'Fable creative pass, 2026-12-02, not cross-checked: 182 of 347 decisions carry an as-today option (matched by label, approximate); 48 name any address. In 9 of the 15 known duplicate pairs the newer decision had one, and none named the older decision. If the named entry is a decision, the new one is a re-ask or a `changes`, with no judgement left.'
+context: 'Fable creative pass, 2026-12-02, not cross-checked: about half the decisions carry an as-today option (matched by label, approximate), and few of those name any address; in most of the known duplicate pairs the newer decision had one, and none named the older decision. If the named entry is a decision, the new one is a re-ask or a `changes`, with no judgement left.'
 options:
   names-it:
     label: 'A status-quo option carries `holds`: links to the decisions, rules or sources that make today so, or says none explicitly, which makes the plan demand verdicts on the top neighbours'
@@ -29,10 +29,28 @@ options:
         constrains:
         - product/review/entity/decision
     decided_of: fb98db95272b
+  renamed-field:
+    label: As in force, with the link field named `keeps`, a name that is not reserved, not common to every kind and no field of any kind file
+    decided: An as-today option links with `keeps` what holds or states none; on a re-ask it sets the in-force values.
+    sets:
+      software/ontology/rule/as-today-names-what-holds:
+        says: An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 85ee1ce9b3d7
+  freed-name:
+    label: As in force, keeping the link field `holds`, and `holds` leaves the reserved sentence names, as `shows` did for interfaces
+    decided: An as-today option links with `holds`, freed from the reserved sentence names; on a re-ask it sets the in-force values.
+    sets:
+      software/ontology/rule/as-today-names-what-holds:
+        says: An option that keeps things as they are links with `holds` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused; `holds` is no reserved sentence name.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 50c4b163d1f0
 proposal:
-  chose: names-and-matches
-  why: "Bead ogy-nch9: Fable's fifth review round found, on a decision asked again, an option labelled as today that set an older value, not the one in force; linking what holds does not by itself check the values set. Fable's prevention review, 2026-12-03, says this nearly repeats the answer in force. Not run on its motivating case, `software/ontology/decision/preventive-detection`. Run by hand on `software/ontology/decision/context-names-entries` and this decision, the wider rule refuses nothing: on each, the option labelled as today was written before the answer in force, and an option that old is exempt because its label speaks of the day it was written. This is no later answer: it changes your answer by adding the value check."
-  at: '2026-12-03T03:07:55+01:00'
+  chose: renamed-field
+  why: "Bead ogy-t5zw: as answered, the rule names a field `holds`, which the kind lint refuses as a reserved sentence name (src/ogy/kindlint.py), so the rule cannot be built. Fable's catch-at-write study, 2026-12-03, proposes `keeps`; `grep -rnE '^[[:space:]]*keeps:' src/ogy/ontologies` and `grep -n keeps src/ogy/ontologies/software/ontology.yml` print nothing, so it is no field of any kind file and no reserved or common name. Freeing `holds` instead, as `software/ontology/decision/shows-unreserved` freed `shows`, keeps a word the kind lint holds as another name for a sentence. This changes your answer in force by the field's name alone. Not run on today's base."
+  at: '2026-12-03T06:28:16+01:00'
 answers:
 - chose: names-it
   said: Yes all to the eight recommendations on write safety
