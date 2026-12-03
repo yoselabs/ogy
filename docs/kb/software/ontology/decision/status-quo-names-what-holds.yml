@@ -21,18 +21,18 @@ options:
       software/ontology/rule/as-today-names-what-holds:
     decided_of: 14caece04c18
   names-and-matches:
-    label: A status-quo option links with `holds` what makes today so, or states none, and on a decision asked again sets exactly the values the answer in force sets; a put that differs is refused
-    decided: An as-today option links what holds today; on a re-ask it sets exactly the values in force, or is refused.
+    label: A status-quo option carries `holds` (what makes today so, or none, which makes the plan demand verdicts on the top neighbours); one written on a re-ask also sets exactly the values in force, or is refused
+    decided: An as-today option links what holds or states none; a named decision means a re-ask or change; on a re-ask it sets in-force values.
     sets:
       software/ontology/rule/as-today-names-what-holds:
-        says: An option that keeps things as they are links with `holds` the decisions, rules or sources that make today so, or states that none does; on a decision asked again it sets exactly the values the answer in force sets, and a put where it differs is refused.
+        says: An option that keeps things as they are links with `holds` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused.
         constrains:
         - product/review/entity/decision
-    decided_of: c2ae672a8e80
+    decided_of: fb98db95272b
 proposal:
   chose: names-and-matches
-  why: "Bead ogy-nch9: Fable's fifth review round found, on a decision asked again, an option labelled as today that set an older value, not the one in force; linking what holds does not by itself check the values set. Fable's prevention review, 2026-12-03, says this nearly repeats the answer in force. `just ogy status` prints 0 questions in every area on 2026-12-03, so the wider rule refuses nothing now. This is no later answer: it changes your answer by adding the value check."
-  at: '2026-12-03T02:29:20+01:00'
+  why: "Bead ogy-nch9: Fable's fifth review round found, on a decision asked again, an option labelled as today that set an older value, not the one in force; linking what holds does not by itself check the values set. Fable's prevention review, 2026-12-03, says this nearly repeats the answer in force. Run by hand on the two decisions asked again in this commit, the wider rule refuses nothing: on each, the option labelled as today was written before the answer in force, and an option that old is exempt because its label speaks of the day it was written. This is no later answer: it changes your answer by adding the value check."
+  at: '2026-12-03T02:43:48+01:00'
 answers:
 - chose: names-it
   said: Yes all to the eight recommendations on write safety
