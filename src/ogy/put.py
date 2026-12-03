@@ -5,7 +5,7 @@ A record is a mapping: `address: <area>/<kind>/<id>[/<part kind>/<key>...]` (or 
 the entry as the kind declares them, typed as YAML. For an existing entry a field is replaced and `field: null` removes it,
 and the record names `seen`, the fingerprint its writer was shown (`ogy show`), which is checked and never stored.
 
-A dry run (`--dry-run`) makes the same write and every check of it under the lock, then puts every file back: it says what the
+A dry run (`--dry-run`) makes the same write and every check of it on a scratch copy of the repository, never the worktree: it says what the
 put would write or refuse and writes nothing.
 
 Built here: decision product/capture/decision/put-dry-run."""
@@ -22,11 +22,12 @@ from ogy.fieldtypes import fields_problems
 from ogy.kinds import NAME, Holds, Kind, Shape
 from ogy.model import Address, parse_address
 from ogy.optionput import gaps
+from ogy.scratch import scratch
 from ogy.seen import SEEN, missing, stale
 from ogy.settle import decisions, settling_of
 from ogy.target import last_seen, removal_base
 from ogy.trial import would_fail
-from ogy.writes import Clock, Data, WriteRefusedError, commit, files, restore, utc_now
+from ogy.writes import Clock, Data, WriteRefusedError, commit, utc_now
 lazy from ogy.snapshot import Snapshot
 lazy from ogy.target import Target
 
@@ -179,8 +180,11 @@ def put(
 ) -> list[Put]:
     """Add or change every record in one atomic, checked write (the lock is held); parents are written before their parts.
     A record that drops parts (`cases: null`, a part left out) needs `why`: each dropped part gets its removed.yml item in the
-    same write, so a reshaped step loses nothing silently. `dry_run`: every check runs on the write, then every file is put
-    back, refused or not."""
+    same write, so a reshaped step loses nothing silently. `dry_run`: the whole put and its checks run on a scratch
+    copy of the repository; the worktree is never written."""
+    if dry_run:  # the whole put on a scratch copy: a killed dry run leaves the worktree as it was
+        with scratch(target) as copy:
+            return put(copy, records, why, now=now)
     editor = Editor(target.repo, target.kb, target.kinds())
     snapshot = editor.snapshot()
     now = now or utc_now
@@ -208,12 +212,7 @@ def put(
             raise WriteRefusedError(problems)
         _record_dropped(target, snapshot, ed.snapshot(), written, why, now=now)
 
-    kept = files(target) if dry_run else None
-    try:
-        commit(target, act)
-    finally:
-        if kept is not None:
-            restore(target, kept)
+    commit(target, act)
     return done
 
 
