@@ -6,3 +6,10 @@ agreed:
   where: ai:claude/ontology-review-session-749f16
   said: Yes all to the eight recommendations on write safety
   hash: a2ac7bce13ae
+src:
+- code:src/ogy/levels.py#level
+- code:src/ogy/levels.py#why_not
+- code:src/ogy/levels.py#entry_signals
+proof:
+- tests/test_review_levels.py::test_the_table_is_the_one_place_a_reply_reads_a_level
+- tests/test_pain.py::test_a_pain_is_a_reason_only_once_a_person_agreed_to_it_by_its_own_card

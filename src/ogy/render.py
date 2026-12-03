@@ -5,6 +5,7 @@ import string
 from typing import TYPE_CHECKING
 
 from ogy import rounds
+from ogy.levels import Level, first_line, level
 from ogy.status import Card, Status
 from ogy.workcause import CLASSES
 lazy from ogy.donow import DoNow
@@ -151,13 +152,16 @@ def render_show(found: Shown) -> list[str]:
         lines.append(f"Came from (computed): {', '.join(found.came_from)}" + (", through the decision" if found.through_decision else ""))
     if found.settles:
         lines.append(f"Settles (computed): {', '.join(found.settles)}")
+    lines += [f"changed by (computed): {', '.join(found.changed_by)}"] if found.changed_by else []
     return [*lines, _built(found)] if found.work or found.built else lines
 
 
-def _card(label: str, card: Card) -> list[str]:
+def _card(label: str, card: Card, together: list[str] | None = None) -> list[str]:
     harm = card.harm.replace("-", " ") if card.harm else ""
     notes = [text for text in (harm, f"{card.dependants} depend on it" if card.dependants else "") if text]
     lines = [f"{label}. {card.kind}  {card.address}" + (f"  ({'; '.join(notes)})" if notes else "")]
+    lines += [f"   {line}"] if (line := first_line(card.signals)) else []
+    lines += [f"   Decide with {', '.join(together)}: they set the same entry or cite the same reason."] if together else []
     if card.context:
         lines.append(f"   Why it comes up: {card.context}")
     lines.append(f"   {card.word}: {card.text}" if card.word else f"   {card.text}")
@@ -178,6 +182,7 @@ def _card(label: str, card: Card) -> list[str]:
         lines += [f"      then {line}" for line in (card.then[index] if index < len(card.then) else ())]
     if card.earlier:
         lines.append(f"   {card.earlier}")
+    lines += [f"   {line}" for line in card.cause]
     lines += [f"   {line}" for line in card.differs]
     if card.kind == "again":
         lines.append(f"   Asked again: answer with its own letter ({label} {string.ascii_lowercase[0]}); yes and yes all leave it.")
@@ -189,6 +194,11 @@ def _card(label: str, card: Card) -> list[str]:
     lines += [f"   {card.evidence}"] if card.evidence else []
     # an answer outside the round names what was shown (software/ontology/rule/claim-names-what-was-shown)
     return lines + ([f"   fingerprint {card.fingerprint} (ogy answer --seen)"] if card.kind not in rounds.ENTRY_CARDS else [])
+
+
+def _with(cards: list[Card], card: Card) -> list[str]:
+    """The labels of the cards of this round that sit with this one (`ogy.related`)."""
+    return [label for label, other in rounds.labelled(cards) if other.address in card.related]
 
 
 REPLY = "Reply: yes | yes all | yes 1 Q2 | 2: <new sentence> | no 4 | Q1 b | Q1: <your words> | later  (ogy reply)"
@@ -203,15 +213,13 @@ def _from(found: Review) -> list[str]:
 
 
 def bare_yes(cards: list[tuple[str, Card]]) -> list[str]:
-    """What a bare `yes` will change, and what it leaves for a yes of its own: the same rule as `reply`."""
-    keys = {label: [key for key, _ in card.options] for label, card in cards}
-    # decision product/review/decision/a-reading-needs-its-own-yes: a bare yes confirms no "You said" reading
-    readings = [
-        label for label, card in cards if card.kind not in (*rounds.ENTRY_CARDS, "again") and card.heard and card.proposal in keys[label]
-    ]
-    # decision product/review/decision/ai-sentence-yes: a bare yes leaves a sentence decided by AI
-    agrees = [label for label, card in cards if card.kind in rounds.ENTRY_CARDS and not card.ai]
-    left = [label for label, card in cards if card.kind in rounds.ENTRY_CARDS and card.ai]
+    """What a bare `yes` will change, and what it leaves for a yes of its own: the table of `ogy.levels`, the same as `reply`."""
+    entries = [(label, card) for label, card in cards if card.kind in rounds.ENTRY_CARDS]
+    agrees = [label for label, card in entries if level(card.signals) is Level.BARE]
+    # decisions product/review/decision/ai-sentence-yes, a-reading-needs-its-own-yes: a bare yes leaves them
+    left = [label for label, card in entries if "ai-sentence" in card.signals]
+    readings = [label for label, card in cards if "reading" in card.signals]
+    alone = [label for label, card in cards if level(card.signals) is Level.OWN and label not in left]
     lines = [
         f"A bare `yes` will: agree to {len(agrees)} sentence(s) not decided by AI ({', '.join(agrees)})."
         if agrees
@@ -219,6 +227,7 @@ def bare_yes(cards: list[tuple[str, Card]]) -> list[str]:
     ]
     lines += [f"It leaves {rounds.left_by_ai(left)}."] if left else []
     lines += [f"It leaves {rounds.readings_left(readings)}."] if readings else []
+    lines += [f"It leaves {rounds.alone(alone)}."] if alone else []
     own = [label for label, card in cards if card.kind == "again"]
     return lines + ([f"Asked again, not covered by yes or yes all: {', '.join(own)}; each needs its own letter."] if own else [])
 
@@ -228,7 +237,7 @@ def render_review(found: Review) -> list[str]:
     lines += [str(header) for header in found.headers]
     lines += _from(found) if found.source else []
     for label, card in rounds.labelled(found.cards):
-        lines += ["", *_card(label, card)]
+        lines += ["", *_card(label, card, _with(found.cards, card))]
     if found.waiting:
         lines += ["", f"{found.waiting} more waiting: ogy review {found.area + ' ' if found.area else ''}--all"]
     if found.cards:
@@ -248,7 +257,7 @@ def render_review_md(found: Review) -> list[str]:
     lines += [f"- {header}" for header in found.headers]
     lines += ["", *(f"**{line}**" for line in _from(found))] if found.source else []
     for label, card in rounds.labelled(found.cards):
-        first, *rest = _card(label, card)
+        first, *rest = _card(label, card, _with(found.cards, card))
         lines += ["", f"### {first}", *(f"{line.strip()}  " for line in rest)]
     if found.waiting:
         lines += ["", f"{found.waiting} more waiting."]

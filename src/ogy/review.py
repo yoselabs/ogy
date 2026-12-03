@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from ogy.followup import open_note
 from ogy.model import in_scope
 from ogy.pages import pages
+from ogy.related import take
 from ogy.removed import Item, is_address
 from ogy.settle import decisions
 from ogy.status import MAX_CARDS, Card, Label, Status, agreed_hashes, label, queue, status
@@ -118,7 +119,7 @@ def review(
             title=shown.title if shown else "",
         )
     cards = [card for card in queue(snapshot, None) if in_scope(card.address.home, area) and card.address not in held]
-    shown = cards if everything else cards[:MAX_CARDS]
+    shown = cards if everything else take(cards, MAX_CARDS)
     return Review(_headers(snapshot, area), shown, len(cards) - len(shown), area=area or "")
 
 

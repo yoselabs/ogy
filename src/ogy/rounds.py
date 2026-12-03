@@ -31,6 +31,7 @@ class Shown(BaseModel):
     fingerprint: str
     options: tuple[str, ...] = ()
     members: tuple[tuple[str, str], ...] = ()  # a parent's card: the address and fingerprint of each entry one yes agrees to
+    signals: tuple[str, ...] = ()  # the rows of `ogy.levels.SIGNALS` that fired on the card when it was shown
     ai: bool = True  # decided by AI: a bare yes leaves it; a round saved before the flag is read as all decided by AI
 
 
@@ -53,6 +54,11 @@ def readings_left(labels: list[str]) -> str:
     return f"{len(labels)} reading(s) of your words ({', '.join(labels)}), each confirmed only by its own yes (yes {labels[0]}) or yes all"
 
 
+def alone(labels: list[str]) -> str:
+    """The cards a bare `yes` and `yes all` leave: a signal asks for their own yes (rule signal-card-needs-its-own-yes)."""
+    return f"{len(labels)} card(s) with a signal ({', '.join(labels)}), each taken only by its own yes (yes {labels[0]}), never yes all"
+
+
 def labelled(cards: list[Card]) -> list[tuple[str, Card]]:
     """Questions are `Q1`, `Q2`...; every other card is `1`, `2`..."""
     asked, entries = iter(range(1, len(cards) + 1)), iter(range(1, len(cards) + 1))
@@ -69,6 +75,7 @@ def make(cards: list[Card], *, everything: bool) -> Round:
             fingerprint=card.fingerprint,
             options=tuple(key for key, _ in card.options),
             members=tuple((str(address), fingerprint) for address, _, fingerprint in card.members),
+            signals=card.signals,
             ai=card.ai,
         )
         for label, card in labelled(cards)

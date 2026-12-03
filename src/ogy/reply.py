@@ -34,6 +34,7 @@ from typing import TYPE_CHECKING
 from ogy import rounds
 from ogy.edit import Editor
 from ogy.kinds import NAME
+from ogy.levels import Level, entry_signals, level, why_not
 from ogy.model import Address
 from ogy.seen import shown_print
 from ogy.settle import Decision, decisions
@@ -178,8 +179,13 @@ def _confirm(target: Target, found: Round, label: str, words: Said) -> str:
     card = _card(found, label, entry=False)
     _fresh(target, card)
     heard = _heard(target, card)
-    if heard is None:
-        raise WriteRefusedError([f"{card.label} rests on nothing you said: choose an option ({card.label} b)"])
+    if heard is None:  # a card whose signal asks for its own yes (`ogy.levels`): its own yes takes the recommended option
+        snapshot = Editor(target.repo, target.kb, target.kinds()).snapshot()
+        chose = _recommended(next((d for d in decisions(snapshot) if str(d.address) == card.address), None))
+        if level(card.signals) is not Level.OWN or chose not in card.options:
+            raise WriteRefusedError([f"{card.label} rests on nothing you said: choose an option ({card.label} b)"])
+        answer(target, card.address, chose, words, seen=card.fingerprint)
+        return f"{card.address} answered: {chose} (its own yes)"
     answer(target, card.address, heard[0], Said(heard[1], words.where, words.at, words.who, words.note), seen=card.fingerprint)
     return f"{card.address} answered: {heard[0]}"
 
@@ -197,11 +203,17 @@ def _yes(target: Target, found: Round, words: Said, group: str | None) -> str:
         raise WriteRefusedError([f"{label} is asked again: choose its letter ({label} a), never yes" for label in again])
     cards = [_card(found, label, entry=True) for label in labels if not label.upper().startswith("Q")]
     leaves: list[str] = []
-    if not group:  # a bare yes leaves a sentence decided by AI (decision product/review/decision/ai-sentence-yes)
+    if not group:  # a bare yes takes only what the table of `ogy.levels` lets it (decision product/review/decision/bulk-reply-one-table)
+        snapshot = Editor(target.repo, target.kb, target.kinds()).snapshot()
         cards = [card for card in cards if card.kind in rounds.ENTRY_CARDS]
         left = [card.label for card in cards if card.ai]
-        cards = [card for card in cards if not card.ai]
-        leaves = [*([rounds.left_by_ai(left)] if left else []), *([rounds.readings_left(readings)] if readings else [])]
+        alone = [card.label for card in cards if not card.ai and why_not(card.address, _signals(snapshot, card), Level.BARE, card.label)]
+        cards = [card for card in cards if not card.ai and card.label not in alone]
+        leaves = [
+            *([rounds.left_by_ai(left)] if left else []),
+            *([rounds.readings_left(readings)] if readings else []),
+            *([rounds.alone(alone)] if alone else []),
+        ]
         if not cards:
             raise WriteRefusedError([f"a bare yes agrees to nothing in round {found.id}{': ' if leaves else ''}{'; '.join(leaves)}"])
     for card in cards:
@@ -228,9 +240,10 @@ def _recommended(decision: Decision | None) -> object:
     return decision.proposal.fields.get(decision.names.chose) if decision.proposal else None
 
 
-def _own_card(snapshot: Snapshot, text: str) -> bool:
-    address = snapshot.resolve(text)
-    return address is not None and snapshot.kind_of(address).own_card
+def _signals(snapshot: Snapshot, card: Shown) -> tuple[str, ...]:
+    """The signals of a card: an entry's are read now, as its kind and sentence stand; a decision's are those it was shown with."""
+    address = snapshot.resolve(card.address) if card.kind in rounds.ENTRY_CARDS else None
+    return entry_signals(snapshot, address, ai=card.ai) if address is not None else card.signals
 
 
 def _accept_all(target: Target, found: Round, words: Said) -> str:
@@ -242,12 +255,10 @@ def _accept_all(target: Target, found: Round, words: Said) -> str:
     for card in found.cards:
         if (why := _stale(target, card)) is not None:
             kept.append(why)
-        elif card.kind in rounds.ENTRY_CARDS and _own_card(snapshot, card.address):
-            kept.append(f"{card.address} is agreed only by its own card ({card.label}, or {card.label}: <your words>), not yes all")
+        elif (why := why_not(card.address, _signals(snapshot, card), Level.ALL, card.label)) is not None:
+            kept.append(why)  # a row of the table of `ogy.levels`: its own yes, or its own letter
         elif card.kind in rounds.ENTRY_CARDS:
             fresh.append(card)
-        elif card.kind == "again":
-            kept.append(f"{card.address} is asked again: it needs its own letter ({card.label} a), not yes all")
         else:
             snapshot = Editor(target.repo, target.kb, target.kinds()).snapshot()
             found_decision = next((d for d in decisions(snapshot) if str(d.address) == card.address), None)
