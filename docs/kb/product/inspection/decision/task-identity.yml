@@ -7,12 +7,12 @@ context: "Fable's tracker strategy, 2026-12-03. Today the bd runner keys a task 
   by rule, with no AI writing its description at sync time; the plan of the work is written by the AI that takes the task. The title and brief are therefore a pure print of the knowledge base: the address, what is owed, the decided line and the commands that read it (`ogy work <address>` prints the brief, as `software/cli/decision/work-brief` decided). The way ogy reaches a tracker is asked in `software/cli/decision/work-to-tracker`. Asked again 2026-12-03 for `product/inspection/decision/recheck-is-a-task` (Fable's change-detection design, docs/thoughts/change-detection-design.md, section 6): a task keyed by what changed needs a code symbol as a key, so one edit of code that several entries name is one task; the answer in force keys only an entry's address or a text check, so such an edit is one task per entry naming it. The new answer keeps the rest of the answer in force word for word."
 options:
   address-meaning:
-    label: "As the runner did before this was answered: the address in the tracker's metadata keys a task; the entry's meaning fingerprint marks a change"
+    label: "What the runner still does until the answer in force is built (tools/ogy_beads.py `plan`): the address in the tracker's metadata keys a task; the entry's meaning fingerprint marks a change"
     decided: A tracker task is keyed by its address in the tracker's metadata; the entry's meaning fingerprint marks a change.
     sets:
       product/inspection/rule/tracker-task-identity:
         says: A tracker task is keyed by its entry's address in the tracker's metadata, and rewritten when the entry's meaning fingerprint differs from the one the task holds.
-    decided_of: a810a68fd119
+    decided_of: 67d89c5760af
   external-ref:
     label: The tracker's external ref keys a task; a fingerprint over its title and brief, both printed by rule from the knowledge base, marks a change
     decided: A tracker task is keyed by its external ref; a fingerprint over its rule-printed title and brief marks a change.
@@ -21,12 +21,12 @@ options:
         says: A tracker task is keyed by its work item's key (an entry's address, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.
     decided_of: 614b9e35803e
   external-ref-code-key:
-    label: As the external ref keys a task, and a code symbol, `code:<path>#<symbol>`, is a key too, so one edit of code that several entries name is one task
+    label: As the external ref keys a task, and a code symbol, `code:<path>#<symbol>`, is a key too, so one edit of a code symbol is one task
     decided: A tracker task's external ref key is an entry's address, a code symbol or a text check; its rule-printed text marks a change.
     sets:
       product/inspection/rule/tracker-task-identity:
-        says: A tracker task is keyed by its work item's key (an entry's address, `code:<path>#<symbol>` for a change in code that several entries name, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.
-    decided_of: 22952e685b24
+        says: A tracker task is keyed by its work item's key (an entry's address, `code:<path>#<symbol>` for a change in code, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.
+    decided_of: 0390dfbf08b9
 proposal:
   chose: external-ref-code-key
   why: 'Asked again for `product/inspection/decision/recheck-is-a-task`, which keys a task by what changed: one edit of a symbol that several entries name is one change, so it is one task, not one per entry. The rest of the answer in force stays.'

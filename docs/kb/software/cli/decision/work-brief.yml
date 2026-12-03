@@ -1,7 +1,7 @@
 title: A brief for one work item
 question: 'When an agent takes one work item from ogy work, does ogy print its whole context: its step and workflow, the capability, goal and pains above, the decisions that set or are cited by them, the rules it is held to, the rules of its area and of shared that name nothing, the data it reads and their rules, its interface and handler, and its proof and built state?'
 context: "Owner, 2026-11-27: a build item becomes a work item compiled from its context, most of all decisions, rules, goals and the global rules. Today ogy show and ogy impact print one hop (fields, parents, then, the handler) and no goal, pain, decision or rule; 66 of 74 rules are linked to nothing and never loaded. Near decision `software/cli/decision/trace-print` asks a printed trace for a workflow or area, not for one work item. Asked again 2026-12-03 from Fable's change-detection design (docs/thoughts/change-detection-design.md, sections 2, 3.6 and 6): a changed item prints only two hashes today, so an agent handed one must find out for itself what changed, and the owner asked the same day (docs/thoughts/owner-inputs.md, the entries on change detection) that work be explicit about what it should do. What the new answer makes true: for a changed, code changed, removed or recheck item the brief starts with what changed, with its old and new value, where it is built and the code there
-  now, what to do, what clears it and what is rechecked after, all printed by rule from the built line, the knowledge base and the repository history; the context printed today follows, and a kind lint makes every work status name what clears it. Answer after `product/inspection/decision/task-body` (waiting), which decides what a task's text carries: the brief is that text, and if that decision is answered with what, why, how and when, this start is its what."
+  now, what to do, what clears it and what is rechecked after, all printed by rule from the built line, the knowledge base and the repository history; the context printed today follows, and a kind lint makes every work status name what clears it. Answer after `product/inspection/decision/task-body` (waiting), which decides what a task's text carries: the brief is that text, and if that decision is answered with what, why, how and when, this start is its what. The difference to a tracker task: the brief prints code text and repository history, while the rule `product/inspection/rule/tracker-task-identity` prints a task's text from the knowledge base only, so a task carries the brief's knowledge-base part."
 options:
   brief-command:
     label: 'Yes: one command prints the brief for an address, computed, never stored; a ticket in a tracker is a print of it'
@@ -26,8 +26,8 @@ options:
 proposal:
   chose: brief-leads-with-the-change
   why: An item that names the field, the old and new value and what clears it can be done without rediscovering the change; the context printed today still follows, so the answer in force stays whole.
-  heard: Work created should be explicit and obvious about what it should do, with no hidden side effects.
-  at: '2026-12-03T21:39:29+01:00'
+  heard: Work created should be explicit about what it should do, with no hidden side effects.
+  at: '2026-12-03T22:12:47+01:00'
 answers:
 - chose: brief-command
   said: "Likes the work brief: ogy work gives the list, the brief gives one item's whole context"

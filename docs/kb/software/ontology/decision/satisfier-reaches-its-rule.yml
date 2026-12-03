@@ -2,7 +2,7 @@ title: A claim to satisfy a rule
 because:
 - software/ontology/decision/error-first
 question: When an entry starts or stops naming a rule with `satisfies`, who must look?
-context: "Fable's change-detection design and its review, 2026-12-03 (docs/thoughts/change-detection-design.md, section 3.4; docs/thoughts/change-detection-review.md, walk 3): `satisfies` is a note, outside what the owner agrees to, so retargeting `software/writes/handler/apply-reply` from one rule to another makes no work today, and the rule's own build input reads only the addresses of what satisfies it. `ogy show <rule>` lists what satisfies a rule. What each answer makes true: a changed holder with the rules rechecked puts `satisfies` in the holder's built line, so a retarget is a hand item on the holder, which says it now claims the other rule, and a recheck on the old and the new rule. Rules rechecked only leaves the recheck: a green run clears it and nobody reads the new claim. As today, a handler, step or workflow that newly names a rule makes nothing. Answer with `software/ontology/decision/links-read-unless-reasoned` and `software/ontology/decision/readers-are-rechecked`."
+context: "Fable's change-detection design and its review, 2026-12-03 (docs/thoughts/change-detection-design.md, section 3.4; docs/thoughts/change-detection-review.md, walk 3): `satisfies` is a note, outside what the owner agrees to, so retargeting `software/writes/handler/apply-reply` from one rule to another makes no work today, and a rule's build input reads only a dependency's `pin` (the rule kind's build input), never the addresses of what satisfies it. `ogy show <rule>` lists what satisfies a rule. What each answer makes true: a changed holder with the rules rechecked puts `satisfies` in the holder's built line, so a retarget is a hand item on the holder, which says it now claims the other rule, and a recheck on the old and the new rule. Rules rechecked only leaves the recheck: a green run clears it and nobody reads the new claim. As today, a handler, step or workflow that newly names a rule makes nothing. Answer with `software/ontology/decision/links-read-unless-reasoned` and `software/ontology/decision/readers-are-rechecked`."
 options:
   holder-changed-rule-rechecked:
     label: "`satisfies` is in the holder's built line: a retarget is a hand item on the holder, and the old and the new rule are rechecked"
@@ -13,11 +13,11 @@ options:
     decided: A changed `satisfies` only rechecks the old and the new rule; a green run clears it unread.
     decided_of: '312448211349'
   as-today:
-    label: 'As today: a handler, step or workflow that newly names a rule makes no work'
+    label: "As today: a rule reads only a dependency's pin, so a handler, step or workflow that newly names a rule makes no work"
     decided: A handler, step or workflow that newly names a rule with `satisfies` makes no work, as today.
     keeps:
     - code:src/ogy/snapshot.py#Snapshot.build_hash
-    decided_of: 8971975576d6
+    decided_of: ced62f71a198
 proposal:
   chose: holder-changed-rule-rechecked
   why: A new claim to satisfy a rule changes what the holder must do, so a person reads it; a recheck alone would let a green run clear a claim nobody read (`software/ontology/decision/error-first`).

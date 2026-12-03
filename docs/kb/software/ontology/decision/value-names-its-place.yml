@@ -2,8 +2,9 @@ title: A value names where it is built
 because:
 - software/ontology/decision/error-first
 question: How does a quantity, enum, setting, dependency or handler say where in code it is built?
-context: "Fable's change-detection design, 2026-12-03 (docs/thoughts/change-detection-design.md, sections 2 and 3.2): a value nobody wrote a rule about is free to differ from the code, because a value is checked only through a rule that constrains it. The owner, the same day (docs/thoughts/owner-inputs.md, the entries on change detection): a proof for a value could be a path to the symbol that holds it, and changing the tracker's label must make work. Neighbours: `software/storage/decision/code-constants` (which numbers stay values), `software/viewing/decision/band-thresholds` (quantities held by a rule that has a proof), the answer of `software/ontology/decision/which-kinds-need-proof` that proves only rules and quantities, and the waiting `product/inspection/decision/task-labelled`, whose proposed answer makes the label an enum. What each answer makes true: a place in proof lets a proof item name `code:<path>#<symbol>`, the scheme `src` uses, so a value kind is witnessed by the symbol
-  that holds it, and the agreed term `software/shared/term/proof` (a test, not evidence) no longer covers every proof item: it is reworded to name a place and agreed on its own, since a decision may not reword an agreed term; `product/shared/term/evidence` stays true. With src as the place no new scheme is added, and `src` then means both where a sentence came from and where it is built, so one edit of a shared symbol clears every entry naming it. A generated values file makes ogy write the values to a file the code reads, so a value cannot drift, and ogy prescribes part of each product's structure. As today, a value is checked only through a rule that constrains it (`ogy work software` lists the values with no rule). A kind lint checks that a place resolves. Answer with `software/ontology/decision/which-kinds-need-proof`."
+context: "Fable's change-detection design, 2026-12-03 (docs/thoughts/change-detection-design.md, sections 2 and 3.2): a value nobody wrote a rule about is free to differ from the code, because a value is checked only through a rule that constrains it. The owner, the same day (docs/thoughts/owner-inputs.md, the entries on change detection): a proof for a value could be a path to the symbol that holds it, and changing the tracker's label must make work. Neighbours: `software/storage/decision/code-constants` (which numbers stay values), `software/viewing/decision/band-thresholds` (quantities held by a rule that has a proof), `software/ontology/decision/which-kinds-need-proof`, which says what needs a proof, and the waiting `product/inspection/decision/task-labelled`, whose proposed answer makes the label an enum. What each answer makes true: a place in proof lets a proof item name `code:<path>#<symbol>`, the scheme `src` uses, so a value kind is witnessed by the symbol that holds it, and the
+  agreed term `software/shared/term/proof` (a test, not evidence) no longer covers every proof item: it is reworded to name a place and agreed on its own, since a decision may not reword an agreed term; `product/shared/term/evidence` stays true. With src as the place no new scheme is added, and `src` then means both where a sentence came from and where it is built, so one edit of a shared symbol clears every entry naming it. A generated values file makes ogy write the values to a file the code reads, so a value cannot drift, and ogy prescribes part of each product's structure. As today, a quantity or an enum is checked only through a rule that constrains it (`ogy work software` lists those with no rule); a setting needs a proof of its own, and a dependency or a handler needs none and names no place. A kind lint checks that a place resolves. Answer with `software/ontology/decision/which-kinds-need-proof`. After a yes, the agreed term `software/shared/term/proof` comes back to the owner as
+  its own rewording."
 options:
   place-in-proof:
     label: A proof item may name a place in code, `code:<path>#<symbol>`, the scheme `src` uses; a value is witnessed by the symbol that holds it
@@ -18,11 +19,11 @@ options:
     decided: ogy writes values to a generated file the code reads; values cannot drift, and ogy prescribes part of each product's structure.
     decided_of: e586a1d67094
   as-today:
-    label: 'As today: a value names no place; it is checked only through a rule that constrains it'
-    decided: A value names no place where it is built; it is checked only through a rule that constrains it, as today.
+    label: 'As today: a quantity or an enum names no place and is checked only through a rule that constrains it; a setting keeps its own proof'
+    decided: A quantity or enum names no place and is checked only through a rule constraining it; a setting keeps its own proof.
     keeps:
     - software/ontology/decision/which-kinds-need-proof
-    decided_of: a1e8a9664b6f
+    decided_of: 2d138237a80f
 proposal:
   chose: place-in-proof
   why: The scheme `src` already uses names the symbol, so no new reader is needed, and `src` keeps one meaning. A generated file would make ogy shape every product's code; a change to a value with no rule would stay silent as today.
