@@ -585,3 +585,5 @@ group. also, do we have mechanism which associates ogy work with ticket and back
 - 2026-12-03: "Is it a robust approach? Is it what would be reliable and easily trackable? And hope that if you change value, it won't trigger the whole tree to be like reworked. Yeah. And could you reassess it against other of our decisions? Are there any duplications? 22 feels great. I like it, but I just want to make sure that we won't be stuck in a situation when we have duplicated stuff or not linked together correctly. I know that we did a lot of stuff to prevent such cases, but I want to make sure that it works."
 
 - 2026-12-03: "Yes, fix then write" (to: the design author fixes the five clearing leaks, then the 13 change-detection cards are written)
+
+- 2026-12-03: "yes, push" (to: push local main to origin)
