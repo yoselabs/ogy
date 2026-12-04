@@ -329,6 +329,27 @@ def test_in_a_prek_repo_init_merges_one_pre_commit_entry_and_leaves_core_hooks_p
     assert not [line for line in cli.run(["--repo", str(tmp_path), "init"])[1] if line.startswith("wrote")]  # idempotent
 
 
+def test_a_config_under_dot_config_is_the_one_init_merges_into_and_wins_over_the_root_one(tmp_path: Path) -> None:
+    """ADR 0035: blueprint looks in `.config/` first, then the root; init follows the same order and writes the one that exists."""
+    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    moved = tmp_path / ".config" / "pre-commit-config.yaml"
+    moved.parent.mkdir()
+    moved.write_text(PREK)
+    code, lines = cli.run(["--repo", str(tmp_path), "init", "--land", "main"])
+    assert code == cli.OK and "wrote .config/pre-commit-config.yaml" in lines, lines
+    text = read(tmp_path, ".config/pre-commit-config.yaml")
+    assert text.startswith(PREK) and text.count("hook pre-commit") == 1
+    assert not (tmp_path / ".pre-commit-config.yaml").exists() and not (tmp_path / ".githooks").exists()
+    assert cli.run(["--repo", str(tmp_path), "init", "--check"]) == (cli.OK, ["ogy is set up here"])
+    (tmp_path / ".pre-commit-config.yaml").write_text(PREK)  # a stale root copy is ignored, not merged into
+    assert cli.run(["--repo", str(tmp_path), "init"])[0] == cli.OK
+    assert read(tmp_path, ".pre-commit-config.yaml") == PREK
+    run_git(tmp_path, "config", "core.hooksPath", ".githooks", ambient=os.environ)
+    moved.write_text(PREK)
+    lines = cli.run(["--repo", str(tmp_path), "init", "--check"])[1]
+    assert any("then `prek install -c .config/pre-commit-config.yaml`" in line for line in lines), lines
+
+
 def test_a_prek_entry_that_already_runs_ogy_hook_is_kept_and_a_missing_one_is_reported(tmp_path: Path) -> None:
     run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
     own = PREK + "- repo: local\n  hooks:\n  - id: kb\n    entry: just ogy hook pre-commit\n    language: system\n"

@@ -351,7 +351,7 @@ def _hook_lines(repo: Path) -> list[str]:
         except (InitRefusedError, prek.PrekConfigError) as error:
             lines = [str(error)]
         if held := _hooks_path(repo):
-            lines.append(f"git uses {held}, not prek's hooks: run `git config --unset core.hooksPath`, then `prek install`")
+            lines.append(f"git uses {held}, not prek's hooks: run `git config --unset core.hooksPath`, then `{prek.install_command(rel)}`")
         return lines
     lines = [
         f"missing {HOOKS_DIR}/{name} (runs `ogy hook {name}`): run `ogy init`" for name in HOOKS if not (repo / HOOKS_DIR / name).is_file()
