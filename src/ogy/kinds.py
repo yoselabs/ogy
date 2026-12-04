@@ -8,6 +8,8 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
+from ogy.kindinput import Input, Picked, Record, Track, Unread
+
 KINDS_DIR = "kinds"
 ANY = "any"  # a link target: an entry of any kind
 
@@ -58,30 +60,6 @@ class Evidence(StrEnum):
     NONE = "none"
 
 
-class Input(StrEnum):
-    """How a link enters the build hash of the entry that holds it (as in Bazel and Make); never the meaning fingerprint."""
-
-    NONE = "none"  # the default: a change to the target, or a relink of a note field, is no work
-    ADDRESS = "address"  # the target's address: a relink of a note field is work (any other field has it in the meaning)
-    CONTENT = "content"  # the target's content, its build hash without proofs: a change in the target is work
-
-
-class Picked(BaseModel):
-    """A narrower input: only these fields of each target (`fields: [pin]`, a dependency's pin and not its description), or
-    only the addresses of these parts of each target (`parts: [choice]`, the choices of a served step)."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
-    fields: tuple[str, ...] = ()
-    parts: tuple[str, ...] = ()
-
-    @model_validator(mode="after")
-    def _one(self) -> Self:
-        if bool(self.fields) == bool(self.parts):
-            msg = "a picked input names fields or parts, one of them"
-            raise ValueError(msg)
-        return self
-
-
 class FieldSpec(BaseModel):
     """One field of a kind. Every declared field is meaning and enters the fingerprint unless it is a `note`. A link field
     may declare its `input`: what of its targets enters the build hash. Unset reads as `none`; a link field of a kind that
@@ -96,7 +74,7 @@ class FieldSpec(BaseModel):
     required: bool = False
     harm: tuple[str, ...] = ()  # what a wrong value of this field costs, for an entry that sets it (tags of `harms`)
     member_harm: dict[str, tuple[str, ...]] = {}  # an enum member's own cost, e.g. `delete: [irreversible]`
-    input: Input | Picked | None = None
+    input: Input | Picked | Unread | None = None
     because: tuple[str, ...] = ()  # the decisions or principles that are this field's reason (decision kind-reasons)
     placeholders: str | None = None  # a text whose every `<name>` is a part of this kind by id, and every such part a `<name>`
     words: int | None = None  # a text of one line under this many words (`too-long`)
@@ -303,6 +281,8 @@ class Kind(BaseModel):
     moved_from: str | None = None  # `<folder>/<file>`: the fixed-folder file it was kept in; `ogy migrate` moves it to `shared`
     file: str | None = None  # a list or single kind's file name inside every area
     every_area: bool = False  # every area of the kind's layers holds an entry of it; an area without one is `missing-entry`
+    tracked: Track | Record | None = None  # how a change to its entries is noticed (decision which-kinds-need-proof)
+    followed_by: tuple[str, ...] = ()  # a `reason` kind: the backward links (`<-because`) that follow from it, re-read by a mind
     needs_proof: bool | ProofWhen = False  # entries count as work until built; `{if_part: <kind>}`: only those holding one
     must_be_agreed: bool = False
     own_card: bool = False  # agreed only by its own card number or the owner's own sentence, never by `yes all`
@@ -319,7 +299,7 @@ class Kind(BaseModel):
     key: str | None = None  # an inline part's key inside the parent entry
     fingerprint: Fingerprint = Fingerprint()
     # input of a common field (`satisfies: content`) or a part kind (`attribute: content`); own fields declare their own
-    input: dict[str, Input | Picked] = {}
+    input: dict[str, Input | Picked | Unread] = {}  # `^`: the kind, a part, reads its parent (`^: content`)
     # reverse inputs: the entries that link here by the field named, these fields of theirs, only where set (a kind that
     # gains such a field stales nothing): a rule reads the pin of a dependency held to it, `satisfies: {fields: [pin]}`
     input_from: dict[str, Picked] = {}

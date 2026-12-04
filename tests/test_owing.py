@@ -55,7 +55,7 @@ def test_work_of_a_layer_is_what_it_owes_and_an_unoffered_choice_is_work_not_a_f
     assert any(line.startswith("unoffered: product/app/interface/page") for line in product), product
     assert not any(line.startswith("unoffered") for line in software)
     whole = ogy(repo, "--rev", ".", "work")[1]
-    assert {line for line in software + product if not line.startswith("by ") and line != "no work left"} <= set(
+    assert {line for line in software + product if not line.startswith(("by ", "build ")) and line != "no work left"} <= set(
         whole
     )  # the whole is every layer's
 

@@ -2,16 +2,18 @@
 
 Built here: decision software/ontology/decision/kind-likeness."""
 
-from ogy.kinds import FieldSpec, Input, Kind, Picked
+from ogy.kinds import FieldSpec, Input, Kind, Picked, Unread
 from ogy.near import hint
 from ogy.verdict import NotFoundError
 lazy from ogy.ontology import Ontology
 
 
-def _input(given: Input | Picked) -> str:
+def _input(given: Input | Picked | Unread) -> str:
     """How a link enters the build hash, as words: `content`, `address`, or what of its targets it picks."""
     if isinstance(given, Input):
         return str(given)
+    if isinstance(given, Unread):
+        return f"none, because {given.none}"
     return f"fields {'|'.join(given.fields)}" if given.fields else f"addresses of its {'|'.join(given.parts)}"
 
 
@@ -63,6 +65,9 @@ def _facts(kind: Kind) -> list[str]:
         lines.append(f"  layers: {', '.join(kind.layers)}")
     if flags:
         lines.append(f"  is: {', '.join(flags)}")
+    if kind.tracked is not None:
+        how = kind.tracked if isinstance(kind.tracked, str) else f"record, because {kind.tracked.record}"
+        lines.append(f"  tracked: {how}" + (f"; followed by {', '.join(kind.followed_by)}" if kind.followed_by else ""))
     if kind.harm:
         lines.append(f"  harm if wrong: {', '.join(kind.harm)}")
     if kind.input:

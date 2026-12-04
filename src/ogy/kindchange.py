@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ogy.fieldtypes import agreed_keys
-from ogy.kinds import FieldSpec, FieldType, Holds, Input, Kind, Picked, Was
+from ogy.kinds import FieldSpec, FieldType, Holds, Input, Kind, Picked, Unread, Was
 from ogy.model import Address, Entry, home_address, parse_address
 from ogy.moves import renamed
 from ogy.ontology import Ontology
@@ -131,7 +131,7 @@ def _picked(given: Picked, back: Mapping[str, str], kinds: Mapping[str, str]) ->
     return Picked(fields=tuple(back.get(name, name) for name in given.fields), parts=tuple(kinds.get(name, name) for name in given.parts))
 
 
-def _input(given: Input | Picked | None, back: Mapping[str, str], kinds: Mapping[str, str]) -> Input | Picked | None:
+def _input(given: Input | Picked | Unread | None, back: Mapping[str, str], kinds: Mapping[str, str]) -> Input | Picked | Unread | None:
     return _picked(given, back, kinds) if isinstance(given, Picked) else given
 
 

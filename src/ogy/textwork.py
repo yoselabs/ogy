@@ -36,7 +36,8 @@ LEAST = 3  # members of one closed list a sentence names before it links the lis
 REFUSED = frozenset(
     {"avoided word", textrefs.BARE, textrefs.DANGLING, textrefs.COMMAND, typedfacts.TYPED, typedfacts.UNSET, typedfacts.SIBLING}
 )
-TEXT_CHECKS = REFUSED | {"number in text", "list in text", "bare word"}  # every status a gap in a sentence is work under
+# every status a gap in a sentence is work under; "kind undeclared" (`ogy.receipts.Status.UNDECLARED`) is one item for the tracker
+TEXT_CHECKS = REFUSED | {"number in text", "list in text", "bare word", "kind undeclared"}
 COUNT = "entries"  # with each kind's name: a count of entries is printed by ogy, never written
 
 

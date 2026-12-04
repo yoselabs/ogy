@@ -2,6 +2,7 @@
 
 lazy from collections.abc import Mapping
 
+from ogy.kindinput import PARENT_INPUT, Unread
 from ogy.kindlint_change import migration, moved, was
 from ogy.kinds import (
     ANY,
@@ -21,6 +22,7 @@ from ogy.kinds import (
     Shape,
     where,
 )
+from ogy.kindtracked import declared_problems
 lazy from ogy.declared import Declared
 
 REMOVED_FILE = "removed.yml"
@@ -44,6 +46,7 @@ def problems(kinds: Mapping[str, Kind], declared: Declared) -> list[str]:
         found += _shape(kinds, name, kind) + _per_area(name, kind)
         found += _fields(kinds, declared, name, kind)
         found += _rules(kinds, name, kind, frozenset(declared.common)) + _inputs(kinds, declared, name, kind)
+        found += declared_problems(kinds, declared, name, kind)
         found += migration(declared, name, kind) + moved(name, kind) + was(kinds, declared, name, kind)
     found += [
         problem for field, spec in declared.common.items() for problem in _picked(kinds, f"common {field}", spec, spec.input, common=True)
@@ -140,9 +143,13 @@ def _spec(kinds: Mapping[str, Kind], where: str, spec: FieldSpec) -> list[str]:
     return found + _picked(kinds, where, spec, spec.input)
 
 
-def _picked(kinds: Mapping[str, Kind], where: str, spec: FieldSpec, given: Input | Picked | None, *, common: bool = False) -> list[str]:
+def _picked(
+    kinds: Mapping[str, Kind], where: str, spec: FieldSpec, given: Input | Picked | Unread | None, *, common: bool = False
+) -> list[str]:
     """An input is declared on a link or expr field; `address` only on a note or a common field (a kind's own field that is not
     a note has the address in the meaning already); a picked one names fields, or part kinds, of every kind it links to."""
+    if isinstance(given, Unread):
+        return [] if spec.type in LINKING else [f"{where}: only a link or expr field is an input"]
     if given in (None, Input.NONE):
         return []
     if spec.type not in LINKING:
@@ -191,11 +198,13 @@ def _inputs(kinds: Mapping[str, Kind], declared: Declared, name: str, kind: Kind
     found: list[str] = []
     for key, given in kind.input.items():
         where, part = f"{name}.input.{key}", key in kinds and kinds[key].is_part(name)
+        if key == PARENT_INPUT:  # the parent read is checked with the tracking declarations (`ogy.kindtracked`)
+            continue
         if key in kind.fields:
             found.append(f"{where}: a field of its own declares its input itself")
         elif (key in declared.common) == part:
             found.append(f"{where}: names a common field or a part kind, one of them")
-        elif part and isinstance(given, Picked):
+        elif part and isinstance(given, Picked | Unread):
             found.append(f"{where}: a part is an input whole (content) or by address")
         elif not part:
             found += _picked(kinds, where, declared.common[key], given, common=True)

@@ -15,6 +15,8 @@ from ogy import built, changed, delegation, evidence, inbox, removed
 from ogy.citations import rebuilt, uncited
 from ogy.declared import Reader
 from ogy.flowcheck import unoffered
+from ogy.kinds import KINDS_DIR
+from ogy.kindtracked import owed as kinds_owed
 from ogy.links import link_items
 from ogy.optionpairs import standing
 from ogy.optionput import reasons_owed
@@ -43,6 +45,7 @@ class Status(StrEnum):
     CHANGED_BY = "changed by a later decision"  # a decision a later one links with `changes`, no proposal asks it again
     CITES_CHANGED = "cites a changed decision"  # an entry citing in `because` a decision a later one changes
     UNCAPTURED = "uncaptured"  # the repository has code and no entry of the touched area cites any (`ogy.capture`)
+    UNDECLARED = "kind undeclared"  # a kind file lacks `tracked`, the `input` of a link or its reason (`ogy.kindtracked`)
 
 
 # What an answer that changes what should be true sets, in a later layer (decision tech-change-sets): never a bare decision.
@@ -210,6 +213,10 @@ def work_left(
         *_unbuilt(snapshot, record),
         *_unmet(snapshot),
         *_unoffered(snapshot),
+        *(
+            Work(f"{KINDS_DIR}/{name}", Status.UNDECLARED, "", None, note)
+            for name, note in kinds_owed(snapshot.ontology.kinds, snapshot.ontology.declared)
+        ),
         *_said_no(snapshot),
         *(
             Work(address, status, "", None, note)
