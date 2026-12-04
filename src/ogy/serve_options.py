@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from pydantic import TypeAdapter
+
 
 @dataclass(frozen=True)
 class ServeOptions:
@@ -9,3 +11,8 @@ class ServeOptions:
 
     port: int = 8765
     out: str | None = None
+
+
+def options_of(kwargs: dict[str, object]) -> ServeOptions:
+    """The options verb-cli parsed (it types its keyword arguments `object`), validated into `ServeOptions`."""
+    return TypeAdapter(ServeOptions).validate_python(kwargs)
