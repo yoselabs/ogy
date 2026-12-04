@@ -602,3 +602,4 @@ group. also, do we have mechanism which associates ogy work with ticket and back
 - 2026-12-04: "Yes, all six" (which-kinds-need-proof, value-names-its-place, links-read-unless-reasoned, readers-are-rechecked, satisfier-reaches-its-rule, task-identity: the proposed answers)
 - 2026-12-04: "Yes, all four" (built-line-writer, first-lines-are-baseline, done-is-rolled-up, stamping-across-languages: the proposed answers)
 - 2026-12-04: "Yes, all three" (work-brief, set-edited-with-no-answer, new-field-declared-and-linted: the proposed answers)
+- 2026-12-04: "Push, then plan build"
