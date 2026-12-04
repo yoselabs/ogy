@@ -11,7 +11,9 @@ its row). The rules of its area that name nothing are not listed yet: which kind
 from collections import deque
 from dataclasses import dataclass
 
-from ogy import built
+from ogy import built, evidence
+from ogy.briefchange import OldText, Row, lead
+from ogy.done import Done, Standing
 from ogy.graph import PARENT, Edge, incoming, links_of
 from ogy.marks import reach
 from ogy.settle import decided_line, decision_of, decisions
@@ -21,6 +23,8 @@ lazy from ogy.receipts import Work
 lazy from ogy.snapshot import Snapshot
 
 __all__ = ["Brief", "Row", "brief", "rows", "sentence", "why_fields"]
+
+MAX_OPEN = 5  # parts that are not current, listed under "done"
 
 
 @dataclass(frozen=True)
@@ -33,6 +37,8 @@ class Brief:
     linked_from: tuple[Edge, ...]
     proof: tuple[str, ...]
     built: Line | None
+    lead: tuple[Row, ...] = ()  # what changed, what it marks and what clears it, when the entry has a change on it (`ogy.briefchange`)
+    done: Done | None = None  # the entry rolled up over built lines (`ogy.done`)
 
 
 def why_fields(snapshot: Snapshot) -> set[str]:
@@ -62,7 +68,16 @@ def _lineage(address: Address) -> list[Address]:
     return out
 
 
-def brief(snapshot: Snapshot, address: Address, work: list[Work], record: dict[str, Line]) -> Brief:
+def brief(
+    snapshot: Snapshot,
+    address: Address,
+    work: list[Work],
+    record: dict[str, Line],
+    *,
+    read: evidence.Read | None,
+    old_text: OldText | None,
+    every: list[Work] | None = None,
+) -> Brief:
     above = _above(snapshot, address)
     found = decisions(snapshot)
     setting = {decision.address for at in (address, *above) if (decision := decision_of(found, at)) is not None}
@@ -86,6 +101,8 @@ def brief(snapshot: Snapshot, address: Address, work: list[Work], record: dict[s
         tuple(dict.fromkeys(into)),
         tuple(proof) if isinstance(proof, list) else (),
         record.get(str(address)),
+        tuple(lead(snapshot, record, address, work, read=read, old_text=old_text)),
+        Standing(snapshot, record, work if every is None else every).of(address),
     )
 
 
@@ -100,9 +117,6 @@ def sentence(snapshot: Snapshot, address: Address) -> str:
         if name and isinstance(value := entry.fields.get(name), str):
             return value
     return ""
-
-
-type Row = tuple[str, str, str, str]  # part, field, address, what it says
 
 
 def rows(snapshot: Snapshot, found: Brief) -> list[Row]:
@@ -129,4 +143,10 @@ def rows(snapshot: Snapshot, found: Brief) -> list[Row]:
     moved: list[str] = built.moved(found.built, parts) if found.built else []
     state = "= now" if not moved else f"moved: {', '.join(moved)}"
     line = [("built", found.built.how, parts.digest(), state) if found.built else ("built", "", "no line", "")]
-    return [*head, *work, *marked, *why, *decided, *out, *into, *proof, *line]
+    done = [("done", "yes" if found.done.done else "no", "", found.done.says)] if found.done and found.done.parts > 1 else []
+    if found.done and found.done.parts > 1:
+        done += [("done", "open", str(at), why) for at, why in found.done.open[:MAX_OPEN]]
+        if len(found.done.open) > MAX_OPEN:
+            done.append(("done", "open", "", f"and {len(found.done.open) - MAX_OPEN} more not current"))
+    first = [*found.lead, *marked, *work] if found.lead else [*work, *marked]  # a change opens the brief; the rest is today's
+    return [*head, *first, *done, *why, *decided, *out, *into, *proof, *line]

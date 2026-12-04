@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from ogy.model import Address
     from ogy.snapshot import Snapshot
 
-__all__ = ["Marked", "Reach", "builders", "origins", "reach", "readers", "waits_for"]
+__all__ = ["Marked", "Reach", "builders", "followers", "origins", "reach", "readers", "waits_for"]
 
 
 def readers(snapshot: Snapshot, address: Address) -> list[Reader]:
@@ -78,12 +78,18 @@ def _marked(reader: Reader, *, start: bool, fields: Collection[str] | None) -> b
     return first.startswith(BACK) and (fields is None or first[len(BACK) :] in fields)
 
 
+def followers(snapshot: Snapshot, address: Address) -> tuple[Address, ...]:
+    """The entries that follow from a reason entry (its kind's `followed_by`): what a mind re-reads, and what a goal or a capability is
+    done through (`ogy.done`). None for a kind that declares none."""
+    kind = snapshot.kind_of(address)
+    return tuple(sorted({found for hop in kind.followed_by for found in snapshot.links.backward(address, hop[len(BACK) :])}))
+
+
 def reach(snapshot: Snapshot, address: Address, fields: Collection[str] | None = None) -> Reach:
     """What a change to the entry marks. `fields`: the fields that changed (none: any, so every reader of picked fields is marked).
     A reader that reads its content is marked; one that reads picked fields only when one of them changed; one that reads the addresses
     of what links back to the entry (`<-satisfies`) only when that link field changed. The change goes on only through a carried reader,
     to the readers of that reader's content, and stops at the first one that is not."""
-    kind = snapshot.kind_of(address)
     seen, found = {address}, list[Marked]()
     queue: deque[tuple[Address, bool, Collection[str] | None]] = deque([(address, True, fields)])
     if (whole := address.parent()) is not None and not address.key:  # a `holds: one` part is a field of what holds it (its own hash)
@@ -99,8 +105,7 @@ def reach(snapshot: Snapshot, address: Address, fields: Collection[str] | None =
             found.append(Marked(reader.address, at, reader.key, carried))
             if carried:
                 queue.append((reader.address, False, None))
-    followers = sorted({found for hop in kind.followed_by for found in snapshot.links.backward(address, hop[len(BACK) :])})
-    return Reach(address, tuple(found), tuple(followers))
+    return Reach(address, tuple(found), followers(snapshot, address))
 
 
 def builders(snapshot: Snapshot, address: Address) -> tuple[Address, ...]:

@@ -73,7 +73,7 @@ def test_review_from_docs_pages_by_section_and_yes_agrees_to_the_page(repo: Path
     again = w(repo, "review", "--from", "docs")[1]
     assert "page 1 of 1: product/shared: terms" in "\n".join(again) and "gate" not in "\n".join(again)
     assert w(repo, "review", "--from", "docs", "--page", "2")[0] == cli.NOT_FOUND
-    assert "waiting for you: 1" in w(repo, "status")[1][-5]
+    assert "waiting for you: 1 (ogy review)" in w(repo, "status")[1]
 
 
 def test_review_from_docs_yes_with_numbers(repo: Path) -> None:

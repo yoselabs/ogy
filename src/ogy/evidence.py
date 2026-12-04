@@ -138,6 +138,12 @@ def symbol_hash(source: str, symbol: str) -> str | None:
     return py_symbols.symbol_hash(source, symbol, length=HASH_LENGTH)
 
 
+def symbol_text(source: str, symbol: str) -> str | None:
+    """The text of a module-level def, class, assignment or type alias (`Class.member` below); None if absent."""
+    found = py_symbols.find(source, symbol)
+    return None if found is None else found.text
+
+
 def section_hash(markdown: str, anchor: str) -> str | None:
     """Hash of the section under the heading with this GitHub anchor (to the next heading of the same or higher level)."""
     section = find(markdown, anchor, rows=github_outline(markdown))

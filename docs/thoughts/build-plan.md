@@ -40,6 +40,7 @@ Tracker track, change-detection track and W1 share no files except justfile (C4,
 - Keep C2-C4 free of pytest (Rust rewrite).
 - Open gap (C1b): an `input` is `content`, picked `fields` or picked `parts`, never fields and parts together, and it cannot differ per target kind. So `then` reads a whole step or workflow beside the end (`content`), `interface.serves` reads the step's choices but not its fields, and a picked field must exist on every target kind.
 - C2: the links of list parts (`effect.on`) must enter the row's hash; today no input path of case, choice or timeout reads them (pinned by `tests/test_build_hash_order.py`).
+- C5: a removed entry's built line never clears: `unstamp` runs only on a red proof, and `ogy built --removed` (design 3.4) is unbuilt, so removal work stays until the line is deleted by hand. Needs its own slice; `tests/test_done.py::test_a_removed_entrys_brief_says_what_its_line_still_names` (line 179) pins the gap.
 - Build hashes are order-independent (a hash computed across a cycle cut is not memoised); `attribute.of` and `derived` rely on it.
 
 ## Not checked

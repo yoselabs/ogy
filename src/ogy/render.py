@@ -307,6 +307,7 @@ def render_status(found: Overview) -> list[str]:
         f"findings: {found.findings} (ogy check)",
         f"work left: {found.work} (ogy work)",
         f"baseline: {found.baselined} built without a run, never checked against code",
+        *(f"done {item}" for item in found.done),
         f"dropped: {found.dropped} (ogy dropped)",
         *coverage,
     ]

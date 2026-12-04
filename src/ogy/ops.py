@@ -11,9 +11,10 @@ lazy from pathlib import Path
 from git_porcelain import git_dir
 from process_lock import LockHeldError, ProcessLock
 
-from ogy import affected, config, held, hooks, near, put, removal, removed, reply, rounds, writes
+from ogy import affected, config, held, hooks, near, oldtext, put, removal, removed, reply, rounds, writes
 from ogy.base import read_ledgers
 from ogy.brief import Row, brief, rows
+from ogy.briefchange import removed_rows
 from ogy.built import BASELINE, Line, read_source
 from ogy.capture import code_files, uncaptured
 from ogy.check import check
@@ -21,6 +22,7 @@ from ogy.citations import built_as
 from ogy.constitution import printed_lines
 from ogy.coverage import uncovered
 from ogy.diagram import mermaid
+from ogy.done import tally
 from ogy.evidence import anchors
 from ogy.find import Found, find
 from ogy.graph import Impact, impact
@@ -201,16 +203,26 @@ def run_work(target: Target, scope: str | None = None, loaded: Loaded | None = N
     return Run(work, source.reads, Verdict.FINDINGS if work else Verdict.OK)
 
 
+def _was(target: Target, snapshot: Snapshot, address: Address, wanted: Mapping[str, str]) -> dict[str, str]:
+    """The text each field had when a line was written, found in the history of the entry's file (`ogy.oldtext`)."""
+    path = snapshot.entries[address].path
+    return oldtext.find(target.repo, target.kb, target.kinds(), target.rev, address=address, path=path, wanted=wanted)
+
+
 def run_brief(target: Target, text: str) -> Run[list[Row]] | None:
     """One work item's brief when `text` is an entry's address, None when it is not (a layer or an area)."""
     source, snapshot = target.read()
     address = snapshot.resolve(text)
+    record = _record(source)
     if address is None or address not in snapshot.entries:
+        if text in record:  # removed: the entry is gone and its line is not
+            left = work_left(snapshot, record, source.repo_file, _ledger(source), _code(source, snapshot))
+            return Run(removed_rows(record, left, text), source.reads, Verdict.FINDINGS)
         if parse_address(text, snapshot.ontology) is not None:  # an entry's address that names nothing: say what is near
             raise UnknownEntryError(near.no_entry(snapshot, text))
         return None
-    record = _record(source)
-    found = brief(snapshot, address, work_left(snapshot, record, source.repo_file, _ledger(source), _code(source, snapshot)), record)
+    left = work_left(snapshot, record, source.repo_file, _ledger(source), _code(source, snapshot))
+    found = brief(snapshot, address, left, record, read=source.repo_file, old_text=lambda at, wanted: _was(target, snapshot, at, wanted))
     return Run(rows(snapshot, found), source.reads, Verdict.FINDINGS if found.work else Verdict.OK)
 
 
@@ -331,6 +343,9 @@ def run_status(target: Target, area: str | None = None, *, with_coverage: bool =
     only = _scope(snapshot, area)
     found, work, lost = run_check(target, area=only, loaded=loaded), run_work(target, only, loaded), run_dropped(target, loaded)
     standing = review(snapshot, everything=True, area=only).headers
+    record = _record(source)
+    every = work_left(snapshot, record, source.repo_file, _ledger(source), _code(source, snapshot))
+    rolled = tally(snapshot, record, every, lambda at: in_scope(home_of(str(at), snapshot.ontology), only))
     return Run(
         Overview(
             standing,
@@ -340,6 +355,7 @@ def run_status(target: Target, area: str | None = None, *, with_coverage: bool =
             waiting(snapshot, only),
             uncovered(snapshot) if with_coverage else None,
             _baselined(snapshot, source, only),
+            rolled,
         ),
         source.reads,
     )
