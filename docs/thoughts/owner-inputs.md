@@ -604,3 +604,4 @@ group. also, do we have mechanism which associates ogy work with ticket and back
 - 2026-12-04: "Yes, all three" (work-brief, set-edited-with-no-answer, new-field-declared-and-linted: the proposed answers)
 - 2026-12-04: "Push, then plan build"
 - 2026-12-04: "Yes, start them" (tracker guard, edit refusal, first change-detection slice)
+- 2026-12-04: "Push, start C1b"
