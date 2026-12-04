@@ -13,6 +13,8 @@ from ogy.base import read_ledgers
 from ogy.built import read_source
 from ogy.check import check
 from ogy.kinds import Holds
+from ogy.kindtracked import owed
+from ogy.ontology import packaged
 from ogy.receipts import Status, work_left
 from ogy.snapshot import Snapshot, load
 from ogy.source import WorktreeSource
@@ -73,6 +75,8 @@ WORK = {
         )
     ),
 }
+# the kind files that do not yet say how their entries are tracked: work under the kind file, not under the knowledge base
+UNDECLARED = {(f"kinds/{name}", Status.UNDECLARED) for name, _ in owed(packaged().kinds, packaged().declared)}
 # kind.field -> why this knowledge base leaves it empty
 UNEXERCISED: dict[str, str] = {
     "proposal.at": "stamped only on a proposal written to an answered decision; the fixture asks none again (test_reply.py does)",
@@ -96,7 +100,7 @@ def test_its_work_is_the_work_written_down() -> None:
     snapshot, source = read()
     ledger = {item.id: item for ledger in read_ledgers(source)[0].values() for item in ledger.items}
     found = {(item.address, item.status) for item in work_left(snapshot, read_source(source)[0], source.repo_file, ledger)}
-    assert found == WORK
+    assert found == WORK | UNDECLARED
 
 
 def filled(snapshot: Snapshot) -> set[str]:

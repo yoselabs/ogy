@@ -514,11 +514,11 @@
   "changed": 4,
   "dropped": 3,
   "findings": 0,
-  "owed": 43,
+  "owed": 74,
   "unagreed": 12,
   "waiting": 1
  },
- "version": "c49715433b12fc9469b190780be1fcacb14ac6436e09d4c604fc3026ae2e1762",
+ "version": "d8b67c0fd0b8f90efb76ad2e074d256e6c9cefbd58a3ac5fd5f059bb588c76bf",
  "work": [
   {
    "address": "product/app/interface/page",
@@ -719,6 +719,161 @@
    "address": "software/lending/setting/smtp-host",
    "cause": "unused",
    "text": "a setting nothing links to"
+  },
+  {
+   "address": "kinds/actor",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/answer",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/area",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/attribute",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/capability",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/case",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`; because: input none needs a reason: `input: {none: <why>}`; when: input none needs a reason: `input: {none: <why>}`; covers_ends: input none needs a reason: `input: {none: <why>}`; then: input none needs a reason: `input: {none: <why>}`"
+  },
+  {
+   "address": "kinds/choice",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`; because: input none needs a reason: `input: {none: <why>}`; when: input none needs a reason: `input: {none: <why>}`; then: input none needs a reason: `input: {none: <why>}`"
+  },
+  {
+   "address": "kinds/decision",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/dependency",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/effect",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/end",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/entity",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`; because: input none needs a reason: `input: {none: <why>}`"
+  },
+  {
+   "address": "kinds/enum",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/goal",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/handler",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/input",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/interface",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`; because: input none needs a reason: `input: {none: <why>}`; offers: input none needs a reason: `input: {none: <why>}`; allows: input none needs a reason: `input: {none: <why>}`"
+  },
+  {
+   "address": "kinds/option",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/pain",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/principle",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/proposal",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/quantity",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/rule",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`; because: input none needs a reason: `input: {none: <why>}`"
+  },
+  {
+   "address": "kinds/setting",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`; because: input none needs a reason: `input: {none: <why>}`; default: input none needs a reason: `input: {none: <why>}`"
+  },
+  {
+   "address": "kinds/state",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/step",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/term",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/timeout",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`; because: input none needs a reason: `input: {none: <why>}`; then: input none needs a reason: `input: {none: <why>}`"
+  },
+  {
+   "address": "kinds/transition",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
+  },
+  {
+   "address": "kinds/workaround",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`; because: input none needs a reason: `input: {none: <why>}`; when: input none needs a reason: `input: {none: <why>}`"
+  },
+  {
+   "address": "kinds/workflow",
+   "cause": "kind undeclared",
+   "text": "says nothing about how a change to it is noticed: `tracked: proof|place|carried|reason|{record: <why>}`"
   },
   {
    "address": "product/lending/rule/old-reminder-rule",

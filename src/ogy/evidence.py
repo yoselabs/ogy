@@ -4,6 +4,7 @@ and `doc:<commit>:<path>#<anchor>`, checked and hashed by the reader each scheme
 A pinned scheme names a Git revision: the file may be deleted later, its history stays.
 
 Built here: decision product/capture/decision/intake-of-inputs.
+Built here: decision software/ontology/decision/value-names-its-place, answered place-in-proof.
 """
 
 import re
@@ -68,6 +69,14 @@ def parse_link(item: str, schemes: Mapping[str, Scheme]) -> Link | EvidenceProbl
         what = "symbol" if scheme.reads is Reader.SYMBOL else "anchor"
         return EvidenceProblem(Problem.BAD_SRC, item, f"{name}: needs <repo path>#<{what}>")
     return Link(name, scheme.reads, path, fragment, rev if scheme.pinned else None)
+
+
+def is_place(item: str, schemes: Mapping[str, Scheme]) -> bool:
+    """A proof item that names a place in code, `code:<path>#<symbol>` (the scheme of `src` that reads a symbol), not a test id:
+    a value kind is witnessed by the symbol that holds it (decision software/ontology/decision/value-names-its-place)."""
+    name, sep, _ = item.partition(":")
+    scheme = schemes.get(name) if sep else None
+    return scheme is not None and scheme.reads is Reader.SYMBOL and not scheme.pinned
 
 
 def check_item(item: str, read: Read, schemes: Mapping[str, Scheme]) -> EvidenceProblem | None:

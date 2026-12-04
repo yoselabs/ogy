@@ -8522,6 +8522,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "Different permitted actions make a new actor. A recorded move the product reacts to is an entity's state; a fact that changes the outcome is an attribute tested in a case. A threshold name (a large order) is never an actor. Name a product actor by its job (payment-provider, not a vendor), so swapping the vendor touches software only.",
     "harm": [],
@@ -8552,6 +8553,7 @@
     "settling": null,
     "shape": "list",
     "shared": true,
+    "tracked": null,
     "unlike": "an ArchiMate business actor (that is our actor's organisation); a role kind",
     "was": [],
     "widened": []
@@ -8704,6 +8706,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "Written only by `ogy answer` or `ogy reply`, never by `put`: the owner's choice of an option, with a short paraphrase. A changed mind is a new answer; never edit one. Answer for the owner only under a delegation they gave (`--delegated`).",
     "harm": [],
@@ -8737,6 +8740,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
+    "tracked": null,
     "unlike": "a quote or a message: ogy keeps only a short paraphrase",
     "was": [],
     "widened": []
@@ -8796,6 +8800,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "One topic of a layer, named for what it covers, never after the product. An entry goes where `says` covers it; `unlike` links the areas next door, and `says` ends `Not here: <what>: <area>`. What two areas use (a term, an actor, an enum) goes in `shared`. Change an entry's area only with `ogy move`.",
     "harm": [],
@@ -8830,6 +8835,7 @@
     "settling": null,
     "shape": "single",
     "shared": true,
+    "tracked": null,
     "unlike": "a DDD bounded context: the glossary is one language",
     "was": [],
     "widened": []
@@ -8992,6 +8998,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "A fact kept about an entity: a plain value has a `type`; a link to an entity, an enum or an actor names it in `of`; `many` holds a list. A fact computed from others is `derived` and never written. A fact that changes the outcome is tested in a case; a move the product reacts to is a state.",
     "harm": [],
@@ -9134,6 +9141,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
+    "tracked": null,
     "unlike": "a field of a kind file; a state, which the product reacts to",
     "was": [
      {
@@ -9202,6 +9210,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "Something the product can do, named before its workflows. A goal says why the product exists, a capability what it offers, a workflow how one result is reached.",
     "harm": [
@@ -9282,6 +9291,7 @@
     "settling": null,
     "shape": "list",
     "shared": false,
+    "tracked": null,
     "unlike": "a workflow, which is how one result is reached",
     "was": [],
     "widened": []
@@ -9400,6 +9410,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "A branch of a system or calling step: the path differs by a condition. The lowest `order` that matches wins; `otherwise` takes the rest. Use a case when the path differs; use a choice's `when` when the same screen offers fewer choices. A condition names in `reads` at least one entry it depends on, actors included.",
     "harm": [],
@@ -9610,6 +9621,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
+    "tracked": null,
     "unlike": "a CMMN case",
     "was": [],
     "widened": []
@@ -9710,6 +9722,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "What an actor may pick at one step, with its `then`. Add `when` when the same screen offers fewer choices while a condition holds (who may see it); keep one choice without `when`. When the path differs by a fact nobody picks, use a system step with cases.",
     "harm": [],
@@ -9917,6 +9930,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
+    "tracked": null,
     "unlike": "a UML choice pseudostate",
     "was": [],
     "widened": []
@@ -9998,6 +10012,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "A question with options, the AI's proposal and the owner's answers: business, technical or an ADR. A suggestion becomes a decision before it is acted on; no and not now are options that set `null`. Search first (`ogy find`): a new option goes on the decision that already asks the question.",
     "harm": [],
@@ -10053,6 +10068,7 @@
     },
     "shape": "file",
     "shared": false,
+    "tracked": null,
     "unlike": "a DMN decision, an automated evaluation",
     "was": [],
     "widened": []
@@ -10147,6 +10163,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "`pin` says which version; its surprises are workarounds; choosing it is a decision. A system that calls us is an actor. The product layer never names a dependency: a row tells a program actor (a payment provider), the dependency `realizes` it and the handler performing the row `uses` the dependency.",
     "harm": [
@@ -10206,6 +10223,7 @@
     "settling": null,
     "shape": "file",
     "shared": false,
+    "tracked": null,
     "unlike": "a UML dependency arrow; a system that calls us, which is an actor",
     "was": [
      {
@@ -10293,6 +10311,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "What a row changes or tells, all together or not at all. `move` makes a transition (one with no `from` creates an entity with a lifecycle); `create`, `delete` an entity without one; `write` our own entity or attribute, not derived; `tell` an actor or a dependency, the one effect on what we do not own. A performing handler is required.",
     "harm": [],
@@ -10440,6 +10459,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
+    "tracked": null,
     "unlike": "a side effect nobody declared",
     "was": [],
     "widened": []
@@ -10496,6 +10516,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "One way a workflow ends, success or failure; a calling step names every end of its callee. Add an end when the outcome differs for whoever waits on it, not for every path.",
     "harm": [],
@@ -10526,6 +10547,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
+    "tracked": null,
     "unlike": "a state of an entity",
     "was": [],
     "widened": []
@@ -10564,6 +10586,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "A thing the product keeps facts about: its attributes, and states and transitions when the product records moves and reacts to them. A closed list of words is an enum; a number someone decides is a quantity.",
     "harm": [],
@@ -10605,6 +10628,7 @@
     "settling": null,
     "shape": "file",
     "shared": false,
+    "tracked": null,
     "unlike": "a DDD aggregate with its own rules; a database table",
     "was": [],
     "widened": []
@@ -10658,6 +10682,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "A closed list of named members: the words a field or an answer may take. A number is a quantity; a thing with facts of its own is an entity. An enum two areas use lives in `shared`.",
     "harm": [],
@@ -10712,6 +10737,7 @@
     "settling": null,
     "shape": "list",
     "shared": true,
+    "tracked": null,
     "unlike": "an open list of tags",
     "was": [
      {
@@ -10780,6 +10806,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "A result the product exists to reach, in the owner's words. What the product can do is a capability; how one result is reached is a workflow. Keep few goals.",
     "harm": [],
@@ -10858,6 +10885,7 @@
     "settling": null,
     "shape": "list",
     "shared": false,
+    "tracked": null,
     "unlike": "a capability, what it can do; an OKR key result",
     "was": [],
     "widened": []
@@ -10956,6 +10984,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "The code unit that performs rows, using dependencies. A row with an effect needs one; a row without may have one too (a check that only refuses). An interface serves a step to an actor; a handler does the work behind the row. One handler may perform several rows.",
     "harm": [],
@@ -10989,6 +11018,7 @@
     "settling": null,
     "shape": "file",
     "shared": false,
+    "tracked": null,
     "unlike": "a UML operation, a signature on a class; an OpenAPI operation",
     "was": [
      {
@@ -11071,6 +11101,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "One value an actor hands an interface: a `<name>` of its `invoked_as`, a form field, a request body. `of` names the entity or attribute it carries when it is a fact the product keeps; a revision, a path or a flag names none. What an interface accepts is the `of` of its inputs.",
     "harm": [],
@@ -11102,6 +11133,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
+    "tracked": null,
     "unlike": "an attribute: a fact the product keeps, which an input may carry in",
     "was": [],
     "widened": []
@@ -11306,6 +11338,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "Where an actor reaches the product: a screen, command line, API call, file or message (`form`). `serves` names its steps, `offers` their choices; one that only shows may serve none, and `allows` names its users. `includes` names its parts, `inputs` what it takes. What it shows and takes is its contract, tested by its proof.",
     "harm": [],
@@ -11429,6 +11462,7 @@
     "settling": null,
     "shape": "file",
     "shared": false,
+    "tracked": null,
     "unlike": "a UML, Java or TypeScript interface: a type contract with no user",
     "was": [
      {
@@ -11576,6 +11610,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "One way to answer a decision and what it sets: field values per address, or `null` for an entry that does not exist under it. No, not now and removed are options too. A choice that changes no entry sets nothing: the chosen option is its record; write a rule only where a test could catch it broken.",
     "harm": [],
@@ -11607,6 +11642,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
+    "tracked": null,
     "unlike": "a CLI option or a configuration setting",
     "was": [],
     "widened": []
@@ -11651,6 +11687,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "What goes wrong today for the people the product serves, one sentence: the reason behind a goal or a decision. A statement, not a choice: each pain gets its own yes, never `yes all`. A goal cites every pain it relieves; one pain may serve several entries, so write it once. A cost of one choice stays in that decision.",
     "harm": [],
@@ -11705,6 +11742,7 @@
     "settling": null,
     "shape": "list",
     "shared": false,
+    "tracked": null,
     "unlike": "a goal, the result wanted; a decision, a choice; a principle, a value",
     "was": [],
     "widened": []
@@ -11758,6 +11796,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "A value every design decision is judged against, one sentence in the constitution. An entry cites it with `because` when it is the reason. A statement that must stay true and can be proved is a rule, which entries are held to with `satisfies`.",
     "harm": [],
@@ -11788,6 +11827,7 @@
     "settling": null,
     "shape": "list",
     "shared": false,
+    "tracked": null,
     "unlike": "a rule: a principle no test can check",
     "was": [],
     "widened": []
@@ -11889,6 +11929,7 @@
     "folded": {
      "heard": "said"
     },
+    "followed_by": [],
     "glossary": null,
     "guidance": "The option the AI would choose, and why; built while the decision has no answer. On an answered decision ogy stamps `at` (never a hand) and asks the question again; the answer stays in force until the owner picks a letter. `heard`: what the owner said that it rests on, paraphrased. A proposal is never an answer.",
     "harm": [],
@@ -11920,6 +11961,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
+    "tracked": null,
     "unlike": "an answer: nobody said yes to it",
     "was": [
      {
@@ -11996,6 +12038,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "A number with its unit that someone decides: an amount, a count, a duration. Every number lives here, never in text. A setting that holds it names it as its default; a rule or a timeout names it.",
     "harm": [],
@@ -12050,6 +12093,7 @@
     "settling": null,
     "shape": "list",
     "shared": false,
+    "tracked": null,
     "unlike": "a measured reading or a running count, which are attributes; a DDD value object",
     "was": [
      {
@@ -12125,6 +12169,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "A statement that must stay true, proved by a test. It `constrains` the data it holds to (quantity, enum, setting, entity, attribute, state): a change there is work. Behaviour (step, row, interface, handler, dependency, workflow) names it with `satisfies`. No kind fits: a rule, never a new kind. A whole-code rule's proof reads every evidence file, not examples.",
     "harm": [],
@@ -12204,6 +12249,7 @@
     "settling": null,
     "shape": "file",
     "shared": false,
+    "tracked": null,
     "unlike": "a principle: a value that no test can check; what one interface shows: its `shows` and its proof",
     "was": [],
     "widened": []
@@ -12277,6 +12323,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "A real setting the product reads from a file or the environment, under its name. Its `default` is the quantity (or enum) it falls back to: the decided number lives there. A decided limit nobody configures is only a quantity.",
     "harm": [],
@@ -12333,6 +12380,7 @@
     "settling": null,
     "shape": "list",
     "shared": false,
+    "tracked": null,
     "unlike": "a quantity, the decided number a setting defaults to; a handler's parameter",
     "was": [
      {
@@ -12379,6 +12427,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "A lifecycle state of an entity: a recorded move the product reacts to. A fact that only changes an outcome is an attribute; different permitted actions make an actor, not a state.",
     "harm": [],
@@ -12409,6 +12458,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
+    "tracked": null,
     "unlike": "a status field nobody reacts to, which is an attribute",
     "was": [],
     "widened": []
@@ -12502,6 +12552,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "One place in a workflow: an actor step (choices, maybe a timeout), a system step (cases; one `otherwise` case to only go on) or a calling step (another workflow, cases over its ends). No actor means the product acts. Start a new step when another actor acts or the product waits.",
     "harm": [],
@@ -12586,6 +12637,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
+    "tracked": null,
     "unlike": "a UML activity; a step of a wizard screen",
     "was": [],
     "widened": []
@@ -12663,6 +12715,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": {
      "avoid": "avoid",
      "word": "word",
@@ -12698,6 +12751,7 @@
     "settling": null,
     "shape": "list",
     "shared": true,
+    "tracked": null,
     "unlike": "a kind of the ontology; a tag",
     "was": [],
     "widened": []
@@ -12780,6 +12834,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "What happens when the actor does nothing for a decided time, a quantity. Only an actor step has one; something the system does on a clock is a workflow with a `schedule`.",
     "harm": [],
@@ -12979,6 +13034,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
+    "tracked": null,
     "unlike": "a schedule: something the system does on a clock is a workflow",
     "was": [],
     "widened": []
@@ -13036,6 +13092,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "One allowed move between states of an entity; without `from` the entity is created in `to`. Model a move the product records and reacts to; a plain change of a fact is a `write` to an attribute.",
     "harm": [],
@@ -13093,6 +13150,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
+    "tracked": null,
     "unlike": "a plain change of a fact, which is a write",
     "was": [],
     "widened": []
@@ -13149,6 +13207,7 @@
     },
     "flow": null,
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "How a dependency behaves against its contract, under `when`, and the workaround the product carries. A statement about our own product that must stay true is a rule, not a workaround: a workaround is forced by the dependency, not chosen.",
     "harm": [],
@@ -13180,6 +13239,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
+    "tracked": null,
     "unlike": "a rule: it is forced by the dependency, not chosen",
     "was": [
      {
@@ -13362,6 +13422,7 @@
      "when": "when"
     },
     "folded": {},
+    "followed_by": [],
     "glossary": null,
     "guidance": "A result reached by steps, started by an actor on its first step, a `schedule`, an `event`, the product step it `details`, or a caller's `then` or `calls`. What the system does again and again is a scheduled workflow; a one-off act is a plain task outside the ontology. Branch with `then`; merge by naming one step from two rows.",
     "harm": [],
@@ -13439,6 +13500,7 @@
     "settling": null,
     "shape": "file",
     "shared": false,
+    "tracked": null,
     "unlike": "a CI pipeline outside the product; a one-off task",
     "was": [],
     "widened": [
@@ -16327,7 +16389,7 @@
  ],
  "snapshot": {
   "content": "319a71b49eead8f62996ca304cb4582a0e6b1e4e84d7eda3043e4aa6a4cc026a",
-  "ontology": "61c30f225ffb8f5c6c0294a2f9c3801dd05dc55c292e17681e342c05f0082e32",
+  "ontology": "41a5d58a65983525c1e8fca332573990dbdb9abc962b3edada075662189b6cc7",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -16340,6 +16402,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "c49715433b12fc9469b190780be1fcacb14ac6436e09d4c604fc3026ae2e1762"
+  "version": "d8b67c0fd0b8f90efb76ad2e074d256e6c9cefbd58a3ac5fd5f059bb588c76bf"
  }
 }

@@ -1,12 +1,14 @@
 """The `src` of every entry: items of the ontology's evidence schemes that exist (E2, E3, E6); an entry whose kind needs its own
 evidence has it (E1, E4): a src, a decision settling it, a person's yes to it, or a `because` that reaches one; `proof` items
-are `path::function` naming a test that exists (E5). The common fields are read in the roles `ontology.yml` gives them.
+are `path::function` naming a test that exists, or `code:<path>#<symbol>` naming a place in code (E5).
+The common fields are read in the roles `ontology.yml` gives them.
 
 A `because` to a decision is evidence only when that decision is answered or one of its options sets the entry, and the
 no-evidence finding names one remedy, chosen by the entry's state. `because: [unknown]` is accepted and names nothing: it
 marks a relayed reason owed, which is no evidence; the answered starter card that sets the entry is.
 
 Built here: decision product/inspection/decision/because-as-evidence.
+Built here: decision software/ontology/decision/value-names-its-place, answered place-in-proof.
 Built here: decision product/inspection/decision/relayed-why.
 """
 
@@ -14,7 +16,7 @@ import re
 from dataclasses import dataclass
 lazy from collections.abc import Callable
 
-from ogy.evidence import check_items, symbol_hash
+from ogy.evidence import Read, check_items, is_place, symbol_hash
 from ogy.kinds import Evidence
 from ogy.links import UNKNOWN, link_items, resolve
 from ogy.model import Address, Entry, Finding, Problem, link_values
@@ -24,7 +26,7 @@ lazy from ogy.snapshot import Snapshot
 lazy from ogy.source import Source
 
 
-def _proofs(declared: Declared, entry: Entry, read: Callable[[str], str | None]) -> list[Finding]:
+def _proofs(declared: Declared, entry: Entry, read: Read) -> list[Finding]:
     """E5: each proof item is `<repo path><suffix>::<function>`, a suffix of the ontology's `proof.files`, and names a test that
     exists: the file is in the repository and defines the function (`Class::method` for a method) (decision built-line-writer)."""
     name, suffixes = declared.roles.proof, declared.proof.files
@@ -35,7 +37,12 @@ def _proofs(declared: Declared, entry: Entry, read: Callable[[str], str | None])
     items: list[object] = raw if isinstance(raw, list) else [] if raw is None else [raw]
     found: list[Finding] = []
     for item in items:
-        if not isinstance(item, str) or not form.match(item) or item.startswith("/") or ".." in item.split("/"):
+        if isinstance(item, str) and is_place(item, declared.evidence):  # a place in code, `code:<path>#<symbol>`
+            found += [
+                Finding(problem.code, entry.path, f"{name} {item!r} names no place: {problem.detail}", entry.address)
+                for problem in check_items([item], read, declared.evidence)
+            ]
+        elif not isinstance(item, str) or not form.match(item) or item.startswith("/") or ".." in item.split("/"):
             found.append(
                 Finding(Problem.MISSING_PROOF, entry.path, f"{name} {item!r} is not <path>{'|'.join(suffixes)}::<function>", entry.address)
             )

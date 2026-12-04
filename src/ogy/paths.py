@@ -8,6 +8,8 @@ keeps the targets that are dependencies, which no field of theirs says.
 the entries reached. A final `=@id`, `=@address` or `=@fingerprint` is answered by the snapshot (keys, full addresses, or
 the reached entries' own fingerprints, so a performer goes stale when the row it performs changes).
 
+A part kind's `input: {"^": content}` is the path `^` then the parent's content (a row reads its step).
+
 Kind files write no paths for the build hash: the `input` a kind declares on its link fields (and on its common fields and
 parts, `Kind.input`) and its reverse `input_from` are read as such paths (`inputs`, `inputs_from`).
 """
@@ -15,7 +17,7 @@ parts, `Kind.input`) and its reverse `input_from` are read as such paths (`input
 from typing import TYPE_CHECKING
 
 from ogy.hops import ANY_FIELD, BACK, PARENT, PARTS, VALUE
-from ogy.kinds import Input, Kind, Picked, where
+from ogy.kinds import Input, Kind, Picked, Unread, where
 from ogy.links import link_items, resolve
 lazy from ogy.ontology import Ontology
 
@@ -36,10 +38,10 @@ def kept(address: Address, fields: Mapping[str, object], key: str, wanted: froze
     return wanted is None or (address.kind if key == KIND else fields.get(key)) in wanted
 
 
-def _input(start: Hops, given: Input | Picked | None) -> list[Hops]:
+def _input(start: Hops, given: Input | Picked | Unread | None) -> list[Hops]:
     if isinstance(given, Picked):
         return [(*start, VALUE + field) for field in given.fields] + [(*start, PARTS + part, ID) for part in given.parts]
-    return [] if given in (None, Input.NONE) else [(*start, ADDRESS if given is Input.ADDRESS else CONTENT)]
+    return [] if isinstance(given, Unread) or given in (None, Input.NONE) else [(*start, ADDRESS if given is Input.ADDRESS else CONTENT)]
 
 
 def inputs(ontology: Ontology, kind: Kind) -> list[Hops]:
