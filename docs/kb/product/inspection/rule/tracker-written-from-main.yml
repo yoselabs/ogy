@@ -1,1 +1,6 @@
 says: "`just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails."
+agreed:
+  at: '2026-12-04T01:04:45+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: "Yes: the tracker is written only from main's tip"
+  hash: 19bed2b7a0dd

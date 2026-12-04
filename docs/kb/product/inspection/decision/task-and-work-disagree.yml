@@ -40,3 +40,8 @@ proposal:
   chose: close-refreshed-owed-is-error
   why: "The owner's own words: a closed task keeps the work as the knowledge base states it, a task closed in another state says why, and a closed task with owed work fails loudly for a person to decide instead of a silent repair (`software/ontology/decision/error-first`, `constitution/principle/deterministic-first`). The rest of the plan is still written: one owed task waiting on a person must not hold back every other task the knowledge base changed, and the run still fails."
   heard: Comment when closing in the wrong state; refresh a changed description first; a closed task with owed work is an error for a person.
+answers:
+- chose: close-refreshed-owed-is-error
+  said: 'Yes: gone work closes the task, refreshed and commented if touched; a closed task with owed work is an error'
+  at: '2026-12-04T01:05:35+01:00'
+  where: ai:claude/ontology-review-session-749f16

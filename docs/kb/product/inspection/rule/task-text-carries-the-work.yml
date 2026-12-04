@@ -1,1 +1,6 @@
 says: A task's text, printed by rule from the knowledge base, opens with what the task achieves; then why (the pain, goal or decision it serves), how (the rules and interfaces it touches) and when (the decision and the answer that made it, with its date); then the full brief of `ogy work <address>`. It is written for a person reading the task now, later or in a UI; whether an agent reads it is not decided here.
+agreed:
+  at: '2026-12-04T01:05:10+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: "Yes: a task's text opens with what, why, how and when, then the full brief"
+  hash: e156d585bb8f

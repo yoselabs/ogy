@@ -46,3 +46,8 @@ proposal:
   chose: stdout-and-tracker-history
   why: The tracker already keeps every version of a task, so a comment per change repeats it and buries the comments people write; a repository file conflicts across worktrees. The only comment left is the reason a claimed or touched task was closed (`product/inspection/decision/task-and-work-disagree`).
   heard: Not sure comments are right for the history; the tracker may already keep each task's history if the description is rewritten.
+answers:
+- chose: stdout-and-tracker-history
+  said: "Yes: the log is printed; the tracker's own history keeps each task's past text"
+  at: '2026-12-04T01:06:00+01:00'
+  where: ai:claude/ontology-review-session-749f16

@@ -31,3 +31,8 @@ proposal:
   chose: what-why-how-when
   why: 'The owner reads tasks for history and in a UI, where no command runs: the text must stand alone, opening with what the task achieves so a reader can stop there (`constitution/principle/made-for-minds`). Printed by rule, it stays the same for the same knowledge base (`constitution/principle/deterministic-first`).'
   heard: "A task's text must carry what is needed to start the work: what, how, when and why, for people, history and a UI first."
+answers:
+- chose: what-why-how-when
+  said: "Yes: a task's text opens with what, why, how and when, then the full brief"
+  at: '2026-12-04T01:05:10+01:00'
+  where: ai:claude/ontology-review-session-749f16

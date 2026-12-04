@@ -1,1 +1,6 @@
 says: "`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today)."
+agreed:
+  at: '2026-12-04T01:06:00+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: "Yes: the log is printed; the tracker's own history keeps each task's past text"
+  hash: 6c178062dfb1
