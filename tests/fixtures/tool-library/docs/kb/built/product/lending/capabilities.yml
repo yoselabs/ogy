@@ -1,0 +1,1 @@
+product/lending/capability/lend-tools: {own: {realizes: 90a18957adbd, says: 8909be8eb688}, inputs: {}, proofs: {}, sourced: {code:src/library/loans.py#lend: 6c02f5ae603e}, how: baseline}

@@ -1,0 +1,3 @@
+product/lending/entity/tool: {own: {says: c722362c2ba0}, inputs: {/attribute product/lending/entity/tool/attribute/out: 7066d3cc1d76, /attribute product/lending/entity/tool/attribute/parts: 17db5bfef9ed}, proofs: {}, sourced: {code:src/library/loans.py#Tool: 13bd6eccd958}, how: baseline}
+product/lending/entity/tool/attribute/out: {own: {derived: 7f8143dda7b2, says: 50b326d34326, type: 88b91d59b2f3}, inputs: {derived product/lending/entity/loan: 0a94e8811b56}, proofs: {}, sourced: {}, how: baseline}
+product/lending/entity/tool/attribute/parts: {own: {many: 8c5aaab6e1ef, says: 2593d11205f7, type: '480181609682'}, inputs: {}, proofs: {}, sourced: {}, how: baseline}

@@ -37,27 +37,21 @@ UNBUILT = [  # D15: no step, and an entity only with transitions (tool has none)
     f"{P}/workflow/remind/step/call/case/otherwise",
     f"{P}/workflow/remind/step/call/case/sent",
     f"{P}/interface/borrow-cli",
-    f"{S}/setting/remind-every",
     f"{S}/rule/one-reminder-a-day",
     f"{S}/dependency/mailer/workaround/slow-at-night",
     f"{P}/interface/leave-button",
     f"{P}/interface/loans-report",
-    f"{P}/enum/tool-condition",
     f"{P}/quantity/late-fee",
-    f"{P}/quantity/max-loans",
-    f"{P}/quantity/remind-every",
     f"{P}/quantity/reply-wait",
     f"{S}/dependency/mailer",
-    f"{S}/handler/lend",
-    f"{S}/handler/send-reminder",
 ]
 WORK = {
     *((address, Status.UNBUILT) for address in UNBUILT),
     (f"{P}/entity/loan", Status.CHANGED),  # its sentence changed after it was built
     (f"{P}/rule/late-fee-is-per-day", Status.CHANGED),
     (f"{P}/rule/late-fee-is-per-day", Status.CODE_CHANGED),  # late_fee() changed since the rule was captured from it
-    (f"{BORROW}/ask/choice/borrow", Status.CHANGED),  # the rule it is held to (`by`) changed
-    (f"{P}/interface/borrow-page", Status.CHANGED),  # held to that rule (`satisfies`, a content input)
+    (f"{BORROW}/ask/choice/borrow", Status.RECHECK),  # the rule it is held to (`by`) changed: it reads it, so a recheck
+    (f"{P}/interface/borrow-page", Status.RECHECK),  # held to that rule (`satisfies`, a content input): a recheck
     (f"{S}/setting/smtp-host", Status.CHANGED),  # `ogy migrate` dropped its `default` and `used_by`
     (f"{P}/rule/old-reminder-rule", Status.REMOVED),
     (f"{P}/goal/tools-reach-members", "no-reason"),  # read from code: no principle or decision gives its reason yet

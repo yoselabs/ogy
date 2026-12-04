@@ -10,7 +10,7 @@ sentence: says
 layers: [product, software]
 needs_proof: true
 fingerprint: {proofs: true}
-input_from: {satisfies: {fields: [pin]}}             # a dependency held to it changes its pin: its proofs are suspect
+input_from: {satisfies: {fields: [pin], address: true}}   # a dependency held to it changes its pin: its proofs are suspect; who holds it is read by address, so a claim that moves rechecks the old and the new rule (decision satisfier-reaches-its-rule)
 requires:
   - {if_unset: proof, path: ["<-satisfies"], or_paths: [[constrains]], kinds: [step, choice, case, timeout, interface, handler, dependency, workflow, quantity, enum, setting, entity, attribute, state], work: true, status: unused, on_put: true, error: "a rule nothing satisfies, that constrains nothing and has no proof"}   # on_put: decision software/ontology/decision/decision-stands-alone, answered rule-needs-link
 fields:

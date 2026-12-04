@@ -45,10 +45,22 @@ def render_anchors(found: list[tuple[str, str, int]]) -> list[str]:
     return [f"{anchor}   {'  ' * (level - 1)}{'#' * level} {heading}" for anchor, heading, level in found] or ["no headings"]
 
 
+def marks_lines(found: Impact) -> list[str]:
+    """The first block of `ogy impact`: what a change marks, as `ogy.marks` decides it (the work and the brief say the same)."""
+    marks = found.marks
+    if marks is None:
+        return []
+    lines = [marks.says(hand=found.hand)]
+    lines += [f"hand item {found.address}"] if found.hand else []
+    lines += [f"recheck {item.address} (reads {item.via}{', goes on' if item.carried else ''})" for item in marks.rechecks]
+    return lines + [f"re-read {address} (follows from it)" for address in marks.followers]
+
+
 def render_impact(found: Impact) -> list[str]:
-    lines = [f"impact of {found.address}"]
+    marked = found.marks.marked if found.marks is not None else frozenset()
+    lines = [f"impact of {found.address}", *marks_lines(found)]
     lines += [f"reaches {address}" for address in sorted(found.reaches)]
-    lines += [f"reached by {address}" for address in sorted(found.reached_by)]
+    lines += [f"reached by {address} (not marked)" for address in sorted(found.reached_by - marked)]
     lines += [f"names in text {address}" for address in sorted(found.names)]
     lines += [f"named in text by {address}" for address in sorted(found.named_by)]
     lines += [f"used by {address}" for address in sorted(found.used_by)]
@@ -65,7 +77,7 @@ WORK_TYPES = {
 
 def render_work(found: list[Work], types: list[Typed] | None = None) -> list[str]:
     """One line per piece of work; with `types`, each type under its line, each group under a line naming its cause
-    (`workcause`); an entry shows once, under its earliest type."""
+    (`workcause`); every item shows, under its own type."""
     if types is None:
         return [_work_line(item) for item in found] or ["no work left"]
     lines: list[str] = []

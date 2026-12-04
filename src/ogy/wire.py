@@ -9,7 +9,7 @@ from ogy.render import plain
 lazy from ogy.donow import DoNow
 lazy from ogy.find import Found
 lazy from ogy.graph import Impact
-lazy from ogy.model import Finding
+lazy from ogy.model import Address, Finding
 lazy from ogy.overview import Overview
 lazy from ogy.receipts import Work
 lazy from ogy.review import Dropped
@@ -66,9 +66,16 @@ def entries(found: list[Found]) -> list[str]:
 
 
 def impact(found: Impact) -> list[str]:
+    marks = found.marks
+    marked = marks.marked if marks is not None else frozenset()
+    hand: list[Address] = [found.address] if found.hand else []
+    rechecked: list[Address] = [item.address for item in marks.rechecks] if marks is not None else []
     groups = (
+        ("hand", hand),
+        ("recheck", rechecked),
+        ("re-read", marks.followers if marks is not None else ()),
         ("reaches", found.reaches),
-        ("reached_by", found.reached_by),
+        ("reached_by", found.reached_by - marked),
         ("names", found.names),
         ("named_by", found.named_by),
         ("used_by", found.used_by),

@@ -1,0 +1,4 @@
+product/lending/actor/mail-relay: {own: {nature: 226c4b2f81c6, says: 5213f16dbe4e}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/lending/actor/member: {own: {nature: 7ac34ac4857c, says: c75b9c80dd13}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/lending/actor/owner: {own: {nature: 7ac34ac4857c, says: aafea5ad669a}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/lending/actor/reminder-bot: {own: {nature: eae61161b457, says: de20bbcfbef8}, inputs: {}, proofs: {}, sourced: {}, how: baseline}

@@ -1,5 +1,5 @@
 """`ogy work` for a person: three types, discover (the why), design (a gap in the description) and build (to implement or
-prove), each entry once, under its earliest type (decision software/cli/decision/work-types)."""
+prove), each item under its own type: an entry that owes items of two types shows in both (decision software/cli/decision/work-types)."""
 
 import json
 lazy from pathlib import Path
@@ -16,7 +16,7 @@ RULE = "product/app/rule/one-loan"
 SRC = ["code:app.py#lend"]  # a because to an unanswered decision that does not set the entry is no evidence
 
 
-def test_work_is_listed_by_type_and_each_entry_once_under_its_earliest(repo: Path) -> None:
+def test_work_is_listed_by_type_and_every_item_an_entry_owes_is_shown_under_its_own_type(repo: Path) -> None:
     decision = {
         "address": "product/app/decision/loans",
         "question": "One loan at a time?",
@@ -33,7 +33,7 @@ def test_work_is_listed_by_type_and_each_entry_once_under_its_earliest(repo: Pat
     design, build = lines.index(heads[1]), lines.index(heads[2])
     assert any(line.startswith(f"unrealized: {CAPABILITY}") for line in lines[:design])
     assert any(line.startswith(f"unused: {RULE}") for line in lines[design:build])
-    assert not any(RULE in line for line in lines[build:])  # unbuilt too, but shown once: under design, its earliest type
+    assert any(line.startswith(f"unbuilt: {RULE}") for line in lines[build:])  # unbuilt too: never hidden behind its design row
     assert any(line.startswith("unbuilt: product/app/interface/page") for line in lines[build:])
     flat = ops.run_work(Target(repo), "product").value  # the agents' table keeps every row
     assert {str(item.status) for item in flat if item.address == RULE} == {"unused", "unbuilt"}
@@ -57,7 +57,7 @@ def test_a_row_is_typed_by_the_direction_of_its_rule(repo: Path) -> None:
     code, lines = w(repo, "put", json.dumps([{"address": CAPABILITY, "says": "A member borrows a tool.", "src": ["code:app.py#lend"]}]))
     assert code == cli.OK, lines
     types = {(item.status, ops_type) for item, ops_type in _typed(repo) if item.address == CAPABILITY}
-    assert types == {("unrealized", "discover"), ("no-workflow", "design")}
+    assert types == {("unrealized", "discover"), ("no-workflow", "design"), ("unbuilt", "design")}  # a reason with no line: no baseline yet
 
 
 def _bare_rule(repo: Path, says: str) -> None:

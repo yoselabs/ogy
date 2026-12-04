@@ -1,0 +1,1 @@
+product/lending/enum/tool-condition: {own: {members: 9b0cefcf752e, says: 9406e6a1abb4}, inputs: {}, proofs: {}, sourced: {code:src/library/loans.py#take_back: 3553464d2d6d}, how: baseline}

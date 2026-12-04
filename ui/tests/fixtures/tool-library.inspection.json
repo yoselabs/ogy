@@ -10981,6 +10981,7 @@
       "because": [],
       "harm": [],
       "input": {
+       "address": false,
        "fields": [
         "pin"
        ],
@@ -11316,6 +11317,7 @@
       "because": [],
       "harm": [],
       "input": {
+       "address": false,
        "fields": [],
        "parts": [
         "choice"
@@ -12209,6 +12211,7 @@
     "input": {},
     "input_from": {
      "satisfies": {
+      "address": true,
       "fields": [
        "pin"
       ],
@@ -12810,6 +12813,7 @@
       "because": [],
       "harm": [],
       "input": {
+       "address": false,
        "fields": [
         "is",
         "unit"
@@ -13404,6 +13408,7 @@
       "because": [],
       "harm": [],
       "input": {
+       "address": false,
        "fields": [
         "is",
         "unit"
@@ -16441,7 +16446,7 @@
  ],
  "snapshot": {
   "content": "319a71b49eead8f62996ca304cb4582a0e6b1e4e84d7eda3043e4aa6a4cc026a",
-  "ontology": "c8b76db12efbdf9a0281a4e3bf7a290917100336cafb61093bad42fae505a540",
+  "ontology": "82f88ca0e7d64da5f9f3a9f462c17a710108b8f2b118655dbf710aaaee1cced0",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -16454,6 +16459,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "48154bf1b018b7cd77bc4d4de713bd8c65f91218b0746f6aad4a291abf80fb85"
+  "version": "b3f39a82d992a20836248b9b9d49fc27c2519ead494eab31cff1aea3786636e8"
  }
 }

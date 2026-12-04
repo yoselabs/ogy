@@ -67,7 +67,7 @@ def test_a_change_to_what_an_entry_reads_shows_on_that_input_alone(repo: Path) -
     edit(repo, "product/app/workflow/borrow.yml", "label: Borrow", "label: Lend")
     ogy(repo, "migrate")
     found = work(repo, LEND_AT)
-    assert len(found) == 1 and found[0].startswith("changed:") and f"input.performs {GO}" in found[0], found
+    assert len(found) == 1 and found[0].startswith("recheck:") and f"input.performs {GO}" in found[0], found  # only what it reads moved
 
 
 def test_a_reader_is_rechecked_by_what_it_reads_and_not_by_what_that_reads_in_turn(repo: Path) -> None:

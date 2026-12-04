@@ -1,0 +1,3 @@
+product/lending/interface/borrow-cli/input/member: {own: {says: 40179d129745}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/lending/interface/borrow-cli/input/parts: {own: {of: eea19dd8387d, optional: 8c5aaab6e1ef, says: 795d964db42f}, inputs: {of product/lending/entity/tool/attribute/parts: 17db5bfef9ed}, proofs: {}, sourced: {}, how: baseline}
+product/lending/interface/borrow-cli/input/tool: {own: {of: adfe342c909b, says: 61d1b9f56a80}, inputs: {of product/lending/entity/tool: e8fdc61a01d6}, proofs: {}, sourced: {}, how: baseline}

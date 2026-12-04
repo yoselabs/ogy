@@ -10,12 +10,13 @@ from content_digest import digest
 
 from ogy.buildparts import own_hashes, plain
 from ogy.built import Parts
-from ogy.kindinput import Record, Track
+from ogy.kindinput import Record
 from ogy.kinds import Holds, Kind
 from ogy.layout import BUILT_DIR, read_files
 from ogy.meaning import meaning, notes
 from ogy.model import Address, Entry, Finding, Problem, link_values, parse_address
-from ogy.paths import ADDRESS, CONTENT, DERIVED, ID, LinkIndex, inputs, inputs_from
+from ogy.paths import LinkIndex, inputs, inputs_from
+from ogy.reach import How, Read, Reader, index, passes, reads
 from ogy.retype import Retype, applied, problems
 lazy from ogy.ontology import Ontology
 lazy from ogy.source import Source
@@ -58,6 +59,8 @@ class Snapshot:
     _visiting: set[Address] = field(default_factory=set, repr=False)
     _cuts: int = field(default=0, repr=False)  # how many times a cycle was cut: a hash computed across a cut is never memoised
     _inputs: dict[str, list[tuple[str, ...]]] = field(default_factory=dict, repr=False)
+    _reads: dict[Address, list[Read]] = field(default_factory=dict, repr=False)
+    _readers: dict[Address, list[Reader]] | None = field(default=None, repr=False)
     _decisions: list[Any] | None = field(default=None, repr=False)  # settle.decisions, built once: a snapshot never changes
 
     @property
@@ -132,7 +135,7 @@ class Snapshot:
         (no code unit of its own: it is built by what reads it), also what it reads, so a change passes through it to the reader
         beyond. An entry with a proof of its own stops the reading: it is rechecked by its own proof. A cycle contributes the key."""
         kind = self.kind_of(address)
-        if kind.tracked is not Track.CARRIED:
+        if not passes(kind):
             own = own_hashes(kind, self.entries[address], self._unkeyed(address))
             return digest(dict(sorted(own.items())), length=FINGERPRINT_LENGTH)
         if address in self._visiting:
@@ -152,13 +155,10 @@ class Snapshot:
         self._visiting.add(address)
         try:
             kind = self.kind_of(address)
-            if kind.kind not in self._inputs:
-                self._inputs[kind.kind] = inputs(self.ontology, kind)
-            read = {key: value for path in self._inputs[kind.kind] for key, value in self._reads(address, path).items()}
-            reverse = {key: value for path in inputs_from(kind) for key, value in self._reads(address, path).items()}
+            read = {item.key: self._hash(item) for item in self.reads(address)}
             entry = self.entries[address]
             ids = tuple(sorted(set(link_values(entry.fields.get(self.ontology.roles.proof)))))
-            found = Parts(own_hashes(kind, entry, self._unkeyed(address)), {**read, **reverse}, ids, kind.fingerprint.proofs)
+            found = Parts(own_hashes(kind, entry, self._unkeyed(address)), read, ids, kind.fingerprint.proofs)
         finally:
             self._visiting.discard(address)
         if self._cuts == cuts:
@@ -182,19 +182,29 @@ class Snapshot:
                 found.append([part.key, {k: v for k, v in self.entries[one].fields.items() if k not in left}])
         return found
 
-    def _reads(self, address: Address, path: tuple[str, ...]) -> dict[str, str]:
-        """The hashes one input path reads, by key: the path, and for a path that reaches entries, each entry reached (a content
-        read: what the target is, `content_hash`; an address or an id read: the entry's address). A value path: one hash of the values
-        that are set. Nothing read: nothing."""
-        reached, values = self.links.walk(address, path)
-        start = " ".join(path[:-1]) if path and path[-1].startswith(DERIVED) else " ".join(path)
-        if path and path[-1] in (ID, ADDRESS, CONTENT):
-            return {
-                f"{start} {item}": (self.content_hash(item) if path[-1] == CONTENT else digest(str(item), length=FINGERPRINT_LENGTH))
-                for item in sorted(reached)
-            }
-        found = [value for value in values if value is not None]
-        return {start: digest([plain(value) for value in found], length=FINGERPRINT_LENGTH)} if found else {}
+    def reads(self, address: Address) -> list[Read]:
+        """What the entry reads, by the `input` of its kind (and its reverse `input_from`): one `Read` for each thing the declared paths
+        find, keyed as its built line keys it (`ogy.reach`). Memoised."""
+        if address not in self._reads:
+            kind = self.kind_of(address)
+            if kind.kind not in self._inputs:
+                self._inputs[kind.kind] = [*inputs(self.ontology, kind), *inputs_from(kind)]
+            self._reads[address] = [read for path in self._inputs[kind.kind] for read in reads(self.links, address, path)]
+        return self._reads[address]
+
+    def reader_index(self) -> dict[Address, list[Reader]]:
+        """Who reads each entry (`ogy.marks.readers`): built once, a snapshot never changes."""
+        if self._readers is None:
+            self._readers = index({at: self.reads(at) for at in sorted(self.entries) if self.tracked(at)})
+        return self._readers
+
+    def _hash(self, read: Read) -> str:
+        """What a read contributes to a build hash: the content of the entry read (`content_hash`), its address, or the values picked."""
+        if read.how is How.CONTENT:
+            return self.content_hash(read.targets[0])
+        if read.how is How.ADDRESS:
+            return digest(str(read.targets[0]), length=FINGERPRINT_LENGTH)
+        return digest([plain(value) for value in read.values], length=FINGERPRINT_LENGTH)
 
     def parent(self, address: Address) -> Address | None:
         return address.parent()

@@ -62,8 +62,12 @@ def inputs(ontology: Ontology, kind: Kind) -> list[Hops]:
 
 
 def inputs_from(kind: Kind) -> list[Hops]:
-    """The reverse paths of the kind's `input_from`: the picked fields of the entries that link to it by each field named."""
-    return [(BACK + name, VALUE + field) for name, picked in kind.input_from.items() for field in picked.fields]
+    """The reverse paths of the kind's `input_from`: the picked fields, and with `address` the addresses, of the entries that link to
+    it by each field named."""
+    return [
+        *((BACK + name, VALUE + field) for name, picked in kind.input_from.items() for field in picked.fields),
+        *((BACK + name, ADDRESS) for name, picked in kind.input_from.items() if picked.address),
+    ]
 
 
 class LinkIndex:
