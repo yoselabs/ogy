@@ -1,0 +1,5 @@
+product/capture/entity/entry/state/changed-since-agreed: {own: {says: 4d9984a9d4b1}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/capture/entity/entry/state/decided-by-you: {own: {says: 07c7e9126914}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/capture/entity/entry/state/nobody-agreed: {own: {says: e1505dea6422}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/capture/entity/entry/transition/agree: {own: {from: 5e9fec916e5d, to: 7d9e8aad8b08}, inputs: {from product/capture/entity/entry/state/changed-since-agreed: bcc84564d3fb, from product/capture/entity/entry/state/nobody-agreed: 963cc256cb79, to product/capture/entity/entry/state/decided-by-you: 04a215c22aa2}, proofs: {}, sourced: {}, how: baseline}
+product/capture/entity/entry/transition/change: {own: {from: c38d5c0527a7, to: f846fc4ab4c6}, inputs: {from product/capture/entity/entry/state/decided-by-you: 04a215c22aa2, to product/capture/entity/entry/state/changed-since-agreed: bcc84564d3fb}, proofs: {}, sourced: {}, how: baseline}

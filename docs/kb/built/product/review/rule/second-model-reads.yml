@@ -1,1 +1,1 @@
-product/review/rule/second-model-reads: {own: 0a1ca7af6f47, covers: [], sourced: {}}
+product/review/rule/second-model-reads: {own: {constrains: 8d8ee31c3b58, says: b2d4c263025c}, inputs: {constrains product/review/entity/decision: 0acd728799f8}, proofs: {tests/test_capture_skill.py::test_re_asks_delegations_and_rule_setters_are_read_by_another_model_before_review: be2f0ae0a3c2}, sourced: {}, how: migrated}

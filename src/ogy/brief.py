@@ -10,6 +10,7 @@ name nothing are not listed yet: which kind holds for its home is the kind-file 
 from collections import deque
 from dataclasses import dataclass
 
+from ogy import built
 from ogy.graph import PARENT, Edge, incoming, links_of
 from ogy.settle import decided_line, decision_of, decisions
 lazy from ogy.built import Line
@@ -116,7 +117,8 @@ def rows(snapshot: Snapshot, found: Brief) -> list[Row]:
     out = [("links out", edge.field, str(edge.address), say(edge.address)) for edge in found.links_out]
     into = [("linked from", edge.field, str(edge.address), say(edge.address)) for edge in found.linked_from]
     proof = [("proof", "", item, "") for item in found.proof]
-    now = snapshot.build_hash(found.address) if snapshot.needs_proof(found.address) else ""
-    state = "" if not found.built else "= now" if found.built.own == now else f"!= now {now}" if now else "needs no proof"
-    built = [("built", "own", found.built.own, state) if found.built else ("built", "", "no line", "")]
-    return [*head, *work, *why, *decided, *out, *into, *proof, *built]
+    parts = snapshot.parts(found.address)
+    moved: list[str] = built.moved(found.built, parts) if found.built else []
+    state = "= now" if not moved else f"moved: {', '.join(moved)}"
+    line = [("built", found.built.how, parts.digest(), state) if found.built else ("built", "", "no line", "")]
+    return [*head, *work, *why, *decided, *out, *into, *proof, *line]

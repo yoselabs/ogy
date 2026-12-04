@@ -1,0 +1,2 @@
+product/checks/pain/built-is-unknown: {own: {says: f1347005cd20}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/checks/pain/kb-drifts-from-code: {own: {says: 30b5ac85bba2}, inputs: {}, proofs: {}, sourced: {}, how: baseline}

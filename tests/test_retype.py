@@ -9,7 +9,7 @@ lazy from pathlib import Path
 
 import pytest
 from tests.conftest import address_of, commit, dig
-from tests.test_migrate import DECISION, build_hash, fingerprint
+from tests.test_migrate import DECISION, built_line, fingerprint
 
 from ogy import built, ops, writes
 from ogy.model import Problem
@@ -59,9 +59,7 @@ def before(repo: Path) -> str:
     (repo / "docs/kb/product/app/decision/fee.yml").write_text(DECISION)
     writes.agree(target, writes.said("Yes", "ai:claude/1", None), [FEE, LEND, GO])
     for text in (FEE, GO):
-        built.stamp(
-            repo / "docs/kb", target.read()[1].entries[address_of(text, target.kinds())].path, text, built.Line(build_hash(target, text))
-        )
+        built.stamp(repo / "docs/kb", target.read()[1].entries[address_of(text, target.kinds())].path, text, built_line(target, text))
     assert not ops.run_check(target).value
     return commit(repo, "before the kind rename")
 

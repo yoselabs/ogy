@@ -1,0 +1,6 @@
+product/review/interface/reply/input/id: {own: {of: f9d746ec8f8d, optional: 8c5aaab6e1ef, says: 9fa972c5ecff}, inputs: {of product/review/entity/review-round/attribute/id: e9212be63ebe}, proofs: {}, sourced: {}, how: baseline}
+product/review/interface/reply/input/iso: {own: {optional: 8c5aaab6e1ef, says: 22081b669d82}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/review/interface/reply/input/line: {own: {says: ba0bd8ac6703}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/review/interface/reply/input/paraphrase: {own: {says: 7afd62c071bc}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/review/interface/reply/input/uri: {own: {says: f44120bacc32}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/review/interface/reply/input/words: {own: {optional: 8c5aaab6e1ef, says: 49574d23871a}, inputs: {}, proofs: {}, sourced: {}, how: baseline}

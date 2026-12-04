@@ -1,0 +1,5 @@
+product/mcp/workflow/call-a-tool: {own: {realizes: 3e15c6d6519c, says: 68cd611b603b, start: bcfa32bae71d}, inputs: {}, proofs: {}, sourced: {code:src/ogy/mcp_server.py#_run: 84c0e0cc72af}, how: baseline}
+product/mcp/workflow/call-a-tool/end/result: {own: {result: 25c7ac942813, says: 2f4e8545950a}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/mcp/workflow/call-a-tool/end/tool-error: {own: {result: db892cec4b2e, says: 9fc1852170b2}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/mcp/workflow/call-a-tool/step/call: {own: {actor: b67ace7c54f0, says: 2d2e92dcd3eb}, inputs: {^ product/mcp/workflow/call-a-tool: d2ea4b53e782, actor product/mcp/actor/mcp-client: f63736f5fc18}, proofs: {}, sourced: {}, how: baseline}
+product/mcp/workflow/call-a-tool/step/run: {own: {says: c2d64d03fc4e}, inputs: {^ product/mcp/workflow/call-a-tool: d2ea4b53e782}, proofs: {}, sourced: {}, how: baseline}

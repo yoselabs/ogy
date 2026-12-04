@@ -1,1 +1,1 @@
-software/checks/rule/proposed-word-blocks-its-change: {own: af862846634f, covers: [], sourced: {code:src/ogy/terms.py#proposed_terms: 83b7bed04de8}}
+software/checks/rule/proposed-word-blocks-its-change: {own: {says: 5f61f1dd46f0}, inputs: {}, proofs: {tests/test_review_pages.py::test_a_proposed_word_blocks_only_the_change_that_adds_it: 0cffeabd5962}, sourced: {code:src/ogy/terms.py#proposed_terms: 83b7bed04de8}, how: migrated}

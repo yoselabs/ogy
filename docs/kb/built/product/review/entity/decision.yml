@@ -1,0 +1,3 @@
+product/review/entity/decision/state/answered: {own: {says: af60bce3a68a}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/review/entity/decision/state/question-waiting: {own: {says: 946dffffc919}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/review/entity/decision/transition/answer: {own: {from: 448bf381a96c, to: c4de11411f84}, inputs: {from product/review/entity/decision/state/answered: 1fbeaaeb67bc, from product/review/entity/decision/state/question-waiting: 52d5933abfe4, to product/review/entity/decision/state/answered: 1fbeaaeb67bc}, proofs: {}, sourced: {}, how: baseline}

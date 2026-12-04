@@ -10,7 +10,7 @@ from typing import override
 import any_yaml
 import pytest
 from tests.conftest import address_of, commit, dig
-from tests.test_migrate import build_hash, fingerprint
+from tests.test_migrate import built_line, fingerprint
 
 from ogy import built, ops, writes
 from ogy.model import Problem
@@ -77,7 +77,7 @@ def before(repo: Path) -> str:
     ops.run_remove(target, OLD, why="not needed")
     writes.agree(target, writes.said("Yes", "ai:claude/1", None), [PAGE, CLI])
     for text in (PAGE, CLI):
-        built.stamp(kb, target.read()[1].entries[address_of(text, target.kinds())].path, text, built.Line(build_hash(target, text)))
+        built.stamp(kb, target.read()[1].entries[address_of(text, target.kinds())].path, text, built_line(target, text))
     assert not ops.run_check(target).value
     return commit(repo, "before the merge")
 

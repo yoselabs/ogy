@@ -7,7 +7,7 @@ from typing import override
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import address_of, commit, dig
+from tests.conftest import address_of, commit, dig, line_for
 
 from ogy import built, ops, writes
 from ogy.edit import Editor
@@ -78,11 +78,9 @@ def fingerprint(target: Target, text: str) -> str:
     return snapshot.fingerprint(address)
 
 
-def build_hash(target: Target, text: str) -> str:
-    snapshot = target.read()[1]
-    address = parse_address(text, snapshot.ontology)
-    assert address is not None
-    return snapshot.build_hash(address)
+def built_line(target: Target, text: str) -> built.Line:
+    """The line a test run would write for the entry now."""
+    return line_for(target.read()[1], text)
 
 
 @pytest.fixture
@@ -94,9 +92,7 @@ def before(repo: Path) -> str:
     ops.run_answer(target, ASKED, "two", "Two is fine", "ai:claude/1", note="for now")
     writes.agree(target, writes.said("Yes", "ai:claude/1", None), [FEE, LEND, GO])
     for text in (GO, TIMEOUT):
-        built.stamp(
-            repo / "docs/kb", target.read()[1].entries[address_of(text, target.kinds())].path, text, built.Line(build_hash(target, text))
-        )
+        built.stamp(repo / "docs/kb", target.read()[1].entries[address_of(text, target.kinds())].path, text, built_line(target, text))
     assert not ops.run_check(target).value
     return commit(repo, "before the kind change")
 
@@ -117,7 +113,8 @@ def test_a_rename_keeps_agreements_and_built_lines_current(repo: Path, before: s
     assert fee["per"] == "EUR" and "unit" not in fee
     assert dig(fee, "agreed", "hash") == fingerprint(target, FEE)  # the owner's yes still holds
     work = {item.address: item.status for item in ops.run_work(target).value}
-    assert work[FEE] == Status.UNBUILT and TIMEOUT not in work  # a rename is no work: a quantity is unbuilt till placed
+    assert FEE not in work and TIMEOUT not in work  # a rename is no work, and a place kind whose `src` names its place gets a baseline
+    assert f"first built line of {FEE}: baseline, never checked against code" in done.lines()
     assert ops.run_migrate(target).value.lines() == ["nothing to migrate"]
 
 
@@ -147,11 +144,11 @@ def test_a_rename_names_a_field_of_the_kind() -> None:
 def test_migrate_strips_the_old_deps_of_a_built_line_and_keeps_it_current(repo: Path, before: str) -> None:
     target = Target(repo)
     path = repo / "docs/kb/built" / target.read()[1].entries[address_of(GO, target.kinds())].path
-    path.write_text(path.read_text().replace("covers:", f"deps: {{{LEND}: aaaaaaaaaaaa}}, covers:"))
+    path.write_text(path.read_text().replace("sourced:", f"deps: {{{LEND}: aaaaaaaaaaaa}}, sourced:"))
     assert [(item.problem, item.path) for item in ops.run_check(target).value] == [
         (Problem.NEEDS_MIGRATION, f"built/{path.relative_to(repo / 'docs/kb/built')}")
     ]
-    assert f"kept the built line current: {GO}" in ops.run_migrate(target).value.lines()
+    assert f"rewrote the built line of {GO}" in ops.run_migrate(target).value.lines()
     assert "deps" not in path.read_text()
     assert not ops.run_check(target).value
     assert GO not in {item.address for item in ops.run_work(target).value}
@@ -185,7 +182,7 @@ def test_migrate_leaves_an_agreement_whose_rows_changed_since(repo: Path) -> Non
     flow.write_text(flow.read_text().replace("label: Borrow", "label: Take"))
     commit(repo, "a row changed after the yes")
     target = Target(repo)
-    assert ops.run_migrate(target).value.lines() == ["nothing to migrate"]
+    assert f"kept the agreement current: {ASK}" not in ops.run_migrate(target).value.lines()
     assert ops.run_show(target, ASK).value.status is Status_.CHANGED  # back to the owner
 
 

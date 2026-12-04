@@ -5,6 +5,7 @@ every address that names the old one is rewritten in the same write, wherever it
 answers, and the `why` of a removed item. An agreement that was current stays current. A move writes no removed.yml item:
 Git keeps the record, and `ogy check --base` tells the move from a loss (`ogy.moves.detect`)."""
 
+import dataclasses
 from dataclasses import dataclass
 
 from ogy import built, inbox, near, removed, removed_moves
@@ -91,9 +92,10 @@ def carry_built(ed: Editor, target: Target, before: Snapshot, table: Table) -> N
             was, now = parse_address(text, before.ontology), parse_address(rename(text), after.ontology)
             if was is None or now is None or now not in after.entries:
                 continue
-            current = was in before.entries and line.own == before.build_hash(was)
-            own = after.build_hash(now) if current else line.own
-            carried.append((now, built.Line(own, tuple(map(rename, line.covers)), line.sourced)))
+            current = was in before.entries and not built.moved(line, before.parts(was))
+            fresh = after.parts(now)
+            moved = dataclasses.replace(line, own=fresh.own, inputs=fresh.inputs, old="", dropped=()) if current else line
+            carried.append((now, moved))
         if gone:
             built.write(root, source, lines)
     for address, line in carried:

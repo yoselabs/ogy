@@ -1,1 +1,1 @@
-product/capture/rule/owner-words-logged-first: {own: d821e53802d1, covers: [], sourced: {}}
+product/capture/rule/owner-words-logged-first: {own: {constrains: 250251ad4521, says: 654e387276e6}, inputs: {constrains product/capture/entity/entry: 80b4037a89ef}, proofs: {tests/test_agent_hooks.py::test_init_installs_the_hooks_for_claude_code_and_codex_beside_another_tools: 08e18f1b6fe7, tests/test_agent_hooks.py::test_the_prompt_hook_logs_the_owners_words_under_a_dated_heading_and_never_blocks: f06d01140a94}, sourced: {}, how: migrated}

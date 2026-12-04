@@ -1,1 +1,1 @@
-software/checks/rule/area-named-like-the-product-is-an-error: {own: 299e53bc65c3, covers: [], sourced: {code:src/ogy/coverage.py#product_areas: 93dcfcf02a21}}
+software/checks/rule/area-named-like-the-product-is-an-error: {own: {says: 9d683c3fac96}, inputs: {}, proofs: {tests/test_structure.py::test_an_area_named_like_the_repository_is_a_check_error: 464450e682f8}, sourced: {code:src/ogy/coverage.py#product_areas: 93dcfcf02a21}, how: migrated}

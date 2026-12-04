@@ -37,7 +37,7 @@ def holding(snapshot: Snapshot, record: Mapping[str, Line]) -> list[Address]:
             address = snapshot.resolve(text)
             if address is None or address not in snapshot.entries or address.kind != RULE or not _holds(snapshot, address):
                 continue
-            if built.work_left(record, {str(address): snapshot.build_hash(address)}):
+            if built.work_left(record, {str(address): snapshot.parts(address)}):
                 found.add(address)
     return sorted(found, key=str)
 

@@ -1,1 +1,1 @@
-product/review/rule/one-card-per-parent: {own: 8a37e0fb001a, covers: [], sourced: {}}
+product/review/rule/one-card-per-parent: {own: {says: 472968e62ec0}, inputs: {}, proofs: {tests/test_reply.py::test_a_workflow_is_one_card_and_one_yes_agrees_to_its_parts: 32cf0084dbff}, sourced: {}, how: migrated}

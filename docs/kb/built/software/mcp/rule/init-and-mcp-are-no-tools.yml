@@ -1,1 +1,1 @@
-software/mcp/rule/init-and-mcp-are-no-tools: {own: 298e71be9af5, covers: [], sourced: {code:src/ogy/mcp_server.py#NO_TOOL: 8be5cb1915f0}}
+software/mcp/rule/init-and-mcp-are-no-tools: {own: {says: dc80e98dc484}, inputs: {}, proofs: {tests/test_stdio_serves.py::test_the_real_server_lists_its_tools_answers_a_call_and_survives_a_bad_one: e74d79e1c88c}, sourced: {code:src/ogy/mcp_server.py#NO_TOOL: 8be5cb1915f0}, how: migrated}

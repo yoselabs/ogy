@@ -1,0 +1,6 @@
+product/review/workflow/review-and-reply: {own: {realizes: 95cece8901d3, says: a2cdc58d3dcd, start: 23fad1e9bb2d}, inputs: {}, proofs: {}, sourced: {code:src/ogy/reply.py#reply: 5794574ee038}, how: baseline}
+product/review/workflow/review-and-reply/end/applied: {own: {result: 25c7ac942813, says: 2ec447efdbcf}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/review/workflow/review-and-reply/end/refused: {own: {result: db892cec4b2e, says: 0fff9c7a5eb3}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/review/workflow/review-and-reply/step/apply: {own: {says: d5ceb2023a64}, inputs: {^ product/review/workflow/review-and-reply: 0bc93eba8f5f}, proofs: {}, sourced: {}, how: baseline}
+product/review/workflow/review-and-reply/step/reply: {own: {actor: a69ef74fb8b6, says: 5c3b3aa2b350}, inputs: {^ product/review/workflow/review-and-reply: 0bc93eba8f5f, actor product/shared/actor/owner: 7d31f68787c8}, proofs: {}, sourced: {}, how: baseline}
+product/review/workflow/review-and-reply/step/show: {own: {actor: 04eb04e8e51f, says: 4d63b73bd421}, inputs: {^ product/review/workflow/review-and-reply: 0bc93eba8f5f, actor product/shared/actor/agent: 5fa80c53f32f}, proofs: {}, sourced: {}, how: baseline}

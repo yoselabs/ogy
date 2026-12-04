@@ -66,6 +66,9 @@ class Nothing:
         return []
 
 
+DELETED = "built: line deleted (removal delivered)"
+
+
 def covers(subject: str, text: str) -> bool:
     """The address or area `subject` is `text` or holds it."""
     return text == subject or text.startswith(subject.rstrip("/") + "/")
@@ -77,7 +80,7 @@ def built_rows(older: dict[str, Line], newer: dict[str, Line], subject: str, whe
     for address in sorted({*older, *newer}):
         if not covers(subject, address) or older.get(address) == newer.get(address):
             continue
-        what = "built: line deleted (removal delivered)" if address not in newer else f"built: own {newer[address].own}"
+        what = DELETED if address not in newer else f"built: {newer[address].how} {newer[address].digest()}"
         rows.append(Row(when, "commit", f"{what} {address}", where))
     return rows
 
@@ -103,7 +106,9 @@ def git_rows(repo: Path, kb: str, ontology: Ontology, rev: str, subject: str, *,
 
 def delivery_commit(rows: Iterable[Row], address: str) -> str | None:
     """B4: the commit that last wrote the `built/` line of `address` (its sha and subject), read from the Git rows; no `in` is stored."""
-    wrote = [row for row in rows if row.what.startswith("built: own ") and row.what.endswith(f" {address}")]
+    wrote = [
+        row for row in rows if row.what.startswith("built: ") and not row.what.startswith(DELETED) and row.what.endswith(f" {address}")
+    ]
     return max(wrote, key=lambda row: row.when).where if wrote else None
 
 

@@ -8,7 +8,7 @@ import pytest
 from process_lock import ProcessLock
 from tests.conftest import AGREED, GOOD, SOURCE, Kb, commit, ogy
 
-from ogy import cli, ops, removal
+from ogy import built, cli, ops, removal
 from ogy.check import check
 from ogy.history import delivery_commit
 from ogy.kinds import FieldSpec
@@ -120,12 +120,13 @@ def test_a_link_to_a_removed_address_is_one_finding(repo: Path) -> None:
 
 
 def test_history_has_the_built_rows_and_the_delivery_commit(repo: Path) -> None:
-    line = "software/app/handler/lend: {own: aaaaaaaaaaaa, covers: [], sourced: {}}\n"
+    made = built.Line({"says": "aaaaaaaaaaaa"})
+    line = "software/app/handler/lend: {own: {says: aaaaaaaaaaaa}, inputs: {}, proofs: {}, sourced: {}, how: run}\n"
     (repo / "docs/kb/built/software/app/handler").mkdir(parents=True)
     (repo / "docs/kb/built/software/app/handler/lend.yml").write_text(line)
     commit(repo, "deliver lend")
     run = ops.run_history(ops.Target(repo), "software/app/handler/lend").value
-    assert any(row.what == "built: own aaaaaaaaaaaa software/app/handler/lend" and "deliver lend" in row.where for row in run.rows)
+    assert any(row.what == f"built: run {made.digest()} software/app/handler/lend" and "deliver lend" in row.where for row in run.rows)
     assert "deliver lend" in (delivery_commit(run.rows, "software/app/handler/lend") or "")
 
 

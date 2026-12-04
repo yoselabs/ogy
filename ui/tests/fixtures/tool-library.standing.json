@@ -518,7 +518,7 @@
   "unagreed": 12,
   "waiting": 1
  },
- "version": "f8a847e64fec980d411bc7575bcf486a8877b41314a21c1c376f9b14f77432b6",
+ "version": "5063d8908f8d2ddf8c83a190bcb059ff59f25778bc3d292de74f7157f53705c1",
  "work": [
   {
    "address": "product/app/interface/page",
@@ -543,7 +543,7 @@
   {
    "address": "product/lending/entity/loan",
    "cause": "changed",
-   "text": ""
+   "text": "moved: own.says"
   },
   {
    "address": "product/lending/enum/tool-condition",
@@ -558,7 +558,7 @@
   {
    "address": "product/lending/interface/borrow-page",
    "cause": "changed",
-   "text": ""
+   "text": "moved: input.satisfies product/lending/rule/late-fee-is-per-day"
   },
   {
    "address": "product/lending/interface/leave-button",
@@ -608,7 +608,7 @@
   {
    "address": "product/lending/rule/late-fee-is-per-day",
    "cause": "changed",
-   "text": ""
+   "text": "moved: own.says"
   },
   {
    "address": "product/lending/rule/tools-are-checked-on-return",
@@ -618,7 +618,7 @@
   {
    "address": "product/lending/workflow/borrow/step/ask/choice/borrow",
    "cause": "changed",
-   "text": ""
+   "text": "moved: input.satisfies product/lending/rule/late-fee-is-per-day"
   },
   {
    "address": "product/lending/workflow/borrow/step/ask/choice/leave",
@@ -713,7 +713,7 @@
   {
    "address": "software/lending/setting/smtp-host",
    "cause": "changed",
-   "text": ""
+   "text": "moved: own.says"
   },
   {
    "address": "product/app/workflow/borrow",

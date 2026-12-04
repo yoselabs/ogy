@@ -74,7 +74,7 @@ def test_the_run_writes_a_line_only_for_an_entry_whose_proofs_all_passed(
     assert set(record) == {HELD}  # one failing proof, a skipped one, one parameter failing or skipped: unbuilt
     _, snapshot = Target(repo).read()
     address = next(a for a in snapshot.entries if str(a) == HELD)
-    assert record[HELD].own == snapshot.build_hash(address)
+    assert record[HELD].how == built.RUN and not built.moved(record[HELD], snapshot.parts(address))
     assert SOURCE in record[HELD].sourced  # the src receipts, so a changed symbol is work again
     assert HELD not in _unbuilt(repo)
     assert {BROKEN, SKIPPED, HALF, MAYBE} <= _unbuilt(repo)
