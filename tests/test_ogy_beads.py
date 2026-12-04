@@ -269,10 +269,11 @@ def _seed_legacy(bd: Bd) -> str:
     return _old(bd, A)
 
 
-def assert_untouched(bd: Bd, legacy: str) -> None:
+def assert_untouched(bd: Bd, legacy: str, before: int) -> None:
     task = bd.show(legacy)
     assert task is not None and task.labels == (LEGACY_WORK,) and task.external_ref == "" and task.metadata[LEGACY_ADDRESS] == A
     assert [bead.title for bead in bd.find(include_closed=True)].count("old title") == 1  # and nothing was created
+    assert len(bd.find(include_closed=True)) == before  # not one bead more or fewer
 
 
 @pytest.mark.parametrize("rev", ["HEAD", "main"])
@@ -281,6 +282,7 @@ def test_apply_refuses_when_head_is_not_main_tip(repo: Path, bd: Bd, rev: str, c
     a --rev naming main's tip does not get around it."""
     _tracked(repo)
     legacy = _seed_legacy(bd)
+    before = len(bd.find(include_closed=True))
     git(repo, "checkout", "-q", "-b", "feature")
     (repo / "later.txt").write_text("x")
     commit(repo, "ahead of main")
@@ -288,7 +290,7 @@ def test_apply_refuses_when_head_is_not_main_tip(repo: Path, bd: Bd, rev: str, c
     out = capsys.readouterr()
     assert "to create" in out.out and "not the tip of main" in out.err and "just tasks --apply" in out.err
     assert "adopt " in out.out and "holds no key" in out.err  # the plan and the problems are shown before the refusal
-    assert_untouched(bd, legacy)
+    assert_untouched(bd, legacy, before)
 
 
 def test_apply_refuses_a_rev_that_is_not_main_tip_even_on_main(repo: Path, bd: Bd) -> None:
@@ -296,8 +298,9 @@ def test_apply_refuses_a_rev_that_is_not_main_tip_even_on_main(repo: Path, bd: B
     _tracked(repo)
     assert "not the tip of main" in refusal(repo, older)
     legacy = _seed_legacy(bd)
+    before = len(bd.find(include_closed=True))
     assert main(["--repo", str(repo), "--rev", older, "--apply"], bd) == 1
-    assert_untouched(bd, legacy)
+    assert_untouched(bd, legacy, before)
 
 
 def test_a_plan_is_shown_on_any_commit(repo: Path, bd: Bd) -> None:
@@ -352,3 +355,18 @@ def test_a_decisions_task_without_the_label_is_reported(bd: Bd, repo: Path, caps
     _tracked(repo)
     assert main(["--repo", str(repo)], bd) == 1
     assert hand in capsys.readouterr().err
+
+
+def test_a_bd_that_lints_what_it_is_given_reaches_a_fixed_point(repo: Path, bd: Bd, capsys: pytest.CaptureFixture[str]) -> None:
+    """The real database refuses a task without a description or acceptance section: adopt and apply on such a database, and the
+    next dry run plans nothing (the adapter's own section and the body read back never make an endless rewrite)."""
+    _old(bd, A)
+    bd.create(NewBead("by hand", description="no label"))
+    for key, value in (("validation.on-create", "error"), ("validation.on-close", "error"), ("create.require-description", "true")):
+        done = subprocess_runner(["bd", "config", "set", key, value], bd.cwd)
+        assert done.code == 0, done.err
+    _tracked(repo)
+    assert main(["--repo", str(repo), "--apply"], bd) == 0, capsys.readouterr().err
+    capsys.readouterr()
+    assert main(["--repo", str(repo)], bd) == 0
+    assert "0 to adopt, 0 to create, 0 to rewrite, 0 to reopen, 0 to close" in capsys.readouterr().out
