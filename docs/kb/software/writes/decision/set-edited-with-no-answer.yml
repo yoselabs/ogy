@@ -25,3 +25,8 @@ options:
 proposal:
   chose: refused
   why: The owner's answer covers the words he saw; an edit that changes them with no answer passes silently today, which `software/ontology/decision/error-first` refuses, and the checks that exist already close each part alone.
+answers:
+- chose: refused
+  said: 'Yes: editing what an answer set without a new answer is refused'
+  at: '2026-12-04T01:49:24+01:00'
+  where: ai:claude/ontology-review-session-749f16

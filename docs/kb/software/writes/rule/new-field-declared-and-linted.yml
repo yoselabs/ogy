@@ -1,3 +1,8 @@
 says: A rule or option that names a new field declares it as data, the kind, the field name and its type; the put's trial applies the declaration to that kind in memory and runs the kind lint, and a put whose new field is undeclared or fails the lint is refused.
 constrains:
 - product/review/entity/decision
+agreed:
+  at: '2026-12-04T01:49:54+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: 'Yes: a new field is declared and linted at write'
+  hash: 3806827cce74

@@ -1,3 +1,8 @@
 says: '`ogy check --base` refuses a chosen option whose `sets` differ from the base when no answer newer than the base was given: what an answer in force set changes only by a new answer or a re-ask.'
 constrains:
 - product/review/entity/decision
+agreed:
+  at: '2026-12-04T01:49:24+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: 'Yes: editing what an answer set without a new answer is refused'
+  hash: 8a88b4775105

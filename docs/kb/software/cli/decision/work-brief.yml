@@ -38,3 +38,7 @@ answers:
   said: OK to the small ones
   at: '2026-11-27T20:46:42+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: brief-leads-with-the-change
+  said: "Yes: a changed item's brief starts with what changed"
+  at: '2026-12-04T01:48:58+01:00'
+  where: ai:claude/ontology-review-session-749f16

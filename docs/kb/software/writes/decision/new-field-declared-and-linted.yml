@@ -33,3 +33,8 @@ options:
 proposal:
   chose: declared-and-linted
   why: Fable's catch-at-write study, 2026-12-03, picks the declared form; a lookup alone cannot tell a coined field from a plain word, and the earliest write that can see a field the kind lint refuses is the put of the decision that names it.
+answers:
+- chose: declared-and-linted
+  said: 'Yes: a new field is declared and linted at write'
+  at: '2026-12-04T01:49:54+01:00'
+  where: ai:claude/ontology-review-session-749f16
