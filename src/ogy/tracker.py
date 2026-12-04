@@ -79,12 +79,6 @@ def _checks(work: list[Work]) -> list[Item]:
     return found
 
 
-def _with_criterion(item: Item) -> Item:
-    """The section a tracker may require of a task it is made with (bd's lint refuses a new task without `## Acceptance Criteria`)
-    and that tells a person when it is done: the key has left the work list."""
-    return replace(item, body=f"{item.body}\n\n## Acceptance Criteria\nogy work no longer lists {item.key}")
-
-
 def _decided(snapshot: Snapshot, cited: frozenset[str]) -> list[Item]:
     """One item per decision answered with an option; done once a kind file cites it (`cited`: the addresses named as `because`)."""
     found = []
@@ -123,7 +117,7 @@ def items(snapshot: Snapshot, work: list[Work], record: dict[str, Line], cited: 
         title = f"{', '.join(statuses)}: {text}" + (f" ({says[:80]})" if says else "")
         found.append(Item(text, title, text_brief))
     label = label_of(snapshot)
-    wanted = [*(_with_criterion(item) for item in [*found, *_checks(texts)]), *_decided(snapshot, cited)]
+    wanted = [*found, *_checks(texts), *_decided(snapshot, cited)]
     return sorted([replace(item, labels=(label,) if label else ()) for item in wanted], key=lambda item: item.key)
 
 

@@ -9,11 +9,13 @@ A task is keyed by the external ref the tracker holds (decision product/inspecti
 closed when its key left the work list. A task named by an answered decision is keyed `decision:<address>` (decision
 software/cli/decision/decision-items-close): the session that records the answer opens it, the sync never creates one, rewrites it
 when the answer changes and closes it once a kind file cites the decision with `because`. The sync reads, rewrites and closes only
-the tasks that carry its label (the enum member `ogy work --tracker` names, never a name written here) or hold a key; every other
-task is left alone. A closed task whose work is still owed, a key held twice and a task that carries the label and no key are
-printed and fail the run: a person decides; nothing is set back to work but a task this sync closed itself.
+the tasks that carry its label (the enum member `ogy work --tracker` names, never a name written here); every other task is left
+alone, except that an open task holding a `decision:` key without the label is printed and fails the run, so it is never silently
+unread. A decision's task keeps the body its session wrote: the sync rewrites only its title (task bodies are decision
+product/inspection/decision/task-body). A closed task whose work is still owed, a key held twice and a task that carries the label
+and no key are printed and fail the run: a person decides; nothing is set back to work but a task this sync closed itself.
 
-The first `--apply` adopts the open tasks the old runner keyed in bd metadata under their external ref (tools/ogy_adopt.py); a plan
+The first `--apply` adopts the open tasks the old runner keyed in bd metadata under their external ref (below); a plan
 shows them as `adopt` lines and plans the rest as if they were adopted already.
 
 The tracker is written only from main's tip (decision product/inspection/decision/tracker-written-from, answered main-tip; rule
@@ -30,7 +32,7 @@ import os
 import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import TextIO
+from typing import Any, TextIO
 
 from any_tracker import ApplyError, Held, Item, Plan, Policy, TrackerError, apply, line
 from any_tracker import plan as plan_items
@@ -121,6 +123,19 @@ def _named(key: str) -> bool:
     return key.startswith(DECISION_KEY)
 
 
+def shaped(wanted: list[Item], held: list[Held], texts: dict[str, Bead]) -> list[Item]:
+    """The items as the sync may write them: a decision's task keeps the body its session wrote and only its title follows the
+    answer (task bodies are decision product/inspection/decision/task-body's). Work items are written as ogy prints them; any
+    section a tracker's own rules add to a new task (bd's `## Acceptance Criteria`) is the adapter's."""
+    by_key = {h.key: h for h in held if not h.closed}
+    out = []
+    for item in wanted:
+        task = by_key.get(item.key) if _named(item.key) else None
+        bead = texts.get(task.id) if task else None
+        out.append(replace(item, body=bead.description) if bead else item)
+    return out
+
+
 def plan(wanted: list[Item], held: list[Held]) -> Plan:
     """What to write so the tasks match the wanted items: one task per key, its text current. The two key spaces are planned apart,
     because a task named by a decision is never created by the sync and never closed for being absent from the work list."""
@@ -149,6 +164,32 @@ def held_now(tracker: BeadsTracker, label: str, adoptions: list[Adoption]) -> li
             if task.id in keys and not task.closed:
                 held[task.id] = replace(held.get(task.id, task), key=keys[task.id])
     return list(held.values())
+
+
+def texts_of(bd: Bd, label: str) -> dict[str, Bead]:
+    """The open tasks that carry the label or an old one, by id: what a decision's task holds as its text."""
+    return {bead.id: bead for name in (label, *LEGACY_LABELS) for bead in bd.find(label=name)}
+
+
+def unlabelled_decisions(bd: Bd, label: str) -> list[str]:
+    """A line for each open task that holds a `decision:` key and carries no label: the sync does not read it, so it says so."""
+    found = bd.call("list", "-n", "0", "--external-contains", DECISION_KEY, "--json")
+    if found.code != 0:
+        msg = f"bd list --external-contains: exit {found.code}: {(found.err or found.out).strip()}"
+        raise failed(msg)
+    rows: list[dict[str, Any]] = json.loads(found.out) if found.out.strip() else []
+    named = (label, *LEGACY_LABELS)
+    return [
+        f"{row['id']}: holds {row['external_ref']} but carries no label {label}, so the sync does not read it; add the label"
+        for row in sorted(rows, key=lambda row: row["id"])
+        if str(row.get("external_ref", "")).startswith(DECISION_KEY) and not any(name in row.get("labels", []) for name in named)
+    ]
+
+
+def plan_now(bd: Bd, tracker: BeadsTracker, label: str, wanted: list[Item], adoptions: list[Adoption]) -> Plan:
+    """The plan from the tracker as it is now."""
+    held = held_now(tracker, label, adoptions)
+    return plan(shaped(wanted, held, texts_of(bd, label)), held)
 
 
 def tip(repo: Path, ref: str) -> str:
@@ -182,7 +223,7 @@ def write(bd: Bd, tracker: BeadsTracker, label: str, wanted: list[Item], adoptio
     """Adopt, read again (the fences must come from the state now), and apply the plan; a line for each write the tracker refused."""
     adopt(bd, adoptions, label)
     try:
-        _say([f"done {done.line}" for done in apply(tracker, plan(wanted, held_now(tracker, label, [])))])
+        _say([f"done {done.line}" for done in apply(tracker, plan_now(bd, tracker, label, wanted, []))])
     except ApplyError as error:
         _say([f"done {done.line}" for done in error.done])
         return [f"refused {line(step)}: {cause}" for step, cause in error.refusals]
@@ -196,14 +237,14 @@ def sync(args: argparse.Namespace, bd: Bd) -> int:
         return 1
     tracker = BeadsTracker(bd)
     adoptions, unadoptable = find(bd)
-    steps = plan(wanted, held_now(tracker, label, adoptions))
+    steps = plan_now(bd, tracker, label, wanted, adoptions)
     _say([f"adopt {one.id} {one.key}" for one in adoptions] + [line(step) for step in steps.writes])
     counts = {kind: sum(1 for step in steps.writes if type(step).__name__.lower() == kind) for kind in KINDS}
     _say([", ".join([f"{len(adoptions)} to adopt", *(f"{counts[kind]} to {kind}" for kind in KINDS)])])
-    problems = [*unadoptable, *(line(warn) for warn in steps.warnings)]
+    problems = [*unadoptable, *unlabelled_decisions(bd, label), *(line(warn) for warn in steps.warnings)]
     if args.apply:
         if why := refusal(args.repo, args.rev):
-            sys.stderr.write(why + "\n")
+            _say([*problems, why], sys.stderr)
             return 1
         problems += write(bd, tracker, label, wanted, adoptions)
     _say(problems, sys.stderr)
