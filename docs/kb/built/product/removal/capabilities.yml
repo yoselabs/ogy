@@ -1,0 +1,2 @@
+product/removal/capability/list-dropped: {own: {realizes: b6a21726f3f9, says: 39faa7bdb457}, inputs: {}, proofs: {}, sourced: {code:src/ogy/review.py#Dropped: c4e15d4a9840}, how: baseline}
+product/removal/capability/remove-with-reason: {own: {realizes: b6a21726f3f9, says: c6d864bf9f4b}, inputs: {}, proofs: {}, sourced: {code:src/ogy/removal.py#remove: 40cc366a8ede}, how: baseline}

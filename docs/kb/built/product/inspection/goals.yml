@@ -1,0 +1,3 @@
+product/inspection/goal/guided-at-every-step: {own: {says: 078a1e80e09c}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/inspection/goal/understand-recorded-product: {own: {for: 36f682e87e1e, says: d1215ab1b744}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/inspection/goal/work-follows-the-kb: {own: {for: 24942328de3c, says: ec9fd1330900}, inputs: {}, proofs: {}, sourced: {}, how: baseline}

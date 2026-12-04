@@ -1,0 +1,4 @@
+product/inspection/pain/agent-guesses-next-step: {own: {says: 86baaf5582be}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/inspection/pain/decided-costs-tokens: {own: {says: c5f0d3be09a5}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/inspection/pain/decisions-go-back-and-forth: {own: {says: 8c3163ddcedb}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/inspection/pain/tasks-drift: {own: {says: aa766266fcd5}, inputs: {}, proofs: {}, sourced: {}, how: baseline}

@@ -90,7 +90,8 @@ def test_migrate_drops_an_item_the_base_never_had_and_keeps_the_others(pushed: P
     assert "choice/skip" in ledger.read_text() and "choice/keep" in ledger.read_text()
     run_git(pushed, "update-ref", "refs/remotes/origin/main", landed, ambient=os.environ)
     code, lines = w(pushed, "migrate")
-    assert code == cli.OK and lines == [f"dropped the removed item {SKIP}: the base never had it (Git keeps it)"], lines
+    assert code == cli.OK and lines[0] == f"dropped the removed item {SKIP}: the base never had it (Git keeps it)", lines
+    assert all(line.startswith("first built line of ") for line in lines[1:]), lines  # the carried entries get a baseline
     assert "choice/skip" not in ledger.read_text() and "choice/keep" in ledger.read_text()
     assert w(pushed, "check")[0] == cli.OK
     assert w(pushed, "migrate")[1] == ["nothing to migrate"]

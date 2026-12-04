@@ -1,0 +1,1 @@
+software/storage/dependency/git: {own: {says: 3eb29ac51be4}, inputs: {}, proofs: {}, sourced: {code:src/ogy/source.py#GitSource: c8adda1d62c5}, how: baseline}

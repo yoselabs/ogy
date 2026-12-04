@@ -158,9 +158,10 @@ def show(found: Shown) -> list[str]:
             "settles": list(found.settles),
             "built": {
                 "file": found.built_file,
-                "own": built.own,
-                "covers": list(built.covers),
-                "current": built.own == found.build_hash,
+                "how": built.how,
+                "own": found.build_hash,
+                "current": not found.moved,
+                "moved": list(found.moved),
                 "work": [f"{w.status} {w.note}".strip() for w in found.work],
             }
             if built

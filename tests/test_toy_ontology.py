@@ -8,7 +8,7 @@ from pathlib import Path
 import any_yaml
 import pytest
 from git_porcelain import run_git
-from tests.conftest import IDENTITY, dig, write, wrote
+from tests.conftest import IDENTITY, dig, line_for, write, wrote
 
 from ogy import built, cli, ops, writes
 from ogy.model import Address, parse_address
@@ -311,7 +311,7 @@ def test_migrate_merges_two_toy_kinds_into_one(toy: Path, tmp_path_factory: pyte
     for text in served:
         at = parse_address(text, old.kinds())
         assert at is not None
-        built.stamp(toy / "docs/kb", old.read()[1].entries[at].path, text, built.Line(old.read()[1].build_hash(at)))
+        built.stamp(toy / "docs/kb", old.read()[1].entries[at].path, text, line_for(old.read()[1], at))
     assert w(toy, "check")[0] == cli.OK
     run_git(toy, *IDENTITY, "add", "-A", ambient=os.environ)
     run_git(toy, *IDENTITY, "commit", "-qm", "a console", ambient=os.environ)

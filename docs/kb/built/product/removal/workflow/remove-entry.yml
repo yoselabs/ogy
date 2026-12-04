@@ -1,0 +1,5 @@
+product/removal/workflow/remove-entry: {own: {realizes: 15daa0584cd3, says: 8c4b63545f8b, start: a62fef3696ed}, inputs: {}, proofs: {}, sourced: {code:src/ogy/removal.py#remove: 40cc366a8ede}, how: baseline}
+product/removal/workflow/remove-entry/end/refused: {own: {result: db892cec4b2e, says: b4aef748c520}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/removal/workflow/remove-entry/end/removed: {own: {result: 25c7ac942813, says: a6c3d9d86f05}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/removal/workflow/remove-entry/step/ask: {own: {actor: 04eb04e8e51f, says: 9b050883944a}, inputs: {^ product/removal/workflow/remove-entry: 3d4ec1402728, actor product/shared/actor/agent: 5fa80c53f32f}, proofs: {}, sourced: {}, how: baseline}
+product/removal/workflow/remove-entry/step/check: {own: {says: 9a26febd60eb}, inputs: {^ product/removal/workflow/remove-entry: 3d4ec1402728}, proofs: {}, sourced: {}, how: baseline}

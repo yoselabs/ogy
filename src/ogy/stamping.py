@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 lazy from pathlib import Path
 
-from ogy import built, evidence
+from ogy import built, evidence, proofreceipt
 from ogy import config as settings
 from ogy.model import link_values
 from ogy.ontology import DEFAULT_ONTOLOGY
@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 
 OPTION = "--ogy-stamp"
 
-__all__ = ["OPTION", "Outcomes", "Run", "failed_proofs", "passed_proofs", "stamp_passed"]
+__all__ = ["OPTION", "Outcomes", "Run", "failed_proofs", "line_of", "passed_proofs", "stamp_passed"]
 
 
 # The parts of pytest's objects the hooks read: ogy does not import pytest, which only loads this module as a plugin.
@@ -96,11 +96,13 @@ def passed_proofs(snapshot: Snapshot, green: set[str]) -> list[Address]:
     ]
 
 
-def _line(snapshot: Snapshot, source: Source, address: Address) -> built.Line:
-    schemes = snapshot.ontology.declared.evidence
-    links = link_values(snapshot.entries[address].fields.get(snapshot.ontology.roles.src))
-    receipts = {link: evidence.receipt(link, source.repo_file, schemes) for link in links}
-    return built.Line(snapshot.build_hash(address), (), {link: hash_ for link, hash_ in receipts.items() if hash_ is not None})
+def line_of(snapshot: Snapshot, read: evidence.Read, address: Address, how: str = built.RUN) -> built.Line:
+    """The built line of an entry as it is now: its parts, a receipt for each proof item and each `src` item `read` can find."""
+    schemes, entry = snapshot.ontology.declared.evidence, snapshot.entries[address]
+    parts = snapshot.parts(address)
+    receipts = {link: evidence.receipt(link, read, schemes) for link in link_values(entry.fields.get(snapshot.ontology.roles.src))}
+    proofs = {item: proofreceipt.receipt(item, read, schemes) for item in parts.proofs}
+    return built.Line(parts.own, parts.inputs, proofs, {link: hash_ for link, hash_ in receipts.items() if hash_ is not None}, how)
 
 
 def failed_proofs(snapshot: Snapshot, red: set[str]) -> list[Address]:
@@ -121,7 +123,7 @@ def stamp_passed(target: Target, before: tuple[Source, Snapshot], outcomes: Outc
     root = target.repo / target.kb
     with locked(target, "stamp"):
         for address in done:
-            built.stamp(root, snapshot.entries[address].path, str(address), _line(snapshot, source, address))
+            built.stamp(root, snapshot.entries[address].path, str(address), line_of(snapshot, source.repo_file, address))
         for address in broken:
             built.unstamp(root, snapshot.entries[address].path, str(address))
     return done, broken

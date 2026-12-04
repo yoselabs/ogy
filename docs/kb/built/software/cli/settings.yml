@@ -1,0 +1,4 @@
+software/cli/setting/config-file: {own: {name: a657028864e8, says: ccc427192926}, inputs: {}, proofs: {}, sourced: {code:src/ogy/config.py#CONFIG_ENV: 5eb1bb035e75}, how: baseline}
+software/cli/setting/land: {own: {name: 933139b94c50, says: b5ffb790b1d7}, inputs: {}, proofs: {}, sourced: {code:src/ogy/config.py#KEYS: 96ce6d5ef8e1}, how: baseline}
+software/cli/setting/ontology: {own: {name: 9f6fd3d4f8ef, says: a7fa012e7c86}, inputs: {}, proofs: {}, sourced: {code:src/ogy/config.py#KEYS: 96ce6d5ef8e1}, how: baseline}
+software/cli/setting/rev: {own: {name: a103085bc913, says: d8e5e8d6c8ef}, inputs: {}, proofs: {}, sourced: {code:src/ogy/config.py#KEYS: 96ce6d5ef8e1}, how: baseline}

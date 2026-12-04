@@ -1,0 +1,10 @@
+product/capture/interface/answer/input/decision: {own: {of: dddf780a1f4c, says: d542a6534940}, inputs: {of product/review/entity/decision: 0acd728799f8}, proofs: {}, sourced: {}, how: baseline}
+product/capture/interface/answer/input/delegation: {own: {of: dddf780a1f4c, optional: 8c5aaab6e1ef, says: 6600773e0f12}, inputs: {of product/review/entity/decision: 0acd728799f8}, proofs: {}, sourced: {}, how: baseline}
+product/capture/interface/answer/input/fingerprint: {own: {says: c6f6dc1554f3}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/capture/interface/answer/input/iso: {own: {optional: 8c5aaab6e1ef, says: 22081b669d82}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/capture/interface/answer/input/line: {own: {optional: 8c5aaab6e1ef, says: 53e1720fbd1e}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/capture/interface/answer/input/option: {own: {says: e87ca8ab5c04}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/capture/interface/answer/input/paraphrase: {own: {says: 7afd62c071bc}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/capture/interface/answer/input/promised: {own: {of: dddf780a1f4c, optional: 8c5aaab6e1ef, says: b9a561f843dc}, inputs: {of product/review/entity/decision: 0acd728799f8}, proofs: {}, sourced: {}, how: baseline}
+product/capture/interface/answer/input/uri: {own: {says: f44120bacc32}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/capture/interface/answer/input/words: {own: {optional: 8c5aaab6e1ef, says: 49574d23871a}, inputs: {}, proofs: {}, sourced: {}, how: baseline}

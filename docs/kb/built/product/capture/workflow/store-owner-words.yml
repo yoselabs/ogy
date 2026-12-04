@@ -1,0 +1,5 @@
+product/capture/workflow/store-owner-words: {own: {realizes: 44b09087f5a8, says: b7b228bd56d3, start: f69936ac1801}, inputs: {}, proofs: {}, sourced: {code:src/ogy/writes.py#answer: 79ccc47727ba}, how: baseline}
+product/capture/workflow/store-owner-words/end/refused: {own: {result: db892cec4b2e, says: 26c4a457391c}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/capture/workflow/store-owner-words/end/stored: {own: {result: 25c7ac942813, says: 7fdf8bee91b4}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/capture/workflow/store-owner-words/step/keep: {own: {says: de7d131b345c}, inputs: {^ product/capture/workflow/store-owner-words: 3f00a969e0d7}, proofs: {}, sourced: {}, how: baseline}
+product/capture/workflow/store-owner-words/step/store: {own: {actor: 04eb04e8e51f, says: c6c4903d2b5f}, inputs: {^ product/capture/workflow/store-owner-words: 3f00a969e0d7, actor product/shared/actor/agent: 5fa80c53f32f}, proofs: {}, sourced: {}, how: baseline}

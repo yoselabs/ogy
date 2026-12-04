@@ -2,17 +2,20 @@
 
 Built here: decision software/ontology/decision/empty-input-adds-nothing."""
 
+import dataclasses
 from dataclasses import dataclass, field
-from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from content_digest import digest
 
+from ogy.buildparts import own_hashes, plain
+from ogy.built import Parts
+from ogy.kindinput import Record
 from ogy.kinds import Holds, Kind
 from ogy.layout import BUILT_DIR, read_files
 from ogy.meaning import meaning, notes
 from ogy.model import Address, Entry, Finding, Problem, link_values, parse_address
-from ogy.paths import LinkIndex, inputs, inputs_from
+from ogy.paths import ADDRESS, CONTENT, DERIVED, ID, LinkIndex, inputs, inputs_from
 from ogy.retype import Retype, applied, problems
 lazy from ogy.ontology import Ontology
 lazy from ogy.source import Source
@@ -28,27 +31,17 @@ def kb_paths(listing: Iterable[str]) -> list[str]:
     return sorted(path for path in listing if path.split("/")[0] != BUILT_DIR)
 
 
-def _plain(value: object) -> object:
-    """A time as YAML reads it (an answer's `at`) hashes as its ISO text."""
-    return value.isoformat() if isinstance(value, datetime) else value
-
-
-def fingerprint(kind: Kind, entry: Entry, parts: Sequence[object] = (), also: Sequence[object] = (), proofs: str | None = None) -> str:
+def fingerprint(kind: Kind, entry: Entry, parts: Sequence[object] = ()) -> str:
     """A short hash of the entry's kind, its fields that are set and are not notes, and the content of its unkeyed parts.
 
     `src` and the other common fields are outside it, and so is a field the entry leaves unset: a kind that gains a field
-    changes no fingerprint. The build hash adds the set of its proof ids (`proofs`: the common field that holds them) and what
-    its inputs read (`input`, then `input_from` only where set: `also`)."""
+    changes no fingerprint. What the built record compares is `Snapshot.parts` (one hash per field, per input), not this."""
     payload: dict[str, object] = {
         "kind": kind.kind,
-        **{name: _plain(entry.fields[name]) for name in meaning(kind.fields) if entry.fields.get(name) is not None},
+        **{name: plain(entry.fields[name]) for name in meaning(kind.fields) if entry.fields.get(name) is not None},
     }
     if parts:
         payload["parts"] = list(parts)
-    if kind.fingerprint.proofs and proofs:
-        payload["proofs"] = sorted(set(link_values(entry.fields.get(proofs))))
-    if also:
-        payload["also"] = list(also)
     return digest(payload, length=FINGERPRINT_LENGTH)
 
 
@@ -61,6 +54,7 @@ class Snapshot:
     findings: list[Finding]
     _links: LinkIndex | None = field(default=None, repr=False)
     _prints: dict[tuple[Address, str], str] = field(default_factory=dict, repr=False)
+    _parts: dict[Address, Parts] = field(default_factory=dict, repr=False)
     _visiting: set[Address] = field(default_factory=set, repr=False)
     _cuts: int = field(default=0, repr=False)  # how many times a cycle was cut: a hash computed across a cut is never memoised
     _inputs: dict[str, list[tuple[str, ...]]] = field(default_factory=dict, repr=False)
@@ -94,7 +88,7 @@ class Snapshot:
         items hold it, so a new proof or a changed dependency never sends an entry back to the owner."""
         key = (address, "meaning")
         if key not in self._prints:
-            self._prints[key] = fingerprint(self.kind_of(address), self.entries[address], self._unkeyed(address), ())
+            self._prints[key] = fingerprint(self.kind_of(address), self.entries[address], self._unkeyed(address))
         return self._prints[key]
 
     def needs_proof(self, address: Address) -> bool:
@@ -107,6 +101,12 @@ class Snapshot:
             return bool(self.entries[address].fields.get(part.key or ""))
         return bool(self.links.parts(address, given.if_part))
 
+    def tracked(self, address: Address) -> bool:
+        """The entry has a built line, or owes one: its kind needs proof of it, or says it is tracked as a proof, place, carried or
+        reason kind (a record kind builds nothing; a kind that says nothing is untracked)."""
+        tracked = self.kind_of(address).tracked
+        return self.needs_proof(address) or (tracked is not None and not isinstance(tracked, Record))
+
     def agreed_print(self, address: Address) -> str:
         """What a person agrees to and a card shows: the fingerprint, with the fingerprints of the rows read with a step. A row
         that changes sends the entry back to the owner; an entry without rows keeps its plain fingerprint."""
@@ -117,39 +117,38 @@ class Snapshot:
         return digest({"meaning": meaning, "with": also}, length=FINGERPRINT_LENGTH) if also else meaning
 
     def build_hash(self, address: Address, *, proofs: bool = True) -> str:
-        """What the built record and work left compare: the meaning, the proofs, what the kind's inputs read (`input` of its
-        link fields, common fields and parts) and its reverse inputs (`input_from`). Memoised. `proofs=False` is what reaches
-        other entries along `=@fingerprint`: a delivery adding a proof upstream must not make everything downstream stale. An
-        input that reads nothing is left out, each other one keyed by its path. A cycle contributes the key, and a hash computed across
-        such a cut is returned but not memoised, so no hash depends on the order the entries are asked in."""
-        key = (address, "build" if proofs else "build-no-proofs")
-        if key in self._prints:
-            return self._prints[key]
+        """What the built record and work left compare, as one hash: `parts(address).digest()`. `proofs=False` is what reaches
+        other entries along `=@fingerprint`: a delivery adding a proof upstream must not make everything downstream stale. A
+        cycle contributes the key, and a hash computed across such a cut is returned but not memoised, so no hash depends on
+        the order the entries are asked in."""
         if address in self._visiting:
             self._cuts += 1
             return address.key
+        found = self.parts(address)
+        return (found if proofs else dataclasses.replace(found, proved=False)).digest()
+
+    def parts(self, address: Address) -> Parts:
+        """What the entry is built from: one hash per field set (`own`, the fields that are not text notes and the unkeyed parts),
+        one per input that reads something (`inputs`: the kind's `input` of its link fields, common fields and parts, with the
+        links of list parts, and its reverse `input_from`), and its proof items. An input that reads nothing is left out, so a
+        kind that gains a link field stales nothing. Memoised."""
+        if address in self._parts:
+            return self._parts[address]
         cuts = self._cuts
         self._visiting.add(address)
         try:
             kind = self.kind_of(address)
             if kind.kind not in self._inputs:
                 self._inputs[kind.kind] = inputs(self.ontology, kind)
-            # an input that reads nothing adds nothing: a kind that gains a link field (or a merge that brings one) stales nothing
-            named = sorted(  # keyed and sorted by path: reordering a kind file's fields or inputs moves no hash
-                ([" ".join(path), found] for path in self._inputs[kind.kind] if (found := self._along(address, path))),
-                key=lambda item: str(item[0]),
-            )
-            reached = sorted(
-                ([" ".join(path), found] for path in inputs_from(kind) if (found := self._along(address, path, only_set=True))),
-                key=lambda item: str(item[0]),
-            )
-            also: list[object] = [*named, *([["reached", reached]] if reached else [])]
+            read = {key: value for path in self._inputs[kind.kind] for key, value in self._reads(address, path).items()}
+            reverse = {key: value for path in inputs_from(kind) for key, value in self._reads(address, path).items()}
             entry = self.entries[address]
-            found = fingerprint(kind, entry, self._unkeyed(address), also, self.ontology.roles.proof if proofs else None)
+            ids = tuple(sorted(set(link_values(entry.fields.get(self.ontology.roles.proof)))))
+            found = Parts(own_hashes(kind, entry, self._unkeyed(address)), {**read, **reverse}, ids, kind.fingerprint.proofs)
         finally:
             self._visiting.discard(address)
         if self._cuts == cuts:
-            self._prints[key] = found
+            self._parts[address] = found
         return found
 
     def _unkeyed(self, address: Address) -> list[object]:
@@ -169,18 +168,21 @@ class Snapshot:
                 found.append([part.key, {k: v for k, v in self.entries[one].fields.items() if k not in left}])
         return found
 
-    def _along(self, address: Address, path: tuple[str, ...], *, only_set: bool = False) -> list[str]:
+    def _reads(self, address: Address, path: tuple[str, ...]) -> dict[str, str]:
+        """The hashes one input path reads, by key: the path, and for a path that reaches entries, each entry reached (a content
+        read: its build hash without proofs; an address or an id read: the entry's address). A value path: one hash of the values
+        that are set. Nothing read: nothing."""
         reached, values = self.links.walk(address, path)
-        values = [value for value in values if value is not None] if only_set else values
-        match path[-1] if path else "":
-            case "=@id":
-                return sorted(item.key for item in reached)
-            case "=@address":
-                return sorted(str(item) for item in reached)
-            case "=@fingerprint":
-                return sorted(f"{item}={self.build_hash(item, proofs=False)}" for item in reached)
-            case _:
-                return sorted(map(str, values))
+        start = " ".join(path[:-1]) if path and path[-1].startswith(DERIVED) else " ".join(path)
+        if path and path[-1] in (ID, ADDRESS, CONTENT):
+            return {
+                f"{start} {item}": (
+                    self.build_hash(item, proofs=False) if path[-1] == CONTENT else digest(str(item), length=FINGERPRINT_LENGTH)
+                )
+                for item in sorted(reached)
+            }
+        found = [value for value in values if value is not None]
+        return {start: digest([plain(value) for value in found], length=FINGERPRINT_LENGTH)} if found else {}
 
     def parent(self, address: Address) -> Address | None:
         return address.parent()
