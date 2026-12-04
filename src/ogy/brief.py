@@ -15,7 +15,7 @@ from ogy import built, evidence
 from ogy.briefchange import OldText, Row, lead
 from ogy.done import Done, Standing
 from ogy.graph import PARENT, Edge, incoming, links_of
-from ogy.marks import reach
+from ogy.marks import caused, reach
 from ogy.settle import decided_line, decision_of, decisions, settles
 lazy from ogy.built import Line
 lazy from ogy.model import Address
@@ -121,7 +121,7 @@ def sentence(snapshot: Snapshot, address: Address) -> str:
     return ""
 
 
-def rows(snapshot: Snapshot, found: Brief) -> list[Row]:
+def rows(snapshot: Snapshot, found: Brief, record: dict[str, Line]) -> list[Row]:
     """The brief as rows, in the order a reader takes them: the entry, its work, the why above, the decisions, one hop around,
     its proof and its built line."""
 
@@ -131,10 +131,15 @@ def rows(snapshot: Snapshot, found: Brief) -> list[Row]:
     head: list[Row] = [("entry", snapshot.kind_of(found.address).kind, str(found.address), say(found.address))]
     work = [("work", str(item.status), item.address, item.note) for item in found.work]
     marks = reach(snapshot, found.address)
+    # a hand item lists the rechecks its change caused (decision product/inspection/decision/recheck-is-a-task); an entry with no
+    # work says what a change to it would mark
+    made = caused(snapshot, record, found.address) if found.work else marks.rechecks
     marked = (
-        [("marks", "", "", marks.says(hand=snapshot.tracked(found.address)))] if marks.rechecks or snapshot.tracked(found.address) else []
+        [("marks", "", "", marks.says(hand=snapshot.tracked(found.address), rechecks=len(made)))]
+        if made or (snapshot.tracked(found.address) and not found.work)
+        else []
     )
-    marked += [("marks", "recheck", str(m.address), f"reads {m.via}{', goes on' if m.carried else ''}") for m in marks.rechecks]
+    marked += [("marks", "recheck", str(m.address), f"reads {m.via}{', goes on' if m.carried else ''}") for m in made]
     marked += [("marks", "re-read", str(address), "follows from it") for address in marks.followers]
     why = [("why", snapshot.kind_of(address).kind, str(address), say(address)) for address in found.above]
     decided = [("decided by", snapshot.kind_of(address).kind, str(address), say(address)) for address in found.decided_by]

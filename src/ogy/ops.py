@@ -224,7 +224,7 @@ def run_brief(target: Target, text: str) -> Run[list[Row]] | None:
         return None
     left = work_left(snapshot, record, source.repo_file, _ledger(source), _code(source, snapshot))
     found = brief(snapshot, address, left, record, read=source.repo_file, old_text=lambda at, wanted: _was(target, snapshot, at, wanted))
-    return Run(rows(snapshot, found), source.reads, Verdict.FINDINGS if found.work else Verdict.OK)
+    return Run(rows(snapshot, found, record), source.reads, Verdict.FINDINGS if found.work else Verdict.OK)
 
 
 def run_tracker(target: Target, held: frozenset[str] = frozenset()) -> Run[Wanted]:

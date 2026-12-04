@@ -19,7 +19,7 @@ from ogy.kindinput import Track
 from ogy.kinds import KINDS_DIR
 from ogy.kindtracked import owed as kinds_owed
 from ogy.links import link_items
-from ogy.marks import reach
+from ogy.marks import caused, reach
 from ogy.marks import waits_for as reach_waits
 from ogy.optionpairs import standing
 from ogy.optionput import reasons_owed
@@ -74,17 +74,19 @@ class Work:
     owed_by: str = ""  # the later layer that owes it (`ogy.owing`); empty: the entry's own layer
 
 
-def _marks(snapshot: Snapshot, address: Address) -> str:
-    """What a change to the entry marks (`ogy.marks`): the rechecks and the builders among them; for a reason, what a mind re-reads;
-    nothing when it marks nothing."""
-    found = reach(snapshot, address)
+def _marks(snapshot: Snapshot, record: Mapping[str, Line], address: Address) -> str:
+    """What a change to the entry has marked (`ogy.marks`), listed under the change (decision product/inspection/decision/
+    recheck-is-a-task, answered inside-the-change-task): the rechecks it caused now and the builders among them; for a reason, what a
+    mind re-reads; nothing when it caused none (a recheck that went red is gone from here, its entry an unbuilt item of its own)."""
     if snapshot.kind_of(address).tracked is Track.REASON:
-        return f"re-read what follows ({len(found.followers)}): {_some(found.followers)}" if found.followers else ""
-    count = len(found.rechecks)
-    if not count:
+        followers = reach(snapshot, address).followers
+        return f"re-read what follows ({len(followers)}): {_some(followers)}" if followers else ""
+    found = caused(snapshot, record, address)
+    if not found:
         return ""
-    plural = "" if count == 1 else "s"
-    return f"marks {count} recheck{plural}, {len(found.builders)} with a test or place of their own: {_some(found.builders)}"
+    plural = "" if len(found) == 1 else "s"
+    builders = [item.address for item in found if not item.carried]
+    return f"marks {len(found)} recheck{plural}, {len(builders)} with a test or place of their own: {_some(builders)}"
 
 
 def _some(addresses: Sequence[Address], limit: int = 3) -> str:
@@ -98,7 +100,7 @@ def _how(snapshot: Snapshot, record: Mapping[str, Line], address: Address, statu
         return "" if snapshot.needs_proof(address) else "no baseline: run `ogy migrate`"
     moved = f"moved: {', '.join(names)}"
     if status == "changed":
-        return "; ".join(part for part in (moved, _marks(snapshot, address)) if part)
+        return "; ".join(part for part in (moved, _marks(snapshot, record, address)) if part)
     waits = reach_waits(snapshot, record, address, names)
     return f"{moved}; " + (f"waits for {waits} (its change is not cleared)" if waits else "a green run clears it (`just stamp`)")
 

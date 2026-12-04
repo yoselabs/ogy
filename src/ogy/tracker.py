@@ -23,6 +23,12 @@ product/inspection/decision/task-and-work-disagree: the task is refreshed before
 A row of a text check (`ogy.textwork.TEXT_CHECKS`) is no entry's item: one item per check, keyed `check:<status>`, lists every
 entry the check flags with the row's detail. An entry keeps an item only for its other statuses.
 
+A recheck (an entry that reads a changed one, `ogy.marks`) is never an item (decision product/inspection/decision/recheck-is-a-task,
+answered inside-the-change-task): the task of the change lists the rechecks it caused now (`ogy.marks.caused`), a recheck that goes
+red leaves that list and its entry, now unbuilt, is an item of its own, and a task a runner holds for a recheck's key comes back
+as an item that is not owed (the work is gone), so it closes.
+
+Built here: decision product/inspection/decision/recheck-is-a-task.
 Built here: decision product/inspection/decision/text-rows-grouped.
 Built here: decision product/inspection/decision/task-body.
 """
@@ -115,7 +121,7 @@ def _done(snapshot: Snapshot, record: dict[str, Line], held: frozenset[str]) -> 
             continue
         says = sentence(snapshot, address)
         gone = brief(snapshot, address, [], record, read=None, old_text=None)
-        body = "\n".join(render_task(story(snapshot, gone), rows(snapshot, gone), owed=False))
+        body = "\n".join(render_task(story(snapshot, gone), rows(snapshot, gone, record), owed=False))
         found.append(Item(text, f"{text} ({says[:80]})" if says else text, body, owed=False))
     return found
 
@@ -140,7 +146,7 @@ def items(
             continue
         says = sentence(snapshot, address)
         found_brief = brief(snapshot, address, work, record, read=None, old_text=None, every=every)
-        text_brief = "\n".join(render_task(story(snapshot, found_brief), rows(snapshot, found_brief)))
+        text_brief = "\n".join(render_task(story(snapshot, found_brief), rows(snapshot, found_brief, record)))
         title = f"{', '.join(statuses)}: {text}" + (f" ({says[:80]})" if says else "")
         found.append(Item(text, title, text_brief))
     label = label_of(snapshot)

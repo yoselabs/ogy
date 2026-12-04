@@ -563,7 +563,7 @@
   {
    "address": "product/lending/entity/loan",
    "cause": "changed",
-   "text": "moved: own.says; marks 5 rechecks, 4 with a test or place of their own: product/lending/interface/loans-report, product/lending/rule/tools-are-checked-on-return, product/lending/workflow/borrow/step/record/case/otherwise, and 1 more"
+   "text": "moved: own.says"
   },
   {
    "address": "product/lending/interface/borrow-cli",

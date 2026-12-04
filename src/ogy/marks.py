@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from ogy.model import Address
     from ogy.snapshot import Snapshot
 
-__all__ = ["Marked", "Reach", "builders", "followers", "origins", "reach", "readers", "waits_for"]
+__all__ = ["Marked", "Reach", "builders", "caused", "followers", "origins", "reach", "readers", "waits_for"]
 
 
 def readers(snapshot: Snapshot, address: Address) -> list[Reader]:
@@ -52,10 +52,10 @@ class Reach:
     def marked(self) -> frozenset[Address]:
         return frozenset(item.address for item in self.rechecks)
 
-    def says(self, *, hand: bool) -> str:
+    def says(self, *, hand: bool, rechecks: int | None = None) -> str:
         """The first line of what a change marks, as `ogy impact` and the brief print it: the hand item (the entry is tracked) and the
-        rechecks."""
-        rechecks = len(self.rechecks)
+        rechecks (`rechecks`: how many a change has caused now, else every one it would mark)."""
+        rechecks = len(self.rechecks) if rechecks is None else rechecks
         return f"a change here marks: {int(hand)} hand item{'' if hand else 's'}, {rechecks} recheck{'' if rechecks == 1 else 's'}"
 
     @property
@@ -111,6 +111,22 @@ def reach(snapshot: Snapshot, address: Address, fields: Collection[str] | None =
 def builders(snapshot: Snapshot, address: Address) -> tuple[Address, ...]:
     """The nearest entries with a test or a place of their own that read this one, through carried entries: what builds a carried entry."""
     return reach(snapshot, address).builders
+
+
+def caused(snapshot: Snapshot, record: Mapping[str, built.Line], address: Address) -> tuple[Marked, ...]:
+    """The rechecks a change to this entry has caused now (decision product/inspection/decision/recheck-is-a-task, answered
+    inside-the-change-task): the entries it marks whose line holds only a moved input (a recheck, never a change of their own). A
+    marked reader with no line, or a line that is gone, is not one: a recheck that went red is deleted here, and its entry, now
+    unbuilt, is a work item of its own. These are what the change's task lists; no recheck is a task."""
+    found = []
+    for item in reach(snapshot, address).rechecks:
+        line = record.get(str(item.address))
+        if line is None or line.legacy:
+            continue
+        names = built.moved(line, snapshot.parts(item.address))
+        if not built.owns(names) and any(name.startswith("input.") for name in names):
+            found.append(item)
+    return tuple(found)
 
 
 def origins(snapshot: Snapshot, address: Address, key: str) -> list[Address]:

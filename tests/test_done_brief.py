@@ -79,7 +79,7 @@ def test_the_open_parts_cut_from_a_brief_are_counted(repo: Path, monkeypatch: py
     now = snapshot_of(repo)
     found = brief.brief(now, at(now, WF), [], {}, read=None, old_text=None)
     assert found.done is not None and len(found.done.open) > 1
-    said = [row[3] for row in brief.rows(now, found) if row[0] == "done"]
+    said = [row[3] for row in brief.rows(now, found, {}) if row[0] == "done"]
     assert f"and {len(found.done.open) - 1} more not current" in said
 
 
