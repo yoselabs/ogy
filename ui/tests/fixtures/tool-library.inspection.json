@@ -13094,9 +13094,7 @@
      "from": {
       "because": [],
       "harm": [],
-      "input": {
-       "none": "the entity reads its states and its transitions as its own parts"
-      },
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -13113,9 +13111,7 @@
      "to": {
       "because": [],
       "harm": [],
-      "input": {
-       "none": "the entity reads its states and its transitions as its own parts"
-      },
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -16445,7 +16441,7 @@
  ],
  "snapshot": {
   "content": "319a71b49eead8f62996ca304cb4582a0e6b1e4e84d7eda3043e4aa6a4cc026a",
-  "ontology": "d99713de23a977c946004109f06d92a384e34b3fa57b4aa1386f21d9bb2a58c9",
+  "ontology": "c8b76db12efbdf9a0281a4e3bf7a290917100336cafb61093bad42fae505a540",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -16458,6 +16454,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "01af735e88407b325bae500c498413699803afd2ec95eb1ee33b59a7956dbbc2"
+  "version": "f8a847e64fec980d411bc7575bcf486a8877b41314a21c1c376f9b14f77432b6"
  }
 }

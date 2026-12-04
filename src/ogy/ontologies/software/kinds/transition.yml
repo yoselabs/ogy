@@ -10,5 +10,5 @@ key: transitions
 requires:
   - {path: ["<-on?do=move"], kinds: [case, choice, timeout], work: true, status: unused, error: "a transition no effect fires"}
 fields:
-  from: {type: links, to: [state], input: {none: "the entity reads its states and its transitions as its own parts"}}                   # left out: the entity is created in `to`
-  to: {type: link, to: [state], required: true, input: {none: "the entity reads its states and its transitions as its own parts"}}
+  from: {type: links, to: [state], input: content}                   # left out: the entity is created in `to`
+  to: {type: link, to: [state], required: true, input: content}

@@ -117,7 +117,7 @@ def test_a_rename_keeps_agreements_and_built_lines_current(repo: Path, before: s
     assert fee["per"] == "EUR" and "unit" not in fee
     assert dig(fee, "agreed", "hash") == fingerprint(target, FEE)  # the owner's yes still holds
     work = {item.address: item.status for item in ops.run_work(target).value}
-    assert work.get(FEE, Status.UNBUILT) == Status.UNBUILT and TIMEOUT not in work  # a rename is no work: a quantity is unbuilt till placed
+    assert work[FEE] == Status.UNBUILT and TIMEOUT not in work  # a rename is no work: a quantity is unbuilt till placed
     assert ops.run_migrate(target).value.lines() == ["nothing to migrate"]
 
 
