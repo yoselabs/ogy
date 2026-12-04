@@ -613,3 +613,4 @@ group. also, do we have mechanism which associates ogy work with ticket and back
 - 2026-12-04: "Fix the 3, push" (T0 shelf push blocked by 3 Linux-host test failures)
 - 2026-12-04: "Push" (ogy main with the shelf pin bump)
 - 2026-12-04: "orbstack pix was rebooted just fyi"
+- 2026-12-04: "What's next in this session? Yeah, feel free to push, move OGY spins, merge T1, go."
