@@ -1,0 +1,11 @@
+title: Who decides how the board draws
+question: May the agent decide how the board draws (zoom levels, hover, card sizes, where arrows end) so that only questions about the product reach the owner?
+context: "Vision review, 2026-12-01. Five waiting decisions are about drawing rules: `hover-lights-click-dims`, `quick-look-one-band-deeper`, `arrows-attach-to-parts`, `card-keeps-one-rectangle`, `zoom-bands`. Names at every zoom (`every-band-shows-names`) and the views per job (`two-layouts-hats-and-lenses`) stay the owner's whatever he answers."
+options:
+  agent-decides:
+    label: 'Yes: the agent decides how the board draws, except names at every zoom and the views per job'
+  owner-decides:
+    label: "No: each drawing question stays the owner's"
+proposal:
+  chose: agent-decides
+  why: These are rendering details a reader cannot judge without looking at screens; the owner keeps what he asked for himself.

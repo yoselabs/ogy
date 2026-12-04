@@ -1,11 +1,13 @@
 title: Whether every zoom level shows every name
 question: At every zoom level, does every card and frame show its title, with the Names band showing the title only (kind by colour, status by a dot), or may a far level drop names to stay readable?
-context: "Board rendering research, 2026-11-28 (D8). The owner's complaint: names must stay readable. Titles are wrapped at spaces and after hyphens, never in pieces; the card widens to the longest word at 11 pixels, up to a cap, and only then ends in an ellipsis with the full name on hover. A board too big to fit at the Names band fits at the Areas band, where area frames carry names and counts."
+context: 'Board rendering research, 2026-11-28 (D8). The owner asked for names at every zoom. The build drew them at 3.4 pixels, wider than their cards, so they cannot be read. Vision review, 2026-12-01 adds a third way: a name is never drawn under 11 pixels, and a card too small for its name gives way to a bigger thing that lists its names (an area tile listing its workflows).'
 options:
   names-always:
     label: Every band shows every title; the Names band shows the title only
   names-may-drop:
     label: A far band may drop titles when a card is too small
+  readable-or-absent:
+    label: A name on screen is never under 11 pixels; a far level shows fewer, bigger things that list names (an area tile with its workflows)
 proposal:
-  chose: names-always
-  why: A card without its name cannot be recognised; the Areas band keeps a big board readable without dropping any name.
+  chose: readable-or-absent
+  why: 'A name at 3 pixels is not a name the owner can read, and a far level without names was refused: fewer, bigger things keep every name readable.'

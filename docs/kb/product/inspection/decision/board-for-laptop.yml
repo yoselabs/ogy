@@ -1,0 +1,11 @@
+title: Where the board and the answers are used
+question: Is the board a laptop screen for now and answering decisions the phone screen, or must the board work by touch as well?
+context: Vision review, 2026-12-01. Touch input on the board is untested; the decision screens already lay out at 390 pixels.
+options:
+  laptop-board-phone-answers:
+    label: Board on a laptop only for now; the decision screens work on a phone
+  touch-everywhere:
+    label: The board must also work by touch
+proposal:
+  chose: laptop-board-phone-answers
+  why: Untested touch on a dense canvas is a promise nobody can check; answering is where a phone is useful.

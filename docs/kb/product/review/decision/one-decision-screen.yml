@@ -1,0 +1,11 @@
+title: One decision screen
+question: "Are the waiting list, the decision page and the review flow merged into one screen: a list to enter, a card to answer, one rule for the AI's pick, and the decision's own earlier answers beside it?"
+context: Vision review, 2026-12-01. Three screens (/waiting, /decision, /review) show the same questions with different rules for the AI's pick and different details.
+options:
+  one-screen:
+    label: "One screen: list in, card to answer, the decision's history beside it"
+  keep-three:
+    label: Keep the three screens as built
+proposal:
+  chose: one-screen
+  why: The same question reads the same way wherever the owner meets it, and one rule for the pick holds at every door.
