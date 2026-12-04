@@ -95,7 +95,7 @@ def _how(snapshot: Snapshot, record: Mapping[str, Line], address: Address, statu
     """The note of an item of the built record: what moved, then for a change what it marks, for a recheck what it waits for, and for an
     entry with no line what writes it."""
     if status == "unbuilt":
-        return ""
+        return "" if snapshot.needs_proof(address) else "no baseline: run `ogy migrate`"
     moved = f"moved: {', '.join(names)}"
     if status == "changed":
         return "; ".join(part for part in (moved, _marks(snapshot, address)) if part)
@@ -105,11 +105,10 @@ def _how(snapshot: Snapshot, record: Mapping[str, Line], address: Address, statu
 
 def _tracked(snapshot: Snapshot, record: Mapping[str, Line]) -> list[Work]:
     """Every entry that needs a proof, and every other tracked entry that has a line, against its built line: no line is `unbuilt`, a field
-    of its own that moved is `changed`, only what it reads or the set of its proofs is a `recheck` (change-detection-design 3.3). A carried
-    or reason entry with no line yet is no work: no run could build it, and `ogy migrate` writes its first line as a baseline."""
-    current = {
-        str(a): snapshot.parts(a) for a in sorted(snapshot.entries) if snapshot.needs_proof(a) or (snapshot.tracked(a) and str(a) in record)
-    }
+    of its own that moved is `changed`, only what it reads or the set of its proofs is a `recheck` (change-detection-design 3.3). A
+    carried or reason entry with no line is `unbuilt` too, and says what writes its first line: `ogy migrate` (a baseline). A tracked
+    entry with no line is never silent."""
+    current = {str(a): snapshot.parts(a) for a in sorted(snapshot.entries) if snapshot.tracked(a)}
     found: list[Work] = []
     for text, why in built.work_left(record, current).items():
         address, line = snapshot.resolve(text), record.get(text)
@@ -126,18 +125,21 @@ def _tracked_and_retested(snapshot: Snapshot, record: Mapping[str, Line], read: 
 
 
 def _retested(snapshot: Snapshot, record: Mapping[str, Line], read: evidence.Read, held: Collection[str]) -> list[Work]:
-    """A recheck for an entry whose test or place is not the one its line was built with: a proof item that is still named and whose
-    receipt differs under the same id (change-detection-design 3.3). An entry that already has its own change or recheck says so there."""
+    """A recheck for an entry whose test is not the one its line was built with: a test item that is still named and whose
+    receipt differs under the same id (change-detection-design 3.3). A place that moved alone is `code changed`, for hands: never a
+    recheck. An entry that already has its own change or recheck says so there."""
     schemes, found = snapshot.ontology.declared.evidence, list[Work]()
     for address in sorted(snapshot.entries):
         line = record.get(str(address))
         if line is None or line.legacy or str(address) in held or not snapshot.tracked(address):
             continue
         parts = snapshot.parts(address)
-        now = {item: proofreceipt.receipt(item, read, schemes) for item in line.proofs.keys() & set(parts.proofs)}
+        both = line.proofs.keys() & set(parts.proofs)
+        tests = {item for item in both if not evidence.is_place(item, schemes)}  # a place is `code changed`, not rechecked
+        now = {item: proofreceipt.receipt(item, read, schemes) for item in tests}
         moved = sorted(item for item, receipt in now.items() if receipt != proofreceipt.UNREAD and receipt != line.proofs[item])
         if moved:
-            note = f"moved: its test or place, {', '.join(moved)}; a green run clears it (`just stamp`)"
+            note = f"moved: its test, {', '.join(moved)}; a green run clears it (`just stamp`)"
             found.append(Work(str(address), Status.RECHECK, parts.digest(), line.digest(proved=parts.proved), note))
     return found
 

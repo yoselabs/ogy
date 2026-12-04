@@ -1,0 +1,4 @@
+product/lending/workflow/notify: {own: {says: 3fe049cfd403, start: 8eb721942f56}, inputs: {}, proofs: {}, sourced: {code:src/library/remind.py#notify: 2156d0bd9f9c}, how: baseline}
+product/lending/workflow/notify/end/failed: {own: {result: db892cec4b2e, says: 282397fb0071}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/lending/workflow/notify/end/sent: {own: {result: 25c7ac942813, says: a720f5868d6a}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/lending/workflow/notify/step/send: {own: {says: f4ca66ca09a8}, inputs: {^ product/lending/workflow/notify: cc170c9c7af8}, proofs: {}, sourced: {}, how: baseline}

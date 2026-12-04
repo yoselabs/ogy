@@ -514,12 +514,17 @@
   "changed": 4,
   "dropped": 3,
   "findings": 0,
-  "owed": 53,
+  "owed": 51,
   "unagreed": 12,
   "waiting": 1
  },
- "version": "b408a06dfb1ded4f50d3d5799f7eec546b12c93f495b3f6c84f6e13349bcb8af",
+ "version": "b3f39a82d992a20836248b9b9d49fc27c2519ead494eab31cff1aea3786636e8",
  "work": [
+  {
+   "address": "product/app/actor/member",
+   "cause": "unbuilt",
+   "text": "no baseline: run `ogy migrate`"
+  },
   {
    "address": "product/app/interface/page",
    "cause": "unbuilt",
@@ -529,6 +534,21 @@
    "address": "product/app/quantity/fee",
    "cause": "unbuilt",
    "text": ""
+  },
+  {
+   "address": "product/app/workflow/borrow",
+   "cause": "unbuilt",
+   "text": "no baseline: run `ogy migrate`"
+  },
+  {
+   "address": "product/app/workflow/borrow/end/done",
+   "cause": "unbuilt",
+   "text": "no baseline: run `ogy migrate`"
+  },
+  {
+   "address": "product/app/workflow/borrow/step/ask",
+   "cause": "unbuilt",
+   "text": "no baseline: run `ogy migrate`"
   },
   {
    "address": "product/app/workflow/borrow/step/ask/choice/go",
@@ -544,11 +564,6 @@
    "address": "product/lending/entity/loan",
    "cause": "changed",
    "text": "moved: own.says; marks 5 rechecks, 4 with a test or place of their own: product/lending/interface/loans-report, product/lending/rule/tools-are-checked-on-return, product/lending/workflow/borrow/step/record/case/otherwise, and 1 more"
-  },
-  {
-   "address": "product/lending/enum/tool-condition",
-   "cause": "unbuilt",
-   "text": ""
   },
   {
    "address": "product/lending/interface/borrow-cli",
@@ -572,16 +587,6 @@
   },
   {
    "address": "product/lending/quantity/late-fee",
-   "cause": "unbuilt",
-   "text": ""
-  },
-  {
-   "address": "product/lending/quantity/max-loans",
-   "cause": "unbuilt",
-   "text": ""
-  },
-  {
-   "address": "product/lending/quantity/remind-every",
    "cause": "unbuilt",
    "text": ""
   },
@@ -691,22 +696,7 @@
    "text": ""
   },
   {
-   "address": "software/lending/handler/lend",
-   "cause": "unbuilt",
-   "text": ""
-  },
-  {
-   "address": "software/lending/handler/send-reminder",
-   "cause": "unbuilt",
-   "text": ""
-  },
-  {
    "address": "software/lending/rule/one-reminder-a-day",
-   "cause": "unbuilt",
-   "text": ""
-  },
-  {
-   "address": "software/lending/setting/remind-every",
    "cause": "unbuilt",
    "text": ""
   },

@@ -23,7 +23,7 @@ from ogy.verdict import RefusalError, Verdict
 from ogy.writes import locked
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Collection, Mapping
 
     from ogy.model import Address
     from ogy.snapshot import Snapshot
@@ -78,21 +78,29 @@ def _proved(snapshot: Snapshot, read: evidence.Read, report: junit.Report, items
     return junit.Outcome.GREEN, reasonless, named
 
 
+def _places(snapshot: Snapshot, address: Address) -> frozenset[str]:
+    """The proof items of an entry that are places in code, not tests."""
+    schemes = snapshot.ontology.declared.evidence
+    return frozenset(item for item in snapshot.parts(address).proofs if evidence.is_place(item, schemes))
+
+
 def _paired(old: built.Line, new: built.Line) -> bool:
     """The entry's own witness moved with it: a proof receipt differs under the same id, or a proof item was added and none dropped."""
     moved = any(old.proofs[item] != new.proofs[item] for item in old.proofs.keys() & new.proofs.keys())
     return moved or (bool(new.proofs.keys() - old.proofs.keys()) and not old.proofs.keys() - new.proofs.keys())
 
 
-def _refreshed(old: built.Line, new: built.Line, *, how: str | None = None) -> built.Line:
-    """The line after a run that only refreshes it: what moved is `new`'s, the `src` receipts are the old ones (a receipt that moved
-    alone is never written), and a statement stays the basis of the line until the entry and its witness move together."""
+def _refreshed(old: built.Line, new: built.Line, places: Collection[str] = (), *, how: str | None = None) -> built.Line:
+    """The line after a run that only refreshes it: what moved is `new`'s, the `src` receipts and the receipts of the places among the
+    proof items (`places`) are the old ones (a receipt of code that moved alone is never written: it is `code changed`, for hands), and a
+    statement stays the basis of the line until the entry and its witness move together."""
+    proofs = {item: old.proofs[item] if item in places and item in old.proofs else receipt for item, receipt in new.proofs.items()}
     if old.how == built.STATED:
-        return built.Line(new.own, new.inputs, new.proofs, old.sourced, built.STATED, old.stated)
-    return built.Line(new.own, new.inputs, new.proofs, old.sourced, how or built.RUN)
+        return built.Line(new.own, new.inputs, proofs, old.sourced, built.STATED, old.stated)
+    return built.Line(new.own, new.inputs, proofs, old.sourced, how or built.RUN)
 
 
-def _row(plan: Plan, address: str, old: built.Line | None, new: built.Line, names: list[str]) -> None:
+def _row(plan: Plan, address: str, old: built.Line | None, new: built.Line, names: list[str], *, places: Collection[str] = ()) -> None:
     """One entry that needs a proof and whose proofs are all green, by its row of change-detection-design 3.4."""
     if old is None:
         plan.write[address] = new
@@ -107,7 +115,7 @@ def _row(plan: Plan, address: str, old: built.Line | None, new: built.Line, name
         plan.rechecks[address] = names
     else:
         # the set of proof ids or a test's receipt moved, or nothing: a green run. A `src` receipt that moved alone is not written.
-        kept = _refreshed(old, new)
+        kept = _refreshed(old, new, places)
         if kept != old:
             plan.write[address] = kept
 
@@ -130,7 +138,7 @@ def _first_pass(snapshot: Snapshot, record: Mapping[str, built.Line], read: evid
             plan.left.append(text)
         else:
             names = [] if old is None or old.legacy else built.moved(old, snapshot.parts(address))
-            _row(plan, text, old, line_of(snapshot, read, address), names)
+            _row(plan, text, old, line_of(snapshot, read, address), names, places=_places(snapshot, address))
     if problems:
         raise RefusalError(
             [f"{item} is skipped with no reason: give the skip a reason (nothing was written)" for item in sorted(set(problems))]
@@ -155,7 +163,7 @@ def _second_pass(plan: Plan, snapshot: Snapshot, record: Mapping[str, built.Line
             plan.waiting[text] = waits or ""
             continue
         old, new = record[text], line_of(snapshot, read, address)
-        plan.write[text] = _refreshed(old, new, how=old.how if text in carried else None)
+        plan.write[text] = _refreshed(old, new, _places(snapshot, address), how=old.how if text in carried else None)
 
 
 def judge(snapshot: Snapshot, record: Mapping[str, built.Line], read: evidence.Read, report: junit.Report) -> Plan:

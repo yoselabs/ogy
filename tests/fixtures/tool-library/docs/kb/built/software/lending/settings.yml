@@ -1,1 +1,2 @@
+software/lending/setting/remind-every: {own: {default: 05f5ffd2c5f8, name: a34b2d4b66d1, says: 954c671ea725}, inputs: {default product/lending/quantity/remind-every: 5363d5fb23b5}, proofs: {}, sourced: {code:src/library/remind.py#remind: 76a5648bba1a}, how: baseline}
 software/lending/setting/smtp-host: {own: {name: 83d2c2fdc4c3, says: aaaaaaaaaaaa}, inputs: {}, proofs: {}, sourced: {code:src/library/remind.py#notify: 2156d0bd9f9c}, how: run}

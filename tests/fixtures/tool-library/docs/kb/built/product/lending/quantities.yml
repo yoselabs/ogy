@@ -1,0 +1,2 @@
+product/lending/quantity/max-loans: {own: {is: d428e15b36ff, says: 50b38ec51dcb, unit: 679f14a358d6}, inputs: {}, proofs: {}, sourced: {code:src/library/loans.py#lend: 6c02f5ae603e}, how: baseline}
+product/lending/quantity/remind-every: {own: {is: 48208f9428d6, says: 11572c1f1fbb, unit: e18c594449e8}, inputs: {}, proofs: {}, sourced: {code:src/library/remind.py#remind: 76a5648bba1a}, how: baseline}

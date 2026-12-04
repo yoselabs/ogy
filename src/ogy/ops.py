@@ -404,7 +404,14 @@ def run_kinds(target: Target, kind: str | None = None, *, with_readers: bool = F
 
 
 def run_init(repo: Path, ontology: str | None = None, land: str | None = None) -> Run[Initialised]:
-    return Run(init(repo, ontology, land), 0)
+    done = init(repo, ontology, land)
+    if (
+        repo / ".git"
+    ).exists():  # the built record is kept in Git: the entries init wrote get their first line, as a tracked entry with none is work
+        target = Target(repo)
+        with writes.locked(target, "init"):
+            migrate(target)
+    return Run(done, 0)
 
 
 def run_put(target: Target, records: list[Mapping[object, object]], why: str | None = None, *, dry_run: bool = False) -> Run[list[put.Put]]:

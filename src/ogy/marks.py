@@ -64,26 +64,41 @@ class Reach:
         return tuple(item.address for item in self.rechecks if not item.carried)
 
 
+def _marked(reader: Reader, *, start: bool, fields: Collection[str] | None) -> bool:
+    """Does a change of `fields` of the changed entry (none: any) move what this reader reads? Content: always. Picked fields: only from
+    the changed entry, when one of them changed. An address read through a link back to the entry (`<-satisfies`): only from the changed
+    entry, when that link field changed (the set of what links here is what it reads). Any other address read: never."""
+    if reader.how is How.CONTENT:
+        return True
+    if not start:
+        return False
+    if reader.how is How.FIELDS:
+        return fields is None or bool(set(reader.fields) & set(fields))
+    first = reader.key.split(" ", 1)[0]
+    return first.startswith(BACK) and (fields is None or first[len(BACK) :] in fields)
+
+
 def reach(snapshot: Snapshot, address: Address, fields: Collection[str] | None = None) -> Reach:
     """What a change to the entry marks. `fields`: the fields that changed (none: any, so every reader of picked fields is marked).
-    A reader that reads its content is marked; one that reads picked fields only when one of them changed; one that reads an address
-    never (its set of readers moves with the readers' own changes). The change goes on only through a carried reader, to the readers
-    of that reader's content, and stops at the first one that is not."""
+    A reader that reads its content is marked; one that reads picked fields only when one of them changed; one that reads the addresses
+    of what links back to the entry (`<-satisfies`) only when that link field changed. The change goes on only through a carried reader,
+    to the readers of that reader's content, and stops at the first one that is not."""
     kind = snapshot.kind_of(address)
     seen, found = {address}, list[Marked]()
-    queue: deque[tuple[Address, bool]] = deque([(address, True)])
+    queue: deque[tuple[Address, bool, Collection[str] | None]] = deque([(address, True, fields)])
+    if (whole := address.parent()) is not None and not address.key:  # a `holds: one` part is a field of what holds it (its own hash)
+        seen.add(whole)
+        queue.append((whole, True, None))
     while queue:
-        at, start = queue.popleft()
+        at, start, changed = queue.popleft()
         for reader in readers(snapshot, at):
-            if reader.address in seen or reader.how is How.ADDRESS:
-                continue
-            if reader.how is How.FIELDS and not (start and (fields is None or set(reader.fields) & set(fields))):
+            if reader.address in seen or not _marked(reader, start=start, fields=changed):
                 continue
             seen.add(reader.address)
             carried = passes(snapshot.kind_of(reader.address))
             found.append(Marked(reader.address, at, reader.key, carried))
             if carried:
-                queue.append((reader.address, False))
+                queue.append((reader.address, False, None))
     followers = sorted({found for hop in kind.followed_by for found in snapshot.links.backward(address, hop[len(BACK) :])})
     return Reach(address, tuple(found), tuple(followers))
 

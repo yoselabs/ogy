@@ -73,12 +73,10 @@ def work_class(snapshot: Snapshot, item: Work) -> str:
 
 
 def typed(snapshot: Snapshot, work: list[Work]) -> list[Typed]:
-    """The work by type, each entry once: under its earliest type, with only the rows of that type."""
+    """The work by type: every item under its own type. An entry with items of two types shows in both: nothing it owes is hidden
+    behind another item."""
     kinds = [(item, work_type(snapshot, item)) for item in work]
-    first: dict[str, int] = {}
-    for item, kind in kinds:
-        first[item.address] = min(first.get(item.address, len(TYPES)), TYPES.index(kind))
-    found = [(name, [item for item, kind in kinds if kind == name and first[item.address] == index]) for index, name in enumerate(TYPES)]
+    found = [(name, [item for item, kind in kinds if kind == name]) for name in TYPES]
     return [(name, grouped(snapshot, items)) for name, items in found if items]
 
 

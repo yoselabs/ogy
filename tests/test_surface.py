@@ -72,8 +72,8 @@ def test_a_miss_offers_near_addresses(repo: Path) -> None:
 def test_status_counts_an_area_and_saves_nothing(repo: Path) -> None:
     code, lines = ogy(repo, "status")
     assert code == cli.OK and lines[0].startswith("product/app   ")
-    # D15, an unbound workflow, and a quantity and a handler (place kinds) unbuilt
-    assert "findings: 0 (ogy check)" in lines and "work left: 6 (ogy work)" in lines
+    # D15, an unbound workflow, and a quantity and a handler (place kinds) unbuilt, and four entries (actors, a goal) with no baseline line
+    assert "findings: 0 (ogy check)" in lines and "work left: 10 (ogy work)" in lines
     assert ogy(repo, "status", "app") == (code, lines)  # every packaged kind file declares itself: no work belongs to no area
     assert ogy(repo, "status", "ap")[1] == ["no layer or area ap (did you mean app?)"]
     assert not (repo / ".git/ogy-rounds").exists()

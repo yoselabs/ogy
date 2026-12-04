@@ -77,7 +77,7 @@ WORK_TYPES = {
 
 def render_work(found: list[Work], types: list[Typed] | None = None) -> list[str]:
     """One line per piece of work; with `types`, each type under its line, each group under a line naming its cause
-    (`workcause`); an entry shows once, under its earliest type."""
+    (`workcause`); every item shows, under its own type."""
     if types is None:
         return [_work_line(item) for item in found] or ["no work left"]
     lines: list[str] = []

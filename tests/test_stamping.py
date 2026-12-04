@@ -356,3 +356,26 @@ def test_a_statement_on_an_entry_that_needs_a_proof_and_names_none_is_refused(re
         repo, "stamp", bare, "--seen", Target(repo).read()[1].build_hash(_address(repo, bare)), "--where", "ai:claude/1", "--nothing", "x"
     )
     assert code == cli.REFUSED and "needs a proof and names none" in "\n".join(lines), lines
+
+
+def _statuses(repo: Path, address: str) -> set[str]:
+    return {str(item.status) for item in ops.run_work(Target(repo), "product").value if item.address == address}
+
+
+def test_a_test_that_moved_alone_is_a_recheck_and_a_place_that_moved_alone_is_code_changed_for_hands(repo: Path) -> None:
+    """Change-detection-design 3.3 and 3.4: a test moved under the same id is rechecked by running it; code moved under an entry is
+    never cleared by a green run (a place is a witness that only hands accept)."""
+    _rules(repo)
+    fee = "product/app/quantity/fee"
+    assert w(repo, "put", json.dumps({"address": fee, "proof": [SOURCE], "seen": _seen(repo, fee)}))[0] == cli.OK
+    _stamp(repo, _report("holds"))
+    old_fee, old_held = _record(repo)[fee], _record(repo)[HELD]
+    (repo / FILE).write_text((repo / FILE).read_text().replace("def test_holds():\n    assert True", "def test_holds():\n    assert 1"))
+    assert _statuses(repo, HELD) == {"recheck"} and _statuses(repo, fee) == set()  # the test moved: a recheck, the place did not
+    _stamp(repo, _report("holds"))
+    assert _statuses(repo, HELD) == set() and _record(repo)[HELD].proofs != old_held.proofs  # a green run clears it
+    (repo / "app.py").write_text(CODE.replace("True", "False"))  # the place moved, the entry did not
+    assert "recheck" not in _statuses(repo, fee) and "code changed since captured" in _statuses(repo, fee)
+    _stamp(repo, _report("holds"))
+    assert _record(repo)[fee].proofs == old_fee.proofs  # a green run never takes the place's new receipt
+    assert "code changed since captured" in _statuses(repo, fee) and "recheck" not in _statuses(repo, fee)
