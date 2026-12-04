@@ -230,6 +230,10 @@ source (the commit guard blocks it).
 
 The blueprint renders `docs/agents/` whole from the any-knowledge templates; the text below was ogy's own in the old files.
 
+- In ogy the knowledge base (`docs/kb/`) replaces `CONTEXT.md` and `docs/adr/`: there is no CONTEXT.md and no ADR folder here, and
+  terms and decisions are KB entries written through `ogy`. This overrides what the rendered `docs/agents/domain.md`,
+  `architecture.md` and `working-with-agents.md` say about CONTEXT.md and ADRs.
+
 - Domain language and decisions live in the knowledge base (`docs/kb/`), written and checked by `ogy`: the glossary is
   `just ogy glossary` (one canonical name per concept; each term has `says` and `avoid`; use these names in code, tests, beads
   and commits); decisions are `decision` entries (`just ogy find <words>`, `just ogy show <address>`); write with

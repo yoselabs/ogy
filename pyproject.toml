@@ -9,21 +9,21 @@ description = "Requirements ontology: a checked YAML knowledge base, its CLI, a 
 readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
-    "any-markdown==0.4.0",
+    "any-markdown==0.7.0",
     "any-yaml",
     "argparse-mcp==0.1.0",
     "async-scope",
     "content-digest",
-    "py-symbols==0.1.0",
+    "py-symbols==0.2.0",
     "fastmcp>=3.4,<4",
     "atomic-io",
-    "git-porcelain==0.24.0",
-    "lean-wire==0.3.0",
+    "git-porcelain==0.31.0",
+    "lean-wire==0.4.0",
     "managed-region==0.1.0",
     "pydantic==2.14.3",
     "process-lock",
-    "settings-base==0.1.0",
-    "verb-cli==0.3.0",
+    "settings-base==0.4.0",
+    "verb-cli==0.7.0",
 ]
 
 [project.scripts]
@@ -86,7 +86,7 @@ include = ["src/ogy", "pyproject.toml", "README.md"]
 
 [[tool.blueprint.waivers]]
 id = "stack.shelf-sources"
-reason = "any-tracker (and any-knowledge, gate-runner) exist only at any-tracker-v0.1.0, later than blueprint-v0.33.0, so one blueprint tag cannot hold every package ogy needs; argparse-mcp was removed from the shelf and ogy stays on argparse-mcp-v0.1.0 until it moves its MCP tools to verbs (shelf docs/missions/verbs/plan.md)"
+reason = "argparse-mcp was removed from the shelf, so its only tag is argparse-mcp-v0.1.0, a second tag beside any-tracker-v0.1.0; ogy stays on it until its MCP tools move to verbs (shelf docs/missions/verbs/plan.md)"
 since = 2026-12-04
 until = 2027-01-31
 
