@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 from atomic_io import atomic_write_text
 
-from ogy import built, removal, removed, removed_moves
+from ogy import built, builtmigrate, removal, removed, removed_moves
 from ogy.base import read_ledgers
 from ogy.edit import Editor
 from ogy.fieldtypes import AGREED_HASH
@@ -25,6 +25,7 @@ from ogy.relocate import rename_all
 from ogy.restamp import proven
 from ogy.retype import Retype, applied, collisions, retype
 from ogy.snapshot import Snapshot, build, kb_paths
+from ogy.source import WorktreeSource
 from ogy.target import removal_base, removal_source
 from ogy.writes import WriteRefusedError, commit, files, findings_after
 lazy from ogy.target import Target
@@ -34,15 +35,20 @@ lazy from ogy.target import Target
 class Migrated:
     changes: list[Change]
     agreed: list[Address]  # agreements re-set to the fingerprint after the migration
-    built: list[str]  # built lines re-set
+    built: list[str]  # built lines carried to the new format (`converted`) or kept current across a rename
     files: list[str]
     moved: list[tuple[Address, Address]] = field(default_factory=list)  # out of a fixed folder their kind moved out of
     retyped: list[tuple[str, str]] = field(default_factory=list)  # files under a renamed kind: (old path, new path)
-    unbuilt: list[str] = field(default_factory=list)  # built lines deleted: their entry needs no proof
+    unbuilt: list[str] = field(default_factory=list)  # built lines deleted: their entry is not tracked
+    baselined: list[str] = field(default_factory=list)  # first built lines written without a run (`how: baseline`)
+    unconverted: dict[str, str] = field(default_factory=dict)  # old built lines left as they are, with why
+    stale: dict[str, str] = field(default_factory=dict)  # old built lines of an entry never proved when written: deleted, with why
     unrecorded: list[str] = field(default_factory=list)  # removed items taken out: the base never had their entry
 
     def lines(self) -> list[str]:
-        if not any((self.changes, self.moved, self.retyped, self.built, self.unbuilt, self.agreed, self.unrecorded)):
+        parts = (self.changes, self.moved, self.retyped, self.built, self.unbuilt, self.agreed)
+        parts += (self.unrecorded, self.baselined, self.unconverted, self.stale)
+        if not any(parts):
             return ["nothing to migrate"]
         out = [f"dropped the removed item {text}: the base never had it (Git keeps it)" for text in self.unrecorded]
         out += [
@@ -56,8 +62,11 @@ class Migrated:
         ]
         out += [f"moved {old} to {new}: `ogy move` it to the area that uses it" for old, new in self.moved]
         out += [f"kept the agreement current: {address}" for address in self.agreed]
-        out += [f"deleted the built line of {text}: it needs no proof" for text in self.unbuilt]
-        return out + [f"kept the built line current: {text}" for text in self.built]
+        out += [f"deleted the built line of {text}: it is not tracked" for text in self.unbuilt]
+        out += [f"first built line of {text}: baseline, never checked against code" for text in self.baselined]
+        out += [f"left the old built line of {text}: {why}" for text, why in self.unconverted.items()]
+        out += [f"deleted the built line of {text}, so it is unbuilt: {why}" for text, why in self.stale.items()]
+        return out + [f"rewrote the built line of {text}" for text in self.built]
 
 
 def _agreements(snapshot: Snapshot, kept: Kept) -> dict[Address, dict[str, object]]:
@@ -68,40 +77,6 @@ def _agreements(snapshot: Snapshot, kept: Kept) -> dict[Address, dict[str, objec
         if isinstance(agreed, dict) and isinstance(given, str) and (now := kept.hash(address, given)) not in (None, given):
             found[address] = {**agreed, AGREED_HASH: now}
     return found
-
-
-def _built(target: Target, snapshot: Snapshot, kept: Kept, unbuilt: list[str]) -> list[str]:
-    """Re-set the `own` hash of the built lines that only a rename changed, write without its old keys a line that holds
-    any (an old `deps` goes: a changed input is read from the build hash, never re-stamped), and delete the line of a live entry
-    that needs no proof (listed in `unbuilt`)."""
-    root = target.repo / target.kb
-    done: list[str] = []
-    folder = root / built.BUILT
-    for file in sorted(folder.rglob("*.yml")) if folder.is_dir() else ():
-        source, changed = file.relative_to(folder).as_posix(), False
-        lines = built.read(root, source)
-        for text, line in list(lines.items()):
-            address = snapshot.resolve(text)
-            if address is not None and not snapshot.needs_proof(address):
-                del lines[text]
-                unbuilt.append(text)
-                changed = True
-                continue
-            own = (kept.hash(address, line.own, build=True) if address else None) or line.own
-            if own != line.own or line.dropped:
-                lines[text], changed = built.Line(own, line.covers, line.sourced), True
-                done.append(text)
-        if changed:
-            built.write(root, source, lines)
-    return done
-
-
-def _old_lines(target: Target, snapshot: Snapshot) -> bool:
-    """A built line still holds a key built lines no longer have, or is the line of a live entry that needs no proof."""
-    return any(
-        line.dropped or ((address := snapshot.resolve(text)) is not None and not snapshot.needs_proof(address))
-        for text, line in built.read_all(target.repo / target.kb).items()
-    )
 
 
 def _rehome(ed: Editor, target: Target, snapshot: Snapshot, table: dict[Address, Address]) -> list[tuple[Address, Address]]:
@@ -159,13 +134,14 @@ def migrate(target: Target) -> Migrated:
     tidied = [address for address, entry in after.entries.items() if entry is not snapshot.entries[address]]
     stamped: dict[Address, dict[str, object]] = {} if was else proven(target.repo, target.kb, snapshot)
     stale = _unrecorded(target, snapshot)
-    if not found and not table and not tidied and not retyped and not stamped and not stale and not _old_lines(target, snapshot):
+    if not found and not table and not tidied and not retyped and not stamped and not stale and not builtmigrate.owed(root, after):
         return Migrated([], [], [], [])
     kept = Kept(snapshot, was, (lambda text: next((old for old in work.olds(text) if was.resolve(old)), text)) if was else str, also)
     agreed = {**stamped, **_agreements(snapshot, kept)}
     lines: list[str] = []
     unbuilt: list[str] = []
     moved: list[tuple[Address, Address]] = []
+    plan = builtmigrate.Plan()
 
     def act(ed: Editor) -> None:
         for home, ids in stale.items():
@@ -183,14 +159,32 @@ def migrate(target: Target) -> Migrated:
             update = {name: now.get(name) for name in {*entry.fields, *now} if now.get(name) != entry.fields.get(name)}
             if update:
                 ed.update(address, update, snap=snapshot)
-        lines.extend(_built(target, snapshot, kept, unbuilt))
+        history = lambda: builtmigrate.History(target.repo, target.kb, after)  # noqa: E731
+        made = builtmigrate.rebuilt(root, after, kept, history, WorktreeSource(target.repo, target.kb))
+        for source, content in made.files.items():
+            built.write(root, source, content)
+        lines.extend([*made.converted, *made.refreshed])
+        unbuilt.extend(made.deleted)
+        plan.baselined, plan.unconverted, plan.stale = made.baselined, made.unconverted, made.stale
         moved.extend(_rehome(ed, target, snapshot, table) if table else [])
 
     names = renamer(table) if table else work.address
     known = findings_after(target, retyped) if retyped else None
     written = commit(target, act, names, known)
     gone = sorted(text for ids in stale.values() for text in ids)
-    return Migrated(found, sorted(agreed), lines, written, moved, pairs, unbuilt, gone)
+    return Migrated(
+        found,
+        sorted(agreed),
+        lines,
+        written,
+        moved,
+        pairs,
+        unbuilt,
+        unrecorded=gone,
+        baselined=plan.baselined,
+        unconverted=plan.unconverted,
+        stale=plan.stale,
+    )
 
 
 def _unrecorded(target: Target, snapshot: Snapshot) -> dict[str, list[str]]:

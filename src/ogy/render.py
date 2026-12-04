@@ -130,9 +130,9 @@ def _said(found: Shown) -> list[str]:
 def _built(found: Shown) -> str:
     if found.built is None:
         return f"built ({found.built_file}): no line"
-    state = "= now" if found.built.own == found.build_hash else f"!= now {found.build_hash}"
+    state = f"moved since: {', '.join(found.moved)} (now {found.build_hash})" if found.moved else f"= now {found.build_hash}"
     left = ", ".join(f"{item.status} {item.note}".strip() for item in found.work) or "none"
-    return f"built ({found.built_file}): own {found.built.own} {state}; covers {', '.join(found.built.covers) or '-'}; work left: {left}"
+    return f"built ({found.built_file}): {found.built.how}, {state}; work left: {left}"
 
 
 def render_show(found: Shown) -> list[str]:
@@ -272,6 +272,7 @@ def render_dropped(found: Dropped) -> list[str]:
     lines += [f"removed with plain words, not a decision: {item}" for item in found.plain_why]
     lines += [f"answer with a note (the owner's hedge or condition): {address}" for address in found.noted]
     lines += [f"answer an agent gave under a delegation (the owner may veto): {address}" for address in found.delegated]
+    lines += [f"cleared by a statement, no test moved with it (the owner may veto): {line}" for line in found.stated]
     return lines or ["nothing dropped"]
 
 
@@ -293,6 +294,7 @@ def render_status(found: Overview) -> list[str]:
         *waiting_line(found.waiting),
         f"findings: {found.findings} (ogy check)",
         f"work left: {found.work} (ogy work)",
+        f"baseline: {found.baselined} built without a run, never checked against code",
         f"dropped: {found.dropped} (ogy dropped)",
         *coverage,
     ]

@@ -1,0 +1,1 @@
+software/mcp/dependency/fastmcp: {own: {pin: 5d42413119d1, says: 1e6662fa08b7}, inputs: {}, proofs: {}, sourced: {code:src/ogy/mcp_server.py#build: 378309d78bd8}, how: baseline}

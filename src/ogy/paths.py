@@ -17,7 +17,7 @@ parts, `Kind.input`) and its reverse `input_from` are read as such paths (`input
 from typing import TYPE_CHECKING
 
 from ogy.hops import ANY_FIELD, BACK, PARENT, PARTS, VALUE
-from ogy.kinds import Input, Kind, Picked, Unread, where
+from ogy.kinds import Holds, Input, Kind, Picked, Unread, where
 from ogy.links import link_items, resolve
 lazy from ogy.ontology import Ontology
 
@@ -46,10 +46,19 @@ def _input(start: Hops, given: Input | Picked | Unread | None) -> list[Hops]:
 
 def inputs(ontology: Ontology, kind: Kind) -> list[Hops]:
     """The paths the build hash of an entry of `kind` reads: the kind's `input` of common fields and parts first, in its order,
-    then the `input` of each field (common, then the kind's own) in the order declared. Undeclared is `none`."""
+    then the `input` of each field (common, then the kind's own) in the order declared, then the `input` of each link field of a
+    `holds: list` part (an effect's `on`: the links of a list part are links of the row that holds it). Undeclared is `none`."""
     parts = {part.kind for part in ontology.parts_of(kind.kind)} - set(ontology.specs(kind))
     given = {**kind.input, **{name: spec.input for name, spec in ontology.specs(kind).items() if name not in kind.input}}
-    return [path for name, value in given.items() for path in _input((PARTS + name,) if name in parts else (name,), value)]
+    found = [path for name, value in given.items() for path in _input((PARTS + name,) if name in parts else (name,), value)]
+    listed = [
+        (name, spec.input)
+        for part in ontology.parts_of(kind.kind)
+        if part.holding is Holds.LIST
+        for name, spec in part.fields.items()
+        if name not in given
+    ]
+    return found + [path for name, value in listed for path in _input((name,), value)]
 
 
 def inputs_from(kind: Kind) -> list[Hops]:

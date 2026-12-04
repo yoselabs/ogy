@@ -12,7 +12,7 @@ import any_yaml
 import pytest
 from git_porcelain import run_git
 
-from ogy import cli
+from ogy import built, cli, stamping
 from ogy.check import check
 from ogy.model import Problem, parse_address
 from ogy.ontology import Ontology, fitted, packaged
@@ -261,3 +261,9 @@ def dig(value: object, *keys: str) -> object:
         assert isinstance(value, dict), key
         value = value[key]
     return value
+
+
+def line_for(snapshot: Snapshot, address: Address | str) -> built.Line:
+    """The built line of an entry as a test run writes it, with no repository file to read (no receipt of a test or a symbol)."""
+    found = address if not isinstance(address, str) else entry(snapshot, address)
+    return stamping.line_of(snapshot, lambda path, rev=None: None, found)

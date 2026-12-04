@@ -1,1 +1,1 @@
-software/setup/rule/init-adapts: {own: f98371a4ccfb, covers: [], sourced: {}}
+software/setup/rule/init-adapts: {own: {says: 971f374a482f}, inputs: {}, proofs: {tests/test_init.py::test_init_starts_with_the_ontologys_entries_and_never_re_adds_a_removed_one: 17b636203758}, sourced: {}, how: run}

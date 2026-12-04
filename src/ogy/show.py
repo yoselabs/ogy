@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 lazy from collections.abc import Mapping
 
+from ogy import built
 from ogy.changed import changed_by
 from ogy.graph import Context, context
 from ogy.model import Address, link_values
@@ -42,6 +43,7 @@ class Shown:
     work: tuple[Work, ...] = ()
     changed_by: tuple[str, ...] = ()  # the decisions that link this one with `changes`, computed
     decided: str = ""  # an answered decision's one line (decision product/inspection/decision/decision-statement)
+    moved: tuple[str, ...] = ()  # what moved since the built line, by name (`own.<field>`, `input.<key>`, `proofs`)
 
 
 def _decided(decision: Decision) -> Decided:
@@ -72,6 +74,7 @@ def show(snapshot: Snapshot, address: Address, record: Mapping[str, Line], work:
     asking = next((d for d in found if d.address == address), None)
     given, nothing = settles(asking) if asking else (dict[str, set[str]](), set[str]())
     src = snapshot.ontology.roles.src
+    line = record.get(str(address))
     own = link_values(entry.fields.get(src))
     inherited = link_values(settling.entry.fields.get(src)) if settling else ()
     return Shown(
@@ -90,4 +93,5 @@ def show(snapshot: Snapshot, address: Address, record: Mapping[str, Line], work:
         tuple(item for item in work if item.address == str(address)),
         tuple(map(str, changed_by(snapshot).get(address, ()))),
         decided_line(snapshot, address) or "",
+        tuple(built.moved(line, snapshot.parts(address))) if line else (),
     )

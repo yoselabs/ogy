@@ -1,0 +1,5 @@
+product/checks/workflow/pre-commit-check: {own: {realizes: aed3dd513634, says: 763f1e62df25, start: cf32130ed8b8}, inputs: {}, proofs: {}, sourced: {code:src/ogy/init.py#HOOK: c8dbdcf123f3}, how: baseline}
+product/checks/workflow/pre-commit-check/end/committed: {own: {result: 25c7ac942813, says: c4e74afae48b}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/checks/workflow/pre-commit-check/end/refused: {own: {result: db892cec4b2e, says: f972d7c48ae4}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/checks/workflow/pre-commit-check/step/check: {own: {calls: b83f96d607f9, says: d18b98da674e}, inputs: {^ product/checks/workflow/pre-commit-check: d7d39acad706}, proofs: {}, sourced: {}, how: baseline}
+product/checks/workflow/pre-commit-check/step/commit: {own: {actor: 0b390e999d96, says: 506fe77bb6a4}, inputs: {^ product/checks/workflow/pre-commit-check: d7d39acad706, actor product/checks/actor/committer: b3653ed26022}, proofs: {}, sourced: {}, how: baseline}

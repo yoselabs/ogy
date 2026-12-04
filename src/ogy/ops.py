@@ -14,7 +14,7 @@ from process_lock import LockHeldError, ProcessLock
 from ogy import affected, config, held, hooks, near, put, removal, removed, reply, rounds, writes
 from ogy.base import read_ledgers
 from ogy.brief import Row, brief, rows
-from ogy.built import Line, read_source
+from ogy.built import BASELINE, Line, read_source
 from ogy.capture import code_files, uncaptured
 from ogy.check import check
 from ogy.citations import built_as
@@ -278,7 +278,7 @@ def run_review(
 
 def run_dropped(target: Target, loaded: Loaded | None = None) -> Run[Dropped]:
     source, snapshot = loaded or target.read()
-    return Run(dropped(snapshot, list(_ledger(source).values())), source.reads)
+    return Run(dropped(snapshot, list(_ledger(source).values()), read_source(source)[0]), source.reads)
 
 
 def run_glossary(target: Target, home: str | None = None) -> Run[list[str]]:
@@ -317,6 +317,12 @@ def run_find(
     )
 
 
+def _baselined(snapshot: Snapshot, source: Source, scope: str | None) -> int:
+    """How many entries in the scope have only a baseline line: built without a run, never checked against code."""
+    found = (snapshot.resolve(text) for text, line in _record(source).items() if line.how == BASELINE)
+    return sum(1 for address in found if address is not None and in_scope(home_of(str(address), snapshot.ontology), scope))
+
+
 def run_status(target: Target, area: str | None = None, *, with_coverage: bool = False, loaded: Loaded | None = None) -> Run[Overview]:
     """Counts per area, and how many findings, pieces of work and dropped things there are. Saves nothing.
     With `with_coverage`, also the kinds each layer has no entry of. `loaded` is a read the caller shares: one read serves all four."""
@@ -333,6 +339,7 @@ def run_status(target: Target, area: str | None = None, *, with_coverage: bool =
             len(lost.value),
             waiting(snapshot, only),
             uncovered(snapshot) if with_coverage else None,
+            _baselined(snapshot, source, only),
         ),
         source.reads,
     )

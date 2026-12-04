@@ -84,6 +84,7 @@ def dropped(found: Dropped) -> list[str]:
         ("removed with plain words", found.plain_why),
         ("answer with a note", found.noted),
         ("answer given under a delegation", found.delegated),
+        ("built line cleared by a statement", found.stated),
     )
     rows = [{"why": why, "address": str(a)} for why, group in groups for a in group]
     return _table(rows, ["why", "address"])
@@ -119,6 +120,7 @@ def status(found: Overview) -> list[str]:
             "findings": found.findings,
             "work_left": found.work,
             "dropped": found.dropped,
+            "baseline": found.baselined,
             **({} if found.coverage is None else {"kinds_without_entries": {k: list(v) for k, v in found.coverage.items()}}),
         }
     )
@@ -158,9 +160,10 @@ def show(found: Shown) -> list[str]:
             "settles": list(found.settles),
             "built": {
                 "file": found.built_file,
-                "own": built.own,
-                "covers": list(built.covers),
-                "current": built.own == found.build_hash,
+                "how": built.how,
+                "own": found.build_hash,
+                "current": not found.moved,
+                "moved": list(found.moved),
                 "work": [f"{w.status} {w.note}".strip() for w in found.work],
             }
             if built

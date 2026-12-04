@@ -1,0 +1,7 @@
+product/capture/workflow/capture-entries: {own: {realizes: 9a420407da17, says: 8a1e6a9eae0b, start: a9a64e033dd6}, inputs: {}, proofs: {}, sourced: {code:src/ogy/put.py#put: e848ede262ac}, how: baseline}
+product/capture/workflow/capture-entries/end/refused: {own: {result: db892cec4b2e, says: c15ba5fc0b04}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/capture/workflow/capture-entries/end/written: {own: {result: 25c7ac942813, says: 06e89c80f6b6}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/capture/workflow/capture-entries/step/check: {own: {says: 0e4dbd32cbcb}, inputs: {^ product/capture/workflow/capture-entries: d46a22e114a0}, proofs: {}, sourced: {}, how: baseline}
+product/capture/workflow/capture-entries/step/put: {own: {actor: 04eb04e8e51f, says: e96ce3590f45}, inputs: {^ product/capture/workflow/capture-entries: d46a22e114a0, actor product/shared/actor/agent: 5fa80c53f32f}, proofs: {}, sourced: {}, how: baseline}
+product/capture/workflow/capture-entries/step/read-glossary: {own: {actor: 04eb04e8e51f, says: 14d6507ba35d}, inputs: {^ product/capture/workflow/capture-entries: d46a22e114a0, actor product/shared/actor/agent: 5fa80c53f32f}, proofs: {}, sourced: {}, how: baseline}
+product/capture/workflow/capture-entries/step/search: {own: {actor: 04eb04e8e51f, says: 6d05ce130717}, inputs: {^ product/capture/workflow/capture-entries: d46a22e114a0, actor product/shared/actor/agent: 5fa80c53f32f}, proofs: {}, sourced: {}, how: baseline}

@@ -69,9 +69,15 @@ class Work:
 
 def _unbuilt(snapshot: Snapshot, record: Mapping[str, Line]) -> list[Work]:
     proving = [a for a in sorted(snapshot.entries) if snapshot.needs_proof(a)]
-    current = {str(a): snapshot.build_hash(a) for a in proving}
+    current = {str(a): snapshot.parts(a) for a in proving}
     return [
-        Work(text, Status(why), current[text], record[text].own if text in record else None)
+        Work(
+            text,
+            Status(why),
+            current[text].digest(),
+            record[text].digest(proved=current[text].proved) if text in record else None,
+            f"moved: {', '.join(built.moved(record[text], current[text]))}" if text in record else "",
+        )
         for text, why in built.work_left(record, current).items()
     ]
 
@@ -87,16 +93,16 @@ def _unmet(snapshot: Snapshot) -> list[Work]:
 
 
 def _gone(record: Mapping[str, Line], snapshot: Snapshot, ledger: Mapping[str, removed.Item]) -> list[Work]:
-    """B2: the `why` of the ledger item is printed beside the work. A line on a live entry that needs no proof (its kind no
-    longer does, or an entity lost its transitions) is removal work too: `ogy migrate` deletes it."""
+    """B2: the `why` of the ledger item is printed beside the work. A line on a live entry that is not tracked (its kind is a record,
+    or says nothing about how it is tracked) is removal work too: `ogy migrate` deletes it."""
     found = [
-        Work(str(address), Status.REMOVED, "", record[str(address)].own, "needs no proof: `ogy migrate` deletes the line")
+        Work(str(address), Status.REMOVED, "", record[str(address)].digest(), "is not tracked: `ogy migrate` deletes the line")
         for address in sorted(snapshot.entries)
-        if str(address) in record and not snapshot.needs_proof(address)
+        if str(address) in record and not snapshot.tracked(address)
     ]
     for text in built.removal_work(record, (str(a) for a in snapshot.entries)):
         item = next((ledger[i] for i in sorted(ledger, key=len, reverse=True) if text == i or text.startswith(i + "/")), None)
-        found.append(Work(text, Status.REMOVED, "", record[text].own, f"why: {item.why}" if item else "no ledger item"))
+        found.append(Work(text, Status.REMOVED, "", record[text].digest(), f"why: {item.why}" if item else "no ledger item"))
     return found
 
 
@@ -113,7 +119,7 @@ def _sourced(record: Mapping[str, Line], snapshot: Snapshot, read: evidence.Read
         text: {link: evidence.receipt(link, read, schemes) or "" for link in line.sourced} for text, line in record.items() if text in live
     }
     return [
-        Work(text, Status.DOC_CHANGED if _reads(snapshot, link) is Reader.SECTION else Status.CODE_CHANGED, "", record[text].own, link)
+        Work(text, Status.DOC_CHANGED if _reads(snapshot, link) is Reader.SECTION else Status.CODE_CHANGED, "", record[text].digest(), link)
         for text, links in built.sourced_changes(record, now).items()
         for link in links
     ]

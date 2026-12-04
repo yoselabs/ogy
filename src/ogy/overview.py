@@ -15,3 +15,4 @@ class Overview:
     dropped: int
     waiting: int = 0  # terms no one has agreed to yet
     coverage: dict[str, tuple[str, ...]] | None = None  # per layer, the kinds with no entry; only for `status --coverage`
+    baselined: int = 0  # entries whose built line is a baseline: built without a run, never checked against code

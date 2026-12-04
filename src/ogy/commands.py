@@ -9,7 +9,7 @@ import sys
 from typing import Protocol
 lazy import argparse
 
-from ogy import agenthooks, held, hookowed, ops, put, render, wire
+from ogy import agenthooks, held, hookowed, ops, put, render, stamping, statement, wire
 from ogy.asked import asked_before
 from ogy.kindreasons import unreasoned
 from ogy.model import home_of
@@ -216,6 +216,28 @@ def _reply(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
     ]
 
 
+def _stamp(target: Target, args: argparse.Namespace, **_: object) -> Result:
+    """A test report writes built lines; an address with --seen states a change (every statement is listed by `dropped`)."""
+    if (args.report is None) == (args.address is None):
+        return Verdict.USAGE, [
+            "usage: ogy stamp --report <file>, or ogy stamp <address> --seen <hash> --did|--nothing <words> --where <who>"
+        ]
+    if args.report is not None:
+        path = (target.repo / args.report).resolve()
+        if not path.is_relative_to(target.repo.resolve()) or not path.is_file():
+            return Verdict.USAGE, [f"usage: --report names a file inside the repository: {args.report}"]
+        done = stamping.stamp_passed(target, path.read_text(encoding="utf-8"))
+        return done.verdict, done.lines()
+    flags = {statement.DID: args.did, statement.NOTHING: args.nothing}
+    given = [flag for flag, words in flags.items() if words is not None]
+    if len(given) != 1 or args.seen is None or args.where is None:
+        return Verdict.USAGE, ["usage: a statement takes --seen, --where and exactly one of --did, --nothing"]
+    line = statement.state(
+        target, args.address, seen=args.seen, flag=given[0], said=flags[given[0]], where=args.where, at=args.at, via=args.via
+    )
+    return Verdict.OK, [f"{args.address}: stated {given[0]} (`ogy dropped` lists it to the owner)", *statement.listed({args.address: line})]
+
+
 HANDLERS: dict[str, Handler] = {
     "check": _check,
     "hook": _hook,
@@ -240,4 +262,5 @@ HANDLERS: dict[str, Handler] = {
     "put": _put,
     "answer": _answer,
     "reply": _reply,
+    "stamp": _stamp,
 }

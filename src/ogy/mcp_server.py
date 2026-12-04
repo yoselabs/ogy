@@ -41,9 +41,10 @@ from ogy.writes import reading
 NO_TOOL = ("mcp", "init", "hook", "agent-hook", "serve")  # server starters, setup and the Git and agent hooks are not tools
 
 # Annotations are hints to the client, all four set: the read tools change nothing; `review` saves a round; `answer` and `reply`
-# add agreements; `put`, `remove`, `move` and `migrate` overwrite or rewrite entries. Every tool works on one local repository.
+# add agreements; `put`, `remove`, `move` and `migrate` overwrite or rewrite entries; `stamp` writes and deletes
+# built lines. Every tool works on one local repository.
 WRITES_ADDING = {"review", "answer", "reply"}
-WRITES_OVERWRITING = {"put", "remove", "move", "migrate"}
+WRITES_OVERWRITING = {"put", "remove", "move", "migrate", "stamp"}
 _CALL_LOCK = threading.RLock()
 HTTP_FORBIDDEN = frozenset({"repo", "rev", "ontology", "file"})
 

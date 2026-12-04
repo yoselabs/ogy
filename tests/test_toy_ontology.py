@@ -8,7 +8,7 @@ from pathlib import Path
 import any_yaml
 import pytest
 from git_porcelain import run_git
-from tests.conftest import IDENTITY, dig, write, wrote
+from tests.conftest import IDENTITY, dig, line_for, write, wrote
 
 from ogy import built, cli, ops, writes
 from ogy.model import Address, parse_address
@@ -267,7 +267,7 @@ def test_a_content_input_makes_the_build_stale_and_an_address_input_only_on_a_re
     assert hashes(reworded, move)[1] != hashes(before, move)[1]  # content: the norm changed, the move is work
     assert hashes(reworded, branch) == hashes(before, branch)  # address: the norm's words are no input of the branch
     assert hashes(relinked, branch)[0] == hashes(before, branch)[0] and hashes(relinked, branch)[1] != hashes(before, branch)[1]
-    assert hashes(reworded, PICK)[1] != hashes(before, PICK)[1]  # a stage reads its moves (`input: {move: content}`)
+    assert hashes(reworded, PICK)[1] == hashes(before, PICK)[1]  # a stage stops at its moves: what a move reads is the move's
 
 
 def test_a_reverse_input_reads_what_links_here_only_where_set() -> None:
@@ -311,7 +311,7 @@ def test_migrate_merges_two_toy_kinds_into_one(toy: Path, tmp_path_factory: pyte
     for text in served:
         at = parse_address(text, old.kinds())
         assert at is not None
-        built.stamp(toy / "docs/kb", old.read()[1].entries[at].path, text, built.Line(old.read()[1].build_hash(at)))
+        built.stamp(toy / "docs/kb", old.read()[1].entries[at].path, text, line_for(old.read()[1], at))
     assert w(toy, "check")[0] == cli.OK
     run_git(toy, *IDENTITY, "add", "-A", ambient=os.environ)
     run_git(toy, *IDENTITY, "commit", "-qm", "a console", ambient=os.environ)

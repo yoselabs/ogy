@@ -1,1 +1,1 @@
-software/writes/rule/option-names-no-sibling: {own: 79ea5b3db012, covers: [], sourced: {code:src/ogy/typedfacts.py#options: 5be3327d41d2}}
+software/writes/rule/option-names-no-sibling: {own: {constrains: 8d8ee31c3b58, says: 0a1f5e2ac2c4}, inputs: {constrains product/review/entity/decision: 422f1bc4512d}, proofs: {tests/test_typedfacts.py::test_option_text_naming_a_sibling_is_refused_and_a_chosen_option_is_exempt: c9afdcd2d2f5}, sourced: {code:src/ogy/typedfacts.py#options: 5be3327d41d2}, how: run}

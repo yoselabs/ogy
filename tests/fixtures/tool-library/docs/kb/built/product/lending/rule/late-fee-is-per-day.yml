@@ -1,1 +1,1 @@
-product/lending/rule/late-fee-is-per-day: {own: f96d973dd906, covers: [], sourced: {code:src/library/loans.py#late_fee: 5e6b0847727f}}
+product/lending/rule/late-fee-is-per-day: {own: {constrains: b14b6ba34b97, says: aaaaaaaaaaaa}, inputs: {constrains product/lending/quantity/late-fee: 70e19df79dc5}, proofs: {tests/test_fee.py::test_late_fee_per_day: 542595ac499b}, sourced: {code:src/library/loans.py#late_fee: 5e6b0847727f}, how: run}

@@ -1,0 +1,3 @@
+product/checks/capability/check-a-land: {own: {realizes: 258b82ef1c60, says: a44b35cdf2c5}, inputs: {}, proofs: {}, sourced: {code:src/ogy/check.py#LANDING: 03585ad99ef0}, how: baseline}
+product/checks/capability/check-the-kb: {own: {realizes: 258b82ef1c60, says: bb93a20f5622}, inputs: {}, proofs: {}, sourced: {code:src/ogy/check.py#check: 242a7d920197}, how: baseline}
+product/checks/capability/test-run-writes-built: {own: {realizes: 49476a247fc0, says: 2eeda5ae1caf}, inputs: {}, proofs: {}, sourced: {code:src/ogy/stamping.py#stamp_passed: e22ef109d858}, how: baseline}

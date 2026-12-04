@@ -1,0 +1,3 @@
+product/inspection/workflow/inspect-map: {own: {realizes: e4ad31f4af79, satisfies: a4d0de34ec05, says: f59a69cbd4c6, start: 900a9d2bd873}, inputs: {satisfies product/inspection/rule/inspection-preserves-declarations: 67d0287b242b}, proofs: {}, sourced: {}, how: baseline}
+product/inspection/workflow/inspect-map/end/done: {own: {result: 25c7ac942813, says: ace93a5b0617}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/inspection/workflow/inspect-map/step/inspect: {own: {actor: a69ef74fb8b6, says: d0134835d1c2}, inputs: {^ product/inspection/workflow/inspect-map: 86df6670c118, actor product/shared/actor/owner: 7d31f68787c8}, proofs: {}, sourced: {}, how: baseline}

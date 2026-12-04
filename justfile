@@ -14,10 +14,27 @@ install:
 ogy *args:
     uv run --frozen --no-sync python -I -m ogy "$@"
 
-# Run the tests and write the built line of every knowledge base entry whose proofs all passed (src/ogy/stamping.py).
+# Run the tests, then write built lines from their JUnit report with `ogy stamp --report` (src/ogy/stamping.py): any runner's report
+# works the same. The old report goes first, so a run that dies cannot stamp a stale one; a red run still stamps (a failed proof
+# deletes its line) and the exit status is the tests'.
 [positional-arguments]
 stamp *args:
-    uv run --frozen --no-sync pytest --ogy-stamp "$@"
+    #!/usr/bin/env bash
+    set -uo pipefail
+    report=.ogy-report.xml
+    rm -f "$report"
+    uv run --frozen --no-sync pytest --junitxml="$report" "$@"
+    tests=$?
+    if [ -f "$report" ]; then
+        uv run --frozen --no-sync python -I -m ogy stamp --report "$report"
+        stamped=$?
+    else
+        echo "stamp: pytest wrote no report (it did not start); nothing stamped" >&2
+        stamped=2
+    fi
+    rm -f "$report"
+    if [ "$tests" -ne 0 ]; then exit "$tests"; fi
+    exit "$stamped"
 
 # Sync bd from `ogy work --tracker` (tools/ogy_beads.py): shows the plan; --apply writes it. Reads the work left from HEAD.
 [positional-arguments]

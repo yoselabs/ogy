@@ -1,1 +1,1 @@
-software/ontology/rule/new-decision-cites-what-it-changes: {own: 1bf8d75e457b, covers: [], sourced: {code:src/ogy/changed.py#standing: 77dce4617091, code:src/ogy/changed.py#work: 1a89ca58a50b}}
+software/ontology/rule/new-decision-cites-what-it-changes: {own: {says: ffbb6c677e7f}, inputs: {}, proofs: {tests/test_changes_link.py::test_a_proposal_asks_it_again_and_an_answer_after_the_change_ends_the_work: 08e7931bc3e9}, sourced: {code:src/ogy/changed.py#standing: 77dce4617091, code:src/ogy/changed.py#work: 1a89ca58a50b}, how: run}

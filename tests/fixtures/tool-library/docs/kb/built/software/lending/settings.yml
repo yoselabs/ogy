@@ -1,1 +1,1 @@
-software/lending/setting/smtp-host: {own: 3b431c537f07, covers: [], sourced: {code:src/library/remind.py#notify: 2156d0bd9f9c}}
+software/lending/setting/smtp-host: {own: {name: 83d2c2fdc4c3, says: aaaaaaaaaaaa}, inputs: {}, proofs: {}, sourced: {code:src/library/remind.py#notify: 2156d0bd9f9c}, how: run}

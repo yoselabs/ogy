@@ -1,1 +1,1 @@
-product/library/rule/late-fee-per-day: {own: f56adef51e68, covers: [src/loans/fee.py], sourced: {}}
+product/library/rule/late-fee-per-day: {own: {constrains: 98086e9a8ad9, says: f46f76c7ace6}, inputs: {constrains product/library/quantity/late-fee: 34cee6327f99}, proofs: {tests/test_fee.py::test_late_fee_per_day: unread}, sourced: {}, how: run}

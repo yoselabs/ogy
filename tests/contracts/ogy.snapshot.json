@@ -1861,6 +1861,175 @@
       }
     },
     "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "write built lines from a test report, or state that a change was built. With --report <file>: the file is JUnit XML, which pytest (--junitxml), vitest, jest and cargo nextest write, and no runner is run. Every entry whose proofs all passed gets its built line; one whose proof failed loses its line; a skipped or missing one is left. A changed entry is written only when its own test or place moved with it, else it waits for a statement; a report that names no test a proof names, or a skip with no reason, is refused and writes nothing. With an address: a statement (--seen the hash the report printed, --did or --nothing with your words, --where who says so): the line is written as the entry is now, marked as a statement, and `ogy dropped` lists it to the owner. A statement clears a change only, never an unbuilt entry, a recheck or a code change.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "anyOf": [
+            {
+              "description": "the entry to state a change of (a statement); without it, give --report",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "at": {
+          "anyOf": [
+            {
+              "description": "ISO 8601 with a UTC offset (default: now)",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "did": {
+          "anyOf": [
+            {
+              "description": "a statement: what was changed to build it (an entry built by what reads it, or a reason)",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "nothing": {
+          "anyOf": [
+            {
+              "description": "a statement: why nothing needed to change",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ontology": {
+          "anyOf": [
+            {
+              "description": "the ontology folder in ogy/ontologies, or a folder path holding a / (relative to the repository; default: ogy.yml, else software)",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "repo": {
+          "anyOf": [
+            {
+              "description": "the Git repository (default: the current folder)",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "report": {
+          "anyOf": [
+            {
+              "description": "a JUnit XML test report, a file inside the repository (a run of `just stamp` writes one)",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "rev": {
+          "anyOf": [
+            {
+              "description": "a commit, or . for the worktree (default: ogy.yml, else . so a read sees what was just written). Writes always change the worktree",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "seen": {
+          "anyOf": [
+            {
+              "description": "a statement: the entry's hash as the report run printed it; a changed entry is refused",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "via": {
+          "anyOf": [
+            {
+              "description": "a statement on a carried entry: the entry that builds it; its test or place must have moved",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "where": {
+          "anyOf": [
+            {
+              "description": "a uri of a scheme the answer kind accepts (`ogy kinds <answer kind>` lists them), e.g. ai:claude/<session-id>",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "type": "object"
+    },
+    "name": "stamp",
+    "outputSchema": {
+      "description": "What a command printed, and how it ended (the caller's exit code; usage errors use `usage`).",
+      "properties": {
+        "exit_code": {
+          "type": "integer"
+        },
+        "output": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "exit_code",
+        "output"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    },
+    "annotations": {
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false,

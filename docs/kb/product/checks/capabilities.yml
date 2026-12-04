@@ -11,7 +11,7 @@
   realizes:
   - product/checks/goal/kb-checked-in-git
 - id: test-run-writes-built
-  says: The test run writes a built line for each entry whose proofs all passed in it, and a proof must name a test that exists.
+  says: A test report writes a built line for each entry whose proofs all passed in it, and a proof must name a test that exists.
   src:
   - code:src/ogy/stamping.py#stamp_passed
   realizes:

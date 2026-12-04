@@ -1,1 +1,1 @@
-product/capture/rule/no-stored-words: {own: f27ec09ba858, covers: [], sourced: {}}
+product/capture/rule/no-stored-words: {own: {says: 25de0f66fe52}, inputs: {}, proofs: {tests/test_writes.py::test_answer_keeps_a_paraphrase_when_and_where_and_agrees_to_what_it_sets: 4b7370a3e330}, sourced: {}, how: run}

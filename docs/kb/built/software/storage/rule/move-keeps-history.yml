@@ -1,1 +1,1 @@
-software/storage/rule/move-keeps-history: {own: 59dc18575410, covers: [], sourced: {}}
+software/storage/rule/move-keeps-history: {own: {says: 2a91ab75ebe1}, inputs: {}, proofs: {tests/test_move.py::test_move_keeps_the_fingerprint_and_the_agreement_and_records_nothing: f5a813b1adc2, tests/test_move.py::test_move_rewrites_every_address_and_no_words: 35b616d314c2}, sourced: {}, how: run}

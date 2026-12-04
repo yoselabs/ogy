@@ -1,0 +1,3 @@
+product/review/capability/apply-a-reply: {own: {realizes: 960002c6b11c, says: 3d553ea33933}, inputs: {}, proofs: {}, sourced: {code:src/ogy/reply.py#reply: 5794574ee038}, how: baseline}
+product/review/capability/ask-the-owner: {own: {realizes: 0aeca8edca8f, says: 57c2d05e8b3b}, inputs: {}, proofs: {}, sourced: {code:src/ogy/status.py#queue: 98d6cc81c51d}, how: baseline}
+product/review/capability/page-captured-facts: {own: {realizes: 960002c6b11c, says: 365fa9998659}, inputs: {}, proofs: {}, sourced: {code:src/ogy/pages.py#pages: '609081e55726'}, how: baseline}

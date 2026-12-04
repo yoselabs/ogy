@@ -1,1 +1,1 @@
-product/lending/workflow/borrow/step/ask/choice/borrow: {own: 5fc1149d95bf, covers: [], sourced: {}}
+product/lending/workflow/borrow/step/ask/choice/borrow: {own: {/effects: 1c197daef20d, label: 948b1576c1b2, satisfies: 23a070076973, then: 40a25b595c98}, inputs: {^ product/lending/workflow/borrow/step/ask: e0d2df7a2aca, satisfies product/lending/rule/late-fee-is-per-day: aaaaaaaaaaaa, then product/lending/workflow/borrow/step/standing: 9bb600a9e71a}, proofs: {}, sourced: {}, how: run}

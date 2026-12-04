@@ -6,7 +6,7 @@ import json
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import commit, write, wrote
+from tests.conftest import commit, line_for, write, wrote
 
 from ogy import built, cli
 from ogy.mcp_server import build
@@ -254,11 +254,11 @@ def test_a_built_line_follows_the_entry_and_stays_current(repo: Path) -> None:
     snapshot = target.read()[1]
     address = parse_address(page, snapshot.ontology)
     assert address is not None
-    built.stamp(repo / KB, snapshot.entries[address].path, page, built.Line(snapshot.build_hash(address)))
+    built.stamp(repo / KB, snapshot.entries[address].path, page, line_for(snapshot, address))
     commit(repo, "built")
     assert not any(page in line for line in w(repo, "work")[1])
     assert w(repo, "move", page, "product/other")[0] == cli.OK
     moved = "product/other/interface/page"
-    assert built.read_all(repo / KB) == {moved: built.Line(target.read()[1].build_hash(parse_address(moved, snapshot.ontology)))}  # pyrefly: ignore
+    assert built.read_all(repo / KB) == {moved: line_for(target.read()[1], moved)}
     assert not (repo / KB / "built/product/app/interface/page.yml").exists()
     assert not any("interface/page" in line for line in w(repo, "work")[1])

@@ -10,7 +10,7 @@ import pytest
 from git_porcelain import run_git
 from tests.conftest import commit, ogy, write
 
-from ogy import cli
+from ogy import built, cli
 
 CHOICES = "product/app/workflow/borrow/step/ask"
 SKIP = f"{CHOICES}/choice/skip"
@@ -90,7 +90,9 @@ def test_migrate_drops_an_item_the_base_never_had_and_keeps_the_others(pushed: P
     assert "choice/skip" in ledger.read_text() and "choice/keep" in ledger.read_text()
     run_git(pushed, "update-ref", "refs/remotes/origin/main", landed, ambient=os.environ)
     code, lines = w(pushed, "migrate")
-    assert code == cli.OK and lines == [f"dropped the removed item {SKIP}: the base never had it (Git keeps it)"], lines
+    baseline = sorted(a for a, line in built.read_all(pushed / "docs/kb").items() if line.how == built.BASELINE)
+    first = [f"first built line of {a}: baseline, never checked against code" for a in baseline]
+    assert code == cli.OK and lines == [f"dropped the removed item {SKIP}: the base never had it (Git keeps it)", *first], lines
     assert "choice/skip" not in ledger.read_text() and "choice/keep" in ledger.read_text()
     assert w(pushed, "check")[0] == cli.OK
     assert w(pushed, "migrate")[1] == ["nothing to migrate"]

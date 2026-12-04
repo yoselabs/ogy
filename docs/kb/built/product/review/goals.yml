@@ -1,0 +1,2 @@
+product/review/goal/fewest-questions: {own: {for: 24942328de3c, says: f69d08bc3e69}, inputs: {}, proofs: {}, sourced: {code:src/ogy/status.py#queue: 98d6cc81c51d}, how: baseline}
+product/review/goal/requirements-agreed: {own: {for: 24942328de3c, says: daf148b4c8d6}, inputs: {}, proofs: {}, sourced: {code:src/ogy/status.py#status: 65bb58f4a046}, how: baseline}

@@ -5,9 +5,9 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 
 import pytest
-from tests.conftest import Kb, commit, entry, ogy
+from tests.conftest import Kb, commit, entry, line_for, ogy
 
-from ogy import cli, ops
+from ogy import built, cli, ops
 from ogy.model import Problem
 from ogy.ontology import Ontology, parse_kinds
 from ogy.review import dropped, review
@@ -115,8 +115,7 @@ def test_show_joins_status_decision_sources_and_built_record(tmp_path: Path) -> 
     assert "You said (paraphrased): Yes to card 1" in lines
     rule = cli.run([*example_flags, "show", "product/library/rule/late-fee-per-day"])[1]  # D15: the rule is proved, not the number
     built = next(line for line in rule if line.startswith("built ("))
-    assert built.startswith("built (built/product/library/rule/late-fee-per-day.yml): own f56adef51e68 = now")
-    assert built.endswith("work left: none")
+    assert built == "built (built/product/library/rule/late-fee-per-day.yml): run, = now 9556c2e89828; work left: none"
     shown = cli.run([*example_flags, "show", "product/library/decision/late-fee"])[1]
     assert "Settles (computed): product/library/quantity/late-fee" in shown
 
@@ -130,22 +129,22 @@ def test_show_of_an_address_decided_no(kb: MakeKb) -> None:
 
 
 def test_work_reads_built_record_and_lists_removal_work(repo: Path) -> None:
-    page = ops.run_show(ops.Target(repo), "product/app/interface/page").value.build_hash
-    line = "{own: %s, covers: [], sourced: {}}\n"
-    (repo / "docs/kb/built/product/app/interface").mkdir(parents=True)
-    (repo / "docs/kb/built/product/app/interface/page.yml").write_text(f"product/app/interface/page: {line % page}")
-    (repo / "docs/kb/built/product/app/interface/gone.yml").write_text(f"product/app/interface/gone: {line % 'aaaaaaaaaaaa'}")
-    (repo / "docs/kb/built/product/app/actor").mkdir(parents=True)
-    (repo / "docs/kb/built/product/app/actor/member.yml").write_text(f"product/app/actor/member: {line % 'bbbbbbbbbbbb'}")
+    snapshot, kb = ops.Target(repo).read()[1], repo / "docs/kb"
+    sign = next(str(a) for a in snapshot.entries if a.kind == "area")  # a record kind builds nothing
+    page = "product/app/interface/page"
+    built.stamp(kb, snapshot.entries[entry(snapshot, page)].path, page, line_for(snapshot, page))
+    old = built.Line({"says": "aaaaaaaaaaaa"})
+    built.stamp(kb, "product/app/interface/gone.yml", "product/app/interface/gone", old)
+    built.stamp(kb, snapshot.entries[entry(snapshot, sign)].path, sign, old)
     commit(repo, "built")
     _, lines = ogy(repo, "work")
     assert not any("product/app/interface/page" in text for text in lines)
-    assert "removed: product/app/interface/gone (now -, built aaaaaaaaaaaa) no ledger item" in lines
-    # D15: an actor needs no proof (it is carried); its line is removal work until `ogy migrate` deletes it
-    assert "removed: product/app/actor/member (now -, built bbbbbbbbbbbb) needs no proof: `ogy migrate` deletes the line" in lines
-    assert "deleted the built line of product/app/actor/member: it needs no proof" in ogy(repo, "migrate")[1]
-    assert not any("product/app/actor/member" in text for text in ogy(repo, "work")[1])
-    (repo / "docs/kb/built/software/app/handler").mkdir(parents=True)
+    assert f"removed: product/app/interface/gone (now -, built {old.digest()}) no ledger item" in lines
+    # its line is removal work until `ogy migrate` deletes it
+    assert f"removed: {sign} (now -, built {old.digest()}) is not tracked: `ogy migrate` deletes the line" in lines
+    assert f"deleted the built line of {sign}: it is not tracked" in ogy(repo, "migrate")[1]
+    assert not any(sign in text for text in ogy(repo, "work")[1])
+    (repo / "docs/kb/built/software/app/handler").mkdir(parents=True, exist_ok=True)
     (repo / "docs/kb/built/software/app/handler/bad.yml").write_text("software/app/handler/bad: {own: x, extra: 1}\n")
     assert ogy(repo, "--rev", ".", "check")[1][0].startswith("stored-state: built/software/app/handler/bad.yml")
 

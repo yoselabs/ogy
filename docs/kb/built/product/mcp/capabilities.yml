@@ -1,0 +1,2 @@
+product/mcp/capability/one-process-serves-all: {own: {realizes: f4ec2d0d0e18, says: 5929abf8e999}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
+product/mcp/capability/tools-over-mcp: {own: {realizes: f4ec2d0d0e18, says: 66702ab74598}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
