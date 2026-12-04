@@ -66,7 +66,7 @@ def items(snapshot: Snapshot, work: list[Work], record: dict[str, Line]) -> list
             found.append(Item(text, f"{', '.join(statuses)}: {text}", statuses, "", note))
             continue
         says = sentence(snapshot, address)
-        text_brief = "\n".join(render_brief(rows(snapshot, brief(snapshot, address, every, record, None))))
+        text_brief = "\n".join(render_brief(rows(snapshot, brief(snapshot, address, work, record, read=None, old_text=None, every=every))))
         title = f"{', '.join(statuses)}: {text}" + (f" ({says[:80]})" if says else "")
         found.append(Item(text, title, statuses, snapshot.fingerprint(address), text_brief))
     return sorted([*found, *_checks(texts)], key=lambda item: item.key)

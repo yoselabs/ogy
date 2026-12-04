@@ -12,7 +12,7 @@ from collections import deque
 from dataclasses import dataclass
 
 from ogy import built, evidence
-from ogy.briefchange import Row, lead
+from ogy.briefchange import OldText, Row, lead
 from ogy.done import Done, Standing
 from ogy.graph import PARENT, Edge, incoming, links_of
 from ogy.marks import reach
@@ -68,7 +68,16 @@ def _lineage(address: Address) -> list[Address]:
     return out
 
 
-def brief(snapshot: Snapshot, address: Address, work: list[Work], record: dict[str, Line], read: evidence.Read | None) -> Brief:
+def brief(
+    snapshot: Snapshot,
+    address: Address,
+    work: list[Work],
+    record: dict[str, Line],
+    *,
+    read: evidence.Read | None,
+    old_text: OldText | None,
+    every: list[Work] | None = None,
+) -> Brief:
     above = _above(snapshot, address)
     found = decisions(snapshot)
     setting = {decision.address for at in (address, *above) if (decision := decision_of(found, at)) is not None}
@@ -92,8 +101,8 @@ def brief(snapshot: Snapshot, address: Address, work: list[Work], record: dict[s
         tuple(dict.fromkeys(into)),
         tuple(proof) if isinstance(proof, list) else (),
         record.get(str(address)),
-        tuple(lead(snapshot, record, read, address, work)),
-        Standing(snapshot, record, work).of(address),
+        tuple(lead(snapshot, record, address, work, read=read, old_text=old_text)),
+        Standing(snapshot, record, work if every is None else every).of(address),
     )
 
 
@@ -135,6 +144,9 @@ def rows(snapshot: Snapshot, found: Brief) -> list[Row]:
     state = "= now" if not moved else f"moved: {', '.join(moved)}"
     line = [("built", found.built.how, parts.digest(), state) if found.built else ("built", "", "no line", "")]
     done = [("done", "yes" if found.done.done else "no", "", found.done.says)] if found.done and found.done.parts > 1 else []
-    done += [("done", "open", str(at), why) for at, why in (found.done.open[:MAX_OPEN] if found.done and found.done.parts > 1 else ())]
+    if found.done and found.done.parts > 1:
+        done += [("done", "open", str(at), why) for at, why in found.done.open[:MAX_OPEN]]
+        if len(found.done.open) > MAX_OPEN:
+            done.append(("done", "open", "", f"and {len(found.done.open) - MAX_OPEN} more not current"))
     first = [*found.lead, *marked, *work] if found.lead else [*work, *marked]  # a change opens the brief; the rest is today's
     return [*head, *first, *done, *why, *decided, *out, *into, *proof, *line]

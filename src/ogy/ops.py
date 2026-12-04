@@ -11,7 +11,7 @@ lazy from pathlib import Path
 from git_porcelain import git_dir
 from process_lock import LockHeldError, ProcessLock
 
-from ogy import affected, config, held, hooks, near, put, removal, removed, reply, rounds, writes
+from ogy import affected, config, held, hooks, near, oldtext, put, removal, removed, reply, rounds, writes
 from ogy.base import read_ledgers
 from ogy.brief import Row, brief, rows
 from ogy.briefchange import removed_rows
@@ -203,6 +203,12 @@ def run_work(target: Target, scope: str | None = None, loaded: Loaded | None = N
     return Run(work, source.reads, Verdict.FINDINGS if work else Verdict.OK)
 
 
+def _was(target: Target, snapshot: Snapshot, address: Address, wanted: Mapping[str, str]) -> dict[str, str]:
+    """The text each field had when a line was written, found in the history of the entry's file (`ogy.oldtext`)."""
+    path = snapshot.entries[address].path
+    return oldtext.find(target.repo, target.kb, target.kinds(), target.rev, address=address, path=path, wanted=wanted)
+
+
 def run_brief(target: Target, text: str) -> Run[list[Row]] | None:
     """One work item's brief when `text` is an entry's address, None when it is not (a layer or an area)."""
     source, snapshot = target.read()
@@ -216,7 +222,7 @@ def run_brief(target: Target, text: str) -> Run[list[Row]] | None:
             raise UnknownEntryError(near.no_entry(snapshot, text))
         return None
     left = work_left(snapshot, record, source.repo_file, _ledger(source), _code(source, snapshot))
-    found = brief(snapshot, address, left, record, source.repo_file)
+    found = brief(snapshot, address, left, record, read=source.repo_file, old_text=lambda at, wanted: _was(target, snapshot, at, wanted))
     return Run(rows(snapshot, found), source.reads, Verdict.FINDINGS if found.work else Verdict.OK)
 
 

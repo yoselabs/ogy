@@ -282,7 +282,7 @@ def test_answer_note_is_shown_and_listed_by_dropped(decided: Path) -> None:
     assert code == cli.OK, lines
     assert any("note: for now; challenge it later" in line for line in w(decided, "show", "product/app/quantity/fee")[1])
     assert w(decided, "dropped")[1] == [f"answer with a note (the owner's hedge or condition): {kind}"]
-    assert w(decided, "status")[1][-1] == "dropped: 1 (ogy dropped)"
+    assert "dropped: 1 (ogy dropped)" in w(decided, "status")[1]
     assert w(decided, "check") == (cli.OK, ["ok"])
 
 

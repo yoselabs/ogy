@@ -7,21 +7,24 @@ Everything is computed from the line, the knowledge base and the repository; not
 from typing import TYPE_CHECKING
 
 from ogy import built, evidence
+from ogy.kindinput import Track
 from ogy.marks import origins, waits_for
 from ogy.receipts import Status
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Callable, Mapping, Sequence
 
     from ogy.model import Address
     from ogy.receipts import Work
     from ogy.snapshot import Snapshot
 
 type Row = tuple[str, str, str, str]
+type OldText = Callable[
+    [Address, Mapping[str, str]], Mapping[str, str]
+]  # entry, {field: hash the line holds}: {field: text that hashed so}
 
-__all__ = ["LEADS", "lead", "removed_rows"]
+__all__ = ["CLEARS", "LEADS", "OldText", "clears", "lead", "removed_rows"]
 
-LEADS = frozenset({Status.CHANGED, Status.RECHECK, Status.CODE_CHANGED, Status.DOC_CHANGED, Status.REMOVED})
 CLEARS_REMOVED = "nothing clears it yet: the command that deletes a removed entry's line (design 3.4, `ogy built --removed`) is not built"
 SHOWN = 160  # characters of a value or a symbol's first line shown
 
@@ -31,14 +34,17 @@ def _short(value: object) -> str:
     return text if len(text) <= SHOWN else text[: SHOWN - 1] + "…"
 
 
-def _field(snapshot: Snapshot, line: built.Line, address: Address, name: str) -> Row:
+def _field(snapshot: Snapshot, line: built.Line, address: Address, name: str, olds: Mapping[str, str] | None) -> Row:
     field = name.removeprefix("own.")
     old, new = line.own.get(field), snapshot.parts(address).own.get(field)
     value = snapshot.entries[address].fields.get(field)
-    now = f"; now: {_short(value)}" if value not in (None, "", [], {}) else ""
+    now = f"now: {_short(value)}" if value not in (None, "", [], {}) else "now: -"
     change = "added" if old is None else "gone" if new is None else "changed"
-    was = f"{change}: was {old or '-'}, now {new or '-'}"
-    return ("change", f"field {field}", str(address), f"{was} (hashes; the old text: `ogy history`){now}")
+    if olds is None:  # the knowledge-base part only: hashes
+        return ("change", f"field {field}", str(address), f"{change}: was {old or '-'}, now {new or '-'}; {now}")
+    found = olds.get(field)
+    was = f"was: {_short(found)}" if found else ("was: -" if old is None else "was: old text not found")
+    return ("change", f"field {field}", str(address), f"{change}: {was}; {now}")
 
 
 def _input(snapshot: Snapshot, record: Mapping[str, built.Line], address: Address, name: str) -> Row:
@@ -61,22 +67,42 @@ def _proofs(snapshot: Snapshot, line: built.Line, address: Address) -> Row:
     return ("change", "proofs", str(address), f"dropped: {_some(dropped)}; added: {_some(added)}")
 
 
-def _clears(snapshot: Snapshot, address: Address, status: Status | str, names: Sequence[str]) -> Row:
-    if status == Status.CHANGED:
-        what = (
-            "a green run in which its own test or place moved with it (`just stamp`), or a statement: "
-            f'`ogy stamp {address} --seen {snapshot.build_hash(address)} --did|--nothing "<why>" --where <who>`'
-        )
-    elif status == Status.RECHECK:
-        waits = next((name for name in names if name.startswith("input.")), "")
-        what = "a green run (`just stamp`)" + (", once the entry it reads has cleared its own change" if waits else "")
-    elif status == Status.CODE_CHANGED:
-        what = "change the entry to match the code, then a green run: a run never writes a moved `src` receipt alone"
-    elif status == Status.DOC_CHANGED:
-        what = "read the section as it is now, change the entry to match it, then a green run"
-    else:
-        what = CLEARS_REMOVED
-    return ("clears", str(status), str(address), what)
+# what clears each status that opens a brief: one entry for each, so a new status in `LEADS` cannot print a wrong line
+CLEARS: dict[Status, str] = {
+    Status.CHANGED: "a green run in which its own test or place moved with it (`just stamp`), or a statement: {statement}",
+    Status.RECHECK: "a green run (`just stamp`){once}",
+    Status.CODE_CHANGED: "a run never writes a moved `src` receipt alone: change the entry to match the code, then {finish}",
+    Status.DOC_CHANGED: "read the section as it is now, change the entry to match it, then {finish}",
+    Status.REMOVED: CLEARS_REMOVED,
+}
+LEADS = frozenset(CLEARS)
+STATEMENT_ONLY = "a statement only, the entry has no test or place of its own to move with it: {statement}"
+
+
+def clears(snapshot: Snapshot, address: Address, status: Status, names: Sequence[str]) -> str:
+    """What clears an item of this status on this entry. A carried or reason entry has no test or place of its own: for it a change is
+    cleared by a statement only (design 3.4)."""
+    statement = f'`ogy stamp {address} --seen {snapshot.build_hash(address)} --did|--nothing "<why>" --where <who>`'
+    once = ", once the entry it reads has cleared its own change" if any(name.startswith("input.") for name in names) else ""
+    own = snapshot.kind_of(address).tracked not in (Track.CARRIED, Track.REASON)
+    template = STATEMENT_ONLY if status == Status.CHANGED and not own else CLEARS[status]
+    finish = "a green run" if own else f"clear its own change by a statement only: {statement}"
+    return template.format(statement=statement, once=once, finish=finish)
+
+
+def _built_at(snapshot: Snapshot, read: evidence.Read | None, address: Address) -> list[Row]:
+    """Where it is built: each place the entry names as a proof item (`code:<path>#<symbol>`), with the code there now."""
+    if read is None:
+        return []
+    schemes, found = snapshot.ontology.declared.evidence, list[Row]()
+    for item in snapshot.parts(address).proofs:
+        parsed = evidence.parse_link(item, schemes) if evidence.is_place(item, schemes) else None
+        if not isinstance(parsed, evidence.Link):
+            continue
+        text = read(parsed.path, parsed.rev)
+        now = evidence.symbol_text(text, parsed.fragment) if text is not None else None
+        found.append(("built at", "place", item, _short(now) if now else "not found"))
+    return found
 
 
 def _sourced(snapshot: Snapshot, read: evidence.Read | None, item: Work) -> list[Row]:
@@ -91,13 +117,30 @@ def _sourced(snapshot: Snapshot, read: evidence.Read | None, item: Work) -> list
     return [("change", "src", link, f"the {'code' if item.status == Status.CODE_CHANGED else 'section'} it was captured from moved{first}")]
 
 
+def _olds(snapshot: Snapshot, line: built.Line | None, address: Address, old_text: OldText | None) -> Mapping[str, str] | None:
+    """The old text of every field of its own that moved, from one walk of the history; None when no reader of history is given."""
+    if old_text is None:
+        return None
+    moved: list[str] = built.moved(line, snapshot.parts(address)) if line is not None else []
+    fields = [name.removeprefix("own.") for name in moved if name.startswith("own.")]
+    wanted = {field: line.own[field] for field in fields if line is not None and field in line.own}
+    return old_text(address, wanted) if wanted else {}
+
+
 def lead(
-    snapshot: Snapshot, record: Mapping[str, built.Line], read: evidence.Read | None, address: Address, work: Sequence[Work]
+    snapshot: Snapshot,
+    record: Mapping[str, built.Line],
+    address: Address,
+    work: Sequence[Work],
+    *,
+    read: evidence.Read | None,
+    old_text: OldText | None,
 ) -> list[Row]:
     """The rows that open the brief of an entry with a change on it (a status in `LEADS`): what moved, and what clears it. Empty for
     an entry with none. `read` None: no code text, so the rows are the knowledge base's part (a tracker task)."""
     items = [item for item in work if item.address == str(address) and item.status in LEADS]
-    line, rows, clears = record.get(str(address)), list[Row](), list[Row]()
+    line, rows, cleared = record.get(str(address)), list[Row](), list[Row]()
+    olds = _olds(snapshot, line, address, old_text)
     for item in items:
         status = Status(item.status)
         names: list[str] = built.moved(line, snapshot.parts(address)) if line is not None else []
@@ -107,7 +150,7 @@ def lead(
             rows.append(("change", "moved", str(address), item.note))  # a test whose receipt moved: the note says which
         else:
             rows += [
-                _field(snapshot, line, address, name)
+                _field(snapshot, line, address, name, olds)
                 if name.startswith("own.")
                 else _input(snapshot, record, address, name)
                 if name.startswith("input.")
@@ -116,8 +159,10 @@ def lead(
                 else ("change", "everything", str(address), "a line of the old format holds one hash: run `ogy migrate`")
                 for name in names
             ]
-        clears.append(_clears(snapshot, address, status, names))
-    return [*rows, *clears]
+        if status == Status.CHANGED:
+            rows += _built_at(snapshot, read, address)
+        cleared.append(("clears", str(status), str(address), clears(snapshot, address, status, names)))
+    return [*rows, *cleared]
 
 
 def removed_rows(record: Mapping[str, built.Line], work: Sequence[Work], text: str) -> list[Row]:

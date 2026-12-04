@@ -156,7 +156,7 @@ def test_a_changed_items_brief_opens_with_the_field_that_moved_then_what_clears_
     fee_is_three(repo)
     found = parts_of(ogy(repo, "work", FEE)[1])
     assert list(found)[:4] == ["entry", "change", "clears", "marks"], list(found)
-    assert found["change"][0].startswith("field is") and "changed: was " in found["change"][0] and "now: 3" in found["change"][0]
+    assert found["change"][0].startswith("field is") and "was: 2" in found["change"][0] and "now: 3" in found["change"][0]
     assert f"ogy stamp {FEE} --seen " in found["clears"][0]
     assert any("recheck" in row for row in found["marks"])  # the rechecks it marks sit in the lead
     assert list(found).index("work") > list(found).index("marks") and "built" in found

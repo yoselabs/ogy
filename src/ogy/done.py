@@ -16,7 +16,6 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ogy import built
-from ogy.kindinput import Track
 from ogy.marks import followers
 
 if TYPE_CHECKING:
@@ -25,6 +24,8 @@ if TYPE_CHECKING:
     from ogy.receipts import Work
     from ogy.snapshot import Snapshot
 lazy from ogy.model import Address
+
+ROLLED = ("goal", "capability", "workflow")  # the kinds whose done prints (decision done-is-rolled-up)
 
 __all__ = ["Done", "Standing", "Tally", "tally"]
 
@@ -96,6 +97,8 @@ class Standing:
             return "line of the old format: state unknown (`ogy migrate`)"
         if names := built.moved(line, self._snapshot.parts(address)):
             return f"moved: {', '.join(names)}"
+        if self._snapshot.kind_of(address).followed_by and not any(self._snapshot.tracked(at) for at in followers(self._snapshot, address)):
+            return "nothing tracked follows it: a reason with no built follower is not done on its own line"
         return None
 
     def _units(self, address: Address) -> list[Address]:
@@ -137,11 +140,11 @@ class Tally:
 def tally(
     snapshot: Snapshot, record: Mapping[str, built.Line], work: Iterable[Work], scope: Callable[[Address], bool]
 ) -> tuple[Tally, ...]:
-    """Done per kind for the entries `scope` keeps. The kinds that roll up: the reason kinds (goal, capability, pain) and the container of
-    a flow (workflow). The work is the whole work left, not the scope's: a part of an entry may be owed outside it."""
+    """Done per kind for the entries `scope` keeps: the three kinds the decision names (`ROLLED`). The work is the whole work left, not
+    the scope's: a part of an entry may be owed outside it."""
     standing, kinds = Standing(snapshot, record, work), dict[str, list[Address]]()
     for kind in snapshot.ontology.kinds.values():
-        if kind.tracked is Track.REASON or kind.flow is not None:
+        if kind.kind in ROLLED:
             kinds[kind.kind] = [at for at in sorted(snapshot.entries) if at.kind == kind.kind and len(at.path) == 1 and scope(at)]
     found = {name: [standing.of(at) for at in at_kind] for name, at_kind in kinds.items()}
     return tuple(
