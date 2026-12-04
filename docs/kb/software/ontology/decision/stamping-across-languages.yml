@@ -25,3 +25,7 @@ answers:
   said: Deterministic proofs for every language are interesting, but it is not clear which way is better; for now a skill
   at: '2026-11-27T22:22:49+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: junit-report
+  said: 'Yes: one ogy command stamps from a JUnit XML report'
+  at: '2026-12-04T01:38:08+01:00'
+  where: ai:claude/ontology-review-session-749f16

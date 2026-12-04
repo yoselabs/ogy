@@ -26,3 +26,8 @@ options:
 proposal:
   chose: baseline-listed
   why: Every entry then has an old value to compare with from the start, and the mark keeps what was never checked in view instead of smoothing it over (`software/ontology/decision/error-first`); making each a hand item now would bury real changes under statements that nothing changed.
+answers:
+- chose: baseline-listed
+  said: 'Yes: first lines are a baseline, counted apart'
+  at: '2026-12-04T01:37:18+01:00'
+  where: ai:claude/ontology-review-session-749f16

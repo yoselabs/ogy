@@ -44,5 +44,9 @@ answers:
   at: '2026-11-27T22:22:10+01:00'
   where: ai:claude/ontology-review-session-749f16
   note: deterministic stamping later for sure; for now a skill on how to build with ogy is fine
+- chose: pairs-or-statement
+  said: 'Yes: a change clears when the entry and its own test or place move together, else a statement shown to the owner'
+  at: '2026-12-04T01:36:52+01:00'
+  where: ai:claude/ontology-review-session-749f16
 because:
 - software/ontology/decision/error-first

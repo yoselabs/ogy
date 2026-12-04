@@ -29,3 +29,7 @@ answers:
   said: Good with the proof design
   at: '2026-11-27T20:08:35+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: computed-over-lines
+  said: 'Yes: done is computed over built lines, baselines counted apart'
+  at: '2026-12-04T01:37:43+01:00'
+  where: ai:claude/ontology-review-session-749f16
