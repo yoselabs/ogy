@@ -66,7 +66,7 @@ Refusals and usage errors print to stderr. Over MCP codes 2 to 4 are tool errors
 adds a marked block (managed-region) to `AGENTS.md`, and to `CLAUDE.md` when it exists, that tells agents to change the
 knowledge base only through ogy and to run `ogy glossary` first (the constitution, then the glossary); adds the `ogy` server (`ogy mcp`) to `.mcp.json`; adds
 `Edit` and `Write` deny rules for `docs/kb/**/*.yml` to `.claude/settings.json`; and the Git hooks, following the repository: with a prek config
-(`.pre-commit-config.yaml`) it merges one pre-commit entry that runs `ogy hook pre-commit` and leaves `core.hooksPath` alone (the
+(`.config/pre-commit-config.yaml`, else `.pre-commit-config.yaml`) it merges one pre-commit entry that runs `ogy hook pre-commit` and leaves `core.hooksPath` alone (the
 pre-push check stays in the repository's own gate entry); without one it writes `.githooks` and points `core.hooksPath` at it, and
 refuses when another tool already owns `core.hooksPath`. Every file it changes is read and checked first: a file that is not UTF-8, a
 file where it needs a folder, or a config of the wrong shape is refused by name before anything is written.

@@ -104,7 +104,7 @@ until = 2027-01-31
 
 [[tool.blueprint.waivers]]
 id = "layout.root-files-in-config"
-reason = "new in blueprint 0.33.0: it wants typos.toml, .pre-commit-config.yaml, mise.toml and mise.lock under .config/ and tool caches under .cache/; moving them re-installs the hooks and rewrites the paths the hook and init code and tests name, its own change, not a pin bump"
+reason = "new in blueprint 0.33.0: it wants typos.toml, mise.toml and mise.lock under .config/ and tool caches under .cache/; moving them rewrites the paths the justfile, mise and tests name, its own change, not a pin bump (the hook config already lives in .config/)"
 since = 2026-12-04
 until = 2027-01-31
 
