@@ -10,7 +10,7 @@ from content_digest import digest
 
 from ogy.buildparts import own_hashes, plain
 from ogy.built import Parts
-from ogy.kindinput import Record
+from ogy.kindinput import Record, Track
 from ogy.kinds import Holds, Kind
 from ogy.layout import BUILT_DIR, read_files
 from ogy.meaning import meaning, notes
@@ -127,6 +127,20 @@ class Snapshot:
         found = self.parts(address)
         return (found if proofs else dataclasses.replace(found, proved=False)).digest()
 
+    def content_hash(self, address: Address) -> str:
+        """What a reader of the entry reads of it (readers-are-rechecked): the entry's own fields, and, for a kind that is carried
+        (no code unit of its own: it is built by what reads it), also what it reads, so a change passes through it to the reader
+        beyond. An entry with a proof of its own stops the reading: it is rechecked by its own proof. A cycle contributes the key."""
+        kind = self.kind_of(address)
+        if kind.tracked is not Track.CARRIED:
+            own = own_hashes(kind, self.entries[address], self._unkeyed(address))
+            return digest(dict(sorted(own.items())), length=FINGERPRINT_LENGTH)
+        if address in self._visiting:
+            self._cuts += 1
+            return address.key
+        found = self.parts(address)
+        return dataclasses.replace(found, proofs=(), proved=False).digest()
+
     def parts(self, address: Address) -> Parts:
         """What the entry is built from: one hash per field set (`own`, the fields that are not text notes and the unkeyed parts),
         one per input that reads something (`inputs`: the kind's `input` of its link fields, common fields and parts, with the
@@ -170,15 +184,13 @@ class Snapshot:
 
     def _reads(self, address: Address, path: tuple[str, ...]) -> dict[str, str]:
         """The hashes one input path reads, by key: the path, and for a path that reaches entries, each entry reached (a content
-        read: its build hash without proofs; an address or an id read: the entry's address). A value path: one hash of the values
+        read: what the target is, `content_hash`; an address or an id read: the entry's address). A value path: one hash of the values
         that are set. Nothing read: nothing."""
         reached, values = self.links.walk(address, path)
         start = " ".join(path[:-1]) if path and path[-1].startswith(DERIVED) else " ".join(path)
         if path and path[-1] in (ID, ADDRESS, CONTENT):
             return {
-                f"{start} {item}": (
-                    self.build_hash(item, proofs=False) if path[-1] == CONTENT else digest(str(item), length=FINGERPRINT_LENGTH)
-                )
+                f"{start} {item}": (self.content_hash(item) if path[-1] == CONTENT else digest(str(item), length=FINGERPRINT_LENGTH))
                 for item in sorted(reached)
             }
         found = [value for value in values if value is not None]

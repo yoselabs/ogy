@@ -42,11 +42,12 @@ class Migrated:
     unbuilt: list[str] = field(default_factory=list)  # built lines deleted: their entry is not tracked
     baselined: list[str] = field(default_factory=list)  # first built lines written without a run (`how: baseline`)
     unconverted: dict[str, str] = field(default_factory=dict)  # old built lines left as they are, with why
+    blank: dict[str, str] = field(default_factory=dict)  # old built lines written with no hashes, with why
     unrecorded: list[str] = field(default_factory=list)  # removed items taken out: the base never had their entry
 
     def lines(self) -> list[str]:
         parts = (self.changes, self.moved, self.retyped, self.built, self.unbuilt, self.agreed)
-        parts += (self.unrecorded, self.baselined, self.unconverted)
+        parts += (self.unrecorded, self.baselined, self.unconverted, self.blank)
         if not any(parts):
             return ["nothing to migrate"]
         out = [f"dropped the removed item {text}: the base never had it (Git keeps it)" for text in self.unrecorded]
@@ -64,6 +65,7 @@ class Migrated:
         out += [f"deleted the built line of {text}: it is not tracked" for text in self.unbuilt]
         out += [f"first built line of {text}: baseline, never checked against code" for text in self.baselined]
         out += [f"left the old built line of {text}: {why}" for text, why in self.unconverted.items()]
+        out += [f"rewrote the built line of {text} with no hashes: {why}" for text, why in self.blank.items()]
         return out + [f"rewrote the built line of {text}" for text in self.built]
 
 
@@ -163,7 +165,7 @@ def migrate(target: Target) -> Migrated:
             built.write(root, source, content)
         lines.extend([*made.converted, *made.refreshed])
         unbuilt.extend(made.deleted)
-        plan.baselined, plan.unconverted = made.baselined, made.unconverted
+        plan.baselined, plan.unconverted, plan.blank = made.baselined, made.unconverted, made.blank
         moved.extend(_rehome(ed, target, snapshot, table) if table else [])
 
     names = renamer(table) if table else work.address
@@ -181,6 +183,7 @@ def migrate(target: Target) -> Migrated:
         unrecorded=gone,
         baselined=plan.baselined,
         unconverted=plan.unconverted,
+        blank=plan.blank,
     )
 
 

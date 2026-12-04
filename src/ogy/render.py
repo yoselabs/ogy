@@ -294,6 +294,7 @@ def render_status(found: Overview) -> list[str]:
         *waiting_line(found.waiting),
         f"findings: {found.findings} (ogy check)",
         f"work left: {found.work} (ogy work)",
+        f"baseline: {found.baselined} built without a run, never checked against code",
         f"dropped: {found.dropped} (ogy dropped)",
         *coverage,
     ]

@@ -6,7 +6,7 @@ with one flow-style line per address, sorted by address. Only this module writes
 
 A line holds one hash per field of the entry (`own`), one per input that reads something (`inputs`), one receipt per proof item
 (`proofs`), the receipts of its `src` (`sourced`) and how it came to be (`how`): so a change names the field or the input that moved
-(decision software/ontology/decision/built-line-writer, answered pairs-or-statement; the format of change-detection-design 3.2).
+(the format of change-detection-design 3.2; what clears a change is not in this module).
 `covers` is gone: every run wrote it empty. A line of the old format (`own` one hash, `covers`) still reads, as `needs-migration`."""
 
 import dataclasses
@@ -96,6 +96,7 @@ class Line:
     how: str = RUN
     stated: Mapping[str, str] = dataclasses.field(default_factory=dict)  # the statement of a line `how: stated` (`STATEMENT_KEYS`, `via`)
     old: str = dataclasses.field(default="", compare=False)  # a line of the old format: its one hash (`ogy migrate` rewrites it)
+    kept_covers: tuple[str, ...] = dataclasses.field(default=(), compare=False)  # `covers` of an old line, written back as it was
     dropped: tuple[str, ...] = dataclasses.field(default=(), compare=False)  # old keys the line still holds (`ogy migrate`)
 
     @property
@@ -124,7 +125,7 @@ def _old(address: str, raw: dict[str, object], where: str) -> Line:
         msg = f"{where}: {address} has a wrong own or covers"
         raise BuiltError(msg)
     dropped = tuple(sorted({"covers"} | (set(raw) & _DROPPED)))
-    return Line(sourced=_strings(raw["sourced"], where), how=MIGRATED, old=raw["own"], dropped=dropped)
+    return Line(sourced=_strings(raw["sourced"], where), how=MIGRATED, old=raw["own"], kept_covers=tuple(covers), dropped=dropped)
 
 
 def _line(address: str, raw: object, where: str) -> Line:
@@ -217,7 +218,7 @@ def read_all(kb: Path) -> dict[str, Line]:
 def _record(line: Line) -> dict[str, object]:
     sourced = dict(sorted(line.sourced.items()))
     if line.legacy:  # an old line written back as it was, until `ogy migrate` rewrites the file
-        return {"own": line.old, "covers": [], "sourced": sourced}
+        return {"own": line.old, "covers": list(line.kept_covers), "sourced": sourced}
     record: dict[str, object] = {
         "own": dict(sorted(line.own.items())),
         "inputs": dict(sorted(line.inputs.items())),

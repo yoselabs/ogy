@@ -267,7 +267,7 @@ def test_a_content_input_makes_the_build_stale_and_an_address_input_only_on_a_re
     assert hashes(reworded, move)[1] != hashes(before, move)[1]  # content: the norm changed, the move is work
     assert hashes(reworded, branch) == hashes(before, branch)  # address: the norm's words are no input of the branch
     assert hashes(relinked, branch)[0] == hashes(before, branch)[0] and hashes(relinked, branch)[1] != hashes(before, branch)[1]
-    assert hashes(reworded, PICK)[1] != hashes(before, PICK)[1]  # a stage reads its moves (`input: {move: content}`)
+    assert hashes(reworded, PICK)[1] == hashes(before, PICK)[1]  # a stage stops at its moves: what a move reads is the move's
 
 
 def test_a_reverse_input_reads_what_links_here_only_where_set() -> None:

@@ -182,7 +182,9 @@ def test_migrate_leaves_an_agreement_whose_rows_changed_since(repo: Path) -> Non
     flow.write_text(flow.read_text().replace("label: Borrow", "label: Take"))
     commit(repo, "a row changed after the yes")
     target = Target(repo)
-    assert f"kept the agreement current: {ASK}" not in ops.run_migrate(target).value.lines()
+    first = ops.run_migrate(target).value.lines()  # the carried entries get a baseline; the agreement is not touched
+    assert first and all(line.startswith("first built line of ") for line in first), first
+    assert ops.run_migrate(target).value.lines() == ["nothing to migrate"]
     assert ops.run_show(target, ASK).value.status is Status_.CHANGED  # back to the owner
 
 
