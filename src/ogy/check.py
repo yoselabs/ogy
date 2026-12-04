@@ -5,6 +5,7 @@ of evidence, decisions, the glossary, the removed ledgers and the built record a
 
 Built here: decision software/ontology/decision/checks-fault-landing-work.
 Built here: decision software/ontology/decision/layer-direction.
+Built here: decision software/writes/decision/set-edited-with-no-answer.
 """
 
 from collections.abc import Callable
@@ -24,6 +25,7 @@ from ogy.lints import check_lints
 from ogy.model import Entry, Finding, Problem, parse_address
 from ogy.placeholders import check_placeholders
 from ogy.requires import applies, reaching, satisfied, unmet
+from ogy.setsedit import check_sets_edited
 from ogy.settle import check_decisions, decisions, said_no
 from ogy.sharedusers import check_shared_users
 from ogy.snapshot import Snapshot, load
@@ -223,4 +225,5 @@ def check(
             )
     if base is not None and older is not None:
         findings.extend(check_against_base(snapshot, source, older, base))
+        findings.extend(check_sets_edited(snapshot, older))
     return findings

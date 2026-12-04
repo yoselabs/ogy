@@ -6,3 +6,9 @@ agreed:
   where: ai:claude/ontology-review-session-749f16
   said: 'Yes: editing what an answer set without a new answer is refused'
   hash: 8a88b4775105
+src:
+- code:src/ogy/setsedit.py#check_sets_edited
+proof:
+- tests/test_sets_edited.py::test_an_edit_of_the_chosen_sets_without_an_answer_is_refused
+- tests/test_sets_edited.py::test_an_edit_with_a_newer_answer_passes
+- tests/test_sets_edited.py::test_an_edit_of_an_unchosen_option_passes

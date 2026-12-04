@@ -135,6 +135,7 @@ class Problem(StrEnum):
     UNMATCHED_PLACEHOLDER = "unmatched-placeholder"
     TOO_LONG = "too-long"
     OUTDATED_DECIDED = "outdated-decided"
+    SET_EDITED_NO_ANSWER = "set-edited-no-answer"
     STORED_STATE = "stored-state"
     BAD_KEY = "bad-key"
     DUPLICATE_SAYS = "duplicate-says"
