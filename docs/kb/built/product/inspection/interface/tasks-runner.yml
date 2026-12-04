@@ -1,1 +1,1 @@
-product/inspection/interface/tasks-runner: {own: f6de44e0c5e9, covers: [], sourced: {code:tools/ogy_beads.py#main: 4b125d893804, code:tools/ogy_beads.py#plan_decided: b791763a826a}}
+product/inspection/interface/tasks-runner: {own: b9f28199d5bf, covers: [], sourced: {code:tools/ogy_beads.py#main: abd93b18d9e2, code:tools/ogy_beads.py#plan_decided: b791763a826a, code:tools/ogy_beads.py#refusal: f9e916b01c89}}
