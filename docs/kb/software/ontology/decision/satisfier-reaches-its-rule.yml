@@ -21,3 +21,8 @@ options:
 proposal:
   chose: holder-changed-rule-rechecked
   why: A new claim to satisfy a rule changes what the holder must do, so a person reads it; a recheck alone would let a green run clear a claim nobody read (`software/ontology/decision/error-first`).
+answers:
+- chose: holder-changed-rule-rechecked
+  said: 'Yes: the entry that changed gets a task; the old and new rule are rechecked'
+  at: '2026-12-04T01:33:10+01:00'
+  where: ai:claude/ontology-review-session-749f16

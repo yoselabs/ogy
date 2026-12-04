@@ -23,3 +23,8 @@ proposal:
   chose: read-unless-reasoned
   why: A link left unread then always carries a written reason, so forgetting can no longer pass as a choice (`software/ontology/decision/error-first`); reading every link with no opt-out would mark whole workflows for a reworded reason.
   heard: Relationships should tell more about what a change impacts and what needs to change.
+answers:
+- chose: read-unless-reasoned
+  said: 'Yes: a change reaches every linking entry unless the kind file says why not'
+  at: '2026-12-04T01:32:17+01:00'
+  where: ai:claude/ontology-review-session-749f16

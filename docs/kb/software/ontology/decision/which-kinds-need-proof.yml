@@ -53,5 +53,9 @@ answers:
   said: 'Yes: decision-named tasks close when a kind file cites the decision, and an answer that changes behaviour sets the entry that states it'
   at: '2026-11-28T02:58:03+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: every-kind-says-how-it-is-tracked
+  said: 'Yes: every kind file states how its entries are tracked'
+  at: '2026-12-04T01:31:27+01:00'
+  where: ai:claude/ontology-review-session-749f16
 because:
 - software/ontology/decision/error-first

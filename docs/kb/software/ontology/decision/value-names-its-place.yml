@@ -28,3 +28,8 @@ proposal:
   chose: place-in-proof
   why: The scheme `src` already uses names the symbol, so no new reader is needed, and `src` keeps one meaning. A generated file would make ogy shape every product's code; a change to a value with no rule would stay silent as today.
   heard: A proof for a value could be a path to the symbol or the place that stores it.
+answers:
+- chose: place-in-proof
+  said: 'Yes: a proof may name a place in code that holds the value'
+  at: '2026-12-04T01:31:52+01:00'
+  where: ai:claude/ontology-review-session-749f16

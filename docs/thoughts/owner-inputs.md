@@ -599,3 +599,4 @@ group. also, do we have mechanism which associates ogy work with ticket and back
 - 2026-12-04: "Yes, tracker cards"
 - 2026-12-04: "Yes, all four" (tracker-written-from main-tip, task-body what-why-how-when, task-and-work-disagree close-refreshed-owed-is-error, sync-log stdout-and-tracker-history)
 - 2026-12-04: "Yes, next cards"
+- 2026-12-04: "Yes, all six" (which-kinds-need-proof, value-names-its-place, links-read-unless-reasoned, readers-are-rechecked, satisfier-reaches-its-rule, task-identity: the proposed answers)

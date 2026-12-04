@@ -27,3 +27,8 @@ proposal:
   chose: recheck-nearest-readers
   why: Only the changed value needs a person, and its readers clear in the next run, which answers the worry that one value marks a whole tree; the residue, a reader holding its own copy of a value, is printed on the value's item, and a hand item for each reader is the way to close it.
   heard: A changed lower value should not mark every dependent for rework; changing the one value should be enough.
+answers:
+- chose: recheck-nearest-readers
+  said: 'Yes: the changed entry has the one task; its nearest readers get a recheck'
+  at: '2026-12-04T01:32:42+01:00'
+  where: ai:claude/ontology-review-session-749f16
