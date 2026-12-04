@@ -1,10 +1,11 @@
 """One work item's brief: `ogy work <address>` (decision software/cli/decision/work-brief, answered work-address).
 
-Everything an agent reads before building one entry, computed and never stored: the entry and its work; the why above it, walked
-only up (its parents, and the why links: `because` and each flow's group link such as `realizes`, the same set the work types
-use); the decisions that set the entry or anything above it; and one hop around it by field, the links out of the entry and the
-links into it or its parents (the interface that serves its step, the handler that performs its row). The rules of its area that
-name nothing are not listed yet: which kind holds for its home is the kind-file change of bead ogy-2a0.
+Everything an agent reads before building one entry, computed and never stored: the entry and its work; what a change to it marks
+(`ogy.marks`); the why above it, walked only up (its parents, and the why links: `because` and
+each flow's group link such as `realizes`, the same set the work types use); the decisions that set the entry or anything above it;
+and one hop around it by field, the links out of the entry and the links into it or its parents
+(the interface that serves its step, the handler that performs
+its row). The rules of its area that name nothing are not listed yet: which kind holds for its home is the kind-file change of bead ogy-2a0.
 """
 
 from collections import deque
@@ -12,6 +13,7 @@ from dataclasses import dataclass
 
 from ogy import built
 from ogy.graph import PARENT, Edge, incoming, links_of
+from ogy.marks import reach
 from ogy.settle import decided_line, decision_of, decisions
 lazy from ogy.built import Line
 lazy from ogy.model import Address
@@ -112,6 +114,12 @@ def rows(snapshot: Snapshot, found: Brief) -> list[Row]:
 
     head: list[Row] = [("entry", snapshot.kind_of(found.address).kind, str(found.address), say(found.address))]
     work = [("work", str(item.status), item.address, item.note) for item in found.work]
+    marks = reach(snapshot, found.address)
+    marked = (
+        [("marks", "", "", marks.says(hand=snapshot.tracked(found.address)))] if marks.rechecks or snapshot.tracked(found.address) else []
+    )
+    marked += [("marks", "recheck", str(m.address), f"reads {m.via}{', goes on' if m.carried else ''}") for m in marks.rechecks]
+    marked += [("marks", "re-read", str(address), "follows from it") for address in marks.followers]
     why = [("why", snapshot.kind_of(address).kind, str(address), say(address)) for address in found.above]
     decided = [("decided by", snapshot.kind_of(address).kind, str(address), say(address)) for address in found.decided_by]
     out = [("links out", edge.field, str(edge.address), say(edge.address)) for edge in found.links_out]
@@ -121,4 +129,4 @@ def rows(snapshot: Snapshot, found: Brief) -> list[Row]:
     moved: list[str] = built.moved(found.built, parts) if found.built else []
     state = "= now" if not moved else f"moved: {', '.join(moved)}"
     line = [("built", found.built.how, parts.digest(), state) if found.built else ("built", "", "no line", "")]
-    return [*head, *work, *why, *decided, *out, *into, *proof, *line]
+    return [*head, *work, *marked, *why, *decided, *out, *into, *proof, *line]

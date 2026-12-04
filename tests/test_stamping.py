@@ -9,7 +9,8 @@ from typing import TYPE_CHECKING
 from tests.conftest import CODE, SOURCE, commit
 from tests.test_writes import w
 
-from ogy import built, cli, ops, stamping
+from ogy import built, cli, ops
+from ogy.marks import waits_for
 from ogy.target import Target
 
 if TYPE_CHECKING:
@@ -257,6 +258,7 @@ def test_a_proof_that_names_no_test_is_a_finding(repo: Path) -> None:
 
 
 MEMBER, ASK = "product/app/actor/member", "product/app/workflow/borrow/step/ask"
+GO = f"{ASK}/choice/go"  # a row of the step: it reads the step, and the member through its effect
 
 
 def _baselined(repo: Path) -> None:
@@ -280,16 +282,17 @@ def test_a_reader_waits_for_the_change_it_reaches_through_a_carried_entry(repo: 
     _change_member(repo)
     _, snapshot = Target(repo).read()
     # the step moved only in its input, and its origin (the member) is pending: whatever reads the step waits for the member too
-    assert stamping._origin_waits(snapshot, _record(repo), [f"input.performs {ASK}"]) == MEMBER
-    assert stamping._origin_waits(snapshot, _record(repo), [f"input.performs {MEMBER}"]) == MEMBER
-    assert stamping._origin_waits(snapshot, _record(repo), [f"input.performs {HELD}"]) is None
+    reader = _address(repo, GO)
+    assert waits_for(snapshot, _record(repo), reader, [f"input.performs {ASK}"]) == MEMBER
+    assert waits_for(snapshot, _record(repo), reader, [f"input.performs {MEMBER}"]) == MEMBER
+    assert waits_for(snapshot, _record(repo), reader, [f"input.performs {HELD}"]) is None
 
 
 def test_a_cycle_of_readers_does_not_loop(repo: Path) -> None:
     _baselined(repo)
     _change_member(repo)
     _, snapshot = Target(repo).read()
-    assert stamping._origin_waits(snapshot, _record(repo), [f"input.a {ASK}", f"input.b {ASK}"]) == MEMBER
+    assert waits_for(snapshot, _record(repo), _address(repo, GO), [f"input.a {ASK}", f"input.b {ASK}"]) == MEMBER
 
 
 def test_a_statement_with_did_clears_a_carried_entry_and_its_reader_is_refreshed_in_the_next_run(repo: Path) -> None:
@@ -317,20 +320,24 @@ def test_a_red_run_blocks_the_refresh_of_a_carried_entry(repo: Path) -> None:
     assert _record(repo)[ASK] != before
 
 
-def test_via_is_accepted_when_the_builder_test_moved_and_refused_otherwise(repo: Path) -> None:
+def test_via_is_accepted_when_the_builder_reads_the_entry_and_its_test_moved_and_refused_otherwise(repo: Path) -> None:
     _baselined(repo)
+    assert w(repo, "put", json.dumps({"address": GO, "proof": [f"{FILE}::test_holds"], "seen": _seen(repo, GO)}))[0] == cli.OK
+    _stamp(repo, _report("holds"))  # the row has its own test now, and a line
     hash_ = _change_member(repo)
     sure = ("--seen", hash_, "--where", "ai:claude/1", "--did", "wired the actor")
-    code, lines = w(repo, "stamp", MEMBER, *sure, "--via", HELD)  # the builder's test and place have not moved since its line
+    code, lines = w(repo, "stamp", MEMBER, *sure, "--via", HELD)  # a rule that reads nothing of the member is no builder of it
+    assert code == cli.REFUSED and "does not read" in "\n".join(lines) and GO in "\n".join(lines), lines
+    code, lines = w(repo, "stamp", MEMBER, *sure, "--via", GO)  # it reads the member; its test and place have not moved since its line
     assert code == cli.REFUSED and "have not moved" in "\n".join(lines), lines
     assert w(repo, "stamp", MEMBER, *sure, "--via", MEMBER)[0] == cli.NOT_FOUND  # itself is no other entry
     assert w(repo, "stamp", MEMBER, *sure, "--via", "product/app/rule/nope")[0] == cli.NOT_FOUND
     assert w(repo, "stamp", MEMBER, *sure, "--via", ASK)[0] == cli.REFUSED  # a carried entry has no test or place of its own
     (repo / FILE).write_text((repo / FILE).read_text().replace("def test_holds():\n    assert True", "def test_holds():\n    assert 1"))
-    code, lines = w(repo, "stamp", MEMBER, *sure, "--via", HELD)
+    code, lines = w(repo, "stamp", MEMBER, *sure, "--via", GO)
     assert code == cli.OK, lines
-    assert _record(repo)[MEMBER].stated["via"] == HELD
-    assert any(MEMBER in text and f"via {HELD}" in text for text in cli.run(["--repo", str(repo), "dropped"])[1])
+    assert _record(repo)[MEMBER].stated["via"] == GO
+    assert any(MEMBER in text and f"via {GO}" in text for text in cli.run(["--repo", str(repo), "dropped"])[1])
 
 
 def test_via_is_refused_on_an_entry_that_has_its_own_witness(repo: Path) -> None:

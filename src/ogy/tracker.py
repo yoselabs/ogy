@@ -21,7 +21,7 @@ from ogy.brief import brief, rows, sentence
 from ogy.render import render_brief
 from ogy.textwork import TEXT_CHECKS
 lazy from ogy.built import Line
-lazy from ogy.receipts import Work
+lazy from ogy.receipts import Status, Work
 lazy from ogy.snapshot import Snapshot
 
 __all__ = ["TEXT_CHECKS", "Item", "items", "items_json"]
@@ -51,7 +51,8 @@ def _checks(work: list[Work]) -> list[Item]:
 
 def items(snapshot: Snapshot, work: list[Work], record: dict[str, Line]) -> list[Item]:
     texts = [row for row in work if str(row.status) in TEXT_CHECKS]
-    work = [row for row in work if str(row.status) not in TEXT_CHECKS]
+    # a recheck is a line of the change that causes it, never a task of its own (decision product/inspection/decision/recheck-is-a-task)
+    work = [row for row in work if str(row.status) not in TEXT_CHECKS and row.status != Status.RECHECK]
     by_address: dict[str, list[Work]] = {}
     for row in work:
         by_address.setdefault(row.address, []).append(row)

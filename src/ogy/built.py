@@ -45,6 +45,7 @@ __all__ = [
     "Line",
     "Parts",
     "moved",
+    "owns",
     "read",
     "read_all",
     "read_source",
@@ -263,16 +264,23 @@ def moved(line: Line, now: Parts) -> list[str]:
     return found + (["proofs"] if now.proved and set(line.proofs) != set(now.proofs) else [])
 
 
+def owns(names: Iterable[str]) -> bool:
+    """Whether what moved (`moved`) is the entry's own: a field set, changed or gone, or a line of the old format. Then it is a change
+    (a hand item); when only an input or the set of proofs moved it is a recheck (a green run clears it)."""
+    return any(name.startswith("own.") or name == "everything" for name in names)
+
+
 def work_left(record: Mapping[str, Line], current: Mapping[str, Parts]) -> dict[str, str]:
-    """B1. `current` maps each `needs_proof` address to what it is built from now (its meaning, inputs and proofs).
-    Returns {address: "unbuilt" | "changed"} for the entries that are work."""
+    """B1. `current` maps each tracked address to what it is built from now (its meaning, inputs and proofs).
+    Returns {address: "unbuilt" | "changed" | "recheck"} for the entries that are work: no line; a field of its own moved; only an
+    input or the set of proofs moved."""
     work: dict[str, str] = {}
     for address, now in sorted(current.items()):
         line = record.get(address)
         if line is None:
             work[address] = "unbuilt"
-        elif moved(line, now):
-            work[address] = "changed"
+        elif names := moved(line, now):
+            work[address] = "changed" if owns(names) else "recheck"
     return work
 
 

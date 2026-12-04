@@ -518,7 +518,7 @@
   "unagreed": 12,
   "waiting": 1
  },
- "version": "48154bf1b018b7cd77bc4d4de713bd8c65f91218b0746f6aad4a291abf80fb85",
+ "version": "b408a06dfb1ded4f50d3d5799f7eec546b12c93f495b3f6c84f6e13349bcb8af",
  "work": [
   {
    "address": "product/app/interface/page",
@@ -543,7 +543,7 @@
   {
    "address": "product/lending/entity/loan",
    "cause": "changed",
-   "text": "moved: own.says"
+   "text": "moved: own.says; marks 5 rechecks, 4 with a test or place of their own: product/lending/interface/loans-report, product/lending/rule/tools-are-checked-on-return, product/lending/workflow/borrow/step/record/case/otherwise, and 1 more"
   },
   {
    "address": "product/lending/enum/tool-condition",
@@ -557,8 +557,8 @@
   },
   {
    "address": "product/lending/interface/borrow-page",
-   "cause": "changed",
-   "text": "moved: input.satisfies product/lending/rule/late-fee-is-per-day"
+   "cause": "recheck",
+   "text": "moved: input.satisfies product/lending/rule/late-fee-is-per-day; waits for product/lending/rule/late-fee-is-per-day (its change is not cleared)"
   },
   {
    "address": "product/lending/interface/leave-button",
@@ -608,7 +608,7 @@
   {
    "address": "product/lending/rule/late-fee-is-per-day",
    "cause": "changed",
-   "text": "moved: own.says"
+   "text": "moved: own.says, input.<-satisfies product/lending/interface/borrow-page, input.<-satisfies product/lending/workflow/borrow/step/ask/choice/borrow, input.<-satisfies product/lending/workflow/borrow/step/standing; marks 2 rechecks, 2 with a test or place of their own: product/lending/interface/borrow-page, product/lending/workflow/borrow/step/ask/choice/borrow"
   },
   {
    "address": "product/lending/rule/tools-are-checked-on-return",
@@ -617,8 +617,8 @@
   },
   {
    "address": "product/lending/workflow/borrow/step/ask/choice/borrow",
-   "cause": "changed",
-   "text": "moved: input.satisfies product/lending/rule/late-fee-is-per-day"
+   "cause": "recheck",
+   "text": "moved: input.satisfies product/lending/rule/late-fee-is-per-day; waits for product/lending/rule/late-fee-is-per-day (its change is not cleared)"
   },
   {
    "address": "product/lending/workflow/borrow/step/ask/choice/leave",

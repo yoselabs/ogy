@@ -1,10 +1,12 @@
 """`context` and `impact`: what an entry is connected to, through typed links and parts."""
 
+import dataclasses
 from collections import deque
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ogy.links import link_items, resolve
+from ogy.marks import Reach, reach
 from ogy.prose import named_in_text
 from ogy.seen import shown_print
 from ogy.termuse import users
@@ -62,7 +64,8 @@ def closure(start: Address, step: Callable[[Address], Iterable[Address]]) -> set
 class Impact:
     """`reaches`: everything the entry's links lead to, transitively. `reached_by`: everything that leads to it. `names` and
     `named_by`: the entries its sentences name by address and those whose sentences name it (`ogy.prose`); `used_by`: for a
-    term, the entries whose sentences say its word (`ogy.termuse`)."""
+    term, the entries whose sentences say its word (`ogy.termuse`). `marks`: what a change here marks, decided by `ogy.marks`, the one
+    function that also makes the work (`reached_by` is the closure below it: what leads to it, marked or not)."""
 
     address: Address
     reaches: frozenset[Address]
@@ -70,6 +73,8 @@ class Impact:
     names: frozenset[Address] = frozenset()
     named_by: frozenset[Address] = frozenset()
     used_by: frozenset[Address] = frozenset()
+    marks: Reach | None = None
+    hand: bool = False  # the entry is tracked: a change to it is a hand item
 
 
 def impact(snapshot: Snapshot, address: Address) -> Impact:
@@ -79,7 +84,8 @@ def impact(snapshot: Snapshot, address: Address) -> Impact:
     text = named_in_text(snapshot)
     named_by = frozenset(at for at, targets in text.items() if address in targets)
     used_by = frozenset(users(snapshot, address))
-    return Impact(address, frozenset(reaches), frozenset(reached_by), frozenset(text.get(address, [])), named_by, used_by)
+    found = Impact(address, frozenset(reaches), frozenset(reached_by), frozenset(text.get(address, [])), named_by, used_by)
+    return dataclasses.replace(found, marks=reach(snapshot, address), hand=snapshot.tracked(address))
 
 
 @dataclass(frozen=True)

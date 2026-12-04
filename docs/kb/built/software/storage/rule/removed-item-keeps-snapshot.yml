@@ -1,1 +1,1 @@
-software/storage/rule/removed-item-keeps-snapshot: {own: {says: 009d381b0eaf}, inputs: {}, proofs: {tests/test_removed.py::test_snapshot_checked_only_when_appended: e4920d9727b6}, sourced: {}, how: run}
+software/storage/rule/removed-item-keeps-snapshot: {own: {says: 009d381b0eaf}, inputs: {<-satisfies software/writes/handler/remove: 136016c45e00}, proofs: {tests/test_removed.py::test_snapshot_checked_only_when_appended: e4920d9727b6}, sourced: {}, how: run}

@@ -118,5 +118,7 @@ def test_a_rule_holder_is_work_by_its_claim_and_a_pin_makes_the_rule_suspect(edi
     editor.update(mailer, {"pin": "smtplib 2"})
     assert editor.snapshot().build_hash(rule) not in {before.build_hash(rule), held.build_hash(rule)}
     editor.update(mailer, {"satisfies": None})
+    assert editor.snapshot().build_hash(rule) != before.build_hash(rule)  # the workflow still holds it: the rule reads who holds it
+    editor.update(FLOW, {"satisfies": None})
     assert editor.snapshot().build_hash(rule) == before.build_hash(rule)  # a path that reaches nothing leaves it as it was
     assert editor.snapshot().fingerprint(rule) == before.fingerprint(rule)  # a pin never changes the rule's meaning

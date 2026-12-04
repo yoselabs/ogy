@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from ogy import built, evidence, junit, proofreceipt
+from ogy.marks import waits_for
 from ogy.model import link_values
 from ogy.verdict import RefusalError, Verdict
 from ogy.writes import locked
@@ -97,7 +98,7 @@ def _row(plan: Plan, address: str, old: built.Line | None, new: built.Line, name
         plan.write[address] = new
     elif old.legacy:
         plan.legacy.append(address)
-    elif any(name.startswith("own.") for name in names):
+    elif built.owns(names):
         if _paired(old, new):
             plan.write[address] = new  # the entry and its witness moved together: `src` receipts that moved with it are written too
         else:
@@ -137,25 +138,6 @@ def _first_pass(snapshot: Snapshot, record: Mapping[str, built.Line], read: evid
     return plan, named
 
 
-def _origin_waits(snapshot: Snapshot, state: Mapping[str, built.Line], names: list[str], seen: set[str] | None = None) -> str | None:
-    """The first entry this one reads, through a key that moved, that is itself `changed` and cleared by nothing so far, or that reads
-    one that is, however far back: a recheck waits for its origin (the key names it last: `<path> <address>`). An origin with no line
-    holds nobody back. The answer names the entry that is waited on at the end of the chain."""
-    seen = set() if seen is None else seen
-    for name in names:
-        origin = snapshot.resolve(name.rsplit(" ", 1)[-1]) if name.startswith("input.") else None
-        line = state.get(str(origin)) if origin is not None else None
-        if origin is None or line is None or line.legacy or str(origin) in seen:
-            continue
-        seen.add(str(origin))
-        moved = built.moved(line, snapshot.parts(origin))
-        if any(n.startswith("own.") for n in moved):
-            return str(origin)
-        if deeper := _origin_waits(snapshot, state, moved, seen):
-            return deeper
-    return None
-
-
 def _second_pass(plan: Plan, snapshot: Snapshot, record: Mapping[str, built.Line], read: evidence.Read, *, red: bool) -> None:
     """The entries that moved only in what they read: written once their origins are not waiting (the rows of 3.3 and 3.4, `recheck`).
     A carried or reason entry has no test: it is rewritten in a run with no red proof, keeping how it came to be."""
@@ -167,9 +149,9 @@ def _second_pass(plan: Plan, snapshot: Snapshot, record: Mapping[str, built.Line
         for a in sorted(snapshot.entries)
         if not red and snapshot.tracked(a) and not snapshot.needs_proof(a) and str(a) in record and not record[str(a)].legacy
     }
-    for text, names in {**plan.rechecks, **{t: n for t, n in carried.items() if n and not any(x.startswith("own.") for x in n)}}.items():
+    for text, names in {**plan.rechecks, **{t: n for t, n in carried.items() if n and not built.owns(n)}}.items():
         address = snapshot.resolve(text)
-        if address is None or (waits := _origin_waits(snapshot, state, names)):
+        if address is None or (waits := waits_for(snapshot, state, address, names)):
             plan.waiting[text] = waits or ""
             continue
         old, new = record[text], line_of(snapshot, read, address)

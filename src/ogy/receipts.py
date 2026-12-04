@@ -9,15 +9,18 @@ Built here: decision software/ontology/decision/archive-instead-of-remove.
 
 from dataclasses import dataclass
 from enum import StrEnum
-lazy from collections.abc import Collection, Mapping
+lazy from collections.abc import Collection, Mapping, Sequence
 
-from ogy import built, changed, delegation, evidence, inbox, removed
+from ogy import built, changed, delegation, evidence, inbox, proofreceipt, removed
 from ogy.citations import rebuilt, uncited
 from ogy.declared import Reader
 from ogy.flowcheck import unoffered
+from ogy.kindinput import Track
 from ogy.kinds import KINDS_DIR
 from ogy.kindtracked import owed as kinds_owed
 from ogy.links import link_items
+from ogy.marks import reach
+from ogy.marks import waits_for as reach_waits
 from ogy.optionpairs import standing
 from ogy.optionput import reasons_owed
 from ogy.proposalwork import owed as proposal_owed
@@ -26,6 +29,7 @@ from ogy.settle import decided, decisions, said_no
 from ogy.termuse import unused_terms
 from ogy.textwork import text_work
 lazy from ogy.built import Line
+lazy from ogy.model import Address
 lazy from ogy.snapshot import Snapshot
 
 
@@ -33,7 +37,10 @@ class Status(StrEnum):
     """Where one piece of work stands."""
 
     UNBUILT = "unbuilt"  # never built
-    CHANGED = "changed"  # built, then its build hash changed: its meaning, its proofs or a declared input
+    CHANGED = "changed"  # built, then a field of its own moved: the one hand item of a change
+    RECHECK = (
+        "recheck"  # built, then only what it reads (or the set of its proofs) moved: a green run clears it once its origin is in order
+    )
     REMOVED = "removed"  # the entry is gone and its built line is not yet deleted
     CODE_CHANGED = "code changed since captured"
     DOC_CHANGED = "document changed since captured"
@@ -67,19 +74,72 @@ class Work:
     owed_by: str = ""  # the later layer that owes it (`ogy.owing`); empty: the entry's own layer
 
 
-def _unbuilt(snapshot: Snapshot, record: Mapping[str, Line]) -> list[Work]:
-    proving = [a for a in sorted(snapshot.entries) if snapshot.needs_proof(a)]
-    current = {str(a): snapshot.parts(a) for a in proving}
-    return [
-        Work(
-            text,
-            Status(why),
-            current[text].digest(),
-            record[text].digest(proved=current[text].proved) if text in record else None,
-            f"moved: {', '.join(built.moved(record[text], current[text]))}" if text in record else "",
-        )
-        for text, why in built.work_left(record, current).items()
-    ]
+def _marks(snapshot: Snapshot, address: Address) -> str:
+    """What a change to the entry marks (`ogy.marks`): the rechecks and the builders among them; for a reason, what a mind re-reads;
+    nothing when it marks nothing."""
+    found = reach(snapshot, address)
+    if snapshot.kind_of(address).tracked is Track.REASON:
+        return f"re-read what follows ({len(found.followers)}): {_some(found.followers)}" if found.followers else ""
+    count = len(found.rechecks)
+    if not count:
+        return ""
+    plural = "" if count == 1 else "s"
+    return f"marks {count} recheck{plural}, {len(found.builders)} with a test or place of their own: {_some(found.builders)}"
+
+
+def _some(addresses: Sequence[Address], limit: int = 3) -> str:
+    return ", ".join([*map(str, addresses[:limit]), *([f"and {len(addresses) - limit} more"] if len(addresses) > limit else [])]) or "-"
+
+
+def _how(snapshot: Snapshot, record: Mapping[str, Line], address: Address, status: str, names: list[str]) -> str:
+    """The note of an item of the built record: what moved, then for a change what it marks, for a recheck what it waits for, and for an
+    entry with no line what writes it."""
+    if status == "unbuilt":
+        return ""
+    moved = f"moved: {', '.join(names)}"
+    if status == "changed":
+        return "; ".join(part for part in (moved, _marks(snapshot, address)) if part)
+    waits = reach_waits(snapshot, record, address, names)
+    return f"{moved}; " + (f"waits for {waits} (its change is not cleared)" if waits else "a green run clears it (`just stamp`)")
+
+
+def _tracked(snapshot: Snapshot, record: Mapping[str, Line]) -> list[Work]:
+    """Every entry that needs a proof, and every other tracked entry that has a line, against its built line: no line is `unbuilt`, a field
+    of its own that moved is `changed`, only what it reads or the set of its proofs is a `recheck` (change-detection-design 3.3). A carried
+    or reason entry with no line yet is no work: no run could build it, and `ogy migrate` writes its first line as a baseline."""
+    current = {
+        str(a): snapshot.parts(a) for a in sorted(snapshot.entries) if snapshot.needs_proof(a) or (snapshot.tracked(a) and str(a) in record)
+    }
+    found: list[Work] = []
+    for text, why in built.work_left(record, current).items():
+        address, line = snapshot.resolve(text), record.get(text)
+        names = built.moved(line, current[text]) if line else []
+        note = _how(snapshot, record, address, why, names) if address is not None else ""
+        found.append(Work(text, Status(why), current[text].digest(), line.digest(proved=current[text].proved) if line else None, note))
+    return found
+
+
+def _tracked_and_retested(snapshot: Snapshot, record: Mapping[str, Line], read: evidence.Read) -> list[Work]:
+    """Every tracked entry's work from its line: what moved in it, then what its tests moved under it."""
+    found = _tracked(snapshot, record)
+    return [*found, *_retested(snapshot, record, read, {item.address for item in found})]
+
+
+def _retested(snapshot: Snapshot, record: Mapping[str, Line], read: evidence.Read, held: Collection[str]) -> list[Work]:
+    """A recheck for an entry whose test or place is not the one its line was built with: a proof item that is still named and whose
+    receipt differs under the same id (change-detection-design 3.3). An entry that already has its own change or recheck says so there."""
+    schemes, found = snapshot.ontology.declared.evidence, list[Work]()
+    for address in sorted(snapshot.entries):
+        line = record.get(str(address))
+        if line is None or line.legacy or str(address) in held or not snapshot.tracked(address):
+            continue
+        parts = snapshot.parts(address)
+        now = {item: proofreceipt.receipt(item, read, schemes) for item in line.proofs.keys() & set(parts.proofs)}
+        moved = sorted(item for item, receipt in now.items() if receipt != proofreceipt.UNREAD and receipt != line.proofs[item])
+        if moved:
+            note = f"moved: its test or place, {', '.join(moved)}; a green run clears it (`just stamp`)"
+            found.append(Work(str(address), Status.RECHECK, parts.digest(), line.digest(proved=parts.proved), note))
+    return found
 
 
 def _unmet(snapshot: Snapshot) -> list[Work]:
@@ -216,7 +276,7 @@ def work_left(
         *_rebuild(snapshot, code),
         *_unstated(snapshot),
         *_changed(snapshot),
-        *_unbuilt(snapshot, record),
+        *_tracked_and_retested(snapshot, record, read),
         *_unmet(snapshot),
         *_unoffered(snapshot),
         *(

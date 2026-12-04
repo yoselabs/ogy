@@ -61,6 +61,8 @@ no runner is run by ogy and none is a dependency.
   `ogy stamp <address> --seen <hash> --nothing "<why>" --where ai:<session>` (`--did "<what>"` for an entry built by what reads it,
   `--via <builder>` names the builder whose test moved). Every statement is listed to the owner by `ogy dropped`. A statement
   clears a change only: never an unbuilt entry, a recheck or a code change. Do not write a built line by hand.
+- **A recheck** is an entry that reads a changed entry (`ogy impact` and the brief say which: the change marks its nearest readers, and goes on only
+  through entries with no test of their own). A green `just stamp` clears it once the entry it waits for is in order; no hands needed unless it fails.
 
 ## 4. When something is off
 

@@ -24,14 +24,18 @@ def test_show_of_a_workflow_lists_its_parts(repo: Path) -> None:
 
 def test_impact_lists_the_closure(repo: Path) -> None:
     code, lines = ogy(repo, "impact", "product/app/quantity/fee")
-    assert code == cli.OK and "reached by product/app/workflow/borrow/step/ask/timeout" in lines
+    assert (
+        code == cli.OK and lines[1] == "a change here marks: 1 hand item, 1 recheck"
+    )  # the one function that makes the work says it first
+    assert "recheck product/app/workflow/borrow/step/ask/timeout (reads product/app/quantity/fee)" in lines
     code, lines = ogy(repo, "impact", "product/app/workflow/borrow/step/ask/choice/go")
     assert {
         "reaches product/app/workflow/borrow/end/done",
         "reaches product/app/workflow/borrow",
         "reaches product/app/actor/member",
-        "reached by software/app/handler/lend",
+        "recheck software/app/handler/lend (reads product/app/workflow/borrow/step/ask/choice/go)",
     } <= set(lines)
+    assert not any(line.startswith("reached by software/app/handler/lend") for line in lines)  # marked above, not repeated below it
 
 
 def test_work_and_check_exit_codes(repo: Path) -> None:

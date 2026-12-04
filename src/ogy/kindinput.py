@@ -58,15 +58,20 @@ class Input(StrEnum):
 
 class Picked(BaseModel):
     """A narrower input: only these fields of each target (`fields: [pin]`, a dependency's pin and not its description), or
-    only the addresses of these parts of each target (`parts: [choice]`, the choices of a served step)."""
+    only the addresses of these parts of each target (`parts: [choice]`, the choices of a served step). In `input_from`,
+    `address: true` also reads the addresses of the entries that link here (a rule reads who satisfies it)."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
     fields: tuple[str, ...] = ()
     parts: tuple[str, ...] = ()
+    address: bool = False
 
     @model_validator(mode="after")
     def _one(self) -> Self:
-        if bool(self.fields) == bool(self.parts):
+        if self.fields and self.parts:
             msg = "a picked input names fields or parts, one of them"
+            raise ValueError(msg)
+        if not (self.fields or self.parts or self.address) or (self.parts and self.address):
+            msg = "a picked input names fields, or parts, or addresses (alone or with fields)"
             raise ValueError(msg)
         return self

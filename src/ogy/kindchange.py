@@ -128,7 +128,11 @@ def migrated(snapshot: Snapshot) -> Snapshot:
 
 def _picked(given: Picked, back: Mapping[str, str], kinds: Mapping[str, str]) -> Picked:
     """A picked input under the old names of the fields and part kinds it picks."""
-    return Picked(fields=tuple(back.get(name, name) for name in given.fields), parts=tuple(kinds.get(name, name) for name in given.parts))
+    return Picked(
+        fields=tuple(back.get(name, name) for name in given.fields),
+        parts=tuple(kinds.get(name, name) for name in given.parts),
+        address=given.address,
+    )
 
 
 def _input(given: Input | Picked | Unread | None, back: Mapping[str, str], kinds: Mapping[str, str]) -> Input | Picked | Unread | None:

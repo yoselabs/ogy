@@ -8,6 +8,7 @@ Built here: decision software/cli/decision/work-by-cause, decision product/inspe
 lazy from collections.abc import Iterable
 
 from ogy.brief import why_fields
+from ogy.kindinput import Track
 from ogy.kinds import where
 from ogy.receipts import Status, Work
 from ogy.settle import Decision, decision_of, decisions
@@ -19,7 +20,9 @@ type Typed = tuple[str, list[Group]]  # a type of work and its groups
 
 TYPES = ("discover", "design", "build")  # in order: the why, the description's gaps, what to implement or prove
 CLASSES = {"discover": "knowledge base", "design": "knowledge base", "build": "build"}  # who does it: ogy writes, or code
-BUILD = frozenset({Status.UNBUILT, Status.CHANGED, Status.REMOVED, Status.CODE_CHANGED, Status.DOC_CHANGED, Status.UNDECLARED})
+BUILD = frozenset(
+    {Status.UNBUILT, Status.CHANGED, Status.RECHECK, Status.REMOVED, Status.CODE_CHANGED, Status.DOC_CHANGED, Status.UNDECLARED}
+)
 
 
 def _lineage(address: Address) -> Iterable[Address]:
@@ -48,12 +51,14 @@ def _realized(snapshot: Snapshot, address: Address) -> str:
 
 
 def work_type(snapshot: Snapshot, item: Work) -> str:
-    """build: described, to implement or prove (the built record's statuses); discover: the unmet rule looks up a why link
-    (`because`, or a flow's group link such as `realizes`): the reason above is missing; design: any other gap, below
-    (decision software/cli/decision/work-types, type-from-rule)."""
-    if item.status in BUILD:
-        return "build"
+    """build: described, to implement or prove (the built record's statuses, but not those of a reason kind: design); discover: the unmet
+    rule looks up a why link (`because`, or a flow's group link such as `realizes`): the reason above is missing;
+    design: any other gap, below (decision software/cli/decision/work-types, type-from-rule)."""
     address = snapshot.resolve(item.address)
+    if item.status in BUILD:
+        # a reason (pain, goal, capability) builds nothing: what moved is re-read by a mind, which is the description's work
+        reason = address is not None and address in snapshot.entries and snapshot.kind_of(address).tracked is Track.REASON
+        return "design" if reason and item.status in (Status.UNBUILT, Status.CHANGED, Status.RECHECK) else "build"
     if address is None or address not in snapshot.entries:
         return "design"
     why = why_fields(snapshot)  # the same set the brief walks up by

@@ -56,8 +56,8 @@ WORK = {
     (f"{P}/entity/loan", Status.CHANGED),  # its sentence changed after it was built
     (f"{P}/rule/late-fee-is-per-day", Status.CHANGED),
     (f"{P}/rule/late-fee-is-per-day", Status.CODE_CHANGED),  # late_fee() changed since the rule was captured from it
-    (f"{BORROW}/ask/choice/borrow", Status.CHANGED),  # the rule it is held to (`by`) changed
-    (f"{P}/interface/borrow-page", Status.CHANGED),  # held to that rule (`satisfies`, a content input)
+    (f"{BORROW}/ask/choice/borrow", Status.RECHECK),  # the rule it is held to (`by`) changed: it reads it, so a recheck
+    (f"{P}/interface/borrow-page", Status.RECHECK),  # held to that rule (`satisfies`, a content input): a recheck
     (f"{S}/setting/smtp-host", Status.CHANGED),  # `ogy migrate` dropped its `default` and `used_by`
     (f"{P}/rule/old-reminder-rule", Status.REMOVED),
     (f"{P}/goal/tools-reach-members", "no-reason"),  # read from code: no principle or decision gives its reason yet

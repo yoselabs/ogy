@@ -10,7 +10,8 @@ The program cannot check that the edit was about this change."""
 from typing import TYPE_CHECKING
 
 from ogy import built
-from ogy.kindinput import Track
+from ogy.marks import reach
+from ogy.reach import passes
 from ogy.stamping import line_of
 from ogy.verdict import NotFoundError, RefusalError
 from ogy.writes import Clock, locked, utc_now
@@ -19,6 +20,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from ogy import evidence
+    from ogy.model import Address
     from ogy.snapshot import Snapshot
     from ogy.target import Target
 
@@ -43,7 +45,7 @@ def _refusal(line: built.Line | None, names: list[str], address: str, *, proved:
         return [f"{address} has no built line: it is unbuilt, and a statement has no old value to say anything about"]
     if line.legacy:
         return [f"{address} has a line of the old format: run `ogy migrate` first"]
-    if not any(name.startswith("own.") for name in names):
+    if not built.owns(names):
         moved = ", ".join(names) or "nothing"
         return [
             f"{address} has no change of its own to state ({moved} moved): a statement clears a change, never a recheck or a code change"
@@ -53,11 +55,16 @@ def _refusal(line: built.Line | None, names: list[str], address: str, *, proved:
     return []
 
 
-def _checked_builder(snapshot: Snapshot, record: Mapping[str, built.Line], read: evidence.Read, via: str, address: str) -> str:
-    """The one fact `--via` checks: the named builder needs a proof, has a line, and one of its proof receipts moved since that line."""
+def _checked_builder(snapshot: Snapshot, record: Mapping[str, built.Line], read: evidence.Read, via: str, address: Address) -> str:
+    """What `--via` checks: the named builder reads the entry (`ogy.marks.reach`: directly, or through carried entries), needs a proof,
+    has a line, and one of its proof receipts moved since that line."""
     builder = snapshot.resolve(via)
-    if builder is None or str(builder) == address:
+    if builder is None or builder == address:
         raise NotFoundError([f"--via {via} is no other entry of the knowledge base"])
+    marked = reach(snapshot, address)
+    if builder not in marked.marked:
+        found = ", ".join(map(str, marked.builders[:3])) or "none"
+        raise RefusalError([f"--via {builder}: it does not read {address}, directly or through carried entries; its builders: {found}"])
     old = record.get(str(builder))
     if not snapshot.needs_proof(builder) or old is None or old.legacy:
         raise RefusalError([f"--via {builder}: it needs a test or a place of its own and a line, to have one that moved"])
@@ -92,13 +99,13 @@ def state(
         raise RefusalError([f"{address} needs a proof and names none: it is unbuilt, so nothing was built to state"])
     if refused := _refusal(old, names, str(address), proved=snapshot.needs_proof(address), flag=flag):
         raise RefusalError(refused)
-    if via is not None and snapshot.kind_of(address).tracked is not Track.CARRIED:
+    if via is not None and not passes(snapshot.kind_of(address)):
         raise RefusalError([f"--via names the builder of a carried entry; {address} is not one (its own test or place is its witness)"])
     if snapshot.build_hash(address) != seen:
         raise RefusalError([f"{address} changed since you saw hash {seen}; it is {snapshot.build_hash(address)} now: read it again"])
     stated = {"flag": flag, "said": " ".join(said.split()), "where": where, "at": at or now().isoformat(timespec="seconds")}
     if via is not None:
-        stated["via"] = _checked_builder(snapshot, record, source.repo_file, via, str(address))
+        stated["via"] = _checked_builder(snapshot, record, source.repo_file, via, address)
     new = line_of(snapshot, source.repo_file, address, built.STATED)
     line = built.Line(new.own, new.inputs, new.proofs, new.sourced, built.STATED, stated)
     with locked(target, "stamp"):

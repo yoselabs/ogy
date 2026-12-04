@@ -14,7 +14,9 @@ def _input(given: Input | Picked | Unread) -> str:
         return str(given)
     if isinstance(given, Unread):
         return f"none, because {given.none}"
-    return f"fields {'|'.join(given.fields)}" if given.fields else f"addresses of its {'|'.join(given.parts)}"
+    found = [f"fields {'|'.join(given.fields)}"] if given.fields else []
+    found += ["addresses"] if given.address else []
+    return " and ".join(found) or f"addresses of its {'|'.join(given.parts)}"
 
 
 def _field(name: str, spec: FieldSpec) -> str:

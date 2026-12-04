@@ -148,9 +148,7 @@ def _picked(
 ) -> list[str]:
     """An input is declared on a link or expr field; `address` only on a note or a common field (a kind's own field that is not
     a note has the address in the meaning already); a picked one names fields, or part kinds, of every kind it links to."""
-    if isinstance(given, Unread):
-        return [] if spec.type in LINKING else [f"{where}: only a link or expr field is an input"]
-    if given in (None, Input.NONE):
+    if given in (None, Input.NONE) and not isinstance(given, Unread):
         return []
     if spec.type not in LINKING:
         return [f"{where}: only a link or expr field is an input"]
@@ -160,7 +158,8 @@ def _picked(
         return []
     targets = [kinds[target] for target in spec.to if target in kinds]
     return (
-        [
+        [f"{where}: input picks addresses; only `input_from` reads the addresses of what links here"] * given.address
+        + [
             f"{where}: input picks {field}, no field of {target.kind}"
             for field in given.fields
             for target in targets
