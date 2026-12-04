@@ -128,6 +128,7 @@ def status(found: Overview) -> list[str]:
             "work_left": found.work,
             "dropped": found.dropped,
             "baseline": found.baselined,
+            "done": {t.kind: {"done": t.done, "of": t.total, "never_checked": t.unchecked} for t in found.done},
             **({} if found.coverage is None else {"kinds_without_entries": {k: list(v) for k, v in found.coverage.items()}}),
         }
     )

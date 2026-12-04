@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+lazy from ogy.done import Tally
 lazy from ogy.review import Header
 
 
@@ -16,3 +17,4 @@ class Overview:
     waiting: int = 0  # terms no one has agreed to yet
     coverage: dict[str, tuple[str, ...]] | None = None  # per layer, the kinds with no entry; only for `status --coverage`
     baselined: int = 0  # entries whose built line is a baseline: built without a run, never checked against code
+    done: tuple[Tally, ...] = ()  # per rolled-up kind: how many are done over built lines, and how many of those were never checked
