@@ -1,1 +1,1 @@
-software/storage/rule/kb-is-docs-kb: {own: {says: 97165839a88b}, inputs: {}, proofs: {tests/test_init.py::test_the_folder_is_always_docs_kb_and_nothing_moves_it: b28e49a4c99c}, sourced: {code:src/ogy/source.py#KB_DIR: 724f2942cbbf}, how: migrated}
+software/storage/rule/kb-is-docs-kb: {own: {says: 97165839a88b}, inputs: {}, proofs: {tests/test_init.py::test_the_folder_is_always_docs_kb_and_nothing_moves_it: b28e49a4c99c}, sourced: {code:src/ogy/source.py#KB_DIR: 724f2942cbbf}, how: run}

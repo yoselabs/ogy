@@ -1,1 +1,1 @@
-software/writes/rule/one-write-path: {own: {says: 6eac8ff006d3}, inputs: {}, proofs: {tests/test_writes.py::test_put_takes_an_array_in_one_call_and_changes_what_exists: 18bc696d4ac3}, sourced: {code:src/ogy/put.py#put: 5fcff52890ec}, how: migrated}
+software/writes/rule/one-write-path: {own: {says: 6eac8ff006d3}, inputs: {}, proofs: {tests/test_writes.py::test_put_takes_an_array_in_one_call_and_changes_what_exists: 18bc696d4ac3}, sourced: {code:src/ogy/put.py#put: 5fcff52890ec}, how: run}

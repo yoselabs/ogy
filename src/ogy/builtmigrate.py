@@ -7,7 +7,8 @@ what it reads, a list part's links entered the hash). Rewriting it with the hash
 line was written, so a line is carried by what the entry was in the commit that wrote it: that commit's knowledge base is read under
 today's kind files, and the line gets its hashes. What differs from the entry now is then a real change, named by field and input.
 A line whose writing commit cannot be found, whose built file in its history cannot be read, or whose entry needed a proof and named
-none when it was written (it was stale at birth) is left as it is and listed: nothing is guessed.
+none when it was written (it was stale at birth) is not carried: a line left as it is, or the last, is listed; a stale-at-birth line
+is deleted and listed, so the entry is unbuilt as it was (a blank line would turn it into `changed`).
 
 A first line is written for an entry that is tracked and has none (a carried or reason entry, an entity with no transition, a place
 kind whose `src` already names its place) as `how: baseline`: it was never checked against code, and it is counted apart.
@@ -45,7 +46,7 @@ class Plan:
     deleted: list[str] = field(default_factory=list)  # lines of a live entry that is not tracked
     baselined: list[str] = field(default_factory=list)  # first lines written without a run
     unconverted: dict[str, str] = field(default_factory=dict)  # old lines left as they are, with why
-    blank: dict[str, str] = field(default_factory=dict)  # old lines written with no hashes: nothing is known of what they proved
+    stale: dict[str, str] = field(default_factory=dict)  # old lines of an entry that was never proved when they were written: deleted
 
     def empty(self) -> bool:
         return not (self.files or self.unconverted)
@@ -66,12 +67,17 @@ def owes_baseline(snapshot: Snapshot, address: Address) -> bool:
     return snapshot.tracked(address) and (not snapshot.needs_proof(address) or is_place_src(snapshot, address))
 
 
+def _blank(snapshot: Snapshot, address: Address, line: built.Line) -> bool:
+    """A line with no hashes of an entry that needs a proof and names none: an earlier migration wrote it for a line stale at birth."""
+    return not line.legacy and not line.own and snapshot.needs_proof(address) and not snapshot.parts(address).proofs
+
+
 def owed(root: Path, snapshot: Snapshot) -> bool:
     """Whether `ogy migrate` has built work: an old line, a line of an untracked entry, or a baseline to write. No history is read."""
     record = built.read_all(root)
     for text, line in record.items():
         address = snapshot.resolve(text)
-        if line.legacy or line.dropped or (address is not None and not snapshot.tracked(address)):
+        if line.legacy or line.dropped or (address is not None and (not snapshot.tracked(address) or _blank(snapshot, address, line))):
             return True
     return any(str(a) not in record and owes_baseline(snapshot, a) for a in snapshot.entries)
 
@@ -121,8 +127,7 @@ class History:
 
 def carried(history: History, source: str, address: Address, line: built.Line) -> tuple[built.Line | None, str]:
     """The old `line` of `address` in the new format as it was when written, or None and why it cannot be. A line of an entry that
-    needed a proof and named none when it was written proved nothing: it comes back with no hashes, and why, so that every field of
-    the entry shows as changed."""
+    needed a proof and named none when it was written proved nothing: it comes back with no hashes, and why, for the caller to delete."""
     try:
         sha = history.writer(source, str(address), line)
     except built.BuiltError as error:
@@ -140,6 +145,22 @@ def carried(history: History, source: str, address: Address, line: built.Line) -
     return dataclasses.replace(made, sourced=line.sourced), ""
 
 
+def _carry(plan: Plan, lines: dict[str, built.Line], text: str, result: tuple[built.Line | None, str]) -> bool:
+    """Put what `carried` made in place of the old line: the new line, nothing when it proved nothing (stale at birth), or the old line
+    kept and listed. True when the file changes."""
+    done, why = result
+    if done is None:
+        plan.unconverted[text] = why
+        return False
+    if why:  # stale at birth: it proved nothing, so the entry is unbuilt, as it was
+        del lines[text]
+        plan.stale[text] = why
+    else:
+        lines[text] = done
+        plan.converted.append(text)
+    return True
+
+
 def rebuilt(root: Path, snapshot: Snapshot, kept: Kept, history: Callable[[], History], now: Source) -> Plan:
     """The built files after the migration: old lines carried, lines kept current across a rename, lines of untracked entries deleted,
     first lines written. `history` is called only when an old line needs it."""
@@ -155,16 +176,12 @@ def rebuilt(root: Path, snapshot: Snapshot, kept: Kept, history: Callable[[], Hi
                 del lines[text]
                 plan.deleted.append(text)
                 changed = True
+            elif _blank(snapshot, address, line):
+                del lines[text]
+                plan.stale[text] = "it has no hashes and no proof item: it proved nothing"
+                changed = True
             elif line.legacy:
-                done, why = carried(history(), source, address, line)
-                if done is None:
-                    plan.unconverted[text] = why
-                    continue
-                lines[text], changed = done, True
-                if why:
-                    plan.blank[text] = why
-                else:
-                    plan.converted.append(text)
+                changed |= _carry(plan, lines, text, carried(history(), source, address, line))
             elif (now_parts := snapshot.parts(address)) and (
                 (kept.hash(address, line.digest(proved=now_parts.proved), build=True) is not None and built.moved(line, now_parts))
                 or line.dropped

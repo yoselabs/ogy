@@ -1,1 +1,1 @@
-software/writes/rule/write-is-put-back-on-a-new-error: {own: {says: dd6651f780e9}, inputs: {}, proofs: {tests/test_writes.py::test_a_batch_that_breaks_the_base_is_put_back: 36ce2621b899}, sourced: {code:src/ogy/writes.py#commit: 411c09267b79}, how: migrated}
+software/writes/rule/write-is-put-back-on-a-new-error: {own: {says: dd6651f780e9}, inputs: {}, proofs: {tests/test_writes.py::test_a_batch_that_breaks_the_base_is_put_back: 36ce2621b899}, sourced: {code:src/ogy/writes.py#commit: 411c09267b79}, how: run}

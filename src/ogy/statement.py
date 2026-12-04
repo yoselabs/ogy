@@ -88,6 +88,8 @@ def state(
     record, _ = built.read_source(source)
     old, parts = record.get(str(address)), snapshot.parts(address)
     names = [] if old is None or old.legacy else built.moved(old, parts)
+    if snapshot.needs_proof(address) and not snapshot.parts(address).proofs:
+        raise RefusalError([f"{address} needs a proof and names none: it is unbuilt, so nothing was built to state"])
     if refused := _refusal(old, names, str(address), proved=snapshot.needs_proof(address), flag=flag):
         raise RefusalError(refused)
     if via is not None and snapshot.kind_of(address).tracked is not Track.CARRIED:

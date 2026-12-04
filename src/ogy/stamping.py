@@ -42,6 +42,7 @@ class Plan:
     left: list[str] = field(default_factory=list)  # a proof skipped, missing or unresolved: the line stays as it is
     legacy: list[str] = field(default_factory=list)  # a line of the old format: `ogy migrate` first
     rechecks: dict[str, list[str]] = field(default_factory=dict)  # held for the second pass: the names moved
+    red: bool = False  # a proof failed in this run (whether or not its entry had a line)
 
 
 def line_of(snapshot: Snapshot, read: evidence.Read, address: Address, how: str = built.RUN) -> built.Line:
@@ -122,6 +123,7 @@ def _first_pass(snapshot: Snapshot, record: Mapping[str, built.Line], read: evid
         named += count
         problems += reasonless
         if outcome is junit.Outcome.RED:
+            plan.red = True
             plan.delete += [text] if old is not None else []
         elif outcome is not junit.Outcome.GREEN:
             plan.left.append(text)
@@ -135,19 +137,22 @@ def _first_pass(snapshot: Snapshot, record: Mapping[str, built.Line], read: evid
     return plan, named
 
 
-def _origin_waits(snapshot: Snapshot, state: Mapping[str, built.Line], names: list[str]) -> str | None:
-    """The first entry this one reads, through a key that moved, that is itself `changed` and cleared by nothing so far: a recheck waits
-    for its origin (the key names it last: `<path> <address>`). An origin with no line holds nobody back."""
+def _origin_waits(snapshot: Snapshot, state: Mapping[str, built.Line], names: list[str], seen: set[str] | None = None) -> str | None:
+    """The first entry this one reads, through a key that moved, that is itself `changed` and cleared by nothing so far, or that reads
+    one that is, however far back: a recheck waits for its origin (the key names it last: `<path> <address>`). An origin with no line
+    holds nobody back. The answer names the entry that is waited on at the end of the chain."""
+    seen = set() if seen is None else seen
     for name in names:
         origin = snapshot.resolve(name.rsplit(" ", 1)[-1]) if name.startswith("input.") else None
         line = state.get(str(origin)) if origin is not None else None
-        if (
-            origin is not None
-            and line is not None
-            and not line.legacy
-            and any(n.startswith("own.") for n in built.moved(line, snapshot.parts(origin)))
-        ):
+        if origin is None or line is None or line.legacy or str(origin) in seen:
+            continue
+        seen.add(str(origin))
+        moved = built.moved(line, snapshot.parts(origin))
+        if any(n.startswith("own.") for n in moved):
             return str(origin)
+        if deeper := _origin_waits(snapshot, state, moved, seen):
+            return deeper
     return None
 
 
@@ -179,7 +184,7 @@ def judge(snapshot: Snapshot, record: Mapping[str, built.Line], read: evidence.R
         tests = sorted({item for a in snapshot.entries if snapshot.needs_proof(a) for item in snapshot.parts(a).proofs})[:3]
         found = f"{len(report)} cases; a proof is `<path>::<name>`, e.g. {', '.join(tests)}"
         raise RefusalError([f"the report names no test that a proof item names ({found})"])
-    _second_pass(plan, snapshot, record, read, red=bool(plan.delete))
+    _second_pass(plan, snapshot, record, read, red=plan.red)
     return plan
 
 
@@ -198,6 +203,7 @@ class Stamped:
 
     def lines(self) -> list[str]:
         out = [f"wrote {len(self.written)} built line(s), deleted {len(self.deleted)} of entries whose proof failed"]
+        out += [f"wrote: {address}" for address in self.written]
         out += [f"red: {address} lost its line" for address in self.deleted]
         out += [
             f"changed, no test moved with it: {a} (needs a statement: `ogy stamp {a} --seen {h} --nothing ...`)"

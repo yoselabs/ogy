@@ -77,14 +77,24 @@ def test_a_reader_is_rechecked_by_what_it_reads_and_not_by_what_that_reads_in_tu
     assert not work(repo, LEND_AT)
 
 
-def test_an_entry_that_needed_a_proof_and_named_none_when_the_line_was_written_is_rewritten_with_no_hashes(repo: Path) -> None:
+def test_an_entry_that_needed_a_proof_and_named_none_when_the_line_was_written_is_deleted_and_stays_unbuilt(repo: Path) -> None:
     old_line(repo)  # the page names no proof item
     code, lines = ogy(repo, "migrate")
     assert code == cli.OK
-    assert any(line.startswith(f"rewrote the built line of {PAGE} with no hashes: ") and "stale at birth" in line for line in lines)
-    line = built.read_all(repo / KB)[PAGE]
-    assert not line.legacy and not line.own and not line.inputs  # it proved nothing: nothing is known of it
-    assert work(repo, PAGE)[0].startswith("changed:") and "moved: own.form, own.says, own.serves" in work(repo, PAGE)[0]
+    assert any(line.startswith(f"deleted the built line of {PAGE}, so it is unbuilt: ") and "stale at birth" in line for line in lines)
+    assert PAGE not in built.read_all(repo / KB)  # a blank line would make it `changed`, which a statement could clear
+    assert not work(repo, PAGE)[0].startswith("changed:")
+
+
+def test_a_blank_line_an_earlier_migration_wrote_for_an_entry_with_no_proof_item_is_deleted(repo: Path) -> None:
+    path = repo / KB / "built" / "product/app/interface/page.yml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"{PAGE}: {{own: {{}}, inputs: {{}}, proofs: {{}}, sourced: {{}}, how: migrated}}\n")
+    commit(repo, "blank")
+    code, lines = ogy(repo, "migrate")
+    assert code == cli.OK and any(line.startswith(f"deleted the built line of {PAGE}, so it is unbuilt: ") for line in lines), lines
+    assert PAGE not in built.read_all(repo / KB)
+    assert ogy(repo, "migrate")[1] == ["nothing to migrate"] or PAGE not in built.read_all(repo / KB)
 
 
 def test_the_writer_is_the_commit_that_introduced_the_line_even_across_a_merge(repo: Path) -> None:

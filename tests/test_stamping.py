@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from tests.conftest import CODE, SOURCE, commit
 from tests.test_writes import w
 
-from ogy import built, cli, ops
+from ogy import built, cli, ops, stamping
 from ogy.target import Target
 
 if TYPE_CHECKING:
@@ -244,3 +244,108 @@ def test_a_moved_code_receipt_is_written_with_the_entry_and_its_test_moving_toge
     (repo / FILE).write_text((repo / FILE).read_text().replace("def test_holds():\n    assert True", "def test_holds():\n    assert 1"))
     _stamp(repo, _report("holds"))
     assert _record(repo)[HELD].sourced != old and HELD not in _changed(repo)
+
+
+def test_a_proof_that_names_no_test_is_a_finding(repo: Path) -> None:
+    _rules(repo)
+    gone = {"address": HELD, "proof": ["tests/test_rules.py::test_vanished", "tests/test_none.py::test_holds"]}
+    code, lines = w(repo, "put", json.dumps([gone]))
+    assert code == cli.REFUSED, lines
+    text = "\n".join(lines)
+    assert "names no test: tests/test_rules.py defines no test_vanished" in text
+    assert "names no test: tests/test_none.py is not in the repository" in text
+
+
+MEMBER, ASK = "product/app/actor/member", "product/app/workflow/borrow/step/ask"
+
+
+def _baselined(repo: Path) -> None:
+    """The rules built, and the carried entries given their baseline lines: the member (an actor) and the step that reads it."""
+    _rules(repo)
+    assert w(repo, "migrate")[0] == cli.OK
+    commit(repo, "baseline")
+    _stamp(repo, _report("holds"))
+
+
+def _change_member(repo: Path) -> str:
+    """The member's own words change: it is `changed`, and the step that reads it moved in its input. Returns the hash to `--seen`."""
+    code, lines = w(repo, "put", json.dumps({"address": MEMBER, "says": "Someone.", "seen": _seen(repo, MEMBER)}))
+    assert code == cli.OK, lines
+    _, snapshot = Target(repo).read()
+    return snapshot.build_hash(_address(repo, MEMBER))
+
+
+def test_a_reader_waits_for_the_change_it_reaches_through_a_carried_entry(repo: Path) -> None:
+    _baselined(repo)
+    _change_member(repo)
+    _, snapshot = Target(repo).read()
+    # the step moved only in its input, and its origin (the member) is pending: whatever reads the step waits for the member too
+    assert stamping._origin_waits(snapshot, _record(repo), [f"input.performs {ASK}"]) == MEMBER
+    assert stamping._origin_waits(snapshot, _record(repo), [f"input.performs {MEMBER}"]) == MEMBER
+    assert stamping._origin_waits(snapshot, _record(repo), [f"input.performs {HELD}"]) is None
+
+
+def test_a_cycle_of_readers_does_not_loop(repo: Path) -> None:
+    _baselined(repo)
+    _change_member(repo)
+    _, snapshot = Target(repo).read()
+    assert stamping._origin_waits(snapshot, _record(repo), [f"input.a {ASK}", f"input.b {ASK}"]) == MEMBER
+
+
+def test_a_statement_with_did_clears_a_carried_entry_and_its_reader_is_refreshed_in_the_next_run(repo: Path) -> None:
+    _baselined(repo)
+    hash_ = _change_member(repo)
+    _, lines = _stamp(repo, _report("holds"))
+    assert f"recheck waits for {MEMBER}: {ASK}" in "\n".join(lines)
+    assert w(repo, "stamp", MEMBER, "--seen", hash_, "--where", "ai:claude/1", "--did", "reworded the actor")[0] == cli.OK
+    assert _record(repo)[MEMBER].how == built.STATED and _record(repo)[MEMBER].stated["flag"] == "did"
+    before = _record(repo)[ASK]
+    _, lines = _stamp(repo, _report("holds"))  # the origin is cleared, so the reader is refreshed, and the lines name it
+    assert f"wrote: {ASK}" in "\n".join(lines), lines
+    assert _record(repo)[ASK] != before and _record(repo)[ASK].how == before.how  # how it came to be is kept
+    assert not built.moved(_record(repo)[ASK], Target(repo).read()[1].parts(_address(repo, ASK)))
+
+
+def test_a_red_run_blocks_the_refresh_of_a_carried_entry(repo: Path) -> None:
+    _baselined(repo)
+    hash_ = _change_member(repo)
+    assert w(repo, "stamp", MEMBER, "--seen", hash_, "--where", "ai:claude/1", "--did", "reworded the actor")[0] == cli.OK
+    before = _record(repo)[ASK]
+    _stamp(repo, _report("holds", "breaks"))  # a proof failed: no carried entry is rewritten in a run with a red proof
+    assert _record(repo)[ASK] == before
+    _stamp(repo, _report("holds"))
+    assert _record(repo)[ASK] != before
+
+
+def test_via_is_accepted_when_the_builder_test_moved_and_refused_otherwise(repo: Path) -> None:
+    _baselined(repo)
+    hash_ = _change_member(repo)
+    sure = ("--seen", hash_, "--where", "ai:claude/1", "--did", "wired the actor")
+    code, lines = w(repo, "stamp", MEMBER, *sure, "--via", HELD)  # the builder's test and place have not moved since its line
+    assert code == cli.REFUSED and "have not moved" in "\n".join(lines), lines
+    assert w(repo, "stamp", MEMBER, *sure, "--via", MEMBER)[0] == cli.NOT_FOUND  # itself is no other entry
+    assert w(repo, "stamp", MEMBER, *sure, "--via", "product/app/rule/nope")[0] == cli.NOT_FOUND
+    assert w(repo, "stamp", MEMBER, *sure, "--via", ASK)[0] == cli.REFUSED  # a carried entry has no test or place of its own
+    (repo / FILE).write_text((repo / FILE).read_text().replace("def test_holds():\n    assert True", "def test_holds():\n    assert 1"))
+    code, lines = w(repo, "stamp", MEMBER, *sure, "--via", HELD)
+    assert code == cli.OK, lines
+    assert _record(repo)[MEMBER].stated["via"] == HELD
+    assert any(MEMBER in text and f"via {HELD}" in text for text in cli.run(["--repo", str(repo), "dropped"])[1])
+
+
+def test_via_is_refused_on_an_entry_that_has_its_own_witness(repo: Path) -> None:
+    _rules(repo)
+    _stamp(repo, _report("holds"))
+    _edit_says(repo, HELD, "It holds, and says so.")
+    code, lines = w(repo, "stamp", HELD, "--seen", _seen(repo, HELD), "--where", "ai:claude/1", "--nothing", "x", "--via", BROKEN)
+    assert code == cli.REFUSED and "names the builder of a carried entry" in "\n".join(lines), lines
+
+
+def test_a_statement_on_an_entry_that_needs_a_proof_and_names_none_is_refused(repo: Path) -> None:
+    bare = "product/app/interface/bare"
+    code, lines = w(repo, "put", json.dumps({"address": bare, "says": "No test.", "form": "web", "serves": [ASK], "src": [SOURCE]}))
+    assert code == cli.OK, lines
+    code, lines = w(
+        repo, "stamp", bare, "--seen", Target(repo).read()[1].build_hash(_address(repo, bare)), "--where", "ai:claude/1", "--nothing", "x"
+    )
+    assert code == cli.REFUSED and "needs a proof and names none" in "\n".join(lines), lines

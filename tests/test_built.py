@@ -86,6 +86,17 @@ def test_an_old_line_reads_as_old_and_is_written_back_as_it_was(tmp_path: Path) 
     assert path.read_text() == f"{FEE}: {{own: '1', covers: [], sourced: {{code:x: ff}}}}\n"
 
 
+def test_an_old_line_with_covers_writes_them_back_as_they_were(tmp_path: Path) -> None:
+    path = tmp_path / "built" / SRC
+    path.parent.mkdir(parents=True)
+    text = f"{FEE}: {{own: '1', covers: [a.py, b.py], sourced: {{code:x: ff}}}}\n"
+    path.write_text(text)
+    old = built.read(tmp_path, SRC)[FEE]
+    assert old.kept_covers == ("a.py", "b.py")
+    built.write(tmp_path, SRC, {FEE: old})
+    assert path.read_text() == text
+
+
 def test_an_old_deps_key_reads_and_is_found_until_migrated(tmp_path: Path) -> None:
     path = tmp_path / "built" / SRC
     path.parent.mkdir(parents=True)

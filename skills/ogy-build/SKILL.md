@@ -10,7 +10,7 @@ description: Build what an ogy knowledge base describes and prove it built - pic
 Built here: decision software/ontology/decision/stamping-across-languages.
 
 Status: **proposed, untested as a skill** (evals/ledger.md). Decisions behind it: `software/ontology/decision/built-line-writer`
-(the test run writes the lines), `software/ontology/decision/stamping-across-languages` (this skill for now; a deterministic
+(a test report writes the lines; a statement too, listed to the owner), `software/ontology/decision/stamping-across-languages` (this skill for now; a deterministic
 writer for every language later), `software/ontology/decision/which-kinds-need-proof`, `done-is-rolled-up`. The knowledge
 base says what to build and why; this skill says how a build becomes "built" in it. Never write a built line or kb YAML by hand.
 
@@ -45,7 +45,7 @@ carries one: what is above the provable entries is done when they are (`ogy kind
 
 ## 3. Stamping
 
-Only a test report writes built lines, so a line always means a test passed. `ogy stamp --report <file>` reads a JUnit XML report;
+A test report writes built lines, so a line means a test passed; the one other writer is a statement (below), marked `how: stated` and listed to the owner. `ogy stamp --report <file>` reads a JUnit XML report;
 no runner is run by ogy and none is a dependency.
 
 - **Any language**: write the report with the runner (pytest `--junitxml=<file>`, vitest or jest with the junit reporter, cargo
@@ -68,8 +68,8 @@ no runner is run by ogy and none is a dependency.
 |---|---|
 | `missing-proof ... names no test` | the test was renamed or moved: point the proof at it with `ogy put` |
 | an entry stays unbuilt after a green run | one of its proofs did not run, was skipped or is not named; run them all |
-| `changed` after a refactor | the entry, its proofs or an input changed: run its proofs with stamping again |
-| `code changed since captured` | the `src` symbol changed: check the entry still says what the code does, then stamp |
+| `changed` after a refactor | a rerun does not clear it: change the entry's own test or place so they move with it, or say why with a statement (section 3) |
+| `code changed since captured` | the `src` symbol changed: check the entry still says what the code does. Stamping never clears it and nothing else does yet (the clearing command is not built); leave it listed |
 | a test fails | its entry's line is deleted on the next stamping run: fix the code, or change the entry with the owner |
 
 ## 5. What this skill does not do
