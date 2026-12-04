@@ -615,3 +615,4 @@ group. also, do we have mechanism which associates ogy work with ticket and back
 - 2026-12-04: "orbstack pix was rebooted just fyi"
 - 2026-12-04: "What's next in this session? Yeah, feel free to push, move OGY spins, merge T1, go."
 - 2026-12-04: "Start T2 first" (before applying the first real tracker sync)
+- 2026-12-05: "Push, start T3"
