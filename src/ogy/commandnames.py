@@ -29,6 +29,7 @@ COMMANDS = frozenset(
         "review",
         "serve",
         "show",
+        "stamp",
         "status",
         "work",
     }

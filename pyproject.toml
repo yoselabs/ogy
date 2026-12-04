@@ -29,9 +29,6 @@ dependencies = [
 [project.scripts]
 ogy = "ogy.entry:main"
 
-[project.entry-points.pytest11]
-ogy = "ogy.stamping"  # inert until --ogy-stamp: the test run writes the built lines
-
 [dependency-groups]
 dev = [
     "static-page-check",

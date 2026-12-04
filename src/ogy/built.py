@@ -24,12 +24,14 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
 BUILT = "built"
-# how a line came to be: a green run, written without one, carried from the old format
-RUN, BASELINE, MIGRATED = "run", "baseline", "migrated"
-HOWS = (RUN, BASELINE, MIGRATED)
+# how a line came to be: a green run, written without one, carried from the old format, or a statement (`ogy stamp --seen`)
+RUN, BASELINE, MIGRATED, STATED = "run", "baseline", "migrated", "stated"
+HOWS = (RUN, BASELINE, MIGRATED, STATED)
+STATEMENT_KEYS = ("flag", "said", "where", "at")  # a statement: `did` or `nothing`, a paraphrase, who said it, when (and `via`, optional)
 _KEYS = {"own", "inputs", "proofs", "sourced", "how"}
 _OLD = {"own", "covers", "sourced"}  # the keys of a line of the old format: `own` is one hash of everything
 _DROPPED = {"deps"}  # keys an old line may still hold: the file is `needs-migration` until `ogy migrate` writes it without them
+_KNOWN = _KEYS | _OLD | _DROPPED | {"stated"}
 
 __all__ = [
     "BASELINE",
@@ -37,6 +39,8 @@ __all__ = [
     "HOWS",
     "MIGRATED",
     "RUN",
+    "STATED",
+    "STATEMENT_KEYS",
     "BuiltError",
     "Line",
     "Parts",
@@ -90,6 +94,7 @@ class Line:
     proofs: Mapping[str, str] = dataclasses.field(default_factory=dict)  # proof item -> the receipt of its test or place
     sourced: Mapping[str, str] = dataclasses.field(default_factory=dict)
     how: str = RUN
+    stated: Mapping[str, str] = dataclasses.field(default_factory=dict)  # the statement of a line `how: stated` (`STATEMENT_KEYS`, `via`)
     old: str = dataclasses.field(default="", compare=False)  # a line of the old format: its one hash (`ogy migrate` rewrites it)
     dropped: tuple[str, ...] = dataclasses.field(default=(), compare=False)  # old keys the line still holds (`ogy migrate`)
 
@@ -123,20 +128,29 @@ def _old(address: str, raw: dict[str, object], where: str) -> Line:
 
 
 def _line(address: str, raw: object, where: str) -> Line:
-    if isinstance(raw, dict) and set(raw) - _KEYS - _OLD - _DROPPED:
-        msg = f"{where}: {address} has keys of its own: {sorted(set(raw) - _KEYS - _OLD - _DROPPED)}"
+    if isinstance(raw, dict) and set(raw) - _KNOWN:
+        msg = f"{where}: {address} has keys of its own: {sorted(set(raw) - _KNOWN)}"
         raise BuiltError(msg, Problem.STORED_STATE)
     if isinstance(raw, dict) and set(raw) - _DROPPED == _OLD:
         return _old(address, raw, where)
-    if not isinstance(raw, dict) or set(raw) - _DROPPED != _KEYS:
-        msg = f"{where}: {address} needs exactly {sorted(_KEYS)}"
+    if not isinstance(raw, dict) or (set(raw) - _DROPPED) not in (_KEYS, _KEYS | {"stated"}):
+        msg = f"{where}: {address} needs exactly {sorted(_KEYS)}, and `stated` when its how is {STATED}"
         raise BuiltError(msg)
     how = raw["how"]
     if how not in HOWS:
         msg = f"{where}: {address} has how {how!r}, one of {', '.join(HOWS)}"
         raise BuiltError(msg)
+    stated: dict[str, str] = _strings(raw["stated"], where) if "stated" in raw else {}
+    if (how == STATED) != bool(stated) or (stated and not set(STATEMENT_KEYS) <= set(stated)):
+        msg = f"{where}: {address} holds a statement ({', '.join(STATEMENT_KEYS)}) exactly when its how is {STATED}"
+        raise BuiltError(msg)
     line = Line(
-        _strings(raw["own"], where), _strings(raw["inputs"], where), _strings(raw["proofs"], where), _strings(raw["sourced"], where), how
+        _strings(raw["own"], where),
+        _strings(raw["inputs"], where),
+        _strings(raw["proofs"], where),
+        _strings(raw["sourced"], where),
+        how,
+        stated,
     )
     return dataclasses.replace(line, dropped=tuple(sorted(set(raw) & _DROPPED)))
 
@@ -204,13 +218,14 @@ def _record(line: Line) -> dict[str, object]:
     sourced = dict(sorted(line.sourced.items()))
     if line.legacy:  # an old line written back as it was, until `ogy migrate` rewrites the file
         return {"own": line.old, "covers": [], "sourced": sourced}
-    return {
+    record: dict[str, object] = {
         "own": dict(sorted(line.own.items())),
         "inputs": dict(sorted(line.inputs.items())),
         "proofs": dict(sorted(line.proofs.items())),
         "sourced": sourced,
         "how": line.how,
     }
+    return {**record, "stated": dict(sorted(line.stated.items()))} if line.stated else record
 
 
 def write(kb: Path, source: str, lines: Mapping[str, Line]) -> None:

@@ -272,6 +272,7 @@ def render_dropped(found: Dropped) -> list[str]:
     lines += [f"removed with plain words, not a decision: {item}" for item in found.plain_why]
     lines += [f"answer with a note (the owner's hedge or condition): {address}" for address in found.noted]
     lines += [f"answer an agent gave under a delegation (the owner may veto): {address}" for address in found.delegated]
+    lines += [f"cleared by a statement, no test moved with it (the owner may veto): {line}" for line in found.stated]
     return lines or ["nothing dropped"]
 
 

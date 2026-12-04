@@ -13,6 +13,7 @@ from ogy.find import STATES
 from ogy.init import doctor
 from ogy.ontology import DEFAULT_ONTOLOGY
 from ogy.serve_options import ServeOptions
+from ogy.stampverb import add as add_stamp
 from ogy.target import Target
 from ogy.verdict import RefusalError, Verdict
 
@@ -326,6 +327,7 @@ def parser() -> argparse.ArgumentParser:
     _asks(add)
     _writes(add)
     _answers(add)
+    add_stamp(_verb, add, WHERE, AT)
     return top
 
 

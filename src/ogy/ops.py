@@ -278,7 +278,7 @@ def run_review(
 
 def run_dropped(target: Target, loaded: Loaded | None = None) -> Run[Dropped]:
     source, snapshot = loaded or target.read()
-    return Run(dropped(snapshot, list(_ledger(source).values())), source.reads)
+    return Run(dropped(snapshot, list(_ledger(source).values()), read_source(source)[0]), source.reads)
 
 
 def run_glossary(target: Target, home: str | None = None) -> Run[list[str]]:

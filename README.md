@@ -107,13 +107,15 @@ Agents change the knowledge base only through these commands (CLI or MCP tool of
   `changed` in `ogy work`, as a changed meaning does: the build hash is one hash, and a built line keeps only it (`own`), what
   the proof covers and the sources it was captured from. Input staleness is never re-stamped automatically: the entry is
   proved again and the test run writes its line.
-- The test run writes the built lines; no command does (decision built-line-writer). ogy ships a pytest plugin: `pytest
-  --ogy-stamp` (`just stamp` here) reads the knowledge base before the tests run and, at the end, writes the line of every
-  entry that needs a proof and whose every proof item passed in that run: its build hash from before the run and the receipts
-  of its `src`. A proof that failed (for any parameter) deletes its entry's line, so a red test never leaves the entry built;
-  one that was skipped, was expected to fail or did not run leaves the entry as it was, so a partial run deletes no line. Under
-  pytest-xdist only the controller writes. A proof item must name a test that exists: the file is in the repository and
-  defines the function (`Class::method` for a method). A built line that still holds the old `deps` key is `needs-migration`; `ogy migrate` drops it.
+- A test report writes the built lines (decisions built-line-writer, answered pairs-or-statement, and stamping-across-languages,
+  answered junit-report): `ogy stamp --report <file>` reads JUnit XML, which pytest (`--junitxml`), vitest, jest and cargo nextest
+  write; `just stamp` runs pytest and stamps from its report. An entry whose every proof item passed gets its line; a proof that
+  failed (for any parameter) deletes it, so a red test never leaves the entry built; a skipped, expected-to-fail or missing one
+  leaves it, so a partial run deletes no line. A changed entry is written only when its own test or place moved with it (a
+  receipt differs under the same id, or a proof was added and none dropped); a green rerun clears nothing else. A change the run
+  does not clear waits for a statement: `ogy stamp <address> --seen <hash> --nothing|--did "<words>" --where <who>`, which
+  `ogy dropped` lists to the owner. A report that names no proof, or a skip with no reason, is refused. A proof item must name a test
+  that exists: the file is in the repository and defines the function (`Class::method` for a method). A built line that still holds the old `deps` key is `needs-migration`; `ogy migrate` drops it.
 - Once a decision has an answer, its proposal is inert: nothing compares it with the answer and nobody rewrites it. A decision an
   agent answered under delegation is a card of its own (`delegated`) that marks the option in force, for the owner to confirm or veto.
 - A proposal that rests on what the owner said carries a paraphrase: `proposal.heard`, one line, never a quote. The review card reads

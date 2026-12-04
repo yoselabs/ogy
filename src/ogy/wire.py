@@ -84,6 +84,7 @@ def dropped(found: Dropped) -> list[str]:
         ("removed with plain words", found.plain_why),
         ("answer with a note", found.noted),
         ("answer given under a delegation", found.delegated),
+        ("built line cleared by a statement", found.stated),
     )
     rows = [{"why": why, "address": str(a)} for why, group in groups for a in group]
     return _table(rows, ["why", "address"])

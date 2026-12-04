@@ -6,6 +6,7 @@ Built here: decision product/capture/decision/prevention-built-first."""
 
 from collections import Counter
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from ogy.followup import open_note
 from ogy.model import in_scope
@@ -13,10 +14,16 @@ from ogy.pages import pages
 from ogy.related import take
 from ogy.removed import Item, is_address
 from ogy.settle import decisions
+from ogy.statement import listed
 from ogy.status import MAX_CARDS, Card, Label, Status, agreed_hashes, label, queue, status
 from ogy.verdict import NotFoundError
 lazy from ogy.model import Address
 lazy from ogy.snapshot import Snapshot
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from ogy.built import Line
 
 
 @dataclass(frozen=True)
@@ -132,15 +139,19 @@ class Dropped:
     plain_why: tuple[str, ...] = ()  # removed ids whose `why` is plain words, not the address of a decision
     noted: tuple[Address, ...] = ()  # decisions with an answer that carries a note: the owner's hedge or condition
     delegated: tuple[Address, ...] = ()  # decisions with an answer an agent gave under a delegation: the person may veto it
+    stated: tuple[str, ...] = ()  # built lines cleared by a statement (`ogy stamp --seen`), one line each: the owner is shown every one
 
     def __len__(self) -> int:
-        return sum(len(group) for group in (self.proposed_no, self.unexplained, self.plain_why, self.noted, self.delegated))
+        return sum(len(group) for group in (self.proposed_no, self.unexplained, self.plain_why, self.noted, self.delegated, self.stated))
 
 
-def dropped(snapshot: Snapshot, ledger: list[Item]) -> Dropped:
+def dropped(snapshot: Snapshot, ledger: list[Item], record: Mapping[str, Line] | None = None) -> Dropped:
     found = decisions(snapshot)
     proposed = [d.address for d in found if (force := d.in_force) and not force.by_answer and None in force.sets.values()]
     noted = [d.address for d in found if open_note(snapshot, d)]  # until a promised follow-up exists (decision note-follow-up)
     delegated = [d.address for d in found if any(a.who == "ai" for a in d.answers)]
     plain = [item.id for item in ledger if item.why is not None and not is_address(item.why)]
-    return Dropped(tuple(proposed), tuple(item.id for item in ledger if item.why is None), tuple(plain), tuple(noted), tuple(delegated))
+    stated = listed(record or {})
+    return Dropped(
+        tuple(proposed), tuple(item.id for item in ledger if item.why is None), tuple(plain), tuple(noted), tuple(delegated), stated
+    )

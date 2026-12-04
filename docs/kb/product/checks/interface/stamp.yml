@@ -1,11 +1,13 @@
-says: 'The pytest plugin ogy ships: with --ogy-stamp the run writes the built lines.'
-invoked_as: pytest --ogy-stamp (just stamp)
+says: ogy stamp --report <file> reads a JUnit XML test report and writes the built lines; ogy stamp <address> --seen <hash> states a change.
+invoked_as: ogy stamp --report FILE (just stamp)
 form: cli
 serves:
 - product/checks/workflow/prove-built/step/run
 src:
 - code:src/ogy/stamping.py#stamp_passed
 proof:
-- tests/test_stamping.py::test_the_run_writes_a_line_only_for_an_entry_whose_proofs_all_passed
-- tests/test_stamping.py::test_a_run_without_the_flag_writes_nothing_and_a_partial_run_keeps_the_lines
-- tests/test_stamping.py::test_a_proof_that_fails_deletes_the_line_of_its_entry
+- tests/test_stamping.py::test_a_report_writes_a_line_only_for_an_entry_whose_proofs_all_passed
+- tests/test_stamping.py::test_a_partial_report_keeps_the_lines_and_a_failed_proof_deletes_its_line
+- tests/test_stamping.py::test_a_report_naming_no_proof_is_refused_and_writes_nothing
+- tests/test_stamping.py::test_a_changed_entry_is_written_only_when_its_own_test_moved_with_it
+- tests/test_stamping.py::test_a_statement_clears_a_change_and_is_listed_to_the_owner

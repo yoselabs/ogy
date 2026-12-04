@@ -45,15 +45,22 @@ carries one: what is above the provable entries is done when they are (`ogy kind
 
 ## 3. Stamping
 
-Only a test run writes built lines; no command does, so a line always means a test passed.
+Only a test report writes built lines, so a line always means a test passed. `ogy stamp --report <file>` reads a JUnit XML report;
+no runner is run by ogy and none is a dependency.
 
-- **Python (pytest)**: `pytest --ogy-stamp` (`just stamp` in ogy). Before the tests it reads the knowledge base; at the end it
-  writes the line of every entry whose every proof passed in that run. A proof that failed, for any parameter, deletes the
-  entry's line. Skipped, expected-to-fail and not-run proofs leave the entry as it was, so a partial run (`-k`, one file) is safe.
-  Under pytest-xdist only the controller writes. The gate does not stamp: it runs in the Git hooks, and writing there would leave
-  files uncommitted.
-- **Other languages (TypeScript, Rust)**: no writer yet (`ogy-93t`). Write the proof and name it all the same; the entry stays
-  unbuilt in `ogy work` until a writer exists. Do not stamp by hand and do not write a built line.
+- **Any language**: write the report with the runner (pytest `--junitxml=<file>`, vitest or jest with the junit reporter, cargo
+  nextest's junit output), then `ogy stamp --report <file>`. A proof item is `<path>::<name>` as the report spells the test: a
+  Python test by its classname, a TypeScript one by the file path as `classname` and the name as printed, a Rust one by the `file`
+  attribute. A parameterised test is every case with that name, and all must pass.
+- **Python in ogy**: `just stamp` runs pytest and then stamps from its report. A proof that failed, for any parameter, deletes the
+  entry's line. Skipped, expected-to-fail and missing proofs leave the entry as it was, so a partial run is safe; a skip must
+  give a reason, and a report that names no proof is refused. The gate does not stamp: it runs in the Git hooks, and writing
+  there would leave files uncommitted.
+- **A changed entry** is written only when its own test or place moved with it. When it does not, the run prints
+  `changed, no test moved with it` and the hash; change the test, or say why with a statement:
+  `ogy stamp <address> --seen <hash> --nothing "<why>" --where ai:<session>` (`--did "<what>"` for an entry built by what reads it,
+  `--via <builder>` names the builder whose test moved). Every statement is listed to the owner by `ogy dropped`. A statement
+  clears a change only: never an unbuilt entry, a recheck or a code change. Do not write a built line by hand.
 
 ## 4. When something is off
 
