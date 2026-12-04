@@ -16,15 +16,17 @@ from ogy.briefchange import OldText, Row, lead
 from ogy.done import Done, Standing
 from ogy.graph import PARENT, Edge, incoming, links_of
 from ogy.marks import reach
-from ogy.settle import decided_line, decision_of, decisions
+from ogy.settle import decided_line, decision_of, decisions, settles
 lazy from ogy.built import Line
 lazy from ogy.model import Address
 lazy from ogy.receipts import Work
 lazy from ogy.snapshot import Snapshot
 
-__all__ = ["Brief", "Row", "brief", "rows", "sentence", "why_fields"]
+__all__ = ["Brief", "Row", "brief", "decision_story", "rows", "sentence", "story", "why_fields"]
 
 MAX_OPEN = 5  # parts that are not current, listed under "done"
+MAX_WHY = 6  # the nearest reasons a task's text names under why; the brief below lists them all
+HOW_KINDS = ("rule", "interface")  # what a task's text names under how: the rules and interfaces the entry touches
 
 
 @dataclass(frozen=True)
@@ -150,3 +152,47 @@ def rows(snapshot: Snapshot, found: Brief) -> list[Row]:
             done.append(("done", "open", "", f"and {len(found.done.open) - MAX_OPEN} more not current"))
     first = [*found.lead, *marked, *work] if found.lead else [*work, *marked]  # a change opens the brief; the rest is today's
     return [*head, *first, *done, *why, *decided, *out, *into, *proof, *line]
+
+
+def _answered(snapshot: Snapshot, address: Address) -> str | None:
+    """A decision's decided line with when and by whom it was answered; None for an entry that is no decision."""
+    found = next((item for item in decisions(snapshot) if item.address == address), None)
+    if found is None:
+        return None
+    answer = found.newest
+    if answer is None or answer.at is None:
+        return f"{sentence(snapshot, address)} (not answered)"
+    return f"{sentence(snapshot, address)} (answered {answer.at:%Y-%m-%d} by {answer.who}: {answer.said})"
+
+
+def story(snapshot: Snapshot, found: Brief) -> list[Row]:
+    """The head of a task's text (rule product/inspection/rule/task-text-carries-the-work): what the task achieves (the entry and
+    its work), why (the nearest reasons above it), how (the rules and interfaces it touches), when (the decision that set it and the
+    answer, with its date). Rows of part what, why, how and when."""
+    kind = snapshot.kind_of
+    rows_: list[Row] = [("what", "", str(found.address), sentence(snapshot, found.address))]
+    rows_ += [("what", str(item.status), item.address, item.note) for item in found.work]
+    rows_ += [("why", kind(at).kind, str(at), sentence(snapshot, at)) for at in found.above[:MAX_WHY]]
+    touched = dict.fromkeys(edge.address for edge in (*found.links_out, *found.linked_from))
+    rows_ += [("how", kind(at).kind, str(at), sentence(snapshot, at)) for at in touched if kind(at).kind in HOW_KINDS]
+    for at in dict.fromkeys((*found.decided_by, found.address)):
+        if (said := _answered(snapshot, at)) is not None:
+            rows_.append(("when", "decision", str(at), said))
+    return rows_
+
+
+def decision_story(snapshot: Snapshot, address: Address) -> list[Row]:
+    """The same head for the task an answered decision names: the decided line, the reasons above the decision, the entries its
+    answer sets, and the answer."""
+    kind = snapshot.kind_of
+    found = next((item for item in decisions(snapshot) if item.address == address), None)
+    force = found.in_force if found else None
+    chosen = snapshot.resolve(str(address.part(found.names.option, force.option))) if found and force else None
+    says = decided_line(snapshot, address) or (sentence(snapshot, chosen) if chosen else "") or sentence(snapshot, address)
+    rows_: list[Row] = [("what", "", str(address), says)]
+    rows_ += [("why", kind(at).kind, str(at), sentence(snapshot, at)) for at in _above(snapshot, address)[:MAX_WHY]]
+    if found is not None:
+        rows_ += [
+            ("how", kind(at).kind, str(at), sentence(snapshot, at)) for text in sorted(settles(found)[0]) if (at := snapshot.resolve(text))
+        ]
+    return [*rows_, ("when", "decision", str(address), _answered(snapshot, address) or "")]

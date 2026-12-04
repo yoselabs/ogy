@@ -126,6 +126,14 @@ def _asks(commands: Adder) -> None:
         action="store_true",
         help="the whole work left as JSON a tracker runner reads: the sync's label and the items (key, title, body, labels, owed)",
     )
+    work.add_argument(
+        "--held",
+        action="append",
+        default=[],
+        metavar="KEY",
+        help="with --tracker: a key the runner holds a task for; one whose work is gone and whose entry exists comes back as an item "
+        "that is not owed, with the text of the entry as it now stands",
+    )
     _verb(
         commands,
         "glossary",

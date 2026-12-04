@@ -107,7 +107,8 @@ def test_the_tracker_items_are_the_whole_work_left_keyed_by_address(repo: Path) 
         f"check:{row.status}" for row in left if str(row.status) in texts
     }
     assert ROW in found
-    assert found[ROW]["owed"] and found[ROW]["body"].startswith(f"brief of {ROW}") and not found[ROW]["labels"]
+    assert found[ROW]["owed"] and found[ROW]["body"].startswith("What it achieves:") and not found[ROW]["labels"]
+    assert f"brief of {ROW}" in found[ROW]["body"]  # the full brief follows the head
     assert w(repo, "work", "--tracker", A)[0] == cli.USAGE  # a scoped list would make every other item look gone
 
 
@@ -162,10 +163,38 @@ def test_an_answered_decision_is_an_item_keyed_decision_colon_address_and_done_o
     """Decision software/cli/decision/decision-items-close (external-ref-key)."""
     snapshot = kb(LABEL_FILES).snapshot
     item = next(i for i in tracker.items(snapshot, [], {}) if i.key == f"decision:{SIGN_IN}")
-    assert item.owed and item.title == "Build sign-in: members" and "(option members): Members sign in" in item.body
+    assert item.owed and item.title == "Build sign-in: members" and "Members sign in" in item.body
     cited = next(i for i in tracker.items(snapshot, [], {}, frozenset({SIGN_IN})) if i.key == item.key)
     assert cited.owed is False  # a kind file cites it with because: the task closes
 
 
 def test_a_knowledge_base_without_the_enum_names_no_label(kb: Callable[..., Kb]) -> None:
     assert tracker.label_of(kb().snapshot) == ""
+
+
+def test_a_tasks_text_opens_with_what_why_how_and_when_then_the_brief(repo: Path) -> None:
+    """Decision product/inspection/decision/task-body (what-why-how-when), rule task-text-carries-the-work: what it achieves, why (the
+    reasons above it), how (rules and interfaces it touches), when (the decision and its answer's date), then the brief."""
+    _chain(repo)
+    _, snapshot = Target(repo).read()
+    work = [row for row in ops.run_work(Target(repo)).value if row.address == ROW]
+    body = {item.key: item.body for item in tracker.items(snapshot, work, {})}[ROW]
+    heads = [body.index(f"{head}:") for head in ("What it achieves", "Why", "How", "When")]
+    assert heads == sorted(heads) and body.index(f"brief of {ROW}") > heads[-1]
+    assert f"  {PAIN.split('/')[2]}  {PAIN}  Tools sit idle in sheds." in body.split("brief of")[0]  # the reason is in the head
+    assert "(answered" not in body.split("brief of")[0] or WHY in body  # a decision's answer carries its date when it has one
+
+
+def test_a_task_whose_work_is_gone_is_refreshed_without_statuses_proof_or_built_rows(repo: Path) -> None:
+    """Rule task-follows-its-work: a held key whose entry stands and whose work is gone comes back not owed, as the entry now
+    stands; a key naming no entry, or a decision's or a check's, comes back with nothing."""
+    _chain(repo)
+    _, snapshot = Target(repo).read()
+    got = {
+        item.key: item for item in tracker.items(snapshot, [], {}, frozenset(), frozenset({PAIN, "product/app/rule/removed", "check:x"}))
+    }
+    assert set(got) == {PAIN}
+    item = got[PAIN]
+    assert not item.owed and item.body.startswith("What it achieves:") and "Tools sit idle in sheds." in item.body
+    assert not [line for line in item.body.splitlines() if line.rstrip(":") in ("work", "built", "proof", "marks", "done")]
+    assert "no line" not in item.body and "unbuilt" not in item.body

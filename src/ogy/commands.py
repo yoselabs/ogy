@@ -97,10 +97,12 @@ def _diff(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
 
 
 def _work(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
+    if args.held and not args.tracker:
+        return Verdict.USAGE, ["usage: ogy work --held goes with --tracker"]
     if args.tracker:  # always the whole list: a scoped one would make every item outside it look gone
         if args.area is not None:
             return Verdict.USAGE, ["usage: ogy work --tracker takes no area: a runner reads the whole work left"]
-        listed = ops.run_tracker(target)
+        listed = ops.run_tracker(target, frozenset(args.held))
         return listed.verdict, items_json(listed.value)
     if args.area is not None and (found := ops.run_brief(target, args.area)) is not None:  # one entry's address: its brief
         return found.verdict, wire.brief(found.value) if agent else render.render_brief(found.value)

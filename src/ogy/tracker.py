@@ -14,26 +14,35 @@ software/cli/decision/decision-items-close, answered external-ref-key): it is `o
 `because`. The sync never creates one (the session that records the answer opens it); it rewrites one whose answer changed and closes
 one no longer owed.
 
+A task's text opens with what it achieves, why, how and when, then the brief (decision product/inspection/decision/task-body,
+answered what-why-how-when; `ogy.brief.story`, `ogy.render.render_task`). A decision's task gets the same head, then `SESSION_MARK`,
+then the text its session wrote (the runner keeps that as written). A key the runner holds a task for whose work is gone and whose
+entry stands comes back as an item that is not owed, its text as the entry now stands (decision
+product/inspection/decision/task-and-work-disagree: the task is refreshed before it closes).
+
 A row of a text check (`ogy.textwork.TEXT_CHECKS`) is no entry's item: one item per check, keyed `check:<status>`, lists every
 entry the check flags with the row's detail. An entry keeps an item only for its other statuses.
 
 Built here: decision product/inspection/decision/text-rows-grouped.
+Built here: decision product/inspection/decision/task-body.
 """
 
 import json
 from dataclasses import asdict, dataclass, replace
 
-from ogy.brief import brief, rows, sentence
-from ogy.render import render_brief
+from ogy.brief import brief, decision_story, rows, sentence, story
+from ogy.render import render_task
 from ogy.settle import decisions
 from ogy.textwork import TEXT_CHECKS
 lazy from ogy.built import Line
 lazy from ogy.receipts import Status, Work
 lazy from ogy.snapshot import Snapshot
 
-__all__ = ["DECISION_KEY", "LABEL_ENUM", "TEXT_CHECKS", "Item", "Wanted", "items", "items_json", "label_of"]
+__all__ = ["DECISION_KEY", "LABEL_ENUM", "SESSION_MARK", "TEXT_CHECKS", "Item", "Wanted", "items", "items_json", "label_of"]
 
 DECISION_KEY = "decision:"  # the key prefix of a task named by an answered decision
+# the last line of the text printed for a decision's task: what follows it is the text its session wrote, which the sync keeps as written
+SESSION_MARK = "--- written by the session that opened this task: kept as written ---"
 LABEL_ENUM = "product/inspection/enum/task-label"  # where the sync's label is read from (rule task-label-is-a-value)
 
 
@@ -87,16 +96,33 @@ def _decided(snapshot: Snapshot, cited: frozenset[str]) -> list[Item]:
         if force is None or not force.by_answer:
             continue
         address = str(decision.address)
-        option = snapshot.resolve(f"{address}/{decision.names.option}/{force.option}")
-        label = sentence(snapshot, option) if option else ""
-        body = f"Answered decision {address} (option {force.option}): {label}"
+        head = "\n".join(render_task(decision_story(snapshot, decision.address), [])).strip()
+        body = f"{head}\n\n{SESSION_MARK}"
         found.append(
             Item(f"{DECISION_KEY}{address}", f"Build {address.rsplit('/', 1)[-1]}: {force.option}", body, owed=address not in cited)
         )
     return found
 
 
-def items(snapshot: Snapshot, work: list[Work], record: dict[str, Line], cited: frozenset[str] = frozenset()) -> list[Item]:
+def _done(snapshot: Snapshot, record: dict[str, Line], held: frozenset[str]) -> list[Item]:
+    """The text of each key a runner holds a task for whose work is gone and whose entry still exists, as the entry now stands (rule
+    product/inspection/rule/task-follows-its-work): `owed` False, so the task is refreshed before it closes. A key naming no entry
+    (a removed one, a check) gets none: its task closes as it is."""
+    found = []
+    for text in sorted(held):
+        address = snapshot.resolve(text) if not text.startswith((DECISION_KEY, "check:")) else None
+        if address is None or address not in snapshot.entries:
+            continue
+        says = sentence(snapshot, address)
+        gone = brief(snapshot, address, [], record, read=None, old_text=None)
+        body = "\n".join(render_task(story(snapshot, gone), rows(snapshot, gone), owed=False))
+        found.append(Item(text, f"{text} ({says[:80]})" if says else text, body, owed=False))
+    return found
+
+
+def items(
+    snapshot: Snapshot, work: list[Work], record: dict[str, Line], cited: frozenset[str] = frozenset(), held: frozenset[str] = frozenset()
+) -> list[Item]:
     every = work
     texts = [row for row in work if str(row.status) in TEXT_CHECKS]
     # a recheck is a line of the change that causes it, never a task of its own (decision product/inspection/decision/recheck-is-a-task)
@@ -113,11 +139,12 @@ def items(snapshot: Snapshot, work: list[Work], record: dict[str, Line], cited: 
             found.append(Item(text, f"{', '.join(statuses)}: {text}", note))
             continue
         says = sentence(snapshot, address)
-        text_brief = "\n".join(render_brief(rows(snapshot, brief(snapshot, address, work, record, read=None, old_text=None, every=every))))
+        found_brief = brief(snapshot, address, work, record, read=None, old_text=None, every=every)
+        text_brief = "\n".join(render_task(story(snapshot, found_brief), rows(snapshot, found_brief)))
         title = f"{', '.join(statuses)}: {text}" + (f" ({says[:80]})" if says else "")
         found.append(Item(text, title, text_brief))
     label = label_of(snapshot)
-    wanted = [*found, *_checks(texts), *_decided(snapshot, cited)]
+    wanted = [*found, *_checks(texts), *_decided(snapshot, cited), *_done(snapshot, record, held - {item.key for item in found})]
     return sorted([replace(item, labels=(label,) if label else ()) for item in wanted], key=lambda item: item.key)
 
 

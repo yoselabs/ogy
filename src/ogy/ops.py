@@ -227,12 +227,12 @@ def run_brief(target: Target, text: str) -> Run[list[Row]] | None:
     return Run(rows(snapshot, found), source.reads, Verdict.FINDINGS if found.work else Verdict.OK)
 
 
-def run_tracker(target: Target) -> Run[Wanted]:
+def run_tracker(target: Target, held: frozenset[str] = frozenset()) -> Run[Wanted]:
     """The whole work left as items a tracker can hold, with the label of the sync's tasks and the answered decisions' tasks."""
     source, snapshot = target.read()
     record = _record(source)
     left = work_left(snapshot, record, source.repo_file, _ledger(source), _code(source, snapshot))
-    found = items(snapshot, left, record, frozenset(cited(target.kinds())))
+    found = items(snapshot, left, record, frozenset(cited(target.kinds())), held)
     return Run(Wanted(label_of(snapshot), found), source.reads, Verdict.FINDINGS if found else Verdict.OK)
 
 

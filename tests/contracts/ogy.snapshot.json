@@ -2148,6 +2148,21 @@
           ],
           "default": null
         },
+        "held": {
+          "anyOf": [
+            {
+              "description": "with --tracker: a key the runner holds a task for; one whose work is gone and whose entry exists comes back as an item that is not owed, with the text of the entry as it now stands (default [])",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "ontology": {
           "anyOf": [
             {
