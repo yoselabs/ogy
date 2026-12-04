@@ -1,0 +1,3 @@
+[allow]
+"tests/fixtures/tool-library/*" = "the fixture is another product (a small library with tests of its own); pyrefly excludes it on purpose because its tests import code that is not on ogy's path"
+"docs/design/board/labs/*" = "research lab scripts that produced the board design data; excluded from pyrefly and ruff, not product code"

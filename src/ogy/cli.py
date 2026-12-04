@@ -12,7 +12,7 @@ from ogy.commands import HANDLERS, Result
 from ogy.find import STATES
 from ogy.init import doctor
 from ogy.ontology import DEFAULT_ONTOLOGY
-from ogy.serve_options import ServeOptions
+from ogy.serve_options import ServeOptions, options_of
 from ogy.stampverb import add as add_stamp
 from ogy.target import Target
 from ogy.verdict import RefusalError, Verdict
@@ -354,7 +354,7 @@ def _server(args: argparse.Namespace, serve: Callable[..., None] | None, mcp: Ca
     else:
         if serve is None:
             return USAGE, ["the board server starts from the console entry: run `ogy serve`"]
-        options = ServeOptions(**vc.kwargs_of(args, vc.flags_of(ServeOptions)))
+        options = options_of(vc.kwargs_of(args, vc.flags_of(ServeOptions)))
         serve(target_of(args).at("."), port=options.port)
     return OK, []
 

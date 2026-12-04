@@ -226,10 +226,36 @@ adopt/promote (a lazy `git pull` at that checkpoint). Never commit a local `path
 source (the commit guard blocks it).
 <!-- END SHELF RESOLVER BLOCK -->
 
+## Repo rules that moved out of docs/agents
+
+The blueprint renders `docs/agents/` whole from the any-knowledge templates; the text below was ogy's own in the old files.
+
+- In ogy the knowledge base (`docs/kb/`) replaces `CONTEXT.md` and `docs/adr/`: there is no CONTEXT.md and no ADR folder here, and
+  terms and decisions are KB entries written through `ogy`. This overrides what the rendered `docs/agents/domain.md`,
+  `architecture.md` and `working-with-agents.md` say about CONTEXT.md and ADRs.
+
+- Domain language and decisions live in the knowledge base (`docs/kb/`), written and checked by `ogy`: the glossary is
+  `just ogy glossary` (one canonical name per concept; each term has `says` and `avoid`; use these names in code, tests, beads
+  and commits); decisions are `decision` entries (`just ogy find <words>`, `just ogy show <address>`); write with
+  `just ogy put`, `answer`, `reply`; never edit the YAML by hand; `just ogy check` before handing over. Draft a decision as a
+  proposal; only the owner answers.
+- Layers (import-linter, `[tool.importlinter]` in `pyproject.toml`, `just arch`): entry (`ogy.__main__`, `ogy.entry`) -> adapter
+  (`ogy.mcp_server`, the only module importing fastmcp, mcp, argparse_mcp) -> CLI (`ogy.cli`) -> commands (`ogy.commands`) ->
+  operations and the other `ogy.*` modules (acyclic siblings). A new module is placed in the map on purpose.
+- Every command answers `--help` with its usage and changes nothing, and refuses an unknown flag (ADR 0025): `parse_args`, never
+  `parse_known_args`; keep `add_help`. Each console script has a test running it with `--help`.
+- bd in a git worktree resolves the main checkout's `.beads`, not the worktree's, unless `BEADS_DIR` is set
+  (`BEADS_DIR=<worktree>/.beads bd ...`); check with `bd where` before the first write. `bd config set` edits the tracked
+  `.beads/config.yaml`; a `git checkout` silently reverts it. Every bead still to be started needs acceptance criteria
+  (`just beads-lint`); an idea without criteria is deferred (`bd defer`), not open.
+- A shell script that must run on after a failure is excused by an `[[override]]` (`id = "stack.shell.strict-mode"`) in
+  `.config/blueprint.toml`.
+
 <!-- blueprint:begin -->
 ## Working agreement (managed by blueprint; do not edit between the markers)
 
 Done = the bead's scenarios green and `just check` green. Never `--no-verify`. Commit only on the owner's yes.
+Gate: `just check`, bare (no `|`, `>`). Run before `git push`; the hook then skips. Slow → background. Red → read its log, don't re-run. Never run parts alone.
 Read a file below when its trigger applies, not before.
 
 | file | read when |
@@ -241,7 +267,9 @@ Read a file below when its trigger applies, not before.
 | [docs/agents/architecture.md](docs/agents/architecture.md) | before adding a module, dependency or layer |
 | [docs/agents/health.md](docs/agents/health.md) | before planning a bead: the trends that say slicing is failing |
 | [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) | before creating, claiming or closing work (`bd`) |
+| [docs/agents/editing.md](docs/agents/editing.md) | before changing more than three sites at once |
 | [docs/agents/domain.md](docs/agents/domain.md) | before naming a concept or recording a decision; index: `docs/adr/INDEX.md` |
+| [docs/agents/writing-for-agents.md](docs/agents/writing-for-agents.md) | before writing text an agent reads: AGENTS.md, docs/agents, a skill, a prompt, a helper's brief |
 | [docs/agents/python.md](docs/agents/python.md) | before writing or changing python code |
 | [docs/agents/shell.md](docs/agents/shell.md) | before writing or changing shell code |
 | [docs/agents/mcp.md](docs/agents/mcp.md) | before writing or changing mcp code |
