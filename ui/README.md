@@ -65,10 +65,10 @@ Inter font is self-hosted (Latin subset).
   (the adapter serves the committed build and the tool-library documents and opens the lending board, `[area]` picks another; `?defect=reroute-on-wheel`,
   `?defect=rewrap-on-wheel`, `?defect=hover-redraw`, `?defect=panel-fixed-detail`, `?defect=clear-selection-on-hat` and `?defect=drop-field:serves` are the behavioural defect hooks). `lab30-adapter.mjs --serve` only prints the URL, for a look. `--data=real` serves this repository's own knowledge base (read once with `ogy.web.serve` into `QA_TMP/ogyui`), `--data=synthetic` the lab's 300-card set turned into an inspection (`qa/kb-docs.ts`), `--data=tool` (default) the tool library; the area argument picks the board (`inspection`, `ontology`, `*`). `qa/scale-measure.ts <data> <area>...` prints boot, route and warm times and the cost of a wheel step, with screenshots at 12, 25, 50 and 100 percent (`--shots DIR`); `qa/scale-profile.ts` the page thread's top functions; `qa/scale-text.ts` what the page says.
 
-Commands (from the repo root; pnpm and node are pinned in `mise.toml`, no global install): `just ui-install`, `ui-build`,
+Commands (from the repo root; pnpm and node are pinned in `.config/mise.toml`, no global install): `just ui-install`, `ui-build`,
 `ui-test` (vitest, node, with the coverage floor in `vitest.config.ts`; it only rises), `ui-typecheck` (tsc strict), `ui-lint` (biome),
 `ui-knip` (unused deps and exports), `ui-arch` (dependency-cruiser: layer edges, no cycles, no orphans), `ui-typos` (typos; domain terms in
-the root `typos.toml`), `ui-build-check` (fails on a stale committed build). `just check` runs all of them; prek runs biome and typos on staged ui files. After changing a kind or field in the ontology, refresh the test documents with
+`.config/typos.toml`), `ui-build-check` (fails on a stale committed build). `just check` runs all of them; prek runs biome and typos on staged ui files. After changing a kind or field in the ontology, refresh the test documents with
 `OGY_UI_FIXTURES=1 just test tests/test_ui_fixtures.py`.
 
 Add by data, in `src/engine/registry/`: a kind is a row in `kinds.ts` (icon, tone, family, rank); a field role is a row in `fields.ts`; a hat is an

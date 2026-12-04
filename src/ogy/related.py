@@ -5,17 +5,36 @@ saying "decide with Q<n>".
 
 Built here: decision product/review/decision/related-cards-side-by-side."""
 
-from dataclasses import replace
 from itertools import combinations
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Protocol
 
 from ogy.levels import CHANGES
 from ogy.settle import decisions
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from ogy.model import Address
     from ogy.settle import Decision
     from ogy.snapshot import Snapshot
+
+
+class _Placed(Protocol):
+    """What `arrange` reads of a card: its address and kind."""
+
+    @property
+    def kind(self) -> str: ...
+    @property
+    def address(self) -> Address: ...
+
+
+class _Grouped(Protocol):
+    """What `take` reads of a card: where it stands and who sits with it."""
+
+    @property
+    def address(self) -> object: ...
+    @property
+    def related(self) -> tuple[object, ...]: ...
 
 
 def _sets(decision: Decision) -> set[str]:
@@ -59,25 +78,25 @@ def groups(snapshot: Snapshot, waiting: list[Decision]) -> list[list[Address]]:
     return [members for members in found.values() if len(members) > 1]
 
 
-def arrange(snapshot: Snapshot, cards: list[Any]) -> list[Any]:
+def arrange[C: _Placed](snapshot: Snapshot, cards: list[C], relate: Callable[[C, tuple[Address, ...]], C]) -> list[C]:
     """The question cards with each group together, where its first member stood, each card naming the others of its group."""
     waiting = [found for found in decisions(snapshot) if not found.answers]
     by_address = {card.address: card for card in cards if card.kind == "question"}
     together = [[a for a in members if a in by_address] for members in groups(snapshot, [d for d in waiting if d.address in by_address])]
     member_of = {address: members for members in together for address in members}
     placed: set[Address] = set()
-    ordered: list[Any] = []
+    ordered: list[C] = []
     for card in cards:
         members = member_of.get(card.address)
         if members is None:
             ordered.append(card)
         elif card.address not in placed:
             placed.update(members)
-            ordered += [replace(by_address[a], related=tuple(b for b in members if b != a)) for a in members]
+            ordered += [relate(by_address[a], tuple(b for b in members if b != a)) for a in members]
     return ordered
 
 
-def take(cards: list[Any], limit: int | None) -> list[Any]:
+def take[C: _Grouped](cards: list[C], limit: int | None) -> list[C]:
     """The first `limit` cards, never cutting a group in two unless the group starts the round."""
     if limit is None or len(cards) <= limit:
         return cards

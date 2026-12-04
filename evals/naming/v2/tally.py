@@ -21,6 +21,8 @@ def say(*parts: object) -> None:
     sys.stdout.write(" ".join(str(part) for part in parts) + "\n")
 
 
+# The scorers' marks mix counts and per-item maps and are only read back by key: one open shape, written once.
+Open = dict[str, Any]  # pyrefly: ignore[explicit-any]
 LINE = re.compile(r"^(\d+): ([01-]) ([01-]) \|(.*?)\| wrong links: (\d+)")  # fact [1] has no K or F
 ITEM = re.compile(r"(\d+[a-z])=([01])")
 NOT_45 = {"10a", "10b", "18a", "18b", "20b", "13b"}
@@ -47,9 +49,9 @@ T95 = [
 ]
 
 
-def parse(path: Path) -> dict[str, dict[int, dict[str, Any]]]:
-    runs: dict[str, dict[int, dict[str, Any]]] = {}
-    current: dict[int, dict[str, Any]] | None = None
+def parse(path: Path) -> dict[str, dict[int, Open]]:
+    runs: dict[str, dict[int, Open]] = {}
+    current: dict[int, Open] | None = None
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("## R"):
             current = runs.setdefault(line[3:].strip(), {})
@@ -60,7 +62,7 @@ def parse(path: Path) -> dict[str, dict[int, dict[str, Any]]]:
     return runs
 
 
-def marks(facts: dict[int, dict[str, Any]]) -> dict[str, Any]:
+def marks(facts: dict[int, Open]) -> Open:
     items = {k: v for f in facts.values() for k, v in f["items"].items()}
     scored = {k: v for k, v in items.items() if k not in ("1a", "15b") and 2 <= int(k[:-1]) <= 28}
     return {
@@ -94,7 +96,7 @@ def welch(a: list[float], b: list[float]) -> tuple[float, float, float, float]:
     return diff, diff - t95(df) * se, diff + t95(df) * se, df
 
 
-def load(scoring: Path) -> tuple[dict[str, str], dict[str, dict[str, Any]], list[float], dict[str, int]]:
+def load(scoring: Path) -> tuple[dict[str, str], dict[str, Open], list[float], dict[str, int]]:
     arm_of = {}
     for line in (scoring / "map.txt").read_text().splitlines():
         label, blind = line.split()
@@ -104,7 +106,7 @@ def load(scoring: Path) -> tuple[dict[str, str], dict[str, dict[str, Any]], list
         for run, facts in parse(path).items():
             by_run.setdefault(run, []).append(marks(facts))
     keys = ["link51", "common45", "names19", "namesF", "mis", "ff", "wrong"]
-    per_run: dict[str, dict[str, Any]] = {}
+    per_run: dict[str, Open] = {}
     gaps: list[float] = []
     diff_items: dict[str, int] = {}
     for run, pair in sorted(by_run.items()):

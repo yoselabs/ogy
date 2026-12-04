@@ -1,25 +1,3 @@
-[[override]]
-id = "stack.shell.strict-mode"
-scope = "evals/naming/v2/drive.sh"
-reason = "reads run.sh's exit status (0 counts, 3 excluded and replaced, anything else stops the sitting); -e would end the sitting at the first exclusion (the owner delegated the eval-script decision to the lead, 2026-11-20)"
-decided_by = "owner"
-expires = 2027-03-01
-
-[[override]]
-id = "stack.shell.strict-mode"
-scope = "evals/naming/v2/run.sh"
-reason = "a failed claude call must still reach the classifier that records the exclusion and exits 3 (the owner delegated the eval-script decision to the lead, 2026-11-20)"
-decided_by = "owner"
-expires = 2027-03-01
-
-[[override]]
-id = "stack.shell.strict-mode"
-scope = "evals/naming/v2/score.sh"
-reason = "a failed claude call is judged by the missing scores.md; the guess step may fail without losing the scores (the owner delegated the eval-script decision to the lead, 2026-11-20)"
-decided_by = "owner"
-expires = 2027-03-01
-
-
 [[edge]]
 from = "python-uv"
 to = "node"
@@ -49,7 +27,7 @@ coverage_run = "`just check-all`"
 architecture_tool = "import-linter"
 architecture_run = "`just arch`"
 hooks_tool = "prek"
-hooks_run = "`.pre-commit-config.yaml`"
+hooks_run = "`.config/pre-commit-config.yaml`"
 inner_loop = "`uv run pytest path::name` (one test while iterating); `just ogy check` (the knowledge base, from this checkout)"
 scenario_dir = "`tests/` (pytest functions or classes; end-to-end ones drive `ogy.cli.run` on a throwaway repository from `tests/conftest.py`)"
 unit_dir = "`tests/test_<module>.py`, one file per source module"

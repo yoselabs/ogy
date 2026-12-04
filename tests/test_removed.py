@@ -2,7 +2,7 @@
 
 import dataclasses
 import datetime as dt
-from typing import Any
+from typing import TypedDict, Unpack
 lazy from pathlib import Path
 
 import pytest
@@ -15,7 +15,19 @@ HOME = "product/land"
 STEP = "product/land/workflow/land/step/summarize"
 
 
-def make(address: str = STEP, **over: Any) -> Item:
+class Over(TypedDict, total=False, closed=True):
+    """The fields of an `Item` a case changes."""
+
+    parent: Parent | None
+    title: str | None
+    said: str | None
+    why: str | None
+    replaced_by: str | None
+    hash: str
+    snapshot: dict[str, object]
+
+
+def make(address: str = STEP, **over: Unpack[Over]) -> Item:
     parts = address.split("/")
     parent = Parent("/".join(parts[:-2]), "steps", 12) if len(parts) > 4 else None
     base = Item(
@@ -103,7 +115,7 @@ def test_removed_item_may_not_change(tmp_path: Path) -> None:
 
 
 def test_agreed_entry_needs_why_as_an_address_and_plain_words_do_for_the_rest() -> None:
-    yes = {
+    yes: dict[str, object] = {
         "says": "Facts of the land are shown.",
         "agreed": {"at": "2026-11-12T10:00:00+01:00", "where": "ai:x", "from": "human", "said": "Fine", "hash": HASH},
     }

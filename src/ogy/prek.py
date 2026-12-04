@@ -1,13 +1,13 @@
-"""A repository's prek config (`.pre-commit-config.yaml`). When there is one, prek owns the Git hooks: `ogy init` merges one
-pre-commit entry that runs `ogy hook pre-commit` into it and leaves `core.hooksPath` alone (the decision
-software/setup/decision/init-hook-owner). The pre-push check stays in the repository's own gate entry, because a gate kit may
-allow no other pre-push hook beside it, so init adds none and the doctor asks for none."""
+"""A repository's prek config (`.pre-commit-config.yaml`, or the blueprint's `.config/pre-commit-config.yaml`). When there is one,
+prek owns the Git hooks: `ogy init` merges one pre-commit entry that runs `ogy hook pre-commit` into it and leaves
+`core.hooksPath` alone (the decision software/setup/decision/init-hook-owner). The pre-push check stays in the repository's own
+gate entry, because a gate kit may allow no other pre-push hook beside it, so init adds none and the doctor asks for none."""
 
 lazy from pathlib import Path
 
 import any_yaml
 
-CONFIGS = (".pre-commit-config.yaml", ".pre-commit-config.yml")
+CONFIGS = (".pre-commit-config.yaml", ".pre-commit-config.yml", ".config/pre-commit-config.yaml")
 RUNS = "ogy hook pre-commit"
 
 

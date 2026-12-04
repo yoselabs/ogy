@@ -81,6 +81,9 @@ def test_a_principle_or_a_mention_in_text_relates_nothing(repo: Path) -> None:
 
 def test_a_group_is_never_cut_by_the_round() -> None:
     class C:
+        address: str
+        related: tuple[str, ...]
+
         def __init__(self, name: str, related: tuple[str, ...] = ()) -> None:
             self.address, self.related = name, related
 

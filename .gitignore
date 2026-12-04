@@ -14,7 +14,7 @@ dist/
 .beads/hooks/
 .claude/worktrees/
 .worktrees/
-.coverage
+.cache/
 .ogy-report.xml
 docs/design/board/labs/lab30/qa/results/last.json
 ui/node_modules/

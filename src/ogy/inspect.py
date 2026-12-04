@@ -21,12 +21,13 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass, replace
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, cast
 
 from content_digest import digest
 
 from ogy.inspection_values import plain as _plain
 from ogy.inspection_values import tagged
+from ogy.jsondoc import Json
 from ogy.kinds import Holds
 from ogy.links import LinkItem, link_items, owed_reason, resolve
 from ogy.settle import decisions
@@ -38,7 +39,7 @@ if TYPE_CHECKING:
     from ogy.snapshot import Snapshot
 
 # Authored fields are open, ontology-defined JSON shapes, including unknown fields on invalid snapshots.
-type Document = dict[str, Any]
+type Document = Json
 
 
 @dataclass(frozen=True)

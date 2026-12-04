@@ -15,7 +15,7 @@
 #   --permission-prompts none nothing waits for a person; --permission-mode acceptEdits lets the one file be written
 #   --no-session-persistence  nothing kept for a later run to find
 # The run starts in an empty temporary folder, so no project file is in reach.
-set -uo pipefail
+set -euo pipefail
 if [ $# -ne 5 ]; then
   echo "usage: run.sh TAG MODEL EFFORT ARM N" >&2
   exit 2
@@ -44,8 +44,8 @@ work=$(mktemp -d)
 } | (cd "$work" && claude -p \
   --model "$model" --effort "$effort" --safe-mode --restricted --disable-slash-commands --strict-mcp-config \
   --no-session-persistence --tools Write --permission-mode acceptEdits --permission-prompts none \
-  --output-format json) >"$out/meta/$arm-$n.json"
-harness=$(claude --version)
+  --output-format json) >"$out/meta/$arm-$n.json" || true # a failed call reaches the classifier below, which excludes the run
+harness=$(claude --version || echo unknown)
 python3 -I - "$here" "$tag" "$arm-$n" "$model" "$effort" "$work/answer.md" "$harness" <<'PY'
 import json
 import shutil

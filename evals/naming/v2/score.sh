@@ -11,7 +11,7 @@
 # scoring/TAG/meta/, the two harness results and the list of files the scorer's folder held.
 # Confirmed by the smoke runs of GO.md (2026-11-20): --session-id with --resume under -p works, and --restricted
 # confines Read to the folder. The scorer may not list its folder, so the prompt names the batch's files.
-set -uo pipefail
+set -euo pipefail
 if [ $# -ne 5 ]; then
   echo "usage: score.sh TAG MODEL EFFORT BATCH SCORER" >&2
   exit 2
@@ -57,7 +57,7 @@ runs=$(for id in $ids; do printf '%s.md ' "$id"; done) # the scorer may not list
   cat "$here/scorer-prompt.md"
   printf '\nThe runs of this batch: %s\n' "$runs"
 } | (cd "$work" && claude -p "${flags[@]}" \
-  --session-id "$session") >"$dir/meta/$name.json"
+  --session-id "$session") >"$dir/meta/$name.json" || true # a failed call is judged by the missing scores.md below
 if [ ! -s "$work/scores.md" ]; then
   echo "no scores.md from $name; see $dir/meta/$name.json" >&2
   exit 1
@@ -68,7 +68,7 @@ case "$batch" in B*)
   exit 0
   ;;
 esac
-(cd "$work" && claude -p "${flags[@]}" --resume "$session" <"$here/guess-prompt.md") >"$dir/meta/$name.guess.json"
+(cd "$work" && claude -p "${flags[@]}" --resume "$session" <"$here/guess-prompt.md") >"$dir/meta/$name.guess.json" || true # the guess may fail; the scores stay
 if ! cmp -s "$work/scores.md" "$dir/scores/$name.md"; then echo "warning: scores.md changed during the guess; the first copy is kept" >&2; fi
 if [ -s "$work/guess.md" ]; then cp "$work/guess.md" "$dir/guesses/$name.md"; else echo "no guess.md from $name" >&2; fi
 echo "scored batch $batch as scorer $scorer: $dir/scores/$name.md"

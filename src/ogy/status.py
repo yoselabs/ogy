@@ -1,6 +1,6 @@
 """Agreement, status, the label of an unagreed entry and the review queue. Computed from a snapshot, never stored."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 lazy from collections.abc import Mapping
 lazy from datetime import datetime
@@ -309,6 +309,10 @@ def entry_card(snapshot: Snapshot, kind: str, address: Address, count: dict[Addr
     )
 
 
+def _with_related(card: Card, members: tuple[Address, ...]) -> Card:
+    return replace(card, related=members)
+
+
 def queue(snapshot: Snapshot, limit: int | None = MAX_CARDS) -> list[Card]:
     """Questions and the decisions an agent answered under delegation, then entries decided by AI and entries changed since
     agreed, each group by harm then dependants; at most `limit` in all (None: every one)."""
@@ -333,7 +337,9 @@ def queue(snapshot: Snapshot, limit: int | None = MAX_CARDS) -> list[Card]:
     def order(card: Card) -> tuple[int, int, str]:
         return snapshot.ontology.declared.rank(card.harm), -card.dependants, str(card.address)
 
-    return take([*arrange(snapshot, sorted(questions, key=order)), *sorted(_by_parent(snapshot, cards, count), key=order)], limit)
+    return take(
+        [*arrange(snapshot, sorted(questions, key=order), _with_related), *sorted(_by_parent(snapshot, cards, count), key=order)], limit
+    )
 
 
 def _top(address: Address) -> Address:

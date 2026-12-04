@@ -22,8 +22,8 @@ import contextlib
 import io
 import threading
 from functools import wraps
-from typing import Any, Literal, Protocol
-lazy from collections.abc import Callable, Mapping, Sequence
+from typing import Literal, Protocol
+lazy from collections.abc import Callable, Sequence
 lazy from pathlib import Path
 
 from argparse_mcp import tools_from_parser
@@ -37,6 +37,7 @@ from ogy import cli
 from ogy.target import Target
 from ogy.verdict import RefusalError
 from ogy.writes import reading
+lazy from ogy.jsondoc import Json, Record
 
 NO_TOOL = ("mcp", "init", "hook", "agent-hook", "serve")  # server starters, setup and the Git and agent hooks are not tools
 
@@ -49,8 +50,8 @@ _CALL_LOCK = threading.RLock()
 HTTP_FORBIDDEN = frozenset({"repo", "rev", "ontology", "file"})
 
 
-def _guarded(fn: Callable[..., Any], *, pinned: bool) -> Callable[..., Any]:
-    # Any: argparse-mcp owns the generated callable's signature and result model.
+def _guarded(fn: Callable[..., object], *, pinned: bool) -> Callable[..., object]:
+    # object: argparse-mcp owns the generated callable's signature and result model.
     @wraps(fn)
     def call(**values: object) -> object:
         if pinned and any(values.get(field) is not None for field in HTTP_FORBIDDEN):
@@ -117,7 +118,7 @@ class SpotlightPort(Protocol):
     def show(self, *, title: str, targets: Sequence[tuple[str, str]], session: str) -> dict[str, object]: ...
     def dismiss(self, *, session: str) -> dict[str, object]: ...
     def show_sketch(
-        self, *, title: str, records: Sequence[Mapping[Any, Any]], decision: str | None, option: str | None, session: str
+        self, *, title: str, records: Sequence[Record], decision: str | None, option: str | None, session: str
     ) -> dict[str, object]: ...
     def dismiss_sketch(self, *, session: str) -> dict[str, object]: ...
 
@@ -166,7 +167,7 @@ def _sketch_tool(port: SpotlightPort) -> FunctionTool:
         action: Literal["show", "dismiss"],
         *,
         title: str = "",
-        records: list[dict[str, Any]] | None = None,
+        records: list[Json] | None = None,
         decision: str | None = None,
         option: str | None = None,
         session: str = "agent",

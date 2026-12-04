@@ -32,7 +32,7 @@ import os
 import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any, TextIO
+from typing import TextIO
 
 from any_tracker import ApplyError, Held, Item, Plan, Policy, TrackerError, apply, line
 from any_tracker import plan as plan_items
@@ -43,6 +43,7 @@ from git_porcelain import RealRepo
 
 from ogy import cli
 from ogy.tracker import DECISION_KEY
+lazy from ogy.jsondoc import Json
 
 # Adoption, the one-time step: adopt the open tasks the old runner keyed in bd metadata under their external ref.
 #
@@ -177,7 +178,7 @@ def unlabelled_decisions(bd: Bd, label: str) -> list[str]:
     if found.code != 0:
         msg = f"bd list --external-contains: exit {found.code}: {(found.err or found.out).strip()}"
         raise failed(msg)
-    rows: list[dict[str, Any]] = json.loads(found.out) if found.out.strip() else []
+    rows: list[Json] = json.loads(found.out) if found.out.strip() else []
     named = (label, *LEGACY_LABELS)
     return [
         f"{row['id']}: holds {row['external_ref']} but carries no label {label}, so the sync does not read it; add the label"

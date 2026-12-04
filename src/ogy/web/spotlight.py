@@ -18,7 +18,7 @@ import re
 import threading
 from collections import deque
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from starlette.responses import JSONResponse, StreamingResponse
 from starlette.routing import Route
@@ -26,9 +26,11 @@ from starlette.routing import Route
 from ogy.verdict import RefusalError
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator, Callable, Mapping, Sequence
+    from collections.abc import AsyncGenerator, Callable, Sequence
 
     from starlette.requests import Request
+
+    from ogy.jsondoc import Json, Record
 
 LOG_LIMIT = 30  # one board, a bounded session log
 TARGET_LIMIT = 12
@@ -36,7 +38,6 @@ TITLE_LIMIT = 120
 SENTENCE_LIMIT = 240
 KEEPALIVE_SECONDS = 15
 WATCH_SECONDS = 1  # how often an open stream looks at the knowledge base's version: a write by any process reaches the page within it
-Json = dict[str, Any]  # one JSON document: what a page is sent, and what a tool call answers
 ADDRESS = re.compile(r"[^/\s]+(?:/[^/\s]+)+")
 
 
@@ -46,7 +47,7 @@ class Spotlight:
     def __init__(
         self,
         missing: Callable[[Sequence[str]], list[str]] | None = None,
-        sketcher: Callable[[Sequence[Mapping[Any, Any]], str | None, str | None], Json] | None = None,
+        sketcher: Callable[[Sequence[Record], str | None, str | None], Json] | None = None,
     ) -> None:
         self._missing = missing  # the addresses among those given that no entry (or part of one) has
         self._sketcher = sketcher  # records, decision, option -> what the page draws; refuses what `put` would refuse
@@ -78,7 +79,7 @@ class Spotlight:
         self,
         *,
         title: str,
-        records: Sequence[Mapping[Any, Any]],
+        records: Sequence[Record],
         decision: str | None,
         option: str | None,
         session: str,
@@ -93,7 +94,7 @@ class Spotlight:
             self._sketch = {"title": title, "session": session, "since": _now(), **drawn}
         return self._record("sketch", session, title, len(drawn.get("entries", [])), "sketched")
 
-    def _drawn(self, title: str, records: Sequence[Mapping[Any, Any]], decision: str | None, option: str | None) -> Json:
+    def _drawn(self, title: str, records: Sequence[Record], decision: str | None, option: str | None) -> Json:
         if not title.strip() or len(title) > TITLE_LIMIT:
             raise RefusalError([f"the title is one line of 1 to {TITLE_LIMIT} characters"])
         return self._sketcher(records, decision, option) if self._sketcher else {}

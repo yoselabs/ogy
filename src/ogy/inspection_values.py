@@ -6,14 +6,15 @@ import base64
 import math
 from collections.abc import Mapping
 from datetime import date, datetime
-from typing import Any
 
-# Any: invalid authored YAML is open data, including non-string mapping keys.
-type Value = dict[str, Any]
+from ogy.jsondoc import Json
+
+# Invalid authored YAML is open data, including non-string mapping keys.
+type Value = Json
 MARKER = "\x00ogy"
 
 
-class _Tagged(dict[str, Any]):
+class _Tagged(Json):
     """Transport metadata distinguished from authored dictionaries until final encoding."""
 
 

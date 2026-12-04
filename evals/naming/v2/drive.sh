@@ -5,7 +5,7 @@
 # fresh run with the next free number, at most 2 replacements per arm; after that the arm is left short and the
 # fact is logged (README: more than 2 excluded runs of A or C0 put the model under the floor gate). Logged in
 # runs/TAG/drive.log; exclusions are in runs/excluded.txt (written by run.sh).
-set -uo pipefail
+set -euo pipefail
 if [ $# -lt 3 ]; then
   echo "usage: drive.sh TAG MODEL EFFORT [RUNS] [ARMS]" >&2
   exit 2
@@ -29,8 +29,8 @@ for n in $(seq 1 "$runs"); do
     number=$n
     while :; do
       say "run $arm-$number"
-      "$here/run.sh" "$tag" "$model" "$effort" "$arm" "$number" >>"$log" 2>&1
-      status=$?
+      status=0 # run.sh exits 3 for an excluded run: read its status, do not end the sitting
+      "$here/run.sh" "$tag" "$model" "$effort" "$arm" "$number" >>"$log" 2>&1 || status=$?
       if [ $status -eq 0 ]; then break; fi
       if [ $status -ne 3 ]; then
         say "STOP: run.sh failed with $status on $arm-$number"

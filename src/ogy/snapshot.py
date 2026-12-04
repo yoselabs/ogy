@@ -4,7 +4,7 @@ Built here: decision software/ontology/decision/empty-input-adds-nothing."""
 
 import dataclasses
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from content_digest import digest
 
@@ -23,7 +23,6 @@ lazy from ogy.source import Source
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
-
 FINGERPRINT_LENGTH = 12
 
 
@@ -61,7 +60,9 @@ class Snapshot:
     _inputs: dict[str, list[tuple[str, ...]]] = field(default_factory=dict, repr=False)
     _reads: dict[Address, list[Read]] = field(default_factory=dict, repr=False)
     _readers: dict[Address, list[Reader]] | None = field(default=None, repr=False)
-    _decisions: list[Any] | None = field(default=None, repr=False)  # settle.decisions, built once: a snapshot never changes
+    _decisions: Sequence[object] | None = field(
+        default=None, repr=False
+    )  # a list[settle.Decision] (a type snapshot cannot import), built once: a snapshot never changes
 
     @property
     def links(self) -> LinkIndex:

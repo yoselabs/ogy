@@ -60,7 +60,7 @@ repos:
   hooks:
   - id: secret-scan
     name: secrets in the staged changes
-    # gitleaks (pinned in mise.toml) over the index only, so it costs a fraction of a second; the gate scans the changed range.
+    # gitleaks (pinned in .config/mise.toml) over the index only, so it costs a fraction of a second; the gate scans the changed range.
     entry: uv run python -m blueprint.secret_scan staged
     language: system
     always_run: true
@@ -112,7 +112,7 @@ repos:
     stages: [pre-commit]
 - repo: local
   hooks:
-  # The ui/ front end on staged files: biome (pinned in mise.toml) and typos, from ui/ so their configs apply.
+  # The ui/ front end on staged files: biome (pinned in .config/mise.toml) and typos, from ui/ so their configs apply.
   - id: ui-biome
     name: biome on staged ui files
     entry: sh -c 'cd ui && biome check --no-errors-on-unmatched --files-ignore-unknown=true "${@#ui/}"' --
@@ -122,7 +122,7 @@ repos:
     stages: [pre-commit]
   - id: ui-typos
     name: typos on staged ui files
-    entry: sh -c 'cd ui && typos "${@#ui/}"' --
+    entry: sh -c 'cd ui && typos --config ../.config/typos.toml "${@#ui/}"' --
     language: system
     files: ^ui/
     exclude: ^ui/(pnpm-lock\.yaml|tests/fixtures/)

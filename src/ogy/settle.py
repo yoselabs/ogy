@@ -10,6 +10,7 @@ Built here: decision software/ontology/decision/reason-one-home.
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import cast
 
 from ogy.model import Address, Entry, Finding, Problem, parse_address
 lazy from ogy.kinds import Settling
@@ -127,7 +128,7 @@ def decisions(snapshot: Snapshot) -> list[Decision]:
     """Every decision, in address order; built once per snapshot (a snapshot never changes), so `status` stays linear."""
     if snapshot._decisions is None:  # noqa: SLF001
         snapshot._decisions = _decisions(snapshot)  # noqa: SLF001
-    return list(snapshot._decisions)  # noqa: SLF001
+    return list(cast("list[Decision]", snapshot._decisions))  # noqa: SLF001
 
 
 def _decisions(snapshot: Snapshot) -> list[Decision]:

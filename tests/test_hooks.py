@@ -2,12 +2,14 @@
 
 import io
 import os
-from typing import Any
+from typing import TypedDict, Unpack
+lazy from collections.abc import Mapping
 lazy from pathlib import Path
 
 import pytest
 from git_porcelain import RealRepo, run_git
 from tests.conftest import IDENTITY
+lazy from git_porcelain.real import Done
 
 from ogy import affected, cli
 from ogy.mcp_server import NO_TOOL
@@ -148,7 +150,7 @@ def test_ogys_own_push_runs_the_landing_hook_outside_the_gate_record() -> None:
     """Fable's second review, problem 3: gate-runner skips `just check` for a tree that already passed, so `git push origin HEAD:main`
     would skip the landing check; ogy's own pre-push runs `ogy hook pre-push` (`just kb`) before gate-runner decides. blueprint
     allows no second pre-push hook, so it is the first command of the gate hook's entry."""
-    text = (Path(__file__).parent.parent / ".pre-commit-config.yaml").read_text()
+    text = (Path(__file__).parent.parent / ".config/pre-commit-config.yaml").read_text()
     gate = [line for line in text.splitlines() if line.lstrip().startswith("entry:") and "gate_runner pre-push" in line]
     assert len(gate) == 1 and "just kb && " in gate[0] and gate[0].index("just kb") < gate[0].index("gate_runner"), gate
 
@@ -170,11 +172,20 @@ def test_the_land_branch_is_the_one_ogy_yml_names(tmp_path: Path, monkeypatch: p
         assert code == cli.USAGE and lines == ["ogy.yml names no land branch (`land:`): run `ogy init`"], lines
 
 
+class TryRun(TypedDict, total=False, closed=True):
+    """The keyword options of `RealRepo.try_run`."""
+
+    pin: bool
+    stdin: str | None
+    env: Mapping[str, str] | None
+    timeout: float | None
+
+
 def _spawned(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, ...]]:
     seen: list[tuple[str, ...]] = []
     real = RealRepo.try_run
 
-    def counting(self: RealRepo, cwd: Path, *args: str, **kwargs: Any) -> Any:
+    def counting(self: RealRepo, cwd: Path, *args: str, **kwargs: Unpack[TryRun]) -> Done:
         seen.append(args)
         return real(self, cwd, *args, **kwargs)
 

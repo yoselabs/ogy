@@ -11,7 +11,7 @@ from __future__ import annotations
 import shutil
 import tempfile
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from ogy import put
 from ogy.edit import Editor
@@ -23,11 +23,11 @@ from ogy.writes import WriteRefusedError, reading
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
+    from ogy.jsondoc import Json, Record
     from ogy.model import Address
     from ogy.snapshot import Snapshot
     from ogy.target import Target
 
-Json = dict[str, Any]
 RECORD_LIMIT = 40
 TOUCH_LIMIT = 40
 
@@ -50,7 +50,7 @@ def _kept(decision: str | None, option: str | None, known: Mapping[str, Json]) -
         raise RefusalError([f"{decision} has no option {option}"])
 
 
-def _after(target: Target, records: Sequence[Mapping[Any, Any]]) -> tuple[Snapshot, Snapshot, list[tuple[Address, bool]]]:
+def _after(target: Target, records: Sequence[Record]) -> tuple[Snapshot, Snapshot, list[tuple[Address, bool]]]:
     """(before, after, the records' addresses with whether each is new): the `put` applied to a copy that is thrown away."""
     base = target.repo / target.kb
     with tempfile.TemporaryDirectory(prefix="ogy-sketch-") as folder, reading(target):
@@ -104,9 +104,7 @@ def _reach(after: Snapshot, back: Mapping[Address, list[Edge]], address: Address
     return [("reaches", found) for found in sorted(forward)] + [("reached-by", found) for found in sorted(behind)]
 
 
-def build(
-    target: Target, known: Mapping[str, Json], records: Sequence[Mapping[Any, Any]], *, decision: str | None, option: str | None
-) -> Json:
+def build(target: Target, known: Mapping[str, Json], records: Sequence[Record], *, decision: str | None, option: str | None) -> Json:
     """What the board draws: the new entries as inspection records, and the rows of what they would touch. Refuses what `put` would."""
     if not records or len(records) > RECORD_LIMIT:
         raise RefusalError([f"give 1 to {RECORD_LIMIT} records in the `put` format"])
@@ -133,7 +131,7 @@ def build(
     }
 
 
-def _fields(records: Sequence[Mapping[Any, Any]], written: list[tuple[Address, bool]]) -> list[tuple[Address, list[str]]]:
+def _fields(records: Sequence[Record], written: list[tuple[Address, bool]]) -> list[tuple[Address, list[str]]]:
     """Each changed (not new) record's address with the fields it sets."""
     keys = set(put.KEYS)
     by_text = {str(address): new for address, new in written}
