@@ -17,6 +17,7 @@ from dataclasses import dataclass
 lazy from collections.abc import Callable
 
 from ogy.evidence import Read, check_items, is_place, symbol_hash
+from ogy.kindinput import Track
 from ogy.kinds import Evidence
 from ogy.links import UNKNOWN, link_items, resolve
 from ogy.model import Address, Entry, Finding, Problem, link_values
@@ -26,7 +27,7 @@ lazy from ogy.snapshot import Snapshot
 lazy from ogy.source import Source
 
 
-def _proofs(declared: Declared, entry: Entry, read: Read) -> list[Finding]:
+def _proofs(declared: Declared, entry: Entry, read: Read, *, place: bool = False) -> list[Finding]:
     """E5: each proof item is `<repo path><suffix>::<function>`, a suffix of the ontology's `proof.files`, and names a test that
     exists: the file is in the repository and defines the function (`Class::method` for a method) (decision built-line-writer)."""
     name, suffixes = declared.roles.proof, declared.proof.files
@@ -37,7 +38,16 @@ def _proofs(declared: Declared, entry: Entry, read: Read) -> list[Finding]:
     items: list[object] = raw if isinstance(raw, list) else [] if raw is None else [raw]
     found: list[Finding] = []
     for item in items:
-        if isinstance(item, str) and is_place(item, declared.evidence):  # a place in code, `code:<path>#<symbol>`
+        if isinstance(item, str) and is_place(item, declared.evidence) and not place:
+            found.append(
+                Finding(
+                    Problem.MISSING_PROOF,
+                    entry.path,
+                    f"{name} {item!r} is a place in code: only a kind tracked as place takes one",
+                    entry.address,
+                )
+            )
+        elif isinstance(item, str) and is_place(item, declared.evidence):  # a place in code, `code:<path>#<symbol>`
             found += [
                 Finding(problem.code, entry.path, f"{name} {item!r} names no place: {problem.detail}", entry.address)
                 for problem in check_items([item], read, declared.evidence)
@@ -137,7 +147,7 @@ def check_evidence(snapshot: Snapshot, source: Source) -> list[Finding]:
     found: list[Finding] = _no_evidence(snapshot)
     declared = snapshot.ontology.declared
     for entry in snapshot.entries.values():
-        found += _proofs(declared, entry, source.repo_file)
+        found += _proofs(declared, entry, source.repo_file, place=snapshot.kind_of(entry.address).tracked is Track.PLACE)
         items = link_values(entry.fields.get(declared.roles.src))
         found += [
             Finding(problem.code, entry.path, f"{problem.address}: {problem.detail}", entry.address)

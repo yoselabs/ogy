@@ -40,6 +40,7 @@ def test_an_empty_knowledge_base_asks_for_a_starter_card(tmp_path: Path) -> None
     run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
     assert cli.run(["--repo", str(tmp_path), "init", "--land", "main"])[0] == cli.OK
     code, lines = ogy(tmp_path, "--rev", ".", "work")
+    assert ogy(tmp_path, "--rev", ".", "check")[0] == cli.OK  # the packaged kind files a user cannot edit fail no check
     assert code == cli.FINDINGS and _line(lines) == f"do now (agent): {STARTER}", lines  # the kind files owe their declarations
 
 

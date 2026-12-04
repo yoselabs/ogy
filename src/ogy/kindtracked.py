@@ -20,20 +20,17 @@ def reads_parent(kind: Kind) -> bool:
 
 
 def declared_problems(kinds: Mapping[str, Kind], declared: Declared, name: str, kind: Kind) -> list[str]:
-    """What a kind file declares wrongly: a parent read on a kind that is no part, or of anything but `content`; `followed_by` on
-    a kind that is not a `reason`, or naming no backward link field that leads to the kind; a kind that needs proof tracked as
-    carried, reason or record, which have no built line."""
+    """What a kind file declares wrongly: a parent read on a kind that is no part, of anything but `content`, or that its parent
+    reads back; `followed_by` on a kind that is not a `reason`, or naming no backward link field that leads to the kind; a kind
+    that needs proof tracked as carried, reason or record, which have no built line; proof or place with no `needs_proof`."""
     found: list[str] = []
     if reads_parent(kind):
         if kind.shape.value != "inline":
             found.append(f"{name}.input.{PARENT_INPUT}: only a part reads its parent")
         if kind.input[PARENT_INPUT] is not Input.CONTENT:
             found.append(f"{name}.input.{PARENT_INPUT}: a part reads its parent's content")
-    found += [
-        f"{name}.input.{PARENT_INPUT}: {parent} reads its {name} too; a cycle the build hash cuts in an order that changes the answer"
-        for parent in kind.part_of
-        if reads_parent(kind) and parent in kinds and name in kinds[parent].input
-    ]
+    if reads_parent(kind) and _cycle(kinds, name):
+        found.append(f"{name}.input.{PARENT_INPUT}: its parent reads its content back, a cycle the build hash cuts by visit order")
     if kind.followed_by and kind.tracked is not Track.REASON:
         found.append(f"{name}: followed_by belongs to a kind tracked as a reason")
     found += [
@@ -43,7 +40,27 @@ def declared_problems(kinds: Mapping[str, Kind], declared: Declared, name: str, 
     ]
     if kind.proves and (isinstance(kind.tracked, Record) or kind.tracked in (Track.CARRIED, Track.REASON)):
         found.append(f"{name}: needs proof, so it is tracked as proof or place, not as {_how(kind)}")
+    if kind.tracked in (Track.PROOF, Track.PLACE) and not kind.proves:
+        found.append(f"{name}: tracked as {kind.tracked}, so its entries need proof (`needs_proof`)")
     return found
+
+
+def _cycle(kinds: Mapping[str, Kind], name: str) -> bool:
+    """Whether the content of `name` is read back through its parent: along the parent reads (`^`) and the whole reads of parts
+    (`attribute: content`), never a read by address. A cycle through content links of other fields is outside it: the build
+    hash still cuts that by visit order (decision software/ontology/decision/links-read-unless-reasoned)."""
+    seen: set[str] = set()
+    todo = [parent for parent in kinds[name].part_of if parent in kinds]
+    while todo:
+        at = todo.pop()
+        if at == name:
+            return True
+        if at in seen:
+            continue
+        seen.add(at)
+        todo += [key for key, given in kinds[at].input.items() if given is Input.CONTENT and key in kinds and kinds[key].is_part(at)]
+        todo += [parent for parent in kinds[at].part_of if reads_parent(kinds[at]) and parent in kinds]
+    return False
 
 
 def _how(kind: Kind) -> str:

@@ -9,6 +9,7 @@ import pytest
 from pydantic import ValidationError
 from tests.conftest import CODE, ogy, python
 
+from ogy.check import check
 from ogy.evidence import is_place
 from ogy.kindinput import Input, Record, Track, Unread
 from ogy.kindlint import problems
@@ -115,17 +116,48 @@ def test_a_kind_that_needs_proof_is_not_carried_reason_or_record() -> None:
     assert lint(swapped("case", tracked=Track.PROOF)) == []
 
 
-def test_a_proof_item_may_be_a_place_in_code(kb) -> None:
-    def quantity(proof: str) -> set[tuple[Problem, str]]:
-        entry = f"- {{id: fee, says: The fee., is: 2, unit: EUR, src: [code:app.py#lend], proof: {proof}}}\n"
-        wanted = {Problem.MISSING_PROOF, Problem.MISSING_CODE, Problem.BAD_SRC}
-        return {item for item in kb({"product/app/quantities.yml": entry, "app.py": CODE}).findings() if item[0] in wanted}
+def test_a_proof_item_may_be_a_place_in_code_on_a_place_kind_only(kb) -> None:
+    placed = {**KINDS, "quantity": KINDS["quantity"].model_copy(update={"tracked": Track.PLACE, "needs_proof": True})}
+    fee = "product/app/quantity/fee"
 
-    assert quantity("[code:app.py#lend]") == set()
-    assert (Problem.MISSING_CODE, "product/app/quantity/fee") in quantity("[code:app.py#gone]")
-    assert (Problem.MISSING_CODE, "product/app/quantity/fee") in quantity("[code:none.py#lend]")
-    assert (Problem.BAD_SRC, "product/app/quantity/fee") in quantity("[code:app.py]")
-    assert (Problem.MISSING_PROOF, "product/app/quantity/fee") in quantity("[nothing:app.py#lend]")
+    def quantity(proof: str, kinds: dict[str, Kind]) -> set[tuple[Problem, str]]:
+        entry = f"- {{id: fee, says: The fee., is: 2, unit: EUR, src: [code:app.py#lend], proof: {proof}}}\n"
+        base = kb({"product/app/quantities.yml": entry, "app.py": CODE})
+        loaded = load(base.source, Ontology(kinds, python().declared))
+        wanted = {Problem.MISSING_PROOF, Problem.MISSING_CODE, Problem.BAD_SRC}
+        return {(item.problem, str(item.address)) for item in check(loaded, base.source) if item.problem in wanted}
+
+    assert quantity("[code:app.py#lend]", placed) == set()
+    assert (Problem.MISSING_CODE, fee) in quantity("[code:app.py#gone]", placed)
+    assert (Problem.MISSING_CODE, fee) in quantity("[code:none.py#lend]", placed)
+    assert (Problem.BAD_SRC, fee) in quantity("[code:app.py]", placed)
+    assert (Problem.MISSING_PROOF, fee) in quantity("[nothing:app.py#lend]", placed)
+    assert (Problem.MISSING_PROOF, fee) in quantity("[code:app.py#lend]", KINDS)  # a kind not tracked as place takes none
+
+
+def test_a_kind_tracked_as_proof_or_place_needs_proof() -> None:
+    for tracked in (Track.PROOF, Track.PLACE):
+        assert any("its entries need proof" in item for item in lint(swapped("quantity", tracked=tracked)))
+        assert lint(swapped("quantity", tracked=tracked, needs_proof=True)) == []
+
+
+def test_any_cycle_through_a_parent_read_is_refused_but_a_read_by_address_is_not() -> None:
+    row = {"input": {"^": Input.CONTENT}}
+    assert any("reads its content back" in item for item in lint(swapped("attribute", **row)))  # entity reads attribute whole
+    by_address = {"input": {**KINDS["entity"].input, "attribute": Input.ADDRESS}}
+    ok = {**swapped("entity", **by_address), "attribute": KINDS["attribute"].model_copy(update=row)}
+    assert lint(ok) == []
+    # a longer cycle: the step reads its rows whole, a row reads its step (decision links-read-unless-reasoned)
+    step = KINDS["step"].model_copy(update={"input": {"choice": Input.CONTENT}})
+    cycle = {**KINDS, "step": step, "choice": KINDS["choice"].model_copy(update=row)}
+    assert any("reads its content back" in item for item in lint(cycle))
+    # the longest, through a middle part: the workflow reads its steps, a step reads its workflow
+    flow = {
+        **KINDS,
+        "workflow": KINDS["workflow"].model_copy(update={"input": {"step": Input.CONTENT}}),
+        "step": KINDS["step"].model_copy(update=row),
+    }
+    assert any("reads its content back" in item for item in lint(flow))
 
 
 def test_the_scheme_of_a_place_is_one_that_reads_a_symbol() -> None:
@@ -166,7 +198,7 @@ def test_a_part_that_reads_its_parent_moves_with_it(tmp_path: Path) -> None:
     reading = {**swapped("case", input={"^": Input.CONTENT}), "step": KINDS["step"].model_copy(update={"input": {"^": Input.CONTENT}})}
     assert lint(reading) == []
     entity = {**swapped("attribute", input={"^": Input.CONTENT})}
-    assert any("entity reads its attribute too" in item for item in lint(entity))
+    assert any("reads its content back" in item for item in lint(entity))
 
     def hashes(root: Path, order: tuple[str, ...]) -> dict[str, str]:
         snapshot = load(WorktreeSource(root, "docs/kb"), Ontology(reading, python().declared))
