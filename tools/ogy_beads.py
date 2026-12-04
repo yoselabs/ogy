@@ -157,6 +157,9 @@ def shaped(wanted: list[Item], held: list[Held], texts: dict[str, Bead]) -> list
     return out
 
 
+TOUCHED_NOTE = "Closed by the sync: its work is done. The task was claimed or touched, so this says why."
+
+
 def plan(wanted: list[Item], held: list[Held]) -> Plan:
     """What to write so the tasks match the wanted items: one task per key, its text current. The two key spaces are planned apart,
     because a task named by a decision is never created by the sync and never closed for being absent from the work list. A closed
@@ -172,6 +175,8 @@ def plan(wanted: list[Item], held: list[Held]) -> Plan:
             what = f"({owed[step.key]}); " if step.key in owed else ""
             text = f"a closed task holds this key but its work is still owed {what}nothing is set back to work: a person decides"
             step = replace(step, text=text)
+        if isinstance(step, Close) and step.held.touched and not step.comment:  # a done close (any-tracker leaves it uncommented)
+            step = replace(step, comment=TOUCHED_NOTE)
         steps.append(step)
     return Plan(tuple(steps))
 

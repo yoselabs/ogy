@@ -164,6 +164,10 @@ def test_an_answered_decision_is_an_item_keyed_decision_colon_address_and_done_o
     snapshot = kb(LABEL_FILES).snapshot
     item = next(i for i in tracker.items(snapshot, [], {}) if i.key == f"decision:{SIGN_IN}")
     assert item.owed and item.title == "Build sign-in: members" and "Members sign in" in item.body
+    when = item.body.split("When:")[1].split("--- written")[
+        0
+    ]  # the head says what the answer was and when (the option's label is no longer printed)
+    assert f"{SIGN_IN}  " in when and "(answered 2026-11-12 by human: " in when and "Members sign in" in when
     cited = next(i for i in tracker.items(snapshot, [], {}, frozenset({SIGN_IN})) if i.key == item.key)
     assert cited.owed is False  # a kind file cites it with because: the task closes
 
@@ -182,7 +186,6 @@ def test_a_tasks_text_opens_with_what_why_how_and_when_then_the_brief(repo: Path
     heads = [body.index(f"{head}:") for head in ("What it achieves", "Why", "How", "When")]
     assert heads == sorted(heads) and body.index(f"brief of {ROW}") > heads[-1]
     assert f"  {PAIN.split('/')[2]}  {PAIN}  Tools sit idle in sheds." in body.split("brief of")[0]  # the reason is in the head
-    assert "(answered" not in body.split("brief of")[0] or WHY in body  # a decision's answer carries its date when it has one
 
 
 def test_a_task_whose_work_is_gone_is_refreshed_without_statuses_proof_or_built_rows(repo: Path) -> None:

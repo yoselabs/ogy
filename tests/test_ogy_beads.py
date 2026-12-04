@@ -390,6 +390,8 @@ def test_a_task_whose_work_is_gone_closes_after_its_text_is_refreshed(bd: Bd, re
     plain = bd.create(NewBead("old title", description="old text", labels=(KB,), external_ref=area))
     claimed = bd.create(NewBead("old title", description="old text", labels=(KB,), external_ref="product/app/rule/gone"))
     assert bd.claim(claimed)
+    standing = bd.create(NewBead("old title", description="old text", labels=(KB,), external_ref="product/shared/area/shared"))
+    assert bd.claim(standing)  # claimed, and its entry still stands
     assert main(["--repo", str(repo)], bd) == 0
     shown = capsys.readouterr().out
     assert f"close {plain} {area}" in shown and "  text | What it achieves:" in shown and "  text | Why:" in shown
@@ -397,6 +399,9 @@ def test_a_task_whose_work_is_gone_closes_after_its_text_is_refreshed(bd: Bd, re
     refreshed, removed = bd.show(plain), bd.show(claimed)
     assert refreshed is not None and refreshed.status == "closed" and refreshed.description.startswith("What it achieves:")
     assert "What the tracker holds." in refreshed.description and refreshed.comment_count == 0  # an untouched task gets no comment
+    kept = bd.show(standing)
+    assert kept is not None and kept.status == "closed" and kept.description.startswith("What it achieves:")
+    assert "claimed or touched" in " ".join(c.text for c in bd.comments(standing))  # refreshed and commented
     assert removed is not None and removed.status == "closed" and removed.description == "old text"  # a removed entry: unrewritten
     assert removed.comment_count == 1 and "claimed or touched" in " ".join(c.text for c in bd.comments(claimed))
     capsys.readouterr()
@@ -440,3 +445,15 @@ def test_a_bd_that_lints_what_it_is_given_reaches_a_fixed_point(repo: Path, bd: 
     capsys.readouterr()
     assert main(["--repo", str(repo)], bd) == 0
     assert "0 to adopt, 0 to create, 0 to rewrite, 0 to close, 0 errors" in capsys.readouterr().out
+
+
+def test_a_touched_task_closed_because_its_work_is_done_says_why() -> None:
+    """Decision task-and-work-disagree: a task closed while claimed or touched gets a comment, whether its work is gone or done
+    (the entry stands, or a kind file cites the decision)."""
+    for key in (A, f"decision:{D1}"):
+        item = _item(key, owed=False)
+        touched = plan([item], [_held("t-1", item, touched=True)]).steps
+        (close,) = touched
+        assert isinstance(close, Close) and "claimed or touched" in close.comment
+        (quiet,) = plan([replace(item, title="new")], [_held("t-1", item)]).steps
+        assert isinstance(quiet, Close) and quiet.comment == "" and quiet.refresh is not None  # untouched: refreshed, no comment
