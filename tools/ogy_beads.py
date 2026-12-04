@@ -11,6 +11,11 @@ software/cli/decision/decision-items-close, answered computed-close). Their meta
 option it was filed for (`ogy_option`). One closes when a kind file or field cites its decision with `because`; one is rewritten
 when the decision's answer in force is another option. The session that records the answer opens it.
 
+The tracker is written only from main's tip (decision product/inspection/decision/tracker-written-from, answered main-tip; rule
+product/inspection/rule/tracker-written-from-main): every worktree shares one bd database, so a write from a commit behind main
+makes the tracker match an older knowledge base. `--apply` refuses, after printing the plan, unless HEAD and the commit `--rev`
+reads are both the tip of the local branch `main` (the owner merges locally first; origin/main lags until pushed). A plan is shown anywhere.
+
 Usage: `just beads [--rev HEAD] [--apply]`.
 """
 
@@ -23,6 +28,7 @@ from pathlib import Path
 from typing import Literal
 
 from beads_client import Bd, Bead, NewBead
+from git_porcelain import RealRepo
 
 from ogy import cli
 from ogy import config as settings
@@ -141,6 +147,28 @@ def read_decided(repo: Path, rev: str) -> tuple[set[str], dict[str, Answer]]:
     return cited(target.kinds()), answers
 
 
+def tip(repo: Path, ref: str) -> str:
+    """The commit a ref names, or an empty string when the repository has no such ref."""
+    done = RealRepo(repo, ambient=os.environ).try_run(repo, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+    return done.out.strip() if done.rc == 0 else ""
+
+
+def refusal(repo: Path, rev: str) -> str:
+    """Why the tracker may not be written from this checkout, or an empty string when it may: decision
+    product/inspection/decision/tracker-written-from (main-tip). HEAD and the commit read must both be local main's tip."""
+    main_tip = tip(repo, "main")
+    if not main_tip:
+        return "refused: the repository has no local branch `main`, so there is no tip to write the tracker from."
+    behind = [name for name, sha in (("HEAD", tip(repo, "HEAD")), (f"--rev {rev}", tip(repo, rev))) if sha != main_tip]
+    if not behind:
+        return ""
+    return (
+        f"refused: {' and '.join(behind)} is not the tip of main ({main_tip[:8]}). Every worktree shares one bd database, so a write "
+        "from any other commit makes the tracker match an older knowledge base. Merge your knowledge base change into main, check "
+        "out main's tip (the main checkout, or a detached worktree on it), and run `just beads --apply` there. Nothing written."
+    )
+
+
 def main(argv: list[str] | None = None, bd: Bd | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ogy-beads", description="Sync bd from ogy work --tracker; shows the plan unless --apply.")
     parser.add_argument("--repo", type=Path, default=Path.cwd())
@@ -157,6 +185,9 @@ def main(argv: list[str] | None = None, bd: Bd | None = None) -> int:
         sys.stdout.write(f"{action.kind} {action.bead or '-'} {action.key}\n")
     sys.stdout.write(f"{counts['create']} to create, {counts['rewrite']} to rewrite, {counts['close']} to close\n")
     if args.apply:
+        if why := refusal(args.repo, args.rev):
+            sys.stderr.write(why + "\n")
+            return 1
         apply(actions, bd)
     return 0
 

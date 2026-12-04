@@ -2,11 +2,13 @@
 `ogy work --tracker` and the open beads labelled ogy-work, never touches a bead without the label, and writes only with --apply."""
 
 import json
+import os
 lazy from pathlib import Path
 
 import pytest
 from beads_client import Bd, Bead
 from beads_client.testing import Script
+from git_porcelain import RealRepo
 from tests.conftest import SOURCE, commit
 from tools.ogy_beads import (
     ADDRESS,
@@ -78,6 +80,63 @@ def test_main_shows_the_plan_and_writes_only_with_apply(repo: Path) -> None:
         applied.say(json.dumps({"id": f"t-{index}"})).say()  # create answers its id, the metadata update nothing
     assert main(["--repo", str(repo), "--apply"], Bd("test", exe="bd", run=applied)) == 0
     assert [call[3] for call in applied.calls] == ["list", "list", *["create", "update"] * creates]
+
+
+def git(repo: Path, *args: str) -> str:
+    return RealRepo(repo, ambient=os.environ).run(repo, *args).out
+
+
+def _tracked(repo: Path) -> Path:
+    (repo / "docs/kb/product/app/rule").mkdir(parents=True)
+    (repo / "docs/kb/product/app/rule/a.yml").write_text(f"says: It holds.\nsrc: ['{SOURCE}']\n")
+    commit(repo, "a rule")
+    return repo
+
+
+def _script(creates: int = 1) -> Script:
+    script = Script().say("[]").say("[]")
+    for index in range(creates):
+        script.say(json.dumps({"id": f"t-{index}"})).say()
+    return script
+
+
+def test_apply_writes_on_main_tip(repo: Path) -> None:
+    """Decision product/inspection/decision/tracker-written-from (main-tip): HEAD is main's tip, so --apply writes."""
+    script = _script(len(plan(read_items(_tracked(repo), "HEAD"), [])))
+    assert main(["--repo", str(repo), "--apply"], Bd("test", exe="bd", run=script)) == 0
+    assert "create" in [call[3] for call in script.calls]
+
+
+@pytest.mark.parametrize("rev", ["HEAD", "main"])
+def test_apply_refuses_when_head_is_not_main_tip(repo: Path, rev: str, capsys: pytest.CaptureFixture[str]) -> None:
+    """Decision product/inspection/decision/tracker-written-from: another HEAD prints the plan, writes nothing, exits 1;
+    a --rev naming main's tip does not get around it."""
+    _tracked(repo)
+    git(repo, "checkout", "-q", "-b", "feature")
+    (repo / "later.txt").write_text("x")
+    commit(repo, "ahead of main")
+    script = _script()
+    assert main(["--repo", str(repo), "--rev", rev, "--apply"], Bd("test", exe="bd", run=script)) == 1
+    out = capsys.readouterr()
+    assert "to create" in out.out and "not the tip of main" in out.err and "just beads --apply" in out.err
+    assert [call[3] for call in script.calls] == ["list", "list"]  # nothing written
+
+
+def test_apply_refuses_a_rev_that_is_not_main_tip_even_on_main(repo: Path) -> None:
+    older = git(repo, "rev-parse", "HEAD").strip()
+    _tracked(repo)
+    script = _script()
+    assert main(["--repo", str(repo), "--rev", older, "--apply"], Bd("test", exe="bd", run=script)) == 1
+    assert [call[3] for call in script.calls] == ["list", "list"]
+
+
+def test_a_plan_is_shown_on_any_commit(repo: Path) -> None:
+    _tracked(repo)
+    git(repo, "checkout", "-q", "-b", "feature")
+    (repo / "later.txt").write_text("x")
+    commit(repo, "ahead of main")
+    script = Script().say("[]").say("[]")
+    assert main(["--repo", str(repo)], Bd("test", exe="bd", run=script)) == 0
 
 
 def test_the_runner_answers_help_and_refuses_an_unknown_flag(capsys: pytest.CaptureFixture[str]) -> None:
