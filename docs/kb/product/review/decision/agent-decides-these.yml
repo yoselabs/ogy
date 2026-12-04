@@ -1,0 +1,13 @@
+title: A recorded handover instead of yes all
+question: Does the decision screen offer no yes-all shortcut and instead a button 'agent decides these', recorded as a named delegation and listed back to the owner with a veto?
+context: Vision review, 2026-12-01. The owner delegates often ('I rely on you'), and the research note (section 5, question 2) advises against a bulk yes. ogy already records delegations and lists them at session end.
+options:
+  delegate-button:
+    label: No yes-all; a button hands the selected questions to the agent as a recorded delegation
+  yes-all:
+    label: A yes-all shortcut agrees to every pick shown
+  neither:
+    label: 'Neither: every question is answered one by one'
+proposal:
+  chose: delegate-button
+  why: It keeps what the owner already does, with his veto and a record, and removes a bulk yes that agrees to picks he has not read.

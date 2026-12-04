@@ -1,0 +1,13 @@
+title: The similar-decisions strip
+question: Is the strip beside the review card renamed 'Asked together' and kept only as 'same note, same area', or removed, or kept and tuned?
+context: Vision review, 2026-12-01. In the real base no two decisions change the same entry (0 of 129), so the strongest signal never fires. Finding overlap is a computed fact, and `product/inspection/capability/overlap-read` already holds it for the program.
+options:
+  rename:
+    label: Rename it 'Asked together' and keep only same note and same area
+  remove:
+    label: Remove the strip
+  tune:
+    label: Keep it and tune the browser-side scorer
+proposal:
+  chose: rename
+  why: It says only what it knows; overlap is for the program to compute once, not for a second scorer in the browser to guess.

@@ -1,0 +1,11 @@
+title: Area first in the board's wording
+question: Does the UI name an area first and call its two halves the business side and the software side, never showing the bare word product as a container?
+context: Vision review, 2026-12-01. One repository is one product; product and software are the two layers of it. The badge 'product / lending' and the frame 'Lending · product' both read as a product called product, which is the reading the owner asked about on 2026-11-28.
+options:
+  area-first:
+    label: Area first, then 'business side' or 'software side'
+  layer-first:
+    label: 'Layer first as built: product / area'
+proposal:
+  chose: area-first
+  why: The owner's topic is the area; the layer word read first looks like a name.
