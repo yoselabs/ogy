@@ -115,8 +115,7 @@ def test_show_joins_status_decision_sources_and_built_record(tmp_path: Path) -> 
     assert "You said (paraphrased): Yes to card 1" in lines
     rule = cli.run([*example_flags, "show", "product/library/rule/late-fee-per-day"])[1]  # D15: the rule is proved, not the number
     built = next(line for line in rule if line.startswith("built ("))
-    assert built.startswith("built (built/product/library/rule/late-fee-per-day.yml): run, = now ")
-    assert built.endswith("work left: none")
+    assert built == "built (built/product/library/rule/late-fee-per-day.yml): run, = now 9556c2e89828; work left: none"
     shown = cli.run([*example_flags, "show", "product/library/decision/late-fee"])[1]
     assert "Settles (computed): product/library/quantity/late-fee" in shown
 

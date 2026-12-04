@@ -92,28 +92,32 @@ Agents change the knowledge base only through these commands (CLI or MCP tool of
 - Which entries need a proof (a test that shows them built): the rows (choice, case, timeout), a rule, an interface, a setting
   and a workaround; an entity only while it has transitions (`needs_proof: {if_part: transition}`); never a step, a handler
   or a quantity (a number is proved by the rule that `constrains` it). Each is work until its built line matches its build
-  hash. A built line on a live entry that needs no proof is removal work, and `ogy migrate` deletes it. A dependency's new
+  hash. A built line on a live entry that is not tracked (its kind needs no built line) is removal work, and `ogy migrate` deletes it. A dependency's new
   pin still reaches the rules it is held to (`input_from`); the handler that uses it is no longer built, so its `uses` input
   reads nothing.
 - Build inputs (as in Bazel and Make). A link field says what of its targets enters the build hash with `input:` `none`
   (the default when unset), `address` (the target's address: a relink is work; only on a note or common field, as a kind's
-  other fields have the address in the meaning already) or `content` (the target's build hash without proofs: a change in the target is
-  work). It may pick less: `input: {fields: [pin]}` (only those fields of each target) or `input: {parts: [choice]}` (the
+  other fields have the address in the meaning already) or `content` (what the target is: its own fields, and, through a carried kind that has no proof of its own, what that kind reads
+  in turn; it stops at an entry with a proof, which is rechecked by its own proof: a change in the target is work). It may pick less: `input: {fields: [pin]}` (only those fields of each target) or `input: {parts: [choice]}` (the
   addresses of those parts of each target). A link field of a kind that needs proof states its input, `none` included,
   its own and the common ones (`ontology.yml` states `none` for `because`). A kind gives the input of a
   common field or of a part kind in its own `input:` map (`input: {because: address}`, `input: {attribute: content}`;
   `address` is allowed there on any common field, as no common field is in the meaning), and reads what links to it with `input_from:` (`input_from: {satisfies: {fields:
   [pin]}}`: the pin of each entry held to it, only where set). `ogy kinds` prints each input. A changed content input reads
-  `changed` in `ogy work`, as a changed meaning does: the build hash is one hash, and a built line keeps only it (`own`), what
-  the proof covers and the sources it was captured from. Input staleness is never re-stamped automatically: the entry is
+  `changed` in `ogy work`, as a changed meaning does: a built line keeps one hash per field of the entry (`own`), one per input
+  that reads something (`inputs`), one receipt per proof item (`proofs`), the sources it was captured from (`sourced`) and how it came
+  to be (`how`: `run`, `baseline`, `migrated`), so `ogy work` names the field or input that moved (`moved: own.says`). A line written
+  without a run is a `baseline` (`ogy status` counts them): it was never checked against code. Input staleness is never re-stamped automatically: the entry is
   proved again and the test run writes its line.
 - The test run writes the built lines; no command does (decision built-line-writer). ogy ships a pytest plugin: `pytest
   --ogy-stamp` (`just stamp` here) reads the knowledge base before the tests run and, at the end, writes the line of every
-  entry that needs a proof and whose every proof item passed in that run: its build hash from before the run and the receipts
+  entry that needs a proof and whose every proof item passed in that run: its hashes from before the run (fields, inputs, a receipt per proof item) and the receipts
   of its `src`. A proof that failed (for any parameter) deletes its entry's line, so a red test never leaves the entry built;
   one that was skipped, was expected to fail or did not run leaves the entry as it was, so a partial run deletes no line. Under
   pytest-xdist only the controller writes. A proof item must name a test that exists: the file is in the repository and
-  defines the function (`Class::method` for a method). A built line that still holds the old `deps` key is `needs-migration`; `ogy migrate` drops it.
+  defines the function (`Class::method` for a method). A built line of the old format (`own` one hash, `covers`) or one that still holds the old `deps` key is `needs-migration`;
+  `ogy migrate` carries an old line by what its entry was in the commit that wrote it (so a change made since still shows), writes a
+  baseline line for a tracked entry that needs no run, and lists a line whose writer it cannot find or that was stale when written.
 - Once a decision has an answer, its proposal is inert: nothing compares it with the answer and nobody rewrites it. A decision an
   agent answered under delegation is a card of its own (`delegated`) that marks the option in force, for the owner to confirm or veto.
 - A proposal that rests on what the owner said carries a paraphrase: `proposal.heard`, one line, never a quote. The review card reads
@@ -191,8 +195,8 @@ value or null}}}`, and a part folded into a field `folded: {field: inner field}`
 holds an old name is the finding `needs-migration`. `ogy migrate` writes the migration in one checked write:
 - every old name becomes the new one, in the entry, in the items of its list parts (answers) and in the fields an option's
   or a proposal's `sets` gives an entry of that kind; a revalued or folded value takes its new form;
-- a pure rename changes no meaning: an agreement or a built line (`own`) that was current stays current, its
-  hash re-set to the fingerprint (a built line's to the build hash) after the rename, as `ogy move` does;
+- a pure rename changes no meaning: an agreement or a built line that was current stays current, its
+  hash re-set to the fingerprint (a built line's fields and inputs to today's) after the rename, as `ogy move` does;
 - a dropped field that held a value changes the meaning: `migrate` prints the value, and the agreement and the built line of
   the entry (and the built lines whose build hash reads it) are left, so the owner sees it as changed since agreed and it is work;
 - a renamed kind (`ogy.retype`): its entries move to the new folder, list file or part key, and every address that names
