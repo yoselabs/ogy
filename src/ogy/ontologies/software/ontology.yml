@@ -17,7 +17,7 @@ inbox: inbox                                         # the area of every layer a
 common:
   title: {note: true}
   src: {type: texts, note: true}
-  because: {type: links, to: [principle, decision, pain], input: none}   # the reason: a principle, a decision or a pain, never a source
+  because: {type: links, to: [principle, decision, pain], input: {none: "a reason justifies; the entry's own fields say what is built"}}   # the reason: a principle, a decision or a pain, never a source
   proof: {type: texts}
   agreed: {type: agreed, note: true}
 roles: {title: title, src: src, because: because, proof: proof, agreed: agreed}   # which common field the engine reads for what

@@ -148,12 +148,13 @@ def test_a_product_entry_never_names_a_software_one(kb: Make) -> None:
 
 
 def test_an_entity_needs_proof_only_with_transitions(kb: Make) -> None:
-    """D15: `needs_proof: {if_part: transition}`; a step, a handler and a quantity need none."""
+    """D15: `needs_proof: {if_part: transition}`; a step needs none (a handler and a quantity are tracked by place, which needs proof)."""
     lifecycle = LOAN + "states:\n  out: {says: Out.}\ntransitions:\n  lend: {to: out}\n"
     plain, held = kb(SERVED).snapshot, kb({**SERVED, "product/app/entity/loan.yml": lifecycle}).snapshot
     loan = "product/app/entity/loan"
     assert not plain.needs_proof(at(plain, loan)) and held.needs_proof(at(held, loan))
-    assert not any(plain.needs_proof(at(plain, text)) for text in ("software/app/handler/write", "product/app/workflow/sign-in/step/ask"))
+    assert not plain.needs_proof(at(plain, "product/app/workflow/sign-in/step/ask"))
+    assert plain.needs_proof(at(plain, "software/app/handler/write"))  # decision which-kinds-need-proof: a place kind
 
 
 def at(snapshot: Snapshot, text: str) -> Address:

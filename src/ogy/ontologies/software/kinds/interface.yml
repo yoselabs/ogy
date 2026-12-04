@@ -1,4 +1,5 @@
 kind: interface
+tracked: proof
 was:                                                 # view and command merged (owner, bead ogy-yy9.75): `ogy migrate` moves their entries
   - {kind: view, defaults: {form: web}}
   - {kind: command, defaults: {form: cli}}
@@ -24,9 +25,9 @@ fields:
   form: {because: [software/ontology/decision/interface-form], type: enum, of: [web, cli, http, mcp, file, message], required: true}   # read by requires: a cli says how it is invoked
   invoked_as: {placeholders: input}                  # the exact command line or route; each `<name>` is an input (decision command-inputs-are-accepted)
   serves: {type: links, to: [step], input: {parts: [choice]}}   # the served steps' set of choices changes: stale
-  offers: {type: links, to: [choice], input: none}
+  offers: {type: links, to: [choice], input: {none: "the choice is read through `serves`"}}
   shows: {because: [software/ontology/decision/interface-shows-accepts, software/ontology/decision/shows-unreserved], type: links, to: [entity, attribute], input: content}     # what it displays changes: stale
   includes: {because: [software/ontology/decision/interface-includes], type: links, to: [interface], input: content}   # the interfaces it is made of; a part changes: stale
   satisfies: {type: links, to: [rule], note: true, input: content}   # the rules it is held to (a rule it is held to changes: it is stale)
-  allows: {because: [software/ontology/decision/interface-allows], type: links, to: [actor], harm: [authorization], input: none}   # who may use it, when it serves no step
+  allows: {because: [software/ontology/decision/interface-allows], type: links, to: [actor], harm: [authorization], input: content}   # who may use it, when it serves no step
 dropped: [accepts]                                   # `ogy migrate`: accepts is computed from the inputs' `of` (decision input-carries-fact)

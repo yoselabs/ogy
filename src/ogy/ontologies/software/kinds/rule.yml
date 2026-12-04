@@ -1,5 +1,6 @@
 because: [software/ontology/decision/rule-proof-reach, software/ontology/decision/rules-need-a-check]
 kind: rule
+tracked: proof
 about: a statement that must stay true; the behaviour held to it names it with `satisfies`, the data it holds to it names with `constrains`
 guidance: "A statement that must stay true, proved by a test. It `constrains` the data it holds to (quantity, enum, setting, entity, attribute, state): a change there is work. Behaviour (step, row, interface, handler, dependency, workflow) names it with `satisfies`. No kind fits: a rule, never a new kind. A whole-code rule's proof reads every evidence file, not examples."
 like: "a business rule, a SysML requirement satisfied by entries and verified by a proof"

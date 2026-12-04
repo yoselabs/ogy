@@ -135,16 +135,17 @@ def test_work_reads_built_record_and_lists_removal_work(repo: Path) -> None:
     (repo / "docs/kb/built/product/app/interface").mkdir(parents=True)
     (repo / "docs/kb/built/product/app/interface/page.yml").write_text(f"product/app/interface/page: {line % page}")
     (repo / "docs/kb/built/product/app/interface/gone.yml").write_text(f"product/app/interface/gone: {line % 'aaaaaaaaaaaa'}")
-    (repo / "docs/kb/built/software/app/handler").mkdir(parents=True)
-    (repo / "docs/kb/built/software/app/handler/lend.yml").write_text(f"software/app/handler/lend: {line % 'bbbbbbbbbbbb'}")
+    (repo / "docs/kb/built/product/app/actor").mkdir(parents=True)
+    (repo / "docs/kb/built/product/app/actor/member.yml").write_text(f"product/app/actor/member: {line % 'bbbbbbbbbbbb'}")
     commit(repo, "built")
     _, lines = ogy(repo, "work")
     assert not any("product/app/interface/page" in text for text in lines)
     assert "removed: product/app/interface/gone (now -, built aaaaaaaaaaaa) no ledger item" in lines
-    # D15: a handler needs no proof; its line is removal work until `ogy migrate` deletes it
-    assert "removed: software/app/handler/lend (now -, built bbbbbbbbbbbb) needs no proof: `ogy migrate` deletes the line" in lines
-    assert "deleted the built line of software/app/handler/lend: it needs no proof" in ogy(repo, "migrate")[1]
-    assert not any("software/app/handler/lend" in text for text in ogy(repo, "work")[1])
+    # D15: an actor needs no proof (it is carried); its line is removal work until `ogy migrate` deletes it
+    assert "removed: product/app/actor/member (now -, built bbbbbbbbbbbb) needs no proof: `ogy migrate` deletes the line" in lines
+    assert "deleted the built line of product/app/actor/member: it needs no proof" in ogy(repo, "migrate")[1]
+    assert not any("product/app/actor/member" in text for text in ogy(repo, "work")[1])
+    (repo / "docs/kb/built/software/app/handler").mkdir(parents=True)
     (repo / "docs/kb/built/software/app/handler/bad.yml").write_text("software/app/handler/bad: {own: x, extra: 1}\n")
     assert ogy(repo, "--rev", ".", "check")[1][0].startswith("stored-state: built/software/app/handler/bad.yml")
 

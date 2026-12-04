@@ -1,4 +1,6 @@
 kind: goal
+tracked: reason
+followed_by: ["<-realizes"]   # what follows from it is re-read by a mind, never rechecked by a test
 because: [software/ontology/decision/goal-realized-by-capability, software/ontology/decision/goal-status-word, software/ontology/decision/reason-is-owed, product/capture/decision/pain-kind]
 about: a result the product exists to reach
 guidance: "A result the product exists to reach, in the owner's words. What the product can do is a capability; how one result is reached is a workflow. Keep few goals."
@@ -15,4 +17,4 @@ requires:                     # owner, delegated (decision goal-realized-by-capa
   - {path: [because], kinds: [principle, decision, pain], or_answered: true, work: true, status: no-reason, error: "a goal cites its reason with because"}
 fields:
   says: {required: true}
-  for: {type: links, to: [actor]}
+  for: {type: links, to: [actor], input: {none: "a reason is re-read by a mind; who it is for is the goal's own words"}}

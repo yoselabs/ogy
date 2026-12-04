@@ -1,4 +1,5 @@
 kind: entity
+tracked: proof
 about: a thing the product keeps facts about; its attributes and, when it has one, its lifecycle
 guidance: "A thing the product keeps facts about: its attributes, and states and transitions when the product records moves and reacts to them. A closed list of words is an enum; a number someone decides is a quantity."
 like: "an ER or UML entity: a thing the product keeps facts about"

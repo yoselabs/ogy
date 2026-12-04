@@ -55,7 +55,10 @@ WAIT = {"says": "The wait.", "is": 3, "unit": "days", "src": ["code:app.py#lend"
 def test_put_adds_an_entry_that_checks_clean(repo: Path) -> None:
     code, lines = put(repo, "product/app/quantity/wait", **WAIT)
     assert (code, lines[0]) == (cli.OK, "added product/app/quantity/wait")
-    assert lines[1:] == ["  next (knowledge base): unused product/app/quantity/wait: a quantity nothing links to"]  # next-on-write
+    assert lines[1:] == [
+        "  next (knowledge base): unused product/app/quantity/wait: a quantity nothing links to",
+        "  next (build): unbuilt product/app/quantity/wait",  # a quantity is tracked by place
+    ]  # next-on-write
     assert "id: wait" in (repo / "docs/kb/product/app/quantities.yml").read_text()
     assert w(repo, "check")[0] == cli.OK
 
@@ -251,7 +254,11 @@ SAID = ("--where", "ai:claude/1", "--at", "2026-11-12T10:05:00+01:00", "--decide
 def test_answer_keeps_a_paraphrase_when_and_where_and_agrees_to_what_it_sets(decided: Path) -> None:
     code, lines = w(decided, "answer", "product/app/decision/fee-amount", "one", "--said", "One euro is enough", *SAID)
     assert code == cli.OK, lines
-    assert lines == ["product/app/decision/fee-amount: answered one", "set product/app/quantity/fee"]
+    assert lines == [
+        "product/app/decision/fee-amount: answered one",
+        "set product/app/quantity/fee",
+        "  next (build): unbuilt product/app/quantity/fee",
+    ]
     assert "is: 1" in (decided / "docs/kb/product/app/quantities.yml").read_text()
     answers = dig(any_yaml.load((decided / "docs/kb/product/app/decision/fee-amount.yml").read_text()), "answers")
     assert isinstance(answers, list)

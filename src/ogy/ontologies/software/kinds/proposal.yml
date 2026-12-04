@@ -1,4 +1,5 @@
 kind: proposal
+tracked: {record: "a proposal builds nothing until answered; the entries it proposes are tracked on their own"}
 was: {kind: guess, key: guess}
 about: the option the AI would choose, and why; what is built while a decision has no answer; on an answered decision, a proposal newer than the newest answer asks the question again while the answer stays in force; it chooses an option; a proposal of "no" chooses an option that sets `null`
 guidance: "The option the AI would choose, and why; built while the decision has no answer. On an answered decision ogy stamps `at` (never a hand) and asks the question again; the answer stays in force until the owner picks a letter. `heard`: what the owner said that it rests on, paraphrased. A proposal is never an answer."

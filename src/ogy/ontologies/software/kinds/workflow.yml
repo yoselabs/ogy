@@ -1,4 +1,5 @@
 kind: workflow
+tracked: carried
 because: [software/ontology/decision/trigger-computed, software/ontology/decision/workflow-owes-capability]
 about: a result reached by steps; branching is `then` targets, merging is two rows naming one step
 guidance: "A result reached by steps, started by an actor on its first step, a `schedule`, an `event`, the product step it `details`, or a caller's `then` or `calls`. What the system does again and again is a scheduled workflow; a one-off act is a plain task outside the ontology. Branch with `then`; merge by naming one step from two rows."
@@ -31,10 +32,10 @@ dropped: [trigger]                                   # who starts it is computed
 requires:                     # owner (decision workflow-owes-capability): a workflow belongs to what the product offers, or is part of another flow
   - {path: [realizes], or_paths: [["<-calls"], ["<-then"], [details]], kinds: [capability, step, case, choice, timeout], work: true, status: unrealized, error: "a workflow realizes a capability, or a step calls it, a row leads to it or it details a step"}
 fields:
-  satisfies: {type: links, to: [rule], note: true, input: none}   # the rules it is held to
+  satisfies: {type: links, to: [rule], note: true, input: address}   # the rules it is held to; a retarget is work on the holder, and the rule is rechecked (decision satisfier-reaches-its-rule)
   says: {required: true}                             # the result it reaches
-  schedule: {type: link, to: [quantity]}                # started on this clock
-  event: {type: link, to: [transition]}              # started when this transition happens; the listener names it, the cause does not
-  details: {because: [software/ontology/decision/software-workflow-start], type: link, to: [step]}                  # a software flow behind a product step: started through it, no actor step (decision software-workflow-start)
-  start: {type: link, to: [step], required: true}
-  realizes: {because: [software/ontology/decision/workflow-realizes-many], type: links, to: [capability]}
+  schedule: {type: link, to: [quantity], input: {fields: [is, unit]}}                # started on this clock
+  event: {type: link, to: [transition], input: content}              # started when this transition happens; the listener names it, the cause does not
+  details: {because: [software/ontology/decision/software-workflow-start], type: link, to: [step], input: {none: "a step reads its workflow, never the reverse; reading the step back would be a cycle"}}                  # a software flow behind a product step: started through it, no actor step (decision software-workflow-start)
+  start: {type: link, to: [step], required: true, input: {none: "a step reads its workflow, never the reverse; reading the step back would be a cycle"}}
+  realizes: {because: [software/ontology/decision/workflow-realizes-many], type: links, to: [capability], input: {none: "which capability it belongs to changes no behaviour"}}

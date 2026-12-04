@@ -1,4 +1,5 @@
 kind: term
+tracked: {record: "words, not behaviour; the text checks own them"}
 about: "a word of the glossary, the one language of the product: an area's words in its glossary.yml, the words two areas use in the area shared of their layer"
 guidance: "A word of the product's one language: `says` in one line under 15 words, and the words to `avoid`. It goes in the glossary of the area that uses it, in `shared` when two areas do. A sentence names an entry with a link, not with a term."
 like: "a glossary entry, a word of the ubiquitous language"

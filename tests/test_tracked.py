@@ -3,12 +3,15 @@ software/ontology/decision/which-kinds-need-proof, links-read-unless-reasoned an
 a wrong one is a load problem, a missing one is work left under the kind file."""
 
 import shutil
+from dataclasses import dataclass
 from pathlib import Path
+from typing import override
 
 import pytest
 from pydantic import ValidationError
 from tests.conftest import CODE, ogy, python
 
+from ogy import ops
 from ogy.check import check
 from ogy.evidence import is_place
 from ogy.kindinput import Input, Record, Track, Unread
@@ -21,6 +24,7 @@ from ogy.paths import inputs
 from ogy.receipts import Status
 from ogy.snapshot import load
 from ogy.source import WorktreeSource
+from ogy.target import Target
 
 KINDS = packaged().kinds
 
@@ -52,17 +56,44 @@ def test_a_kind_file_may_declare_how_its_entries_are_tracked() -> None:
         Record(record="  ")  # a record kind says why in words
 
 
+CLASSES = {  # decisions which-kinds-need-proof, value-names-its-place: how every packaged kind tracks its entries
+    Track.PROOF: ("case", "choice", "entity", "interface", "rule", "timeout", "workaround"),
+    Track.PLACE: ("dependency", "enum", "handler", "quantity", "setting"),
+    Track.CARRIED: ("actor", "attribute", "effect", "end", "input", "state", "step", "transition", "workflow"),
+    Track.REASON: ("capability", "goal", "pain"),
+    "record": ("answer", "area", "decision", "option", "principle", "proposal", "term"),
+}
+
+
+def test_every_packaged_kind_says_how_it_is_tracked_and_what_its_links_read() -> None:
+    assert lint(KINDS) == []
+    assert gaps(KINDS) == {}  # no kind file owes a declaration: `ogy work` lists no `kind undeclared`
+    declared = {(name, "record" if isinstance(kind.tracked, Record) else kind.tracked) for name, kind in KINDS.items()}
+    assert declared == {(name, how) for how, names in CLASSES.items() for name in names}  # a change of class is a deliberate edit here
+    assert all(KINDS[name].proves for how in (Track.PROOF, Track.PLACE) for name in CLASSES[how])
+    assert not any(KINDS[name].proves for how in (Track.CARRIED, Track.REASON, "record") for name in CLASSES[how])
+
+
 def test_a_kind_that_says_nothing_of_its_tracking_is_work_not_a_failure() -> None:
-    assert lint(KINDS) == []  # `just check` stays green while the kind files are unfilled
-    assert "says nothing about how a change to it is noticed" in gaps(KINDS)["enum"]
+    undeclared = swapped("enum", tracked=None)
+    assert lint(undeclared) == []  # a missing declaration is work, never a load problem
+    assert "says nothing about how a change to it is noticed" in gaps(undeclared)["enum"]
     for tracked in (Track.PLACE, Record(record="a list of words")):
         assert "says nothing" not in gaps(swapped("enum", tracked=tracked)).get("enum", "")
 
 
-def test_ogy_work_lists_the_undeclared_kind_under_its_kind_file(repo) -> None:
-    _, lines = ogy(repo, "work")
-    text = "\n".join(lines)
-    assert f"{Status.UNDECLARED}: kinds/enum" in text, text
+@dataclass(frozen=True)
+class Undeclared(Target):
+    """The repository read with a kind file that does not say how its entries are tracked."""
+
+    @override
+    def shipped(self) -> Ontology:
+        return Ontology({**KINDS, "enum": KINDS["enum"].model_copy(update={"tracked": None})}, packaged().declared)
+
+
+def test_ogy_work_lists_the_undeclared_kind_under_its_kind_file(repo: Path) -> None:
+    assert ("kinds/enum", Status.UNDECLARED) in {(item.address, item.status) for item in ops.run_work(Undeclared(repo)).value}
+    assert not any(str(Status.UNDECLARED) in line for line in ogy(repo, "work")[1])  # the packaged kinds all declare themselves
 
 
 def test_a_link_of_a_tracked_kind_states_its_input_and_none_gives_a_reason() -> None:
@@ -102,13 +133,13 @@ def test_a_part_may_read_its_parent() -> None:
 
 
 def test_a_reason_kind_names_the_links_that_follow_from_it() -> None:
-    assert "followed_by" in gaps(swapped("pain", tracked=Track.REASON))["pain"]
+    assert "followed_by" in gaps(swapped("pain", tracked=Track.REASON, followed_by=()))["pain"]
     ok = swapped("pain", tracked=Track.REASON, followed_by=("<-because",))
     assert "followed_by" not in gaps(ok).get("pain", "") and lint(ok) == []
     for bad in ("because", "<-nothing"):
         found = lint(swapped("pain", tracked=Track.REASON, followed_by=(bad,)))
         assert any("names no link field that leads to pain" in item for item in found), bad
-    assert any("followed_by belongs to a kind tracked as a reason" in item for item in lint(swapped("pain", followed_by=("<-because",))))
+    assert any("followed_by belongs to a kind tracked as a reason" in item for item in lint(swapped("step", followed_by=("<-because",))))
 
 
 def test_a_kind_that_needs_proof_is_not_carried_reason_or_record() -> None:
@@ -132,12 +163,13 @@ def test_a_proof_item_may_be_a_place_in_code_on_a_place_kind_only(kb) -> None:
     assert (Problem.MISSING_CODE, fee) in quantity("[code:none.py#lend]", placed)
     assert (Problem.BAD_SRC, fee) in quantity("[code:app.py]", placed)
     assert (Problem.MISSING_PROOF, fee) in quantity("[nothing:app.py#lend]", placed)
-    assert (Problem.MISSING_PROOF, fee) in quantity("[code:app.py#lend]", KINDS)  # a kind not tracked as place takes none
+    proved = {**KINDS, "quantity": KINDS["quantity"].model_copy(update={"tracked": Track.PROOF})}
+    assert (Problem.MISSING_PROOF, fee) in quantity("[code:app.py#lend]", proved)  # a kind not tracked as place takes none
 
 
 def test_a_kind_tracked_as_proof_or_place_needs_proof() -> None:
     for tracked in (Track.PROOF, Track.PLACE):
-        assert any("its entries need proof" in item for item in lint(swapped("quantity", tracked=tracked)))
+        assert any("its entries need proof" in item for item in lint(swapped("quantity", tracked=tracked, needs_proof=False)))
         assert lint(swapped("quantity", tracked=tracked, needs_proof=True)) == []
 
 

@@ -1,4 +1,6 @@
 kind: capability
+tracked: reason
+followed_by: ["<-realizes"]   # what follows from it is re-read by a mind, never rechecked by a test
 because: [software/ontology/decision/capability-realizes-goal, software/ontology/decision/capability-realized-by-workflow]
 about: something the product can do, decided before its workflows
 guidance: "Something the product can do, named before its workflows. A goal says why the product exists, a capability what it offers, a workflow how one result is reached."
@@ -14,5 +16,5 @@ requires:                     # owner: a capability realizes a goal; until the g
   - {path: ["<-realizes"], kinds: [workflow], work: true, status: no-workflow, error: "a workflow realizes the capability"}
 fields:
   says: {required: true}
-  realizes: {because: [software/ontology/decision/mainstream-field-names], type: links, to: [goal]}
+  realizes: {because: [software/ontology/decision/mainstream-field-names], type: links, to: [goal], input: {none: "a reason is re-read by a mind; which goal it answers is the capability's own words"}}
 renamed: {serves: realizes}
