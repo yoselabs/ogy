@@ -133,7 +133,7 @@ def rows(snapshot: Snapshot, found: Brief, record: dict[str, Line]) -> list[Row]
     marks = reach(snapshot, found.address)
     # a hand item lists the rechecks its change caused (decision product/inspection/decision/recheck-is-a-task); an entry with no
     # work says what a change to it would mark
-    made = caused(snapshot, record, found.address) if found.work else marks.rechecks
+    made = caused(snapshot, record, found.address).rechecks if found.work else marks.rechecks
     marked = (
         [("marks", "", "", marks.says(hand=snapshot.tracked(found.address), rechecks=len(made)))]
         if made or (snapshot.tracked(found.address) and not found.work)

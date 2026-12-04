@@ -613,7 +613,7 @@
   {
    "address": "product/lending/rule/late-fee-is-per-day",
    "cause": "changed",
-   "text": "moved: own.says, input.<-satisfies product/lending/interface/borrow-page, input.<-satisfies product/lending/workflow/borrow/step/ask/choice/borrow, input.<-satisfies product/lending/workflow/borrow/step/standing; marks 2 rechecks, 2 with a test or place of their own: product/lending/interface/borrow-page, product/lending/workflow/borrow/step/ask/choice/borrow"
+   "text": "moved: own.says, input.<-satisfies product/lending/interface/borrow-page, input.<-satisfies product/lending/workflow/borrow/step/ask/choice/borrow, input.<-satisfies product/lending/workflow/borrow/step/standing; marks 2 rechecks: product/lending/interface/borrow-page, product/lending/workflow/borrow/step/ask/choice/borrow; 2 with a test or place of their own"
   },
   {
    "address": "product/lending/rule/tools-are-checked-on-return",

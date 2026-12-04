@@ -9,7 +9,7 @@ from tests.test_done import FEE, KB, fee_is_three, line, parts_of, snapshot_of
 
 from ogy import built, ops, tracker
 from ogy.marks import caused, reach
-from ogy.receipts import Status
+from ogy.receipts import Status, Work
 from ogy.target import Target
 
 
@@ -38,7 +38,7 @@ def test_a_recheck_that_went_red_leaves_the_change_task_and_is_an_unbuilt_task_i
     fee_is_three(repo, built_rows=True)
     now = snapshot_of(repo)
     red = min(rechecks(repo))
-    kept = {str(m.address) for m in caused(now, built.read_all(repo / KB), now.resolve(FEE))}  # type: ignore[arg-type]
+    kept = {str(m.address) for m in caused(now, built.read_all(repo / KB), now.resolve(FEE)).rechecks}  # type: ignore[arg-type]
     assert red in kept
     built.unstamp(repo / KB, now.entries[now.resolve(red)].path, red)  # type: ignore[index]
     #   # a red run deletes its line
@@ -67,3 +67,29 @@ def test_a_recheck_whose_origin_is_cleared_is_not_listed_where_no_change_is(repo
     commit(repo, "fee cleared")
     assert rechecks(repo) and FEE not in wanted(repo)
     assert not (rechecks(repo) & wanted(repo).keys())
+
+
+def test_an_entry_whose_own_line_did_not_move_causes_no_recheck_though_a_reader_moved(repo: Path) -> None:
+    """The shape of the real sync-the-tracker task: the entry is work only for its code (`code changed since captured`), its own line
+    is current, and a reader's line still holds the old input. The reader waits for no change here, so the task lists none."""
+    fee_is_three(repo, built_rows=True)
+    now = snapshot_of(repo)
+    address = now.resolve(FEE)
+    assert address is not None
+    record = built.read_all(repo / KB)
+    assert caused(now, record, address).rechecks  # the fee changed: its readers are rechecks it caused
+    record[FEE] = line(now, address)  # its own line is current again
+    assert not caused(now, record, address).rechecks
+    work = [*ops.run_work(Target(repo)).value, Work(FEE, Status.CODE_CHANGED, "", None, "code:app.py#lend")]
+    task = next(item for item in tracker.items(now, work, record) if item.key == FEE)
+    assert "recheck  " not in task.body
+
+
+def test_the_work_row_lists_each_recheck_the_change_caused(repo: Path) -> None:
+    fee_is_three(repo, built_rows=True)
+    now = snapshot_of(repo)
+    record = built.read_all(repo / KB)
+    row = next(item for item in ops.run_work(Target(repo)).value if item.address == FEE)
+    for item in caused(now, record, now.resolve(FEE)).rechecks:  # type: ignore[arg-type]
+        assert str(item.address) in row.note
+    assert "more" not in row.note

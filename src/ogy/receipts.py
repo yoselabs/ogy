@@ -82,11 +82,11 @@ def _marks(snapshot: Snapshot, record: Mapping[str, Line], address: Address) -> 
         followers = reach(snapshot, address).followers
         return f"re-read what follows ({len(followers)}): {_some(followers)}" if followers else ""
     found = caused(snapshot, record, address)
-    if not found:
+    if not found.rechecks:
         return ""
-    plural = "" if len(found) == 1 else "s"
-    builders = [item.address for item in found if not item.carried]
-    return f"marks {len(found)} recheck{plural}, {len(builders)} with a test or place of their own: {_some(builders)}"
+    plural = "" if len(found.rechecks) == 1 else "s"
+    listed = ", ".join(str(item.address) for item in found.rechecks)
+    return f"marks {len(found.rechecks)} recheck{plural}: {listed}; {len(found.builders)} with a test or place of their own"
 
 
 def _some(addresses: Sequence[Address], limit: int = 3) -> str:

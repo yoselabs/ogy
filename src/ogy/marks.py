@@ -7,7 +7,7 @@ Built here: decision software/ontology/decision/readers-are-rechecked.
 """
 
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from ogy import built
@@ -113,20 +113,25 @@ def builders(snapshot: Snapshot, address: Address) -> tuple[Address, ...]:
     return reach(snapshot, address).builders
 
 
-def caused(snapshot: Snapshot, record: Mapping[str, built.Line], address: Address) -> tuple[Marked, ...]:
-    """The rechecks a change to this entry has caused now (decision product/inspection/decision/recheck-is-a-task, answered
-    inside-the-change-task): the entries it marks whose line holds only a moved input (a recheck, never a change of their own). A
-    marked reader with no line, or a line that is gone, is not one: a recheck that went red is deleted here, and its entry, now
-    unbuilt, is a work item of its own. These are what the change's task lists; no recheck is a task."""
+def caused(snapshot: Snapshot, record: Mapping[str, built.Line], address: Address) -> Reach:
+    """What a change to this entry has marked now (decision product/inspection/decision/recheck-is-a-task, answered
+    inside-the-change-task): nothing unless the entry's own line moved (it is a change); then the marked readers whose line holds only
+    a moved input that waits for this entry (`waits_for`, the same walk a recheck row uses), so the change, the brief and the work
+    list agree. A reader with no line is not one: a recheck that went red is deleted here, and its entry, now unbuilt, is a work item
+    of its own. A recheck is listed under its change, never a work item of its own."""
+    line = record.get(str(address))
+    empty = Reach(address, (), followers(snapshot, address))
+    if line is None or line.legacy or not built.owns(built.moved(line, snapshot.parts(address))):
+        return empty
     found = []
     for item in reach(snapshot, address).rechecks:
-        line = record.get(str(item.address))
-        if line is None or line.legacy:
+        theirs = record.get(str(item.address))
+        if theirs is None or theirs.legacy:
             continue
-        names = built.moved(line, snapshot.parts(item.address))
-        if not built.owns(names) and any(name.startswith("input.") for name in names):
+        names = built.moved(theirs, snapshot.parts(item.address))
+        if not built.owns(names) and waits_for(snapshot, record, item.address, names) == str(address):
             found.append(item)
-    return tuple(found)
+    return replace(empty, rechecks=tuple(found))
 
 
 def origins(snapshot: Snapshot, address: Address, key: str) -> list[Address]:
