@@ -3,14 +3,21 @@ walked only up (parents, `because`, `realizes`), never sideways along `then`; th
 one hop around it by field; its proof and built state. A layer or an area still lists the work left."""
 
 import json
+from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
+import pytest
 from tests.conftest import SOURCE
 from tests.test_writes import w
 
 from ogy import cli, ops, textwork, tracker
 from ogy.receipts import Work
 from ogy.target import Target
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from tests.conftest import Kb
 
 A = "product/app"
 PAIN, GOAL, CAP, WF = f"{A}/pain/tools-sit-idle", f"{A}/goal/tools-shared", f"{A}/capability/lend-tools", f"{A}/workflow/lend"
@@ -87,18 +94,20 @@ def test_an_area_still_lists_the_work_and_a_missing_address_says_what_is_near(re
 
 
 def test_the_tracker_items_are_the_whole_work_left_keyed_by_address(repo: Path) -> None:
-    """Decision software/cli/decision/work-to-tracker: one item per address, with its entry's fingerprint and its brief."""
+    """Decision software/cli/decision/work-to-tracker: one item per address, with its brief as the body and the sync's label."""
     _chain(repo)
     code, lines = w(repo, "work", "--tracker")
     assert code == cli.FINDINGS, lines
-    found = {item["key"]: item for item in json.loads("\n".join(lines))}
+    printed = json.loads("\n".join(lines))
+    assert printed["label"] == ""  # this fixture's knowledge base has no `product/inspection/enum/task-label`
+    found = {item["key"]: item for item in printed["items"]}
     texts = textwork.TEXT_CHECKS
     left = list(ops.run_work(Target(repo)).value)
     assert set(found) == {row.address for row in left if str(row.status) not in texts} | {
         f"check:{row.status}" for row in left if str(row.status) in texts
     }
     assert ROW in found
-    assert found[ROW]["fingerprint"] and found[ROW]["brief"].startswith(f"brief of {ROW}")
+    assert found[ROW]["owed"] and found[ROW]["body"].startswith(f"brief of {ROW}") and not found[ROW]["labels"]
     assert w(repo, "work", "--tracker", A)[0] == cli.USAGE  # a scoped list would make every other item look gone
 
 
@@ -116,12 +125,47 @@ def test_text_checks_are_one_item_each_and_an_entry_keeps_its_other_statuses(rep
     ]
     found = {item.key: item for item in tracker.items(snapshot, work, {})}
     assert set(found) == {f"check:{num}", f"check:{bare}", GOAL}  # PAIN has only a text status: no entry item
-    assert found[GOAL].statuses == ("unbuilt",)
+    assert found[GOAL].title.startswith("unbuilt: ")
     check = found[f"check:{num}"]
     assert "2 entries" in check.title and num in check.title
-    assert f"{CAP}: says holds 5 ms" in check.brief and f"{GOAL}: says holds 7 ms" in check.brief
+    assert f"{CAP}: says holds 5 ms" in check.body and f"{GOAL}: says holds 7 ms" in check.body
     again = tracker.items(snapshot, work, {})
-    assert {i.key: i.fingerprint for i in again} == {k: v.fingerprint for k, v in found.items()}  # stable
-    fewer = {i.key: i.fingerprint for i in tracker.items(snapshot, work[1:], {})}
-    assert fewer[f"check:{num}"] != check.fingerprint  # one entry left the list: the item is rewritten
+    assert {i.key: (i.title, i.body) for i in again} == {k: (v.title, v.body) for k, v in found.items()}  # stable
+    fewer = {i.key: i.body for i in tracker.items(snapshot, work[1:], {})}
+    assert fewer[f"check:{num}"] != check.body  # one entry left the list: the item's text differs, so the task is rewritten
     assert tracker.TEXT_CHECKS is textwork.TEXT_CHECKS
+
+
+SIGN_IN = "product/app/decision/sign-in"
+ENUMS = "product/inspection/enums.yml"
+LABEL_FILES = {
+    "product/inspection/area.yml": "says: What the tracker holds.\n",
+    ENUMS: "- {id: task-label, says: The label of the sync's tasks., members: [kb]}\n",
+}
+
+
+def test_every_item_carries_the_label_the_enum_names(kb: Callable[..., Kb]) -> None:
+    """Decisions product/inspection/decision/task-labelled (label-kb) and rule task-label-is-a-value: the label is read from the
+    enum member, never written in code."""
+    snapshot = kb(LABEL_FILES).snapshot
+    work = [Work(SIGN_IN, "unbuilt", "", None, "no line")]
+    assert tracker.label_of(snapshot) == "kb"
+    assert {item.labels for item in tracker.items(snapshot, work, {}, frozenset({SIGN_IN}))} == {("kb",)}
+    renamed = kb({ENUMS: LABEL_FILES[ENUMS].replace("[kb]", "[mine]")}).snapshot
+    assert {item.labels for item in tracker.items(renamed, work, {})} == {("mine",)}  # a rename changes every item, no code does
+    two = kb({ENUMS: LABEL_FILES[ENUMS].replace("[kb]", "[kb, more]")}).snapshot
+    with pytest.raises(ValueError, match="exactly one member"):
+        tracker.label_of(two)
+
+
+def test_an_answered_decision_is_an_item_keyed_decision_colon_address_and_done_once_cited(kb: Callable[..., Kb]) -> None:
+    """Decision software/cli/decision/decision-items-close (external-ref-key)."""
+    snapshot = kb(LABEL_FILES).snapshot
+    item = next(i for i in tracker.items(snapshot, [], {}) if i.key == f"decision:{SIGN_IN}")
+    assert item.owed and item.title == "Build sign-in: members" and "(option members): Members sign in" in item.body
+    cited = next(i for i in tracker.items(snapshot, [], {}, frozenset({SIGN_IN})) if i.key == item.key)
+    assert cited.owed is False  # a kind file cites it with because: the task closes
+
+
+def test_a_knowledge_base_without_the_enum_names_no_label(kb: Callable[..., Kb]) -> None:
+    assert tracker.label_of(kb().snapshot) == ""

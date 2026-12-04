@@ -30,6 +30,7 @@ from ogy.history import History, history
 from ogy.init import Initialised, InitRefusedError, init
 from ogy.kindexample import example_lines
 from ogy.kindmap import map_lines
+from ogy.kindreasons import cited
 from ogy.kindtext import kinds_lines
 from ogy.migrate import Migrated, migrate
 from ogy.model import Address, Finding, home_of, in_scope, parse_address, scopes
@@ -45,7 +46,7 @@ from ogy.since import card_changes
 from ogy.source import Source, open_source
 from ogy.target import Target, last_seen, merge_base, removal_base, removal_snapshot
 from ogy.terms import waiting
-from ogy.tracker import Item, items
+from ogy.tracker import Wanted, items, label_of
 from ogy.verdict import NotFoundError, RefusalError, Verdict
 from ogy.view import render as render_view
 from ogy.writes import Answered, WriteRefusedError
@@ -226,12 +227,13 @@ def run_brief(target: Target, text: str) -> Run[list[Row]] | None:
     return Run(rows(snapshot, found), source.reads, Verdict.FINDINGS if found.work else Verdict.OK)
 
 
-def run_tracker(target: Target) -> Run[list[Item]]:
-    """The whole work left as items a tracker can hold."""
+def run_tracker(target: Target) -> Run[Wanted]:
+    """The whole work left as items a tracker can hold, with the label of the sync's tasks and the answered decisions' tasks."""
     source, snapshot = target.read()
     record = _record(source)
-    found = items(snapshot, work_left(snapshot, record, source.repo_file, _ledger(source), _code(source, snapshot)), record)
-    return Run(found, source.reads, Verdict.FINDINGS if found else Verdict.OK)
+    left = work_left(snapshot, record, source.repo_file, _ledger(source), _code(source, snapshot))
+    found = items(snapshot, left, record, frozenset(cited(target.kinds())))
+    return Run(Wanted(label_of(snapshot), found), source.reads, Verdict.FINDINGS if found else Verdict.OK)
 
 
 def run_show(target: Target, text: str) -> Run[Shown]:

@@ -285,7 +285,7 @@ extend_exclude = ["docs/design/board/labs"]
 # HTTP adapters use FastMCP's supplied server stack; no additional distributions are needed.
 DEP003 = ["starlette", "uvicorn"]
 # tools/ogy_beads.py (the bd runner beside ogy, not the package) uses beads-client from the dev group.
-DEP004 = ["beads_client"]
+DEP004 = ["beads_client", "any_tracker"]
 
 [tool.codespell]
 # bench/corpus (source PDFs, binary) + bench/outputs (raw engine output, incl.

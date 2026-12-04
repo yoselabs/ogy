@@ -1,17 +1,23 @@
 says: "The bd runner: just beads shows the plan from ogy work --tracker, just beads --apply writes it; a task named by an answered decision is keyed by the external ref decision:<address>, opened by the session that records the answer, closed when a kind file cites that decision with because, and rewritten when the decision is answered again; a task opened by hand without that key and the sync's label is never read and closes by hand."
-invoked_as: just beads [--rev HEAD] [--apply]
+invoked_as: just tasks [--rev HEAD] [--apply]
 form: cli
 serves:
 - product/inspection/workflow/sync-the-tracker/step/sync
 src:
 - code:tools/ogy_beads.py#main
-- code:tools/ogy_beads.py#plan_decided
+- code:tools/ogy_beads.py#plan
+- code:tools/ogy_beads.py#adopt
+- code:tools/ogy_beads.py#write
 - code:tools/ogy_beads.py#refusal
 proof:
 - tests/test_brief.py::test_the_tracker_items_are_the_whole_work_left_keyed_by_address
-- tests/test_ogy_beads.py::test_the_plan_makes_the_open_ogy_beads_match_the_work_left
-- tests/test_ogy_beads.py::test_apply_creates_with_the_label_then_writes_the_address_and_fingerprint
-- tests/test_ogy_beads.py::test_a_decision_bead_closes_when_a_kind_file_cites_it_and_follows_a_new_answer
+- tests/test_brief.py::test_every_item_carries_the_label_the_enum_names
+- tests/test_brief.py::test_an_answered_decision_is_an_item_keyed_decision_colon_address_and_done_once_cited
+- tests/test_ogy_beads.py::test_the_plan_makes_the_tasks_match_the_work_left
+- tests/test_ogy_beads.py::test_adoption_keeps_every_open_task_under_its_external_ref
+- tests/test_ogy_beads.py::test_adoption_runs_again_after_it_stopped_halfway
+- tests/test_ogy_beads.py::test_a_key_another_task_holds_is_refused_and_reported
+- tests/test_ogy_beads.py::test_main_leaves_a_task_that_has_neither_the_label_nor_a_key
 - tests/test_ogy_beads.py::test_apply_writes_on_main_tip
 - tests/test_ogy_beads.py::test_apply_refuses_when_head_is_not_main_tip
 - tests/test_ogy_beads.py::test_a_plan_is_shown_on_any_commit

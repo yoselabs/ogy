@@ -40,7 +40,7 @@ def test_no_task_brief_holds_a_text_check_or_a_recheck_row(repo: Path) -> None:
     banned = {*tracker.TEXT_CHECKS, "recheck"}
     for item in found:
         if not item.key.startswith("check:"):
-            rows = parts_of(item.brief.splitlines()).get("work", [])
+            rows = parts_of(item.body.splitlines()).get("work", [])
             assert not any(row.split("  ")[0] in banned for row in rows), item.key
 
 

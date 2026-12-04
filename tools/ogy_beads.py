@@ -1,150 +1,154 @@
-"""Sync bd from `ogy work --tracker` (decision software/cli/decision/work-to-tracker, answered print-and-runner).
+"""Sync the tracker from `ogy work --tracker` (decision software/cli/decision/work-to-tracker, answered ogy-writes-staged).
 
-The runner outside ogy: ogy prints the work left as items keyed by entry address; this reads them from a commit and the open
-beads labelled `ogy-work`, and plans three things: create a bead for an item that has none, rewrite a bead whose fingerprint
-differs from the item's, close a bead whose address the work left no longer lists. A bead without the label is never touched.
-It shows the plan and changes nothing unless `--apply` is given. A closed bead is not reopened: an item that comes back gets a
-new bead (Fable's recommendation; the owner has not decided it).
+The runner outside ogy: ogy prints the tasks wanted (plain JSON: key, title, body, labels, owed); this reads the tasks the tracker
+holds through shelf's any-tracker (bd today), asks its pure `plan` what to write and applies the plan, every write fenced on the
+state that was read. Which tracker is the adapter's business.
 
-Beads labelled `ogy-decision` hold an answer whose work lives in a kind file, so no work item lists it (decision
-software/cli/decision/decision-items-close, answered computed-close). Their metadata names the decision (`ogy_decision`) and the
-option it was filed for (`ogy_option`). One closes when a kind file or field cites its decision with `because`; one is rewritten
-when the decision's answer in force is another option. The session that records the answer opens it.
+A task is keyed by the external ref the tracker holds (decision product/inspection/decision/task-identity): an entry's address, or
+`check:<status>` for a text check. It is rewritten, title included, when the fingerprint over its title and body differs, and
+closed when its key left the work list. A task named by an answered decision is keyed `decision:<address>` (decision
+software/cli/decision/decision-items-close): the session that records the answer opens it, the sync never creates one, rewrites it
+when the answer changes and closes it once a kind file cites the decision with `because`. The sync reads, rewrites and closes only
+the tasks that carry its label (the enum member `ogy work --tracker` names, never a name written here) or hold a key; every other
+task is left alone. A closed task whose work is still owed, a key held twice and a task that carries the label and no key are
+printed and fail the run: a person decides; nothing is set back to work but a task this sync closed itself.
+
+The first `--apply` adopts the open tasks the old runner keyed in bd metadata under their external ref (tools/ogy_adopt.py); a plan
+shows them as `adopt` lines and plans the rest as if they were adopted already.
 
 The tracker is written only from main's tip (decision product/inspection/decision/tracker-written-from, answered main-tip; rule
 product/inspection/rule/tracker-written-from-main): every worktree shares one bd database, so a write from a commit behind main
 makes the tracker match an older knowledge base. `--apply` refuses, after printing the plan, unless HEAD and the commit `--rev`
 reads are both the tip of the local branch `main` (the owner merges locally first; origin/main lags until pushed). A plan is shown anywhere.
 
-Usage: `just beads [--rev HEAD] [--apply]`.
+Usage: `just tasks [--rev HEAD] [--apply]`.
 """
 
 import argparse
 import json
 import os
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Literal
+from typing import TextIO
 
-from beads_client import Bd, Bead, NewBead
+from any_tracker import ApplyError, Held, Item, Plan, Policy, TrackerError, apply, line
+from any_tracker import plan as plan_items
+from any_tracker.beads import BeadsTracker
+from any_tracker.tracker import failed
+from beads_client import Bd, Bead
 from git_porcelain import RealRepo
 
 from ogy import cli
-from ogy import config as settings
-from ogy.brief import sentence
-from ogy.kindreasons import cited
-from ogy.ontology import DEFAULT_ONTOLOGY
-from ogy.settle import decisions
-from ogy.target import Target
+from ogy.tracker import DECISION_KEY
 
-LABEL = "ogy-work"
-ADDRESS, FINGERPRINT = "ogy_address", "ogy_fingerprint"
-DECIDED = "ogy-decision"
-DECISION, OPTION = "ogy_decision", "ogy_option"
-
-type Kind = Literal["create", "rewrite", "close"]
+# Adoption, the one-time step: adopt the open tasks the old runner keyed in bd metadata under their external ref.
+#
+# Decision product/inspection/decision/task-identity (answered external-ref): a task is keyed by the tracker's external ref, not by
+# metadata. Until now `ogy_address` (a work item) or `ogy_decision` (an answered decision) in the metadata of a bead labelled
+# `ogy-work` or `ogy-decision` held the key. Planning from the new key alone would close every such task and create it again, losing
+# its claim and comments, so the runner adopts each open one first: it sets the external ref (the address, or `decision:<address>`),
+# adds the label of the sync (decision product/inspection/decision/task-labelled), takes the old key out of the metadata and the old
+# label off. Closed beads are not adopted: an item that comes back gets a new task, as before.
+#
+# The step is idempotent: its last write is taking the old label off, so a run that stopped halfway finds the bead again and writes
+# the rest (the key is then read from the external ref). A bead that cannot be keyed, or whose external ref names another key, is
+# reported and left as it is, never guessed. The legacy names below are the only place the old labels and metadata keys live.
+LEGACY_WORK, LEGACY_DECISION = "ogy-work", "ogy-decision"
+LEGACY_ADDRESS, LEGACY_FINGERPRINT = "ogy_address", "ogy_fingerprint"
+LEGACY_DECIDED, LEGACY_OPTION = "ogy_decision", "ogy_option"
+LEGACY_LABELS = (LEGACY_WORK, LEGACY_DECISION)
+LEGACY_METADATA = (LEGACY_ADDRESS, LEGACY_FINGERPRINT, LEGACY_DECIDED, LEGACY_OPTION)
 
 
 @dataclass(frozen=True)
-class Item:
+class Adoption:
+    id: str
     key: str
-    title: str
-    fingerprint: str
-    brief: str
+    legacy: str  # the old label to take off
 
 
-@dataclass(frozen=True)
-class Action:
-    kind: Kind
-    key: str
-    bead: str = ""  # the bead to rewrite or close
-    item: Item | None = None
-    answer: Answer | None = None  # for an ogy-decision bead: the answer in force it is rewritten to
-    reason: str = ""  # why a bead closes, when not that the work left no longer lists it
+def key_of(bead: Bead, legacy: str) -> str:
+    """The key the old runner (or an interrupted adoption) gave a bead: from its metadata, else its external ref; "" when none."""
+    name, prefix = (LEGACY_ADDRESS, "") if legacy == LEGACY_WORK else (LEGACY_DECIDED, DECISION_KEY)
+    named = str(bead.metadata.get(name) or "")
+    return f"{prefix}{named}" if named else bead.external_ref
 
 
-@dataclass(frozen=True)
-class Answer:
-    """The answer in force of a decision: the option chosen and its label."""
+def find(bd: Bd) -> tuple[list[Adoption], list[str]]:
+    """What to adopt, and a line for each open bead that cannot be (no key, or an external ref naming another key)."""
+    found: list[Adoption] = []
+    refused: list[str] = []
+    for legacy in LEGACY_LABELS:
+        for bead in sorted(bd.find(label=legacy), key=lambda bead: bead.id):
+            key = key_of(bead, legacy)
+            if not key:
+                refused.append(f"{bead.id}: labelled {legacy} but holds no key (its metadata write failed); not adopted, a person decides")
+            elif bead.external_ref and bead.external_ref != key:
+                refused.append(f"{bead.id}: its external ref {bead.external_ref!r} is not its key {key!r}; not adopted, a person decides")
+            else:
+                found.append(Adoption(bead.id, key, legacy))
+    return found, refused
 
-    option: str
-    label: str
+
+def _must(bd: Bd, *args: str) -> None:
+    done = bd.call(*args)
+    if done.code != 0:
+        msg = f"bd {' '.join(args)}: exit {done.code}: {(done.err or done.out).strip()}"
+        raise failed(msg)
 
 
-def plan(items: list[Item], beads: list[Bead]) -> list[Action]:
-    """What to do so the open ogy beads match the work left: one bead per item, its fingerprint current."""
-    held = {str(bead.metadata.get(ADDRESS)): bead for bead in beads if LABEL in bead.labels and bead.metadata.get(ADDRESS)}
-    actions: list[Action] = []
-    for item in items:
-        bead = held.get(item.key)
+def adopt(bd: Bd, adoptions: list[Adoption], label: str) -> None:
+    """Write each adoption: external ref, label, old metadata off, old label off (last, so a stop halfway is found again)."""
+    for one in adoptions:
+        bead = bd.show(one.id)
         if bead is None:
-            actions.append(Action("create", item.key, item=item))
-        elif str(bead.metadata.get(FINGERPRINT, "")) != item.fingerprint:
-            actions.append(Action("rewrite", item.key, bead.id, item))
-    keys = {item.key for item in items}
-    actions += [Action("close", key, bead.id) for key, bead in sorted(held.items()) if key not in keys]
-    # A labelled bead with no address (its metadata write failed after the create) would be duplicated forever: close it.
-    lost = [bead for bead in beads if LABEL in bead.labels and not bead.metadata.get(ADDRESS)]
-    actions += [Action("close", "", bead.id) for bead in sorted(lost, key=lambda bead: bead.id)]
-    return actions
+            msg = f"{one.id} vanished while adopting it"
+            raise failed(msg)
+        if bead.external_ref != one.key:
+            _must(bd, "update", one.id, "--external-ref", one.key)
+        if label not in bead.labels:
+            bd.add_label(one.id, label)
+        if stale := [name for name in LEGACY_METADATA if name in bead.metadata]:
+            bd.update(one.id, unset_metadata=stale)
+        bd.remove_label(one.id, one.legacy)
 
 
-def plan_decided(beads: list[Bead], cited: set[str], answers: dict[str, Answer]) -> list[Action]:
-    """For the open beads labelled ogy-decision: close one whose decision a kind file cites; rewrite one whose decision is now
-    answered with another option than the one it was filed for (or that records none yet)."""
-    actions: list[Action] = []
-    for bead in sorted(beads, key=lambda bead: bead.id):
-        decision = str(bead.metadata.get(DECISION, ""))
-        if DECIDED not in bead.labels or not decision:
-            continue
-        if decision in cited:
-            actions.append(Action("close", decision, bead.id, reason=f"a kind file cites {decision} with because"))
-        elif (answer := answers.get(decision)) is not None and str(bead.metadata.get(OPTION, "")) != answer.option:
-            actions.append(Action("rewrite", decision, bead.id, answer=answer))
-    return actions
+KINDS = ("create", "rewrite", "reopen", "close")
 
 
-def apply(actions: list[Action], bd: Bd) -> None:
-    for action in actions:
-        item = action.item
-        if action.answer is not None:  # an ogy-decision bead: its decision is answered with another option
-            label = f"Answered decision {action.key} (option {action.answer.option}): {action.answer.label}"
-            bd.update(action.bead, description=label, metadata={DECISION: action.key, OPTION: action.answer.option})
-            continue
-        if action.kind == "close":
-            why = action.reason or (
-                f"ogy work no longer lists {action.key}: built or removed" if action.key else "an ogy-work bead with no address"
-            )
-            bd.close(action.bead, why)
-            continue
-        if item is None:
-            continue
-        meta = {ADDRESS: item.key, FINGERPRINT: item.fingerprint}
-        if action.kind == "create":
-            done = f"ogy work no longer lists {item.key}"
-            made = bd.create(NewBead(item.title, description=item.brief, acceptance_criteria=done, labels=(LABEL,)))
-            bd.update(made, metadata=meta)
-        else:
-            bd.update(action.bead, description=item.brief, metadata=meta)
+def _named(key: str) -> bool:
+    return key.startswith(DECISION_KEY)
 
 
-def read_items(repo: Path, rev: str) -> list[Item]:
-    _, lines = cli.run(["--repo", str(repo), "--rev", rev, "work", "--tracker"])
-    return [Item(raw["key"], raw["title"], raw["fingerprint"], raw["brief"]) for raw in json.loads("\n".join(lines))]
+def plan(wanted: list[Item], held: list[Held]) -> Plan:
+    """What to write so the tasks match the wanted items: one task per key, its text current. The two key spaces are planned apart,
+    because a task named by a decision is never created by the sync and never closed for being absent from the work list."""
+    work = plan_items([i for i in wanted if not _named(i.key)], [h for h in held if not _named(h.key)], Policy())
+    decided = plan_items([i for i in wanted if _named(i.key)], [h for h in held if _named(h.key)], Policy(create=False, absent="leave"))
+    return Plan((*work.steps, *decided.steps))
 
 
-def read_decided(repo: Path, rev: str) -> tuple[set[str], dict[str, Answer]]:
-    """What the kind files cite with `because`, and each decision's answer in force, read from the commit."""
-    target = Target(repo, rev=rev, ontology=settings.read(repo).ontology or DEFAULT_ONTOLOGY)
-    _, snapshot = target.read()
-    answers: dict[str, Answer] = {}
-    for decision in decisions(snapshot):
-        force = decision.in_force
-        if force is not None and force.by_answer:
-            option = snapshot.resolve(f"{decision.address}/{decision.names.option}/{force.option}")
-            answers[str(decision.address)] = Answer(force.option, sentence(snapshot, option) if option else "")
-    return cited(target.kinds()), answers
+def read_items(repo: Path, rev: str) -> tuple[str, list[Item]]:
+    """The label of the sync's tasks and the wanted items, from `ogy work --tracker` at a commit."""
+    code, lines = cli.run(["--repo", str(repo), "--rev", rev, "work", "--tracker"])
+    if code not in (cli.OK, cli.FINDINGS):
+        msg = f"ogy work --tracker failed ({code}): " + " ".join(lines)
+        raise SystemExit(msg)
+    raw = json.loads("\n".join(lines))
+    return raw["label"], [Item(i["key"], i["title"], i["body"], tuple(i["labels"]), i["owed"]) for i in raw["items"]]
+
+
+def held_now(tracker: BeadsTracker, label: str, adoptions: list[Adoption]) -> list[Held]:
+    """The tasks as the tracker holds them, each task still to adopt read as already holding its key (so the plan before the
+    adoption equals the plan after it)."""
+    held = {task.id: task for task in tracker.list(label)}
+    keys = {one.id: one.key for one in adoptions}
+    for legacy in LEGACY_LABELS:
+        for task in tracker.list(legacy):
+            if task.id in keys and not task.closed:
+                held[task.id] = replace(held.get(task.id, task), key=keys[task.id])
+    return list(held.values())
 
 
 def tip(repo: Path, ref: str) -> str:
@@ -165,31 +169,62 @@ def refusal(repo: Path, rev: str) -> str:
     return (
         f"refused: {' and '.join(behind)} is not the tip of main ({main_tip[:8]}). Every worktree shares one bd database, so a write "
         "from any other commit makes the tracker match an older knowledge base. Merge your knowledge base change into main, check "
-        "out main's tip (the main checkout, or a detached worktree on it), and run `just beads --apply` there. Nothing written."
+        "out main's tip (the main checkout, or a detached worktree on it), and run `just tasks --apply` there. Nothing written."
     )
 
 
-def main(argv: list[str] | None = None, bd: Bd | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="ogy-beads", description="Sync bd from ogy work --tracker; shows the plan unless --apply.")
-    parser.add_argument("--repo", type=Path, default=Path.cwd())
-    parser.add_argument("--rev", default="HEAD", help="the commit to read the work left from (default HEAD: what is committed)")
-    parser.add_argument("--apply", action="store_true", help="make the changes in bd; without it nothing is written")
-    parser.add_argument("--tracker-dir", type=Path, help="the folder whose bd to sync (default: the repository)")
-    args = parser.parse_args(argv)
-    where = str(args.tracker_dir or args.repo)
-    bd = bd or Bd("ogy-beads", cwd=where, env=os.environ)  # find bd on the PATH of the shell that ran it
-    cited, answers = read_decided(args.repo, args.rev)
-    actions = plan(read_items(args.repo, args.rev), bd.find(label=LABEL)) + plan_decided(bd.find(label=DECIDED), cited, answers)
-    counts = {kind: sum(1 for action in actions if action.kind == kind) for kind in ("create", "rewrite", "close")}
-    for action in actions:
-        sys.stdout.write(f"{action.kind} {action.bead or '-'} {action.key}\n")
-    sys.stdout.write(f"{counts['create']} to create, {counts['rewrite']} to rewrite, {counts['close']} to close\n")
+def _say(lines: list[str], stream: TextIO | None = None) -> None:
+    for text in lines:
+        (stream or sys.stdout).write(text + "\n")
+
+
+def write(bd: Bd, tracker: BeadsTracker, label: str, wanted: list[Item], adoptions: list[Adoption]) -> list[str]:
+    """Adopt, read again (the fences must come from the state now), and apply the plan; a line for each write the tracker refused."""
+    adopt(bd, adoptions, label)
+    try:
+        _say([f"done {done.line}" for done in apply(tracker, plan(wanted, held_now(tracker, label, [])))])
+    except ApplyError as error:
+        _say([f"done {done.line}" for done in error.done])
+        return [f"refused {line(step)}: {cause}" for step, cause in error.refusals]
+    return []
+
+
+def sync(args: argparse.Namespace, bd: Bd) -> int:
+    label, wanted = read_items(args.repo, args.rev)
+    if not label:
+        sys.stderr.write("the knowledge base names no task label (the enum product/inspection/enum/task-label): nothing to sync\n")
+        return 1
+    tracker = BeadsTracker(bd)
+    adoptions, unadoptable = find(bd)
+    steps = plan(wanted, held_now(tracker, label, adoptions))
+    _say([f"adopt {one.id} {one.key}" for one in adoptions] + [line(step) for step in steps.writes])
+    counts = {kind: sum(1 for step in steps.writes if type(step).__name__.lower() == kind) for kind in KINDS}
+    _say([", ".join([f"{len(adoptions)} to adopt", *(f"{counts[kind]} to {kind}" for kind in KINDS)])])
+    problems = [*unadoptable, *(line(warn) for warn in steps.warnings)]
     if args.apply:
         if why := refusal(args.repo, args.rev):
             sys.stderr.write(why + "\n")
             return 1
-        apply(actions, bd)
-    return 0
+        problems += write(bd, tracker, label, wanted, adoptions)
+    _say(problems, sys.stderr)
+    return 1 if problems else 0
+
+
+def main(argv: list[str] | None = None, bd: Bd | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="ogy-tasks", description="Sync the tracker from ogy work --tracker; shows the plan unless --apply."
+    )
+    parser.add_argument("--repo", type=Path, default=Path.cwd())
+    parser.add_argument("--rev", default="HEAD", help="the commit to read the work left from (default HEAD: what is committed)")
+    parser.add_argument("--apply", action="store_true", help="make the changes in the tracker; without it nothing is written")
+    parser.add_argument("--tracker-dir", type=Path, help="the folder whose bd to sync (default: the repository)")
+    args = parser.parse_args(argv)
+    bd = bd or Bd("ogy-beads", cwd=str(args.tracker_dir or args.repo), env=os.environ)  # find bd on the PATH of the shell that ran it
+    try:
+        return sync(args, bd)
+    except TrackerError as error:
+        sys.stderr.write(f"the tracker refused: {error}\n")
+        return 1
 
 
 if __name__ == "__main__":

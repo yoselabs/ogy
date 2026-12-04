@@ -38,9 +38,9 @@ stamp *args:
     if [ "$tests" -ne 0 ]; then exit "$tests"; fi
     exit "$stamped"
 
-# Sync bd from `ogy work --tracker` (tools/ogy_beads.py): shows the plan; --apply writes it. Reads the work left from HEAD.
+# Sync the tracker (bd today) from `ogy work --tracker` through shelf's any-tracker (tools/ogy_beads.py): shows the plan; --apply writes it, from main's tip only.
 [positional-arguments]
-beads *args:
+tasks *args:
     uv run --frozen --no-sync python -I tools/ogy_beads.py "$@"
 
 # Shell formatting: shfmt -d over every tracked script (style in .editorconfig); a diff and exit 1 when unformatted.

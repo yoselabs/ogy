@@ -124,7 +124,7 @@ def _asks(commands: Adder) -> None:
     work.add_argument(
         "--tracker",
         action="store_true",
-        help="the whole work left as JSON items a tracker runner reads: key (address), title, fingerprint, brief",
+        help="the whole work left as JSON a tracker runner reads: the sync's label and the items (key, title, body, labels, owed)",
     )
     _verb(
         commands,
