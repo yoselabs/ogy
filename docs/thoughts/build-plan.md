@@ -38,6 +38,9 @@ Tracker track, change-detection track and W1 share no files except justfile (C4,
 - 20 chosen-option labels: inside the decided_of hash, and W1 refuses sets edits; they need new answers.
 - error-first has no work item tracking it; it needs its own sweep of warnings.
 - Keep C2-C4 free of pytest (Rust rewrite).
+- Open gap (C1b): an `input` is `content`, picked `fields` or picked `parts`, never fields and parts together, and it cannot differ per target kind. So `then` reads a whole step or workflow beside the end (`content`), `interface.serves` reads the step's choices but not its fields, and a picked field must exist on every target kind.
+- C2: the links of list parts (`effect.on`) must enter the row's hash; today no input path of case, choice or timeout reads them (pinned by `tests/test_build_hash_order.py`).
+- Build hashes are order-independent (a hash computed across a cycle cut is not memoised); `attribute.of` and `derived` rely on it.
 
 ## Not checked
 No tests run; decision YAML read directly; receipts.py, kindlint.py, migrate.py, commands.py unopened (C1-C5 file lists follow the design); `^` as an input; whether new declarations move existing hashes; the shelf worktree mentioning a task spec.

@@ -48,7 +48,8 @@ def declared_problems(kinds: Mapping[str, Kind], declared: Declared, name: str, 
 def _cycle(kinds: Mapping[str, Kind], name: str) -> bool:
     """Whether the content of `name` is read back through its parent: along the parent reads (`^`) and the whole reads of parts
     (`attribute: content`), never a read by address. A cycle through content links of other fields is outside it: the build
-    hash still cuts that by visit order (decision software/ontology/decision/links-read-unless-reasoned)."""
+    hash cuts it at the entry asked first and memoises nothing computed across a cut, so no hash depends on the order of asking
+    (decision software/ontology/decision/links-read-unless-reasoned)."""
     seen: set[str] = set()
     todo = [parent for parent in kinds[name].part_of if parent in kinds]
     while todo:

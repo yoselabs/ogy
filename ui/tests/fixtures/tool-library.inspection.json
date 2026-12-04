@@ -8274,7 +8274,9 @@
     "because": {
      "because": [],
      "harm": [],
-     "input": "none",
+     "input": {
+      "none": "a reason justifies; the entry's own fields say what is built"
+     },
      "member_harm": {},
      "note": false,
      "of": [],
@@ -8553,7 +8555,7 @@
     "settling": null,
     "shape": "list",
     "shared": true,
-    "tracked": null,
+    "tracked": "carried",
     "unlike": "an ArchiMate business actor (that is our actor's organisation); a role kind",
     "was": [],
     "widened": []
@@ -8740,7 +8742,9 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
-    "tracked": null,
+    "tracked": {
+     "record": "an answer is an event, not a thing built; what its option sets is tracked on those entries"
+    },
     "unlike": "a quote or a message: ogy keeps only a short paraphrase",
     "was": [],
     "widened": []
@@ -8835,7 +8839,9 @@
     "settling": null,
     "shape": "single",
     "shared": true,
-    "tracked": null,
+    "tracked": {
+     "record": "it describes a folder from what the folder holds; nothing is built from it"
+    },
     "unlike": "a DDD bounded context: the glossary is one language",
     "was": [],
     "widened": []
@@ -8865,7 +8871,7 @@
      "derived": {
       "because": [],
       "harm": [],
-      "input": null,
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -8904,7 +8910,7 @@
      "max": {
       "because": [],
       "harm": [],
-      "input": null,
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -8923,7 +8929,7 @@
        "software/ontology/decision/attribute-of-actor"
       ],
       "harm": [],
-      "input": null,
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -9141,7 +9147,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
-    "tracked": null,
+    "tracked": "carried",
     "unlike": "a field of a kind file; a state, which the product reacts to",
     "was": [
      {
@@ -9174,7 +9180,9 @@
        "software/ontology/decision/mainstream-field-names"
       ],
       "harm": [],
-      "input": null,
+      "input": {
+       "none": "a reason is re-read by a mind; which goal it answers is the capability's own words"
+      },
       "member_harm": {},
       "note": false,
       "of": [],
@@ -9210,7 +9218,9 @@
     },
     "flow": null,
     "folded": {},
-    "followed_by": [],
+    "followed_by": [
+     "<-realizes"
+    ],
     "glossary": null,
     "guidance": "Something the product can do, named before its workflows. A goal says why the product exists, a capability what it offers, a workflow how one result is reached.",
     "harm": [
@@ -9291,7 +9301,7 @@
     "settling": null,
     "shape": "list",
     "shared": false,
-    "tracked": null,
+    "tracked": "reason",
     "unlike": "a workflow, which is how one result is reached",
     "was": [],
     "widened": []
@@ -9314,7 +9324,7 @@
      "covers_ends": {
       "because": [],
       "harm": [],
-      "input": "none",
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -9363,7 +9373,7 @@
      "then": {
       "because": [],
       "harm": [],
-      "input": "none",
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -9382,7 +9392,7 @@
      "when": {
       "because": [],
       "harm": [],
-      "input": "none",
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -9415,7 +9425,9 @@
     "guidance": "A branch of a system or calling step: the path differs by a condition. The lowest `order` that matches wins; `otherwise` takes the rest. Use a case when the path differs; use a choice's `when` when the same screen offers fewer choices. A condition names in `reads` at least one entry it depends on, actors included.",
     "harm": [],
     "holds": null,
-    "input": {},
+    "input": {
+     "^": "content"
+    },
     "input_from": {},
     "key": "cases",
     "kind": "case",
@@ -9621,7 +9633,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
-    "tracked": null,
+    "tracked": "proof",
     "unlike": "a CMMN case",
     "was": [],
     "widened": []
@@ -9673,7 +9685,7 @@
      "then": {
       "because": [],
       "harm": [],
-      "input": "none",
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -9694,7 +9706,7 @@
       "harm": [
        "authorization"
       ],
-      "input": "none",
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -9727,7 +9739,9 @@
     "guidance": "What an actor may pick at one step, with its `then`. Add `when` when the same screen offers fewer choices while a condition holds (who may see it); keep one choice without `when`. When the path differs by a fact nobody picks, use a system step with cases.",
     "harm": [],
     "holds": null,
-    "input": {},
+    "input": {
+     "^": "content"
+    },
     "input_from": {},
     "key": "choices",
     "kind": "choice",
@@ -9930,7 +9944,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
-    "tracked": null,
+    "tracked": "proof",
     "unlike": "a UML choice pseudostate",
     "was": [],
     "widened": []
@@ -10068,7 +10082,9 @@
     },
     "shape": "file",
     "shared": false,
-    "tracked": null,
+    "tracked": {
+     "record": "a question builds nothing; its answer does, through `sets` and citations"
+    },
     "unlike": "a DMN decision, an automated evaluation",
     "was": [],
     "widened": []
@@ -10110,7 +10126,9 @@
        "software/ontology/decision/dependency-realizes-actor"
       ],
       "harm": [],
-      "input": null,
+      "input": {
+       "none": "a relink is the dependency's own change; the actor's words change no pin"
+      },
       "member_harm": {},
       "note": false,
       "of": [],
@@ -10127,7 +10145,7 @@
      "satisfies": {
       "because": [],
       "harm": [],
-      "input": "none",
+      "input": "address",
       "member_harm": {},
       "note": true,
       "of": [],
@@ -10185,7 +10203,7 @@
     ],
     "moved_from": null,
     "must_be_agreed": false,
-    "needs_proof": false,
+    "needs_proof": true,
     "one_part": null,
     "own_card": false,
     "part_of": [],
@@ -10223,7 +10241,7 @@
     "settling": null,
     "shape": "file",
     "shared": false,
-    "tracked": null,
+    "tracked": "place",
     "unlike": "a UML dependency arrow; a system that calls us, which is an actor",
     "was": [
      {
@@ -10286,7 +10304,7 @@
      "on": {
       "because": [],
       "harm": [],
-      "input": null,
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -10459,7 +10477,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
-    "tracked": null,
+    "tracked": "carried",
     "unlike": "a side effect nobody declared",
     "was": [],
     "widened": []
@@ -10547,7 +10565,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
-    "tracked": null,
+    "tracked": "carried",
     "unlike": "a state of an entity",
     "was": [],
     "widened": []
@@ -10628,7 +10646,7 @@
     "settling": null,
     "shape": "file",
     "shared": false,
-    "tracked": null,
+    "tracked": "proof",
     "unlike": "a DDD aggregate with its own rules; a database table",
     "was": [],
     "widened": []
@@ -10701,7 +10719,7 @@
     ],
     "moved_from": null,
     "must_be_agreed": false,
-    "needs_proof": false,
+    "needs_proof": true,
     "one_part": null,
     "own_card": false,
     "part_of": [],
@@ -10737,7 +10755,7 @@
     "settling": null,
     "shape": "list",
     "shared": true,
-    "tracked": null,
+    "tracked": "place",
     "unlike": "an open list of tags",
     "was": [
      {
@@ -10770,7 +10788,9 @@
      "for": {
       "because": [],
       "harm": [],
-      "input": null,
+      "input": {
+       "none": "a reason is re-read by a mind; who it is for is the goal's own words"
+      },
       "member_harm": {},
       "note": false,
       "of": [],
@@ -10806,7 +10826,9 @@
     },
     "flow": null,
     "folded": {},
-    "followed_by": [],
+    "followed_by": [
+     "<-realizes"
+    ],
     "glossary": null,
     "guidance": "A result the product exists to reach, in the owner's words. What the product can do is a capability; how one result is reached is a workflow. Keep few goals.",
     "harm": [],
@@ -10885,7 +10907,7 @@
     "settling": null,
     "shape": "list",
     "shared": false,
-    "tracked": null,
+    "tracked": "reason",
     "unlike": "a capability, what it can do; an OKR key result",
     "was": [],
     "widened": []
@@ -10926,7 +10948,7 @@
      "satisfies": {
       "because": [],
       "harm": [],
-      "input": "none",
+      "input": "address",
       "member_harm": {},
       "note": true,
       "of": [],
@@ -11005,7 +11027,7 @@
     ],
     "moved_from": null,
     "must_be_agreed": false,
-    "needs_proof": false,
+    "needs_proof": true,
     "one_part": null,
     "own_card": false,
     "part_of": [],
@@ -11018,7 +11040,7 @@
     "settling": null,
     "shape": "file",
     "shared": false,
-    "tracked": null,
+    "tracked": "place",
     "unlike": "a UML operation, a signature on a class; an OpenAPI operation",
     "was": [
      {
@@ -11049,7 +11071,7 @@
      "of": {
       "because": [],
       "harm": [],
-      "input": null,
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -11133,7 +11155,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
-    "tracked": null,
+    "tracked": "carried",
     "unlike": "an attribute: a fact the product keeps, which an input may carry in",
     "was": [],
     "widened": []
@@ -11167,7 +11189,7 @@
       "harm": [
        "authorization"
       ],
-      "input": "none",
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -11242,7 +11264,9 @@
      "offers": {
       "because": [],
       "harm": [],
-      "input": "none",
+      "input": {
+       "none": "the choice is read through `serves`"
+      },
       "member_harm": {},
       "note": false,
       "of": [],
@@ -11462,7 +11486,7 @@
     "settling": null,
     "shape": "file",
     "shared": false,
-    "tracked": null,
+    "tracked": "proof",
     "unlike": "a UML, Java or TypeScript interface: a type contract with no user",
     "was": [
      {
@@ -11642,7 +11666,9 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
-    "tracked": null,
+    "tracked": {
+     "record": "an option builds nothing; the chosen one sets entries, which are tracked on their own"
+    },
     "unlike": "a CLI option or a configuration setting",
     "was": [],
     "widened": []
@@ -11687,7 +11713,9 @@
     },
     "flow": null,
     "folded": {},
-    "followed_by": [],
+    "followed_by": [
+     "<-because"
+    ],
     "glossary": null,
     "guidance": "What goes wrong today for the people the product serves, one sentence: the reason behind a goal or a decision. A statement, not a choice: each pain gets its own yes, never `yes all`. A goal cites every pain it relieves; one pain may serve several entries, so write it once. A cost of one choice stays in that decision.",
     "harm": [],
@@ -11742,7 +11770,7 @@
     "settling": null,
     "shape": "list",
     "shared": false,
-    "tracked": null,
+    "tracked": "reason",
     "unlike": "a goal, the result wanted; a decision, a choice; a principle, a value",
     "was": [],
     "widened": []
@@ -11827,7 +11855,9 @@
     "settling": null,
     "shape": "list",
     "shared": false,
-    "tracked": null,
+    "tracked": {
+     "record": "a value no test can check"
+    },
     "unlike": "a rule: a principle no test can check",
     "was": [],
     "widened": []
@@ -11961,7 +11991,9 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
-    "tracked": null,
+    "tracked": {
+     "record": "a proposal builds nothing until answered; the entries it proposes are tracked on their own"
+    },
     "unlike": "an answer: nobody said yes to it",
     "was": [
      {
@@ -12057,7 +12089,7 @@
     ],
     "moved_from": null,
     "must_be_agreed": false,
-    "needs_proof": false,
+    "needs_proof": true,
     "one_part": null,
     "own_card": false,
     "part_of": [],
@@ -12093,7 +12125,7 @@
     "settling": null,
     "shape": "list",
     "shared": false,
-    "tracked": null,
+    "tracked": "place",
     "unlike": "a measured reading or a running count, which are attributes; a DDD value object",
     "was": [
      {
@@ -12249,7 +12281,7 @@
     "settling": null,
     "shape": "file",
     "shared": false,
-    "tracked": null,
+    "tracked": "proof",
     "unlike": "a principle: a value that no test can check; what one interface shows: its `shows` and its proof",
     "was": [],
     "widened": []
@@ -12271,7 +12303,7 @@
      "default": {
       "because": [],
       "harm": [],
-      "input": "none",
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -12380,7 +12412,7 @@
     "settling": null,
     "shape": "list",
     "shared": false,
-    "tracked": null,
+    "tracked": "place",
     "unlike": "a quantity, the decided number a setting defaults to; a handler's parameter",
     "was": [
      {
@@ -12458,7 +12490,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
-    "tracked": null,
+    "tracked": "carried",
     "unlike": "a status field nobody reacts to, which is an attribute",
     "was": [],
     "widened": []
@@ -12482,7 +12514,7 @@
      "actor": {
       "because": [],
       "harm": [],
-      "input": "none",
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -12499,7 +12531,9 @@
      "calls": {
       "because": [],
       "harm": [],
-      "input": "none",
+      "input": {
+       "none": "the called workflow's own rows carry their proofs; a relink is a change of the step itself"
+      },
       "member_harm": {},
       "note": false,
       "of": [],
@@ -12516,7 +12550,7 @@
      "satisfies": {
       "because": [],
       "harm": [],
-      "input": "none",
+      "input": "address",
       "member_harm": {},
       "note": true,
       "of": [],
@@ -12557,7 +12591,9 @@
     "guidance": "One place in a workflow: an actor step (choices, maybe a timeout), a system step (cases; one `otherwise` case to only go on) or a calling step (another workflow, cases over its ends). No actor means the product acts. Start a new step when another actor acts or the product waits.",
     "harm": [],
     "holds": null,
-    "input": {},
+    "input": {
+     "^": "content"
+    },
     "input_from": {},
     "key": "steps",
     "kind": "step",
@@ -12637,7 +12673,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
-    "tracked": null,
+    "tracked": "carried",
     "unlike": "a UML activity; a step of a wizard screen",
     "was": [],
     "widened": []
@@ -12751,7 +12787,9 @@
     "settling": null,
     "shape": "list",
     "shared": true,
-    "tracked": null,
+    "tracked": {
+     "record": "words, not behaviour; the text checks own them"
+    },
     "unlike": "a kind of the ontology; a tag",
     "was": [],
     "widened": []
@@ -12811,7 +12849,7 @@
      "then": {
       "because": [],
       "harm": [],
-      "input": "none",
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -12839,7 +12877,9 @@
     "guidance": "What happens when the actor does nothing for a decided time, a quantity. Only an actor step has one; something the system does on a clock is a workflow with a `schedule`.",
     "harm": [],
     "holds": "one",
-    "input": {},
+    "input": {
+     "^": "content"
+    },
     "input_from": {},
     "key": "timeout",
     "kind": "timeout",
@@ -13034,7 +13074,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
-    "tracked": null,
+    "tracked": "proof",
     "unlike": "a schedule: something the system does on a clock is a workflow",
     "was": [],
     "widened": []
@@ -13054,7 +13094,7 @@
      "from": {
       "because": [],
       "harm": [],
-      "input": null,
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -13071,7 +13111,7 @@
      "to": {
       "because": [],
       "harm": [],
-      "input": null,
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -13150,7 +13190,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
-    "tracked": null,
+    "tracked": "carried",
     "unlike": "a plain change of a fact, which is a write",
     "was": [],
     "widened": []
@@ -13185,7 +13225,7 @@
      "when": {
       "because": [],
       "harm": [],
-      "input": "none",
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -13239,7 +13279,7 @@
     "settling": null,
     "shape": "inline",
     "shared": false,
-    "tracked": null,
+    "tracked": "proof",
     "unlike": "a rule: it is forced by the dependency, not chosen",
     "was": [
      {
@@ -13274,7 +13314,9 @@
        "software/ontology/decision/software-workflow-start"
       ],
       "harm": [],
-      "input": null,
+      "input": {
+       "none": "a step reads its workflow, never the reverse; reading the step back would be a cycle"
+      },
       "member_harm": {},
       "note": false,
       "of": [],
@@ -13291,7 +13333,7 @@
      "event": {
       "because": [],
       "harm": [],
-      "input": null,
+      "input": "content",
       "member_harm": {},
       "note": false,
       "of": [],
@@ -13310,7 +13352,9 @@
        "software/ontology/decision/workflow-realizes-many"
       ],
       "harm": [],
-      "input": null,
+      "input": {
+       "none": "which capability it belongs to changes no behaviour"
+      },
       "member_harm": {},
       "note": false,
       "of": [],
@@ -13327,7 +13371,7 @@
      "satisfies": {
       "because": [],
       "harm": [],
-      "input": "none",
+      "input": "address",
       "member_harm": {},
       "note": true,
       "of": [],
@@ -13359,7 +13403,13 @@
      "schedule": {
       "because": [],
       "harm": [],
-      "input": null,
+      "input": {
+       "fields": [
+        "is",
+        "unit"
+       ],
+       "parts": []
+      },
       "member_harm": {},
       "note": false,
       "of": [],
@@ -13376,7 +13426,9 @@
      "start": {
       "because": [],
       "harm": [],
-      "input": null,
+      "input": {
+       "none": "a step reads its workflow, never the reverse; reading the step back would be a cycle"
+      },
       "member_harm": {},
       "note": false,
       "of": [],
@@ -13500,7 +13552,7 @@
     "settling": null,
     "shape": "file",
     "shared": false,
-    "tracked": null,
+    "tracked": "carried",
     "unlike": "a CI pipeline outside the product; a one-off task",
     "was": [],
     "widened": [
@@ -16389,7 +16441,7 @@
  ],
  "snapshot": {
   "content": "319a71b49eead8f62996ca304cb4582a0e6b1e4e84d7eda3043e4aa6a4cc026a",
-  "ontology": "41a5d58a65983525c1e8fca332573990dbdb9abc962b3edada075662189b6cc7",
+  "ontology": "c8b76db12efbdf9a0281a4e3bf7a290917100336cafb61093bad42fae505a540",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -16402,6 +16454,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "d8b67c0fd0b8f90efb76ad2e074d256e6c9cefbd58a3ac5fd5f059bb588c76bf"
+  "version": "f8a847e64fec980d411bc7575bcf486a8877b41314a21c1c376f9b14f77432b6"
  }
 }

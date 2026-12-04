@@ -12,9 +12,7 @@ from tests.conftest import AGREED, commit, ogy
 from verb_cli.testing import assert_help_tree
 
 from ogy import cli
-from ogy.kindtracked import owed
 from ogy.mcp_server import build
-from ogy.ontology import packaged
 
 
 def test_the_global_flags_work_before_and_after_the_verb(repo: Path) -> None:
@@ -74,9 +72,9 @@ def test_a_miss_offers_near_addresses(repo: Path) -> None:
 def test_status_counts_an_area_and_saves_nothing(repo: Path) -> None:
     code, lines = ogy(repo, "status")
     assert code == cli.OK and lines[0].startswith("product/app   ")
-    kinds = len(owed(packaged().kinds, packaged().declared))  # the kind files owe their declarations, to no area
-    assert "findings: 0 (ogy check)" in lines and f"work left: {4 + kinds} (ogy work)" in lines  # D15 and an unbound workflow
-    assert ogy(repo, "status", "app") == (code, [*lines[:-2], "work left: 4 (ogy work)", lines[-1]])
+    # D15, an unbound workflow, and a quantity and a handler (place kinds) unbuilt
+    assert "findings: 0 (ogy check)" in lines and "work left: 6 (ogy work)" in lines
+    assert ogy(repo, "status", "app") == (code, lines)  # every packaged kind file declares itself: no work belongs to no area
     assert ogy(repo, "status", "ap")[1] == ["no layer or area ap (did you mean app?)"]
     assert not (repo / ".git/ogy-rounds").exists()
 

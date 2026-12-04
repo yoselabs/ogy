@@ -1,4 +1,5 @@
 kind: timeout
+tracked: proof
 about: what happens when the actor does nothing for a time
 guidance: "What happens when the actor does nothing for a decided time, a quantity. Only an actor step has one; something the system does on a clock is a workflow with a `schedule`."
 like: "a BPMN timer event on an actor's wait"
@@ -6,6 +7,7 @@ unlike: "a schedule: something the system does on a clock is a workflow"
 shape: inline
 part_of: step
 key: timeout
+input: {"^": content}   # a row reads its step: the sentence it belongs to changes, it is stale (decision links-read-unless-reasoned)
 holds: one
 needs_proof: true
 fingerprint: {proofs: true}
@@ -19,4 +21,4 @@ requires:
 fields:
   satisfies: {type: links, to: [rule], note: true, input: content}   # the rules it is held to (behaviour: a rule it is held to changes, it is stale)
   after: {type: link, to: [quantity], required: true, input: {fields: [is, unit]}}   # the number and unit, not its words
-  then: {type: link, to: [step, end, workflow], required: true, input: none}
+  then: {type: link, to: [step, end, workflow], required: true, input: content}

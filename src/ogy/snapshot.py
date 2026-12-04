@@ -62,6 +62,7 @@ class Snapshot:
     _links: LinkIndex | None = field(default=None, repr=False)
     _prints: dict[tuple[Address, str], str] = field(default_factory=dict, repr=False)
     _visiting: set[Address] = field(default_factory=set, repr=False)
+    _cuts: int = field(default=0, repr=False)  # how many times a cycle was cut: a hash computed across a cut is never memoised
     _inputs: dict[str, list[tuple[str, ...]]] = field(default_factory=dict, repr=False)
     _decisions: list[Any] | None = field(default=None, repr=False)  # settle.decisions, built once: a snapshot never changes
 
@@ -119,12 +120,15 @@ class Snapshot:
         """What the built record and work left compare: the meaning, the proofs, what the kind's inputs read (`input` of its
         link fields, common fields and parts) and its reverse inputs (`input_from`). Memoised. `proofs=False` is what reaches
         other entries along `=@fingerprint`: a delivery adding a proof upstream must not make everything downstream stale. An
-        input that reads nothing is left out, each other one keyed by its path. A cycle contributes the key."""
+        input that reads nothing is left out, each other one keyed by its path. A cycle contributes the key, and a hash computed across
+        such a cut is returned but not memoised, so no hash depends on the order the entries are asked in."""
         key = (address, "build" if proofs else "build-no-proofs")
         if key in self._prints:
             return self._prints[key]
         if address in self._visiting:
+            self._cuts += 1
             return address.key
+        cuts = self._cuts
         self._visiting.add(address)
         try:
             kind = self.kind_of(address)
@@ -141,10 +145,12 @@ class Snapshot:
             )
             also: list[object] = [*named, *([["reached", reached]] if reached else [])]
             entry = self.entries[address]
-            self._prints[key] = fingerprint(kind, entry, self._unkeyed(address), also, self.ontology.roles.proof if proofs else None)
+            found = fingerprint(kind, entry, self._unkeyed(address), also, self.ontology.roles.proof if proofs else None)
         finally:
             self._visiting.discard(address)
-        return self._prints[key]
+        if self._cuts == cuts:
+            self._prints[key] = found
+        return found
 
     def _unkeyed(self, address: Address) -> list[object]:
         """The content of the `holds: list` and `holds: one` parts, notes left out: they have no fingerprint of their own."""

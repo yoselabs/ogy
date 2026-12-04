@@ -34,7 +34,7 @@ TELLS = next(line + "\n" for line in CASE.splitlines() if "program actor" in lin
 CHANGES = {
     "quantity.yml": [("  unit: {required: true}", "  per: {required: true}"), ("", "renamed: {unit: per}\n")],
     "effect.yml": [
-        ('  "on": {type: link, to: [transition, entity, attribute, actor, dependency], required: true}\n', ""),
+        ('  "on": {type: link, to: [transition, entity, attribute, actor, dependency], required: true, input: content}\n', ""),
         ("dropped: [value]", 'dropped: [value, "on"]'),
         *((line, "") for line in EFFECT_PAIRS),
     ],
@@ -44,6 +44,7 @@ CHANGES = {
     ],
     "decision.yml": [("  note: note\n", "  note: hedge\n")],
     "timeout.yml": [("[is, unit]", "[is, per]"), (TELLS, "")],
+    "workflow.yml": [("[is, unit]", "[is, per]")],
     "case.yml": [(TELLS, "")],
     "choice.yml": [(TELLS, "")],
 }
@@ -116,7 +117,7 @@ def test_a_rename_keeps_agreements_and_built_lines_current(repo: Path, before: s
     assert fee["per"] == "EUR" and "unit" not in fee
     assert dig(fee, "agreed", "hash") == fingerprint(target, FEE)  # the owner's yes still holds
     work = {item.address: item.status for item in ops.run_work(target).value}
-    assert FEE not in work and TIMEOUT not in work  # a rename is no work
+    assert work[FEE] == Status.UNBUILT and TIMEOUT not in work  # a rename is no work: a quantity is unbuilt till placed
     assert ops.run_migrate(target).value.lines() == ["nothing to migrate"]
 
 
@@ -188,7 +189,7 @@ def test_migrate_leaves_an_agreement_whose_rows_changed_since(repo: Path) -> Non
     assert ops.run_show(target, ASK).value.status is Status_.CHANGED  # back to the owner
 
 
-ONE, MANY = "  actor: {type: link, to: [actor], input: none}", "  actor: {type: links, to: [actor], input: none}"
+ONE, MANY = "  actor: {type: link, to: [actor], input: content}", "  actor: {type: links, to: [actor], input: content}"
 WIDE = {"step.yml": [(ONE, MANY), ("", "widened: [actor]\n")]}
 
 

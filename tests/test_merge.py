@@ -31,7 +31,7 @@ def _texts(was: str | None = None) -> dict[str, str]:
     if was is not None:
         head, rest = texts["kinds/interface.yml"].split("about:", 1)
         texts["kinds/interface.yml"] = "kind: interface\n" + was + "about:" + rest
-        assert head.startswith("kind: interface\nwas:")
+        assert head.startswith("kind: interface\ntracked: proof\nwas:")
     return texts
 
 

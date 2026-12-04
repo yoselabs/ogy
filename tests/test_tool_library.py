@@ -13,8 +13,6 @@ from ogy.base import read_ledgers
 from ogy.built import read_source
 from ogy.check import check
 from ogy.kinds import Holds
-from ogy.kindtracked import owed
-from ogy.ontology import packaged
 from ogy.receipts import Status, work_left
 from ogy.snapshot import Snapshot, load
 from ogy.source import WorktreeSource
@@ -22,7 +20,7 @@ from ogy.source import WorktreeSource
 ROOT = Path(__file__).parent / "fixtures" / "tool-library"
 P, S = "product/lending", "software/lending"
 BORROW = f"{P}/workflow/borrow/step"
-UNBUILT = [  # D15: no step, handler or quantity, and an entity only with transitions (tool has none)
+UNBUILT = [  # D15: no step, and an entity only with transitions (tool has none); a place kind is unbuilt until it names its place
     f"{P}/rule/agent-decides-fee-details",
     f"{P}/rule/at-most-max-loans",
     f"{P}/rule/fees-round-up",
@@ -44,6 +42,14 @@ UNBUILT = [  # D15: no step, handler or quantity, and an entity only with transi
     f"{S}/dependency/mailer/workaround/slow-at-night",
     f"{P}/interface/leave-button",
     f"{P}/interface/loans-report",
+    f"{P}/enum/tool-condition",
+    f"{P}/quantity/late-fee",
+    f"{P}/quantity/max-loans",
+    f"{P}/quantity/remind-every",
+    f"{P}/quantity/reply-wait",
+    f"{S}/dependency/mailer",
+    f"{S}/handler/lend",
+    f"{S}/handler/send-reminder",
 ]
 WORK = {
     *((address, Status.UNBUILT) for address in UNBUILT),
@@ -75,8 +81,6 @@ WORK = {
         )
     ),
 }
-# the kind files that do not yet say how their entries are tracked: work under the kind file, not under the knowledge base
-UNDECLARED = {(f"kinds/{name}", Status.UNDECLARED) for name, _ in owed(packaged().kinds, packaged().declared)}
 # kind.field -> why this knowledge base leaves it empty
 UNEXERCISED: dict[str, str] = {
     "proposal.at": "stamped only on a proposal written to an answered decision; the fixture asks none again (test_reply.py does)",
@@ -100,7 +104,7 @@ def test_its_work_is_the_work_written_down() -> None:
     snapshot, source = read()
     ledger = {item.id: item for ledger in read_ledgers(source)[0].values() for item in ledger.items}
     found = {(item.address, item.status) for item in work_left(snapshot, read_source(source)[0], source.repo_file, ledger)}
-    assert found == WORK | UNDECLARED
+    assert found == WORK
 
 
 def filled(snapshot: Snapshot) -> set[str]:

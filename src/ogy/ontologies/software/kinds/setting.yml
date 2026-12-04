@@ -1,4 +1,5 @@
 kind: setting
+tracked: place
 was: {kind: config_key, file: config-keys.yml}
 about: a real setting the product reads; the quantity or enum it falls back to is its `default`
 guidance: "A real setting the product reads from a file or the environment, under its name. Its `default` is the quantity (or enum) it falls back to: the decided number lives there. A decided limit nobody configures is only a quantity."
@@ -15,6 +16,6 @@ requires:
 fields:
   says: {required: true}
   name: {required: true}                             # the setting as written in the file or environment
-  default: {type: link, to: [quantity, enum], input: none}
+  default: {type: link, to: [quantity, enum], input: content}
 renamed: {binds: default}
 dropped: [used_by]

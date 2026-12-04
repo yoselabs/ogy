@@ -1,4 +1,5 @@
 kind: choice
+tracked: proof
 about: one thing the actor is offered, with one `then`
 guidance: "What an actor may pick at one step, with its `then`. Add `when` when the same screen offers fewer choices while a condition holds (who may see it); keep one choice without `when`. When the path differs by a fact nobody picks, use a system step with cases."
 like: "a button or command offered to the actor"
@@ -7,6 +8,7 @@ shape: inline
 sentence: label
 part_of: step
 key: choices
+input: {"^": content}   # a row reads its step: the sentence it belongs to changes, it is stale (decision links-read-unless-reasoned)
 needs_proof: true
 fingerprint: {proofs: true}
 requires:
@@ -19,5 +21,5 @@ requires:
 fields:
   satisfies: {type: links, to: [rule], note: true, input: content}   # the rules it is held to (behaviour: a rule it is held to changes, it is stale)
   label: {required: true}
-  when: {type: expr, to: [quantity, enum, entity, attribute, state, dependency, setting, actor], harm: [authorization], input: none}   # offered only while it holds; the step keeps one choice without it
-  then: {type: link, to: [step, end, workflow], required: true, input: none}
+  when: {type: expr, to: [quantity, enum, entity, attribute, state, dependency, setting, actor], harm: [authorization], input: content}   # offered only while it holds; the step keeps one choice without it
+  then: {type: link, to: [step, end, workflow], required: true, input: content}

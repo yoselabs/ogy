@@ -104,15 +104,16 @@ def test_a_parent_fingerprint_follows_its_unkeyed_parts_and_declared_paths(edito
     assert editor.snapshot().fingerprint(go) not in {before, after}
 
 
-def test_a_rule_holder_stales_nothing_and_a_pin_makes_the_rule_suspect(editor: Editor) -> None:
+def test_a_rule_holder_is_work_by_its_claim_and_a_pin_makes_the_rule_suspect(editor: Editor) -> None:
     rule, mailer = Address("software", "app", (("rule", "one-mail"),)), Address("software", "app", (("dependency", "mailer"),))
     editor.put(rule, {"says": "One mail a day."})
     editor.put(mailer, {"says": "Sends mail.", "pin": "smtplib 1"})
     before = editor.snapshot()
-    editor.update(FLOW, {"satisfies": [str(rule)]})  # a workflow held to it: neither changes
-    editor.update(mailer, {"satisfies": [str(rule)]})  # a pinned external held to it: only the rule changes
+    editor.update(FLOW, {"satisfies": [str(rule)]})  # a workflow held to it: the claim is in its hash (decision satisfier-reaches-its-rule)
+    editor.update(mailer, {"satisfies": [str(rule)]})  # a pinned external held to it: its claim is in its hash; its pin reaches the rule
     held = editor.snapshot()
-    assert held.build_hash(FLOW) == before.build_hash(FLOW) and held.build_hash(mailer) == before.build_hash(mailer)
+    assert held.build_hash(FLOW) != before.build_hash(FLOW) and held.build_hash(mailer) != before.build_hash(mailer)
+    assert held.fingerprint(FLOW) == before.fingerprint(FLOW)  # a note: the owner's yes is not asked again
     assert held.build_hash(rule) != before.build_hash(rule)
     editor.update(mailer, {"pin": "smtplib 2"})
     assert editor.snapshot().build_hash(rule) not in {before.build_hash(rule), held.build_hash(rule)}
