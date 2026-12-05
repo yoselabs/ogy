@@ -379,3 +379,17 @@ def test_a_test_that_moved_alone_is_a_recheck_and_a_place_that_moved_alone_is_co
     _stamp(repo, _report("holds"))
     assert _record(repo)[fee].proofs == old_fee.proofs  # a green run never takes the place's new receipt
     assert "code changed since captured" in _statuses(repo, fee) and "recheck" not in _statuses(repo, fee)
+
+
+def test_a_citation_added_after_the_stamp_is_work_until_a_stamp_writes_its_receipt(repo: Path) -> None:
+    """The line holds a receipt for every `src` citation: one added later has none, which is work, and a green run writes it."""
+    _rules(repo)
+    assert _stamp(repo, _report("holds"))[0] == cli.OK
+    later = "code:tests/test_rules.py#test_later"
+    code, lines = w(repo, "put", json.dumps([{"address": HELD, "src": [SOURCE, later]}]))
+    assert code == cli.OK, lines
+    rows = [(item.address, str(item.status), item.note) for item in ops.run_work(Target(repo), "product").value]
+    assert (HELD, "code changed since captured", later) in rows, rows
+    assert _stamp(repo, _report("holds"))[0] == cli.OK
+    assert set(_record(repo)[HELD].sourced) == {SOURCE, later}
+    assert not [row for row in ops.run_work(Target(repo), "product").value if row.address == HELD and "code changed" in str(row.status)]

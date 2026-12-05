@@ -35,9 +35,10 @@ from ogy import rounds
 from ogy.edit import Editor
 from ogy.kinds import NAME
 from ogy.levels import Level, entry_signals, level, why_not
-from ogy.model import Address
+from ogy.model import Address, link_values
+from ogy.optionput import owes_reason
 from ogy.seen import shown_print
-from ogy.settle import Decision, decisions
+from ogy.settle import Decision, decisions, decisions_of
 from ogy.status import delegated
 from ogy.verdict import NotFoundError
 from ogy.writes import Clock, Said, WriteRefusedError, agree, answer, commit, current, files, said, stamp, utc_now
@@ -145,6 +146,16 @@ def _question(snapshot: Snapshot, words: Said, card: Shown, field: str) -> tuple
     }
 
 
+def _reasons(snapshot: Snapshot, subject: Address) -> list[str]:
+    """What a question about the entry cites in `because`: the entry itself when it is a decision, else the decisions that set it, else
+    the reasons it names itself."""
+    settling = snapshot.ontology.settling_kind()
+    if settling is not None and subject.kind == settling.kind:
+        return [str(subject)]
+    own = link_values(snapshot.entries[subject].fields.get(snapshot.ontology.roles.because))
+    return [*dict.fromkeys([*(str(item.address) for item in decisions_of(decisions(snapshot), subject)), *own])]
+
+
 def _reconsider(target: Target, words: Said, card: Shown) -> Address:
     snapshot = Editor(target.repo, target.kb, target.kinds()).snapshot()
     subject = snapshot.resolve(card.address)
@@ -154,6 +165,13 @@ def _reconsider(target: Target, words: Said, card: Shown) -> Address:
     layer = subject.layer or snapshot.ontology.layers[0]  # a term has no layer: its question is the owner's, in the first layer
     key = re.sub(r"[^a-z0-9]+", "-", (subject.key or subject.kind).lower()).strip("-")
     kind, fields = _question(snapshot, words, card, field)
+    because = _reasons(snapshot, subject) if owes_reason(snapshot, kind) else None
+    if because is not None and not because:
+        raise WriteRefusedError(
+            [f"{card.address} has no decision that set it and no `because`: link its reason first, a question names one"]
+        )
+    if because:
+        fields[snapshot.ontology.roles.because] = because
     address = _unique(target, kind, layer, subject.area, f"reconsider-{key if NAME.match(key) else subject.kind}")
     commit(target, lambda ed: ed.put(address, fields))
     return address

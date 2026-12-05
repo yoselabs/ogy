@@ -6,10 +6,12 @@ import json
 lazy from pathlib import Path
 
 import pytest
+from tests.conftest import REASON
 from tests.test_writes import w
 
 from ogy import cli, ops, tracker
 from ogy.brief import _why
+from ogy.optionput import reasons_owed
 from ogy.target import Target
 
 NEW = "product/app/decision/new"
@@ -87,3 +89,75 @@ def test_the_gap_line_and_the_no_reason_row_agree_over_the_real_knowledge_base()
         if entry.kind == "decision" and any("no reason recorded" in row[3] for row in _why(snapshot, entry))
     }
     assert gapped == rows and len(gapped) > 100
+
+
+def _reasoned(repo: Path, **because: list[str]) -> Path:
+    """Decisions written to disk as a backlog holds them: name -> its `because`."""
+    folder = repo / "docs/kb/product/app/decision"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, reasons in because.items():
+        text = f"question: Why {name}?\n" + (f"because: [{', '.join(reasons)}]\n" if reasons else "")
+        (folder / f"{name}.yml").write_text(text)
+    return repo
+
+
+def _gapped(repo: Path) -> set[str]:
+    snapshot = Target(repo).read()[1]
+    return {
+        str(at) for at in snapshot.entries if at.kind == "decision" and any("no reason recorded" in row[3] for row in _why(snapshot, at))
+    }
+
+
+@pytest.mark.parametrize(
+    ("cites", "owed"),
+    [
+        ({"a": ["product/app/decision/a"]}, {"a"}),  # itself
+        ({"a": ["product/app/decision/b"], "b": ["product/app/decision/a"]}, {"a", "b"}),  # only each other
+        ({"a": ["product/app/decision/b", REASON], "b": ["product/app/decision/a"]}, set()),  # one has a reason behind the cycle
+        ({"a": ["product/app/decision/b"], "b": []}, {"b"}),  # a backlog decision is a reason, even one that owes its own
+        ({"a": ["product/app/decision/a", REASON]}, set()),  # itself and a principle
+    ],
+)
+def test_a_decision_is_never_its_own_reason_and_the_row_and_the_gap_line_agree(
+    repo: Path, cites: dict[str, list[str]], owed: set[str]
+) -> None:
+    _reasoned(repo, **cites)
+    rows = {item.address for item in ops.run_work(Target(repo)).value if str(item.status) == "no-reason"}
+    expected = {f"product/app/decision/{name}" for name in owed}
+    assert rows == expected and _gapped(repo) == expected, (rows, _gapped(repo))
+
+
+def test_a_put_refuses_a_decision_that_cites_itself_or_only_a_cycle(repo: Path) -> None:
+    code, lines = w(repo, "put", json.dumps([decision(NEW, because=[NEW])]))
+    assert code == cli.REFUSED and "a decision names its reasons" in lines[0], lines
+    both = [decision(NEW, because=[OTHER]), decision(OTHER, because=[NEW])]
+    code, lines = w(repo, "put", json.dumps(both))
+    assert code == cli.REFUSED, lines
+    assert w(repo, "put", json.dumps([decision(NEW, because=[OTHER, REASON]), decision(OTHER, because=[NEW])]))[0] == cli.OK
+
+
+def test_a_put_names_a_missing_or_wrong_kind_reason_before_the_reason_it_leaves_owed(repo: Path) -> None:
+    code, lines = w(repo, "put", json.dumps([decision(NEW, because=["product/app/decision/typo"])]))
+    assert code == cli.REFUSED and "dangling-link" in lines[0] and "names its reasons" not in lines[0], lines
+    code, lines = w(
+        repo, "put", json.dumps([{"address": "product/app/goal/g", "says": "Lend."}, decision(NEW, because=["product/app/goal/g"])])
+    )
+    assert code == cli.REFUSED and "names its reasons" not in lines[0], lines
+
+
+def test_a_decision_an_answer_creates_has_the_answer_as_its_reason(repo: Path) -> None:
+    deciding = "product/app/decision/deciding"
+    made = {"question": "What follows?"}
+    options = {
+        "go": {"label": "Go", "decided": "Go on.", "sets": {NEW: made}},
+        "stop": {"label": "Stop", "decided": "Stop.", "sets": {NEW: None}},
+    }
+    record = decision(deciding, because=[REASON], question="Go on?", options=options, proposal={"chose": "stop", "why": "w"})
+    code, lines = w(repo, "put", json.dumps([record]))
+    assert code == cli.OK, lines  # an option that sets a decision needs no [unknown] it could never satisfy
+    assert reasons_owed(Target(repo).read()[1]) == []  # nor is one written before this rule owed a reason outside its option
+    code, lines = w(repo, "answer", deciding, "go", "--said", "Yes", "--where", "ai:claude/1", "--decided", "Go on.")
+    assert code == cli.OK, lines
+    assert "because" not in (repo / "docs/kb/product/app/decision/new.yml").read_text()  # the answer that set it is its reason, said once
+    assert NEW not in owed(repo) and NEW not in _gapped(repo)
+    assert w(repo, "check")[0] == cli.OK

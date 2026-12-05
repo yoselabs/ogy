@@ -40,9 +40,19 @@ def refused(before: Snapshot, after: Snapshot, written: Iterable[Address]) -> li
             continue
         old = set(_unmet(before, address)) if address in before.entries else set()
         proof = " or give its proof" if after.kind_of(address).needs_proof else ""
-        found += [
-            f"{address}: {error}; link it in this call{proof} (`ogy kinds {address.kind}`)"
-            for error in _unmet(after, address)
-            if error not in old
-        ]
+        owed = [error for error in _unmet(after, address) if error not in old]
+        if broken := _broken(after, address) if owed else []:
+            found += broken  # the link that does not resolve is the cause: name it, not the requirement it leaves unmet
+            continue
+        found += [f"{address}: {error}; link it in this call{proof} (`ogy kinds {address.kind}`)" for error in owed]
+    return found
+
+
+def _broken(snapshot: Snapshot, address: Address) -> list[str]:
+    """The links of the entry that point at nothing, at several entries or at the wrong kind: what a requirement along them is unmet for."""
+    entry, found = snapshot.entries[address], []
+    for item in link_items(snapshot.ontology, entry):
+        resolved = resolve(snapshot.ontology, snapshot.entries, address, item)
+        if resolved.problem is not None:
+            found.append(f"{resolved.problem.value}: {address}: {resolved.detail}")
     return found

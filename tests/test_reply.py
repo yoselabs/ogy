@@ -11,9 +11,10 @@ from fastmcp.exceptions import ToolError
 from tests.conftest import REASON, line_for, wrote
 from tests.test_writes import OPTIONS, put, tree, w
 
-from ogy import built, cli
+from ogy import built, cli, ops
 from ogy import status as status_of
 from ogy.mcp_server import build
+from ogy.reply import _reasons
 from ogy.target import Target
 lazy from ogy.status import Agreed
 
@@ -541,3 +542,22 @@ def test_new_decisions_are_held_out_of_review_while_an_answered_prevention_rule_
     built.stamp(repo / "docs/kb", "product/review/rule/hold-first.yml", rule, line_for(snapshot, address))
     text = "\n".join(w(repo, "review", "--all")[1])
     assert "product/app/decision/fee-amount" in text and "held out of review" not in text, text
+
+
+def test_a_question_made_by_no_cites_the_decision_that_set_the_card_and_is_no_work(asked: Path) -> None:
+    """Rule software/ontology/rule/decision-names-its-reasons: the question a `no` writes names the reason of the card it reconsiders."""
+    code, lines = w(asked, "reply", "no 1", "--said", "Keep it simpler", "--where", "ai:claude/1")
+    assert code == cli.OK, lines
+    text = (asked / "docs/kb/product/app/decision/reconsider-a-cap.yml").read_text()
+    assert "because:" in text and "product/app/decision/lend" in text, text
+    assert not [item for item in ops.run_work(Target(asked)).value if str(item.status) == "no-reason" and "reconsider" in item.address]
+
+
+def test_a_question_cites_what_the_card_names_and_nothing_when_it_names_none(repo: Path) -> None:
+    code, lines = put(repo, "product/app/capability/a-cap", says="A member can borrow.", src=["code:app.py#lend"])
+    assert code == cli.OK, lines
+    code, lines = put(repo, "product/app/capability/b-cap", says="A member can return.", src=["code:app.py#lend"], because=[REASON])
+    assert code == cli.OK, lines
+    snapshot = Target(repo).read()[1]
+    assert _reasons(snapshot, snapshot.resolve("product/app/capability/a-cap")) == []  # `no` on it is refused: it names no reason to cite
+    assert _reasons(snapshot, snapshot.resolve("product/app/capability/b-cap")) == [REASON]

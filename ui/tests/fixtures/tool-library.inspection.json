@@ -9047,6 +9047,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [],
       "same": false,
       "status": null,
@@ -9086,6 +9088,8 @@
         "^"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-of?@kind=input",
        "^"
@@ -9123,6 +9127,8 @@
         "<-derived"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-shows"
       ],
@@ -9265,6 +9271,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "realizes"
       ],
@@ -9287,6 +9295,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-realizes"
       ],
@@ -9468,6 +9478,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-performs"
       ],
@@ -9494,6 +9506,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "on",
        "<-realizes",
@@ -9532,6 +9546,8 @@
         "then?result=failure"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "^",
        "/case",
@@ -9558,6 +9574,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "satisfies"
       ],
@@ -9593,6 +9611,8 @@
         "then?result=failure"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "^",
        "/case",
@@ -9619,6 +9639,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "satisfies"
       ],
@@ -9781,6 +9803,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-performs"
       ],
@@ -9807,6 +9831,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "on",
        "<-realizes",
@@ -9845,6 +9871,8 @@
         "then?result=failure"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "^",
        "/timeout"
@@ -9870,6 +9898,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "satisfies"
       ],
@@ -9905,6 +9935,8 @@
         "then?result=failure"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "^",
        "/timeout"
@@ -9930,6 +9962,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "satisfies"
       ],
@@ -10074,6 +10108,8 @@
       "on_put": true,
       "or_answered": false,
       "or_paths": [],
+      "or_set": true,
+      "outside_cycle": true,
       "path": [
        "because"
       ],
@@ -10252,6 +10288,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-*"
       ],
@@ -10400,6 +10438,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "on"
       ],
@@ -10428,6 +10468,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "on"
       ],
@@ -10454,6 +10496,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "on"
       ],
@@ -10482,6 +10526,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "on"
       ],
@@ -10766,6 +10812,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-*"
       ],
@@ -10894,6 +10942,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-realizes"
       ],
@@ -10918,6 +10968,8 @@
       "on_put": false,
       "or_answered": true,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "because"
       ],
@@ -11440,6 +11492,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [],
       "same": false,
       "status": null,
@@ -11461,6 +11515,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [],
       "same": false,
       "status": null,
@@ -11479,6 +11535,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [],
       "same": false,
       "status": null,
@@ -11499,6 +11557,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [],
       "same": false,
       "status": null,
@@ -11783,6 +11843,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-because"
       ],
@@ -12138,6 +12200,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-*"
       ],
@@ -12295,6 +12359,8 @@
         "constrains"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-satisfies"
       ],
@@ -12426,6 +12492,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-*"
       ],
@@ -12663,6 +12731,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-serves"
       ],
@@ -12685,6 +12755,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "/choice"
       ],
@@ -12948,6 +13020,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-performs"
       ],
@@ -12974,6 +13048,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "on",
        "<-realizes",
@@ -13008,6 +13084,8 @@
         "then?result=failure"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "then",
        "/timeout"
@@ -13033,6 +13111,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "satisfies"
       ],
@@ -13064,6 +13144,8 @@
         "then?result=failure"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "then",
        "/timeout"
@@ -13089,6 +13171,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "satisfies"
       ],
@@ -13205,6 +13289,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-on?do=move"
       ],
@@ -13568,6 +13654,8 @@
         "details"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "realizes"
       ],
@@ -16471,7 +16559,7 @@
  ],
  "snapshot": {
   "content": "319a71b49eead8f62996ca304cb4582a0e6b1e4e84d7eda3043e4aa6a4cc026a",
-  "ontology": "1ddb0c0b1973b3e69d2467d4c733bd8b41f9daca0b72b492c14b408c34640289",
+  "ontology": "2b6d3e1896efdf503177ca22765c169eb7f095f868cbc87b1f9f8472261ebff3",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -16484,6 +16572,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "2646b759add76a4c241af21dc510610d93f06a967ec1584c316aacb20705adfe"
+  "version": "7f4961237663acd6f33a52ef0ba8312656c3eb80f4c63a416bd307b96bfa8aeb"
  }
 }

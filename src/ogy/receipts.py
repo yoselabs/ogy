@@ -29,7 +29,7 @@ from ogy.settle import decided, decisions, said_no
 from ogy.termuse import unused_terms
 from ogy.textwork import text_work
 lazy from ogy.built import Line
-lazy from ogy.model import Address
+lazy from ogy.model import Address, link_values
 lazy from ogy.snapshot import Snapshot
 
 
@@ -182,9 +182,18 @@ def _sourced(record: Mapping[str, Line], snapshot: Snapshot, read: evidence.Read
     now = {
         text: {link: evidence.receipt(link, read, schemes) or "" for link in line.sourced} for text, line in record.items() if text in live
     }
+    changed = built.sourced_changes(record, now)
+    for (
+        text,
+        line,
+    ) in record.items():  # a line that holds receipts for some of its `src` and not all: the missing one is work, `ogy stamp` writes it
+        found = snapshot.resolve(text) if text in live else None
+        if found is not None and line.sourced and (cited := snapshot.entries[found].fields.get(snapshot.ontology.roles.src)):
+            bare = [link for link in link_values(cited) if link not in line.sourced and evidence.receipt(link, read, schemes)]
+            changed[text] = sorted({*changed.get(text, []), *bare})
     return [
         Work(text, Status.DOC_CHANGED if _reads(snapshot, link) is Reader.SECTION else Status.CODE_CHANGED, "", record[text].digest(), link)
-        for text, links in built.sourced_changes(record, now).items()
+        for text, links in changed.items()
         for link in links
     ]
 
