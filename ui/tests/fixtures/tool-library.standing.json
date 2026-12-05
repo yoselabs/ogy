@@ -514,11 +514,11 @@
   "changed": 4,
   "dropped": 3,
   "findings": 0,
-  "owed": 56,
+  "owed": 58,
   "unagreed": 12,
   "waiting": 1
  },
- "version": "7f4961237663acd6f33a52ef0ba8312656c3eb80f4c63a416bd307b96bfa8aeb",
+ "version": "2ffbc208a117d69db9831c8e4a86b90e300467adcb063f90bac438aa1bb3b918",
  "work": [
   {
    "address": "product/app/actor/member",
@@ -794,6 +794,16 @@
    "address": "product/lending/rule/late-fee-is-per-day",
    "cause": "code changed since captured",
    "text": "code:src/library/loans.py#late_fee"
+  },
+  {
+   "address": "product/lending/entity/loan",
+   "cause": "citation not recorded",
+   "text": "code:src/library/loans.py#Loan"
+  },
+  {
+   "address": "product/lending/interface/borrow-page",
+   "cause": "citation not recorded",
+   "text": "code:src/library/pages.py#borrow_page"
   },
   {
    "address": "product/lending/rule/at-most-max-loans",

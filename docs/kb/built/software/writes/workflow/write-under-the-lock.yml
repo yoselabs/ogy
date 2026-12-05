@@ -1,4 +1,4 @@
-software/writes/workflow/write-under-the-lock: {own: {details: 09e2c0d08e4c, says: 4639c1000787, start: 16200047ca73}, inputs: {}, proofs: {}, sourced: {code:src/ogy/writes.py#locked: 0aa93ae7d0c0}, how: baseline}
+software/writes/workflow/write-under-the-lock: {own: {details: 09e2c0d08e4c, says: 4639c1000787, start: 16200047ca73}, inputs: {}, proofs: {}, sourced: {code:src/ogy/writes.py#locked: 0aa93ae7d0c0}, how: baseline, captured: {code:src/ogy/writes.py#locked: 7422c3bb646d@e6828c94b1a7}}
 software/writes/workflow/write-under-the-lock/end/held: {own: {result: 25c7ac942813, says: 63944aef8252}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 software/writes/workflow/write-under-the-lock/end/refused: {own: {result: db892cec4b2e, says: f0731fa65a56}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 software/writes/workflow/write-under-the-lock/step/lock: {own: {says: 938938c84de9}, inputs: {^ software/writes/workflow/write-under-the-lock: afe1308a0970}, proofs: {}, sourced: {}, how: baseline}

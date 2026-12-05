@@ -5,9 +5,9 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 
 import pytest
-from tests.conftest import Kb, commit, entry, line_for, ogy
+from tests.conftest import Kb, commit, entry, ogy
 
-from ogy import built, cli, ops
+from ogy import built, cli, ops, stamping
 from ogy.model import Problem
 from ogy.ontology import Ontology, parse_kinds
 from ogy.review import dropped, review
@@ -132,7 +132,12 @@ def test_work_reads_built_record_and_lists_removal_work(repo: Path) -> None:
     snapshot, kb = ops.Target(repo).read()[1], repo / "docs/kb"
     sign = next(str(a) for a in snapshot.entries if a.kind == "area")  # a record kind builds nothing
     page = "product/app/interface/page"
-    built.stamp(kb, snapshot.entries[entry(snapshot, page)].path, page, line_for(snapshot, page))
+    built.stamp(
+        kb,
+        snapshot.entries[entry(snapshot, page)].path,
+        page,
+        stamping.line_of(snapshot, ops.Target(repo).read()[0].repo_file, entry(snapshot, page)),
+    )
     old = built.Line({"says": "aaaaaaaaaaaa"})
     built.stamp(kb, "product/app/interface/gone.yml", "product/app/interface/gone", old)
     built.stamp(kb, snapshot.entries[entry(snapshot, sign)].path, sign, old)

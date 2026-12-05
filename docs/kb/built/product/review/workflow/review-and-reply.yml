@@ -1,4 +1,4 @@
-product/review/workflow/review-and-reply: {own: {realizes: 95cece8901d3, says: a2cdc58d3dcd, start: 23fad1e9bb2d}, inputs: {}, proofs: {}, sourced: {code:src/ogy/reply.py#reply: 5794574ee038}, how: baseline}
+product/review/workflow/review-and-reply: {own: {realizes: 95cece8901d3, says: a2cdc58d3dcd, start: 23fad1e9bb2d}, inputs: {}, proofs: {}, sourced: {code:src/ogy/reply.py#reply: 5794574ee038}, how: baseline, captured: {code:src/ogy/reply.py#reply: f78f55ab8778@e6828c94b1a7}}
 product/review/workflow/review-and-reply/end/applied: {own: {result: 25c7ac942813, says: 2ec447efdbcf}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 product/review/workflow/review-and-reply/end/refused: {own: {result: db892cec4b2e, says: 0fff9c7a5eb3}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 product/review/workflow/review-and-reply/step/apply: {own: {says: d5ceb2023a64}, inputs: {^ product/review/workflow/review-and-reply: 0bc93eba8f5f}, proofs: {}, sourced: {}, how: baseline}

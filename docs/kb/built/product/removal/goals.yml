@@ -1,1 +1,1 @@
-product/removal/goal/nothing-silently-dropped: {own: {for: 24942328de3c, says: a0cd9affc5c9}, inputs: {}, proofs: {}, sourced: {code:src/ogy/review.py#dropped: ed28448477e9}, how: baseline}
+product/removal/goal/nothing-silently-dropped: {own: {for: 24942328de3c, says: a0cd9affc5c9}, inputs: {}, proofs: {}, sourced: {code:src/ogy/review.py#dropped: 7a61094bd705}, how: baseline, captured: {code:src/ogy/review.py#dropped: 3fa47e012f1b@5d6ec1ecfa71}, confirmed: {code:src/ogy/review.py#dropped: ai:claude/citations-finish}}

@@ -311,7 +311,7 @@ def test_migrate_merges_two_toy_kinds_into_one(toy: Path, tmp_path_factory: pyte
     for text in served:
         at = parse_address(text, old.kinds())
         assert at is not None
-        built.stamp(toy / "docs/kb", old.read()[1].entries[at].path, text, line_for(old.read()[1], at))
+        built.stamp(toy / "docs/kb", old.read()[1].entries[at].path, text, line_for(old.read()[1], at, toy))
     assert w(toy, "check")[0] == cli.OK
     run_git(toy, *IDENTITY, "add", "-A", ambient=os.environ)
     run_git(toy, *IDENTITY, "commit", "-qm", "a console", ambient=os.environ)

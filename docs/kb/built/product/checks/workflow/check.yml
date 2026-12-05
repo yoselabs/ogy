@@ -1,4 +1,4 @@
-product/checks/workflow/check: {own: {says: cf6ddcbf33f1, start: d4812d0e12bf}, inputs: {}, proofs: {}, sourced: {code:src/ogy/ops.py#run_check: b67e05b36fc9}, how: baseline}
+product/checks/workflow/check: {own: {says: cf6ddcbf33f1, start: d4812d0e12bf}, inputs: {}, proofs: {}, sourced: {code:src/ogy/ops.py#run_check: b67e05b36fc9}, how: baseline, captured: {code:src/ogy/ops.py#run_check: db2944d5c9fb@a4194d853c61}}
 product/checks/workflow/check/end/blocked: {own: {result: db892cec4b2e, says: ecccd40a1d8a}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 product/checks/workflow/check/end/clean: {own: {result: 25c7ac942813, says: 0ba749dd8036}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 product/checks/workflow/check/step/judge: {own: {says: 87feee19edfc}, inputs: {^ product/checks/workflow/check: 5f23b32623fe}, proofs: {}, sourced: {}, how: baseline}

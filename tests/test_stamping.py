@@ -236,7 +236,7 @@ def test_a_real_pytest_report_stamps_the_same_way(pytester: pytest.Pytester, rep
     assert BROKEN in _unbuilt(repo)
 
 
-def test_a_moved_code_receipt_is_written_with_the_entry_and_its_test_moving_together(repo: Path) -> None:
+def test_a_moved_code_receipt_is_not_written_even_with_the_entry_and_its_test_moving_together(repo: Path) -> None:
     _rules(repo)
     _stamp(repo, _report("holds"))
     old = _record(repo)[HELD].sourced
@@ -244,7 +244,9 @@ def test_a_moved_code_receipt_is_written_with_the_entry_and_its_test_moving_toge
     _edit_says(repo, HELD, "It holds, and lends.")
     (repo / FILE).write_text((repo / FILE).read_text().replace("def test_holds():\n    assert True", "def test_holds():\n    assert 1"))
     _stamp(repo, _report("holds"))
-    assert _record(repo)[HELD].sourced != old and HELD not in _changed(repo)
+    assert _record(repo)[HELD].sourced == old and HELD not in _changed(repo)  # only `ogy stamp --confirm` writes a differing receipt
+    rows = [str(r.status) for r in ops.run_work(Target(repo), "product").value if r.address == HELD]
+    assert "code changed since captured" in rows
 
 
 def test_a_proof_that_names_no_test_is_a_finding(repo: Path) -> None:

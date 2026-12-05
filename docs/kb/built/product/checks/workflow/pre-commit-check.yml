@@ -1,4 +1,4 @@
-product/checks/workflow/pre-commit-check: {own: {realizes: aed3dd513634, says: 763f1e62df25, start: cf32130ed8b8}, inputs: {}, proofs: {}, sourced: {code:src/ogy/init.py#HOOK: c8dbdcf123f3}, how: baseline}
+product/checks/workflow/pre-commit-check: {own: {realizes: aed3dd513634, says: 763f1e62df25, start: cf32130ed8b8}, inputs: {}, proofs: {}, sourced: {code:src/ogy/init.py#HOOK: c8dbdcf123f3}, how: baseline, captured: {code:src/ogy/init.py#HOOK: 0e4e9ec83523@e6828c94b1a7}}
 product/checks/workflow/pre-commit-check/end/committed: {own: {result: 25c7ac942813, says: c4e74afae48b}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 product/checks/workflow/pre-commit-check/end/refused: {own: {result: db892cec4b2e, says: f972d7c48ae4}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 product/checks/workflow/pre-commit-check/step/check: {own: {calls: b83f96d607f9, says: d18b98da674e}, inputs: {^ product/checks/workflow/pre-commit-check: d7d39acad706}, proofs: {}, sourced: {}, how: baseline}

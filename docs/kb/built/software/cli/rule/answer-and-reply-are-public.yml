@@ -1,1 +1,1 @@
-software/cli/rule/answer-and-reply-are-public: {own: {says: 680aae39ffe5}, inputs: {}, proofs: {tests/test_writes.py::test_new_set_agree_and_message_are_gone: 09a94a53664d}, sourced: {code:src/ogy/cli.py#_writes: 9a7193ba56ad}, how: run}
+software/cli/rule/answer-and-reply-are-public: {own: {says: 680aae39ffe5}, inputs: {}, proofs: {tests/test_writes.py::test_new_set_agree_and_message_are_gone: 09a94a53664d}, sourced: {code:src/ogy/cli.py#_writes: 9a7193ba56ad}, how: run, captured: {code:src/ogy/cli.py#_writes: 688930b47663@a4194d853c61}}

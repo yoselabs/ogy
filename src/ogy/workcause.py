@@ -21,7 +21,20 @@ type Typed = tuple[str, list[Group]]  # a type of work and its groups
 TYPES = ("discover", "design", "build")  # in order: the why, the description's gaps, what to implement or prove
 CLASSES = {"discover": "knowledge base", "design": "knowledge base", "build": "build"}  # who does it: ogy writes, or code
 BUILD = frozenset(
-    {Status.UNBUILT, Status.CHANGED, Status.RECHECK, Status.REMOVED, Status.CODE_CHANGED, Status.DOC_CHANGED, Status.UNDECLARED}
+    {
+        Status.UNBUILT,
+        Status.CHANGED,
+        Status.RECHECK,
+        Status.REMOVED,
+        Status.CODE_CHANGED,
+        Status.DOC_CHANGED,
+        Status.UNDECLARED,
+        Status.CODE_GONE,
+        Status.CODE_MOVED,
+        Status.CODE_SEVERAL,
+        Status.NOT_RECORDED,
+        Status.UNCITED_RECEIPT,
+    }
 )
 
 

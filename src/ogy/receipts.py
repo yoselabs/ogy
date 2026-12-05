@@ -7,11 +7,12 @@ listed.
 Built here: decision software/ontology/decision/archive-instead-of-remove.
 """
 
+import dataclasses
 from dataclasses import dataclass
 from enum import StrEnum
 lazy from collections.abc import Collection, Mapping, Sequence
 
-from ogy import built, changed, delegation, evidence, inbox, proofreceipt, removed
+from ogy import built, changed, confirmed, delegation, evidence, inbox, proofreceipt, removed
 from ogy.citations import rebuilt, uncited
 from ogy.declared import Reader
 from ogy.flowcheck import unoffered
@@ -42,8 +43,13 @@ class Status(StrEnum):
         "recheck"  # built, then only what it reads (or the set of its proofs) moved: a green run clears it once its origin is in order
     )
     REMOVED = "removed"  # the entry is gone and its built line is not yet deleted
-    CODE_CHANGED = "code changed since captured"
+    CODE_CHANGED = "code changed since captured"  # the cited place is there, with another body
+    CODE_GONE = "cited code gone"  # the cited place is not there: ogy searches where it went (`ogy.movedwork`)
+    CODE_MOVED = "cited code moved"  # the search found a place for it: an exact move `ogy stamp` applies, or a proposal to confirm
+    CODE_SEVERAL = "cited code names several places"  # the citation matches more than one place: it is not gone, name the one
     DOC_CHANGED = "document changed since captured"
+    NOT_RECORDED = "citation not recorded"  # the entry cites a place its built line holds no receipt for: `ogy stamp --confirm` records it
+    UNCITED_RECEIPT = "receipt of an uncited place"  # the line holds a receipt of a place the entry no longer cites: the confirm drops it
     UNOFFERED = "unoffered"  # a serving interface lists `offers` and leaves out a choice of the step
     SAID_NO = "links to an entry said no to"  # an answer took the target away: re-point the link or remove the entry
     UNCITED = "uncited"  # an answered decision that sets no entry and that no kind file, entry or code cites
@@ -72,6 +78,20 @@ class Work:
     built: str | None
     note: str = ""
     owed_by: str = ""  # the later layer that owes it (`ogy.owing`); empty: the entry's own layer
+    link: str = ""  # the citation a code row is about (the note may say more after it): never read back out of the note
+
+
+SEPARATOR = " | "  # a code row's note: the citation, then what is said of it (the row's `link` is the citation: never cut out of the note)
+
+
+def link_of(item: Work) -> str:
+    """The citation a code row is about."""
+    return item.link or item.note
+
+
+def what(item: Work) -> str:
+    """What a code row says about its citation besides the citation (empty when it says nothing more)."""
+    return item.note.removeprefix(link_of(item)).removeprefix(SEPARATOR)
 
 
 def _marks(snapshot: Snapshot, record: Mapping[str, Line], address: Address) -> str:
@@ -175,18 +195,46 @@ def _reads(snapshot: Snapshot, item: str) -> Reader | None:
     return scheme.reads if scheme else None
 
 
+def _status(snapshot: Snapshot, link: str, now: str, read: evidence.Read) -> tuple[Status, str]:
+    """A section that moved is `document changed`; a code place that is not there is `cited code gone` (not so one that names several
+    places: it is not gone, it is ambiguous), one that changed `code changed`. The second part is what a row says besides the link."""
+    if _reads(snapshot, link) is Reader.SECTION:
+        return Status.DOC_CHANGED, ""
+    if now:
+        return Status.CODE_CHANGED, ""
+    found = evidence.lookup_of(link, read, snapshot.ontology.declared.evidence)
+    if found is not None and found.several:
+        return Status.CODE_SEVERAL, found.why
+    return Status.CODE_GONE, ""
+
+
 def _sourced(record: Mapping[str, Line], snapshot: Snapshot, read: evidence.Read) -> list[Work]:
-    """B3: the symbol or the document section now is not the one the entry was captured from."""
-    live = {str(a) for a in snapshot.entries}
+    """B3: the symbol or the document section now is not the one the entry was captured from; and a citation with no receipt, a receipt
+    of a place the entry no longer cites (a run writes neither: `ogy stamp --confirm` is the route of each)."""
+    at = {str(a): a for a in snapshot.entries}
     schemes = snapshot.ontology.declared.evidence
-    now = {
-        text: {link: evidence.receipt(link, read, schemes) or "" for link in line.sourced} for text, line in record.items() if text in live
+    cites = {text: set(confirmed.evidence_links(snapshot, at[text])) for text in record if text in at and not record[text].legacy}
+    held = {
+        text: dataclasses.replace(line, sourced={link: hash_ for link, hash_ in line.sourced.items() if link in cites.get(text, {link})})
+        for text, line in record.items()
     }
-    return [
-        Work(text, Status.DOC_CHANGED if _reads(snapshot, link) is Reader.SECTION else Status.CODE_CHANGED, "", record[text].digest(), link)
-        for text, links in built.sourced_changes(record, now).items()
-        for link in links
-    ]
+    now = {text: {link: evidence.receipt(link, read, schemes) or "" for link in line.sourced} for text, line in held.items() if text in at}
+    found: list[Work] = []
+    for text, links in built.sourced_changes(held, now).items():
+        for link in links:
+            status, why = _status(snapshot, link, now[text][link], read)
+            found.append(Work(text, status, "", record[text].digest(), f"{link}{SEPARATOR}{why}" if why else link, link=link))
+    for text, cited in sorted(cites.items()):
+        line = record[text]
+        found += [Work(text, Status.NOT_RECORDED, "", line.digest(), link, link=link) for link in sorted(cited - set(line.sourced))]
+        for link in sorted(set(line.sourced) - cited):
+            moved = evidence.receipt(link, read, schemes) != line.sourced[link]
+            note = f"{link}{SEPARATOR}the place it was captured from has changed since" if moved else link
+            found.append(Work(text, Status.UNCITED_RECEIPT, "", line.digest(), note, link=link))
+    return found
+
+
+sourced = _sourced  # the public name: the agent hook reads the same rows `ogy work` does (the old name is cited by a decision's option)
 
 
 def _unoffered(snapshot: Snapshot) -> list[Work]:

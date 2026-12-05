@@ -36,6 +36,8 @@ def test_init_installs_the_hooks_for_claude_code_and_codex_beside_another_tools(
         assert [run.split(" agent-hook ")[1] for run in commands["SessionStart"][1:]] == ["start"]
         assert [run.split(" agent-hook ")[1] for run in commands["UserPromptSubmit"]] == ["prompt"]
         assert [run.split(" agent-hook ")[1] for run in commands["Stop"]] == ["stop"]
+        assert [run.split(" agent-hook ")[1] for run in commands["PostToolUse"]] == ["edit"]  # after a tool edits a file
+        assert all(group["matcher"] for group in hooks["PostToolUse"])  # for an edit tool only
         assert agenthooks.missing(json.loads(text)) == []
     assert cli.run(["--repo", str(tmp_path), "init"])[0] == cli.OK
     assert {rel: (tmp_path / rel).read_text() for rel in first} == first

@@ -1,3 +1,3 @@
-product/capture/capability/answer-under-delegation: {own: {realizes: 960002c6b11c, says: 008f77b77df8}, inputs: {}, proofs: {}, sourced: {code:src/ogy/settle.py#_delegation: 2d01c2a9ee5b}, how: baseline}
-product/capture/capability/store-words: {own: {realizes: 960002c6b11c, says: dc89fa464c79}, inputs: {}, proofs: {}, sourced: {code:src/ogy/writes.py#said: '19e617285716'}, how: baseline}
-product/capture/capability/write-entries: {own: {realizes: f4ec2d0d0e18, says: 853a6c79c245}, inputs: {}, proofs: {}, sourced: {code:src/ogy/put.py#put: e848ede262ac}, how: baseline}
+product/capture/capability/answer-under-delegation: {own: {realizes: 960002c6b11c, says: 008f77b77df8}, inputs: {}, proofs: {}, sourced: {code:src/ogy/settle.py#_delegation: 2d01c2a9ee5b}, how: baseline, captured: {code:src/ogy/settle.py#_delegation: c1e34efb602d@e6828c94b1a7}}
+product/capture/capability/store-words: {own: {realizes: 960002c6b11c, says: dc89fa464c79}, inputs: {}, proofs: {}, sourced: {code:src/ogy/writes.py#said: '19e617285716'}, how: baseline, captured: {code:src/ogy/writes.py#said: 0824f74f9db1@e6828c94b1a7}}
+product/capture/capability/write-entries: {own: {realizes: f4ec2d0d0e18, says: 853a6c79c245}, inputs: {}, proofs: {}, sourced: {code:src/ogy/put.py#put: e848ede262ac}, how: baseline, captured: {code:src/ogy/put.py#put: 98a98d5737f1@e6828c94b1a7}}

@@ -539,7 +539,7 @@ def test_new_decisions_are_held_out_of_review_while_an_answered_prevention_rule_
     assert f"held out of review: 1 new decision(s) until built: {rule} (ogy work)" in text
     snapshot = Target(repo).read()[1]
     address = next(a for a in snapshot.entries if str(a) == rule)
-    built.stamp(repo / "docs/kb", "product/review/rule/hold-first.yml", rule, line_for(snapshot, address))
+    built.stamp(repo / "docs/kb", "product/review/rule/hold-first.yml", rule, line_for(snapshot, address, repo))
     text = "\n".join(w(repo, "review", "--all")[1])
     assert "product/app/decision/fee-amount" in text and "held out of review" not in text, text
 

@@ -1,2 +1,2 @@
-product/setup/capability/doctor: {own: {realizes: b72e29101678, says: c8f0185b916b}, inputs: {}, proofs: {}, sourced: {code:src/ogy/init.py#doctor: 4069b795811c}, how: baseline}
-product/setup/capability/set-up-a-repository: {own: {realizes: b72e29101678, says: 283545a3a1a2}, inputs: {}, proofs: {}, sourced: {code:src/ogy/init.py#init: 28d662e15bd4}, how: baseline}
+product/setup/capability/doctor: {own: {realizes: b72e29101678, says: c8f0185b916b}, inputs: {}, proofs: {}, sourced: {code:src/ogy/init.py#doctor: 4069b795811c}, how: baseline, captured: {code:src/ogy/init.py#doctor: 07667aa292e2@e6828c94b1a7}}
+product/setup/capability/set-up-a-repository: {own: {realizes: b72e29101678, says: 283545a3a1a2}, inputs: {}, proofs: {}, sourced: {code:src/ogy/init.py#init: 28d662e15bd4}, how: baseline, captured: {code:src/ogy/init.py#init: 958041cb2667@e6828c94b1a7}}

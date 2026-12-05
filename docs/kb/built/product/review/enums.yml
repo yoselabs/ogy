@@ -1,1 +1,1 @@
-product/review/enum/reply-items: {own: {members: a05c65723152, says: 94d6cf61252f}, inputs: {}, proofs: {}, sourced: {code:src/ogy/reply.py#_apply: 76fbccb74d61}, how: baseline}
+product/review/enum/reply-items: {own: {members: a05c65723152, says: 94d6cf61252f}, inputs: {}, proofs: {}, sourced: {code:src/ogy/reply.py#_apply: 76fbccb74d61}, how: baseline, captured: {code:src/ogy/reply.py#_apply: 44bcc4fd55a9@e6828c94b1a7}}

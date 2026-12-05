@@ -1,1 +1,1 @@
-software/setup/dependency/claude-code: {own: {says: 3dc46b516c43}, inputs: {}, proofs: {}, sourced: {code:src/ogy/init.py#_deny: 5e323f049bb7}, how: baseline}
+software/setup/dependency/claude-code: {own: {says: 3dc46b516c43}, inputs: {}, proofs: {}, sourced: {code:src/ogy/init.py#_deny: 5e323f049bb7}, how: baseline, captured: {code:src/ogy/init.py#_deny: 27e5221d2a7c@e6828c94b1a7}}

@@ -212,10 +212,14 @@ def _hooks(commands: Adder) -> None:
     _verb(
         commands,
         "agent-hook",
-        "what an agent hook `ogy init` installs runs: prompt logs the owner's words, start prints what is owed, stop refuses "
-        "to end with a finding you may fix",
+        "what an agent hook `ogy init` installs runs: prompt logs the owner's words, start prints what is owed, edit prints the "
+        "citations the edit just made while stop refuses to end with a finding you may fix",
         "Reads the agent's JSON on standard input. Never blocks a prompt. Not an MCP tool: the agent runs it.",
-    ).add_argument("event", choices=["prompt", "start", "stop"], help="the moment: a submitted prompt, a session start, a stop")
+    ).add_argument(
+        "event",
+        choices=["prompt", "start", "edit", "stop"],
+        help="the moment: a submitted prompt, a session start, a tool's edit of a file, a stop",
+    )
 
 
 def _writes(commands: Adder) -> None:

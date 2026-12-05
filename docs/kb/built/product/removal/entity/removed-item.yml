@@ -1,1 +1,1 @@
-product/removal/entity/removed-item: {own: {says: 6b27f165a87c}, inputs: {}, proofs: {}, sourced: {code:src/ogy/removed.py#Item: 3cec2add3de2}, how: baseline}
+product/removal/entity/removed-item: {own: {says: 6b27f165a87c}, inputs: {}, proofs: {}, sourced: {code:src/ogy/removed.py#Item: 3cec2add3de2}, how: baseline, captured: {code:src/ogy/removed.py#Item: 71909838e4e5@e6828c94b1a7}}
