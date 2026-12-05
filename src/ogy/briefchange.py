@@ -100,7 +100,8 @@ def _built_at(snapshot: Snapshot, read: evidence.Read | None, address: Address) 
         if not isinstance(parsed, evidence.Link):
             continue
         text = read(parsed.path, parsed.rev)
-        now = evidence.symbol_text(text, parsed.fragment) if text is not None else None
+        found_at = evidence.lookup(text, parsed.path, parsed.fragment).place if text is not None else None
+        now = found_at.text if found_at else None
         found.append(("built at", "place", item, _short(now) if now else "not found"))
     return found
 
@@ -112,7 +113,10 @@ def _sourced(snapshot: Snapshot, read: evidence.Read | None, item: Work) -> list
     if not isinstance(parsed, evidence.Link):
         return [("change", "src", link, "it moved since the entry was captured")]
     text = read(parsed.path, parsed.rev) if read is not None else None  # no reader: the knowledge-base part only (a tracker task)
-    now = evidence.symbol_text(text, parsed.fragment) if text is not None and item.status == Status.CODE_CHANGED else None
+    found_at = (
+        evidence.lookup(text, parsed.path, parsed.fragment).place if text is not None and item.status == Status.CODE_CHANGED else None
+    )
+    now = found_at.text if found_at else None
     first = f"; now: {_short(now)}" if now else ""
     return [("change", "src", link, f"the {'code' if item.status == Status.CODE_CHANGED else 'section'} it was captured from moved{first}")]
 

@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass
 lazy from collections.abc import Callable
 
+from ogy import astgrep
 from ogy.evidence import Read, check_items, is_place, symbol_hash
 from ogy.kindinput import Track
 from ogy.kinds import Evidence
@@ -66,7 +67,11 @@ def _absent(item: str, read: Callable[[str], str | None]) -> str | None:
     text = read(path)
     if text is None:
         return f"{path} is not in the repository"
-    return None if symbol_hash(text, ".".join(names)) is not None else f"{path} defines no {'.'.join(names)}"
+    return (
+        None
+        if symbol_hash(text, ".".join(names), astgrep.language_of(path) or "python") is not None
+        else f"{path} defines no {'.'.join(names)}"
+    )
 
 
 @dataclass(frozen=True)

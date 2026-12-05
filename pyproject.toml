@@ -14,7 +14,6 @@ dependencies = [
     "argparse-mcp==0.1.0",
     "async-scope",
     "content-digest",
-    "py-symbols==0.2.0",
     "fastmcp>=3.4,<4",
     "atomic-io",
     "git-porcelain==0.31.0",
@@ -24,6 +23,7 @@ dependencies = [
     "process-lock",
     "settings-base==0.4.0",
     "verb-cli==0.7.0",
+    "ast-grep-py==0.51.3",
 ]
 
 [project.scripts]
@@ -44,6 +44,7 @@ dev = [
     "codespell==2.4.3",
     "deptry==0.25.1",
     "import-linter==2.15",
+    "py-symbols==0.2.0",  # the differential test: the earlier symbol reader, whose hashes the ast-grep reader must reproduce
     "any-knowledge",  # blueprint renders the agent docs from its templates (AGENTS.md)
     "pip-audit==2.10.1",  # blueprint's dep-audit step
     "pytest-timeout==2.4.0",
@@ -233,7 +234,7 @@ ignore = [
 "subprocess".msg = "Git and processes go through shelf packages (git-porcelain)."
 "ruamel".msg = "YAML goes through shelf's any-yaml."
 "ruamel.yaml".msg = "YAML goes through shelf's any-yaml."
-"ast".msg = "Python symbols go through shelf's py-symbols."
+"ast".msg = "Code places are read through ast-grep (ogy.astgrep), in every language."
 "hashlib".msg = "Hashes go through shelf's content-digest (git-porcelain.blob_sha for Git blobs)."
 "coverage".msg = "Which code a test reaches is shelf's test-reach."
 "pytest".msg = "pytest is for tests only; running tests for reach is shelf's test-reach."
@@ -301,8 +302,8 @@ DEP004 = ["beads_client", "any_tracker"]
 #
 # docs/thoughts and docs/research are raw evidence (quoted owner words, tool output, notes written in passing), kept as written.
 skip = "*/runs/*,*/web/static/*,ui/node_modules,./ui/node_modules,ui/pnpm-lock.yaml,./ui/pnpm-lock.yaml,ui/tests/fixtures/*,./ui/tests/fixtures/*,uv.lock,.venv,.git,*.pyc,.ruff_cache,.pytest_cache,docs/thoughts/*,docs/research/*,./docs/thoughts/*,./docs/research/*,*/board/labs/*"
-# doctrine/glossary coinages the dictionary flags but we mean on purpose.
-ignore-words-list = "mis,createable,wins,ontology,noqa,crate,ba,te,alls,errorprone,haa,statics,uptodate"
+# doctrine/glossary coinages the dictionary flags but we mean on purpose; `neded` is the owner's spelling, quoted in a decision's context.
+ignore-words-list = "neded,mis,createable,wins,ontology,noqa,crate,ba,te,alls,errorprone,haa,statics,uptodate"
 # A glob's case class (`[Ll]ibrary/` in a .gitignore) is not a word.
 ignore-regex = "\\[[A-Za-z]{2}\\][a-z]+"
 check-filenames = ""

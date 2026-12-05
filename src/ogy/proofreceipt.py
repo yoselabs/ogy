@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 from content_digest import digest_text
 
-from ogy import evidence
+from ogy import astgrep, evidence
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -26,5 +26,6 @@ def receipt(item: str, read: evidence.Read, schemes: Mapping[str, Scheme]) -> st
     text = read(path)
     if text is None:
         return UNREAD
-    found = evidence.symbol_hash(text, name.replace("::", ".")) if sep and path.endswith(".py") else None
+    language = astgrep.language_of(path)
+    found = evidence.symbol_hash(text, name.replace("::", "."), language) if sep and language else None
     return found or digest_text(text, length=evidence.HASH_LENGTH)

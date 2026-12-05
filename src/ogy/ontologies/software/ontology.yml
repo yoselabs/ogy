@@ -24,7 +24,7 @@ roles: {title: title, src: src, because: because, proof: proof, agreed: agreed} 
 # What goes wrong if an entry's sentence is wrong; the order is the order the review asks them in.
 harms: [tells-outside, irreversible, authorization]
 evidence:                                            # the schemes of `src` items
-  code: {reads: symbol}                              # code:<path>#<symbol>; the repository's ogy.yml names its suffixes
+  code: {reads: symbol}                              # code:<path>#<symbol or ast-grep pattern>; the repository's ogy.yml names its suffixes
   doc: {reads: section, files: [.md], pinned: true}  # doc:<commit>:<path>#<anchor>
 proof: {}                                           # <path><suffix>::<function>; ogy.yml names the suffixes (`proof: [.py]`)
 reserved:

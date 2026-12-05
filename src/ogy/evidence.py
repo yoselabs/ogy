@@ -12,10 +12,10 @@ from dataclasses import dataclass
 from typing import Protocol
 lazy from collections.abc import Mapping
 
-import py_symbols
 from any_markdown import find, github_outline
 from content_digest import digest_text
 
+from ogy import astgrep
 from ogy.declared import Reader, Scheme
 from ogy.model import Problem
 from ogy.near import hint
@@ -49,7 +49,7 @@ class Link:
 
 def form(name: str, scheme: Scheme) -> str:
     """How an item of the scheme is written."""
-    fragment = "symbol" if scheme.reads is Reader.SYMBOL else "anchor"
+    fragment = "symbol|pattern" if scheme.reads is Reader.SYMBOL else "anchor"
     return f"{name}:{'<commit>:' if scheme.pinned else ''}<path>#<{fragment}>"
 
 
@@ -113,9 +113,8 @@ def _check_code(item: str, link: Link, text: str | None, files: tuple[str, ...])
         return EvidenceProblem(Problem.BAD_SRC, item, f"{link.scheme}: links to {', '.join(files)} files only")
     if text is None:
         return EvidenceProblem(Problem.MISSING_CODE, item, f"no file {link.path}")
-    if symbol_hash(text, link.fragment) is None:
-        return EvidenceProblem(Problem.MISSING_CODE, item, f"{link.path} does not define {link.fragment}")
-    return None
+    found = lookup(text, link.path, link.fragment)
+    return None if found.place is not None else EvidenceProblem(Problem.MISSING_CODE, item, f"{link.path} {found.why}")
 
 
 def check_items(items: list[str], read: Read, schemes: Mapping[str, Scheme]) -> list[EvidenceProblem]:
@@ -130,18 +129,49 @@ def receipt(item: str, read: Read, schemes: Mapping[str, Scheme]) -> str | None:
     text = read(link.path, link.rev)
     if text is None:
         return None
-    return symbol_hash(text, link.fragment) if link.reads is Reader.SYMBOL else section_hash(text, link.fragment)
+    return body_hash(lookup(text, link.path, link.fragment).place) if link.reads is Reader.SYMBOL else section_hash(text, link.fragment)
 
 
-def symbol_hash(source: str, symbol: str) -> str | None:
-    """Hash of a module-level def, class, assignment or type alias (`Class.member` below); None if absent."""
-    return py_symbols.symbol_hash(source, symbol, length=HASH_LENGTH)
+@dataclass(frozen=True)
+class Lookup:
+    """What a fragment names in a file: its one place, or why there is none (no place, several, no reader for the language)."""
+
+    place: astgrep.Place | None
+    why: str = ""
 
 
-def symbol_text(source: str, symbol: str) -> str | None:
-    """The text of a module-level def, class, assignment or type alias (`Class.member` below); None if absent."""
-    found = py_symbols.find(source, symbol)
-    return None if found is None else found.text
+def lookup(source: str, path: str, fragment: str) -> Lookup:
+    """The one place a `code:` fragment (a symbol or an ast-grep pattern) names in a file; none or several is no place."""
+    language = astgrep.language_of(path)
+    if language is None:
+        return Lookup(None, f"is in no language ast-grep reads: {', '.join(astgrep.LANGUAGES)}")
+    try:
+        found = astgrep.find(source, language, fragment)
+    except astgrep.PatternError as error:
+        return Lookup(None, f"cannot read {fragment}: {error}")
+    if not found:
+        return Lookup(None, f"does not define {fragment}" if astgrep.is_symbol(fragment) else f"has no place matching {fragment}")
+    if len(found) > 1:
+        lines = ", ".join(str(place.start + 1) for place in found)
+        return Lookup(None, f"has {len(found)} places matching {fragment}, at lines {lines}: make it name one")
+    return Lookup(found[0])
+
+
+def body_hash(place: astgrep.Place | None) -> str | None:
+    """The `sourced` hash of a place: its text."""
+    return None if place is None else digest_text(place.text, length=HASH_LENGTH)
+
+
+def symbol_hash(source: str, symbol: str, language: str = "python") -> str | None:
+    """Hash of a module-level definition, assignment or type alias (`Class.member` below); None if absent."""
+    found = astgrep.find(source, language, symbol)
+    return body_hash(found[0]) if found else None
+
+
+def symbol_text(source: str, symbol: str, language: str = "python") -> str | None:
+    """The text of a module-level definition, assignment or type alias (`Class.member` below); None if absent."""
+    found = astgrep.find(source, language, symbol)
+    return found[0].text if found else None
 
 
 def section_hash(markdown: str, anchor: str) -> str | None:
