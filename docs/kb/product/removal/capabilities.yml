@@ -10,7 +10,7 @@
     said: Takes the recommended option A on all 39 cards Fable cleared
     hash: 68ddc508a8bc
 - id: list-dropped
-  says: 'ogy lists what no person has seen: proposals that say no, removals whose reason is plain words, proposals that differ from the answer, answers with a hedge and answers given under a delegation.'
+  says: 'ogy lists what no person has seen: proposals that say no, removals with no reason or whose reason is plain words, answers with a hedge, answers given under a delegation and built lines cleared by a statement.'
   src:
   - code:src/ogy/review.py#Dropped
   realizes:
