@@ -5,6 +5,7 @@ never the reason: a goal only an AI's proposal explains stays owed until the own
 import json
 lazy from pathlib import Path
 
+from tests.conftest import REASON
 from tests.test_writes import w
 
 from ogy import cli, ops
@@ -19,6 +20,7 @@ SETS = {PAIN: {"says": "Neighbours each buy a drill."}, SET: {"says": "Neighbour
 def test_a_goal_with_no_reason_is_discover_work_and_one_with_a_reason_is_not(repo: Path) -> None:
     decision = {
         "address": WHY,
+        "because": [REASON],
         "question": "Why lend tools?",
         "options": {"share": {"label": "Neighbours share", "decided": "Tools are lent so neighbours share them.", "sets": SETS}},
         "proposal": {"chose": "share", "why": "the pain"},
@@ -54,6 +56,7 @@ def test_an_option_that_sets_a_goal_gives_its_reason_in_the_same_option(repo: Pa
     option = {"label": "Neighbours share", "decided": "Tools are lent so neighbours share them.", "sets": bare}
     decision: dict[str, object] = {
         "address": WHY,
+        "because": [REASON],
         "question": "Why lend tools?",
         "options": {"share": option},
         "proposal": {"chose": "share", "why": "w"},

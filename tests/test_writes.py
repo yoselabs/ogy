@@ -11,7 +11,7 @@ import pytest
 from fastmcp.exceptions import ToolError
 from git_porcelain import git_dir, run_git
 from process_lock import ProcessLock
-from tests.conftest import commit, dig, ogy, quiet, seen, write, wrote
+from tests.conftest import REASON, commit, dig, ogy, quiet, seen, write, wrote
 
 from ogy import cli, ops
 from ogy import put as putting
@@ -41,6 +41,7 @@ def decided(repo: Path) -> Path:
     code, lines = put(
         repo,
         "product/app/decision/fee-amount",
+        because=[REASON],
         question="How much is the fee?",
         options=any_yaml.load(OPTIONS),
         proposal={"chose": "two", "why": "a guess"},
@@ -101,7 +102,12 @@ def test_put_checks_the_batch_together_and_writes_nothing_when_one_is_refused(re
         {"address": "product/app/quantity/other", "says": "x", "src": ["code:app.py#lend"]},  # required fields missing
         {"address": "product/app/quantity/Bad_Id", **WAIT},
         {"address": "product/app/nothing/x"},
-        {"address": "product/app/decision/q", "question": "Q?", "answers": [{"chose": "a"}]},  # answers have their own command
+        {
+            "address": "product/app/decision/q",
+            "because": [REASON],
+            "question": "Q?",
+            "answers": [{"chose": "a"}],
+        },  # answers have their own command
         {"address": "product/app/quantity/fee", "agreed": {"hash": "000000000000"}},  # only reply agrees
         {"address": "product/app/quantity/fee", "is": "many"},
         {"address": "product/app/quantity/none-yet", "is": 1},  # a change to what does not exist is an add: it lacks its fields
@@ -148,6 +154,7 @@ def test_a_decision_and_the_entry_its_options_set_arrive_in_one_call(repo: Path)
     records = [
         {
             "address": "product/app/decision/late-fee-q",
+            "because": [REASON],
             "question": "Keep the late fee?",
             "options": options,
             "proposal": {"chose": "keep", "why": "built"},
@@ -172,7 +179,12 @@ def test_an_option_that_removes_an_entry_changed_in_the_same_put_trials_as_a_rec
             "drop": {"label": "Drop", "decided": "Drop", "sets": {fee: None}},
         }
 
-    decision = {"address": "product/app/decision/late-fee-q", "question": "Keep the late fee?", "proposal": {"chose": "keep", "why": "w"}}
+    decision = {
+        "address": "product/app/decision/late-fee-q",
+        "because": [REASON],
+        "question": "Keep the late fee?",
+        "proposal": {"chose": "keep", "why": "w"},
+    }
     fee_record = {"address": fee, "says": "A late fee is charged.", "src": ["code:app.py#lend"]}
     records = [{**decision, "options": options("A late fee is charged.")}, fee_record]
     old = {"address": "product/app/capability/old-fee", "says": "An old fee.", "src": ["code:app.py#lend"]}
@@ -205,7 +217,7 @@ def test_an_option_that_would_fail_if_chosen_is_refused_at_its_put(repo: Path) -
             "sets": {fee: {"says": "A late fee.", "realizes": [gone]}},
         },
     }
-    decision = {"address": "product/app/decision/fee-for", "question": "What is the fee for?", "options": options}
+    decision = {"address": "product/app/decision/fee-for", "because": [REASON], "question": "What is the fee for?", "options": options}
     records = [
         {**decision, "proposal": {"chose": "lend", "why": "w"}},
         {"address": goal, "says": "Members borrow tools.", "src": ["code:app.py#lend"]},
@@ -227,7 +239,7 @@ def test_put_adds_a_part_under_a_parent_of_the_same_call_and_to_one_that_exists(
     records = [
         {"address": "product/app/decision/q2/proposal", "chose": "keep", "why": "built"},
         # the part comes before its parent: still added after
-        {"address": "product/app/decision/q2", "question": "Keep the fee?", "options": options},
+        {"address": "product/app/decision/q2", "because": [REASON], "question": "Keep the fee?", "options": options},
     ]
     done = wrote(w(repo, "put", json.dumps(records)))
     assert done == (cli.OK, ["added product/app/decision/q2", "added product/app/decision/q2/proposal"])
@@ -374,6 +386,7 @@ def test_an_agent_answers_only_under_a_persons_answer_and_it_is_listed(decided: 
         put(
             decided,
             "product/app/decision/fees-delegated",
+            because=[REASON],
             question="Who decides fees?",
             options=options,
             proposal={"chose": "agent", "why": "asked"},
@@ -406,6 +419,7 @@ def test_an_answered_proposal_is_inert_and_a_delegated_answer_is_shown_in_force(
         put(
             decided,
             "product/app/decision/fees-delegated",
+            because=[REASON],
             question="Who decides fees?",
             options=options,
             proposal={"chose": "agent", "why": "asked"},
@@ -433,6 +447,7 @@ def test_answer_that_says_no_removes_the_entry(repo: Path) -> None:
         {"address": "product/app/capability/late-fee", "says": "A late fee is charged.", "src": ["code:app.py#lend"]},
         {
             "address": "product/app/decision/late-fee-q",
+            "because": [REASON],
             "question": "Keep the late fee?",
             "options": options,
             "proposal": {"chose": "keep", "why": "built"},
@@ -497,6 +512,7 @@ def test_an_answer_removes_a_state_after_the_transition_that_links_to_it(repo: P
         },
         {
             "address": "product/app/decision/loan-close",
+            "because": [REASON],
             "question": "Do loans close?",
             "options": options,
             "proposal": {"chose": "keep", "why": "built"},
@@ -575,7 +591,13 @@ def test_because_to_a_decision_is_evidence_only_when_answered_or_it_sets_the_ent
     assert [line for line in lines if "no-evidence" in line] == [remedy], lines
     sets = {"keep": {"label": "Keep", "decided": "Keep", "sets": {"product/app/capability/late-fee": {"says": late["says"]}}}}
     proposal: dict[str, object] = {"chose": "keep", "why": "heard"}
-    proposed = {"address": "product/app/decision/late-fee-q", "question": "Keep the late fee?", "options": sets, "proposal": proposal}
+    proposed = {
+        "address": "product/app/decision/late-fee-q",
+        "because": [REASON],
+        "question": "Keep the late fee?",
+        "options": sets,
+        "proposal": proposal,
+    }
     record = {"address": "product/app/capability/late-fee", **late, "because": ["product/app/decision/late-fee-q"]}
     code, lines = w(decided, "put", json.dumps([proposed, record]))  # reason-one-home: the option that sets it is its reason
     twice = "drop product/app/decision/late-fee-q from because: the option that sets this entry is its reason"
@@ -602,16 +624,16 @@ def test_a_write_that_causes_a_finding_in_another_area_is_refused(repo: Path) ->
 
 def test_a_put_that_adds_a_decision_prints_the_closest_questions_asked_live_and_removed(decided: Path) -> None:
     """Decision software/writes/decision/question-asked-before (answered print-matches): never a refusal."""
-    gone = {"address": "product/app/decision/late-fee", "question": "Is a late fee charged per day?"}
+    gone = {"address": "product/app/decision/late-fee", "because": [REASON], "question": "Is a late fee charged per day?"}
     assert put(decided, **gone)[0] == cli.OK
     commit(decided, "asked")  # a removal is recorded only for what the base had
     assert w(decided, "remove", gone["address"], "--why", "asked elsewhere")[0] == cli.OK
-    code, lines = put(decided, "product/app/decision/fee-size", question="How much should the late fee be per day?")
+    code, lines = put(decided, "product/app/decision/fee-size", because=[REASON], question="How much should the late fee be per day?")
     assert code == cli.OK, lines
     near = [line.split(" is near ")[1].split(" (")[0] for line in lines if line.startswith("  asked before? ")]
     assert near == ["product/app/decision/late-fee", "product/app/decision/fee-amount"], lines
     assert "(removed)" in next(line for line in lines if "late-fee" in line)
-    code, lines = put(decided, "product/app/decision/colour", question="Which colour is the button?")
+    code, lines = put(decided, "product/app/decision/colour", because=[REASON], question="Which colour is the button?")
     assert code == cli.OK, lines
     assert not [line for line in lines if "asked before?" in line], lines
 

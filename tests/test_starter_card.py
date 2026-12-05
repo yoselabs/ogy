@@ -15,7 +15,7 @@ lazy from pathlib import Path
 
 import pytest
 from git_porcelain import run_git
-from tests.conftest import entry, ogy, write
+from tests.conftest import REASON, entry, ogy, write
 
 from ogy import cli
 from ogy.target import Target
@@ -33,7 +33,13 @@ def _fresh(tmp_path: Path) -> list[object]:
     assert found is not None, "AGENTS.md prints no starter card"
     records = json.loads(found.group(1))
     assert isinstance(records, list)
-    return records
+    card = next(item for item in records if str(item["address"]).endswith("/decision/checkout-broken"))
+    assert card["because"] == [f"constitution/principle/{card['because'][0].rsplit('/', 1)[1]}"], card  # a decision names its reasons
+    agree = "{at: '2026-11-12T10:05:00+01:00', where: 'ai:claude/1', said: Yes, hash: a8b74a781645}"
+    (tmp_path / "docs/kb/constitution").mkdir(parents=True, exist_ok=True)  # the owner agreed to a principle already, as in a base in use
+    (tmp_path / "docs/kb/constitution/principles.yml").write_text(f"- {{id: reason, says: Tests give a reason., agreed: {agree}}}\n")
+    card["because"] = [REASON]
+    return [item for item in records if not str(item["address"]).startswith("constitution/principle/")]
 
 
 def test_a_fresh_init_and_the_printed_starter_card_pass_check(tmp_path: Path) -> None:
@@ -109,7 +115,7 @@ def _card(sentence: str, goal: str, says: str) -> dict[str, object]:
     }
     proposal = {"chose": "relayed", "why": "The words name a result and no pain.", "heard": sentence}
     address = f"product/inbox/decision/{goal.rsplit('/', 1)[1]}"
-    return {"address": address, "question": f"What does {sentence} ask for?", "options": options, "proposal": proposal}
+    return {"address": address, "because": [REASON], "question": f"What does {sentence} ask for?", "options": options, "proposal": proposal}
 
 
 @pytest.mark.parametrize(
@@ -150,7 +156,13 @@ def _yes_or_no(address: str, question: str, entry: str, fields: dict[str, str], 
         "yes": {"label": "Yes", "decided": yes, "sets": {entry: fields}},
         "no": {"label": "No", "decided": no, "sets": {entry: None}},
     }
-    return {"address": address, "question": question, "options": options, "proposal": {"chose": "yes", "why": "w", "heard": heard}}
+    return {
+        "address": address,
+        "because": [REASON],
+        "question": question,
+        "options": options,
+        "proposal": {"chose": "yes", "why": "w", "heard": heard},
+    }
 
 
 def test_a_detail_said_in_passing_stops_nothing(tmp_path: Path) -> None:

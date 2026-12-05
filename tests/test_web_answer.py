@@ -13,6 +13,7 @@ from ogy.web.serve import application
 from ogy.web.standing import standing
 
 LIBRARY = Path(__file__).parent / "fixtures/tool-library"
+REASON = "constitution/principle/members-first"  # a principle the tool library keeps
 BASE = "http://127.0.0.1:8123"
 
 
@@ -33,6 +34,7 @@ def _tree(repo):
 def _question(name: str) -> dict[object, object]:
     return {
         "address": f"product/lending/decision/{name}",
+        "because": [REASON],
         "question": f"Is {name} wanted?",
         "proposal": {"chose": "yes", "why": "Simpler."},
         "options": {"yes": {"label": "Yes", "decided": "Yes", "sets": {}}, "no": {"label": "No", "decided": "No", "sets": {}}},

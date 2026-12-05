@@ -5,7 +5,7 @@ import asyncio
 import json
 lazy from pathlib import Path
 
-from tests.conftest import seen, write
+from tests.conftest import REASON, seen, write
 
 from ogy import cli
 from ogy.mcp_server import build
@@ -25,7 +25,13 @@ def w(repo: Path, *argv: str) -> tuple[int, list[str]]:
 
 
 def _asked(repo: Path) -> None:
-    record = {"address": FEE, "question": "How much is the fee?", "options": OPTIONS, "proposal": {"chose": "two", "why": "a guess"}}
+    record = {
+        "address": FEE,
+        "because": [REASON],
+        "question": "How much is the fee?",
+        "options": OPTIONS,
+        "proposal": {"chose": "two", "why": "a guess"},
+    }
     assert w(repo, "put", json.dumps(record))[0] == cli.OK
 
 
@@ -42,6 +48,7 @@ def test_a_promised_follow_up_is_listed_until_its_decision_exists_and_after_it_m
     assert NOTED in w(repo, "dropped")[1]
     later = {
         "address": LATER,
+        "because": [REASON],
         "question": "Do groups pay one fee?",
         "options": {"yes": {"label": "One fee per group", "decided": "Groups pay one fee."}},
     }
@@ -92,7 +99,13 @@ def test_a_follow_up_may_be_a_decision_of_a_later_layer(repo: Path) -> None:
         repo,
         "put",
         json.dumps(
-            {"address": later, "question": "Where is the fee kept?", "options": options, "proposal": {"chose": "files", "why": "small"}}
+            {
+                "address": later,
+                "because": [REASON],
+                "question": "Where is the fee kept?",
+                "options": options,
+                "proposal": {"chose": "files", "why": "small"},
+            }
         ),
     )
     assert code == cli.OK, lines

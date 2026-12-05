@@ -4,7 +4,7 @@ refused when the linking decision was answered before the answer in force."""
 import json
 from pathlib import Path
 
-from tests.conftest import entry, python, quiet, write
+from tests.conftest import REASON, entry, python, quiet, write
 
 from ogy import cli
 from ogy.base import read_ledgers
@@ -25,7 +25,14 @@ def w(repo: Path, *argv: str) -> tuple[int, list[str]]:
 
 
 def decide(repo: Path, address: str, at: str | None = None, **fields: object) -> None:
-    record = {"address": address, "question": "Is it so?", "options": OPTIONS, "proposal": {"chose": "yes", "why": "a guess"}, **fields}
+    record = {
+        "address": address,
+        "because": [REASON],
+        "question": "Is it so?",
+        "options": OPTIONS,
+        "proposal": {"chose": "yes", "why": "a guess"},
+        **fields,
+    }
     code, lines = w(repo, "put", json.dumps(record))
     assert code == cli.OK, lines
     if at:

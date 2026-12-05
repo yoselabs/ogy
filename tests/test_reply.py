@@ -8,7 +8,7 @@ lazy from pathlib import Path
 import any_yaml
 import pytest
 from fastmcp.exceptions import ToolError
-from tests.conftest import line_for, wrote
+from tests.conftest import REASON, line_for, wrote
 from tests.test_writes import OPTIONS, put, tree, w
 
 from ogy import built, cli
@@ -27,7 +27,8 @@ def r(repo: Path, text: str, *more: str) -> tuple[int, list[str]]:
 
 def agreed_in(repo: Path) -> dict[str, Agreed]:
     """The entries a person agreed to, with their stamp."""
-    return status_of.agreed_in(Target(repo).read()[1])
+    found = status_of.agreed_in(Target(repo).read()[1])
+    return {key: value for key, value in found.items() if not key.startswith("constitution/")}  # the principle every test decision cites
 
 
 def round_of(lines: list[str]) -> str:
@@ -40,6 +41,7 @@ def asked(repo: Path) -> Path:
     code, lines = put(
         repo,
         "product/app/decision/fee-amount",
+        because=[REASON],
         question="How much?",
         options=any_yaml.load(OPTIONS),
         proposal={"chose": "two", "why": "a guess"},
@@ -47,9 +49,14 @@ def asked(repo: Path) -> Path:
     assert code == cli.OK, lines
     lend = "product/app/decision/lend"  # answered, it sets nothing: a reason an agent may cite (because-as-evidence)
     assert (
-        put(repo, lend, question="Lend tools?", options={"yes": {"label": "Yes", "decided": "Yes"}}, proposal={"chose": "yes", "why": "w"})[
-            0
-        ]
+        put(
+            repo,
+            lend,
+            because=[REASON],
+            question="Lend tools?",
+            options={"yes": {"label": "Yes", "decided": "Yes"}},
+            proposal={"chose": "yes", "why": "w"},
+        )[0]
         == cli.OK
     )
     said = ("--said", "Yes", "--where", "ai:claude/1", "--at", "2026-11-12T09:00:00+01:00", "--decided", "Members borrow tools.")
@@ -164,7 +171,10 @@ def test_a_question_whose_option_sets_changed_since_shown_is_refused(asked: Path
 def test_a_question_whose_question_changed_since_shown_is_refused(asked: Path) -> None:
     """Probe P3: the question itself changed."""
     options = [{"address": f"{FEE_QUESTION}/option/{key}", "decided": key.capitalize()} for key in ("one", "two")]
-    assert w(asked, "put", json.dumps([{"address": FEE_QUESTION, "question": "How much per day?"}, *options]))[0] == cli.OK
+    assert (
+        w(asked, "put", json.dumps([{"address": FEE_QUESTION, "because": [REASON], "question": "How much per day?"}, *options]))[0]
+        == cli.OK
+    )
     _refused_since_shown(asked, "Q1 a")
 
 
@@ -245,7 +255,9 @@ def test_review_help_says_it_saves_a_round(capsys: pytest.CaptureFixture[str]) -
 def heard(repo: Path) -> Path:
     """One question whose proposal rests on what the owner said, paraphrased."""
     cited = {"chose": "two", "why": "the owner leaned to two", "heard": "Two euros seem plenty"}
-    code, lines = put(repo, "product/app/decision/fee-amount", question="How much?", options=any_yaml.load(OPTIONS), proposal=cited)
+    code, lines = put(
+        repo, "product/app/decision/fee-amount", because=[REASON], question="How much?", options=any_yaml.load(OPTIONS), proposal=cited
+    )
     assert code == cli.OK, lines
     return repo
 
@@ -330,7 +342,7 @@ def test_a_workflow_is_one_card_and_one_yes_agrees_to_its_parts(repo: Path) -> N
 def test_a_bare_question_needs_no_proposal_and_is_answered_in_words(repo: Path) -> None:
     """Fable's blocker 6: a decision with no options is a question as it is; with options, the proposal stays required."""
     q = "product/app/decision/wallets"
-    code, lines = w(repo, "put", json.dumps({"address": q, "question": "Do we accept wallets?"}))
+    code, lines = w(repo, "put", json.dumps({"address": q, "because": [REASON], "question": "Do we accept wallets?"}))
     assert code == cli.OK, lines
     assert w(repo, "check")[0] == cli.OK
     shown = w(repo, "review")[1]
@@ -479,7 +491,12 @@ def test_new_decisions_are_held_out_of_review_while_an_answered_prevention_rule_
         "hold": {"label": "Hold", "decided": "New decisions wait.", "sets": {rule: hold}},
         "no": {"label": "No", "decided": "Nothing waits.", "sets": {rule: None}},
     }
-    prevention: dict[str, object] = {"address": "product/review/decision/prevention", "question": "Hold new decisions?", "options": options}
+    prevention: dict[str, object] = {
+        "address": "product/review/decision/prevention",
+        "because": [REASON],
+        "question": "Hold new decisions?",
+        "options": options,
+    }
     prevention["proposal"] = {"chose": "hold", "why": "Fix the class."}
     records = [
         {"address": "product/review/area/review", "says": "What the owner is asked."},
@@ -493,10 +510,19 @@ def test_new_decisions_are_held_out_of_review_while_an_answered_prevention_rule_
     guess = {"chose": "two", "why": "a guess"}
     assert w(repo, "answer", "product/review/decision/prevention", "hold", *said)[0] == cli.OK
     code, lines = put(
-        repo, "product/app/decision/fee-amount", question="How much is the fee?", options=any_yaml.load(OPTIONS), proposal=guess
+        repo,
+        "product/app/decision/fee-amount",
+        because=[REASON],
+        question="How much is the fee?",
+        options=any_yaml.load(OPTIONS),
+        proposal=guess,
     )
     assert code == cli.OK, lines
-    starter: dict[str, object] = {"address": "product/inbox/decision/fee-heard", "question": "What does the fee sentence ask for?"}
+    starter: dict[str, object] = {
+        "address": "product/inbox/decision/fee-heard",
+        "because": [REASON],
+        "question": "What does the fee sentence ask for?",
+    }
     starter["options"], starter["proposal"] = (
         {
             "one": {"label": "One", "decided": "One", "sets": {"product/inbox/capability/fee": {"says": "A fee is charged."}}},

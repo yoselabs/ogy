@@ -5,7 +5,7 @@
 import json
 lazy from pathlib import Path
 
-from tests.conftest import seen
+from tests.conftest import REASON, seen
 from tests.test_reply import r, round_of
 from tests.test_writes import put, w
 
@@ -19,13 +19,15 @@ OLD, NEW = "product/app/decision/old-fee", "product/app/decision/new-fee"
 
 def _decision(repo: Path, address: str, **more: object) -> None:
     options = {"one": {"label": "One", "decided": "One."}, "two": {"label": "Two", "decided": "Two."}}
-    code, lines = put(repo, address, question="How much?", options=options, proposal={"chose": "two", "why": "a guess"}, **more)
+    code, lines = put(
+        repo, address, question="How much?", options=options, proposal={"chose": "two", "why": "a guess"}, **{"because": [REASON], **more}
+    )
     assert code == cli.OK, lines
 
 
 def _lend(repo: Path) -> None:
     options = {"yes": {"label": "Yes", "decided": "Yes"}}
-    assert put(repo, LEND, question="Lend tools?", options=options, proposal={"chose": "yes", "why": "w"})[0] == cli.OK
+    assert put(repo, LEND, because=[REASON], question="Lend tools?", options=options, proposal={"chose": "yes", "why": "w"})[0] == cli.OK
     assert w(repo, "answer", LEND, "yes", *SAID, "--at", "2026-11-12T09:00:00+01:00", "--seen", seen(repo, LEND))[0] == cli.OK
 
 

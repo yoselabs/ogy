@@ -2,7 +2,8 @@
 to before, is refused while it leaves such a requirement unmet that it met before (or did not exist). What the base already
 left unmet stays work (`ogy work`), never a refusal: only a new write is refused.
 
-Built here: decision software/ontology/decision/decision-stands-alone.
+Built here: decision software/ontology/decision/decision-stands-alone, and decision software/ontology/decision/decision-names-its-reasons
+(a decision's `requires` in its kind file asks `because`).
 """
 
 lazy from collections.abc import Iterable
@@ -38,8 +39,9 @@ def refused(before: Snapshot, after: Snapshot, written: Iterable[Address]) -> li
         if address not in after.entries:
             continue
         old = set(_unmet(before, address)) if address in before.entries else set()
+        proof = " or give its proof" if after.kind_of(address).needs_proof else ""
         found += [
-            f"{address}: {error}; link it in this call or give its proof (`ogy kinds {address.kind}`)"
+            f"{address}: {error}; link it in this call{proof} (`ogy kinds {address.kind}`)"
             for error in _unmet(after, address)
             if error not in old
         ]

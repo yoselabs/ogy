@@ -31,6 +31,7 @@ def _chain(repo: Path) -> None:
         {"address": GOAL, "says": "Neighbours share tools.", "because": [PAIN], "src": [SOURCE]},
         {
             "address": WHY,
+            "because": [PAIN],
             "question": "How do members borrow?",
             "options": {"page": {"label": "A page", "decided": "A page", "sets": {CAP: cap}}},
             "proposal": {"chose": "page", "why": "Simplest."},
