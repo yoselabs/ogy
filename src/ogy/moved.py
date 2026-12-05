@@ -69,31 +69,33 @@ def _split(link: str) -> tuple[str, str]:
     return path, fragment
 
 
-def _places(path: str, text: str, language: str, fragment: str, *, body: str, context: str) -> tuple[list[str], list[str]]:
-    """The places of one file that could be the cited one: (links with the captured body hash, links of the same name or context).
-    A pattern that matches several places of the file names none of them (the link would be ambiguous)."""
+def _places(path: str, text: str, language: str, fragment: str, *, body: str, context: str) -> tuple[list[str], list[str], list[str]]:
+    """The places of one file that could be the cited one: (links with the captured body hash, links of the same name or context,
+    links of the captured body whose name also names an earlier place). A pattern that matches several places of the file names
+    none of them (the link would be ambiguous); a same-body place whose name is ambiguous is near, never dropped."""
     exact: list[str] = []
     near: list[str] = []
+    odd: list[str] = []
     if not astgrep.is_symbol(fragment):
         try:
             found = astgrep.find(text, language, fragment)
         except astgrep.PatternError:
-            return exact, near
+            return exact, near, odd
         if len(found) == 1 and evidence.body_hash(found[0]) == body:
             exact.append(_link(path, fragment))
         elif found:
             near.append(_link(path, fragment))
-        return exact, near
+        return exact, near, odd
     leaf = fragment.rpartition(".")[2]
     for place in astgrep.definitions(text, language):
         if evidence.body_hash(place) == body:
-            if (
-                evidence.body_hash(evidence.lookup(text, path, place.name).place) == body
-            ):  # the link must read this place, not an earlier one
+            if evidence.body_hash(evidence.lookup(text, path, place.name).place) == body:  # the link must read this place
                 exact.append(_link(path, place.name))
+            else:
+                odd.append(_link(path, place.name))
         elif place.name.rpartition(".")[2] == leaf or (context and captured.context_hash(text, place) == context):
             near.append(_link(path, place.name))
-    return exact, near
+    return exact, near + odd, odd
 
 
 @dataclass
@@ -178,14 +180,16 @@ class Finder:
         exact: list[str] = []
         loose: list[str] = []
         near: list[str] = []
+        ambiguous: list[str] = []
         for where in dict.fromkeys([*([renamed] if renamed else []), *candidates]):
             text = self.text(where) if astgrep.language_of(where) == language else None
             if text is None:
                 continue
-            hit, close = _places(where, text, language, fragment, body=body, context=capture.context if capture else "")
+            hit, close, odd = _places(where, text, language, fragment, body=body, context=capture.context if capture else "")
             exact += hit
             loose += hit if where in since.untracked else []
             near += close
+            ambiguous += odd
         exact, near = list(dict.fromkeys(exact)), [item for item in dict.fromkeys(near) if item not in exact]
         if len(exact) == 1:
             if since.how:
@@ -198,7 +202,8 @@ class Finder:
                 return Move(link, EXACT, tuple(exact), say)
             return Move(link, PROPOSED, tuple(exact), say, why)
         found = tuple(exact or near)
-        return Move(link, PROPOSED if len(found) == 1 else SEVERAL if found else NONE, found, say)
+        why = "its name also names an earlier place in the file, so a link to it would read that one" if set(found) & set(ambiguous) else ""
+        return Move(link, PROPOSED if len(found) == 1 else SEVERAL if found else NONE, found, say, why)
 
 
 def search(

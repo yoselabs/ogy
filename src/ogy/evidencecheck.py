@@ -16,7 +16,7 @@ import re
 from dataclasses import dataclass
 lazy from collections.abc import Callable
 
-from ogy.astgrep import TONGUES, language_of
+from ogy.astgrep import TONGUES, definitions, language_of
 from ogy.evidence import Read, check_items, is_place, symbol_hash
 from ogy.kindinput import Track
 from ogy.kinds import Evidence
@@ -62,18 +62,48 @@ def _proofs(declared: Declared, entry: Entry, read: Read, *, place: bool = False
     return found
 
 
+_TEST_ATTRIBUTE = re.compile(r"#\[\s*(?:\w+::)*\w*test\w*\b")  # `#[test]`, `#[tokio::test]`, `#[test_case(..)]`
+
+
+def _rust_test(text: str, qualified: str) -> bool:
+    """A rust test id names a function (its path through modules, `tests::it_works` is `tests.it_works`) that has a test attribute."""
+    found = next((place for place in definitions(text, "rust") if place.name == qualified), None)
+    if found is None:
+        return False
+    attributes: list[str] = []
+    for line in reversed(
+        text.splitlines()[: found.start]
+    ):  # the attributes and comments just above the function, up to the first other line
+        if not line.strip().startswith(("#[", "//")):
+            break
+        attributes.append(line)
+    return any(_TEST_ATTRIBUTE.search(line) for line in attributes)
+
+
+def _js_test(text: str, name: str) -> bool:
+    """A ts/js test id names a function, or the string a `test(..)` or `it(..)` call takes (as a whole, not a part of another)."""
+    called = re.compile(rf"\b(?:it|test)(?:\.\w+)?\(\s*([\"'`]){re.escape(name)}\1")
+    return symbol_hash(text, name, "typescript") is not None or called.search(text) is not None
+
+
 def _absent(item: str, read: Callable[[str], str | None]) -> str | None:
+    """Why a test id `<path>::<name>` names no test, else None. Python, rust, ts/js and tsx: the file defines the test (a rust one has
+    a test attribute); any other language ast-grep has no symbol table for: only that the file exists is checked."""
     path, *names = item.split("::")
     text = read(path)
     if text is None:
         return f"{path} is not in the repository"
     language = "python" if path.endswith(".py") else language_of(path)
     if language not in TONGUES:
-        return None  # a language ast-grep has no symbol table for: only that the file exists is checked
-    name = ".".join(names) if language == "python" else names[-1] if names else ""
-    if symbol_hash(text, name, language) is not None or (language not in ("python", "rust") and name in text):
-        return None  # a ts/js test is named by a string (`it("name", ...)`) as often as by a function, so its name in the file is enough
-    return f"{path} defines no {name}"
+        return None
+    if language == "python":
+        name = ".".join(names)
+        return None if symbol_hash(text, name, "python") is not None else f"{path} defines no {name}"
+    if language == "rust":
+        name = ".".join(names)
+        return None if _rust_test(text, name) else f"{path} defines no test {'::'.join(names)} (a function with a #[test] attribute)"
+    name = names[-1].rpartition(" > ")[2] if names else ""
+    return None if _js_test(text, name) else f"{path} defines no test {name} (a function, or the name a test(..) or it(..) call takes)"
 
 
 @dataclass(frozen=True)

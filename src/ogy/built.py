@@ -33,7 +33,7 @@ STATEMENT_KEYS = ("flag", "said", "where", "at")  # a statement: `did` or `nothi
 _KEYS = {"own", "inputs", "proofs", "sourced", "how"}
 _OLD = {"own", "covers", "sourced"}  # the keys of a line of the old format: `own` is one hash of everything
 _DROPPED = {"deps"}  # keys an old line may still hold: the file is `needs-migration` until `ogy migrate` writes it without them
-_OPTIONAL = {"stated", "captured"}  # keys a line may or may not hold
+_OPTIONAL = {"stated", "captured", "confirmed"}  # keys a line may or may not hold
 _KNOWN = _KEYS | _OLD | _DROPPED | _OPTIONAL
 
 __all__ = [
@@ -100,6 +100,9 @@ class Line:
     how: str = RUN
     stated: Mapping[str, str] = dataclasses.field(default_factory=dict)  # the statement of a line `how: stated` (`STATEMENT_KEYS`, `via`)
     captured: Mapping[str, str] = dataclasses.field(default_factory=dict)  # code citation -> `<context hash>@<commit>` (`ogy.captured`)
+    confirmed: Mapping[str, str] = dataclasses.field(
+        default_factory=dict
+    )  # code citation -> who confirmed its receipt (`ogy stamp --confirm`)
     old: str = dataclasses.field(default="", compare=False)  # a line of the old format: its one hash (`ogy migrate` rewrites it)
     kept_covers: tuple[str, ...] = dataclasses.field(default=(), compare=False)  # `covers` of an old line, written back as it was
     dropped: tuple[str, ...] = dataclasses.field(default=(), compare=False)  # old keys the line still holds (`ogy migrate`)
@@ -158,6 +161,7 @@ def _line(address: str, raw: object, where: str) -> Line:
         how,
         stated,
         _strings(raw["captured"], where) if "captured" in raw else {},
+        _strings(raw["confirmed"], where) if "confirmed" in raw else {},
     )
     return dataclasses.replace(line, dropped=tuple(sorted(set(raw) & _DROPPED)))
 
@@ -233,6 +237,7 @@ def _record(line: Line) -> dict[str, object]:
         "how": line.how,
     }
     record = {**record, "captured": dict(sorted(line.captured.items()))} if line.captured else record
+    record = {**record, "confirmed": dict(sorted(line.confirmed.items()))} if line.confirmed else record
     return {**record, "stated": dict(sorted(line.stated.items()))} if line.stated else record
 
 

@@ -6,7 +6,7 @@ Everything is computed from the line, the knowledge base and the repository; not
 
 from typing import TYPE_CHECKING
 
-from ogy import built, evidence
+from ogy import built, confirmed, evidence
 from ogy.kindinput import Track
 from ogy.marks import origins, waits_for
 from ogy.receipts import Status, link_of, what
@@ -82,11 +82,11 @@ LEADS = frozenset(CLEARS)
 STATEMENT_ONLY = "a statement only, the entry has no test or place of its own to move with it: {statement}"
 
 
-def clears(snapshot: Snapshot, address: Address, status: Status, names: Sequence[str]) -> str:
+def clears(snapshot: Snapshot, address: Address, status: Status, names: Sequence[str], seen: str = "<token>") -> str:
     """What clears an item of this status on this entry. A carried or reason entry has no test or place of its own: for it a change is
     cleared by a statement only (design 3.4)."""
     statement = f'`ogy stamp {address} --seen {snapshot.build_hash(address)} --did|--nothing "<why>" --where <who>`'
-    confirm = f"`ogy stamp --confirm {address} --seen {snapshot.build_hash(address)} --where <who>` (it prints each receipt it replaces)"
+    confirm = f"`ogy stamp --confirm {address} --seen {seen} --where <who>` (the token names the code as it reads now)"
     once = ", once the entry it reads has cleared its own change" if any(name.startswith("input.") for name in names) else ""
     own = snapshot.kind_of(address).tracked not in (Track.CARRIED, Track.REASON)
     template = STATEMENT_ONLY if status == Status.CHANGED and not own else CLEARS[status]
@@ -171,7 +171,10 @@ def lead(
             ]
         if status == Status.CHANGED:
             rows += _built_at(snapshot, read, address)
-        cleared.append(("clears", str(status), str(address), clears(snapshot, address, status, names)))
+        token = (
+            confirmed.token(address, confirmed.pairs(snapshot, address, line, read)) if read is not None and line is not None else "<token>"
+        )
+        cleared.append(("clears", str(status), str(address), clears(snapshot, address, status, names, token)))
     return [*rows, *cleared]
 
 

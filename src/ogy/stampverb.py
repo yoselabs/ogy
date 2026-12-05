@@ -28,9 +28,13 @@ def add(verb: Verb, commands: object, where: str, at: str) -> None:
         "--confirm",
         metavar="ADDRESS",
         help="the one way to clear a code change, a gone or several-places citation named by hand: re-read the entry's src, write fresh "
-        "receipts for it alone and print each old -> new (needs --seen and --where)",
+        "code receipts of it alone, print each old -> new and who confirmed (needs --seen and --where)",
     )
-    stamping.add_argument("--seen", help="a statement: the entry's hash as the report run printed it; a changed entry is refused")
+    stamping.add_argument(
+        "--seen",
+        help="a statement: the entry's hash as the report run printed it; a --confirm: the token `ogy work` printed in the row "
+        "(a digest of the code receipts, stale after a code edit)",
+    )
     stamping.add_argument("--did", help="a statement: what was changed to build it (an entry built by what reads it, or a reason)")
     stamping.add_argument("--nothing", help="a statement: why nothing needed to change")
     stamping.add_argument("--where", help=where)

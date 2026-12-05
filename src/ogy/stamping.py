@@ -20,6 +20,8 @@ from typing import TYPE_CHECKING
 from ogy import built, captured, evidence, junit, movedwork, proofreceipt
 from ogy.marks import waits_for
 from ogy.model import link_values
+from ogy.source import open_source
+from ogy.stampsrc import captures, inherit, notes, sources
 from ogy.verdict import RefusalError, Verdict
 from ogy.writes import files, locked, restore
 
@@ -45,7 +47,7 @@ class Plan:
     legacy: list[str] = field(default_factory=list)  # a line of the old format: `ogy migrate` first
     rechecks: dict[str, list[str]] = field(default_factory=dict)  # held for the second pass: the names moved
     red: bool = False  # a proof failed in this run (whether or not its entry had a line)
-    repaired: list[str] = field(default_factory=list)  # a capture whose commit did not hold its body, and what it was given
+    repaired: list[str] = field(default_factory=list)  # a capture given a commit: filled (it had none) or repaired (it was wrong)
 
 
 type Commit = captured.Holds  # (path, fragment, body hash) -> HEAD when HEAD holds that body, else empty (`captured.head_of`)
@@ -109,25 +111,11 @@ def _refreshed(
     proof items (`places`) are the old ones (a receipt of code that moved alone is never written: it is `code changed`, for hands), and a
     statement stays the basis of the line until the entry and its witness move together."""
     proofs = {item: old.proofs[item] if item in places and item in old.proofs else receipt for item, receipt in new.proofs.items()}
-    sourced, kept = _sources(old, new)
+    sourced, kept = sources(old, new)
+    confirmed = {link: who for link, who in old.confirmed.items() if link in sourced}
     if old.how == built.STATED:
-        return built.Line(new.own, new.inputs, proofs, sourced, built.STATED, old.stated, kept)
-    return built.Line(new.own, new.inputs, proofs, sourced, how or built.RUN, captured=kept)
-
-
-def _sources(old: built.Line, new: built.Line) -> tuple[dict[str, str], dict[str, str]]:
-    """The `sourced` and `captured` of a refreshed line. A run never writes a receipt of code that moved alone: every citation the
-    line holds keeps its receipt, whatever the entry names now (respelling a citation, naming another place, dropping it and naming it
-    again change nothing), and one the line does not hold stays unrecorded. Only `ogy stamp --confirm` (`ogy.confirm`) replaces a
-    receipt, and a write of the entry's own change with its witness (a new line, or `_paired`) takes the receipts it reads now. A
-    capture is kept, and a citation without one (or one that names no commit) gets it now when its body is the stored one."""
-    kept = {link: text for link, text in old.captured.items() if link in old.sourced}
-    for link, text in new.captured.items():
-        if old.sourced.get(link) == new.sourced.get(link) and (
-            link not in kept or (not captured.parse(kept[link]).commit and captured.parse(text).commit)
-        ):
-            kept[link] = text
-    return dict(old.sourced), kept
+        return built.Line(new.own, new.inputs, proofs, sourced, built.STATED, old.stated, kept, confirmed)
+    return built.Line(new.own, new.inputs, proofs, sourced, how or built.RUN, captured=kept, confirmed=confirmed)
 
 
 def _row(
@@ -138,15 +126,16 @@ def _row(
     names: list[str],
     *,
     places: Collection[str] = (),
+    prior: built.Line | None = None,
 ) -> None:
     """One entry that needs a proof and whose proofs are all green, by its row of change-detection-design 3.4."""
     if old is None:
-        plan.write[address] = new
+        plan.write[address] = inherit(prior, new)  # `prior`: the line a red run deleted, as the last commit holds it
     elif old.legacy:
         plan.legacy.append(address)
     elif built.owns(names):
         if _paired(old, new):
-            plan.write[address] = new  # the entry and its witness moved together: `src` receipts that moved with it are written too
+            plan.write[address] = inherit(old, new)  # the entry and its witness moved together: the stored `src` receipts stay
         else:
             plan.changed[address] = names
     elif any(name.startswith("input.") for name in names):
@@ -169,6 +158,8 @@ def _first_pass(
     read: evidence.Read,
     report: junit.Report,
     commit: Commit | None,
+    *,
+    committed: Mapping[str, built.Line],
 ) -> tuple[Plan, int]:
     plan, named = Plan(), 0
     problems: list[str] = []
@@ -195,6 +186,7 @@ def _first_pass(
                 made,
                 names,
                 places=_places(snapshot, address),
+                prior=committed.get(text),
             )
     if problems:
         raise RefusalError(
@@ -237,25 +229,6 @@ def _second_pass(
         plan.write[text] = kept
 
 
-def _captures(old: built.Line, made: built.Line, read: evidence.Read) -> tuple[dict[str, str], list[str]]:
-    """The captures of a line with those it lacks added, those that name no commit given one once HEAD holds the stored body, and
-    those whose commit does not hold the stored body repaired (the capture of the body read now when that is the stored one, else the
-    context alone); the lines that say each repair. A capture is never written for a body that is not the stored one."""
-    kept, said = dict(old.captured), list[str]()
-    for link, hash_ in old.sourced.items():
-        fresh = made.captured.get(link) if made.sourced.get(link) == hash_ else None
-        have = captured.parse(kept[link]) if link in kept else None
-        if have is None:
-            kept |= {link: fresh} if fresh else {}
-        elif not captured.holds_body(have, link, hash_, read):
-            kept[link] = fresh or captured.Capture(have.context).text
-            said.append(f"{link}: its commit {have.commit} does not hold the body it was stored with")
-        elif not have.commit and fresh and captured.parse(fresh).commit:
-            kept[link] = fresh
-            said.append(f"{link}: it names commit {captured.parse(fresh).commit} now that HEAD holds its code")
-    return kept, said
-
-
 def _third_pass(plan: Plan, snapshot: Snapshot, record: Mapping[str, built.Line], read: evidence.Read, commit: Commit) -> None:
     """A line of an entry nothing else rewrites gets the captures it lacks (the lines written before a citation kept a context hash
     and a commit), a commit once HEAD holds its body, and a repair of a commit that does not hold it: only `captured` of the line
@@ -271,10 +244,9 @@ def _third_pass(plan: Plan, snapshot: Snapshot, record: Mapping[str, built.Line]
         text, old = str(address), plan.write.get(str(address)) or record.get(str(address))
         if old is None or old.legacy or text in plan.delete or not snapshot.tracked(address):
             continue
-        kept, said = _captures(old, line_of(snapshot, cached, address, commit=commit), cached)
+        kept = captures(old, line_of(snapshot, cached, address, commit=commit), cached)
         if kept != dict(old.captured):
             plan.write[text] = dataclasses.replace(old, captured=kept)
-            plan.repaired += [f"{text}: {line}" for line in said]
 
 
 def judge(
@@ -283,10 +255,12 @@ def judge(
     read: evidence.Read,
     report: junit.Report,
     commit: Commit | None = None,
+    *,
+    committed: Mapping[str, built.Line] | None = None,
 ) -> Plan:
     """What a report does to the built record. Raises RefusalError for a report that names no test any proof item names, or a skip
     with no reason. `commit`: where a capture's commit comes from; none, and no capture is written."""
-    plan, named = _first_pass(snapshot, record, read, report, commit)
+    plan, named = _first_pass(snapshot, record, read, report, commit, committed=committed or {})
     if named == 0:
         tests = sorted({item for a in snapshot.entries if snapshot.needs_proof(a) for item in snapshot.parts(a).proofs})[:3]
         found = f"{len(report)} cases; a proof is `<path>::<name>`, e.g. {', '.join(tests)}"
@@ -294,6 +268,7 @@ def judge(
     _second_pass(plan, snapshot, record, read, commit, red=plan.red)
     if commit is not None:
         _third_pass(plan, snapshot, record, read, commit)
+    plan.repaired = notes(record, plan.write)
     return plan
 
 
@@ -306,7 +281,7 @@ class Stamped:
     left: tuple[str, ...]
     legacy: tuple[str, ...]
     repointed: tuple[str, ...] = ()  # each citation that moved with its body and was re-pointed, as the line that says it
-    repaired: tuple[str, ...] = ()  # each capture whose commit did not hold its body
+    repaired: tuple[str, ...] = ()  # each capture given a commit, as the line that says it
 
     @property
     def verdict(self) -> Verdict:
@@ -323,33 +298,44 @@ class Stamped:
         out += [f"recheck waits for {origin or 'its origin'}: {address}" for address, origin in self.waiting.items()]
         out += [f"left as it was (a proof skipped, not in the report or not found): {address}" for address in self.left]
         out += [f"old format, run `ogy migrate` first: {address}" for address in self.legacy]
-        out += [f"capture repaired: {line}" for line in self.repaired]
+        out += list(self.repaired)
         return out
+
+
+def _committed(target: Target) -> dict[str, built.Line]:
+    """The built lines of the last commit: where an entry whose line a red run deleted gets its stored receipts back from."""
+    try:
+        return built.read_source(open_source(target.repo, "HEAD", target.kb, required=False))[0]
+    except Exception:  # noqa: BLE001 - no commit yet, or none that reads: a line is then written fresh, as for a new entry
+        return {}
 
 
 def stamp_passed(target: Target, report_text: str) -> Stamped:
     """Read the report, judge every entry that needs a proof against the knowledge base as it is now, and write what the rows clear.
-    One hold of the write lock covers the whole run: the citations that moved with the same body are re-pointed first (`ogy.movedwork`),
-    each said in the result (this is the write that applies them: `ogy work` and the hooks only say them), then the lines are written;
-    a write that fails puts every file back, so a re-point is never left without its lines. A report that is refused writes nothing."""
+    One hold of the write lock covers the whole run, the copy of the files it puts back included: the citations that moved with the
+    same body are re-pointed first (`ogy.movedwork`), each said in the result (this is the write that applies them: `ogy work` and
+    the hooks only say them), then the lines are written; a write that fails, or is interrupted, puts every file back, so a re-point
+    is never left without its lines. A report that is refused writes nothing."""
     report = junit.parse(report_text)
-    commit, before = captured.head_of(target.repo), files(target)
+    commit = captured.head_of(target.repo)
     with locked(target, "stamp"):
+        before = files(target)
         try:
             source, snapshot = target.read()
             record, _ = built.read_source(source)
-            plan = judge(snapshot, record, source.repo_file, report, commit)
+            committed = _committed(target)
+            plan = judge(snapshot, record, source.repo_file, report, commit, committed=committed)
             said = movedwork.repoint_all(target, (source, snapshot))
             if said:
                 source, snapshot = target.read()
                 record, _ = built.read_source(source)
-                plan = judge(snapshot, record, source.repo_file, report, commit)
+                plan = judge(snapshot, record, source.repo_file, report, commit, committed=committed)
             root, found = target.repo / target.kb, {str(address): address for address in snapshot.entries}
             for text, line in plan.write.items():
                 built.stamp(root, snapshot.entries[found[text]].path, text, line)
             for text in plan.delete:
                 built.unstamp(root, snapshot.entries[found[text]].path, text)
-        except Exception:
+        except BaseException:
             restore(target, before)
             raise
     hashes = {text: snapshot.build_hash(found[text]) for text in plan.changed}

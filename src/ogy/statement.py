@@ -14,6 +14,7 @@ from ogy import built, captured
 from ogy.marks import reach
 from ogy.reach import passes
 from ogy.stamping import line_of
+from ogy.stampsrc import inherit
 from ogy.verdict import NotFoundError, RefusalError
 from ogy.writes import Clock, locked, utc_now
 
@@ -108,7 +109,7 @@ def state(
     if via is not None:
         stated["via"] = _checked_builder(snapshot, record, source.repo_file, via, address)
     new = line_of(snapshot, source.repo_file, address, built.STATED, captured.head_of(target.repo))
-    line = dataclasses.replace(new, stated=stated)
+    line = dataclasses.replace(inherit(old, new), stated=stated)
     with locked(target, "stamp"):
         built.stamp(target.repo / target.kb, snapshot.entries[address].path, str(address), line)
     return line

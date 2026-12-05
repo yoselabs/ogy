@@ -1897,7 +1897,7 @@
         "confirm": {
           "anyOf": [
             {
-              "description": "the one way to clear a code change, a gone or several-places citation named by hand: re-read the entry's src, write fresh receipts for it alone and print each old -> new (needs --seen and --where)",
+              "description": "the one way to clear a code change, a gone or several-places citation named by hand: re-read the entry's src, write fresh code receipts of it alone, print each old -> new and who confirmed (needs --seen and --where)",
               "type": "string"
             },
             {
@@ -1981,7 +1981,7 @@
         "seen": {
           "anyOf": [
             {
-              "description": "a statement: the entry's hash as the report run printed it; a changed entry is refused",
+              "description": "a statement: the entry's hash as the report run printed it; a --confirm: the token `ogy work` printed in the row (a digest of the code receipts, stale after a code edit)",
               "type": "string"
             },
             {

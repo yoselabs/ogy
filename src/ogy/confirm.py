@@ -1,10 +1,10 @@
-"""`ogy stamp --confirm <address> --seen <hash> --where <who>`: a mind's word that an entry still says what its cited code does.
+"""`ogy stamp --confirm <address> --seen <token> --where <who>`: a mind's word that an entry still says what its cited code does.
 
-Nothing else clears a `code changed since captured`, a citation that was gone and is named by hand, a citation that named several
-places and now names one, or a receipt of a citation the entry no longer names: a run of the tests never writes a receipt of code that
-moved alone (it would clear a real change unread). This verb re-reads the entry's current `src`, writes the receipts of exactly that
-entry's line (and a capture valid for each), and prints each receipt it replaced, old -> new, so the confirmation is never silent and
-lands in the commit's diff. A citation that names no place, or several, refuses it: name one place first (`ogy put`).
+Nothing else writes a `code:` receipt whose body differs from the stored one: a run of the tests, a statement and a paired write
+keep the stored receipts. This verb re-reads the entry's current `src`, replaces the `code:` receipts of its line (the document and
+proof receipts stay), writes a valid capture for each, records who confirmed it on the line, and prints each receipt it replaced,
+old -> new, so the confirmation is never silent and lands in the commit's diff. `--seen` is the token of those pairs
+(`ogy.confirmed`), so a code edit after the row was read makes it stale. A citation that names no place, or several, refuses it.
 
 Built here: decision software/checks/decision/moved-citation-found, answered repoint-exact.
 """
@@ -12,9 +12,7 @@ Built here: decision software/checks/decision/moved-citation-found, answered rep
 import dataclasses
 from typing import TYPE_CHECKING
 
-from ogy import built, captured, evidence
-from ogy.model import link_values
-from ogy.stamping import line_of
+from ogy import built, captured, confirmed, evidence
 from ogy.verdict import NotFoundError, RefusalError
 from ogy.writes import locked
 
@@ -30,36 +28,46 @@ def _why(link: str, text: str | None) -> str:
 
 
 def confirm(target: Target, text: str, *, seen: str, where: str) -> list[str]:
-    """Write the receipts of one entry's line as its `src` reads now; the lines that say each one. Raises NotFoundError for an address
-    that is no tracked entry with a line, RefusalError for a stale `--seen` or a citation that names no single place."""
-    source, snapshot = target.read()
-    address = snapshot.resolve(text)
-    if address is None or not snapshot.tracked(address):
-        raise NotFoundError([f"{text} is no tracked entry: only an entry with a built line is confirmed"])
-    old = built.read_source(source)[0].get(str(address))
-    if old is None or old.legacy:
-        raise RefusalError([f"{address} has no built line (or one of the old format): stamp it first, there is nothing to confirm"])
-    if snapshot.build_hash(address) != seen:
-        raise RefusalError([f"{address} changed since you saw hash {seen}; it is {snapshot.build_hash(address)} now: read it again"])
-    named = link_values(snapshot.entries[address].fields.get(snapshot.ontology.roles.src))
-    new = line_of(snapshot, source.repo_file, address, commit=captured.head_of(target.repo))
-    refused = [
-        f"{link}: {_why(link, source.repo_file(link.removeprefix('code:').partition('#')[0]))}" for link in named if link not in new.sourced
-    ]
-    if refused:
-        raise RefusalError([f"{address}: name one place for each citation first (`ogy put`), then confirm:", *refused])
-    said = [
-        f"confirmed {address} {link}: {old.sourced.get(link, '(not recorded)')} -> {new.sourced[link]} (by {where})"
-        for link in new.sourced
-        if old.sourced.get(link) != new.sourced[link]
-    ]
-    said += [
-        f"dropped {address} {link}: {hash_} (the entry no longer cites it)"
-        for link, hash_ in old.sourced.items()
-        if link not in new.sourced
-    ]
-    line = dataclasses.replace(old, sourced=new.sourced, captured=new.captured)
-    if line != old:
-        with locked(target, "confirm"):
+    """Replace the `code:` receipts of one entry's line with the code as it reads now; the lines that say each one. Raises
+    NotFoundError for an address that is no tracked entry with a line, RefusalError for a stale `--seen`, a worktree-less target or a
+    citation that names no single place. The read, the check of `--seen` and the write are one hold of the write lock."""
+    if target.rev != ".":
+        raise RefusalError(["a confirm writes the worktree: it takes no --rev"])
+    with locked(target, "confirm"):
+        source, snapshot = target.read()
+        address = snapshot.resolve(text)
+        if address is None or not snapshot.tracked(address):
+            raise NotFoundError([f"{text} is no tracked entry: only an entry with a built line is confirmed"])
+        old = built.read_source(source)[0].get(str(address))
+        if old is None or old.legacy:
+            raise RefusalError([f"{address} has no built line (or one of the old format): stamp it first, there is nothing to confirm"])
+        found = confirmed.pairs(snapshot, address, old, source.repo_file)
+        if (now := confirmed.token(address, found)) != seen:
+            raise RefusalError([f"{address}: the code changed since you saw token {seen}; it is {now} now: read the row again"])
+        cited = confirmed.cited(snapshot, address)
+        refused = [
+            f"{link}: {_why(link, source.repo_file(link.removeprefix('code:').partition('#')[0]))}"
+            for link in cited
+            if found[link][1] is None
+        ]
+        if refused:
+            raise RefusalError([f"{address}: name one place for each citation first (`ogy put`), then confirm:", *refused])
+        schemes, holds = snapshot.ontology.declared.evidence, captured.head_of(target.repo)
+        sourced = {link: hash_ for link, hash_ in old.sourced.items() if not link.startswith(confirmed.CODE)}
+        keep = {link: text for link, text in old.captured.items() if not link.startswith(confirmed.CODE)}
+        who = {link: name for link, name in old.confirmed.items() if link in cited}
+        said = []
+        for link, (was, now_hash) in found.items():
+            if link not in cited:
+                said.append(f"dropped {address} {link}: {was} (the entry no longer cites it)")
+                continue
+            sourced[link] = now_hash or ""
+            if (capture := captured.of(link, source.repo_file, schemes, holds)) is not None:
+                keep[link] = capture.text
+            if was != now_hash:
+                said.append(f"confirmed {address} {link}: {was or '(not recorded)'} -> {now_hash} (by {where})")
+                who[link] = where
+        line = dataclasses.replace(old, sourced=sourced, captured=keep, confirmed=who)
+        if line != old:
             built.stamp(target.repo / target.kb, snapshot.entries[address].path, str(address), line)
-    return said or [f"{address}: nothing to confirm, every receipt of its src is the one read now"]
+    return said or [f"{address}: nothing to confirm, every code receipt of its src is the one read now"]
