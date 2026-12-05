@@ -5,15 +5,14 @@ proposal naming what clears it, and the agent hook says it right after the edit.
 import io
 import json
 import os
-import time
-from pathlib import Path
+lazy from pathlib import Path
 
 from git_porcelain import run_git
 from tests.conftest import commit, ogy
 from tests.test_writes import w
 lazy import pytest
 
-from ogy import built, cli, moved
+from ogy import built, cli
 from ogy.captured import parse
 from ogy.hookedit import edited
 from ogy.target import Target
@@ -26,9 +25,9 @@ OTHER = "def other():\n    return 1\n"
 REPORT = '<testsuites><testsuite><testcase classname="tests.test_rules" name="test_holds" /></testsuite></testsuites>'
 
 
-def _cite(repo: Path, link: str = LINK) -> None:
+def _cite(repo: Path, link: str = LINK, text: str = LEND + "\n\n" + OTHER) -> None:
     """A rule that cites `link`, proved and stamped, and committed: what a project has before the code moves."""
-    (repo / "app.py").write_text(LEND + "\n\n" + OTHER)
+    (repo / "app.py").write_text(text)
     (repo / "tests").mkdir(exist_ok=True)
     (repo / "tests/test_rules.py").write_text(TESTS)
     rule = {"address": RULE, "says": "A late loan costs a fee.", "src": [link], "proof": ["tests/test_rules.py::test_holds"]}
@@ -91,14 +90,26 @@ def test_a_gone_place_and_a_changed_one_are_told_apart(repo: Path) -> None:
     assert gone.startswith("cited code gone: " + RULE) and "no place matches" in gone
 
 
-def test_an_exact_move_is_repointed_by_ogy_and_said(repo: Path) -> None:
+def _stamp(repo: Path) -> list[str]:
+    """The write that applies what `ogy work` only says: a stamp of the report."""
+    (repo / "r.xml").write_text(REPORT)
+    code, lines = w(repo, "stamp", "--report", "r.xml")
+    (repo / "r.xml").unlink()
+    assert code == cli.OK, lines
+    return lines
+
+
+def test_an_exact_move_is_a_row_that_work_says_and_stamp_applies_and_prints(repo: Path) -> None:
     _cite(repo)
     run_git(repo, "mv", "app.py", "lib.py", ambient=os.environ)
     commit(repo, "rename")
-    said = _rows(repo)
+    row = _rows(repo)[0]
+    assert (
+        row.startswith("cited code moved: " + RULE) and f"exact move: {LINK} -> code:lib.py#lend" in row and "`ogy stamp` applies it" in row
+    )
+    assert LINK in _line(repo).sourced  # a read says it and never writes it
+    said = _stamp(repo)
     assert any(row.startswith("re-pointed ") and RULE in row and f"{LINK} -> code:lib.py#lend" in row for row in said), said
-    assert any("searched since commit" in row for row in said)
-    assert not any(row.startswith(("cited code gone", "code changed")) for row in said)
     assert "code:lib.py#lend" in _line(repo).sourced and LINK not in _line(repo).sourced
     assert "code:lib.py#lend" in _line(repo).captured
     assert ogy(repo, "check")[0] == cli.OK
@@ -109,8 +120,8 @@ def test_code_cut_and_pasted_into_a_new_file_is_found_by_its_body(repo: Path) ->
     _cite(repo)
     (repo / "app.py").write_text(OTHER)
     (repo / "pay.py").write_text(LEND)  # the same code in a new file, untracked
-    said = _rows(repo)
-    assert any(f"{LINK} -> code:pay.py#lend" in row for row in said), said
+    row = _rows(repo)[0]
+    assert f"exact move: {LINK} -> code:pay.py#lend" in row, row
 
 
 def test_a_move_with_a_changed_body_is_a_proposal_that_names_what_clears_it(repo: Path) -> None:
@@ -153,7 +164,7 @@ def test_a_commit_is_read_never_written(repo: Path) -> None:
     run_git(repo, "mv", "app.py", "lib.py", ambient=os.environ)
     commit(repo, "rename")
     rows = _rows(repo, "--rev", "HEAD")
-    assert any(row.startswith("cited code moved: " + RULE) and "proposed code:lib.py#lend: the same body" in row for row in rows), rows
+    assert any(row.startswith("cited code moved: " + RULE) and f"exact move: {LINK} -> code:lib.py#lend" in row for row in rows), rows
     assert LINK in _line(repo).sourced
 
 
@@ -182,37 +193,3 @@ def test_a_codex_patch_names_the_files_it_edits(repo: Path) -> None:
     patch = "*** Begin Patch\n*** Update File: src/a.py\n*** Add File: b.py\n*** End Patch"
     assert edited(json.dumps({"tool_input": {"command": patch}}), repo) == ["src/a.py", "b.py"]
     assert edited(json.dumps({"tool_input": {"file_path": "/elsewhere/x.py"}}), repo) == []
-
-
-def _read(path: str, rev: str | None = None) -> str | None:
-    root = Path(__file__).parent.parent
-    return (root / path).read_text() if rev is None and (root / path).is_file() else None
-
-
-def test_the_search_of_a_moved_place_in_this_repository_is_fast() -> None:
-    """The time a search takes on this repository: the diff since a commit far back, and every touched file read. Printed with -s."""
-    root = Path(__file__).parent.parent
-    base = run_git(root, "rev-list", "--max-count=1", "--skip=200", "HEAD", ambient=os.environ).strip() or "HEAD"
-    link = "code:src/ogy/nowhere.py#vanished"
-    started = time.perf_counter()
-    found = moved.search(
-        root,
-        link,
-        "0" * 12,
-        parse(f"{'0' * 12}@{base[:12]}"),
-        read=_read,
-        paths=list,
-    )
-    narrow = time.perf_counter() - started
-    everything = time.perf_counter()
-    moved.search(
-        root,
-        link,
-        "0" * 12,
-        None,
-        read=_read,
-        paths=lambda: sorted(str(p.relative_to(root)) for p in (root / "src").rglob("*.py")),
-    )
-    wide = time.perf_counter() - everything
-    print(f"\nmoved-citation search on this repository: since a commit 200 back {narrow:.2f}s, every python file of src {wide:.2f}s")
-    assert found.kind == moved.NONE and narrow < 10 and wide < 20

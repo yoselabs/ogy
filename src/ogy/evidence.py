@@ -132,12 +132,22 @@ def receipt(item: str, read: Read, schemes: Mapping[str, Scheme]) -> str | None:
     return body_hash(lookup(text, link.path, link.fragment).place) if link.reads is Reader.SYMBOL else section_hash(text, link.fragment)
 
 
+def lookup_of(item: str, read: Read, schemes: Mapping[str, Scheme]) -> Lookup | None:
+    """What a code citation names now; None for an item that is no code citation."""
+    link = parse_link(item, schemes)
+    if not isinstance(link, Link) or link.reads is not Reader.SYMBOL:
+        return None
+    text = read(link.path, link.rev)
+    return Lookup(None, f"no file {link.path}") if text is None else lookup(text, link.path, link.fragment)
+
+
 @dataclass(frozen=True)
 class Lookup:
     """What a fragment names in a file: its one place, or why there is none (no place, several, no reader for the language)."""
 
     place: astgrep.Place | None
     why: str = ""
+    several: int = 0  # how many places the fragment names when it names more than one (an ambiguous citation is not a gone one)
 
 
 def lookup(source: str, path: str, fragment: str) -> Lookup:
@@ -153,7 +163,7 @@ def lookup(source: str, path: str, fragment: str) -> Lookup:
         return Lookup(None, f"does not define {fragment}" if astgrep.is_symbol(fragment) else f"has no place matching {fragment}")
     if len(found) > 1:
         lines = ", ".join(str(place.start + 1) for place in found)
-        return Lookup(None, f"has {len(found)} places matching {fragment}, at lines {lines}: make it name one")
+        return Lookup(None, f"has {len(found)} places matching {fragment}, at lines {lines}: make it name one", len(found))
     return Lookup(found[0])
 
 
@@ -164,13 +174,19 @@ def body_hash(place: astgrep.Place | None) -> str | None:
 
 def symbol_hash(source: str, symbol: str, language: str = "python") -> str | None:
     """Hash of a module-level definition, assignment or type alias (`Class.member` below); None if absent."""
-    found = astgrep.find(source, language, symbol)
+    try:
+        found = astgrep.find(source, language, symbol)
+    except astgrep.PatternError:  # a language ogy has no symbol table for: no symbol is named there
+        return None
     return body_hash(found[0]) if found else None
 
 
 def symbol_text(source: str, symbol: str, language: str = "python") -> str | None:
     """The text of a module-level definition, assignment or type alias (`Class.member` below); None if absent."""
-    found = astgrep.find(source, language, symbol)
+    try:
+        found = astgrep.find(source, language, symbol)
+    except astgrep.PatternError:
+        return None
     return found[0].text if found else None
 
 

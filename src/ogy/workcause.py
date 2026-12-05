@@ -31,6 +31,7 @@ BUILD = frozenset(
         Status.UNDECLARED,
         Status.CODE_GONE,
         Status.CODE_MOVED,
+        Status.CODE_SEVERAL,
     }
 )
 

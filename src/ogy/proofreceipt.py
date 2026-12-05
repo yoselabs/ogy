@@ -2,13 +2,14 @@
 edited, renamed or removed is seen beside the entry that names it (change-detection-design 3.2).
 
 A place (`code:<path>#<symbol>`) is hashed as the symbol. A test id (`<path>::<function>`, `<path>::<Class>::<function>`) is hashed
-as the symbol where the repository has a symbol reader for the file (Python), else as the whole file. Plain data in, plain data out."""
+as the symbol in a Python file, else as the whole file (a test of another language is witnessed by its report, not by a
+symbol). Plain data in, plain data out."""
 
 from typing import TYPE_CHECKING
 
 from content_digest import digest_text
 
-from ogy import astgrep, evidence
+from ogy import evidence
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -26,6 +27,5 @@ def receipt(item: str, read: evidence.Read, schemes: Mapping[str, Scheme]) -> st
     text = read(path)
     if text is None:
         return UNREAD
-    language = astgrep.language_of(path)
-    found = evidence.symbol_hash(text, name.replace("::", "."), language) if sep and language else None
+    found = evidence.symbol_hash(text, name.replace("::", "."), "python") if sep and path.endswith(".py") else None
     return found or digest_text(text, length=evidence.HASH_LENGTH)

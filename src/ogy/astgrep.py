@@ -87,6 +87,19 @@ def _idents(node: SgNode | None) -> list[str]:
     return [] if node is None else [item.text() for item in node.find_all(kind="identifier")]
 
 
+_PY_TARGETS = frozenset({"pattern_list", "tuple_pattern", "list_pattern", "list_splat_pattern", "parenthesized_expression"})
+
+
+def _targets(node: SgNode | None) -> list[str]:
+    """The names an assignment target binds: a name, or the names in a tuple or list of targets (`a, (b, *c) = ...`). An attribute or
+    a subscript (`logger.propagate = False`, `TABLE["a"] = 1`) binds no name."""
+    if node is None:
+        return []
+    if node.kind() == "identifier":
+        return [node.text()]
+    return [name for child in node.children() for name in _targets(child)] if node.kind() in _PY_TARGETS else []
+
+
 def _py_names(node: SgNode) -> list[str]:
     kind = node.kind()
     if kind in {"function_definition", "class_definition"}:
@@ -96,7 +109,7 @@ def _py_names(node: SgNode) -> list[str]:
     inner = node.children()[0] if kind == "expression_statement" and node.children() else None
     names: list[str] = []
     while inner is not None and inner.kind() == "assignment":
-        names += _idents(inner.field("left"))
+        names += _targets(inner.field("left"))
         inner = inner.field("right")
     return names
 
@@ -221,7 +234,8 @@ def find(source: str, language: str, fragment: str) -> list[Place]:
         if language not in TONGUES:
             msg = f"no symbols are read in {language}: name the place with an ast-grep pattern"
             raise PatternError(msg)
-        return [place for place in definitions(source, language) if place.name == fragment]
+        first = next((place for place in definitions(source, language) if place.name == fragment), None)
+        return [] if first is None else [first]  # a name defined twice (`x: int` then `x = 3`, a property and its setter) is one symbol
     tongue, lines = TONGUES.get(language), _LINES.split(source)
     try:
         return [_place(node, "", lines, tongue) for node in _root(source, language).find_all(pattern=fragment)]

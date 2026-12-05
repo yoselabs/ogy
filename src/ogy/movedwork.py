@@ -1,9 +1,12 @@
 """The work rows of a code citation that resolves to nothing, and the re-point of one whose body moved unchanged.
 
-`ogy work` tells "cited code gone" (the place is not there) from "code changed since captured" (it is there with another body). A gone
-citation is searched for (`ogy.moved`): the one place with the same body hash is re-pointed by ogy itself, and the line it prints
-is the record (`repoint`: never silent, and the change lands in the commit's diff); a place of the same name or context with another
-body is a proposal, a row that names what clears it; several places, or none, are a row for hands.
+`ogy work`, `ogy check` and the agent hook only read: they say what is wrong and never write (a read holds the read lock, and a tool
+that says it changes nothing must change nothing). `ogy work` tells "cited code gone" (the place is not there) from "code changed
+since captured" (it is there with another body) and from a citation that names several places (not gone: ambiguous). A gone
+citation is searched for (`ogy.moved`): one place that is the same body and new is an exact move, a row that says `ogy stamp`
+applies it; `ogy stamp`, the write that refreshes the built lines, re-points it (`repoint`) and prints each one, so a re-point is
+never silent and lands in the commit's diff. A place of the same name or context with another body is a proposal, a row that names
+what clears it; several places, or none, are a row for hands.
 
 Built here: decision software/checks/decision/moved-citation-found, answered repoint-exact.
 """
@@ -14,30 +17,26 @@ from typing import TYPE_CHECKING
 from ogy import built, captured, evidence, moved, put, seen
 from ogy.declared import Reader
 from ogy.model import link_values
-from ogy.receipts import Status, Work
+from ogy.receipts import SEPARATOR, Status, Work, link_of
 from ogy.writes import locked
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Callable, Iterable, Mapping
 
     from ogy.snapshot import Snapshot
     from ogy.source import Source
     from ogy.target import Target
 
-SEPARATOR = " | "  # a row's note: the citation, then what was found for it
-
-
-def link_of(item: Work) -> str:
-    """The citation a row is about (the first part of its note)."""
-    return item.note.partition(SEPARATOR)[0]
-
 
 def describe(address: str, link: str, found: moved.Move) -> str:
     """What the search found for a gone citation of an entry, and what clears the row."""
     where = f"searched {found.searched}"
-    if found.kind in {moved.EXACT, moved.PROPOSED}:
+    if found.kind == moved.EXACT:
         place = found.found[0]
-        how = "the same body" if found.kind == moved.EXACT else "the same name or context, another body"
+        return f"exact move: {link} -> {place}, the same body and new there; `ogy stamp` applies it for {address}; {where}"
+    if found.kind == moved.PROPOSED:
+        place = found.found[0]
+        how = found.why or "the same name or context, another body"
         clears = f"clears when the src of {address} names {place} (`ogy put`; `just stamp` records it) or when {link} is back"
         return f"proposed {place}: {how}; {clears}; {where}"
     several = f"{len(found.found)} places match ({', '.join(found.found)}): name the one" if found.found else "no place matches"
@@ -48,7 +47,7 @@ def _say(item: Work, found: moved.Move) -> Work:
     """The row of a gone citation with what the search found."""
     link, text = link_of(item), describe(item.address, link_of(item), found)
     status = Status.CODE_MOVED if found.kind in {moved.EXACT, moved.PROPOSED} else item.status
-    return dataclasses.replace(item, status=status, note=f"{link}{SEPARATOR}{text}")
+    return dataclasses.replace(item, status=status, note=f"{link}{SEPARATOR}{text}", link=link)
 
 
 def citations(snapshot: Snapshot) -> dict[str, list[str]]:
@@ -65,9 +64,11 @@ def citations(snapshot: Snapshot) -> dict[str, list[str]]:
 
 
 def gone(snapshot: Snapshot, source: Source) -> list[str]:
-    """The code citations that name no place now (any entry, a built line or none)."""
+    """The code citations that name no place now (any entry, a built line or none). One that names several places is not gone: it is
+    ambiguous (`Status.CODE_SEVERAL`), and nothing is searched for it."""
     schemes = snapshot.ontology.declared.evidence
-    return [link for link in citations(snapshot) if evidence.receipt(link, source.repo_file, schemes) is None]
+    found = {link: evidence.lookup_of(link, source.repo_file, schemes) for link in citations(snapshot)}
+    return [link for link, got in found.items() if got is not None and got.place is None and not got.several]
 
 
 def _known(record: Mapping[str, built.Line], link: str) -> tuple[str, captured.Capture | None]:
@@ -79,18 +80,30 @@ def _known(record: Mapping[str, built.Line], link: str) -> tuple[str, captured.C
     return "", None
 
 
-def searched(
-    target: Target, source: Source, record: Mapping[str, built.Line], links: Iterable[str], only: Iterable[str] | None = None
-) -> dict[str, moved.Move]:
+def finder(target: Target, source: Source) -> moved.Finder:
+    """The search of one run: every citation asked of it is answered from the same reads, here and in the hook alike."""
+    return moved.Finder(target.repo, source.repo_file, source.repo_paths, target.rev)
+
+
+def searched(search: moved.Finder, record: Mapping[str, built.Line], links: Iterable[str]) -> dict[str, moved.Move]:
     """The search of each citation in `links` (once, however many entries name it). No stored hash: only a place of the same name."""
-    files = [*only] if only is not None else None
     found: dict[str, moved.Move] = {}
     for link in dict.fromkeys(links):
         body, stored = _known(record, link)
-        found[link] = moved.search(
-            target.repo, link, body, stored, read=source.repo_file, paths=source.repo_paths, rev=target.rev, only=files
-        )
+        found[link] = search.search(link, body, stored)
     return found
+
+
+def proposals(target: Target, source: Source, record: Mapping[str, built.Line]) -> Callable[[str], tuple[str, ...]]:
+    """`proposed(link)`: the places the search proposes for a gone citation (an exact move or a proposal), none for anything else;
+    one search of the run answers every ask."""
+    search = finder(target, source)
+
+    def proposed(link: str) -> tuple[str, ...]:
+        move = searched(search, record, [link])[link]
+        return move.found if move.kind in {moved.EXACT, moved.PROPOSED} else ()
+
+    return proposed
 
 
 def explain(rows: list[Work], found: Mapping[str, moved.Move]) -> list[Work]:
@@ -101,18 +114,18 @@ def explain(rows: list[Work], found: Mapping[str, moved.Move]) -> list[Work]:
 def explained(target: Target, source: Source, record: Mapping[str, built.Line], rows: list[Work]) -> list[Work]:
     """What `ogy work` shows: `rows` with every gone citation searched for."""
     links = [link_of(item) for item in rows if item.status == Status.CODE_GONE]
-    return explain(rows, searched(target, source, record, links)) if links else rows
+    return explain(rows, searched(finder(target, source), record, links)) if links else rows
 
 
-def repoint_all(target: Target, loaded: tuple[Source, Snapshot], only: Iterable[str] | None = None) -> list[str]:
-    """Search for every gone citation of the worktree and re-point the exact moves; the lines it printed, none for a commit read.
-    `only`: the files the search looks in (the agent hook: the files just edited)."""
+def repoint_all(target: Target, loaded: tuple[Source, Snapshot]) -> list[str]:
+    """Search for every gone citation of the worktree and re-point the exact moves (`ogy stamp`, a write); the lines it printed, none
+    for a commit read."""
     source, snapshot = loaded
     if target.rev != ".":
         return []
     record = built.read_source(source)[0]
     links = gone(snapshot, source)
-    return repoint(target, searched(target, source, record, links, only)) if links else []
+    return repoint(target, searched(finder(target, source), record, links)) if links else []
 
 
 def _renamed(items: object, old: str, new: str) -> list[str] | None:

@@ -9,7 +9,7 @@ import sys
 from typing import Protocol
 lazy import argparse
 
-from ogy import agenthooks, held, hookedit, hookowed, movedwork, ops, put, render, stamping, statement, wire
+from ogy import agenthooks, held, hookedit, hookowed, ops, put, render, stamping, statement, wire
 from ogy.asked import asked_before
 from ogy.kindreasons import unreasoned
 from ogy.model import home_of
@@ -109,15 +109,13 @@ def _work(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
     if args.area is not None and (found := ops.run_brief(target, args.area)) is not None:  # one entry's address: its brief
         return found.verdict, wire.brief(found.value) if agent else render.render_brief(found.value)
     loaded = target.read()
-    repointed = movedwork.repoint_all(target, loaded)  # a moved place with the same body is re-pointed, and said (never silent)
-    loaded = target.read() if repointed else loaded
     done = ops.run_work(target, args.area, loaded)
     whole = done.value if args.area is None else ops.run_work(target, None, loaded).value
     doing = now(target, args.area, loaded, whole)
     if agent:  # the agents' table stays flat: the cause is for a person to read
         table = wire.work(done.value, [work_class(loaded[1], item) for item in done.value])
-        return done.verdict, [*repointed, *table, *wire.do_now(doing)]
-    return done.verdict, [*repointed, *render.render_work(done.value, typed(loaded[1], done.value)), *render.render_do_now(doing)]
+        return done.verdict, [*table, *wire.do_now(doing)]
+    return done.verdict, [*render.render_work(done.value, typed(loaded[1], done.value)), *render.render_do_now(doing)]
 
 
 def _review(target: Target, args: argparse.Namespace, **_: object) -> Result:

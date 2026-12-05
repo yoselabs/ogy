@@ -1,0 +1,275 @@
+"""What keeps a moved citation honest: a read never writes, an exact move is only one that cannot be another copy, a citation naming
+several places is not a gone one, a run never clears `code changed`, a pattern may hold any text, the hook is the same search as
+`ogy work` and cheap, and a captured commit is HEAD."""
+
+import io
+import json
+import os
+import time
+from pathlib import Path
+
+import pytest
+from content_digest import digest_text
+from git_porcelain import run_git
+from tests.conftest import commit, ogy, printed
+from tests.test_moved import _cite, _line, _rows, _stamp, _store
+from tests.test_writes import put, w
+
+from ogy import agenthooks, built, cli, evidence, moved, proofreceipt, receipts
+from ogy.captured import Capture, parse
+from ogy.evidencecheck import _absent
+from ogy.mcp_server import _pinned_run
+from ogy.target import Target
+from ogy.writes import locked
+
+from tests.test_moved import LEND, LINK, OTHER, RULE  # isort: skip
+
+
+def _tree(repo: Path) -> dict[str, bytes]:
+    """Every file of the working tree but Git's own, byte for byte."""
+    return {
+        str(p.relative_to(repo)): p.read_bytes() for p in sorted(repo.rglob("*")) if p.is_file() and ".git" not in p.relative_to(repo).parts
+    }
+
+
+def _hook(repo: Path, monkeypatch: pytest.MonkeyPatch, *files: str) -> list[str]:
+    payload = {"tool_name": "Edit", "tool_input": {"file_path": str(repo / files[0])}}
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(payload)))
+    code, lines = cli.run(["--repo", str(repo), "agent-hook", "edit"])
+    assert code == cli.OK
+    return [json.loads(line)["hookSpecificOutput"]["additionalContext"] for line in lines]
+
+
+def _moved(repo: Path) -> None:
+    run_git(repo, "mv", "app.py", "lib.py", ambient=os.environ)
+    commit(repo, "rename")
+
+
+def test_every_read_leaves_the_tree_byte_identical_with_an_exact_move_pending(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _cite(repo)
+    _moved(repo)
+    assert "exact move" in _rows(repo)[0]
+    before = _tree(repo)
+    for argv in (["work"], ["work", RULE], ["check"], ["check", "--base", "HEAD~1"], ["status"], ["show", RULE], ["--rev", "HEAD", "work"]):
+        ogy(repo, *argv)
+        assert _tree(repo) == before, argv
+    for event in agenthooks.EVENTS:
+        monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps({"tool_input": {"file_path": str(repo / "lib.py")}})))
+        cli.run(["--repo", str(repo), "agent-hook", event])
+        assert _tree(repo) == before, event
+    assert _hook(repo, monkeypatch, "lib.py")
+    assert _tree(repo) == before
+
+
+def test_work_is_read_while_another_session_holds_the_write_lock(repo: Path) -> None:
+    _cite(repo)
+    _moved(repo)
+    with locked(Target(repo), "another session"):
+        code, rows = ogy(repo, "work")
+    assert code == cli.FINDINGS and any("exact move" in row for row in rows)
+
+
+def test_the_mcp_work_tool_reads_under_its_read_lock_with_an_exact_move_pending(repo: Path) -> None:
+    """The tool runs under the non-re-entrant read lock and says it changes nothing: a re-point inside it would be refused."""
+    _cite(repo)
+    _moved(repo)
+    before = _tree(repo)
+    code, rows = _pinned_run(repo, None, ["work"])
+    assert code == cli.FINDINGS and any("exact move" in row for row in rows)
+    assert _tree(repo) == before
+
+
+def _fees(repo: Path, files: dict[str, str], link: str) -> None:
+    for name, text in files.items():
+        (repo / name).write_text(text)
+    _cite(repo, link)
+
+
+def test_an_exact_move_is_not_a_copy_of_code_that_was_already_there(repo: Path) -> None:
+    """FEE = 3 in two files: the cited one is removed, the other one was there at the captured commit."""
+    _fees(repo, {"fees.py": "FEE = 3\n", "other.py": "FEE = 3\nX = 1\n"}, "code:fees.py#FEE")
+    (repo / "fees.py").write_text("RATE = 1\n")
+    (repo / "other.py").write_text("FEE = 3\nX = 2\n")
+    row = _rows(repo)[0]
+    assert "exact move" not in row and "proposed code:other.py#FEE" in row and "already there" in row, row
+    _stamp(repo)
+    assert "code:fees.py#FEE" in _line(repo).sourced  # nothing was re-pointed
+
+
+def test_identical_methods_of_two_classes_are_not_a_move_of_one_to_the_other(repo: Path) -> None:
+    both = "class A:\n    def close(self):\n        return 1\n\n\nclass B:\n    def close(self):\n        return 1\n"
+    _fees(repo, {"svc.py": both}, "code:svc.py#A.close")
+    (repo / "svc.py").write_text(both.replace("def close(self):\n        return 1\n\n\nclass B", "pass\n\n\nclass B"))
+    row = _rows(repo)[0]
+    assert "exact move" not in row and "proposed code:svc.py#B.close" in row, row
+
+
+def test_a_stale_copy_beside_the_moved_code_leaves_it_for_hands_in_work_and_in_the_hook(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _cite(repo)
+    _moved(repo)
+    (repo / "old_copy.py").write_text(LEND)  # an untracked copy of the same code
+    row = _rows(repo)[0]
+    assert "exact move" not in row and "2 places match" in row, row
+    said = _hook(repo, monkeypatch, "lib.py")  # the hook is told of one edited file and searches the same
+    assert said and "2 places match" in said[0] and "exact move" not in said[0]
+    _stamp(repo)
+    assert LINK in _line(repo).sourced
+
+
+def test_a_citation_naming_several_places_is_not_gone_and_nothing_is_searched_for_it(repo: Path) -> None:
+    pattern = "code:app.py#fee($A, $B)"
+    _cite(repo, pattern)
+    (repo / "app.py").write_text(LEND + "\n\ndef again():\n    return fee('x', 4)\n")
+    row = _rows(repo)[0]
+    assert row.startswith("cited code names several places: " + RULE) and "2 places matching" in row and "searched" not in row, row
+    (repo / "pay.py").write_text(LEND)
+    assert "searched" not in _rows(repo)[0]
+    _stamp(repo)
+    assert pattern in _line(repo).sourced
+
+
+def _changed(repo: Path) -> None:
+    (repo / "app.py").write_text(LEND.replace("3", "4") + "\n\n" + OTHER)
+
+
+def _still_changed(repo: Path) -> bool:
+    return any(row.startswith("code changed since captured") and LINK in row for row in _rows(repo))
+
+
+def test_a_stamp_never_clears_code_changed_by_respelling_the_citation(repo: Path) -> None:
+    _cite(repo)
+    _changed(repo)
+    assert _still_changed(repo)
+    assert put(repo, RULE, seen=printed(repo, RULE), src=["code:app.py#fee($A, $B)"])[0] == cli.OK  # the same place, spelled as a pattern
+    _stamp(repo)
+    assert _still_changed(repo), _rows(repo)
+    assert _line(repo).sourced[LINK] == built.read_all(repo / "docs/kb")[RULE].sourced[LINK]
+
+
+def test_a_stamp_never_clears_code_changed_by_dropping_the_citation_and_naming_it_again(repo: Path) -> None:
+    _cite(repo)
+    old = _line(repo).sourced[LINK]
+    _changed(repo)
+    assert put(repo, RULE, seen=printed(repo, RULE), src=["code:app.py#other"])[0] == cli.OK
+    _stamp(repo)
+    assert put(repo, RULE, seen=printed(repo, RULE), src=[LINK])[0] == cli.OK
+    _stamp(repo)
+    assert _still_changed(repo) and _line(repo).sourced[LINK] == old
+
+
+def test_a_citation_re_pointed_by_hand_from_a_gone_place_takes_its_receipt_at_the_stamp(repo: Path) -> None:
+    _cite(repo)
+    run_git(repo, "mv", "app.py", "lib.py", ambient=os.environ)
+    (repo / "lib.py").write_text(LEND.replace("3", "9") + "\n\n" + OTHER)  # moved and changed: a proposal, confirmed by hand
+    assert put(repo, RULE, seen=printed(repo, RULE), src=["code:lib.py#lend"])[0] == cli.OK
+    _stamp(repo)
+    assert "code:lib.py#lend" in _line(repo).sourced and LINK not in _line(repo).sourced
+    assert not _rows(repo)
+
+
+def test_a_line_whose_proofs_did_not_run_adopts_nothing(repo: Path) -> None:
+    _cite(repo)
+    before = _line(repo)
+    _changed(repo)
+    assert put(repo, RULE, seen=printed(repo, RULE), src=["code:app.py#fee($A, $B)"])[0] == cli.OK
+    (repo / "r.xml").write_text('<testsuites><testsuite><testcase classname="tests.other" name="test_x" /></testsuite></testsuites>')
+    w(repo, "stamp", "--report", "r.xml")
+    assert _line(repo).sourced == before.sourced
+
+
+def test_a_proof_of_another_language_is_a_file_digest_and_never_a_crash(repo: Path) -> None:
+    source, snapshot = Target(repo).read()
+    schemes = snapshot.ontology.declared.evidence
+    files = {
+        "web/a.test.ts": "it('a', () => {});\n",
+        "x_test.go": "package x\nfunc TestX() {}\n",
+        "Y.java": "class Y {}\n",
+        "lib.rs": "fn z() {}\n",
+    }
+    for name, text in files.items():
+        (repo / name).parent.mkdir(exist_ok=True)
+        (repo / name).write_text(text)
+        item = f"{name}::case"
+        assert proofreceipt.receipt(item, source.repo_file, schemes) == digest_text(text, length=12), item
+        assert _absent(item, lambda path, files=files: files.get(path)) is None
+        assert (
+            proofreceipt.receipt(f"code:{name}#case", lambda path, rev=None, files=files: files.get(path), schemes) == proofreceipt.UNREAD
+        )
+        assert evidence.lookup(text, name, "case").place is None
+
+
+def test_a_pattern_holding_the_separator_is_one_citation_in_every_row(repo: Path) -> None:
+    link = "code:app.py#return $A | $B"
+    _cite(repo, link, "def lend(a, b):\n    return a | b\n\n\n" + OTHER)
+    (repo / "app.py").write_text(OTHER)
+    gone = _rows(repo)[0]
+    assert gone.startswith("cited code gone: " + RULE) and f"{link} | no place matches" in gone, gone
+    source, snapshot = Target(repo).read()
+    row = next(item for item in receipts.sourced(built.read_source(source)[0], snapshot, source.repo_file) if item.address == RULE)
+    assert row.link == link and receipts.link_of(row) == link and receipts.what(row) == ""
+    assert any(link in line for line in ogy(repo, "work", RULE)[1])
+    (repo / "app.py").write_text("def lend(a, b):\n    return a | b | 1\n\n\n" + OTHER)
+    assert "code:app.py#return $A | $B" in "\n".join(ogy(repo, "work")[1])
+
+
+def test_the_hook_ends_at_once_for_an_edit_no_citation_can_depend_on(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _cite(repo)
+    (repo / "notes.md").write_text("hello")
+    monkeypatch.setattr(Target, "read", lambda *_: (_ for _ in ()).throw(AssertionError("the hook read the knowledge base")))
+    assert _hook(repo, monkeypatch, "notes.md") == []
+
+
+def test_a_run_asks_git_once_per_captured_commit(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+    real = moved.Finder._diff
+    monkeypatch.setattr(moved.Finder, "_diff", lambda self, commit_: calls.append(commit_) or real(self, commit_))
+    finder = moved.Finder(repo, lambda path, rev=None: None, list)
+    for _ in range(5):
+        finder.search("code:a.py#f", "0" * 12, Capture("", "0123456789ab"))
+    assert calls == ["0123456789ab"]
+
+
+def test_a_file_edited_since_head_is_captured_at_head(repo: Path) -> None:
+    _cite(repo)
+    old = _line(repo)
+    _store(repo, built.Line(old.own, old.inputs, old.proofs, old.sourced, old.how))
+    (repo / "app.py").write_text(LEND + "\n\n" + OTHER.replace("1", "2"))  # dirty at the stamp
+    _stamp(repo)
+    head = run_git(repo, "rev-parse", "HEAD", ambient=os.environ).strip()
+    assert head.startswith(parse(_line(repo).captured[LINK]).commit) and parse(_line(repo).captured[LINK]).commit
+
+
+ROOT = Path(__file__).parent.parent
+
+
+def _read(path: str, rev: str | None = None) -> str | None:
+    return (ROOT / path).read_text() if rev is None and (ROOT / path).is_file() else None
+
+
+def _first_commit() -> str:
+    roots = run_git(ROOT, "rev-list", "--max-parents=0", "HEAD", ambient=os.environ).split()
+    return roots[-1][:12] if roots else ""
+
+
+def test_the_search_finds_where_a_place_went_in_this_repository_and_how_long_it_takes() -> None:
+    """A place cited at the first commit under a path that no longer exists: the search since then finds its one new home."""
+    first = _first_commit()
+    place = evidence.lookup(_read("src/ogy/evidence.py") or "", "src/ogy/evidence.py", "lookup").place
+    if not first or place is None:
+        pytest.skip("no history to search or no place to find")
+    body = evidence.body_hash(place) or ""
+    finder = moved.Finder(ROOT, _read, lambda: [str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*.py")])
+    started = time.perf_counter()
+    since = finder.search("code:src/ogy/evidence_before.py#lookup", body, Capture("", first))
+    narrow = time.perf_counter() - started
+    started = time.perf_counter()
+    every = moved.Finder(ROOT, _read, lambda: [str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*.py")]).search(
+        "code:src/ogy/evidence_before.py#lookup", body, None
+    )
+    wide = time.perf_counter() - started
+    print(f"\nmoved-citation search on this repository: since the first commit {narrow:.2f}s, every python file {wide:.2f}s")
+    assert since.found == ("code:src/ogy/evidence.py#lookup",) and since.kind in {moved.EXACT, moved.PROPOSED}
+    assert every.found == since.found and "no captured commit" in every.searched and every.kind == moved.PROPOSED
+    assert narrow < 30 and wide < 30  # an order of magnitude only: the diff is one call and every file is read once

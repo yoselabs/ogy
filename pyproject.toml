@@ -234,6 +234,7 @@ ignore = [
 "subprocess".msg = "Git and processes go through shelf packages (git-porcelain)."
 "ruamel".msg = "YAML goes through shelf's any-yaml."
 "ruamel.yaml".msg = "YAML goes through shelf's any-yaml."
+"ast_grep_py".msg = "ast-grep is read only through ogy.astgrep: another reader (a Rust crate in a rewrite) replaces that one module."
 "ast".msg = "Code places are read through ast-grep (ogy.astgrep), in every language."
 "hashlib".msg = "Hashes go through shelf's content-digest (git-porcelain.blob_sha for Git blobs)."
 "coverage".msg = "Which code a test reaches is shelf's test-reach."
@@ -269,6 +270,7 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 # random.Random so a blinding is reproducible (S311: not cryptography).
 # viewpage.py is the page `ogy view` fills: CSS and script read best one rule to a line (E501).
 "src/ogy/viewpage.py" = ["E501"]
+"src/ogy/astgrep.py" = ["TID251"]  # the one module that reads ast-grep
 "evals/blind.py" = ["INP001", "S311"]
 "evals/naming/v2/blind.py" = ["INP001", "S311"]
 "evals/naming/v2/check-neutral.py" = ["INP001"]

@@ -2,8 +2,8 @@
 was captured at (the `captured` of a built line, `<context>@<commit>`), so a place that moved is found again by `ogy.moved`.
 
 The context is the W3C TextQuoteSelector of the place read as code: its name, the function or class around it, and the lines just
-before and after it. Nothing is written into the code. The commit is HEAD when the cited file is as HEAD holds it, else empty
-(a worktree edit is no commit): a search with no commit looks in every file of the language, and says so.
+before and after it. Nothing is written into the code. The commit is HEAD (a file edited since is captured at HEAD too: the diff from HEAD
+to the worktree covers the edit); with no Git there is none, and a search with no commit looks in every file of the language, and says so.
 
 Built here: decision software/checks/decision/moved-citation-found, answered repoint-exact.
 """
@@ -52,19 +52,13 @@ def context_hash(source: str, place: astgrep.Place) -> str:
 
 
 def head_of(repo: Path) -> Callable[[str, str], str]:
-    """`commit(path, text)`: HEAD when `text` is what HEAD holds at `path`, else empty; empty with no Git or no commit."""
+    """`commit(path, text)`: HEAD, whatever `text` is (a file edited since HEAD is captured at HEAD too: the diff from HEAD to the
+    worktree covers the edit); empty with no Git or no commit."""
     try:
-        git = RealRepo(repo, ambient=os.environ)
-        head = str(git.commit("HEAD"))
-        tree = git.tree(head)
+        head = str(RealRepo(repo, ambient=os.environ).commit("HEAD"))[:COMMIT]
     except GitError, ValueError:
         return lambda _path, _text: ""
-
-    def commit(path: str, text: str) -> str:
-        data = tree.read(path) if tree is not None else None
-        return head[:COMMIT] if data is not None and data.decode(errors="replace") == text else ""
-
-    return commit
+    return lambda _path, _text: head
 
 
 def of(item: str, read: evidence.Read, schemes: Mapping[str, Scheme], commit: Callable[[str, str], str]) -> Capture | None:

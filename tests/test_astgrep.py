@@ -95,9 +95,48 @@ def test_the_same_lookup_reads_typescript_and_rust() -> None:
     assert evidence.lookup("x", "app.zzz", "x").place is None
 
 
+def _hash(text: str, path: str, fragment: str) -> str | None:
+    """The hash the receipt path stores for a citation: `evidence.receipt` reads exactly this."""
+    return evidence.body_hash(evidence.lookup(text, path, fragment).place)
+
+
 def test_a_place_in_python_is_hashed_as_the_old_reader_did() -> None:
     for name in ("FEE", "Days", "late_fee", "Loan", "Loan.close", "Loan.open", "run"):
-        assert evidence.symbol_hash(PY, name) == py_symbols.symbol_hash(PY, name, length=12), name
+        assert _hash(PY, "app.py", name) == py_symbols.symbol_hash(PY, name, length=12), name
+
+
+SHADOWS = """\
+import logging
+logger = logging.getLogger("x")
+logger.propagate = False
+TABLE = {}
+TABLE["a"] = 1
+x: int
+x = 3
+(a, (b, *c)) = 1, (2, 3)
+
+
+class Loan:
+    @property
+    def open(self):
+        return 1
+
+    @open.setter
+    def open(self, value):
+        pass
+"""
+
+
+def test_only_a_name_an_assignment_binds_is_a_symbol_and_a_name_defined_twice_is_one_symbol() -> None:
+    names = [place.name for place in astgrep.definitions(SHADOWS, "python")]
+    assert names.count("logger") == 1 and names.count("TABLE") == 1  # `logger.propagate = ...` and `TABLE["a"] = ...` bind no name
+    assert {"a", "b", "c", "x", "Loan.open"} <= set(names)
+    for name in ("x", "Loan.open", "logger", "TABLE", "b"):
+        found = evidence.lookup(SHADOWS, "app.py", name)
+        assert found.place is not None and not found.several, (name, found.why)
+        assert evidence.body_hash(found.place) == py_symbols.symbol_hash(SHADOWS, name, length=12), name
+    assert evidence.lookup(SHADOWS, "app.py", "x").place.text == "x: int"  # type: ignore[union-attr]
+    assert evidence.lookup(SHADOWS, "app.py", "Loan.open").place.text.startswith("@property")  # type: ignore[union-attr]
 
 
 def _citations() -> list[str]:
@@ -117,7 +156,7 @@ def test_every_code_citation_of_this_knowledge_base_hashes_as_before() -> None:
         path, _, symbol = item.removeprefix("code:").partition("#")
         text = (ROOT / path).read_text() if (ROOT / path).is_file() else ""
         old = py_symbols.symbol_hash(text, symbol, length=12)
-        new = evidence.symbol_hash(text, symbol)
+        new = _hash(text, path, symbol)
         assert old == new, item
         if old is None:
             unresolved.append(item)
@@ -134,13 +173,14 @@ def test_every_symbol_of_every_python_file_and_every_stored_receipt_hashes_as_be
                 continue
             text = (ROOT / path).read_text()
             symbol = symbol.replace("::", ".")
-            assert evidence.symbol_hash(text, symbol) == py_symbols.symbol_hash(text, symbol, length=12), key
+            assert _hash(text, path, symbol) == py_symbols.symbol_hash(text, symbol, length=12), key
             seen += 1
     assert seen > 200
     for path in [*(ROOT / "src").rglob("*.py"), *(ROOT / "tests").rglob("*.py")]:
         text = path.read_text()
         for place in astgrep.definitions(text, "python"):
-            assert place.text == getattr(py_symbols.find(text, place.name), "text", None), (path, place.name)
+            found = evidence.lookup(text, str(path), place.name).place  # the receipt path: a name defined twice is its first definition
+            assert found is not None and found.text == getattr(py_symbols.find(text, place.name), "text", None), (path, place.name)
 
 
 def test_the_knowledge_base_reads_the_same_with_the_new_reader() -> None:
