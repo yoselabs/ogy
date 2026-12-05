@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { toGraph } from "../src/engine/graph/toGraph";
 import type { RouterBox, RouterInput } from "../src/engine/model/types";
 import { overview } from "../src/engine/projections/overview";
@@ -117,7 +117,7 @@ describe("the grid router on a board too large to search whole", () => {
     };
   }
 
-  it("routes every edge, the long one included", async () => {
+  it("routes every edge, the long one included", { timeout: 60_000 }, async () => {
     const stats = { routes: 0, fallbacks: 0, failed: [] as string[] };
     const out = await createGridRouter(stats).route(wide(420));
     expect(out.routes).toHaveLength(420);
@@ -125,12 +125,31 @@ describe("the grid router on a board too large to search whole", () => {
     expect(stats.fallbacks).toBeLessThanOrEqual(2);
   });
 
-  it("sends the routes still open when its time is out to the fallback, and says so", async () => {
+  it("sends the routes still open when its work is spent to the fallback, and says so", async () => {
     const stats = { routes: 0, fallbacks: 0, failed: [] as string[] };
     const out = await createGridRouter(stats, -1).route(wide(60));
     expect(out.routes).toHaveLength(60);
     expect(stats.fallbacks).toBe(60);
     expect(stats.failed).toHaveLength(60);
+  });
+
+  it("routes the same with a clock that crawls, one that leaps, and the real one", async () => {
+    const run = async () => {
+      const stats = { routes: 0, fallbacks: 0, failed: [] as string[] };
+      const out = await createGridRouter(stats).route(wide(60));
+      return { out, stats };
+    };
+    const real = await run();
+    let t = 0;
+    const clock = vi.spyOn(performance, "now");
+    clock.mockImplementation(() => (t += 1e9));
+    const leaping = await run();
+    clock.mockImplementation(() => 0);
+    const frozen = await run();
+    clock.mockRestore();
+    expect(real.stats.fallbacks).toBe(0);
+    expect(leaping).toEqual(real);
+    expect(frozen).toEqual(real);
   });
 });
 

@@ -61,6 +61,9 @@ def reasonless(snapshot: Snapshot, option: Address) -> list[str]:
     found: list[str] = []
     for text, given in sorted(sets.items()) if isinstance(sets, Mapping) else []:
         target = parse_address(str(text), snapshot.ontology)
+        settling = snapshot.ontology.settling_kind()
+        if settling is not None and target is not None and target.kind == settling.kind:
+            continue  # an answer that sets a decision is its reason (`or_set` of its `requires`); a `because` to it would say it twice
         if target is not None and isinstance(given, Mapping) and because not in given and owes_reason(snapshot, target.kind):
             found.append(str(text))
     return found

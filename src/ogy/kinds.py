@@ -120,6 +120,10 @@ class Requirement(BaseModel):
     kinds: tuple[str, ...] = ()
     without: tuple[str, ...] = ()
     same: bool = False
+    outside_cycle: bool = (
+        False  # the reach is another entry of a kind that is not trapped in a cycle back to this one (a reason is never itself)
+    )
+    or_set: bool = False  # an entry an answered decision's option sets meets it: that answer is its reason, said once (`reason-twice`)
     or_answered: bool = False  # a decision counts once answered, any other entry once agreed; one whose answer sets the entry meets it
     work: bool = False  # set by hand for work in the same layer; a requirement a later layer owes is made work on load
     status: str | None = None  # the work status an unmet `work` requirement is listed under
@@ -130,6 +134,9 @@ class Requirement(BaseModel):
     def _one_condition(self) -> Self:
         if sum(item is not None for item in (self.if_set, self.if_unset, self.if_part, self.if_equals)) + bool(self.if_reaches) > 1:
             msg = "a requirement has one of if_set, if_unset, if_part, if_equals and if_reaches, not both"
+            raise ValueError(msg)
+        if self.outside_cycle and not (self.path and len(self.path) == 1 and not self.or_paths):
+            msg = "a requirement outside a cycle follows one link field"
             raise ValueError(msg)
         if self.same and not self.path:
             msg = "a requirement that comes back to the entry (same) has a path"

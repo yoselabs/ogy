@@ -8253,7 +8253,7 @@
  ],
  "findings": [],
  "ontology": {
-  "agents": "## Knowledge base (ogy)\n\nThe requirements knowledge base is the folder `docs/kb/`: `constitution/`, `product/<area>/` and `software/<area>/`, nothing else\nat its top. Each layer has the area `shared` (`product/shared/`): only the terms, actors and enums that two of its areas use live\nthere; everything else lives in the area that owns it. Change it only through ogy (CLI or MCP); never edit its YAML by hand.\n- Run `{ogy} glossary` first, before reading code or writing a sentence: it prints the constitution (the principles every decision is\n  judged against; cite one with `because`), then the glossary: the shared terms, then each area's (`<layer>/<area>/glossary.yml`);\n  `{ogy} glossary <layer>/<area>` prints one area's terms with the shared ones it reads. Read both; use the words it prints. A term's\n  fields are printed by `{ogy} kinds term`; it needs no source. A word one area uses goes in that\n  area's glossary, one that two areas use in the `shared` area of their layer. `{ogy} status` shows where things\n  stand; `{ogy} find <words>` searches live and removed entries (search before you propose); `{ogy} show <address>` reads one.\n- Before you create an entry of a kind, read `{ogy} kinds <kind>`: what it is, its guidance (when to use it rather than its\n  neighbours: an actor, a lifecycle state or an attribute) and its fields and links, with the kinds each link may name; these facts\n  live only in the kind files, so read them there and never from memory. `{ogy} kinds --map` prints the whole ontology on one screen by its groups (why, data, flows, build, record), with its rules.\n- The constitution is small and never only grows: a new principle comes as one decision whose options add it, replace a named\n  principle, sharpen a named principle, or set it `null`. When two principles pull apart on a real decision, that decision cites\n  both and proposes a sharper sentence for each.\n- Add and change entries with ONE command, `{ogy} put`: one or many records, JSON or YAML, as arguments, `--file` or standard input\n  (`{ogy} put '[{{\"address\": \"<layer>/<area>/<kind>/<id>\", \"says\": \"...\"}}]'`). An address that exists is changed (`\"field\": null` removes a\n  field), a new one is added; the whole call is checked together (a decision may come with the entries its options set) and written whole\n  or not at all. A record for an address that exists names `\"seen\": \"<fingerprint>\"`, the fingerprint `{ogy} show <address>` printed\n  when you read it (a decision's covers its options and what they set); a changed entry is refused: show it again. A choice goes in with `{ogy} answer`, a reply to a review round with `{ogy} reply \"<grammar line>\"`;\n  `{ogy} remove --why` always says why (a decision address, or plain words); remove only when a requirement changes,\n  never to reorganise. To change an entry's area use `{ogy} move <address> <area>` (`<layer>/<area>` to change the layer too): the id\n  and the owner's agreements stay, every address follows in the same write, and nothing is recorded (Git keeps it); never remove\n  and put again.\n- A newer ogy may rename or drop a field of a kind, rename a kind, or move a kind out of a fixed folder (the kind file says\n  `renamed: {{old: new}}`, `dropped: [...]`, `was: {{kind: <old>}}` or `moved_from: <folder>/<file>`); `{ogy} check` then reports `needs-migration`. Run `{ogy} migrate`, never a hand\n  edit: it renames and moves in one write and keeps the owner's agreements and the built lines current; a dropped field that held a\n  value is printed, and that entry comes back to the owner as changed. What it moved lands in `product/shared`: `{ogy} move` each\n  entry to the area that uses it.\n- Reads see the worktree by default (`--rev .`); a gate script reads a commit with `{ogy} --rev HEAD check`. The flags `--repo --rev --ontology`\n  go before or after the command: `{ogy} show <address> --rev HEAD`.\n- Work goes in stages, one layer at a time: an agent writes its own layer, stops there and hands over with `{ogy} work <its layer>`\n  (what its layer still owes) and `{ogy} work <next layer>` (what it leaves to the next). A row with no handler or interface yet is\n  work the next layer owes, not a fault; the hazard pass never demands every dependency up front.\n- Every write is checked; fix what it refuses. Run `{ogy} check` before you hand over: every finding is an error, there are no\n  warnings. Exit codes: 0 ok, 1 findings, 2 usage, 3 refused, 4 not found.\n- Every area folder holds its `area.yml` (`says`: what the area covers; `unlike`: what belongs in a neighbouring area); a put\n  into a new area brings it in the same call:\n  `{ogy} put '[{{\"address\": \"product/<area>/area/<area>\", \"says\": \"...\"}}]'`. The person who decides is\n  `product/shared/actor/owner` and the agent is `product/shared/actor/agent`, which `{ogy} init` starts with; link to them, never\n  make a second actor for the same person.\n- Every sentence the person says (an idea, a pain, a task, a complaint, a technology change) starts as a starter card: one\n  decision that heard it, whose options are its readings, written into the inbox area of its layer: `product/inbox`, always for the first\n  sentence; `software/inbox` for a later one about the software alone. Never guess the area, the reason or the kind first. Search first\n  (`{ogy} find <words>`): a decision that already asks the same question gets a new option instead. The readings are only those\n  the person's words support, plus `relayed` and `task`: `pain` (what goes wrong, with the one goal that answers it), `relayed` (a result wanted with no pain\n  named, or given to me: the reason not known; the heard line keeps the owner's wording), `task` (a plain task: every address `null`).\n  A change to code that exists is no reading: ogy finds the code. Every option names the same addresses and gives each the\n  same fields; the proposal picks one and `heard` paraphrases the sentence; what it sets is written in the same call. For\n  \"checkout is broken\":\n  `{ogy} put '[{{\"address\": \"product/inbox/area/inbox\", \"says\": \"Starter cards: sentences the person said, before the owner says what each one is.\"}},\n  {{\"address\": \"product/inbox/decision/checkout-broken\", \"question\": \"What does the sentence checkout is broken ask for?\", \"options\": {{\n  \"pain\": {{\"label\": \"A pain to relieve, with the goal that answers it\", \"decided\": \"Checkout is broken names a pain, buyers cannot finish checkout, and the goal that relieves it.\", \"sets\": {{\"product/inbox/pain/checkout-fails\": {{\"says\": \"Buyers cannot finish checkout.\"}}, \"product/inbox/goal/checkout-works\": {{\"says\": \"Buyers finish checkout.\", \"because\": [\"product/inbox/pain/checkout-fails\"]}}}}}},\n  \"relayed\": {{\"label\": \"Given to me; the reason is not known\", \"decided\": \"Checkout is broken is a goal given to me; its reason is not known yet.\", \"sets\": {{\"product/inbox/pain/checkout-fails\": null, \"product/inbox/goal/checkout-works\": {{\"says\": \"Buyers finish checkout.\", \"because\": [\"unknown\"]}}}}}},\n  \"task\": {{\"label\": \"A plain task: nothing to keep\", \"decided\": \"Checkout is broken is a plain task; the knowledge base keeps nothing of it.\", \"sets\": {{\"product/inbox/pain/checkout-fails\": null, \"product/inbox/goal/checkout-works\": null}}}}}},\n  \"proposal\": {{\"chose\": \"pain\", \"why\": \"The words name what goes wrong.\", \"heard\": \"Checkout is broken\"}}}},\n  {{\"address\": \"product/inbox/pain/checkout-fails\", \"says\": \"Buyers cannot finish checkout.\"}},\n  {{\"address\": \"product/inbox/goal/checkout-works\", \"says\": \"Buyers finish checkout.\", \"because\": [\"product/inbox/pain/checkout-fails\"]}}]'`\n  Every option carries its `decided` line (one line under 25 words, the question and that answer fused), and an option that\n  sets a goal gives its `because` in the same option: the pain for `pain`; `[\"unknown\"]` for `relayed` (the\n  reason is owed: it waits on the side line and stops nothing; when it comes, add an option that sets it and propose that,\n  never guess it). A put without them is refused. The owner answers it in `{ogy} review`; the answer writes or removes what\n  the chosen option sets, the goal's reason with it. Last, `{ogy} move` the card and each entry it set to\n  their area (a new area brings its `area.yml` first); the inbox then holds no entry. A detail said in passing inside an\n  agreed goal (the dog is called Kolbaska) is no card: write the entry it belongs to with a decision whose options set it or\n  `null` and whose proposal carries `heard`; it stops nothing.\n- ogy stores no messages and no quotes. When the owner speaks, record the answer at once with a short paraphrase:\n  `{ogy} answer <decision> <option> --seen <fingerprint> --said \"<one plain line>\" --where ai:<agent>/<session-id>` (`--seen`: the\n  decision's fingerprint as `{ogy} show <decision>` or the review card printed it, the one you showed the owner; `--note` for a hedge or condition), or\n  `{ogy} reply \"<grammar line>\" --said \"...\" --where ...` for a review round (only a person agrees; an agent's answer carries `--delegated`). Show each\n  paraphrase to the owner in the read-back. A proposal that rests on what the owner said carries a paraphrase (`proposal.heard`),\n  so the review reads \"You said (paraphrased): .... Read as B.\" and one yes records the answer.\n- Never answer for the owner. Only when the owner said \"decide on my behalf\" for a scope (an answer the person gave to a decision),\n  answer with `{ogy} answer ... --delegated <that decision>`; `{ogy} dropped` lists those answers, and you list them to the\n  owner at session end.",
+  "agents": "## Knowledge base (ogy)\n\nThe requirements knowledge base is the folder `docs/kb/`: `constitution/`, `product/<area>/` and `software/<area>/`, nothing else\nat its top. Each layer has the area `shared` (`product/shared/`): only the terms, actors and enums that two of its areas use live\nthere; everything else lives in the area that owns it. Change it only through ogy (CLI or MCP); never edit its YAML by hand.\n- Run `{ogy} glossary` first, before reading code or writing a sentence: it prints the constitution (the principles every decision is\n  judged against; cite one with `because`), then the glossary: the shared terms, then each area's (`<layer>/<area>/glossary.yml`);\n  `{ogy} glossary <layer>/<area>` prints one area's terms with the shared ones it reads. Read both; use the words it prints. A term's\n  fields are printed by `{ogy} kinds term`; it needs no source. A word one area uses goes in that\n  area's glossary, one that two areas use in the `shared` area of their layer. `{ogy} status` shows where things\n  stand; `{ogy} find <words>` searches live and removed entries (search before you propose); `{ogy} show <address>` reads one.\n- Before you create an entry of a kind, read `{ogy} kinds <kind>`: what it is, its guidance (when to use it rather than its\n  neighbours: an actor, a lifecycle state or an attribute) and its fields and links, with the kinds each link may name; these facts\n  live only in the kind files, so read them there and never from memory. `{ogy} kinds --map` prints the whole ontology on one screen by its groups (why, data, flows, build, record), with its rules.\n- The constitution is small and never only grows: a new principle comes as one decision whose options add it, replace a named\n  principle, sharpen a named principle, or set it `null`. When two principles pull apart on a real decision, that decision cites\n  both and proposes a sharper sentence for each.\n- Add and change entries with ONE command, `{ogy} put`: one or many records, JSON or YAML, as arguments, `--file` or standard input\n  (`{ogy} put '[{{\"address\": \"<layer>/<area>/<kind>/<id>\", \"says\": \"...\"}}]'`). An address that exists is changed (`\"field\": null` removes a\n  field), a new one is added; the whole call is checked together (a decision may come with the entries its options set) and written whole\n  or not at all. A record for an address that exists names `\"seen\": \"<fingerprint>\"`, the fingerprint `{ogy} show <address>` printed\n  when you read it (a decision's covers its options and what they set); a changed entry is refused: show it again. A choice goes in with `{ogy} answer`, a reply to a review round with `{ogy} reply \"<grammar line>\"`;\n  `{ogy} remove --why` always says why (a decision address, or plain words); remove only when a requirement changes,\n  never to reorganise. To change an entry's area use `{ogy} move <address> <area>` (`<layer>/<area>` to change the layer too): the id\n  and the owner's agreements stay, every address follows in the same write, and nothing is recorded (Git keeps it); never remove\n  and put again.\n- A newer ogy may rename or drop a field of a kind, rename a kind, or move a kind out of a fixed folder (the kind file says\n  `renamed: {{old: new}}`, `dropped: [...]`, `was: {{kind: <old>}}` or `moved_from: <folder>/<file>`); `{ogy} check` then reports `needs-migration`. Run `{ogy} migrate`, never a hand\n  edit: it renames and moves in one write and keeps the owner's agreements and the built lines current; a dropped field that held a\n  value is printed, and that entry comes back to the owner as changed. What it moved lands in `product/shared`: `{ogy} move` each\n  entry to the area that uses it.\n- Reads see the worktree by default (`--rev .`); a gate script reads a commit with `{ogy} --rev HEAD check`. The flags `--repo --rev --ontology`\n  go before or after the command: `{ogy} show <address> --rev HEAD`.\n- Work goes in stages, one layer at a time: an agent writes its own layer, stops there and hands over with `{ogy} work <its layer>`\n  (what its layer still owes) and `{ogy} work <next layer>` (what it leaves to the next). A row with no handler or interface yet is\n  work the next layer owes, not a fault; the hazard pass never demands every dependency up front.\n- Every write is checked; fix what it refuses. Run `{ogy} check` before you hand over: every finding is an error, there are no\n  warnings. Exit codes: 0 ok, 1 findings, 2 usage, 3 refused, 4 not found.\n- Every area folder holds its `area.yml` (`says`: what the area covers; `unlike`: what belongs in a neighbouring area); a put\n  into a new area brings it in the same call:\n  `{ogy} put '[{{\"address\": \"product/<area>/area/<area>\", \"says\": \"...\"}}]'`. The person who decides is\n  `product/shared/actor/owner` and the agent is `product/shared/actor/agent`, which `{ogy} init` starts with; link to them, never\n  make a second actor for the same person.\n- Every sentence the person says (an idea, a pain, a task, a complaint, a technology change) starts as a starter card: one\n  decision that heard it, whose options are its readings, written into the inbox area of its layer: `product/inbox`, always for the first\n  sentence; `software/inbox` for a later one about the software alone. Never guess the area, the reason or the kind first. Search first\n  (`{ogy} find <words>`): a decision that already asks the same question gets a new option instead. The readings are only those\n  the person's words support, plus `relayed` and `task`: `pain` (what goes wrong, with the one goal that answers it), `relayed` (a result wanted with no pain\n  named, or given to me: the reason not known; the heard line keeps the owner's wording), `task` (a plain task: every address `null`).\n  A change to code that exists is no reading: ogy finds the code. Every option names the same addresses and gives each the\n  same fields; the proposal picks one and `heard` paraphrases the sentence; what it sets is written in the same call. For\n  \"checkout is broken\":\n  `{ogy} put '[{{\"address\": \"product/inbox/area/inbox\", \"says\": \"Starter cards: sentences the person said, before the owner says what each one is.\"}},\n  {{\"address\": \"constitution/principle/checkout-works\", \"says\": \"Buyers can finish checkout.\"}},\n  {{\"address\": \"product/inbox/decision/checkout-broken\", \"because\": [\"constitution/principle/checkout-works\"], \"question\": \"What does the sentence checkout is broken ask for?\", \"options\": {{\n  \"pain\": {{\"label\": \"A pain to relieve, with the goal that answers it\", \"decided\": \"Checkout is broken names a pain, buyers cannot finish checkout, and the goal that relieves it.\", \"sets\": {{\"product/inbox/pain/checkout-fails\": {{\"says\": \"Buyers cannot finish checkout.\"}}, \"product/inbox/goal/checkout-works\": {{\"says\": \"Buyers finish checkout.\", \"because\": [\"product/inbox/pain/checkout-fails\"]}}}}}},\n  \"relayed\": {{\"label\": \"Given to me; the reason is not known\", \"decided\": \"Checkout is broken is a goal given to me; its reason is not known yet.\", \"sets\": {{\"product/inbox/pain/checkout-fails\": null, \"product/inbox/goal/checkout-works\": {{\"says\": \"Buyers finish checkout.\", \"because\": [\"unknown\"]}}}}}},\n  \"task\": {{\"label\": \"A plain task: nothing to keep\", \"decided\": \"Checkout is broken is a plain task; the knowledge base keeps nothing of it.\", \"sets\": {{\"product/inbox/pain/checkout-fails\": null, \"product/inbox/goal/checkout-works\": null}}}}}},\n  \"proposal\": {{\"chose\": \"pain\", \"why\": \"The words name what goes wrong.\", \"heard\": \"Checkout is broken\"}}}},\n  {{\"address\": \"product/inbox/pain/checkout-fails\", \"says\": \"Buyers cannot finish checkout.\"}},\n  {{\"address\": \"product/inbox/goal/checkout-works\", \"says\": \"Buyers finish checkout.\", \"because\": [\"product/inbox/pain/checkout-fails\"]}}]'`\n  A decision names one or more reasons in `because`, each a principle, a decision or a pain, and `put` refuses a new one without\n  (rule software/ontology/rule/decision-names-its-reasons); the card's reason is the principle you write from the person's words\n  (the quote itself goes in the answer's `--said`, never in `because`), and the owner agrees it in `{ogy} review`.\n  Every option carries its `decided` line (one line under 25 words, the question and that answer fused), and an option that\n  sets a goal gives its `because` in the same option: the pain for `pain`; `[\"unknown\"]` for `relayed` (the\n  reason is owed: it waits on the side line and stops nothing; when it comes, add an option that sets it and propose that,\n  never guess it). A put without them is refused. The owner answers it in `{ogy} review`; the answer writes or removes what\n  the chosen option sets, the goal's reason with it. Last, `{ogy} move` the card and each entry it set to\n  their area (a new area brings its `area.yml` first); the inbox then holds no entry. A detail said in passing inside an\n  agreed goal (the dog is called Kolbaska) is no card: write the entry it belongs to with a decision whose options set it or\n  `null` and whose proposal carries `heard`; it stops nothing.\n- ogy stores no messages and no quotes. When the owner speaks, record the answer at once with a short paraphrase:\n  `{ogy} answer <decision> <option> --seen <fingerprint> --said \"<one plain line>\" --where ai:<agent>/<session-id>` (`--seen`: the\n  decision's fingerprint as `{ogy} show <decision>` or the review card printed it, the one you showed the owner; `--note` for a hedge or condition), or\n  `{ogy} reply \"<grammar line>\" --said \"...\" --where ...` for a review round (only a person agrees; an agent's answer carries `--delegated`). Show each\n  paraphrase to the owner in the read-back. A proposal that rests on what the owner said carries a paraphrase (`proposal.heard`),\n  so the review reads \"You said (paraphrased): .... Read as B.\" and one yes records the answer.\n- Never answer for the owner. Only when the owner said \"decide on my behalf\" for a scope (an answer the person gave to a decision),\n  answer with `{ogy} answer ... --delegated <that decision>`; `{ogy} dropped` lists those answers, and you list them to the\n  owner at session end.",
   "declared": {
    "common": {
     "agreed": {
@@ -9047,6 +9047,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [],
       "same": false,
       "status": null,
@@ -9086,6 +9088,8 @@
         "^"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-of?@kind=input",
        "^"
@@ -9123,6 +9127,8 @@
         "<-derived"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-shows"
       ],
@@ -9265,6 +9271,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "realizes"
       ],
@@ -9287,6 +9295,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-realizes"
       ],
@@ -9468,6 +9478,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-performs"
       ],
@@ -9494,6 +9506,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "on",
        "<-realizes",
@@ -9532,6 +9546,8 @@
         "then?result=failure"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "^",
        "/case",
@@ -9558,6 +9574,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "satisfies"
       ],
@@ -9593,6 +9611,8 @@
         "then?result=failure"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "^",
        "/case",
@@ -9619,6 +9639,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "satisfies"
       ],
@@ -9781,6 +9803,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-performs"
       ],
@@ -9807,6 +9831,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "on",
        "<-realizes",
@@ -9845,6 +9871,8 @@
         "then?result=failure"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "^",
        "/timeout"
@@ -9870,6 +9898,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "satisfies"
       ],
@@ -9905,6 +9935,8 @@
         "then?result=failure"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "^",
        "/timeout"
@@ -9930,6 +9962,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "satisfies"
       ],
@@ -10057,7 +10091,34 @@
     ],
     "printed_first": null,
     "renamed": {},
-    "requires": [],
+    "requires": [
+     {
+      "error": "a decision names its reasons: link one or more principles, decisions or pains in `because`",
+      "if_equals": null,
+      "if_part": null,
+      "if_reaches": [],
+      "if_set": null,
+      "if_unset": null,
+      "kinds": [
+       "principle",
+       "decision",
+       "pain"
+      ],
+      "needs_field": null,
+      "on_put": true,
+      "or_answered": false,
+      "or_paths": [],
+      "or_set": true,
+      "outside_cycle": true,
+      "path": [
+       "because"
+      ],
+      "same": false,
+      "status": "no-reason",
+      "without": [],
+      "work": true
+     }
+    ],
     "revalued": {},
     "sentence": "question",
     "settling": {
@@ -10227,6 +10288,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-*"
       ],
@@ -10375,6 +10438,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "on"
       ],
@@ -10403,6 +10468,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "on"
       ],
@@ -10429,6 +10496,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "on"
       ],
@@ -10457,6 +10526,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "on"
       ],
@@ -10741,6 +10812,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-*"
       ],
@@ -10869,6 +10942,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-realizes"
       ],
@@ -10893,6 +10968,8 @@
       "on_put": false,
       "or_answered": true,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "because"
       ],
@@ -11415,6 +11492,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [],
       "same": false,
       "status": null,
@@ -11436,6 +11515,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [],
       "same": false,
       "status": null,
@@ -11454,6 +11535,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [],
       "same": false,
       "status": null,
@@ -11474,6 +11557,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [],
       "same": false,
       "status": null,
@@ -11758,6 +11843,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-because"
       ],
@@ -12113,6 +12200,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-*"
       ],
@@ -12270,6 +12359,8 @@
         "constrains"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-satisfies"
       ],
@@ -12401,6 +12492,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-*"
       ],
@@ -12638,6 +12731,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-serves"
       ],
@@ -12660,6 +12755,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "/choice"
       ],
@@ -12923,6 +13020,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-performs"
       ],
@@ -12949,6 +13048,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "on",
        "<-realizes",
@@ -12983,6 +13084,8 @@
         "then?result=failure"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "then",
        "/timeout"
@@ -13008,6 +13111,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "satisfies"
       ],
@@ -13039,6 +13144,8 @@
         "then?result=failure"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "then",
        "/timeout"
@@ -13064,6 +13171,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "satisfies"
       ],
@@ -13180,6 +13289,8 @@
       "on_put": false,
       "or_answered": false,
       "or_paths": [],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "<-on?do=move"
       ],
@@ -13543,6 +13654,8 @@
         "details"
        ]
       ],
+      "or_set": false,
+      "outside_cycle": false,
       "path": [
        "realizes"
       ],
@@ -16446,7 +16559,7 @@
  ],
  "snapshot": {
   "content": "319a71b49eead8f62996ca304cb4582a0e6b1e4e84d7eda3043e4aa6a4cc026a",
-  "ontology": "82f88ca0e7d64da5f9f3a9f462c17a710108b8f2b118655dbf710aaaee1cced0",
+  "ontology": "2b6d3e1896efdf503177ca22765c169eb7f095f868cbc87b1f9f8472261ebff3",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -16459,6 +16572,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "b7a01a1cc4a070462cb7235710245ca06efa08b0dfdc381e4081ee5d71810373"
+  "version": "2ffbc208a117d69db9831c8e4a86b90e300467adcb063f90bac438aa1bb3b918"
  }
 }

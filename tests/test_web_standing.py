@@ -19,6 +19,7 @@ from ogy.web.serve import application
 from ogy.writes import locked
 
 LIBRARY = Path(__file__).parent / "fixtures/tool-library"
+REASON = "constitution/principle/members-first"  # a principle the tool library keeps
 
 
 def test_standing_matches_cli_and_includes_every_decision(repo):
@@ -92,6 +93,7 @@ def _put_unset_decision(target):
         [
             {
                 "address": "product/lending/decision/reach-probe",
+                "because": [REASON],
                 "question": "Does the probe set anything?",
                 "options": {
                     "yes": {"label": "Yes, but it names nothing", "decided": "Yes, but it names nothing"},
@@ -219,6 +221,7 @@ def _starter(key: str, sentence: str) -> list[Mapping[object, object]]:
         {"address": pain, "says": f"Owners cannot {key} online."},
         {
             "address": f"product/shop/decision/{key}",
+            "because": ["constitution/principle/reason"],
             "question": f"What does the person want when they say: {sentence}?",
             "options": {
                 "pain": {
@@ -238,6 +241,9 @@ def test_a_knowledge_base_with_only_the_first_sentence_shows_what_was_heard_and_
     heard and how many questions wait, and opens on that card; nothing heard, or an answer given, is not the start."""
     run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
     assert cli.run(["--repo", str(tmp_path), "init", "--land", "main"])[0] == cli.OK
+    agree = "{at: '2026-11-12T10:05:00+01:00', where: 'ai:claude/1', said: Yes, hash: a8b74a781645}"
+    (tmp_path / "docs/kb/constitution").mkdir(parents=True, exist_ok=True)  # a card names its reason: an agreed principle
+    (tmp_path / "docs/kb/constitution/principles.yml").write_text(f"- {{id: reason, says: Tests give a reason., agreed: {agree}}}\n")
     target = Target(tmp_path)
     card = "product/shop/decision/buy-pets"
     with TestClient(application(target), base_url="http://127.0.0.1:8123") as client:

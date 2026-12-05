@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 
 import pytest
-from tests.conftest import Kb
+from tests.conftest import REASON, Kb
 
 from ogy import ops
 from ogy.brief import sentence
@@ -81,6 +81,7 @@ def test_every_option_carries_its_decided_line_from_its_put(repo: Path) -> None:
     two = {"label": "Two euros", "decided": "The fee is two euros.", "sets": {fee: {"is": 2}}}
     record: dict[object, object] = {
         "address": ASKED,
+        "because": [REASON],
         "question": "How much?",
         "options": {"one": one, "two": two},
         "proposal": {"chose": "two", "why": "w"},

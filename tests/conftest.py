@@ -24,6 +24,7 @@ lazy from ogy.model import Address
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
+REASON = "constitution/principle/reason"  # the principle a test decision cites in `because` (decision-names-its-reasons)
 SOURCE = "code:app.py#lend"  # the repository fixture's one Python file
 CODE = "def lend():\n    return True\n"
 AGREED = "{at: '2026-11-12T10:05:00+01:00', where: 'ai:claude/1', said: Members sign in, hash: 000000000000}"
@@ -119,6 +120,10 @@ FILES = {
     "ogy.yml": "land: main\nevidence: {code: [.py]}\nproof: [.py]\n",  # what `ogy init` records on main, and the suffixes
     **{f"docs/kb/{rel}": text for rel, text in AREAS.items()},
     "app.py": CODE,
+    "docs/kb/constitution/principles.yml": (
+        "- {id: reason, says: Tests give a reason., "
+        "agreed: {at: '2026-11-12T10:05:00+01:00', where: 'ai:claude/1', said: Yes, hash: a8b74a781645}}\n"
+    ),
     "docs/kb/product/app/actors.yml": "- {id: member, says: A person who borrows., nature: human, src: ['code:app.py#lend']}\n",
     "docs/kb/product/app/quantities.yml": "- {id: fee, says: The fee., is: 2, unit: EUR, src: ['code:app.py#lend']}\n",
     "docs/kb/product/app/interface/page.yml": (

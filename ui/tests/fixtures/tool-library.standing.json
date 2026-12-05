@@ -514,11 +514,11 @@
   "changed": 4,
   "dropped": 3,
   "findings": 0,
-  "owed": 51,
+  "owed": 56,
   "unagreed": 12,
   "waiting": 1
  },
- "version": "b7a01a1cc4a070462cb7235710245ca06efa08b0dfdc381e4081ee5d71810373",
+ "version": "2ffbc208a117d69db9831c8e4a86b90e300467adcb063f90bac438aa1bb3b918",
  "work": [
   {
    "address": "product/app/actor/member",
@@ -711,6 +711,26 @@
    "text": "a workflow realizes a capability, or a step calls it, a row leads to it or it details a step"
   },
   {
+   "address": "product/lending/decision/fee-details",
+   "cause": "no-reason",
+   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because`"
+  },
+  {
+   "address": "product/lending/decision/fee-rounding",
+   "cause": "no-reason",
+   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because`"
+  },
+  {
+   "address": "product/lending/decision/late-fee",
+   "cause": "no-reason",
+   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because`"
+  },
+  {
+   "address": "product/lending/decision/reply-wait",
+   "cause": "no-reason",
+   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because`"
+  },
+  {
    "address": "product/lending/entity/loan/transition/return",
    "cause": "unused",
    "text": "a transition no effect fires"
@@ -749,6 +769,11 @@
    "address": "product/lending/workflow/remind",
    "cause": "unrealized",
    "text": "a workflow realizes a capability, or a step calls it, a row leads to it or it details a step"
+  },
+  {
+   "address": "software/lending/decision/mailer",
+   "cause": "no-reason",
+   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because`"
   },
   {
    "address": "software/lending/setting/remind-every",
