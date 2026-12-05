@@ -2202,7 +2202,7 @@
         "tracker": {
           "anyOf": [
             {
-              "description": "the whole work left as JSON a tracker runner reads: the sync's label and the items (key, title, body, labels, owed) (default False)",
+              "description": "the whole work left as JSON a tracker runner reads: the sync's label and the items (key, title, body, labels, owed, acceptance) (default False)",
               "type": "boolean"
             },
             {
