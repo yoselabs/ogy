@@ -28,7 +28,10 @@ if TYPE_CHECKING:
 BUILT = "built"
 # how a line came to be: a green run, written without one, carried from the old format, or a statement (`ogy stamp --seen`)
 RUN, BASELINE, MIGRATED, STATED = "run", "baseline", "migrated", "stated"
-HOWS = (RUN, BASELINE, MIGRATED, STATED)
+# a tombstone: what a red run leaves of a line. No reader sees it (the entry is unbuilt); it keeps the receipts of the code the entry
+# cited, so the next green run copies them forward and a `code changed` is never cleared by a failing test in between.
+RED = "red"
+HOWS = (RUN, BASELINE, MIGRATED, STATED, RED)
 STATEMENT_KEYS = ("flag", "said", "where", "at")  # a statement: `did` or `nothing`, a paraphrase, who said it, when (and `via`, optional)
 _KEYS = {"own", "inputs", "proofs", "sourced", "how"}
 _OLD = {"own", "covers", "sourced"}  # the keys of a line of the old format: `own` is one hash of everything
@@ -41,12 +44,14 @@ __all__ = [
     "BUILT",
     "HOWS",
     "MIGRATED",
+    "RED",
     "RUN",
     "STATED",
     "STATEMENT_KEYS",
     "BuiltError",
     "Line",
     "Parts",
+    "entomb",
     "moved",
     "owns",
     "read",
@@ -55,6 +60,7 @@ __all__ = [
     "removal_work",
     "sourced_changes",
     "stamp",
+    "tombstones",
     "unstamp",
     "work_left",
     "write",
@@ -167,7 +173,11 @@ def _line(address: str, raw: object, where: str) -> Line:
 
 
 def parse(text: str, where: str) -> dict[str, Line]:
-    """The lines of one built file's text. Raises BuiltError for a bad line or a repeated address."""
+    """The lines of one built file's text, tombstones left out. Raises BuiltError for a bad line or a repeated address."""
+    return {address: line for address, line in _parse_all(text, where).items() if line.how != RED}
+
+
+def _parse_all(text: str, where: str) -> dict[str, Line]:
     try:
         data = any_yaml.load(text)
     except any_yaml.YAMLError as error:  # a repeated key is a YAML error
@@ -225,6 +235,30 @@ def read_all(kb: Path) -> dict[str, Line]:
     return record
 
 
+def _tombs(path: Path) -> dict[str, Line]:
+    """The tombstones a built file holds now (none for a file that is not there or does not read: a write then replaces it)."""
+    if not path.is_file():
+        return {}
+    try:
+        return {a: line for a, line in _parse_all(path.read_text(encoding="utf-8"), str(path)).items() if line.how == RED}
+    except BuiltError:
+        return {}
+
+
+def tombstones(source: Source) -> dict[str, tuple[str, Line]]:
+    """Every tombstone of every built file of a commit or the worktree: address -> (the source file it is under, the line)."""
+    found: dict[str, tuple[str, Line]] = {}
+    prefix = BUILT + "/"
+    paths = sorted(path for path in source.listing() if path.startswith(prefix) and path.endswith(".yml"))
+    for path, text in source.read(paths).items():
+        try:
+            lines = _parse_all(text, path)
+        except BuiltError:
+            continue
+        found |= {address: (path.removeprefix(prefix), line) for address, line in lines.items() if line.how == RED}
+    return found
+
+
 def _record(line: Line) -> dict[str, object]:
     sourced = dict(sorted(line.sourced.items()))
     if line.legacy:  # an old line written back as it was, until `ogy migrate` rewrites the file
@@ -241,13 +275,17 @@ def _record(line: Line) -> dict[str, object]:
     return {**record, "stated": dict(sorted(line.stated.items()))} if line.stated else record
 
 
-def write(kb: Path, source: str, lines: Mapping[str, Line]) -> None:
-    """Write the lines of one built file (none: delete it)."""
+def write(kb: Path, source: str, lines: Mapping[str, Line], *, red: Mapping[str, Line] | None = None, forget: Iterable[str] = ()) -> None:
+    """Write the lines of one built file (none: delete it). The tombstones the file holds stay (`red` adds some, `forget` drops
+    some): a writer of lines never loses the receipts a red run kept."""
     path = path_of(kb, source)
-    if not lines:
+    gone = set(forget)
+    kept = {a: line for a, line in _tombs(path).items() if a not in lines and a not in gone} | dict(red or {})
+    merged = {**lines, **kept}
+    if not merged:
         path.unlink(missing_ok=True)
         return
-    atomic_write_text(path, any_yaml.flow_lines({a: _record(lines[a]) for a in lines}))
+    atomic_write_text(path, any_yaml.flow_lines({a: _record(merged[a]) for a in merged}))
 
 
 def stamp(kb: Path, source: str, address: str, line: Line) -> None:
@@ -260,8 +298,17 @@ def stamp(kb: Path, source: str, address: str, line: Line) -> None:
 def unstamp(kb: Path, source: str, address: str) -> None:
     """The removal of `address` was delivered: delete its line (and the file when it was the last one)."""
     lines = read(kb, source)
-    if lines.pop(address, None) is not None:
-        write(kb, source, lines)
+    had = lines.pop(address, None) is not None
+    if had or address in _tombs(path_of(kb, source)):
+        write(kb, source, lines, forget=(address,))
+
+
+def entomb(kb: Path, source: str, address: str, line: Line) -> None:
+    """The proof of `address` failed: its line becomes a tombstone (no proofs, no statement) that keeps the receipts of its code."""
+    lines = read(kb, source)
+    lines.pop(address, None)
+    dead = dataclasses.replace(line, proofs={}, stated={}, how=RED)
+    write(kb, source, lines, red={address: dead})
 
 
 def moved(line: Line, now: Parts) -> list[str]:

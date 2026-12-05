@@ -7,11 +7,12 @@ listed.
 Built here: decision software/ontology/decision/archive-instead-of-remove.
 """
 
+import dataclasses
 from dataclasses import dataclass
 from enum import StrEnum
 lazy from collections.abc import Collection, Mapping, Sequence
 
-from ogy import built, changed, delegation, evidence, inbox, proofreceipt, removed
+from ogy import built, changed, confirmed, delegation, evidence, inbox, proofreceipt, removed
 from ogy.citations import rebuilt, uncited
 from ogy.declared import Reader
 from ogy.flowcheck import unoffered
@@ -47,6 +48,8 @@ class Status(StrEnum):
     CODE_MOVED = "cited code moved"  # the search found a place for it: an exact move `ogy stamp` applies, or a proposal to confirm
     CODE_SEVERAL = "cited code names several places"  # the citation matches more than one place: it is not gone, name the one
     DOC_CHANGED = "document changed since captured"
+    NOT_RECORDED = "citation not recorded"  # the entry cites a place its built line holds no receipt for: `ogy stamp --confirm` records it
+    UNCITED_RECEIPT = "receipt of an uncited place"  # the line holds a receipt of a place the entry no longer cites: the confirm drops it
     UNOFFERED = "unoffered"  # a serving interface lists `offers` and leaves out a choice of the step
     SAID_NO = "links to an entry said no to"  # an answer took the target away: re-point the link or remove the entry
     UNCITED = "uncited"  # an answered decision that sets no entry and that no kind file, entry or code cites
@@ -206,17 +209,28 @@ def _status(snapshot: Snapshot, link: str, now: str, read: evidence.Read) -> tup
 
 
 def _sourced(record: Mapping[str, Line], snapshot: Snapshot, read: evidence.Read) -> list[Work]:
-    """B3: the symbol or the document section now is not the one the entry was captured from."""
-    live = {str(a) for a in snapshot.entries}
+    """B3: the symbol or the document section now is not the one the entry was captured from; and a citation with no receipt, a receipt
+    of a place the entry no longer cites (a run writes neither: `ogy stamp --confirm` is the route of each)."""
+    at = {str(a): a for a in snapshot.entries}
     schemes = snapshot.ontology.declared.evidence
-    now = {
-        text: {link: evidence.receipt(link, read, schemes) or "" for link in line.sourced} for text, line in record.items() if text in live
+    cites = {text: set(confirmed.evidence_links(snapshot, at[text])) for text in record if text in at and not record[text].legacy}
+    held = {
+        text: dataclasses.replace(line, sourced={link: hash_ for link, hash_ in line.sourced.items() if link in cites.get(text, {link})})
+        for text, line in record.items()
     }
+    now = {text: {link: evidence.receipt(link, read, schemes) or "" for link in line.sourced} for text, line in held.items() if text in at}
     found: list[Work] = []
-    for text, links in built.sourced_changes(record, now).items():
+    for text, links in built.sourced_changes(held, now).items():
         for link in links:
             status, why = _status(snapshot, link, now[text][link], read)
             found.append(Work(text, status, "", record[text].digest(), f"{link}{SEPARATOR}{why}" if why else link, link=link))
+    for text, cited in sorted(cites.items()):
+        line = record[text]
+        found += [Work(text, Status.NOT_RECORDED, "", line.digest(), link, link=link) for link in sorted(cited - set(line.sourced))]
+        for link in sorted(set(line.sourced) - cited):
+            moved = evidence.receipt(link, read, schemes) != line.sourced[link]
+            note = f"{link}{SEPARATOR}the place it was captured from has changed since" if moved else link
+            found.append(Work(text, Status.UNCITED_RECEIPT, "", line.digest(), note, link=link))
     return found
 
 

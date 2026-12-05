@@ -3,16 +3,17 @@ names the code as it reads, it prints each receipt replaced and who confirmed, a
 of code that moved alone; a test id of another language names a test that exists."""
 
 import os
+from contextlib import contextmanager
 lazy from pathlib import Path
 
 import pytest
 from git_porcelain import run_git
-from tests.conftest import ogy, printed
+from tests.conftest import commit, ogy, printed
 from tests.test_moved import REPORT, _cite, _line, _rows, _stamp
 from tests.test_moved_guards import _changed, _still_changed
 from tests.test_writes import put, w
 
-from ogy import built, cli, confirmed
+from ogy import built, cli, confirmed, statement
 from ogy.evidencecheck import _absent
 from ogy.target import Target
 from ogy.writes import files, restore
@@ -25,7 +26,9 @@ def _token(repo: Path, rule: str = RULE) -> str:
     source, snapshot = Target(repo).read()
     address = snapshot.resolve(rule)
     assert address is not None
-    return confirmed.token(address, confirmed.pairs(snapshot, address, built.read_source(source)[0][str(address)], source.repo_file))
+    return confirmed.token(
+        snapshot, address, confirmed.pairs(snapshot, address, built.read_source(source)[0][str(address)], source.repo_file)
+    )
 
 
 def _confirm(repo: Path, rule: str = RULE, seen: str | None = None) -> tuple[int, list[str]]:
@@ -112,6 +115,28 @@ def _red_then_green(repo: Path) -> None:
     _stamp(repo)
 
 
+def _red_commit_green(repo: Path) -> None:
+    """The line the red run took is committed away, and a later green run still gets the receipts back (from the tombstone)."""
+    (repo / "r.xml").write_text(REPORT.replace(' name="test_holds" />', ' name="test_holds"><failure message="no" /></testcase>'))
+    w(repo, "stamp", "--report", "r.xml")
+    (repo / "r.xml").unlink()
+    assert RULE not in built.read_all(repo / "docs/kb")
+    commit(repo, "red")
+    _stamp(repo)
+
+
+def _red_twice_green(repo: Path) -> None:
+    for _ in range(2):
+        _red_then_green_red(repo)
+    _stamp(repo)
+
+
+def _red_then_green_red(repo: Path) -> None:
+    (repo / "r.xml").write_text(REPORT.replace(' name="test_holds" />', ' name="test_holds"><failure message="no" /></testcase>'))
+    w(repo, "stamp", "--report", "r.xml")
+    (repo / "r.xml").unlink()
+
+
 def _statement(repo: Path) -> None:
     assert put(repo, RULE, seen=printed(repo, RULE), says="A late loan costs a fee, always.")[0] == cli.OK
     snapshot = Target(repo).read()[1]
@@ -121,7 +146,7 @@ def _statement(repo: Path) -> None:
     assert code == cli.OK, said
 
 
-@pytest.mark.parametrize("writer", [_plain, _paired, _red_then_green, _statement])
+@pytest.mark.parametrize("writer", [_plain, _paired, _red_then_green, _red_commit_green, _red_twice_green, _statement])
 def test_no_writer_of_a_built_line_but_the_confirm_replaces_a_code_receipt(repo: Path, writer: object) -> None:
     """The class: every writer is run with the cited code changed under the stored receipt, and none of them clears it."""
     _cite(repo)
@@ -166,3 +191,166 @@ def test_a_typo_in_a_ts_or_rust_test_id_is_refused_and_another_language_keeps_fi
     assert _absent("lib.rs::tests::addz", read) is not None
     assert _absent("x_test.go::anything", read) is None  # a language with no symbol table: the file's being there is all that is read
     assert _absent("gone.ts::adds", read) == "gone.ts is not in the repository"
+
+
+def test_moving_the_entry_carries_its_receipts_and_a_migrate_rewrites_none(repo: Path) -> None:
+    """The writers that carry a line (`ogy move`, `ogy migrate`) copy the stored receipt: neither clears a code change."""
+    _cite(repo)
+    stored = _line(repo).sourced
+    _changed(repo)
+    assert w(repo, "move", RULE, "product/app/rule/late-fee")[0] == cli.OK
+    moved = built.read_all(repo / "docs/kb")["product/app/rule/late-fee"]
+    assert moved.sourced == stored
+    assert w(repo, "migrate")[0] in (cli.OK, cli.FINDINGS)
+    assert built.read_all(repo / "docs/kb")["product/app/rule/late-fee"].sourced == stored
+    assert any("code changed" in row for row in ogy(repo, "work", "product/app/rule/late-fee")[1])
+
+
+def test_swapping_a_citation_is_a_row_until_the_confirm_records_the_new_one_and_drops_the_old(repo: Path) -> None:
+    """A to B writes no receipt for B and leaves A's: both are work rows, and the confirm is their one route (code and doc alike)."""
+    _cite(repo)
+    (repo / "notes.md").write_text("# Fee\nThe fee is 3.\n")
+    first = commit(repo, "notes")[:12]
+    assert put(repo, RULE, seen=printed(repo, RULE), src=[LINK, f"doc:{first}:notes.md#fee"])[0] == cli.OK
+    _stamp(repo)
+    assert f"doc:{first}:notes.md#fee" in _line(repo).sourced  # a plain addition is recorded by a run
+    (repo / "notes.md").write_text("# Fee\nThe fee is 4.\n")
+    second = commit(repo, "notes again")[:12]
+    swapped = ["code:app.py#other", f"doc:{second}:notes.md#fee"]
+    assert put(repo, RULE, seen=printed(repo, RULE), src=swapped)[0] == cli.OK
+    _stamp(repo)
+    rows = "\n".join(_rows(repo))
+    for status, link in [
+        ("citation not recorded", swapped[0]),
+        ("citation not recorded", swapped[1]),
+        ("receipt of an uncited place", LINK),
+    ]:
+        assert f"{status}: {RULE}" in rows and link in rows, rows
+    assert f"receipt of an uncited place: {RULE}" in rows and f"doc:{first}:notes.md#fee" in rows, rows
+    assert all(link not in _line(repo).sourced for link in swapped)  # a run recorded neither
+    code, said = _confirm(repo)
+    assert code == cli.OK, said
+    text = "\n".join(said)
+    for link in swapped:
+        assert f"confirmed {RULE} {link}: (not recorded) -> " in text, text
+    assert f"dropped {RULE} {LINK}: " in text and f"dropped {RULE} doc:{first}:notes.md#fee: " in text, text
+    assert set(_line(repo).sourced) == set(swapped) and not _rows(repo)
+
+
+def test_the_token_covers_the_entry_text_so_an_edit_of_the_says_after_reading_makes_it_stale(repo: Path) -> None:
+    _cite(repo)
+    _changed(repo)
+    seen = _token(repo)
+    assert put(repo, RULE, seen=printed(repo, RULE), says="A late loan costs a bigger fee.")[0] == cli.OK
+    code, said = _confirm(repo, seen=seen)
+    assert code != cli.OK and "changed since you saw" in " ".join(said), said
+    assert _token(repo) != seen and _confirm(repo)[0] == cli.OK
+
+
+def test_a_statement_reads_the_line_it_judges_inside_the_write_lock(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _cite(repo)
+    assert put(repo, RULE, seen=printed(repo, RULE), says="A late loan costs a fee, always.")[0] == cli.OK
+    snapshot = Target(repo).read()[1]
+    address = snapshot.resolve(RULE)
+    assert address is not None
+    events: list[str] = []
+    held = statement.locked
+
+    @contextmanager
+    def spy(*args: object, **kwargs: object):
+        events.append("enter")
+        with held(*args, **kwargs):  # type: ignore[arg-type]
+            yield
+        events.append("exit")
+
+    read = Target.read
+
+    def reading(self: Target, *args: object, **kwargs: object):
+        events.append("read")
+        return read(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(statement, "locked", spy)
+    monkeypatch.setattr(Target, "read", reading)
+    code, said = w(repo, "stamp", RULE, "--seen", snapshot.build_hash(address), "--nothing", "the words only", "--where", "tester")
+    assert code == cli.OK, said
+    assert events.index("read") > events.index("enter") and events.index("exit") > events.index("read"), events
+
+
+_TS_TABLES = (
+    "test.each([[1, 2], [3, 4]])('adds %i', (a, b) => {});\n"
+    "it.each`\n  a | b\n  ${1} | ${2}\n`('tagged', () => {});\n"
+    "describe('group', () => { it.skip('skipped', () => {}); test.concurrent('parallel', async () => {}); });\n"
+)
+_TSX = (
+    "import React from 'react';\nconst view = <div />;\nit('renders', () => { render(<App />); });\nfunction helper() { return <b />; }\n"
+)
+_RUST = """\
+#[cfg(test)]
+mod tests {
+    #[test]
+
+    fn blank_after() {}
+
+    #[test_case(1, 2 => 3; "one")]
+    #[test_case(
+        4,
+        5 => 9;
+        "two"
+    )]
+    fn many(a: i32, b: i32) -> i32 { a + b }
+
+    // a comment between
+    #[test]
+    // and another
+    fn commented() {}
+
+    fn plain() {}
+
+    #[tokio::test]
+    async fn io() {}
+}
+
+proptest! {
+    #[test]
+    fn holds(x in 0..10) { assert!(x < 10); }
+}
+"""
+
+
+@pytest.mark.parametrize(
+    ("item", "found"),
+    [
+        ("a.test.ts::adds %i", True),  # a table's name, as the call spells it
+        ("a.test.ts::tagged", True),
+        ("a.test.ts::skipped", True),
+        ("a.test.ts::parallel", True),
+        ("a.test.ts::describe > group > parallel", True),
+        ("a.test.ts::adds 7", True),  # a table's title prints with the row in its place
+        ("a.test.ts::nothing spells this", False),
+        ("v.test.tsx::renders", True),  # a tsx file is read with its own grammar
+        ("v.test.tsx::helper", True),
+        ("v.test.tsx::missing", False),
+        ("lib.rs::tests::blank_after", True),
+        ("lib.rs::tests::many", True),  # a multi-line #[test_case(..)]
+        ("lib.rs::tests::commented", True),
+        ("lib.rs::tests::io", True),
+        ("lib.rs::tests::plain", False),  # no test attribute
+        ("lib.rs::holds", True),  # inside proptest!: read by its name
+        ("lib.rs::tests::gone", False),
+    ],
+)
+def test_a_test_id_is_judged_as_the_language_writes_its_tests(item: str, found: bool) -> None:
+    files_ = {"a.test.ts": _TS_TABLES, "v.test.tsx": _TSX, "lib.rs": _RUST}
+    assert (_absent(item, files_.get) is None) is found, item
+
+
+def test_a_test_id_is_matched_literally_never_as_an_ast_grep_pattern() -> None:
+    plain = {
+        "web/a.test.ts": "it('adds', () => {});\nfunction helper() {}\n",
+        "x.py": "def test_a():\n    pass\n",
+        "l.rs": "#[test]\nfn adds() {}\n",
+    }
+    assert _absent("web/a.test.ts::$A", plain.get) is not None
+    assert _absent("web/a.test.ts::describe > $A", plain.get) is not None
+    assert _absent("x.py::$A", plain.get) is not None and _absent("x.py::test_$A", plain.get) is not None
+    assert _absent("l.rs::$A", plain.get) is not None

@@ -144,7 +144,8 @@ def test_a_stamp_never_clears_code_changed_by_respelling_the_citation(repo: Path
     assert _still_changed(repo)
     assert put(repo, RULE, seen=printed(repo, RULE), src=["code:app.py#fee($A, $B)"])[0] == cli.OK  # the same place, spelled as a pattern
     _stamp(repo)
-    assert _still_changed(repo), _rows(repo)
+    assert any(row.startswith("receipt of an uncited place") and LINK in row and "changed since" in row for row in _rows(repo)), _rows(repo)
+    assert any(row.startswith("citation not recorded") for row in _rows(repo)), _rows(repo)
     assert _line(repo).sourced[LINK] == built.read_all(repo / "docs/kb")[RULE].sourced[LINK]
 
 
@@ -259,9 +260,8 @@ def test_two_places_of_one_name_never_make_an_exact_move_to_the_later_one(repo: 
     run_git(repo, "add", "lib.py", ambient=os.environ)
     commit(repo, "move")
     row = _rows(repo)[0]
-    assert "exact move" not in row and "proposed code:lib.py#lend" in row and "also names an earlier place" in row, (
-        row
-    )  # near, never dropped
+    assert "exact move" not in row and "proposed" not in row, row  # a link to it would read the first `lend`: never offered as one
+    assert "code:lib.py#lend holds the same body" in row and "also names an earlier place" in row and "ast-grep pattern" in row, row
 
 
 def test_a_refused_write_leaves_nothing_half_done_and_the_re_point_is_still_said(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:

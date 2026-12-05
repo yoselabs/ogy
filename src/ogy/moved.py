@@ -71,8 +71,8 @@ def _split(link: str) -> tuple[str, str]:
 
 def _places(path: str, text: str, language: str, fragment: str, *, body: str, context: str) -> tuple[list[str], list[str], list[str]]:
     """The places of one file that could be the cited one: (links with the captured body hash, links of the same name or context,
-    links of the captured body whose name also names an earlier place). A pattern that matches several places of the file names
-    none of them (the link would be ambiguous); a same-body place whose name is ambiguous is near, never dropped."""
+    links of the captured body whose name also names an earlier place: a link to one reads that earlier place, so it is never offered
+    as a link). A pattern that matches several places of the file names none of them (the link would be ambiguous)."""
     exact: list[str] = []
     near: list[str] = []
     odd: list[str] = []
@@ -95,7 +95,7 @@ def _places(path: str, text: str, language: str, fragment: str, *, body: str, co
                 odd.append(_link(path, place.name))
         elif place.name.rpartition(".")[2] == leaf or (context and captured.context_hash(text, place) == context):
             near.append(_link(path, place.name))
-    return exact, near + odd, odd
+    return exact, near, odd
 
 
 @dataclass
@@ -202,8 +202,16 @@ class Finder:
                 return Move(link, EXACT, tuple(exact), say)
             return Move(link, PROPOSED, tuple(exact), say, why)
         found = tuple(exact or near)
-        why = "its name also names an earlier place in the file, so a link to it would read that one" if set(found) & set(ambiguous) else ""
-        return Move(link, PROPOSED if len(found) == 1 else SEVERAL if found else NONE, found, say, why)
+        if ambiguous and set(found) <= set(
+            ambiguous
+        ):  # listed, with why it is no link: a link to it would read the earlier place of that name
+            ambiguous = list(dict.fromkeys(ambiguous))
+            why = (
+                f"{', '.join(ambiguous)} holds the same body, but its name also names an earlier place in the file, so a link to it would "
+                "read that one: name the place with an ast-grep pattern (`ogy put`)"
+            )
+            return Move(link, NONE, (), say, why)
+        return Move(link, PROPOSED if len(found) == 1 else SEVERAL if found else NONE, found, say)
 
 
 def search(

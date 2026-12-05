@@ -20,7 +20,6 @@ from typing import TYPE_CHECKING
 from ogy import built, captured, evidence, junit, movedwork, proofreceipt
 from ogy.marks import waits_for
 from ogy.model import link_values
-from ogy.source import open_source
 from ogy.stampsrc import captures, inherit, notes, sources
 from ogy.verdict import RefusalError, Verdict
 from ogy.writes import files, locked, restore
@@ -40,7 +39,7 @@ class Plan:
     """What a run does, by address: lines to write, lines to delete, and what it leaves with the reason."""
 
     write: dict[str, built.Line] = field(default_factory=dict)
-    delete: list[str] = field(default_factory=list)
+    delete: list[str] = field(default_factory=list)  # a line a red proof took: it stays as a tombstone with the receipts of its code
     changed: dict[str, list[str]] = field(default_factory=dict)  # `own` moved with no witness: waits for a statement; the names moved
     waiting: dict[str, str] = field(default_factory=dict)  # a recheck held back: the entry it reads that is itself waiting
     left: list[str] = field(default_factory=list)  # a proof skipped, missing or unresolved: the line stays as it is
@@ -130,7 +129,7 @@ def _row(
 ) -> None:
     """One entry that needs a proof and whose proofs are all green, by its row of change-detection-design 3.4."""
     if old is None:
-        plan.write[address] = inherit(prior, new)  # `prior`: the line a red run deleted, as the last commit holds it
+        plan.write[address] = inherit(prior, new)  # `prior`: the tombstone a red run left
     elif old.legacy:
         plan.legacy.append(address)
     elif built.owns(names):
@@ -159,7 +158,7 @@ def _first_pass(
     report: junit.Report,
     commit: Commit | None,
     *,
-    committed: Mapping[str, built.Line],
+    tombs: Mapping[str, tuple[str, built.Line]],
 ) -> tuple[Plan, int]:
     plan, named = Plan(), 0
     problems: list[str] = []
@@ -186,7 +185,7 @@ def _first_pass(
                 made,
                 names,
                 places=_places(snapshot, address),
-                prior=committed.get(text),
+                prior=tombs[text][1] if text in tombs else None,
             )
     if problems:
         raise RefusalError(
@@ -256,11 +255,11 @@ def judge(
     report: junit.Report,
     commit: Commit | None = None,
     *,
-    committed: Mapping[str, built.Line] | None = None,
+    tombs: Mapping[str, tuple[str, built.Line]] | None = None,
 ) -> Plan:
     """What a report does to the built record. Raises RefusalError for a report that names no test any proof item names, or a skip
     with no reason. `commit`: where a capture's commit comes from; none, and no capture is written."""
-    plan, named = _first_pass(snapshot, record, read, report, commit, committed=committed or {})
+    plan, named = _first_pass(snapshot, record, read, report, commit, tombs=tombs or {})
     if named == 0:
         tests = sorted({item for a in snapshot.entries if snapshot.needs_proof(a) for item in snapshot.parts(a).proofs})[:3]
         found = f"{len(report)} cases; a proof is `<path>::<name>`, e.g. {', '.join(tests)}"
@@ -302,14 +301,6 @@ class Stamped:
         return out
 
 
-def _committed(target: Target) -> dict[str, built.Line]:
-    """The built lines of the last commit: where an entry whose line a red run deleted gets its stored receipts back from."""
-    try:
-        return built.read_source(open_source(target.repo, "HEAD", target.kb, required=False))[0]
-    except Exception:  # noqa: BLE001 - no commit yet, or none that reads: a line is then written fresh, as for a new entry
-        return {}
-
-
 def stamp_passed(target: Target, report_text: str) -> Stamped:
     """Read the report, judge every entry that needs a proof against the knowledge base as it is now, and write what the rows clear.
     One hold of the write lock covers the whole run, the copy of the files it puts back included: the citations that moved with the
@@ -323,18 +314,25 @@ def stamp_passed(target: Target, report_text: str) -> Stamped:
         try:
             source, snapshot = target.read()
             record, _ = built.read_source(source)
-            committed = _committed(target)
-            plan = judge(snapshot, record, source.repo_file, report, commit, committed=committed)
+            tombs = built.tombstones(source)
+            plan = judge(snapshot, record, source.repo_file, report, commit, tombs=tombs)
             said = movedwork.repoint_all(target, (source, snapshot))
             if said:
                 source, snapshot = target.read()
                 record, _ = built.read_source(source)
-                plan = judge(snapshot, record, source.repo_file, report, commit, committed=committed)
+                tombs = built.tombstones(source)
+                plan = judge(snapshot, record, source.repo_file, report, commit, tombs=tombs)
             root, found = target.repo / target.kb, {str(address): address for address in snapshot.entries}
             for text, line in plan.write.items():
                 built.stamp(root, snapshot.entries[found[text]].path, text, line)
             for text in plan.delete:
-                built.unstamp(root, snapshot.entries[found[text]].path, text)
+                path = snapshot.entries[found[text]].path
+                if (line := record.get(text)) is not None and not line.legacy:
+                    built.entomb(root, path, text, line)
+                else:
+                    built.unstamp(root, path, text)
+            for text, path in {text: at for text, (at, _) in tombs.items() if text not in found}.items():
+                built.unstamp(root, path, text)
         except BaseException:
             restore(target, before)
             raise

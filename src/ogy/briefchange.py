@@ -73,6 +73,8 @@ CLEARS: dict[Status, str] = {
     Status.RECHECK: "a green run (`just stamp`){once}",
     Status.CODE_CHANGED: "a run never writes a moved `src` receipt alone: read that the entry says what its code does, then {confirm}",
     Status.DOC_CHANGED: "read the section as it is now, change the entry to match it, then {finish}",
+    Status.NOT_RECORDED: "read that the entry says what the place does, then {confirm} (it records the receipt)",
+    Status.UNCITED_RECEIPT: "the entry no longer cites it: {confirm} (it drops the receipt); or `ogy put` the citation back",
     Status.CODE_GONE: "find where the code went and `ogy put` the entry's `src` with it (or restore it), then {confirm}",
     Status.CODE_MOVED: "an exact move: `ogy stamp` re-points it; a proposed place: check it is the same code, `ogy put` it, then {confirm}",
     Status.CODE_SEVERAL: "make the citation name one place (`ogy put` the `src`), or add lines that tell the places apart, then {confirm}",
@@ -113,6 +115,10 @@ def _built_at(snapshot: Snapshot, read: evidence.Read | None, address: Address) 
 def _sourced(snapshot: Snapshot, read: evidence.Read | None, item: Work) -> list[Row]:
     """The `src` link that moved, and the code as it is now (a document: that the section moved)."""
     link = link_of(item)  # a gone or moved citation's note: the citation, then what the search found
+    if item.status == Status.NOT_RECORDED:
+        return [("change", "src", link, "the entry cites it and its built line holds no receipt for it")]
+    if item.status == Status.UNCITED_RECEIPT:
+        return [("change", "src", link, "its built line holds a receipt for it and the entry no longer cites it")]
     parsed = evidence.parse_link(link, snapshot.ontology.declared.evidence)
     if not isinstance(parsed, evidence.Link):
         return [("change", "src", link, "it moved since the entry was captured")]
@@ -154,7 +160,15 @@ def lead(
     for item in items:
         status = Status(item.status)
         names: list[str] = built.moved(line, snapshot.parts(address)) if line is not None else []
-        if status in (Status.CODE_CHANGED, Status.DOC_CHANGED, Status.CODE_GONE, Status.CODE_MOVED, Status.CODE_SEVERAL):
+        if status in (
+            Status.CODE_CHANGED,
+            Status.DOC_CHANGED,
+            Status.CODE_GONE,
+            Status.CODE_MOVED,
+            Status.CODE_SEVERAL,
+            Status.NOT_RECORDED,
+            Status.UNCITED_RECEIPT,
+        ):
             rows += _sourced(snapshot, read, item)
         elif line is None or not names:
             rows.append(("change", "moved", str(address), item.note))  # a test whose receipt moved: the note says which
@@ -172,7 +186,9 @@ def lead(
         if status == Status.CHANGED:
             rows += _built_at(snapshot, read, address)
         token = (
-            confirmed.token(address, confirmed.pairs(snapshot, address, line, read)) if read is not None and line is not None else "<token>"
+            confirmed.token(snapshot, address, confirmed.pairs(snapshot, address, line, read))
+            if read is not None and line is not None
+            else "<token>"
         )
         cleared.append(("clears", str(status), str(address), clears(snapshot, address, status, names, token)))
     return [*rows, *cleared]

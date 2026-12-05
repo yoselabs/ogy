@@ -38,7 +38,9 @@ def describe(address: str, link: str, found: moved.Move) -> str:
         how = found.why or "the same name or context, another body"
         clears = f"clears when the src of {address} names {place} (`ogy put`, then `ogy stamp --confirm {address}`) or when {link} is back"
         return f"proposed {place}: {how}; {clears}; {where}"
-    several = f"{len(found.found)} places match ({', '.join(found.found)}): name the one" if found.found else "no place matches"
+    several = (
+        f"{len(found.found)} places match ({', '.join(found.found)}): name the one" if found.found else found.why or "no place matches"
+    )
     return f"{several}; {where}"
 
 

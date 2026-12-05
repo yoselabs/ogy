@@ -268,7 +268,13 @@ def dig(value: object, *keys: str) -> object:
     return value
 
 
-def line_for(snapshot: Snapshot, address: Address | str) -> built.Line:
-    """The built line of an entry as a test run writes it, with no repository file to read (no receipt of a test or a symbol)."""
+def line_for(snapshot: Snapshot, address: Address | str, repo: Path | None = None) -> built.Line:
+    """The built line of an entry as a test run writes it: with the repository (`repo`) the receipts of the files it cites, without
+    one no file is read and so no receipt is written (an entry that cites a place then owes a row)."""
     found = address if not isinstance(address, str) else entry(snapshot, address)
-    return stamping.line_of(snapshot, lambda path, rev=None: None, found)
+
+    def read(path: str, rev: str | None = None) -> str | None:
+        file = None if repo is None or rev is not None else repo / path
+        return file.read_text() if file is not None and file.is_file() else None
+
+    return stamping.line_of(snapshot, read, found)

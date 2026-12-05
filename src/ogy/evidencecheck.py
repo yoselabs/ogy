@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass
 lazy from collections.abc import Callable
 
+from ogy import astgrep
 from ogy.astgrep import TONGUES, definitions, language_of
 from ogy.evidence import Read, check_items, is_place, symbol_hash
 from ogy.kindinput import Track
@@ -62,33 +63,121 @@ def _proofs(declared: Declared, entry: Entry, read: Read, *, place: bool = False
     return found
 
 
-_TEST_ATTRIBUTE = re.compile(r"#\[\s*(?:\w+::)*\w*test\w*\b")  # `#[test]`, `#[tokio::test]`, `#[test_case(..)]`
+_TEST_ATTRIBUTE = re.compile(r"#\[\s*(?:\w+::)*\w*test\w*\b")  # `#[test]`, `#[tokio::test]`, `#[test_case(..)]`, `#[rstest]`
+_QUOTES = "\"'`"
+
+
+def _closing(text: str, at: int) -> int:
+    """The index just past the group that opens at `text[at]` (a bracket of any kind, or a backtick string), strings skipped; -1 when
+    it never closes."""
+    pairs, stack, i = {"(": ")", "[": "]", "{": "}"}, [], at
+    if text[at] == "`":
+        end = text.find("`", at + 1)
+        return -1 if end < 0 else end + 1
+    while i < len(text):
+        char = text[i]
+        if char in _QUOTES:
+            end = i + 1
+            while end < len(text) and text[end] != char:
+                end += 2 if text[end] == "\\" else 1
+            i = end
+        elif char in pairs:
+            stack.append(pairs[char])
+        elif stack and char == stack[-1]:
+            stack.pop()
+            if not stack:
+                return i + 1
+        i += 1
+    return -1
+
+
+def _attributes(text: str, upto: int) -> list[str]:
+    """The attributes (`#[..]`, however many lines) that sit just above the item that starts at `text[upto]`: blank lines and comments
+    between them are skipped, the first other text ends the walk."""
+    spans: dict[int, tuple[int, str]] = {}  # the end of each attribute -> its start and text
+    for match in re.finditer(r"#!?\[", text[:upto]):
+        end = _closing(text, match.end() - 1)
+        if 0 < end <= upto:
+            spans[end] = (match.start(), text[match.start() : end])
+    found, at = [], upto
+    while True:
+        head = re.sub(r"(?:\s+|//[^\n]*)\Z", "", text[:at])
+        while head != text[:at] and not head.endswith("]"):  # a comment after stripping whitespace: strip again
+            at = len(head)
+            head = re.sub(r"(?:\s+|//[^\n]*)\Z", "", text[:at])
+        if len(head) not in spans:
+            return found
+        start, attribute = spans[len(head)]
+        found.append(attribute)
+        at = start
+
+
+def _macro_functions(text: str) -> set[str]:
+    """The names of the functions written inside a macro call (`proptest! { #[test] fn name(..) {..} }`): ast-grep sees tokens there,
+    not a definition, so the id can only be read by name."""
+    found: set[str] = set()
+    for match in re.finditer(r"\b\w+!\s*[{(\[]", text):
+        end = _closing(text, match.end() - 1)
+        if end > 0:
+            found |= set(re.findall(r"\bfn\s+(\w+)", text[match.end() : end]))
+    return found
 
 
 def _rust_test(text: str, qualified: str) -> bool:
-    """A rust test id names a function (its path through modules, `tests::it_works` is `tests.it_works`) that has a test attribute."""
+    """A rust test id names a function (its path through modules, `tests::it_works` is `tests.it_works`) that has a test attribute,
+    which may stand on several lines after a blank line or a comment; a function written inside a macro call (`proptest!`) is read by
+    its name alone (it cannot be judged further: its being there is all that is read)."""
     found = next((place for place in definitions(text, "rust") if place.name == qualified), None)
     if found is None:
-        return False
-    attributes: list[str] = []
-    for line in reversed(
-        text.splitlines()[: found.start]
-    ):  # the attributes and comments just above the function, up to the first other line
-        if not line.strip().startswith(("#[", "//")):
-            break
-        attributes.append(line)
-    return any(_TEST_ATTRIBUTE.search(line) for line in attributes)
+        return qualified.rpartition(".")[2] in _macro_functions(text)
+    offset = sum(len(line) for line in text.splitlines(keepends=True)[: found.start])
+    return any(_TEST_ATTRIBUTE.search(attribute) for attribute in _attributes(text, offset))
 
 
-def _js_test(text: str, name: str) -> bool:
-    """A ts/js test id names a function, or the string a `test(..)` or `it(..)` call takes (as a whole, not a part of another)."""
-    called = re.compile(rf"\b(?:it|test)(?:\.\w+)?\(\s*([\"'`]){re.escape(name)}\1")
-    return symbol_hash(text, name, "typescript") is not None or called.search(text) is not None
+_CALL = r"\b(?:it|test)(?:\.\w+)*"
+
+
+def _each_titles(text: str) -> list[str]:
+    """The first argument of each `it.each(table)('title', ..)`, `test.each`table`('title', ..)` and `.for` call: the title."""
+    found: list[str] = []
+    for match in re.finditer(rf"{_CALL}\.(?:each|for)\b", text):
+        at = match.end()
+        while at < len(text) and text[at].isspace():
+            at += 1
+        if at < len(text) and text[at] in "(`[":
+            at = _closing(text, at)
+            while 0 < at < len(text) and text[at].isspace():
+                at += 1
+            if at > 0 and (title := re.match(rf"\(\s*([{_QUOTES}])(.*?)\1", text[at:])):
+                found.append(title.group(2))
+    return found
+
+
+def _js_test(text: str, name: str, language: str) -> bool:
+    """A ts/js test id names a function, or the string a `test(..)` or `it(..)` call takes (as a whole, not a part of another), also
+    after a table (`it.each(rows)('name', ..)`). A name is matched as written, never as an ast-grep pattern. A file that builds its
+    names from tables is read as far as its calls say: a name no call spells is judged by `_generated`."""
+    called = re.compile(rf"{_CALL}\(\s*([{_QUOTES}]){re.escape(name)}\1")
+    defined = astgrep.is_symbol(name) and symbol_hash(text, name, language) is not None
+    return defined or called.search(text) is not None or name in _each_titles(text)
+
+
+def _generated(text: str, name: str) -> bool:
+    """Whether a table's title (`'adds %i'`, `'$a plus $b'`) can print as `name`: the runner puts the row in its place, so no call spells
+    the name and it may still be a test. A title without a placeholder is spelled once, as written."""
+    holes = re.compile(r"%[#sdifjoOp%]|\$\w+|\$#")
+    for title in _each_titles(text):
+        if holes.search(title):
+            pattern = ".+".join(re.escape(part) for part in holes.split(title))
+            if re.fullmatch(pattern, name):
+                return True
+    return False
 
 
 def _absent(item: str, read: Callable[[str], str | None]) -> str | None:
     """Why a test id `<path>::<name>` names no test, else None. Python, rust, ts/js and tsx: the file defines the test (a rust one has
-    a test attribute); any other language ast-grep has no symbol table for: only that the file exists is checked."""
+    a test attribute); any other language ast-grep has no symbol table for, and a ts/js name a table's title may print: only that
+    the file exists is checked. An id is matched as written, never as an ast-grep pattern."""
     path, *names = item.split("::")
     text = read(path)
     if text is None:
@@ -98,12 +187,16 @@ def _absent(item: str, read: Callable[[str], str | None]) -> str | None:
         return None
     if language == "python":
         name = ".".join(names)
-        return None if symbol_hash(text, name, "python") is not None else f"{path} defines no {name}"
+        found = astgrep.is_symbol(name) and symbol_hash(text, name, "python") is not None
+        return None if found else f"{path} defines no {name}"
     if language == "rust":
         name = ".".join(names)
-        return None if _rust_test(text, name) else f"{path} defines no test {'::'.join(names)} (a function with a #[test] attribute)"
+        found = astgrep.is_symbol(name) and _rust_test(text, name)
+        return None if found else f"{path} defines no test {'::'.join(names)} (a function with a #[test] attribute)"
     name = names[-1].rpartition(" > ")[2] if names else ""
-    return None if _js_test(text, name) else f"{path} defines no test {name} (a function, or the name a test(..) or it(..) call takes)"
+    if _js_test(text, name, language) or _generated(text, name):
+        return None
+    return f"{path} defines no test {name} (a function, or the name a test(..) or it(..) call takes)"
 
 
 @dataclass(frozen=True)

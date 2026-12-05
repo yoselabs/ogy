@@ -80,7 +80,7 @@ def fingerprint(target: Target, text: str) -> str:
 
 def built_line(target: Target, text: str) -> built.Line:
     """The line a test run would write for the entry now."""
-    return line_for(target.read()[1], text)
+    return line_for(target.read()[1], text, target.repo)
 
 
 @pytest.fixture

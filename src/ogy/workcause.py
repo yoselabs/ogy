@@ -32,6 +32,8 @@ BUILD = frozenset(
         Status.CODE_GONE,
         Status.CODE_MOVED,
         Status.CODE_SEVERAL,
+        Status.NOT_RECORDED,
+        Status.UNCITED_RECEIPT,
     }
 )
 

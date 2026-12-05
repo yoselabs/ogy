@@ -63,7 +63,7 @@ def test_a_recheck_whose_origin_is_cleared_is_not_listed_where_no_change_is(repo
     fee_is_three(repo, built_rows=True)
     now = snapshot_of(repo)
     path = now.entries[now.resolve(FEE)].path  # type: ignore[index]
-    built.stamp(repo / KB, path, FEE, line(now, now.resolve(FEE)))  # type: ignore[arg-type]
+    built.stamp(repo / KB, path, FEE, line(now, now.resolve(FEE), repo=repo))  # type: ignore[arg-type]
     commit(repo, "fee cleared")
     assert rechecks(repo) and FEE not in wanted(repo)
     assert not (rechecks(repo) & wanted(repo).keys())
@@ -78,7 +78,7 @@ def test_an_entry_whose_own_line_did_not_move_causes_no_recheck_though_a_reader_
     assert address is not None
     record = built.read_all(repo / KB)
     assert caused(now, record, address).rechecks  # the fee changed: its readers are rechecks it caused
-    record[FEE] = line(now, address)  # its own line is current again
+    record[FEE] = line(now, address, repo=repo)  # its own line is current again
     assert not caused(now, record, address).rechecks
     work = [*ops.run_work(Target(repo)).value, Work(FEE, Status.CODE_CHANGED, "", None, "code:app.py#lend")]
     task = next(item for item in tracker.items(now, work, record) if item.key == FEE)

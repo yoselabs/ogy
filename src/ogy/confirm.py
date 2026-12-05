@@ -3,8 +3,10 @@
 Nothing else writes a `code:` receipt whose body differs from the stored one: a run of the tests, a statement and a paired write
 keep the stored receipts. This verb re-reads the entry's current `src`, replaces the `code:` receipts of its line (the document and
 proof receipts stay), writes a valid capture for each, records who confirmed it on the line, and prints each receipt it replaced,
-old -> new, so the confirmation is never silent and lands in the commit's diff. `--seen` is the token of those pairs
-(`ogy.confirmed`), so a code edit after the row was read makes it stale. A citation that names no place, or several, refuses it.
+old -> new, so the confirmation is never silent and lands in the commit's diff. `--seen` is the token of the entry's text and those pairs
+(`ogy.confirmed`), so an edit of the code or of the entry after the row was read makes it stale. A citation the line holds no receipt
+for is recorded, and a receipt of a place the entry no longer cites is dropped, each printed. A citation that names no place, or
+several, refuses it.
 
 Built here: decision software/checks/decision/moved-citation-found, answered repoint-exact.
 """
@@ -28,7 +30,8 @@ def _why(link: str, text: str | None) -> str:
 
 
 def confirm(target: Target, text: str, *, seen: str, where: str) -> list[str]:
-    """Replace the `code:` receipts of one entry's line with the code as it reads now; the lines that say each one. Raises
+    """Replace the `code:` receipts of one entry's line with the code as it reads now, record the citations the line holds no receipt for
+    and drop the receipts of places the entry no longer cites (`code:` and document both); the lines that say each one. Raises
     NotFoundError for an address that is no tracked entry with a line, RefusalError for a stale `--seen`, a worktree-less target or a
     citation that names no single place. The read, the check of `--seen` and the write are one hold of the write lock."""
     if target.rev != ".":
@@ -42,9 +45,9 @@ def confirm(target: Target, text: str, *, seen: str, where: str) -> list[str]:
         if old is None or old.legacy:
             raise RefusalError([f"{address} has no built line (or one of the old format): stamp it first, there is nothing to confirm"])
         found = confirmed.pairs(snapshot, address, old, source.repo_file)
-        if (now := confirmed.token(address, found)) != seen:
+        if (now := confirmed.token(snapshot, address, found)) != seen:
             raise RefusalError([f"{address}: the code changed since you saw token {seen}; it is {now} now: read the row again"])
-        cited = confirmed.cited(snapshot, address)
+        cited = set(confirmed.evidence_links(snapshot, address))
         refused = [
             f"{link}: {_why(link, source.repo_file(link.removeprefix('code:').partition('#')[0]))}"
             for link in cited
@@ -53,8 +56,8 @@ def confirm(target: Target, text: str, *, seen: str, where: str) -> list[str]:
         if refused:
             raise RefusalError([f"{address}: name one place for each citation first (`ogy put`), then confirm:", *refused])
         schemes, holds = snapshot.ontology.declared.evidence, captured.head_of(target.repo)
-        sourced = {link: hash_ for link, hash_ in old.sourced.items() if not link.startswith(confirmed.CODE)}
-        keep = {link: text for link, text in old.captured.items() if not link.startswith(confirmed.CODE)}
+        sourced = {link: hash_ for link, hash_ in old.sourced.items() if link not in found}  # a held document receipt stays
+        keep = {link: text for link, text in old.captured.items() if link in sourced}
         who = {link: name for link, name in old.confirmed.items() if link in cited}
         said = []
         for link, (was, now_hash) in found.items():

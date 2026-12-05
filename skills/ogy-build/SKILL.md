@@ -75,6 +75,8 @@ no runner is run by ogy and none is a dependency.
 | `cited code gone` | the cited place is not there: `ogy work` names the search (git rename, name, body hash) and what it found; reads never write. Name the new place with `ogy put` on the entry's src (or restore the code), then `ogy stamp --confirm <address> --seen <token> --where <who>` |
 | `cited code moved` | the search found a place. An `exact move` (the same body, new there) is applied and printed by `ogy stamp`; a proposed place (another body, or code that was already there) is a row (an untracked file is never exact): check it is the same code, `ogy put` the src with it, then `ogy stamp --confirm <address> --seen <token> --where <who>` |
 | `cited code names several places` | the citation is not gone, it is ambiguous (a pattern matching twice): name one place with `ogy put`, then `ogy stamp --confirm <address> --seen <token> --where <who>` |
+| `citation not recorded` | the entry cites a place its built line holds no receipt for (a swapped citation, a re-pinned document): read that the entry says what the place does, then `ogy stamp --confirm <address> --seen <token> --where <who>` records it |
+| `receipt of an uncited place` | the line holds a receipt for a place the entry no longer cites: the same confirm drops it (the token covers the entry's own text as well as the receipts, so edit the entry first, then read the row again) |
 | a test fails | its entry's line is deleted on the next stamping run: fix the code, or change the entry with the owner |
 
 ## 5. What this skill does not do

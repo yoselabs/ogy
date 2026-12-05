@@ -87,29 +87,30 @@ def state(
     via: str | None = None,
     now: Clock = utc_now,
 ) -> built.Line:
-    """Write the statement under the write lock. Raises NotFoundError for an address that is no entry, RefusalError otherwise."""
+    """Read the line, check and write the statement under one hold of the write lock. Raises NotFoundError for an address that is no
+    entry, RefusalError otherwise."""
     if not said.strip():
         raise RefusalError(["said is one line: your words for what was done or why nothing was needed"])
-    source, snapshot = target.read()
-    address = snapshot.resolve(text)
-    if address is None or not snapshot.tracked(address):
-        raise NotFoundError([f"{text} is no tracked entry: only an entry with a built line takes a statement"])
-    record, _ = built.read_source(source)
-    old, parts = record.get(str(address)), snapshot.parts(address)
-    names = [] if old is None or old.legacy else built.moved(old, parts)
-    if snapshot.needs_proof(address) and not snapshot.parts(address).proofs:
-        raise RefusalError([f"{address} needs a proof and names none: it is unbuilt, so nothing was built to state"])
-    if refused := _refusal(old, names, str(address), proved=snapshot.needs_proof(address), flag=flag):
-        raise RefusalError(refused)
-    if via is not None and not passes(snapshot.kind_of(address)):
-        raise RefusalError([f"--via names the builder of a carried entry; {address} is not one (its own test or place is its witness)"])
-    if snapshot.build_hash(address) != seen:
-        raise RefusalError([f"{address} changed since you saw hash {seen}; it is {snapshot.build_hash(address)} now: read it again"])
-    stated = {"flag": flag, "said": " ".join(said.split()), "where": where, "at": at or now().isoformat(timespec="seconds")}
-    if via is not None:
-        stated["via"] = _checked_builder(snapshot, record, source.repo_file, via, address)
-    new = line_of(snapshot, source.repo_file, address, built.STATED, captured.head_of(target.repo))
-    line = dataclasses.replace(inherit(old, new), stated=stated)
-    with locked(target, "stamp"):
+    with locked(target, "stamp"):  # the line read, the checks and the write are one hold: what was read cannot move under them
+        source, snapshot = target.read()
+        address = snapshot.resolve(text)
+        if address is None or not snapshot.tracked(address):
+            raise NotFoundError([f"{text} is no tracked entry: only an entry with a built line takes a statement"])
+        record, _ = built.read_source(source)
+        old, parts = record.get(str(address)), snapshot.parts(address)
+        names = [] if old is None or old.legacy else built.moved(old, parts)
+        if snapshot.needs_proof(address) and not snapshot.parts(address).proofs:
+            raise RefusalError([f"{address} needs a proof and names none: it is unbuilt, so nothing was built to state"])
+        if refused := _refusal(old, names, str(address), proved=snapshot.needs_proof(address), flag=flag):
+            raise RefusalError(refused)
+        if via is not None and not passes(snapshot.kind_of(address)):
+            raise RefusalError([f"--via names the builder of a carried entry; {address} is not one (its own test or place is its witness)"])
+        if snapshot.build_hash(address) != seen:
+            raise RefusalError([f"{address} changed since you saw hash {seen}; it is {snapshot.build_hash(address)} now: read it again"])
+        stated = {"flag": flag, "said": " ".join(said.split()), "where": where, "at": at or now().isoformat(timespec="seconds")}
+        if via is not None:
+            stated["via"] = _checked_builder(snapshot, record, source.repo_file, via, address)
+        new = line_of(snapshot, source.repo_file, address, built.STATED, captured.head_of(target.repo))
+        line = dataclasses.replace(inherit(old, new), stated=stated)
         built.stamp(target.repo / target.kb, snapshot.entries[address].path, str(address), line)
     return line
