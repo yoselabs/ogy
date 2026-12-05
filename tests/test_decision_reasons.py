@@ -80,10 +80,10 @@ def test_the_gap_line_and_the_no_reason_row_agree_over_the_real_knowledge_base()
     """One predicate: every decision whose task text prints the gap line has a `no-reason` row, and the other way round."""
     target = Target(Path(__file__).parent.parent)
     snapshot = target.read()[1]
-    rows = {item.address for item in ops.run_work(target).value if str(item.status) == "no-reason" and "/decision/" in str(item.address)}
+    rows = {item.address for item in ops.run_work(target).value if str(item.status) == "no-reason" and "/decision/" in item.address}
     gapped = {
         str(entry)
         for entry in snapshot.entries
         if entry.kind == "decision" and any("no reason recorded" in row[3] for row in _why(snapshot, entry))
     }
-    assert gapped == {str(a) for a in rows} and len(gapped) > 100
+    assert gapped == rows and len(gapped) > 100
