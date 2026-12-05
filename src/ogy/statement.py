@@ -111,6 +111,7 @@ def state(
         if via is not None:
             stated["via"] = _checked_builder(snapshot, record, source.repo_file, via, address)
         new = line_of(snapshot, source.repo_file, address, built.STATED, captured.head_of(target.repo))
-        line = dataclasses.replace(inherit(old, new), stated=stated)
+        prior = old if old is not None else built.tombstones(source).get(str(address), ("", None))[1]  # a red run's receipts
+        line = dataclasses.replace(inherit(prior, new), stated=stated)
         built.stamp(target.repo / target.kb, snapshot.entries[address].path, str(address), line)
     return line

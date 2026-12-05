@@ -83,6 +83,7 @@ def carry_built(ed: Editor, target: Target, before: Snapshot, table: Table) -> N
     root, rename = target.repo / target.kb, renamer(table)
     folder, after = root / built.BUILT, ed.snapshot()
     carried: list[tuple[Address, built.Line]] = []
+    entombed: list[tuple[Address, built.Line]] = []
     for file in sorted(folder.rglob("*.yml")) if folder.is_dir() else ():
         source = file.relative_to(folder).as_posix()
         lines = built.read(root, source)
@@ -96,10 +97,18 @@ def carry_built(ed: Editor, target: Target, before: Snapshot, table: Table) -> N
             fresh = after.parts(now)
             moved = dataclasses.replace(line, own=fresh.own, inputs=fresh.inputs, old="", dropped=()) if current else line
             carried.append((now, moved))
-        if gone:
-            built.write(root, source, lines)
+        tombs = {text: line for text, line in built.read_tombstones(root, source).items() if rename(text) != text}
+        for text, line in tombs.items():  # a tombstone moves with its entry: the receipts a red run kept stay its own
+            now = parse_address(rename(text), after.ontology)
+            if now is not None and now in after.entries:
+                entombed.append((now, line))
+        if gone or tombs:
+            built.write(root, source, lines, forget=tombs)
     for address, line in carried:
         built.stamp(root, after.entries[address].path, str(address), line)
+    for address, line in entombed:
+        if str(address) not in {str(at) for at, _ in carried}:
+            built.entomb(root, after.entries[address].path, str(address), line)
 
 
 def rename_all(ed: Editor, target: Target, before: Snapshot, table: Table) -> None:

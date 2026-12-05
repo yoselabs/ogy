@@ -247,6 +247,14 @@ def test_the_token_covers_the_entry_text_so_an_edit_of_the_says_after_reading_ma
     assert _token(repo) != seen and _confirm(repo)[0] == cli.OK
 
 
+def test_the_token_covers_every_stored_field_of_the_entry_not_only_its_says(repo: Path) -> None:
+    _cite(repo)
+    _changed(repo)
+    seen = _token(repo)
+    assert put(repo, RULE, seen=printed(repo, RULE), title="Another title for the rule")[0] == cli.OK
+    assert _token(repo) != seen
+
+
 def test_a_statement_reads_the_line_it_judges_inside_the_write_lock(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _cite(repo)
     assert put(repo, RULE, seen=printed(repo, RULE), says="A late loan costs a fee, always.")[0] == cli.OK
@@ -354,3 +362,62 @@ def test_a_test_id_is_matched_literally_never_as_an_ast_grep_pattern() -> None:
     assert _absent("web/a.test.ts::describe > $A", plain.get) is not None
     assert _absent("x.py::$A", plain.get) is not None and _absent("x.py::test_$A", plain.get) is not None
     assert _absent("l.rs::$A", plain.get) is not None
+
+
+_RED = REPORT.replace(' name="test_holds" />', ' name="test_holds"><failure message="no" /></testcase>')
+
+
+def _run(repo: Path, report: str) -> None:
+    (repo / "r.xml").write_text(report)
+    w(repo, "stamp", "--report", "r.xml")
+    (repo / "r.xml").unlink()
+
+
+def test_a_red_run_then_ogy_move_then_a_green_run_keeps_the_receipt_and_the_code_changed_row(repo: Path) -> None:
+    """The tombstone of a red run moves with its entry: the writers read it raw, so a move neither leaves it to the orphan sweep
+    nor lets the next green run write a fresh receipt of the changed code."""
+    _cite(repo)
+    stored = _line(repo).sourced
+    _changed(repo)
+    _run(repo, _RED)
+    assert w(repo, "move", RULE, "product/app/rule/late-fee")[0] == cli.OK
+    _run(repo, REPORT)
+    moved = built.read_all(repo / "docs/kb")["product/app/rule/late-fee"]
+    assert moved.sourced == stored
+    assert any("code changed" in row for row in ogy(repo, "work", "product/app/rule/late-fee")[1])
+    assert not [f for f in (repo / "docs/kb/built").rglob("*.yml") if "how: red" in f.read_text()]  # nothing left behind
+
+
+def test_a_red_run_then_a_dropped_proof_then_a_migrate_keeps_the_receipt_of_a_tracked_place(repo: Path) -> None:
+    """A baseline written by `ogy migrate` for an entry whose line a red run took inherits the tombstone's receipts."""
+    h = "software/app/handler/lend"
+    (repo / "app.py").write_text(LEND + "\n\n" + OTHER)
+    (repo / "tests").mkdir(exist_ok=True)
+    (repo / "tests/test_rules.py").write_text("def test_holds():\n    assert 1 == 1\n")
+    assert put(repo, h, seen=printed(repo, h), proof=["tests/test_rules.py::test_holds"])[0] == cli.OK
+    commit(repo, "c")
+    _run(repo, REPORT)
+    stored = dict(built.read_all(repo / "docs/kb")[h].sourced)
+    _changed(repo)
+    _run(repo, _RED)
+    assert h not in built.read_all(repo / "docs/kb")
+    assert put(repo, h, seen=printed(repo, h), proof=[])[0] == cli.OK
+    w(repo, "migrate")
+    line = built.read_all(repo / "docs/kb").get(h)
+    assert line is None or dict(line.sourced) == stored
+
+
+def test_no_module_that_writes_built_lines_reads_only_the_reader_view() -> None:
+    """The class of the tombstone bugs: a writer that reads lines through the reader view (which hides tombstones) and writes back
+    drops or ignores a red run's receipts. Every module that writes built lines also reads the tombstones raw, bar the listed ones."""
+    allowed = {
+        "built.py": "owns both views",
+        "confirm.py": "edits one live line it just refused to confirm without; `built.stamp` keeps every tombstone it does not touch",
+        "migrate.py": "writes whole files that `builtmigrate.rebuilt` made, and that reads the tombstones raw",
+    }
+    writes = ("built.write(", "built.stamp(", "built.unstamp(", "built.entomb(")
+    for path in sorted((Path(__file__).parent.parent / "src/ogy").glob("*.py")):
+        text = path.read_text()
+        if path.name in allowed or not any(call in text for call in writes):
+            continue
+        assert "built.tombstones(" in text or "built.read_tombstones(" in text, f"{path.name} writes built lines without the raw read"

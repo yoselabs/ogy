@@ -1,15 +1,15 @@
 """What `ogy stamp --confirm` would replace: the `code:` receipts of one entry's `src`, old -> new, and the token that names them.
 
-The token is what `--seen` carries: a digest of the entry's build hash and those pairs, so it is the entry and the code the mind
-read. `ogy work` prints it in the row; an edit of the code or of the entry after the row was read changes it, so the token printed
-then is stale and the confirm is refused.
+The token is what `--seen` carries: a digest of the entry's whole stored record (every field) and those pairs, so it is the entry
+and the code the mind read. `ogy work` prints it in the row; an edit of the code or of the entry after the row was read changes it,
+so the token printed then is stale and the confirm is refused.
 
 Built here: decision software/checks/decision/moved-citation-found, answered repoint-exact.
 """
 
 from typing import TYPE_CHECKING
 
-from content_digest import digest_text
+from content_digest import digest, digest_text
 
 from ogy import evidence
 from ogy.model import link_values
@@ -49,7 +49,8 @@ def pairs(snapshot: Snapshot, address: Address, old: built.Line, read: evidence.
 
 
 def token(snapshot: Snapshot, address: Address, found: dict[str, Pair]) -> str:
-    """The digest of the entry's own text (its build hash) and the pairs: what `--seen` of a confirm names, so an edit of the entry
-    after it was read makes it stale as well as an edit of the code."""
+    """The digest of the entry's whole stored record (every field) and the pairs: what `--seen` of a confirm names, so an edit of the
+    entry after it was read makes it stale as well as an edit of the code."""
     text = "\n".join(f"{link}\t{old or '-'}\t{new or '-'}" for link, (old, new) in sorted(found.items()))
-    return digest_text(f"{address}\n{snapshot.build_hash(address)}\n{text}", length=12)
+    record = digest(dict(snapshot.entries[address].fields), length=12)  # every stored field: a `because` or a `title` too
+    return digest_text(f"{address}\n{record}\n{text}", length=12)

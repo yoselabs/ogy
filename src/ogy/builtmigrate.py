@@ -30,6 +30,7 @@ from ogy.model import link_values
 from ogy.snapshot import Snapshot, load
 from ogy.source import GitSource
 from ogy.stamping import line_of
+from ogy.stampsrc import inherit
 lazy from ogy.model import Address
 
 if TYPE_CHECKING:
@@ -168,6 +169,7 @@ def rebuilt(root: Path, snapshot: Snapshot, kept: Kept, history: Callable[[], Hi
     record = built.read_all(root)
     for source in sorted({snapshot.entries[a].path for a in snapshot.entries} | _sources(root)):
         lines, changed = built.read(root, source), False
+        tombs = built.read_tombstones(root, source)
         for text, line in list(lines.items()):
             address = snapshot.resolve(text)
             if address is None:
@@ -191,7 +193,8 @@ def rebuilt(root: Path, snapshot: Snapshot, kept: Kept, history: Callable[[], Hi
                 changed = True
         for address in sorted(a for a in snapshot.entries if snapshot.entries[a].path == source):
             if str(address) not in record and owes_baseline(snapshot, address):
-                lines[str(address)], changed = line_of(snapshot, now.repo_file, address, built.BASELINE), True
+                made = line_of(snapshot, now.repo_file, address, built.BASELINE)
+                lines[str(address)], changed = inherit(tombs.get(str(address)), made), True  # a red run's receipts come back
                 plan.baselined.append(str(address))
         if changed:
             plan.files[source] = lines

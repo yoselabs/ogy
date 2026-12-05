@@ -171,4 +171,7 @@ def _repoint(target: Target, old: str, new: str) -> list[str]:
         line = built.read(kb, path).get(address)
         if line is not None and (old in line.sourced or old in line.proofs or old in line.captured):
             built.stamp(kb, path, address, _line(line, old, new, now))
+        tomb = built.read_tombstones(kb, path).get(address)  # the receipts a red run kept follow the citation too
+        if tomb is not None and (old in tomb.sourced or old in tomb.captured):
+            built.entomb(kb, path, address, _line(tomb, old, new, now))
     return list(where)

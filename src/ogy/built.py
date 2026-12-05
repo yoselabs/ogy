@@ -245,6 +245,11 @@ def _tombs(path: Path) -> dict[str, Line]:
         return {}
 
 
+def read_tombstones(kb: Path, source: str) -> dict[str, Line]:
+    """The tombstones of one built file (the writers' view beside `read`, which hides them): none for a file that is not there."""
+    return _tombs(path_of(kb, source))
+
+
 def tombstones(source: Source) -> dict[str, tuple[str, Line]]:
     """Every tombstone of every built file of a commit or the worktree: address -> (the source file it is under, the line)."""
     found: dict[str, tuple[str, Line]] = {}
