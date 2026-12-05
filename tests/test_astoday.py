@@ -6,7 +6,7 @@ lazy from pathlib import Path
 
 import any_yaml
 import pytest
-from tests.conftest import seen
+from tests.conftest import REASON, seen
 from tests.test_writes import OPTIONS, put, w
 
 from ogy import cli
@@ -18,7 +18,9 @@ SAID = ("--said", "Two", "--where", "ai:claude/1", "--at", "2026-11-12T10:05:00+
 @pytest.fixture
 def answered(repo: Path) -> Path:
     """The fee question, answered `two` (the fee is 2)."""
-    code, lines = put(repo, FEE, question="How much?", options=any_yaml.load(OPTIONS), proposal={"chose": "two", "why": "w"})
+    code, lines = put(
+        repo, FEE, because=[REASON], question="How much?", options=any_yaml.load(OPTIONS), proposal={"chose": "two", "why": "w"}
+    )
     assert code == cli.OK, lines
     assert w(repo, "answer", FEE, "two", *SAID, "--seen", seen(repo, FEE))[0] == cli.OK
     return repo

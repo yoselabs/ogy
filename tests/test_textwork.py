@@ -5,7 +5,7 @@ import json
 lazy from collections.abc import Mapping
 lazy from pathlib import Path
 
-from tests.conftest import commit, ogy, write
+from tests.conftest import REASON, commit, ogy, write
 
 from ogy import cli
 
@@ -83,6 +83,7 @@ def test_an_avoided_word_is_refused_in_every_sentence_field_plurals_included(rep
     decision = {
         "address": "product/app/decision/lend",
         "title": "Lend",
+        "because": [REASON],
         "question": "Lend tools?",
         "options": {
             "yes": {"label": "Yes", "decided": "Members borrow tools."},

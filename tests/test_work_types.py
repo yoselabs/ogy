@@ -4,6 +4,7 @@ prove), each item under its own type: an entry that owes items of two types show
 import json
 lazy from pathlib import Path
 
+from tests.conftest import REASON
 from tests.test_writes import w
 
 from ogy import cli, ops
@@ -19,6 +20,7 @@ SRC = ["code:app.py#lend"]  # a because to an unanswered decision that does not 
 def test_work_is_listed_by_type_and_every_item_an_entry_owes_is_shown_under_its_own_type(repo: Path) -> None:
     decision = {
         "address": "product/app/decision/loans",
+        "because": [REASON],
         "question": "One loan at a time?",
         "options": {"one": {"label": "One", "decided": "One", "sets": {RULE: {"says": "A member holds one loan at a time."}}}},
         "proposal": {"chose": "one", "why": "simple"},
@@ -42,7 +44,7 @@ def test_work_is_listed_by_type_and_every_item_an_entry_owes_is_shown_under_its_
 def test_a_row_set_by_no_decision_goes_under_the_decision_it_cites(repo: Path) -> None:
     """Decision software/cli/decision/work-cause-reads-because: `because` names the cause when no decision sets the entry."""
     options, proposal = {"yes": {"label": "Yes", "decided": "Yes"}}, {"chose": "yes", "why": "w"}
-    decision = {"address": "product/app/decision/loans", "question": "Lend?", "options": options, "proposal": proposal}
+    decision = {"address": "product/app/decision/loans", "because": [REASON], "question": "Lend?", "options": options, "proposal": proposal}
     capability = {"address": CAPABILITY, "says": "A member borrows a tool.", "because": ["product/app/decision/loans"], "src": SRC}
     code, lines = w(repo, "put", json.dumps([decision, capability]))
     assert code == cli.OK, lines

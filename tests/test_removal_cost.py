@@ -5,7 +5,7 @@ import json
 lazy from pathlib import Path
 
 from starlette.testclient import TestClient
-from tests.conftest import write
+from tests.conftest import REASON, write
 
 from ogy import ops
 from ogy.receipts import Status
@@ -24,6 +24,7 @@ def w(repo: Path, *argv: str) -> tuple[int, list[str]]:
 def _decision(repo: Path) -> list[str]:
     record = {
         "address": DECISION,
+        "because": [REASON],
         "question": "Is there a fee?",
         "options": {
             "keep": {"label": "Keep the fee", "decided": "The fee stays.", "sets": {FEE: {"is": 2}}},

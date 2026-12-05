@@ -15,6 +15,7 @@ from ogy.fieldwords import Limited, count, problems
 from ogy.model import Address, Problem
 
 LIBRARY = Path(__file__).parent / "fixtures/tool-library"
+REASON = "constitution/principle/members-first"  # a principle the tool library keeps
 ROUNDING = "product/lending/decision/fee-rounding"
 WHERE = ("--where", "ai:test/1", "--at", "2099-11-23T12:00:00+00:00")
 
@@ -43,7 +44,7 @@ def test_an_emoji_is_refused_and_the_detail_names_the_longest_clause() -> None:
 
 def test_a_changed_question_needs_its_decided_line_rewritten_in_the_same_write(repo: Path) -> None:
     library(repo)
-    question = {"address": ROUNDING, "question": "Is a late fee counted per started day?"}
+    question = {"address": ROUNDING, "because": [REASON], "question": "Is a late fee counted per started day?"}
     code, lines = put(repo, question)
     assert code == cli.REFUSED and "outdated-decided" in lines[0]
     line = {"address": f"{ROUNDING}/option/up", "decided": "A late fee counts every started day."}
@@ -71,7 +72,7 @@ def test_an_answer_brings_the_line_and_keeps_its_paraphrase_short(repo: Path) ->
 def test_the_same_line_given_again_confirms_it_for_the_changed_question(repo: Path) -> None:
     """A put that changes the question and gives the unchanged `decided` line again restamps it: the agent read it anew."""
     library(repo)
-    question = {"address": ROUNDING, "question": "Is a late fee rounded up to whole days, per tool?"}
+    question = {"address": ROUNDING, "because": [REASON], "question": "Is a late fee rounded up to whole days, per tool?"}
     same = {"address": f"{ROUNDING}/option/up", "decided": "A late fee is rounded up to whole days."}
     assert put(repo, question, same)[0] == cli.OK
     assert ogy(repo, "--rev", ".", "check")[0] == cli.OK

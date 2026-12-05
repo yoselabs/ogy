@@ -55,6 +55,8 @@ WORK = {
     (f"{S}/setting/smtp-host", Status.CHANGED),  # `ogy migrate` dropped its `default` and `used_by`
     (f"{P}/rule/old-reminder-rule", Status.REMOVED),
     (f"{P}/goal/tools-reach-members", "no-reason"),  # read from code: no principle or decision gives its reason yet
+    *((f"{P}/decision/{name}", "no-reason") for name in ("fee-details", "reply-wait", "fee-rounding", "late-fee")),  # no `because` yet
+    (f"{S}/decision/mailer", "no-reason"),
     (f"{P}/pain/buying-rare-tools", "unanswered"),  # no goal or decision answers it yet
     # they belong to no capability; notify is called
     (f"{P}/workflow/close-loan", "unrealized"),

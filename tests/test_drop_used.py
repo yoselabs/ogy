@@ -5,7 +5,7 @@ import json
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import commit
+from tests.conftest import REASON, commit
 from tests.test_writes import w
 
 from ogy import cli, ops
@@ -32,7 +32,13 @@ def answered(repo: Path, option: str, hour: int) -> tuple[int, list[str]]:
 def shop(repo: Path) -> Path:
     """The pet shop: the owner said yes to the stock goal, then a capability was written that realizes it."""
     area = {"address": "product/shop/area/shop", "says": "The pet shop's storefront."}
-    decision = {"address": DECISION, "question": "Keep the stock goal?", "options": OPTIONS, "proposal": {"chose": "keep", "why": "asked"}}
+    decision = {
+        "address": DECISION,
+        "because": [REASON],
+        "question": "Keep the stock goal?",
+        "options": OPTIONS,
+        "proposal": {"chose": "keep", "why": "asked"},
+    }
     other = {"address": OTHER, "says": "A customer finds a pet to buy.", "because": [DECISION], "src": ["code:app.py#lend"]}
     code, lines = w(repo, "put", json.dumps([area, decision, {"address": GOAL, "says": SAYS, "because": ["unknown"]}, other]))
     assert code == cli.OK, lines

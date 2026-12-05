@@ -51,13 +51,17 @@ there; everything else lives in the area that owns it. Change it only through og
   same fields; the proposal picks one and `heard` paraphrases the sentence; what it sets is written in the same call. For
   "checkout is broken":
   `{ogy} put '[{{"address": "product/inbox/area/inbox", "says": "Starter cards: sentences the person said, before the owner says what each one is."}},
-  {{"address": "product/inbox/decision/checkout-broken", "question": "What does the sentence checkout is broken ask for?", "options": {{
+  {{"address": "constitution/principle/checkout-works", "says": "Buyers can finish checkout."}},
+  {{"address": "product/inbox/decision/checkout-broken", "because": ["constitution/principle/checkout-works"], "question": "What does the sentence checkout is broken ask for?", "options": {{
   "pain": {{"label": "A pain to relieve, with the goal that answers it", "decided": "Checkout is broken names a pain, buyers cannot finish checkout, and the goal that relieves it.", "sets": {{"product/inbox/pain/checkout-fails": {{"says": "Buyers cannot finish checkout."}}, "product/inbox/goal/checkout-works": {{"says": "Buyers finish checkout.", "because": ["product/inbox/pain/checkout-fails"]}}}}}},
   "relayed": {{"label": "Given to me; the reason is not known", "decided": "Checkout is broken is a goal given to me; its reason is not known yet.", "sets": {{"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": {{"says": "Buyers finish checkout.", "because": ["unknown"]}}}}}},
   "task": {{"label": "A plain task: nothing to keep", "decided": "Checkout is broken is a plain task; the knowledge base keeps nothing of it.", "sets": {{"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": null}}}}}},
   "proposal": {{"chose": "pain", "why": "The words name what goes wrong.", "heard": "Checkout is broken"}}}},
   {{"address": "product/inbox/pain/checkout-fails", "says": "Buyers cannot finish checkout."}},
   {{"address": "product/inbox/goal/checkout-works", "says": "Buyers finish checkout.", "because": ["product/inbox/pain/checkout-fails"]}}]'`
+  A decision names one or more reasons in `because`, each a principle, a decision or a pain, and `put` refuses a new one without
+  (rule software/ontology/rule/decision-names-its-reasons); the card's reason is the principle you write from the person's words
+  (the quote itself goes in the answer's `--said`, never in `because`), and the owner agrees it in `{ogy} review`.
   Every option carries its `decided` line (one line under 25 words, the question and that answer fused), and an option that
   sets a goal gives its `because` in the same option: the pain for `pain`; `["unknown"]` for `relayed` (the
   reason is owed: it waits on the side line and stops nothing; when it comes, add an option that sets it and propose that,

@@ -7,7 +7,7 @@ import json
 lazy from collections.abc import Mapping
 lazy from pathlib import Path
 
-from tests.conftest import commit, ogy, write
+from tests.conftest import REASON, commit, ogy, write
 
 from ogy import cli
 from ogy.commandnames import COMMANDS
@@ -23,6 +23,7 @@ def decision(context: str = "Members ask for tools.", **options: Mapping[str, ob
     return {
         "address": LEND,
         "title": "Lend",
+        "because": [REASON],
         "question": "Lend tools?",
         "context": context,
         "options": options or {"lend-tools": {"label": "Lend tools", "decided": "Members borrow tools."}, "no": NO},

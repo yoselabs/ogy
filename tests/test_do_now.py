@@ -10,7 +10,7 @@ lazy from pathlib import Path
 
 import pytest
 from git_porcelain import run_git
-from tests.conftest import Kb, ogy, write
+from tests.conftest import REASON, Kb, ogy, write
 
 from ogy import cli, ops
 from ogy.donow import STARTER, DoNow, do_now, scope_of
@@ -59,7 +59,12 @@ def test_work_in_a_repository_that_names_no_land_branch_still_ends_with_the_line
 
 def test_an_unanswered_decision_setting_a_goal_stops_the_agent_until_the_owner_answers(repo: Path) -> None:
     sets = {GOAL: {"says": "Members borrow tools.", "because": ["unknown"]}}
-    decision = {"address": WHY, "question": "Why lend?", "options": {"yes": {"label": "Yes", "decided": "Yes", "sets": sets}}}
+    decision = {
+        "address": WHY,
+        "because": [REASON],
+        "question": "Why lend?",
+        "options": {"yes": {"label": "Yes", "decided": "Yes", "sets": sets}},
+    }
     records = [{**decision, "proposal": {"chose": "yes", "why": "w"}}, {"address": GOAL, **sets[GOAL]}]
     code, lines = write(repo, "--rev", ".", "put", json.dumps(records))
     stop = f"do now (owner): answer {WHY} in ogy review (1 question(s) wait on the why); the agent stops here"
@@ -73,7 +78,12 @@ def test_an_unanswered_decision_setting_a_goal_stops_the_agent_until_the_owner_a
 def test_an_ordinary_unanswered_design_decision_only_counts_on_the_side_line(repo: Path) -> None:
     rule = "product/app/rule/one-loan"
     sets = {rule: {"says": "A member holds one loan at a time."}}
-    decision = {"address": OPEN, "question": "One loan?", "options": {"yes": {"label": "Yes", "decided": "Yes", "sets": sets}}}
+    decision = {
+        "address": OPEN,
+        "because": [REASON],
+        "question": "One loan?",
+        "options": {"yes": {"label": "Yes", "decided": "Yes", "sets": sets}},
+    }
     (repo / "docs/kb/product/app/rule").mkdir(parents=True)
     (repo / "docs/kb/product/app/rule/one-loan.yml").write_text("says: A member holds one loan at a time.\n")  # a bare rule: backlog
     assert write(repo, "--rev", ".", "put", json.dumps([{**decision, "proposal": {"chose": "yes", "why": "w"}}]))[0] == cli.OK
@@ -202,6 +212,7 @@ def test_a_write_prints_every_item_it_left_owed_then_the_do_now_line(repo: Path)
     option = {"label": "Yes", "decided": "Late loans pay a fee, set by a mode, per tool kind.", "sets": given}
     decision = {
         "address": "software/app/decision/late-fee",
+        "because": [REASON],
         "question": "A late fee?",
         "options": {"yes": option},
         "proposal": {"chose": "yes", "why": "w"},
