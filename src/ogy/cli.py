@@ -166,6 +166,10 @@ def _asks(commands: Adder) -> None:
         help="the whole ontology as an indented tree, one line per kind grouped by "
         "layer (! required, -> one link, ->> many links, [] a list part, indentation = part of), then its rules",
     )
+    _reviews(commands)
+
+
+def _reviews(commands: Adder) -> None:
     asking = _verb(
         commands,
         "review",
