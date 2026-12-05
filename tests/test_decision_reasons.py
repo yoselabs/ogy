@@ -9,6 +9,7 @@ import pytest
 from tests.test_writes import w
 
 from ogy import cli, ops, tracker
+from ogy.brief import _why
 from ogy.target import Target
 
 NEW = "product/app/decision/new"
@@ -73,3 +74,16 @@ def test_a_put_on_a_decision_the_base_holds_without_a_reason_is_not_refused(repo
     code, lines = w(repo, "put", json.dumps([decision(OLD, question="Why do we lend tools?")]))
     assert code == cli.OK, lines
     assert OLD in owed(repo)
+
+
+def test_the_gap_line_and_the_no_reason_row_agree_over_the_real_knowledge_base() -> None:
+    """One predicate: every decision whose task text prints the gap line has a `no-reason` row, and the other way round."""
+    target = Target(Path(__file__).parent.parent)
+    snapshot = target.read()[1]
+    rows = {item.address for item in ops.run_work(target).value if str(item.status) == "no-reason" and "/decision/" in str(item.address)}
+    gapped = {
+        str(entry)
+        for entry in snapshot.entries
+        if entry.kind == "decision" and any("no reason recorded" in row[3] for row in _why(snapshot, entry))
+    }
+    assert gapped == {str(a) for a in rows} and len(gapped) > 100
