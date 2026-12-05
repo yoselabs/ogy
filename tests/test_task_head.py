@@ -2,14 +2,16 @@
 that set the entry and the reasons above it, or names its own gap; an empty how is left out; and each task has a done condition that
 agrees with whether the task is owed."""
 
+import json
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
 import pytest
+from any_tracker import Item
 from tests.conftest import Kb
 from tests.test_done import FEE, KB, fee_is_three, snapshot_of
 
-from ogy import built, ops, tracker
+from ogy import built, cli, ops, tracker
 from ogy.brief import brief, story
 from ogy.briefchange import CLEARS_REMOVED
 from ogy.receipts import Status, Work
@@ -80,8 +82,8 @@ def test_every_item_of_the_real_knowledge_base_is_owed_exactly_when_its_acceptan
     """An owed task never says a met condition and a done one lists no open row: both read the same rows."""
     target = Target(ROOT)
     wanted = ops.run_tracker(target).value.items
-    said = ops.run_acceptances(target).value
-    assert wanted and {item.key for item in wanted} == said.keys()
+    said = {item.key: item.acceptance for item in wanted}
+    assert wanted
     rows: dict[str, list[Work]] = {}
     for row in ops.run_work(target).value:
         if str(row.status) not in tracker.TEXT_CHECKS and row.status != Status.RECHECK:
@@ -144,9 +146,19 @@ def test_a_done_key_has_its_acceptance(repo: Path) -> None:
     now, record = snapshot_of(repo), {}
     found = {item.key: item for item in tracker.items(now, [], record, held=frozenset({FEE}))}
     assert found[FEE].owed is False
-    assert tracker.acceptances(now, [], record, held=frozenset({FEE}))[FEE] == f"Done: `ogy work {FEE}` lists no work."
+    assert found[FEE].acceptance == f"Done: `ogy work {FEE}` lists no work."
 
 
 @pytest.mark.parametrize("key", ["", "x"])
 def test_an_unknown_key_reads_as_done_not_as_an_open_condition(repo: Path, key: str) -> None:
     assert tracker.acceptance(snapshot_of(repo), key, [], {}).startswith("Done: ")
+
+
+def test_the_tracker_json_carries_an_acceptance_that_any_tracker_accepts_for_the_whole_real_knowledge_base() -> None:
+    """`tools/ogy_beads.py` builds an any_tracker Item from each JSON item, which raises for a titled item with no acceptance."""
+    code, lines = cli.run(["--repo", str(ROOT), "work", "--tracker"])
+    assert code in (cli.OK, cli.FINDINGS)
+    raw = json.loads("\n".join(lines))["items"]
+    assert raw
+    built_items = [Item(i["key"], i["title"], i["body"], tuple(i["labels"]), i["owed"], i["acceptance"]) for i in raw]
+    assert all(item.acceptance.strip() for item in built_items)

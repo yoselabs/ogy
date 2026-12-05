@@ -190,7 +190,7 @@ def read_items(repo: Path, rev: str, held: list[str] | None = None) -> tuple[str
         msg = f"ogy work --tracker failed ({code}): " + " ".join(lines)
         raise SystemExit(msg)
     raw = json.loads("\n".join(lines))
-    return raw["label"], [Item(i["key"], i["title"], i["body"], tuple(i["labels"]), i["owed"]) for i in raw["items"]]
+    return raw["label"], [Item(i["key"], i["title"], i["body"], tuple(i["labels"]), i["owed"], i["acceptance"]) for i in raw["items"]]
 
 
 def held_now(tracker: BeadsTracker, label: str, adoptions: list[Adoption]) -> list[Held]:

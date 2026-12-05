@@ -36,10 +36,11 @@ from ogy.tracker import SESSION_MARK
 A, B, C = "product/app/rule/a", "product/app/rule/b", "product/app/rule/c"
 D1, D2 = "software/ontology/decision/one", "software/ontology/decision/two"
 KB = "kb"  # the label of the fixtures' enum
+ACCEPT = "Done when the work is gone."
 
 
 def _item(key: str, title: str = "t", body: str = "b", *, owed: bool = True) -> Item:
-    return Item(key, f"{title} {key}", body, (KB,), owed)
+    return Item(key, f"{title} {key}", body, (KB,), owed, ACCEPT)
 
 
 def _held(id_: str, item: Item, **fields: object) -> Held:
@@ -115,7 +116,7 @@ def _old(bd: Bd, key: str, *, legacy: str = LEGACY_WORK, title: str = "old title
 def _item_of(bd: Bd, id_: str) -> Item:
     bead = bd.show(id_)
     assert bead is not None
-    return Item(bead.external_ref, bead.title, bead.description, bead.labels)
+    return Item(bead.external_ref, bead.title, bead.description, bead.labels, acceptance=ACCEPT)
 
 
 def test_adoption_keeps_every_open_task_under_its_external_ref(bd: Bd) -> None:
@@ -128,16 +129,17 @@ def test_adoption_keeps_every_open_task_under_its_external_ref(bd: Bd) -> None:
     gone = _old(bd, "product/app/rule/closed")
     bd.close(gone, "done long ago")
     wanted = [
-        Item(A, "old title", "old body", (KB,)),
-        Item(B, "old title", "old body", (KB,)),
-        Item(C, "new", "work", (KB,)),
-        Item(f"decision:{D1}", "old title", "old body", (KB,), owed=False),
+        Item(A, "old title", "old body", (KB,), acceptance=ACCEPT),
+        Item(B, "old title", "old body", (KB,), acceptance=ACCEPT),
+        Item(C, "new", "work", (KB,), acceptance=ACCEPT),
+        Item(f"decision:{D1}", "old title", "old body", (KB,), owed=False, acceptance=ACCEPT),
     ]
     adoptions, refused = find(bd)
     assert not refused and {one.id for one in adoptions} == {mine, claimed, decided}  # open tasks only; hand and closed ones are not
     steps = ogy_beads.plan_now(bd, ogy_beads.BeadsTracker(bd), KB, wanted, adoptions).writes
     before = [(type(s).__name__, step_key(s)) for s in steps]
-    assert before == [("Create", C), ("Close", f"decision:{D1}")]  # only the new item and the cited decision; nothing about A or B
+    # the old tasks hold no acceptance, so adoption rewrites A and B once to carry it; nothing is closed and made again
+    assert before == [("Rewrite", A), ("Rewrite", B), ("Create", C), ("Close", f"decision:{D1}")]
     assert ogy_beads.write(bd, ogy_beads.BeadsTracker(bd), KB, wanted, adoptions) == []
     assert (bd.show(mine) or pytest.fail()).external_ref == A and (bd.show(claimed) or pytest.fail()).assignee
     task = bd.show(mine)
@@ -328,7 +330,7 @@ def test_the_runner_answers_help_and_refuses_an_unknown_flag(capsys: pytest.Capt
 
 def test_the_plan_is_the_same_for_a_removed_item_with_no_body() -> None:
     """A removal item has a title and no text of its own; the plan makes and keeps it like any other."""
-    assert _steps([Item(A, "removed: " + A, "", (KB,))], []) == [("create", A)]
+    assert _steps([Item(A, "removed: " + A, "", (KB,), acceptance=ACCEPT)], []) == [("create", A)]
     assert [type(step) for step in plan([], [_held("t-1", _item(A))]).steps] == [Close]
     assert [type(step) for step in plan([_item(A, "new")], [_held("t-1", _item(A))]).steps] == [Rewrite]
 
@@ -345,7 +347,7 @@ def test_a_decisions_task_gets_the_head_and_keeps_the_text_its_session_wrote(bd:
         )
     )
     tracker = ogy_beads.BeadsTracker(bd)
-    head = Item(f"decision:{D1}", "Build one: a", f"What it achieves:\n  one\n\n{SESSION_MARK}", (KB,))
+    head = Item(f"decision:{D1}", "Build one: a", f"What it achieves:\n  one\n\n{SESSION_MARK}", (KB,), acceptance=ACCEPT)
     assert [type(s) for s in ogy_beads.plan_now(bd, tracker, KB, [head], []).steps] == [Rewrite]  # the head is new
     assert ogy_beads.write(bd, tracker, KB, [head], []) == []
     task = bd.show(written)
@@ -367,7 +369,7 @@ def test_a_decisions_task_gets_the_head_and_keeps_the_text_its_session_wrote(bd:
 def test_a_decisions_task_with_no_session_text_is_stable(bd: Bd) -> None:
     made = bd.create(NewBead("Build one: a", description="(no description)", labels=(KB,), external_ref=f"decision:{D1}"))
     tracker = ogy_beads.BeadsTracker(bd)
-    head = Item(f"decision:{D1}", "Build one: a", f"head\n\n{SESSION_MARK}", (KB,))
+    head = Item(f"decision:{D1}", "Build one: a", f"head\n\n{SESSION_MARK}", (KB,), acceptance=ACCEPT)
     assert ogy_beads.write(bd, tracker, KB, [head], []) == []
     assert (bd.show(made) or pytest.fail()).description.strip() == head.body
     assert ogy_beads.plan_now(bd, tracker, KB, [head], []).steps == ()

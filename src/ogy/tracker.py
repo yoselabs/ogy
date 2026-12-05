@@ -53,7 +53,6 @@ __all__ = [
     "Item",
     "Wanted",
     "acceptance",
-    "acceptances",
     "items",
     "items_json",
     "label_of",
@@ -72,6 +71,7 @@ class Item:
     body: str
     labels: tuple[str, ...] = ()
     owed: bool = True  # False: the work is done and the task closes
+    acceptance: str = ""  # what must be true for it to be done (`acceptance`); every item `items` returns has one
 
 
 @dataclass(frozen=True)
@@ -103,7 +103,6 @@ def _checks(work: list[Work]) -> list[Item]:
         lines = sorted(f"{row.address}: {row.note}" for row in rows_of)
         entries = len({row.address for row in rows_of})
         title = f"{status}: {entries} {'entry' if entries == 1 else 'entries'}"
-        # ACCEPTANCE CALL SITE: pass `acceptance=acceptances(...)[key]` here once the shelf's `Item.acceptance` lands
         found.append(Item(f"check:{status}", title, "\n".join([title, *lines])))
     return found
 
@@ -118,7 +117,6 @@ def _decided(snapshot: Snapshot, cited: frozenset[str]) -> list[Item]:
         address = str(decision.address)
         head = "\n".join(render_task(decision_story(snapshot, decision.address), [])).strip()
         body = f"{head}\n\n{SESSION_MARK}"
-        # ACCEPTANCE CALL SITE: pass `acceptance=acceptances(...)[key]` here once the shelf's `Item.acceptance` lands
         found.append(
             Item(f"{DECISION_KEY}{address}", f"Build {address.rsplit('/', 1)[-1]}: {force.option}", body, owed=address not in cited)
         )
@@ -137,7 +135,6 @@ def _done(snapshot: Snapshot, record: dict[str, Line], held: frozenset[str]) -> 
         says = sentence(snapshot, address)
         gone = brief(snapshot, address, [], record, read=None, old_text=None)
         body = "\n".join(render_task(story(snapshot, gone), rows(snapshot, gone, record), owed=False))
-        # ACCEPTANCE CALL SITE: pass `acceptance=acceptances(...)[key]` here once the shelf's `Item.acceptance` lands
         found.append(Item(text, f"{text} ({says[:80]})" if says else text, body, owed=False))
     return found
 
@@ -204,26 +201,23 @@ def items(
         address = snapshot.resolve(text)
         if address is None or address not in snapshot.entries:  # removal work: the entry is gone, its line is not
             note = "; ".join(row.note for row in rows_of if row.note)
-            # ACCEPTANCE CALL SITE: pass `acceptance=acceptances(...)[key]` here once the shelf's `Item.acceptance` lands
             found.append(Item(text, f"{', '.join(statuses)}: {text}", note))
             continue
         says = sentence(snapshot, address)
         found_brief = brief(snapshot, address, work, record, read=None, old_text=None, every=every)
         text_brief = "\n".join(render_task(story(snapshot, found_brief), rows(snapshot, found_brief, record)))
         title = f"{', '.join(statuses)}: {text}" + (f" ({says[:80]})" if says else "")
-        # ACCEPTANCE CALL SITE: pass `acceptance=acceptances(...)[key]` here once the shelf's `Item.acceptance` lands
         found.append(Item(text, title, text_brief))
     label = label_of(snapshot)
     wanted = [*found, *_checks(texts), *_decided(snapshot, cited), *_done(snapshot, record, held - {item.key for item in found})]
-    return sorted([replace(item, labels=(label,) if label else ()) for item in wanted], key=lambda item: item.key)
-
-
-def acceptances(
-    snapshot: Snapshot, work: list[Work], record: dict[str, Line], cited: frozenset[str] = frozenset(), held: frozenset[str] = frozenset()
-) -> dict[str, str]:
-    """The done condition of every item `items` returns, by key: one each, never blank, read from the rows and the `cited` set that
-    decide whether the item is owed."""
-    return {item.key: acceptance(snapshot, item.key, work, record, cited) for item in items(snapshot, work, record, cited, held)}
+    # each item's done condition reads the rows and the `cited` set that decided whether it is owed
+    return sorted(
+        [
+            replace(item, labels=(label,) if label else (), acceptance=acceptance(snapshot, item.key, every, record, cited))
+            for item in wanted
+        ],
+        key=lambda item: item.key,
+    )
 
 
 def items_json(wanted: Wanted) -> list[str]:
