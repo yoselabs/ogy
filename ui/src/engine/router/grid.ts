@@ -17,6 +17,8 @@ interface Search {
   prev: Int32Array;
   seen: Int32Array;
   run: number;
+  /** States popped over every search of one router call: the work spent, the measure the budget is kept in. */
+  work: number;
 }
 
 /** A rectangle of grid lines (indices, inclusive) the search stays in: a route between two near ports never wanders the whole board. */
@@ -37,8 +39,12 @@ function reserve(st: Search, states: number): void {
 
 /** One search gives up after this many states (a route that long is left to the fallback rather than holding the board). */
 const MAX_POPS = 400_000;
-/** The time a router call spends searching; the routes still open then (the longest, they come last) take the fallback. */
-const BUDGET_MS = 4000;
+/**
+ * The work a router call spends searching, in states popped over all its searches; the routes still open then (the longest,
+ * they come last) take the fallback. 8M states is about the four seconds the old clock allowed (measured ~2M states a second), and
+ * four times the most any fixture (the tool-library board, the 420-card row) uses: 2.1M. Counted work, not time: the same board gives the same routes on any machine, load or not.
+ */
+const BUDGET_WORK = 8_000_000;
 const BEND = 30;
 const CROSS = 60;
 
@@ -70,7 +76,10 @@ function search(
   heap.push(h(i0, j0), start);
   let pops = 0;
   while (heap.size > 0) {
-    if (++pops > MAX_POPS) return null;
+    if (++pops > MAX_POPS) {
+      st.work += pops;
+      return null;
+    }
     const s = heap.pop();
     const f = heap.top;
     const dir = s & 3;
@@ -81,7 +90,10 @@ function search(
     const n = j * nx + i;
     const g = st.cost[s] as number;
     if (f - h(i, j) > g + 1e-6) continue;
-    if (i === i1 && j === j1 && dir !== d1) return corners(grid, st, s, win);
+    if (i === i1 && j === j1 && dir !== d1) {
+      st.work += pops;
+      return corners(grid, st, s, win);
+    }
     for (let nextDir = 0; nextDir < 4; nextDir++) {
       if (nextDir === ((dir + 2) & 3)) continue;
       const ni = i + (DIRS[nextDir] as Pt)[0];
@@ -106,6 +118,7 @@ function search(
       }
     }
   }
+  st.work += pops;
   return null;
 }
 
@@ -257,16 +270,24 @@ export interface GridStats {
   fallbacks: number;
   /** Edges no path was found for (drawn as a straight fallback): `<edge>` ids, for the page to report. */
   failed: string[];
+  /** The most work any one router call spent (states popped): a measurement for choosing the budget, not a decision input. */
+  work?: number;
 }
 
-export function createGridRouter(stats?: GridStats, budgetMs = BUDGET_MS): Router {
+export function createGridRouter(stats?: GridStats, budget = BUDGET_WORK): Router {
   return {
     async route(input) {
       if (input.edges.length === 0) return { routes: [] };
       const u = input.unit ?? input.stub / 24;
       const margin = Math.max(4, 10 * u);
       const { grid, ports } = makeGrid(input, margin, Math.max(20, 6 * u));
-      const st: Search = { cost: new Float64Array(0), prev: new Int32Array(0), seen: new Int32Array(0), run: 0 };
+      const st: Search = {
+        cost: new Float64Array(0),
+        prev: new Int32Array(0),
+        seen: new Int32Array(0),
+        run: 0,
+        work: 0,
+      };
       const whole: Window = { i0: 0, i1: grid.xs.length - 1, j0: 0, j1: grid.ys.length - 1 };
       const length = (e: { from: string; to: string }) => {
         const a = ports.get(e.from) as RouterPort;
@@ -276,12 +297,11 @@ export function createGridRouter(stats?: GridStats, budgetMs = BUDGET_MS): Route
       const order = [...input.edges].sort((p, q) => length(p) - length(q));
       const found = new Map<string, readonly Pt[]>();
       const fell = new Set<string>();
-      const deadline = performance.now() + budgetMs;
       for (const edge of order) {
         const a = ports.get(edge.from) as RouterPort;
         const b = ports.get(edge.to) as RouterPort;
         let pts: Pt[] | null = null;
-        if (performance.now() > deadline) pts = null;
+        if (st.work > budget) pts = null;
         else if (facingStraight(a, b, input.boxes, input.stub))
           pts = [
             [a.x, a.y],
@@ -311,6 +331,7 @@ export function createGridRouter(stats?: GridStats, budgetMs = BUDGET_MS): Route
         commit(grid, pts);
         found.set(edge.id, pts);
       }
+      if (stats) stats.work = Math.max(stats.work ?? 0, st.work);
       const ids = input.edges.map((edge) => edge.id);
 
       const steady = ids.filter((id) => !fell.has(id));
