@@ -559,5 +559,7 @@ def test_a_question_cites_what_the_card_names_and_nothing_when_it_names_none(rep
     code, lines = put(repo, "product/app/capability/b-cap", says="A member can return.", src=["code:app.py#lend"], because=[REASON])
     assert code == cli.OK, lines
     snapshot = Target(repo).read()[1]
-    assert _reasons(snapshot, snapshot.resolve("product/app/capability/a-cap")) == []  # `no` on it is refused: it names no reason to cite
-    assert _reasons(snapshot, snapshot.resolve("product/app/capability/b-cap")) == [REASON]
+    a_cap, b_cap = snapshot.resolve("product/app/capability/a-cap"), snapshot.resolve("product/app/capability/b-cap")
+    assert a_cap is not None and b_cap is not None
+    assert _reasons(snapshot, a_cap) == []  # `no` on it is refused: it names no reason to cite
+    assert _reasons(snapshot, b_cap) == [REASON]

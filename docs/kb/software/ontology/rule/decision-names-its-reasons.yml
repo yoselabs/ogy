@@ -7,7 +7,7 @@ agreed:
   said: 'Yes: a new decision must name one or more reasons in because; existing ones become work'
   hash: e438a92215df
 src:
-- code:src/ogy/putneeds.py#_broken
+- code:src/ogy/putneeds.py#refused
 - code:src/ogy/reasons.py#decision_owes_reason
 - code:src/ogy/requires.py#_outside
 proof:
