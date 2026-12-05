@@ -1,3 +1,8 @@
 says: 'Each code citation keeps a hash of its body, a hash of its context (name, enclosing function or class, the lines just before and after) and the commit it was captured at, in the knowledge base. A citation that resolves to nothing is looked for in the files one `git diff -M --name-status <captured>..HEAD` renames or touches, or in every file of its language, said so, when that commit or Git is missing: the same body hash is re-pointed by ogy and printed; the same name or context with another body is a proposed place, a work row; anything else is a work row. An agent hook after each edit prints these rows.'
 constrains:
 - product/capture/entity/entry
+agreed:
+  at: '2026-12-05T17:48:21+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: 'Yes: hashes and the captured commit in the KB; exact moves re-pointed and printed, the rest proposed; agent told right after the edit'
+  hash: 21db7271e1da

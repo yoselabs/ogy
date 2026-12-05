@@ -37,3 +37,8 @@ proposal:
   chose: required-new
   why: The owner wants several reasons to be the norm; refusing only new writes is how src/ogy/putneeds.py already works, and the decisions without a reason stay visible as work instead of stopping everything until they are all filled.
   heard: Because points to several reasons and should be the norm.
+answers:
+- chose: required-new
+  said: 'Yes: a new decision must name one or more reasons in because; existing ones become work'
+  at: '2026-12-05T17:46:21+01:00'
+  where: ai:claude/ontology-review-session-749f16

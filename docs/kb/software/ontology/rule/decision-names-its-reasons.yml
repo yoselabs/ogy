@@ -1,3 +1,8 @@
 says: '`ogy put` refuses a new decision with no `because`; a decision names one or more reasons there, each a principle, decision or pain. A decision the base already holds without one is an `ogy work` row until a reason is linked.'
 constrains:
 - product/review/entity/decision
+agreed:
+  at: '2026-12-05T17:46:21+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: 'Yes: a new decision must name one or more reasons in because; existing ones become work'
+  hash: e438a92215df

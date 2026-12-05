@@ -48,3 +48,8 @@ proposal:
   chose: repoint-exact
   why: A move found by an exact body hash needs no judgement, so the program does it and prints it; the rest arrives while the agent still holds the edit in context (owner, docs/thoughts/owner-inputs.md, heading 2026-12-05), and nothing is written into the product's code.
   heard: Propose new places deterministically; learning in parallel lets the agent fix it straight away.
+answers:
+- chose: repoint-exact
+  said: 'Yes: hashes and the captured commit in the KB; exact moves re-pointed and printed, the rest proposed; agent told right after the edit'
+  at: '2026-12-05T17:48:21+01:00'
+  where: ai:claude/ontology-review-session-749f16

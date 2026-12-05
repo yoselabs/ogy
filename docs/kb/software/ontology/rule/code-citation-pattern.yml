@@ -1,3 +1,8 @@
 says: 'A `code:<path>#<fragment>` citation names one place: the fragment is a symbol, meaning what it means today, or an ast-grep pattern; ogy looks both up with ast-grep in every language, and a fragment that matches no place or more than one is an error.'
 constrains:
 - product/capture/entity/entry
+agreed:
+  at: '2026-12-05T17:47:21+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: 'Yes: keep the code: scheme; after # a symbol or an ast-grep pattern, looked up by ast-grep'
+  hash: e4333dae27a7

@@ -37,3 +37,8 @@ proposal:
   chose: ast-grep-pattern
   why: A pattern names less than a whole function, so a split stops moving what a citation names; one engine reads Rust, TypeScript and Python and is fast on large codebases, and every symbol citation keeps its meaning.
   heard: Keep the prefix, put the query in it; ast-grep, yes; performance is key.
+answers:
+- chose: ast-grep-pattern
+  said: 'Yes: keep the code: scheme; after # a symbol or an ast-grep pattern, looked up by ast-grep'
+  at: '2026-12-05T17:47:21+01:00'
+  where: ai:claude/ontology-review-session-749f16
