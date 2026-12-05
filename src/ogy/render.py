@@ -344,6 +344,7 @@ def render_task(story: list[tuple[str, str, str, str]], found: list[tuple[str, s
     lines: list[str] = []
     for part, head in TASK_HEADS:
         mine = [row for row in story if row[0] == part and (owed or part != "what" or not row[1])]
-        lines += [f"{head}:", *("  " + "  ".join(bit for bit in row[1:] if bit) for row in mine)] if mine else [f"{head}:", "  nothing"]
-        lines.append("")
+        if not mine:  # a part with no rows is left out: the why names its own gap (`ogy.brief.story`), the rest is not owed to every entry
+            continue
+        lines += [f"{head}:", *("  " + "  ".join(bit for bit in row[1:] if bit) for row in mine), ""]
     return [*lines, *render_brief(found if owed else [row for row in found if row[0] not in OWED_PARTS])]

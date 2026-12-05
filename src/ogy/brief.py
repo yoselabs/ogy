@@ -170,6 +170,20 @@ def _answered(snapshot: Snapshot, address: Address) -> str | None:
     return f"{sentence(snapshot, address)} (answered {answer.at:%Y-%m-%d} by {answer.who}: {answer.said})"
 
 
+def _why(snapshot: Snapshot, address: Address, above: tuple[Address, ...] | list[Address], decided_by: tuple[Address, ...]) -> list[Row]:
+    """The reasons a task names: the decisions that set the entry (nearest first, each with its decided line), then the reasons above
+    each decision, then those above the entry; deduped and capped at MAX_WHY. With none, one row naming the gap in the knowledge base."""
+    found = decisions(snapshot)
+    near = [d.address for at in (address, *above) if (d := decision_of(found, at)) is not None]  # nearest to the entry first
+    order: list[Address] = []
+    for decision in dict.fromkeys((*near, *decided_by)):
+        order += [decision, *_above(snapshot, decision)]
+    order += above
+    reasons = [at for at in dict.fromkeys(order) if at != address][:MAX_WHY]
+    rows_: list[Row] = [("why", snapshot.kind_of(at).kind, str(at), sentence(snapshot, at)) for at in reasons]
+    return rows_ or [("why", "", "", f"no reason recorded: {address} links to no pain, goal or decision")]
+
+
 def story(snapshot: Snapshot, found: Brief) -> list[Row]:
     """The head of a task's text (rule product/inspection/rule/task-text-carries-the-work): what the task achieves (the entry and
     its work), why (the nearest reasons above it), how (the rules and interfaces it touches), when (the decision that set it and the
@@ -177,7 +191,7 @@ def story(snapshot: Snapshot, found: Brief) -> list[Row]:
     kind = snapshot.kind_of
     rows_: list[Row] = [("what", "", str(found.address), sentence(snapshot, found.address))]
     rows_ += [("what", str(item.status), item.address, item.note) for item in found.work]
-    rows_ += [("why", kind(at).kind, str(at), sentence(snapshot, at)) for at in found.above[:MAX_WHY]]
+    rows_ += _why(snapshot, found.address, found.above, found.decided_by)
     touched = dict.fromkeys(edge.address for edge in (*found.links_out, *found.linked_from))
     rows_ += [("how", kind(at).kind, str(at), sentence(snapshot, at)) for at in touched if kind(at).kind in HOW_KINDS]
     for at in dict.fromkeys((*found.decided_by, found.address)):
@@ -195,7 +209,7 @@ def decision_story(snapshot: Snapshot, address: Address) -> list[Row]:
     chosen = snapshot.resolve(str(address.part(found.names.option, force.option))) if found and force else None
     says = decided_line(snapshot, address) or (sentence(snapshot, chosen) if chosen else "") or sentence(snapshot, address)
     rows_: list[Row] = [("what", "", str(address), says)]
-    rows_ += [("why", kind(at).kind, str(at), sentence(snapshot, at)) for at in _above(snapshot, address)[:MAX_WHY]]
+    rows_ += _why(snapshot, address, _above(snapshot, address), ())
     if found is not None:
         rows_ += [
             ("how", kind(at).kind, str(at), sentence(snapshot, at)) for text in sorted(settles(found)[0]) if (at := snapshot.resolve(text))

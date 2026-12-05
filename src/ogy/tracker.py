@@ -37,6 +37,7 @@ import json
 from dataclasses import asdict, dataclass, replace
 
 from ogy.brief import brief, decision_story, rows, sentence, story
+from ogy.briefchange import lead
 from ogy.render import render_task
 from ogy.settle import decisions
 from ogy.textwork import TEXT_CHECKS
@@ -44,7 +45,7 @@ lazy from ogy.built import Line
 lazy from ogy.receipts import Status, Work
 lazy from ogy.snapshot import Snapshot
 
-__all__ = ["DECISION_KEY", "LABEL_ENUM", "SESSION_MARK", "TEXT_CHECKS", "Item", "Wanted", "items", "items_json", "label_of"]
+__all__ = ["DECISION_KEY", "LABEL_ENUM", "SESSION_MARK", "TEXT_CHECKS", "Item", "Wanted", "acceptance", "items", "items_json", "label_of"]
 
 DECISION_KEY = "decision:"  # the key prefix of a task named by an answered decision
 # the last line of the text printed for a decision's task: what follows it is the text its session wrote, which the sync keeps as written
@@ -126,6 +127,29 @@ def _done(snapshot: Snapshot, record: dict[str, Line], held: frozenset[str]) -> 
     return found
 
 
+def acceptance(snapshot: Snapshot, key: str, work: list[Work], record: dict[str, Line]) -> str:
+    """The done condition of the task keyed `key`, from ogy's own data: an entry's task is done when `ogy work <address>` lists no work
+    (each item with its status and note, and what clears a change); a decision's, when every entry its answer sets is built; a check's,
+    when that check lists nothing. A key naming no work left reads as done already."""
+    if key.startswith("check:"):
+        status = key.removeprefix("check:")
+        rows_of = sorted(f"{row.address}: {row.note}" for row in work if str(row.status) == status)
+        return f"Done when `ogy work` lists no `{status}` row: " + ("; ".join(rows_of) if rows_of else "none left")
+    if key.startswith(DECISION_KEY):
+        address = snapshot.resolve(key.removeprefix(DECISION_KEY))
+        found = next((d for d in decisions(snapshot) if d.address == address), None)
+        force = found.in_force if found else None
+        sets = sorted(at for at, given in (force.sets.items() if force else ()) if given is not None)
+        return "Done when every entry its answer sets is built: " + (", ".join(sets) if sets else "its answer sets none")
+    address = snapshot.resolve(key)
+    mine = [row for row in work if row.address in {key, str(address)}]
+    owed = [f"{row.status}" + (f" ({row.note})" if row.note else "") for row in mine]
+    if address is not None and address in snapshot.entries:
+        rows = lead(snapshot, record, address, work, read=None, old_text=None)
+        owed += [f"{status} clears when {says}" for part, status, _, says in rows if part == "clears"]
+    return f"Done when `ogy work {key}` lists no work: " + ("; ".join(owed) if owed else "none left")
+
+
 def items(
     snapshot: Snapshot, work: list[Work], record: dict[str, Line], cited: frozenset[str] = frozenset(), held: frozenset[str] = frozenset()
 ) -> list[Item]:
@@ -148,6 +172,8 @@ def items(
         found_brief = brief(snapshot, address, work, record, read=None, old_text=None, every=every)
         text_brief = "\n".join(render_task(story(snapshot, found_brief), rows(snapshot, found_brief, record)))
         title = f"{', '.join(statuses)}: {text}" + (f" ({says[:80]})" if says else "")
+        # ACCEPTANCE CALL SITE: once the shelf's `Item.acceptance` lands, pass `acceptance=acceptance(snapshot, text, work, record)` here
+        # (and to the Item built for each decision, check and done key above); until then the function stands alone.
         found.append(Item(text, title, text_brief))
     label = label_of(snapshot)
     wanted = [*found, *_checks(texts), *_decided(snapshot, cited), *_done(snapshot, record, held - {item.key for item in found})]
