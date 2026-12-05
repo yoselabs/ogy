@@ -70,7 +70,7 @@ _QUOTES = "\"'`"
 def _closing(text: str, at: int) -> int:
     """The index just past the group that opens at `text[at]` (a bracket of any kind, or a backtick string), strings skipped; -1 when
     it never closes."""
-    pairs, stack, i = {"(": ")", "[": "]", "{": "}"}, [], at
+    pairs, stack, i = {"(": ")", "[": "]", "{": "}"}, list[str](), at
     if text[at] == "`":
         end = text.find("`", at + 1)
         return -1 if end < 0 else end + 1
@@ -99,7 +99,7 @@ def _attributes(text: str, upto: int) -> list[str]:
         end = _closing(text, match.end() - 1)
         if 0 < end <= upto:
             spans[end] = (match.start(), text[match.start() : end])
-    found, at = [], upto
+    found, at = list[str](), upto
     while True:
         head = re.sub(r"(?:\s+|//[^\n]*)\Z", "", text[:at])
         while head != text[:at] and not head.endswith("]"):  # a comment after stripping whitespace: strip again

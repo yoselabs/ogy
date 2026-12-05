@@ -267,7 +267,7 @@ def test_a_statement_reads_the_line_it_judges_inside_the_write_lock(repo: Path, 
 
     def reading(self: Target, *args: object, **kwargs: object):
         events.append("read")
-        return read(self, *args, **kwargs)  # type: ignore[arg-type]
+        return read(self, *args, **kwargs)
 
     monkeypatch.setattr(statement, "locked", spy)
     monkeypatch.setattr(Target, "read", reading)
