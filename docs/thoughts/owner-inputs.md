@@ -647,3 +647,8 @@ gimme visually comparison of how citations will look like with those 2 tools tre
 Also, wtf we cannot get the same number of decisions, is it bc we dont have a proper logic to detect gaps, our our ontology is confusing or stuff? 
 
 Fable says that context is mostly a note about an event - that is correct, but it could have reason, yet reason should be recognied in KB as a link. But we might overthink it - dunno. "because" feels right
+
+hmm.. I forgot. citations, are those links to some code only? I see we see a prefix "code:" and wonder does it mean that citations will need to be diffrerent kinds. maybe prefix is ok to keep and put query body in there, and then if neded add another alternative to "code:" like "comment:" or "file:" and use other library underneath?
+Also, are you proposing to keep current citations format, just different implementation of actual lookup? I mean for me, with large codebases, performance is a key, so I kinda assume tree-sitter should be better. but I don't get "A part inside a function" example. Code says "code:src/ogy/cli.py#_asks", but what ogy runs is totally different?! Also I'm concerned - which library allows to express better
+
+I'm concerned about the decisions because, like, what you create initially before decision? If we need to make a decision because of what? Goal, or quote, or conversation, or what? Like, I'll tell you that, I think we need to use Rust. We won't be able to capture the decision, because we'll need to capture because, I'll tell you right, because it's most performant of the language. What will you do then with that?
