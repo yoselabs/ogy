@@ -95,10 +95,9 @@ def _refreshed(old: built.Line, new: built.Line, places: Collection[str] = (), *
     proof items (`places`) are the old ones (a receipt of code that moved alone is never written: it is `code changed`, for hands), and a
     statement stays the basis of the line until the entry and its witness move together."""
     proofs = {item: old.proofs[item] if item in places and item in old.proofs else receipt for item, receipt in new.proofs.items()}
-    sourced = {link: old.sourced.get(link, receipt) for link, receipt in new.sourced.items()}  # a citation added since has no receipt yet
     if old.how == built.STATED:
-        return built.Line(new.own, new.inputs, proofs, sourced, built.STATED, old.stated)
-    return built.Line(new.own, new.inputs, proofs, sourced, how or built.RUN)
+        return built.Line(new.own, new.inputs, proofs, old.sourced, built.STATED, old.stated)
+    return built.Line(new.own, new.inputs, proofs, old.sourced, how or built.RUN)
 
 
 def _row(plan: Plan, address: str, old: built.Line | None, new: built.Line, names: list[str], *, places: Collection[str] = ()) -> None:

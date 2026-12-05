@@ -73,8 +73,6 @@ def satisfied(
     """Whether the entry (or the item of kind `kind` held by `origin`) meets what the requirement asks."""
     if need.needs_field is not None:
         return fields.get(need.needs_field) is not None
-    if need.or_set and str(origin) in answered(decisions(snapshot))[1]:
-        return True
     done = answered(decisions(snapshot)) if need.or_answered else None
     if done is not None and str(origin) in done[1]:
         return True
@@ -82,7 +80,7 @@ def satisfied(
         return kind in need.kinds and _bare(fields, need.without)
     reached = {found for path in need.paths for found in _reached(snapshot, path, origin, fields, kind if item else None)}
     if need.outside_cycle:
-        reached = _outside(snapshot, need.path[0], origin, reached)
+        return _outside(snapshot, need, origin)
     if need.same:
         return origin in reached and snapshot.kind_of(origin).kind in need.kinds
     return any(
@@ -93,38 +91,42 @@ def satisfied(
     )
 
 
-def _outside(snapshot: Snapshot, field: str, origin: Address, reached: set[Address]) -> set[Address]:
-    """What the entry's `field` reaches that is a reason: never the entry itself, and an entry of its own kind only when that entry does not
-    lead back to it with nothing else behind it. Everything the chain behind it reaches of another kind (a principle, a pain) stands for
-    it, so two decisions that cite only each other have no reason, and one that cites the other, which has a principle, has."""
+def _setters(snapshot: Snapshot) -> dict[str, set[Address]]:
+    """Each address an answer in force writes, with the decisions whose answer writes it."""
+    found: dict[str, set[Address]] = {}
+    for d in decisions(snapshot):
+        if (force := d.in_force) and force.by_answer:
+            for text, given in force.sets.items():
+                if given is not None:
+                    found.setdefault(text, set()).add(d.address)
+    return found
+
+
+def _outside(snapshot: Snapshot, need: Requirement, origin: Address) -> bool:
+    """One rule: an entry has a reason iff something of a kind in `need.kinds` other than itself is reachable from it, along the link
+    field and (with `or_set`) back to the decision whose answer sets it, that does not lead back to it. Two decisions that cite only
+    each other, a decision that sets itself, and a chain that returns to the entry all have none; a decision that cites another, which
+    in turn cites a principle or anything outside the cycle, has one."""
+    field = need.path[0]
+    setters = _setters(snapshot) if need.or_set else {}
 
     def step(address: Address) -> set[Address]:
-        return snapshot.links.walk(address, (field,))[0]
+        return (snapshot.links.walk(address, (field,))[0] | setters.get(str(address), set())) - {address}
 
-    closure: set[Address] = set()
-    todo = [at for at in reached if at != origin]
-    while todo:
-        at = todo.pop()
-        if at in closure or at == origin:
-            continue
-        closure.add(at)
-        if at.kind == origin.kind:
-            todo += list(step(at))
-    others = {at for at in closure if at.kind != origin.kind}
-    if others:
-        return others | {at for at in reached if at != origin}
-    return {at for at in reached if at != origin and origin not in _leads(step, at)}
+    def reach(start: Address) -> set[Address]:
+        found: set[Address] = set()
+        todo = [start]
+        while todo:
+            for at in step(todo.pop()):
+                if at not in found:
+                    found.add(at)
+                    todo.append(at)
+        return found
 
-
-def _leads(step: Callable[[Address], set[Address]], start: Address) -> set[Address]:
-    found: set[Address] = set()
-    todo = [start]
-    while todo:
-        for at in step(todo.pop()):
-            if at not in found:
-                found.add(at)
-                todo.append(at)
-    return found
+    return any(
+        (ANY in need.kinds or at.kind in need.kinds) and _bare(snapshot.entries[at].fields, need.without) and origin not in reach(at)
+        for at in reach(origin) - {origin}
+    )
 
 
 def _vouched(snapshot: Snapshot, address: Address, answered: set[Address]) -> bool:

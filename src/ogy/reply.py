@@ -166,11 +166,7 @@ def _reconsider(target: Target, words: Said, card: Shown) -> Address:
     key = re.sub(r"[^a-z0-9]+", "-", (subject.key or subject.kind).lower()).strip("-")
     kind, fields = _question(snapshot, words, card, field)
     because = _reasons(snapshot, subject) if owes_reason(snapshot, kind) else None
-    if because is not None and not because:
-        raise WriteRefusedError(
-            [f"{card.address} has no decision that set it and no `because`: link its reason first, a question names one"]
-        )
-    if because:
+    if because:  # the owner's words are always stored; a question left with no reason is an `ogy work` row until one is linked
         fields[snapshot.ontology.roles.because] = because
     address = _unique(target, kind, layer, subject.area, f"reconsider-{key if NAME.match(key) else subject.kind}")
     commit(target, lambda ed: ed.put(address, fields))

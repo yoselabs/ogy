@@ -88,7 +88,7 @@ def test_the_gap_line_and_the_no_reason_row_agree_over_the_real_knowledge_base()
         for entry in snapshot.entries
         if entry.kind == "decision" and any("no reason recorded" in row[3] for row in _why(snapshot, entry))
     }
-    assert gapped == rows and len(gapped) > 100
+    assert gapped == rows and gapped <= {str(a) for a in snapshot.entries}  # whatever the backlog's size
 
 
 def _reasoned(repo: Path, **because: list[str]) -> Path:
@@ -116,6 +116,11 @@ def _gapped(repo: Path) -> set[str]:
         ({"a": ["product/app/decision/b", REASON], "b": ["product/app/decision/a"]}, set()),  # one has a reason behind the cycle
         ({"a": ["product/app/decision/b"], "b": []}, {"b"}),  # a backlog decision is a reason, even one that owes its own
         ({"a": ["product/app/decision/a", REASON]}, set()),  # itself and a principle
+        (
+            {"a": ["product/app/decision/b"], "b": ["product/app/decision/a", "product/app/decision/c"], "c": []},
+            {"c"},
+        ),  # a chain behind a cycle
+        ({"a": ["product/app/decision/b"], "b": ["product/app/decision/a", "product/app/decision/c"], "c": [REASON]}, set()),
     ],
 )
 def test_a_decision_is_never_its_own_reason_and_the_row_and_the_gap_line_agree(
@@ -132,17 +137,44 @@ def test_a_put_refuses_a_decision_that_cites_itself_or_only_a_cycle(repo: Path) 
     assert code == cli.REFUSED and "a decision names its reasons" in lines[0], lines
     both = [decision(NEW, because=[OTHER]), decision(OTHER, because=[NEW])]
     code, lines = w(repo, "put", json.dumps(both))
-    assert code == cli.REFUSED, lines
+    assert code == cli.REFUSED and f"{NEW}: a decision names its reasons" in "\n".join(lines), lines
+    assert f"{OTHER}: a decision names its reasons" in "\n".join(lines), lines
     assert w(repo, "put", json.dumps([decision(NEW, because=[OTHER, REASON]), decision(OTHER, because=[NEW])]))[0] == cli.OK
+
+
+def _answered_setting(repo: Path, name: str, because: list[str], sets: str, asks: str = "Why lend tools?") -> None:
+    """A decision on disk whose option `go` sets `sets` (an existing decision), answered."""
+    option = {"go": {"label": "Go", "decided": "Go on.", "sets": {sets: {"question": asks}}}}
+    text = f"question: Go on {name}?\noptions: {json.dumps(option)}\nproposal: {{chose: go, why: w}}\n"
+    text += f"because: [{', '.join(because)}]\n" if because else ""
+    (repo / f"docs/kb/product/app/decision/{name}.yml").write_text(text)
+    code, lines = w(repo, "answer", f"product/app/decision/{name}", "go", "--said", "Yes", "--where", "ai:claude/1", "--decided", "Go on.")
+    assert code == cli.OK, lines
+
+
+def test_an_answer_that_sets_a_decision_is_its_reason_only_with_a_reason_outside_the_cycle(repo: Path) -> None:
+    _reasoned(repo, old=[])
+    _answered_setting(repo, "q", [OLD], OLD)  # q cites old and only sets it: a pure cycle
+    assert owed(repo) >= {OLD, "product/app/decision/q"} and OLD in _gapped(repo)
+    _answered_setting(repo, "q", [OLD, REASON], OLD)  # a principle behind q stands for both
+    assert OLD not in owed(repo) and OLD not in _gapped(repo) and "product/app/decision/q" not in owed(repo)
+
+
+def test_a_decision_whose_own_answer_sets_it_still_owes_a_reason(repo: Path) -> None:
+    _reasoned(repo, old=[])
+    _answered_setting(repo, "old", [], OLD, "Go on old?")
+    assert OLD in owed(repo) and OLD in _gapped(repo)
 
 
 def test_a_put_names_a_missing_or_wrong_kind_reason_before_the_reason_it_leaves_owed(repo: Path) -> None:
     code, lines = w(repo, "put", json.dumps([decision(NEW, because=["product/app/decision/typo"])]))
-    assert code == cli.REFUSED and "dangling-link" in lines[0] and "names its reasons" not in lines[0], lines
+    assert code == cli.REFUSED and "dangling-link" in lines[0] and "names its reasons" in "\n".join(lines[1:]), (
+        lines
+    )  # broken first, owed too
     code, lines = w(
         repo, "put", json.dumps([{"address": "product/app/goal/g", "says": "Lend."}, decision(NEW, because=["product/app/goal/g"])])
     )
-    assert code == cli.REFUSED and "names its reasons" not in lines[0], lines
+    assert code == cli.REFUSED and "names its reasons" not in lines[0] and "names its reasons" in "\n".join(lines), lines
 
 
 def test_a_decision_an_answer_creates_has_the_answer_as_its_reason(repo: Path) -> None:

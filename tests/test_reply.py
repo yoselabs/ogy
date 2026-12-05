@@ -553,6 +553,18 @@ def test_a_question_made_by_no_cites_the_decision_that_set_the_card_and_is_no_wo
     assert not [item for item in ops.run_work(Target(asked)).value if str(item.status) == "no-reason" and "reconsider" in item.address]
 
 
+def test_a_no_on_a_card_with_no_reason_stores_the_owners_words_and_leaves_a_work_row(asked: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The owner's words are always stored: a `no` on a card that names no reason is no refusal; the question it makes is a work row.
+    (No card of the fixture is both undecided and reasonless, so what it would cite is taken as nothing.)"""
+    monkeypatch.setattr("ogy.reply._reasons", lambda snapshot, subject: [])
+    code, lines = w(asked, "reply", "no 1", "--said", "Keep it simpler", "--where", "ai:claude/1")
+    assert code == cli.OK, lines
+    text = (asked / "docs/kb/product/app/decision/reconsider-a-cap.yml").read_text()
+    assert "Keep it simpler" in text and "because:" not in text, text
+    owed = [item for item in ops.run_work(Target(asked)).value if str(item.status) == "no-reason" and "reconsider-a-cap" in item.address]
+    assert owed, "the missing reason is an `ogy work` row on the question"
+
+
 def test_a_question_cites_what_the_card_names_and_nothing_when_it_names_none(repo: Path) -> None:
     code, lines = put(repo, "product/app/capability/a-cap", says="A member can borrow.", src=["code:app.py#lend"])
     assert code == cli.OK, lines
@@ -561,5 +573,5 @@ def test_a_question_cites_what_the_card_names_and_nothing_when_it_names_none(rep
     snapshot = Target(repo).read()[1]
     a_cap, b_cap = snapshot.resolve("product/app/capability/a-cap"), snapshot.resolve("product/app/capability/b-cap")
     assert a_cap is not None and b_cap is not None
-    assert _reasons(snapshot, a_cap) == []  # `no` on it is refused: it names no reason to cite
+    assert _reasons(snapshot, a_cap) == []  # a `no` on it makes a question with no reason: a work row
     assert _reasons(snapshot, b_cap) == [REASON]

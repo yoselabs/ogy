@@ -41,9 +41,8 @@ def refused(before: Snapshot, after: Snapshot, written: Iterable[Address]) -> li
         old = set(_unmet(before, address)) if address in before.entries else set()
         proof = " or give its proof" if after.kind_of(address).needs_proof else ""
         owed = [error for error in _unmet(after, address) if error not in old]
-        if owed and (broken := _broken(after, address)):
-            found += broken  # the link that does not resolve is the cause: name it, not the requirement it leaves unmet
-            continue
+        if owed:
+            found += _broken(after, address)  # a link that does not resolve is the cause: named first, with what it leaves owed
         found += [f"{address}: {error}; link it in this call{proof} (`ogy kinds {address.kind}`)" for error in owed]
     return found
 
