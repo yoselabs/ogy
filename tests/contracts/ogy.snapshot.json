@@ -1894,6 +1894,18 @@
           ],
           "default": null
         },
+        "confirm": {
+          "anyOf": [
+            {
+              "description": "the one way to clear a code change, a gone or several-places citation named by hand: re-read the entry's src, write fresh receipts for it alone and print each old -> new (needs --seen and --where)",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "did": {
           "anyOf": [
             {

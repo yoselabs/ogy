@@ -22,7 +22,7 @@ from ogy.mcp_server import _pinned_run
 from ogy.target import Target
 from ogy.writes import locked
 
-from tests.test_moved import LEND, LINK, OTHER, RULE  # isort: skip
+from tests.test_moved import LEND, LINK, OTHER, REPORT, RULE  # isort: skip
 
 
 def _tree(repo: Path) -> dict[str, bytes]:
@@ -159,14 +159,49 @@ def test_a_stamp_never_clears_code_changed_by_dropping_the_citation_and_naming_i
     assert _still_changed(repo) and _line(repo).sourced[LINK] == old
 
 
-def test_a_citation_re_pointed_by_hand_from_a_gone_place_takes_its_receipt_at_the_stamp(repo: Path) -> None:
+def _confirm(repo: Path, rule: str = RULE) -> tuple[int, list[str]]:
+    snapshot = Target(repo).read()[1]
+    address = snapshot.resolve(rule)
+    assert address is not None
+    return w(repo, "stamp", "--confirm", rule, "--seen", snapshot.build_hash(address), "--where", "tester")
+
+
+def test_a_citation_re_pointed_by_hand_from_a_gone_place_is_cleared_only_by_the_confirm(repo: Path) -> None:
     _cite(repo)
     run_git(repo, "mv", "app.py", "lib.py", ambient=os.environ)
-    (repo / "lib.py").write_text(LEND.replace("3", "9") + "\n\n" + OTHER)  # moved and changed: a proposal, confirmed by hand
+    (repo / "lib.py").write_text(LEND.replace("3", "9") + "\n\n" + OTHER)  # moved and changed: a proposal, named by hand
     assert put(repo, RULE, seen=printed(repo, RULE), src=["code:lib.py#lend"])[0] == cli.OK
     _stamp(repo)
-    assert "code:lib.py#lend" in _line(repo).sourced and LINK not in _line(repo).sourced
-    assert not _rows(repo)
+    assert LINK in _line(repo).sourced and _rows(repo)  # a run of the tests writes no receipt of code that moved alone
+    code, said = _confirm(repo)
+    assert code == cli.OK and any(row.startswith(f"confirmed {RULE} code:lib.py#lend: (not recorded) -> ") for row in said), said
+    assert any(row.startswith(f"dropped {RULE} {LINK}: ") for row in said), said
+    assert "code:lib.py#lend" in _line(repo).sourced and LINK not in _line(repo).sourced and not _rows(repo)
+
+
+def test_the_confirm_clears_code_changed_and_prints_each_receipt_it_replaced(repo: Path) -> None:
+    _cite(repo)
+    old = _line(repo).sourced[LINK]
+    _changed(repo)
+    _stamp(repo)
+    assert _still_changed(repo)  # the advice of the row names the one way out
+    assert f"ogy stamp --confirm {RULE} --seen" in "\n".join(ogy(repo, "work", RULE)[1])
+    code, said = _confirm(repo)
+    new = _line(repo).sourced[LINK]
+    assert code == cli.OK and said == [f"confirmed {RULE} {LINK}: {old} -> {new} (by tester)"], said
+    assert new != old and not _rows(repo)
+    assert _confirm(repo)[1] == [f"{RULE}: nothing to confirm, every receipt of its src is the one read now"]
+
+
+def test_the_confirm_refuses_a_stale_hash_a_citation_naming_no_place_and_an_unbuilt_entry(repo: Path) -> None:
+    _cite(repo)
+    assert w(repo, "stamp", "--confirm", RULE, "--seen", "0" * 12, "--where", "tester")[0] != cli.OK
+    assert w(repo, "stamp", "--confirm", "product/app/rule/none", "--seen", "x", "--where", "tester")[0] != cli.OK
+    assert w(repo, "stamp", "--confirm", RULE)[0] == cli.USAGE
+    (repo / "app.py").write_text(OTHER)
+    before = _line(repo)
+    code, said = _confirm(repo)  # the citation names no place now
+    assert code != cli.OK and _line(repo) == before, said
 
 
 def test_a_line_whose_proofs_did_not_run_adopts_nothing(repo: Path) -> None:
@@ -191,13 +226,23 @@ def test_a_proof_of_another_language_is_a_file_digest_and_never_a_crash(repo: Pa
     for name, text in files.items():
         (repo / name).parent.mkdir(exist_ok=True)
         (repo / name).write_text(text)
-        item = f"{name}::case"
+        item = f"{name}::{ {'web/a.test.ts': 'a', 'lib.rs': 'z'}.get(name, 'case') }"
         assert proofreceipt.receipt(item, source.repo_file, schemes) == digest_text(text, length=12), item
         assert _absent(item, lambda path, files=files: files.get(path)) is None
         assert (
             proofreceipt.receipt(f"code:{name}#case", lambda path, rev=None, files=files: files.get(path), schemes) == proofreceipt.UNREAD
         )
         assert evidence.lookup(text, name, "case").place is None
+
+
+def test_a_typo_in_a_ts_or_rust_test_id_is_refused_and_another_language_keeps_file_exists() -> None:
+    files = {"web/a.test.ts": "it('adds', () => {});\n", "lib.rs": "#[test]\nfn adds() {}\n", "x_test.go": "func TestX() {}\n"}
+    read = files.get
+    assert _absent("web/a.test.ts::adds", read) is None and _absent("lib.rs::adds", read) is None
+    assert _absent("web/a.test.ts::addz", read) == "web/a.test.ts defines no addz"
+    assert _absent("lib.rs::addz", read) == "lib.rs defines no addz"
+    assert _absent("x_test.go::anything", read) is None  # a language with no symbol table: the file's being there is all that is read
+    assert _absent("gone.ts::adds", read) == "gone.ts is not in the repository"
 
 
 def test_a_pattern_holding_the_separator_is_one_citation_in_every_row(repo: Path) -> None:
@@ -225,20 +270,65 @@ def test_a_run_asks_git_once_per_captured_commit(repo: Path, monkeypatch: pytest
     calls: list[str] = []
     real = moved.Finder._diff
     monkeypatch.setattr(moved.Finder, "_diff", lambda self, commit_: calls.append(commit_) or real(self, commit_))
-    finder = moved.Finder(repo, lambda path, rev=None: None, list)
+    code = "def f():\n    return 1\n"
+    body = evidence.body_hash(evidence.lookup(code, "a.py", "f").place) or ""
+    finder = moved.Finder(repo, lambda path, rev=None: code, list)  # every revision holds the code: the capture is valid
     for _ in range(5):
-        finder.search("code:a.py#f", "0" * 12, Capture("", "0123456789ab"))
+        finder.search("code:a.py#f", body, Capture("", "0123456789ab"))
     assert calls == ["0123456789ab"]
 
 
-def test_a_file_edited_since_head_is_captured_at_head(repo: Path) -> None:
-    _cite(repo)
-    old = _line(repo)
-    _store(repo, built.Line(old.own, old.inputs, old.proofs, old.sourced, old.how))
-    (repo / "app.py").write_text(LEND + "\n\n" + OTHER.replace("1", "2"))  # dirty at the stamp
+def test_a_capture_names_a_commit_that_holds_the_body_or_none_and_the_next_stamp_heals_it(repo: Path) -> None:
+    """Stamped before the code is committed (g1): no commit is written, never HEAD's; once committed, a stamp fills it in."""
+    (repo / "app.py").write_text(LEND)
+    (repo / "tests").mkdir()
+    (repo / "tests/test_rules.py").write_text("def test_holds():\n    assert True\n")
+    rule = {"address": RULE, "says": "A late loan costs a fee.", "src": [LINK], "proof": ["tests/test_rules.py::test_holds"]}
+    assert w(repo, "put", json.dumps(rule))[0] == cli.OK
+    _stamp(repo)  # the code and the test are not committed yet
+    assert parse(_line(repo).captured[LINK]).commit == "" and parse(_line(repo).captured[LINK]).context
+    commit(repo, "the code")
     _stamp(repo)
     head = run_git(repo, "rev-parse", "HEAD", ambient=os.environ).strip()
     assert head.startswith(parse(_line(repo).captured[LINK]).commit) and parse(_line(repo).captured[LINK]).commit
+
+
+def test_a_capture_whose_commit_holds_another_body_is_reported_and_repaired_by_the_stamp(repo: Path) -> None:
+    _cite(repo)
+    line = _line(repo)
+    wrong = run_git(repo, "rev-list", "--max-parents=0", "HEAD", ambient=os.environ).split()[-1][:12]  # a commit that has no app.py
+    context = parse(line.captured[LINK]).context
+    _store(repo, built.Line(line.own, line.inputs, line.proofs, line.sourced, line.how, captured={LINK: f"{context}@{wrong}"}))
+    said = _stamp(repo)
+    assert any(row.startswith("capture repaired: ") and RULE in row and wrong in row for row in said), said
+    head = run_git(repo, "rev-parse", "HEAD", ambient=os.environ).strip()
+    assert head.startswith(parse(_line(repo).captured[LINK]).commit)
+
+
+def test_two_places_of_one_name_never_make_an_exact_move_to_the_later_one(repo: Path) -> None:
+    """A candidate is exact only if its citation reads that very body: the first definition of a name is the one a link finds."""
+    _cite(repo)
+    (repo / "app.py").write_text(OTHER)
+    (repo / "lib.py").write_text("def lend():\n    return 0\n\n\n" + LEND)  # the cited body is the second `lend`: the link reads the first
+    run_git(repo, "add", "lib.py", ambient=os.environ)
+    commit(repo, "move")
+    row = _rows(repo)[0]
+    assert "exact move" not in row, row
+
+
+def test_a_refused_write_leaves_nothing_half_done_and_the_re_point_is_still_said(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _cite(repo)
+    _moved(repo)
+    before = _tree(repo)
+    (repo / "r.xml").write_text(REPORT)
+    before = _tree(repo)
+    monkeypatch.setattr(built, "stamp", lambda *_, **__: (_ for _ in ()).throw(OSError("refused")))
+    with pytest.raises(OSError, match="refused"):
+        cli.run(["--repo", str(repo), "stamp", "--report", "r.xml"])
+    monkeypatch.undo()
+    assert _tree(repo) == before  # the re-point was rolled back with the refused line
+    (repo / "r.xml").unlink()
+    assert any(row.startswith("re-pointed ") for row in _stamp(repo))
 
 
 ROOT = Path(__file__).parent.parent

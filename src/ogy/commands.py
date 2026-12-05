@@ -9,7 +9,7 @@ import sys
 from typing import Protocol
 lazy import argparse
 
-from ogy import agenthooks, held, hookedit, hookowed, ops, put, render, stamping, statement, wire
+from ogy import agenthooks, confirm, held, hookedit, hookowed, ops, put, render, stamping, statement, wire
 from ogy.asked import asked_before
 from ogy.kindreasons import unreasoned
 from ogy.model import home_of
@@ -222,16 +222,27 @@ def _reply(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
 
 def _stamp(target: Target, args: argparse.Namespace, **_: object) -> Result:
     """A test report writes built lines; an address with --seen states a change (every statement is listed by `dropped`)."""
-    if (args.report is None) == (args.address is None):
+    if [args.report is not None, args.address is not None, args.confirm is not None].count(True) != 1:
         return Verdict.USAGE, [
-            "usage: ogy stamp --report <file>, or ogy stamp <address> --seen <hash> --did|--nothing <words> --where <who>"
+            "usage: ogy stamp --report <file>",
+            "or: ogy stamp --confirm <address> --seen <hash> --where <who>",
+            "or: ogy stamp <address> --seen <hash> --did|--nothing <words> --where <who>",
         ]
+    if args.confirm is not None:
+        if args.seen is None or args.where is None:
+            return Verdict.USAGE, ["usage: ogy stamp --confirm <address> takes --seen <hash> and --where <who>"]
+        return Verdict.OK, confirm.confirm(target, args.confirm, seen=args.seen, where=args.where)
     if args.report is not None:
         path = (target.repo / args.report).resolve()
         if not path.is_relative_to(target.repo.resolve()) or not path.is_file():
             return Verdict.USAGE, [f"usage: --report names a file inside the repository: {args.report}"]
         done = stamping.stamp_passed(target, path.read_text(encoding="utf-8"))
         return done.verdict, done.lines()
+    return _statement(target, args)
+
+
+def _statement(target: Target, args: argparse.Namespace) -> Result:
+    """`ogy stamp <address> --seen <hash> --did|--nothing <words> --where <who>`."""
     flags = {statement.DID: args.did, statement.NOTHING: args.nothing}
     given = [flag for flag, words in flags.items() if words is not None]
     if len(given) != 1 or args.seen is None or args.where is None:

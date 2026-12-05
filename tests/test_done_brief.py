@@ -94,5 +94,7 @@ def test_a_pain_only_decisions_follow_is_open_and_a_carried_entrys_code_change_i
     assert not found.done and "nothing tracked follows it" in found.open[0][1]
     for status in (Status.CODE_CHANGED, Status.DOC_CHANGED):
         carried = briefchange.clears(now, at(now, WF), status, [])
-        assert "green run" not in carried and "statement only" in carried
-        assert "green run" in briefchange.clears(now, at(now, PAGE), status, [])
+        assert "green run" not in carried and ("statement only" in carried or "--confirm" in carried)
+        assert "green run" in briefchange.clears(now, at(now, PAGE), status, []) or "--confirm" in briefchange.clears(
+            now, at(now, PAGE), status, []
+        )

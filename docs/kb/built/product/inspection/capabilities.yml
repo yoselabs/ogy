@@ -1,4 +1,4 @@
-product/inspection/capability/inspect: {own: {realizes: 5a95e0e5fd2c, says: 1d2748b1c604}, inputs: {}, proofs: {}, sourced: {code:src/ogy/ops.py#run_impact: 8bc406c5263d}, how: baseline, captured: {code:src/ogy/ops.py#run_impact: f7fc8264cbd3}}
+product/inspection/capability/inspect: {own: {realizes: 5a95e0e5fd2c, says: 1d2748b1c604}, inputs: {}, proofs: {}, sourced: {code:src/ogy/ops.py#run_impact: 8bc406c5263d}, how: baseline, captured: {code:src/ogy/ops.py#run_impact: f7fc8264cbd3@a4194d853c61}}
 product/inspection/capability/overlap-read: {own: {realizes: 5a95e0e5fd2c, says: 09abc0f35465}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 product/inspection/capability/preview-a-new-requirement: {own: {realizes: 5a95e0e5fd2c, says: 1abdda639283}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 product/inspection/capability/see-the-product-map: {own: {realizes: 5a95e0e5fd2c, says: f4895724e62e}, inputs: {}, proofs: {}, sourced: {}, how: baseline}

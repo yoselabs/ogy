@@ -53,6 +53,7 @@ class Touched:
     renamed: dict[str, str]
     changed: tuple[str, ...]
     how: str  # empty when the diff was read; else why every file of the language is searched instead
+    untracked: frozenset[str] = frozenset()  # files Git does not track: copies and scratch files are no proof of a move
 
 
 def _lines(text: str) -> Iterable[list[str]]:
@@ -86,7 +87,10 @@ def _places(path: str, text: str, language: str, fragment: str, *, body: str, co
     leaf = fragment.rpartition(".")[2]
     for place in astgrep.definitions(text, language):
         if evidence.body_hash(place) == body:
-            exact.append(_link(path, place.name))
+            if (
+                evidence.body_hash(evidence.lookup(text, path, place.name).place) == body
+            ):  # the link must read this place, not an earlier one
+                exact.append(_link(path, place.name))
         elif place.name.rpartition(".")[2] == leaf or (context and captured.context_hash(text, place) == context):
             near.append(_link(path, place.name))
     return exact, near
@@ -136,8 +140,8 @@ class Finder:
                 changed.append(paths[1])
             elif status[0] in _CHANGED:
                 changed.append(paths[-1])
-        changed += [line for line in (extra.out.splitlines() if extra is not None and extra.rc == 0 else []) if line]
-        return Touched(renamed, tuple(dict.fromkeys(changed)), "")
+        loose = [line for line in (extra.out.splitlines() if extra is not None and extra.rc == 0 else []) if line]
+        return Touched(renamed, tuple(dict.fromkeys([*changed, *loose])), "", frozenset(loose))
 
     def _language_files(self, language: str) -> list[str]:
         if self._every is None:
@@ -152,18 +156,27 @@ class Finder:
             return True
         return link not in _places(path, old, language, fragment, body=body, context="")[0]
 
+    def _valid(self, link: str, body: str, capture: captured.Capture | None) -> captured.Capture | None:
+        """The capture, if the commit it names holds the cited place with the stored body; else None (it proves nothing)."""
+        return capture if capture is not None and captured.holds_body(capture, link, body, self.text) else None
+
     def search(self, link: str, body: str, capture: captured.Capture | None) -> Move:
-        """Where the citation `link` (a gone one: whose body hashed `body`, captured as `capture`) went."""
+        """Where the citation `link` (a gone one: whose body hashed `body`, captured as `capture`) went. An exact move needs a commit
+        that held the stored body, one tracked new place of that body and no other place of it anywhere looked in."""
         path, fragment = _split(link)
         language = astgrep.language_of(path)
         if language is None:
             return Move(link, NONE, (), f"{path} is in no language ast-grep reads")
+        kept, capture = capture, self._valid(link, body, capture)
         commit = capture.commit if capture else ""
         since = self.touched(commit)
+        if kept is not None and capture is None and kept.commit:  # it names a commit that does not hold the code: no proof of where
+            since = Touched({}, (), f"its captured commit {kept.commit} does not hold the cited code")
         say = f"since commit {commit}" if capture and not since.how else f"in every {language} file, because {since.how}"
         candidates = list(since.changed) if not since.how else self._language_files(language)
         renamed = since.renamed.get(path)
         exact: list[str] = []
+        loose: list[str] = []
         near: list[str] = []
         for where in dict.fromkeys([*([renamed] if renamed else []), *candidates]):
             text = self.text(where) if astgrep.language_of(where) == language else None
@@ -171,11 +184,14 @@ class Finder:
                 continue
             hit, close = _places(where, text, language, fragment, body=body, context=capture.context if capture else "")
             exact += hit
+            loose += hit if where in since.untracked else []
             near += close
         exact, near = list(dict.fromkeys(exact)), [item for item in dict.fromkeys(near) if item not in exact]
         if len(exact) == 1:
             if since.how:
                 why = f"it cannot be shown that the code is new: {since.how}"
+            elif exact[0] in loose:
+                why = "it is in a file Git does not track"
             elif not self._new(exact[0], language, body=body, commit=commit):
                 why = f"the same code was already there at commit {commit}"
             else:

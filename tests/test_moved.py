@@ -116,12 +116,17 @@ def test_an_exact_move_is_a_row_that_work_says_and_stamp_applies_and_prints(repo
     assert not _rows(repo)
 
 
-def test_code_cut_and_pasted_into_a_new_file_is_found_by_its_body(repo: Path) -> None:
+def test_code_cut_and_pasted_into_an_untracked_file_is_a_proposal_never_an_exact_move(repo: Path) -> None:
     _cite(repo)
     (repo / "app.py").write_text(OTHER)
-    (repo / "pay.py").write_text(LEND)  # the same code in a new file, untracked
+    (repo / "pay.py").write_text(LEND)  # the same code in a new file Git does not track: a copy or a scratch file proves no move
     row = _rows(repo)[0]
-    assert f"exact move: {LINK} -> code:pay.py#lend" in row, row
+    assert "exact move" not in row and "proposed code:pay.py#lend: it is in a file Git does not track" in row, row
+    assert not any(line.startswith("re-pointed") for line in _stamp(repo))
+    assert LINK in _line(repo).sourced
+    run_git(repo, "add", "pay.py", ambient=os.environ)
+    commit(repo, "track")
+    assert f"exact move: {LINK} -> code:pay.py#lend" in _rows(repo)[0]  # once it is tracked it is a move
 
 
 def test_a_move_with_a_changed_body_is_a_proposal_that_names_what_clears_it(repo: Path) -> None:
@@ -130,7 +135,7 @@ def test_a_move_with_a_changed_body_is_a_proposal_that_names_what_clears_it(repo
     (repo / "lib.py").write_text(LEND.replace("3", "9") + "\n\n" + OTHER)
     row = _rows(repo)[0]
     assert row.startswith("cited code moved: " + RULE) and "proposed code:lib.py#lend" in row
-    assert f"clears when the src of {RULE} names code:lib.py#lend" in row and "just stamp" in row
+    assert f"clears when the src of {RULE} names code:lib.py#lend" in row and f"ogy stamp --confirm {RULE}" in row
     assert LINK in _line(repo).sourced  # a proposal is never written
 
 
@@ -146,7 +151,7 @@ def test_several_places_or_none_leave_a_row_for_hands(repo: Path) -> None:
     assert "no place matches" in _rows(repo)[0]
 
 
-def test_a_captured_commit_that_is_gone_searches_every_file_of_the_language_and_says_so(repo: Path) -> None:
+def test_a_captured_commit_that_does_not_hold_the_code_searches_every_file_of_the_language_and_says_so(repo: Path) -> None:
     _cite(repo)
     line = _line(repo)
     capture = parse(line.captured[LINK])
@@ -155,7 +160,8 @@ def test_a_captured_commit_that_is_gone_searches_every_file_of_the_language_and_
     run_git(repo, "mv", "app.py", "lib.py", ambient=os.environ)
     said = _rows(repo)
     assert any(
-        "code:lib.py#lend" in row and "in every python file, because its captured commit 0123456789ab is gone" in row for row in said
+        "code:lib.py#lend" in row and "in every python file, because its captured commit 0123456789ab does not hold the cited code" in row
+        for row in said
     ), said
 
 

@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass
 lazy from collections.abc import Callable
 
+from ogy.astgrep import TONGUES, language_of
 from ogy.evidence import Read, check_items, is_place, symbol_hash
 from ogy.kindinput import Track
 from ogy.kinds import Evidence
@@ -66,9 +67,13 @@ def _absent(item: str, read: Callable[[str], str | None]) -> str | None:
     text = read(path)
     if text is None:
         return f"{path} is not in the repository"
-    if not path.endswith(".py"):
-        return None  # a test of another language is named by its report, and the file is all a receipt reads of it
-    return None if symbol_hash(text, ".".join(names), "python") is not None else f"{path} defines no {'.'.join(names)}"
+    language = "python" if path.endswith(".py") else language_of(path)
+    if language not in TONGUES:
+        return None  # a language ast-grep has no symbol table for: only that the file exists is checked
+    name = ".".join(names) if language == "python" else names[-1] if names else ""
+    if symbol_hash(text, name, language) is not None or (language not in ("python", "rust") and name in text):
+        return None  # a ts/js test is named by a string (`it("name", ...)`) as often as by a function, so its name in the file is enough
+    return f"{path} defines no {name}"
 
 
 @dataclass(frozen=True)

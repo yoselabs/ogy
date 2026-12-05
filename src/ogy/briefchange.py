@@ -71,11 +71,11 @@ def _proofs(snapshot: Snapshot, line: built.Line, address: Address) -> Row:
 CLEARS: dict[Status, str] = {
     Status.CHANGED: "a green run in which its own test or place moved with it (`just stamp`), or a statement: {statement}",
     Status.RECHECK: "a green run (`just stamp`){once}",
-    Status.CODE_CHANGED: "a run never writes a moved `src` receipt alone: change the entry to match the code, then {finish}",
+    Status.CODE_CHANGED: "a run never writes a moved `src` receipt alone: read that the entry says what its code does, then {confirm}",
     Status.DOC_CHANGED: "read the section as it is now, change the entry to match it, then {finish}",
-    Status.CODE_GONE: "find where the code went and `ogy put` the entry's `src` with it, or restore it; `just stamp` records the place",
-    Status.CODE_MOVED: "an exact move: `ogy stamp` re-points it; a proposed place: check it is the same code, `ogy put` the `src` with it",
-    Status.CODE_SEVERAL: "make the citation name one place (`ogy put` the entry's `src`), or add the lines that tell the places apart",
+    Status.CODE_GONE: "find where the code went and `ogy put` the entry's `src` with it (or restore it), then {confirm}",
+    Status.CODE_MOVED: "an exact move: `ogy stamp` re-points it; a proposed place: check it is the same code, `ogy put` it, then {confirm}",
+    Status.CODE_SEVERAL: "make the citation name one place (`ogy put` the `src`), or add lines that tell the places apart, then {confirm}",
     Status.REMOVED: CLEARS_REMOVED,
 }
 LEADS = frozenset(CLEARS)
@@ -86,11 +86,12 @@ def clears(snapshot: Snapshot, address: Address, status: Status, names: Sequence
     """What clears an item of this status on this entry. A carried or reason entry has no test or place of its own: for it a change is
     cleared by a statement only (design 3.4)."""
     statement = f'`ogy stamp {address} --seen {snapshot.build_hash(address)} --did|--nothing "<why>" --where <who>`'
+    confirm = f"`ogy stamp --confirm {address} --seen {snapshot.build_hash(address)} --where <who>` (it prints each receipt it replaces)"
     once = ", once the entry it reads has cleared its own change" if any(name.startswith("input.") for name in names) else ""
     own = snapshot.kind_of(address).tracked not in (Track.CARRIED, Track.REASON)
     template = STATEMENT_ONLY if status == Status.CHANGED and not own else CLEARS[status]
     finish = "a green run" if own else f"clear its own change by a statement only: {statement}"
-    return template.format(statement=statement, once=once, finish=finish)
+    return template.format(statement=statement, once=once, finish=finish, confirm=confirm)
 
 
 def _built_at(snapshot: Snapshot, read: evidence.Read | None, address: Address) -> list[Row]:

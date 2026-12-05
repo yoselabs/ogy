@@ -18,10 +18,9 @@ from ogy import built, captured, evidence, moved, put, seen
 from ogy.declared import Reader
 from ogy.model import link_values
 from ogy.receipts import SEPARATOR, Status, Work, link_of
-from ogy.writes import locked
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Mapping
+    from collections.abc import Iterable, Mapping
 
     from ogy.snapshot import Snapshot
     from ogy.source import Source
@@ -37,7 +36,7 @@ def describe(address: str, link: str, found: moved.Move) -> str:
     if found.kind == moved.PROPOSED:
         place = found.found[0]
         how = found.why or "the same name or context, another body"
-        clears = f"clears when the src of {address} names {place} (`ogy put`; `just stamp` records it) or when {link} is back"
+        clears = f"clears when the src of {address} names {place} (`ogy put`, then `ogy stamp --confirm {address}`) or when {link} is back"
         return f"proposed {place}: {how}; {clears}; {where}"
     several = f"{len(found.found)} places match ({', '.join(found.found)}): name the one" if found.found else "no place matches"
     return f"{several}; {where}"
@@ -92,18 +91,6 @@ def searched(search: moved.Finder, record: Mapping[str, built.Line], links: Iter
         body, stored = _known(record, link)
         found[link] = search.search(link, body, stored)
     return found
-
-
-def proposals(target: Target, source: Source, record: Mapping[str, built.Line]) -> Callable[[str], tuple[str, ...]]:
-    """`proposed(link)`: the places the search proposes for a gone citation (an exact move or a proposal), none for anything else;
-    one search of the run answers every ask."""
-    search = finder(target, source)
-
-    def proposed(link: str) -> tuple[str, ...]:
-        move = searched(search, record, [link])[link]
-        return move.found if move.kind in {moved.EXACT, moved.PROPOSED} else ()
-
-    return proposed
 
 
 def explain(rows: list[Work], found: Mapping[str, moved.Move]) -> list[Work]:
@@ -175,13 +162,11 @@ def _repoint(target: Target, old: str, new: str) -> list[str]:
         where[address] = entry.path
     if not records:
         return []
-    with locked(target, "repoint"):
-        put.put(target, records)
+    put.put(target, records)
     kb, schemes = target.repo / target.kb, snapshot.ontology.declared.evidence
     now = captured.of(new, source.repo_file, schemes, captured.head_of(target.repo))
     for address, path in where.items():
         line = built.read(kb, path).get(address)
         if line is not None and (old in line.sourced or old in line.proofs or old in line.captured):
-            with locked(target, "repoint"):
-                built.stamp(kb, path, address, _line(line, old, new, now))
+            built.stamp(kb, path, address, _line(line, old, new, now))
     return list(where)
