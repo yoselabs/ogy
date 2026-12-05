@@ -6,3 +6,11 @@ agreed:
   where: ai:claude/ontology-review-session-749f16
   said: 'Yes: a new decision must name one or more reasons in because; existing ones become work'
   hash: e438a92215df
+src:
+- code:src/ogy/putneeds.py#refused
+proof:
+- tests/test_decision_reasons.py::test_a_put_refuses_a_new_decision_with_no_because_and_writes_nothing
+- tests/test_decision_reasons.py::test_a_put_accepts_a_decision_naming_one_or_several_reasons
+- tests/test_decision_reasons.py::test_a_decision_the_base_holds_without_a_reason_is_work_until_one_is_linked
+- tests/test_decision_reasons.py::test_the_task_why_and_the_work_row_name_the_same_gap
+- tests/test_decision_reasons.py::test_a_put_on_a_decision_the_base_holds_without_a_reason_is_not_refused
