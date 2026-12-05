@@ -10,9 +10,9 @@ commit read (decision product/inspection/decision/task-labelled, answered label-
 a runner outside ogy reads these items and creates, rewrites or closes the tracker's own. Computed, never stored.
 
 An answered decision whose answer in force is by an answer has an item too, keyed `decision:<address>` (decision
-software/cli/decision/decision-items-close, answered external-ref-key): it is `owed` unless a kind file cites the decision with
-`because`. The sync never creates one (the session that records the answer opens it); it rewrites one whose answer changed and closes
-one no longer owed.
+software/cli/decision/decision-items-close, answered external-ref-key): it is `owed` unless it is cited (`ogy.citations.cited`: a kind
+file, an entry's `because`, or code; the set the `uncited` row reads). The sync never creates one (the session that records the answer
+opens it); it rewrites one whose answer changed and closes one no longer owed.
 
 A task's text opens with what it achieves, why, how and when, then the brief (decision product/inspection/decision/task-body,
 answered what-why-how-when; `ogy.brief.story`, `ogy.render.render_task`). A decision's task gets the same head, then `SESSION_MARK`,
@@ -108,7 +108,7 @@ def _checks(work: list[Work]) -> list[Item]:
 
 
 def _decided(snapshot: Snapshot, cited: frozenset[str]) -> list[Item]:
-    """One item per decision answered with an option; done once a kind file cites it (`cited`: the addresses named as `because`)."""
+    """One item per decision answered with an option; done once it is cited (`cited` is the set `ogy.citations.cited` names)."""
     found = []
     for decision in decisions(snapshot):
         force = decision.in_force
@@ -147,44 +147,46 @@ def _owned(work: list[Work]) -> tuple[list[Work], list[Work]]:
     return texts, [row for row in work if str(row.status) not in TEXT_CHECKS and row.status != Status.RECHECK]
 
 
-def _lines(rows: list[Work]) -> list[str]:
-    return list(dict.fromkeys(f"{row.status}" + (f": {row.note}" if row.note else "") for row in rows))
+SHOWN = 20  # rows an acceptance lists; a check that flags more says how many it leaves out
+
+
+def _lines(rows: list[str]) -> str:
+    found = list(dict.fromkeys(rows))
+    more = f"; and {len(found) - SHOWN} more: run `ogy work`" if len(found) > SHOWN else ""
+    return "; ".join(found[:SHOWN]) + more
 
 
 def acceptance(snapshot: Snapshot, key: str, work: list[Work], record: dict[str, Line], cited: frozenset[str] = frozenset()) -> str:
     """The done condition of the task keyed `key`, read from the data and the predicate that decides whether the item is owed (`items`
     calls this with the same `work`, `record` and `cited`): an entry's task is done when `ogy work <key>` lists none of the rows it
-    owns (each with its status and note, and what clears a change); a removed entry's, the same with a plain word that nothing clears a
-    removed line yet; a decision's, when a kind file cites it; a check's, when that check lists no row. A key whose condition is met
-    says so (`Done:`), listing no open row."""
+    owns (each with its status and note, and what clears a change; a text check or a recheck row is another task's); a removed
+    entry's, the same with a plain word that nothing clears a removed line yet; a decision's, when `cited` holds it (a kind file, an
+    entry's `because` or code names it: the set the `uncited` row reads); a check's, when that check lists no row. A key whose
+    condition is met says so (`Done:`), listing no open row. Rows listed are capped at SHOWN."""
     texts, owned = _owned(work)
     if key.startswith("check:"):
         status = key.removeprefix("check:")
         rows_of = sorted(f"{row.address}: {row.note}" for row in texts if str(row.status) == status)
         if not rows_of:
             return f"Done: `ogy work` lists no `{status}` row."
-        return f"Done when `ogy work` lists no `{status}` row: " + "; ".join(rows_of)
+        return f"Done when `ogy work` lists no `{status}` row: " + _lines(rows_of)
     if key.startswith(DECISION_KEY):
         text = key.removeprefix(DECISION_KEY)
-        address = snapshot.resolve(text)
+        named = "a kind file, an entry's `because`, or a source file listed in `cites`"
         if text in cited:
-            return f"Done: a kind file cites {text} as `because` (it is built)."
-        found = next((d for d in decisions(snapshot) if d.address == address), None)
-        force = found.in_force if found else None
-        sets = sorted(at for at, given in (force.sets.items() if force else ()) if given is not None)
-        says = f"; the entries its answer sets: {', '.join(sets)}" if sets else ""
-        return f"Done when a kind file cites {text} as `because` (built: cite it from the entry it decides){says}"
+            return f"Done: {named} cites {text}."
+        return f"Done when {named} cites {text}."
     address = snapshot.resolve(key)
     mine = [row for row in owned if row.address in {key, str(address)}]
     if not mine:
-        return f"Done: `ogy work {key}` lists no work."
-    owed = _lines(mine)
+        return f"Done: `ogy work {key}` lists none of the rows this task owns (text checks are tasks of their own)."
+    owed = [f"{row.status}" + (f": {row.note}" if row.note else "") for row in mine]
     if address is None or address not in snapshot.entries:
         owed.append(CLEARS_REMOVED)
     else:
         rows = lead(snapshot, record, address, owned, read=None, old_text=None)
-        owed += list(dict.fromkeys(f"{status} clears when {says}" for part, status, _, says in rows if part == "clears"))
-    return f"Done when `ogy work {key}` lists no work: " + "; ".join(owed)
+        owed += [f"{status} clears when {says}" for part, status, _, says in rows if part == "clears"]
+    return f"Done when `ogy work {key}` lists none of: " + _lines(owed)
 
 
 def items(

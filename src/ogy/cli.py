@@ -124,7 +124,8 @@ def _asks(commands: Adder) -> None:
     work.add_argument(
         "--tracker",
         action="store_true",
-        help="the whole work left as JSON a tracker runner reads: the sync's label and the items (key, title, body, labels, owed)",
+        help="the whole work left as JSON a tracker runner reads: the sync's label and the items "
+        "(key, title, body, labels, owed, acceptance)",
     )
     work.add_argument(
         "--held",
@@ -143,33 +144,7 @@ def _asks(commands: Adder) -> None:
     ).add_argument(
         "area", nargs="?", help="only this area, <layer>/<area>, with the shared terms of its layer (and, in software, of product)"
     )
-    kinds = _verb(
-        commands,
-        "kinds",
-        "the kinds of the ontology, or one",
-        "What each kind is, how to decide when to use it "
-        "(guidance), what it holds, links to and requires. Read `ogy kinds <kind>` before creating an entry of that kind.",
-    )
-    kinds.add_argument("kind", nargs="?", help="only this kind")
-    kinds.add_argument(
-        "--unreasoned", action="store_true", help="the kinds and fields whose kind file names no decision or principle (because)"
-    )
-    kinds.add_argument(
-        "--readers",
-        action="store_true",
-        help="for each field, what reads it: the fingerprint, requires, flow, "
-        "settling, links and impact, a named check or printer; or nothing",
-    )
-    kinds.add_argument(
-        "--map",
-        action="store_true",
-        help="the whole ontology as an indented tree, one line per kind grouped by "
-        "layer (! required, -> one link, ->> many links, [] a list part, indentation = part of), then its rules",
-    )
-    _reviews(commands)
-
-
-def _reviews(commands: Adder) -> None:
+    _kinds(commands)
     asking = _verb(
         commands,
         "review",
@@ -194,6 +169,36 @@ def _reviews(commands: Adder) -> None:
         "Proposals that say no, removals with no why, proposals that differ from the answer.",
     )
     _verb(commands, "mcp", "serve the commands as MCP tools over stdio")
+    _hooks(commands)
+
+
+def _kinds(commands: Adder) -> None:
+    kinds = _verb(
+        commands,
+        "kinds",
+        "the kinds of the ontology, or one",
+        "What each kind is, how to decide when to use it "
+        "(guidance), what it holds, links to and requires. Read `ogy kinds <kind>` before creating an entry of that kind.",
+    )
+    kinds.add_argument("kind", nargs="?", help="only this kind")
+    kinds.add_argument(
+        "--unreasoned", action="store_true", help="the kinds and fields whose kind file names no decision or principle (because)"
+    )
+    kinds.add_argument(
+        "--readers",
+        action="store_true",
+        help="for each field, what reads it: the fingerprint, requires, flow, "
+        "settling, links and impact, a named check or printer; or nothing",
+    )
+    kinds.add_argument(
+        "--map",
+        action="store_true",
+        help="the whole ontology as an indented tree, one line per kind grouped by "
+        "layer (! required, -> one link, ->> many links, [] a list part, indentation = part of), then its rules",
+    )
+
+
+def _hooks(commands: Adder) -> None:
     hooking = _verb(
         commands,
         "hook",

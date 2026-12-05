@@ -72,7 +72,7 @@ def test_an_entry_with_no_reason_says_so_exactly_and_has_no_how_section(kb: Make
     assert lone is not None
     found = story(made.snapshot, brief(made.snapshot, lone, [], {}, read=None, old_text=None))
     gaps = [row for row in found if row[0] == "why"]
-    assert gaps == [("why", "", "", "no reason recorded: product/app/actor/lone has no `because` or parent link")]
+    assert gaps == [("why", "", "", "no reason recorded: product/app/actor/lone has no `because`, `realizes` or parent link")]
     head = render_task(found, [])
     assert "How:" not in head
     assert "nothing" not in "\n".join(head)
@@ -111,14 +111,17 @@ def test_acceptance_of_an_entry_lists_exactly_the_rows_it_owns_and_dedupes_what_
     owned = [row for row in work if row.address == FEE]
     texts = [*work, Work(FEE, "number in text", "", None, "says holds 5 ms"), Work(FEE, str(Status.RECHECK), "", None, "reads it")]
     said = tracker.acceptance(now, FEE, texts, record)
-    assert said.startswith(f"Done when `ogy work {FEE}` lists no work: ")
+    assert said.startswith(f"Done when `ogy work {FEE}` lists none of: ")
     assert "number in text" not in said and "recheck" not in said  # the rows of other tasks
     assert all(str(row.status) in said for row in owned)
     parts = said.split(": ", 1)[1].split("; ")
     assert len(parts) == len(set(parts))
     wanted = {item.key: item for item in tracker.items(now, texts, record)}
     assert wanted[FEE].owed
-    assert tracker.acceptance(now, FEE, [], record) == f"Done: `ogy work {FEE}` lists no work."
+    assert (
+        tracker.acceptance(now, FEE, [], record)
+        == f"Done: `ogy work {FEE}` lists none of the rows this task owns (text checks are tasks of their own)."
+    )
 
 
 def test_acceptance_of_a_check_is_its_real_rows_and_of_a_removed_entry_says_nothing_clears_it(repo: Path) -> None:
@@ -136,8 +139,8 @@ def test_acceptance_of_a_decision_is_that_a_kind_file_cites_it(kb: Make) -> None
     now = kb({}).snapshot
     key = "product/app/decision/sign-in"
     said = tracker.acceptance(now, f"decision:{key}", [], {})
-    assert said.startswith(f"Done when a kind file cites {key} as `because`")
-    assert tracker.acceptance(now, f"decision:{key}", [], {}, frozenset({key})).startswith("Done: a kind file cites")
+    assert said.startswith("Done when a kind file, an entry's `because`, or a source file listed in `cites` cites " + key)
+    assert tracker.acceptance(now, f"decision:{key}", [], {}, frozenset({key})).startswith("Done: a kind file")
     owed = {item.key: item.owed for item in tracker.items(now, [], {}, frozenset({key}))}
     assert owed[f"decision:{key}"] is False
 
@@ -146,7 +149,7 @@ def test_a_done_key_has_its_acceptance(repo: Path) -> None:
     now, record = snapshot_of(repo), {}
     found = {item.key: item for item in tracker.items(now, [], record, held=frozenset({FEE}))}
     assert found[FEE].owed is False
-    assert found[FEE].acceptance == f"Done: `ogy work {FEE}` lists no work."
+    assert found[FEE].acceptance == f"Done: `ogy work {FEE}` lists none of the rows this task owns (text checks are tasks of their own)."
 
 
 @pytest.mark.parametrize("key", ["", "x"])
@@ -162,3 +165,29 @@ def test_the_tracker_json_carries_an_acceptance_that_any_tracker_accepts_for_the
     assert raw
     built_items = [Item(i["key"], i["title"], i["body"], tuple(i["labels"]), i["owed"], i["acceptance"]) for i in raw]
     assert all(item.acceptance.strip() for item in built_items)
+
+
+def test_a_done_entry_with_text_rows_left_says_it_owns_none_of_them(repo: Path) -> None:
+    now = snapshot_of(repo)
+    rows = [Work(FEE, "number in text", "", None, "says holds 5 ms")]
+    found = {item.key: item for item in tracker.items(now, rows, {}, held=frozenset({FEE}))}
+    assert found[FEE].owed is False and found["check:number in text"].owed
+    assert found[FEE].acceptance == f"Done: `ogy work {FEE}` lists none of the rows this task owns (text checks are tasks of their own)."
+
+
+def test_a_check_lists_at_most_twenty_rows_and_counts_the_rest(repo: Path) -> None:
+    now = snapshot_of(repo)
+    rows = [Work(f"product/app/quantity/q{n:03}", "number in text", "", None, "x") for n in range(45)]
+    said = tracker.acceptance(now, "check:number in text", rows, {})
+    assert said.count("product/app/quantity/q") == tracker.SHOWN and said.endswith("; and 25 more: run `ogy work`")
+    assert said == tracker.acceptance(now, "check:number in text", list(reversed(rows)), {})
+
+
+def test_a_decision_cited_in_code_is_not_owed_on_the_real_knowledge_base() -> None:
+    """`owed` reads the set the `uncited` row reads (`ogy.citations.cited`), code citations included."""
+    found = {item.key: item for item in ops.run_tracker(Target(ROOT)).value.items}
+    for name in ("software/cli/decision/answered-uncited-is-work", "product/language/decision/avoid-is-a-phrase"):
+        item = found.get(f"decision:{name}")
+        if item is None:
+            pytest.skip(f"{name} has no task now")
+        assert not item.owed and item.acceptance.startswith("Done: ")

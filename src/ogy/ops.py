@@ -18,7 +18,7 @@ from ogy.briefchange import removed_rows
 from ogy.built import BASELINE, Line, read_source
 from ogy.capture import code_files, uncaptured
 from ogy.check import check
-from ogy.citations import built_as
+from ogy.citations import built_as, cited
 from ogy.constitution import printed_lines
 from ogy.coverage import uncovered
 from ogy.diagram import mermaid
@@ -30,7 +30,6 @@ from ogy.history import History, history
 from ogy.init import Initialised, InitRefusedError, init
 from ogy.kindexample import example_lines
 from ogy.kindmap import map_lines
-from ogy.kindreasons import cited
 from ogy.kindtext import kinds_lines
 from ogy.migrate import Migrated, migrate
 from ogy.model import Address, Finding, home_of, in_scope, parse_address, scopes
@@ -230,8 +229,9 @@ def run_brief(target: Target, text: str) -> Run[list[Row]] | None:
 def _tracker_inputs(target: Target) -> tuple[Source, Snapshot, dict[str, Line], list[Work], frozenset[str]]:
     source, snapshot = target.read()
     record = _record(source)
-    left = work_left(snapshot, record, source.repo_file, _ledger(source), _code(source, snapshot))
-    return source, snapshot, record, left, frozenset(cited(target.kinds()))
+    code = _code(source, snapshot)
+    left = work_left(snapshot, record, source.repo_file, _ledger(source), code)
+    return source, snapshot, record, left, frozenset(cited(snapshot, code))  # the set the `uncited` row reads (`ogy.citations`)
 
 
 def run_tracker(target: Target, held: frozenset[str] = frozenset()) -> Run[Wanted]:

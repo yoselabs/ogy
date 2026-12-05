@@ -1,13 +1,13 @@
 """Sync the tracker from `ogy work --tracker` (decision software/cli/decision/work-to-tracker, answered ogy-writes-staged).
 
-The runner outside ogy: ogy prints the tasks wanted (plain JSON: key, title, body, labels, owed); this reads the tasks the tracker
-holds through shelf's any-tracker (bd today), asks its pure `plan` what to write and applies the plan, every write fenced on the
+The runner outside ogy: ogy prints the tasks wanted (plain JSON: key, title, body, labels, owed, acceptance); this reads the tasks the
+tracker holds through shelf's any-tracker (bd today), asks its pure `plan` what to write and applies the plan, every write fenced on the
 state that was read. Which tracker is the adapter's business.
 
 A task is keyed by the external ref the tracker holds (decision product/inspection/decision/task-identity): an entry's address, or
 `check:<status>` for a text check. Its text opens with what it achieves, why, how and when, then the full brief (decision
 product/inspection/decision/task-body, rule task-text-carries-the-work): printed by ogy, rewritten, title included, when the
-fingerprint over title and text differs. A task whose key left the work list closes (decision
+fingerprint over title, text and acceptance differs. A task whose key left the work list closes (decision
 product/inspection/decision/task-and-work-disagree, rule task-follows-its-work): when its entry still exists the text is refreshed
 first, as the entry now stands, without statuses, proof or built rows (ogy returns it as an item that is not owed, asked for by
 `--held`), and one claimed, in progress or written in gets a comment saying why; the task of a removed entry closes as it is.

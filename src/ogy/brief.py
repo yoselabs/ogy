@@ -184,7 +184,8 @@ def _why(snapshot: Snapshot, address: Address) -> list[Row]:
     rest = [at for at in dict.fromkeys([*rest, *above]) if at not in first and at != address]
     reasons = [*first, *rest[: max(0, MAX_WHY - len(first))]]
     rows_: list[Row] = [("why", snapshot.kind_of(at).kind, str(at), sentence(snapshot, at)) for at in reasons if at != address]
-    return rows_ or [("why", "", "", f"no reason recorded: {address} has no `because` or parent link")]
+    links = ", ".join(f"`{name}`" for name in sorted(why_fields(snapshot)))
+    return rows_ or [("why", "", "", f"no reason recorded: {address} has no {links} or parent link")]
 
 
 def story(snapshot: Snapshot, found: Brief) -> list[Row]:
