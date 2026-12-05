@@ -618,3 +618,11 @@ group. also, do we have mechanism which associates ogy work with ticket and back
 - 2026-12-05: "Push, start T3"
 - 2026-12-05: "Push, apply sync"
 - 2026-12-05: "run some beads UI for me to check how it looks?"
+- 2026-12-05: "Why:
+  nothing
+
+How:
+  nothing - wtf. 
+
+
+The work this task names is done. - wtf" (on the synced task bodies)
