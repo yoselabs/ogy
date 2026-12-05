@@ -183,14 +183,16 @@ def _sourced(record: Mapping[str, Line], snapshot: Snapshot, read: evidence.Read
         text: {link: evidence.receipt(link, read, schemes) or "" for link in line.sourced} for text, line in record.items() if text in live
     }
     changed = built.sourced_changes(record, now)
-    for (
-        text,
-        line,
-    ) in record.items():  # a line that holds receipts for some of its `src` and not all: the missing one is work, `ogy stamp` writes it
+    for text, line in record.items():
         found = snapshot.resolve(text) if text in live else None
-        if found is not None and line.sourced and (cited := snapshot.entries[found].fields.get(snapshot.ontology.roles.src)):
-            bare = [link for link in link_values(cited) if link not in line.sourced and evidence.receipt(link, read, schemes)]
-            changed[text] = sorted({*changed.get(text, []), *bare})
+        if found is None or not line.sourced:
+            continue
+        cited = link_values(snapshot.entries[found].fields.get(snapshot.ontology.roles.src))
+        # a receipt of a place the entry no longer cites moves nothing; a cited place the line holds no receipt for is work, which
+        # `ogy stamp` clears by writing it (a line holding some receipts and not all)
+        bare = [link for link in cited if link not in line.sourced and evidence.receipt(link, read, schemes)]
+        kept = sorted({*(link for link in changed.get(text, []) if link in cited), *bare})
+        changed[text] = kept
     return [
         Work(text, Status.DOC_CHANGED if _reads(snapshot, link) is Reader.SECTION else Status.CODE_CHANGED, "", record[text].digest(), link)
         for text, links in changed.items()
