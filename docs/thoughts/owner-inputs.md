@@ -630,3 +630,9 @@ The work this task names is done. - wtf" (on the synced task bodies)
 ## 2026-12-05
 
 Push
+
+* the builder found many code citations (code:path#symbol) naming functions that no longer exist
+
+That is a great finding! Probably when we are doing sync or work calculation we may need to check how symbols drifted. Probably we may even do some... hmm... like, if we implement 1 feature and AI changes code so that some citations become no longer valid, it means that... what? AI did bad thing? or needs to review it and fix it? Dunno
+
+the 305 decisions with no reason. Should their tasks keep the gap line, with ogy check warning about each one (Show gap, add check)? Or show the entries the decision's text links to as its Why (Use text links)? - dunno. ask astra and fable?
