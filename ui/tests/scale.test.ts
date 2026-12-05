@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { toGraph } from "../src/engine/graph/toGraph";
 import type { RouterBox, RouterInput } from "../src/engine/model/types";
 import { overview } from "../src/engine/projections/overview";
@@ -117,9 +117,14 @@ describe("the grid router on a board too large to search whole", () => {
     };
   }
 
-  it("routes every edge, the long one included", { timeout: 60_000 }, async () => {
-    const stats = { routes: 0, fallbacks: 0, failed: [] as string[] };
-    const out = await createGridRouter(stats).route(wide(420));
+  const stats = { routes: 0, fallbacks: 0, failed: [] as string[] };
+  let out: Awaited<ReturnType<ReturnType<typeof createGridRouter>["route"]>>;
+  // The expensive route runs here, not in a timed test body: no clock races the assertions.
+  beforeAll(async () => {
+    out = await createGridRouter(stats).route(wide(420));
+  }, 0);
+
+  it("routes every edge, the long one included", () => {
     expect(out.routes).toHaveLength(420);
     expect(stats.routes).toBe(420);
     expect(stats.fallbacks).toBeLessThanOrEqual(2);
@@ -185,7 +190,10 @@ describe("the whole-world board", () => {
 });
 
 describe("a board opened on one band", () => {
-  it("routes that band first, the others on ask, and says which it has", async () => {
+  const seen: Record<string, boolean> = {};
+  let stats: { routes: number } = { routes: 0 };
+  // Every step that routes runs here, not in a timed test body; the test only reads what was seen.
+  beforeAll(async () => {
     const deps = {
       graph,
       partsOf,
@@ -197,14 +205,19 @@ describe("a board opened on one band", () => {
       router: { route: async () => ({ routes: [] }) },
     };
     const board = await assembleArea("lending", deps, counters(), () => "map");
-    expect(board.has("map")).toBe(true);
-    expect(board.has("flow")).toBe(false);
+    seen.mapFirst = board.has("map");
+    seen.flowBefore = board.has("flow");
     await board.band("flow");
-    expect(board.has("flow")).toBe(true);
+    seen.flowAfter = board.has("flow");
     await board.warm();
-    expect(["areas", "names", "map", "flow", "detail"].every((b) => board.has(b as "map"))).toBe(true);
-    expect(board.stats.routes).toBeGreaterThan(0);
-  }, 60_000);
+    seen.all = ["areas", "names", "map", "flow", "detail"].every((b) => board.has(b as "map"));
+    stats = board.stats;
+  }, 0);
+
+  it("routes that band first, the others on ask, and says which it has", () => {
+    expect(seen).toEqual({ mapFirst: true, flowBefore: false, flowAfter: true, all: true });
+    expect(stats.routes).toBeGreaterThan(0);
+  });
 });
 
 describe("the overview standing", () => {

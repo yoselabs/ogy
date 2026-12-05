@@ -1,7 +1,17 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { mergeConfig } from "vitest/config";
 import viteConfig from "./vite.config";
 
 // Unit tests and the coverage floor; the build itself lives in vite.config.ts.
+//
+// A test outcome must never depend on wall-clock time: no per-test timeout racing real work, no assertion on elapsed time, no
+// engine decision read off a clock (tests/clock.test.ts guards that, and builds the lending board under three clocks to prove it).
+// Do the expensive build in a beforeAll with timeout 0 and assert in plain tests, so a loaded machine is slower, never red.
+// Coverage goes to a per-process temp folder so two runs in one checkout cannot collide on one reports directory.
+const coverageDir = mkdtempSync(join(tmpdir(), "ogy-ui-coverage-"));
+process.once("exit", () => rmSync(coverageDir, { recursive: true, force: true }));
 export default mergeConfig(viteConfig, {
   test: {
     environment: "node",
@@ -10,7 +20,7 @@ export default mergeConfig(viteConfig, {
     // and only rises. The shell, store and entry are exercised in the browser check, not here.
     coverage: {
       provider: "v8",
-      reportsDirectory: "node_modules/.coverage",
+      reportsDirectory: coverageDir,
       include: ["src/**/*.ts"],
       // Browser-only code (worker entry, canvas measurer, the board mount, focus and quick look, defect hooks, API fetch) is
       // exercised by the lab30 harness through docs/design/board/qa/lab30-adapter.ts; React components (.tsx) by the page tests.

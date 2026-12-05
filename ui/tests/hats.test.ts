@@ -1,5 +1,5 @@
 import ELK from "elkjs/lib/elk.bundled.js";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { BANDS } from "../src/engine/bands/bands";
 import { toGraph } from "../src/engine/graph/toGraph";
 import type { Rect } from "../src/engine/model/types";
@@ -202,8 +202,10 @@ describe("the lenses", () => {
 describe("the lens paint and panel", () => {
   const cards = scene.cards.map((c) => c.address);
   const facts = lensFacts(graph, cards, partsOf, () => null);
-  it("paints a mark with a pill at a band without parts and lists steps in the panel", async () => {
-    const board = await assembleArea(
+  // The build runs here, not in the test body: no clock races the assertions (see the note in vitest.config.ts).
+  let board: Awaited<ReturnType<typeof assembleArea>>;
+  beforeAll(async () => {
+    board = await assembleArea(
       "lending",
       {
         graph,
@@ -217,6 +219,8 @@ describe("the lens paint and panel", () => {
       },
       { wrap: 0, geom: 0, layout: 0, route: 0, label: 0, paint: 0 },
     );
+  }, 0);
+  it("paints a mark with a pill at a band without parts and lists steps in the panel", () => {
     const table = board.tables.map;
     const wf = facts.workflows[0] as string;
     const out = renderToStaticMarkup(
@@ -231,5 +235,5 @@ describe("the lens paint and panel", () => {
     expect(panel.sections[0]?.rows.length).toBe(facts.stepsOf(wf).length);
     expect(lensPanel("coverage", { facts, name: (a) => a, workflow: null, cardOf: (a) => a }).title).toBe("Coverage");
     expect(lensPanel("waiting", { facts, name: (a) => a, workflow: null, cardOf: (a) => a }).sections).toHaveLength(2);
-  }, 30000);
+  });
 });
