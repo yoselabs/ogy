@@ -638,3 +638,5 @@ That is a great finding! Probably when we are doing sync or work calculation we 
 the 305 decisions with no reason. Should their tasks keep the gap line, with ogy check warning about each one (Show gap, add check)? Or show the entries the decision's text links to as its Why (Use text links)? - dunno. ask astra and fable?
 
 we should use some simple and rapid fast AST traverser to  validate citations and check for sure
+
+and use some query language. does it exist? codeql or like css xpath selectors
