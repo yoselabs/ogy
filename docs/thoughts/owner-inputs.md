@@ -640,3 +640,10 @@ the 305 decisions with no reason. Should their tasks keep the gap line, with ogy
 we should use some simple and rapid fast AST traverser to  validate citations and check for sure
 
 and use some query language. does it exist? codeql or like css xpath selectors
+
+gimme visually comparison of how citations will look like with those 2 tools tree-sitter ast-grep
+ 
+
+Also, wtf we cannot get the same number of decisions, is it bc we dont have a proper logic to detect gaps, our our ontology is confusing or stuff? 
+
+Fable says that context is mostly a note about an event - that is correct, but it could have reason, yet reason should be recognied in KB as a link. But we might overthink it - dunno. "because" feels right
