@@ -46,7 +46,7 @@ from ogy.since import card_changes
 from ogy.source import Source, open_source
 from ogy.target import Target, last_seen, merge_base, removal_base, removal_snapshot
 from ogy.terms import waiting
-from ogy.tracker import Wanted, items, label_of
+from ogy.tracker import Wanted, acceptances, items, label_of
 from ogy.verdict import NotFoundError, RefusalError, Verdict
 from ogy.view import render as render_view
 from ogy.writes import Answered, WriteRefusedError
@@ -227,13 +227,24 @@ def run_brief(target: Target, text: str) -> Run[list[Row]] | None:
     return Run(rows(snapshot, found, record), source.reads, Verdict.FINDINGS if found.work else Verdict.OK)
 
 
-def run_tracker(target: Target, held: frozenset[str] = frozenset()) -> Run[Wanted]:
-    """The whole work left as items a tracker can hold, with the label of the sync's tasks and the answered decisions' tasks."""
+def _tracker_inputs(target: Target) -> tuple[Source, Snapshot, dict[str, Line], list[Work], frozenset[str]]:
     source, snapshot = target.read()
     record = _record(source)
     left = work_left(snapshot, record, source.repo_file, _ledger(source), _code(source, snapshot))
-    found = items(snapshot, left, record, frozenset(cited(target.kinds())), held)
+    return source, snapshot, record, left, frozenset(cited(target.kinds()))
+
+
+def run_tracker(target: Target, held: frozenset[str] = frozenset()) -> Run[Wanted]:
+    """The whole work left as items a tracker can hold, with the label of the sync's tasks and the answered decisions' tasks."""
+    source, snapshot, record, left, kept = _tracker_inputs(target)
+    found = items(snapshot, left, record, kept, held)
     return Run(Wanted(label_of(snapshot), found), source.reads, Verdict.FINDINGS if found else Verdict.OK)
+
+
+def run_acceptances(target: Target, held: frozenset[str] = frozenset()) -> Run[dict[str, str]]:
+    """The done condition of each item `run_tracker` returns, by key (`ogy.tracker.acceptances`)."""
+    source, snapshot, record, left, kept = _tracker_inputs(target)
+    return Run(acceptances(snapshot, left, record, kept, held), source.reads)
 
 
 def run_show(target: Target, text: str) -> Run[Shown]:
