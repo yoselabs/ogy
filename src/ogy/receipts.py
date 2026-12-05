@@ -42,7 +42,9 @@ class Status(StrEnum):
         "recheck"  # built, then only what it reads (or the set of its proofs) moved: a green run clears it once its origin is in order
     )
     REMOVED = "removed"  # the entry is gone and its built line is not yet deleted
-    CODE_CHANGED = "code changed since captured"
+    CODE_CHANGED = "code changed since captured"  # the cited place is there, with another body
+    CODE_GONE = "cited code gone"  # the cited place is not there: ogy searches where it went (`ogy.movedwork`)
+    CODE_MOVED = "cited code moved"  # the search found a place for it, a proposal to confirm
     DOC_CHANGED = "document changed since captured"
     UNOFFERED = "unoffered"  # a serving interface lists `offers` and leaves out a choice of the step
     SAID_NO = "links to an entry said no to"  # an answer took the target away: re-point the link or remove the entry
@@ -175,7 +177,14 @@ def _reads(snapshot: Snapshot, item: str) -> Reader | None:
     return scheme.reads if scheme else None
 
 
-def _sourced(record: Mapping[str, Line], snapshot: Snapshot, read: evidence.Read) -> list[Work]:
+def _status(snapshot: Snapshot, link: str, now: str) -> Status:
+    """A section that moved is `document changed`; a code place that is not there is `cited code gone`, one that changed `code changed`."""
+    if _reads(snapshot, link) is Reader.SECTION:
+        return Status.DOC_CHANGED
+    return Status.CODE_GONE if not now else Status.CODE_CHANGED
+
+
+def sourced(record: Mapping[str, Line], snapshot: Snapshot, read: evidence.Read) -> list[Work]:
     """B3: the symbol or the document section now is not the one the entry was captured from."""
     live = {str(a) for a in snapshot.entries}
     schemes = snapshot.ontology.declared.evidence
@@ -183,7 +192,7 @@ def _sourced(record: Mapping[str, Line], snapshot: Snapshot, read: evidence.Read
         text: {link: evidence.receipt(link, read, schemes) or "" for link in line.sourced} for text, line in record.items() if text in live
     }
     return [
-        Work(text, Status.DOC_CHANGED if _reads(snapshot, link) is Reader.SECTION else Status.CODE_CHANGED, "", record[text].digest(), link)
+        Work(text, _status(snapshot, link, now[text][link]), "", record[text].digest(), link)
         for text, links in built.sourced_changes(record, now).items()
         for link in links
     ]
@@ -293,7 +302,7 @@ def work_left(
             for address, status, note in [*delegation.unscoped(snapshot), *inbox.left(snapshot), *standing(snapshot)]
         ),
         *_gone(record, snapshot, ledger or {}),
-        *_sourced(record, snapshot, read),
+        *sourced(record, snapshot, read),
         *(
             Work(text, status, "", None, note)
             for text, status, note in [*text_work(snapshot, (ledger or {}).keys()), *unused_terms(snapshot)]

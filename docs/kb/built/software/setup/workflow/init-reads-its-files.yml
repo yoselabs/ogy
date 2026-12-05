@@ -1,4 +1,4 @@
-software/setup/workflow/init-reads-its-files: {own: {details: 9a00858160d3, says: 0f155df73e03, start: 310bf0eafd6d}, inputs: {}, proofs: {}, sourced: {code:src/ogy/init.py#init: 28d662e15bd4}, how: baseline}
+software/setup/workflow/init-reads-its-files: {own: {details: 9a00858160d3, says: 0f155df73e03, start: 310bf0eafd6d}, inputs: {}, proofs: {}, sourced: {code:src/ogy/init.py#init: 28d662e15bd4}, how: baseline, captured: {code:src/ogy/init.py#init: 958041cb2667@e6828c94b1a7}}
 software/setup/workflow/init-reads-its-files/end/all-read: {own: {result: 25c7ac942813, says: 01c2d9b0def3}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 software/setup/workflow/init-reads-its-files/end/refused: {own: {result: db892cec4b2e, says: 2f0f0fc9caeb}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 software/setup/workflow/init-reads-its-files/step/read: {own: {says: 3669fa248905}, inputs: {^ software/setup/workflow/init-reads-its-files: 31e798d550a5}, proofs: {}, sourced: {}, how: baseline}

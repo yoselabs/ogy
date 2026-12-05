@@ -6,7 +6,9 @@ with one flow-style line per address, sorted by address. Only this module writes
 
 A line holds one hash per field of the entry (`own`), one per input that reads something (`inputs`), one receipt per proof item
 (`proofs`), the receipts of its `src` (`sourced`) and how it came to be (`how`): so a change names the field or the input that moved
-(the format of change-detection-design 3.2; what clears a change is not in this module).
+(the format of change-detection-design 3.2; what clears a change is not in this module). A line may hold `captured` beside
+`sourced`: for each code citation the hash of its context and the commit it was captured at (`ogy.captured`), what finds the place
+again when it moves (decision software/checks/decision/moved-citation-found, answered repoint-exact); a line without it still reads.
 `covers` is gone: every run wrote it empty. A line of the old format (`own` one hash, `covers`) still reads, as `needs-migration`."""
 
 import dataclasses
@@ -31,7 +33,8 @@ STATEMENT_KEYS = ("flag", "said", "where", "at")  # a statement: `did` or `nothi
 _KEYS = {"own", "inputs", "proofs", "sourced", "how"}
 _OLD = {"own", "covers", "sourced"}  # the keys of a line of the old format: `own` is one hash of everything
 _DROPPED = {"deps"}  # keys an old line may still hold: the file is `needs-migration` until `ogy migrate` writes it without them
-_KNOWN = _KEYS | _OLD | _DROPPED | {"stated"}
+_OPTIONAL = {"stated", "captured"}  # keys a line may or may not hold
+_KNOWN = _KEYS | _OLD | _DROPPED | _OPTIONAL
 
 __all__ = [
     "BASELINE",
@@ -96,6 +99,7 @@ class Line:
     sourced: Mapping[str, str] = dataclasses.field(default_factory=dict)
     how: str = RUN
     stated: Mapping[str, str] = dataclasses.field(default_factory=dict)  # the statement of a line `how: stated` (`STATEMENT_KEYS`, `via`)
+    captured: Mapping[str, str] = dataclasses.field(default_factory=dict)  # code citation -> `<context hash>@<commit>` (`ogy.captured`)
     old: str = dataclasses.field(default="", compare=False)  # a line of the old format: its one hash (`ogy migrate` rewrites it)
     kept_covers: tuple[str, ...] = dataclasses.field(default=(), compare=False)  # `covers` of an old line, written back as it was
     dropped: tuple[str, ...] = dataclasses.field(default=(), compare=False)  # old keys the line still holds (`ogy migrate`)
@@ -135,7 +139,7 @@ def _line(address: str, raw: object, where: str) -> Line:
         raise BuiltError(msg, Problem.STORED_STATE)
     if isinstance(raw, dict) and set(raw) - _DROPPED == _OLD:
         return _old(address, raw, where)
-    if not isinstance(raw, dict) or (set(raw) - _DROPPED) not in (_KEYS, _KEYS | {"stated"}):
+    if not isinstance(raw, dict) or not _KEYS <= (set(raw) - _DROPPED) <= _KEYS | _OPTIONAL:
         msg = f"{where}: {address} needs exactly {sorted(_KEYS)}, and `stated` when its how is {STATED}"
         raise BuiltError(msg)
     how = raw["how"]
@@ -153,6 +157,7 @@ def _line(address: str, raw: object, where: str) -> Line:
         _strings(raw["sourced"], where),
         how,
         stated,
+        _strings(raw["captured"], where) if "captured" in raw else {},
     )
     return dataclasses.replace(line, dropped=tuple(sorted(set(raw) & _DROPPED)))
 
@@ -227,6 +232,7 @@ def _record(line: Line) -> dict[str, object]:
         "sourced": sourced,
         "how": line.how,
     }
+    record = {**record, "captured": dict(sorted(line.captured.items()))} if line.captured else record
     return {**record, "stated": dict(sorted(line.stated.items()))} if line.stated else record
 
 

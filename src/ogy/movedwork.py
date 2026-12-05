@@ -1,0 +1,174 @@
+"""The work rows of a code citation that resolves to nothing, and the re-point of one whose body moved unchanged.
+
+`ogy work` tells "cited code gone" (the place is not there) from "code changed since captured" (it is there with another body). A gone
+citation is searched for (`ogy.moved`): the one place with the same body hash is re-pointed by ogy itself, and the line it prints
+is the record (`repoint`: never silent, and the change lands in the commit's diff); a place of the same name or context with another
+body is a proposal, a row that names what clears it; several places, or none, are a row for hands.
+
+Built here: decision software/checks/decision/moved-citation-found, answered repoint-exact.
+"""
+
+import dataclasses
+from typing import TYPE_CHECKING
+
+from ogy import built, captured, evidence, moved, put, seen
+from ogy.declared import Reader
+from ogy.model import link_values
+from ogy.receipts import Status, Work
+from ogy.writes import locked
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping
+
+    from ogy.snapshot import Snapshot
+    from ogy.source import Source
+    from ogy.target import Target
+
+SEPARATOR = " | "  # a row's note: the citation, then what was found for it
+
+
+def link_of(item: Work) -> str:
+    """The citation a row is about (the first part of its note)."""
+    return item.note.partition(SEPARATOR)[0]
+
+
+def describe(address: str, link: str, found: moved.Move) -> str:
+    """What the search found for a gone citation of an entry, and what clears the row."""
+    where = f"searched {found.searched}"
+    if found.kind in {moved.EXACT, moved.PROPOSED}:
+        place = found.found[0]
+        how = "the same body" if found.kind == moved.EXACT else "the same name or context, another body"
+        clears = f"clears when the src of {address} names {place} (`ogy put`; `just stamp` records it) or when {link} is back"
+        return f"proposed {place}: {how}; {clears}; {where}"
+    several = f"{len(found.found)} places match ({', '.join(found.found)}): name the one" if found.found else "no place matches"
+    return f"{several}; {where}"
+
+
+def _say(item: Work, found: moved.Move) -> Work:
+    """The row of a gone citation with what the search found."""
+    link, text = link_of(item), describe(item.address, link_of(item), found)
+    status = Status.CODE_MOVED if found.kind in {moved.EXACT, moved.PROPOSED} else item.status
+    return dataclasses.replace(item, status=status, note=f"{link}{SEPARATOR}{text}")
+
+
+def citations(snapshot: Snapshot) -> dict[str, list[str]]:
+    """Every code citation of the knowledge base (an entry's `src` or `proof`), each with the addresses that name it."""
+    roles, schemes = snapshot.ontology.roles, snapshot.ontology.declared.evidence
+    found: dict[str, list[str]] = {}
+    for address, entry in snapshot.entries.items():
+        for field in (roles.src, roles.proof):
+            for link in link_values(entry.fields.get(field)):
+                parsed = evidence.parse_link(link, schemes)
+                if isinstance(parsed, evidence.Link) and parsed.reads is Reader.SYMBOL and str(address) not in found.get(link, []):
+                    found.setdefault(link, []).append(str(address))
+    return found
+
+
+def gone(snapshot: Snapshot, source: Source) -> list[str]:
+    """The code citations that name no place now (any entry, a built line or none)."""
+    schemes = snapshot.ontology.declared.evidence
+    return [link for link in citations(snapshot) if evidence.receipt(link, source.repo_file, schemes) is None]
+
+
+def _known(record: Mapping[str, built.Line], link: str) -> tuple[str, captured.Capture | None]:
+    """The body hash a built line stored for a citation (any entry's, as `sourced` or as the receipt of a place proof) and its capture."""
+    for line in record.values():
+        if link in line.sourced or link in line.proofs:
+            stored = line.captured.get(link)
+            return line.sourced.get(link) or line.proofs[link], captured.parse(stored) if stored else None
+    return "", None
+
+
+def searched(
+    target: Target, source: Source, record: Mapping[str, built.Line], links: Iterable[str], only: Iterable[str] | None = None
+) -> dict[str, moved.Move]:
+    """The search of each citation in `links` (once, however many entries name it). No stored hash: only a place of the same name."""
+    files = [*only] if only is not None else None
+    found: dict[str, moved.Move] = {}
+    for link in dict.fromkeys(links):
+        body, stored = _known(record, link)
+        found[link] = moved.search(
+            target.repo, link, body, stored, read=source.repo_file, paths=source.repo_paths, rev=target.rev, only=files
+        )
+    return found
+
+
+def explain(rows: list[Work], found: Mapping[str, moved.Move]) -> list[Work]:
+    """`rows` with each gone citation's row saying what the search found."""
+    return [_say(item, found[link_of(item)]) if item.status == Status.CODE_GONE and link_of(item) in found else item for item in rows]
+
+
+def explained(target: Target, source: Source, record: Mapping[str, built.Line], rows: list[Work]) -> list[Work]:
+    """What `ogy work` shows: `rows` with every gone citation searched for."""
+    links = [link_of(item) for item in rows if item.status == Status.CODE_GONE]
+    return explain(rows, searched(target, source, record, links)) if links else rows
+
+
+def repoint_all(target: Target, loaded: tuple[Source, Snapshot], only: Iterable[str] | None = None) -> list[str]:
+    """Search for every gone citation of the worktree and re-point the exact moves; the lines it printed, none for a commit read.
+    `only`: the files the search looks in (the agent hook: the files just edited)."""
+    source, snapshot = loaded
+    if target.rev != ".":
+        return []
+    record = built.read_source(source)[0]
+    links = gone(snapshot, source)
+    return repoint(target, searched(target, source, record, links, only)) if links else []
+
+
+def _renamed(items: object, old: str, new: str) -> list[str] | None:
+    """The citations of a field with `old` written as `new`; None when it holds no `old`."""
+    values = list(link_values(items))
+    return [new if value == old else value for value in values] if old in values else None
+
+
+def _swap(table: Mapping[str, str], old: str, new: str) -> dict[str, str]:
+    return {(new if key == old else key): value for key, value in table.items()}
+
+
+def _line(line: built.Line, old: str, new: str, now: captured.Capture | None) -> built.Line:
+    """The built line with the receipts of `old` kept under `new` (the body is the same) and the capture of the new place."""
+    fresh = {new: now.text} if now is not None else {}
+    swapped = dataclasses.replace(line, sourced=_swap(line.sourced, old, new), proofs=_swap(line.proofs, old, new))
+    return dataclasses.replace(swapped, captured={**_swap(line.captured, old, new), **fresh})
+
+
+def repoint(target: Target, found: Mapping[str, moved.Move]) -> list[str]:
+    """Re-point every citation that moved with the same body, in each entry that names it (`src` and `proof`) and in each built line
+    that holds it, and say each one: a re-point is never silent. Only a worktree is written; a commit is read, never changed."""
+    if target.rev != ".":
+        return []
+    said: list[str] = []
+    for old, move in found.items():
+        if move.kind == moved.EXACT and (done := _repoint(target, old, move.found[0])):
+            said.append(f"re-pointed {', '.join(done)}: {old} -> {move.found[0]} (the same body; searched {move.searched})")
+    return said
+
+
+def _repoint(target: Target, old: str, new: str) -> list[str]:
+    """One citation's re-point: the put of every entry that names it, then their built lines. The addresses changed."""
+    source, snapshot = target.read()
+    roles = snapshot.ontology.roles
+    records: list[Mapping[object, object]] = []
+    where: dict[str, str] = {}  # address -> the file its built line is in
+    for address in citations(snapshot).get(old, []):
+        at = snapshot.resolve(address)
+        if at is None or at not in snapshot.entries:
+            continue
+        entry, fields = snapshot.entries[at], dict[str, list[str]]()
+        for field in (roles.src, roles.proof):
+            if (changed := _renamed(entry.fields.get(field), old, new)) is not None:
+                fields[field] = changed
+        records.append({"address": address, "seen": seen.shown_print(snapshot, at), **fields})
+        where[address] = entry.path
+    if not records:
+        return []
+    with locked(target, "repoint"):
+        put.put(target, records)
+    kb, schemes = target.repo / target.kb, snapshot.ontology.declared.evidence
+    now = captured.of(new, source.repo_file, schemes, captured.head_of(target.repo))
+    for address, path in where.items():
+        line = built.read(kb, path).get(address)
+        if line is not None and (old in line.sourced or old in line.proofs or old in line.captured):
+            with locked(target, "repoint"):
+                built.stamp(kb, path, address, _line(line, old, new, now))
+    return list(where)

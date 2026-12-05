@@ -5,12 +5,14 @@
   ogy.yml, default `docs/owner-inputs.md`) before the agent acts on it. It never blocks, never changes the prompt, prints nothing.
 - `start` (SessionStart, every source, compaction included): prints what waits on the owner and what the agent owes
   (`ogy.hookowed`).
+- `edit` (PostToolUse of a file edit): prints the code citations the edit broke, with the place each went to (`ogy.hookedit`).
 - `stop` (Stop): refuses to end while `ogy check` has a finding the agent may fix (`ogy.hookowed`).
 
 The install merges: another tool's hooks (beads') stay, and an `ogy agent-hook` entry already there is not added twice.
 
 Built here: decision product/capture/decision/owner-words-logged-first.
 Built here: decision product/capture/decision/agent-hooks.
+Built here: decision software/checks/decision/moved-citation-found, answered repoint-exact.
 """
 
 import datetime as dt
@@ -23,7 +25,10 @@ from ogy import config
 INPUTS = "docs/owner-inputs.md"
 CLAUDE = ".claude/settings.json"
 CODEX = ".codex/hooks.json"
-EVENTS = {"prompt": "UserPromptSubmit", "start": "SessionStart", "stop": "Stop"}  # ogy's event -> the agents' hook event
+EVENTS = {"prompt": "UserPromptSubmit", "start": "SessionStart", "edit": "PostToolUse", "stop": "Stop"}  # ogy's event -> the agents' hook
+MATCHERS = {  # the tools whose edit the `edit` event follows, by agent (the file the settings are in)
+    "edit": {".claude/settings.json": "Edit|Write|MultiEdit|NotebookEdit", ".codex/hooks.json": "apply_patch|Edit|Write"},
+}
 RUNS = "agent-hook"
 TIMEOUT = 120  # seconds: `start` and `stop` read the whole knowledge base
 FIRST = (
@@ -95,7 +100,13 @@ def merged(data: dict[str, object], ogy: str, where: str) -> dict[str, object]:
             msg = f"{where}: hooks.{name} is not a list"
             raise HookSettingsError(msg)
         if not any(_ours(group, event) for group in groups):
-            groups.append({"hooks": [{"type": "command", "command": command(ogy, event), "timeout": TIMEOUT}]})
+            matcher = MATCHERS.get(event, {}).get(where)
+            groups.append(
+                {
+                    **({"matcher": matcher} if matcher else {}),
+                    "hooks": [{"type": "command", "command": command(ogy, event), "timeout": TIMEOUT}],
+                }
+            )
     return data
 
 

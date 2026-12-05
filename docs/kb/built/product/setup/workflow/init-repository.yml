@@ -1,4 +1,4 @@
-product/setup/workflow/init-repository: {own: {realizes: 18166c149f60, says: 21d3a6b40590, start: cef00b2d0c44}, inputs: {}, proofs: {}, sourced: {code:src/ogy/init.py#init: 28d662e15bd4}, how: baseline}
+product/setup/workflow/init-repository: {own: {realizes: 18166c149f60, says: 21d3a6b40590, start: cef00b2d0c44}, inputs: {}, proofs: {}, sourced: {code:src/ogy/init.py#init: 28d662e15bd4}, how: baseline, captured: {code:src/ogy/init.py#init: 958041cb2667@e6828c94b1a7}}
 product/setup/workflow/init-repository/end/reported: {own: {result: 25c7ac942813, says: 6f7951f6d342}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 product/setup/workflow/init-repository/end/set-up: {own: {result: 25c7ac942813, says: 6319eb377d37}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 product/setup/workflow/init-repository/step/report: {own: {says: 9b83a57919aa}, inputs: {^ product/setup/workflow/init-repository: 80e2ac794c43}, proofs: {}, sourced: {}, how: baseline}

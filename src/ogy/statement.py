@@ -7,9 +7,10 @@ never an `unbuilt` entry (it has no old value), never a recheck (a green run cle
 `--via <builder>` adds one checked fact and is still listed: the named builder's own test or place moved since its line.
 The program cannot check that the edit was about this change."""
 
+import dataclasses
 from typing import TYPE_CHECKING
 
-from ogy import built
+from ogy import built, captured
 from ogy.marks import reach
 from ogy.reach import passes
 from ogy.stamping import line_of
@@ -106,8 +107,8 @@ def state(
     stated = {"flag": flag, "said": " ".join(said.split()), "where": where, "at": at or now().isoformat(timespec="seconds")}
     if via is not None:
         stated["via"] = _checked_builder(snapshot, record, source.repo_file, via, address)
-    new = line_of(snapshot, source.repo_file, address, built.STATED)
-    line = built.Line(new.own, new.inputs, new.proofs, new.sourced, built.STATED, stated)
+    new = line_of(snapshot, source.repo_file, address, built.STATED, captured.head_of(target.repo))
+    line = dataclasses.replace(new, stated=stated)
     with locked(target, "stamp"):
         built.stamp(target.repo / target.kb, snapshot.entries[address].path, str(address), line)
     return line

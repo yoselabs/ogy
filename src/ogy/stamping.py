@@ -13,17 +13,18 @@ Each entry that needs a proof is judged on its own row, then the entries that on
 
 A carried or reason entry has no test: it is rewritten only when it moved in its inputs alone, after the same wait."""
 
+import dataclasses
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from ogy import built, evidence, junit, proofreceipt
+from ogy import built, captured, evidence, junit, proofreceipt
 from ogy.marks import waits_for
 from ogy.model import link_values
 from ogy.verdict import RefusalError, Verdict
 from ogy.writes import locked
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Mapping
+    from collections.abc import Callable, Collection, Mapping
 
     from ogy.model import Address
     from ogy.snapshot import Snapshot
@@ -46,13 +47,19 @@ class Plan:
     red: bool = False  # a proof failed in this run (whether or not its entry had a line)
 
 
-def line_of(snapshot: Snapshot, read: evidence.Read, address: Address, how: str = built.RUN) -> built.Line:
-    """The built line of an entry as it is now: its parts, a receipt for each proof item and each `src` item `read` can find."""
+type Commit = Callable[[str, str], str]  # (path, text) -> the commit HEAD when the text is HEAD's, else empty (`captured.head_of`)
+
+
+def line_of(snapshot: Snapshot, read: evidence.Read, address: Address, how: str = built.RUN, commit: Commit | None = None) -> built.Line:
+    """The built line of an entry as it is now: its parts, a receipt for each proof item and each `src` item `read` can find, and
+    with `commit` the capture (context hash and commit) of each code citation among them."""
     schemes, entry = snapshot.ontology.declared.evidence, snapshot.entries[address]
     parts = snapshot.parts(address)
     receipts = {link: evidence.receipt(link, read, schemes) for link in link_values(entry.fields.get(snapshot.ontology.roles.src))}
     proofs = {item: proofreceipt.receipt(item, read, schemes) for item in parts.proofs}
-    return built.Line(parts.own, parts.inputs, proofs, {link: hash_ for link, hash_ in receipts.items() if hash_ is not None}, how)
+    found = {link: hash_ for link, hash_ in receipts.items() if hash_ is not None}
+    kept = {link: got.text for link in found if commit is not None and (got := captured.of(link, read, schemes, commit)) is not None}
+    return built.Line(parts.own, parts.inputs, proofs, found, how, captured=kept)
 
 
 type Proved = tuple[junit.Outcome, list[str], int]
@@ -90,17 +97,42 @@ def _paired(old: built.Line, new: built.Line) -> bool:
     return moved or (bool(new.proofs.keys() - old.proofs.keys()) and not old.proofs.keys() - new.proofs.keys())
 
 
-def _refreshed(old: built.Line, new: built.Line, places: Collection[str] = (), *, how: str | None = None) -> built.Line:
+def _refreshed(
+    old: built.Line, new: built.Line, places: Collection[str] = (), *, how: str | None = None, named: Collection[str] | None = None
+) -> built.Line:
     """The line after a run that only refreshes it: what moved is `new`'s, the `src` receipts and the receipts of the places among the
     proof items (`places`) are the old ones (a receipt of code that moved alone is never written: it is `code changed`, for hands), and a
     statement stays the basis of the line until the entry and its witness move together."""
     proofs = {item: old.proofs[item] if item in places and item in old.proofs else receipt for item, receipt in new.proofs.items()}
+    sourced, kept = _sources(old, new, named)
     if old.how == built.STATED:
-        return built.Line(new.own, new.inputs, proofs, old.sourced, built.STATED, old.stated)
-    return built.Line(new.own, new.inputs, proofs, old.sourced, how or built.RUN)
+        return built.Line(new.own, new.inputs, proofs, sourced, built.STATED, old.stated, kept)
+    return built.Line(new.own, new.inputs, proofs, sourced, how or built.RUN, captured=kept)
 
 
-def _row(plan: Plan, address: str, old: built.Line | None, new: built.Line, names: list[str], *, places: Collection[str] = ()) -> None:
+def _sources(old: built.Line, new: built.Line, named: Collection[str] | None = None) -> tuple[dict[str, str], dict[str, str]]:
+    """The `sourced` and `captured` of a refreshed line. A citation the entry still has keeps its old receipt (code that moved alone is
+    `code changed`, for hands); one it newly names, or names in place of a stale one, takes its receipt now (a citation re-pointed by
+    hand is stamped here); one it no longer names is dropped. A capture is kept, and a citation without one gets it now when its body
+    is the one stored. `named`: the citations the entry names now (None: those the line holds); a gone one it still names stays."""
+    holds = set(old.sourced) if named is None else set(named)
+    sourced = {link: hash_ for link, hash_ in old.sourced.items() if link in holds}
+    sourced |= {link: hash_ for link, hash_ in new.sourced.items() if link not in sourced}
+    kept = {link: text for link, text in old.captured.items() if link in sourced}
+    kept |= {link: text for link, text in new.captured.items() if link not in kept and sourced.get(link) == new.sourced.get(link)}
+    return sourced, kept
+
+
+def _row(
+    plan: Plan,
+    address: str,
+    old: built.Line | None,
+    new: built.Line,
+    names: list[str],
+    *,
+    places: Collection[str] = (),
+    named: Collection[str] = (),
+) -> None:
     """One entry that needs a proof and whose proofs are all green, by its row of change-detection-design 3.4."""
     if old is None:
         plan.write[address] = new
@@ -115,12 +147,19 @@ def _row(plan: Plan, address: str, old: built.Line | None, new: built.Line, name
         plan.rechecks[address] = names
     else:
         # the set of proof ids or a test's receipt moved, or nothing: a green run. A `src` receipt that moved alone is not written.
-        kept = _refreshed(old, new, places)
+        kept = _refreshed(old, new, places, named=named)
         if kept != old:
             plan.write[address] = kept
 
 
-def _first_pass(snapshot: Snapshot, record: Mapping[str, built.Line], read: evidence.Read, report: junit.Report) -> tuple[Plan, int]:
+def _named(snapshot: Snapshot, address: Address) -> frozenset[str]:
+    """The citations the entry's `src` names now."""
+    return frozenset(link_values(snapshot.entries[address].fields.get(snapshot.ontology.roles.src)))
+
+
+def _first_pass(
+    snapshot: Snapshot, record: Mapping[str, built.Line], read: evidence.Read, report: junit.Report, commit: Commit | None
+) -> tuple[Plan, int]:
     plan, named = Plan(), 0
     problems: list[str] = []
     for address in sorted(snapshot.entries):
@@ -138,7 +177,8 @@ def _first_pass(snapshot: Snapshot, record: Mapping[str, built.Line], read: evid
             plan.left.append(text)
         else:
             names = [] if old is None or old.legacy else built.moved(old, snapshot.parts(address))
-            _row(plan, text, old, line_of(snapshot, read, address), names, places=_places(snapshot, address))
+            made = line_of(snapshot, read, address, commit=commit)
+            _row(plan, text, old, made, names, places=_places(snapshot, address), named=_named(snapshot, address))
     if problems:
         raise RefusalError(
             [f"{item} is skipped with no reason: give the skip a reason (nothing was written)" for item in sorted(set(problems))]
@@ -146,7 +186,9 @@ def _first_pass(snapshot: Snapshot, record: Mapping[str, built.Line], read: evid
     return plan, named
 
 
-def _second_pass(plan: Plan, snapshot: Snapshot, record: Mapping[str, built.Line], read: evidence.Read, *, red: bool) -> None:
+def _second_pass(
+    plan: Plan, snapshot: Snapshot, record: Mapping[str, built.Line], read: evidence.Read, commit: Commit | None, *, red: bool
+) -> None:
     """The entries that moved only in what they read: written once their origins are not waiting (the rows of 3.3 and 3.4, `recheck`).
     A carried or reason entry has no test: it is rewritten in a run with no red proof, keeping how it came to be."""
     state = {**record, **plan.write}
@@ -162,19 +204,37 @@ def _second_pass(plan: Plan, snapshot: Snapshot, record: Mapping[str, built.Line
         if address is None or (waits := waits_for(snapshot, state, address, names)):
             plan.waiting[text] = waits or ""
             continue
-        old, new = record[text], line_of(snapshot, read, address)
-        plan.write[text] = _refreshed(old, new, _places(snapshot, address), how=old.how if text in carried else None)
+        old, new = record[text], line_of(snapshot, read, address, commit=commit)
+        kept = _refreshed(old, new, _places(snapshot, address), how=old.how if text in carried else None, named=_named(snapshot, address))
+        plan.write[text] = kept
 
 
-def judge(snapshot: Snapshot, record: Mapping[str, built.Line], read: evidence.Read, report: junit.Report) -> Plan:
+def _third_pass(plan: Plan, snapshot: Snapshot, record: Mapping[str, built.Line], read: evidence.Read, commit: Commit) -> None:
+    """A line of an entry nothing else rewrites gets the captures it lacks (the lines written before a citation kept a context hash
+    and a commit), and takes the receipt of a citation re-pointed by hand: only `sourced` and `captured` of the line change, and only
+    for a body that is the one stored, so no `code changed` is cleared here."""
+    for address in sorted(snapshot.entries):
+        text, old = str(address), plan.write.get(str(address)) or record.get(str(address))
+        if old is None or old.legacy or text in plan.delete or not snapshot.tracked(address):
+            continue
+        sourced, kept = _sources(old, line_of(snapshot, read, address, commit=commit), _named(snapshot, address))
+        if (sourced, kept) != (dict(old.sourced), dict(old.captured)):
+            plan.write[text] = dataclasses.replace(old, sourced=sourced, captured=kept)
+
+
+def judge(
+    snapshot: Snapshot, record: Mapping[str, built.Line], read: evidence.Read, report: junit.Report, commit: Commit | None = None
+) -> Plan:
     """What a report does to the built record. Raises RefusalError for a report that names no test any proof item names, or a skip
-    with no reason."""
-    plan, named = _first_pass(snapshot, record, read, report)
+    with no reason. `commit`: where a capture's commit comes from; none, and no capture is written."""
+    plan, named = _first_pass(snapshot, record, read, report, commit)
     if named == 0:
         tests = sorted({item for a in snapshot.entries if snapshot.needs_proof(a) for item in snapshot.parts(a).proofs})[:3]
         found = f"{len(report)} cases; a proof is `<path>::<name>`, e.g. {', '.join(tests)}"
         raise RefusalError([f"the report names no test that a proof item names ({found})"])
-    _second_pass(plan, snapshot, record, read, red=plan.red)
+    _second_pass(plan, snapshot, record, read, commit, red=plan.red)
+    if commit is not None:
+        _third_pass(plan, snapshot, record, read, commit)
     return plan
 
 
@@ -211,7 +271,7 @@ def stamp_passed(target: Target, report_text: str) -> Stamped:
     report = junit.parse(report_text)
     source, snapshot = target.read()
     record, _ = built.read_source(source)
-    plan = judge(snapshot, record, source.repo_file, report)
+    plan = judge(snapshot, record, source.repo_file, report, captured.head_of(target.repo))
     root, found = target.repo / target.kb, {str(address): address for address in snapshot.entries}
     with locked(target, "stamp"):
         for text, line in plan.write.items():

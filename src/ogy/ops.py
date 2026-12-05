@@ -11,7 +11,7 @@ lazy from pathlib import Path
 from git_porcelain import git_dir
 from process_lock import LockHeldError, ProcessLock
 
-from ogy import affected, config, held, hooks, near, oldtext, put, removal, removed, reply, rounds, writes
+from ogy import affected, config, held, hooks, movedwork, near, oldtext, put, removal, removed, reply, rounds, writes
 from ogy.base import read_ledgers
 from ogy.brief import Row, brief, rows
 from ogy.briefchange import removed_rows
@@ -198,7 +198,10 @@ def run_work(target: Target, scope: str | None = None, loaded: Loaded | None = N
     has to say, without the build behind it), one `<layer>/<area>`, or one area in every layer. Uncaptured areas come first."""
     source, snapshot = loaded or target.read()
     _scope(snapshot, scope)
-    left = work_left(snapshot, _record(source), source.repo_file, _ledger(source), _code(source, snapshot))
+    record = _record(source)
+    left = movedwork.explained(
+        target, source, record, work_left(snapshot, record, source.repo_file, _ledger(source), _code(source, snapshot))
+    )
     work = [*uncaptured(snapshot, code_files(source, snapshot.ontology), scope), *(i for i in left if owes(i, scope, snapshot.ontology))]
     return Run(work, source.reads, Verdict.FINDINGS if work else Verdict.OK)
 

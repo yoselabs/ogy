@@ -73,6 +73,8 @@ CLEARS: dict[Status, str] = {
     Status.RECHECK: "a green run (`just stamp`){once}",
     Status.CODE_CHANGED: "a run never writes a moved `src` receipt alone: change the entry to match the code, then {finish}",
     Status.DOC_CHANGED: "read the section as it is now, change the entry to match it, then {finish}",
+    Status.CODE_GONE: "find where the code went and `ogy put` the entry's `src` with it, or restore it; `just stamp` records the place",
+    Status.CODE_MOVED: "check the proposed place is the same code, `ogy put` the entry's `src` with it; `just stamp` then records it",
     Status.REMOVED: CLEARS_REMOVED,
 }
 LEADS = frozenset(CLEARS)
@@ -108,7 +110,7 @@ def _built_at(snapshot: Snapshot, read: evidence.Read | None, address: Address) 
 
 def _sourced(snapshot: Snapshot, read: evidence.Read | None, item: Work) -> list[Row]:
     """The `src` link that moved, and the code as it is now (a document: that the section moved)."""
-    link = item.note
+    link = item.note.partition(" | ")[0]  # a gone or moved citation's note: the citation, then what the search found
     parsed = evidence.parse_link(link, snapshot.ontology.declared.evidence)
     if not isinstance(parsed, evidence.Link):
         return [("change", "src", link, "it moved since the entry was captured")]
@@ -118,6 +120,8 @@ def _sourced(snapshot: Snapshot, read: evidence.Read | None, item: Work) -> list
     )
     now = found_at.text if found_at else None
     first = f"; now: {_short(now)}" if now else ""
+    if item.status in (Status.CODE_GONE, Status.CODE_MOVED):
+        return [("change", "src", link, item.note.partition(" | ")[2] or "it is not there now")]
     return [("change", "src", link, f"the {'code' if item.status == Status.CODE_CHANGED else 'section'} it was captured from moved{first}")]
 
 
@@ -148,7 +152,7 @@ def lead(
     for item in items:
         status = Status(item.status)
         names: list[str] = built.moved(line, snapshot.parts(address)) if line is not None else []
-        if status in (Status.CODE_CHANGED, Status.DOC_CHANGED):
+        if status in (Status.CODE_CHANGED, Status.DOC_CHANGED, Status.CODE_GONE, Status.CODE_MOVED):
             rows += _sourced(snapshot, read, item)
         elif line is None or not names:
             rows.append(("change", "moved", str(address), item.note))  # a test whose receipt moved: the note says which

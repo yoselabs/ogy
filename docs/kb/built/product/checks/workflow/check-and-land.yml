@@ -1,4 +1,4 @@
-product/checks/workflow/check-and-land: {own: {realizes: 62ccda216749, says: cc2cc4fb7703, start: cef00b2d0c44}, inputs: {}, proofs: {}, sourced: {code:src/ogy/ops.py#run_check: b67e05b36fc9}, how: baseline}
+product/checks/workflow/check-and-land: {own: {realizes: 62ccda216749, says: cc2cc4fb7703, start: cef00b2d0c44}, inputs: {}, proofs: {}, sourced: {code:src/ogy/ops.py#run_check: b67e05b36fc9}, how: baseline, captured: {code:src/ogy/ops.py#run_check: db2944d5c9fb}}
 product/checks/workflow/check-and-land/end/blocked: {own: {result: db892cec4b2e, says: ecccd40a1d8a}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 product/checks/workflow/check-and-land/end/clean: {own: {result: 25c7ac942813, says: 1e7a0175a3ff}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
 product/checks/workflow/check-and-land/step/judge: {own: {calls: b83f96d607f9, says: 3cd3d66a1cf8}, inputs: {^ product/checks/workflow/check-and-land: c5770f0e3df2}, proofs: {}, sourced: {}, how: baseline}

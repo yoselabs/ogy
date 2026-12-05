@@ -72,6 +72,8 @@ no runner is run by ogy and none is a dependency.
 | an entry stays unbuilt after a green run | one of its proofs did not run, was skipped or is not named; run them all |
 | `changed` after a refactor | a rerun does not clear it: change the entry's own test or place so they move with it, or say why with a statement (section 3) |
 | `code changed since captured` | the `src` symbol changed: check the entry still says what the code does. Stamping never clears it and nothing else does yet (the clearing command is not built); leave it listed |
+| `cited code gone` | the cited place is not there: `ogy work` names the search (git rename, name, body hash); an exact move is re-pointed and printed, a proposed place is a row that names what clears it (`ogy put` the new src, then stamp) |
+| `cited code moved` | the search found a place of the same name or context with another body: confirm it with `ogy put` on the entry's src |
 | a test fails | its entry's line is deleted on the next stamping run: fix the code, or change the entry with the owner |
 
 ## 5. What this skill does not do

@@ -6,3 +6,19 @@ agreed:
   where: ai:claude/ontology-review-session-749f16
   said: 'Yes: hashes and the captured commit in the KB; exact moves re-pointed and printed, the rest proposed; agent told right after the edit'
   hash: 21db7271e1da
+src:
+- code:src/ogy/moved.py#search
+- code:src/ogy/movedwork.py#repoint
+- code:src/ogy/captured.py#context_hash
+- code:src/ogy/hookedit.py#lines
+- code:src/ogy/stamping.py#_sources
+proof:
+- tests/test_moved.py::test_stamping_keeps_the_context_hash_and_the_commit_beside_the_body_hash
+- tests/test_moved.py::test_a_line_written_before_captures_gets_them_from_the_stamp_and_its_body_hash_stays
+- tests/test_moved.py::test_a_gone_place_and_a_changed_one_are_told_apart
+- tests/test_moved.py::test_an_exact_move_is_repointed_by_ogy_and_said
+- tests/test_moved.py::test_a_move_with_a_changed_body_is_a_proposal_that_names_what_clears_it
+- tests/test_moved.py::test_several_places_or_none_leave_a_row_for_hands
+- tests/test_moved.py::test_a_captured_commit_that_is_gone_searches_every_file_of_the_language_and_says_so
+- tests/test_moved.py::test_the_edit_hook_says_what_the_edit_broke_and_where_it_went
+- tests/test_moved.py::test_the_search_of_a_moved_place_in_this_repository_is_fast
