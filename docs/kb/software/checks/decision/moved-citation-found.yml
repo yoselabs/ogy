@@ -1,0 +1,50 @@
+title: ogy proposes where a cited place moved
+because:
+- constitution/principle/deterministic-first
+- constitution/principle/fix-the-class
+question: When the code a citation names moves, does ogy find the new place itself from hashes and the commit kept in the knowledge base, and does the agent learn of it right after the edit that moved it?
+context: "Owner, 2026-12-05 (docs/thoughts/owner-inputs.md, heading 2026-12-05): \"if it will know citations in parallel, it will fix it straight away. But if it will know post factum, it needs to do research\"; \"Also store a hash of line and or a code around it, and what is before and what is after\"; \"I like this idea if deterministically we propose new locations if it was moved, so that AI will have much easier time matching it. And we won't need to rely on AI intelligence to find the best approach to rediscover code.\"; \"Maybe we need to also store a hash, essentially, or maybe a timestamp or whatever. Like when we seen it was created, the citation that should be part of citation standard, so that later on we could use another approach, use Git to track history since that citation.\"; \"maybe we need to change just all the changes since change of history, like it's a single difference rather than picking up every commit.\" He plans vertical slicing, which moves most code, and maybe
+  a stricter limit on file length; both move cited code. Today each code citation keeps `sourced`, a hash of the cited symbol's text (src/ogy/evidence.py, `symbol_hash`; src/ogy/receipts.py, `_sourced`), and no commit: only `doc:` pins the commit it names (`doc:<commit>:<path>#<anchor>`), and a built line keeps hashes and no commit. A moved or deleted symbol shows in `ogy work` as 'code changed since captured', the same as a changed one. Agent hooks run only at prompt, start and stop (`ogy agent-hook`; `product/capture/decision/agent-hooks`), and `ogy check --base` refuses a citation that resolves to nothing at commit. Neighbours: `software/ontology/decision/code-citation-pattern`, whose fragment this finds again; `software/writes/decision/addresses-in-text-resolve`; `software/ontology/decision/readers-are-rechecked`; `constitution/principle/error-first`, which allows no silent repair, so a re-point is printed and lands in the commit's diff. What each answer makes true: repoint-exact keeps
+  with each citation, in the knowledge base and nothing in the code, a hash of its body, a hash of its context (its name, the enclosing function or class, the lines just before and after, as a W3C TextQuoteSelector prefix and suffix) and the commit it was captured at; on a citation that resolves to nothing, ogy runs one tree-to-tree diff, `git diff -M --name-status <captured>..HEAD`, whose cost does not grow with the commits between, and searches only the renamed and touched files it lists; when the captured commit is gone (a rebase or a squash) or Git is absent, it searches every file of the cited language and says so. It ranks what it finds: the same body hash is an exact move that ogy re-points itself and prints; the same name or context with a changed body is a proposed place, a work row to confirm; a split, a merge or no candidate is a work row for a person or an agent. An agent hook after each edit or move prints the broken citations with their proposed places, the commit check stays
+  as the backstop, and a plan can ask which entries cite a file and list them first. propose-only does the same and never re-points: an exact move is a work row too. markers-in-code writes an id comment beside each cited place, so finding it is a text search; ogy then writes into the product's code, and a marker can be copied with the code or lost. as-today finds nothing: a moved place stays 'code changed since captured' until someone looks for it, and the commit check refuses what resolves to nothing."
+options:
+  repoint-exact:
+    label: Each citation keeps body and context hashes and its captured commit; one diff since then names the files to search; ogy re-points an exact move and prints it, proposes the rest; an after-edit hook prints them
+    decided: ogy finds a moved cited place by hashes and one diff since its captured commit, re-points exact moves itself, proposes the rest.
+    sets:
+      software/checks/rule/moved-citation-found:
+        says: 'Each code citation keeps a hash of its body, a hash of its context (name, enclosing function or class, the lines just before and after) and the commit it was captured at, in the knowledge base. A citation that resolves to nothing is looked for in the files one `git diff -M --name-status <captured>..HEAD` renames or touches, or in every file of its language, said so, when that commit or Git is missing: the same body hash is re-pointed by ogy and printed; the same name or context with another body is a proposed place, a work row; anything else is a work row. An agent hook after each edit prints these rows.'
+        constrains:
+        - product/capture/entity/entry
+    decided_of: 3cf337354d6c
+  propose-only:
+    label: The same hashes, captured commit, one diff and after-edit hook, but ogy never re-points a citation; an exact move is a proposed place too, a work row to confirm
+    decided: ogy finds a moved cited place by hashes and one diff since its captured commit and proposes every new place as work.
+    sets:
+      software/checks/rule/moved-citation-found:
+        says: Each code citation keeps a hash of its body, a hash of its context (name, enclosing function or class, the lines just before and after) and the commit it was captured at, in the knowledge base. A citation that resolves to nothing is looked for in the files one `git diff -M --name-status <captured>..HEAD` renames or touches, or in every file of its language, said so, when that commit or Git is missing; every place found, ranked by those hashes, is a proposed place, a work row to confirm, and ogy re-points nothing itself. An agent hook after each edit prints these rows.
+        constrains:
+        - product/capture/entity/entry
+    decided_of: 52b82e88a1a1
+  markers-in-code:
+    label: ogy writes an id comment beside each cited place in the product's code and finds a moved place by searching for its id
+    decided: Each cited place carries an id comment in the code; ogy finds a moved place by searching for it.
+    sets:
+      software/checks/rule/moved-citation-found:
+        says: Each cited place carries an id comment ogy writes into the product's code; a citation whose place moved is found by searching the repository for its id, and a missing or copied id is a work row.
+        constrains:
+        - product/capture/entity/entry
+    decided_of: 56ffd74b1a25
+  as-today:
+    label: 'As today: a moved place shows as code changed since captured until someone finds it; `ogy check --base` refuses a citation that resolves to nothing at commit'
+    decided: A moved cited place is found by hand; the commit check refuses a citation that resolves to nothing.
+    keeps:
+    - code:src/ogy/receipts.py#_sourced
+    - software/writes/decision/addresses-in-text-resolve
+    sets:
+      software/checks/rule/moved-citation-found:
+    decided_of: 8344e78a66dd
+proposal:
+  chose: repoint-exact
+  why: A move found by an exact body hash needs no judgement, so the program does it and prints it; the rest arrives while the agent still holds the edit in context (owner, docs/thoughts/owner-inputs.md, heading 2026-12-05), and nothing is written into the product's code.
+  heard: Propose new places deterministically; learning in parallel lets the agent fix it straight away.
