@@ -662,3 +662,5 @@ Also store a hash of line and or a code around it, and what is before and what i
 but if we will move the code while having hash, to match it, we will need to walk the tree, hash each function and vlaidate, no?
 
 And if Git is available, it's actually, it's quite interesting. Maybe we need to also store a hash, essentially, or maybe a timestamp or whatever. Like when we seen it was created, the citation that should be part of citation standard, so that later on we could use another approach, use Git to track history since that citation. So we don't need to check every file, but at the same time, there's like break-even point at some point of time, like checking all the changes versus changing the history. And maybe we need to change just all the changes since change of history, like it's a single difference rather than picking up every commit. That's interesting.
+
+Yes, all three
