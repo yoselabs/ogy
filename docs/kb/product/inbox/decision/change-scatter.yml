@@ -1,0 +1,83 @@
+question: What does the sentence about changes spread over many folders ask for?
+options:
+  pain:
+    label: Four pains to relieve, each goal answering its pains
+    decided: Scattered changes are a symptom; the pains are clashing parallel agents, lost context and code that ignores product words.
+    sets:
+      product/inbox/pain/agents-collide:
+        says: Agents working in parallel edit the same files, so merges conflict and work is redone.
+      product/inbox/pain/agents-decide-apart:
+        says: Agents working in parallel make clashing choices even in different files, and the clash shows late.
+      product/inbox/pain/scatter-loses-context:
+        says: A change spread over many places makes an agent, or a person, misread it or lose context.
+      product/inbox/pain/code-speaks-another-language:
+        says: People and agents who think in the product's words find controllers and layers in the code.
+      product/inbox/goal/parallel-work-stays-apart:
+        says: Agents working in parallel on different features do not touch the same files.
+        because:
+        - product/inbox/pain/agents-collide
+        - product/inbox/pain/agents-decide-apart
+        for:
+        - product/shared/actor/owner
+      product/inbox/goal/change-fits-in-view:
+        says: A whole change is found in one place, so an agent or a person reads it whole.
+        because:
+        - product/inbox/pain/scatter-loses-context
+        for:
+        - product/shared/actor/owner
+      product/inbox/goal/code-follows-product-words:
+        says: Owner, business and agents find code by the same words the product is described in.
+        because:
+        - product/inbox/pain/code-speaks-another-language
+        for:
+        - product/shared/actor/owner
+    decided_of: 672eea55ad4d
+  relayed:
+    label: Given to me; the reasons are not known
+    decided: The sentence is three goals given to me; their reasons are not known yet.
+    sets:
+      product/inbox/pain/agents-collide:
+      product/inbox/pain/agents-decide-apart:
+      product/inbox/pain/scatter-loses-context:
+      product/inbox/pain/code-speaks-another-language:
+      product/inbox/goal/parallel-work-stays-apart:
+        says: Agents working in parallel on different features do not touch the same files.
+        because:
+        - unknown
+        for:
+        - product/shared/actor/owner
+      product/inbox/goal/change-fits-in-view:
+        says: A whole change is found in one place, so an agent or a person reads it whole.
+        because:
+        - unknown
+        for:
+        - product/shared/actor/owner
+      product/inbox/goal/code-follows-product-words:
+        says: Owner, business and agents find code by the same words the product is described in.
+        because:
+        - unknown
+        for:
+        - product/shared/actor/owner
+    decided_of: 5602a97256bb
+  task:
+    label: 'A plain task: nothing to keep'
+    decided: The sentence is a plain task; the knowledge base keeps nothing of it.
+    sets:
+      product/inbox/pain/agents-collide:
+      product/inbox/pain/agents-decide-apart:
+      product/inbox/pain/scatter-loses-context:
+      product/inbox/pain/code-speaks-another-language:
+      product/inbox/goal/parallel-work-stays-apart:
+      product/inbox/goal/change-fits-in-view:
+      product/inbox/goal/code-follows-product-words:
+    decided_of: 8f7a604841af
+proposal:
+  chose: pain
+  why: Research shows merge conflicts, semantic conflicts and context loss are real; scatter itself is only their symptom.
+  heard: Scattered changes are a symptom; the pains are clashing parallel agents, lost context and code that does not speak the product's words.
+answers:
+- chose: pain
+  said: 'Likes the short pains: conflicts, semantic clashes, lost context; the reader is anyone using AI, and code should speak product words. Likes the goals.'
+  at: '2026-12-07T21:11:47+01:00'
+  where: ai:claude/885975e2
+  note: Wants tracker dependencies to include likely file clashes; wants this method kept as a skill.

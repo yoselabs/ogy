@@ -1,0 +1,34 @@
+- id: parallel-work-stays-apart
+  says: Agents working in parallel on different features do not touch the same files.
+  because:
+  - product/inbox/pain/agents-collide
+  - product/inbox/pain/agents-decide-apart
+  for:
+  - product/shared/actor/owner
+  agreed:
+    at: '2026-12-07T21:11:47+01:00'
+    where: ai:claude/885975e2
+    said: 'Likes the short pains: conflicts, semantic clashes, lost context; the reader is anyone using AI, and code should speak product words. Likes the goals.'
+    hash: 9eca369baf02
+- id: change-fits-in-view
+  says: A whole change is found in one place, so an agent or a person reads it whole.
+  because:
+  - product/inbox/pain/scatter-loses-context
+  for:
+  - product/shared/actor/owner
+  agreed:
+    at: '2026-12-07T21:11:47+01:00'
+    where: ai:claude/885975e2
+    said: 'Likes the short pains: conflicts, semantic clashes, lost context; the reader is anyone using AI, and code should speak product words. Likes the goals.'
+    hash: 861a21f62285
+- id: code-follows-product-words
+  says: Owner, business and agents find code by the same words the product is described in.
+  because:
+  - product/inbox/pain/code-speaks-another-language
+  for:
+  - product/shared/actor/owner
+  agreed:
+    at: '2026-12-07T21:11:47+01:00'
+    where: ai:claude/885975e2
+    said: 'Likes the short pains: conflicts, semantic clashes, lost context; the reader is anyone using AI, and code should speak product words. Likes the goals.'
+    hash: c460046bf0bc

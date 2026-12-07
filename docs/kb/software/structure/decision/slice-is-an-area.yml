@@ -1,0 +1,30 @@
+question: 'What is a slice in ogy: an area shared by product, software and code, or something each layer cuts on its own?'
+context: "Measured today, numbers in bead ogy-ot0q.1. Product and software areas share only a few names. Software areas cut by mechanism (cli, mcp, storage, writes), product areas by what the owner does, so one software area points into several product areas. The code is flat modules, most cited by one layer only; where both cite a module they seldom name the same area. Read with each software area as a slice, most imports cross slices, mostly into storage and ontology, and a few core modules (kinds, model, snapshot, source, target, settle) touch nearly everything. The ui already has feature folders and is static code served by the backend: one deployable, two build stacks. Owner's view: shared means undecided and is not promoted for code; an area with no code needs no folder. Attacked by Fable 2026-12-05: software-area dies (it renames the layers and keeps most imports crossing; three software areas have no code); code-only dies against the owner's view (no top-to-bottom shape, no completeness
+  question); same-area survives only with two admissions: the cli, mcp and web adapters are a delivery shell above the slices (each slice owns its handlers and arguments), and the core modules need a real named area, not shared. Two-owner modules (writes, init, status, ops) split by symbol. Sub-areas are flat sibling folders. The software areas must be re-cut with ogy move before any code moves."
+options:
+  same-area:
+    label: A slice is an area on every layer; delivery adapters are a shell above, and core code gets a named area, never shared
+    decided: A slice is an area on every layer; adapters form a shell above, and core code lives in a named area.
+    decided_of: 93ac89fd16f7
+  software-area:
+    label: A slice is a software area only; product areas stay apart and link by because
+    decided: A slice is a software area only; product areas stay apart and link by because, and code folders follow software areas.
+    decided_of: a7e7af500a0e
+  code-only:
+    label: A slice is a code folder the code chooses; the knowledge base need not match
+    decided: A slice is a code folder the code chooses; the knowledge base areas are not required to match it.
+    decided_of: 06c159b3eb67
+  stay-layered-trace-by-links:
+    label: 'No slice folders: ogy keeps its layers and checks the trace from product to code through knowledge base links'
+    decided: No slice folders; ogy keeps its layers and checks the trace from product to code through links.
+    decided_of: 70ac5c38b8ef
+  slice-from-change-data:
+    label: A slice is one feature's code, tests and skill in one folder, its members drawn from where changes land; areas are re-cut to the same names
+    decided: A slice is a feature folder holding its code, tests and skill, drawn from where changes land; areas follow its names.
+    decided_of: a46585af68a3
+proposal:
+  chose: slice-from-change-data
+  why: Most scatter is tests, skills and docs living apart from code, which a slice folder fixes; history, not today's area names, shows where the lines belong.
+  heard: A slice is an area on every layer, with no shared bucket; the ui is static code served by the backend.
+because:
+- product/inbox/decision/change-scatter

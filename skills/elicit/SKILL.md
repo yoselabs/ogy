@@ -1,107 +1,161 @@
 ---
 name: elicit
-description: Find what a spec, plan, ticket or set of requirements leaves undecided, settle what can be derived, and ask
-  the owner the fewest questions that settle the most, with a recommended answer for each. Use when requirements have
-  gaps, before building, or when asked to "grill", "interview" or "find what is missing".
+description: Front door for an idea, pain, complaint, plan or set of requirements. Processes it alone first (look up, rival
+  readings, research for and against, a recognised name), then asks the owner the questions whose answers would change
+  what gets written, grouped by topic, each with a recommended answer. Use when requirements have gaps, before
+  building, when the owner says an idea or a pain, or when asked to "grill", "interview" or "find what is missing".
 ---
 
-# Elicit (draft, 2026-11-17)
+# Elicit (draft, 2026-12-07)
 
-Status: **proposed**. Generic: works on any written requirements. Its output is plain Markdown; `ogy-capture` turns it
-into ontology entries. Evidence: E9-E11 in ogy's `evals/` (decisions with fill-ins, ranking and a budget settled
-more with the same 7 questions). The borrowed parts are marked with their source and are not yet evaluated.
+Status: **proposed** and **untested**: every step here awaits the scripted-owner eval (`evals/`). Generic: it names no
+store, no file format and no field. A store adapter (for ogy, `ogy-capture`) answers section 0. The owner dictates by
+voice, so the session is short to read, grouped by topic and leads him by the hand.
 
-## 1. Read and find gaps
-List every slot the sources leave open:
-- numbers, limits and durations;
-- who may do what;
-- who is told;
-- what happens on failure, on a repeat, or when two people act at once;
-- what ends for good.
+Sources, upstream versions noted so drift shows: grilling (Pocock, MIT: tree, frontier, a recommended answer, facts
+looked up); Superpowers brainstorming (ask only when the answer changes the result); ClarifyGPT 2023 (ask only where
+candidate answers disagree); Shen, Singhal and Breaux 2025 (interviewer mistakes); KAOS obstacle analysis, van
+Lamsweerde and Letier 2000; Laban 2025 (work from written state); Gentner 1983 (analogy maps relations); Heritage 2007;
+the cognitive interview. Evidence is thin; each step is a hypothesis until the eval says otherwise.
 
-Ask the premortem question of the whole thing: "It is three months later and this failed. What happened?" (from
-iorlas-brainstorm).
+## Parameters
+Every number lives here and nowhere else; the text cites a name. All values are starting points, **to be measured**.
 
-## 2. Derive, look up, never ask facts
+| Name | Start | Meaning |
+|---|---|---|
+| `first_round_max` | none | cap on round one; none means the gate (section 3) decides |
+| `readings_per_topic` | 3 (2-5 allowed) | rival readings written per topic |
+| `recognition_candidates` | 3 | names offered: best guess plus the rest |
+| `cues_shown_max` | 8 | cues in the trigger list (section 5) |
+| `costly_classes` | money moved, an outside party told, permission, irreversible end, structure | what counts as a costly question |
+| `commit_first` | off | on a costly question the owner answers before he sees the recommendation |
+| `accept_all_streak` | 2 | accept-all rounds in a row before the skill asks why |
+| `owner_load_budget` | 1500 words read per session | eval only: equal load for both arms |
+| `runs_per_arm` | 8 | from `evals/README.md` |
+
+A number a program enforces (a round size a tool checks) is kept by the store, not here; ask the adapter.
+
+## Entry
+Load the store adapter the repository names (its AGENTS.md or its skill list; for ogy, `ogy-capture`) at the start, with
+the Skill tool, and answer section 0 with it. With no adapter the output is plain Markdown only.
+
+## 0. The store adapter: three questions
+The skill never writes in a store format. It asks the adapter, in this order:
+1. **What exists near this?** Earlier answers, removals, neighbours, the terms in use, the kinds the store has.
+2. **What would this reading write?** One line per reading: the entries it would create, change or drop.
+3. **Write it.** One call, checked, with the owner's answer recorded at once (section 9).
+An adapter that cannot answer 1 and 2 is not ready.
+
+## 1. Start: log, then read back the topics
+- Keep the owner's words verbatim where the repository asks for it; the store keeps only short paraphrases.
+- Read back the topics you heard as a list, one line each. It is a read-back, not a question: no "anything else?" (it
+  recovers only what he already holds; cues in section 5 do the jogging).
+- Group the topics, and keep every later question inside its topic: a switch of topic costs the speaker more than a
+  longer topic.
+
+## 2. Look up first, never ask facts
+- Question 1 of the adapter: earlier answers and neighbours before any outside search. A conflict with something he said
+  earlier is shown with his paraphrased words, never silently overridden.
+- Facts from the environment (code, docs, data, the web) are your job: send a subagent and do not block on it. Only the
+  questions that wait on that fact wait.
 - What the sources entail, write down as derived, with its sources.
-- Facts from the environment (code, docs, data) are your job: send a subagent and do not block on it. Only the
-  questions that wait on that fact wait (from grilling).
+- Work goes in stages: settle what the layer you work in must say, and leave what a later layer owes to that layer as
+  work, not as a question asked now (untested).
 
-Work goes in stages: settle what the layer you work in must say (the business first, then the build), and leave what a
-later layer owes it (which service, which screen) to that layer as work, not as a question asked now. With ogy, stop at
-your layer and hand over with `ogy work <your layer>` (what it still owes) and `ogy work <next layer>` (untested).
+## 3. Rival readings, and the gate
+- For each topic write `readings_per_topic` rival readings: the different things the sentence could mean, each with
+  what it would write (adapter question 2). Add the reading "do not add" and the reading "same as an entry that exists".
+  Never show the owner a reading label from the store; show plain words.
+- **Gate** (ask only where readings would write different things): if every reading writes the same, or the choice is
+  cheap to undo, state the call under "decided by me, cheap to undo" and move on. Otherwise it is a question.
+- A sentence about code that exists is no reading: the store finds the code.
 
-## 3. Group into decisions
-- One decision per sentence the owner could say to settle several gaps (same subject or same policy).
-- A choice: 2-4 options, each setting the same gaps.
-- A fill-in: the owner gives the values (one price list settles every amount).
-- Map the decision tree: a decision whose answer can remove or change others is their parent (from grilling).
-- "No", "not now" and "remove it" are options of the decision, never a silent omission. If you recommend against
-  something a source proposes, the card still shows it, with "no" as the recommended option (untested).
+## 4. Research each reading, for and against
+- Count in our own material first (the repository, the store, the history), then outside: open the source, quote it, give
+  its URL; memory is marked as recalled; "not found" is said plainly. Grade every claim: **measured**, **reported** or
+  **asserted**.
+- Ask: is the pain real, how many share it, is there a measurement, what is it called, what counters it. "Do not add"
+  and "rename to the known name" are real outcomes. Never invent a citation.
+- A symptom is not a pain: name the pains behind the sentence and test the owner's examples as hypotheses.
+
+## 5. Recognise, and cue
+- **Recognition.** Offer `recognition_candidates` known problems or patterns as a guess, with a close second, in the
+  form "sounds like X, or closer to Y?". Show a table of what maps and what does not; shared nouns do not count, only
+  matching relations (Gentner). A "no" costs nothing. Record a name only on explicit confirmation, typed
+  `recognised` (section 9). A yes is recognition, not proof.
+- **Cues, not open prompts.** Never ask "anything else?". Show at most `cues_shown_max` cues, each one line with a guess
+  attached so a "no" is quick, drawn from: neighbours in the store; the kinds the store has (who else acts, what is kept,
+  what ends); a quality checklist (ISO 25010, recalled); failure classes (what would make this fail); the last real
+  incident ("walk me through the last time"). What surfaces is a candidate, never agreed.
+- **For a goal or plan: negate it.** State the goal false, list what would make that true, and answer each from the
+  closed menu: prevent, substitute, weaken, restore, mitigate, tolerate (KAOS). This replaces a pre-mortem and a red team.
+
+## 6. Decisions and the tree
+- One decision per sentence the owner could say to settle several gaps (same subject or policy). A choice: options that
+  each set the same gaps. A fill-in: the owner gives the values.
+- Map the tree: a decision whose answer can remove or change others is their parent. Topics are its roots; answers
+  open branches or add topics in any round. There is no topic limit.
+- "No", "not now" and "remove it" are options of the decision, never a silent omission; the card shows what a source
+  proposes even when you recommend against it.
 - Before you write a decision, look for an earlier one that asks the same question and for an earlier removal of the
-  same thing. Add an option to the old decision; do not open a second one (untested).
-- Structure (layout, layers, kinds, paths): before recommending to remove or change it, search the owner's earlier answers
-  (`ogy find`, `ogy history`); a conflict goes into the proposal's `heard` (a paraphrase), so the card shows "You said (paraphrased): ....". "Unused in captures" is never by
-  itself a reason to remove structure the owner asked for. A decision asked again is answered with its own
-  letter, never in an accept-all (`yes`, `yes all`, `decide`).
+  same thing: add an option to the old one (adapter question 1). For structure (layout, layers, kinds, paths) search the
+  owner's earlier answers before you recommend to change it; "unused" is never alone a reason to remove what he asked for.
+  A decision asked again gets its own letter, never an accept-all.
 
-## 4. Rank and pick the round
-- The frontier is every decision whose parents are settled (from grilling).
-- Rank the frontier: money moved, an outside party told, an irreversible end, a permission; then by gaps settled.
-- Ask at most 7 per round. Everything else gets a proposed answer for the read-back batch.
-- Open with one open question when the goal itself is unclear (from superpowers brainstorming).
+## 7. Rounds
+- Round one asks the roots of every topic heard that pass the gate, grouped by topic, costly questions first inside each
+  topic, capped only by `first_round_max`. Later rounds follow the tree, so they shrink on their own; no schedule.
+- Show an estimate of rounds left. It informs the owner; it never cuts a question that is needed for the result.
+- After each round, write everything settled into the store and work from that, not from the chat (Laban).
+- Open with one open question only when the goal itself is unclear.
 
-## 5. Show each question as a card
-One form, shared with `ogy review` (letters, the recommendation first, "yes" accepts it):
+## 8. The card
+One form, shared with the store's review (letters, the recommendation first, "yes" accepts it):
 ```
-Q<n>. <short title>
-   Why it comes up: <what happened or what is missing, so the card reads alone>
-   <the question, with the gap and its sources in one line>
-   A. <option>   (recommended: <one-line reason>)
+Q<n>. <short title>                                   topic: <topic>
+   Why it comes up: <so the card reads alone>
+   <the question, one line>
+   A. <option>   (recommended: <reason and its basis, or "no basis">)
       then <what becomes true under A>
    B. <option>
       then <what becomes true under B>
-   Settles: <the gaps this answers>
    Reply: yes | Q<n> b | <n>: <words> | no <n> | later
 ```
-- Each card reads alone, out of the chat: why it comes up, the question, and every option with what it makes true.
-  Never show only the recommended or the in-force option; for a delegated answer, show what the owner chose before and
-  what the agent changed (owner, 2026-11-19).
-- A structural question (kinds, links, workflows) is explained with a common web application first: sign-in, password
-  reset, an admin page of users, an event that starts a flow. Draw it (before and after) and map it to the owner's
-  product in a table (owner, 2026-11-19: a familiar product makes the model easy to absorb).
-- Word each card so "yes" accepts the recommendation (from grilling). Every card is a stored `decision` with its
-  proposal (see `ogy-capture` section 4); do not ask what is not stored.
-- If the owner's answers are short, switch to two options (from iorlas-brainstorm).
-- If the owner is in the chat, ask the round. If the owner is away, send the round and the read-back as one message.
+- Each card reads alone: why it comes up, the question, every option with what it makes true. Never show only the
+  recommended or the in-force option; for a delegated answer show what the owner chose before and what the agent changed.
+- The recommendation carries its basis (a count, a source, an earlier answer) or says "no basis". No recommendation
+  without one on a costly question.
+- `commit_first` on: on a costly question show the options without the recommendation, take his answer, then show the
+  recommendation and any conflict with his earlier words, and let him revise.
+- Before you show a question, check it against the interviewer mistakes (Shen 2025): fail to elicit tacit assumptions;
+  fail to consider alternatives; no clarification when unclear or when contradictory; fail to elicit tacit knowledge;
+  generic question; too long; jargon; technical question; wrong for his profile; asks for solutions; mixes several kinds
+  of requirements; vague with several readings; vague with no reasonable meaning. Give "alternatives" and "mixed kinds"
+  their own pass: they fail most.
+- A structural question is explained with a common web application first (sign-in, password reset, an admin list of
+  users, an event that starts a flow), drawn before and after, then mapped to his product in a table.
+- Short and plain, emoji status where it helps (❓ question, ➡️ recommended, ✅ settled, ⏳ waiting). If he is away, send
+  the round and the read-back as one message.
 
-## 6. Read back
-- Play back what you understood in plain sentences, in three groups: what they said, what you concluded (and from
-  what), and what you proposed (one batch to confirm or correct) (playback from superpowers).
-- Commands the owner may use: `skip`, `decide` (accept every recommendation; in a round it is `ogy reply "decide"`), `map decisions` (show the tree)
-  (from iorlas-brainstorm).
+## 9. Answers, typed
+- Record each answer **at once**, as a short paraphrase in your words, never his verbatim; show it in the read-back.
+  Words that fit two options, or a bare "no", are asked again at once. Never answer for the owner and never change an
+  answer he gave: a reversal is a new answer, the old one stays.
+- Type every yes: `recognised` (he named it or confirmed a name), `accepted-from-agent` (he accepted what I proposed),
+  `corrected` (he changed it), `deferred`. A point I proposed that he accepted is never stored as his own idea.
+- **Accept-all.** Count rounds he answered in one accept-all. After `accept_all_streak` in a row, or one on a long
+  round, ask once: "You accepted all N. Too long, too obvious, or fine?" Too long: shorter cards. Not worth asking: that
+  class becomes a stated default. A later reversal of an accepted card: that class is asked alone next time. Fine: nothing
+  changes. Log one line per round: words shown, reply length, cards left for later, reversals.
 
-## 7. Next round and end
-- Live capture, before your next action: record the answer with a short paraphrase at once and show it to the person in
-  the read-back. ogy stores no messages and no quotes: `said` is one plain line in your words, fitted to the decision,
-  never theirs verbatim. `ogy reply "<grammar line>" --said "<paraphrase>" --where <session>` for a round (natural words:
-  give your reading as the grammar line), `ogy answer <decision> <option> --seen <fingerprint> --said "<paraphrase>" --where
-  <session>` for a choice outside a round (`--seen`: the fingerprint `ogy show <decision>` printed when you showed it) (one sentence deciding several questions: one `answer` per decision). What leans without
-  choosing goes to `proposal.heard` as a paraphrase, never into prose.
-  Words that fit two options, or a bare `no`, are asked again at once, while the owner is there (untested).
-- Answers reshape the tree. Recompute the frontier, then ask the next round.
-- Never answer for the owner and never change an answer they gave. A reversal is a new answer with its own paraphrase,
-  who, when and where; the old one stays.
-- Done when the frontier is empty and nothing is silently assumed or silently dropped.
-- For large work, a fresh subagent reads the result as a builder. It sorts its own questions into three groups (from
-  superpowers):
-  - already answered;
-  - minor, settled by you and marked as yours;
-  - the owner's, asked in one more round.
+## 10. Read back and end
+- Three groups in plain sentences: his points, my conclusions (and from what), my proposals (one batch to confirm or
+  correct); and what each proposal replaces or removes.
+- Commands he may use: `skip`, `decide` (accept every recommendation, typed `accepted-from-agent`), `map decisions`.
+- Done when the frontier is empty and nothing is silently assumed or dropped. For large work a fresh subagent reads the
+  result as a builder and sorts its questions: already answered, minor (settled by you, marked yours), the owner's (one
+  more round).
 
 ## Output
-- Decisions asked: each with its card, and the answer once given, with its paraphrase, who answered, when and where.
-- Derived facts, each with its sources.
-- Proposed: each open decision with its proposal.
-- Still open.
-- Dropped: every proposal you decided against without asking, each with its reason.
+- Questions asked, each with its card and the answer once given (paraphrase, who, when, where, yes type).
+- Derived facts with sources; decided-by-me calls; proposals still open; dropped proposals with reasons.

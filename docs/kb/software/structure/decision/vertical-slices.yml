@@ -13,3 +13,8 @@ proposal:
   chose: adopt
   why: A slice rule needs a proof, so it waits for the slice map instead of being written without one.
   heard: Vertical slice architecture is needed urgently, and ogy should adopt it.
+answers:
+- chose: adopt
+  said: Adopt vertical slices; ogy is organised by feature folder.
+  at: '2026-12-05T16:34:53+01:00'
+  where: ai:claude-code/885975e2-4c4a-434b-a6f3-1f44df046a2a

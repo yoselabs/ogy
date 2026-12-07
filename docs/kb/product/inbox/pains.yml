@@ -1,0 +1,28 @@
+- id: agents-collide
+  says: Agents working in parallel edit the same files, so merges conflict and work is redone.
+  agreed:
+    at: '2026-12-07T21:11:47+01:00'
+    where: ai:claude/885975e2
+    said: 'Likes the short pains: conflicts, semantic clashes, lost context; the reader is anyone using AI, and code should speak product words. Likes the goals.'
+    hash: f1d9fe0eb152
+- id: agents-decide-apart
+  says: Agents working in parallel make clashing choices even in different files, and the clash shows late.
+  agreed:
+    at: '2026-12-07T21:11:47+01:00'
+    where: ai:claude/885975e2
+    said: 'Likes the short pains: conflicts, semantic clashes, lost context; the reader is anyone using AI, and code should speak product words. Likes the goals.'
+    hash: 0cf6978b282a
+- id: scatter-loses-context
+  says: A change spread over many places makes an agent, or a person, misread it or lose context.
+  agreed:
+    at: '2026-12-07T21:11:47+01:00'
+    where: ai:claude/885975e2
+    said: 'Likes the short pains: conflicts, semantic clashes, lost context; the reader is anyone using AI, and code should speak product words. Likes the goals.'
+    hash: 9930d0d6391b
+- id: code-speaks-another-language
+  says: People and agents who think in the product's words find controllers and layers in the code.
+  agreed:
+    at: '2026-12-07T21:11:47+01:00'
+    where: ai:claude/885975e2
+    said: 'Likes the short pains: conflicts, semantic clashes, lost context; the reader is anyone using AI, and code should speak product words. Likes the goals.'
+    hash: ad8c7e7d4ec3

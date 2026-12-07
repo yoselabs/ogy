@@ -14,6 +14,11 @@ YAML by hand and never read a spec to learn a shape: ask `ogy kinds`. Read `ogy 
 entry of that kind in a session: its guidance says when to use it rather than a neighbour (an actor, a state or an
 attribute; a case or a choice's `when`; `satisfies` or `because`; an `interface`, where an actor reaches the product, or the `handler` behind it). `ogy kinds --map` shows the whole ontology and its rules (untested).
 
+## 0. Entry: load `elicit` first (untested; owner, 2026-12-07)
+This is the front door in a repository that keeps its requirements in ogy. When the owner says an idea, a pain, a
+complaint or a plan, or asks to capture or amend requirements, load the `elicit` skill (Skill tool) before anything
+else, and run it with this skill as its adapter (section 1b). Both are then loaded; the owner names neither.
+
 ## 1. Glossary first
 Run `ogy glossary` before you read code or write a sentence (`ogy glossary <layer>/<area>` for one area and the shared
 words it reads). Use its words; a word it avoids is refused. A word you need that is not there is a proposal (a `decision`
@@ -77,6 +82,24 @@ sentence, whose options are its readings:
    no entry.
 A detail said in passing inside an agreed goal (the dog is a dachshund called Kolbaska) is no card and stops nothing: write
 the entry it belongs to with a decision whose options set it or `null` and whose proposal carries `heard`.
+
+## 1b. The adapter for `elicit` (untested; owner, 2026-12-07)
+`elicit` is the interview method and names no store. Read it first; this section only answers its three questions.
+1. **What exists near this?** `ogy find <words>`, `ogy history <address>`, `ogy glossary`, `ogy kinds [--map]`, and the
+   neighbours of the area (`ogy show`, `ogy work <layer>`). Earlier answers and removals come before any web search.
+2. **What would this reading write?** Each rival reading is one line of the entries it would put (kind and address), found
+   with `ogy kinds <kind>`; a reading that writes what an existing entry already says is "same as that entry", not new.
+3. **Write it.** `ogy put` (section 1a for a starter card), then `ogy answer` or `ogy reply` with `--said` at once
+   (section 5).
+Rules that belong to the adapter, not to the method:
+- The labels `pain`, `relayed` and `task` are the card's option ids. The owner sees plain readings, never the labels
+  (decision product/inspection/decision/card-readings).
+- `proposal.heard` holds only points the owner raised. A point I proposed that he accepted goes to `why`, typed
+  accepted-from-agent; where the type of a yes is kept is an open ontology question (ask the ontology-designer; untested).
+- A proposal lists what it replaces or removes. An entry in the inbox that no card sets is a finding: remove it with
+  `ogy remove --why`.
+- A number a program enforces (the size of a review round) is kept as a `quantity` entry and read from ogy; the method's
+  own parameters live in the `elicit` Parameters table.
 
 ## 2. Capture (evaluated: E8-E10)
 - Write each entry with evidence: `src` (`code:<path>#<symbol>` or `doc:<commit>:<path>#<anchor>`) or `because` (a principle,
@@ -175,7 +198,7 @@ for the owner. If the owner delegates ("decide on my behalf"), that is their ans
    - A decision asked again is answered with its own letter, never in an accept-all (`yes`, `yes all`, `decide`).
 
 ## 7. Read back
-Read entries back with `ogy review` (at most 7 cards, with a count per area), in plain language, in three groups: what
+Read entries back with `ogy review` (at most the review round size, with a count per area), in plain language, in three groups: what
 the owner said, what you concluded (and from what), what you proposed (one batch to confirm or correct). The owner
 replies with `yes`, `yes all` (every recommendation), `yes 1 3`, `Q1 b`, `2: <new sentence>`, `no 4` or `later`; pass it to
 `ogy reply` with `--said`, your paraphrase of what they said.
@@ -210,7 +233,7 @@ Built here: decision product/review/decision/set-frozen-while-fixed.
 
 ## Output
 1. The entries written (addresses).
-2. Owner questions: from `ogy review`, at most 7, most important first.
+2. Owner questions: from `ogy review`, at most the review round size, most important first.
 3. Proposed for read-back: each open decision with its proposal.
 4. Hazard cells left open.
 
