@@ -1,19 +1,29 @@
 """Sync the tracker from `ogy work --tracker` (decision software/cli/decision/work-to-tracker, answered ogy-writes-staged).
 
-The runner outside ogy: ogy prints the tasks wanted (plain JSON: key, title, body, labels, owed); this reads the tasks the tracker
-holds through shelf's any-tracker (bd today), asks its pure `plan` what to write and applies the plan, every write fenced on the
+The runner outside ogy: ogy prints the tasks wanted (plain JSON: key, title, body, labels, owed, acceptance); this reads the tasks the
+tracker holds through shelf's any-tracker (bd today), asks its pure `plan` what to write and applies the plan, every write fenced on the
 state that was read. Which tracker is the adapter's business.
 
 A task is keyed by the external ref the tracker holds (decision product/inspection/decision/task-identity): an entry's address, or
-`check:<status>` for a text check. It is rewritten, title included, when the fingerprint over its title and body differs, and
-closed when its key left the work list. A task named by an answered decision is keyed `decision:<address>` (decision
-software/cli/decision/decision-items-close): the session that records the answer opens it, the sync never creates one, rewrites it
-when the answer changes and closes it once a kind file cites the decision with `because`. The sync reads, rewrites and closes only
-the tasks that carry its label (the enum member `ogy work --tracker` names, never a name written here); every other task is left
-alone, except that an open task holding a `decision:` key without the label is printed and fails the run, so it is never silently
-unread. A decision's task keeps the body its session wrote: the sync rewrites only its title (task bodies are decision
-product/inspection/decision/task-body). A closed task whose work is still owed, a key held twice and a task that carries the label
-and no key are printed and fail the run: a person decides; nothing is set back to work but a task this sync closed itself.
+`check:<status>` for a text check. Its text opens with what it achieves, why, how and when, then the full brief (decision
+product/inspection/decision/task-body, rule task-text-carries-the-work): printed by ogy, rewritten, title included, when the
+fingerprint over title, text and acceptance differs. A task whose key left the work list closes (decision
+product/inspection/decision/task-and-work-disagree, rule task-follows-its-work): when its entry still exists the text is refreshed
+first, as the entry now stands, without statuses, proof or built rows (ogy returns it as an item that is not owed, asked for by
+`--held`), and one claimed, in progress or written in gets a comment saying why; the task of a removed entry closes as it is.
+A closed task whose work is still owed is an error naming the task and what is owed, never set back to work, never made again;
+a person decides, and the rest of the plan is still written. A task named by an answered decision is keyed `decision:<address>`
+(decision software/cli/decision/decision-items-close): the session that records the answer opens it, the sync never creates one,
+rewrites it when the answer changes and closes it once a kind file cites the decision with `because`. Its text is the same head
+ogy prints, then the line `SESSION_MARK` (ogy.tracker), then the text its session wrote, which is kept as written. The sync
+reads, rewrites and closes only the tasks that carry its label (the enum member `ogy work --tracker` names, never a name written
+here); every other task is left alone, except that an open task holding a `decision:` key without the label is an error, so it is
+never silently unread. A key held twice and a task that carries the label and no key are errors too.
+
+The log (decision product/inspection/decision/sync-log, rule sync-logs-its-changes): stdout gets the plan, then one `done` line per
+task created, rewritten or closed and one `error` line per error, each with the task's id and the work item's key (a move is one
+close and one create). No comment is written to log a change: a task's past text is the tracker's own history (`bd history <id>`).
+The comment on a close is the one the rule above asks for. The exit code is 1 when any error was found.
 
 The first `--apply` adopts the open tasks the old runner keyed in bd metadata under their external ref (below); a plan
 shows them as `adopt` lines and plans the rest as if they were adopted already.
@@ -22,6 +32,9 @@ The tracker is written only from main's tip (decision product/inspection/decisio
 product/inspection/rule/tracker-written-from-main): every worktree shares one bd database, so a write from a commit behind main
 makes the tracker match an older knowledge base. `--apply` refuses, after printing the plan, unless HEAD and the commit `--rev`
 reads are both the tip of the local branch `main` (the owner merges locally first; origin/main lags until pushed). A plan is shown anywhere.
+
+Built here: decision product/inspection/decision/task-and-work-disagree.
+Built here: decision product/inspection/decision/sync-log.
 
 Usage: `just tasks [--rev HEAD] [--apply]`.
 """
@@ -34,15 +47,15 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TextIO
 
-from any_tracker import ApplyError, Held, Item, Plan, Policy, TrackerError, apply, line
+from any_tracker import ApplyError, Close, Held, Item, Plan, Policy, Reopen, Step, TrackerError, Warn, apply, line
 from any_tracker import plan as plan_items
-from any_tracker.beads import BeadsTracker
+from any_tracker.beads import NO_BODY, BeadsTracker
 from any_tracker.tracker import failed
 from beads_client import Bd, Bead
 from git_porcelain import RealRepo
 
 from ogy import cli
-from ogy.tracker import DECISION_KEY
+from ogy.tracker import DECISION_KEY, SESSION_MARK
 lazy from ogy.jsondoc import Json
 
 # Adoption, the one-time step: adopt the open tasks the old runner keyed in bd metadata under their external ref.
@@ -117,42 +130,68 @@ def adopt(bd: Bd, adoptions: list[Adoption], label: str) -> None:
         bd.remove_label(one.id, one.legacy)
 
 
-KINDS = ("create", "rewrite", "reopen", "close")
+KINDS = ("create", "rewrite", "close")  # nothing is ever set back to work: a closed task whose work is owed is an error
 
 
 def _named(key: str) -> bool:
     return key.startswith(DECISION_KEY)
 
 
+def session_text(description: str) -> str:
+    """What the session that opened a decision's task wrote: what follows the mark when the sync has written its head already,
+    else the whole text (a task as the session left it)."""
+    text = description.split(SESSION_MARK, 1)[1] if SESSION_MARK in description else description
+    return "" if text.strip() == NO_BODY else text.strip()
+
+
 def shaped(wanted: list[Item], held: list[Held], texts: dict[str, Bead]) -> list[Item]:
-    """The items as the sync may write them: a decision's task keeps the body its session wrote and only its title follows the
-    answer (task bodies are decision product/inspection/decision/task-body's). Work items are written as ogy prints them; any
-    section a tracker's own rules add to a new task (bd's `## Acceptance Criteria`) is the adapter's."""
+    """The items as the sync may write them: a decision's task carries the head ogy prints and keeps the text its session wrote
+    after the mark (task bodies are decision product/inspection/decision/task-body's). Work items are written as ogy prints them;
+    any section a tracker's own rules add to a new task (bd's `## Acceptance Criteria`) is the adapter's."""
     by_key = {h.key: h for h in held if not h.closed}
     out = []
     for item in wanted:
         task = by_key.get(item.key) if _named(item.key) else None
         bead = texts.get(task.id) if task else None
-        out.append(replace(item, body=bead.description) if bead else item)
+        written = session_text(bead.description) if bead else ""
+        out.append(replace(item, body=f"{item.body}\n\n{written}") if written else item)
     return out
+
+
+TOUCHED_NOTE = "Closed by the sync: its work is done. The task was claimed or touched, so this says why."
 
 
 def plan(wanted: list[Item], held: list[Held]) -> Plan:
     """What to write so the tasks match the wanted items: one task per key, its text current. The two key spaces are planned apart,
-    because a task named by a decision is never created by the sync and never closed for being absent from the work list."""
+    because a task named by a decision is never created by the sync and never closed for being absent from the work list. A closed
+    task whose work is owed is an error, whoever closed it (the plan would set one back to work that its own sync closed; decision
+    product/inspection/decision/task-and-work-disagree says a person decides), and the error names what is owed."""
     work = plan_items([i for i in wanted if not _named(i.key)], [h for h in held if not _named(h.key)], Policy())
     decided = plan_items([i for i in wanted if _named(i.key)], [h for h in held if _named(h.key)], Policy(create=False, absent="leave"))
-    return Plan((*work.steps, *decided.steps))
+    owed = {i.key: i.title for i in wanted}
+    steps: list[Step] = []
+    for planned in (*work.steps, *decided.steps):
+        step = Warn("closed_owed", planned.held.key, (planned.held.id,), "") if isinstance(planned, Reopen) else planned
+        if isinstance(step, Warn) and step.kind == "closed_owed":
+            what = f"({owed[step.key]}); " if step.key in owed else ""
+            text = f"a closed task holds this key but its work is still owed {what}nothing is set back to work: a person decides"
+            step = replace(step, text=text)
+        if isinstance(step, Close) and step.held.touched and not step.comment:  # a done close (any-tracker leaves it uncommented)
+            step = replace(step, comment=TOUCHED_NOTE)
+        steps.append(step)
+    return Plan(tuple(steps))
 
 
-def read_items(repo: Path, rev: str) -> tuple[str, list[Item]]:
-    """The label of the sync's tasks and the wanted items, from `ogy work --tracker` at a commit."""
-    code, lines = cli.run(["--repo", str(repo), "--rev", rev, "work", "--tracker"])
+def read_items(repo: Path, rev: str, held: list[str] | None = None) -> tuple[str, list[Item]]:
+    """The label of the sync's tasks and the wanted items, from `ogy work --tracker` at a commit; `held`: keys a task is held for
+    whose work is gone, which come back as items that are not owed when their entry exists."""
+    keys = [arg for key in held or [] for arg in ("--held", key)]
+    code, lines = cli.run(["--repo", str(repo), "--rev", rev, "work", "--tracker", *keys])
     if code not in (cli.OK, cli.FINDINGS):
         msg = f"ogy work --tracker failed ({code}): " + " ".join(lines)
         raise SystemExit(msg)
     raw = json.loads("\n".join(lines))
-    return raw["label"], [Item(i["key"], i["title"], i["body"], tuple(i["labels"]), i["owed"]) for i in raw["items"]]
+    return raw["label"], [Item(i["key"], i["title"], i["body"], tuple(i["labels"]), i["owed"], i["acceptance"]) for i in raw["items"]]
 
 
 def held_now(tracker: BeadsTracker, label: str, adoptions: list[Adoption]) -> list[Held]:
@@ -220,6 +259,21 @@ def _say(lines: list[str], stream: TextIO | None = None) -> None:
         (stream or sys.stdout).write(text + "\n")
 
 
+def _error(warn: Warn) -> str:
+    return "error" + line(warn)[len("warn") :]
+
+
+def _plan_lines(steps: Plan) -> list[str]:
+    """One line per write; before a close, the text the task is refreshed to (rule task-follows-its-work: the sync prints it)."""
+    out: list[str] = []
+    for step in steps.writes:
+        out.append(line(step))
+        if isinstance(step, Close):
+            out += [f"  comment: {step.comment}"] if step.comment else []
+            out += [f"  text | {text}" for text in step.refresh.body.splitlines()] if step.refresh else []
+    return out
+
+
 def write(bd: Bd, tracker: BeadsTracker, label: str, wanted: list[Item], adoptions: list[Adoption]) -> list[str]:
     """Adopt, read again (the fences must come from the state now), and apply the plan; a line for each write the tracker refused."""
     adopt(bd, adoptions, label)
@@ -227,8 +281,18 @@ def write(bd: Bd, tracker: BeadsTracker, label: str, wanted: list[Item], adoptio
         _say([f"done {done.line}" for done in apply(tracker, plan_now(bd, tracker, label, wanted, []))])
     except ApplyError as error:
         _say([f"done {done.line}" for done in error.done])
-        return [f"refused {line(step)}: {cause}" for step, cause in error.refusals]
+        return [f"error refused {line(step)}: {cause}" for step, cause in error.refusals]
     return []
+
+
+def with_gone(repo: Path, rev: str, held: list[Held], wanted: list[Item]) -> list[Item]:
+    """The wanted items, and the refreshed text of each open task whose work is gone while its entry stands."""
+    named = {item.key for item in wanted}
+    gone = sorted({h.key for h in held if h.key and not h.closed and not h.key.startswith((DECISION_KEY, "check:"))} - named)
+    if not gone:
+        return wanted
+    _, more = read_items(repo, rev, gone)
+    return [*wanted, *(item for item in more if not item.owed and item.key in gone)]
 
 
 def sync(args: argparse.Namespace, bd: Bd) -> int:
@@ -238,17 +302,21 @@ def sync(args: argparse.Namespace, bd: Bd) -> int:
         return 1
     tracker = BeadsTracker(bd)
     adoptions, unadoptable = find(bd)
+    wanted = with_gone(args.repo, args.rev, held_now(tracker, label, adoptions), wanted)
     steps = plan_now(bd, tracker, label, wanted, adoptions)
-    _say([f"adopt {one.id} {one.key}" for one in adoptions] + [line(step) for step in steps.writes])
+    problems = [f"error {text}" for text in (*unadoptable, *unlabelled_decisions(bd, label))] + [_error(warn) for warn in steps.warnings]
+    _say([f"adopt {one.id} {one.key}" for one in adoptions] + _plan_lines(steps))
     counts = {kind: sum(1 for step in steps.writes if type(step).__name__.lower() == kind) for kind in KINDS}
-    _say([", ".join([f"{len(adoptions)} to adopt", *(f"{counts[kind]} to {kind}" for kind in KINDS)])])
-    problems = [*unadoptable, *unlabelled_decisions(bd, label), *(line(warn) for warn in steps.warnings)]
+    _say([", ".join([f"{len(adoptions)} to adopt", *(f"{counts[kind]} to {kind}" for kind in KINDS), f"{len(problems)} errors"])])
     if args.apply:
         if why := refusal(args.repo, args.rev):
-            _say([*problems, why], sys.stderr)
+            _say(problems)
+            _say([why], sys.stderr)
             return 1
         problems += write(bd, tracker, label, wanted, adoptions)
-    _say(problems, sys.stderr)
+    _say(problems)
+    if problems:
+        _say([f"{len(problems)} error(s): a person decides, nothing is set back to work"], sys.stderr)
     return 1 if problems else 0
 
 

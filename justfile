@@ -1,3 +1,5 @@
+import '.config/blueprint/guards.just'
+
 import '.config/blueprint/node.just'
 
 set allow-duplicate-recipes

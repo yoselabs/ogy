@@ -6,10 +6,10 @@ Everything is computed from the line, the knowledge base and the repository; not
 
 from typing import TYPE_CHECKING
 
-from ogy import built, evidence
+from ogy import built, confirmed, evidence
 from ogy.kindinput import Track
 from ogy.marks import origins, waits_for
-from ogy.receipts import Status
+from ogy.receipts import Status, link_of, what
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
@@ -71,23 +71,29 @@ def _proofs(snapshot: Snapshot, line: built.Line, address: Address) -> Row:
 CLEARS: dict[Status, str] = {
     Status.CHANGED: "a green run in which its own test or place moved with it (`just stamp`), or a statement: {statement}",
     Status.RECHECK: "a green run (`just stamp`){once}",
-    Status.CODE_CHANGED: "a run never writes a moved `src` receipt alone: change the entry to match the code, then {finish}",
+    Status.CODE_CHANGED: "a run never writes a moved `src` receipt alone: read that the entry says what its code does, then {confirm}",
     Status.DOC_CHANGED: "read the section as it is now, change the entry to match it, then {finish}",
+    Status.NOT_RECORDED: "read that the entry says what the place does, then {confirm} (it records the receipt)",
+    Status.UNCITED_RECEIPT: "the entry no longer cites it: {confirm} (it drops the receipt); or `ogy put` the citation back",
+    Status.CODE_GONE: "find where the code went and `ogy put` the entry's `src` with it (or restore it), then {confirm}",
+    Status.CODE_MOVED: "an exact move: `ogy stamp` re-points it; a proposed place: check it is the same code, `ogy put` it, then {confirm}",
+    Status.CODE_SEVERAL: "make the citation name one place (`ogy put` the `src`), or add lines that tell the places apart, then {confirm}",
     Status.REMOVED: CLEARS_REMOVED,
 }
 LEADS = frozenset(CLEARS)
 STATEMENT_ONLY = "a statement only, the entry has no test or place of its own to move with it: {statement}"
 
 
-def clears(snapshot: Snapshot, address: Address, status: Status, names: Sequence[str]) -> str:
+def clears(snapshot: Snapshot, address: Address, status: Status, names: Sequence[str], seen: str = "<token>") -> str:
     """What clears an item of this status on this entry. A carried or reason entry has no test or place of its own: for it a change is
     cleared by a statement only (design 3.4)."""
     statement = f'`ogy stamp {address} --seen {snapshot.build_hash(address)} --did|--nothing "<why>" --where <who>`'
+    confirm = f"`ogy stamp --confirm {address} --seen {seen} --where <who>` (the token names the code as it reads now)"
     once = ", once the entry it reads has cleared its own change" if any(name.startswith("input.") for name in names) else ""
     own = snapshot.kind_of(address).tracked not in (Track.CARRIED, Track.REASON)
     template = STATEMENT_ONLY if status == Status.CHANGED and not own else CLEARS[status]
     finish = "a green run" if own else f"clear its own change by a statement only: {statement}"
-    return template.format(statement=statement, once=once, finish=finish)
+    return template.format(statement=statement, once=once, finish=finish, confirm=confirm)
 
 
 def _built_at(snapshot: Snapshot, read: evidence.Read | None, address: Address) -> list[Row]:
@@ -100,20 +106,30 @@ def _built_at(snapshot: Snapshot, read: evidence.Read | None, address: Address) 
         if not isinstance(parsed, evidence.Link):
             continue
         text = read(parsed.path, parsed.rev)
-        now = evidence.symbol_text(text, parsed.fragment) if text is not None else None
+        found_at = evidence.lookup(text, parsed.path, parsed.fragment).place if text is not None else None
+        now = found_at.text if found_at else None
         found.append(("built at", "place", item, _short(now) if now else "not found"))
     return found
 
 
 def _sourced(snapshot: Snapshot, read: evidence.Read | None, item: Work) -> list[Row]:
     """The `src` link that moved, and the code as it is now (a document: that the section moved)."""
-    link = item.note
+    link = link_of(item)  # a gone or moved citation's note: the citation, then what the search found
+    if item.status == Status.NOT_RECORDED:
+        return [("change", "src", link, "the entry cites it and its built line holds no receipt for it")]
+    if item.status == Status.UNCITED_RECEIPT:
+        return [("change", "src", link, "its built line holds a receipt for it and the entry no longer cites it")]
     parsed = evidence.parse_link(link, snapshot.ontology.declared.evidence)
     if not isinstance(parsed, evidence.Link):
         return [("change", "src", link, "it moved since the entry was captured")]
     text = read(parsed.path, parsed.rev) if read is not None else None  # no reader: the knowledge-base part only (a tracker task)
-    now = evidence.symbol_text(text, parsed.fragment) if text is not None and item.status == Status.CODE_CHANGED else None
+    found_at = (
+        evidence.lookup(text, parsed.path, parsed.fragment).place if text is not None and item.status == Status.CODE_CHANGED else None
+    )
+    now = found_at.text if found_at else None
     first = f"; now: {_short(now)}" if now else ""
+    if item.status in (Status.CODE_GONE, Status.CODE_MOVED, Status.CODE_SEVERAL):
+        return [("change", "src", link, what(item) or "it is not there now")]
     return [("change", "src", link, f"the {'code' if item.status == Status.CODE_CHANGED else 'section'} it was captured from moved{first}")]
 
 
@@ -144,7 +160,15 @@ def lead(
     for item in items:
         status = Status(item.status)
         names: list[str] = built.moved(line, snapshot.parts(address)) if line is not None else []
-        if status in (Status.CODE_CHANGED, Status.DOC_CHANGED):
+        if status in (
+            Status.CODE_CHANGED,
+            Status.DOC_CHANGED,
+            Status.CODE_GONE,
+            Status.CODE_MOVED,
+            Status.CODE_SEVERAL,
+            Status.NOT_RECORDED,
+            Status.UNCITED_RECEIPT,
+        ):
             rows += _sourced(snapshot, read, item)
         elif line is None or not names:
             rows.append(("change", "moved", str(address), item.note))  # a test whose receipt moved: the note says which
@@ -161,7 +185,12 @@ def lead(
             ]
         if status == Status.CHANGED:
             rows += _built_at(snapshot, read, address)
-        cleared.append(("clears", str(status), str(address), clears(snapshot, address, status, names)))
+        token = (
+            confirmed.token(snapshot, address, confirmed.pairs(snapshot, address, line, read))
+            if read is not None and line is not None
+            else "<token>"
+        )
+        cleared.append(("clears", str(status), str(address), clears(snapshot, address, status, names, token)))
     return [*rows, *cleared]
 
 

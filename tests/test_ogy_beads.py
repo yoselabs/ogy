@@ -9,7 +9,7 @@ from dataclasses import replace
 lazy from pathlib import Path
 
 import pytest
-from any_tracker import Close, Held, Item, Rewrite, Warn
+from any_tracker import Close, Held, Item, Reopen, Rewrite, Warn
 from any_tracker.plan import key_of as step_key
 from beads_client import Bd, NewBead
 from beads_client.runner import subprocess_runner
@@ -31,13 +31,16 @@ from tools.ogy_beads import (
     refusal,
 )
 
+from ogy.tracker import SESSION_MARK
+
 A, B, C = "product/app/rule/a", "product/app/rule/b", "product/app/rule/c"
 D1, D2 = "software/ontology/decision/one", "software/ontology/decision/two"
 KB = "kb"  # the label of the fixtures' enum
+ACCEPT = "Done when the work is gone."
 
 
 def _item(key: str, title: str = "t", body: str = "b", *, owed: bool = True) -> Item:
-    return Item(key, f"{title} {key}", body, (KB,), owed)
+    return Item(key, f"{title} {key}", body, (KB,), owed, ACCEPT)
 
 
 def _held(id_: str, item: Item, **fields: object) -> Held:
@@ -113,7 +116,7 @@ def _old(bd: Bd, key: str, *, legacy: str = LEGACY_WORK, title: str = "old title
 def _item_of(bd: Bd, id_: str) -> Item:
     bead = bd.show(id_)
     assert bead is not None
-    return Item(bead.external_ref, bead.title, bead.description, bead.labels)
+    return Item(bead.external_ref, bead.title, bead.description, bead.labels, acceptance=ACCEPT)
 
 
 def test_adoption_keeps_every_open_task_under_its_external_ref(bd: Bd) -> None:
@@ -126,16 +129,17 @@ def test_adoption_keeps_every_open_task_under_its_external_ref(bd: Bd) -> None:
     gone = _old(bd, "product/app/rule/closed")
     bd.close(gone, "done long ago")
     wanted = [
-        Item(A, "old title", "old body", (KB,)),
-        Item(B, "old title", "old body", (KB,)),
-        Item(C, "new", "work", (KB,)),
-        Item(f"decision:{D1}", "old title", "old body", (KB,), owed=False),
+        Item(A, "old title", "old body", (KB,), acceptance=ACCEPT),
+        Item(B, "old title", "old body", (KB,), acceptance=ACCEPT),
+        Item(C, "new", "work", (KB,), acceptance=ACCEPT),
+        Item(f"decision:{D1}", "old title", "old body", (KB,), owed=False, acceptance=ACCEPT),
     ]
     adoptions, refused = find(bd)
     assert not refused and {one.id for one in adoptions} == {mine, claimed, decided}  # open tasks only; hand and closed ones are not
     steps = ogy_beads.plan_now(bd, ogy_beads.BeadsTracker(bd), KB, wanted, adoptions).writes
     before = [(type(s).__name__, step_key(s)) for s in steps]
-    assert before == [("Create", C), ("Close", f"decision:{D1}")]  # only the new item and the cited decision; nothing about A or B
+    # the old tasks hold no acceptance, so adoption rewrites A and B once to carry it; nothing is closed and made again
+    assert before == [("Rewrite", A), ("Rewrite", B), ("Create", C), ("Close", f"decision:{D1}")]
     assert ogy_beads.write(bd, ogy_beads.BeadsTracker(bd), KB, wanted, adoptions) == []
     assert (bd.show(mine) or pytest.fail()).external_ref == A and (bd.show(claimed) or pytest.fail()).assignee
     task = bd.show(mine)
@@ -234,7 +238,7 @@ def test_main_shows_the_plan_and_writes_only_with_apply(repo: Path, bd: Bd, caps
     assert A in _keys(bd) and all(KB in bead.labels for bead in bd.find(label=KB))
     capsys.readouterr()
     assert main(["--repo", str(repo)], bd) == 0  # a fixed point: nothing more to do
-    assert "0 to create, 0 to rewrite, 0 to reopen, 0 to close" in capsys.readouterr().out
+    assert "0 to create, 0 to rewrite, 0 to close, 0 errors" in capsys.readouterr().out
 
 
 def test_main_fails_without_a_label_in_the_knowledge_base(repo: Path, bd: Bd, capsys: pytest.CaptureFixture[str]) -> None:
@@ -254,7 +258,10 @@ def test_main_fails_on_a_warning_after_writing_the_rest(repo: Path, bd: Bd, caps
     shut = bd.create(NewBead("closed by hand", description="d", labels=(KB,), external_ref=A))
     bd.close(shut, "by hand")  # its work is still owed
     assert main(["--repo", str(repo), "--apply"], bd) == 1
-    assert "closed_owed" in capsys.readouterr().err and (bd.show(shut) or pytest.fail()).status == "closed"
+    out = capsys.readouterr()
+    assert f"error {shut} {A} closed_owed" in out.out and "still owed" in out.out  # the error is in the log, naming task and key
+    assert (bd.show(shut) or pytest.fail()).status == "closed"  # not set back
+    assert len(bd.find(include_closed=True, external_ref=A)) == 1  # and not made again
 
 
 def test_apply_writes_on_main_tip(repo: Path, bd: Bd) -> None:
@@ -289,7 +296,7 @@ def test_apply_refuses_when_head_is_not_main_tip(repo: Path, bd: Bd, rev: str, c
     assert main(["--repo", str(repo), "--rev", rev, "--apply"], bd) == 1
     out = capsys.readouterr()
     assert "to create" in out.out and "not the tip of main" in out.err and "just tasks --apply" in out.err
-    assert "adopt " in out.out and "holds no key" in out.err  # the plan and the problems are shown before the refusal
+    assert "adopt " in out.out and "holds no key" in out.out  # the plan and the errors are shown before the refusal
     assert_untouched(bd, legacy, before)
 
 
@@ -323,13 +330,14 @@ def test_the_runner_answers_help_and_refuses_an_unknown_flag(capsys: pytest.Capt
 
 def test_the_plan_is_the_same_for_a_removed_item_with_no_body() -> None:
     """A removal item has a title and no text of its own; the plan makes and keeps it like any other."""
-    assert _steps([Item(A, "removed: " + A, "", (KB,))], []) == [("create", A)]
+    assert _steps([Item(A, "removed: " + A, "", (KB,), acceptance=ACCEPT)], []) == [("create", A)]
     assert [type(step) for step in plan([], [_held("t-1", _item(A))]).steps] == [Close]
     assert [type(step) for step in plan([_item(A, "new")], [_held("t-1", _item(A))]).steps] == [Rewrite]
 
 
-def test_a_decisions_task_keeps_the_body_its_session_wrote(bd: Bd) -> None:
-    """Task bodies are decision task-body's: the sync follows only the title of a decision's task."""
+def test_a_decisions_task_gets_the_head_and_keeps_the_text_its_session_wrote(bd: Bd) -> None:
+    """Decision task-body: the head is printed by rule, what the session wrote follows the mark and is never destroyed, and the
+    result is stable (a second sync plans nothing, whatever the session text holds)."""
     written = bd.create(
         NewBead(
             "Build one: a",
@@ -339,12 +347,81 @@ def test_a_decisions_task_keeps_the_body_its_session_wrote(bd: Bd) -> None:
         )
     )
     tracker = ogy_beads.BeadsTracker(bd)
-    same = Item(f"decision:{D1}", "Build one: a", "rule-printed text", (KB,))
-    assert ogy_beads.plan_now(bd, tracker, KB, [same], []).steps == ()  # the body differs and is left alone
-    again = replace(same, title="Build one: b")
+    head = Item(f"decision:{D1}", "Build one: a", f"What it achieves:\n  one\n\n{SESSION_MARK}", (KB,), acceptance=ACCEPT)
+    assert [type(s) for s in ogy_beads.plan_now(bd, tracker, KB, [head], []).steps] == [Rewrite]  # the head is new
+    assert ogy_beads.write(bd, tracker, KB, [head], []) == []
+    task = bd.show(written)
+    assert task is not None and task.description.startswith("What it achieves:")
+    assert task.description.endswith("2026-12-01: written by the session, with its explanation")
+    assert task.description.count(SESSION_MARK) == 1
+    assert ogy_beads.plan_now(bd, tracker, KB, [head], []).steps == ()  # stable
+    again = replace(head, title="Build one: b", body=head.body.replace("one", "two"))
     assert ogy_beads.write(bd, tracker, KB, [again], []) == []
     task = bd.show(written)
-    assert task is not None and task.title == "Build one: b" and task.description.startswith("2026-12-01")
+    assert task is not None and task.title == "Build one: b" and "two" in task.description
+    assert task.description.endswith("2026-12-01: written by the session, with its explanation")  # kept through the second rewrite
+    assert ogy_beads.plan_now(bd, tracker, KB, [again], []).steps == ()
+    done = replace(again, owed=False)  # cited: it closes, its text refreshed, the session text still there
+    assert ogy_beads.write(bd, tracker, KB, [done], []) == []
+    assert (bd.show(written) or pytest.fail()).status == "closed"
+
+
+def test_a_decisions_task_with_no_session_text_is_stable(bd: Bd) -> None:
+    made = bd.create(NewBead("Build one: a", description="(no description)", labels=(KB,), external_ref=f"decision:{D1}"))
+    tracker = ogy_beads.BeadsTracker(bd)
+    head = Item(f"decision:{D1}", "Build one: a", f"head\n\n{SESSION_MARK}", (KB,), acceptance=ACCEPT)
+    assert ogy_beads.write(bd, tracker, KB, [head], []) == []
+    assert (bd.show(made) or pytest.fail()).description.strip() == head.body
+    assert ogy_beads.plan_now(bd, tracker, KB, [head], []).steps == ()
+
+
+def test_a_closed_task_with_owed_work_is_an_error_even_when_the_sync_closed_it() -> None:
+    """Decision task-and-work-disagree (close-refreshed-owed-is-error): nothing is set back to work; the error names what is owed."""
+    ours = _held("t-1", _item(A), closed=True, close_reason="closed by sync: its work item is gone")
+    steps = plan([_item(A, "new")], [ours]).steps
+    (only,) = steps
+    assert isinstance(only, Warn) and "new" in only.text and "a person decides" in only.text
+    assert not any(isinstance(step, Reopen) for step in plan([_item(f"decision:{D1}")], [replace(ours, key=f"decision:{D1}")]).steps)
+
+
+def test_a_task_whose_work_is_gone_closes_after_its_text_is_refreshed(bd: Bd, repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Rule task-follows-its-work: the entry still stands, so the closed task reads as the work the knowledge base states; a claimed
+    task says why it was closed; the task of a removed entry closes as it is; the text is printed before the close."""
+    _tracked(repo)
+    area = "product/inspection/area/inspection"
+    plain = bd.create(NewBead("old title", description="old text", labels=(KB,), external_ref=area))
+    claimed = bd.create(NewBead("old title", description="old text", labels=(KB,), external_ref="product/app/rule/gone"))
+    assert bd.claim(claimed)
+    standing = bd.create(NewBead("old title", description="old text", labels=(KB,), external_ref="product/shared/area/shared"))
+    assert bd.claim(standing)  # claimed, and its entry still stands
+    assert main(["--repo", str(repo)], bd) == 0
+    shown = capsys.readouterr().out
+    assert f"close {plain} {area}" in shown and "  text | What it achieves:" in shown and "  text | Why:" in shown
+    assert main(["--repo", str(repo), "--apply"], bd) == 0
+    refreshed, removed = bd.show(plain), bd.show(claimed)
+    assert refreshed is not None and refreshed.status == "closed" and refreshed.description.startswith("What it achieves:")
+    assert "What the tracker holds." in refreshed.description and refreshed.comment_count == 0  # an untouched task gets no comment
+    kept = bd.show(standing)
+    assert kept is not None and kept.status == "closed" and kept.description.startswith("What it achieves:")
+    assert "claimed or touched" in " ".join(c.text for c in bd.comments(standing))  # refreshed and commented
+    assert removed is not None and removed.status == "closed" and removed.description == "old text"  # a removed entry: unrewritten
+    assert removed.comment_count == 1 and "claimed or touched" in " ".join(c.text for c in bd.comments(claimed))
+    capsys.readouterr()
+    assert main(["--repo", str(repo)], bd) == 0  # a second run plans nothing
+    assert "0 to create, 0 to rewrite, 0 to close, 0 errors" in capsys.readouterr().out
+
+
+def test_the_log_is_on_stdout_and_no_comment_is_written_for_a_change(bd: Bd, repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Decision sync-log (stdout-and-tracker-history), rule sync-logs-its-changes: a line per create, rewrite and close with the task's
+    id and key; a comment on none of them; a task's past text is the tracker's history."""
+    _tracked(repo)
+    stale = bd.create(NewBead("old title", description="old text", labels=(KB,), external_ref=A))
+    gone = bd.create(NewBead("gone", description="d", labels=(KB,), external_ref="product/app/rule/gone"))
+    assert main(["--repo", str(repo), "--apply"], bd) == 0
+    out = capsys.readouterr().out
+    assert f"done rewrite {stale} {A}" in out and f"done close {gone} product/app/rule/gone" in out
+    assert all(bead.comment_count == 0 for bead in bd.find(include_closed=True))
+    assert bd.history(stale)  # the old text is still there to read
 
 
 def test_a_decisions_task_without_the_label_is_reported(bd: Bd, repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -354,7 +431,7 @@ def test_a_decisions_task_without_the_label_is_reported(bd: Bd, repo: Path, caps
     assert len(ogy_beads.unlabelled_decisions(bd, KB)) == 1 and labelled not in ogy_beads.unlabelled_decisions(bd, KB)[0]
     _tracked(repo)
     assert main(["--repo", str(repo)], bd) == 1
-    assert hand in capsys.readouterr().err
+    assert hand in capsys.readouterr().out
 
 
 def test_a_bd_that_lints_what_it_is_given_reaches_a_fixed_point(repo: Path, bd: Bd, capsys: pytest.CaptureFixture[str]) -> None:
@@ -369,4 +446,16 @@ def test_a_bd_that_lints_what_it_is_given_reaches_a_fixed_point(repo: Path, bd: 
     assert main(["--repo", str(repo), "--apply"], bd) == 0, capsys.readouterr().err
     capsys.readouterr()
     assert main(["--repo", str(repo)], bd) == 0
-    assert "0 to adopt, 0 to create, 0 to rewrite, 0 to reopen, 0 to close" in capsys.readouterr().out
+    assert "0 to adopt, 0 to create, 0 to rewrite, 0 to close, 0 errors" in capsys.readouterr().out
+
+
+def test_a_touched_task_closed_because_its_work_is_done_says_why() -> None:
+    """Decision task-and-work-disagree: a task closed while claimed or touched gets a comment, whether its work is gone or done
+    (the entry stands, or a kind file cites the decision)."""
+    for key in (A, f"decision:{D1}"):
+        item = _item(key, owed=False)
+        touched = plan([item], [_held("t-1", item, touched=True)]).steps
+        (close,) = touched
+        assert isinstance(close, Close) and "claimed or touched" in close.comment
+        (quiet,) = plan([replace(item, title="new")], [_held("t-1", item)]).steps
+        assert isinstance(quiet, Close) and quiet.comment == "" and quiet.refresh is not None  # untouched: refreshed, no comment

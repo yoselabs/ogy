@@ -615,3 +615,54 @@ group. also, do we have mechanism which associates ogy work with ticket and back
 - 2026-12-04: "orbstack pix was rebooted just fyi"
 - 2026-12-04: "What's next in this session? Yeah, feel free to push, move OGY spins, merge T1, go."
 - 2026-12-04: "Start T2 first" (before applying the first real tracker sync)
+- 2026-12-05: "Push, start T3"
+- 2026-12-05: "Push, apply sync"
+- 2026-12-05: "run some beads UI for me to check how it looks?"
+- 2026-12-05: "Why:
+  nothing
+
+How:
+  nothing - wtf. 
+
+
+The work this task names is done. - wtf" (on the synced task bodies)
+
+## 2026-12-05
+
+Push
+
+* the builder found many code citations (code:path#symbol) naming functions that no longer exist
+
+That is a great finding! Probably when we are doing sync or work calculation we may need to check how symbols drifted. Probably we may even do some... hmm... like, if we implement 1 feature and AI changes code so that some citations become no longer valid, it means that... what? AI did bad thing? or needs to review it and fix it? Dunno
+
+the 305 decisions with no reason. Should their tasks keep the gap line, with ogy check warning about each one (Show gap, add check)? Or show the entries the decision's text links to as its Why (Use text links)? - dunno. ask astra and fable?
+
+we should use some simple and rapid fast AST traverser to  validate citations and check for sure
+
+and use some query language. does it exist? codeql or like css xpath selectors
+
+gimme visually comparison of how citations will look like with those 2 tools tree-sitter ast-grep
+ 
+
+Also, wtf we cannot get the same number of decisions, is it bc we dont have a proper logic to detect gaps, our our ontology is confusing or stuff? 
+
+Fable says that context is mostly a note about an event - that is correct, but it could have reason, yet reason should be recognied in KB as a link. But we might overthink it - dunno. "because" feels right
+
+hmm.. I forgot. citations, are those links to some code only? I see we see a prefix "code:" and wonder does it mean that citations will need to be diffrerent kinds. maybe prefix is ok to keep and put query body in there, and then if neded add another alternative to "code:" like "comment:" or "file:" and use other library underneath?
+Also, are you proposing to keep current citations format, just different implementation of actual lookup? I mean for me, with large codebases, performance is a key, so I kinda assume tree-sitter should be better. but I don't get "A part inside a function" example. Code says "code:src/ogy/cli.py#_asks", but what ogy runs is totally different?! Also I'm concerned - which library allows to express better
+
+I'm concerned about the decisions because, like, what you create initially before decision? If we need to make a decision because of what? Goal, or quote, or conversation, or what? Like, I'll tell you that, I think we need to use Rust. We won't be able to capture the decision, because we'll need to capture because, I'll tell you right, because it's most performant of the language. What will you do then with that?
+
+Because point to multiple entities, because I wanna be able to tell multiple reasons. It should be такие norm. And maybe in the future, if we add additional reasons, sometimes additional decisions. Then we're talking about format, yes. Talking about AST grep, yes. В том числе моральный карт-бланш. Ему нужно было показать впечатляющие результаты, чтобы сохранить место и финансирование. Push, main, yes. Resync tasks. No, first let's complete those changes.
+
+I just found an interesting example. We will be applying vertical slicing in all July. So it means that most, if not all, code citations will need to be changed or moved, kind of, in location. Another example is that potentially we will get a stricter limit on number of lines. Like, just as an example, saying like 400. And what it might lead, again, all citations being invalid. So it means that it is totally possible that AI agents implementing something could break previous citations. But it's more about awareness that AI agents moving things need to update citations. But when they need to learn about that, when we moved everything already post factum, like the final sanity check, or maybe they need to know it along, or maybe it's kind of part of the plan of the work, right? How AI will realize that citations might drift and it should detect it in parallel? And I don't know, in parallel is a good idea. My assumption is that if it will know citations in parallel, it will fix it straight away. But if it will know post factum, it needs to do research. I don't know what's right, which approach is better. But also, this is a problem which we will see almost in almost in an hour, because I will apply vertical slicing, and that will break things. Or maybe our links to files should be kind of independent from the file structure. Is it possible? I'm not sure. Sometimes even content of the file need to be moved somewhere else. I don't know.
+
+Also store a hash of line and or a code around it, and what is before and what is after or what. Yeah, I like this idea if deterministically we propose new locations if it was moved, so that AI will have much easier time matching it. And we won't need to rely on AI intelligence to find the best approach to rediscover code. Or are you saying that we store a hash in the code base as well, so it's easy for us to find it? That's interesting.
+
+but if we will move the code while having hash, to match it, we will need to walk the tree, hash each function and vlaidate, no?
+
+And if Git is available, it's actually, it's quite interesting. Maybe we need to also store a hash, essentially, or maybe a timestamp or whatever. Like when we seen it was created, the citation that should be part of citation standard, so that later on we could use another approach, use Git to track history since that citation. So we don't need to check every file, but at the same time, there's like break-even point at some point of time, like checking all the changes versus changing the history. And maybe we need to change just all the changes since change of history, like it's a single difference rather than picking up every commit. That's interesting.
+
+Yes, all three
+
+I think when we create a new project, we don't really need to create everything straight away. If a user approached project brainstorming from incorrect point of view with a decision, then we need to unravel that decision, find together the pain point, and then create it all in Node.js, potentially. On the other hand, I wouldn't mind if we would add a decision in the status of, I don't know, broken, invalid, or something, like red has issues. You know, I kind of like this idea that every entity or record or entry, whatever we call it, could have list of issues associated with that. Because later on, I will want us to create everything in OGY, so then we could use browser to visualize what's going on. And we will need to show the decision. We need to tell that the decision makes sense. But, I mean, like, it doesn't make sense because we need to understand why we decided it, why we need to make such a decision. Oh, actually, that's also an interesting angle. Because, so the decision need to be done because of what? Or we decided something because of what? Should it be two different connections, maybe? I don't know. Anyway, I think you understand. Essentially, decision is invalid until we have something to attach it to. So that's what should happen. But in the future, I think we should allow to create things, create like programmatically a way to create list of issues, and then this decision will have an issue, and then those issues becomes work, and visually on the board we'll see this issue red with some icon that needs to be solved, and then AI will be able to point to it and interact with a human through that experience. Honestly, I wouldn't mind even if we will commit to the strategy straight away. I mean, like, we're allowed to create things, but things could have issues. But I don't know which other side effects because of that could appear. Do we need to adjust other code base? Because it means that it's possible to have issues which are incorrect. Or are we allowing only specific ways of incorrectness? Probably only some things could be incorrect. But we should allow saving things. Like, elevation could be optional, but it is required for collection to be correct. How will we convey it to AI though? That's another difficult question. I don't know.

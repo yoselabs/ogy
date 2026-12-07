@@ -48,6 +48,8 @@ UNBUILT = [  # D15: no step, and an entity only with transitions (tool has none)
 WORK = {
     *((address, Status.UNBUILT) for address in UNBUILT),
     (f"{P}/entity/loan", Status.CHANGED),  # its sentence changed after it was built
+    (f"{P}/entity/loan", Status.NOT_RECORDED),  # it cites a place its line was built without a receipt for
+    (f"{P}/interface/borrow-page", Status.NOT_RECORDED),  # the same: a citation its line holds no receipt for
     (f"{P}/rule/late-fee-is-per-day", Status.CHANGED),
     (f"{P}/rule/late-fee-is-per-day", Status.CODE_CHANGED),  # late_fee() changed since the rule was captured from it
     (f"{BORROW}/ask/choice/borrow", Status.RECHECK),  # the rule it is held to (`by`) changed: it reads it, so a recheck
@@ -55,6 +57,8 @@ WORK = {
     (f"{S}/setting/smtp-host", Status.CHANGED),  # `ogy migrate` dropped its `default` and `used_by`
     (f"{P}/rule/old-reminder-rule", Status.REMOVED),
     (f"{P}/goal/tools-reach-members", "no-reason"),  # read from code: no principle or decision gives its reason yet
+    *((f"{P}/decision/{name}", "no-reason") for name in ("fee-details", "reply-wait", "fee-rounding", "late-fee")),  # no `because` yet
+    (f"{S}/decision/mailer", "no-reason"),
     (f"{P}/pain/buying-rare-tools", "unanswered"),  # no goal or decision answers it yet
     # they belong to no capability; notify is called
     (f"{P}/workflow/close-loan", "unrealized"),

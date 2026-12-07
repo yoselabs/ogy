@@ -7,6 +7,7 @@ lazy from collections.abc import Mapping
 lazy from pathlib import Path
 
 import pytest
+from blueprint import hook_config
 from git_porcelain import RealRepo, run_git
 from tests.conftest import IDENTITY
 lazy from git_porcelain.real import Done
@@ -150,7 +151,7 @@ def test_ogys_own_push_runs_the_landing_hook_outside_the_gate_record() -> None:
     """Fable's second review, problem 3: gate-runner skips `just check` for a tree that already passed, so `git push origin HEAD:main`
     would skip the landing check; ogy's own pre-push runs `ogy hook pre-push` (`just kb`) before gate-runner decides. blueprint
     allows no second pre-push hook, so it is the first command of the gate hook's entry."""
-    text = (Path(__file__).parent.parent / ".config/pre-commit-config.yaml").read_text()
+    text = (Path(__file__).parent.parent / ".config" / "pre-commit-config.yaml").read_text()
     gate = [line for line in text.splitlines() if line.lstrip().startswith("entry:") and "gate_runner pre-push" in line]
     assert len(gate) == 1 and "just kb && " in gate[0] and gate[0].index("just kb") < gate[0].index("gate_runner"), gate
 
@@ -256,3 +257,11 @@ def test_a_failed_cache_replace_keeps_the_previous_cited_paths(cited: Path, monk
     with pytest.raises(OSError, match="interrupted replacement"):
         affected.remember(cited, "docs/kb", "HEAD", Target(cited).read()[1])
     assert path.read_bytes() == before
+
+
+def test_this_repo_has_exactly_one_hook_config_and_it_is_where_blueprint_installs_from() -> None:
+    """A second, divergent hook config must never exist: the file ogy's gate reads is the one blueprint's `hook_config.locate` finds
+    (and `prek install -c` bakes in), so a reinstall by any session agrees with it."""
+    root = Path(__file__).parent.parent
+    present = [rel for rel in (hook_config.MOVED, hook_config.ROOT) if (root / rel).is_file()]
+    assert present == [hook_config.MOVED] and hook_config.locate(root) == hook_config.MOVED, present

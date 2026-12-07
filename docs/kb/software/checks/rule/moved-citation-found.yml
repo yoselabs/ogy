@@ -1,0 +1,67 @@
+says: 'Each code citation keeps a hash of its body, a hash of its context (name, enclosing function or class, the lines just before and after) and the commit it was captured at, in the knowledge base. A citation that resolves to nothing is looked for in the files one `git diff -M --name-status <captured>..HEAD` renames or touches, or in every file of its language, said so, when that commit or Git is missing: the same body hash is re-pointed by ogy and printed; the same name or context with another body is a proposed place, a work row; anything else is a work row. An agent hook after each edit prints these rows.'
+constrains:
+- product/capture/entity/entry
+agreed:
+  at: '2026-12-05T17:48:21+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: 'Yes: hashes and the captured commit in the KB; exact moves re-pointed and printed, the rest proposed; agent told right after the edit'
+  hash: 21db7271e1da
+src:
+- code:src/ogy/moved.py#Finder.search
+- code:src/ogy/movedwork.py#repoint
+- code:src/ogy/captured.py#context_hash
+- code:src/ogy/captured.py#holds_body
+- code:src/ogy/hookedit.py#lines
+- code:src/ogy/stampsrc.py#sources
+- code:src/ogy/stampsrc.py#inherit
+- code:src/ogy/confirm.py#confirm
+- code:src/ogy/confirmed.py#token
+- code:src/ogy/evidencecheck.py#_absent
+- code:src/ogy/built.py#entomb
+- code:src/ogy/receipts.py#_sourced
+proof:
+- tests/test_moved.py::test_stamping_keeps_the_context_hash_and_the_commit_beside_the_body_hash
+- tests/test_moved.py::test_a_line_written_before_captures_gets_them_from_the_stamp_and_its_body_hash_stays
+- tests/test_moved.py::test_a_gone_place_and_a_changed_one_are_told_apart
+- tests/test_moved.py::test_an_exact_move_is_a_row_that_work_says_and_stamp_applies_and_prints
+- tests/test_moved.py::test_code_cut_and_pasted_into_an_untracked_file_is_a_proposal_never_an_exact_move
+- tests/test_moved.py::test_a_move_with_a_changed_body_is_a_proposal_that_names_what_clears_it
+- tests/test_moved.py::test_several_places_or_none_leave_a_row_for_hands
+- tests/test_moved.py::test_a_captured_commit_that_does_not_hold_the_code_searches_every_file_of_the_language_and_says_so
+- tests/test_moved.py::test_a_commit_is_read_never_written
+- tests/test_moved.py::test_the_edit_hook_says_what_the_edit_broke_and_where_it_went
+- tests/test_moved.py::test_the_edit_hook_is_silent_for_an_edit_that_breaks_nothing
+- tests/test_moved.py::test_a_codex_patch_names_the_files_it_edits
+- tests/test_moved_guards.py::test_every_read_leaves_the_tree_byte_identical_with_an_exact_move_pending
+- tests/test_moved_guards.py::test_work_is_read_while_another_session_holds_the_write_lock
+- tests/test_moved_guards.py::test_the_mcp_work_tool_reads_under_its_read_lock_with_an_exact_move_pending
+- tests/test_moved_guards.py::test_an_exact_move_is_not_a_copy_of_code_that_was_already_there
+- tests/test_moved_guards.py::test_identical_methods_of_two_classes_are_not_a_move_of_one_to_the_other
+- tests/test_moved_guards.py::test_a_stale_copy_beside_the_moved_code_leaves_it_for_hands_in_work_and_in_the_hook
+- tests/test_moved_guards.py::test_a_citation_naming_several_places_is_not_gone_and_nothing_is_searched_for_it
+- tests/test_moved_guards.py::test_a_stamp_never_clears_code_changed_by_respelling_the_citation
+- tests/test_moved_guards.py::test_a_stamp_never_clears_code_changed_by_dropping_the_citation_and_naming_it_again
+- tests/test_moved_guards.py::test_a_line_whose_proofs_did_not_run_adopts_nothing
+- tests/test_moved_guards.py::test_a_proof_of_another_language_is_a_file_digest_and_never_a_crash
+- tests/test_moved_guards.py::test_a_pattern_holding_the_separator_is_one_citation_in_every_row
+- tests/test_moved_guards.py::test_the_hook_ends_at_once_for_an_edit_no_citation_can_depend_on
+- tests/test_moved_guards.py::test_a_run_asks_git_once_per_captured_commit
+- tests/test_moved_guards.py::test_a_capture_names_a_commit_that_holds_the_body_or_none_and_the_next_stamp_heals_it
+- tests/test_moved_guards.py::test_a_capture_whose_commit_holds_another_body_is_reported_and_repaired_by_the_stamp
+- tests/test_moved_guards.py::test_two_places_of_one_name_never_make_an_exact_move_to_the_later_one
+- tests/test_moved_guards.py::test_a_refused_write_leaves_nothing_half_done_and_the_re_point_is_still_said
+- tests/test_moved_guards.py::test_the_search_finds_where_a_place_went_in_this_repository_and_how_long_it_takes
+- tests/test_confirm.py::test_a_citation_re_pointed_by_hand_from_a_gone_place_is_cleared_only_by_the_confirm
+- tests/test_confirm.py::test_the_confirm_clears_code_changed_and_prints_each_receipt_it_replaced
+- tests/test_confirm.py::test_the_confirm_refuses_a_stale_hash_a_citation_naming_no_place_and_an_unbuilt_entry
+- tests/test_confirm.py::test_a_confirm_after_a_further_code_edit_is_refused_and_the_row_names_the_new_token
+- tests/test_confirm.py::test_a_confirm_names_the_worktree_and_keeps_the_document_and_proof_receipts
+- tests/test_confirm.py::test_no_writer_of_a_built_line_but_the_confirm_replaces_a_code_receipt
+- tests/test_confirm.py::test_a_restore_keeps_a_file_with_crlf_line_ends_byte_for_byte
+- tests/test_confirm.py::test_a_typo_in_a_ts_or_rust_test_id_is_refused_and_another_language_keeps_file_exists
+- tests/test_confirm.py::test_swapping_a_citation_is_a_row_until_the_confirm_records_the_new_one_and_drops_the_old
+- tests/test_confirm.py::test_the_token_covers_the_entry_text_so_an_edit_of_the_says_after_reading_makes_it_stale
+- tests/test_confirm.py::test_a_statement_reads_the_line_it_judges_inside_the_write_lock
+- tests/test_confirm.py::test_a_test_id_is_judged_as_the_language_writes_its_tests
+- tests/test_confirm.py::test_a_test_id_is_matched_literally_never_as_an_ast_grep_pattern
+- tests/test_confirm.py::test_moving_the_entry_carries_its_receipts_and_a_migrate_rewrites_none

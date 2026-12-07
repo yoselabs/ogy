@@ -1,2 +1,2 @@
-product/review/quantity/cards-per-page: {own: {is: 63d9335a2d74, says: 736d93e8af69, unit: fd76df97a724}, inputs: {}, proofs: {}, sourced: {code:src/ogy/pages.py#PAGE: 79f8336db492}, how: baseline}
-product/review/quantity/cards-per-round: {own: {is: 9d709bba0358, says: 683db7b03b7a, unit: fd76df97a724}, inputs: {}, proofs: {}, sourced: {code:src/ogy/status.py#MAX_CARDS: c1a20bc55fbf}, how: baseline}
+product/review/quantity/cards-per-page: {own: {is: 63d9335a2d74, says: 736d93e8af69, unit: fd76df97a724}, inputs: {}, proofs: {}, sourced: {code:src/ogy/pages.py#PAGE: 79f8336db492}, how: baseline, captured: {code:src/ogy/pages.py#PAGE: f6d1d8684915@e6828c94b1a7}}
+product/review/quantity/cards-per-round: {own: {is: 9d709bba0358, says: 683db7b03b7a, unit: fd76df97a724}, inputs: {}, proofs: {}, sourced: {code:src/ogy/status.py#MAX_CARDS: c1a20bc55fbf}, how: baseline, captured: {code:src/ogy/status.py#MAX_CARDS: a3bf2b480936@e6828c94b1a7}}

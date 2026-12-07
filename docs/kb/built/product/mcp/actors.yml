@@ -1,1 +1,1 @@
-product/mcp/actor/mcp-client: {own: {nature: 226c4b2f81c6, says: 260bd3342ca1}, inputs: {}, proofs: {}, sourced: {code:src/ogy/mcp_server.py#build: 378309d78bd8}, how: baseline}
+product/mcp/actor/mcp-client: {own: {nature: 226c4b2f81c6, says: 260bd3342ca1}, inputs: {}, proofs: {}, sourced: {code:src/ogy/mcp_server.py#build: 378309d78bd8}, how: baseline, captured: {code:src/ogy/mcp_server.py#build: 85452dcd1648@e6828c94b1a7}}

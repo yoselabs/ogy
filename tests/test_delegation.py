@@ -4,7 +4,7 @@ chose in d names, in `delegates`, the decision answered or its area; a delegatio
 import json
 lazy from pathlib import Path
 
-from tests.conftest import seen, write
+from tests.conftest import REASON, seen, write
 
 from ogy import cli
 
@@ -25,9 +25,16 @@ def _delegated(repo: Path, scope: list[str] | None) -> None:
     """A fee question, and a delegation the owner answered: an agent decides fees, over `scope` (None: no scope named)."""
     agent = {"label": "The agent decides fees", "decided": "The agent decides fees.", **({"delegates": scope} if scope is not None else {})}
     records = [
-        {"address": FEE, "question": "How much is the fee?", "options": OPTIONS, "proposal": {"chose": "two", "why": "a guess"}},
+        {
+            "address": FEE,
+            "because": [REASON],
+            "question": "How much is the fee?",
+            "options": OPTIONS,
+            "proposal": {"chose": "two", "why": "a guess"},
+        },
         {
             "address": DELEGATION,
+            "because": [REASON],
             "question": "Who decides fees?",
             "options": {"agent": agent},
             "proposal": {"chose": "agent", "why": "asked"},
@@ -86,7 +93,13 @@ def test_a_product_delegation_may_scope_a_software_area(repo: Path) -> None:
             repo,
             "put",
             json.dumps(
-                {"address": store, "question": "Where are loans kept?", "options": options, "proposal": {"chose": "files", "why": "small"}}
+                {
+                    "address": store,
+                    "because": [REASON],
+                    "question": "Where are loans kept?",
+                    "options": options,
+                    "proposal": {"chose": "files", "why": "small"},
+                }
             ),
         )[0]
         == cli.OK
@@ -104,8 +117,20 @@ def test_a_review_card_prints_what_each_option_lets_the_agent_answer(repo: Path)
     owner = {"label": "The owner decides fees", "decided": "The owner decides fees."}
     asked = {"agent": agent, "owner": owner}
     records = [
-        {"address": FEE, "question": "How much is the fee?", "options": OPTIONS, "proposal": {"chose": "two", "why": "a guess"}},
-        {"address": DELEGATION, "question": "Who decides fees?", "options": asked, "proposal": {"chose": "agent", "why": "asked"}},
+        {
+            "address": FEE,
+            "because": [REASON],
+            "question": "How much is the fee?",
+            "options": OPTIONS,
+            "proposal": {"chose": "two", "why": "a guess"},
+        },
+        {
+            "address": DELEGATION,
+            "because": [REASON],
+            "question": "Who decides fees?",
+            "options": asked,
+            "proposal": {"chose": "agent", "why": "asked"},
+        },
     ]
     assert w(repo, "put", json.dumps(records))[0] == cli.OK
     code, lines = w(repo, "review", "--all")

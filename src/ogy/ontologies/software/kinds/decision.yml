@@ -30,6 +30,8 @@ settling:                                            # makes it the kind that se
   decided_of: decided_of                             # field of an option: ogy's hash of question, label and sets, stamped with the line
 # `null` for an address in an option's or the proposal's `sets` is how an option says no, not now or removed: under that option the entry does not exist.
 dropped: [structure]                                 # no product needs it (decision software/ontology/decision/flexibility-needs-evidence)
+requires:
+  - {path: [because], kinds: [principle, decision, pain], work: true, status: no-reason, on_put: true, outside_cycle: true, or_set: true, error: "a decision names its reasons: link one or more principles, decisions or pains in `because`"}   # on_put: decision software/ontology/decision/decision-names-its-reasons, answered required-new: a new decision without one is refused, one the base holds is work
 fields:
   question: {required: true, words_on_write: 40, because: [software/writes/decision/word-limits-on-write]}
   context: {note: true}

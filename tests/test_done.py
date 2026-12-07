@@ -5,7 +5,7 @@ import json
 from dataclasses import replace
 lazy from pathlib import Path
 
-from tests.conftest import commit, ogy, seen
+from tests.conftest import commit, line_for, ogy, seen
 from tests.test_writes import w
 
 from ogy import built, cli, ops
@@ -35,9 +35,10 @@ def units(snapshot: Snapshot, text: str) -> list[Address]:
     return sorted(a for a in snapshot.entries if str(a).startswith(text) and snapshot.tracked(a))
 
 
-def line(snapshot: Snapshot, address: Address, how: str = built.RUN) -> built.Line:
+def line(snapshot: Snapshot, address: Address, how: str = built.RUN, repo: Path | None = None) -> built.Line:
+    """A current line: the proofs hold the receipt `r`, and the citations the receipts of the files of `repo` (none read without one)."""
     parts = snapshot.parts(address)
-    return built.Line(parts.own, parts.inputs, dict.fromkeys(parts.proofs, "r"), {}, how)
+    return built.Line(parts.own, parts.inputs, dict.fromkeys(parts.proofs, "r"), line_for(snapshot, address, repo).sourced, how)
 
 
 def lines(snapshot: Snapshot, text: str, how: str = built.RUN) -> dict[str, built.Line]:
@@ -60,7 +61,7 @@ def fee_is_three(repo: Path, *, built_rows: bool = False) -> None:
     if built_rows:  # the rows that read the fee get a line, as a green run writes it
         now = snapshot_of(repo)
         for address in units(now, WF):
-            built.stamp(repo / KB, now.entries[address].path, str(address), line(now, address))
+            built.stamp(repo / KB, now.entries[address].path, str(address), line(now, address, repo=repo))
     commit(repo, "baseline")
     path = repo / KB / "product/app/quantities.yml"
     path.write_text(path.read_text().replace("is: 2", "is: 3"))
@@ -145,7 +146,7 @@ def test_status_prints_done_per_kind_from_the_same_function(repo: Path) -> None:
     assert code == cli.OK and "done workflow: 0 of 1" in printed
     now = snapshot_of(repo)
     for address in units(now, WF):
-        built.stamp(repo / KB, now.entries[address].path, str(address), line(now, address))
+        built.stamp(repo / KB, now.entries[address].path, str(address), line(now, address, repo=repo))
     commit(repo, "lines")
     after = snapshot_of(repo)
     done = Standing(after, built.read_all(repo / KB), ops.run_work(Target(repo)).value).of(at(after, WF)).done
@@ -153,12 +154,12 @@ def test_status_prints_done_per_kind_from_the_same_function(repo: Path) -> None:
 
 
 def test_a_changed_items_brief_opens_with_the_field_that_moved_then_what_clears_it_then_the_rest(repo: Path) -> None:
-    fee_is_three(repo)
+    fee_is_three(repo, built_rows=True)  # the rows that read the fee have lines: only then does the change cause rechecks
     found = parts_of(ogy(repo, "work", FEE)[1])
     assert list(found)[:4] == ["entry", "change", "clears", "marks"], list(found)
     assert found["change"][0].startswith("field is") and "was: 2" in found["change"][0] and "now: 3" in found["change"][0]
     assert f"ogy stamp {FEE} --seen " in found["clears"][0]
-    assert any("recheck" in row for row in found["marks"])  # the rechecks it marks sit in the lead
+    assert any("recheck" in row for row in found["marks"])  # the rechecks it caused sit in the lead
     assert list(found).index("work") > list(found).index("marks") and "built" in found
 
 
@@ -179,7 +180,7 @@ def test_an_unbuilt_items_brief_has_no_change_lead(repo: Path) -> None:
 def test_a_removed_entrys_brief_says_what_its_line_still_names(repo: Path) -> None:
     now = snapshot_of(repo)
     page = at(now, PAGE)
-    built.stamp(repo / KB, now.entries[page].path, PAGE, line(now, page))
+    built.stamp(repo / KB, now.entries[page].path, PAGE, line(now, page, repo=repo))
     commit(repo, "page line")
     (repo / KB / "product/app/interface/page.yml").unlink()
     commit(repo, "page gone")

@@ -14,7 +14,6 @@ dependencies = [
     "argparse-mcp==0.1.0",
     "async-scope",
     "content-digest",
-    "py-symbols==0.2.0",
     "fastmcp>=3.4,<4",
     "atomic-io",
     "git-porcelain==0.31.0",
@@ -24,6 +23,7 @@ dependencies = [
     "process-lock",
     "settings-base==0.4.0",
     "verb-cli==0.7.0",
+    "ast-grep-py==0.51.3",
 ]
 
 [project.scripts]
@@ -44,6 +44,7 @@ dev = [
     "codespell==2.4.3",
     "deptry==0.25.1",
     "import-linter==2.15",
+    "py-symbols==0.2.0",  # the differential test: the earlier symbol reader, whose hashes the ast-grep reader must reproduce
     "any-knowledge",  # blueprint renders the agent docs from its templates (AGENTS.md)
     "pip-audit==2.10.1",  # blueprint's dep-audit step
     "pytest-timeout==2.4.0",
@@ -53,30 +54,30 @@ dev = [
 ]
 
 [tool.uv.sources]
-static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/static-page-check", tag = "any-tracker-v0.1.2" }
-any-knowledge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-knowledge", tag = "any-tracker-v0.1.2" }
-any-tracker = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-tracker", tag = "any-tracker-v0.1.2" }
-beads-client = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/beads-client", tag = "any-tracker-v0.1.2" }
-async-scope = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/async-scope", tag = "any-tracker-v0.1.2" }
-blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/blueprint", tag = "any-tracker-v0.1.2" }
-gate-runner-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner-python", tag = "any-tracker-v0.1.2" }
-stream-proc = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/stream-proc", tag = "any-tracker-v0.1.2" }
-any-lease = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-lease", tag = "any-tracker-v0.1.2" }
-gate-runner = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner", tag = "any-tracker-v0.1.2" }
-test-reach = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/test-reach", tag = "any-tracker-v0.1.2" }
-verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verb-cli", tag = "any-tracker-v0.1.2" }
-atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/atomic-io", tag = "any-tracker-v0.1.2" }
-lean-wire = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/lean-wire", tag = "any-tracker-v0.1.2" }
-managed-region = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/managed-region", tag = "any-tracker-v0.1.2" }
-settings-base = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/settings-base", tag = "any-tracker-v0.1.2" }
-process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "any-tracker-v0.1.2" }
-git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "any-tracker-v0.1.2" }
-any-markdown = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-markdown", tag = "any-tracker-v0.1.2" }
-any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "any-tracker-v0.1.2" }
+static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/static-page-check", tag = "any-tracker-v0.2.0" }
+any-knowledge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-knowledge", tag = "any-tracker-v0.2.0" }
+any-tracker = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-tracker", tag = "any-tracker-v0.2.0" }
+beads-client = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/beads-client", tag = "any-tracker-v0.2.0" }
+async-scope = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/async-scope", tag = "any-tracker-v0.2.0" }
+blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/blueprint", tag = "any-tracker-v0.2.0" }
+gate-runner-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner-python", tag = "any-tracker-v0.2.0" }
+stream-proc = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/stream-proc", tag = "any-tracker-v0.2.0" }
+any-lease = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-lease", tag = "any-tracker-v0.2.0" }
+gate-runner = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner", tag = "any-tracker-v0.2.0" }
+test-reach = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/test-reach", tag = "any-tracker-v0.2.0" }
+verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verb-cli", tag = "any-tracker-v0.2.0" }
+atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/atomic-io", tag = "any-tracker-v0.2.0" }
+lean-wire = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/lean-wire", tag = "any-tracker-v0.2.0" }
+managed-region = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/managed-region", tag = "any-tracker-v0.2.0" }
+settings-base = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/settings-base", tag = "any-tracker-v0.2.0" }
+process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "any-tracker-v0.2.0" }
+git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "any-tracker-v0.2.0" }
+any-markdown = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-markdown", tag = "any-tracker-v0.2.0" }
+any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "any-tracker-v0.2.0" }
 argparse-mcp = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/argparse-mcp", tag = "argparse-mcp-v0.1.0" }
-content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "any-tracker-v0.1.2" }
-py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/py-symbols", tag = "any-tracker-v0.1.2" }
-yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/yaml-merge", tag = "any-tracker-v0.1.2" }
+content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "any-tracker-v0.2.0" }
+py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/py-symbols", tag = "any-tracker-v0.2.0" }
+yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/yaml-merge", tag = "any-tracker-v0.2.0" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ogy"]
@@ -86,7 +87,7 @@ include = ["src/ogy", "pyproject.toml", "README.md"]
 
 [[tool.blueprint.waivers]]
 id = "stack.shelf-sources"
-reason = "argparse-mcp was removed from the shelf, so its only tag is argparse-mcp-v0.1.0, a second tag beside any-tracker-v0.1.2; ogy stays on it until its MCP tools move to verbs (shelf docs/missions/verbs/plan.md)"
+reason = "argparse-mcp was removed from the shelf, so its only tag is argparse-mcp-v0.1.0, a second tag beside any-tracker-v0.2.0; ogy stays on it until its MCP tools move to verbs (shelf docs/missions/verbs/plan.md)"
 since = 2026-12-04
 until = 2027-01-31
 
@@ -99,6 +100,12 @@ until = 2027-01-31
 [[tool.blueprint.waivers]]
 id = "layout.stacks-in-own-folders"
 reason = "new in blueprint 0.33.0: it wants python-uv under backend/ and ui/ renamed frontend/; the move rewrites every path in the justfile, hooks, docs and tests and is its own change, not a pin bump"
+since = 2026-12-04
+until = 2027-01-31
+
+[[tool.blueprint.waivers]]
+id = "layout.root-files-in-config"
+reason = "new in blueprint 0.33.0: it wants typos.toml, mise.toml and mise.lock under .config/ and tool caches under .cache/; moving them rewrites the paths the justfile, mise and tests name, its own change, not a pin bump (the hook config already lives in .config/)"
 since = 2026-12-04
 until = 2027-01-31
 
@@ -219,7 +226,8 @@ ignore = [
 "subprocess".msg = "Git and processes go through shelf packages (git-porcelain)."
 "ruamel".msg = "YAML goes through shelf's any-yaml."
 "ruamel.yaml".msg = "YAML goes through shelf's any-yaml."
-"ast".msg = "Python symbols go through shelf's py-symbols."
+"ast_grep_py".msg = "ast-grep is read only through ogy.astgrep: another reader (a Rust crate in a rewrite) replaces that one module."
+"ast".msg = "Code places are read through ast-grep (ogy.astgrep), in every language."
 "hashlib".msg = "Hashes go through shelf's content-digest (git-porcelain.blob_sha for Git blobs)."
 "coverage".msg = "Which code a test reaches is shelf's test-reach."
 "pytest".msg = "pytest is for tests only; running tests for reach is shelf's test-reach."
@@ -254,6 +262,7 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 # random.Random so a blinding is reproducible (S311: not cryptography).
 # viewpage.py is the page `ogy view` fills: CSS and script read best one rule to a line (E501).
 "src/ogy/viewpage.py" = ["E501"]
+"src/ogy/astgrep.py" = ["TID251"]  # the one module that reads ast-grep
 "evals/blind.py" = ["INP001", "S311"]
 "evals/naming/v2/blind.py" = ["INP001", "S311"]
 "evals/naming/v2/check-neutral.py" = ["INP001"]
@@ -287,8 +296,8 @@ DEP004 = ["beads_client", "any_tracker"]
 #
 # docs/thoughts and docs/research are raw evidence (quoted owner words, tool output, notes written in passing), kept as written.
 skip = "*/runs/*,*/web/static/*,ui/node_modules,./ui/node_modules,ui/pnpm-lock.yaml,./ui/pnpm-lock.yaml,ui/tests/fixtures/*,./ui/tests/fixtures/*,uv.lock,.venv,.git,*.pyc,.ruff_cache,.pytest_cache,docs/thoughts/*,docs/research/*,./docs/thoughts/*,./docs/research/*,*/board/labs/*"
-# doctrine/glossary coinages the dictionary flags but we mean on purpose.
-ignore-words-list = "mis,createable,wins,ontology,noqa,crate,ba,te,alls,errorprone,haa,statics,uptodate"
+# doctrine/glossary coinages the dictionary flags but we mean on purpose; `neded` is the owner's spelling, quoted in a decision's context.
+ignore-words-list = "neded,mis,createable,wins,ontology,noqa,crate,ba,te,alls,errorprone,haa,statics,uptodate"
 # A glob's case class (`[Ll]ibrary/` in a .gitignore) is not a word.
 ignore-regex = "\\[[A-Za-z]{2}\\][a-z]+"
 check-filenames = ""

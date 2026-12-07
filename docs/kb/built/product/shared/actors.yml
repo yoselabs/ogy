@@ -1,2 +1,2 @@
 product/shared/actor/agent: {own: {nature: eae61161b457, says: ad32000b06e1}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
-product/shared/actor/owner: {own: {nature: 7ac34ac4857c, says: 8c73b25c5da4}, inputs: {}, proofs: {}, sourced: {code:src/ogy/writes.py#answer: 79ccc47727ba}, how: baseline}
+product/shared/actor/owner: {own: {nature: 7ac34ac4857c, says: 8c73b25c5da4}, inputs: {}, proofs: {}, sourced: {code:src/ogy/writes.py#answer: 79ccc47727ba}, how: baseline, captured: {code:src/ogy/writes.py#answer: 1e5c950843be@e6828c94b1a7}}

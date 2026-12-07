@@ -6,7 +6,7 @@ import json
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import commit, line_for, write, wrote
+from tests.conftest import REASON, commit, line_for, write, wrote
 
 from ogy import built, cli
 from ogy.mcp_server import build
@@ -123,6 +123,7 @@ def test_a_decision_moves_and_what_cites_it_follows(repo: Path) -> None:
     sets = {"keep": {"label": "Keep", "decided": "Keep", "sets": {"product/app/quantity/fee": {"is": 2}}}}
     decision = {
         "address": "product/app/decision/fee",
+        "because": [REASON],
         "question": "Keep the fee?",
         "options": sets,
         "proposal": {"chose": "keep", "why": "g"},
@@ -186,7 +187,13 @@ def test_move_works_through_the_mcp_tools(repo: Path) -> None:
 
 def test_an_entry_a_decision_in_force_sets_can_move_and_the_answer_still_counts(repo: Path) -> None:
     sets = {n: {"label": n, "decided": n, "sets": {"product/app/quantity/fee": {"is": i}}} for i, n in ((1, "one"), (2, "two"))}
-    decision = {"address": "product/app/decision/fee", "question": "How much?", "options": sets, "proposal": {"chose": "two", "why": "g"}}
+    decision = {
+        "address": "product/app/decision/fee",
+        "because": [REASON],
+        "question": "How much?",
+        "options": sets,
+        "proposal": {"chose": "two", "why": "g"},
+    }
     assert w(repo, "put", json.dumps(decision))[0] == cli.OK
     code, lines = w(
         repo,
@@ -254,11 +261,11 @@ def test_a_built_line_follows_the_entry_and_stays_current(repo: Path) -> None:
     snapshot = target.read()[1]
     address = parse_address(page, snapshot.ontology)
     assert address is not None
-    built.stamp(repo / KB, snapshot.entries[address].path, page, line_for(snapshot, address))
+    built.stamp(repo / KB, snapshot.entries[address].path, page, line_for(snapshot, address, repo))
     commit(repo, "built")
     assert not any(page in line for line in w(repo, "work")[1])
     assert w(repo, "move", page, "product/other")[0] == cli.OK
     moved = "product/other/interface/page"
-    assert built.read_all(repo / KB) == {moved: line_for(target.read()[1], moved)}
+    assert built.read_all(repo / KB) == {moved: line_for(target.read()[1], moved, repo)}
     assert not (repo / KB / "built/product/app/interface/page.yml").exists()
     assert not any("interface/page" in line for line in w(repo, "work")[1])

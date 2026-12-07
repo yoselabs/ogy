@@ -2,11 +2,12 @@
 since shows, by field; a tracked entry with no line gets a baseline; nothing is guessed
 (decisions built-line-writer, first-lines-are-baseline)."""
 
+import json
 import os
 lazy from pathlib import Path
 
 from git_porcelain import run_git
-from tests.conftest import IDENTITY, commit, ogy
+from tests.conftest import IDENTITY, commit, line_for, ogy
 
 from ogy import built, cli
 from ogy.target import Target
@@ -15,8 +16,8 @@ GO = "product/app/workflow/borrow/step/ask/choice/go"
 PAGE, MEMBER, FEE = "product/app/interface/page", "product/app/actor/member", "product/app/quantity/fee"
 KB = "docs/kb"
 LEND_AT = "software/app/handler/lend"
-PAGE_FILE = "product/app/interface/page.yml"
 OLD = "{own: '123456789012', covers: [], sourced: {}}\n"
+PAGE_FILE = "product/app/interface/page.yml"
 
 
 def old_line(repo: Path, address: str = PAGE, source: str = "product/app/interface/page.yml", entry: str = "") -> None:
@@ -27,7 +28,8 @@ def old_line(repo: Path, address: str = PAGE, source: str = "product/app/interfa
         file.write_text(file.read_text() + "proof: [tests/test_it.py::test_it]\n")
     path = repo / KB / "built" / source
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(f"{address}: {OLD}")
+    receipts = line_for(Target(repo).read()[1], address, repo).sourced  # what an old line held for the places its entry cites
+    path.write_text(f"{address}: {{own: '123456789012', covers: [], sourced: {json.dumps(receipts)}}}\n")
     commit(repo, "built")
 
 

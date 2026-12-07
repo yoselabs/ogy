@@ -331,3 +331,20 @@ def render_brief(found: list[tuple[str, str, str, str]]) -> list[str]:
             now = part
         lines.append("  " + "  ".join(bit for bit in (field, address, says) if bit))
     return lines
+
+
+TASK_HEADS = (("what", "What it achieves"), ("why", "Why"), ("how", "How"), ("when", "When"))
+OWED_PARTS = frozenset({"work", "change", "clears", "built at", "marks", "done", "proof", "built"})  # a closed task's text drops them
+
+
+def render_task(story: list[tuple[str, str, str, str]], found: list[tuple[str, str, str, str]], *, owed: bool = True) -> list[str]:
+    """A tracker task's text for a person (rule product/inspection/rule/task-text-carries-the-work): what it achieves, why, how and
+    when, then the brief. A task whose work is gone (`owed` False) reads as the work the knowledge base states: no statuses, no
+    proof, no built rows."""
+    lines: list[str] = []
+    for part, head in TASK_HEADS:
+        mine = [row for row in story if row[0] == part and (owed or part != "what" or not row[1])]
+        if not mine:  # a part with no rows is left out: the why names its own gap (`ogy.brief.story`), the rest is not owed to every entry
+            continue
+        lines += [f"{head}:", *("  " + "  ".join(bit for bit in row[1:] if bit) for row in mine), ""]
+    return [*lines, *render_brief(found if owed else [row for row in found if row[0] not in OWED_PARTS])]

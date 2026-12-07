@@ -11,14 +11,14 @@ lazy from pathlib import Path
 from git_porcelain import git_dir
 from process_lock import LockHeldError, ProcessLock
 
-from ogy import affected, config, held, hooks, near, oldtext, put, removal, removed, reply, rounds, writes
+from ogy import affected, config, held, hooks, movedwork, near, oldtext, put, removal, removed, reply, rounds, writes
 from ogy.base import read_ledgers
 from ogy.brief import Row, brief, rows
 from ogy.briefchange import removed_rows
 from ogy.built import BASELINE, Line, read_source
 from ogy.capture import code_files, uncaptured
 from ogy.check import check
-from ogy.citations import built_as
+from ogy.citations import built_as, cited
 from ogy.constitution import printed_lines
 from ogy.coverage import uncovered
 from ogy.diagram import mermaid
@@ -30,7 +30,6 @@ from ogy.history import History, history
 from ogy.init import Initialised, InitRefusedError, init
 from ogy.kindexample import example_lines
 from ogy.kindmap import map_lines
-from ogy.kindreasons import cited
 from ogy.kindtext import kinds_lines
 from ogy.migrate import Migrated, migrate
 from ogy.model import Address, Finding, home_of, in_scope, parse_address, scopes
@@ -199,7 +198,10 @@ def run_work(target: Target, scope: str | None = None, loaded: Loaded | None = N
     has to say, without the build behind it), one `<layer>/<area>`, or one area in every layer. Uncaptured areas come first."""
     source, snapshot = loaded or target.read()
     _scope(snapshot, scope)
-    left = work_left(snapshot, _record(source), source.repo_file, _ledger(source), _code(source, snapshot))
+    record = _record(source)
+    left = movedwork.explained(
+        target, source, record, work_left(snapshot, record, source.repo_file, _ledger(source), _code(source, snapshot))
+    )
     work = [*uncaptured(snapshot, code_files(source, snapshot.ontology), scope), *(i for i in left if owes(i, scope, snapshot.ontology))]
     return Run(work, source.reads, Verdict.FINDINGS if work else Verdict.OK)
 
@@ -224,15 +226,21 @@ def run_brief(target: Target, text: str) -> Run[list[Row]] | None:
         return None
     left = work_left(snapshot, record, source.repo_file, _ledger(source), _code(source, snapshot))
     found = brief(snapshot, address, left, record, read=source.repo_file, old_text=lambda at, wanted: _was(target, snapshot, at, wanted))
-    return Run(rows(snapshot, found), source.reads, Verdict.FINDINGS if found.work else Verdict.OK)
+    return Run(rows(snapshot, found, record), source.reads, Verdict.FINDINGS if found.work else Verdict.OK)
 
 
-def run_tracker(target: Target) -> Run[Wanted]:
-    """The whole work left as items a tracker can hold, with the label of the sync's tasks and the answered decisions' tasks."""
+def _tracker_inputs(target: Target) -> tuple[Source, Snapshot, dict[str, Line], list[Work], frozenset[str]]:
     source, snapshot = target.read()
     record = _record(source)
-    left = work_left(snapshot, record, source.repo_file, _ledger(source), _code(source, snapshot))
-    found = items(snapshot, left, record, frozenset(cited(target.kinds())))
+    code = _code(source, snapshot)
+    left = work_left(snapshot, record, source.repo_file, _ledger(source), code)
+    return source, snapshot, record, left, frozenset(cited(snapshot, code))  # the set the `uncited` row reads (`ogy.citations`)
+
+
+def run_tracker(target: Target, held: frozenset[str] = frozenset()) -> Run[Wanted]:
+    """The whole work left as items a tracker can hold, with the label of the sync's tasks and the answered decisions' tasks."""
+    source, snapshot, record, left, kept = _tracker_inputs(target)
+    found = items(snapshot, left, record, kept, held)
     return Run(Wanted(label_of(snapshot), found), source.reads, Verdict.FINDINGS if found else Verdict.OK)
 
 

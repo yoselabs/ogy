@@ -24,6 +24,7 @@ lazy from ogy.model import Address
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
+REASON = "constitution/principle/reason"  # the principle a test decision cites in `because` (decision-names-its-reasons)
 SOURCE = "code:app.py#lend"  # the repository fixture's one Python file
 CODE = "def lend():\n    return True\n"
 AGREED = "{at: '2026-11-12T10:05:00+01:00', where: 'ai:claude/1', said: Members sign in, hash: 000000000000}"
@@ -119,6 +120,10 @@ FILES = {
     "ogy.yml": "land: main\nevidence: {code: [.py]}\nproof: [.py]\n",  # what `ogy init` records on main, and the suffixes
     **{f"docs/kb/{rel}": text for rel, text in AREAS.items()},
     "app.py": CODE,
+    "docs/kb/constitution/principles.yml": (
+        "- {id: reason, says: Tests give a reason., "
+        "agreed: {at: '2026-11-12T10:05:00+01:00', where: 'ai:claude/1', said: Yes, hash: a8b74a781645}}\n"
+    ),
     "docs/kb/product/app/actors.yml": "- {id: member, says: A person who borrows., nature: human, src: ['code:app.py#lend']}\n",
     "docs/kb/product/app/quantities.yml": "- {id: fee, says: The fee., is: 2, unit: EUR, src: ['code:app.py#lend']}\n",
     "docs/kb/product/app/interface/page.yml": (
@@ -263,7 +268,13 @@ def dig(value: object, *keys: str) -> object:
     return value
 
 
-def line_for(snapshot: Snapshot, address: Address | str) -> built.Line:
-    """The built line of an entry as a test run writes it, with no repository file to read (no receipt of a test or a symbol)."""
+def line_for(snapshot: Snapshot, address: Address | str, repo: Path | None = None) -> built.Line:
+    """The built line of an entry as a test run writes it: with the repository (`repo`) the receipts of the files it cites, without
+    one no file is read and so no receipt is written (an entry that cites a place then owes a row)."""
     found = address if not isinstance(address, str) else entry(snapshot, address)
-    return stamping.line_of(snapshot, lambda path, rev=None: None, found)
+
+    def read(path: str, rev: str | None = None) -> str | None:
+        file = None if repo is None or rev is not None else repo / path
+        return file.read_text() if file is not None and file.is_file() else None
+
+    return stamping.line_of(snapshot, read, found)

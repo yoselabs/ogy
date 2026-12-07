@@ -1,1 +1,1 @@
-product/mcp/enum/exit-codes: {own: {members: 63308ccf8310, says: e276c3f01ae1}, inputs: {}, proofs: {}, sourced: {code:src/ogy/verdict.py#Verdict: 9686799af333}, how: baseline}
+product/mcp/enum/exit-codes: {own: {members: 63308ccf8310, says: e276c3f01ae1}, inputs: {}, proofs: {}, sourced: {code:src/ogy/verdict.py#Verdict: 9686799af333}, how: baseline, captured: {code:src/ogy/verdict.py#Verdict: 83cbe99583fc@e6828c94b1a7}}

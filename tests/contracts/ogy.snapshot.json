@@ -1894,6 +1894,18 @@
           ],
           "default": null
         },
+        "confirm": {
+          "anyOf": [
+            {
+              "description": "the one way to clear a code change, a gone or several-places citation named by hand: re-read the entry's src, write fresh code receipts of it alone, print each old -> new and who confirmed (needs --seen and --where)",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "did": {
           "anyOf": [
             {
@@ -1969,7 +1981,7 @@
         "seen": {
           "anyOf": [
             {
-              "description": "a statement: the entry's hash as the report run printed it; a changed entry is refused",
+              "description": "a statement: the entry's hash as the report run printed it; a --confirm: the token `ogy work` printed in the row (a digest of the code receipts, stale after a code edit)",
               "type": "string"
             },
             {
@@ -2148,6 +2160,21 @@
           ],
           "default": null
         },
+        "held": {
+          "anyOf": [
+            {
+              "description": "with --tracker: a key the runner holds a task for; one whose work is gone and whose entry exists comes back as an item that is not owed, with the text of the entry as it now stands (default [])",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "ontology": {
           "anyOf": [
             {
@@ -2187,7 +2214,7 @@
         "tracker": {
           "anyOf": [
             {
-              "description": "the whole work left as JSON a tracker runner reads: the sync's label and the items (key, title, body, labels, owed) (default False)",
+              "description": "the whole work left as JSON a tracker runner reads: the sync's label and the items (key, title, body, labels, owed, acceptance) (default False)",
               "type": "boolean"
             },
             {

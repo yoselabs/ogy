@@ -1,1 +1,1 @@
-product/evals/quantity/runs-per-arm-per-group: {own: {is: 49c987621f20, says: 51ebca98e2da, unit: adb4685bbf5c}, inputs: {}, proofs: {}, sourced: {code:evals/blind.py#main: d7c1a9a968bf}, how: baseline}
+product/evals/quantity/runs-per-arm-per-group: {own: {is: 49c987621f20, says: 51ebca98e2da, unit: adb4685bbf5c}, inputs: {}, proofs: {}, sourced: {code:evals/blind.py#main: d7c1a9a968bf}, how: baseline, captured: {code:evals/blind.py#main: 44eec92cd609@e6828c94b1a7}}

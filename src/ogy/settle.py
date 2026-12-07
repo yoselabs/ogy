@@ -214,6 +214,11 @@ def decision_of(found: list[Decision], address: Address) -> Decision | None:
     return next((decision for decision in found if str(address) in settles(decision)[0]), None)
 
 
+def decisions_of(found: list[Decision], address: Address) -> list[Decision]:
+    """Every decision that settles an entry, in address order (an entry may be set by several, each for its own field)."""
+    return [decision for decision in found if str(address) in settles(decision)[0]]
+
+
 def decided(snapshot: Snapshot, address: Address) -> tuple[Address, str | None] | None:
     """For an answered decision, the option its answer in force chose and that option's `decided` line (None when unwritten);
     None for any other entry (decision product/inspection/decision/decision-statement, answered stated)."""

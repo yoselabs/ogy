@@ -17,6 +17,7 @@ scripts = ["*.sh", "*.shellcheckrc"]
 "ui::deps" = ["ui/*", "mise.*", "*config/mise.*"]
 "ui::arch" = ["ui/*", "mise.*", "*config/mise.*"]
 "ui::test" = ["ui/*", "mise.*", "*config/mise.*"]
+size = ["*.py", "*pyproject.toml"]
 
 [wide]
 blueprint = "reads-everything: guard, preset, the render check and the audit read repo-wide facts"

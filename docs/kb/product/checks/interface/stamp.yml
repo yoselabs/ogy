@@ -1,4 +1,4 @@
-says: ogy stamp --report <file> reads a JUnit XML test report and writes the built lines; ogy stamp <address> --seen <hash> states a change.
+says: ogy stamp --report <file> reads a JUnit XML test report and writes the built lines; ogy stamp <address> --seen <hash> states a change; ogy stamp --confirm <address> --seen <hash> --where <who> is the one printed way to clear a code change by a mind that read the entry against its code.
 invoked_as: ogy stamp --report FILE (just stamp)
 form: cli
 serves:

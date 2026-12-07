@@ -1,0 +1,25 @@
+says: '`ogy put` refuses a new decision with no `because`; a decision names one or more reasons there, each a principle, decision or pain. A decision the base already holds without one is an `ogy work` row until a reason is linked.'
+constrains:
+- product/review/entity/decision
+agreed:
+  at: '2026-12-05T17:46:21+01:00'
+  where: ai:claude/ontology-review-session-749f16
+  said: 'Yes: a new decision must name one or more reasons in because; existing ones become work'
+  hash: e438a92215df
+src:
+- code:src/ogy/putneeds.py#refused
+- code:src/ogy/reasons.py#decision_owes_reason
+- code:src/ogy/requires.py#_outside
+proof:
+- tests/test_decision_reasons.py::test_a_put_refuses_a_new_decision_with_no_because_and_writes_nothing
+- tests/test_decision_reasons.py::test_a_put_accepts_a_decision_naming_one_or_several_reasons
+- tests/test_decision_reasons.py::test_a_decision_the_base_holds_without_a_reason_is_work_until_one_is_linked
+- tests/test_decision_reasons.py::test_the_task_why_and_the_work_row_name_the_same_gap
+- tests/test_decision_reasons.py::test_a_put_on_a_decision_the_base_holds_without_a_reason_is_not_refused
+- tests/test_decision_reasons.py::test_the_gap_line_and_the_no_reason_row_agree_over_the_real_knowledge_base
+- tests/test_decision_reasons.py::test_a_decision_is_never_its_own_reason_and_the_row_and_the_gap_line_agree
+- tests/test_decision_reasons.py::test_a_put_refuses_a_decision_that_cites_itself_or_only_a_cycle
+- tests/test_decision_reasons.py::test_a_put_names_a_missing_or_wrong_kind_reason_before_the_reason_it_leaves_owed
+- tests/test_decision_reasons.py::test_a_decision_an_answer_creates_has_the_answer_as_its_reason
+- tests/test_reply.py::test_a_question_made_by_no_cites_the_decision_that_set_the_card_and_is_no_work
+- tests/test_reply.py::test_a_question_cites_what_the_card_names_and_nothing_when_it_names_none

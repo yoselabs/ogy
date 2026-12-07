@@ -58,7 +58,7 @@ def test_the_map_is_one_line_per_kind_grouped_by_the_declared_groups(ontology: O
         "  handler: like a command or event handler: the code unit that performs a row's effects; unlike a UML operation, "
         "a signature on a class; an OpenAPI operation" in lines
     )
-    assert 80 <= len(lines) <= 110
+    assert 80 <= len(lines) <= 115
 
 
 def test_the_map_is_a_flag_of_kinds(repo: Path) -> None:

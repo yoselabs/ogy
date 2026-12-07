@@ -80,7 +80,7 @@ def reading(target: Target) -> Generator[None]:
 def files(target: Target) -> dict[str, str]:
     base = target.repo / target.kb
     found = {path.relative_to(base).as_posix(): path for path in sorted(base.rglob("*.yml")) if path.is_file()}
-    return {rel: path.read_text() for rel, path in found.items() if not any(part.startswith(".") for part in rel.split("/"))}
+    return {rel: path.read_bytes().decode() for rel, path in found.items() if not any(part.startswith(".") for part in rel.split("/"))}
 
 
 def restore(target: Target, before: Mapping[str, str]) -> None:
@@ -88,7 +88,7 @@ def restore(target: Target, before: Mapping[str, str]) -> None:
     for rel in files(target).keys() - before.keys():
         (base / rel).unlink()
     for rel, text in before.items():
-        if not (base / rel).exists() or (base / rel).read_text() != text:
+        if not (base / rel).exists() or (base / rel).read_bytes().decode() != text:
             atomic_write_text(base / rel, text)
 
 

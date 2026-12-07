@@ -8,6 +8,7 @@ lazy from pathlib import Path
 import any_yaml
 import pytest
 from git_porcelain import dirty_rels, git_dir
+from tests.conftest import REASON
 from tests.test_writes import OPTIONS, tree, w
 
 from ogy import cli, trial, writes
@@ -22,6 +23,7 @@ def _record() -> str:
     return json.dumps(
         {
             "address": FEE,
+            "because": [REASON],
             "question": "How much is the fee?",
             "options": any_yaml.load(OPTIONS),
             "proposal": {"chose": "two", "why": "a guess"},

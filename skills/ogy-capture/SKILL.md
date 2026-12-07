@@ -26,7 +26,7 @@ Read the sources:
 - Owner's words: record what they decide first (section 5), as a short paraphrase; ogy keeps no message and no quote.
 - Docs and plans give claims. Code gives guarantees: transactions, locks, idempotency, what survives a restart.
   Whatever the system must survive, read from code, or cite the document (E1-E7: 5 of 6 doc-only alarms were false).
-- What the code does today is an entry with `src` (`code:<path>#<symbol>`), written as it is and agreed in a review
+- What the code does today is an entry with `src` (`code:<path>#<symbol>`, or an ast-grep pattern after the `#` to name less than a whole function), written as it is and agreed in a review
   round; it is never a decision, because nobody chose it in front of you. The owner reads those only when asked
   (decision `code-facts-are-read-by-area`).
 

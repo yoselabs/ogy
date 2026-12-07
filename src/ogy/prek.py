@@ -1,13 +1,15 @@
-"""A repository's prek config (`.pre-commit-config.yaml`, or the blueprint's `.config/pre-commit-config.yaml`). When there is one,
+"""A repository's prek config (`.config/pre-commit-config.yaml`, else `.pre-commit-config.yaml` at the root). When there is one,
 prek owns the Git hooks: `ogy init` merges one pre-commit entry that runs `ogy hook pre-commit` into it and leaves
-`core.hooksPath` alone (the decision software/setup/decision/init-hook-owner). The pre-push check stays in the repository's own
-gate entry, because a gate kit may allow no other pre-push hook beside it, so init adds none and the doctor asks for none."""
+`core.hooksPath` alone (the decision
+software/setup/decision/init-hook-owner). The pre-push check stays in the repository's own gate entry, because a gate
+kit may allow no other pre-push hook beside it, so init adds none and the doctor asks for none."""
 
 lazy from pathlib import Path
 
 import any_yaml
 
-CONFIGS = (".pre-commit-config.yaml", ".pre-commit-config.yml", ".config/pre-commit-config.yaml")
+MOVED = ".config/pre-commit-config.yaml"
+CONFIGS = (MOVED, ".pre-commit-config.yaml", ".pre-commit-config.yml")  # blueprint's order (ADR 0035)
 RUNS = "ogy hook pre-commit"
 
 
@@ -16,7 +18,7 @@ class PrekConfigError(ValueError):
 
 
 def config_file(repo: Path) -> str | None:
-    """The prek config of `repo`, relative to it; None when it has none."""
+    """The prek config of `repo`, relative to it: `.config/` first, then the root; None when it has none."""
     return next((rel for rel in CONFIGS if (repo / rel).exists()), None)
 
 
@@ -54,3 +56,8 @@ def merged(rel: str, text: str, ogy: str) -> str:
     except (TypeError, ValueError) as error:
         msg = f"{rel}: repos is not a block list ({error})"
         raise PrekConfigError(msg) from error
+
+
+def install_command(rel: str) -> str:
+    """The command that installs prek's hooks for the config `rel`: prek finds a config under `.config/` only when named."""
+    return f"prek install -c {rel}" if rel.startswith(".config/") else "prek install"

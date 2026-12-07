@@ -1,2 +1,2 @@
 product/checks/goal/built-is-proven: {own: {for: 24942328de3c, says: 3be2586a03c5}, inputs: {}, proofs: {}, sourced: {}, how: baseline}
-product/checks/goal/kb-checked-in-git: {own: {for: 24942328de3c, says: 224a09b9a862}, inputs: {}, proofs: {}, sourced: {code:src/ogy/init.py#HOOK: c8dbdcf123f3}, how: baseline}
+product/checks/goal/kb-checked-in-git: {own: {for: 24942328de3c, says: 224a09b9a862}, inputs: {}, proofs: {}, sourced: {code:src/ogy/init.py#HOOK: c8dbdcf123f3}, how: baseline, captured: {code:src/ogy/init.py#HOOK: 0e4e9ec83523@e6828c94b1a7}}

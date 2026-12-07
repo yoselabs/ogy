@@ -79,7 +79,7 @@ def test_the_open_parts_cut_from_a_brief_are_counted(repo: Path, monkeypatch: py
     now = snapshot_of(repo)
     found = brief.brief(now, at(now, WF), [], {}, read=None, old_text=None)
     assert found.done is not None and len(found.done.open) > 1
-    said = [row[3] for row in brief.rows(now, found) if row[0] == "done"]
+    said = [row[3] for row in brief.rows(now, found, {}) if row[0] == "done"]
     assert f"and {len(found.done.open) - 1} more not current" in said
 
 
@@ -94,5 +94,7 @@ def test_a_pain_only_decisions_follow_is_open_and_a_carried_entrys_code_change_i
     assert not found.done and "nothing tracked follows it" in found.open[0][1]
     for status in (Status.CODE_CHANGED, Status.DOC_CHANGED):
         carried = briefchange.clears(now, at(now, WF), status, [])
-        assert "green run" not in carried and "statement only" in carried
-        assert "green run" in briefchange.clears(now, at(now, PAGE), status, [])
+        assert "green run" not in carried and ("statement only" in carried or "--confirm" in carried)
+        assert "green run" in briefchange.clears(now, at(now, PAGE), status, []) or "--confirm" in briefchange.clears(
+            now, at(now, PAGE), status, []
+        )

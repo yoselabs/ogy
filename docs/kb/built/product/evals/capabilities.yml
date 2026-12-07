@@ -1,1 +1,1 @@
-product/evals/capability/eval-suite: {own: {realizes: b021707c3fa1, says: b02341dbac9b}, inputs: {}, proofs: {}, sourced: {code:evals/blind.py#main: d7c1a9a968bf}, how: baseline}
+product/evals/capability/eval-suite: {own: {realizes: b021707c3fa1, says: b02341dbac9b}, inputs: {}, proofs: {}, sourced: {code:evals/blind.py#main: d7c1a9a968bf}, how: baseline, captured: {code:evals/blind.py#main: 44eec92cd609@e6828c94b1a7}}

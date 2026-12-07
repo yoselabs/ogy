@@ -6,7 +6,7 @@ import json
 lazy from collections.abc import Mapping
 lazy from pathlib import Path
 
-from tests.conftest import seen
+from tests.conftest import REASON, seen
 from tests.test_writes import w
 
 from ogy import cli, ops
@@ -22,7 +22,13 @@ def option(label: str, sets: object, **more: object) -> dict[str, object]:
 
 
 def ask(repo: Path, options: Mapping[str, object], chose: str = "a") -> tuple[int, list[str]]:
-    decision = {"address": WHY, "question": "Why lend tools?", "options": options, "proposal": {"chose": chose, "why": "w"}}
+    decision = {
+        "address": WHY,
+        "because": [REASON],
+        "question": "Why lend tools?",
+        "options": options,
+        "proposal": {"chose": chose, "why": "w"},
+    }
     return w(repo, "put", json.dumps([decision, {"address": GOAL, **SHARE[GOAL]}]))
 
 

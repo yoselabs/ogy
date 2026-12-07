@@ -79,6 +79,8 @@ def satisfied(
     if not need.path:
         return kind in need.kinds and _bare(fields, need.without)
     reached = {found for path in need.paths for found in _reached(snapshot, path, origin, fields, kind if item else None)}
+    if need.outside_cycle:
+        return _outside(snapshot, need, origin)
     if need.same:
         return origin in reached and snapshot.kind_of(origin).kind in need.kinds
     return any(
@@ -86,6 +88,44 @@ def satisfied(
         and _bare(snapshot.entries[address].fields, need.without)
         and (done is None or _vouched(snapshot, address, done[0]))
         for address in reached
+    )
+
+
+def _setters(snapshot: Snapshot) -> dict[str, set[Address]]:
+    """Each address an answer in force writes, with the decisions whose answer writes it."""
+    found: dict[str, set[Address]] = {}
+    for d in decisions(snapshot):
+        if (force := d.in_force) and force.by_answer:
+            for text, given in force.sets.items():
+                if given is not None:
+                    found.setdefault(text, set()).add(d.address)
+    return found
+
+
+def _outside(snapshot: Snapshot, need: Requirement, origin: Address) -> bool:
+    """One rule: an entry has a reason iff something of a kind in `need.kinds` other than itself is reachable from it, along the link
+    field and (with `or_set`) back to the decision whose answer sets it, that does not lead back to it. Two decisions that cite only
+    each other, a decision that sets itself, and a chain that returns to the entry all have none; a decision that cites another, which
+    in turn cites a principle or anything outside the cycle, has one."""
+    field = need.path[0]
+    setters = _setters(snapshot) if need.or_set else {}
+
+    def step(address: Address) -> set[Address]:
+        return (snapshot.links.walk(address, (field,))[0] | setters.get(str(address), set())) - {address}
+
+    def reach(start: Address) -> set[Address]:
+        found: set[Address] = set()
+        todo = [start]
+        while todo:
+            for at in step(todo.pop()):
+                if at not in found:
+                    found.add(at)
+                    todo.append(at)
+        return found
+
+    return any(
+        (ANY in need.kinds or at.kind in need.kinds) and _bare(snapshot.entries[at].fields, need.without) and origin not in reach(at)
+        for at in reach(origin) - {origin}
     )
 
 

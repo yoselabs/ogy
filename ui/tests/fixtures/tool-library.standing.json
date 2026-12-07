@@ -514,11 +514,11 @@
   "changed": 4,
   "dropped": 3,
   "findings": 0,
-  "owed": 51,
+  "owed": 58,
   "unagreed": 12,
   "waiting": 1
  },
- "version": "b3f39a82d992a20836248b9b9d49fc27c2519ead494eab31cff1aea3786636e8",
+ "version": "2ffbc208a117d69db9831c8e4a86b90e300467adcb063f90bac438aa1bb3b918",
  "work": [
   {
    "address": "product/app/actor/member",
@@ -563,7 +563,7 @@
   {
    "address": "product/lending/entity/loan",
    "cause": "changed",
-   "text": "moved: own.says; marks 5 rechecks, 4 with a test or place of their own: product/lending/interface/loans-report, product/lending/rule/tools-are-checked-on-return, product/lending/workflow/borrow/step/record/case/otherwise, and 1 more"
+   "text": "moved: own.says"
   },
   {
    "address": "product/lending/interface/borrow-cli",
@@ -613,7 +613,7 @@
   {
    "address": "product/lending/rule/late-fee-is-per-day",
    "cause": "changed",
-   "text": "moved: own.says, input.<-satisfies product/lending/interface/borrow-page, input.<-satisfies product/lending/workflow/borrow/step/ask/choice/borrow, input.<-satisfies product/lending/workflow/borrow/step/standing; marks 2 rechecks, 2 with a test or place of their own: product/lending/interface/borrow-page, product/lending/workflow/borrow/step/ask/choice/borrow"
+   "text": "moved: own.says, input.<-satisfies product/lending/interface/borrow-page, input.<-satisfies product/lending/workflow/borrow/step/ask/choice/borrow, input.<-satisfies product/lending/workflow/borrow/step/standing; marks 2 rechecks: product/lending/interface/borrow-page, product/lending/workflow/borrow/step/ask/choice/borrow; 2 with a test or place of their own"
   },
   {
    "address": "product/lending/rule/tools-are-checked-on-return",
@@ -711,6 +711,26 @@
    "text": "a workflow realizes a capability, or a step calls it, a row leads to it or it details a step"
   },
   {
+   "address": "product/lending/decision/fee-details",
+   "cause": "no-reason",
+   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because`"
+  },
+  {
+   "address": "product/lending/decision/fee-rounding",
+   "cause": "no-reason",
+   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because`"
+  },
+  {
+   "address": "product/lending/decision/late-fee",
+   "cause": "no-reason",
+   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because`"
+  },
+  {
+   "address": "product/lending/decision/reply-wait",
+   "cause": "no-reason",
+   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because`"
+  },
+  {
    "address": "product/lending/entity/loan/transition/return",
    "cause": "unused",
    "text": "a transition no effect fires"
@@ -751,6 +771,11 @@
    "text": "a workflow realizes a capability, or a step calls it, a row leads to it or it details a step"
   },
   {
+   "address": "software/lending/decision/mailer",
+   "cause": "no-reason",
+   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because`"
+  },
+  {
    "address": "software/lending/setting/remind-every",
    "cause": "unused",
    "text": "a setting nothing links to"
@@ -769,6 +794,16 @@
    "address": "product/lending/rule/late-fee-is-per-day",
    "cause": "code changed since captured",
    "text": "code:src/library/loans.py#late_fee"
+  },
+  {
+   "address": "product/lending/entity/loan",
+   "cause": "citation not recorded",
+   "text": "code:src/library/loans.py#Loan"
+  },
+  {
+   "address": "product/lending/interface/borrow-page",
+   "cause": "citation not recorded",
+   "text": "code:src/library/pages.py#borrow_page"
   },
   {
    "address": "product/lending/rule/at-most-max-loans",

@@ -2,7 +2,8 @@
 to before, is refused while it leaves such a requirement unmet that it met before (or did not exist). What the base already
 left unmet stays work (`ogy work`), never a refusal: only a new write is refused.
 
-Built here: decision software/ontology/decision/decision-stands-alone.
+Built here: decision software/ontology/decision/decision-stands-alone, and decision software/ontology/decision/decision-names-its-reasons
+(a decision's `requires` in its kind file asks `because`).
 """
 
 lazy from collections.abc import Iterable
@@ -38,9 +39,20 @@ def refused(before: Snapshot, after: Snapshot, written: Iterable[Address]) -> li
         if address not in after.entries:
             continue
         old = set(_unmet(before, address)) if address in before.entries else set()
-        found += [
-            f"{address}: {error}; link it in this call or give its proof (`ogy kinds {address.kind}`)"
-            for error in _unmet(after, address)
-            if error not in old
-        ]
+        proof = " or give its proof" if after.kind_of(address).needs_proof else ""
+        owed = [error for error in _unmet(after, address) if error not in old]
+        if owed:
+            found += _broken(after, address)  # a link that does not resolve is the cause: named first, with what it leaves owed
+        found += [f"{address}: {error}; link it in this call{proof} (`ogy kinds {address.kind}`)" for error in owed]
+    return found
+
+
+def _broken(snapshot: Snapshot, address: Address) -> list[str]:
+    """The links of the entry that point at nothing, at several entries or at the wrong kind: what a requirement along them is unmet for."""
+    entry = snapshot.entries[address]
+    found: list[str] = []
+    for item in link_items(snapshot.ontology, entry):
+        resolved = resolve(snapshot.ontology, snapshot.entries, address, item)
+        if resolved.problem is not None:
+            found.append(f"{resolved.problem.value}: {address}: {resolved.detail}")
     return found

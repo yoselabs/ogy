@@ -1,0 +1,44 @@
+title: A code citation takes an ast-grep pattern
+because:
+- constitution/principle/technology-agnostic
+- constitution/principle/fix-the-class
+question: Does a `code:` citation keep its scheme and take, after `#`, either a symbol or an ast-grep pattern, looked up by ast-grep for every language?
+context: 'Owner, 2026-12-05 (heard in docs/thoughts/owner-inputs.md, heading 2026-12-05, paraphrased): keep the prefix and put a query body after it, and if needed add another alternative to `code:` such as `comment:`, with another library underneath; with large codebases performance is key; then yes to the format and yes to ast-grep. Today the evidence schemes are `code:<path>#<symbol>`, read by the Python AST through py_symbols (a module-level def, class or assignment, or Class.member), and `doc:<commit>:<path>#<anchor>` (src/ogy/ontologies/software/ontology.yml, `evidence`; src/ogy/evidence.py). A symbol cannot name less than a whole function: splitting `src/ogy/cli.py#_asks` moved verbs that several interface entries cite. ast-grep is built on tree-sitter, with Python bindings and a Rust crate; ogy will be rewritten in Rust and must prove Rust, TypeScript and Python products (`software/ontology/decision/stamping-across-languages`, `software/ontology/decision/language-agnostic`). Neighbours:
+  `software/ontology/decision/value-names-its-place`, whose `code:<path>#<symbol>` keeps its meaning under ast-grep-pattern; `software/cli/decision/citations-outside-python`; `software/writes/decision/addresses-in-text-resolve`; `software/checks/decision/moved-citation-found`, how a citation whose place moved is found again. What each answer makes true: ast-grep-pattern keeps the scheme, a fragment that is a plain symbol means what it means today, and any other fragment is an ast-grep pattern, such as `code:src/ogy/cli.py#_verb($C, "work", $$$)`; ogy depends on ast-grep and looks up every language with it; a pattern that matches no place or more than one is an error; new schemes, for comments say, may come later with their own reader. tree-sitter-query puts a tree-sitter query in the fragment, which says more and is longer to read and write. as-today keeps symbols only, read by the Python AST, so a citation names at least a whole function and only Python is read.'
+options:
+  ast-grep-pattern:
+    label: The `code:` scheme stays; the fragment is a symbol (meaning unchanged) or an ast-grep pattern; ast-grep looks up every language; a pattern matching no place or several is an error
+    decided: A `code:` fragment is a symbol or an ast-grep pattern, looked up by ast-grep; zero or several matches is an error.
+    sets:
+      software/ontology/rule/code-citation-pattern:
+        says: 'A `code:<path>#<fragment>` citation names one place: the fragment is a symbol, meaning what it means today, or an ast-grep pattern; ogy looks both up with ast-grep in every language, and a fragment that matches no place or more than one is an error.'
+        constrains:
+        - product/capture/entity/entry
+    decided_of: 7692fc92d4c1
+  tree-sitter-query:
+    label: The `code:` scheme stays; the fragment is a symbol or a tree-sitter query; tree-sitter looks up every language; a query matching no place or several is an error
+    decided: A `code:` fragment is a symbol or a tree-sitter query, looked up by tree-sitter; zero or several matches is an error.
+    sets:
+      software/ontology/rule/code-citation-pattern:
+        says: 'A `code:<path>#<fragment>` citation names one place: the fragment is a symbol, meaning what it means today, or a tree-sitter query; ogy looks both up with tree-sitter in every language, and a fragment that matches no place or more than one is an error.'
+        constrains:
+        - product/capture/entity/entry
+    decided_of: e6930a0cc8aa
+  as-today:
+    label: 'As today: the fragment is a symbol only, read by the Python AST through py_symbols'
+    decided: A `code:` fragment names a symbol only, read by the Python AST.
+    keeps:
+    - code:src/ogy/evidence.py#_check_code
+    - software/ontology/decision/value-names-its-place
+    sets:
+      software/ontology/rule/code-citation-pattern:
+    decided_of: c563293c70bb
+proposal:
+  chose: ast-grep-pattern
+  why: A pattern names less than a whole function, so a split stops moving what a citation names; one engine reads Rust, TypeScript and Python and is fast on large codebases, and every symbol citation keeps its meaning.
+  heard: Keep the prefix, put the query in it; ast-grep, yes; performance is key.
+answers:
+- chose: ast-grep-pattern
+  said: 'Yes: keep the code: scheme; after # a symbol or an ast-grep pattern, looked up by ast-grep'
+  at: '2026-12-05T17:47:21+01:00'
+  where: ai:claude/ontology-review-session-749f16

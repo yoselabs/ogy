@@ -1,1 +1,1 @@
-software/mcp/dependency/argparse-mcp: {own: {pin: 34abb2a23e90, says: 195731da5c1d}, inputs: {}, proofs: {}, sourced: {code:src/ogy/mcp_server.py#build: 378309d78bd8}, how: baseline}
+software/mcp/dependency/argparse-mcp: {own: {pin: 34abb2a23e90, says: 195731da5c1d}, inputs: {}, proofs: {}, sourced: {code:src/ogy/mcp_server.py#build: 378309d78bd8}, how: baseline, captured: {code:src/ogy/mcp_server.py#build: 85452dcd1648@e6828c94b1a7}}

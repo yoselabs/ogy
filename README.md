@@ -66,7 +66,7 @@ Refusals and usage errors print to stderr. Over MCP codes 2 to 4 are tool errors
 adds a marked block (managed-region) to `AGENTS.md`, and to `CLAUDE.md` when it exists, that tells agents to change the
 knowledge base only through ogy and to run `ogy glossary` first (the constitution, then the glossary); adds the `ogy` server (`ogy mcp`) to `.mcp.json`; adds
 `Edit` and `Write` deny rules for `docs/kb/**/*.yml` to `.claude/settings.json`; and the Git hooks, following the repository: with a prek config
-(`.pre-commit-config.yaml`) it merges one pre-commit entry that runs `ogy hook pre-commit` and leaves `core.hooksPath` alone (the
+(`.config/pre-commit-config.yaml`, else `.pre-commit-config.yaml`) it merges one pre-commit entry that runs `ogy hook pre-commit` and leaves `core.hooksPath` alone (the
 pre-push check stays in the repository's own gate entry); without one it writes `.githooks` and points `core.hooksPath` at it, and
 refuses when another tool already owns `core.hooksPath`. Every file it changes is read and checked first: a file that is not UTF-8, a
 file where it needs a folder, or a config of the wrong shape is refused by name before anything is written.
@@ -296,7 +296,7 @@ the parts; `kinds: [any]` takes an entry of any kind. So an effect's `do`
 names what its `on` may be. A kind lists in `acyclic:` the link fields that never lead back to the entry (`link-cycle`). A
 `links` field holds at least one link: leave it out for none. `ogy kinds --map` prints them all.
 
-An entry has its own evidence (`src`: `code:<path>#<symbol>` or `doc:<commit>:<path>#<anchor>`; or a `because` to a
+An entry has its own evidence (`src`: `code:<path>#<symbol>` (or an ast-grep pattern, `code:<path>#<pattern>`) or `doc:<commit>:<path>#<anchor>`; or a `because` to a
 principle or a decision (the reason, never a source); or a decision that settles it; or a person's yes, `agreed`), or `ogy check` says `no-evidence`. `proof` is `<path>.py::<function>`.
 Every kind file carries `guidance:`, a short text on how to decide when to use the kind (for an actor, the variation test:
 different permitted actions make an actor, a recorded move the product reacts to a state, a fact that changes the outcome an
@@ -309,7 +309,7 @@ decision as the reason, nothing else. A kind or a field may declare `harm:` (wha
 
 ogy holds business logic: kinds, checks, status, decisions, the removed ledger and the built record. Technical details
 live in [shelf](https://github.com/yoselabs/shelf) packages: Git access (`git-porcelain`), YAML (`any-yaml`, `yaml-merge`),
-Markdown anchors (`any-markdown`), hashes (`content-digest`), Python symbols (`py-symbols`), MCP tools (`argparse-mcp` on
+Markdown anchors (`any-markdown`), hashes (`content-digest`), code places (ast-grep, `ast-grep-py`, in `ogy.astgrep`), MCP tools (`argparse-mcp` on
 FastMCP 3), atomic writes (`atomic-io`), the write lock (`process-lock`), agent tables (`lean-wire`), settings and managed
 blocks (`settings-base`, `managed-region`). `test-reach` is a dev dependency with pytest. the banned-api table in `pyproject.toml` bans the raw libraries
 (ruamel, ast, hashlib, coverage, pytest, argparse internals, raw git) in `src`. See [docs/shelf-audit.md](https://github.com/yoselabs/ogy/blob/979df808f576/docs/shelf-audit.md).

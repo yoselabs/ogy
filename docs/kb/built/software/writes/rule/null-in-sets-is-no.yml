@@ -1,1 +1,1 @@
-software/writes/rule/null-in-sets-is-no: {own: {says: a1ea4d6d6eb4}, inputs: {<-satisfies software/writes/handler/record-answer: 224dd8e1c5a3}, proofs: {tests/test_writes.py::test_answer_that_says_no_removes_the_entry: 7b8767b53ba9}, sourced: {}, how: run}
+software/writes/rule/null-in-sets-is-no: {own: {says: a1ea4d6d6eb4}, inputs: {<-satisfies software/writes/handler/record-answer: 224dd8e1c5a3}, proofs: {tests/test_writes.py::test_answer_that_says_no_removes_the_entry: 191e118ec73b}, sourced: {}, how: run}

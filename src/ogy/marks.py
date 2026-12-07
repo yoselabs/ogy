@@ -7,7 +7,7 @@ Built here: decision software/ontology/decision/readers-are-rechecked.
 """
 
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from ogy import built
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from ogy.model import Address
     from ogy.snapshot import Snapshot
 
-__all__ = ["Marked", "Reach", "builders", "followers", "origins", "reach", "readers", "waits_for"]
+__all__ = ["Marked", "Reach", "builders", "caused", "followers", "origins", "reach", "readers", "waits_for"]
 
 
 def readers(snapshot: Snapshot, address: Address) -> list[Reader]:
@@ -52,10 +52,10 @@ class Reach:
     def marked(self) -> frozenset[Address]:
         return frozenset(item.address for item in self.rechecks)
 
-    def says(self, *, hand: bool) -> str:
+    def says(self, *, hand: bool, rechecks: int | None = None) -> str:
         """The first line of what a change marks, as `ogy impact` and the brief print it: the hand item (the entry is tracked) and the
-        rechecks."""
-        rechecks = len(self.rechecks)
+        rechecks (`rechecks`: how many a change has caused now, else every one it would mark)."""
+        rechecks = len(self.rechecks) if rechecks is None else rechecks
         return f"a change here marks: {int(hand)} hand item{'' if hand else 's'}, {rechecks} recheck{'' if rechecks == 1 else 's'}"
 
     @property
@@ -111,6 +111,27 @@ def reach(snapshot: Snapshot, address: Address, fields: Collection[str] | None =
 def builders(snapshot: Snapshot, address: Address) -> tuple[Address, ...]:
     """The nearest entries with a test or a place of their own that read this one, through carried entries: what builds a carried entry."""
     return reach(snapshot, address).builders
+
+
+def caused(snapshot: Snapshot, record: Mapping[str, built.Line], address: Address) -> Reach:
+    """What a change to this entry has marked now (decision product/inspection/decision/recheck-is-a-task, answered
+    inside-the-change-task): nothing unless the entry's own line moved (it is a change); then the marked readers whose line holds only
+    a moved input that waits for this entry (`waits_for`, the same walk a recheck row uses), so the change, the brief and the work
+    list agree. A reader with no line is not one: a recheck that went red is deleted here, and its entry, now unbuilt, is a work item
+    of its own. A recheck is listed under its change, never a work item of its own."""
+    line = record.get(str(address))
+    empty = Reach(address, (), followers(snapshot, address))
+    if line is None or line.legacy or not built.owns(built.moved(line, snapshot.parts(address))):
+        return empty
+    found = []
+    for item in reach(snapshot, address).rechecks:
+        theirs = record.get(str(item.address))
+        if theirs is None or theirs.legacy:
+            continue
+        names = built.moved(theirs, snapshot.parts(item.address))
+        if not built.owns(names) and waits_for(snapshot, record, item.address, names) == str(address):
+            found.append(item)
+    return replace(empty, rechecks=tuple(found))
 
 
 def origins(snapshot: Snapshot, address: Address, key: str) -> list[Address]:

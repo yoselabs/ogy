@@ -1,0 +1,44 @@
+title: A new decision names its reasons
+because:
+- constitution/principle/rigid-where-checked
+- constitution/principle/error-first
+question: Must a new decision name one or more reasons in `because` (a principle, decision or pain), and what happens to the decisions that name none today?
+context: "Owner, 2026-12-05 (heard in docs/thoughts/owner-inputs.md, heading 2026-12-05, paraphrased): `because` feels right; it should point to several entities, since he wants to give several reasons, and that should be the norm; later, extra reasons may sometimes be decisions. His example: he says Rust is wanted because it is the most performant; the agent writes a principle from his words and links it in `because`, and what he said goes in the answer's `said`, never in `because`. Today `because` is optional on every kind and links to a principle, decision or pain, as a list (src/ogy/ontologies/software/ontology.yml, `common`). Most decisions have no `because`, `realizes` or parent, so the Why of their synced task prints 'no reason recorded' (src/ogy/brief.py, `_why`). Neighbours: `software/ontology/decision/decision-raised-by-pain` (answered because-pain: a decision may cite its pain, still optional); `software/ontology/decision/reason-is-owed` (answered goal-owes: a goal with no `because`
+  is work, other entries take their reason from their chain to a goal), which required-new or backfill-first narrows for decisions; `software/ontology/decision/derive-justification` (justification derived, not stored on every item); `software/ontology/decision/reason-one-home`; `product/inspection/decision/because-as-evidence`. src/ogy/putneeds.py already refuses only what a new write leaves unmet and turns what the base misses into `ogy work` rows. What each answer makes true: required-new makes every decision written from now on carry one or more reasons, refused at `ogy put` without one, and each decision the base holds without one a work row until a reason is linked; backfill-first makes every decision carry a reason before any other work goes on, and `ogy check` fails on any decision without one from then on; as-today keeps `because` optional and the task's Why printing the gap line."
+options:
+  required-new:
+    label: A new decision names one or more reasons in `because` (a principle, decision or pain), refused at put without one; a decision the base holds without one is an `ogy work` row
+    decided: A new decision names one or more reasons in `because`; put refuses one without; an existing decision without one is work.
+    sets:
+      software/ontology/rule/decision-names-its-reasons:
+        says: '`ogy put` refuses a new decision with no `because`; a decision names one or more reasons there, each a principle, decision or pain. A decision the base already holds without one is an `ogy work` row until a reason is linked.'
+        constrains:
+        - product/review/entity/decision
+    decided_of: 14feb03ff5c9
+  backfill-first:
+    label: Every decision names one or more reasons in `because`; the decisions without one get their reasons first, before other work, and `ogy check` then fails on any decision without one
+    decided: Every decision names one or more reasons in `because`; the missing ones are written first, then `ogy check` fails on any gap.
+    sets:
+      software/ontology/rule/decision-names-its-reasons:
+        says: Every decision names one or more reasons in `because`, each a principle, decision or pain; the decisions without one are given their reasons before other work, and from then on `ogy check` fails on any decision without one.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 0a9ccf88eab1
+  as-today:
+    label: 'As today: `because` stays optional on a decision; the Why of its task prints no reason recorded'
+    decided: A decision's `because` stays optional; a task's Why prints the gap line when it has none.
+    keeps:
+    - code:src/ogy/brief.py#_why
+    - software/ontology/decision/decision-raised-by-pain
+    sets:
+      software/ontology/rule/decision-names-its-reasons:
+    decided_of: b823933a8459
+proposal:
+  chose: required-new
+  why: The owner wants several reasons to be the norm; refusing only new writes is how src/ogy/putneeds.py already works, and the decisions without a reason stay visible as work instead of stopping everything until they are all filled.
+  heard: Because points to several reasons and should be the norm.
+answers:
+- chose: required-new
+  said: 'Yes: a new decision must name one or more reasons in because; existing ones become work'
+  at: '2026-12-05T17:46:21+01:00'
+  where: ai:claude/ontology-review-session-749f16
