@@ -20,7 +20,7 @@ lazy from collections.abc import Iterable, Sequence
 
 from ogy.links import UNKNOWN
 from ogy.model import Address, Finding, home_of, in_scope, link_values, parse_address
-from ogy.settle import Decision, decisions, settles
+from ogy.settle import Decision, answered, decisions, settles
 from ogy.status import row_harms
 from ogy.workcause import work_class
 lazy from ogy.receipts import Work
@@ -112,9 +112,10 @@ def _stop(snapshot: Snapshot, decision: Decision) -> tuple[str, str] | None:
 
 def relayed(snapshot: Snapshot, scope: str | None) -> int:
     """Entries whose reason is owed by someone the owner relays (`because: [unknown]`): they wait on the side line and never
-    stop work, until the reason replaces the marker (decision product/inspection/decision/relayed-reason-wait)."""
-    because = snapshot.ontology.roles.because
-    owed = (at for at, entry in snapshot.entries.items() if UNKNOWN in link_values(entry.fields.get(because)))
+    stop work, until the reason replaces the marker (decision product/inspection/decision/relayed-reason-wait). A starter card
+    that carries it waits only until answered (rule software/ontology/rule/starter-card-reason)."""
+    because, done = snapshot.ontology.roles.because, answered(decisions(snapshot))[0]
+    owed = (at for at, entry in snapshot.entries.items() if UNKNOWN in link_values(entry.fields.get(because)) and at not in done)
     return sum(1 for at in owed if in_scope(at.home, scope))
 
 

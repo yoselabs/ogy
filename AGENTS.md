@@ -27,6 +27,7 @@
   - Natural words that do not parse as the reply grammar ("Fine, go ahead, I suppose."): give your reading as the grammar
     line, `ogy reply "yes all" --said "<paraphrase>" --where ... --round <id> --note "<hedge, paraphrased>"`.
   - Search before proposing (`ogy find`, `ogy history`). Deleting a mechanism lists its jobs and where each one goes.
+  - Before you draft a rule, decision or skill text of your own that adds a mechanism, load `elicit` and run its "Binding" section: rival readings, prior art opened, and the pre-send line.
   - Change an entry's area only with `ogy move <address> <area>`; remove-and-put loses its agreements. A move records
     nothing (Git keeps it) and rewrites every address in the same write; a migration never removes an entry
     (it takes out only a removed item for an entry the base never had, which no removal writes now).
@@ -175,13 +176,16 @@ there; everything else lives in the area that owns it. Change it only through og
   same fields; the proposal picks one and `heard` paraphrases the sentence; what it sets is written in the same call. For
   "checkout is broken":
   `just ogy put '[{"address": "product/inbox/area/inbox", "says": "Starter cards: sentences the person said, before the owner says what each one is."},
-  {"address": "product/inbox/decision/checkout-broken", "question": "What does the sentence checkout is broken ask for?", "options": {
+  {"address": "product/inbox/decision/checkout-broken", "because": ["unknown"], "question": "What does the sentence checkout is broken ask for?", "options": {
   "pain": {"label": "A pain to relieve, with the goal that answers it", "decided": "Checkout is broken names a pain, buyers cannot finish checkout, and the goal that relieves it.", "sets": {"product/inbox/pain/checkout-fails": {"says": "Buyers cannot finish checkout."}, "product/inbox/goal/checkout-works": {"says": "Buyers finish checkout.", "because": ["product/inbox/pain/checkout-fails"]}}},
   "relayed": {"label": "Given to me; the reason is not known", "decided": "Checkout is broken is a goal given to me; its reason is not known yet.", "sets": {"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": {"says": "Buyers finish checkout.", "because": ["unknown"]}}},
   "task": {"label": "A plain task: nothing to keep", "decided": "Checkout is broken is a plain task; the knowledge base keeps nothing of it.", "sets": {"product/inbox/pain/checkout-fails": null, "product/inbox/goal/checkout-works": null}}},
   "proposal": {"chose": "pain", "why": "The words name what goes wrong.", "heard": "Checkout is broken"}},
   {"address": "product/inbox/pain/checkout-fails", "says": "Buyers cannot finish checkout."},
   {"address": "product/inbox/goal/checkout-works", "says": "Buyers finish checkout.", "because": ["product/inbox/pain/checkout-fails"]}]'`
+  A decision names one or more reasons in `because`, and `put` refuses a new one without; a starter card that heard a sentence gives
+  `because: ["unknown"]`, a side wait that stops nothing (rule software/ontology/rule/starter-card-reason): the sentence stays in
+  `heard`, never in `because`, and the reason comes later from an option that sets it.
   Every option carries its `decided` line (one line under 25 words, the question and that answer fused), and an option that
   sets a goal gives its `because` in the same option: the pain for `pain`; `["unknown"]` for `relayed` (the
   reason is owed: it waits on the side line and stops nothing; when it comes, add an option that sets it and propose that,

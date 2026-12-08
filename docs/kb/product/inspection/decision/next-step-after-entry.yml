@@ -1,0 +1,40 @@
+title: ogy names the next entry after an agreed entry
+because:
+- product/inspection/decision/guided-agent
+- product/inspection/pain/agent-guesses-next-step
+question: When a put agrees an entry, does ogy answer with the follow-ups that this exact entry owes, by its kind?
+context: 'Owner, 2026-12-08: after a pain is agreed, what happens next? Today only a missing link is printed, never the entry to write. The goal product/inspection/goal/guided-at-every-step has no capability yet. Owner, same day: ogy should compute best-effort follow-ups at every put, about that exact entry, and answer the agent with them.'
+options:
+  enforce:
+    label: Same, and a chain left unfinished is a finding in the check
+    decided: After an agreement ogy prints the next owed entry by kind, and a chain left unfinished becomes a finding the check reports.
+    sets:
+      product/inspection/capability/name-the-next-step:
+        says: After every put, ogy tells the agent, about that entry alone, which entry it owes next for that kind, and reports an unfinished chain as a finding.
+        realizes:
+        - product/inspection/goal/guided-at-every-step
+    decided_of: b22c8312ece0
+  not-now:
+    label: 'Not now: the work briefs stay as they are'
+    decided: ogy keeps printing missing links only; no entry is named after an agreement.
+    sets:
+      product/inspection/capability/name-the-next-step:
+    decided_of: df2daed1b0d8
+  reason-refused-rest-listed:
+    label: A missing reason is refused at put; what an entry owes next is listed as work and printed after the put; no finding for an unfinished chain
+    decided: A new decision without a reason is refused; what an entry owes next is listed and printed; an unfinished chain is no finding.
+    sets:
+      product/inspection/capability/name-the-next-step:
+        says: After every put, ogy tells the agent, about that entry alone, which entry it owes next for that kind, which neighbours to cite and how to word its options.
+        realizes:
+        - product/inspection/goal/guided-at-every-step
+    decided_of: 32a0b1997346
+proposal:
+  chose: reason-refused-rest-listed
+  why: The writer knows the reason upward at the write, so it is refused; only a later write can supply the answer downward, so it stays work. A finding would block every session.
+  heard: After a pain, ogy should tell the agent what to do next
+answers:
+- chose: reason-refused-rest-listed
+  said: 'Agrees with the proposal: refuse a missing reason, list the rest as work, print the next entry to write'
+  at: '2026-12-08T01:36:50+01:00'
+  where: ai:claude/shelf-blueprint-upgrade-424a36

@@ -1,0 +1,49 @@
+title: What ogy does about other answers when a pain gets an answer
+because:
+- product/inspection/decision/next-step-after-entry
+- software/ontology/decision/starter-card-reason
+question: What does ogy do about the answers that already exist when a goal or decision answers a pain?
+context: 'Owner, 2026-12-08: an ask is a solution until its pain is found; reassess the ask, and look for other things that fix the pain better. Fable review the same day: the moment is the answer, since a pain and its goal land in one put; find matches words by substring only, so the graph (what cites the pain) is the reliable source; product/inspection/capability/overlap-read is agreed and not built (see its decision, not cited as a reason); one pain has over twenty citers, so a print must be narrow. Prior art opened: MADR lists considered options; xyproblem.info; Torres, a solution in disguise has only one way to address the pain.'
+options:
+  print-by-graph:
+    label: When a goal or decision cites a pain, ogy prints the goals and capabilities that already reach it; for a new pain, the pains sharing its glossary terms; an empty print says it is no proof
+    decided: ogy prints, at the answer, the goals and capabilities already reaching the pain, and says an empty print is no proof.
+    sets:
+      product/inspection/capability/show-rival-answers:
+        says: When a goal or decision cites a pain, ogy prints the goals and capabilities that already reach that pain, and for a new pain the pains sharing its glossary terms; an empty print says it is no proof.
+        realizes:
+        - product/inspection/goal/guided-at-every-step
+    decided_of: e69a694d4e50
+  print-and-owe:
+    label: 'Same, and a goal answering a pain that already has an answer owes one line naming it: a work row, never a refusal'
+    decided: ogy prints the same, and a goal answering an already answered pain owes a line naming that answer as a work row.
+    sets:
+      product/inspection/capability/show-rival-answers:
+        says: When a goal or decision cites a pain, ogy prints what already reaches that pain; a goal answering an already answered pain owes one line naming that answer, listed as an ogy work row, never refused.
+        realizes:
+        - product/inspection/goal/guided-at-every-step
+    decided_of: 41370a270c99
+  skill-only:
+    label: Only the elicit skill asks the store what cites a pain; ogy prints nothing itself
+    decided: The elicit skill asks what already cites a pain; ogy prints no rival answers.
+    sets:
+      product/inspection/capability/show-rival-answers:
+        says: The elicit skill asks the store what already cites a pain before an answer is written; ogy prints nothing itself.
+        realizes:
+        - product/inspection/goal/guided-at-every-step
+    decided_of: 5633243d4446
+  not-now:
+    label: 'Not now: a pain keeps only its requirement line'
+    decided: A pain prints only that it needs an answer; no other answers are shown.
+    sets:
+      product/inspection/capability/show-rival-answers:
+    decided_of: 9bc5fe4d3260
+proposal:
+  chose: print-and-owe
+  why: 'The owner asked how it could be enforced; a printed list alone is ignored, a refusal stops ideas that rightly stay a goal; a work row in between keeps the question alive. Close second: print by graph.'
+  heard: Use any ask to find pains, then check what else fixes them better
+answers:
+- chose: print-and-owe
+  said: Picks print and owe; also wants other decisions looked up, since a new answer may change or join several
+  at: '2026-12-08T03:51:18+01:00'
+  where: ai:claude/shelf-blueprint-upgrade-424a36

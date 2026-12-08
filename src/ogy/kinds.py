@@ -125,6 +125,7 @@ class Requirement(BaseModel):
     )
     or_set: bool = False  # an entry an answered decision's option sets meets it: that answer is its reason, said once (`reason-twice`)
     or_answered: bool = False  # a decision counts once answered, any other entry once agreed; one whose answer sets the entry meets it
+    or_heard: bool = False  # a decision that heard a sentence and whose options set a pain or goal meets it with `because: [unknown]`
     work: bool = False  # set by hand for work in the same layer; a requirement a later layer owes is made work on load
     status: str | None = None  # the work status an unmet `work` requirement is listed under
     on_put: bool = False  # a `put` that leaves an entry it writes unmet is refused: work for the backlog, a refusal for a new write

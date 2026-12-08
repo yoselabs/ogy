@@ -8,8 +8,8 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 from ogy.kinds import ANY, Holds, Requirement, where
-from ogy.links import LinkItem, resolve
-from ogy.model import Address, link_values
+from ogy.links import UNKNOWN, LinkItem, resolve
+from ogy.model import Address, link_values, parse_address
 from ogy.paths import kept
 lazy from ogy.settle import answered, decisions
 lazy from ogy.snapshot import Snapshot
@@ -67,12 +67,34 @@ def reaching(snapshot: Snapshot, origin: Address, fields: Mapping[str, object], 
     return lambda path: bool(_reached(snapshot, path, origin, fields, item))
 
 
+HEARD_SETS = ("pain", "goal")  # the kinds a starter card's options set: the sentence's reading
+
+
+def _heard_unknown(snapshot: Snapshot, origin: Address, fields: Mapping[str, object]) -> bool:
+    """A decision that heard a sentence (`proposal.heard`), one of whose options sets a pain or a goal, whose reason is the
+    `because: [unknown]` marker: a side wait that stops nothing (decision software/ontology/decision/starter-card-reason)."""
+    if UNKNOWN not in link_values(fields.get(snapshot.ontology.roles.because)):
+        return False
+    for decision in decisions(snapshot):
+        if decision.address == origin and decision.heard:
+            sets = (parse_address(text, snapshot.ontology) for found in decision.options.values() for text in found)
+            return any(at is not None and at.kind in HEARD_SETS for at in sets)
+    return False
+
+
 def satisfied(
     snapshot: Snapshot, need: Requirement, kind: str, origin: Address, fields: Mapping[str, object], *, item: bool = False
 ) -> bool:
     """Whether the entry (or the item of kind `kind` held by `origin`) meets what the requirement asks."""
     if need.needs_field is not None:
         return fields.get(need.needs_field) is not None
+    if need.or_heard and _heard_unknown(snapshot, origin, fields):
+        return True
+    return _reaches(snapshot, need, kind, origin, fields, item=item)
+
+
+def _reaches(snapshot: Snapshot, need: Requirement, kind: str, origin: Address, fields: Mapping[str, object], *, item: bool) -> bool:
+    """Whether a path of the requirement reaches an entry of the kinds it names."""
     done = answered(decisions(snapshot)) if need.or_answered else None
     if done is not None and str(origin) in done[1]:
         return True

@@ -518,7 +518,7 @@
   "unagreed": 12,
   "waiting": 1
  },
- "version": "2ffbc208a117d69db9831c8e4a86b90e300467adcb063f90bac438aa1bb3b918",
+ "version": "e5154ab83a1396578dc82012c3fdfc59f7d906efd529cd0c410229052b7a559f",
  "work": [
   {
    "address": "product/app/actor/member",
@@ -713,22 +713,22 @@
   {
    "address": "product/lending/decision/fee-details",
    "cause": "no-reason",
-   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because`"
+   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because` (a decision that heard a sentence and whose options set a pain or goal may carry `because: [unknown]`, a side wait)"
   },
   {
    "address": "product/lending/decision/fee-rounding",
    "cause": "no-reason",
-   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because`"
+   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because` (a decision that heard a sentence and whose options set a pain or goal may carry `because: [unknown]`, a side wait)"
   },
   {
    "address": "product/lending/decision/late-fee",
    "cause": "no-reason",
-   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because`"
+   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because` (a decision that heard a sentence and whose options set a pain or goal may carry `because: [unknown]`, a side wait)"
   },
   {
    "address": "product/lending/decision/reply-wait",
    "cause": "no-reason",
-   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because`"
+   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because` (a decision that heard a sentence and whose options set a pain or goal may carry `because: [unknown]`, a side wait)"
   },
   {
    "address": "product/lending/entity/loan/transition/return",
@@ -773,7 +773,7 @@
   {
    "address": "software/lending/decision/mailer",
    "cause": "no-reason",
-   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because`"
+   "text": "a decision names its reasons: link one or more principles, decisions or pains in `because` (a decision that heard a sentence and whose options set a pain or goal may carry `because: [unknown]`, a side wait)"
   },
   {
    "address": "software/lending/setting/remind-every",

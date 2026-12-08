@@ -67,3 +67,21 @@
     where: ai:claude/ontology-review-session-749f16
     said: "A on all five of the audit's second batch: unagreed AI entries wait, yes all skips them, proposals are written as entries once the safeguards are built, a computed overlap read, avoided words refused as phrases"
     hash: 2b64141f70e3
+- id: name-the-next-step
+  says: After every put, ogy tells the agent, about that entry alone, which entry it owes next for that kind, which neighbours to cite and how to word its options.
+  realizes:
+  - product/inspection/goal/guided-at-every-step
+  agreed:
+    at: '2026-12-08T01:36:50+01:00'
+    where: ai:claude/shelf-blueprint-upgrade-424a36
+    said: 'Agrees with the proposal: refuse a missing reason, list the rest as work, print the next entry to write'
+    hash: 3bd791f52c75
+- id: show-rival-answers
+  says: When a goal or decision cites a pain, ogy prints what already reaches that pain; a goal answering an already answered pain owes one line naming that answer, listed as an ogy work row, never refused.
+  realizes:
+  - product/inspection/goal/guided-at-every-step
+  agreed:
+    at: '2026-12-08T03:51:18+01:00'
+    where: ai:claude/shelf-blueprint-upgrade-424a36
+    said: Picks print and owe; also wants other decisions looked up, since a new answer may change or join several
+    hash: 1339259b09c2

@@ -16,6 +16,7 @@ from ogy.model import Finding, in_scope
 from ogy.removalcost import lines as removal_lines
 from ogy.render import render_do_now
 from ogy.workcause import work_class
+from ogy.writenext import lines as write_lines
 lazy from ogy.receipts import Work
 lazy from ogy.target import Target
 
@@ -47,14 +48,17 @@ def owed(target: Target, written: Iterable[str]) -> list[str]:
     loaded = here.read()
     work = ops.run_work(here, loaded=loaded).value
     lines: list[tuple[bool, str]] = []
+    mine: list[Work] = []
     for address in wanted:
         for item in work:
             if item.address == address or item.address.startswith(address + "/"):
+                mine.append(item)
                 note = f": {item.note}" if item.note else ""
                 kind = work_class(loaded[1], item)
                 lines.append((kind != "knowledge base", f"  next ({kind}): {item.status} {item.address}{note}"))
     ordered = [line for _, line in sorted(lines, key=lambda pair: pair[0])]  # stable: the address order within each class
-    return [*ordered, *removal_lines(loaded[1], wanted), *render_do_now(now(here, None, loaded, work, wanted))]
+    owes = write_lines(loaded[1].ontology, mine)
+    return [*ordered, *owes, *removal_lines(loaded[1], wanted), *render_do_now(now(here, None, loaded, work, wanted))]
 
 
 def addresses_in(lines: Iterable[str]) -> list[str]:

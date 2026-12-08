@@ -3,7 +3,8 @@ name: elicit
 description: Front door for an idea, pain, complaint, plan or set of requirements. Processes it alone first (look up, rival
   readings, research for and against, a recognised name), then asks the owner the questions whose answers would change
   what gets written, grouped by topic, each with a recommended answer. Use when requirements have gaps, before
-  building, when the owner says an idea or a pain, or when asked to "grill", "interview" or "find what is missing".
+  building, when the owner says an idea or a pain, when asked to "grill", "interview" or "find what is missing", and
+  before you draft a rule, decision or skill text of your own that adds a mechanism.
 ---
 
 # Elicit (draft, 2026-12-07)
@@ -31,7 +32,10 @@ Every number lives here and nowhere else; the text cites a name. All values are 
 | `commit_first` | off | on a costly question the owner answers before he sees the recommendation |
 | `accept_all_streak` | 2 | accept-all rounds in a row before the skill asks why |
 | `owner_load_budget` | 1500 words read per session | eval only: equal load for both arms |
-| `runs_per_arm` | 8 | from `evals/README.md` |
+| `long_round` | more than one topic switch, or more than 20 questions | a round after which the accept-all check runs once |
+| cheap to undo | not in `costly_classes` | the one meaning of "cheap" in this skill |
+
+`runs_per_arm`, the runs per eval arm, is set in `evals/README.md`; do not copy it here.
 
 A number a program enforces (a round size a tool checks) is kept by the store, not here; ask the adapter.
 
@@ -39,9 +43,29 @@ A number a program enforces (a round size a tool checks) is kept by the store, n
 Load the store adapter the repository names (its AGENTS.md or its skill list; for ogy, `ogy-capture`) at the start, with
 the Skill tool, and answer section 0 with it. With no adapter the output is plain Markdown only.
 
+## Binding: this skill covers your own drafts too
+A draft of yours is the owner's ask in another form: for it, the "sentence" of section 3 is the ask that caused the
+draft, and section 5 runs as the recognised-name step only. Dated causes live in `evals/ledger.md`.
+- **Trigger.** Before you add a mechanism, or an entry others will cite (a rule, option, decision, proposal, skill
+  text), run sections 2 to 5, whoever raised it. A typo fix or a reword that adds nothing needs none.
+- **Ambiguous go-ahead.** A bare "next", "yes", "continue" or "agree" that fits two things: name both in one line and
+  take one only if it is outside `costly_classes`; otherwise ask.
+- **Prior art comes first.** Before you propose a mechanism, search the world (standards, practice, tools) with a web
+  tool, open the source, and say per source: opened, not found, or paywalled. Recalled-only counts as "no basis" on
+  the card. The proposal waits for it; the other questions do not.
+- **A gap in prior art is your job**, not a question for the owner: send the helper.
+- **A helper's claim about its own coverage is asserted.** Ask it for the queries and URLs it opened; none means
+  unverified, and the card says so.
+- **Pre-send line.** Always print one first line before a draft: `check: looked-up ok | readings ok | sources fail |
+  name ok | neighbours ok | close-second ok | helper ok` with each item ok or fail. A missing line is the miss.
+- **A pain the owner did not say is your proposal**: ask it alone, typed `accepted-from-agent`.
+- **Caught skipping:** say "I skipped X", do it, then propose the cause as a line here with its ledger row to the
+  owner; replace a line when you can.
+
 ## 0. The store adapter: three questions
 The skill never writes in a store format. It asks the adapter, in this order:
-1. **What exists near this?** Earlier answers, removals, neighbours, the terms in use, the kinds the store has.
+1. **What exists near this?** Earlier answers, removals, neighbours, the terms in use, the kinds the store has; given a
+   pain or goal, what already cites it.
 2. **What would this reading write?** One line per reading: the entries it would create, change or drop.
 3. **Write it.** One call, checked, with the owner's answer recorded at once (section 9).
 An adapter that cannot answer 1 and 2 is not ready.
@@ -69,6 +93,14 @@ An adapter that cannot answer 1 and 2 is not ready.
 - **Gate** (ask only where readings would write different things): if every reading writes the same, or the choice is
   cheap to undo, state the call under "decided by me, cheap to undo" and move on. Otherwise it is a question.
 - A sentence about code that exists is no reading: the store finds the code.
+- **An ask is a solution until its pain is found** (the XY problem: the owner names a fix, X, and the problem, Y, stays
+  hidden). Treat "we need a bigger fish tank" as a source, not a reason: find the pain behind it, test whether the ask
+  really relieves it, and list what else already answers that pain, maybe better. Keep the **source** (who said it, kept
+  as a short paraphrase) apart from the **reason** (why it is wanted); a source connects to nothing. Until the pain is
+  found the reason is owed, and the store says so honestly. Never write the heard sentence, or an invented principle,
+  in the reason's place. Test for a solution in disguise: "is there more than one way to address this?" A symptom is
+  not a pain: name the pains behind the sentence and test the owner's examples as hypotheses. Stop the search for the
+  pain when the next "why" leaves the owner's world.
 
 ## 4. Research each reading, for and against
 - Count in our own material first (the repository, the store, the history), then outside: open the source, quote it, give
@@ -76,7 +108,6 @@ An adapter that cannot answer 1 and 2 is not ready.
   **asserted**.
 - Ask: is the pain real, how many share it, is there a measurement, what is it called, what counters it. "Do not add"
   and "rename to the known name" are real outcomes. Never invent a citation.
-- A symptom is not a pain: name the pains behind the sentence and test the owner's examples as hypotheses.
 
 ## 5. Recognise, and cue
 - **Recognition.** Offer `recognition_candidates` known problems or patterns as a guess, with a close second, in the
@@ -132,19 +163,23 @@ Q<n>. <short title>                                   topic: <topic>
   generic question; too long; jargon; technical question; wrong for his profile; asks for solutions; mixes several kinds
   of requirements; vague with several readings; vague with no reasonable meaning. Give "alternatives" and "mixed kinds"
   their own pass: they fail most.
-- A structural question is explained with a common web application first (sign-in, password reset, an admin list of
-  users, an event that starts a flow), drawn before and after, then mapped to his product in a table.
+- **Make it easy to see.** On a costly question, and whenever he asks: a small picture (a few lines of plain text is
+  one), one analogy, one example from his own records or "no example in records". Short lines; one decision per picture.
+- A structural question is explained with the owner's analogy first (a pet shop: what exists, what he decides, one line per
+  option), drawn before and after, then mapped to his product; a web application only when he asks.
 - Short and plain, emoji status where it helps (❓ question, ➡️ recommended, ✅ settled, ⏳ waiting). If he is away, send
   the round and the read-back as one message.
 
 ## 9. Answers, typed
+- When his words state a principle and no pick, give your reading as "I read it as A, not B: yes or no"; never record
+  a pick from a principle alone. That yes is typed `accepted-from-agent`; a costly question still uses the full card.
 - Record each answer **at once**, as a short paraphrase in your words, never his verbatim; show it in the read-back.
   Words that fit two options, or a bare "no", are asked again at once. Never answer for the owner and never change an
   answer he gave: a reversal is a new answer, the old one stays.
 - Type every yes: `recognised` (he named it or confirmed a name), `accepted-from-agent` (he accepted what I proposed),
   `corrected` (he changed it), `deferred`. A point I proposed that he accepted is never stored as his own idea.
-- **Accept-all.** Count rounds he answered in one accept-all. After `accept_all_streak` in a row, or one on a long
-  round, ask once: "You accepted all N. Too long, too obvious, or fine?" Too long: shorter cards. Not worth asking: that
+- **Accept-all.** Count rounds he answered in one accept-all. After `accept_all_streak` in a row, or one on a `long_round`,
+  ask once: "You accepted all N. Too long, too obvious, or fine?" Too long: shorter cards. Not worth asking: that
   class becomes a stated default. A later reversal of an accepted card: that class is asked alone next time. Fine: nothing
   changes. Log one line per round: words shown, reply length, cards left for later, reversals.
 

@@ -193,3 +193,41 @@ def test_a_decision_an_answer_creates_has_the_answer_as_its_reason(repo: Path) -
     assert "because" not in (repo / "docs/kb/product/app/decision/new.yml").read_text()  # the answer that set it is its reason, said once
     assert NEW not in owed(repo) and NEW not in _gapped(repo)
     assert w(repo, "check")[0] == cli.OK
+
+
+HEARD = {"chose": "yes", "why": "w", "heard": "People want to borrow tools"}
+
+
+def heard_card(address: str, sets: str, **fields: object) -> dict[str, object]:
+    """A decision that heard a sentence, with two options: the one that sets `sets` and the one that does not."""
+    given = {"says": "Members borrow tools.", **({"because": ["unknown"]} if "/goal/" in sets else {})}
+    options = {
+        "yes": {"label": "Yes", "decided": "Borrowing is wanted.", "sets": {sets: given}},
+        "no": {"label": "No", "decided": "Borrowing is not wanted.", "sets": {sets: None}},
+    }
+    return decision(address, options=options, proposal=HEARD, **fields)
+
+
+def test_a_decision_that_heard_a_sentence_and_sets_a_goal_may_carry_because_unknown(repo: Path) -> None:
+    """Decision software/ontology/decision/starter-card-reason: the reason waits on the side line and stops nothing."""
+    goal = "product/app/goal/borrow"
+    records = [heard_card(NEW, goal, because=["unknown"]), {"address": goal, "says": "Members borrow tools.", "because": ["unknown"]}]
+    code, lines = w(repo, "put", json.dumps(records))
+    assert code == cli.OK, lines
+    assert NEW not in owed(repo)
+    assert w(repo, "check")[0] == cli.OK
+
+
+@pytest.mark.parametrize("sets", ["product/app/pain/hoarding", "product/app/entity/drill"])
+def test_because_unknown_is_refused_unless_the_card_heard_and_sets_a_pain_or_goal(repo: Path, sets: str) -> None:
+    unheard = decision(NEW, because=["unknown"], options=heard_card(NEW, sets)["options"], proposal={"chose": "yes", "why": "w"})
+    code, lines = w(repo, "put", json.dumps([unheard]))
+    assert code == cli.REFUSED and "a decision names its reasons" in lines[0], lines
+    if sets.endswith("drill"):  # heard, but the options set neither a pain nor a goal
+        code, lines = w(repo, "put", json.dumps([heard_card(NEW, sets, because=["unknown"])]))
+        assert code == cli.REFUSED and "a decision names its reasons" in lines[0], lines
+
+
+def test_a_decision_that_heard_with_no_because_is_refused_naming_because_unknown(repo: Path) -> None:
+    code, lines = w(repo, "put", json.dumps([heard_card(NEW, "product/app/goal/borrow")]))
+    assert code == cli.REFUSED and "`because: [unknown]`" in "\n".join(lines), lines

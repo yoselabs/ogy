@@ -15,7 +15,9 @@ from ogy import built, evidence
 from ogy.briefchange import OldText, Row, lead
 from ogy.done import Done, Standing
 from ogy.graph import PARENT, Edge, incoming, links_of
+from ogy.links import UNKNOWN
 from ogy.marks import caused, reach
+from ogy.model import link_values
 from ogy.reasons import decision_owes_reason
 from ogy.settle import decided_line, decisions, decisions_of, settles
 lazy from ogy.built import Line
@@ -189,6 +191,8 @@ def _why(snapshot: Snapshot, address: Address) -> list[Row]:
         snapshot, address
     ):  # a decision's reason is its `because`: a parent above it is no reason (the `no-reason` row)
         return [("why", "", "", f"no reason recorded: {address} has no `because` naming a principle, decision or pain"), *rows_]
+    if not rows_ and UNKNOWN in link_values(snapshot.entries[address].fields.get(snapshot.ontology.roles.because)):
+        return [("why", "", "", f"reason owed: {address} carries `because: [unknown]` until the reason is found")]
     links = ", ".join(f"`{name}`" for name in sorted(why_fields(snapshot)))
     return rows_ or [("why", "", "", f"no reason recorded: {address} has no {links} or parent link")]
 

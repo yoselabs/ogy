@@ -1,0 +1,40 @@
+title: A heard decision's reason is the sentence it heard
+because:
+- software/ontology/decision/decision-names-its-reasons
+- product/capture/decision/from-pain-to-built
+question: "What is the reason of a decision that only heard the owner's sentence: the sentence, a reason owed as unknown, or an invented principle?"
+context: "Fable, 2026-12-08, reading product/inbox/decision/change-scatter: saved with no because; the init template invents a principle so the decision can cite one. Industry names two things apart: the source (who said it, kept in heard) and the rationale (why it is wanted). The sentence heard is the source. Neighbour: product/inspection/decision/relayed-reason-wait already lets a goal carry because unknown as a side wait. Prior art, 2026-12-08: INCOSE's guide to writing requirements lists rationale and source as separate attributes; gate practice allows a placeholder (TBD) when it is tracked with an owner, and aerospace baselines allow none unresolved at the end."
+options:
+  heard-is-reason:
+    label: 'The sentence heard counts as its reason: no because needed when heard is set and its options set a pain or a goal'
+    decided: A decision that heard a sentence needs no because; every other new decision without one is still refused at put.
+    sets:
+      software/ontology/rule/starter-card-reason:
+        says: A new decision needs no because when its proposal carries heard and one of its options sets a pain or a goal; every other new decision without because is refused.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 325ab7ae2eb8
+  invented-principle:
+    label: 'As today: it cites an invented principle or is saved with none'
+    decided: A decision that heard a sentence keeps needing a because link; the template keeps its stand-in principle.
+    sets:
+      software/ontology/rule/starter-card-reason:
+    decided_of: 7781f56dcbea
+  unknown-waits:
+    label: 'Its reason is owed: because unknown, a side wait that stops nothing until the owner answers'
+    decided: A decision that heard a sentence may carry because unknown, a side wait that stops nothing; the sentence stays its source.
+    sets:
+      software/ontology/rule/starter-card-reason:
+        says: A new decision that heard a sentence may carry because unknown, which waits on the side line until answered; the sentence stays in heard as its source, never as its reason.
+        constrains:
+        - product/review/entity/decision
+    decided_of: a00334d95047
+proposal:
+  chose: unknown-waits
+  why: 'Source and rationale are two things; unknown reuses a wait ogy already has and keeps because honest. Close second: the sentence as reason, simpler but it blurs source and rationale.'
+  heard: A decision mapped to nothing is a problem
+answers:
+- chose: unknown-waits
+  said: 'Picks A: the reason stays unknown until the pain behind the ask is found, then the ask is reassessed'
+  at: '2026-12-08T02:45:08+01:00'
+  where: ai:claude/shelf-blueprint-upgrade-424a36
