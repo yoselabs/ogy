@@ -83,3 +83,5 @@ export:
     git-add: false
 import:
     auto: false
+dolt:
+    auto-push: true
