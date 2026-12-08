@@ -1,0 +1,28 @@
+title: How shared files merge
+question: 'How do files that every change touches stop colliding when agents work in parallel: each by its class, one file per ledger line, or left as they are?'
+context: "Slice folders keep the code of two areas apart and do nothing for files every change appends to or builds again. Replaying the merges of ogy's own history, the files in conflict were mostly built or copied ones (the bundle of the board, fixtures, lock files) and appended ledgers (the eval ledger and metrics, the log of the owner's words, the tracker export); knowledge base entries almost never conflicted. The built record is not in the built class here: a line a person stated or confirmed cannot be written again by a command. The rule is written with the test that proves it, when it is built."
+because:
+- product/work-flow/pain/agents-collide
+- product/work-flow/decision/change-scatter
+- constitution/principle/fix-the-class
+options:
+  by-file-class:
+    label: "Each by its class: appended files keep both sides' lines, files a command writes are written again after the merge"
+    decided: Appended files merge by keeping both sides' lines; files a command writes whole are written again after a merge.
+    decided_of: c39e2e19a615
+  union-only:
+    label: Appended files keep both sides' lines; files a command writes are still merged by hand
+    decided: Appended files merge by keeping both sides' lines; every other shared file is merged by hand.
+    decided_of: 2356a95ae954
+  one-file-per-line:
+    label: One file per ledger line, so two changes seldom meet in one file
+    decided: Every ledger line becomes its own file, so parallel changes seldom meet in one file.
+    decided_of: '494126809905'
+  leave:
+    label: 'Leave them: conflicts in shared files are resolved by hand'
+    decided: Shared files stay as they are; their conflicts are resolved by hand.
+    decided_of: 72aa41de3f50
+proposal:
+  chose: by-file-class
+  why: It removes the two largest classes of conflict found in the replayed merges and changes no file that people read; one file per ledger line makes the ledgers hard to read for a gain not measured.
+  heard: Yes, shared-file collisions get their own decision.

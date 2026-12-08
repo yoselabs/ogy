@@ -1,0 +1,47 @@
+title: What proves the slice cut
+question: 'What shows that the slice cut works before every area is moved: one pilot slice measured against a shuffled baseline, a measure on past history alone, or no proof?'
+context: In the earlier measurement on ogy's history no cut kept more than about a quarter of later changes inside one slice; replaying the merges, a cut drawn from what changed together kept two parallel branches apart no more often than one named by product areas. Past history was written in the flat layout, so it cannot show what a slice folder changes. The proposed pilot is the area inspection, which holds the most interfaces and the board.
+because:
+- product/work-flow/pain/scatter-loses-context
+- product/work-flow/pain/agents-collide
+- software/structure/decision/vertical-slices
+- constitution/principle/earned-on-a-real-case
+options:
+  pilot-then-measure:
+    label: Move one slice first, then measure new commits against a shuffled baseline before moving the rest
+    decided: One pilot slice is moved, then measured on new commits against a shuffled baseline, before any other area moves.
+    sets:
+      software/structure/rule/slice-cut-is-measured:
+        says: One slice is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one slice, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it.
+        constrains:
+        - software/structure/quantity/pilot-commits
+      software/structure/quantity/pilot-commits:
+        says: How many code commits follow the pilot slice's move before the cut is measured.
+        is: 30
+        unit: commits
+    decided_of: ad996077039e
+  history-only:
+    label: Measure on past history alone, then move every area at once
+    decided: The cut is judged on past history alone and every area moves at once.
+    sets:
+      software/structure/rule/slice-cut-is-measured:
+      software/structure/quantity/pilot-commits:
+    decided_of: f5ed5f5dd813
+  no-proof:
+    label: 'No proof: move every area and judge by reading'
+    decided: Every area moves with no measure; the cut is judged by reading.
+    sets:
+      software/structure/rule/slice-cut-is-measured:
+      software/structure/quantity/pilot-commits:
+    decided_of: e6654a5a13a8
+  not-now:
+    label: 'Not now: nothing moves'
+    decided: No slice is moved now and no proof is set.
+    sets:
+      software/structure/rule/slice-cut-is-measured:
+      software/structure/quantity/pilot-commits:
+    decided_of: abcbbc4cb488
+proposal:
+  chose: pilot-then-measure
+  why: Past history cannot show what a folder changes; one moved slice can, at the cost of one area, and a shuffled baseline keeps the result from being read into noise.
+  heard: Give the pilot of one slice a try.

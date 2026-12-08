@@ -1,0 +1,29 @@
+title: How the software area name is held
+question: 'How does ogy hold that a software area carries the name of the product area it builds: a printed measure first and a work row after, a work row now, or guidance alone?'
+context: '`software/ontology/decision/area-projection` chose a guidance line and a printed measure with no check, because a check would mark shared mechanisms for good; neither is built. New since then: every handler in the knowledge base performs rows of exactly one product area, so a row on a handler whose area is named otherwise clears by `ogy move` and never marks a mechanism. A software area that holds no handler and is named for a delivery form is caught by its name: it is named like a member of `interface.form` and no product area carries that name. Steps of the proposed option: print per software area the product areas its handlers perform; read the printed rows with the owner; then turn the rows into work.'
+because:
+- software/ontology/decision/area-projection
+- product/work-flow/pain/code-speaks-another-language
+- constitution/principle/deterministic-first
+- constitution/principle/error-first
+options:
+  measure-then-work:
+    label: Print the measure first, read its rows with the owner, then make a work row of a handler in an area named otherwise and of an area named for a delivery form
+    decided: ogy prints what each software area builds; after the owner reads it, a misplaced handler or a form-named area is work.
+    decided_of: a46567b5008e
+  work-now:
+    label: A handler in an area named otherwise is a work row at once, with no measure first
+    decided: A handler in a software area not named for the product area it performs is work at once.
+    decided_of: f8ca45d29cd4
+  guidance-alone:
+    label: 'As answered before: a guidance line and a printed measure, no row'
+    decided: The software area name is held by a guidance line and a printed measure; nothing is work.
+    decided_of: 8e5de587da99
+  not-now:
+    label: 'Not now: nothing is printed or checked'
+    decided: How the software area name is held is not built now.
+    decided_of: 2415571e375b
+proposal:
+  chose: measure-then-work
+  why: The earlier objection to a check no longer holds on the counted handlers, and printing first lets the owner see every row before any becomes work.
+  heard: How the rule is held is interesting and may need unravelling.

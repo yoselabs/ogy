@@ -1,0 +1,31 @@
+title: How a difference between forms is written
+question: 'When one capability is reached through several forms and one form behaves differently, how is that written: with the kinds as they are, a condition that reads the interface, or a workflow that names its forms?'
+context: "The kinds already hold each case found. The same step on several forms is one interface entry per form, each naming the step it serves and the choices it offers; the task loop example serves one step by two commands and a tool, each offering its own choices. A rule that holds on one form is satisfied by that form's interface. A form whose path differs has a workflow of its own that realizes the same capability: ogy's own tools over MCP are one, with their own actor and a case that refuses a reply naming no round, which the command does not. An extra step on one form (a challenge, a confirmation) is a step of that form's workflow, which then calls the shared one; or, when where the request came from is a fact the product keeps, a case that reads that fact. Another actor (a person, an AI, a program) is an actor entry, never a form. No workflow in ogy's knowledge base, the tool library fixture or the two examples branches by form inside one step for one actor, so nothing is added
+  for it. What is missing is the recipe: the guidance of the interface and workflow kinds does not say which of these to use, so a writer must guess. Two gaps are data, not kinds: the pages of the board where the owner answers serve no step, and no interface entry has the form of a route. A device (a phone, a desk) has no field and no case yet."
+because:
+- software/ontology/decision/interface-area
+- software/ontology/decision/guard-is-a-case
+- product/ontology/decision/target-products
+- constitution/principle/earned-on-a-real-case
+- constitution/principle/intuitive-for-ai
+options:
+  written-with-what-exists:
+    label: 'Nothing is added: an interface entry per form, and where the path differs a workflow of its own that calls the shared one, or a case on a kept fact; the kind guidance says which to use'
+    decided: 'Form variation is written with what exists: an interface per form, and a calling workflow or a case where the path differs.'
+    decided_of: ebc476e5a989
+  condition-reads-interface:
+    label: A condition of a case or a choice may read an interface, so one workflow branches by the form it was reached through
+    decided: A condition may read an interface, so one workflow branches by the form it was reached through.
+    decided_of: '7924678394e6'
+  workflow-names-forms:
+    label: A workflow names the forms it applies to, so a copy per form is told apart by a field
+    decided: A workflow names the forms it applies to; a copy per form is told apart by that field.
+    decided_of: b0caeac8f728
+  not-now:
+    label: 'Not now: nothing is written about differences between forms'
+    decided: How a difference between forms is written is not decided now.
+    decided_of: a0612688efa3
+proposal:
+  chose: written-with-what-exists
+  why: Every real case is already written with the kinds as they are; what a writer lacks is one line of guidance, and a new field with no case behind it would be paid for by every workflow.
+  heard: Should one workflow be published under several surfaces, be copied per surface, or carry conditional logic per surface, like a CAPTCHA shown on one?

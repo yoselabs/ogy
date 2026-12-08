@@ -1,0 +1,29 @@
+title: How a product area is cut
+question: 'What is one product area: everything one thing an actor comes to do needs, one capability, or one workflow like a use case?'
+context: "The area kind says an area is one topic of a layer and gives no rule for where one topic ends. Counted in ogy's own knowledge base: an area that holds goals holds a few goals, several capabilities and several workflows, so today's areas are already wider than one use case. The owner's fear of use cases is their number; the methods read for this (business areas in a modular monolith, components named for real-world concepts) group many use cases under one business name. The sentence goes into the guidance of the area kind, which cites this decision."
+because:
+- product/work-flow/pain/code-speaks-another-language
+- product/work-flow/pain/scatter-loses-context
+- software/ontology/decision/area-projection
+- constitution/principle/intuitive-for-ai
+options:
+  actors-job:
+    label: 'What an actor comes to the product to do: its goals with every capability and workflow that answers them'
+    decided: 'A product area is what an actor comes to do: its goals with every capability and workflow that answers them; never one use case.'
+    decided_of: 19b3e349c71e
+  per-capability:
+    label: One capability with its workflows
+    decided: A product area is one capability with the workflows that realize it.
+    decided_of: c2586ae301ff
+  per-workflow:
+    label: One workflow, like a use case
+    decided: A product area is one workflow, like a use case.
+    decided_of: 7bf743050f35
+  not-now:
+    label: 'Not now: an area stays one topic with no cutting rule'
+    decided: A product area stays one topic of its layer; no cutting rule is written now.
+    decided_of: 2aef33616685
+proposal:
+  chose: actors-job
+  why: It is how the areas are already cut, it keeps the count of areas small as workflows grow, and it gives a writer one question to ask of a new entry.
+  heard: 'An area is not a use case: an app has a ton of those, so a higher grouping is needed.'

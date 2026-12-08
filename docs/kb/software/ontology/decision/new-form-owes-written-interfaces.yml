@@ -1,0 +1,25 @@
+title: What a new delivery form owes
+question: 'When the owner asks for a new delivery form such as a web page, what is owed: an interface of that form for every actor step, or only the interface entries written for the flows that need it?'
+context: '`product/inspection/decision/viewer-is-an-interface` decided that a step with no web interface is work; ogy never built that, and an actor step is served today as soon as one interface of any form serves it. New since then: most actor steps have a command and no web interface, so the answer as worded would owe a row for nearly every flow; the tools a program calls came in as one interface and one capability that reach every command; the board reads any entry through one interface; and the pages where the owner answers and reviews are decided and built, yet no interface entry serves the answering step with them and no entry cites their code. A request for a form is a solution: its pain is found first, then an interface entry is written in the area of each step that needs its own page, and each such entry is work until proved. The step kind already holds the proposed option; its kind file cites this decision.'
+because:
+- product/inspection/decision/viewer-is-an-interface
+- software/ontology/decision/interface-area
+- software/ontology/decision/unserved-step-is-work
+- constitution/principle/earned-on-a-real-case
+options:
+  written-only:
+    label: 'Only what is written: a form is owed for a step once an interface entry of that form names it; one interface may reach many flows'
+    decided: A new form owes only the interface entries written for it; no step owes every form, and parity is a rule entry where wanted.
+    decided_of: 983785c11217
+  every-step:
+    label: 'As answered before: every actor step owes an interface of each form the product has'
+    decided: Every actor step owes an interface of each form the product has; a missing one is work.
+    decided_of: 59c9fa7f05f5
+  not-now:
+    label: 'Not now: the earlier answer stays and stays unbuilt'
+    decided: What a new form owes is not decided again now; the earlier answer stays, unbuilt.
+    decided_of: 9defb5bcab54
+proposal:
+  chose: written-only
+  why: It is what ogy does today, it keeps a new form from opening a gap in every flow, and a wanted page still shows as work the moment its entry is written.
+  heard: When a product owner asks for a web UI, where does it go, and must every flow in every area get a gap?

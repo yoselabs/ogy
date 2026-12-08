@@ -1,0 +1,22 @@
+question: Is the code folder of an area called a slice, called an area too, or is the word left undecided for now?
+context: You asked whether to drop the word slice and use the word area straight away, or whether it is too early. The glossary keeps area for the knowledge base folder (`product/language/rule/area-is-the-word`); the term `software/structure/term/slice` names the code folder only and can be dropped later without moving a folder.
+because:
+- software/structure/decision/slice-is-an-area
+- product/work-flow/pain/code-speaks-another-language
+options:
+  keep-slice:
+    label: Keep slice as the word for the code folder
+    decided: The code folder of an area is called a slice; area stays the word for the knowledge base folder.
+    decided_of: 847da8ee8729
+  use-area:
+    label: Use area for the code folder too; no second word
+    decided: The code folder of an area is also called an area; no second word is kept.
+    decided_of: 5c62b9619d44
+  not-now:
+    label: 'Not now: both words stay in use'
+    decided: The word for the code folder is not decided now; both words stay in use.
+    decided_of: ee1ba38b5696
+proposal:
+  chose: not-now
+  why: The owner is unsure and the term can be dropped later without moving a folder, so nothing is lost by waiting for a real confusion.
+  heard: Maybe drop the word slice and use the word area straight away, or it is too early to decide.
