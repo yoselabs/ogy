@@ -67,7 +67,7 @@ Inter font is self-hosted (Latin subset).
 
 Commands (from the repo root; pnpm and node are pinned in `.config/mise.toml`, no global install): `just ui::install` (the gate installs on its own), `ui-build`,
 `ui-test` (vitest, node, with the coverage floor in `vitest.config.ts`; it only rises), `ui-typecheck` (tsc strict), `ui-lint` (biome),
-`ui-knip` (unused deps and exports), `ui-arch` (dependency-cruiser: layer edges, no cycles, no orphans), `ui-typos` (typos; domain terms in
+`ui-knip` (unused deps and exports), `ui-arch` (dependency-cruiser: layer edges, no cycles, no orphans), `ui::spell` (typos; domain terms in
 `.config/typos.toml`), `ui-build-check` (fails on a stale committed build). `just check` runs all of them; prek runs biome and typos on staged ui files. After changing a kind or field in the ontology, refresh the test documents with
 `OGY_UI_FIXTURES=1 just test tests/test_ui_fixtures.py`.
 

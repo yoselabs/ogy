@@ -74,7 +74,7 @@ kb:
 
 # The gate's one extension point (see .config/blueprint/base.just).
 [private]
-check-extra: shfmt shell-test kb ui-typos ui-build-check
+check-extra: shfmt shell-test kb ui-build-check
 
 # The TypeScript front end in ui/ (pnpm, versions pinned in .config/mise.toml and ui/package.json). It is built into
 # src/ogy/web/static/ and committed. Installing is blueprint's `ui::install` (locked, installs only when node_modules is missing).
@@ -90,13 +90,6 @@ ui-build-check: ui::install
     built=$(mktemp -d); trap 'rm -rf "$built"' EXIT
     pnpm --dir ui exec vite build --outDir "$built" --emptyOutDir --logLevel error
     diff -r "$built" src/ogy/web/static >/dev/null || { echo "ui-build-check: stale build -- run just ui-build" >&2; exit 1; }
-
-# Typos in ui/ (typos, pinned in .config/mise.toml; .config/typos.toml holds the domain terms).
-[group('gate')]
-[script]
-ui-typos:
-    command -v typos >/dev/null || { echo "ui-typos: typos is not installed -- run mise install" >&2; exit 2; }
-    cd ui && typos --config ../.config/typos.toml
 
 # The release gate: `check`, then every test with the coverage floor (`fail_under` in pyproject.toml).
 [group('gate')]
