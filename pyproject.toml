@@ -39,8 +39,8 @@ dev = [
     "test-reach==0.1.0",
     "rust-just==1.59.0",
     "pytest-cov==7.1.0",
-    "ruff==0.17.0",
-    "pyrefly==1.3.2",
+    "ruff==0.17.6",
+    "pyrefly==1.5.2",
     "codespell==2.4.3",
     "deptry==0.25.1",
     "import-linter==2.15",
@@ -54,30 +54,30 @@ dev = [
 ]
 
 [tool.uv.sources]
-static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/static-page-check", tag = "any-tracker-v0.2.0" }
-any-knowledge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-knowledge", tag = "any-tracker-v0.2.0" }
-any-tracker = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-tracker", tag = "any-tracker-v0.2.0" }
-beads-client = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/beads-client", tag = "any-tracker-v0.2.0" }
-async-scope = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/async-scope", tag = "any-tracker-v0.2.0" }
-blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/blueprint", tag = "any-tracker-v0.2.0" }
-gate-runner-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner-python", tag = "any-tracker-v0.2.0" }
-stream-proc = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/stream-proc", tag = "any-tracker-v0.2.0" }
-any-lease = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-lease", tag = "any-tracker-v0.2.0" }
-gate-runner = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner", tag = "any-tracker-v0.2.0" }
-test-reach = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/test-reach", tag = "any-tracker-v0.2.0" }
-verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verb-cli", tag = "any-tracker-v0.2.0" }
-atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/atomic-io", tag = "any-tracker-v0.2.0" }
-lean-wire = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/lean-wire", tag = "any-tracker-v0.2.0" }
-managed-region = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/managed-region", tag = "any-tracker-v0.2.0" }
-settings-base = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/settings-base", tag = "any-tracker-v0.2.0" }
-process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "any-tracker-v0.2.0" }
-git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "any-tracker-v0.2.0" }
-any-markdown = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-markdown", tag = "any-tracker-v0.2.0" }
-any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "any-tracker-v0.2.0" }
+static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/static-page-check", tag = "blueprint-v0.38.0" }
+any-knowledge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-knowledge", tag = "blueprint-v0.38.0" }
+any-tracker = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-tracker", tag = "blueprint-v0.38.0" }
+beads-client = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/beads-client", tag = "blueprint-v0.38.0" }
+async-scope = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/async-scope", tag = "blueprint-v0.38.0" }
+blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/blueprint", tag = "blueprint-v0.38.0" }
+gate-runner-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner-python", tag = "blueprint-v0.38.0" }
+stream-proc = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/stream-proc", tag = "blueprint-v0.38.0" }
+any-lease = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-lease", tag = "blueprint-v0.38.0" }
+gate-runner = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner", tag = "blueprint-v0.38.0" }
+test-reach = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/test-reach", tag = "blueprint-v0.38.0" }
+verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verb-cli", tag = "blueprint-v0.38.0" }
+atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/atomic-io", tag = "blueprint-v0.38.0" }
+lean-wire = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/lean-wire", tag = "blueprint-v0.38.0" }
+managed-region = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/managed-region", tag = "blueprint-v0.38.0" }
+settings-base = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/settings-base", tag = "blueprint-v0.38.0" }
+process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "blueprint-v0.38.0" }
+git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "blueprint-v0.38.0" }
+any-markdown = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-markdown", tag = "blueprint-v0.38.0" }
+any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "blueprint-v0.38.0" }
 argparse-mcp = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/argparse-mcp", tag = "argparse-mcp-v0.1.0" }
-content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "any-tracker-v0.2.0" }
-py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/py-symbols", tag = "any-tracker-v0.2.0" }
-yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/yaml-merge", tag = "any-tracker-v0.2.0" }
+content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "blueprint-v0.38.0" }
+py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/py-symbols", tag = "blueprint-v0.38.0" }
+yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/yaml-merge", tag = "blueprint-v0.38.0" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ogy"]
@@ -87,7 +87,7 @@ include = ["src/ogy", "pyproject.toml", "README.md"]
 
 [[tool.blueprint.waivers]]
 id = "stack.shelf-sources"
-reason = "argparse-mcp was removed from the shelf, so its only tag is argparse-mcp-v0.1.0, a second tag beside any-tracker-v0.2.0; ogy stays on it until its MCP tools move to verbs (shelf docs/missions/verbs/plan.md)"
+reason = "argparse-mcp was removed from the shelf, so its only tag is argparse-mcp-v0.1.0, a second tag beside blueprint-v0.38.0; ogy stays on it until its MCP tools move to verbs (shelf docs/missions/verbs/plan.md)"
 since = 2026-12-04
 until = 2027-01-31
 
@@ -109,11 +109,6 @@ reason = "new in blueprint 0.33.0: it wants typos.toml, mise.toml and mise.lock 
 since = 2026-12-04
 until = 2027-01-31
 
-[[tool.blueprint.waivers]]
-id = "gate.just-fmt"
-reason = "blueprint 0.33.0 renders .config/blueprint/shell.just without a final newline, so `just --fmt --check` fails on a file the renderer owns and render --check forbids editing; a renderer defect to fix in the shelf's blueprint"
-since = 2026-12-04
-until = 2027-01-31
 
 [[tool.blueprint.waivers]]
 id = "stack.python-uv.pyrefly-errors"
@@ -165,6 +160,7 @@ preview = true
 explicit-preview-rules = true  # only PLW1514 (a shelf preset rule) is preview
 select = [
     # correctness & the core
+    "ASYNC401", "PLE0211", "RUF202",  # new in the shelf preset (ruff 0.17.6)
     "F",    # pyflakes — real bugs (undefined names, unused imports)
     "E", "W",  # pycodestyle
     "PLC", "PLE", "PLR", "PLW", "PLW1514",  # pylint — the useful quarter of it; 1514: open() names its encoding
@@ -337,6 +333,11 @@ project-excludes = ["tests/fixtures/**", "docs/design/board/labs/**"]
 
 [tool.pyrefly.errors]
 deprecated = "error"
+redundant-cast = "error"
+unreachable-except-clause = "error"
+unexpected-never = "error"
+untyped-function-decorator = "error"
+invalid-format-spec = "error"
 untyped-import = "error"
 unnecessary-type-conversion = "error"
 unannotated-return = "error"
