@@ -77,29 +77,16 @@ kb:
 check-extra: shfmt shell-test kb ui-typos ui-build-check
 
 # The TypeScript front end in ui/ (pnpm, versions pinned in mise.toml and ui/package.json). It is built into
-# src/ogy/web/static/ and committed.
-[group('ui')]
-[script]
-ui-install:
-    command -v pnpm >/dev/null || { echo "ui-install: pnpm is not installed -- run mise install" >&2; exit 2; }
-    pnpm --dir ui install --frozen-lockfile
-
-# Every ui recipe below needs the installed dependencies; a missing node_modules is an instruction, not a crash.
-[private]
-[script]
-ui-ready:
-    command -v pnpm >/dev/null || { echo "ui: pnpm is not installed -- run mise install" >&2; exit 2; }
-    [ -d ui/node_modules ] || { echo "ui: dependencies missing -- run just ui-install" >&2; exit 2; }
-
+# src/ogy/web/static/ and committed. Installing is blueprint's `ui::install` (locked, installs only when node_modules is missing).
 # Build into src/ogy/web/static/ (commit the result).
 [group('ui')]
-ui-build: ui-ready
+ui-build: ui::install
     pnpm --dir ui exec vite build
 
 # Rebuild into a temporary folder and compare with the committed build; a stale build is a gate failure.
 [group('gate')]
 [script]
-ui-build-check: ui-ready
+ui-build-check: ui::install
     built=$(mktemp -d); trap 'rm -rf "$built"' EXIT
     pnpm --dir ui exec vite build --outDir "$built" --emptyOutDir --logLevel error
     diff -r "$built" src/ogy/web/static >/dev/null || { echo "ui-build-check: stale build -- run just ui-build" >&2; exit 1; }
