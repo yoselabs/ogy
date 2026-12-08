@@ -94,6 +94,14 @@ def test_a_closed_task_whose_work_is_owed_is_a_warning_not_a_new_task() -> None:
 # ---- a real bd database in a temporary folder -----------------------------------------------------------------------------------------
 
 
+@pytest.fixture(autouse=True)
+def _own_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A git hook exports GIT_DIR (and friends); a child `bd init` then acts on the real repository: it commits there and fails the run.
+    Every test here builds its own repository or database, so none may inherit the caller's."""
+    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX", "BEADS_DIR"):
+        monkeypatch.delenv(name, raising=False)
+
+
 @pytest.fixture
 def bd(tmp_path: Path) -> Bd:
     if shutil.which("bd") is None:
