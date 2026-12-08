@@ -4,73 +4,73 @@ options:
     label: Four pains to relieve, each goal answering its pains
     decided: Scattered changes are a symptom; the pains are clashing parallel agents, lost context and code that ignores product words.
     sets:
-      product/inbox/pain/agents-collide:
-        says: Agents working in parallel edit the same files, so merges conflict and work is redone.
-      product/inbox/pain/agents-decide-apart:
-        says: Agents working in parallel make clashing choices even in different files, and the clash shows late.
-      product/inbox/pain/scatter-loses-context:
-        says: A change spread over many places makes an agent, or a person, misread it or lose context.
-      product/inbox/pain/code-speaks-another-language:
-        says: People and agents who think in the product's words find controllers and layers in the code.
-      product/inbox/goal/parallel-work-stays-apart:
-        says: Agents working in parallel on different features do not touch the same files.
-        because:
-        - product/inbox/pain/agents-collide
-        - product/inbox/pain/agents-decide-apart
-        for:
-        - product/shared/actor/owner
-      product/inbox/goal/change-fits-in-view:
-        says: A whole change is found in one place, so an agent or a person reads it whole.
-        because:
-        - product/inbox/pain/scatter-loses-context
-        for:
-        - product/shared/actor/owner
-      product/inbox/goal/code-follows-product-words:
+      product/work-flow/goal/code-follows-product-words:
         says: Owner, business and agents find code by the same words the product is described in.
         because:
-        - product/inbox/pain/code-speaks-another-language
+        - product/work-flow/pain/code-speaks-another-language
         for:
         - product/shared/actor/owner
-    decided_of: 672eea55ad4d
+      product/work-flow/pain/agents-collide:
+        says: Agents working in parallel edit the same files, so merges conflict and work is redone.
+      product/work-flow/pain/agents-decide-apart:
+        says: Agents working in parallel make clashing choices even in different files, and the clash shows late.
+      product/work-flow/pain/scatter-loses-context:
+        says: A change spread over many places makes an agent, or a person, misread it or lose context.
+      product/work-flow/pain/code-speaks-another-language:
+        says: People and agents who think in the product's words find controllers and layers in the code.
+      product/work-flow/goal/parallel-work-stays-apart:
+        says: Agents working in parallel on different features do not touch the same files.
+        because:
+        - product/work-flow/pain/agents-collide
+        - product/work-flow/pain/agents-decide-apart
+        for:
+        - product/shared/actor/owner
+      product/work-flow/goal/change-fits-in-view:
+        says: A whole change is found in one place, so an agent or a person reads it whole.
+        because:
+        - product/work-flow/pain/scatter-loses-context
+        for:
+        - product/shared/actor/owner
+    decided_of: bbe9ea4b78c3
   relayed:
     label: Given to me; the reasons are not known
     decided: The sentence is three goals given to me; their reasons are not known yet.
     sets:
-      product/inbox/pain/agents-collide:
-      product/inbox/pain/agents-decide-apart:
-      product/inbox/pain/scatter-loses-context:
-      product/inbox/pain/code-speaks-another-language:
-      product/inbox/goal/parallel-work-stays-apart:
-        says: Agents working in parallel on different features do not touch the same files.
-        because:
-        - unknown
-        for:
-        - product/shared/actor/owner
-      product/inbox/goal/change-fits-in-view:
-        says: A whole change is found in one place, so an agent or a person reads it whole.
-        because:
-        - unknown
-        for:
-        - product/shared/actor/owner
-      product/inbox/goal/code-follows-product-words:
+      product/work-flow/goal/code-follows-product-words:
         says: Owner, business and agents find code by the same words the product is described in.
         because:
         - unknown
         for:
         - product/shared/actor/owner
-    decided_of: 5602a97256bb
+      product/work-flow/pain/agents-collide:
+      product/work-flow/pain/agents-decide-apart:
+      product/work-flow/pain/scatter-loses-context:
+      product/work-flow/pain/code-speaks-another-language:
+      product/work-flow/goal/parallel-work-stays-apart:
+        says: Agents working in parallel on different features do not touch the same files.
+        because:
+        - unknown
+        for:
+        - product/shared/actor/owner
+      product/work-flow/goal/change-fits-in-view:
+        says: A whole change is found in one place, so an agent or a person reads it whole.
+        because:
+        - unknown
+        for:
+        - product/shared/actor/owner
+    decided_of: 87d3e5a7d17e
   task:
     label: 'A plain task: nothing to keep'
     decided: The sentence is a plain task; the knowledge base keeps nothing of it.
     sets:
-      product/inbox/pain/agents-collide:
-      product/inbox/pain/agents-decide-apart:
-      product/inbox/pain/scatter-loses-context:
-      product/inbox/pain/code-speaks-another-language:
-      product/inbox/goal/parallel-work-stays-apart:
-      product/inbox/goal/change-fits-in-view:
-      product/inbox/goal/code-follows-product-words:
-    decided_of: 8f7a604841af
+      product/work-flow/goal/code-follows-product-words:
+      product/work-flow/pain/agents-collide:
+      product/work-flow/pain/agents-decide-apart:
+      product/work-flow/pain/scatter-loses-context:
+      product/work-flow/pain/code-speaks-another-language:
+      product/work-flow/goal/parallel-work-stays-apart:
+      product/work-flow/goal/change-fits-in-view:
+    decided_of: fc5eebbd4f10
 proposal:
   chose: pain
   why: Research shows merge conflicts, semantic conflicts and context loss are real; scatter itself is only their symptom.

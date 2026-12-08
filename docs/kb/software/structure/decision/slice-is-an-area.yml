@@ -27,4 +27,4 @@ proposal:
   why: Most scatter is tests, skills and docs living apart from code, which a slice folder fixes; history, not today's area names, shows where the lines belong.
   heard: A slice is an area on every layer, with no shared bucket; the ui is static code served by the backend.
 because:
-- product/inbox/decision/change-scatter
+- product/work-flow/decision/change-scatter

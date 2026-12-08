@@ -695,3 +695,5 @@ I think when we create a new project, we don't really need to create everything 
 - 2026-12-08: "go"
 - 2026-12-08: "go, start both"
 - 2026-12-08: "yea"
+- 2026-12-08: "go"
+- 2026-12-08: "commit it, then run card 2"
