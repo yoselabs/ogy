@@ -13,6 +13,7 @@ blind-spots = ["*.py", "*pyproject.toml", "*pyrefly.toml", "*ruff.toml", "*.conf
 arch = ["*.py", "*.pyi", "*pyproject.toml", "*uv.lock", "*.importlinter"]
 scripts = ["*.sh", "*.shellcheckrc"]
 "ui::lint" = ["ui/*", "mise.*", "*config/mise.*"]
+"ui::spell" = ["ui/*", "*typos.toml", "mise.*", "*config/mise.*"]
 "ui::types" = ["ui/*", "mise.*", "*config/mise.*"]
 "ui::deps" = ["ui/*", "mise.*", "*config/mise.*"]
 "ui::arch" = ["ui/*", "mise.*", "*config/mise.*"]

@@ -44,6 +44,11 @@ install:
 lint: install
     pnpm exec biome ci --error-on-warnings .
 
+# typos over the folder, with the repo's committed config.
+[group('gate')]
+spell:
+    typos --config ../.config/typos.toml
+
 # tsc over the folder, nothing emitted.
 [group('gate')]
 types: install
