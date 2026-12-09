@@ -1,22 +1,24 @@
-question: Is the code folder of an area called a slice, called an area too, or is the word left undecided for now?
+question: Is the code folder of an area called a slice, with the word kept until a real confusion shows, or is it called an area too?
 context: You asked whether to drop the word slice and use the word area straight away, or whether it is too early. The glossary keeps area for the knowledge base folder (`product/language/rule/area-is-the-word`); the term `software/structure/term/slice` names the code folder only and can be dropped later without moving a folder.
 because:
 - software/structure/decision/slice-is-an-area
 - product/work-flow/pain/code-speaks-another-language
 options:
   keep-slice:
-    label: Keep slice as the word for the code folder
-    decided: The code folder of an area is called a slice; area stays the word for the knowledge base folder.
-    decided_of: 847da8ee8729
+    label: 'Keep slice for now: the word can be dropped later'
+    decided: The code folder of an area is called a slice for now; area stays the knowledge base word and slice can be dropped later.
+    sets:
+      software/structure/term/slice:
+        word: slice
+        says: The code folder that builds one area and carries that area's name.
+    decided_of: 6d288b6f2265
   use-area:
     label: Use area for the code folder too; no second word
     decided: The code folder of an area is also called an area; no second word is kept.
-    decided_of: 5c62b9619d44
-  not-now:
-    label: 'Not now: both words stay in use'
-    decided: The word for the code folder is not decided now; both words stay in use.
-    decided_of: ee1ba38b5696
+    sets:
+      software/structure/term/slice:
+    decided_of: 2bd9e10001f6
 proposal:
-  chose: not-now
-  why: The owner is unsure and the term can be dropped later without moving a folder, so nothing is lost by waiting for a real confusion.
+  chose: keep-slice
+  why: 'Keeping the word costs nothing: other entries already use it and it can be dropped later without moving a folder. Waiting for a real confusion is this option.'
   heard: Maybe drop the word slice and use the word area straight away, or it is too early to decide.
