@@ -3,7 +3,7 @@
 // and mouse clicks: the proposal is hidden until its button, a digit key picks an option (and records nothing), arrows move,
 // Enter records through the answer endpoint, U reopens the last answer and a second answer replaces it, the local timing log fills,
 // and no key answers everything. The recorded answers are read back out of the copy's YAML. Screenshots land in SHOTS.
-// usage (repository root, after `just ui-build`): CHROMIUM=<path> node docs/design/board/qa/review-check.ts
+// usage (repository root, after `just ui::build`): CHROMIUM=<path> node docs/design/board/qa/review-check.ts
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

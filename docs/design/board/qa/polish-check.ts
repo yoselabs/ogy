@@ -2,7 +2,7 @@
 // tests/fixtures/tool-library (two more questions added through the server's MCP `put`): light and dark (prefers-color-scheme), desktop 1440x800 and
 // phone 390x844. Per page: no horizontal scroll, every control at least 40px high on the phone, the question, options and Record button
 // inside the 1440x800 viewport on the review card (details collapsed), text contrast of at least 4.5:1. Screenshots land in SHOTS/polish.
-// usage (repository root, after `just ui-build`): CHROMIUM=<path> node docs/design/board/qa/polish-check.ts
+// usage (repository root, after `just ui::build`): CHROMIUM=<path> node docs/design/board/qa/polish-check.ts
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

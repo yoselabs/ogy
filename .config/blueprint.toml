@@ -6,6 +6,7 @@ reason = "ogy serve ships the built ui/ (src/ogy/web/static/) and the ui tests r
 [[module]]
 path = "ui"
 stack = "node"
+build = "src/ogy/web/static"
 
 [agents]
 toolchain_tool = "uv"

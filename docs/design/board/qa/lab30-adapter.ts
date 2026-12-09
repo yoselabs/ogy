@@ -4,7 +4,7 @@
 //      /api/inspection and /api/standing, with the same Content-Security-Policy `ogy serve` sends (default-src 'self');
 //   2. writes a one-line redirect page (file://) to the area board (default `lending`), which is the "file" the harness opens (its ?defect= query is forwarded);
 //   3. runs the harness with the arguments after `--` and passes its exit code on.
-// usage (repo root, after `just ui-build`): QA_TMP=/var/tmp CHROME=<chromium> node docs/design/board/qa/lab30-adapter.ts [area] -- --checks C1,C2 [--viewport 1440x1000] [--no-defects] [--out file]
+// usage (repo root, after `just ui::build`): QA_TMP=/var/tmp CHROME=<chromium> node docs/design/board/qa/lab30-adapter.ts [area] -- --checks C1,C2 [--viewport 1440x1000] [--no-defects] [--out file]
 //        node docs/design/board/qa/lab30-adapter.ts --serve   (only serve and print the URL, for a screenshot or a look)
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
