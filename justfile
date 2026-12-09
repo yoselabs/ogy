@@ -74,22 +74,10 @@ kb:
 
 # The gate's one extension point (see .config/blueprint/base.just).
 [private]
-check-extra: shfmt shell-test kb ui-build-check
+check-extra: shfmt shell-test kb
 
 # The TypeScript front end in ui/ (pnpm, versions pinned in .config/mise.toml and ui/package.json). It is built into
-# src/ogy/web/static/ and committed. Installing is blueprint's `ui::install` (locked, installs only when node_modules is missing).
-# Build into src/ogy/web/static/ (commit the result).
-[group('ui')]
-ui-build: ui::install
-    pnpm --dir ui exec vite build
-
-# Rebuild into a temporary folder and compare with the committed build; a stale build is a gate failure.
-[group('gate')]
-[script]
-ui-build-check: ui::install
-    built=$(mktemp -d); trap 'rm -rf "$built"' EXIT
-    pnpm --dir ui exec vite build --outDir "$built" --emptyOutDir --logLevel error
-    diff -r "$built" src/ogy/web/static >/dev/null || { echo "ui-build-check: stale build -- run just ui-build" >&2; exit 1; }
+# src/ogy/web/static/ and committed. Installing, building (`ui::build`) and the stale-build check (`ui::build-check`) are blueprint's; the committed folder is `build` on the `ui` module in `.config/blueprint.toml`.
 
 # The release gate: `check`, then every test with the coverage floor (`fail_under` in pyproject.toml).
 [group('gate')]

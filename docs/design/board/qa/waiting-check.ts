@@ -2,7 +2,7 @@
 // serves a COPY of tests/fixtures/tool-library (with a second, two-option question added through the server's MCP `put`), opens
 // /waiting, reads the cards, answers one decision with real mouse and key input, and reads the recorded answer back out of
 // the copy's YAML. Screenshots land in SHOTS (default docs/design/board/shots/react).
-// usage (from the repository root, after `just ui-build`): CHROMIUM=<path> node docs/design/board/qa/waiting-check.ts
+// usage (from the repository root, after `just ui::build`): CHROMIUM=<path> node docs/design/board/qa/waiting-check.ts
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

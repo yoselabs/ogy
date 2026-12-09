@@ -2,7 +2,7 @@
 // against `ogy serve` of one knowledge base. It opens the palette with "/" and Ctrl+K and from the header button, types, moves with the
 // arrows, picks with Enter and with a click, closes with Escape and reads where the focus went; it times the first search (key to
 // painted results) on the board and on the largest area, and writes screenshots.
-// usage (repository root, after `just ui-build`): OUT=/var/tmp/search-check SHOTS=docs/design/board/shots/react node docs/design/board/qa/search-check.ts [repo]
+// usage (repository root, after `just ui::build`): OUT=/var/tmp/search-check SHOTS=docs/design/board/shots/react node docs/design/board/qa/search-check.ts [repo]
 // CHROMIUM=<path> overrides the browser. Exit 2 when no browser can start, 1 when a check fails.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
