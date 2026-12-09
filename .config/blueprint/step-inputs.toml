@@ -17,6 +17,7 @@ scripts = ["*.sh", "*.shellcheckrc"]
 "ui::deps" = ["ui/*", "mise.*", "*config/mise.*"]
 "ui::arch" = ["ui/*", "mise.*", "*config/mise.*"]
 "ui::test" = ["ui/*", "mise.*", "*config/mise.*"]
+"ui::dep-audit" = ["ui/pnpm-lock.yaml", "ui/package.json", "ui/pnpm-workspace.yaml", "ui/.npmrc", "*.config/dep-audit/*", "mise.*", "*config/mise.*"]
 "ui::build-check" = ["ui/*", "src/ogy/web/static/*", "mise.*", "*config/mise.*"]
 size = ["*.py", "*pyproject.toml"]
 
