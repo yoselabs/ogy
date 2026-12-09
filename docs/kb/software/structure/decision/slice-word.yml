@@ -22,3 +22,9 @@ proposal:
   chose: keep-slice
   why: 'Keeping the word costs nothing: other entries already use it and it can be dropped later without moving a folder. Waiting for a real confusion is this option.'
   heard: Maybe drop the word slice and use the word area straight away, or it is too early to decide.
+answers:
+- chose: use-area
+  said: 'Wants one word, area, for the code folder too: simplification is the reason, not how rarely slice is used.'
+  at: '2026-12-10T00:38:58+01:00'
+  where: ai:claude/885975e2
+  note: 'Hedged: rarity of slice alone is not his reason; simplification is.'
