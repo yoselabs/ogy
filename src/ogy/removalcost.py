@@ -17,7 +17,7 @@ lazy from ogy.snapshot import Snapshot
 SHOWN = 10  # the addresses a line names; the count is always whole
 
 
-def _within(address: Address, roots: Iterable[Address]) -> bool:
+def within(address: Address, roots: Iterable[Address]) -> bool:
     """The address is one of the roots or a part (at any depth) of one."""
     roots = set(roots)
     at: Address | None = address
@@ -54,7 +54,7 @@ def option_cost(
     gone = set(named.values())
     cost: dict[str, list[str]] = {}
     for text, root in named.items():
-        linkers = {linker for at in snapshot.entries if _within(at, [root]) for linker in back.get(at, ()) if not _within(linker, gone)}
+        linkers = {linker for at in snapshot.entries if within(at, [root]) for linker in back.get(at, ()) if not within(linker, gone)}
         cost[text] = sorted(str(address) for address in linkers)
     return cost
 

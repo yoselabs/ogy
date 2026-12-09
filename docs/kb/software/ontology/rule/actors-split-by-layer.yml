@@ -1,8 +1,0 @@
-says: "Every actor lives in the product layer, whatever its nature: an actor is always outside the product. The product's own clock is a workflow schedule and its own reaction an event; neither is an actor."
-because:
-- constitution/principle/layers-split-business-from-technical
-agreed:
-  at: '2026-11-25T19:56:24+01:00'
-  where: ai:claude/ontology-review-session-749f16
-  said: Yes to all 9 of Fable's picks, read on the pet shop cards
-  hash: 9f53eb2a3249

@@ -2,7 +2,7 @@ title: yes all skips new AI entries
 because:
 - product/review/pain/guesses-look-decided
 question: Does yes all agree to an entry an AI wrote that cites no answered decision?
-context: Found by the audit of 2026-11-28 (friction ledger; reconciled with the independent review). In round rea07bb 5 of 31 review cards were contracts an AI wrote with nothing the owner said behind them; a bare yes would have agreed them all. The proposed option, where yes all or its own number agrees such an entry, reverses what the owner said on 2026-11-28 (yes all skips such an entry). A principle is agreed only by its own review card (`software/ontology/decision/principle-own-card`).
+context: Found by the audit of 2026-11-28 (friction ledger; reconciled with the independent review). In one review round 5 of 31 review cards were contracts an AI wrote with nothing the owner said behind them; a bare yes would have agreed them all. The proposed option, where yes all or its own number agrees such an entry, reverses what the owner said before (yes all skips such an entry). A principle is agreed only by its own review card (`software/ontology/decision/principle-own-card`).
 options:
   own-number:
     label: 'No: such an entry is agreed only by its own number; yes all leaves it and says so'

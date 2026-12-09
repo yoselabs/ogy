@@ -1,6 +1,6 @@
 title: The rule triage under a delegation
 question: May the agent triage the rules counted when asked, under proof-or-decision for you, each answer listed for your veto, or is each re-ask a review card of its own?
-context: 'Decision `software/ontology/decision/rules-need-a-check` was answered proof-or-decision (2026-11-27): a rule stays when a test can prove it and no kind file declares it; the rest go, each through its own decision asked again. 61 rules are set by an answer; one review card each would flood the owner (pain `product/review/pain/flooded-with-questions`). Already found to go: the rule that repeats principle `constitution/principle/rigid-where-checked` and two delegations written as rules. 15 areas hold rules. When asked: 74 rules.'
+context: 'Decision `software/ontology/decision/rules-need-a-check` was answered proof-or-decision (answered): a rule stays when a test can prove it and no kind file declares it; the rest go, each through its own decision asked again. 61 rules are set by an answer; one review card each would flood the owner (pain `product/review/pain/flooded-with-questions`). Already found to go: the rule that repeats principle `constitution/principle/rigid-where-checked` and two delegations written as rules. 15 areas hold rules. When asked: 74 rules.'
 options:
   delegated:
     label: 'Delegated: the agent answers each re-ask under this decision, area by area, and ogy dropped lists every one for your veto'
@@ -10,12 +10,40 @@ options:
     label: 'One by one: each re-ask is a review card for you'
     decided: Each rule triaged is asked again on its own review card; the agent decides none.
     decided_of: dfcce7cff46e
+  delegated-named:
+    label: 'Delegated for the named decisions: the agent answers each with its option `no-rule`, the same answer without its rule, and `ogy dropped` lists every one for your veto'
+    decided: The agent re-asks the named rule decisions under delegation, keeping each answer without its rule; `ogy dropped` lists each for the owner's veto.
+    delegates:
+    - product/language/decision/area-word
+    - product/language/decision/glossary-is-in-the-ontology
+    - product/language/decision/glossary-per-layer
+    - product/language/decision/term-shape
+    - product/language/decision/terms-are-types
+    - software/ontology/decision/actor-layers
+    - software/ontology/decision/area-entry
+    - software/ontology/decision/constitution-home
+    - software/ontology/decision/graph-rules-declared
+    - software/ontology/decision/guide-kind
+    - software/ontology/decision/list-attr-of
+    - software/ontology/decision/no-answer-path
+    - software/ontology/decision/rule-linked-by-follower
+    - software/ontology/decision/smaller-next-step
+    - software/packaging/decision/one-package-now
+    - software/storage/decision/glossary-yaml-only
+    - software/storage/decision/questions-live-in-decisions
+    - software/writes/decision/capture-judgement
+    decided_of: ec47b5203e1f
 proposal:
-  chose: delegated
-  why: The re-asks follow one rule you already answered; listing them for veto keeps every one visible without a flood of cards.
-  heard: Likes the rules design and its clean-up.
+  chose: delegated-named
+  why: The delegation answered in November names no decisions, so ogy refuses every answer under it; this option names the decisions whose rule no test can prove or a kind file already checks.
+  heard: "Agrees with Fable's card: the agent drops the listed rules and each decision keeps its sentence."
+  at: '2026-12-09T10:13:38+01:00'
 answers:
 - chose: delegated
   said: "Yes to Fable's picks: one budget of 300 words for the sentences, one detached service per worktree, the principle merges, check before adding, principles on their own card, the rule triage delegated, and the eight cards"
   at: '2026-11-27T21:21:28+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: delegated-named
+  said: "Agrees with Fable's card: the agent drops the listed rules, each decision keeps its sentence"
+  at: '2026-12-09T10:30:18+01:00'
+  where: ai:claude/885975e2

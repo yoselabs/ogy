@@ -28,6 +28,12 @@ options:
         says: Each area has its own glossary.yml. A term that a second area uses moves to the glossary.yml of its layer's reserved area `shared` (product/shared/glossary.yml) and leaves its area; a term lives in one place only.
     decided: Each area has a `glossary.yml`; a term a second area uses moves to the `shared` area of its layer.
     decided_of: 6383615d19c8
+  no-rule:
+    label: A glossary.yml per area; a term a second area uses moves to the reserved area `shared` of its layer; this answer keeps it, no rule
+    decided: Each area has a `glossary.yml`; a term a second area uses moves to the `shared` area of its layer.
+    sets:
+      product/language/rule/glossary-homes:
+    decided_of: ee2ca4940b06
 proposal:
   chose: per-area
   why: An agent working on one area loads only that area's words and the shared ones; one home per term keeps 'is this word taken' a single lookup.
@@ -51,3 +57,8 @@ answers:
   said: Confirmed Fable's five structural answers
   at: '2026-11-19T00:52:39+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+- chose: no-rule
+  said: Same answer, kept without its rule
+  at: '2026-12-09T10:55:50+01:00'
+  where: ai:claude/885975e2
+  delegated: product/review/decision/language-rule-triage-delegation

@@ -3,11 +3,13 @@ work: an avoided word in any sentence field, plurals included; a hyphenated id n
 nothing and a backticked `ogy` command ogy does not have (`ogy.textrefs`); a typed answer date or round id, an option label
 naming an entry its option leaves unset, and option text naming a sibling option (`ogy.typedfacts`). Three more are only
 work: a number with a unit that no quantity owns, in any text field, context and `why` included (a count of entries is never
-written: no quantity owns it), three members of a closed list with no link to it, and a bare word two terms share. A
+written: no quantity owns it) in a title, says, label, decided line or question only (a context or a `why` holds measurements of
+its day), three members of a closed list with no link to it, and a bare word two terms share. A
 recorded answer (`said`, `note`) is refused at its write and is never work: no agent rewrites it.
 
 Built here: decision software/writes/decision/avoided-words-everywhere.
 Built here: decision software/checks/decision/numbers-in-any-text, answered every-text.
+Built here: decision software/ontology/decision/note-facts-and-record-facts, answered record-or-note.
 Built here: decision software/writes/decision/lists-in-text-link.
 Built here: decision product/language/decision/word-senses.
 """
@@ -21,7 +23,7 @@ from ogy.fieldwords import same
 from ogy.graph import links_of
 from ogy.kinds import FieldType
 from ogy.model import Address, Finding, Problem, link_values
-from ogy.prose import TICKS, Text, named_in_text, plain, sentences
+from ogy.prose import TICKS, Text, named_in_text, noted_fields, plain, sentences
 from ogy.terms import glossary_homes, role, terms
 lazy from ogy.snapshot import Snapshot
 
@@ -121,7 +123,8 @@ def _numbers(snapshot: Snapshot, text: Mapping[Address, list[Address]]) -> Itera
     limit a kind file owns; a count of entries (a number before a kind's name, or entries) no quantity owns: ogy prints it."""
     counted = {COUNT, *(name for kind in snapshot.ontology.kinds.values() for name in (kind.kind, f"{kind.kind}s"))}
     numbers, limits = _kinds(snapshot, FieldType.NUMBER), _limits(snapshot)
-    for item in sentences(snapshot):
+    read = noted_fields(snapshot)
+    for item in sentences(snapshot, read):
         if item.recorded:
             continue
         for match in _NUMBER.finditer(_SKIP.sub(" ", plain(item.text))):

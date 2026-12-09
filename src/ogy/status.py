@@ -11,7 +11,9 @@ from ogy.fieldtypes import AGREED_HASH
 from ogy.kinds import Holds, Kind
 from ogy.levels import decision_signals, entry_signals
 from ogy.links import link_items, resolve
+from ogy.namedforce import named_force
 from ogy.optioncard import difference, then_lines
+from ogy.optionreach import readers, reads_line, rests_line
 from ogy.related import arrange, take
 from ogy.removalcost import option_cost
 from ogy.seen import shown_print
@@ -62,6 +64,8 @@ class Card:
     avoid: tuple[str, ...] = ()  # a term card: the words it is not
     context: str = ""  # a decision card: why the question comes up, so the card reads on its own
     then: tuple[tuple[str, ...], ...] = ()  # a decision card: what each option (same order as `options`) makes true
+    reads: tuple[str, ...] = ()  # a decision card: per option (same order), the entries that read what it rewords, or ""
+    rests: str = ""  # a decision card: the decisions that cite this one with `because`, or ""
     earlier: str = ""  # a delegated card: the owner's own earlier answer, which the agent's answer replaced
     members: tuple[tuple[Address, str, str], ...] = ()  # a parent's card: each waiting entry, sentence, fingerprint
     differs: tuple[str, ...] = ()  # a card asked again: what the proposed option drops from and adds to the option in force
@@ -69,6 +73,7 @@ class Card:
     ai: bool = False  # decided by AI, or lists a part that is: a bare yes leaves it (product/review/decision/ai-sentence-yes)
     signals: tuple[str, ...] = ()  # rows of `ogy.levels.SIGNALS` that fired: what a bare yes, yes all or an own yes may take
     related: tuple[Address, ...] = ()  # the waiting decisions that sit with this one (`ogy.related`)
+    named: tuple[str, ...] = ()  # a decision card: the option in force and its day of each decision its context names
     cause: tuple[str, ...] = ()  # a card asked again: what makes it asked (`ogy.cause`)
 
 
@@ -234,10 +239,13 @@ def _asked(snapshot: Snapshot, decision: Decision, count: dict[Address, int], ki
             then_lines(snapshot, names, address, option_cost(snapshot, decision, decision.options.get(key, {})))
             for key, address in zip(keys, addresses, strict=True)
         ),
+        reads=tuple(reads_line(readers(snapshot, decision, decision.options.get(key, {}))) for key in keys),
+        rests=rests_line(snapshot, decision),
         earlier=_earlier(decision) if kind == "delegated" else _kept(snapshot, decision) if again else "",
         differs=_differs(snapshot, decision, proposal) if again else (),
         signals=decision_signals(snapshot, decision, again=again, reading=kind == "question" and bool(said) and proposal in keys),
         cause=cause(snapshot, decision) if again else (),
+        named=named_force(snapshot, decision.address),
     )
 
 

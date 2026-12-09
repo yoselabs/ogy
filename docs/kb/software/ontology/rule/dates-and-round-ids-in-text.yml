@@ -1,0 +1,8 @@
+says: A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text.
+constrains:
+- product/review/entity/decision
+agreed:
+  at: '2026-12-09T21:45:13+01:00'
+  where: ai:claude/885975e2
+  said: Wants dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text.
+  hash: 6692f8a7e184

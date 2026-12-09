@@ -13,6 +13,12 @@ options:
     sets:
       software/ontology/rule/examples-before-kinds:
         says: The ontology adds kinds for environments, permissions and SLOs, and data fields on entities, now.
+  no-rule:
+    label: No new kinds or data fields yet; the existing kinds are proved on real examples first; this answer keeps it, no rule
+    decided: 'No new kinds or data fields yet; existing kinds are proved on real examples: one SLO, one permission, a store change, two text guards.'
+    sets:
+      software/ontology/rule/examples-before-kinds:
+    decided_of: d50d52a85ddf
 proposal:
   chose: examples-first
   why: Under rigid-where-checked a new kind must name the check that reads it; real examples show which checks fail to read what they need.
@@ -22,3 +28,8 @@ answers:
   said: Roll with the proposed smaller next step.
   at: '2026-11-18T22:08:19+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+- chose: no-rule
+  said: Same answer, kept without its rule
+  at: '2026-12-09T10:34:01+01:00'
+  where: ai:claude/885975e2
+  delegated: software/ontology/decision/rule-triage-delegation

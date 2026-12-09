@@ -1,0 +1,44 @@
+title: Which options a put tries
+question: 'When a put changes a decision, which of its options are tried as if chosen: every option but the one in force, or only those the put adds or changes?'
+context: "`software/writes/decision/every-option-would-land` is answered: each option is tried as if chosen at its put. As built, would_fail in src/ogy/trial.py tries every option but the one in force of any decision the put writes, whichever field changed. Measured on this base: a put that changes one word of the `context` of `product/mcp/decision/mcp-door-home` is refused, because its option that removes would leave three dangling links if chosen; the put changed no option. A worker's wording repairs on five such decisions were each refused whole this way. That option was written before the trial existed and was never tried. `software/writes/decision/answer-that-removes-used-entries` is answered: such an answer is recorded and what still links is work; check.py excuses a link to the entry the answer removes, but not a link to one of its parts, so this refusal looks like a gap in that build, which one code change would close for its whole class. Other old options fail for other reasons
+  (a reused id, a step's shape) and were not measured; a repair that adds an address to every option changes the chosen one too, and `software/writes/rule/answered-sets-change-by-answer` allows that only by a new answer. An option nobody chose that would fail is no finding of `ogy check`: only a put runs the trial, so it is met again when it is answered, and that write is refused. A put that never writes the decision tries none of its options already. Prior art, opened: the SonarQube guide on new code holds its gate to new code only."
+because:
+- software/writes/decision/every-option-would-land
+- constitution/principle/error-first
+- constitution/principle/fix-the-class
+options:
+  changed-options:
+    label: Only the options the put adds or changes are tried, and every option when the put writes the proposal; one it leaves alone is checked when it is answered, so a fault in it is seen later
+    decided: A put tries as if chosen only the options it adds or changes, and every option when it writes the proposal.
+    sets:
+      software/writes/rule/put-tries-changed-options:
+        says: At a put, an option of a decision is tried as if chosen when the put adds it or changes a field of it that has an effect; a put that writes the decision's proposal tries every option. An option the put leaves as it was is not tried; a choice of it that would fail is refused when it is answered.
+        constrains:
+        - product/review/entity/decision
+    decided_of: ad107defa7e1
+  repair-first:
+    label: Every option is tried, as built; each old option that fails is repaired, or the check that fails it is, before other edits of its decision land
+    decided: A put tries every option of a decision it changes; old options that fail are repaired before any other edit of that decision lands.
+    sets:
+      software/writes/rule/put-tries-changed-options:
+        says: At a put, every option of a decision the put writes, other than the one in force, is tried as if chosen, whichever field the put changes; an option that would fail refuses the put until it is repaired.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 235d2d6bb612
+  not-now:
+    label: 'Not now: the trial stays as built and no rule is written; decisions with an old failing option keep their wording'
+    decided: Which options a put tries stays as built, every option of a changed decision, and no rule is written.
+    keeps:
+    - software/writes/decision/every-option-would-land
+    sets:
+      software/writes/rule/put-tries-changed-options:
+    decided_of: c953fdbbcb7d
+proposal:
+  chose: changed-options
+  why: "The writer can fix only what the put writes. An old option that would fail is still refused at its answer, and a put of the proposal tries all, so the owner is never asked with an untried option. Today such an option blocks every repair of its decision's wording. Build: would_fail in src/ogy/trial.py and its call in src/ogy/put.py get the snapshot before the put; proof in tests/test_writes.py (a context edit passes beside an old failing option, a changed option and a new proposal are still refused); an eval ledger line, or the word untested."
+  heard: 'Move on: a put should check only what it changes.'
+answers:
+- chose: changed-options
+  said: Wants a put to check only the options it adds or changes, so old unchosen options stop blocking wording fixes.
+  at: '2026-12-09T16:51:58+01:00'
+  where: ai:claude/885975e2

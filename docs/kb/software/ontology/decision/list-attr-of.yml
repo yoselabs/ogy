@@ -18,6 +18,12 @@ options:
         says: An attribute that holds entries names them in `of`; one that holds plain values has a `type`; `many` makes either a list.
     decided: An attribute names entries in `of` or has a plain `type`, never both; `many` makes either a list.
     decided_of: 3fb41f3db649
+  no-rule:
+    label: An attribute names entries in `of` or has a plain `type`, never both; the flag `many` makes either a list; this answer keeps it, no rule
+    decided: An attribute names entries in `of` or has a plain `type`, never both; `many` makes either a list.
+    sets:
+      software/ontology/rule/list-attr-of:
+    decided_of: 8cbfbb37d633
 proposal:
   chose: one-only
   why: A list of hashes or sources has no entity to name, and inventing one adds kinds of entries nobody asked for.
@@ -30,3 +36,8 @@ answers:
   said: 'Yes, all: mainstream renames'
   at: '2026-11-20T00:34:29+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+- chose: no-rule
+  said: Same answer, kept without its rule
+  at: '2026-12-09T10:41:21+01:00'
+  where: ai:claude/885975e2
+  delegated: software/ontology/decision/rule-triage-delegation

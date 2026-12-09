@@ -1,0 +1,22 @@
+question: Is a library or software kit a target product that ogy describes with no kind added for it?
+context: The list of target products (`product/ontology/goal/describes-its-target-products`) names a small storefront, a task factory, a knowledge base over MCP, a legacy system and ogy itself. A library has a public interface used by code, not by an actor at a screen, and the kind guidance says an interface is unlike a type contract that no actor reaches. The library member of the form field was dropped, and no real case of a library exists in the knowledge base.
+because:
+- software/ontology/decision/interface-area
+- constitution/principle/earned-on-a-real-case
+options:
+  add-library:
+    label: 'Yes: a library is a target product'
+    decided: A library or software kit is a target product ogy describes with no kind added.
+    decided_of: 2c7e3a321680
+  no-library:
+    label: 'No: a library is outside what ogy describes'
+    decided: A library is not a target product; ogy describes products that actors reach.
+    decided_of: 943cb7ab208f
+  not-now:
+    label: 'Not now: wait for a real library'
+    decided: Whether a library is a target product waits until a real library needs describing.
+    decided_of: 20e9c8a61df3
+proposal:
+  chose: not-now
+  why: No real case exists, and the form value for a library was already dropped for that reason.
+  heard: Most people will say I need to build an app, not support every protocol.

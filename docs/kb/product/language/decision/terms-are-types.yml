@@ -13,6 +13,12 @@ options:
     sets:
       product/language/rule/glossary-holds-types:
         says: The glossary holds types and named instances alike.
+  no-rule:
+    label: Only types, never instances; this answer keeps it, no rule
+    decided: The glossary holds types only, never instances.
+    sets:
+      product/language/rule/glossary-holds-types:
+    decided_of: 694a4bb842e1
 proposal:
   chose: types
   why: An instance is an entry of the knowledge base, not a word of its language.
@@ -22,3 +28,8 @@ answers:
   said: The glossary holds types, not instances
   at: '2026-11-18T19:32:58+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+- chose: no-rule
+  said: Same answer, kept without its rule
+  at: '2026-12-09T10:57:25+01:00'
+  where: ai:claude/885975e2
+  delegated: product/review/decision/language-rule-triage-delegation

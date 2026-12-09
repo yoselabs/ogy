@@ -1,0 +1,47 @@
+title: What one dependency is
+question: 'What makes two dependency entries the same dependency, and where does its version live: the name the manifest declares with the version read there, the name with a written version, one entry per package, or as today?'
+context: '`software/ontology/decision/planning-choice-shows` is answered: code that adds an outside dependency with no entry becomes work. No field joins a manifest line to an entry, so that check cannot be computed. Counted today: seven dependency entries of three grains (one package, a bundle of eleven package names kept as words in one `pin`, tools that no manifest names). Four versions written in the `pin` of `software/storage/dependency/shelf` differ from the manifest, and the rule that entry is held to was never rechecked. One package has an entry of its own and is also covered by the words of the bundle. Runtime manifest names with no entry: two in the Python manifest, seventeen in the manifest of the board. Each dependency is its own file, so two agents who add different ones do not collide; two who add the same one apart leave two entries that nothing compares. The lock file is written by the package tool and lists every resolved package; the Cargo guide says the manifest is written
+  by you and the lock is maintained by the tool and not edited by hand (opened). A tool that no manifest names (Git, the runtime) stays a dependency with a written `pin`.'
+because:
+- software/ontology/decision/planning-choice-shows
+- constitution/principle/one-owner-per-fact
+- constitution/principle/deterministic-first
+- product/work-flow/pain/agents-decide-apart
+options:
+  declared-name-manifest-version:
+    label: The declared name is the key; the manifest owns the version; the lock file never has entries
+    decided: A dependency names how the manifest declares it; one name, one entry; the manifest holds its version and the lock file has no entries.
+    sets:
+      software/ontology/rule/dependency-declared-name:
+        says: A dependency says in `declared_as` each name a manifest of the repository declares it under, and a name belongs to one dependency. A runtime manifest name that no dependency declares is work. The version of a declared dependency is read from the manifest and its entry holds no `pin`; a dependency that no manifest names keeps a written `pin`. A change of the lock file alone changes no dependency. The repository names its manifests.
+        constrains:
+        - product/capture/entity/entry
+    decided_of: 5cc1853b8b42
+  declared-name-written-pin:
+    label: The declared name is the key; the version stays written in `pin` and a check compares it with the manifest
+    decided: A dependency names how the manifest declares it; its written version is checked against the manifest and a difference is work.
+    sets:
+      software/ontology/rule/dependency-declared-name:
+        says: A dependency says in `declared_as` each name a manifest of the repository declares it under, and a name belongs to one dependency. A runtime manifest name that no dependency declares is work. A `pin` that differs from the manifest is work. A change of the lock file alone changes no dependency. The repository names its manifests.
+        constrains:
+        - product/capture/entity/entry
+    decided_of: ededacc42e04
+  one-entry-per-package:
+    label: Every runtime manifest name is its own entry, named like the package; a bundle is split
+    decided: Every runtime name in a manifest is its own dependency entry named like the package; no entry stands for several.
+    sets:
+      software/ontology/rule/dependency-declared-name:
+        says: Every runtime name in a manifest of the repository is one dependency entry whose id is that name; an entry stands for one package. A runtime manifest name with no entry is work. A change of the lock file alone changes no dependency. The repository names its manifests.
+        constrains:
+        - product/capture/entity/entry
+    decided_of: 59d5096c67dd
+  not-now:
+    label: 'Not now: a dependency stays as it is and the code check waits'
+    decided: What one dependency is stays undecided; the check on a new dependency with no entry cannot be built yet.
+    sets:
+      software/ontology/rule/dependency-declared-name:
+    decided_of: dc414ea129ed
+proposal:
+  chose: declared-name-manifest-version
+  why: One field makes the answered check computable and catches the same library added twice; reading the version where it is written ends the copies that fall behind, and an entry may still stand for one choice of many packages.
+  heard: Fixes must be systematic and come from the ontology, not small patches.

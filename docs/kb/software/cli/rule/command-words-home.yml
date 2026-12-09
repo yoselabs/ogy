@@ -1,0 +1,3 @@
+says: A command's shape, which steps it serves and how commands group under a parent, is written in the product layer on its interface; its names, flags, exit codes and help words are written in the software command line area, and each such rule is satisfied by the interface it spells.
+constrains:
+- product/capture/entity/entry

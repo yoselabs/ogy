@@ -1,0 +1,27 @@
+question: Is a slice's public surface one surface for every form, or are the changes shared and each form builds its own reads?
+context: "The answer to `software/structure/decision/slice-border-held` says one form-neutral surface that every form's adapter calls. A check of ogy's own code found that holds for writes, such as answering, but not for reads: the tool server is generated from the command line, not from the operation layer, and the board's whole read path skips that layer. The command line carries a flag that makes a second output shape for the tool server. Most products are one backend with web and mobile clients, where one shared interface already costs nothing extra, and a designed universal layer on top is what fits no one. Cockburn's ports are a few purposeful conversations, not one universal one. This asks the border question again in a narrower form; the earlier answer stays until this one is answered."
+because:
+- software/structure/decision/slice-border-held
+- product/work-flow/pain/agents-decide-apart
+- constitution/principle/earned-on-a-real-case
+options:
+  one-surface-for-all-forms:
+    label: One surface for every form, reads included
+    decided: Each slice offers one form-neutral surface for changes and reads; every form's adapter calls it.
+    decided_of: 4e89eed47453
+  shared-changes-own-reads:
+    label: Changes shared; each form builds its own reads
+    decided: Changes go through one shared surface per slice; each form may build its own read model.
+    decided_of: 8a66984c31b4
+  primary-form-plus-derived:
+    label: One primary form; the others are derived from it
+    decided: A slice has one primary form; other forms are derived from it and need no surface of their own.
+    decided_of: ca0f25b0af82
+  not-now:
+    label: 'Not now: wait for the pilot slice'
+    decided: The surface is not narrowed now; the pilot slice shows where reads and changes fall.
+    decided_of: 88aa15d177b3
+proposal:
+  chose: not-now
+  why: The cheapest test is the import contract written on the read-heavy pilot slice, counting what breaks; deciding before it repeats the mistake of testing on the most favourable case.
+  heard: Making it neutral feels like a universal API that fits no one; most people build an app, web or mobile.

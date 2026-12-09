@@ -35,6 +35,14 @@ def fields(ontology: Ontology) -> frozenset[str]:
     return ontology.texts() | extra
 
 
+def noted_fields(snapshot: Snapshot) -> frozenset[str]:
+    """The fields the number check reads: title, says, label, the decided line and question; a context or a `why` is a note and
+    holds the measurements of its day (decision software/ontology/decision/note-facts-and-record-facts, answered record-or-note)."""
+    kind = snapshot.ontology.settling_kind()
+    decided = kind.settling.decided if kind and kind.settling and kind.settling.decided else "decided"
+    return fields(snapshot.ontology) & {"title", "says", "label", "question", decided}
+
+
 def sentences(snapshot: Snapshot, names: frozenset[str] | None = None) -> Iterator[Text]:
     """Every sentence of a field of `names` (default: `fields`), on each entry and on the list parts it holds."""
     ontology = snapshot.ontology

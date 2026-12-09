@@ -1,0 +1,8 @@
+says: The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work.
+constrains:
+- product/review/entity/decision
+agreed:
+  at: '2026-12-09T21:45:13+01:00'
+  where: ai:claude/885975e2
+  said: Wants dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text.
+  hash: 5a22f5bf9643

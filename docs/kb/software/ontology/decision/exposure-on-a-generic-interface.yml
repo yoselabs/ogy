@@ -1,0 +1,26 @@
+question: When one interface reaches many flows, such as the tool server, how is it recorded that one flow is exposed and another is deliberately not?
+context: 'Exposing a flow to partners or agents is a business decision with a shape, and a founder or product person owns it. A custom interface names the steps it serves, so exposure is a link. The tool server is one entry that reaches every command, so which flows it exposes is a sentence in a rule, not links. A step with no web or tool interface is not work while any one interface serves it, so not on this form and not yet on this form read the same unless a decision exists. A real case exists: `software/mcp/decision/init-over-mcp` and the rule that init and mcp are no tools.'
+because:
+- software/mcp/decision/init-over-mcp
+- constitution/principle/deterministic-first
+options:
+  interface-lists-steps:
+    label: The generic interface lists the steps it serves
+    decided: A generic interface names the steps it exposes; a step left out is deliberately not exposed there.
+    decided_of: 67eaee9aea4e
+  decision-per-withheld:
+    label: A decision per withheld flow whose no-option sets that interface to null
+    decided: Each flow kept off a form has a decision whose no-option sets that interface to null.
+    decided_of: 23712186bf67
+  rule-names-exclusions:
+    label: A rule names the exclusions, as today
+    decided: A rule names the flows kept off a generic interface; no links are added.
+    decided_of: 9fdb19215669
+  interface-names-withheld-steps:
+    label: The interface of a form links each step it deliberately keeps off, with the decision as its reason; built when a check reads reach per form
+    decided: An interface links each step it deliberately keeps off its form; a step with no such link and no interface is not asked yet.
+    decided_of: 840616cc9c02
+proposal:
+  chose: interface-lists-steps
+  why: The link is computed and checked, so a flow left off is visible as a missing link, where a sentence in a rule is read by nobody.
+  heard: Exposure to partners or agents is a business decision; not every flow goes over the tool server.

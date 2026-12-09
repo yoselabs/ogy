@@ -2,9 +2,11 @@ question: May a capability stand with no workflow, so the one-step workflow insp
 context: 'Fable review 2026-11-19, corrected: seven read commands (anchors, diagram, history, diff, show, work, impact) serve its one step, and six serve nothing else; a command must serve a step.'
 options:
   remove:
-    label: Yes; remove inspect-kb, a capability needs no workflow
+    label: Yes; remove `product/inspection/workflow/inspect-kb`, a capability needs no workflow
     sets:
       product/inspection/workflow/inspect-kb:
+    decided: A capability may stand with no workflow, so the one-step inspection workflow is removed.
+    decided_of: b41e50d41531
   keep:
     label: No; keep the workflow
     sets:

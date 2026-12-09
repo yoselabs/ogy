@@ -1,13 +1,17 @@
 title: Where decisions live on the board
 question: Do decisions leave the canvas and show only as a mark on what they would change, or stay as cards with arrows from each option?
-context: 'Vision review, 2026-12-01. Decisions are 285 of about 502 cards in the real base (148 of 169 in software/ontology) and are why Fit leaves text about 3 pixels high. Today an arrow from an option cannot start from a row, and none of the 8 waiting decisions names a target. Related: `software/viewing/decision/arrows-attach-to-parts`.'
+context: 'Vision review, 2026-12-01. Decisions are 285 of about 502 board cards in the real base (148 of 169 in software/ontology) and are why Fit leaves text about 3 pixels high. Today an arrow from an option cannot start from a row, and none of the 8 waiting decisions names a target. Related: `software/viewing/decision/arrows-attach-to-parts`.'
 options:
   mark-on-target:
     label: "Off the canvas: a mark on the entry it would change; the change shown on the decision's own page"
   cards-with-option-arrows:
-    label: Stay as cards; arrows leave the option row
+    label: Stay as board cards; arrows leave the option row
+    decided: Decisions stay as board cards on the canvas, and arrows leave the option row.
+    decided_of: 897dce1a0ac4
   cards-as-built:
-    label: Stay as cards, arrows as built
+    label: Stay as board cards, arrows as built
+    decided: Decisions stay as board cards on the canvas, with arrows from each option as built.
+    decided_of: e4d97ec6edbd
 proposal:
   chose: mark-on-target
   why: A decision is a question about a part of the product, not a part of it; without the cards the board fits and the arrow question goes away.

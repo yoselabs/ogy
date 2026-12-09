@@ -1,5 +1,5 @@
 question: Does the review area keep an entity `decision`, whose attributes repeat the decision kind file and the term?
-context: 'Fable review 2026-11-19, corrected: the workflow store-owner-words moves a decision from waiting to answered (a transition), so the entity has a real lifecycle; only its attributes question, structure and answers repeat kinds/decision.yml.'
+context: 'Fable review 2026-11-19, corrected: the workflow `product/capture/workflow/store-owner-words` moves a decision from waiting to answered (a transition), so the entity has a real lifecycle; only its attributes question, structure and answers repeat kinds/decision.yml.'
 options:
   remove:
     label: Remove it; the kind file and the term say it

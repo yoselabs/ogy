@@ -1,6 +1,6 @@
 title: Check a batch without writing it
 question: Can a batch be checked by ogy put without being written?
-context: 'Found by the audit of 2026-11-28 (friction ledger, 29 items; independent review agreed). Designs reached the owner before ogy had checked them: a change spec with two records for one address, an avoided word, a link across layers (ledger item 26).'
+context: 'Found by the audit of 2026-11-28 (friction ledger; independent review agreed). Designs reached the owner before ogy had checked them: a change spec with two records for one address, an avoided word, a link across layers (ledger item 26).'
 options:
   dry-run:
     label: 'Yes: ogy put --dry-run checks the whole batch and writes nothing'

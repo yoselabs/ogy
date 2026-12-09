@@ -274,3 +274,155 @@ items:
   ontology: software
   snapshot:
     says: A proposal that chooses no option gives its values with `sets`, the same field and shape an option uses.
+- id: software/ontology/rule/no-repository-kinds
+  kind: rule
+  parent:
+  title:
+  said: A repository cannot define its own kinds; it uses the kinds of the ontology it names.
+  why: software/ontology/decision/repository-kinds
+  replaced_by:
+  at: 2026-12-09 10:31:04+01:00
+  last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+  hash: c0d4e02526f1
+  ontology: software
+  snapshot:
+    says: A repository cannot define its own kinds; it uses the kinds of the ontology it names.
+- id: software/ontology/rule/graph-rules-declared
+  kind: rule
+  parent:
+  title:
+  said: Every rule about the graph is declared in the kind files, derived from the field types where possible; a custom validator is only a named parameter in the ontology YAML; an algorithm moves out of ogy or is generalized.
+  why: software/ontology/decision/graph-rules-declared
+  replaced_by:
+  at: 2026-12-09 10:33:01+01:00
+  last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+  hash: e8f36355e758
+  ontology: software
+  snapshot:
+    says: Every rule about the graph is declared in the kind files, derived from the field types where possible; a custom validator is only a named parameter in the ontology YAML; an algorithm moves out of ogy or is generalized.
+- id: software/ontology/rule/guide-is-rendered
+  kind: rule
+  parent:
+  title:
+  said: A guide (a software-layer kind, not yet built) is an output, a skill file or a Markdown runbook, rendered deterministically from the workflows it serves; it is built when the file equals the render and has work left when a linked part changes; the renderer is a separate tool or an extension, not core ogy.
+  why: software/ontology/decision/guide-kind
+  replaced_by:
+  at: 2026-12-09 10:33:38+01:00
+  last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+  hash: c76ac388d847
+  ontology: software
+  snapshot:
+    says: A guide (a software-layer kind, not yet built) is an output, a skill file or a Markdown runbook, rendered deterministically from the workflows it serves; it is built when the file equals the render and has work left when a linked part changes; the renderer is a separate tool or an extension, not core ogy.
+- id: software/ontology/rule/examples-before-kinds
+  kind: rule
+  parent:
+  title:
+  said: 'No new kinds for environments, permissions or SLOs and no data fields yet. First one real SLO and one real permission are written with the existing kinds (value, rule, guard), a Postgres to DynamoDB store change runs as a diff test on a small example kb, and two text guards follow: a sentence naming an entry must be a link (not built yet), and a rule that constrains nothing is work left (unused). A field is added only where a check could not read what it needed.'
+  why: software/ontology/decision/smaller-next-step
+  replaced_by:
+  at: 2026-12-09 10:34:18+01:00
+  last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+  hash: 89deee29457a
+  ontology: software
+  snapshot:
+    says: 'No new kinds for environments, permissions or SLOs and no data fields yet. First one real SLO and one real permission are written with the existing kinds (value, rule, guard), a Postgres to DynamoDB store change runs as a diff test on a small example kb, and two text guards follow: a sentence naming an entry must be a link (not built yet), and a rule that constrains nothing is work left (unused). A field is added only where a check could not read what it needed.'
+- id: software/ontology/rule/actors-split-by-layer
+  kind: rule
+  parent:
+  title:
+  said: "Every actor lives in the product layer, whatever its nature: an actor is always outside the product. The product's own clock is a workflow schedule and its own reaction an event; neither is an actor."
+  why: software/ontology/decision/actor-layers
+  replaced_by:
+  at: 2026-12-09 10:39:39+01:00
+  last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+  hash: 9f53eb2a3249
+  ontology: software
+  snapshot:
+    says: "Every actor lives in the product layer, whatever its nature: an actor is always outside the product. The product's own clock is a workflow schedule and its own reaction an event; neither is an actor."
+    because:
+    - constitution/principle/layers-split-business-from-technical
+    agreed:
+      at: '2026-11-25T19:56:24+01:00'
+      where: ai:claude/ontology-review-session-749f16
+      said: Yes to all 9 of Fable's picks, read on the pet shop cards
+      hash: 9f53eb2a3249
+- id: software/ontology/rule/area-entry
+  kind: rule
+  parent:
+  title:
+  said: 'Each area has an area.yml: `says`, one sentence of what the area covers that ends with what is not here, and `unlike`, links to the neighbouring areas; its id is the folder name; it needs no proof and no agreement; which product areas a software area builds is computed from links, never stored.'
+  why: software/ontology/decision/area-entry
+  replaced_by:
+  at: 2026-12-09 10:40:17+01:00
+  last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+  hash: 82bb8646259d
+  ontology: software
+  snapshot:
+    says: 'Each area has an area.yml: `says`, one sentence of what the area covers that ends with what is not here, and `unlike`, links to the neighbouring areas; its id is the folder name; it needs no proof and no agreement; which product areas a software area builds is computed from links, never stored.'
+    agreed:
+      at: '2026-12-03T01:47:01+01:00'
+      where: ai:claude/ontology-review-session-749f16
+      said: Takes the recommended option A on all 39 cards Fable cleared
+      hash: 82bb8646259d
+- id: software/ontology/rule/constitution-is-one-folder
+  kind: rule
+  parent:
+  title:
+  said: 'The constitution is one fixed folder, constitution/: entries of the kind principle at constitution/principle/<id>, agreed only by the owner, cited by decisions as their reason and printed whole to every agent. It has no tags or sub-lists; agent operating rules (worktrees, gates, caps) stay in AGENTS.md, skills and linters.'
+  why: software/ontology/decision/constitution-home
+  replaced_by:
+  at: 2026-12-09 10:40:57+01:00
+  last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+  hash: ef2b4c78ee31
+  ontology: software
+  snapshot:
+    says: 'The constitution is one fixed folder, constitution/: entries of the kind principle at constitution/principle/<id>, agreed only by the owner, cited by decisions as their reason and printed whole to every agent. It has no tags or sub-lists; agent operating rules (worktrees, gates, caps) stay in AGENTS.md, skills and linters.'
+- id: software/ontology/rule/list-attr-of
+  kind: rule
+  parent:
+  title:
+  said: An attribute that holds entries names them in `of`; one that holds plain values has a `type`; `many` makes either a list.
+  why: software/ontology/decision/list-attr-of
+  replaced_by:
+  at: 2026-12-09 10:41:37+01:00
+  last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+  hash: 4ac6ad0d3f1e
+  ontology: software
+  snapshot:
+    says: An attribute that holds entries names them in `of`; one that holds plain values has a `type`; `many` makes either a list.
+    agreed:
+      at: '2026-11-20T00:34:29+01:00'
+      where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+      said: 'Yes, all: mainstream renames'
+      hash: 4ac6ad0d3f1e
+- id: software/ontology/rule/no-answer-is-a-failure-end
+  kind: rule
+  parent:
+  title:
+  said: 'A row that tells a program actor or a dependency owes a no-answer path: a timeout, or a case ending in failure, on its step or the next, and a rule it satisfies on whether a repeat is safe; end.result stays success or failure.'
+  why: software/ontology/decision/no-answer-path
+  replaced_by:
+  at: 2026-12-09 10:42:18+01:00
+  last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+  hash: '154728865810'
+  ontology: software
+  snapshot:
+    says: 'A row that tells a program actor or a dependency owes a no-answer path: a timeout, or a case ending in failure, on its step or the next, and a rule it satisfies on whether a repeat is safe; end.result stays success or failure.'
+    agreed:
+      at: '2026-11-20T20:29:28+01:00'
+      where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+      said: 'Owner: yes to all five (no-answer rule, term, prose removal, beads, sweep)'
+      hash: '154728865810'
+- id: software/ontology/rule/rule-is-linked-by-its-follower
+  kind: rule
+  parent:
+  title:
+  said: A behaviour entry (a step, a row, an interface, a handler, a dependency or a workflow) names the rules it is held to with `satisfies`; a rule names the data it constrains with `constrains`; a rule has no `on`; the kind files say which kinds take each.
+  why: software/ontology/decision/rule-linked-by-follower
+  replaced_by:
+  at: 2026-12-09 10:43:00+01:00
+  last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+  hash: 1a44f893d253
+  ontology: software
+  snapshot:
+    says: A behaviour entry (a step, a row, an interface, a handler, a dependency or a workflow) names the rules it is held to with `satisfies`; a rule names the data it constrains with `constrains`; a rule has no `on`; the kind files say which kinds take each.

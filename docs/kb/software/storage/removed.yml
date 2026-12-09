@@ -229,3 +229,39 @@ items:
     - software
     src:
     - code:src/ogy/layout.py#locate
+- id: software/storage/rule/glossary-is-yaml-only
+  kind: rule
+  parent:
+  title:
+  said: The glossary is YAML only; no glossary document is generated or kept.
+  why: software/storage/decision/glossary-yaml-only
+  replaced_by:
+  at: 2026-12-09 10:35:37+01:00
+  last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+  hash: 9450196ef136
+  ontology: software
+  snapshot:
+    says: The glossary is YAML only; no glossary document is generated or kept.
+    agreed:
+      at: '2026-11-19T20:33:03+01:00'
+      where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+      said: 'Owner delegated to Fable: agreed to the round Fable judged true against the code'
+      hash: 9450196ef136
+- id: software/storage/rule/a-question-lives-in-its-decision
+  kind: rule
+  parent:
+  title:
+  said: A question and its answers live only in a decision entry; a tracker item may mirror them and is never the source.
+  why: software/storage/decision/questions-live-in-decisions
+  replaced_by:
+  at: 2026-12-09 10:36:18+01:00
+  last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+  hash: 79be82cf8321
+  ontology: software
+  snapshot:
+    says: A question and its answers live only in a decision entry; a tracker item may mirror them and is never the source.
+    agreed:
+      at: '2026-11-17T18:56:25.058+00:00'
+      where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157#6636
+      said: Null means no, the ledger is a file, questions live in decisions
+      hash: 79be82cf8321

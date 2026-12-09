@@ -1,0 +1,3 @@
+says: 'A proof item that names a test which is gone is looked for as a code citation is (`software/checks/rule/moved-citation-found`): the one test with the stored hash, new where it is found, is re-pointed by ogy and printed; a test of the same name with another body is a proposed place, a work row; several places or none are a work row. A proof that names no test is a check error only when the search finds no place.'
+constrains:
+- product/capture/entity/entry

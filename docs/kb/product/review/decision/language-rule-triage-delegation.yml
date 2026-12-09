@@ -1,0 +1,34 @@
+title: The rule triage of the language decisions under a delegation
+question: May the agent re-ask five language decisions, keeping each answer without its rule and listing each for your veto, or is each a review card?
+context: 'The delegation `software/ontology/decision/rule-triage-delegation` is answered for the software layer and names these five decisions, but ogy refuses it: a link may only point to the same layer or an earlier one, and these five are product decisions. Each already has its option `no-rule`, the same answer without its rule. One review card each would add to the flood named in pain `product/review/pain/flooded-with-questions`. The check that refuses an unnamed delegation is `product/review/decision/delegation-is-checked`.'
+because:
+- product/review/pain/flooded-with-questions
+- product/review/decision/delegation-is-checked
+options:
+  delegated-named:
+    label: 'Delegated for the five named decisions: the agent answers each with its option no-rule and ogy dropped lists every one for your veto'
+    decided: The agent re-asks the five named language decisions under delegation, keeping each answer without its rule; ogy dropped lists each for the owner's veto.
+    delegates:
+    - product/language/decision/area-word
+    - product/language/decision/glossary-is-in-the-ontology
+    - product/language/decision/glossary-per-layer
+    - product/language/decision/term-shape
+    - product/language/decision/terms-are-types
+    decided_of: 84090279b375
+  one-by-one:
+    label: 'One by one: each of the five is a review card for you'
+    decided: Each of the five language decisions is asked again on its own review card; the agent decides none.
+    decided_of: 9c253cc0ede2
+  not-now:
+    label: 'Not now: the five keep their rules as they are'
+    decided: The five language decisions keep their rules for now; nothing is re-asked.
+    decided_of: 1ac3396ca91c
+proposal:
+  chose: delegated-named
+  why: It repeats the named delegation you already agreed in the software layer, in the layer these five belong to, so nothing wider is delegated.
+  heard: Wants the five language decisions cleaned up too, under the same delegation as the others.
+answers:
+- chose: delegated-named
+  said: 'Agrees: the agent re-asks the five language decisions, each kept without its rule, listed for his veto'
+  at: '2026-12-09T10:53:38+01:00'
+  where: ai:claude/885975e2

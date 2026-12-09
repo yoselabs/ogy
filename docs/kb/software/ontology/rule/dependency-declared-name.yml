@@ -1,0 +1,3 @@
+says: A dependency says in `declared_as` each name a manifest of the repository declares it under, and a name belongs to one dependency. A runtime manifest name that no dependency declares is work. The version of a declared dependency is read from the manifest and its entry holds no `pin`; a dependency that no manifest names keeps a written `pin`. A change of the lock file alone changes no dependency. The repository names its manifests.
+constrains:
+- product/capture/entity/entry

@@ -1,0 +1,32 @@
+question: 'What makes a design choice taken while planning a ticket visible: a check on code that adds a door or dependency with no entry, a line required to close the ticket, both, or nothing?'
+context: "A ticket is planned in the agent's head or in chat, and the choices made there become a decision entry only if the agent remembers. The design field of the tracker is empty on every ticket, and most code changes touch no knowledge base file. What catches a leak today starts from an entry (a cited symbol changed, an answer not built); nothing starts from the code. A plan is a phase of a ticket and not a kind: its lasting output is decisions, rules and dependencies of the software layer. A program can see four kinds of choice in a change: a new command, a new route, a new outside dependency, a new setting. For the rest only a line at close can ask. Nygard and arc42 agree that the choices that matter are those affecting structure, dependencies, interfaces or construction."
+because:
+- product/work-flow/pain/agents-decide-apart
+- constitution/principle/deterministic-first
+- constitution/principle/error-first
+options:
+  code-check:
+    label: A check on code that adds a command, route, dependency or setting with no entry
+    decided: A new command, route, outside dependency or setting with no entry that names it becomes work.
+    decided_of: 31e495284c76
+  close-line:
+    label: 'A line required to close a ticket: the decisions made, or none'
+    decided: A ticket closes only with a line naming the decisions made while planning it, or saying none.
+    decided_of: f5424560237e
+  both:
+    label: Both the code check and the closing line
+    decided: Code adding a door or dependency with no entry becomes work, and a ticket closes with a decisions line.
+    decided_of: 9c24bef0b84d
+  nothing:
+    label: 'Neither: agent discipline stays the only guard'
+    decided: No gate is added; recording a planning choice stays the agent's discipline.
+    decided_of: 67e5ffb45990
+proposal:
+  chose: both
+  why: The code check sees four kinds of choice without anyone remembering, and the closing line covers the rest; each alone leaves a gap the other fills.
+  heard: Decisions taken while planning a ticket may go unrecognized and lost, and the code then changes without control.
+answers:
+- chose: both
+  said: 'Wants both guards: a code check on new commands, routes, libraries and settings, and a closing line on every ticket.'
+  at: '2026-12-09T04:59:22+01:00'
+  where: ai:claude/885975e2

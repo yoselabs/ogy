@@ -6,11 +6,15 @@ options:
     sets:
       software/ontology/rule/repository-names-its-ontology:
         says: A repository names its ontology in ogy.yml; the kinds come from the installed ogy and the repository may add kinds.
+    decided: '`ogy.yml` names the ontology and kinds come from the installed ogy; the repository may add kinds.'
+    decided_of: c59c9eaf2e46
   copied:
     label: '`ogy init` copies the kinds into the repository'
     sets:
       software/ontology/rule/repository-names-its-ontology:
         says: ogy init copies the kinds of the ontology into the repository.
+    decided: '`ogy init` copies the kinds of the shipped ontology into the repository.'
+    decided_of: 2c2c0621f9ef
   by-name-only:
     label: '`ogy.yml` names the ontology; kinds come from the installed ogy; a repository cannot add kinds for now'
     sets:
@@ -18,10 +22,18 @@ options:
         says: A repository names its ontology in ogy.yml; the kinds come from the installed ogy.
     decided: '`ogy.yml` names the ontology and kinds come from the installed ogy; a repository cannot add kinds for now.'
     decided_of: 538c8b344ccc
+  by-name-or-folder:
+    label: '`ogy.yml` names the ontology: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository'
+    decided: "`ogy.yml` names the ontology: a shipped name gives the installed kinds, a folder path gives the repository's own kinds."
+    sets:
+      software/ontology/rule/repository-names-its-ontology:
+        says: 'A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository.'
+    decided_of: 675522c11066
 proposal:
-  chose: by-name-only
-  why: The owner chose that repositories cannot add kinds for now (software/ontology/decision/repository-kinds), so by-name's "may add kinds" contradicts it.
-  heard: Say repositories cannot add kinds for now; we may change it later.
+  chose: by-name-or-folder
+  why: 'Follows `software/ontology/decision/repository-kinds`: the rule said the kinds come only from the installed ogy, which the code contradicts; the reworded rule stays and is work until a test proves it.'
+  heard: "Agrees with Fable's card: a repository may bring its own kinds, as the code does today."
+  at: '2026-12-09T10:28:05+01:00'
 answers:
 - chose: by-name
   said: By name, pinned to a version
@@ -32,3 +44,7 @@ answers:
   at: '2026-11-18T21:41:17+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
   note: may change later
+- chose: by-name-or-folder
+  said: "Agrees with Fable's card: a repository may bring its own kinds, as the code does"
+  at: '2026-12-09T10:31:24+01:00'
+  where: ai:claude/885975e2

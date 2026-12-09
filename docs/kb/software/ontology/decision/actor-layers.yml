@@ -29,6 +29,14 @@ options:
         says: 'What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer.'
     decided: Every actor lives in product; an outside scheduler, CI, Git or MCP client is a program actor.
     decided_of: 5a81bf0c34b0
+  no-rule:
+    label: Every actor lives in product, whatever its nature; an outside scheduler, CI, Git or MCP client that calls us is a program actor; this answer keeps it, no rule
+    decided: Every actor lives in product; an outside scheduler, CI, Git or MCP client is a program actor.
+    sets:
+      software/ontology/rule/actors-split-by-layer:
+      constitution/principle/layers-split-business-from-technical:
+        says: 'What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer.'
+    decided_of: db8434e5d80c
 proposal:
   chose: product-only
   why: "The 2 software actors (committer, mcp-client) are named only by the first step of one software workflow each; both are programs outside ogy that call it. A workflow already starts without an actor by schedule or event (tool library: remind, close-loan). Asked again on the owner's words of 2026-11-24."
@@ -46,3 +54,8 @@ answers:
   said: Yes to all 9 of Fable's picks, read on the pet shop cards
   at: '2026-11-25T19:56:24+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: no-rule
+  said: Same answer, kept without its rule
+  at: '2026-12-09T10:39:22+01:00'
+  where: ai:claude/885975e2
+  delegated: software/ontology/decision/rule-triage-delegation

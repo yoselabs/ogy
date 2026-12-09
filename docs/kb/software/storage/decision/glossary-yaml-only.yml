@@ -23,6 +23,12 @@ options:
         says: The glossary is YAML only; no glossary document is generated or kept.
     decided: The glossary is YAML only; there is no separate glossary document.
     decided_of: 512ab27fb03c
+  no-rule:
+    label: YAML only; where the files live is the layout's; this answer keeps it, no rule
+    decided: The glossary is YAML only; there is no separate glossary document.
+    sets:
+      software/storage/rule/glossary-is-yaml-only:
+    decided_of: b3504893c16b
 proposal:
   chose: yaml-per-area
   why: The files mirror the areas, so reading the folder reads the same model.
@@ -45,3 +51,8 @@ answers:
   said: Kept no-views and YAML-only glossary; agreed to the five sentences
   at: '2026-11-19T17:58:26+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+- chose: no-rule
+  said: Same answer, kept without its rule
+  at: '2026-12-09T10:35:21+01:00'
+  where: ai:claude/885975e2
+  delegated: software/ontology/decision/rule-triage-delegation

@@ -1,0 +1,37 @@
+title: How a moved test is found again
+question: 'When a test that a proof names is moved or renamed, how is it found again: re-pointed by its stored hash as a code citation is, proposed only, or repaired by hand as today?'
+context: '`software/checks/decision/moved-citation-found` is answered for code citations and stays as answered: a cited place that moved with the same body is re-pointed by ogy and printed. Its context never weighed the tests that proofs name. Measured on this repository: moving one cited source file gives a row that says where it went and `ogy stamp` applies it; moving one test file gives twelve check errors, no row and no search. A built line already keeps a hash for every proof item, so the same search can read it. `software/structure/decision/slice-folder-holds` is answered: each stack folder splits by slice name, so every test file moves once or more when the slices are built, and every proof that names one breaks. Git finds a renamed file by how much of its content stayed the same (git-diff, opened). This decision adds the tests to the same search and changes no answer of the earlier one.'
+because:
+- software/checks/decision/moved-citation-found
+- software/structure/decision/slice-folder-holds
+- constitution/principle/fix-the-class
+- constitution/principle/error-first
+options:
+  repoint-exact:
+    label: 'As for code: the same stored hash is re-pointed by ogy and printed; the same name with another body is a proposed place; the rest is a row for hands'
+    decided: A moved test with the same stored hash is re-pointed by ogy and printed; a changed one is a proposed place, a work row.
+    sets:
+      software/checks/rule/moved-proof-found:
+        says: 'A proof item that names a test which is gone is looked for as a code citation is (`software/checks/rule/moved-citation-found`): the one test with the stored hash, new where it is found, is re-pointed by ogy and printed; a test of the same name with another body is a proposed place, a work row; several places or none are a work row. A proof that names no test is a check error only when the search finds no place.'
+        constrains:
+        - product/capture/entity/entry
+    decided_of: 7966bc9f4180
+  propose-only:
+    label: The same search, but ogy never re-points a proof; every moved test is a work row to confirm
+    decided: A moved test is searched for and shown as a proposed place; ogy never re-points a proof itself.
+    sets:
+      software/checks/rule/moved-proof-found:
+        says: A proof item that names a test which is gone is looked for as a code citation is (`software/checks/rule/moved-citation-found`); every place found is a proposed place, a work row to confirm, and ogy re-points none. A proof that names no test is a check error only when the search finds no place.
+        constrains:
+        - product/capture/entity/entry
+    decided_of: 481a14a26eb0
+  as-today:
+    label: 'As today: a proof that names a moved test is a check error repaired by hand'
+    decided: A proof naming a moved test stays a check error; someone finds the test and rewrites the proof by hand.
+    sets:
+      software/checks/rule/moved-proof-found:
+    decided_of: 459286db6303
+proposal:
+  chose: repoint-exact
+  why: It is the answer already given for code, on the same stored hashes; built before the first slice moves, it turns every moved test into a printed re-point and not a check error.
+  heard: Fixes must be systematic and come from the ontology, not small patches.

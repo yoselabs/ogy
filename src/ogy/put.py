@@ -206,7 +206,7 @@ def put(
             gaps(after, ordered)
             or putneeds.refused(snapshot, after, written)
             or changeslater.refused(snapshot, after, written)
-            or would_fail(target, ed, written)
+            or would_fail(target, ed, written, snapshot)
         )
         if problems:
             raise WriteRefusedError(problems)

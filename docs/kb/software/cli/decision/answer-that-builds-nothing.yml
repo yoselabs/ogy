@@ -2,7 +2,7 @@ title: An answer that builds nothing
 because:
 - constitution/principle/rigid-where-checked
 question: '`software/cli/decision/answered-uncited-is-work` (answered computed) lists every answered decision that no kind file, entry or code cites. Seven answers chose not now or keep as it is, so nothing was built and nothing can cite them. How does such an answer stop being work?'
-context: 'Found while citing the uncited answers on 2026-11-28: `software/ontology/decision/case-built-record`, `software/ontology/decision/ogy-only-exceptions`, `software/ontology/decision/outside-contracts`, `software/ontology/decision/proportion-home`, `product/capture/decision/measured-outcome`, `software/ontology/decision/system-word` and `software/ontology/decision/view-hint-fields` chose an option that changes nothing. After citing 70 built answers, 65 are uncited; these 7 can never be cited.'
+context: 'Found while citing the uncited answers today: `software/ontology/decision/case-built-record`, `software/ontology/decision/ogy-only-exceptions`, `software/ontology/decision/outside-contracts`, `software/ontology/decision/proportion-home`, `product/capture/decision/measured-outcome`, `software/ontology/decision/system-word` and `software/ontology/decision/view-hint-fields` chose an option that changes nothing. After citing 70 built answers, 65 are uncited; these 7 can never be cited.'
 options:
   keeps:
     label: 'An option says `keeps: true` when it changes nothing (not now, keep as it is); an answer that chose such an option is no work'

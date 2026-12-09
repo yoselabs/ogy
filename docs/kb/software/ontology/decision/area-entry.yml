@@ -20,6 +20,12 @@ options:
       software/ontology/rule/area-entry:
         says: 'Each area has an area.yml: `says`, one sentence of what the area covers that ends with what is not here, and `unlike`, links to the neighbouring areas; its id is the folder name; it needs no proof and no agreement; which product areas a software area builds is computed from links, never stored.'
     decided_of: 0a4ce69b0328
+  no-rule:
+    label: An `area.yml` per area with `says` and `unlike`; its id is the folder name; it needs no proof and no agreement; the product areas a software area builds are computed from links; this answer keeps it, no rule
+    decided: Each area has an `area.yml` with `says` (what the area covers) and `unlike` (links to its neighbouring areas).
+    sets:
+      software/ontology/rule/area-entry:
+    decided_of: e922b7e3ecef
 proposal:
   chose: area-yml-unlike
   why: '`software/ontology/decision/area-unlike-links` renamed `distinct` to `unlike` and made it links to areas; the rule and the decided line here still say `distinct`.'
@@ -33,3 +39,8 @@ answers:
   said: Takes the recommended option A on all 39 cards Fable cleared
   at: '2026-12-03T01:47:01+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: no-rule
+  said: Same answer, kept without its rule
+  at: '2026-12-09T10:40:02+01:00'
+  where: ai:claude/885975e2
+  delegated: software/ontology/decision/rule-triage-delegation

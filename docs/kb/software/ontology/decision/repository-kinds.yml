@@ -12,13 +12,26 @@ options:
     sets:
       software/ontology/rule/no-repository-kinds:
         says: A repository may extend the ontology it names with its own kinds declared in YAML.
+    decided: A repository may extend the ontology it names with kinds of its own declared in YAML.
+    decided_of: 69c000fb43bf
+  own-folder:
+    label: 'A repository may bring its own kinds: it names an ontology folder of its own, as the code does today; a shipped name gives the shipped kinds'
+    decided: A repository may bring its own kinds by naming an ontology folder of its own; a shipped name gives the shipped kinds.
+    sets:
+      software/ontology/rule/no-repository-kinds:
+    decided_of: 4c0f4ca6b558
 proposal:
-  chose: not-now
-  why: One shipped set of kinds keeps every kb readable the same way until a real need appears.
-  heard: No custom kinds for now; later yes.
+  chose: own-folder
+  why: The code reads an ontology name holding a `/` as a folder in the repository (src/ogy/ontology.py, `named`), so the rule set by not-now is false; the answer carried the note later, perhaps yes.
+  heard: "Agrees with Fable's card: a repository may bring its own kinds, as the code does today."
+  at: '2026-12-09T10:28:05+01:00'
 answers:
 - chose: not-now
   said: No custom kinds for now; later yes.
   at: '2026-11-18T21:05:01+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
   note: later, perhaps yes
+- chose: own-folder
+  said: "Agrees with Fable's card: a repository may bring its own kinds, as the code does"
+  at: '2026-12-09T10:30:49+01:00'
+  where: ai:claude/885975e2

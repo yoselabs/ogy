@@ -1,6 +1,6 @@
 title: A decided line that its decision outgrew
 question: How does ogy catch a `decided` line left unchanged after its question, chosen label or sets change?
-context: '`decided` is a note, outside the fingerprint, so nothing notices today. November history has 57 commits that reword a question or label in a decision file.'
+context: '`decided` is a note, outside the fingerprint, so nothing notices today. November history has commits that reword a question or label in a decision file.'
 because:
 - constitution/principle/deterministic-first
 - product/inspection/decision/decision-statement

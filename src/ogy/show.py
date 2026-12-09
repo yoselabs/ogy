@@ -7,6 +7,7 @@ from ogy import built
 from ogy.changed import changed_by
 from ogy.graph import Context, context
 from ogy.model import Address, link_values
+from ogy.namedforce import named_force
 from ogy.settle import Decision, decided_line, decision_of, decisions, settles
 from ogy.status import Agreed, Label, Status, agreed_of, label, status
 lazy from ogy.built import Line
@@ -44,6 +45,7 @@ class Shown:
     changed_by: tuple[str, ...] = ()  # the decisions that link this one with `changes`, computed
     decided: str = ""  # an answered decision's one line (decision product/inspection/decision/decision-statement)
     moved: tuple[str, ...] = ()  # what moved since the built line, by name (`own.<field>`, `input.<key>`, `proofs`)
+    named: tuple[str, ...] = ()  # the option in force and its day of each decision the context names
 
 
 def _decided(decision: Decision) -> Decided:
@@ -94,4 +96,5 @@ def show(snapshot: Snapshot, address: Address, record: Mapping[str, Line], work:
         tuple(map(str, changed_by(snapshot).get(address, ()))),
         decided_line(snapshot, address) or "",
         tuple(built.moved(line, snapshot.parts(address))) if line else (),
+        named_force(snapshot, address),
     )

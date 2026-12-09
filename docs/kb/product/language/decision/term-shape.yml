@@ -14,6 +14,12 @@ options:
     sets:
       product/language/rule/term-is-compressed:
         says: A term holds its word, says or of, distinct, avoid, example, borrowed and group.
+  no-rule:
+    label: Word, one line under 15 words, words to avoid; this answer keeps it, no rule
+    decided: A term holds a word, one line under 15 words and words to avoid.
+    sets:
+      product/language/rule/term-is-compressed:
+    decided_of: 6e1a068298d3
 proposal:
   chose: compressed
   why: Most words need little or no description; a short line keeps the glossary cheap to load.
@@ -24,3 +30,8 @@ answers:
   said: One line of under 15 words is acceptable
   at: '2026-11-18T19:32:58+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+- chose: no-rule
+  said: Same answer, kept without its rule
+  at: '2026-12-09T10:56:37+01:00'
+  where: ai:claude/885975e2
+  delegated: product/review/decision/language-rule-triage-delegation

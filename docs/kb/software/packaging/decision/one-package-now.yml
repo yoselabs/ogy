@@ -13,6 +13,12 @@ options:
     sets:
       software/packaging/rule/ogy-is-one-package-for-now:
         says: ogy is a generic engine and the software ontology is separate from the start.
+  no-rule:
+    label: One package for now; revisit the split later; this answer keeps it, no rule
+    decided: ogy stays one package for now; splitting the engine from the software ontology is revisited later.
+    sets:
+      software/packaging/rule/ogy-is-one-package-for-now:
+    decided_of: 27df232b2c97
 proposal:
   chose: one-package
   why: No part of the engine has needed to stay free of the ontology so far.
@@ -21,3 +27,8 @@ answers:
   said: One package for now
   at: '2026-11-17T19:41:40.214+00:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157#6774
+- chose: no-rule
+  said: Same answer, kept without its rule
+  at: '2026-12-09T10:34:42+01:00'
+  where: ai:claude/885975e2
+  delegated: software/ontology/decision/rule-triage-delegation

@@ -1,0 +1,43 @@
+question: Do command names, flags and exit codes belong in the product layer with their interfaces, or do they stay in the software command line area?
+context: A command line like the Azure one has a tree of nested commands, a grammar and a help menu. Each command is an interface; a group is an interface that includes its commands; the grammar, flag habits and output shape are rules, not a layer of their own. In ogy the interfaces and the exit-code enum live in the product layer while the naming decisions live in the software command line area, so one family of facts has two homes. The answer to `software/ontology/decision/area-projection` says a software area carries the name of the product area it builds, which would dissolve the command line area into per-slice commands.
+because:
+- software/ontology/decision/area-projection
+- product/work-flow/pain/code-speaks-another-language
+options:
+  move-to-product-areas:
+    label: Move names, flags and exit codes to the product area of each command
+    decided: Command names, flags and exit codes live in the product area of their command, with its interface.
+    sets:
+      software/cli/rule/command-words-home:
+        says: A command's names, flags and exit codes are written in the product area of its command, with its interface.
+        constrains:
+        - product/capture/entity/entry
+    decided_of: c8702abfac5c
+  leave-in-software-cli:
+    label: Leave names, flags and exit codes in the software command line area
+    decided: Command names, flags and exit codes stay in the software command line area, apart from the interfaces.
+    sets:
+      software/cli/rule/command-words-home:
+        says: A command's names, flags and exit codes are written only in the software command line area; the product layer holds no command word.
+        constrains:
+        - product/capture/entity/entry
+    decided_of: 5386fbb71d9f
+  not-now:
+    label: Not now
+    decided: Where command words live is not decided now; both homes stay as they are.
+    sets:
+      software/cli/rule/command-words-home:
+    decided_of: c853a1f021f6
+  split-shape-and-words:
+    label: The product layer owns the shape of the commands; the software command line area owns their spelling
+    decided: The product layer owns which steps a command serves and how commands group; the software area owns names, flags and exit codes.
+    sets:
+      software/cli/rule/command-words-home:
+        says: A command's shape, which steps it serves and how commands group under a parent, is written in the product layer on its interface; its names, flags, exit codes and help words are written in the software command line area, and each such rule is satisfied by the interface it spells.
+        constrains:
+        - product/capture/entity/entry
+    decided_of: a22eb0a13c79
+proposal:
+  chose: split-shape-and-words
+  why: A product person owns the shape of what is exposed, which steps and how they group, and not the spelling of the words, so each fact has one home that fits who decides it.
+  heard: Product people own the shape of what is exposed, but not names of endpoints; commands may nest as in a large command line.

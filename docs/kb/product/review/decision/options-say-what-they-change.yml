@@ -1,11 +1,13 @@
 title: Every option says what it changes
 question: Must every question that reaches the owner say, for each option, what it sets, or that it changes nothing?
-context: 'Vision review, 2026-12-01. None of the 8 waiting decisions on the board names what an option changes, so the review screen cannot show a before and after. Related principle: made-for-minds.'
+context: 'Vision review, 2026-12-01. None of the 8 waiting decisions on the board names what an option changes, so the review screen cannot show a before and after. Related principle: `constitution/principle/made-for-minds`.'
 options:
   required:
     label: 'Required: a question without a stated change per option is not asked'
   advised:
-    label: 'Advised: the card shows the change when it exists and says nothing otherwise'
+    label: 'Advised: the review card shows the change when it exists and says nothing otherwise'
+    decided: Every question shows what an option changes on its review card when that exists, and says nothing otherwise.
+    decided_of: 53c4d3ff2a65
 proposal:
   chose: required
   why: An owner cannot weigh options by their labels alone; without the change, every option reads the same and the answer is a guess.

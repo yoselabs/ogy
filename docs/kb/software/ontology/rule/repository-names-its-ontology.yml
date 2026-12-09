@@ -1,3 +1,8 @@
-says: A repository names its ontology in ogy.yml; the kinds come from the installed ogy.
+says: 'A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository.'
 src:
 - code:src/ogy/config.py#KEYS
+agreed:
+  at: '2026-12-09T10:31:24+01:00'
+  where: ai:claude/885975e2
+  said: "Agrees with Fable's card: a repository may bring its own kinds, as the code does"
+  hash: f1a9f0181f86

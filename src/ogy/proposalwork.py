@@ -4,12 +4,15 @@ is work until the number lives in an entry an option sets (a quantity), never in
 decision that sets nothing is `uncited` work (`ogy.citations`), and an answer is never rewritten.
 
 Built here: decision software/cli/decision/proposal-sets-nothing.
+Built here: decision software/ontology/decision/note-facts-and-record-facts, answered record-or-note. The number reads the title, question,
+label and decided line, never a context or a `why`.
 """
 
 import re
 lazy from collections.abc import Collection, Iterable
 
 from ogy.citations import cited
+from ogy.prose import noted_fields
 from ogy.settle import Decision, decisions
 lazy from ogy.snapshot import Snapshot
 
@@ -37,13 +40,14 @@ def numbers(text: str, known: frozenset[str] = frozenset()) -> list[str]:
 
 
 def _texts(snapshot: Snapshot, decision: Decision) -> Iterable[str]:
+    read = noted_fields(snapshot)
     names = decision.names
     parts = [decision.address, *(decision.address.part(names.option, key) for key in decision.options)]
     parts += [decision.proposal.address] if decision.proposal else []
     for address in parts:
         entry = snapshot.entries.get(address)
         for name, value in entry.fields.items() if entry else ():
-            if isinstance(value, str) and name not in _STAMPS:
+            if isinstance(value, str) and name in read and name not in _STAMPS:
                 yield value
 
 

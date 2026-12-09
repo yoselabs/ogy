@@ -13,6 +13,12 @@ options:
     label: Add a third value to end.result for a call nobody answered
     sets:
       software/ontology/rule/no-answer-is-a-failure-end:
+  no-rule:
+    label: A failure end; the row owes a no-answer path and a rule on whether a repeat is safe, as work; this answer keeps it, no rule
+    decided: No answer from an outside system is a failure end; the row owes a no-answer path and a repeat-safety rule, as work.
+    sets:
+      software/ontology/rule/no-answer-is-a-failure-end:
+    decided_of: 1dbfead15fc6
 proposal:
   chose: failure-path
   why: No answer ends the workflow in failure all the same; what differs is the recovery, and a check can read that it is there.
@@ -21,6 +27,11 @@ answers:
   said: 'Owner: yes to all five (no-answer rule, term, prose removal, beads, sweep)'
   at: '2026-11-20T20:29:28+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+- chose: no-rule
+  said: Same answer, kept without its rule
+  at: '2026-12-09T10:42:02+01:00'
+  where: ai:claude/885975e2
+  delegated: software/ontology/decision/rule-triage-delegation
 because:
 - constitution/principle/rigid-where-checked
 - constitution/principle/one-owner-per-fact

@@ -1,0 +1,17 @@
+format: 1
+items:
+  - id: software/packaging/rule/ogy-is-one-package-for-now
+    kind: rule
+    parent:
+    title:
+    said: ogy is one package that ships the software ontology; the split into a generic engine is revisited later.
+    why: software/packaging/decision/one-package-now
+    replaced_by:
+    at: 2026-12-09 10:34:57+01:00
+    last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+    hash: 95832a5f278f
+    ontology: software
+    snapshot:
+      says: ogy is one package that ships the software ontology; the split into a generic engine is revisited later.
+      src:
+      - code:src/ogy/ontology.py#packaged

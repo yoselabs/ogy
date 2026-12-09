@@ -12,6 +12,12 @@ options:
     sets:
       software/ontology/rule/guide-is-rendered:
         says: A guide is written by hand and proved built by a recorded run of the workflow it serves.
+  no-rule:
+    label: A guide, rendered deterministically from the workflows it serves by a separate tool or extension; this answer keeps it, no rule
+    decided: A guide is rendered deterministically from the workflows it serves, by a separate tool or extension.
+    sets:
+      software/ontology/rule/guide-is-rendered:
+    decided_of: 3bcd7d0c07ce
 proposal:
   chose: rendered
   why: A render keeps the guide equal to the workflow and makes its work left computable; a recorded run proves one moment only.
@@ -21,3 +27,8 @@ answers:
   said: A guide is rendered from the workflow YAML, deterministically; the renderer is separate software or an extension.
   at: '2026-11-18T21:04:56+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+- chose: no-rule
+  said: Same answer, kept without its rule
+  at: '2026-12-09T10:33:23+01:00'
+  where: ai:claude/885975e2
+  delegated: software/ontology/decision/rule-triage-delegation

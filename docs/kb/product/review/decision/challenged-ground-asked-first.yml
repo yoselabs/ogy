@@ -1,0 +1,31 @@
+title: A challenged or unwritten ground is asked first
+question: 'When the owner, on a review card, rejects what its decision stands on, or that ground is written nowhere, which decision does the agent ask: the ground first, or the same one with a new option?'
+context: "On a pet shop: a question about where hamster food is kept takes a hamster aisle for granted; an answer that removes the aisle belongs to the aisle question, and a ground nobody wrote (the shop is a storefront, it sells in one country) becomes a written question above. Measured on this base: an option of one decision that removes an entry another decision's answer set is refused at its put already (two trial puts against `product/mcp/capability/tools-over-mcp`, one removing it and one rewording it, were refused), and `software/ontology/decision/later-answer-changes-an-earlier-set` is answered: such a change asks the earlier decision again with what was heard. Among the decisions that name a reason, no option removes what its own decision cites with `because`, counted one step up. A new decision whose options set nothing is refused with `because` unknown, so a ground written as a decision names a principle, a decision or a pain. What is missing is sight and conduct. Most decisions
+  name no reason, so their ground is written nowhere (the `no-reason` rows of `ogy work`). The review card of a decision prints no line for what it cites with `because`, though `product/review/decision/card-says-what-it-rests-on` is answered. No skill text says which decision is asked when the owner rejects the ground. Sets nothing: this is agent conduct, kept in skill text with an eval ledger line; no test can prove it. Prior art, opened: the MADR template has no field for a decision another one depends on, only a free link; a truth maintenance system keeps a network of what each belief was derived from, and a premise needs no justification."
+because:
+- product/review/pain/question-not-alone
+- product/review/decision/card-says-what-it-rests-on
+options:
+  ground-first:
+    label: 'The ground first: the review card waits; the agent asks again the decision it cites with `because`, with what was heard, and writes an unwritten ground as its own decision with a named reason, which the lower one cites'
+    decided: A challenged or unwritten ground is asked first as its own decision; the decision that stands on it waits, then cites it.
+    decided_of: bed969728ab5
+  same-decision:
+    label: 'The same decision: the challenge becomes a new option of the decision on the review card, and its put is refused when that option reaches an entry another answer set'
+    decided: A challenge to a decision's ground is written as a new option of that same decision.
+    decided_of: ac45bafbe63f
+  not-now:
+    label: 'Not now: the skill text stays as it is and the agent chooses case by case'
+    decided: Which decision is asked when the owner rejects a ground stays the agent's choice, case by case.
+    keeps:
+    - software/ontology/decision/later-answer-changes-an-earlier-set
+    decided_of: d4fcf8b9a27c
+proposal:
+  chose: ground-first
+  why: 'One home for each question: the ground has its own decision, so its answer and what cites it stay in one place, and the lower decision is asked once on firm ground. The other way hides a change of the ground inside a lower decision, where what cites the ground is not asked again. Build: one paragraph in skills/ogy-capture/SKILL.md and in section six of skills/elicit/SKILL.md, with an eval ledger line or the word untested; the review card line for what a decision cites with `because` is the build `product/review/decision/card-says-what-it-rests-on` already owes. The words heard are in docs/thoughts/owner-inputs.md, heading 2026-12-05.'
+  heard: A lower decision must not override a higher one; a challenged or unwritten ground becomes the higher decision to adjust or create.
+answers:
+- chose: ground-first
+  said: Wants a challenged or unwritten ground asked first as its own decision, with the lower decision waiting.
+  at: '2026-12-09T16:51:14+01:00'
+  where: ai:claude/885975e2

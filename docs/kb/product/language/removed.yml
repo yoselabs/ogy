@@ -213,3 +213,73 @@ items:
       says: 'A term, an actor or a set that one area uses lives in that area; one that two areas use lives in the reserved area `shared` of its layer (product/shared/actors.yml, product/shared/glossary.yml), so every address keeps its area; an entry with behaviour or a decision stays in its owning area and others link to it. Where an entry lives is guidance: ogy check reads only that `shared` holds the kinds marked shared, not how many areas use an entry.'
       because:
       - product/language/decision/shared-entries-home
+  - id: product/language/rule/area-is-the-word
+    kind: rule
+    parent:
+    title:
+    said: The folder under a layer is an area; domain, slice, module and context are not used for it.
+    why: product/language/decision/area-word
+    replaced_by:
+    at: 2026-12-09 10:54:36+01:00
+    last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+    hash: 16376e9a1734
+    ontology: software
+    snapshot:
+      says: The folder under a layer is an area; domain, slice, module and context are not used for it.
+  - id: product/language/rule/glossary-is-an-ontology-kind
+    kind: rule
+    parent:
+    title:
+    said: The glossary is the term kind of the ontology; the owner must agree to each term.
+    why: product/language/decision/glossary-is-in-the-ontology
+    replaced_by:
+    at: 2026-12-09 10:55:22+01:00
+    last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+    hash: e9da3047a8d4
+    ontology: software
+    snapshot:
+      says: The glossary is the term kind of the ontology; the owner must agree to each term.
+      agreed:
+        at: '2026-11-19T19:50:03+01:00'
+        where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+        said: "Owner delegated round rc461c4 to Fable: agreed to the seven, with init's ends, the remove check and the reply end reworded"
+        hash: e9da3047a8d4
+  - id: product/language/rule/glossary-homes
+    kind: rule
+    parent:
+    title:
+    said: Each area has its own glossary.yml. A term that a second area uses moves to the glossary.yml of its layer's reserved area `shared` (product/shared/glossary.yml) and leaves its area; a term lives in one place only.
+    why: product/language/decision/glossary-per-layer
+    replaced_by:
+    at: 2026-12-09 10:56:09+01:00
+    last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+    hash: 3d727d3b9f91
+    ontology: software
+    snapshot:
+      says: Each area has its own glossary.yml. A term that a second area uses moves to the glossary.yml of its layer's reserved area `shared` (product/shared/glossary.yml) and leaves its area; a term lives in one place only.
+  - id: product/language/rule/term-is-compressed
+    kind: rule
+    parent:
+    title:
+    said: A term holds its word, one line under 15 words, and the words to avoid; nothing else.
+    why: product/language/decision/term-shape
+    replaced_by:
+    at: 2026-12-09 10:56:55+01:00
+    last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+    hash: a55ad57edd2a
+    ontology: software
+    snapshot:
+      says: A term holds its word, one line under 15 words, and the words to avoid; nothing else.
+  - id: product/language/rule/glossary-holds-types
+    kind: rule
+    parent:
+    title:
+    said: The glossary holds only types, never instances.
+    why: product/language/decision/terms-are-types
+    replaced_by:
+    at: 2026-12-09 10:57:43+01:00
+    last_seen: 6639460af43e16e21393c003de430971dbd19e1e
+    hash: fb5e314eb8aa
+    ontology: software
+    snapshot:
+      says: The glossary holds only types, never instances.

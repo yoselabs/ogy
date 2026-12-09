@@ -28,3 +28,8 @@ proposal:
   chose: public-surface-checked
   why: 'Tested on one capability with several forms: answering already meets at one typed operation behind its command, tool, route and page, so the surface exists and only its border is unchecked; a feature of one form stays in its adapter, so the surface stays neutral; one more contract in a check that already runs holds it.'
   heard: One form-neutral public surface per slice, checked on imports, yet surface-specific features such as an elicitation flow over MCP must be allowed.
+answers:
+- chose: public-surface-checked
+  said: Each slice offers one form-neutral public surface that every form's adapter calls; a form's own features stay in its adapter.
+  at: '2026-12-08T17:54:46+01:00'
+  where: ai:claude/885975e2

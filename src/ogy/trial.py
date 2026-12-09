@@ -4,15 +4,16 @@ the owner chose it, and the whole knowledge base is checked; an option whose cho
 so the owner's answer is never the write that fails. Nothing of the trial is kept.
 The precedent is `settle._cites_its_setter`, which refuses one such case at once.
 
-An option is tried when it has an effect: any field the option kind declares as carrying meaning beside its label
-(`ogy.meaning`), `sets` or `delegates`.
+An option is tried when the put adds it or changes a field of it with an effect (`ogy.meaning.effect`: `sets`, `delegates`), or
+when the put writes the decision's proposal (every option); one the put leaves as it was is not tried.
+Built here: rule software/writes/rule/put-tries-changed-options.
 
 Built here: decision software/writes/decision/every-option-would-land.
 Bead ogy-z0i4 (no decision asks it yet; the report names this).
 Built here: decision software/writes/decision/option-effects-declared.
 """
 
-lazy from collections.abc import Iterable
+lazy from collections.abc import Iterable, Mapping
 
 from ogy.edit import Editor
 from ogy.meaning import effect
@@ -29,16 +30,35 @@ OWN = PENDING | {Problem.TRIAL_ANSWER}  # the trial's own answer is no finding o
 AT = "9999-12-31T23:59:59+00:00"  # newer than every answer: the trial answer is the one in force
 
 
-def _touched(snapshot: Snapshot, found: list[Decision], written: Iterable[Address]) -> list[Decision]:
-    """The decisions the put wrote: the decision or one of its parts, with an option that has an effect."""
+def _touched(found: list[Decision], written: Iterable[Address]) -> list[Decision]:
+    """The decisions the put wrote: the decision or one of its parts."""
     homes = {address for text in written for address in [text, *_parents(text)]}
-    return [d for d in found if d.address in homes and any(_acts(snapshot, d, key) for key in d.options)]
+    return [d for d in found if d.address in homes]
 
 
-def _acts(snapshot: Snapshot, decision: Decision, key: str) -> bool:
-    """The option gives a field with an effect."""
-    kind, entry = snapshot.ontology.get(decision.names.option), snapshot.entries.get(decision.address.part(decision.names.option, key))
-    return bool(kind and entry and effect(kind, entry.fields))
+def _fields(snapshot: Snapshot, decision: Decision, part: str, key: str | None = None) -> Mapping[str, object] | None:
+    """The fields of a part of the decision (its option `key`, or its proposal), None when it is not there."""
+    entry = snapshot.entries.get(decision.address.part(part, key) if key else decision.address.part(part))
+    return entry.fields if entry else None
+
+
+def _to_try(before: Snapshot, after: Snapshot, decision: Decision) -> list[str]:
+    """The options the put makes worth trying (software/writes/rule/put-tries-changed-options): every option when it writes the
+    proposal (new or changed); else an option it adds, or one whose effect (`ogy.meaning.effect`: `sets`, `delegates`; a label or
+    `decided` is wording) it changed. An option the put left as it was is not tried: its choice is refused when answered."""
+    names, forced = decision.names, decision.in_force.option if decision.in_force else None
+    kind = after.ontology.get(names.option)
+    if kind is None:
+        return []
+    proposed = _fields(after, decision, names.proposal)
+    if proposed is not None and proposed != _fields(before, decision, names.proposal):
+        return [key for key in sorted(decision.options) if key != forced]
+    tried = []
+    for key in sorted(decision.options):
+        now, was = _fields(after, decision, names.option, key), _fields(before, decision, names.option, key)
+        if key != forced and now is not None and (was is None or effect(kind, now) != effect(kind, was)):
+            tried.append(key)
+    return tried
 
 
 def _parents(address: Address) -> Iterable[Address]:
@@ -64,13 +84,14 @@ def _key(finding: Finding) -> tuple[str, str, str]:
     return str(finding.problem), str(finding.address) if finding.address else finding.path, finding.detail
 
 
-def would_fail(target: Target, editor: Editor, written: Iterable[Address]) -> list[str]:
-    """Why the put is refused: each option of a decision it wrote whose choice would bring a new finding anywhere."""
+def would_fail(target: Target, editor: Editor, written: Iterable[Address], earlier: Snapshot) -> list[str]:
+    """Why the put is refused: each option the put adds or changes (all, when it writes the proposal) whose choice would bring a
+    new finding anywhere. `earlier` is the snapshot from before the put."""
     snapshot = editor.snapshot()
     if settling_of(snapshot) is None:
         return []
-    touched = _touched(snapshot, decisions(snapshot), list(written))
-    trials = [(d, option) for d in touched for option in sorted(d.options) if option != (d.in_force.option if d.in_force else None)]
+    touched = _touched(decisions(snapshot), list(written))
+    trials = [(d, option) for d in touched for option in _to_try(earlier, snapshot, d)]
     if not trials:
         return []
     problems: list[str] = []

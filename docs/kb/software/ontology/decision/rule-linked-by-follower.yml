@@ -34,6 +34,12 @@ options:
     sets:
       software/ontology/rule/rule-is-linked-by-its-follower:
         says: An entry names the rules it is held to with `by`; a rule has no `on`; the kind files say which kinds take `by`; a rule that nothing names with `by` is an error.
+  no-rule:
+    label: Behaviour entries name their rules with `satisfies`, a rule names the data it constrains; the kind files say which kinds take each; this answer keeps it, no rule
+    decided: Behaviour entries link rules with `satisfies`, a rule names the data it constrains; kind files say which kinds take each.
+    sets:
+      software/ontology/rule/rule-is-linked-by-its-follower:
+    decided_of: 30befad0c780
 proposal:
   chose: follower
   why: One owner per link; show computes the other direction.
@@ -57,3 +63,8 @@ answers:
   said: Took every recommendation of Fable's revised round
   at: '2026-11-19T17:47:11+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+- chose: no-rule
+  said: Same answer, kept without its rule
+  at: '2026-12-09T10:42:43+01:00'
+  where: ai:claude/885975e2
+  delegated: software/ontology/decision/rule-triage-delegation

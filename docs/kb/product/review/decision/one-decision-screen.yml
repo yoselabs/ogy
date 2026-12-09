@@ -3,7 +3,9 @@ question: "Are the waiting list, the decision page and the review flow merged in
 context: Vision review, 2026-12-01. Three screens (/waiting, /decision, /review) show the same questions with different rules for the AI's pick and different details.
 options:
   one-screen:
-    label: "One screen: list in, card to answer, the decision's history beside it"
+    label: "One screen: list in, review card to answer, the decision's history beside it"
+    decided: The waiting list, decision page and review flow merge into one screen with the decision's history beside it.
+    decided_of: 55a1772b5950
   keep-three:
     label: Keep the three screens as built
 proposal:

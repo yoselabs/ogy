@@ -36,6 +36,12 @@ options:
       software/writes/rule/capture-judges-critically:
         says: When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.
     decided_of: f900540aa684
+  no-rule:
+    label: The agent keeps judging during capture, covering only the two decisions already answered under it; it widens nothing, so every new capture judgement goes to the owner; this answer keeps it, no rule
+    decided: The agent judges during capture only for the two decisions already answered under it; every new capture judgement goes to the owner.
+    sets:
+      software/writes/rule/capture-judges-critically:
+    decided_of: 0f75b7df2280
 proposal:
   chose: agent-judges-named-decisions
   why: On 2026-11-17 the owner answered that the agent judges and decides, as skills/ogy-capture/SKILL.md says. `product/review/decision/delegation-is-checked` now needs the chosen option to name what it covers. Naming the two decisions already answered under it is the narrowest cover that keeps both answers valid; a wider cover, such as whole areas, is the owner's to name.

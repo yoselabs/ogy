@@ -10,12 +10,24 @@ options:
     decided_of: b92cf82d6a7f
   after:
     label: 'As today: the links show as work after the answer'
+    decided: What links to an entry an option removes shows only after the answer, as work.
+    decided_of: 2a0df04ca40a
+  whole-reach:
+    label: As chosen, and under every option the review card also prints what reads each entry the option changes, and which entries cite the decision with `because`
+    decided: A review card shows under each option what it removes, what reads what it changes, and what cites its decision.
+    decided_of: 70fd1a87ac96
 proposal:
-  chose: on-card
-  why: The owner weighs the cost while choosing, not after.
-  heard: Find every similar case and fix it all; preventive detection is our constitution.
+  chose: whole-reach
+  why: 'The review card prints today what each option creates and what links to an entry it removes. It prints nothing for an entry an option only changes, and nothing for the entries that cite the decision with `because`. Measured: two entries cite `product/mcp/decision/mcp-door-home` and no option line names them; one option of `software/ontology/decision/deterministic-first` rewords a principle many entries cite and prints none of them. `ogy impact` computes both already, so the build prints them and stores nothing: src/ogy/optioncard.py reads src/ogy/reach.py, proof in tests, and an eval ledger line or the word untested. That those citing entries become work when the answer changes is `software/ontology/decision/reason-changed-is-work`, answered and not yet built; this option only prints them. The option in force stays the no. Prior art, opened: the plan command of Terraform lists what will be created, updated and destroyed before anything is applied. The words heard are in docs/thoughts/owner-inputs.md,
+    heading 2026-12-05.'
+  heard: Show what an answer would break and what it would create, as a quick draft of what it leads to.
+  at: '2026-12-09T15:09:28+01:00'
 answers:
 - chose: on-card
   said: Yes to all 18 sweep recommendations
   at: '2026-12-01T22:48:16+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: whole-reach
+  said: Wants each option on the card to show what it breaks and what it creates.
+  at: '2026-12-09T16:53:02+01:00'
+  where: ai:claude/885975e2

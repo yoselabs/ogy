@@ -152,6 +152,7 @@ def render_show(found: Shown) -> list[str]:
         decided = found.decided_in
         return [f"{found.address}: does not exist: decided no in {decided.decision} (by {decided.by})" if decided else str(found.address)]
     lines = _context(found.context)
+    lines += [f"named in context (computed): {line}" for line in found.named]
     lines.append(f"status (computed): {_status(found)}")
     lines += _said(found)
     lines += [f"decided (computed): {found.decided}"] if found.decided else []
@@ -176,6 +177,7 @@ def _card(label: str, card: Card, together: list[str] | None = None) -> list[str
     lines += [f"   Decide with {', '.join(together)}: they set the same entry or cite the same reason."] if together else []
     if card.context:
         lines.append(f"   Why it comes up: {card.context}")
+        lines += [f"   Named there, {line}" for line in card.named]
     lines.append(f"   {card.word}: {card.text}" if card.word else f"   {card.text}")
     if card.avoid:
         lines.append(f"   not: {'; '.join(card.avoid)}")
@@ -192,6 +194,8 @@ def _card(label: str, card: Card, together: list[str] | None = None) -> list[str
         )
         lines.append(f"   {letter}. {text}" + (mark if key == card.proposal else ""))
         lines += [f"      then {line}" for line in (card.then[index] if index < len(card.then) else ())]
+        lines += [f"      {card.reads[index]}"] if index < len(card.reads) and card.reads[index] else []
+    lines += [f"   {card.rests}"] if card.rests else []
     if card.earlier:
         lines.append(f"   {card.earlier}")
     lines += [f"   {line}" for line in card.cause]

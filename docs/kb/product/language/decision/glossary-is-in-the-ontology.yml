@@ -23,6 +23,12 @@ options:
         says: The glossary is the term kind of the ontology; the owner must agree to each term.
     decided: The glossary is the `term` kind of the ontology, agreed term by term; the layout decides where terms live.
     decided_of: 17389e04de3a
+  no-rule:
+    label: The term kind of the ontology, agreed term by term; where the terms live is the layout's; this answer keeps it, no rule
+    decided: The glossary is the `term` kind of the ontology, agreed term by term; the layout decides where terms live.
+    sets:
+      product/language/rule/glossary-is-an-ontology-kind:
+    decided_of: 9308214a3f0c
 proposal:
   chose: kind-per-area
   why: The glossary stays a kind of the ontology; only its home changes to one per area.
@@ -45,3 +51,8 @@ answers:
   said: yes all
   at: '2026-11-19T01:14:19+01:00'
   where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+- chose: no-rule
+  said: Same answer, kept without its rule
+  at: '2026-12-09T10:55:04+01:00'
+  where: ai:claude/885975e2
+  delegated: product/review/decision/language-rule-triage-delegation

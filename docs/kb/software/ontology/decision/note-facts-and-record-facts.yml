@@ -1,0 +1,73 @@
+title: What a note may type and what the record prints
+because:
+- constitution/principle/rigid-where-checked
+- constitution/principle/one-owner-per-fact
+- constitution/principle/earned-on-a-real-case
+- software/ontology/decision/context-names-entries
+- software/checks/decision/numbers-in-any-text
+question: Which facts may a context or a `why` type as text (a reading day, a measurement, a source), and which does ogy refuse because the record of a named entry holds them?
+context: The owner (docs/thoughts/owner-inputs.md, the last entry of 2026-12-09) asked what the handling of typed facts should be once the knowledge base is several times larger. `software/ontology/decision/context-names-entries` refuses a date after answered, agreed, chose or said in any sentence, and `software/checks/decision/numbers-in-any-text` makes a number in a context or a `why` work. The owner then said to restore the dates taken out of contexts (same file, same day); the put refused every one. A round is local state that is not kept, so an old round id resolves to nothing. Most contexts start with their source and its day.
+options:
+  record-or-note:
+    label: 'Reduce: a date is refused only beside a named entry whose record holds it; a round id is always refused; dates and numbers in a context or a `why` are otherwise text'
+    decided: A context types its own reading days and measurements; ogy prints the dates of a named entry; round ids are never typed.
+    sets:
+      software/ontology/rule/dates-and-round-ids-in-text:
+        says: A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text.
+        constrains:
+        - product/review/entity/decision
+      software/ontology/rule/notes-hold-measurements:
+        says: The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work.
+        constrains:
+        - product/review/entity/decision
+      software/ontology/rule/decision-day-is-stamped:
+    decided_of: f5885a4884e4
+  stamped-day:
+    label: 'Create: as the reduced checks, and ogy also stamps the day a decision is first written, so a context no longer types the day it was raised'
+    decided: As the reduced checks, and ogy stamps and prints the day a decision was raised; a context names only what raised it.
+    sets:
+      software/ontology/rule/dates-and-round-ids-in-text:
+        says: A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text.
+        constrains:
+        - product/review/entity/decision
+      software/ontology/rule/notes-hold-measurements:
+        says: The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work.
+        constrains:
+        - product/review/entity/decision
+      software/ontology/rule/decision-day-is-stamped:
+        says: ogy stamps the day a decision is first written and prints it as the day it was raised; a context names what raised it and never types that day.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 5b66da25351c
+  remove:
+    label: 'Remove: no check reads dates, round ids or numbers in a context or a `why`; addresses still link'
+    decided: Dates, round ids and numbers in a context or a `why` are plain text that no check reads; addresses still link.
+    sets:
+      software/ontology/rule/dates-and-round-ids-in-text:
+        says: No check reads a date, a round id or a number in a context or in a `why`; they are plain text there.
+        constrains:
+        - product/review/entity/decision
+      software/ontology/rule/notes-hold-measurements:
+      software/ontology/rule/decision-day-is-stamped:
+    decided_of: 69e89e061f35
+  not-now:
+    label: 'Not now: both checks stay as answered, the dates stay out and the number rows stay as work'
+    decided: The typed-fact refusal and the number check stay as answered; no rule is written.
+    keeps:
+    - software/ontology/decision/context-names-entries
+    - software/checks/decision/numbers-in-any-text
+    sets:
+      software/ontology/rule/dates-and-round-ids-in-text:
+      software/ontology/rule/notes-hold-measurements:
+      software/ontology/rule/decision-day-is-stamped:
+    decided_of: af40ec1c2e79
+proposal:
+  chose: record-or-note
+  why: "Measured on this base. Of the 21 strings taken out of 18 contexts, `ogy show` prints 7 unchanged and 2 with another day; 1 needs its decision named; 11 are printed by no command (4 round ids, local state of the worktree that showed them: none of the 3 ids resolves here; 3 batches; 3 event days; 1 earlier agreement). You said to restore the dates: under the reduced rule 7 return as written and 2 once the day stands before the verb; 8 stay out because the named entry prints its day; the 4 round ids stay out. 168 of 170 number hits on 102 rows sit in a context or a `why`. The quantity kind file calls a measured reading unlike a quantity, yet the work row asks for one. Read: Nygard and MADR keep context as prose with at most one date field; W3C PROV-O, nanopublications and Wikidata type the source and its day which this proposal reads as: programs query them (asserted); no check here reads either. Rests on `constitution/principle/rigid-where-checked`: a fact only a reader needs is text.
+    `constitution/principle/fix-the-class` and `constitution/principle/error-first` still hold: the class refused at the write is the copy of a record. For numbers this returns to your first answer on `software/checks/decision/numbers-in-any-text`. Known misses of the reduced rule on these strings: 2 event days still refused, 2 days of the decision's own answers let through, 1 refusal that names the wrong entry. This changes your answers: both checks stop reading notes for facts ogy does not hold. Build: src/ogy/typedfacts.py (a sentence splitter, the named entry's record, a true message for a round id), src/ogy/textwork.py and src/ogy/proposalwork.py (fields read), `ogy show` and the review card print the option in force and its day beside each decision a context names (today they print the address only); proof in tests/test_typedfacts.py and tests/test_textwork.py. Close second: the stamped day; it wins once a check or a card must read where a decision came from."
+  heard: 'Ask Fable: reduce typed facts, remove the rule or create something else; judge by what is right in six months.'
+answers:
+- chose: record-or-note
+  said: Wants dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text.
+  at: '2026-12-09T21:45:13+01:00'
+  where: ai:claude/885975e2

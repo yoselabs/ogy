@@ -1,0 +1,8 @@
+says: At a put, an option of a decision is tried as if chosen when the put adds it or changes a field of it that has an effect; a put that writes the decision's proposal tries every option. An option the put leaves as it was is not tried; a choice of it that would fail is refused when it is answered.
+constrains:
+- product/review/entity/decision
+agreed:
+  at: '2026-12-09T16:51:58+01:00'
+  where: ai:claude/885975e2
+  said: Wants a put to check only the options it adds or changes, so old unchosen options stop blocking wording fixes.
+  hash: dcbd5b0147d9

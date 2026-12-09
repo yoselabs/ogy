@@ -1,6 +1,6 @@
 title: What the end-of-session hand-over is for
 question: The hand-over at the end of a session belongs to no capability. Which one does it deliver?
-context: Found 2026-11-27 by the new rule that a workflow realizes a capability (decision workflow-owes-capability). The hand-over ends with 'The owner has the waiting count, the dropped list and the answers they may veto'.
+context: Found 2026-11-27 by the new rule that a workflow realizes a capability (decision `software/ontology/decision/workflow-owes-capability`). The workflow `product/review/workflow/hand-over` ends with 'The owner has the waiting count, the dropped list and the answers they may veto'.
 options:
   list-dropped:
     label: 'It delivers list-dropped: ogy lists what no person has seen'
@@ -11,15 +11,19 @@ options:
     decided: 'The end-of-session hand-over delivers list-dropped: ogy lists what no person has seen.'
     decided_of: a585f717409b
   ask-the-owner:
-    label: 'It delivers ask-the-owner: the question cards'
+    label: 'It delivers asking the owner: the question review cards'
     sets:
       product/review/workflow/hand-over:
         realizes:
         - product/review/capability/ask-the-owner
+    decided: The workflow `product/review/workflow/hand-over` delivers the capability of asking the owner, through review cards.
+    decided_of: 1826935d8b0e
   remove:
-    label: 'No: the hand-over is dropped'
+    label: 'No: the workflow `product/review/workflow/hand-over` is dropped'
     sets:
       product/review/workflow/hand-over:
+    decided: The workflow `product/review/workflow/hand-over` belongs to no capability, so it is dropped.
+    decided_of: b203971794db
 proposal:
   chose: list-dropped
   why: Its end shows the owner what no person has seen, which is what list-dropped says; it also clears list-dropped's no-workflow row. ask-the-owner is about question cards, which the hand-over does not show.

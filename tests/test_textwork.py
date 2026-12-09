@@ -132,3 +132,32 @@ def test_a_word_two_terms_share_is_work_where_both_are_read(repo: Path) -> None:
     assert work(repo, "bare word") == []
     put(repo, actor("Pins a card."))
     assert "says 'card' bare: say board card or review card" in " ".join(work(repo, "bare word"))
+
+
+def test_a_number_is_work_in_says_decided_and_question_and_never_in_a_context_or_a_why(repo: Path) -> None:
+    """Decision software/ontology/decision/note-facts-and-record-facts, answered record-or-note (rule
+    software/ontology/rule/notes-hold-measurements): a context and a `why` are measurements of their day."""
+    notes = "Loans took 3 days on the day it was read; 12 decisions asked it."
+    lend = {
+        "address": "product/app/decision/lend",
+        "title": "Lend",
+        "because": [REASON],
+        "question": "Lend tools?",
+        "context": notes,
+        "options": {"yes": {"label": "Yes", "decided": "Members borrow tools."}, "no": {"label": "No", "decided": "Nobody borrows tools."}},
+        "proposal": {"chose": "yes", "why": notes},
+    }
+    assert put(repo, lend)[0] == cli.OK
+    assert work(repo, "number in text") == []
+    lend["question"] = "Lend tools for 3 days?"
+    lend["options"] = {
+        "yes": {"label": "Yes, 3 days", "decided": "Members borrow tools for 5 days."},
+        "no": {"label": "No", "decided": "Nobody borrows tools."},
+    }
+    assert put(repo, lend)[0] == cli.OK
+    held = " ".join(work(repo, "number in text"))
+    assert "question holds 3 days" in held and "label holds 3 days" in held and "decided holds 5 days" in held
+    assert "context" not in held and "why" not in held
+    put(repo, actor("Lends 3 tools a week; 12 decisions ask it."))
+    rows = " ".join(work(repo, "number in text"))
+    assert "says holds 3 tools" in rows and "says holds 12 decisions: a count of entries is printed by ogy" in rows
