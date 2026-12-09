@@ -17,7 +17,6 @@ steps:
         proof:
         - tests/test_brief.py::test_the_tracker_items_are_the_whole_work_left_keyed_by_address
         - tests/test_ogy_beads.py::test_the_plan_makes_the_tasks_match_the_work_left
-        - tests/test_ogy_beads.py::test_adoption_keeps_every_open_task_under_its_external_ref
     agreed:
       at: '2026-11-28T05:11:55+01:00'
       where: ai:claude/ontology-review-session-749f16

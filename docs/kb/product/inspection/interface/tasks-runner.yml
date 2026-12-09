@@ -6,7 +6,6 @@ serves:
 src:
 - code:tools/ogy_beads.py#main
 - code:tools/ogy_beads.py#plan
-- code:tools/ogy_beads.py#adopt
 - code:tools/ogy_beads.py#write
 - code:tools/ogy_beads.py#refusal
 proof:
@@ -14,8 +13,6 @@ proof:
 - tests/test_brief.py::test_every_item_carries_the_label_the_enum_names
 - tests/test_brief.py::test_an_answered_decision_is_an_item_keyed_decision_colon_address_and_done_once_cited
 - tests/test_ogy_beads.py::test_the_plan_makes_the_tasks_match_the_work_left
-- tests/test_ogy_beads.py::test_adoption_keeps_every_open_task_under_its_external_ref
-- tests/test_ogy_beads.py::test_adoption_runs_again_after_it_stopped_halfway
 - tests/test_ogy_beads.py::test_a_key_another_task_holds_is_refused_and_reported
 - tests/test_ogy_beads.py::test_main_leaves_a_task_that_has_neither_the_label_nor_a_key
 - tests/test_ogy_beads.py::test_apply_writes_on_main_tip

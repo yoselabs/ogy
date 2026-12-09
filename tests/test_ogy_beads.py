@@ -16,20 +16,7 @@ from beads_client.runner import subprocess_runner
 from git_porcelain import RealRepo
 from tests.conftest import SOURCE, commit
 from tools import ogy_beads
-from tools.ogy_beads import (
-    LEGACY_ADDRESS,
-    LEGACY_DECIDED,
-    LEGACY_DECISION,
-    LEGACY_FINGERPRINT,
-    LEGACY_OPTION,
-    LEGACY_WORK,
-    adopt,
-    find,
-    key_of,
-    main,
-    plan,
-    refusal,
-)
+from tools.ogy_beads import main, plan, refusal
 
 from ogy.tracker import SESSION_MARK
 
@@ -113,12 +100,9 @@ def bd(tmp_path: Path) -> Bd:
     return Bd("test", cwd=str(home), env=os.environ)
 
 
-def _old(bd: Bd, key: str, *, legacy: str = LEGACY_WORK, title: str = "old title", body: str = "old body") -> str:
-    """A task as the old runner made it: a label of its own and the key in metadata."""
-    made = bd.create(NewBead(title, description=body, labels=(legacy,)))
-    meta = {LEGACY_ADDRESS: key, LEGACY_FINGERPRINT: "f"} if legacy == LEGACY_WORK else {LEGACY_DECIDED: key, LEGACY_OPTION: "a"}
-    bd.update(made, metadata=meta)
-    return made
+def _task(bd: Bd, key: str, *, title: str = "old title", body: str = "old body") -> str:
+    """An ordinary task of the sync: its label and its key, text that differs from what the work wants."""
+    return bd.create(NewBead(title, description=body, labels=(KB,), external_ref=key))
 
 
 def _item_of(bd: Bd, id_: str) -> Item:
@@ -127,88 +111,22 @@ def _item_of(bd: Bd, id_: str) -> Item:
     return Item(bead.external_ref, bead.title, bead.description, bead.labels, acceptance=ACCEPT)
 
 
-def test_adoption_keeps_every_open_task_under_its_external_ref(bd: Bd) -> None:
-    """The migration: no open task is closed and made again; each keeps its id, its claim and its comments, and the plan before
-    the adoption is the plan after it."""
-    mine, claimed, decided = _old(bd, A), _old(bd, B), _old(bd, D1, legacy=LEGACY_DECISION)
-    assert bd.claim(claimed)
-    bd.comment(mine, "a person wrote here")
-    hand = bd.create(NewBead("by hand", description="no label"))
-    gone = _old(bd, "product/app/rule/closed")
-    bd.close(gone, "done long ago")
-    wanted = [
-        Item(A, "old title", "old body", (KB,), acceptance=ACCEPT),
-        Item(B, "old title", "old body", (KB,), acceptance=ACCEPT),
-        Item(C, "new", "work", (KB,), acceptance=ACCEPT),
-        Item(f"decision:{D1}", "old title", "old body", (KB,), owed=False, acceptance=ACCEPT),
-    ]
-    adoptions, refused = find(bd)
-    assert not refused and {one.id for one in adoptions} == {mine, claimed, decided}  # open tasks only; hand and closed ones are not
-    steps = ogy_beads.plan_now(bd, ogy_beads.BeadsTracker(bd), KB, wanted, adoptions).writes
-    before = [(type(s).__name__, step_key(s)) for s in steps]
-    # the old tasks hold no acceptance, so adoption rewrites A and B once to carry it; nothing is closed and made again
-    assert before == [("Rewrite", A), ("Rewrite", B), ("Create", C), ("Close", f"decision:{D1}")]
-    assert ogy_beads.write(bd, ogy_beads.BeadsTracker(bd), KB, wanted, adoptions) == []
-    assert (bd.show(mine) or pytest.fail()).external_ref == A and (bd.show(claimed) or pytest.fail()).assignee
-    task = bd.show(mine)
-    assert task is not None and task.labels == (KB,) and not task.metadata and task.comment_count == 1  # old key, old label gone
-    assert (bd.show(decided) or pytest.fail()).status == "closed"  # the cited decision's task closed under its new key
-    assert (bd.show(hand) or pytest.fail()).labels == () and (bd.show(hand) or pytest.fail()).status == "open"  # never touched
-    assert (bd.show(gone) or pytest.fail()).labels == (LEGACY_WORK,)  # a closed bead is not adopted
-    after = ogy_beads.plan_now(bd, ogy_beads.BeadsTracker(bd), KB, wanted, find(bd)[0])
-    assert not after.writes and not after.warnings  # a fixed point
-
-
-def test_adoption_runs_again_after_it_stopped_halfway(bd: Bd) -> None:
-    """Its last write takes the old label off, so a task whose external ref and label are written but not the rest is found again
-    and its key is read from the external ref."""
-    stopped = _old(bd, A)
-    bd.call("update", stopped, "--external-ref", A)
-    bd.add_label(stopped, KB)
-    bd.update(stopped, unset_metadata=[LEGACY_ADDRESS, LEGACY_FINGERPRINT])
-    adoptions, refused = find(bd)
-    assert not refused and [(one.id, one.key) for one in adoptions] == [(stopped, A)]
-    adopt(bd, adoptions, KB)
-    adopt(bd, adoptions, KB)  # and again: nothing left to write
-    task = bd.show(stopped)
-    assert task is not None and task.labels == (KB,) and task.external_ref == A
-    assert find(bd) == ([], [])
-
-
-def test_a_task_that_cannot_be_keyed_is_reported_and_left_alone(bd: Bd) -> None:
-    lost = bd.create(NewBead("created, metadata write failed", description="d", labels=(LEGACY_WORK,)))
-    other = _old(bd, A)
-    bd.call("update", other, "--external-ref", "gh-9")
-    adoptions, refused = find(bd)
-    assert adoptions == [] and len(refused) == 2
-    assert lost in refused[0] + refused[1] and "gh-9" in " ".join(refused) and other in " ".join(refused)
-    assert (bd.show(lost) or pytest.fail()).labels == (LEGACY_WORK,)  # nothing written for either
-
-
-def test_the_key_comes_from_the_old_metadata_or_the_external_ref(bd: Bd) -> None:
-    work, decided = _old(bd, A), _old(bd, D1, legacy=LEGACY_DECISION)
-    assert key_of(bd.show(work) or pytest.fail(), LEGACY_WORK) == A
-    assert key_of(bd.show(decided) or pytest.fail(), LEGACY_DECISION) == f"decision:{D1}"
-
-
 def test_a_key_another_task_holds_is_refused_and_reported(bd: Bd) -> None:
     """Fenced creates: bd keeps no external ref unique, the adapter looks first and reports `key_held`; the rest of the plan goes on."""
     hand = bd.create(NewBead("by hand", description="holds the key", external_ref=A))
     wanted = [_item(A), _item(B)]
-    problems = ogy_beads.write(bd, ogy_beads.BeadsTracker(bd), KB, wanted, [])
+    problems = ogy_beads.write(bd, ogy_beads.BeadsTracker(bd), KB, wanted)
     assert len(problems) == 1 and "key_held" in problems[0] and hand in problems[0] and A in problems[0]
     assert {bead.external_ref for bead in bd.find(label=KB)} == {B}  # B was still written
 
 
 def test_a_stale_write_is_reported_and_stops_the_run(bd: Bd, monkeypatch: pytest.MonkeyPatch) -> None:
-    mine = _old(bd, A)
-    adoptions, _ = find(bd)
-    adopt(bd, adoptions, KB)
+    mine = _task(bd, A)
     tracker = ogy_beads.BeadsTracker(bd)
-    read = ogy_beads.held_now(tracker, KB, [])
+    read = ogy_beads.held_now(tracker, KB)
     monkeypatch.setattr(ogy_beads, "held_now", lambda *_: read)
     assert bd.claim(mine)  # someone takes the task after it was read
-    problems = ogy_beads.write(bd, tracker, KB, [_item(A, "changed")], [])
+    problems = ogy_beads.write(bd, tracker, KB, [_item(A, "changed")])
     assert len(problems) == 1 and "stale" in problems[0] and mine in problems[0]
     assert (bd.show(mine) or pytest.fail()).title == "old title"  # the stale write wrote nothing
 
@@ -278,15 +196,15 @@ def test_apply_writes_on_main_tip(repo: Path, bd: Bd) -> None:
     assert A in _keys(bd)
 
 
-def _seed_legacy(bd: Bd) -> str:
-    """A task the old runner made, and one it could not key: a refused apply must adopt neither and still say so."""
-    bd.create(NewBead("created, metadata write failed", description="d", labels=(LEGACY_WORK,)))
-    return _old(bd, A)
+def _seed(bd: Bd) -> str:
+    """A task that would be rewritten and a decision's task without the label (an error): a refused apply writes neither, says both."""
+    bd.create(NewBead("no label", description="d", external_ref=f"decision:{D1}"))
+    return _task(bd, A)
 
 
-def assert_untouched(bd: Bd, legacy: str, before: int) -> None:
-    task = bd.show(legacy)
-    assert task is not None and task.labels == (LEGACY_WORK,) and task.external_ref == "" and task.metadata[LEGACY_ADDRESS] == A
+def assert_untouched(bd: Bd, task_id: str, before: int) -> None:
+    task = bd.show(task_id)
+    assert task is not None and task.title == "old title" and task.description == "old body" and task.external_ref == A
     assert [bead.title for bead in bd.find(include_closed=True)].count("old title") == 1  # and nothing was created
     assert len(bd.find(include_closed=True)) == before  # not one bead more or fewer
 
@@ -296,7 +214,7 @@ def test_apply_refuses_when_head_is_not_main_tip(repo: Path, bd: Bd, rev: str, c
     """Decision product/inspection/decision/tracker-written-from: another HEAD prints the plan, writes nothing, exits 1;
     a --rev naming main's tip does not get around it."""
     _tracked(repo)
-    legacy = _seed_legacy(bd)
+    seeded = _seed(bd)
     before = len(bd.find(include_closed=True))
     git(repo, "checkout", "-q", "-b", "feature")
     (repo / "later.txt").write_text("x")
@@ -304,18 +222,18 @@ def test_apply_refuses_when_head_is_not_main_tip(repo: Path, bd: Bd, rev: str, c
     assert main(["--repo", str(repo), "--rev", rev, "--apply"], bd) == 1
     out = capsys.readouterr()
     assert "to create" in out.out and "not the tip of main" in out.err and "just tasks --apply" in out.err
-    assert "adopt " in out.out and "holds no key" in out.out  # the plan and the errors are shown before the refusal
-    assert_untouched(bd, legacy, before)
+    assert "to rewrite" in out.out and "carries no label" in out.out  # the plan and the errors are shown before the refusal
+    assert_untouched(bd, seeded, before)
 
 
 def test_apply_refuses_a_rev_that_is_not_main_tip_even_on_main(repo: Path, bd: Bd) -> None:
     older = git(repo, "rev-parse", "HEAD").strip()
     _tracked(repo)
     assert "not the tip of main" in refusal(repo, older)
-    legacy = _seed_legacy(bd)
+    seeded = _seed(bd)
     before = len(bd.find(include_closed=True))
     assert main(["--repo", str(repo), "--rev", older, "--apply"], bd) == 1
-    assert_untouched(bd, legacy, before)
+    assert_untouched(bd, seeded, before)
 
 
 def test_a_plan_is_shown_on_any_commit(repo: Path, bd: Bd) -> None:
@@ -356,21 +274,21 @@ def test_a_decisions_task_gets_the_head_and_keeps_the_text_its_session_wrote(bd:
     )
     tracker = ogy_beads.BeadsTracker(bd)
     head = Item(f"decision:{D1}", "Build one: a", f"What it achieves:\n  one\n\n{SESSION_MARK}", (KB,), acceptance=ACCEPT)
-    assert [type(s) for s in ogy_beads.plan_now(bd, tracker, KB, [head], []).steps] == [Rewrite]  # the head is new
-    assert ogy_beads.write(bd, tracker, KB, [head], []) == []
+    assert [type(s) for s in ogy_beads.plan_now(bd, tracker, KB, [head]).steps] == [Rewrite]  # the head is new
+    assert ogy_beads.write(bd, tracker, KB, [head]) == []
     task = bd.show(written)
     assert task is not None and task.description.startswith("What it achieves:")
     assert task.description.endswith("2026-12-01: written by the session, with its explanation")
     assert task.description.count(SESSION_MARK) == 1
-    assert ogy_beads.plan_now(bd, tracker, KB, [head], []).steps == ()  # stable
+    assert ogy_beads.plan_now(bd, tracker, KB, [head]).steps == ()  # stable
     again = replace(head, title="Build one: b", body=head.body.replace("one", "two"))
-    assert ogy_beads.write(bd, tracker, KB, [again], []) == []
+    assert ogy_beads.write(bd, tracker, KB, [again]) == []
     task = bd.show(written)
     assert task is not None and task.title == "Build one: b" and "two" in task.description
     assert task.description.endswith("2026-12-01: written by the session, with its explanation")  # kept through the second rewrite
-    assert ogy_beads.plan_now(bd, tracker, KB, [again], []).steps == ()
+    assert ogy_beads.plan_now(bd, tracker, KB, [again]).steps == ()
     done = replace(again, owed=False)  # cited: it closes, its text refreshed, the session text still there
-    assert ogy_beads.write(bd, tracker, KB, [done], []) == []
+    assert ogy_beads.write(bd, tracker, KB, [done]) == []
     assert (bd.show(written) or pytest.fail()).status == "closed"
 
 
@@ -378,9 +296,9 @@ def test_a_decisions_task_with_no_session_text_is_stable(bd: Bd) -> None:
     made = bd.create(NewBead("Build one: a", description="(no description)", labels=(KB,), external_ref=f"decision:{D1}"))
     tracker = ogy_beads.BeadsTracker(bd)
     head = Item(f"decision:{D1}", "Build one: a", f"head\n\n{SESSION_MARK}", (KB,), acceptance=ACCEPT)
-    assert ogy_beads.write(bd, tracker, KB, [head], []) == []
+    assert ogy_beads.write(bd, tracker, KB, [head]) == []
     assert (bd.show(made) or pytest.fail()).description.strip() == head.body
-    assert ogy_beads.plan_now(bd, tracker, KB, [head], []).steps == ()
+    assert ogy_beads.plan_now(bd, tracker, KB, [head]).steps == ()
 
 
 def test_a_closed_task_with_owed_work_is_an_error_even_when_the_sync_closed_it() -> None:
@@ -443,9 +361,9 @@ def test_a_decisions_task_without_the_label_is_reported(bd: Bd, repo: Path, caps
 
 
 def test_a_bd_that_lints_what_it_is_given_reaches_a_fixed_point(repo: Path, bd: Bd, capsys: pytest.CaptureFixture[str]) -> None:
-    """The real database refuses a task without a description or acceptance section: adopt and apply on such a database, and the
+    """The real database refuses a task without a description or acceptance section: apply on such a database, and the
     next dry run plans nothing (the adapter's own section and the body read back never make an endless rewrite)."""
-    _old(bd, A)
+    _task(bd, A)
     bd.create(NewBead("by hand", description="no label"))
     for key, value in (("validation.on-create", "error"), ("validation.on-close", "error"), ("create.require-description", "true")):
         done = subprocess_runner(["bd", "config", "set", key, value], bd.cwd)
@@ -454,7 +372,7 @@ def test_a_bd_that_lints_what_it_is_given_reaches_a_fixed_point(repo: Path, bd: 
     assert main(["--repo", str(repo), "--apply"], bd) == 0, capsys.readouterr().err
     capsys.readouterr()
     assert main(["--repo", str(repo)], bd) == 0
-    assert "0 to adopt, 0 to create, 0 to rewrite, 0 to close, 0 errors" in capsys.readouterr().out
+    assert "0 to create, 0 to rewrite, 0 to close, 0 errors" in capsys.readouterr().out
 
 
 def test_a_touched_task_closed_because_its_work_is_done_says_why() -> None:
