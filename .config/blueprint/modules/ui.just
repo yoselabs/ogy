@@ -69,6 +69,11 @@ arch: install
 test: install
     uv run python -I -m blueprint.node_test --coverage
 
+# No locked dependency has a known vulnerability at or above the floor, except those .config/dep-audit/node.toml allows.
+[group('gate')]
+dep-audit:
+    uv run python -I -m blueprint.node_audit --repo ..
+
 # vite build: the app, into the folder the Vite config names (the developer's recipe when the build is committed).
 [group('gate')]
 build: install
