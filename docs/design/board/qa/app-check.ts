@@ -1,6 +1,6 @@
 // Smoke check of the TypeScript front end (ui/) at /: loads the page at the plain URL in real Chromium,
 // reads the rendered counts and compares them with what /api/inspection and /api/standing say in the same session.
-// usage (from the repository root, after `just ui-build`): OUT=/var/tmp/app-check node docs/design/board/qa/app-check.ts [repo]
+// usage (from the repository root, after `just ui::build`): OUT=/var/tmp/app-check node docs/design/board/qa/app-check.ts [repo]
 // CHROMIUM=<path> overrides the browser (default: the same nix Chromium as cdp.ts). Exit 2 when no browser can start.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';

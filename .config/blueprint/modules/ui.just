@@ -44,6 +44,11 @@ install:
 lint: install
     pnpm exec biome ci --error-on-warnings .
 
+# typos over the folder, with the repo's committed config.
+[group('gate')]
+spell:
+    typos --config ../.config/typos.toml
+
 # tsc over the folder, nothing emitted.
 [group('gate')]
 types: install
@@ -59,7 +64,26 @@ deps: install
 arch: install
     pnpm exec depcruise src --config .dependency-cruiser.cjs
 
-# vitest, headless, run once.
+# vitest, headless, run once: the test files the change reaches (`vitest related`, no coverage), every one when it cannot tell.
 [group('gate')]
 test: install
-    pnpm exec vitest run --coverage
+    uv run python -I -m blueprint.node_test --coverage
+
+# No locked dependency has a known vulnerability at or above the floor, except those .config/dep-audit/node.toml allows.
+[group('gate')]
+dep-audit:
+    uv run python -I -m blueprint.node_audit --repo ..
+
+# vite build: the app, into the folder the Vite config names (the developer's recipe when the build is committed).
+[group('gate')]
+build: install
+    pnpm exec vite build
+
+# Rebuild into a temp folder and diff it against the committed build folder: a stale build fails the gate, not a deploy.
+[group('gate')]
+[script]
+build-check: install
+    built="$(mktemp -d)"
+    trap 'rm -rf "$built"' EXIT
+    pnpm exec vite build --outDir "$built" --emptyOutDir --logLevel error
+    diff -r "$built" '../src/ogy/web/static' >/dev/null || { echo "build-check: stale build -- run just ui::build" >&2; exit 1; }

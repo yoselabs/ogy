@@ -25,9 +25,6 @@ task created, rewritten or closed and one `error` line per error, each with the 
 close and one create). No comment is written to log a change: a task's past text is the tracker's own history (`bd history <id>`).
 The comment on a close is the one the rule above asks for. The exit code is 1 when any error was found.
 
-The first `--apply` adopts the open tasks the old runner keyed in bd metadata under their external ref (below); a plan
-shows them as `adopt` lines and plans the rest as if they were adopted already.
-
 The tracker is written only from main's tip (decision product/inspection/decision/tracker-written-from, answered main-tip; rule
 product/inspection/rule/tracker-written-from-main): every worktree shares one bd database, so a write from a commit behind main
 makes the tracker match an older knowledge base. `--apply` refuses, after printing the plan, unless HEAD and the commit `--rev`
@@ -43,7 +40,7 @@ import argparse
 import json
 import os
 import sys
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from pathlib import Path
 from typing import TextIO
 
@@ -57,78 +54,6 @@ from git_porcelain import RealRepo
 from ogy import cli
 from ogy.tracker import DECISION_KEY, SESSION_MARK
 lazy from ogy.jsondoc import Json
-
-# Adoption, the one-time step: adopt the open tasks the old runner keyed in bd metadata under their external ref.
-#
-# Decision product/inspection/decision/task-identity (answered external-ref): a task is keyed by the tracker's external ref, not by
-# metadata. Until now `ogy_address` (a work item) or `ogy_decision` (an answered decision) in the metadata of a bead labelled
-# `ogy-work` or `ogy-decision` held the key. Planning from the new key alone would close every such task and create it again, losing
-# its claim and comments, so the runner adopts each open one first: it sets the external ref (the address, or `decision:<address>`),
-# adds the label of the sync (decision product/inspection/decision/task-labelled), takes the old key out of the metadata and the old
-# label off. Closed beads are not adopted: an item that comes back gets a new task, as before.
-#
-# The step is idempotent: its last write is taking the old label off, so a run that stopped halfway finds the bead again and writes
-# the rest (the key is then read from the external ref). A bead that cannot be keyed, or whose external ref names another key, is
-# reported and left as it is, never guessed. The legacy names below are the only place the old labels and metadata keys live.
-LEGACY_WORK, LEGACY_DECISION = "ogy-work", "ogy-decision"
-LEGACY_ADDRESS, LEGACY_FINGERPRINT = "ogy_address", "ogy_fingerprint"
-LEGACY_DECIDED, LEGACY_OPTION = "ogy_decision", "ogy_option"
-LEGACY_LABELS = (LEGACY_WORK, LEGACY_DECISION)
-LEGACY_METADATA = (LEGACY_ADDRESS, LEGACY_FINGERPRINT, LEGACY_DECIDED, LEGACY_OPTION)
-
-
-@dataclass(frozen=True)
-class Adoption:
-    id: str
-    key: str
-    legacy: str  # the old label to take off
-
-
-def key_of(bead: Bead, legacy: str) -> str:
-    """The key the old runner (or an interrupted adoption) gave a bead: from its metadata, else its external ref; "" when none."""
-    name, prefix = (LEGACY_ADDRESS, "") if legacy == LEGACY_WORK else (LEGACY_DECIDED, DECISION_KEY)
-    named = str(bead.metadata.get(name) or "")
-    return f"{prefix}{named}" if named else bead.external_ref
-
-
-def find(bd: Bd) -> tuple[list[Adoption], list[str]]:
-    """What to adopt, and a line for each open bead that cannot be (no key, or an external ref naming another key)."""
-    found: list[Adoption] = []
-    refused: list[str] = []
-    for legacy in LEGACY_LABELS:
-        for bead in sorted(bd.find(label=legacy), key=lambda bead: bead.id):
-            key = key_of(bead, legacy)
-            if not key:
-                refused.append(f"{bead.id}: labelled {legacy} but holds no key (its metadata write failed); not adopted, a person decides")
-            elif bead.external_ref and bead.external_ref != key:
-                refused.append(f"{bead.id}: its external ref {bead.external_ref!r} is not its key {key!r}; not adopted, a person decides")
-            else:
-                found.append(Adoption(bead.id, key, legacy))
-    return found, refused
-
-
-def _must(bd: Bd, *args: str) -> None:
-    done = bd.call(*args)
-    if done.code != 0:
-        msg = f"bd {' '.join(args)}: exit {done.code}: {(done.err or done.out).strip()}"
-        raise failed(msg)
-
-
-def adopt(bd: Bd, adoptions: list[Adoption], label: str) -> None:
-    """Write each adoption: external ref, label, old metadata off, old label off (last, so a stop halfway is found again)."""
-    for one in adoptions:
-        bead = bd.show(one.id)
-        if bead is None:
-            msg = f"{one.id} vanished while adopting it"
-            raise failed(msg)
-        if bead.external_ref != one.key:
-            _must(bd, "update", one.id, "--external-ref", one.key)
-        if label not in bead.labels:
-            bd.add_label(one.id, label)
-        if stale := [name for name in LEGACY_METADATA if name in bead.metadata]:
-            bd.update(one.id, unset_metadata=stale)
-        bd.remove_label(one.id, one.legacy)
-
 
 KINDS = ("create", "rewrite", "close")  # nothing is ever set back to work: a closed task whose work is owed is an error
 
@@ -194,21 +119,14 @@ def read_items(repo: Path, rev: str, held: list[str] | None = None) -> tuple[str
     return raw["label"], [Item(i["key"], i["title"], i["body"], tuple(i["labels"]), i["owed"], i["acceptance"]) for i in raw["items"]]
 
 
-def held_now(tracker: BeadsTracker, label: str, adoptions: list[Adoption]) -> list[Held]:
-    """The tasks as the tracker holds them, each task still to adopt read as already holding its key (so the plan before the
-    adoption equals the plan after it)."""
-    held = {task.id: task for task in tracker.list(label)}
-    keys = {one.id: one.key for one in adoptions}
-    for legacy in LEGACY_LABELS:
-        for task in tracker.list(legacy):
-            if task.id in keys and not task.closed:
-                held[task.id] = replace(held.get(task.id, task), key=keys[task.id])
-    return list(held.values())
+def held_now(tracker: BeadsTracker, label: str) -> list[Held]:
+    """The tasks as the tracker holds them."""
+    return list(tracker.list(label))
 
 
 def texts_of(bd: Bd, label: str) -> dict[str, Bead]:
-    """The open tasks that carry the label or an old one, by id: what a decision's task holds as its text."""
-    return {bead.id: bead for name in (label, *LEGACY_LABELS) for bead in bd.find(label=name)}
+    """The open tasks that carry the label, by id: what a decision's task holds as its text."""
+    return {bead.id: bead for bead in bd.find(label=label)}
 
 
 def unlabelled_decisions(bd: Bd, label: str) -> list[str]:
@@ -218,17 +136,16 @@ def unlabelled_decisions(bd: Bd, label: str) -> list[str]:
         msg = f"bd list --external-contains: exit {found.code}: {(found.err or found.out).strip()}"
         raise failed(msg)
     rows: list[Json] = json.loads(found.out) if found.out.strip() else []
-    named = (label, *LEGACY_LABELS)
     return [
         f"{row['id']}: holds {row['external_ref']} but carries no label {label}, so the sync does not read it; add the label"
         for row in sorted(rows, key=lambda row: row["id"])
-        if str(row.get("external_ref", "")).startswith(DECISION_KEY) and not any(name in row.get("labels", []) for name in named)
+        if str(row.get("external_ref", "")).startswith(DECISION_KEY) and label not in row.get("labels", [])
     ]
 
 
-def plan_now(bd: Bd, tracker: BeadsTracker, label: str, wanted: list[Item], adoptions: list[Adoption]) -> Plan:
+def plan_now(bd: Bd, tracker: BeadsTracker, label: str, wanted: list[Item]) -> Plan:
     """The plan from the tracker as it is now."""
-    held = held_now(tracker, label, adoptions)
+    held = held_now(tracker, label)
     return plan(shaped(wanted, held, texts_of(bd, label)), held)
 
 
@@ -274,11 +191,10 @@ def _plan_lines(steps: Plan) -> list[str]:
     return out
 
 
-def write(bd: Bd, tracker: BeadsTracker, label: str, wanted: list[Item], adoptions: list[Adoption]) -> list[str]:
-    """Adopt, read again (the fences must come from the state now), and apply the plan; a line for each write the tracker refused."""
-    adopt(bd, adoptions, label)
+def write(bd: Bd, tracker: BeadsTracker, label: str, wanted: list[Item]) -> list[str]:
+    """Read again (the fences must come from the state now) and apply the plan; a line for each write the tracker refused."""
     try:
-        _say([f"done {done.line}" for done in apply(tracker, plan_now(bd, tracker, label, wanted, []))])
+        _say([f"done {done.line}" for done in apply(tracker, plan_now(bd, tracker, label, wanted))])
     except ApplyError as error:
         _say([f"done {done.line}" for done in error.done])
         return [f"error refused {line(step)}: {cause}" for step, cause in error.refusals]
@@ -301,19 +217,18 @@ def sync(args: argparse.Namespace, bd: Bd) -> int:
         sys.stderr.write("the knowledge base names no task label (the enum product/inspection/enum/task-label): nothing to sync\n")
         return 1
     tracker = BeadsTracker(bd)
-    adoptions, unadoptable = find(bd)
-    wanted = with_gone(args.repo, args.rev, held_now(tracker, label, adoptions), wanted)
-    steps = plan_now(bd, tracker, label, wanted, adoptions)
-    problems = [f"error {text}" for text in (*unadoptable, *unlabelled_decisions(bd, label))] + [_error(warn) for warn in steps.warnings]
-    _say([f"adopt {one.id} {one.key}" for one in adoptions] + _plan_lines(steps))
+    wanted = with_gone(args.repo, args.rev, held_now(tracker, label), wanted)
+    steps = plan_now(bd, tracker, label, wanted)
+    problems = [f"error {text}" for text in unlabelled_decisions(bd, label)] + [_error(warn) for warn in steps.warnings]
+    _say(_plan_lines(steps))
     counts = {kind: sum(1 for step in steps.writes if type(step).__name__.lower() == kind) for kind in KINDS}
-    _say([", ".join([f"{len(adoptions)} to adopt", *(f"{counts[kind]} to {kind}" for kind in KINDS), f"{len(problems)} errors"])])
+    _say([", ".join([*(f"{counts[kind]} to {kind}" for kind in KINDS), f"{len(problems)} errors"])])
     if args.apply:
         if why := refusal(args.repo, args.rev):
             _say(problems)
             _say([why], sys.stderr)
             return 1
-        problems += write(bd, tracker, label, wanted, adoptions)
+        problems += write(bd, tracker, label, wanted)
     _say(problems)
     if problems:
         _say([f"{len(problems)} error(s): a person decides, nothing is set back to work"], sys.stderr)
