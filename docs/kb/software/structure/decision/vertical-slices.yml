@@ -1,18 +1,19 @@
-question: Does ogy adopt vertical slice architecture, with the code organised in one folder per feature?
-context: 'Blueprint 0.33.0 does not require it: its constitution slices beads by feature folder and its architecture row accepts layers. ogy is layered, with import-linter layer contracts. No pain is named.'
+question: Does ogy organise its code by feature, in one folder per area, rather than by layer?
+context: 'Blueprint 0.33.0 does not require it: its constitution cuts beads by feature folder and its architecture row accepts layers. ogy is layered, with import-linter layer contracts. No pain is named.'
 options:
   adopt:
-    label: Adopt it; the slice map and its check come as the next decision
-    decided: ogy adopts vertical slice architecture; which features become slices and how a check keeps them apart is decided next.
-    decided_of: a263b9c1a533
+    label: Adopt it; the map of areas and its check come as the next decision
+    decided: ogy organises its code by feature, one folder per area; which features become areas and how a check keeps them apart is decided next.
+    decided_of: 0433bcecedfd
   stay:
     label: No, ogy stays layered
-    decided: ogy stays layered and does not adopt vertical slice architecture.
-    decided_of: a9c40421f169
+    decided: ogy stays layered and does not organise its code by feature.
+    decided_of: 66a8a21428f8
 proposal:
   chose: adopt
-  why: A slice rule needs a proof, so it waits for the slice map instead of being written without one.
-  heard: Vertical slice architecture is needed urgently, and ogy should adopt it.
+  why: A rule on areas needs a proof, so it waits for the map of areas instead of being written without one.
+  heard: Organising code by feature is needed urgently, and ogy should adopt it.
+  at: '2026-12-10T12:30:45+01:00'
 answers:
 - chose: adopt
   said: Adopt vertical slices; ogy is organised by feature folder.

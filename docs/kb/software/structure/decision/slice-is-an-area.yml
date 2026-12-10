@@ -1,36 +1,37 @@
-question: "Whose words name a slice: the product area it builds, a software area as cut today, the code's own choice, or the groups that change history shows?"
-context: The earlier wording asked several things at once; what a slice folder holds, what proves the cut and where interfaces live are now their own decisions (`software/structure/decision/slice-folder-holds`, `software/structure/decision/slice-cut-proof`, `software/structure/decision/slice-owns-its-interfaces`). In the earlier measurement on ogy's own history no cut tried, by product area, by software area, by imports or by what changed together, kept more than about a quarter of later changes inside one slice, so history names no better cut than the product's words. The glossary keeps area for the knowledge base folder (`product/language/rule/area-is-the-word`); slice here names only the code folder.
+question: "Whose words name the code folder of an area: the product area it builds, a software area as cut today, the code's own choice, or the groups that change history shows?"
+context: The earlier wording asked several things at once; what an area's code folder holds, what proves the cut and where interfaces live are now their own decisions (`software/structure/decision/slice-folder-holds`, `software/structure/decision/slice-cut-proof`, `software/structure/decision/slice-owns-its-interfaces`). In the earlier measurement on ogy's own history no cut tried, by product area, by software area, by imports or by what changed together, kept more than about a quarter of later changes inside one cut, so history names no better cut than the product's words. The glossary keeps area for the knowledge base folder (`product/language/rule/area-is-the-word`); the code folder takes the same word (`software/structure/decision/slice-word`).
 options:
   same-area:
-    label: "The product area's words: a slice is the code folder of one product area, and the software area that builds it carries the same name"
-    decided: A slice is the code folder of one product area and carries its name; a shared mechanism is the only other name allowed.
-    decided_of: 0d9f10452a7a
+    label: "The product area's words: the code folder of one product area, and the software area that builds it carries the same name"
+    decided: The code folder of one product area carries that area's name; a shared mechanism is the only other name allowed.
+    decided_of: 943ff4336690
   software-area:
     label: The software areas' words as they are cut today, mechanisms and tiers included
-    decided: A slice carries the name of a software area as cut today; product areas stay apart and are reached by links.
-    decided_of: 6b04025917ed
+    decided: A code folder carries the name of a software area as cut today; product areas stay apart and are reached by links.
+    decided_of: 38fa813b0bbc
   code-only:
     label: The code's own words; the knowledge base need not match
-    decided: A slice is a code folder named as the code chooses; no area name is required to match it.
-    decided_of: fdb55aa5741a
+    decided: A code folder is named as the code chooses; no area name is required to match it.
+    decided_of: 2735f877283b
   stay-layered-trace-by-links:
-    label: "Nobody's: no slice folders; the layers stay and links trace product to code"
-    decided: ogy keeps its layers and has no slice folders; links trace product to code.
-    decided_of: ca83415f2625
+    label: "Nobody's: no per-area code folders; the layers stay and links trace product to code"
+    decided: ogy keeps its layers and has no per-area code folders; links trace product to code.
+    decided_of: 5af40fd91ba7
   slice-from-change-data:
     label: The groups that change history shows; areas are cut again to those names
-    decided: A slice is named after files that changed together in history, and the areas are cut again to match.
-    decided_of: afdb3aed9020
+    decided: A code folder is named after files that changed together in history, and the areas are cut again to match.
+    decided_of: cffa370b1f34
 proposal:
   chose: same-area
   why: The owner's goal is code found by product words, and the measured history offers no cut that does better, so the product area's name is the only one with a reason behind it.
-  heard: A slice is an area on every layer; the software area carries the product area's name, and that should be built.
+  heard: A code folder is an area on every layer; the software area carries the product area's name, and that should be built.
+  at: '2026-12-10T12:30:45+01:00'
 because:
 - product/work-flow/decision/change-scatter
 - product/work-flow/pain/code-speaks-another-language
 - software/ontology/decision/area-projection
 - software/structure/decision/vertical-slices
-title: Whose words name a slice
+title: Whose words name an area's code folder
 answers:
 - chose: same-area
   said: A slice is the code folder of one product area and carries its name.

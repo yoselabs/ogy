@@ -1,8 +1,8 @@
-title: How a slice's border is held
-question: "How is a slice's border held when one capability is reached through several forms at once: one form-neutral public surface that every form calls, checked on imports, separate packages now, or nothing yet?"
-context: "The test is one capability with several forms. Answering a decision is that case today: a command, the tool a program calls, a route of the server and a page of the board all record an answer, and all four meet at one operation that returns one typed result; the command prints it, the tool is generated from the command, the route returns it and the page calls the route. That operation layer already exists for every command, as one module for the whole product. With the proposed option each slice has three parts: its public surface (the operations of its area, at the service level, returning typed results and knowing no form), its private modules behind it, and one small adapter per form that turns a request into a call of that surface and its result into that form's output (`software/structure/decision/slice-owns-its-interfaces`). What only one form can do, such as asking the caller a question in the middle of a tool call or dragging on a page, stays in that form's adapter and
-  never enters the surface; a form that is generated from another has no adapter of its own until a slice needs such a feature, and then that slice gets one. A composition root per form joins the adapters. The import check ogy already runs then holds: another slice imports only the public surface; an adapter imports its own slice's surface and never an adapter of another form or of another slice; only the roots import adapters; the libraries of a form are imported by that form's adapters alone. The tiers the check holds today stay as they are, with the slices in the place of the one operations module. In the product layer the word for where an actor reaches the product is interface; the public surface here is code and has no entry of its own (`software/ontology/decision/own-part-contracts`). `software/structure/decision/clean-architecture` asks about the inside of one slice; this asks about the line between two and between a slice and its forms. The rule is written with the test that proves
-  it, when it is built."
+title: How an area's border is held
+question: "How is an area's border held when one capability is reached through several forms at once: one form-neutral public surface that every form calls, checked on imports, separate packages now, or nothing yet?"
+context: "The test is one capability with several forms. Answering a decision is that case today: a command, the tool a program calls, a route of the server and a page of the board all record an answer, and all four meet at one operation that returns one typed result; the command prints it, the tool is generated from the command, the route returns it and the page calls the route. That operation layer already exists for every command, as one module for the whole product. With the proposed option each area has three parts: its public surface (the operations of its area, at the service level, returning typed results and knowing no form), its private modules behind it, and one small adapter per form that turns a request into a call of that surface and its result into that form's output (`software/structure/decision/slice-owns-its-interfaces`). What only one form can do, such as asking the caller a question in the middle of a tool call or dragging on a page, stays in that form's adapter and never
+  enters the surface; a form that is generated from another has no adapter of its own until an area needs such a feature, and then that area gets one. A composition root per form joins the adapters. The import check ogy already runs then holds: another area imports only the public surface; an adapter imports its own area's surface and never an adapter of another form or of another area; only the roots import adapters; the libraries of a form are imported by that form's adapters alone. The tiers the check holds today stay as they are, with the areas in the place of the one operations module. In the product layer the word for where an actor reaches the product is interface; the public surface here is code and has no entry of its own (`software/ontology/decision/own-part-contracts`). `software/structure/decision/clean-architecture` asks about the inside of one area; this asks about the line between two and between an area and its forms. The rule is written with the test that proves it, when
+  it is built."
 because:
 - product/work-flow/pain/agents-decide-apart
 - product/work-flow/pain/agents-collide
@@ -13,21 +13,22 @@ because:
 - constitution/principle/earned-on-a-real-case
 options:
   public-surface-checked:
-    label: Each slice names one form-neutral public surface at the service level; each form's adapter calls it and keeps what only that form can do; the import check refuses imports past the surface or between adapters
-    decided: Each slice offers one form-neutral public surface; each form's adapter calls it and keeps that form's own features; the import check holds both.
-    decided_of: a7c8a22b99cd
+    label: Each area names one form-neutral public surface at the service level; each form's adapter calls it and keeps what only that form can do; the import check refuses imports past the surface or between adapters
+    decided: Each area offers one form-neutral public surface; each form's adapter calls it and keeps that form's own features; the import check holds both.
+    decided_of: a649a6a1c5b4
   separate-packages:
-    label: Each slice becomes its own package with its own build now, and each form its own package beside it
-    decided: Each slice becomes its own package with its own build now.
-    decided_of: 935bd2cfc548
+    label: Each area becomes its own package with its own build now, and each form its own package beside it
+    decided: Each area becomes its own package with its own build now.
+    decided_of: cd58426877dc
   not-now:
-    label: 'Not now: slices are folders and any module may import any other'
-    decided: The border of a slice is not held now; any module may import any other.
-    decided_of: 4603f2a7e9f4
+    label: 'Not now: areas are folders and any module may import any other'
+    decided: The border of an area is not held now; any module may import any other.
+    decided_of: ece74e0a2605
 proposal:
   chose: public-surface-checked
   why: 'Tested on one capability with several forms: answering already meets at one typed operation behind its command, tool, route and page, so the surface exists and only its border is unchecked; a feature of one form stays in its adapter, so the surface stays neutral; one more contract in a check that already runs holds it.'
-  heard: One form-neutral public surface per slice, checked on imports, yet surface-specific features such as an elicitation flow over MCP must be allowed.
+  heard: One form-neutral public surface per area, checked on imports, yet surface-specific features such as an elicitation flow over MCP must be allowed.
+  at: '2026-12-10T12:30:45+01:00'
 answers:
 - chose: public-surface-checked
   said: Each slice offers one form-neutral public surface that every form's adapter calls; a form's own features stay in its adapter.

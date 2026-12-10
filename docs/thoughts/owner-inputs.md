@@ -776,3 +776,6 @@ So yeah, don't work things around dirty. Do things properly. Make decisions and 
 - 2026-12-10: "Probably the fact that we are not using slides that often right now is not a good reason, but simplification is a good reason. So yes, simplify. And figure out like why we didn't pick up it, why we didn't incline towards it earlier, like why we didn't judge it in the right way initially. We need to improve our elicitation skill."
 - 2026-12-10: "A, both fixes"
 - 2026-12-10: "Commit it"
+
+2026-12-10: "do slide rewords first" (read as: slice rewords)
+2026-12-10: "gogo" (commit the four slice rewords)

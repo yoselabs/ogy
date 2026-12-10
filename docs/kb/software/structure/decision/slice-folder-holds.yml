@@ -1,6 +1,6 @@
-title: Where a slice's tests and skill text live
-question: "Where do a slice's tests and skill text live: tests where the stack's idiom puts them under the slice's name, everything inside the slice folder, or as today?"
-context: "Stacks disagree on where tests go, and their tools expect their own way: Go and Rust keep unit tests beside the code, Rust and Maven keep a separate tests tree, pytest and Vitest accept both. ogy's own stacks today: the Python tests are one flat folder, the tests of the board are one flat folder, and neither is grouped by area. The rendered testing guide of this repository says a unit test mirrors the source path in the tests folder, and the knowledge base names its proofs by test path, so every moved test file changes proof addresses. Some tests belong to no slice: the tool library fixture and its test, and the structure tests, read the whole product. Skill text is the content of the installed plugin, which reads one skills folder; one skill serves steps of several areas (`software/ontology/decision/skill-is-an-interface` makes a skill an interface, which already lives in the product area of its step). Where a slice's commands, routes and pages live is asked in `software/structure/decision/slice-owns-its-interfaces`;
+title: Where an area's tests and skill text live
+question: "Where do an area's tests and skill text live: tests where the stack's idiom puts them under the area's name, everything inside the area's code folder, or as today?"
+context: "Stacks disagree on where tests go, and their tools expect their own way: Go and Rust keep unit tests beside the code, Rust and Maven keep a separate tests tree, pytest and Vitest accept both. ogy's own stacks today: the Python tests are one flat folder, the tests of the board are one flat folder, and neither is grouped by area. The rendered testing guide of this repository says a unit test mirrors the source path in the tests folder, and the knowledge base names its proofs by test path, so every moved test file changes proof addresses. Some tests belong to no area: the tool library fixture and its test, and the structure tests, read the whole product. Skill text is the content of the installed plugin, which reads one skills folder; one skill serves steps of several areas (`software/ontology/decision/skill-is-an-interface` makes a skill an interface, which already lives in the product area of its step). Where an area's commands, routes and pages live is asked in `software/structure/decision/slice-owns-its-interfaces`;
   how its border is held in `software/structure/decision/slice-border-held`. The rule is written with the test that proves it, when it is built."
 because:
 - product/work-flow/pain/scatter-loses-context
@@ -9,30 +9,30 @@ because:
 - software/structure/decision/slice-is-an-area
 options:
   code-tests-skill:
-    label: Code, tests and skill text in one folder per slice, in each build stack
-    decided: A slice folder holds its code, its tests and its skill text, one folder per slice in each build stack.
-    decided_of: 471eac9ac82d
+    label: Code, tests and skill text in one folder per area, in each build stack
+    decided: An area's code folder holds its code, its tests and its skill text, one folder per area in each build stack.
+    decided_of: 413ea23e5a28
   code-and-tests:
-    label: Tests inside the slice folder in every stack, whatever its idiom; skill text stays in the one skills folder
-    decided: A slice folder holds its code and its tests; skill text stays in the one skills folder.
-    decided_of: 0553401a5133
+    label: Tests inside the area's code folder in every stack, whatever its idiom; skill text stays in the one skills folder
+    decided: An area's code folder holds its code and its tests; skill text stays in the one skills folder.
+    decided_of: 46c1ea028497
   code-alone:
-    label: Code alone; tests stay in one folder that is not grouped by slice, and skill text in the skills folder
-    decided: A slice folder holds code alone; tests and skill text keep their own top folders.
-    decided_of: cc94dc646019
+    label: Code alone; tests stay in one folder that is not grouped by area, and skill text in the skills folder
+    decided: An area's code folder holds code alone; tests and skill text keep their own top folders.
+    decided_of: 8d4c1673b0e0
   not-now:
     label: 'Not now: folders stay as they are'
-    decided: What a slice folder holds is not decided now; folders stay as they are.
-    decided_of: f45142591de5
+    decided: What an area's code folder holds is not decided now; folders stay as they are.
+    decided_of: 96fa98a7a9ed
   tests-by-stack-idiom:
-    label: The stack's layout wins; inside every stack folder the slice gets its own subfolder or name; a skill takes a slice's name only when one slice owns it
-    decided: The stack's layout wins; each stack folder splits by slice name; a skill takes a slice's name only when one slice owns it.
-    decided_of: 4fd89d846f0b
+    label: The stack's layout wins; inside every stack folder the area gets its own subfolder or name; a skill takes an area's name only when one area owns it
+    decided: The stack's layout wins; each stack folder splits by area name; a skill takes an area's name only when one area owns it.
+    decided_of: e5dc3ec5bb7e
 proposal:
   chose: tests-by-stack-idiom
-  why: Stack layouts are outside contracts, so the stack wins; splitting each stack folder by the slice's name keeps a slice's files together and apart from others, and a skill takes a slice's name only when one slice owns it.
-  heard: The prefix folder is a dimension; the stack's contract decides the layout, and a slice splits it by name.
-  at: '2026-12-08T16:18:37+01:00'
+  why: Stack layouts are outside contracts, so the stack wins; splitting each stack folder by the area's name keeps an area's files together and apart from others, and a skill takes an area's name only when one area owns it.
+  heard: The prefix folder is a dimension; the stack's contract decides the layout, and an area splits it by name.
+  at: '2026-12-10T12:30:45+01:00'
 answers:
 - chose: tests-by-stack-idiom
   said: The stack's layout wins and every folder splits by slice name; a skill takes a slice's name only when one slice owns it.
