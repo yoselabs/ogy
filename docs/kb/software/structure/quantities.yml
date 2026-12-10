@@ -1,4 +1,4 @@
 - id: pilot-commits
-  says: How many code commits follow the pilot slice's move before the cut is measured.
+  says: How many code commits follow the pilot area's move before the cut is measured.
   is: 30
   unit: commits

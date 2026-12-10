@@ -33,7 +33,8 @@ Every number lives here and nowhere else; the text cites a name. All values are 
 | `accept_all_streak` | 2 | accept-all rounds in a row before the skill asks why |
 | `owner_load_budget` | 1500 words read per session | eval only: equal load for both arms |
 | `long_round` | more than one topic switch, or more than 20 questions | a round after which the accept-all check runs once |
-| cheap to undo | not in `costly_classes` | the one meaning of "cheap" in this skill |
+| `judged_at` | 6 months | the day a recommendation is judged for: the product successful, the change long done |
+| cheap to undo | not in `costly_classes` | the one meaning of "cheap" in this skill. It lets you decide without asking. It never lets you wait, and it is never a reason for an option |
 
 `runs_per_arm`, the runs per eval arm, is set in `evals/README.md`; do not copy it here.
 
@@ -57,7 +58,7 @@ draft, and section 5 runs as the recognised-name step only. Dated causes live in
 - **A helper's claim about its own coverage is asserted.** Ask it for the queries and URLs it opened; none means
   unverified, and the card says so.
 - **Pre-send line.** Always print one first line before a draft: `check: looked-up ok | readings ok | sources fail |
-  name ok | neighbours ok | close-second ok | helper ok` with each item ok or fail. A missing line is the miss.
+  name ok | neighbours ok | close-second ok | helper ok | end-state ok | pains-read ok | new-word ok` with each item ok or fail. A missing line is the miss.
 - **A pain the owner did not say is your proposal**: ask it alone, typed `accepted-from-agent`.
 - **Caught skipping:** say "I skipped X", do it, then propose the cause as a line here with its ledger row to the
   owner; replace a line when you can.
@@ -78,8 +79,10 @@ An adapter that cannot answer 1 and 2 is not ready.
   longer topic.
 
 ## 2. Look up first, never ask facts
-- Question 1 of the adapter: earlier answers and neighbours before any outside search. A conflict with something he said
-  earlier is shown with his paraphrased words, never silently overridden.
+- Question 1 of the adapter: earlier answers and neighbours before any outside search. An earlier answer that names the
+  same word, thing or path is a conflict until the card shows it: print his paraphrase as "You said (paraphrased): ..."
+  beside the option it speaks against. Never settle it in the context line ("that rule is about another folder"):
+  explaining an answer away is overriding it.
 - Facts from the environment (code, docs, data, the web) are your job: send a subagent and do not block on it. Only the
   questions that wait on that fact wait.
 - What the sources entail, write down as derived, with its sources.
@@ -92,6 +95,12 @@ An adapter that cannot answer 1 and 2 is not ready.
   Never show the owner a reading label from the store; show plain words.
 - **Gate** (ask only where readings would write different things): if every reading writes the same, or the choice is
   cheap to undo, state the call under "decided by me, cheap to undo" and move on. Otherwise it is a question.
+- **A new word is a reading.** Before a word (yours or his) is written as a term, write its difference: one sentence
+  true of the new word's thing and false of each existing term its definition names. No such sentence: the reading is
+  "same as an entry that exists"; use the old word and propose the new one as a word to avoid. A term nobody proposed
+  on a card is the miss, however many entries already use the word.
+- **Cheap to undo decides without asking; it never decides to wait.** Pick the better end state now (section 8) and
+  state it under "decided by me". "Cheap to change later" is a reason to act today, never to leave it.
 - A sentence about code that exists is no reading: the store finds the code.
 - **An ask is a solution until its pain is found** (the XY problem: the owner names a fix, X, and the problem, Y, stays
   hidden). Treat "we need a bigger fish tank" as a source, not a reason: find the pain behind it, test whether the ask
@@ -108,6 +117,8 @@ An adapter that cannot answer 1 and 2 is not ready.
   **asserted**.
 - Ask: is the pain real, how many share it, is there a measurement, what is it called, what counters it. "Do not add"
   and "rename to the known name" are real outcomes. Never invent a citation.
+- **Read every cited pain and goal against every option.** One line per option: `relieves`, `worsens` or `neither`,
+  with why. A pain cited as the reason and not read against the options is decoration; the card does not go out.
 
 ## 5. Recognise, and cue
 - **Recognition.** Offer `recognition_candidates` known problems or patterns as a guess, with a close second, in the
@@ -127,7 +138,10 @@ An adapter that cannot answer 1 and 2 is not ready.
 - Map the tree: a decision whose answer can remove or change others is their parent. Topics are its roots; answers
   open branches or add topics in any round. There is no topic limit.
 - "No", "not now" and "remove it" are options of the decision, never a silent omission; the card shows what a source
-  proposes even when you recommend against it.
+  proposes even when you recommend against it. **An option that waits is judged like any other**, whatever its name
+  ("not now", "keep for now", "later", "until a real case"): its line says what it risks while it waits (what is
+  written meanwhile in the shape that will change, which cited pain stays) and what event ends the wait. It is
+  recommended only when that line is written and its end state at `judged_at` is the best on the card.
 - Before you write a decision, look for an earlier one that asks the same question and for an earlier removal of the
   same thing: add an option to the old one (adapter question 1). For structure (layout, layers, kinds, paths) search the
   owner's earlier answers before you recommend to change it; "unused" is never alone a reason to remove what he asked for.
@@ -146,7 +160,9 @@ One form, shared with the store's review (letters, the recommendation first, "ye
 Q<n>. <short title>                                   topic: <topic>
    Why it comes up: <so the card reads alone>
    <the question, one line>
-   A. <option>   (recommended: <reason and its basis, or "no basis">)
+   A. <option>   (recommended: <the end state it gives, and the pain or principle that makes it best; or "no basis">)
+      in <judged_at>: <what a reader meets, what a writer must choose, which cited pain is left>
+      cost now: <what changes today: entries, files, names; a count>
       then <what becomes true under A>
    B. <option>
       then <what becomes true under B>
@@ -154,8 +170,14 @@ Q<n>. <short title>                                   topic: <topic>
 ```
 - Each card reads alone: why it comes up, the question, every option with what it makes true. Never show only the
   recommended or the in-force option; for a delegated answer show what the owner chose before and what the agent changed.
-- The recommendation carries its basis (a count, a source, an earlier answer) or says "no basis". No recommendation
-  without one on a costly question.
+- **Recommend the end state.** Write the `in <judged_at>` line of every option first, as if every change were already
+  done and free. Recommend the option whose line is best; when two are level, fewer words and fewer things for one idea
+  win. The basis is that line plus a count, a source or an earlier answer; without them say "no basis", and make no
+  recommendation on a costly question.
+- **Cost of change is shown, never weighed.** `cost now` is for the owner's planning and never appears in the
+  recommendation. These are no basis, in any wording: "it can be done later", "keeping it costs nothing", "nothing is
+  lost by waiting", "entries already use it", "the owner is unsure".
+- **His doubt is the question.** "Or is it too early?" asks for your judgement; never hand it back as the recommendation.
 - `commit_first` on: on a costly question show the options without the recommendation, take his answer, then show the
   recommendation and any conflict with his earlier words, and let him revise.
 - Before you show a question, check it against the interviewer mistakes (Shen 2025): fail to elicit tacit assumptions;

@@ -1,7 +1,7 @@
-title: Where a slice's commands, routes and pages live
-question: "Where do the commands, routes and pages of an area live in code: in the area's slice and joined by one composition root, or in one folder per delivery form above the slices?"
+title: Where an area's commands, routes and pages live
+question: "Where do the commands, routes and pages of an area live in code: in the area's code folder and joined by one composition root, or in one folder per delivery form above the areas?"
 context: 'Today the command line is one module that groups commands by whether they read, ask or write, and entries of seven product areas cite it; the server of the board already joins route lists that its modules export, and the pages already sit in one folder per feature joined by one routes file. The software area cli is named for a delivery form: its entries about one command go by `ogy move` to the area whose command it is, and its entries about every command (that a command line is kept, exit codes, help, output for agent readers) go to one shared mechanism. The software area writes holds handlers that each perform rows of one product area (capture, review or removal): those go to software areas of those names, and writes keeps what all of them share (the one write path, the lock, putting files back on a new error, who may say yes). The tools a program calls are generated from the commands, so they follow the commands with no code of their own. With the proposed option a test reads
-  each composition root and fails on a command, route or page that no interface entry cites; the rule is written with that test. In the replayed merges the file that joins the routes was the code file most often in conflict, so a root holds one line per slice and nothing else.'
+  each composition root and fails on a command, route or page that no interface entry cites; the rule is written with that test. In the replayed merges the file that joins the routes was the code file most often in conflict, so a root holds one line per area and nothing else.'
 because:
 - product/work-flow/pain/agents-collide
 - product/work-flow/pain/code-speaks-another-language
@@ -10,18 +10,18 @@ because:
 - software/structure/decision/vertical-slices
 options:
   in-the-slice:
-    label: 'In the slice: each slice offers its own commands, routes and pages, and one composition root per delivery form only joins them'
-    decided: Each slice holds its own commands, routes and pages; a composition root only joins them, and each is cited by an interface entry.
-    decided_of: 17af96b71368
+    label: "In the area's code folder: each area offers its own commands, routes and pages, and one composition root per delivery form only joins them"
+    decided: Each area's code holds its own commands, routes and pages; a composition root only joins them, and each is cited by an interface entry.
+    decided_of: f883486719a4
   shell-per-form:
-    label: 'Above the slices: one folder per delivery form holds every command, route or page and calls into the slices'
-    decided: One folder per delivery form holds every command, route or page; slices offer handlers only.
-    decided_of: 4f6d36551d68
+    label: 'Above the areas: one folder per delivery form holds every command, route or page and calls into the areas'
+    decided: One folder per delivery form holds every command, route or page; areas offer handlers only.
+    decided_of: 0f7ccdacdcb4
   not-now:
     label: 'Not now: commands, routes and pages stay where they are'
     decided: Where commands, routes and pages live is not decided now; they stay where they are.
-    decided_of: 2f2e77f2f661
+    decided_of: 3cadd035d358
 proposal:
   chose: in-the-slice
-  why: A new command or page then changes one slice and one line of a root, and the root becomes the list a test reads to find a command, route or page no interface entry names.
-  heard: Each slice defined the routes it exposes and a global router joined them; a slice is a mini-product that exposes and consumes interfaces.
+  why: A new command or page then changes one area and one line of a root, and the root becomes the list a test reads to find a command, route or page no interface entry names.
+  heard: Each area defined the routes it exposes and a global router joined them; an area is a mini-product that exposes and consumes interfaces.

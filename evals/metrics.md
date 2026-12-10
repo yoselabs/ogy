@@ -3,6 +3,8 @@
 Status: **record**, kept current by every eval. One row per metric. "Moved" = the arms differed beyond scorer noise
 (±1 on most counts, see [protocol](README.md)). Add a row before using a new metric; update the row after every eval.
 
+Recommendation matches key (2026-12-10, E12 end-state) is untested as an agent eval: written, not run; the row is added when it first runs.
+
 Options set different values and card readings (2026-12-03, ogy-grfx, ogy-99cy) is untested as an agent eval: tests only, no capture metric changed.
 
 Review card signals (2026-12-03, ogy-tyo1, ogy-ltnu, ogy-dncz, ogy-5tkl) is untested as an agent eval: tests only, no capture metric changed.

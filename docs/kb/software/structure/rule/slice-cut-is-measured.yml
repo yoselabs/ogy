@@ -1,3 +1,3 @@
-says: One slice is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one slice, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it.
+says: One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it.
 constrains:
 - software/structure/quantity/pilot-commits

@@ -1,0 +1,38 @@
+title: What a recommendation is judged by
+question: What does the agent judge a recommendation by, and what must a new word show before it enters the glossary?
+context: "Case: `software/structure/decision/slice-word`. The owner asked whether one word or two should name an area and its code, and added that it might be too early. The first review card recommended waiting, because the word could be dropped later; the second kept the word for now, because keeping it cost nothing. The owner chose the one word, for simplicity, and asked why the agent did not lean that way at first. Found in the history: the recommendation weighed what a change would cost and never what the glossary should be; the owner's own doubt was given back as the reason; the pain `product/work-flow/pain/code-speaks-another-language` was cited and never read against the options; an earlier answer (`product/language/decision/area-word`) kept the second word away from an area and lived only in a rule sentence no check reads, so the check of avoided words stayed blind; the term was written with no decision setting it. `constitution/principle/earned-on-a-real-case` already says the
+  size of a change is no reason; no skill text applies it to a recommendation. Counted on this base with a script and then read by hand: of the proposals that recommend waiting or keeping, two argue from what a change costs (this case and `software/ontology/decision/product-layer-name`); others wait for a named real case, which stays allowed. Replay of three program tests on the glossary as it was that day: definitions sharing most words finds nothing, this case included; a definition naming an existing term finds this case and most other terms, so it can print and cannot refuse; a new word that an avoid list forbids would find this case, had the earlier answer been written on the list. Prior art, opened: Samuelson and Zeckhauser as reported (an option marked as the present state is chosen more often); Bezos, letter to shareholders (a choice that is easy to reverse is made quickly, which is the opposite of waiting); MADR (no guidance on an option that changes nothing). Paywalled or unreadable:
+  Kahneman, Lovallo and Sibony; Evans. Sets nothing: this is agent conduct, kept in skill text with an eval ledger line; the program part is asked as its own decision once its replay script is stored under evals."
+because:
+- constitution/principle/earned-on-a-real-case
+- constitution/principle/fix-the-class
+- product/language/decision/area-word
+- product/work-flow/pain/code-speaks-another-language
+options:
+  end-state-and-new-word:
+    label: 'Both: a recommendation names what is true once the change is long done, never what changing costs; waiting names what it risks; a new word shows what sets it apart from each term its definition names'
+    decided: A recommendation is judged by the end state, never by the cost of change; waiting names its risk; a new word shows its difference.
+    decided_of: 537b4f4299e9
+  end-state-only:
+    label: 'Only the judge: a recommendation names what is true once the change is long done, and an option that waits names what it risks; new words enter as today'
+    decided: A recommendation is judged by the end state, never by the cost of change, and waiting names its risk; new words enter as today.
+    decided_of: 15e6cb1f1f80
+  new-word-only:
+    label: 'Only the word test: a new word shows what sets it apart from each term its definition names; recommendations are reasoned as today'
+    decided: A new word shows what sets it apart from each term its definition names; recommendations are reasoned as today.
+    decided_of: 33affc3c69d0
+  not-now:
+    label: 'Not now: both skill texts stay as they are. Risk: the next owner doubt is again answered with wait, and the next second word enters unseen'
+    decided: How a recommendation is judged and how a new word enters stay the agent's choice, case by case.
+    keeps:
+    - software/writes/rule/capture-judges-critically
+    decided_of: 90a75e8e380e
+proposal:
+  chose: end-state-and-new-word
+  why: 'End state with either half alone: the judge alone still lets a second word for one thing into the glossary before anyone is asked, and the word test alone lets every other question reach a recommendation that waits because waiting is easy. Both halves relieve `product/work-flow/pain/code-speaks-another-language` (a second word for a product word is that pain in small) and answer `constitution/principle/earned-on-a-real-case`, which already says what would not be added today is dropped whatever the change costs; the case shows nothing made the agent apply it. `constitution/principle/fix-the-class`: the text reaches every recommendation and every new word, not this one card. Build: the paragraphs drafted for skills/elicit/SKILL.md (sections two, three, four, six, eight and the pre-send line) and skills/ogy-capture/SKILL.md (sections one and four), with an eval ledger line marked untested until the replay case runs.'
+  heard: Find out why we did not judge it the right way at first; the elicitation skill must improve.
+answers:
+- chose: end-state-and-new-word
+  said: 'Wants both fixes: recommend by the end state, never by cost of change, and a new word shows how it differs from existing terms.'
+  at: '2026-12-10T01:29:08+01:00'
+  where: ai:claude/885975e2

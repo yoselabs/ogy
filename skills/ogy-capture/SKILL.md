@@ -25,6 +25,12 @@ words it reads). Use its words; a word it avoids is refused. A word you need tha
 that proposes a term), not a quiet new entry: a word one area uses goes in `<layer>/<area>/glossary.yml`, one that two areas
 use in the area `shared` of their layer (`product/shared/glossary.yml`). Search before you
 propose: `ogy find <words>` covers live and removed entries.
+- A new term comes on a decision that sets it, never a quiet entry, and that decision's `context` names every term the new
+  `says` names, each with the difference (elicit section 3). Search the new word itself first: a hit that keeps the word
+  away is an earlier answer and goes on the card as "You said (paraphrased)".
+- A word the owner's answer keeps away from a thing goes into `avoid` of that thing's term in the same put (decision
+  `software/checks/decision/old-names-hang-on-a-term`, in force). Only `avoid` is read by a check; the same words in a
+  rule's sentence stop nobody.
 
 
 Read the sources:
@@ -142,6 +148,7 @@ question this pass must settle first. Hand over with `ogy work <your layer>` (wh
 `ogy work <next layer>` (what you leave to it) (untested).
 
 ## 4. Decisions: ask, propose, hear
+Built here: decision product/capture/decision/recommendation-judges-the-end-state, answered end-state-and-new-word (untested).
 Run the `elicit` skill on what is still open. A decision needs an alternative the owner could pick: at least two
 options a reasonable owner might choose. What the code does and nobody would choose otherwise is an entry with `src`
 (section 1), not a decision with one real option. Every question is a `decision` entry before anyone is asked:
@@ -149,7 +156,9 @@ options a reasonable owner might choose. What the code does and nobody would cho
   address is `null`;
 - **`proposal`**: the option you recommend, with `why`. If what the owner said leans to an option without choosing it, write
   `proposal.heard: <a short paraphrase>`; the card then reads "You said (paraphrased): .... Read as B." and one
-  `yes` records the answer. Never put the owner's words into `why`;
+  `yes` records the answer. Never put the owner's words into `why`. `why` names the end state, never the cost of changing
+  (elicit section 8); each entry in `because` appears in it with how the option serves it, or leaves `because`. An option
+  that carries `keeps`, or whose label waits, says in its label what waiting risks (`constitution/principle/earned-on-a-real-case`).
 - **`answer`**, only when the owner chose, with `said` (one short line, your paraphrase) and, when the owner hedged
   ("for now", "probably", "on condition that..."), a `note`, paraphrased too.
 Words that fit two options, or a bare `no`, are not an answer: ask at once, while the owner is there.

@@ -1,6 +1,6 @@
 title: How a moved test is found again
 question: 'When a test that a proof names is moved or renamed, how is it found again: re-pointed by its stored hash as a code citation is, proposed only, or repaired by hand as today?'
-context: '`software/checks/decision/moved-citation-found` is answered for code citations and stays as answered: a cited place that moved with the same body is re-pointed by ogy and printed. Its context never weighed the tests that proofs name. Measured on this repository: moving one cited source file gives a row that says where it went and `ogy stamp` applies it; moving one test file gives twelve check errors, no row and no search. A built line already keeps a hash for every proof item, so the same search can read it. `software/structure/decision/slice-folder-holds` is answered: each stack folder splits by slice name, so every test file moves once or more when the slices are built, and every proof that names one breaks. Git finds a renamed file by how much of its content stayed the same (git-diff, opened). This decision adds the tests to the same search and changes no answer of the earlier one.'
+context: '`software/checks/decision/moved-citation-found` is answered for code citations and stays as answered: a cited place that moved with the same body is re-pointed by ogy and printed. Its context never weighed the tests that proofs name. Measured on this repository: moving one cited source file gives a row that says where it went and `ogy stamp` applies it; moving one test file gives twelve check errors, no row and no search. A built line already keeps a hash for every proof item, so the same search can read it. `software/structure/decision/slice-folder-holds` is answered: each stack folder splits by area name, so every test file moves once or more when the code folders of the areas are built, and every proof that names one breaks. Git finds a renamed file by how much of its content stayed the same (git-diff, opened). This decision adds the tests to the same search and changes no answer of the earlier one.'
 because:
 - software/checks/decision/moved-citation-found
 - software/structure/decision/slice-folder-holds
@@ -33,5 +33,5 @@ options:
     decided_of: 459286db6303
 proposal:
   chose: repoint-exact
-  why: It is the answer already given for code, on the same stored hashes; built before the first slice moves, it turns every moved test into a printed re-point and not a check error.
+  why: It is the answer already given for code, on the same stored hashes; built before the first area's code folder moves, it turns every moved test into a printed re-point and not a check error.
   heard: Fixes must be systematic and come from the ontology, not small patches.

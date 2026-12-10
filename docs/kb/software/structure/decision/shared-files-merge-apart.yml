@@ -1,6 +1,6 @@
 title: How shared files merge
 question: 'How do files that every change touches stop colliding when agents work in parallel: each by its class, one file per ledger line, or left as they are?'
-context: "Slice folders keep the code of two areas apart and do nothing for files every change appends to or builds again. Replaying the merges of ogy's own history, the files in conflict were mostly built or copied ones (the bundle of the board, fixtures, lock files) and appended ledgers (the eval ledger and metrics, the log of the owner's words, the tracker export); knowledge base entries almost never conflicted. The built record is not in the built class here: a line a person stated or confirmed cannot be written again by a command. The rule is written with the test that proves it, when it is built."
+context: "The code folders of areas keep the code of two areas apart and do nothing for files every change appends to or builds again. Replaying the merges of ogy's own history, the files in conflict were mostly built or copied ones (the bundle of the board, fixtures, lock files) and appended ledgers (the eval ledger and metrics, the log of the owner's words, the tracker export); knowledge base entries almost never conflicted. The built record is not in the built class here: a line a person stated or confirmed cannot be written again by a command. The rule is written with the test that proves it, when it is built."
 because:
 - product/work-flow/pain/agents-collide
 - product/work-flow/decision/change-scatter

@@ -774,3 +774,5 @@ So yeah, don't work things around dirty. Do things properly. Make decisions and 
 - 2026-12-09: "Push it"
 - 2026-12-10: "Ask people what would be the best decision, um, smartest decision, and you will forget about any cost associated with renaming and do any job right now. Like, what will be the best move to get the most value out of it to prevent any issues in the future? So we want to have smart investment. Ask people about that. And keep asking people about other questions in the same manner."
 - 2026-12-10: "Probably the fact that we are not using slides that often right now is not a good reason, but simplification is a good reason. So yes, simplify. And figure out like why we didn't pick up it, why we didn't incline towards it earlier, like why we didn't judge it in the right way initially. We need to improve our elicitation skill."
+- 2026-12-10: "A, both fixes"
+- 2026-12-10: "Commit it"
