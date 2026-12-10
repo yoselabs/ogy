@@ -47,3 +47,54 @@ def test_unchanged_sets_and_a_new_decision_pass(ontology: Ontology) -> None:
     assert refused(ontology, decision(), decision()) == []
     now = snap(ontology, decision())
     assert check_sets_edited(now, build(ontology, dict(GOOD))) == []
+
+
+X, Y = "product/app/quantity/x", "product/app/quantity/y"
+STAFF = "product/app/actor/staff"
+ACTORS = "- {id: member, says: A person who borrows., nature: human}\n- {id: staff, says: A person who lends., nature: human}\n"
+
+
+def options(**sets: str) -> str:
+    """A decision whose option `a` is chosen and whose options carry the given `sets` flow text."""
+    body = "question: Which way?\noptions:\n" + "".join(
+        f"  {name}: {{label: {name.upper()}, sets: {text}}}\n" for name, text in sets.items()
+    )
+    return body + f"answers:\n  - {FIRST}\n"
+
+
+def judged(ontology: Ontology, base: str, now: str, base_extra: dict[str, str] | None = None) -> list[str]:
+    files = {**GOOD, "product/app/decision/d1.yml": base, **(base_extra or {})}
+    then = build(ontology, files)
+    return [f.detail for f in check_sets_edited(snap(ontology, now), then)]
+
+
+def test_a_null_added_for_an_entry_nobody_holds_passes(ontology: Ontology) -> None:
+    base = options(a=f"{{{THE}: {{says: One.}}}}", b=f"{{{THE}: {{says: Two.}}}}")
+    now = options(a=f"{{{THE}: {{says: One.}}, {X}: null}}", b=f"{{{THE}: {{says: Two.}}, {X}: {{says: New.}}}}")
+    assert judged(ontology, base, now) == []
+
+
+def test_a_dropped_null_is_refused(ontology: Ontology) -> None:
+    base = options(a=f"{{{THE}: {{says: One.}}, {X}: null}}", b=f"{{{THE}: {{says: Two.}}, {X}: {{says: New.}}}}")
+    now = options(a=f"{{{THE}: {{says: One.}}}}", b=f"{{{THE}: {{says: Two.}}, {X}: {{says: New.}}}}")
+    assert len(judged(ontology, base, now)) == 1
+
+
+def test_a_null_gained_for_an_entry_the_base_holds_is_refused(ontology: Ontology) -> None:
+    base = options(a=f"{{{THE}: {{says: One.}}}}", b=f"{{{THE}: {{says: Two.}}, {STAFF}: {{says: New.}}}}")
+    now = options(a=f"{{{THE}: {{says: One.}}, {STAFF}: null}}", b=f"{{{THE}: {{says: Two.}}, {STAFF}: {{says: New.}}}}")
+    held = {"product/app/actors.yml": ACTORS}
+    assert len(judged(ontology, base, now, held)) == 1
+
+
+def test_a_null_no_other_option_gives_fields_is_refused(ontology: Ontology) -> None:
+    base = options(a=f"{{{THE}: {{says: One.}}}}", b=f"{{{THE}: {{says: Two.}}}}")
+    now = options(a=f"{{{THE}: {{says: One.}}, {X}: null}}", b=f"{{{THE}: {{says: Two.}}, {X}: null}}")
+    assert len(judged(ontology, base, now)) == 1
+
+
+def test_a_base_null_becoming_another_null_is_refused(ontology: Ontology) -> None:
+    base = options(a=f"{{{X}: null}}", b=f"{{{X}: {{says: New.}}, {Y}: {{says: Other.}}}}")
+    now = options(a=f"{{{Y}: null}}", b=f"{{{X}: {{says: New.}}, {Y}: {{says: Other.}}}}")
+    found = judged(ontology, base, now)  # the dropped null of x is the difference; y, gained as a null beside a sibling, is not
+    assert len(found) == 1 and X in found[0]

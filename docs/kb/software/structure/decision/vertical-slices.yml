@@ -4,18 +4,32 @@ options:
   adopt:
     label: Adopt it; the map of areas and its check come as the next decision
     decided: ogy organises its code by feature, one folder per area; which features become areas and how a check keeps them apart is decided next.
-    decided_of: 0433bcecedfd
+    sets:
+      software/structure/rule/code-by-area:
+    decided_of: 38128e11b3b7
   stay:
     label: No, ogy stays layered
     decided: ogy stays layered and does not organise its code by feature.
-    decided_of: 66a8a21428f8
+    sets:
+      software/structure/rule/code-by-area:
+    decided_of: 712c870e82c0
+  adopt-with-rule:
+    label: "Adopt it, held by a rule a test can catch: each area's code sits in one folder of its own"
+    decided: ogy organises its code by area; the rule `software/structure/rule/code-by-area` holds one code folder per area.
+    sets:
+      software/structure/rule/code-by-area:
+        says: Each area's code sits in one folder of its own, not spread over tier folders.
+    decided_of: 506d88ef364a
 proposal:
-  chose: adopt
-  why: A rule on areas needs a proof, so it waits for the map of areas instead of being written without one.
+  chose: adopt-with-rule
+  why: The answer in force is a fact no build read prints; a rule a test can catch holds it where build and deliver read it.
   heard: Organising code by feature is needed urgently, and ogy should adopt it.
-  at: '2026-12-10T12:30:45+01:00'
+  at: '2026-12-10T14:46:45+01:00'
 answers:
 - chose: adopt
   said: Adopt vertical slices; ogy is organised by feature folder.
   at: '2026-12-05T16:34:53+01:00'
   where: ai:claude-code/885975e2-4c4a-434b-a6f3-1f44df046a2a
+because:
+- product/work-flow/pain/scatter-loses-context
+- product/work-flow/pain/agents-collide

@@ -793,3 +793,10 @@ So yeah, don't work things around dirty. Do things properly. Make decisions and 
 2026-12-10: "go" (commit the batch)
 
 2026-12-10: "fable pls" (ask Fable how a new option may add a rule to an answered decision)
+
+2026-12-10: "Commit the rest"
+2026-12-10: "Ask Fable and continue."
+
+2026-12-10: "And update the roadmap, please. I need to know when we'll be ready."
+
+2026-12-10: "A: yes, narrowed" (answer to refused-by-effect on set-edited-with-no-answer)

@@ -2,18 +2,34 @@ title: An answered kind change nothing cites is work
 because:
 - constitution/principle/deterministic-first
 - constitution/principle/fix-the-class
+- constitution/principle/one-owner-per-fact
 question: Is an answered decision of software/ontology whose options set no entry, and that no kind file or field cites with `because`, listed as work left?
 context: 'Found by the ontology audit of 2026-11-28 (Fable and the independent review). Four answers changed nothing in the kind files and had no tracker item: `software/ontology/decision/answer-where-ui`, `software/ontology/decision/harm-names`, `software/ontology/decision/command-inputs-are-accepted` and `software/ontology/decision/rules-need-a-check`. Today a session opens a decision bead by hand when it records the answer, so a missed one stays invisible. `ogy kinds --unreasoned` lists all 128 kinds and fields, since no kind file cites anything yet.'
 options:
   computed:
     label: 'Yes: `ogy work` lists such a decision as `uncited`, and the tracker runner takes it from there; decision beads opened by hand stop'
     decided: '`ogy work` lists an answered decision that sets no entry and is cited by no kind file as `uncited`; the tracker runner handles it.'
-    decided_of: 918396c74cf8
+    sets:
+      software/cli/rule/decision-citation-does-not-clear:
+    decided_of: 5a6ba70ea271
   by-hand:
     label: 'As today: the session that records the answer opens a decision bead'
+    decided: An answered decision that sets no entry is tracked by a decision bead the recording session opens by hand.
+    sets:
+      software/cli/rule/decision-citation-does-not-clear:
+    decided_of: 70678a2e8544
+  decision-citation-does-not-clear:
+    label: 'Computed as today; a `because` from another decision does not clear it: only an entry it sets, a kind file, an entry that is no decision, or code'
+    decided: An answered decision that sets no entry is work until a kind file, an entry that is no decision, or code cites it.
+    sets:
+      software/cli/rule/decision-citation-does-not-clear:
+        says: '`ogy work` lists as `uncited` an answered decision whose answer in force sets no entry when only decisions name it in `because`.'
+    decided_of: c0b03b5d0834
 proposal:
-  chose: computed
-  why: A missed bead cannot be seen; a computed list cannot miss one (principles deterministic-first and fix-the-class).
+  chose: decision-citation-does-not-clear
+  why: Five answered decisions in software/structure hold facts no build read prints; a citation from another decision hides them.
+  heard: Decisions are first-class; context holds only what a use case or stage needs.
+  at: '2026-12-10T14:44:19+01:00'
 answers:
 - chose: computed
   said: A on all thirteen of the second ontology audit

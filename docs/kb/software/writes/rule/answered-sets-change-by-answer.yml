@@ -1,14 +1,19 @@
-says: '`ogy check --base` refuses a chosen option whose `sets` differ from the base when no answer newer than the base was given: what an answer in force set changes only by a new answer or a re-ask.'
+says: '`ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` added for an entry neither side holds, that another option of the decision sets, is no difference; a dropped `null` is a difference.'
 constrains:
 - product/review/entity/decision
 agreed:
-  at: '2026-12-04T01:49:24+01:00'
-  where: ai:claude/ontology-review-session-749f16
-  said: 'Yes: editing what an answer set without a new answer is refused'
-  hash: 8a88b4775105
+  at: '2026-12-10T20:38:38+01:00'
+  where: ai:claude/885975e2
+  said: 'Yes: an added null for an entry nobody holds is no edit; a dropped null stays refused.'
+  hash: c2d6d0a0b476
 src:
 - code:src/ogy/setsedit.py#check_sets_edited
 proof:
 - tests/test_sets_edited.py::test_an_edit_of_the_chosen_sets_without_an_answer_is_refused
 - tests/test_sets_edited.py::test_an_edit_with_a_newer_answer_passes
 - tests/test_sets_edited.py::test_an_edit_of_an_unchosen_option_passes
+- tests/test_sets_edited.py::test_a_null_added_for_an_entry_nobody_holds_passes
+- tests/test_sets_edited.py::test_a_dropped_null_is_refused
+- tests/test_sets_edited.py::test_a_null_gained_for_an_entry_the_base_holds_is_refused
+- tests/test_sets_edited.py::test_a_null_no_other_option_gives_fields_is_refused
+- tests/test_sets_edited.py::test_a_base_null_becoming_another_null_is_refused

@@ -5,26 +5,37 @@ Built here: decision software/writes/decision/set-edited-with-no-answer.
 """
 
 from ogy.model import Finding, Problem
-from ogy.settle import Decision, decisions
+from ogy.settle import Decision, Sets, decisions
 lazy from ogy.snapshot import Snapshot
 
 _ABSENT = object()
 
 
-def _changed(now: object, then: object, snapshot: Snapshot, base: Snapshot) -> list[str]:
-    """The addresses an option's `sets` names whose value differs (added, dropped or changed); an address that only moved
-    (the old one gone from the snapshot, the new one not in the base, the same value) is no change (`ogy move`)."""
+def _gives(sets: Sets, key: str) -> bool:
+    return isinstance(sets, dict) and sets.get(key) is not None
+
+
+def _changed(now: object, then: object, both: tuple[Snapshot, Snapshot], others: list[Sets]) -> list[str]:
+    """The addresses an option's `sets` names whose effect differs (added, dropped or changed); an address that only moved
+    (the old one gone from the snapshot, the new one not in the base, the same value) is no change (`ogy move`), and a `null`
+    added for an entry neither side holds, that another option gives fields, is none (the writer's `uneven-options`)."""
+    snapshot, base = both
     new: dict[str, object] = dict(now) if isinstance(now, dict) else {}
     old: dict[str, object] = dict(then) if isinstance(then, dict) else {}
     gone = {key: old[key] for key in old if key not in new and snapshot.resolve(key) is None}
     fresh = {key: new[key] for key in new if key not in old and base.resolve(key) is None}
     for key, value in gone.items():
-        moved = next((other for other, seen in fresh.items() if seen == value), None)
+        moved = next((other for other, seen in fresh.items() if value is not None and seen == value), None)
         if moved is not None:
             del fresh[moved]
             old = {k: v for k, v in old.items() if k != key}
             new = {k: v for k, v in new.items() if k != moved}
-    return sorted(key for key in {*new, *old} if new.get(key, _ABSENT) != old.get(key, _ABSENT))
+
+    def evened(key: str) -> bool:
+        gained = key not in old and key in new and new[key] is None
+        return gained and snapshot.resolve(key) is None and base.resolve(key) is None and any(_gives(other, key) for other in others)
+
+    return sorted(key for key in {*new, *old} if new.get(key, _ABSENT) != old.get(key, _ABSENT) and not evened(key))
 
 
 def _refusal(snapshot: Snapshot, base: Snapshot, decision: Decision, earlier: Decision) -> Finding | None:
@@ -35,7 +46,8 @@ def _refusal(snapshot: Snapshot, base: Snapshot, decision: Decision, earlier: De
     option = newest.chose
     if option not in decision.options or option not in earlier.options:
         return None  # an unchosen option, or one the base never had, may be edited
-    fields = _changed(decision.options[option], earlier.options[option], snapshot, base)
+    others = [sets for name, sets in decision.options.items() if name != option]
+    fields = _changed(decision.options[option], earlier.options[option], (snapshot, base), others)
     if not fields:
         return None
     return Finding(
