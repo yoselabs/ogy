@@ -9,7 +9,7 @@ import sys
 from typing import Protocol
 lazy import argparse
 
-from ogy import agenthooks, confirm, held, hookedit, hookowed, ops, put, render, stamping, statement, wire
+from ogy import agenthooks, confirm, hookedit, hookowed, ops, put, render, stamping, statement, wire
 from ogy.asked import asked_before
 from ogy.kindreasons import unreasoned
 from ogy.model import home_of
@@ -121,7 +121,7 @@ def _work(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
 def _review(target: Target, args: argparse.Namespace, **_: object) -> Result:
     asked = ops.run_review(target, everything=args.all, area=args.area, source_of=args.source, page=args.page)
     lines = render.render_review_md(asked.value) if args.md else render.render_review(asked.value)
-    return asked.verdict, [*lines, *held.line(asked.value.held, asked.value.holding)]
+    return asked.verdict, [*lines, *asked.value.held]
 
 
 def _dropped(target: Target, _: argparse.Namespace, *, agent: bool) -> Result:

@@ -1,10 +1,14 @@
-says: While a rule that an answered decision set to hold decisions or review rounds is unbuilt, a new decision is written but held out of every review round until that rule is built; a starter review card is excepted.
+says: The do-now line names an unbuilt rule that an answered decision set to hold decisions or review rounds ahead of all other work except a finding; a new decision is listed in review rounds unless its own proposed check rule is unbuilt.
 constrains:
 - product/review/entity/decision
 agreed:
-  at: '2026-12-03T03:57:12+01:00'
-  where: ai:claude/ontology-review-session-749f16
-  said: Takes the recommended option A on all 12 prevention cards Fable cleared
-  hash: a711f2382c6c
+  at: '2026-12-10T21:44:59+01:00'
+  where: ai:claude/885975e2
+  said: "Yes: new decisions enter review; the do-now line names a holding rule's build first, after findings."
+  hash: d26e3a5cf7a8
 proof:
-- tests/test_reply.py::test_new_decisions_are_held_out_of_review_while_an_answered_prevention_rule_is_unbuilt
+- tests/test_held.py::test_only_a_decision_whose_proposal_sets_an_unbuilt_check_rule_is_held_and_it_is_named
+- tests/test_held.py::test_the_do_now_line_names_the_holding_rules_build_ahead_of_other_work
+src:
+- code:src/ogy/held.py#holding
+- code:src/ogy/donow.py#_classes

@@ -1,8 +1,16 @@
-says: A decision whose option sets a rule that refuses or makes work links a script under `evals/` whose stored output, with the commit it ran on and a hash of what it read, says what the rule refuses or makes work on that base, on the test fixtures ogy ships and on each example the agent instructions prescribe, kept as a data file that a test puts, and whether the rule's own examples match; a put without that link, or whose stored commit or hash does not match what it read, is refused, and the review card prints the stored output and its commit.
+says: A decision with no answer whose proposal sets a rule that constrains a decision, a review round or an entry is held out of review rounds until that rule has a built line that matches it now; a starter review card and a decision asked again are excepted; the review card prints the rule's proofs and that line.
 constrains:
 - product/review/entity/decision
 agreed:
-  at: '2026-12-03T07:10:39+01:00'
-  where: ai:claude/ontology-review-session-749f16
-  said: Takes the recommended option A on all 4 catch-at-write cards Fable read
-  hash: e7ea883653a2
+  at: '2026-12-10T21:46:04+01:00'
+  where: ai:claude/885975e2
+  said: "Yes: a decision proposing a check rule waits for that rule's built line; asked-again and starter cards excepted."
+  hash: 1cd1a202122e
+proof:
+- tests/test_held.py::test_only_a_decision_whose_proposal_sets_an_unbuilt_check_rule_is_held_and_it_is_named
+- tests/test_held.py::test_a_decision_asked_again_is_never_held
+- tests/test_held.py::test_the_card_prints_the_rules_proofs_and_built_line_once_it_matches
+src:
+- code:src/ogy/held.py#held
+- code:src/ogy/held.py#checks
+- code:src/ogy/held.py#card_checks

@@ -1,8 +1,15 @@
-says: A rule or option that names a new field declares it as data, the kind, the field name and its type; the put's trial applies the declaration to that kind in memory and runs the kind lint, and a put whose new field is undeclared or fails the lint is refused.
+says: An option that adds a field to a kind declares it in `declares`, by kind and field name, in the kind file's field shape; the put's trial adds it to that kind in memory and runs the kind lint, and a put whose declared field fails the lint is refused.
 constrains:
 - product/review/entity/decision
 agreed:
-  at: '2026-12-04T01:49:54+01:00'
-  where: ai:claude/ontology-review-session-749f16
-  said: 'Yes: a new field is declared and linted at write'
-  hash: 3806827cce74
+  at: '2026-12-10T21:45:31+01:00'
+  where: ai:claude/885975e2
+  said: 'Yes: an option adding a kind field declares it in declares; the put lints it.'
+  hash: c12cfa0b2e29
+proof:
+- tests/test_kind_trial.py::test_a_declared_field_that_passes_the_lint_is_written
+- tests/test_kind_trial.py::test_a_declared_field_that_fails_the_lint_is_refused_and_nothing_is_written
+- tests/test_kind_trial.py::test_an_option_without_declares_is_unaffected
+src:
+- code:src/ogy/kindtrial.py#refused
+- code:src/ogy/kindtrial.py#_with

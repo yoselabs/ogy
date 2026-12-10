@@ -49,3 +49,7 @@ answers:
   said: 'Yes: a new field is declared and linted at write'
   at: '2026-12-04T01:49:54+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: declared-on-option
+  said: 'Yes: an option adding a kind field declares it in declares; the put lints it.'
+  at: '2026-12-10T21:45:31+01:00'
+  where: ai:claude/885975e2

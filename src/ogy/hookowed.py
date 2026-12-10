@@ -41,7 +41,7 @@ def start_lines(target: Target) -> list[str]:
     """What waits on the owner and what the agent owes, as the session (re)starts."""
     try:
         loaded = target.read()
-        cards = review(loaded[1], everything=True, held=held(loaded[1], read_source(loaded[0])[0])[0]).cards
+        cards = review(loaded[1], everything=True, held=frozenset(held(loaded[1], read_source(loaded[0])[0]))).cards
         work = ops.run_work(target, None, loaded).value
         findings = fixable(target, loaded)
         doing = now(target, None, loaded, work)

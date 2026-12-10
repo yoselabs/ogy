@@ -14,6 +14,13 @@ options:
       software/lending/dependency/mailer:
         says: Sends mail through a paid service.
         pin: service API v3
+    decided: Reminders are sent through a paid mail service.
+    declares:
+      dependency:
+        account:
+          type: text
+          note: true
+    decided_of: 9830f4f1940d
 proposal:
   chose: smtp
   why: No account and no cost.

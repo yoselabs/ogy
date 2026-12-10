@@ -1274,6 +1274,12 @@
       "value": "unset"
      }
     },
+    "declares": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "delegates": {
      "\u0000ogy": {
       "type": "absent",
@@ -1344,6 +1350,12 @@
      }
     },
     "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "declares": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -1606,6 +1618,12 @@
       "value": "unset"
      }
     },
+    "declares": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "delegates": {
      "\u0000ogy": {
       "type": "absent",
@@ -1676,6 +1694,12 @@
      }
     },
     "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "declares": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -1923,6 +1947,12 @@
       "value": "unset"
      }
     },
+    "declares": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
     "delegates": {
      "\u0000ogy": {
       "type": "absent",
@@ -1995,6 +2025,12 @@
      }
     },
     "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "declares": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -2241,6 +2277,12 @@
      }
     },
     "decided_of": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "declares": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -7527,18 +7569,6 @@
       "value": "unset"
      }
     },
-    "decided": {
-     "\u0000ogy": {
-      "type": "absent",
-      "value": "unset"
-     }
-    },
-    "decided_of": {
-     "\u0000ogy": {
-      "type": "absent",
-      "value": "unset"
-     }
-    },
     "delegates": {
      "\u0000ogy": {
       "type": "absent",
@@ -7573,6 +7603,16 @@
    "address": "software/lending/decision/mailer/option/service",
    "area": "lending",
    "fields": {
+    "decided": "Reminders are sent through a paid mail service.",
+    "decided_of": "9830f4f1940d",
+    "declares": {
+     "dependency": {
+      "account": {
+       "note": true,
+       "type": "text"
+      }
+     }
+    },
     "label": "A mail service",
     "sets": {
      "software/lending/dependency/mailer": {
@@ -7612,6 +7652,12 @@
      }
     },
     "because": {
+     "\u0000ogy": {
+      "type": "absent",
+      "value": "unset"
+     }
+    },
+    "declares": {
      "\u0000ogy": {
       "type": "absent",
       "value": "unset"
@@ -11670,6 +11716,23 @@
       "schemes": [],
       "to": [],
       "type": "text",
+      "words": null,
+      "words_on_write": null
+     },
+     "declares": {
+      "because": [
+       "software/writes/decision/new-field-declared-and-linted"
+      ],
+      "harm": [],
+      "input": null,
+      "member_harm": {},
+      "note": false,
+      "of": [],
+      "placeholders": null,
+      "required": false,
+      "schemes": [],
+      "to": [],
+      "type": "declares",
       "words": null,
       "words_on_write": null
      },
@@ -16602,8 +16665,8 @@
   }
  ],
  "snapshot": {
-  "content": "319a71b49eead8f62996ca304cb4582a0e6b1e4e84d7eda3043e4aa6a4cc026a",
-  "ontology": "80a208416ef743aef9319d7a9478fd7b511e31b7e7473394ecaf3fd1a4fb3fad",
+  "content": "fe531e8e377a4b159400e74ce2d6b997b12e59048c844d39391f7a00e36a51e8",
+  "ontology": "b20909a47e408002c744dbfb07fa8064eae926986889c1ba09850e5b7473c243",
   "revision": {
    "\u0000ogy": {
     "type": "absent",
@@ -16616,6 +16679,6 @@
     "value": "not-in-snapshot"
    }
   },
-  "version": "e5154ab83a1396578dc82012c3fdfc59f7d906efd529cd0c410229052b7a559f"
+  "version": "f7978cb305595bb40baf7a0d5e8ce5af59943e11a94a1f9f17b7433c66727298"
  }
 }

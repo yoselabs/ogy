@@ -75,6 +75,7 @@ class Card:
     related: tuple[Address, ...] = ()  # the waiting decisions that sit with this one (`ogy.related`)
     named: tuple[str, ...] = ()  # a decision card: the option in force and its day of each decision its context names
     cause: tuple[str, ...] = ()  # a card asked again: what makes it asked (`ogy.cause`)
+    checks: tuple[str, ...] = ()  # a question card: the check rules its proposal sets, with their proofs and built line (`ogy.held`)
 
 
 @dataclass(frozen=True)

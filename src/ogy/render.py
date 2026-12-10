@@ -182,6 +182,7 @@ def _card(label: str, card: Card, together: list[str] | None = None) -> list[str
     if card.avoid:
         lines.append(f"   not: {'; '.join(card.avoid)}")
     lines += [f"   since you agreed: {line}" for line in card.changes]
+    lines += [f"   {line}" for line in card.checks]
     if card.members:
         lines.append(f"   one yes agrees to {len(card.members)}:")
         lines += [

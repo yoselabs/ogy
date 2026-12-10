@@ -1,9 +1,10 @@
 """The one thing to do now: `ogy work` and every write end with one line, the first class of owed work in a fixed order,
 derived from what ogy already computes (the findings, the work left, the decisions), so nothing is stored.
 
-The order: a finding; nothing heard; uncaptured code; an owner wait on the why; this layer's knowledge-base work; an owner
-wait on a design decision whose build must wait; hand over to the next layer; build. Other unanswered decisions never stop the
-agent: they are counted on a side line, with the relayed reasons owed (`because: [unknown]`).
+The order: a finding; the build of an unbuilt rule that an answered decision set to hold decisions or review rounds
+(decision product/capture/decision/prevention-built-first); nothing heard; uncaptured code; an owner wait on the why; this layer's
+knowledge-base work; an owner wait on a design decision whose build must wait; hand over to the next layer; build. Other unanswered
+decisions never stop the agent: they are counted on a side line, with the relayed reasons owed (`because: [unknown]`).
 
 Built here: decision product/inspection/decision/do-now.
 Built here: decision product/inspection/decision/why-stops.
@@ -18,6 +19,7 @@ Built here: decision product/inspection/decision/relayed-reason-wait.
 from dataclasses import dataclass
 lazy from collections.abc import Iterable, Sequence
 
+from ogy.held import holding
 from ogy.links import UNKNOWN
 from ogy.model import Address, Finding, home_of, in_scope, link_values, parse_address
 from ogy.settle import Decision, answered, decisions, settles
@@ -199,6 +201,9 @@ def _classes(
     if findings:
         first = findings[0]
         yield DoNow("agent", f"fix {first.problem} on {first.address or first.path}: {first.detail}")
+    rules = holding(snapshot, {item.address for item in work})
+    why = "an answered decision set it to hold decisions or review rounds"
+    yield DoNow("agent", f"build {rules[0]}: {why} ({len(rules)} such rule(s) unbuilt)") if rules else None
     yield None if _heard(snapshot) else DoNow("agent", STARTER)
     yield _uncaptured(snapshot, captures)
     yield waits.why

@@ -6,14 +6,14 @@ context: "Fable's prevention review, 2026-12-03, ranks this first: of the faults
   orders the do-now line with build last."
 options:
   ranked:
-    label: The do-now line names such an unbuilt rule before any other build work; writing new decisions is not refused
-    decided: New decisions enter review rounds as now; the do-now line ranks unbuilt rules holding decisions or review rounds first among build work.
+    label: New decisions enter review rounds, except one whose own proposed check rule is unbuilt; the do-now line names that build ahead of other work except a finding
+    decided: New decisions enter review rounds unless their own proposed check rule is unbuilt; the do-now line names that build after findings only.
     sets:
       product/capture/rule/prevention-built-first:
-        says: The do-now line names an unbuilt rule that an answered decision set to hold decisions or review rounds before any other build work; no put is refused for it.
+        says: The do-now line names an unbuilt rule that an answered decision set to hold decisions or review rounds ahead of all other work except a finding; a new decision is listed in review rounds unless its own proposed check rule is unbuilt.
         constrains:
         - product/review/entity/decision
-    decided_of: e44721c469ef
+    decided_of: f98055b76d7e
   nothing:
     label: 'As today: build and new decisions go in any order'
     decided: New decisions enter review rounds whether or not answered rules holding them are built.
@@ -39,3 +39,7 @@ answers:
   said: Takes the recommended option A on all 12 prevention cards Fable cleared
   at: '2026-12-03T03:57:12+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: ranked
+  said: "Yes: new decisions enter review; the do-now line names a holding rule's build first, after findings."
+  at: '2026-12-10T21:44:59+01:00'
+  where: ai:claude/885975e2

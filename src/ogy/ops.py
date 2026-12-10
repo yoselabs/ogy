@@ -289,11 +289,16 @@ def run_review(
     """The cards asked (of one area when given), or one page of what came from `docs` or `code`; they are kept, by id and by
     knowledge base, as the round `reply --round` resolves."""
     source, snapshot = target.read()
-    only, (holds, rules) = _scope(snapshot, area), held.held(snapshot, read_source(source)[0])  # decision prevention-built-first
-    found = review(snapshot, everything=everything, area=only, source=source_of, page=page, held=holds)
-    count = sum(1 for address in holds if in_scope(address.home, only))
-    found = replace(found, held=count, holding=tuple(map(str, rules)) if count else ())
-    found = replace(found, cards=[replace(card, changes=card_changes(target.repo, target.kb, snapshot, card)) for card in found.cards])
+    record, only = read_source(source)[0], _scope(snapshot, area)
+    holds = held.held(snapshot, record)  # decisions prevention-built-first, rule-decision-runs-its-check
+    found = review(snapshot, everything=everything, area=only, source=source_of, page=page, held=frozenset(holds))
+    shown = {address: rules for address, rules in holds.items() if in_scope(address.home, only)}
+    found = replace(found, held=tuple(held.line(shown)[:1]))
+    cards = [
+        replace(card, changes=card_changes(target.repo, target.kb, snapshot, card), checks=held.card_checks(snapshot, record, card))
+        for card in found.cards
+    ]
+    found = replace(found, cards=cards)
     kept = rounds.save(target.repo, rounds.make(found.cards, everything=everything)) if found.cards else None
     return Run(replace(found, round_id=kept.id if kept else ""), source.reads)
 

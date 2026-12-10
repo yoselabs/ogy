@@ -91,8 +91,7 @@ class Review:
     page: int = 0
     pages: int = 0
     title: str = ""  # the page's document section, the terms of an area, or an area
-    held: int = 0  # new decisions held out of the round while prevention is unbuilt (`ogy.held`)
-    holding: tuple[str, ...] = ()  # the unbuilt rules that hold them
+    held: tuple[str, ...] = ()  # the decisions held out of the round, each with its unbuilt check rule (`ogy.held`)
 
 
 def _headers(snapshot: Snapshot, area: str | None) -> list[Header]:

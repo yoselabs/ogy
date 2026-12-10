@@ -48,6 +48,10 @@ def field_line(names: Settling, name: str, value: object) -> str:
     """One effect field other than `sets`, as the card prints it."""
     if name == names.delegates:
         return f"the agent may answer for you: {plain(value)}"
+    if name == "declares" and isinstance(value, dict):
+        return "adds fields to kinds: " + ", ".join(
+            f"{kind}.{field}" for kind, fields in value.items() for field in (fields if isinstance(fields, dict) else [""])
+        )
     return f"{name}: {plain(value)}"
 
 

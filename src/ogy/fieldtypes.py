@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from ogy.kinds import FieldSpec, FieldType
+from ogy.kindtrial import shape_problems
 from ogy.model import Problem, parse_address
 lazy from ogy.ontology import Ontology
 
@@ -158,6 +159,8 @@ def value_problems(ontology: Ontology, spec: FieldSpec, value: object) -> Found:
             return sets_problems(ontology, value)
         case FieldType.AGREED:
             return agreed_problems(ontology, value)
+        case FieldType.DECLARES:
+            return [(Problem.WRONG_TYPE, detail) for detail in shape_problems(value)]
         case _:
             return [] if _simple(spec, value) else [(Problem.WRONG_TYPE, f"is {_expected(spec)}")]
 

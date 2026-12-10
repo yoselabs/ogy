@@ -28,6 +28,7 @@ class FieldType(StrEnum):
     TIME = "time"
     EXPR = "expr"  # {text, reads}: `text` is never parsed, `reads` are links
     SETS = "sets"  # {address: {field: value} | null}
+    DECLARES = "declares"  # {kind: {field: the field as a kind file writes it}}: the fields an option adds to kinds (`ogy.kindtrial`)
     AGREED = "agreed"  # {at, where, from, said, hash}: a person's yes, in a review round, to the entry's sentence as fingerprinted
 
 

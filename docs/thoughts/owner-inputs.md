@@ -800,3 +800,11 @@ So yeah, don't work things around dirty. Do things properly. Make decisions and 
 2026-12-10: "And update the roadmap, please. I need to know when we'll be ready."
 
 2026-12-10: "A: yes, narrowed" (answer to refused-by-effect on set-edited-with-no-answer)
+
+2026-12-10: "/elicit" (present the review round with the elicitation skill)
+
+2026-12-10: "Может быть, нам нужно решить Q25 тоже одновременно. Что Fable думает вот вместе об этих всех элементах, как система. Что converges together." (Q2, Q24, Q25 as one system)
+
+2026-12-10: "А, и список дел да" (Q2, Q24, Q25 as arrangement A; do-now ranks the holding-rule build first)
+
+2026-12-10: "Let's go then." (commit the proof-before-asking build)

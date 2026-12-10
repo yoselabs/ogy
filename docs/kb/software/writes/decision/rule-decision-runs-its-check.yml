@@ -40,14 +40,14 @@ options:
         - product/review/entity/decision
     decided_of: acf35d1d7cce
   built-before-asked:
-    label: A decision whose proposal sets a rule that constrains a decision, a review round or an entry stays out of review rounds until that rule's built line matches it; the review card prints the built line; no script is linked.
-    decided: A decision proposing a check rule enters review once that rule is built and proved; its review card prints the built line.
+    label: A new decision whose proposal sets a rule that checks decisions stays out of review until that rule's built line matches; starter cards and asked-again decisions are excepted
+    decided: A new decision proposing a check rule enters review once that rule is built and proved; asked-again decisions and starter review cards enter at once.
     sets:
       software/writes/rule/rule-decision-runs-its-check:
-        says: A decision whose proposal sets a rule that constrains a decision, a review round or an entry is held out of review rounds until that rule has a built line that matches it now; the review card prints the rule's proofs and that line.
+        says: A decision with no answer whose proposal sets a rule that constrains a decision, a review round or an entry is held out of review rounds until that rule has a built line that matches it now; a starter review card and a decision asked again are excepted; the review card prints the rule's proofs and that line.
         constrains:
         - product/review/entity/decision
-    decided_of: defbd52b0668
+    decided_of: 2b49207b8d9c
 proposal:
   chose: built-before-asked
   why: The built line already is the stored output with its hashes and commit; a script would be a second copy of the check.
@@ -62,3 +62,7 @@ answers:
   said: Takes the recommended option A on all 4 catch-at-write cards Fable read
   at: '2026-12-03T07:10:39+01:00'
   where: ai:claude/ontology-review-session-749f16
+- chose: built-before-asked
+  said: "Yes: a decision proposing a check rule waits for that rule's built line; asked-again and starter cards excepted."
+  at: '2026-12-10T21:46:04+01:00'
+  where: ai:claude/885975e2
