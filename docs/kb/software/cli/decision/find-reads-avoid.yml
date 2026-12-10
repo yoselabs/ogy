@@ -1,0 +1,23 @@
+because:
+- constitution/principle/deterministic-first
+question: Does `ogy find` on a word some term avoids print that term and the decision whose option set the avoid?
+options:
+  prints:
+    label: Prints the term and the decision
+    decided: '`ogy find` on an avoided word prints the term that avoids it and the decision that set it.'
+    sets:
+      software/cli/rule/find-reads-avoid:
+        says: '`ogy find` on an avoided word prints its term and the decision whose option sets that avoid.'
+        constrains:
+        - product/capture/entity/entry
+    decided_of: d4e5248c77d5
+  as-today:
+    label: Finds nothing
+    decided: '`ogy find` reads entry text alone; an avoided word is found only where a decision names it.'
+    sets:
+      software/cli/rule/find-reads-avoid:
+    decided_of: 13433099246c
+proposal:
+  chose: prints
+  why: Other entries then never need the word; the search leads to the one decision that names it.
+  heard: Use one word, area, for the code folder too; drop the word `slice`.

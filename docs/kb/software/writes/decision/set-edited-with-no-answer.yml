@@ -1,6 +1,7 @@
 title: An answered option edited with no answer
 because:
 - software/ontology/decision/error-first
+- constitution/principle/fix-the-class
 question: When a chosen option's sets, the entry it set and its decided line are edited together with no new answer, is the write refused?
 context: "Fable's change-detection review, 2026-12-03 (docs/thoughts/change-detection-review.md, duplicates; docs/thoughts/change-detection-design.md, section 6): editing one of the three alone is refused already, the entry by the in-force check (`ogy check` reports `not-in-force`) and the decided line by `software/checks/decision/outdated-decided`; edited together, `ogy put` and `ogy check --base` accept them, and the owner's answer then covers words he did not see. Neighbours: `software/ontology/decision/later-answer-changes-an-earlier-set`, which writes a later change as a re-ask, and `software/writes/decision/answer-that-removes-used-entries`. What each answer makes true: refused makes what an answer in force set change only by a new answer or a re-ask, as a rule `ogy check --base` holds, which needs a test that does not exist yet; as today the three edited together pass."
 options:
@@ -16,15 +17,22 @@ options:
   as-today:
     label: "As today: a chosen option's sets, the entry it set and its decided line edited together pass"
     decided: A chosen option's sets, its entry and its decided line edited together with no new answer pass, as today.
-    keeps:
-    - code:src/ogy/settle.py#_in_force
-    - software/checks/decision/outdated-decided
     sets:
       software/writes/rule/answered-sets-change-by-answer:
     decided_of: 6accea01395a
+  refused-by-effect:
+    label: Refused when what the answer set changes; a `null` for an entry that never existed is no change
+    decided: An answered option's sets change only by a new answer; an entry that was never written named `null` for a re-ask is no change.
+    sets:
+      software/writes/rule/answered-sets-change-by-answer:
+        says: '`ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` for an entry neither side holds is no difference.'
+        constrains:
+        - product/review/entity/decision
+    decided_of: 23ff958db47d
 proposal:
-  chose: refused
-  why: The owner's answer covers the words he saw; an edit that changes them with no answer passes silently today, which `software/ontology/decision/error-first` refuses, and the checks that exist already close each part alone.
+  chose: refused-by-effect
+  why: A re-ask that sets a new entry must name it `null` on the answered option; the check read that as an edit, so the re-ask could not be committed.
+  at: '2026-12-10T18:42:45+01:00'
 answers:
 - chose: refused
   said: 'Yes: editing what an answer set without a new answer is refused'

@@ -779,3 +779,17 @@ So yeah, don't work things around dirty. Do things properly. Make decisions and 
 
 2026-12-10: "do slide rewords first" (read as: slice rewords)
 2026-12-10: "gogo" (commit the four slice rewords)
+
+2026-12-10: "Land and push"
+2026-12-10: "Slice word and vertical slices. Why didn't we remove those? Ideally, I think when I have come sort of a decision that we'll use vertical slices or something, I don't know, or rule or whatever. But the vertical slices should be implemented as areas or something like that. I don't know. Do we need to put it like that?"
+2026-12-10: "And tell me, what else is left in our roadmap before we'll tell that we are more or less good?"
+
+2026-12-10: "Sliced word is a decision, which records why sliced word was dropped. I'm not sure that this kind of decision needs to be like what those decisions connect to, both vertical slice and slice word. Like slice word decision, I'm not sure that even should be connected to anything aside from historical ledger or something, right? It doesn't tell. It's actually interesting, and you might need to ask Fable how to adopt that mindset. But essentially, our knowledge base information might need to be structured in different kind of dimensions, or I don't know. But essentially, the problem is that, like that, slice word is not what we need to add in the context when we build stuff, or when we deliver stuff. We need to add it in the context only when we're asking why it's like that, why we're saying area while some engineers are used to call it slice, right? So like historical part. No, there may be some other dimensions, I don't know. But to me, it's like one of important elements of success. It is that we will not pollute the context and the knowledge base itself with information which is not relevant for a use case or for a stage or whatever. I don't know how should it work. Maybe ontology design needs to be done there. Or something. But definitely, I think it is a problematic area. We don't want to pollute context with unnecessary stuff, right? And that's one of the examples of that. But also, it is a decision. So to me, it makes sense to recognize the decision. I start to think more and more about this idea that decisions are fundamental pieces of OGY, but decisions could be used in many different layers, in many different shapes and forms. It could impact different things. So it's kind of fundamental, like first-class citizen element. I don't know. And that will be actually quite important when we'll decompose our ontology into separate layers or subproducts or whatever. In regarding part 2, let's blaze through it with Fable."
+
+2026-12-10: "Yes, ask Fable, and start the Sonnet build"
+
+2026-12-10: "Ask Fable" (design rules five and six of the holding rules)
+
+2026-12-10: "go" (commit the batch)
+
+2026-12-10: "fable pls" (ask Fable how a new option may add a rule to an answered decision)

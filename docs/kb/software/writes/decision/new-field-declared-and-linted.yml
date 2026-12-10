@@ -30,9 +30,20 @@ options:
     sets:
       software/writes/rule/new-field-declared-and-linted:
     decided_of: 1c8f0da1328d
+  declared-on-option:
+    label: An option that adds a field to a kind declares it in `declares`, by kind and field name, in the kind file's shape; the put's trial lints it; a field named only in prose is linted at build.
+    decided: An option adding a kind field declares it in `declares`; the put lints it; a field named only in prose is linted at build.
+    sets:
+      software/writes/rule/new-field-declared-and-linted:
+        says: An option that adds a field to a kind declares it in `declares`, by kind and field name, in the kind file's field shape; the put's trial adds it to that kind in memory and runs the kind lint, and a put whose declared field fails the lint is refused.
+        constrains:
+        - product/review/entity/decision
+    decided_of: 8f9538931014
 proposal:
-  chose: declared-and-linted
-  why: Fable's catch-at-write study, 2026-12-03, picks the declared form; a lookup alone cannot tell a coined field from a plain word, and the earliest write that can see a field the kind lint refuses is the put of the decision that names it.
+  chose: declared-on-option
+  why: Free text cannot show a coined field, so only the declared half can be proved.
+  heard: The owner asked Fable to design the two holding rules.
+  at: '2026-12-10T16:58:51+01:00'
 answers:
 - chose: declared-and-linted
   said: 'Yes: a new field is declared and linted at write'

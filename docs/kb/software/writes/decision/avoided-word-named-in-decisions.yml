@@ -1,0 +1,31 @@
+because:
+- software/writes/decision/avoided-words-everywhere
+- constitution/principle/deterministic-first
+- constitution/principle/one-owner-per-fact
+question: 'Where may a text name a word some term avoids: nowhere, in any backticked span, or backticked in a decision alone, with recorded answers left as they stand?'
+options:
+  decision-quotes:
+    label: Backticked, in a decision and its parts alone
+    decided: An avoided word is named only backticked in a decision and its parts; every other entry is refused it.
+    sets:
+      software/writes/rule/avoided-word-named-in-decisions:
+        says: A text names an avoided word only as a backticked span of a decision or its parts; a recorded answer stands; an id holds it only on the decision whose option sets that avoid.
+        constrains:
+        - product/capture/entity/entry
+    decided_of: 55d2e347d583
+  any-backtick:
+    label: Backticked in any entry, as the check does today
+    decided: An avoided word may be named in any backticked span of any entry.
+    sets:
+      software/writes/rule/avoided-word-named-in-decisions:
+    decided_of: 32a4e316c4c4
+  nowhere:
+    label: Nowhere; backticked spans are read too
+    decided: An avoided word is refused in every text, backticked spans included; it lives on its term alone.
+    sets:
+      software/writes/rule/avoided-word-named-in-decisions:
+    decided_of: 5127b95d7a22
+proposal:
+  chose: decision-quotes
+  why: A decision weighs words, so it must name them; a rule or an interface delivers, and a backticked use slipped into one before.
+  heard: Use one word, area, for the code folder too; drop the word `slice`.

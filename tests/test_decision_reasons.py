@@ -209,7 +209,8 @@ def heard_card(address: str, sets: str, **fields: object) -> dict[str, object]:
 
 
 def test_a_decision_that_heard_a_sentence_and_sets_a_goal_may_carry_because_unknown(repo: Path) -> None:
-    """Decision software/ontology/decision/starter-card-reason: the reason waits on the side line and stops nothing."""
+    """Decision software/ontology/decision/starter-card-reason (rule software/ontology/rule/starter-card-reason): the reason waits
+    on the side line and stops nothing."""
     goal = "product/app/goal/borrow"
     records = [heard_card(NEW, goal, because=["unknown"]), {"address": goal, "says": "Members borrow tools.", "because": ["unknown"]}]
     code, lines = w(repo, "put", json.dumps(records))
@@ -220,6 +221,7 @@ def test_a_decision_that_heard_a_sentence_and_sets_a_goal_may_carry_because_unkn
 
 @pytest.mark.parametrize("sets", ["product/app/pain/hoarding", "product/app/entity/drill"])
 def test_because_unknown_is_refused_unless_the_card_heard_and_sets_a_pain_or_goal(repo: Path, sets: str) -> None:
+    """Rule software/ontology/rule/starter-card-reason: the sentence stays in `heard`; an unheard card cannot carry the marker."""
     unheard = decision(NEW, because=["unknown"], options=heard_card(NEW, sets)["options"], proposal={"chose": "yes", "why": "w"})
     code, lines = w(repo, "put", json.dumps([unheard]))
     assert code == cli.REFUSED and "a decision names its reasons" in lines[0], lines
@@ -229,5 +231,6 @@ def test_because_unknown_is_refused_unless_the_card_heard_and_sets_a_pain_or_goa
 
 
 def test_a_decision_that_heard_with_no_because_is_refused_naming_because_unknown(repo: Path) -> None:
+    """Rule software/ontology/rule/starter-card-reason: the sentence is never the reason; the refusal names `because: [unknown]`."""
     code, lines = w(repo, "put", json.dumps([heard_card(NEW, "product/app/goal/borrow")]))
     assert code == cli.REFUSED and "`because: [unknown]`" in "\n".join(lines), lines

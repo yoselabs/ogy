@@ -48,8 +48,9 @@ def standing(repo: Path, text: str) -> None:
 
 
 def test_a_round_id_is_refused_in_every_sentence_and_one_that_stands_is_work(repo: Path) -> None:
-    """Decision software/ontology/decision/note-facts-and-record-facts, answered record-or-note: a round is local state ogy does
-    not keep, so its id resolves to nothing; a word that only looks like an id (reface) passes."""
+    """Rule software/ontology/rule/dates-and-round-ids-in-text; decision software/ontology/decision/note-facts-and-record-facts,
+    answered record-or-note: a round is local state ogy does not keep, so its id resolves to nothing; a word that only looks
+    like an id (reface) passes."""
     code, lines = put(repo, decision("The owner answered on 2026-11-28 in round ra80ce1."))
     assert code == cli.REFUSED
     assert "types the round id ra80ce1: a round is local state" in " ".join(lines) and "types the answer date" not in " ".join(lines)
@@ -76,8 +77,8 @@ def about(context: str) -> dict[str, object]:
 
 
 def test_an_answer_date_beside_an_entry_that_holds_it_is_refused_and_prints_the_recorded_day(repo: Path) -> None:
-    """Decision software/ontology/decision/note-facts-and-record-facts, answered record-or-note: the entry is named by
-    address, and ogy prints the day the record holds."""
+    """Rule software/ontology/rule/dates-and-round-ids-in-text; decision software/ontology/decision/note-facts-and-record-facts,
+    answered record-or-note: the entry is named by address, and ogy prints the day the record holds."""
     answered(repo)
     code, lines = put(repo, about(f"The owner answered on 2026-11-28 (`{LEND}`)."))
     text = " ".join(lines)
@@ -86,8 +87,8 @@ def test_an_answer_date_beside_an_entry_that_holds_it_is_refused_and_prints_the_
 
 
 def test_a_date_is_text_when_no_named_entry_holds_an_answer_or_it_names_none(repo: Path) -> None:
-    """Under the old rule each of these was refused: an event day, a reading day, a named entry with no answer, and a named
-    entry in another sentence."""
+    """Rule software/ontology/rule/dates-and-round-ids-in-text. Under the old rule each of these was refused: an event day, a
+    reading day, a named entry with no answer, and a named entry in another sentence."""
     answered(repo)
     open_ = "`product/app/decision/open`"
     for context in (

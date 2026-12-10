@@ -6,3 +6,12 @@ agreed:
   where: ai:claude/885975e2
   said: Wants a put to check only the options it adds or changes, so old unchosen options stop blocking wording fixes.
   hash: dcbd5b0147d9
+proof:
+- tests/test_put_tries_changed.py::test_a_context_edit_passes_beside_an_old_option_that_would_fail
+- tests/test_put_tries_changed.py::test_a_wording_change_is_not_an_effect_and_an_effect_change_that_would_fail_is_refused
+- tests/test_put_tries_changed.py::test_a_new_option_that_would_fail_is_refused
+- tests/test_put_tries_changed.py::test_a_put_that_writes_the_proposal_tries_every_option
+- tests/test_put_tries_changed.py::test_an_untouched_failing_option_is_refused_when_it_is_answered
+src:
+- code:src/ogy/trial.py#_to_try
+- code:src/ogy/trial.py#would_fail

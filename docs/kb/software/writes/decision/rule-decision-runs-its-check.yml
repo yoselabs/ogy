@@ -39,10 +39,20 @@ options:
         constrains:
         - product/review/entity/decision
     decided_of: acf35d1d7cce
+  built-before-asked:
+    label: A decision whose proposal sets a rule that constrains a decision, a review round or an entry stays out of review rounds until that rule's built line matches it; the review card prints the built line; no script is linked.
+    decided: A decision proposing a check rule enters review once that rule is built and proved; its review card prints the built line.
+    sets:
+      software/writes/rule/rule-decision-runs-its-check:
+        says: A decision whose proposal sets a rule that constrains a decision, a review round or an entry is held out of review rounds until that rule has a built line that matches it now; the review card prints the rule's proofs and that line.
+        constrains:
+        - product/review/entity/decision
+    decided_of: defbd52b0668
 proposal:
-  chose: base-and-corpus
-  why: "Fable's catch-at-write study, 2026-12-03: as answered, the script reads the knowledge base only, so a rule that refuses a pattern the agent instructions and a test prescribe, with none of it in the knowledge base, passes; `software/writes/rule/options-set-different-values` met the starter review card readings that way at its build (bead ogy-grfx). Fable's third item, one data file per reading the instructions name, put by a test, is what the script reads; today one reading has a payload only inside a test function. This changes your answer in force by widening what the script reads. Not run on today's base: no such script exists yet."
-  at: '2026-12-03T06:28:16+01:00'
+  chose: built-before-asked
+  why: The built line already is the stored output with its hashes and commit; a script would be a second copy of the check.
+  at: '2026-12-10T16:56:25+01:00'
+  heard: The owner asked Fable to design the two holding rules.
 answers:
 - chose: refused-at-put
   said: Takes the recommended option A on all 12 prevention cards Fable cleared

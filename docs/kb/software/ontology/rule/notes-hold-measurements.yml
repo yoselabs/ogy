@@ -6,3 +6,8 @@ agreed:
   where: ai:claude/885975e2
   said: Wants dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text.
   hash: 5a22f5bf9643
+proof:
+- tests/test_textwork.py::test_a_number_is_work_in_says_decided_and_question_and_never_in_a_context_or_a_why
+src:
+- code:src/ogy/prose.py#noted_fields
+- code:src/ogy/textwork.py#_numbers

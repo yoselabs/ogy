@@ -30,8 +30,10 @@ options:
         - product/review/entity/decision
     decided_of: 3f8cab0c5956
 proposal:
-  chose: held-back
-  why: A decision that reaches the owner before the rule that checks it is built goes unchecked; holding it out of review rounds stops the gap at the earliest step, as `constitution/principle/fix-the-class` asks, while every proposal is still written as a decision and the owner's words still reach a starter review card.
+  chose: ranked
+  why: The hold hides decisions that set nothing and stalls on a rule waiting for the owner; a built rule checks every waiting decision anyway.
+  heard: The owner asked Fable to design the holding rules.
+  at: '2026-12-10T17:01:20+01:00'
 answers:
 - chose: held-back
   said: Takes the recommended option A on all 12 prevention cards Fable cleared

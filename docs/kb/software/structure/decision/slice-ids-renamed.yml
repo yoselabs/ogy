@@ -1,0 +1,17 @@
+because:
+- product/language/decision/area-word
+- constitution/principle/intuitive-for-ai
+question: Do the decisions and the rule of `software/structure` whose ids hold the word slice get ids in area words through `ogy move`?
+options:
+  rename-all-but-slice-word:
+    label: Rename them to area words with `ogy move`; the decision on the word itself keeps its id
+    decided: Ids holding the word slice are renamed to area words; `software/structure/decision/slice-word` keeps its id, since the word is its topic.
+    decided_of: 697fec57a5f9
+  keep-ids:
+    label: Keep the ids as they are
+    decided: Ids holding the word slice stay; an id is a name, not a sentence.
+    decided_of: 824869da5e41
+proposal:
+  chose: rename-all-but-slice-word
+  why: '`ogy find slice` is how the dropped word reaches a reader; ids in area words keep it to the one decision that names it.'
+  heard: A decision that only records history stays findable for why it is called area, out of build context.

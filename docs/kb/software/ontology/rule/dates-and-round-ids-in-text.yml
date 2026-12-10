@@ -6,3 +6,11 @@ agreed:
   where: ai:claude/885975e2
   said: Wants dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text.
   hash: 6692f8a7e184
+proof:
+- tests/test_typedfacts.py::test_a_round_id_is_refused_in_every_sentence_and_one_that_stands_is_work
+- tests/test_typedfacts.py::test_an_answer_date_beside_an_entry_that_holds_it_is_refused_and_prints_the_recorded_day
+- tests/test_typedfacts.py::test_a_date_is_text_when_no_named_entry_holds_an_answer_or_it_names_none
+src:
+- code:src/ogy/typedfacts.py#typed
+- code:src/ogy/typedfacts.py#_record
+- code:src/ogy/typedfacts.py#_days

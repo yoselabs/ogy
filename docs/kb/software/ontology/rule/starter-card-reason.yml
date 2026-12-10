@@ -6,3 +6,10 @@ agreed:
   where: ai:claude/shelf-blueprint-upgrade-424a36
   said: 'Picks A: the reason stays unknown until the pain behind the ask is found, then the ask is reassessed'
   hash: e5dd4bd9bcb7
+proof:
+- tests/test_decision_reasons.py::test_a_decision_that_heard_a_sentence_and_sets_a_goal_may_carry_because_unknown
+- tests/test_decision_reasons.py::test_because_unknown_is_refused_unless_the_card_heard_and_sets_a_pain_or_goal
+- tests/test_decision_reasons.py::test_a_decision_that_heard_with_no_because_is_refused_naming_because_unknown
+src:
+- code:src/ogy/requires.py#_heard_unknown
+- code:src/ogy/donow.py#relayed
