@@ -1,5 +1,15 @@
 # OGY eval metrics: what each one told us
 
+Read-only v3 checker slice 2 (2026-12-12, ogy-w4pr) is untested as an agent eval. Deterministic CLI scenarios
+cover bounded accepted gaps, unanswered/rejecting options, independent timing, changed reviewed meaning and new
+callee completions. No capture metric or agent comparison changed. See [slice 2](T1-capture/sol/v3-slice2.md).
+The review fixes add exact obligation assertions, granting-decision integrity, unidentified-recipient holes,
+distinct handling/description acceptances, qualified-call isolation and R1 refusal of invalid kind/result pairs.
+These are deterministic regressions; no agent eval or new metric was run.
+Round 2 adds thirty closure comparisons (five gap variants, six mutations), including option-created subjects,
+transitive and cyclic decision references, and structural flow findings. Fifteen failures were observed before
+the closure fix. This remains untested as an agent eval; no capture metric changed.
+
 Status: **record**, kept current by every eval. One row per metric. "Moved" = the arms differed beyond scorer noise
 (±1 on most counts, see [protocol](README.md)). Add a row before using a new metric; update the row after every eval.
 

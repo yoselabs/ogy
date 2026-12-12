@@ -60,10 +60,13 @@ def run(argv: Sequence[str] | None = None) -> int:
             sys.stdout.write(f"C1 {args.ready} readiness claim must name a live flow\n")
             return 1
         included = dependencies(snapshot, args.ready)
+        grants = {finding.accepted_by for finding in findings if finding.subject.split("#")[0] in included and finding.accepted_by}
+        for grant in grants:
+            included.update(dependencies(snapshot, grant))
         findings = [finding for finding in findings if finding.subject.split("#")[0] in included]
     for finding in findings:
         sys.stdout.write(finding.line() + "\n")
-    blocked = any(not finding.hint for finding in findings)
+    blocked = any(not (finding.hint or finding.accepted_by) for finding in findings)
     if args.ready and not blocked:
         sys.stdout.write("ready\n")
     return int(blocked)

@@ -333,3 +333,247 @@ def test_proposal_must_pick_an_existing_option(tmp_path, capsys):
     path.write_text(path.read_text().replace("chose: short", "chose: absent"))
     assert run(["check", str(tmp_path)]) == 1
     assert "proposal picks missing option absent" in capsys.readouterr().out
+
+
+def gap_fixture(tmp_path, variant="accepted"):
+    shutil.copytree(FIXTURES / "delegate-missing", tmp_path, dirs_exist_ok=True)
+    (tmp_path / "decision").mkdir()
+    path = tmp_path / "decision/no-follow-up.yml"
+    shutil.copyfile(FIXTURES / "gap-decisions/accepted.yml", path)
+    decision = load(tmp_path).entries["decision/no-follow-up"]
+    acceptance = decision.records("options")[0].records("accepts")[0]
+    if variant == "unanswered":
+        decision.data.pop("answer")
+        decision.data["proposal"] = {"chose": "accept"}
+    elif variant == "rejected":
+        decision.child("answer").data["chose"] = "handle"
+    elif variant == "handling-only":
+        acceptance.data["obligations"] = [item.data for item in acceptance.records("obligations")[:-1]]
+    elif variant == "timing-only":
+        acceptance.data["obligations"] = [{"kind": "timing", "result": "silence"}]
+    path.write_text(any_yaml.dump(decision.data))
+
+
+GAP_OBLIGATIONS = {
+    "failure": ("C5d", "declare handling action and continuation for failure"),
+    "report": ("C5d", "declare handling action and continuation for flow/worker#outcomes/work/report"),
+    "silence": ("C5d", "declare handling action and continuation for silence"),
+    "timing": ("C5f", "supply a known silence duration; execution timeout does not time caller silence"),
+}
+
+
+def gap_lines(accepted=(), subject="flow/launch#steps/spawn"):
+    return {
+        f"{check} {subject} {'accepted gap (decision/no-follow-up) ' if name in accepted else ''}{text}"
+        for name, (check, text) in GAP_OBLIGATIONS.items()
+    }
+
+
+@pytest.mark.parametrize(
+    ("variant", "accepted"),
+    [
+        ("accepted", ("failure", "report", "silence", "timing")),
+        ("unanswered", ()),
+        ("rejected", ()),
+        ("handling-only", ("failure", "report", "silence")),
+        ("timing-only", ("timing",)),
+    ],
+)
+def test_bounded_gap_acceptance(tmp_path, capsys, variant, accepted):
+    """Given a reviewed call, only obligations accepted by its answer cease blocking readiness (ogy-w4pr)."""
+    gap_fixture(tmp_path, variant)
+    before = {path: path.read_bytes() for path in tmp_path.rglob("*.yml")}
+    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == int(variant != "accepted")
+    lines = capsys.readouterr().out.splitlines()
+    assert lines == sorted(gap_lines(accepted)) + (["ready"] if variant == "accepted" else [])
+    assert {path: path.read_bytes() for path in tmp_path.rglob("*.yml")} == before
+
+
+def test_new_completion_is_outside_reviewed_gap(tmp_path, capsys):
+    """Given accepted gaps, a later worker completion still blocks the caller (ogy-w4pr)."""
+    gap_fixture(tmp_path)
+    shutil.copyfile(FIXTURES / "gap-decisions/new-worker.yml", tmp_path / "flow/worker.yml")
+    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert sorted(lines) == sorted(
+        gap_lines(GAP_OBLIGATIONS)
+        | {"C5d flow/launch#steps/spawn declare handling action and continuation for flow/worker#outcomes/work/cancelled"}
+    )
+
+
+@pytest.mark.parametrize("change", ["call", "result", "other-call", "missing-option"])
+def test_gap_acceptance_is_bound_to_reviewed_meaning(tmp_path, capsys, change):
+    """A changed call, result, identity or invalid selection cannot inherit an exception (ogy-w4pr)."""
+    gap_fixture(tmp_path)
+    if change in {"call", "other-call"}:
+        path = tmp_path / "flow/launch.yml"
+        old, new = ("does: Launch work.", "does: Launch different work.") if change == "call" else ("id: spawn", "id: another")
+    elif change == "result":
+        path = tmp_path / "flow/worker.yml"
+        old, new = "Report available.", "Partial report available."
+    else:
+        path = tmp_path / "decision/no-follow-up.yml"
+        old, new = "chose: accept", "chose: absent"
+    path.write_text(path.read_text().replace(old, new))
+    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    accepted = ("failure", "silence", "timing") if change == "result" else ()
+    subject = "flow/launch#steps/another" if change == "other-call" else "flow/launch#steps/spawn"
+    assert {line for line in lines if line.startswith(("C5d ", "C5f "))} == gap_lines(accepted, subject)
+
+
+def test_ready_includes_granting_decision_integrity(tmp_path, capsys):
+    """A broken reference in the granting decision blocks its caller's claim (ogy-w4pr)."""
+    gap_fixture(tmp_path)
+    path = tmp_path / "decision/no-follow-up.yml"
+    data = load(tmp_path).entries["decision/no-follow-up"].data
+    data["applies_to"] = ["flow/launch#steps/gone"]
+    path.write_text(any_yaml.dump(data))
+    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
+    assert "C1 decision/no-follow-up target flow/launch#steps/gone must resolve" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("recipient", [None, "unknown", "", "flow/missing"])
+def test_unidentified_recipient_cannot_be_accepted(tmp_path, capsys, recipient):
+    """Even an exact reviewed call cannot excuse an unidentified recipient (ogy-w4pr)."""
+    gap_fixture(tmp_path)
+    snapshot = load(tmp_path)
+    step = snapshot.entries["flow/launch"].records("steps")[0]
+    step.data.pop("to")
+    if recipient is not None:
+        step.data["to"] = recipient
+    step.data["mode"] = "call"
+    decision = snapshot.entries["decision/no-follow-up"]
+    acceptance = decision.records("options")[0].records("accepts")[0]
+    acceptance.data["reviewed"] = step.data
+    acceptance.data["obligations"] = [{"kind": "handling", "result": result} for result in ("failure", "silence")] + [
+        {"kind": "description", "result": "results"},
+        {"kind": "timing", "result": "silence"},
+    ]
+    (tmp_path / "flow/launch.yml").write_text(any_yaml.dump(snapshot.entries["flow/launch"].data))
+    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
+    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    expected = gap_lines() - {"C5d flow/launch#steps/spawn declare handling action and continuation for flow/worker#outcomes/work/report"}
+    expected.add(
+        f"C5d flow/launch#steps/spawn declare known results for {recipient if recipient is not None else 'unknown'}; "
+        "recipient alone leaves success handling owed"
+    )
+    assert {line for line in lines if line.startswith(("C5d ", "C5f "))} == expected
+
+
+def test_completion_handling_does_not_accept_missing_description(tmp_path, capsys):
+    """Handling and description of the same reviewed completion are separate obligations (ogy-w4pr)."""
+    gap_fixture(tmp_path)
+    snapshot = load(tmp_path)
+    report = snapshot.entries["flow/worker"].records("steps")[0].records("outcomes")[0]
+    report.child("to").data["complete"] = "unknown"
+    decision = snapshot.entries["decision/no-follow-up"]
+    obligation = decision.records("options")[0].records("accepts")[0].records("obligations")[0]
+    obligation.data["reviewed"] = report.data
+    (tmp_path / "flow/worker.yml").write_text(any_yaml.dump(snapshot.entries["flow/worker"].data))
+    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
+    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
+    description = "C5d flow/launch#steps/spawn declare known result description for flow/worker#outcomes/work/report"
+    assert {line for line in capsys.readouterr().out.splitlines() if line.startswith(("C5d ", "C5f "))} == (
+        gap_lines(GAP_OBLIGATIONS) | {description}
+    )
+    acceptance = decision.records("options")[0].records("accepts")[0]
+    acceptance.data["obligations"] = [
+        *[item.data for item in acceptance.records("obligations")],
+        {"kind": "description", "result": "flow/worker#outcomes/work/report", "reviewed": report.data},
+    ]
+    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
+    # The worker's independent C5c still blocks; both caller obligations are now accepted.
+    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
+    assert {line for line in capsys.readouterr().out.splitlines() if line.startswith(("C5d ", "C5f "))} == (
+        gap_lines(GAP_OBLIGATIONS) | {description.replace("declare known", "accepted gap (decision/no-follow-up) declare known")}
+    )
+
+
+@pytest.mark.parametrize(
+    ("kind", "result"),
+    [
+        ("timing", "failure"),
+        ("timing", "results"),
+        ("timing", "flow/worker#outcomes/work/report"),
+        ("handling", "results"),
+        ("description", "failure"),
+        ("description", "silence"),
+        ("handling", "bogus"),
+    ],
+)
+def test_invalid_obligation_kind_result_is_refused(tmp_path, capsys, kind, result):
+    """An impossible timing/result combination is refused at load (ogy-w4pr)."""
+    gap_fixture(tmp_path)
+    decision = load(tmp_path).entries["decision/no-follow-up"]
+    decision.records("options")[0].records("accepts")[0].data["obligations"] = [{"kind": kind, "result": result}]
+    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
+    assert run(["check", str(tmp_path)]) == 3
+    assert "R1" in capsys.readouterr().out
+
+
+def test_gap_acceptance_does_not_cross_qualified_calls(tmp_path, capsys):
+    """Identical spawn steps in different flows cannot share a bounded exception (ogy-w4pr)."""
+    gap_fixture(tmp_path)
+    shutil.copyfile(FIXTURES / "gap-decisions/resume.yml", tmp_path / "flow/resume.yml")
+    snapshot = load(tmp_path)
+    assert snapshot.entries["flow/launch"].records("steps")[0] == snapshot.entries["flow/resume"].records("steps")[0]
+    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
+    assert capsys.readouterr().out.splitlines() == [*sorted(gap_lines(GAP_OBLIGATIONS)), "ready"]
+    assert run(["check", str(tmp_path), "--ready", "flow/resume"]) == 1
+    assert capsys.readouterr().out.splitlines() == sorted(gap_lines(subject="flow/resume#steps/spawn"))
+
+
+@pytest.mark.parametrize("variant", ["accepted", "unanswered", "rejected", "handling-only", "timing-only"])
+@pytest.mark.parametrize(
+    "mutation", ["uses", "created-outcome", "unchosen-reference", "patch-reference", "decision-chain", "flow-structure"]
+)
+def test_granting_closure_findings_block_readiness(tmp_path, capsys, variant, mutation):
+    """Every new plain-check finding in a granting closure blocks the claim (ogy-w4pr)."""
+    gap_fixture(tmp_path, variant)
+    run(["check", str(tmp_path)])
+    baseline = set(capsys.readouterr().out.splitlines())
+    snapshot = load(tmp_path)
+    decision = snapshot.entries["decision/no-follow-up"]
+    deadline = snapshot.entries["parameter/deadline"]
+    if mutation == "uses":
+        decision.data["uses"] = ["parameter/deadline"]
+        deadline.data["area"] = "missing"
+    elif mutation == "created-outcome":
+        decision.records("options")[1].data["sets"] = {
+            "flow/extra": {
+                "area": "shop",
+                "steps": [{"id": "s", "who": "actor/service", "outcomes": [{"id": "o", "to": {"step": "flow/extra#steps/gone"}}]}],
+            }
+        }
+    elif mutation == "unchosen-reference":
+        decision.records("options")[1].data["defers"] = ["parameter/deadline"]
+        deadline.data["area"] = "missing"
+    elif mutation == "patch-reference":
+        decision.records("options")[0].data["sets"] = {"decision/extra": {"uses": ["parameter/deadline"]}}
+        deadline.data["area"] = "missing"
+    elif mutation == "flow-structure":
+        decision.records("options")[1].data["defers"] = ["flow/extra"]
+        (tmp_path / "flow/extra.yml").write_text(any_yaml.dump({"id": "extra", "kind": "flow", "area": "shop"}))
+    else:
+        decision.data["because"] = ["decision/other"]
+        other = {
+            "id": "other",
+            "kind": "decision",
+            "area": "shop",
+            "because": ["decision/no-follow-up"],
+            "uses": ["parameter/deadline"],
+        }
+        (tmp_path / "decision/other.yml").write_text(any_yaml.dump(other))
+        deadline.data["area"] = "missing"
+    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
+    (tmp_path / "parameter/deadline.yml").write_text(any_yaml.dump(deadline.data))
+    assert run(["check", str(tmp_path)]) == 1
+    added = set(capsys.readouterr().out.splitlines()) - baseline
+    assert added and all(line.startswith("C5a " if mutation == "flow-structure" else "C1 ") for line in added)
+    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
+    lines = set(capsys.readouterr().out.splitlines())
+    assert "ready" not in lines
+    if variant in {"accepted", "handling-only", "timing-only"}:
+        assert added <= lines

@@ -49,6 +49,7 @@ SHAPES: dict[str, dict[str, str]] = {
     "decision": {
         "options": "list:Option",
         "proposal": "Proposal",
+        "answer": "Answer",
         "applies_to": "texts",
         "uses": "texts",
         "verify": "list:Contract",
@@ -57,7 +58,10 @@ SHAPES: dict[str, dict[str, str]] = {
     "Source": {"location": "text", "revision": "text"},
     "Fact": {"says": "text", "source": "text", "reads": "texts"},
     "State": {"says": "text", "initial": "bool", "terminal": "bool"},
-    "Option": {"id": "id", "label": "text", "sets": "patches", "delegates": "Grant", "defers": "texts"},
+    "Option": {"id": "id", "label": "text", "sets": "patches", "delegates": "Grant", "defers": "texts", "accepts": "list:Acceptance"},
+    "Answer": {"chose": "text"},
+    "Acceptance": {"call": "text", "reviewed": "Step", "obligations": "list:Obligation"},
+    "Obligation": {"kind": "enum:handling,description,timing", "result": "text", "reviewed": "Outcome"},
     "Proposal": {"chose": "text", "why": "text", "heard": "text"},
     "Grant": {"targets": "texts", "when": "Condition"},
     "Step": {
@@ -98,6 +102,9 @@ SHAPES: dict[str, dict[str, str]] = {
 }
 KINDS = tuple(name for name in SHAPES if name.islower())
 REQUIRED = {
+    "Answer": {"chose"},
+    "Acceptance": {"call", "reviewed", "obligations"},
+    "Obligation": {"kind", "result"},
     "Option": {"id"},
     "Grant": {"targets"},
     "Step": {"id"},
@@ -128,6 +135,24 @@ def validate(value: Value, shape: str, path: str = "entry") -> None:
         shape_error(f"{path}: destination needs exactly one tag")
     if shape == "Grant" and not value.get("targets"):
         shape_error(f"{path}.targets: grant needs at least one decision or area")
+    if shape == "Obligation":
+        validate_obligation(Record(value), path)
+
+
+def validate_obligation(record: Record, path: str) -> None:
+    result = record.text("result")
+    base, _, part = result.partition("#outcomes/")
+    completion = (
+        base.startswith("flow/")
+        and text_matches(base.removeprefix("flow/"), "id")
+        and len(part.split("/")) == 2
+        and all(text_matches(name, "id") for name in part.split("/"))
+    )
+    allowed = {"handling": {"failure", "silence"}, "description": {"results"}, "timing": {"silence"}}
+    if result not in allowed[record.text("kind")] and not (completion and record.text("kind") != "timing"):
+        shape_error(f"{path}.result: invalid result for {record.text('kind')} obligation")
+    if completion != ("reviewed" in record.data):
+        shape_error(f"{path}.reviewed: required only for a completion obligation")
 
 
 def validate_field(value: Value, form: str, path: str) -> None:

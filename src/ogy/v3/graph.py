@@ -79,12 +79,12 @@ def dependencies(snapshot: Snapshot, claimed: str) -> set[str]:
     pending = [claimed]
     while pending:
         address = pending.pop()
-        if address in seen or address not in snapshot.entries:
+        if address in seen:
             continue
         seen.add(address)
-        entry = snapshot.entries[address]
-        # Decision patches describe alternatives, not active receiving steps or timers.
-        if entry.text("kind") == "decision":
+        entry = snapshot.entries.get(address)
+        # Option patches can own findings at addresses absent from the live snapshot.
+        if entry is None:
             continue
         for _, link in walk(entry, entry.text("kind"), address, address):
             target = link.target.split("#")[0]

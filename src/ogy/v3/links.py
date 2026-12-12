@@ -18,9 +18,11 @@ class Finding:
     subject: str
     text: str
     hint: bool = False
+    accepted_by: str = ""
 
     def line(self) -> str:
-        return f"{self.check} {self.subject} {self.text}"
+        status = f"accepted gap ({self.accepted_by}) " if self.accepted_by else ""
+        return f"{self.check} {self.subject} {status}{self.text}"
 
 
 @dataclass(frozen=True)
@@ -75,6 +77,10 @@ def links(record: Record, shape: str, owner: str) -> Iterator[Link]:
 
 
 def walk(record: Record, shape: str, owner: str, subject: str) -> Iterator[tuple[str, Link]]:
+    # Reviewed exception snapshots are historical meaning, not active links or steps.
+    if shape == "Acceptance":
+        yield subject, Link(record.text("call"), ("flow",), "steps")
+        return
     for link in links(record, shape, owner):
         yield subject, link
     fields = SHAPES[shape]
@@ -93,11 +99,14 @@ def walk(record: Record, shape: str, owner: str, subject: str) -> Iterator[tuple
         elif form in SHAPES and key in record.data:
             yield from walk(record.child(key), form, owner, subject)
     if shape == "Option":
-        patches = record.child("sets")
-        for target, patch in patches.data.items():
-            yield subject, Link(target, KINDS)
-            if isinstance(patch, dict) and target.split("/")[0] in KINDS:
-                yield from walk(Record(patch), target.split("/")[0], target, subject)
+        yield from patch_links(record, subject)
+
+
+def patch_links(record: Record, subject: str) -> Iterator[tuple[str, Link]]:
+    for target, patch in record.child("sets").data.items():
+        yield subject, Link(target, KINDS)
+        if isinstance(patch, dict) and target.split("/")[0] in KINDS:
+            yield from walk(Record(patch), target.split("/")[0], target, subject)
 
 
 def valid_link(snapshot: Snapshot, link: Link) -> bool:
@@ -126,6 +135,10 @@ def check_links(snapshot: Snapshot) -> list[Finding]:
             chose = entry.child("proposal").text("chose")
             if chose not in {option.text("id") for option in entry.records("options")}:
                 findings.append(Finding("C1", owner, f"proposal picks missing option {chose}"))
+        if entry.text("kind") == "decision" and "answer" in entry.data:
+            chose = entry.child("answer").text("chose")
+            if chose not in {option.text("id") for option in entry.records("options")}:
+                findings.append(Finding("C1", owner, f"answer picks missing option {chose}"))
         if entry.text("kind") == "decision":
             for option in entry.records("options"):
                 projected = option_snapshot(snapshot, option)
