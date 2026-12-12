@@ -1,0 +1,11 @@
+"id": "web-start-wait"
+"kind": "parameter"
+"area": "runtime"
+"says": "Wait for the lazily launched page server to become reachable."
+"because": "unknown"
+"value": 5
+"unit": "seconds"
+"src":
+  -
+    "location": "input/delegate/src/delegate/web.py"
+    "revision": "unknown"

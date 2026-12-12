@@ -1,0 +1,13 @@
+id: late-and-concurrent-results
+kind: decision
+area: delegation
+says: How should follow-up correlate concurrent runs and handle a result arriving after escalation or resume?
+because: unknown
+applies_to:
+  - flow/launch#steps/spawn
+  - flow/resume#steps/spawn
+options:
+  - id: attach
+    label: Match the run id to its originating request and attach a late report while preserving the escalation and resume history.
+  - id: review
+    label: Match the run id and send a late report for coordinator review before changing a previously reported result.

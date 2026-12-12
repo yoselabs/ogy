@@ -1,0 +1,16 @@
+"id": "provider-order"
+"kind": "parameter"
+"area": "runtime"
+"says": "Default ready-provider selection order; optional machine-local preference overrides it."
+"because":
+  - "decision/selection"
+"value":
+  - "codex"
+  - "deepseek"
+  - "grok"
+  - "claude"
+"unit": "ordered provider preference"
+"src":
+  -
+    "location": "input/delegate/src/delegate/routing.py"
+    "revision": "unknown"

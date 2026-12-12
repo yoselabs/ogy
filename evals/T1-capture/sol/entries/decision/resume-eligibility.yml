@@ -1,0 +1,18 @@
+"id": "resume-eligibility"
+"kind": "decision"
+"area": "runtime"
+"says": "When may an existing vendor session be resumed?"
+"because": "unknown"
+"src":
+  -
+    "location": "input/delegate/src/delegate/server.py"
+    "revision": "unknown"
+"applies_to":
+  - "flow/resume"
+"options":
+  -
+    "id": "observed"
+    "label": "Resume only done, failed, stopped or interrupted runs with a vendor reference and no active or unknown prior resume."
+"proposal":
+  "chose": "observed"
+  "why": "This is the inspected behavior; owner assent and alternative policy are not supplied."

@@ -1,0 +1,92 @@
+"id": "launch"
+"kind": "flow"
+"area": "delegation"
+"says": "Retain a request and start detached work, returning its id and live view immediately."
+"because": "unknown"
+"src":
+  -
+    "location": "input/delegate/src/delegate/server.py"
+    "revision": "unknown"
+  -
+    "location": "input/delegate/skills/delegate/SKILL.md"
+    "revision": "unknown"
+"entries":
+  -
+    "id": "request"
+    "kind": "start"
+    "source": "actor/coordinator"
+    "to": "flow/launch#steps/prepare"
+    "via": "MCP run: brief, role or explicit harness/model/effort, cwd and owner display title"
+"steps":
+  -
+    "id": "prepare"
+    "who": "actor/service"
+    "does": "Validate the request, select ready candidates and retain a request before spawning."
+    "mode": "automatic"
+    "uses":
+      - "parameter/roles"
+      - "parameter/provider-order"
+      - "parameter/scout-codex-model"
+      - "parameter/work-codex-model"
+      - "parameter/scout-claude-model"
+      - "parameter/implement-review-claude-model"
+      - "parameter/design-claude-model"
+      - "parameter/deepseek-model"
+      - "parameter/grok-model"
+      - "parameter/scout-effort"
+      - "parameter/implement-effort"
+      - "parameter/review-design-effort"
+      - "parameter/web-start-wait"
+    "reads":
+      - "term/session#facts/request"
+    "outcomes":
+      -
+        "id": "refused"
+        "label": "Preparation fails"
+        "when":
+          "text": "Argument validation, readiness or request retention fails."
+        "to":
+          "complete": "Return preparation error without claiming that a request was stored."
+      -
+        "id": "retained"
+        "label": "Request retained"
+        "writes":
+          - "term/session#facts/request"
+        "to":
+          "step": "flow/launch#steps/spawn"
+  -
+    "id": "spawn"
+    "who": "actor/service"
+    "does": "Spawn a detached supervisor for the retained request."
+    "to": "flow/worker"
+    "waits": false
+    "mode": "call"
+    "reads":
+      - "term/session#facts/request"
+    "outcomes":
+      -
+        "id": "ack"
+        "label": "Detached launch acknowledged"
+        "to":
+          "step": "flow/launch#steps/show-link"
+        "writes":
+          - "term/session#facts/id"
+          - "term/session#facts/live-link"
+      -
+        "id": "launch-error"
+        "label": "Detached spawn fails"
+        "to":
+          "complete": "Return launch error; the retained request has no successful worker acknowledgement."
+  -
+    "id": "show-link"
+    "who": "actor/coordinator"
+    "does": "Show the returned Live view URL as a link to the user."
+    "reads":
+      - "term/session#facts/live-link"
+    "mode": "automatic"
+    "outcomes":
+      -
+        "id": "shown"
+        "label": "Link shown"
+        "to":
+          "complete": "Run id and live-view link returned; eventual worker result remains outstanding."

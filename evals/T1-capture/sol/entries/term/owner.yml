@@ -1,0 +1,8 @@
+"id": "owner"
+"kind": "term"
+"area": "delegation"
+"says": "The calling session, not authenticated human authority; caller-provided owner text is only a display label."
+"src":
+  -
+    "location": "input/delegate/README.md"
+    "revision": "unknown"

@@ -1,0 +1,11 @@
+"id": "page-poll"
+"kind": "parameter"
+"area": "runtime"
+"says": "Live page refresh interval."
+"because": "unknown"
+"value": 2
+"unit": "seconds"
+"src":
+  -
+    "location": "input/delegate/src/delegate/panel.html"
+    "revision": "unknown"

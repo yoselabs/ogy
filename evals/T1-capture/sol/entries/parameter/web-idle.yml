@@ -1,0 +1,11 @@
+"id": "web-idle"
+"kind": "parameter"
+"area": "runtime"
+"says": "Idle lifetime of the live-view server."
+"because": "unknown"
+"value": 3600
+"unit": "seconds without access and with no active worker"
+"src":
+  -
+    "location": "input/delegate/src/delegate/web.py"
+    "revision": "unknown"

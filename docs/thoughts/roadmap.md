@@ -1,55 +1,123 @@
-# Roadmap to "more or less good"
+# Roadmap: ogy v3
 
-Updated 2026-12-10, branch tip `f392ac23` (not yet landed; `main` is at `c0ac685f`). Counts are from `ogy status` and
-`ogy work` today. No calendar dates: the path is gated on the owner's answers, not on build time.
+Updated 2026-12-12, on branch `claude/complexity-requirements-reflection-b1b017` at `792dd693`. This replaces the 2026-12-10 roadmap
+(Git keeps it). That roadmap polished v1. The owner has since settled v3 by necessity: [design-v3.md](rethink/design-v3.md),
+[cut-sheet.md](rethink/cut-sheet.md).
 
-## "Good" is these six lines
+There are no calendar dates: each phase is gated on an owner answer. Every phase states its wall-clock estimate first. Any phase over
+2 hours stops for the owner before it starts (lesson from E15).
 
-| # | line | now |
-|---|---|---|
-| 1 | `ogy check` has 0 findings | 2 findings: the two parked re-asks (below) |
-| 2 | `ogy review --all` empty, nothing held out | 34 decisions wait; 25 held out until rules 5 and 6 |
-| 3 | 0 rows say "code changed since captured" | 15 |
-| 4 | one real change walked end to end, gap list written (`ogy-yy9.83`) | not started |
-| 5 | some capability done (`done capability`) | 0 of 26 |
-| 6 | `just check` green | green at the last Sonnet run; red while line 1 is red |
+## Where we stand
 
-## Done today
-- Four slice decisions reworded to area; pushed to `main`.
-- Four holding rules proved and stamped (rules 1 to 4 of 6).
-- Proposals written for the owner: avoided words in decisions only (P-A), `ogy find` reads avoid (P-C), ids that say
-  slice (`slice-ids-renamed`), holding rules 5 and 6 and the hold, set edits by effect.
+| Line | Now |
+|---|---|
+| v3 design | Settled: all 12 cut-sheet answers, P1–P5, F1–F2. 7 kinds, 78 fields, 17 checks plus 6 hints, 3 refusals, 5 statuses, 6 commands. |
+| v3 proof | None. The one open point is the trial T1. |
+| v1 | Running. 34 decisions wait and 25 are held. The holding-rule builds are half done. |
+| Evals | Stopped by the owner on 2026-12-12 until cutting was done. Cutting is done; G2 allows T1 only, at most 2 hours. |
+| Research journal | Drafts in `evals/journal-drafts/` (program worktree). Written into a2kay after the Claude reset, 2026-12-13 14:00 UTC. |
 
-## Gate 0: the owner answers (nothing below moves faster than this)
-1. `software/writes/decision/set-edited-with-no-answer`, option `refused-by-effect`. Unblocks the two parked files
-   (`answered-uncited-is-work`, `vertical-slices`) and clears line 1.
-2. `rule-decision-runs-its-check` and `new-field-declared-and-linted`, new options. Unblock the builds that release the
-   25 held decisions.
-3. `avoided-word-named-in-decisions` (P-A), then `find-reads-avoid`, then `slice-ids-renamed`.
+## Gate 0: owner answers (answered 2026-12-12: all four recommended, "Yes, all four")
 
-## Builds after the answers (Sonnet builds; Fable checks)
-| step | needs | size |
-|---|---|---|
-| `_changed` compares effect, 2 tests | answer 1 | one function |
-| rule 6 as a computed hold (`held.py`, `review.py`) | answer 2 | two modules, tests |
-| rule 5 `declares` field plus `kindtrial.py` | answer 2 | one kind field, one new module |
-| merge the two avoided-word checks; backticks; id renames; `slice` into `avoid` | answer 3 | one check merge, about 14 sentences, about 9 ids |
-| the `ground-first` skill paragraphs, the "rests on this" row | none | small |
+| # | Question | Options | Recommended |
+|---|---|---|---|
+| G1 | What happens to v1 work in flight? | (a) Freeze v1: fixes only, no new rules or kinds. (b) Finish the holding-rule builds first. (c) Keep both going. | **a.** Every v1 build is a kind or check that v3 merges or cuts. |
+| G2 | May evals resume for T1? | (a) Yes, T1 only, at most 2 hours. (b) Not yet. | **a.** T1 is the cheapest test of the one claim left standing. |
+| G3 | Where does v3 live? | (a) A new tree beside v1 in this repo (`ogy.v3`), switched over at phase 4. (b) Rewrite v1 in place. (c) A new repo. | **a.** v1 keeps working while v3 grows, and one repo keeps the shelf pins and gates. |
+| G4 | Python now, Rust later? | (a) Build v3 in Python; Rust after phase 5. (b) Build v3 straight in Rust. | **a.** The Rust rewrite is already planned for later; proving v3 first is cheaper in Python. |
 
-## Then the proof (the part that decides "good")
-1. Re-capture the 15 changed rows.
-2. One review sitting for the 17 delegated cards ("same answer, kept without its rule").
-3. Walk one change end to end (`ogy-yy9.83`); write the gap list. This is the first real proof.
-4. Run the 232 never-run baseline lines once; `done capability` rises from 0.
+## Phase 0: housekeeping (no owner gate)
+
+- Write the research journal into a2kay after the reset: observations, verdicts, synthesis, the journal for 2026-12-12, and a
+  "Redesign by necessity" doc pointing at v3. Program session.
+- Commit the program worktree's ledger and metrics rows and the journal drafts, on the owner's word.
+- Turn this roadmap's phases into beads with acceptance criteria (`just beads-lint`). Defer the v1 beads that G1(a) freezes.
+
+Estimate: about 1 hour of Claude after the reset.
+
+## Phase 1: T1 on paper (gate: G2)
+
+Test the claim before any code exists.
+
+- **Input:** the real `iorlas-delegate` skill description and code, with no hint about the detached boundary.
+- **Who:** a fresh agent with only design-v3.md and the capture rule "does the starter wait for it?".
+- **Output:** v3 entries written by hand as YAML following the spec, plus the findings the agent says `check` would print.
+- **Pass:**
+  - the agent finds the detached call unprompted;
+  - it records "returned an id" apart from the eventual result (P1);
+  - it lists the missing success, failure and silence handling, and the missing silence timeout (C5d, C5f);
+  - it asks the owner who acts if nothing arrives.
+- **Fail:** a prose-only launch, or a transfer that looks complete.
+- **Second case:** the pet-shop hold changed from five days to three. The pending proposal leaves five in force.
+- **Run:** two models (Opus, and Codex Sol), because E15 showed they draw the ask line differently.
+
+Estimate: under 1 hour. If it fails, v3's capture rules change before anything is built.
+
+## Phase 2: a thin checker (gate: phase 1 passes)
+
+The smallest code that runs T1 mechanically.
+
+- **Scope:** the v3 schema for the 7 kinds (read-only); `check` with C1 (structure) and C5 (flows); `show`. No `put`, `answer` or history
+  yet: entries are written as files.
+- **Pass:** T1's entries load, and `check` prints the same holes the paper run predicted. Adding a worker result on the worker side reopens
+  the caller's coverage (P4). An accepted exception excuses only the obligations it names (P5).
+- **Build:** Sonnet builds, Fable reviews. Each slice holds the caps: 400 lines per file, 80 per function.
+
+Estimate: 2 to 4 Sonnet sessions, so it stops for the owner first.
+
+## Phase 3: v3 core (gate: phase 2 passes)
+
+- All 17 checks, plus the 6 hints.
+- The 3 refusals.
+- The 5 computed statuses.
+- The three barriers: save, hand over, readiness claim.
+- `put`, `answer`, `review`, `find`.
+- Authority: the review receipt, the gap rule (decision 2), delegation, and the 24 history members.
+- `check` with an explicit scope for "is X ready?".
+
+Pass: T1 runs end to end on v3: capture, partial save, review, stale-answer refusal, a valid answer, and builder handoff. The pet-shop
+case passes too.
+
+Estimate: several sessions, so it stops for the owner first, with a slice list.
+
+## Phase 4: conversion and switch-over (gate: phase 3 passes)
+
+- A version-specific reader maps v1 addresses to v3 identities (decision 11).
+- Old content stays recoverable.
+- Changed meaning comes back to the owner for batch review.
+- First target: ogy's own `docs/kb`.
+- Then `ogy` points at v3, and v1 is read only through the converter.
+
+Pass: ogy's own KB converts. The owner reviews the changed-meaning batch in one or two sittings. `just check` is green on v3.
+
+## Phase 5: skills and extras
+
+- The capture skill rewritten for v3:
+  - the "does the starter wait?" question;
+  - the gap rule;
+  - read-back.
+- The elicit skill trimmed to what v3 still needs.
+- The MCP adapter on the 6 commands.
+- The board, later and only if still wanted.
+- Retire v1's commands, kinds and skill sections. Each one is listed with where its job went, from the map in design-v3.md.
+
+## Phase 6: measure the claim (gate: owner)
+
+- **The one claim left standing:** ogy as a design checker makes holes visible and forces a decision at each one.
+- **Test:** two real designs captured with and without v3, counting holes found before building and the owner's minutes.
+- **Not this:** builder memory. E14 and E15 found no effect there.
 
 ## On purpose later
-The board (`ogy-ful`), P2 and P3, decomposition into layers, the Rust rewrite, the 17 interfaces with no recorded build,
-the 261 `no-reason` rows (one policy decision, not 261 edits).
 
-## Risks the counts do not show
-0 findings means the base obeys its own rules, not that the rules are right. No one outside this sandbox has used ogy.
-Beads are stale: 379 open, a mirror of the knowledge base. "Wave 2 and 3" and "stress-test round 2" have no document.
+- The Rust rewrite.
+- Executable contracts beyond the selected money, time and permission policies.
+- The board.
+- Capture from existing code.
 
-## When
-Ready is gated by answers: the answers in Gate 0 take one sitting of `ogy review`. After them the builds are about four
-Sonnet sessions, then the proof steps. Each proof step finds work, so the end is not a date I can promise.
+## Risks
+
+- **T1 can pass on paper and fail in code.** Phase 2 exists to catch that early.
+- **Capture is the weak point.** No checker sees a call nobody wrote down. The capture skill is the only defence.
+- **78 fields is still a lot.** Phase 3 should count which fields T1 and the pet shop actually needed. Low use alone never decides a
+  cut, but it shows where to look again.
+- **Freezing v1 (G1a) leaves 34 decisions unanswered.** Most become moot under v3. The converter shows which ones still matter.

@@ -1,0 +1,10 @@
+id: scout-codex-model
+kind: parameter
+area: runtime
+says: "Observed routing default for scout-codex-model."
+because: [decision/selection]
+src:
+  - location: input/delegate/src/delegate/routing.py
+    revision: unknown
+value: "gpt-6-luna"
+unit: "model id"

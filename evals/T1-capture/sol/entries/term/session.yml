@@ -1,0 +1,25 @@
+"id": "session"
+"kind": "term"
+"area": "delegation"
+"says": "A durable delegated run identified separately from its calling session; a resume creates another run."
+"src":
+  -
+    "location": "input/delegate/src/delegate/registry.py"
+    "revision": "unknown"
+"facts":
+  "request":
+    "says": "The retained brief, working directory, role or explicit selection, and caller identity."
+    "source": "actor/coordinator"
+  "id":
+    "says": "The delegate run id returned on launch."
+  "result":
+    "says": "The eventual persisted report, including outcome state, attempt records, transcript path or unavailability reason, and persistence trouble."
+  "activity":
+    "says": "Observed worker activity, with truncation or persistence trouble disclosed."
+  "resume-context":
+    "says": "The last harness, model, working directory and vendor reference, or an explicit absence of a resumable reference."
+  "process-observation":
+    "says": "Current process identity observations and survivors, including inability to inspect."
+    "source": "actor/service"
+  "live-link":
+    "says": "The stable local live-view URL and optional selected run fragment."

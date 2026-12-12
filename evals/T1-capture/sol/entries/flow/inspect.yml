@@ -1,0 +1,42 @@
+"id": "inspect"
+"kind": "flow"
+"area": "delegation"
+"says": "Return current session observations and transcript availability without claiming completion from process absence alone."
+"because": "unknown"
+"src":
+  -
+    "location": "input/delegate/src/delegate/registry.py"
+    "revision": "unknown"
+  -
+    "location": "input/delegate/skills/delegate/SKILL.md"
+    "revision": "unknown"
+"entries":
+  -
+    "id": "mcp"
+    "kind": "start"
+    "source": "actor/coordinator"
+    "to": "flow/inspect#steps/inspect"
+    "via": "MCP sessions: this by default, or all"
+  -
+    "id": "cli"
+    "kind": "start"
+    "source": "actor/operator"
+    "to": "flow/inspect#steps/inspect"
+    "via": "CLI sessions --all/--parent/--json"
+"steps":
+  -
+    "id": "inspect"
+    "who": "actor/service"
+    "does": "List scoped or all sessions, reconcile process identity when no result exists, and report activity and transcript path or missing reason; the coordinator can read the full transcript."
+    "mode": "automatic"
+    "reads":
+      - "term/session#facts/request"
+      - "term/session#facts/result"
+      - "term/session#facts/activity"
+      - "term/session#facts/process-observation"
+    "outcomes":
+      -
+        "id": "snapshot"
+        "label": "Snapshot returned"
+        "to":
+          "complete": "Progress, uncertainty, failures and missing transcripts are disclosed; no automatic follow-up is established."

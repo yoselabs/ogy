@@ -1,0 +1,52 @@
+"id": "stop"
+"kind": "flow"
+"area": "delegation"
+"says": "Request identity-validated termination and report survivors and uncertainty without promising that stopping succeeded."
+"because":
+  - "decision/worker-restrictions"
+  - "decision/live-access"
+"src":
+  -
+    "location": "input/delegate/src/delegate/worker.py"
+    "revision": "unknown"
+"entries":
+  -
+    "id": "mcp"
+    "kind": "start"
+    "source": "actor/coordinator"
+    "to": "flow/stop#steps/stop"
+    "via": "MCP stop(session) from any parent"
+  -
+    "id": "cli"
+    "kind": "start"
+    "source": "actor/operator"
+    "to": "flow/stop#steps/stop"
+    "via": "CLI stop SESSION"
+  -
+    "id": "page"
+    "kind": "start"
+    "source": "actor/operator"
+    "to": "flow/stop#steps/stop"
+    "via": "Live-page Stop with capability URL and exact host/origin checks"
+"steps":
+  -
+    "id": "stop"
+    "who": "actor/service"
+    "does": "Resolve a unique machine-wide run id, mark stop requested, observe and stop only matching supervisor and worker processes."
+    "mode": "automatic"
+    "reads":
+      - "term/session#facts/id"
+      - "term/session#facts/process-observation"
+    "outcomes":
+      -
+        "id": "uncertain"
+        "label": "Stop uncertain"
+        "to":
+          "complete": "Report uncertainty or survivors plainly."
+        "when":
+          "text": "Process identity is unknown or survivors remain."
+      -
+        "id": "reported"
+        "label": "Stop request inspected"
+        "to":
+          "complete": "Return matching/gone/different observations and no known survivors; eventual result is separate."

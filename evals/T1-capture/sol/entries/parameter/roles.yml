@@ -1,0 +1,16 @@
+"id": "roles"
+"kind": "parameter"
+"area": "runtime"
+"says": "Supported role choices."
+"because":
+  - "decision/selection"
+"value":
+  - "scout"
+  - "implement"
+  - "review"
+  - "design"
+"unit": "one of"
+"src":
+  -
+    "location": "input/delegate/src/delegate/routing.py"
+    "revision": "unknown"

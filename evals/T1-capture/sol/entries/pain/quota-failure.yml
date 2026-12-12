@@ -1,0 +1,9 @@
+"id": "quota-failure"
+"kind": "pain"
+"area": "runtime"
+"says": "A selected provider can fail a delegated attempt because its rate limit or credit is exhausted."
+"src":
+  -
+    "location": "input/delegate/src/delegate/routing.py"
+    "revision": "unknown"
+"wanted": "Delegated work can continue on an available provider."

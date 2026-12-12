@@ -1,0 +1,56 @@
+"id": "live-view"
+"kind": "flow"
+"area": "runtime"
+"says": "Offer one stable local live page to inspect activity and request stops across calling sessions."
+"because":
+  - "pain/panel-cannot-call-tools"
+"src":
+  -
+    "location": "input/delegate/src/delegate/web.py"
+    "revision": "unknown"
+  -
+    "location": "input/delegate/src/delegate/panel.html"
+    "revision": "unknown"
+"entries":
+  -
+    "id": "request"
+    "kind": "start"
+    "source": "actor/operator"
+    "to": "flow/live-view#steps/serve"
+    "via": "Token-bearing loopback URL with optional #session-id; exact Host and Origin checks apply"
+"steps":
+  -
+    "id": "serve"
+    "who": "actor/service"
+    "does": "Lazily start or reuse the detached loopback page, preserve its token and port, group sessions by owner, poll activity, offer identity-validated stop, and exit when idle without active workers."
+    "mode": "automatic"
+    "uses":
+      - "parameter/web-idle"
+      - "parameter/web-port"
+      - "parameter/page-poll"
+      - "parameter/web-start-wait"
+    "reads":
+      - "term/session#facts/result"
+      - "term/session#facts/activity"
+    "writes":
+      - "term/session#facts/live-link"
+    "outcomes":
+      -
+        "id": "denied"
+        "label": "Access denied"
+        "to":
+          "complete": "Reject invalid route, host or origin."
+        "when":
+          "text": "Request fails the route, host or origin checks."
+      -
+        "id": "error"
+        "label": "Page unavailable"
+        "to":
+          "complete": "Report page or startup failure."
+        "when":
+          "text": "Startup or page inspection fails."
+      -
+        "id": "shown"
+        "label": "Snapshot displayed"
+        "to":
+          "complete": "Display current activity, transcript availability and available stop control."

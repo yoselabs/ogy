@@ -1,0 +1,14 @@
+"id": "worker-timeout"
+"kind": "parameter"
+"area": "runtime"
+"says": "Observed execution timeout default; not a follow-up or silence policy."
+"because": "unknown"
+"value": 0
+"unit": "seconds; zero disables the execution timeout"
+"src":
+  -
+    "location": "input/delegate/src/delegate/registry.py"
+    "revision": "unknown"
+  -
+    "location": "input/delegate/skills/delegate/_vendor/any_agent/supervisor.py"
+    "revision": "unknown"

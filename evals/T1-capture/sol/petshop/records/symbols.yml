@@ -1,0 +1,11 @@
+# Explicit paper symbol table, not additional entries or a new v3 record kind.
+# A real tool would allocate and validate immutable content references and bindings.
+paper:hold-policy-reviewed: snapshots/hold-policy-agreed-five.yml
+paper:hold-before-answer: snapshots/hold-before-answer.yml
+paper:hold-five: snapshots/hold-five.yml
+paper:P5-review: records/review-five.md
+paper:effect-five:
+  target: parameter/hold
+  before: {value: unknown, unit: calendar days}
+  after: {value: 5, unit: calendar days}
+paper:shop-owner: Stipulated owner identity for the exercise, not an authenticated real person.

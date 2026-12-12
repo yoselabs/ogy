@@ -1,0 +1,10 @@
+id: grok-model
+kind: parameter
+area: runtime
+says: "Observed routing default for grok-model."
+because: [decision/selection]
+src:
+  - location: input/delegate/src/delegate/routing.py
+    revision: unknown
+value: "xai/grok-4.7"
+unit: "model id"

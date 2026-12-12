@@ -1,0 +1,9 @@
+"id": "unsafe-command-accidents"
+"kind": "pain"
+"area": "runtime"
+"says": "Workers can accidentally touch credential paths or execute commands outside their assigned restrictions; text filters are not a security boundary."
+"src":
+  -
+    "location": "input/delegate/src/delegate/matchers.py"
+    "revision": "unknown"
+"wanted": "Worker actions remain within their assigned restrictions."

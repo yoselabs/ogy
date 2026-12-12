@@ -1,0 +1,30 @@
+# Stipulated history fixture, not a receipt issued by existing software.
+# Symbol encodings below are paper notation; see symbols.yml and scenario.md.
+- id: paper-five-answer
+  operation: answer
+  at: "2026-12-12T00:00:00Z"
+  where: paper:petshop-stipulated-example
+  by: paper:shop-owner
+  before:
+    - paper:hold-policy-reviewed
+    - paper:hold-before-answer
+  after:
+    - paper:hold-policy-reviewed
+    - paper:hold-five
+  receipt:
+    cards: [decision/hold-policy]
+    meaning: paper:P5-review
+    targets:
+      parameter/hold: paper:hold-before-answer
+    effects:
+      parameter/hold: paper:effect-five
+    authority:
+      owner: paper:shop-owner
+      grants: []
+  choice:
+    - decision: decision/hold-policy
+      option: long
+      fill_ins: {}
+  said: The shop holds a reservation for five calendar days.
+  supersedes: []
+  condition: effective

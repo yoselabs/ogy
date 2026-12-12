@@ -1,0 +1,12 @@
+"id": "attempt"
+"kind": "term"
+"area": "runtime"
+"says": "One selected harness execution within a run; quota fallback retains earlier attempt evidence."
+"src":
+  -
+    "location": "input/delegate/src/delegate/worker.py"
+    "revision": "unknown"
+"facts":
+  "outcome":
+    "says": "Harness response, classification and transcript availability for an attempt, including failure."
+    "source": "actor/provider"

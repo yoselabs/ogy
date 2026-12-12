@@ -1,0 +1,17 @@
+id: animal
+kind: term
+area: adoptions
+says: An animal awaiting placement.
+avoid: [stock]
+facts:
+  contact:
+    says: The adopter's reminder address.
+states:
+  available:
+    says: Can be reserved.
+    initial: true
+  reserved:
+    says: Held for an adopter.
+  adopted:
+    says: Placed in a home.
+    terminal: true

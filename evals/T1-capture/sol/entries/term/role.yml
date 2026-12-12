@@ -1,0 +1,8 @@
+"id": "role"
+"kind": "term"
+"area": "runtime"
+"says": "A requested work category selecting a model, effort, sandbox and provider candidates."
+"src":
+  -
+    "location": "input/delegate/src/delegate/routing.py"
+    "revision": "unknown"

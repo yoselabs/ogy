@@ -1,0 +1,10 @@
+id: implement-review-claude-model
+kind: parameter
+area: runtime
+says: "Observed routing default for implement-review-claude-model."
+because: [decision/selection]
+src:
+  - location: input/delegate/src/delegate/routing.py
+    revision: unknown
+value: "claude-sonnet-5-5"
+unit: "model id"

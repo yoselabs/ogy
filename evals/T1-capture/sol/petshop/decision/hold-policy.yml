@@ -1,0 +1,22 @@
+id: hold-policy
+kind: decision
+area: adoptions
+says: How long should the shop hold an animal?
+because: [pain/abandoned-reservations]
+applies_to: [flow/adopt]
+uses: [parameter/hold]
+options:
+  - id: short
+    label: Hold for three calendar days.
+    sets:
+      parameter/hold: {value: 3, unit: calendar days}
+  - id: long
+    label: Hold for five calendar days.
+    sets:
+      parameter/hold: {value: 5, unit: calendar days}
+proposal:
+  chose: short
+  why: Release abandoned holds sooner.
+verify:
+  - runner: expiry-boundary
+    inputs: [parameter/hold]

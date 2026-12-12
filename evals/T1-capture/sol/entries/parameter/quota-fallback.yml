@@ -1,0 +1,14 @@
+"id": "quota-fallback"
+"kind": "parameter"
+"area": "runtime"
+"says": "Failure classes eligible for the next ready provider."
+"because":
+  - "pain/quota-failure"
+"value":
+  - "rate_limited"
+  - "credit_exhausted"
+"unit": "one of"
+"src":
+  -
+    "location": "input/delegate/src/delegate/routing.py"
+    "revision": "unknown"

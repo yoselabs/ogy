@@ -1,0 +1,19 @@
+"id": "worker-restrictions"
+"kind": "decision"
+"area": "runtime"
+"says": "Which restrictions govern worker actions?"
+"because":
+  - "pain/unsafe-command-accidents"
+"src":
+  -
+    "location": "input/delegate/src/delegate/policy.py"
+    "revision": "unknown"
+"applies_to":
+  - "flow/worker"
+"options":
+  -
+    "id": "observed"
+    "label": "Keep coordinator-owned Git, no credential reads, no recursive delegation, report sandbox denial without circumvention, allow writes for implement only under role routing, and prevent workers stopping foreign processes."
+"proposal":
+  "chose": "observed"
+  "why": "This is the inspected behavior; owner assent and alternative policy are not supplied."

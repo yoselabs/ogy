@@ -1,0 +1,11 @@
+"id": "activity-cap"
+"kind": "parameter"
+"area": "runtime"
+"says": "Activity recording cap; persistence or cap trouble is included in the report."
+"because": "unknown"
+"value": 1048576
+"unit": "bytes per activity sink"
+"src":
+  -
+    "location": "input/delegate/src/delegate/registry.py"
+    "revision": "unknown"
