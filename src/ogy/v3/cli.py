@@ -22,12 +22,12 @@ if TYPE_CHECKING:
 
 
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(prog="ogy3", description="Read-only v3 requirements checker")
+    root = argparse.ArgumentParser(prog="ogy3", description="Read-only v3 requirements checker", allow_abbrev=False)
     commands = root.add_subparsers(dest="command", required=True)
-    check = commands.add_parser("check", help="check a directory of v3 entries")
+    check = commands.add_parser("check", help="check a directory of v3 entries", allow_abbrev=False)
     check.add_argument("directory", type=Path)
     check.add_argument("--ready", metavar="flow/id", help="claim structural readiness of this flow and its dependencies")
-    show = commands.add_parser("show", help="print one v3 entry")
+    show = commands.add_parser("show", help="print one v3 entry", allow_abbrev=False)
     show.add_argument("address", metavar="kind/id")
     show.add_argument("directory", type=Path, nargs="?", default=Path())
     return root
@@ -60,7 +60,7 @@ def run(argv: Sequence[str] | None = None) -> int:
             sys.stdout.write(f"C1 {args.ready} readiness claim must name a live flow\n")
             return 1
         included = dependencies(snapshot, args.ready)
-        findings = [finding for finding in findings if finding.check == "C1" or finding.hint or finding.subject.split("#")[0] in included]
+        findings = [finding for finding in findings if finding.subject.split("#")[0] in included]
     for finding in findings:
         sys.stdout.write(finding.line() + "\n")
     blocked = any(not finding.hint for finding in findings)

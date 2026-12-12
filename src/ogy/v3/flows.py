@@ -112,7 +112,9 @@ def check_flow(snapshot: Snapshot, flow: Record) -> list[Finding]:
         findings.extend(check_timers(snapshot, step, subject))
         if "to" in step.data or mode(step) == "call":
             findings.extend(check_call(snapshot, step, subject))
-            if not step.flag("waits") and not any(not outcome.strings("covers") for outcome in step.records("outcomes")):
+            if not step.flag("waits") and not any(
+                not outcome.strings("covers") and "after" not in outcome.data for outcome in step.records("outcomes")
+            ):
                 findings.append(Finding("C5c", subject, "detached call needs an immediate continuation"))
         for outcome in step.records("outcomes"):
             local = f"{flow.address}#outcomes/{step.text('id')}/{outcome.text('id')}"

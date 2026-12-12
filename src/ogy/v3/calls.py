@@ -17,6 +17,8 @@ def known_duration(snapshot: Snapshot, outcome: Record) -> bool:
     return bool(
         parameter
         and parameter.text("kind") == "parameter"
+        and isinstance(parameter.data.get("value"), (str, int, float))
+        and not isinstance(parameter.data.get("value"), bool)
         and parameter.data.get("value") not in (None, "unknown", "")
         and parameter.text("unit") not in ("unknown", "")
     )

@@ -6,11 +6,10 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ogy.v3.model import KINDS, SHAPES, Record
+lazy from ogy.v3.snapshot import Snapshot
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
-
-    from ogy.v3.snapshot import Snapshot
 
 
 @dataclass(frozen=True, order=True)
@@ -117,11 +116,38 @@ def valid_link(snapshot: Snapshot, link: Link) -> bool:
 def check_links(snapshot: Snapshot) -> list[Finding]:
     findings = []
     for owner, entry in snapshot.entries.items():
-        for subject, link in walk(entry, entry.text("kind"), owner, owner):
+        active = (
+            Record({key: value for key, value in entry.data.items() if key != "options"}) if entry.text("kind") == "decision" else entry
+        )
+        for subject, link in walk(active, entry.text("kind"), owner, owner):
             if not valid_link(snapshot, link):
                 findings.append(Finding("C1", subject, f"target {link.target} must resolve to {'/'.join(link.kinds)} {link.part}"))
         if entry.text("kind") == "decision" and "proposal" in entry.data:
             chose = entry.child("proposal").text("chose")
             if chose not in {option.text("id") for option in entry.records("options")}:
                 findings.append(Finding("C1", owner, f"proposal picks missing option {chose}"))
+        if entry.text("kind") == "decision":
+            for option in entry.records("options"):
+                projected = option_snapshot(snapshot, option)
+                subject = f"{owner}#options/{option.text('id')}"
+                for local, link in walk(option, "Option", owner, subject):
+                    is_target = local == subject and link.target in option.child("sets").data and link.kinds == KINDS
+                    context = snapshot if is_target and link.target in snapshot.entries else projected
+                    if not valid_link(context, link):
+                        findings.append(Finding("C1", local, f"target {link.target} must resolve to {'/'.join(link.kinds)} {link.part}"))
     return findings
+
+
+def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
+    entries = dict(snapshot.entries)
+    for target, patch in option.child("sets").data.items():
+        if patch is None:
+            entries.pop(target, None)
+        elif isinstance(patch, dict):
+            kind, _, identity = target.partition("/")
+            baseline = entries.get(target, Record({"id": identity, "kind": kind}))
+            entries[target] = Record({key: value for key, value in (baseline.data | patch).items() if value is not None})
+    projected = Snapshot()
+    for entry in entries.values():
+        projected.add(entry)
+    return projected

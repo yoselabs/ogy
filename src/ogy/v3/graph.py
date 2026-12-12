@@ -48,23 +48,30 @@ def reachable(roots: set[str], edges: dict[str, set[str]]) -> set[str]:
 
 
 def starts(snapshot: Snapshot, flow: Record) -> set[str]:
-    roots = {
-        entry.text("to", first_step(flow))
-        for entry in flow.records("entries")
-        if entry.text("kind") in {"start", "event", "schedule"} and entry.text("source") != "unknown"
-    }
-    if any(step.text("to") == flow.address for caller in snapshot.flows() for step in caller.records("steps")):
-        roots.add(first_step(flow))
-    if any(
-        outcome.child("to").text("flow") == flow.address
-        for caller in snapshot.flows()
-        for step in caller.records("steps")
-        for outcome in step.records("outcomes")
-    ):
-        roots.add(first_step(flow))
-    if roots:
-        roots.update(entry.text("to") for entry in flow.records("entries") if entry.text("kind") == "interaction")
-    return roots
+    edges = step_graph(snapshot)
+    roots: set[str] = set()
+    for caller in snapshot.flows():
+        for step in caller.records("steps"):
+            subject = f"{caller.address}#steps/{step.text('id')}"
+            callee = snapshot.entries.get(step.text("to"))
+            if callee and callee.text("kind") == "flow":
+                edges[subject].add(first_step(callee))
+            for outcome in step.records("outcomes"):
+                edges[subject].add(f"{caller.address}#outcomes/{step.text('id')}/{outcome.text('id')}")
+        for entry in caller.records("entries"):
+            source = entry.text("source")
+            target = entry.text("to", first_step(caller))
+            if source not in snapshot.subjects:
+                continue
+            if entry.text("kind") in {"start", "schedule"} or (entry.text("kind") == "event" and source.startswith("term/")):
+                roots.add(target)
+            elif entry.text("kind") == "event":
+                edges.setdefault(source, set()).add(target)
+        # Later interactions can resume a flow only after it has been initiated.
+        interactions = {entry.text("to") for entry in caller.records("entries") if entry.text("kind") == "interaction"}
+        for step in caller.records("steps"):
+            edges[f"{caller.address}#steps/{step.text('id')}"].update(interactions)
+    return {subject for subject in reachable(roots, edges) if subject.startswith(f"{flow.address}#steps/")}
 
 
 def dependencies(snapshot: Snapshot, claimed: str) -> set[str]:

@@ -35,3 +35,13 @@ Loop: cron job `0207d4f4`, every 30 minutes at :07 and :37, session-only. Owner 
 | Gate | `just check` exit 0: "gate ok, 2 ok, 17 skipped" (cached receipts from the worker's run on the same tree). The worker reports 1,285 Python tests, including 41 v3 tests. The pre-push hook re-gates the commit. |
 | Probe | On T1: 14 C5d/C5f findings on both spawn steps, with C5f on launch and resume. `--ready flow/launch` lists failure, report and silence. The handled fixture is clean, exit 0. Unknown flag exits 2. |
 | WHAT ELSE | Became beads: slice 2 P5 accepted-gap; broader readiness and presentation. |
+
+## Run 2, continued: review of PR yoselabs/ogy#15
+
+Astra (worker ae2104eb) verdict: **fix first**. It found 4 high and 3 medium defects: circular starts pass C5a; a delayed ack passes; option
+sets do not see their own creations and `proposal.chose` is unchecked; invalid durations pass C5f; unrelated C1 findings veto readiness;
+`typo: null` is not refused; the unknown-flag test passes for the wrong reason. The import contract was verified to catch v1 imports.
+PR 15 is not merged. The fix round went to Sol (brief at scratchpad/v3-slice1-fix.md). Attempts on ogy-rhpn: 1 (the review found
+defects; not a worker failure).
+Fix round (Sol 438d726e): 7 regression tests added. `just check` green (1,303 tests). The T1 probe still finds 14 spawn findings, and
+`--rea` exits 2. Committed, pushed and merged under standing-approval-ogy.

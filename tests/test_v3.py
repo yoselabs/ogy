@@ -23,15 +23,16 @@ def test_delegate_capture_exposes_eventual_result_and_timing(capsys):
     }
 
 
-@pytest.mark.parametrize("command", [[], ["check"], ["show"]])
+@pytest.mark.parametrize("command", [[], ["check", str(FIXTURES / "pet-shop")], ["show", "flow/launch"]])
 def test_help_and_unknown_flags_are_read_only(command, capsys):
     with pytest.raises(SystemExit) as exited:
         run([*command, "--help"])
     assert exited.value.code == 0
     assert "usage:" in capsys.readouterr().out
     with pytest.raises(SystemExit) as exited:
-        run([*command, "--nonexistent"])
+        run([*(command or ["check", str(FIXTURES / "pet-shop")]), "--nonexistent"])
     assert exited.value.code == 2
+    assert "unrecognized arguments: --nonexistent" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("fixture", ["pet-shop", "delegate-handled"])
@@ -234,3 +235,101 @@ def test_missing_semantic_descriptions_remain_incomplete_drafts(tmp_path, capsys
     output = capsys.readouterr().out
     assert "C5a flow/draft describe the flow result" in output
     assert "R1" not in output
+
+
+@pytest.mark.parametrize("initiated", [False, True])
+def test_event_and_call_cycles_need_an_outside_initiator(tmp_path, capsys, initiated):
+    shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
+    path = tmp_path / "flow/launch.yml"
+    data = load(tmp_path).entries["flow/launch"].data
+    data["entries"] = [{"id": "loop", "kind": "event", "source": "flow/launch#outcomes/spawn/ack"}]
+    if initiated:
+        data["entries"].append({"id": "outside", "kind": "start", "source": "actor/service"})
+    path.write_text(any_yaml.dump(data))
+    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == (0 if initiated else 1)
+    assert ("C5a flow/launch" in capsys.readouterr().out) is not initiated
+
+
+def test_detached_ack_must_be_immediate(tmp_path, capsys):
+    shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
+    path = tmp_path / "flow/launch.yml"
+    path.write_text(path.read_text().replace("id: ack", "id: ack\n    after: parameter/deadline"))
+    assert run(["check", str(tmp_path)]) == 1
+    assert "C5c flow/launch#steps/spawn detached call needs an immediate continuation" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("invalid", ["false", "true", "[]", "[3]", "unknown", "''"])
+def test_silence_duration_requires_a_known_scalar(tmp_path, capsys, invalid):
+    shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
+    path = tmp_path / "parameter/deadline.yml"
+    path.write_text(path.read_text().replace("value: 3", "value: " + invalid))
+    assert run(["check", str(tmp_path)]) == 1
+    assert "C5f flow/launch#steps/spawn" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("malformed", [False, True])
+def test_readiness_scopes_links_but_refuses_a_malformed_base(tmp_path, capsys, malformed):
+    shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
+    path = tmp_path / "decision/unrelated.yml"
+    path.parent.mkdir()
+    path.write_text("id: unrelated\nkind: decision\narea: shop\napplies_to: [flow/missing]\n")
+    if malformed:
+        path.write_text(path.read_text() + "typo: null\n")
+    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == (3 if malformed else 0)
+    output = capsys.readouterr().out
+    assert ("R1" in output) if malformed else output.endswith("ready\n")
+
+
+def test_unknown_null_patch_field_is_refused(tmp_path, capsys):
+    shutil.copytree(FIXTURES / "pet-shop", tmp_path, dirs_exist_ok=True)
+    path = tmp_path / "decision/hold-policy.yml"
+    path.write_text(path.read_text().replace("value: 3", "value: 3\n      typo: null"))
+    assert run(["check", str(tmp_path)]) == 3
+    assert "typo: unknown field" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        ["check", str(FIXTURES / "pet-shop"), "--rea", "flow/launch"],
+        ["--hel", "check", str(FIXTURES / "pet-shop")],
+        ["show", "flow/launch", "--hel"],
+    ],
+)
+def test_flag_abbreviations_are_refused(command, capsys):
+    with pytest.raises(SystemExit) as exited:
+        run(command)
+    assert exited.value.code == 2
+    assert "unrecognized arguments:" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("missing", [False, True])
+def test_option_links_resolve_creations_in_the_same_option_only(tmp_path, capsys, missing):
+    shutil.copytree(FIXTURES / "pet-shop", tmp_path, dirs_exist_ok=True)
+    data = load(tmp_path).entries["decision/hold-policy"].data
+    data["options"] = [
+        {
+            "id": "create",
+            "sets": {
+                "actor/new": {"nature": "program"},
+                "term/animal": {"facts": {"provided": {"says": "Provided externally.", "source": "actor/new"}}},
+            },
+        }
+    ]
+    if missing:
+        data["options"] = [
+            {"id": "create", "sets": {"actor/new": {"nature": "program"}}},
+            {"id": "separate", "sets": {"term/animal": {"facts": {"provided": {"source": "actor/new"}}}}},
+        ]
+    data["proposal"] = {"chose": "create"}
+    (tmp_path / "decision/hold-policy.yml").write_text(any_yaml.dump(data))
+    assert run(["check", str(tmp_path)]) == int(missing)
+    assert ("target actor/new" in capsys.readouterr().out) is missing
+
+
+def test_proposal_must_pick_an_existing_option(tmp_path, capsys):
+    shutil.copytree(FIXTURES / "pet-shop", tmp_path, dirs_exist_ok=True)
+    path = tmp_path / "decision/hold-policy.yml"
+    path.write_text(path.read_text().replace("chose: short", "chose: absent"))
+    assert run(["check", str(tmp_path)]) == 1
+    assert "proposal picks missing option absent" in capsys.readouterr().out

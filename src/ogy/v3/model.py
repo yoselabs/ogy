@@ -196,4 +196,7 @@ def validate_patches(value: Value, path: str) -> None:
             shape_error(f"{path}.{target}: expected sparse patch or null")
             continue
         envelope: dict[str, Value] = {"id": "patch", "kind": kind, "area": "patch", "says": "unknown"}
+        for key in patch:
+            if key not in COMMON and key not in SHAPES[kind]:
+                shape_error(f"{path}.{target}.{key}: unknown field")
         validate(envelope | {key: item for key, item in patch.items() if item is not None}, kind, f"{path}.{target}")
