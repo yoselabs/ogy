@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ogy.v3.graph import destination
-from ogy.v3.links import Finding
+from ogy.v3.links import Finding, references
 
 if TYPE_CHECKING:
     from ogy.v3.model import Record
@@ -47,8 +47,9 @@ def accepts_obligation(snapshot: Snapshot, step: Record, subject: str, kind: str
 def call_finding(snapshot: Snapshot, step: Record, subject: str, kind: str, result: str, *, text: str) -> Finding:
     check = "C5f" if kind == "timing" else "C5d"
     recipient = snapshot.entries.get(step.text("to"))
+    addresses = tuple(references([result, step.text("to")]))
     if recipient is None or recipient.text("kind") not in {"actor", "flow"}:
-        return Finding(check, subject, text)
+        return Finding(check, subject, text, addresses=addresses)
     for decision in snapshot.entries.values():
         if decision.text("kind") != "decision" or "answer" not in decision.data:
             continue
@@ -58,8 +59,8 @@ def call_finding(snapshot: Snapshot, step: Record, subject: str, kind: str, resu
                 continue
             for acceptance in option.records("accepts"):
                 if accepts_obligation(snapshot, step, subject, kind, result, acceptance=acceptance):
-                    return Finding(check, subject, text, accepted_by=decision.address)
-    return Finding(check, subject, text)
+                    return Finding(check, subject, text, accepted_by=decision.address, addresses=addresses)
+    return Finding(check, subject, text, addresses=addresses)
 
 
 def check_call(snapshot: Snapshot, step: Record, subject: str) -> list[Finding]:
@@ -74,6 +75,7 @@ def check_call(snapshot: Snapshot, step: Record, subject: str) -> list[Finding]:
                 "C1",
                 f"{subject.split('#', maxsplit=1)[0]}#outcomes/{step.text('id')}/{outcome.text('id')}",
                 f"covers {cover} is not this call's completion, failure or silence",
+                addresses=tuple(references(cover)),
             )
             for cover in outcome.strings("covers")
             if cover not in expected
