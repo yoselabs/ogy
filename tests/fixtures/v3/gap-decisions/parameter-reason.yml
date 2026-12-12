@@ -1,0 +1,8 @@
+id: deadline-policy
+kind: decision
+area: shop
+options:
+- id: patch
+  sets:
+    parameter/deadline:
+      because: [decision/missing]

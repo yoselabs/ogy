@@ -1,0 +1,37 @@
+id: second
+kind: decision
+area: shop
+says: Accept the second call's gaps.
+uses:
+- parameter/missing
+answer:
+  chose: accept
+options:
+- id: accept
+  accepts:
+  - call: flow/resume#steps/spawn
+    reviewed:
+      id: spawn
+      who: actor/service
+      does: Launch work.
+      to: flow/worker
+      waits: false
+      outcomes:
+      - id: ack
+        label: Started
+        to:
+          complete: Id returned.
+    obligations:
+    - kind: handling
+      result: flow/worker#outcomes/work/report
+      reviewed:
+        id: report
+        label: Reported
+        to:
+          complete: Report available.
+    - kind: handling
+      result: failure
+    - kind: handling
+      result: silence
+    - kind: timing
+      result: silence

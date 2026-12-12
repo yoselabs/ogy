@@ -280,6 +280,67 @@ Evidence    no contract selected
 
 **P5 · agreed (round 6, owner 2026-12-12)** — match exceptions against the reviewed call and individual obligations. Excuse timing only if named. A new completion outside that match would block again. The owner’s right to a visible bounded exception is already agreed.
 
+### Accepted-gap snapshot syntax (proposed, slice 2)
+
+The read-only prototype consumes a projected effective answer as `decision.answer: {chose: <option id>}`.
+This is supplied snapshot data, not proof of owner authority. It neither records answers nor implements receipts,
+history, activation or protection against editing approved options. A future history adapter must produce this
+projection from the reviewed effective option, never from an edited candidate. A proposal alone accepts nothing.
+
+An option's `accepts` lists bounded exceptions. Each has `call` (one qualified call step), `reviewed` (the exact
+Step mapping shown at review), and `obligations`. Each obligation has `kind` (`handling`, `description` or `timing`)
+and `result`. Handling names one callee completion, `failure` or `silence`. Description names one callee completion
+or `results` (the missing known-result declaration). Timing names only `silence`. Handling and description remain
+separate even for the same completion; each needs its own acceptance. Both print C5d; timing prints C5f.
+A completion obligation also supplies `reviewed`, its exact Outcome mapping; symbolic results cannot carry it.
+Other kind/result combinations are refused with R1. A call without an identified recipient remains a hole.
+There are no wildcard results, check-wide exceptions or implicit timing exceptions.
+
+```yaml
+answer: {chose: accept}
+options:
+- id: accept
+  label: Accept no follow-up for this call.
+  accepts:
+  - call: flow/launch#steps/spawn
+    reviewed:
+      id: spawn
+      who: actor/service
+      does: Launch work.
+      to: flow/worker
+      waits: false
+      outcomes:
+      - id: ack
+        label: Started
+        to: {complete: Id returned.}
+    obligations:
+    - kind: handling
+      result: flow/worker#outcomes/work/report
+      reviewed:
+        id: report
+        label: Reported
+        to: {complete: Report available.}
+    - {kind: handling, result: failure}
+    - {kind: handling, result: silence}
+    - {kind: timing, result: silence}
+```
+
+Only the answered option applies. A matching gap prints `accepted gap (decision/<id>)` beside the original
+obligation and ceases blocking structural readiness. It remains a limitation, never a handler or proof. Match the
+qualified call and its reviewed Step exactly; match completion meaning exactly per named result. Historical
+reviewed mappings are shape-checked, not followed as current links. A new completion has no matching obligation
+and blocks again; changing a call invalidates its exceptions, and changing a completion invalidates that result's
+exception. Other gaps, including standalone wait timers and integrity findings, retain their checks.
+Readiness includes the granting decision, so an integrity fault on it still blocks the claim.
+
+Alternatives considered: a call-wide exemption would hide future completions; a check-wide exemption would accept
+unnamed obligations; omitting syntax would leave P5 unimplemented. Explicit named results with reviewed mappings
+fit `rigid-where-checked` and `error-first`, without a new hash substrate. Prior art opened: OASIS
+[SARIF 2.1.0, suppression status](https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/sarif-v2.1.0-os.html#_Toc34317799)
+distinguishes accepted, under-review and rejected findings; this proposal keeps accepted gaps visible and adds
+P5's call and meaning bounds. This analogy is design support, not an eval result. No new vocabulary is introduced.
+Validation: `tests/test_v3.py`; untested as an agent eval, recorded in `evals/ledger.md` and `evals/metrics.md`.
+
 ## 8. Pet-shop example
 
 Seven entries in one area. The notation shows stable ids returned by the tool. Assume the short option has become effective for this illustration only. The timer and test refer to the value. A test should exercise the cutoff independently of the code calculating it.

@@ -1,0 +1,20 @@
+id: resume
+kind: flow
+area: shop
+says: Resume delegated work.
+entries:
+- id: request
+  kind: start
+  source: actor/service
+  to: flow/resume#steps/spawn
+steps:
+- id: spawn
+  who: actor/service
+  does: Launch work.
+  to: flow/worker
+  waits: false
+  outcomes:
+  - id: ack
+    label: Started
+    to:
+      complete: Id returned.

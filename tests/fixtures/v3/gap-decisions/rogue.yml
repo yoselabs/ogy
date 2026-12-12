@@ -1,0 +1,9 @@
+id: rogue
+kind: flow
+area: shop
+says: Supply an invalid start into the granted flow.
+entries:
+- id: invalid
+  kind: start
+  source: actor/service
+  to: flow/resume#steps/spawn

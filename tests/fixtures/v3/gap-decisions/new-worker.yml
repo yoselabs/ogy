@@ -1,0 +1,18 @@
+id: worker
+kind: flow
+area: shop
+says: Perform delegated work.
+steps:
+- id: work
+  who: actor/service
+  does: Write report.
+  outcomes:
+  - id: report
+    label: Reported
+    to:
+      complete: Report available.
+  - id: cancelled
+    label: Cancelled
+    to:
+      complete: Work cancelled.
+  mode: choice

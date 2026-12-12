@@ -11,7 +11,7 @@ import any_yaml
 
 from ogy.v3.flows import check_flow
 from ogy.v3.graph import dependencies
-from ogy.v3.links import Finding, check_links
+from ogy.v3.links import Finding, check_links, entry_findings
 from ogy.v3.snapshot import load
 from ogy.v3.states import check_states
 
@@ -33,12 +33,16 @@ def parser() -> argparse.ArgumentParser:
     return root
 
 
-def check(snapshot: Snapshot) -> list[Finding]:
-    findings = check_links(snapshot)
+def plain_check(snapshot: Snapshot) -> list[Finding]:
+    findings = entry_findings(snapshot)
     for flow in snapshot.flows():
         findings.extend(check_flow(snapshot, flow))
     findings.extend(check_states(snapshot))
     return sorted(set(findings))
+
+
+def check(snapshot: Snapshot) -> list[Finding]:
+    return sorted(set(plain_check(snapshot) + check_links(snapshot, plain_check)))
 
 
 def run(argv: Sequence[str] | None = None) -> int:
@@ -60,13 +64,13 @@ def run(argv: Sequence[str] | None = None) -> int:
             sys.stdout.write(f"C1 {args.ready} readiness claim must name a live flow\n")
             return 1
         included = dependencies(snapshot, args.ready)
-        findings = [finding for finding in findings if finding.subject.split("#")[0] in included]
+        findings = [finding for finding in findings if any(address.split("#")[0] in included for address in finding.addresses)]
     for finding in findings:
         sys.stdout.write(finding.line() + "\n")
-    blocked = any(not finding.hint for finding in findings)
+    blocked = any(not (finding.hint or finding.accepted_by) for finding in findings)
     if args.ready and not blocked:
         sys.stdout.write("ready\n")
-    return int(blocked)
+    return 3 if any(finding.check == "R1" for finding in findings) else int(blocked)
 
 
 def main() -> None:

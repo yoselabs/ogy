@@ -45,3 +45,64 @@ PR 15 is not merged. The fix round went to Sol (brief at scratchpad/v3-slice1-fi
 defects; not a worker failure).
 Fix round (Sol 438d726e): 7 regression tests added. `just check` green (1,303 tests). The T1 probe still finds 14 spawn findings, and
 `--rea` exits 2. Committed, pushed and merged under standing-approval-ogy.
+
+## Run 3, ~22:45: ogy-w4pr slice 2 (P5)
+
+Sol (8f71c139) built P5. My gate is green and the T1 probe gives 14. Astra review (869948f8): **fix first**, with 2 high and 3 medium
+findings plus 1 from WHAT ELSE:
+- the granting decision is outside the readiness closure;
+- a recipient-less call can be accepted;
+- one acceptance clears two obligations;
+- the tests assert counts only;
+- a same-named step in another flow inherits the exceptions;
+- nonsense obligation combinations are not refused.
+
+The fix round went to Sol (scratchpad/v3-slice2-fix.md). WHAT ELSE from slice 2: history-backed answers (model.py) are owned by the
+future history adapter, already in the roadmap phase 3; broader claims are ogy-uirf.
+Fix round 1 (Sol 24d1436a): gate green, 1,327 tests. Astra re-review (7c958b00): all 6 items fixed and confirmed by mutation, but 2 new
+high bypasses of granting-decision integrity (traversal stops at the decision; option `sets` findings are filtered out). Fix round 2
+sent to Sol with a property test (readiness ⊆ plain check across the grant's closure). Attempts on ogy-w4pr: 2 review rejections. If
+round 2 fails re-review, park it for the owner.
+
+## Run 3, end: ogy-w4pr parked
+
+Fix round 2 (Sol 239afb9c): gate green, 1,357 tests; both bypasses fixed, and the property test is confirmed by mutation (18 and 3
+failures with the fixes disabled). Astra re-review (fd9d5355): **fix first** again, with 2 new high bypasses: nested grants (grant
+discovery does not iterate to a fixpoint, cli.py:63-66) and an invalid cross-flow start that hides C5a on a granted flow
+(graph.py:61-67).
+
+Third review rejection, so the bead is **parked for the owner**. The pattern: each round patches the closure and a reviewer finds
+another way around it. The likely real fix is structural: compute readiness as plain `check` findings filtered to a closure computed to
+a fixpoint, which needs a design call. The work is kept on PR 16, not merged. main is untouched.
+
+## Run 4, ~23:45: ogy-w4pr structural round
+
+Owner: "Structural fix round". Sol (413d4fc6) built fixpoint readiness, a net source shrink (13 lines added, 19 removed); gate green with
+1,400 tests. Astra (ba83b436): both previous bypasses fixed and the converse holds, but 2 new bypasses with one root cause: the closure
+uses hand-picked link fields and parses addresses out of diagnostic prose (parameters are skipped in reverse traversal; `covers` is not
+walked). A root-cause round went to Sol (scratchpad/v3-slice2-root.md): one generic address extractor plus structured finding
+addresses.
+Root-cause round (Sol 9afe18e1): gate green. Astra (3e6d2a5e): architecture passes, both bypasses fixed, and **the readiness invariant
+holds** (no direct bypass reproduced). It left 3 C1 gaps in the extractor: malformed declared refs are skipped (a regression); a removed
+target is hidden by dedup (pre-existing); free text counts as a reference (false block). A schema-typed extractor round went to Sol
+(scratchpad/v3-slice2-c1.md).
+C1 round (Sol b78664cb): gate green. Astra (176f1a6d): all 3 C1 items pass and the invariant passes. 3 new inputs, all in option
+patches: a nested option's removal is hidden; a patched decision's pick is unchecked; a malformed creation address resolves against
+itself. Root cause: a separate partial patch checker. Round sent to Sol: validate each option's produced snapshot with the real checker,
+recursively (scratchpad/v3-slice2-patch.md).
+Option-snapshot round (Sol 6358ed23): gate green, 1,424 tests. Astra (bb748841): no class A (readiness holds); 1 C (a pre-existing base
+finding is attributed to a harmless option, a false block); 2 B (duplicate identity and a cover check missed in projections). One cause:
+projections run a subset of checks with no diff against the base. Sent to Sol (scratchpad/v3-slice2-diff.md): run the full check per
+projection and report only the findings it introduces.
+Projection round (Sol 30982d33): gate green, 1,430 tests; the 3 prior items are fixed. Astra (c193565a): one finding of each class.
+(A) A projection validates only changed entries, so an unchanged decision deferring a removed parameter escapes. (B) Finding identity
+collides without a field path. (C) A local `chose` is read as a global address. Sent to Sol (scratchpad/v3-slice2-ident.md).
+Identity round (Sol 71c894b1): gate green; all 3 fixed. Astra (2fdfccee): 2 false blocks, both in the recursion (an option re-applied
+to its own projection; recursive findings skip the parent diff). Sent the exact recursion algorithm to Sol
+(scratchpad/v3-slice2-recur.md).
+Recursion round (Sol c0581891): gate green, 197 v3 tests. Astra (35780337): the recursion matches the algorithm and both inputs pass; one new C (the sentinel `unknown` connects unrelated entries). A one-line fix went to Sol (5c8cecab).
+Sentinel fix (Sol 5c8cecab): gate green. Astra (4a697dac): the unknown replay passes and no C is left. One A (the closure skips the owning area) and one B (an option rewritten in place keeps its id, so it is not recursed into). Both sent to Sol (1e1c7569).
+Area and option fix (Sol 1e1c7569): gate green. Astra replay (2c9fc27c): A pass, B pass, and the one-way area dependency passes.
+**Verdict: merge.** ogy-w4pr is done after the owner's structural round: 8 review rounds. In order, they moved readiness to a fixpoint
+over the plain check, a schema-typed reference extractor, structured finding identity, full-check projections diffed by parent, and
+an exact recursion algorithm.

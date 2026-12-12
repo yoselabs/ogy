@@ -7,7 +7,7 @@ lazy from pathlib import Path
 
 import any_yaml
 
-from ogy.v3.model import KINDS, Record, Value, validate
+from ogy.v3.model import Record, Value, validate_entry
 
 
 @dataclass
@@ -16,8 +16,8 @@ class Snapshot:
     subjects: dict[str, Record] = field(default_factory=dict)
     errors: list[str] = field(default_factory=list)
 
-    def add(self, entry: Record) -> None:
-        address = entry.address
+    def add(self, entry: Record, address: str = "") -> None:
+        address = address or entry.address
         self.entries[address] = entry
         self.subjects[address] = entry
         for group in ("facts", "states"):
@@ -77,11 +77,7 @@ def unique_identity(identity: str, identities: dict[str, Path]) -> None:
 
 
 def read_entry(data: Value, path: Path, root: Path) -> Record:
-    if not isinstance(data, dict) or data.get("kind") not in KINDS:
-        message = "expected entry mapping with a known kind"
-        raise ValueError(message)
-    entry = Record(data)
-    validate(data, entry.text("kind"))
+    entry = validate_entry(data)
     if path.relative_to(root).as_posix() != f"{entry.address}.yml":
         message = f"path must match identity {entry.address}.yml"
         raise ValueError(message)

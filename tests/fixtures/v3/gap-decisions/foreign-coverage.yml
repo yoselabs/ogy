@@ -1,0 +1,18 @@
+id: foreign
+kind: flow
+area: shop
+says: Independently report work.
+entries:
+- id: start
+  kind: start
+  source: actor/reporter
+steps:
+- id: report
+  who: actor/reporter
+  does: Report independently.
+  outcomes:
+  - id: done
+    label: Done
+    covers: [flow/worker#outcomes/work/report]
+    to:
+      complete: Reported.

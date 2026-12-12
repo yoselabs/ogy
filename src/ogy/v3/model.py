@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Never
 
 type Value = str | int | float | bool | list[Value] | dict[str, Value] | None
 
@@ -34,6 +35,17 @@ class Record:
         value = self.data.get(key, {})
         return Record(value if isinstance(value, dict) else {})
 
+    def patched(self, patch: Record) -> Record:
+        data = dict(self.data)
+        for key, value in patch.data.items():
+            if value is None:
+                data.pop(key, None)
+            elif isinstance(value, dict):
+                data[key] = self.child(key).patched(Record(value)).data
+            else:
+                data[key] = value
+        return Record(data)
+
     @property
     def address(self) -> str:
         return f"{self.text('kind')}/{self.text('id')}"
@@ -49,26 +61,30 @@ SHAPES: dict[str, dict[str, str]] = {
     "decision": {
         "options": "list:Option",
         "proposal": "Proposal",
-        "applies_to": "texts",
-        "uses": "texts",
+        "answer": "Answer",
+        "applies_to": "links",
+        "uses": "links:parameter",
         "verify": "list:Contract",
     },
     "flow": {"steps": "list:Step", "entries": "list:Entry"},
     "Source": {"location": "text", "revision": "text"},
-    "Fact": {"says": "text", "source": "text", "reads": "texts"},
+    "Fact": {"says": "text", "source": "link:actor", "reads": "links:term:facts"},
     "State": {"says": "text", "initial": "bool", "terminal": "bool"},
-    "Option": {"id": "id", "label": "text", "sets": "patches", "delegates": "Grant", "defers": "texts"},
+    "Option": {"id": "id", "label": "text", "sets": "patches", "delegates": "Grant", "defers": "links", "accepts": "list:Acceptance"},
+    "Answer": {"chose": "text"},
+    "Acceptance": {"call": "link:flow:steps", "reviewed": "Step", "obligations": "list:Obligation"},
+    "Obligation": {"kind": "enum:handling,description,timing", "result": "link-or:failure|silence|results", "reviewed": "Outcome"},
     "Proposal": {"chose": "text", "why": "text", "heard": "text"},
-    "Grant": {"targets": "texts", "when": "Condition"},
+    "Grant": {"targets": "links:decision|area", "when": "Condition"},
     "Step": {
         "id": "id",
-        "who": "text",
+        "who": "link:actor",
         "does": "text",
-        "to": "text",
+        "to": "link:actor|flow",
         "waits": "bool",
-        "uses": "texts",
-        "reads": "texts",
-        "writes": "texts",
+        "uses": "links:parameter",
+        "reads": "links:term:facts",
+        "writes": "links:term:facts",
         "mode": "enum:automatic,choice,call,unknown",
         "outcomes": "list:Outcome",
     },
@@ -77,27 +93,30 @@ SHAPES: dict[str, dict[str, str]] = {
         "label": "text",
         "to": "Destination",
         "when": "Condition",
-        "after": "text",
-        "reads": "texts",
-        "writes": "texts",
+        "after": "link:parameter",
+        "reads": "links:term:facts",
+        "writes": "links:term:facts",
         "moves": "list:Move",
-        "covers": "texts",
+        "covers": "links-or:failure|silence",
     },
-    "Condition": {"text": "text", "uses": "texts", "reads": "texts"},
-    "Move": {"from": "reason", "to": "text"},
+    "Condition": {"text": "text", "uses": "links:parameter", "reads": "links:term:facts|states"},
+    "Move": {"from": "links:term:states", "to": "link:term:states"},
     "Entry": {
         "id": "id",
         "kind": "enum:start,interaction,event,schedule",
-        "source": "text",
-        "to": "text",
+        "source": "link",
+        "to": "link:flow:steps",
         "via": "text",
         "when": "Condition",
     },
-    "Contract": {"runner": "text", "inputs": "texts"},
-    "Destination": {"step": "text", "flow": "text", "actor": "text", "complete": "text", "decision": "text"},
+    "Contract": {"runner": "text", "inputs": "links"},
+    "Destination": {"step": "link:flow:steps", "flow": "link:flow", "actor": "link:actor", "complete": "text", "decision": "link:decision"},
 }
 KINDS = tuple(name for name in SHAPES if name.islower())
 REQUIRED = {
+    "Answer": {"chose"},
+    "Acceptance": {"call", "reviewed", "obligations"},
+    "Obligation": {"kind", "result"},
     "Option": {"id"},
     "Grant": {"targets"},
     "Step": {"id"},
@@ -106,8 +125,18 @@ REQUIRED = {
 }
 
 
-def shape_error(message: str) -> None:
+def shape_error(message: str) -> Never:
     raise ValueError(message)
+
+
+def validate_entry(data: Value, address: str = "") -> Record:
+    if not isinstance(data, dict) or data.get("kind") not in KINDS:
+        shape_error("expected entry mapping with a known kind")
+    entry = Record(data)
+    validate(data, entry.text("kind"))
+    if address and address != entry.address:
+        shape_error(f"address must match identity {entry.address}")
+    return entry
 
 
 def validate(value: Value, shape: str, path: str = "entry") -> None:
@@ -128,6 +157,24 @@ def validate(value: Value, shape: str, path: str = "entry") -> None:
         shape_error(f"{path}: destination needs exactly one tag")
     if shape == "Grant" and not value.get("targets"):
         shape_error(f"{path}.targets: grant needs at least one decision or area")
+    if shape == "Obligation":
+        validate_obligation(Record(value), path)
+
+
+def validate_obligation(record: Record, path: str) -> None:
+    result = record.text("result")
+    base, _, part = result.partition("#outcomes/")
+    completion = (
+        base.startswith("flow/")
+        and text_matches(base.removeprefix("flow/"), "id")
+        and len(part.split("/")) == 2
+        and all(text_matches(name, "id") for name in part.split("/"))
+    )
+    allowed = {"handling": {"failure", "silence"}, "description": {"results"}, "timing": {"silence"}}
+    if result not in allowed[record.text("kind")] and not (completion and record.text("kind") != "timing"):
+        shape_error(f"{path}.result: invalid result for {record.text('kind')} obligation")
+    if completion != ("reviewed" in record.data):
+        shape_error(f"{path}.reviewed: required only for a completion obligation")
 
 
 def validate_field(value: Value, form: str, path: str) -> None:
@@ -142,6 +189,8 @@ def validate_field(value: Value, form: str, path: str) -> None:
 
 
 def scalar_matches(value: Value, form: str) -> bool:
+    if form.partition(":")[0] in {"link", "links", "link-or", "links-or"}:
+        form = "texts" if form.startswith("links") else "text"
     if form == "bool":
         return isinstance(value, bool)
     if form in {"text", "id"} or form.startswith("enum:"):
@@ -195,8 +244,6 @@ def validate_patches(value: Value, path: str) -> None:
         if not isinstance(patch, dict):
             shape_error(f"{path}.{target}: expected sparse patch or null")
             continue
-        envelope: dict[str, Value] = {"id": "patch", "kind": kind, "area": "patch", "says": "unknown"}
         for key in patch:
             if key not in COMMON and key not in SHAPES[kind]:
                 shape_error(f"{path}.{target}.{key}: unknown field")
-        validate(envelope | {key: item for key, item in patch.items() if item is not None}, kind, f"{path}.{target}")

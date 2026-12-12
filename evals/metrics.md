@@ -1,5 +1,63 @@
 # OGY eval metrics: what each one told us
 
+V3 area closure and same-id option replacement (2026-12-13) are untested as an agent eval.
+Deterministic CLI regressions cover an owning area's missing reference, exclusion of unrelated members,
+and a rewritten option creating a fact sourced from a missing actor. The area case reproduced red;
+the replacement case already passed before making content comparison explicit. No capture metric or model comparison changed.
+
+V3 sentinel reference extraction (2026-12-13) is untested as an agent eval;
+the shared unknown-source readiness regression is deterministic. No capture metric or model comparison changed.
+
+Recursion (2026-12-13, ogy-w4pr) remains untested as an agent eval. Deterministic regressions
+reproduce repeated removal, unrelated answered-option leakage and nested parent-finding duplication.
+Full plain checks include direct option validation; projection traversal applies each option once per
+path and visits only new or changed nested options. All 197 v3 scenarios pass; frozen T1 retains
+fourteen spawn findings. No capture metric or model comparison changed.
+
+Finding identity (2026-12-13, ogy-w4pr) remains untested as an agent eval. Deterministic
+regressions reproduce unchanged decision options escaping removal checks, proposal/answer
+finding collisions and address-shaped local picks affecting unrelated readiness. Projections
+now check every decision; reference findings retain field paths and list occurrences in their
+identity, independently of diagnostic wording. Proposal and answer picks name only their
+decision. Frozen T1 retains fourteen spawn findings; no capture metric or model comparison changed.
+
+Projection comparison (2026-12-13, ogy-w4pr) is untested as an agent eval. Three deterministic
+regressions were seen red: inherited unrelated C1, duplicate identity creation and invalid call coverage.
+Base and projected snapshots now share full plain checks, with parent findings excluded by check id
+and structured addresses. Nested identity and call checks pass; T1 retains fourteen spawn findings.
+No capture metric or model comparison changed.
+
+Option-produced snapshot validation (2026-12-13, ogy-w4pr) remains untested as an agent eval.
+Three supplied bypasses were reproduced before the fix. Deterministic CLI regressions cover recursive
+removal references, local option picks, malformed creation addresses, own creations, entry shape and
+identity, and terminating self-patches. No capture metric or model comparison changed.
+
+Schema-driven C1 extraction (2026-12-12, ogy-w4pr) remains untested as an agent eval.
+Six deterministic regressions reproduce malformed declared links, references to option-removed targets
+and prose falsely joining readiness. The forty generated comparisons remain; no agent metric changed.
+
+Readiness root-cause fixes (2026-12-12, ogy-w4pr) remain untested as an agent eval. Deterministic regressions
+cover parameter option patches, independently started foreign coverage, a newly declared address field and
+diagnostic rewording. Recursive extraction supplies both closure directions and C1; structured finding addresses
+replace diagnostic parsing. Forty generated plain-check/readiness comparisons remain; T1 retains fourteen spawn
+findings. No capture metric or model comparison changed.
+
+Structural readiness (2026-12-12, ogy-w4pr) remains untested as an agent eval. Two fixture regressions
+reproduce nested-grant and cross-flow-start bypasses. Forty generated snapshots vary flow structure,
+steps, outcomes, timers, completions, receiving steps, decisions, options, patches and incoming links;
+they compare readiness against plain-check findings and include an unrelated broken flow in every case.
+No capture metric or agent comparison changed.
+
+Read-only v3 checker slice 2 (2026-12-12, ogy-w4pr) is untested as an agent eval. Deterministic CLI scenarios
+cover bounded accepted gaps, unanswered/rejecting options, independent timing, changed reviewed meaning and new
+callee completions. No capture metric or agent comparison changed. See [slice 2](T1-capture/sol/v3-slice2.md).
+The review fixes add exact obligation assertions, granting-decision integrity, unidentified-recipient holes,
+distinct handling/description acceptances, qualified-call isolation and R1 refusal of invalid kind/result pairs.
+These are deterministic regressions; no agent eval or new metric was run.
+Round 2 adds thirty closure comparisons (five gap variants, six mutations), including option-created subjects,
+transitive and cyclic decision references, and structural flow findings. Fifteen failures were observed before
+the closure fix. This remains untested as an agent eval; no capture metric changed.
+
 Status: **record**, kept current by every eval. One row per metric. "Moved" = the arms differed beyond scorer noise
 (±1 on most counts, see [protocol](README.md)). Add a row before using a new metric; update the row after every eval.
 

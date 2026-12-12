@@ -61,7 +61,7 @@ def starts(snapshot: Snapshot, flow: Record) -> set[str]:
         for entry in caller.records("entries"):
             source = entry.text("source")
             target = entry.text("to", first_step(caller))
-            if source not in snapshot.subjects:
+            if source not in snapshot.subjects or target.split("#")[0] != caller.address:
                 continue
             if entry.text("kind") in {"start", "schedule"} or (entry.text("kind") == "event" and source.startswith("term/")):
                 roots.add(target)
@@ -75,19 +75,11 @@ def starts(snapshot: Snapshot, flow: Record) -> set[str]:
 
 
 def dependencies(snapshot: Snapshot, claimed: str) -> set[str]:
-    seen: set[str] = set()
-    pending = [claimed]
-    while pending:
-        address = pending.pop()
-        if address in seen or address not in snapshot.entries:
-            continue
-        seen.add(address)
-        entry = snapshot.entries[address]
-        # Decision patches describe alternatives, not active receiving steps or timers.
-        if entry.text("kind") == "decision":
-            continue
+    edges: dict[str, set[str]] = {}
+    for address, entry in snapshot.entries.items():
         for _, link in walk(entry, entry.text("kind"), address, address):
             target = link.target.split("#")[0]
-            if target not in seen:
-                pending.append(target)
-    return seen
+            edges.setdefault(address, set()).add(target)
+            if not link.implicit_area:
+                edges.setdefault(target, set()).add(address)
+    return reachable({claimed}, edges)
