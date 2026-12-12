@@ -1,0 +1,8 @@
+id: hold
+kind: parameter
+area: shop
+says: Reservation duration.
+because:
+- decision/hold-policy
+value: 3
+unit: calendar days

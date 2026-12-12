@@ -1,0 +1,5 @@
+id: service
+kind: actor
+area: shop
+says: Shop service.
+nature: program

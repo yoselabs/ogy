@@ -1,0 +1,20 @@
+id: launch
+kind: flow
+area: shop
+says: Start work and handle eventual results.
+entries:
+- id: request
+  kind: start
+  source: actor/service
+  to: flow/launch#steps/spawn
+steps:
+- id: spawn
+  who: actor/service
+  does: Launch work.
+  to: flow/worker
+  waits: false
+  outcomes:
+  - id: ack
+    label: Started
+    to:
+      complete: Id returned.

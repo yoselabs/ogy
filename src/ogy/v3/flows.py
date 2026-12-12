@@ -1,0 +1,121 @@
+"""Structure, selection, continuation and human route obligations."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from ogy.v3.calls import check_call, check_timers, known_duration
+from ogy.v3.graph import reachable, starts, step_graph
+from ogy.v3.links import Finding
+
+if TYPE_CHECKING:
+    from ogy.v3.model import Record
+    from ogy.v3.snapshot import Snapshot
+
+
+def mode(step: Record) -> str:
+    if "mode" in step.data:
+        return step.text("mode")
+    if "to" in step.data:
+        return "call"
+    outcomes = [outcome for outcome in step.records("outcomes") if "after" not in outcome.data]
+    return "automatic" if len(outcomes) == 1 and "when" not in outcomes[0].data else "unknown"
+
+
+def check_selection(step: Record, subject: str) -> list[Finding]:
+    findings = []
+    selected = mode(step)
+    if selected == "unknown":
+        findings.append(Finding("C5b", subject, "declare how outcomes are selected"))
+    if "to" in step.data and selected != "call":
+        findings.append(Finding("C5b", subject, "a recipient requires call selection"))
+    outcomes = [outcome for outcome in step.records("outcomes") if "after" not in outcome.data]
+    if selected == "automatic" and outcomes:
+        fallback = [index for index, outcome in enumerate(outcomes) if "when" not in outcome.data]
+        if fallback != [len(outcomes) - 1]:
+            findings.append(Finding("C5b", subject, "automatic selection needs exactly one final unconditional fallback"))
+    findings.extend(
+        Finding("C5b", subject, f"explain guard on outcome {outcome.text('id')}")
+        for outcome in step.records("outcomes")
+        if "when" in outcome.data and outcome.child("when").text("text") in ("unknown", "")
+    )
+    return findings
+
+
+def check_routes(snapshot: Snapshot, flow: Record) -> list[Finding]:
+    findings = []
+    for step in flow.records("steps"):
+        actor = snapshot.entries.get(step.text("who"))
+        if actor and actor.text("nature") == "human":
+            subject = f"{flow.address}#steps/{step.text('id')}"
+            routes = [
+                entry
+                for entry in flow.records("entries")
+                if entry.text("to", flow.address + "#steps/" + flow.records("steps")[0].text("id")) == subject
+                and entry.text("source") == step.text("who")
+                and entry.text("via") not in ("unknown", "")
+            ]
+            if not routes:
+                findings.append(Finding("C5h", subject, "hint: human action needs a route and matching participant", hint=True))
+    findings.extend(
+        Finding("C5h", flow.address, "hint: route needs a known participant and access description", hint=True)
+        for entry in flow.records("entries")
+        if "via" in entry.data and entry.text("source") in ("", "unknown")
+    )
+    return findings
+
+
+def check_outcome(step: Record, outcome: Record, local: str) -> list[Finding]:
+    findings = []
+    target = outcome.child("to")
+    if outcome.text("label") in ("unknown", ""):
+        findings.append(Finding("C5c", local, "describe the outcome"))
+    if outcome.strings("covers") and "to" not in step.data and mode(step) != "call":
+        findings.append(Finding("C1", local, "result coverage must belong to a call"))
+    if (
+        not target.data
+        or "actor" in target.data
+        or "decision" in target.data
+        or any(value in ("", "unknown") for value in target.data.values())
+    ):
+        findings.append(Finding("C5c", local, "declare onward handling; unknown destination or bare delivery leaves work owed"))
+    return findings
+
+
+def check_flow(snapshot: Snapshot, flow: Record) -> list[Finding]:
+    findings = []
+    steps = flow.records("steps")
+    roots = starts(snapshot, flow)
+    edges = step_graph(snapshot)
+    reached = reachable(roots, edges)
+    if not steps or not roots:
+        findings.append(Finding("C5a", flow.address, "declare steps and an external or caller start"))
+    if flow.text("says") in ("unknown", ""):
+        findings.append(Finding("C5a", flow.address, "describe the flow result"))
+    escaping = {
+        subject
+        for subject, record in snapshot.subjects.items()
+        if "#steps/" in subject
+        and any("complete" in outcome.child("to").data or known_duration(snapshot, outcome) for outcome in record.records("outcomes"))
+    }
+    for step in steps:
+        subject = f"{flow.address}#steps/{step.text('id')}"
+        if subject not in reached:
+            findings.append(Finding("C5a", subject, "step and its results are unreachable from a start"))
+        if step.text("who") in ("unknown", "") or step.text("does") in ("unknown", ""):
+            findings.append(Finding("C5c", subject, "declare performer and action"))
+        if not step.records("outcomes"):
+            findings.append(Finding("C5c", subject, "declare an explicit outcome and destination"))
+        elif not reachable({subject}, edges) & escaping:
+            findings.append(Finding("C5c", subject, "closed continuation has no completion or designed continuing responsibility"))
+        findings.extend(check_selection(step, subject))
+        findings.extend(check_timers(snapshot, step, subject))
+        if "to" in step.data or mode(step) == "call":
+            findings.extend(check_call(snapshot, step, subject))
+            if not step.flag("waits") and not any(not outcome.strings("covers") for outcome in step.records("outcomes")):
+                findings.append(Finding("C5c", subject, "detached call needs an immediate continuation"))
+        for outcome in step.records("outcomes"):
+            local = f"{flow.address}#outcomes/{step.text('id')}/{outcome.text('id')}"
+            findings.extend(check_outcome(step, outcome, local))
+    findings.extend(check_routes(snapshot, flow))
+    return findings

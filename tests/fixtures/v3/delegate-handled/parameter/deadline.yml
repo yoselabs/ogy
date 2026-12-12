@@ -1,0 +1,6 @@
+id: deadline
+kind: parameter
+area: shop
+says: Result deadline.
+value: 3
+unit: days

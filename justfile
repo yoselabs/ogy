@@ -18,6 +18,11 @@ install:
 ogy *args:
     uv run --frozen --no-sync python -I -m ogy "$@"
 
+# The independent, read-only v3 checker.
+[positional-arguments]
+ogy3 *args:
+    uv run --frozen --no-sync python -I -m ogy.v3 "$@"
+
 # Run the tests, then write built lines from their JUnit report with `ogy stamp --report` (src/ogy/stamping.py): any runner's report
 # works the same. The old report goes first, so a run that dies cannot stamp a stale one; a red run still stamps (a failed proof
 # deletes its line) and the exit status is the tests'.
