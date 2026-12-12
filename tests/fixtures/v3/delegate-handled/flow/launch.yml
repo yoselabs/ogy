@@ -1,0 +1,63 @@
+id: launch
+kind: flow
+area: shop
+says: Start work and handle eventual results.
+entries:
+- id: request
+  kind: start
+  source: actor/service
+  to: flow/launch#steps/spawn
+steps:
+- id: spawn
+  who: actor/service
+  does: Launch work.
+  to: flow/worker
+  waits: false
+  outcomes:
+  - id: ack
+    label: Started
+    to:
+      complete: Id returned.
+  - id: report
+    label: report
+    covers:
+    - flow/worker#outcomes/work/report
+    to:
+      step: flow/launch#steps/handle-report
+  - id: failure
+    label: failure
+    covers:
+    - failure
+    to:
+      step: flow/launch#steps/handle-failure
+  - id: silence
+    label: silence
+    covers:
+    - silence
+    to:
+      step: flow/launch#steps/handle-silence
+    after: parameter/deadline
+- id: handle-report
+  who: actor/service
+  does: Correlate and deliver report
+  outcomes:
+  - id: done
+    label: Handled
+    to:
+      complete: Delivered.
+- id: handle-failure
+  who: actor/service
+  does: Correlate and deliver failure
+  outcomes:
+  - id: done
+    label: Handled
+    to:
+      complete: Delivered.
+- id: handle-silence
+  who: actor/service
+  does: Correlate and deliver silence
+  outcomes:
+  - id: done
+    label: Handled
+    to:
+      complete: Delivered.

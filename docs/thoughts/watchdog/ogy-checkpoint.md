@@ -17,3 +17,31 @@ Loop: cron job `0207d4f4`, every 30 minutes at :07 and :37, session-only. Owner 
 | Workers | None running from this loop. |
 | ogy-g9h2 | T1's delegate 0.58.0 copy moved out of the repo, with its source noted in `evals/T1-capture/input/SOURCE.md`. Full gate running. |
 | Blocked | ogy-w7kd and ogy-dc4o need Claude, which is past the 85% stop (88%) until the reset at 2026-12-13 14:00 UTC. |
+
+## Run 1, continued, ~22:10
+
+| Step | Result |
+|---|---|
+| ogy-g9h2 | Done. `just check` green (local, and again in pre-push). Commit e982be0d pushed; PR yoselabs/ogy#14 merged with a merge commit as 61d29d27. Review: self (docs only, no CI checks configured). Bead closed. |
+| Delegate | Health check passed: a Sol scout answered correctly. |
+| ogy-rhpn | Owner go-ahead 2026-12-12. Slice 1 dispatched to Sol: worker 34653c1f, brief at scratchpad/v3-slice1.md. Pending verification. |
+| Attempts | ogy-rhpn slice 1: 0 failures so far. |
+
+## Run 2, ~22:40: verify ogy-rhpn slice 1
+
+| Step | Result |
+|---|---|
+| Diff | `src/ogy/v3/` (9 files, max 199 lines), `tests/test_v3.py`, 3 fixtures, `ogy3` recipe, an import-linter forbidden contract (v3 imports no v1 module), and ledger and metrics rows marked untested. Matches the brief. |
+| Gate | `just check` exit 0: "gate ok, 2 ok, 17 skipped" (cached receipts from the worker's run on the same tree). The worker reports 1,285 Python tests, including 41 v3 tests. The pre-push hook re-gates the commit. |
+| Probe | On T1: 14 C5d/C5f findings on both spawn steps, with C5f on launch and resume. `--ready flow/launch` lists failure, report and silence. The handled fixture is clean, exit 0. Unknown flag exits 2. |
+| WHAT ELSE | Became beads: slice 2 P5 accepted-gap; broader readiness and presentation. |
+
+## Run 2, continued: review of PR yoselabs/ogy#15
+
+Astra (worker ae2104eb) verdict: **fix first**. It found 4 high and 3 medium defects: circular starts pass C5a; a delayed ack passes; option
+sets do not see their own creations and `proposal.chose` is unchecked; invalid durations pass C5f; unrelated C1 findings veto readiness;
+`typo: null` is not refused; the unknown-flag test passes for the wrong reason. The import contract was verified to catch v1 imports.
+PR 15 is not merged. The fix round went to Sol (brief at scratchpad/v3-slice1-fix.md). Attempts on ogy-rhpn: 1 (the review found
+defects; not a worker failure).
+Fix round (Sol 438d726e): 7 regression tests added. `just check` green (1,303 tests). The T1 probe still finds 14 spawn findings, and
+`--rea` exits 2. Committed, pushed and merged under standing-approval-ogy.

@@ -3,6 +3,16 @@
 Status: **record**, kept current by every eval. One row per metric. "Moved" = the arms differed beyond scorer noise
 (±1 on most counts, see [protocol](README.md)). Add a row before using a new metric; update the row after every eval.
 
+Read-only v3 checker slice 1 review fixes (2026-12-12, ogy-rhpn) are untested as an agent eval. CLI regressions cover
+outside initiation, immediate acknowledgement, option-local link resolution, proposal selection, duration shape,
+readiness scope, null patch fields and exact flags. T1 still reports twelve C5d and two C5f findings. No agent
+comparison ran and no capture-quality metric changed.
+
+Read-only v3 checker slice 1 (2026-12-12, ogy-rhpn) is untested as an agent eval. Deterministic CLI scenarios cover shop
+holds, detached and waiting calls, typed references, malformed records, readiness dependencies and remote completions
+reopening callers. The T1 snapshot D probe prints twelve C5d obligations and two C5f timing holes. No capture-quality
+metric or agent comparison changed; [paper differences](T1-capture/sol/v3-slice1.md) record the implementation boundary.
+
 Recommendation matches key (2026-12-10, E12 end-state) is untested as an agent eval: written, not run; the row is added when it first runs.
 
 Options set different values and card readings (2026-12-03, ogy-grfx, ogy-99cy) is untested as an agent eval: tests only, no capture metric changed.

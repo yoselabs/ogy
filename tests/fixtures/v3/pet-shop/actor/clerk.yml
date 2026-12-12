@@ -1,0 +1,7 @@
+id: clerk
+kind: actor
+area: shop
+says: The clerk who handles adoptions.
+nature: human
+because:
+- pain/abandoned-reservations

@@ -363,6 +363,14 @@ root_package = "ogy"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
+name = "The independent v3 package cannot import v1 modules"
+type = "forbidden"
+source_modules = ["ogy.v3"]
+forbidden_modules = ["ogy.*"]
+ignore_imports = ["ogy.v3.* -> ogy.v3.*"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
 name = "Only the MCP server module imports the MCP libraries"
 type = "forbidden"
 source_modules = ["ogy"]
