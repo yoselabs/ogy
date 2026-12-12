@@ -1,0 +1,51 @@
+id: adopt
+kind: flow
+area: adoptions
+says: Reserve an animal until collection or expiry.
+because: [pain/abandoned-reservations]
+entries:
+  - id: desk
+    kind: start
+    source: actor/clerk
+    to: flow/adopt#steps/reserve
+    via: Reservation desk
+  - id: pickup
+    kind: interaction
+    source: actor/clerk
+    to: flow/adopt#steps/wait
+    via: Collection desk
+steps:
+  - id: reserve
+    who: actor/clerk
+    does: Record the adopter's contact and reserve the animal.
+    writes: [term/animal#facts/contact]
+    mode: automatic
+    outcomes:
+      - id: held
+        label: Reservation made
+        to: {step: flow/adopt#steps/wait}
+        moves:
+          - from: [term/animal#states/available]
+            to: term/animal#states/reserved
+  - id: wait
+    who: actor/clerk
+    does: Use the contact to identify the adopter at collection.
+    reads: [term/animal#facts/contact]
+    mode: choice
+    outcomes:
+      - id: collect
+        label: Collect before expiry
+        when:
+          text: The adopter arrives within the hold.
+          uses: [parameter/hold]
+        to: {complete: Adopted}
+        moves:
+          - from: [term/animal#states/reserved]
+            to: term/animal#states/adopted
+      - id: expire
+        label: Release an uncollected animal
+        after: parameter/hold
+        to: {complete: Released}
+        moves:
+          - from: [term/animal#states/reserved]
+            to: term/animal#states/available

@@ -1,0 +1,13 @@
+id: expiry-cutoff
+kind: decision
+area: adoptions
+says: Which time zone and cutoff define calendar-day expiry, and may collection happen exactly at expiry?
+because: [pain/abandoned-reservations]
+applies_to:
+  - flow/adopt#outcomes/wait/collect
+  - flow/adopt#outcomes/wait/expire
+options:
+  - id: exclusive
+    label: Owner supplies a time zone and calendar-day calculation; collection must be strictly before the resulting cutoff.
+  - id: inclusive
+    label: Owner supplies a time zone and calendar-day calculation; collection exactly at the cutoff is allowed, with precedence over release defined.

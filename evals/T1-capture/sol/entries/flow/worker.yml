@@ -1,0 +1,55 @@
+"id": "worker"
+"kind": "flow"
+"area": "delegation"
+"says": "Perform the brief and persist a correlated eventual report independently of the calling session."
+"because":
+  - "decision/worker-restrictions"
+  - "decision/selection"
+"src":
+  -
+    "location": "input/delegate/src/delegate/worker.py"
+    "revision": "unknown"
+"steps":
+  -
+    "id": "execute"
+    "who": "actor/supervisor"
+    "does": "Run the selected worker under its restrictions; retain each attempt before quota fallback; persist report and transcript availability, and best-effort notify on macOS."
+    "mode": "automatic"
+    "uses":
+      - "parameter/quota-fallback"
+      - "parameter/worker-timeout"
+      - "parameter/activity-cap"
+    "reads":
+      - "term/session#facts/request"
+      - "term/attempt#facts/outcome"
+    "writes":
+      - "term/session#facts/result"
+      - "term/session#facts/activity"
+      - "term/session#facts/resume-context"
+    "outcomes":
+      -
+        "id": "report"
+        "label": "Work completed"
+        "to":
+          "complete": "Persisted successful report available for inspection."
+        "when":
+          "text": "Final result is done."
+      -
+        "id": "failed"
+        "label": "Work failed"
+        "to":
+          "complete": "Persisted failure report available for inspection."
+        "when":
+          "text": "Final result is failed."
+      -
+        "id": "stopped"
+        "label": "Worker stopped"
+        "to":
+          "complete": "Persisted stopped report available for inspection."
+        "when":
+          "text": "Stop requested and no unsafe survivors were reported."
+      -
+        "id": "uncertain"
+        "label": "Completion is uncertain"
+        "to":
+          "complete": "Persisted unknown report available for inspection."

@@ -1,0 +1,21 @@
+id: result-timing
+kind: decision
+area: delegation
+says: What deadline and escalation timing apply to an outstanding delegated result?
+because: unknown
+applies_to:
+  - flow/launch#steps/spawn
+  - flow/resume#steps/spawn
+uses:
+  - parameter/follow-up-deadline
+options:
+  - id: bounded
+    label: Supply an exact duration and its start point, then specify the silence handler and escalation action.
+    sets:
+      parameter/follow-up-deadline:
+        value: unknown
+        unit: seconds
+  - id: unbounded
+    label: Explicitly approve an unbounded wait for a named call scope; handling obligations remain.
+  - id: exception
+    label: Explicitly accept missing timing as part of a bounded no-follow-up exception and disclose the consequence.

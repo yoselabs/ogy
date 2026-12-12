@@ -1,0 +1,39 @@
+"id": "refresh"
+"kind": "flow"
+"area": "runtime"
+"says": "Adopt a newer installed delegate implementation on a later request, preserving service on import failure."
+"because":
+  - "decision/refresh-policy"
+"src":
+  -
+    "location": "input/delegate/src/delegate/upgrade.py"
+    "revision": "unknown"
+  -
+    "location": "input/delegate/README.md"
+    "revision": "unknown"
+"entries":
+  -
+    "id": "request"
+    "kind": "start"
+    "source": "actor/coordinator"
+    "to": "flow/refresh#steps/refresh"
+    "via": "Next MCP request"
+"steps":
+  -
+    "id": "refresh"
+    "who": "actor/service"
+    "does": "Check newer installed versions; import modules fresh, replace older page server, and announce changed tools; the stdin JSON-RPC loop itself still requires reconnect."
+    "mode": "automatic"
+    "outcomes":
+      -
+        "id": "updated"
+        "label": "New code adopted"
+        "to":
+          "complete": "Handle the request with new modules and announce tools/list_changed."
+        "when":
+          "text": "A newer installed version imports successfully."
+      -
+        "id": "retained"
+        "label": "Old code retained"
+        "to":
+          "complete": "Keep old code; on failed import log the failure to stderr."

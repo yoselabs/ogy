@@ -1,0 +1,10 @@
+id: implement-effort
+kind: parameter
+area: runtime
+says: "Observed routing default for implement-effort."
+because: [decision/selection]
+src:
+  - location: input/delegate/src/delegate/routing.py
+    revision: unknown
+value: "medium"
+unit: "effort level"

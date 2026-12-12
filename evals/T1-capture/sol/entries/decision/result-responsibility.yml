@@ -1,0 +1,15 @@
+id: result-responsibility
+kind: decision
+area: delegation
+says: Who handles each delegated run's eventual report, failure or silence?
+because: unknown
+applies_to:
+  - flow/launch#steps/spawn
+  - flow/resume#steps/spawn
+options:
+  - id: poll
+    label: The coordinator polls by run id, attaches the report to its originating request, reports failure and escalates silence.
+  - id: notify
+    label: Deliver reports and failures to the coordinator by run id; an independent watcher detects silence and escalates it.
+  - id: bounded-exception
+    label: Accept no follow-up only for an explicitly reviewed run or scope, disclosing lost report, failure and silence handling.

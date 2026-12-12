@@ -1,0 +1,5 @@
+"id": "supervisor"
+"kind": "actor"
+"area": "runtime"
+"says": "The detached delegate process supervising attempts and persisting the eventual result."
+"nature": "program"

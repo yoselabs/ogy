@@ -1,0 +1,8 @@
+"id": "transcript"
+"kind": "term"
+"area": "delegation"
+"says": "The harness full record, returned as an existing path or an explicit reason it is unavailable."
+"src":
+  -
+    "location": "input/delegate/src/delegate/worker.py"
+    "revision": "unknown"

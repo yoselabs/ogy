@@ -1,0 +1,10 @@
+id: design-claude-model
+kind: parameter
+area: runtime
+says: "Observed routing default for design-claude-model."
+because: [decision/selection]
+src:
+  - location: input/delegate/src/delegate/routing.py
+    revision: unknown
+value: "claude-opus-5-5"
+unit: "model id"

@@ -1,0 +1,7 @@
+id: hold
+kind: parameter
+area: adoptions
+says: Reservation duration.
+because: [decision/hold-policy]
+value: unknown
+unit: calendar days

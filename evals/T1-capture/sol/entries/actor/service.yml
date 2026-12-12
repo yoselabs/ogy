@@ -1,0 +1,5 @@
+"id": "service"
+"kind": "actor"
+"area": "runtime"
+"says": "The delegate MCP or CLI program accepting requests and maintaining session records."
+"nature": "program"

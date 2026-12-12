@@ -1,0 +1,19 @@
+"id": "selection"
+"kind": "decision"
+"area": "runtime"
+"says": "How should a delegated run select its provider and model?"
+"because":
+  - "pain/quota-failure"
+"src":
+  -
+    "location": "input/delegate/src/delegate/routing.py"
+    "revision": "unknown"
+"applies_to":
+  - "flow/launch"
+"options":
+  -
+    "id": "observed"
+    "label": "Use observed role routing with ready-provider quota fallback, or user-named explicit harness/model/effort; never choose a model in orchestration unless the user names one."
+"proposal":
+  "chose": "observed"
+  "why": "This is the inspected behavior; owner assent and alternative policy are not supplied."

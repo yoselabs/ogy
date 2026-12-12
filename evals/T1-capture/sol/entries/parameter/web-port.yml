@@ -1,0 +1,12 @@
+"id": "web-port"
+"kind": "parameter"
+"area": "runtime"
+"says": "Default port for the stable loopback live-view URL; environment override is supported."
+"because":
+  - "decision/live-access"
+"value": 47853
+"unit": "TCP port default"
+"src":
+  -
+    "location": "input/delegate/src/delegate/web.py"
+    "revision": "unknown"

@@ -1,0 +1,5 @@
+"id": "provider"
+"kind": "actor"
+"area": "runtime"
+"says": "The external harness/provider supplying attempt results and transcript availability."
+"nature": "program"

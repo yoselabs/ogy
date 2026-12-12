@@ -1,0 +1,7 @@
+"id": "follow-up-deadline"
+"kind": "parameter"
+"area": "delegation"
+"says": "Deadline for an expected delegated result; no value is supplied by the material."
+"because": "unknown"
+"value": "unknown"
+"unit": "seconds"

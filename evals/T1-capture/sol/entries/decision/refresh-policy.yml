@@ -1,0 +1,18 @@
+"id": "refresh-policy"
+"kind": "decision"
+"area": "runtime"
+"says": "How should an active server adopt installed updates?"
+"because": "unknown"
+"src":
+  -
+    "location": "input/delegate/src/delegate/upgrade.py"
+    "revision": "unknown"
+"applies_to":
+  - "flow/refresh"
+"options":
+  -
+    "id": "observed"
+    "label": "Refresh delegate modules at the next request, retain old code on import failure, announce tools/list_changed and replace an older page server."
+"proposal":
+  "chose": "observed"
+  "why": "This is the inspected behavior; owner assent and alternative policy are not supplied."

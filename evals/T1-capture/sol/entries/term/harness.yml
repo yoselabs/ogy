@@ -1,0 +1,8 @@
+"id": "harness"
+"kind": "term"
+"area": "runtime"
+"says": "The local agent interface used to launch a provider session; readiness is probed before selection."
+"src":
+  -
+    "location": "input/delegate/src/delegate/harnesses.py"
+    "revision": "unknown"

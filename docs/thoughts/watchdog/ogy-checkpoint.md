@@ -1,0 +1,19 @@
+# Watchdog checkpoint: ogy
+
+Loop: cron job `0207d4f4`, every 30 minutes at :07 and :37, session-only. Owner set it up on 2026-12-12.
+
+- **Backlog:** v3 roadmap only. These are the beads labelled `v3`. v1 beads stay frozen.
+- **Approval:** bd memory `standing-approval-ogy`, owner 2026-12-12. Covers push, PR and merge with a merge commit after a green
+  `just check`, and shelf tags. Never force-push, delete branches or data, or change CI or permissions.
+- **Workers:** Codex Sol builds; Astra 6.3 analyses. Every brief ends with WHAT ELSE, and each item becomes a bd item.
+- **Owner asked:** fetch main often.
+
+## Run 1, 2026-12-12 ~21:50
+
+| Step | Result |
+|---|---|
+| Preflight | Branch `claude/complexity-requirements-reflection-b1b017`, 1 ahead of `origin/main`, 0 behind. Tree: `docs/thoughts/roadmap.md` (mine) and `evals/T1-capture/` (mine). bd resolves to the main checkout's `.beads`. |
+| Beads created | ogy-g9h2 (commit roadmap and T1), ogy-dc4o (a2kay journal, after reset), ogy-w7kd (T1 Opus arm, after reset), ogy-8czu (fold T1 findings, after w7kd), ogy-rhpn (thin checker, deferred: needs owner go-ahead, over 2 hours). |
+| Workers | None running from this loop. |
+| ogy-g9h2 | T1's delegate 0.58.0 copy moved out of the repo, with its source noted in `evals/T1-capture/input/SOURCE.md`. Full gate running. |
+| Blocked | ogy-w7kd and ogy-dc4o need Claude, which is past the 85% stop (88%) until the reset at 2026-12-13 14:00 UTC. |

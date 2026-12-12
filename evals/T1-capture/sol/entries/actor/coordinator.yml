@@ -1,0 +1,5 @@
+"id": "coordinator"
+"kind": "actor"
+"area": "delegation"
+"says": "The calling agent session that requests work and owns Git coordination."
+"nature": "ai"

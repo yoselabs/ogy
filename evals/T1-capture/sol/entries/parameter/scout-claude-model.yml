@@ -1,0 +1,10 @@
+id: scout-claude-model
+kind: parameter
+area: runtime
+says: "Observed routing default for scout-claude-model."
+because: [decision/selection]
+src:
+  - location: input/delegate/src/delegate/routing.py
+    revision: unknown
+value: "claude-haiku-5-5"
+unit: "model id"

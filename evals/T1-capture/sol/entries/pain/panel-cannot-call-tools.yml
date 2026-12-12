@@ -1,0 +1,9 @@
+"id": "panel-cannot-call-tools"
+"kind": "pain"
+"area": "runtime"
+"says": "Claude Desktop panels cannot call tools, preventing the former MCP panel from controlling runs."
+"src":
+  -
+    "location": "input/delegate/README.md"
+    "revision": "unknown"
+"wanted": "A user can inspect and stop runs."

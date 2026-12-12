@@ -1,0 +1,4 @@
+id: runtime
+kind: area
+area: runtime
+says: Provider selection, worker restrictions, durable observations, live access and installed-version updates.

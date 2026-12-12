@@ -1,0 +1,4 @@
+id: delegation
+kind: area
+area: delegation
+says: Requesting detached delegate work, inspecting it, stopping it and resuming it, including responsibility for eventual results.

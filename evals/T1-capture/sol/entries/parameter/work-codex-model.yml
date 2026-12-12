@@ -1,0 +1,10 @@
+id: work-codex-model
+kind: parameter
+area: runtime
+says: "Observed routing default for work-codex-model."
+because: [decision/selection]
+src:
+  - location: input/delegate/src/delegate/routing.py
+    revision: unknown
+value: "gpt-6.1-sol"
+unit: "model id for implement, review and design"

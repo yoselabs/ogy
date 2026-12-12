@@ -1,0 +1,18 @@
+"id": "live-access"
+"kind": "decision"
+"area": "runtime"
+"says": "Who may inspect or stop machine-wide runs?"
+"because": "unknown"
+"src":
+  -
+    "location": "input/delegate/src/delegate/web.py"
+    "revision": "unknown"
+"applies_to":
+  - "flow/live-view"
+"options":
+  -
+    "id": "observed"
+    "label": "Keep machine-wide id-based MCP and CLI access and the loopback capability URL with host and origin checks."
+"proposal":
+  "chose": "observed"
+  "why": "This is the inspected behavior; owner assent and alternative policy are not supplied."

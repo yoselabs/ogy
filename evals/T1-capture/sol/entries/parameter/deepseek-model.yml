@@ -1,0 +1,10 @@
+id: deepseek-model
+kind: parameter
+area: runtime
+says: "Observed routing default for deepseek-model."
+because: [decision/selection]
+src:
+  - location: input/delegate/src/delegate/routing.py
+    revision: unknown
+value: "opencode/deepseek-v4.1-flash-free"
+unit: "model id"

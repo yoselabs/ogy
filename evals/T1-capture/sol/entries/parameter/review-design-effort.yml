@@ -1,0 +1,10 @@
+id: review-design-effort
+kind: parameter
+area: runtime
+says: "Observed routing default for review-design-effort."
+because: [decision/selection]
+src:
+  - location: input/delegate/src/delegate/routing.py
+    revision: unknown
+value: "high"
+unit: "effort level"

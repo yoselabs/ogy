@@ -1,0 +1,5 @@
+"id": "desktop"
+"kind": "actor"
+"area": "runtime"
+"says": "The macOS desktop notification facility, when available."
+"nature": "program"
