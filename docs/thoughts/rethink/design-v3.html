@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ogy v3 · From a pain to a policy</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f5ef;--card:#fffef9;--ink:#182c32;--dim:#4c6067;--edge:#ccd4cf;--line:#647b81;--accent:#006854;--green:#dcf3e9;--gold:#fff0cc;--amber:#81440b;--blue:#e2ecfc;--navy:#264e88}
+@media(prefers-color-scheme:dark){:root{--paper:#10191d;--card:#18252b;--ink:#f3f5ee;--dim:#bccbd0;--edge:#405259;--line:#95aaaf;--accent:#7be3bd;--green:#143c35;--gold:#43321c;--amber:#ffcb80;--blue:#1e3451;--navy:#a8caff}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main,header,footer{width:min(1040px,92%);margin:auto}header{padding:64px 0 32px}section,footer{border-top:1px solid var(--edge);padding:38px 0}
+h1,h2,h3,p{margin:0 0 16px}h1,h2{font:normal clamp(34px,5vw,60px)/1.1 Georgia,serif;letter-spacing:-.035em}h1{font-size:clamp(54px,8vw,92px)}h3{font-size:19px}p{max-width:75ch;color:var(--dim)}b,strong,th{color:var(--ink)}
+.k,small,code{font:600 14px/1.55 ui-monospace,monospace}.k{color:var(--accent);letter-spacing:.09em;text-transform:uppercase}small{color:var(--dim)}a{color:var(--accent);text-underline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:10px 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:14px;margin:18px 0}
+article,.plot,details{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:20px;min-width:0}article :last-child,details :last-child{margin-bottom:0}
+.plot{padding:12px;overflow:auto;margin:18px 0}svg{display:block;width:100%;min-width:895px}rect{fill:var(--card);stroke:var(--edge)}text{font:16px system-ui,sans-serif;fill:var(--ink)}.strong{font-weight:700;font-size:19px}.sub{font-size:15px}
+.good rect,.good{fill:var(--green);background:var(--green)}.good .strong{fill:var(--accent)}.ask rect,.ask{fill:var(--gold);background:var(--gold)}.ask .strong,.tag{fill:var(--amber);color:var(--amber)}.fact rect,.fact{fill:var(--blue);background:var(--blue)}.fact .strong{fill:var(--navy)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--edge);padding:7px 10px;text-align:right}th:first-child{text-align:left}td:last-child,thead th:last-child{background:var(--green);color:var(--accent);font-weight:bold}
+details{margin:12px 0}summary{cursor:pointer;font-weight:650}details[open] summary{margin-bottom:12px}.tag{font:bold 14px monospace}ol{padding-left:24px}li{margin:12px 0}code{overflow-wrap:anywhere}
+@media(max-width:600px){header{padding-top:32px}section{padding:26px 0}table{font-size:14px}th,td{padding:8px 4px}.plot{padding:4px}}
+@media print{svg{min-width:0}.plot,article{break-inside:avoid}nav{display:none}}
+</style>
+</head>
+<body>
+<header id="top">
+<p class="k">ogy / design 03 · untested</p>
+<h1>What did we agree?</h1>
+<p>Save a rough idea. Show the owner what a choice changes. Give the builder the current policy and a precise account of what’s missing.</p>
+<nav><a href="#map">Seven kinds</a><a href="#flow">Flow</a><a href="#checks">Barriers</a><a href="#life">Life of a requirement</a><a href="#history">Git &amp; ogy</a><a href="#delegate">Delegate</a><a href="#shop">Pet shop</a><a href="#open">Open points</a></nav>
+</header>
+<main>
+<section>
+<p class="k">01 / Inventory</p><h2>Seven kinds, available from day one</h2>
+<div class="grid"><div><table>
+<thead><tr><th>Surface</th><th>Today</th><th>v2</th><th>v3</th></tr></thead>
+<tbody>
+<tr><th>Kinds</th><td>31</td><td>7</td><td>7</td></tr>
+<tr><th>Authored fields</th><td>110</td><td>91</td><td>78</td></tr>
+<tr><th>Nested records</th><td>—</td><td>14</td><td>12</td></tr>
+<tr><th>Checks¹</th><td>69</td><td>33</td><td>17</td></tr>
+<tr><th>Separate hints</th><td>—</td><td>—</td><td>6</td></tr>
+<tr><th>Refusals</th><td>14</td><td>3</td><td>3</td></tr>
+<tr><th>Work statuses</th><td>44</td><td>5</td><td>5</td></tr>
+<tr><th>Commands</th><td>26</td><td>6</td><td>6</td></tr>
+</tbody></table></div>
+<article><h3>78 places to write</h3>
+<p><b>32</b> fields on kinds + <b>46</b> members inside records. Count defaults and each host separately. Count each nested definition once.</p>
+<p><b>24</b> tool members sit outside that total. History 15 · receipt 5 · local ids 4.</p>
+<p>¹ Today counts codes. Later designs count obligations. A dash means no separate count.</p>
+<p>Scroll wide diagrams sideways on a small screen.</p></article></div>
+</section>
+<section id="map"><p class="k">02 / The map</p><h2>Follow the links</h2>
+<p>An area holds a topic. A reason points to a pain or decision. A decision can change any entry. Every link has a type. There are no packs.</p>
+<div class="plot" tabindex="0" role="region" aria-label="A policy links a pain, value and flow inside an area"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 534" role="img" aria-labelledby="kindmap"><title id="kindmap">A policy links a pain, value and flow inside an area</title><defs><marker id="tipkindmap" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--line)"/></marker></defs>
+<path d="M340 180H284" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipkindmap)"/>
+<path d="M620 180H676" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipkindmap)"/>
+<path d="M480 248V352" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipkindmap)"/>
+<path d="M340 410H284" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipkindmap)"/>
+<path d="M620 410H676" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipkindmap)"/>
+<path d="M815 248V291H580V352" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipkindmap)"/>
+<g class=""><rect x="6" y="5" width="948" height="75" rx="12"/><text x="22" y="35" class="strong">area  /  says</text><text x="22" y="60" class="sub">Placement groups the six other kinds. Moving one keeps its id and links.</text></g>
+<g class="ask"><rect x="6" y="122" width="278" height="126" rx="12"/><text x="22" y="152" class="strong">pain</text><text x="22" y="177" class="sub">says · src · wanted</text><text x="22" y="202" class="sub">What goes wrong?</text></g>
+<g class="good"><rect x="340" y="122" width="280" height="126" rx="12"/><text x="356" y="152" class="strong">decision</text><text x="356" y="177" class="sub">says · because · src</text><text x="356" y="202" class="sub">options · proposal · applies_to</text><text x="356" y="227" class="sub">uses · verify</text></g>
+<g class="fact"><rect x="676" y="122" width="278" height="126" rx="12"/><text x="692" y="152" class="strong">parameter</text><text x="692" y="177" class="sub">says · because · src</text><text x="692" y="202" class="sub">value · unit · verify</text></g>
+<g class=""><rect x="6" y="352" width="278" height="126" rx="12"/><text x="22" y="382" class="strong">actor</text><text x="22" y="407" class="sub">says · because · nature</text><text x="22" y="432" class="sub">A reason is optional.</text></g>
+<g class="good"><rect x="340" y="352" width="280" height="126" rx="12"/><text x="356" y="382" class="strong">flow</text><text x="356" y="407" class="sub">says · because · src</text><text x="356" y="432" class="sub">steps · entries</text></g>
+<g class="fact"><rect x="676" y="352" width="278" height="126" rx="12"/><text x="692" y="382" class="strong">term</text><text x="692" y="407" class="sub">says · because · src</text><text x="692" y="432" class="sub">avoid · facts · states</text></g><text x="198" y="110">because ←</text><text x="592" y="110">sets or uses →</text><text x="366" y="294">governs</text><text x="646" y="282">timer input</text><text x="192" y="510">who acts ←</text><text x="584" y="510">reads · writes · moves →</text></svg></div>
+<p><code>src</code> locates an observation. <code>because</code> explains a requirement. <code>verify</code> selects an executable contract for a decision or value.</p>
+</section>
+<section id="flow"><p class="k">03 / Inside a flow</p><h2>Every step says what follows</h2>
+<div class="plot" tabindex="0" role="region" aria-label="Entry, step, outcome and the destinations they can reach"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 385" role="img" aria-labelledby="flowmap"><title id="flowmap">Entry, step, outcome and the destinations they can reach</title><defs><marker id="tipflowmap" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--line)"/></marker></defs>
+<path d="M264 88H313" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipflowmap)"/>
+<path d="M619 88H668" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipflowmap)"/>
+<path d="M466 177V232" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipflowmap)"/>
+<path d="M811 177V232" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipflowmap)"/>
+<path d="M136 232V201H735V177" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipflowmap)"/>
+<g class=""><rect x="6" y="10" width="258" height="167" rx="12"/><text x="22" y="40" class="strong">Entry</text><text x="22" y="65" class="sub">kind · source · to</text><text x="22" y="90" class="sub">via · when</text><text x="22" y="115" class="sub">Start, event, schedule</text><text x="22" y="140" class="sub">or later interaction</text></g>
+<g class="good"><rect x="313" y="10" width="306" height="167" rx="12"/><text x="329" y="40" class="strong">Step</text><text x="329" y="65" class="sub">who · does · mode · outcomes</text><text x="329" y="90" class="sub">to · waits · uses</text><text x="329" y="115" class="sub">reads · writes</text><text x="329" y="140" class="sub">Common to every branch</text></g>
+<g class="fact"><rect x="668" y="10" width="286" height="167" rx="12"/><text x="684" y="40" class="strong">Outcome</text><text x="684" y="65" class="sub">label · to · when · after</text><text x="684" y="90" class="sub">reads · writes · moves</text><text x="684" y="115" class="sub">covers</text><text x="684" y="140" class="sub">Adds branch effects</text></g>
+<g class=""><rect x="6" y="232" width="258" height="139" rx="12"/><text x="22" y="262" class="strong">Guard</text><text x="22" y="287" class="sub">Plain text with links</text><text x="22" y="312" class="sub">to parameters, facts</text><text x="22" y="337" class="sub">and states.</text></g>
+<g class=""><rect x="313" y="232" width="306" height="139" rx="12"/><text x="329" y="262" class="strong">Call</text><text x="329" y="287" class="sub">Step.to keeps responsibility</text><text x="329" y="312" class="sub">for results, even when the</text><text x="329" y="337" class="sub">caller returns immediately.</text></g>
+<g class="ask"><rect x="668" y="232" width="286" height="139" rx="12"/><text x="684" y="262" class="strong">Destination</text><text x="684" y="287" class="sub">Step, flow transfer, actor,</text><text x="684" y="312" class="sub">completion, decision or</text><text x="684" y="337" class="sub">unknown. Name one.</text></g></svg></div>
+<div class="grid"><article><h3>Automatic</h3>First matching guard wins. End with one unconditional fallback.</article><article><h3>Choice</h3>Offer the actor the allowed actions. A timer can also end the wait.</article><article><h3>Call</h3>Cover every declared completion, failure and silence. Delivery alone leaves work.</article></div>
+<p><span class="tag">P3 · agreed (round 6, owner 2026-12-12)</span> Show common effects above branch effects. A failed launch can keep the request but lack a worker id.</p>
+</section>
+<section id="checks"><p class="k">04 / The three barriers</p><h2>Can this leave my desk?</h2>
+<div class="plot" tabindex="0" role="region" aria-label="Save, hand over and test a named readiness claim"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 267" role="img" aria-labelledby="barriers"><title id="barriers">Save, hand over and test a named readiness claim</title><defs><marker id="tipbarriers" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--line)"/></marker></defs>
+<path d="M259 124H300" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipbarriers)"/>
+<path d="M568 124H609" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipbarriers)"/>
+<g class=""><rect x="6" y="8" width="253" height="245" rx="12"/><text x="22" y="38" class="strong">1   Save</text><text x="22" y="63" class="sub">Refuse only</text><text x="22" y="88" class="sub">R1   malformed or reused id</text><text x="22" y="113" class="sub">R2   stale content</text><text x="22" y="138" class="sub">R3   no authority</text><text x="22" y="163" class="sub"></text><text x="22" y="188" class="sub">Save unknowns and drafts.</text><text x="22" y="213" class="sub">Keep hedges pending.</text></g>
+<g class="fact"><rect x="300" y="8" width="268" height="245" rx="12"/><text x="316" y="38" class="strong">2   Hand over</text><text x="316" y="63" class="sub">Plain check runs no tests.</text><text x="316" y="88" class="sub">Integrity faults fail.</text><text x="316" y="113" class="sub">Report the damaged scope.</text><text x="316" y="138" class="sub"></text><text x="316" y="163" class="sub">Print every hole, question,</text><text x="316" y="188" class="sub">accepted gap and hint.</text><text x="316" y="213" class="sub">Name who acts next.</text></g>
+<g class="good"><rect x="609" y="8" width="345" height="245" rx="12"/><text x="625" y="38" class="strong">3   Ready for what?</text><text x="625" y="63" class="sub">Name scope and snapshot.</text><text x="625" y="88" class="sub">Structure   C1a · C4a/b/c</text><text x="625" y="113" class="sub">C5a/b/c/d/f/g · C6a/c</text><text x="625" y="138" class="sub">Observation   C1c</text><text x="625" y="163" class="sub">Approval   C9d · C10a</text><text x="625" y="188" class="sub">Verification   V1a/b</text><text x="625" y="213" class="sub">Integrity applies throughout.</text></g></svg></div>
+<details><summary>Read the 17 checks by claim</summary>
+<p><b> C1a  · Structure</b> — Any typed link, local pick, patch target or binding. Missing, removed, wrong-kind or wrong-parent target, including crossed state owners and another call’s result. Resolve creates against the whole proposed batch.</p>
+<p><b> C1c  · Observation only</b> — A Source is supplied. Unknown or unavailable revision, missing location or anchor at that revision. Report what could be inspected without inferring intent.</p>
+<p><b> C4a  · Structure</b> — Nonfoundational decision, parameter or flow. Missing reason. Explicit unknown records the gap but cannot establish completeness.</p>
+<p><b> C4b  · Structure</b> — A reason chain exists. No path to pain or a settled constitutional root. Unknown ends the search as unresolved. A cycle with an outside root can pass.</p>
+<p><b> C4c  · Structure</b> — A term owns facts or states. No reason through the term or consuming behavior. A plain definition owes none.</p>
+<p><b> C5a  · Structure</b> — A flow exists. Empty flow, no external or caller start, or unreachable steps or results.</p>
+<p><b> C5b  · Structure</b> — A step selects outcomes. Missing mode, unexplained guards or missing, repeated or misplaced automatic fallback.</p>
+<p><b> C5c  · Structure</b> — Any step or branch, including the last. Missing outcome or destination, bare delivery, or closed cycle with no completion or designed continuing responsibility.</p>
+<p><b> C5d  · Structure</b> — A call exists, waiting or detached. A declared completion, failure or silence lacks a linked handling action or accepted gap. A recipient alone fails.</p>
+<p><b> C5f  · Structure</b> — A wait, timer or call silence obligation exists. No known duration or explicitly approved unbounded wait. Timing alone supplies no handler.</p>
+<p><b> C5g  · Structure</b> — States or moves exist. Missing or ambiguous start, unreachable state or move, nonterminal without onward action, or exit from a terminal.</p>
+<p><b> C6a  · Structure</b> — A parameter exists. Missing or unknown exact value or unit, or incompatible declared forms such as a scalar for a closed list. No unit algebra.</p>
+<p><b> C6c  · Structure</b> — A fact is consumed. No step or outcome writer, known outside provider or grounded derivation. A derivation cycle alone supplies nothing.</p>
+<p><b> C9d  · Approval</b> — Effective assignments overlap. Incompatible prescriptions without explicit supersession of the affected fields. No prose comparison.</p>
+<p><b> C10a  · Approval</b> — Claiming a candidate or current meaning as approved. Meaning differs from the effective answer snapshot. A pending replacement leaves the old approval intact.</p>
+<p><b> V1a  · Verification</b> — Evidence is claimed for a selected contract. Missing, unavailable or stale result for the exact policy, inputs, runner and code snapshot.</p>
+<p><b> V1b  · Verification</b> — A contract result is requested. The selected test failed or has no passing run. Execute only on explicit request.</p>
+</details>
+<article class="ask"><h3>Six hints never block</h3>C2b competing definitions · C3a avoided words · C5h missing routes · C6b unused values · C7a unanswered pain · C8a weak alternatives</article>
+<p><span class="tag">P4 · agreed (round 6, owner 2026-12-12)</span> Follow dependencies across areas and group findings by obligation. A changed worker can reopen a launch.</p>
+</section>
+<section id="life"><p class="k">05 / Life of a requirement</p><h2>Five days until the owner changes it</h2>
+<div class="plot" tabindex="0" role="region" aria-label="An effective five-day hold survives a pending three-day proposal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 294" role="img" aria-labelledby="policy"><title id="policy">An effective five-day hold survives a pending three-day proposal</title><defs><marker id="tippolicy" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--line)"/></marker></defs>
+<path d="M208 58H255" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tippolicy)"/>
+<path d="M457 58H504" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tippolicy)"/>
+<path d="M706 58H752" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tippolicy)"/>
+<path d="M854 108V181" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tippolicy)"/>
+<path d="M794 108V145H356V181" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tippolicy)"/>
+<g class=""><rect x="6" y="8" width="202" height="100" rx="12"/><text x="22" y="38" class="strong">find + show</text><text x="22" y="63" class="sub">See the pain and</text><text x="22" y="88" class="sub">current policy.</text></g>
+<g class="ask"><rect x="255" y="8" width="202" height="100" rx="12"/><text x="271" y="38" class="strong">put</text><text x="271" y="63" class="sub">Propose a shorter</text><text x="271" y="88" class="sub">three-day hold.</text></g>
+<g class="fact"><rect x="504" y="8" width="202" height="100" rx="12"/><text x="520" y="38" class="strong">review</text><text x="520" y="63" class="sub">Show alternatives</text><text x="520" y="88" class="sub">and exact effects.</text></g>
+<g class=""><rect x="752" y="8" width="202" height="100" rx="12"/><text x="768" y="38" class="strong">answer</text><text x="768" y="63" class="sub">Check receipt</text><text x="768" y="88" class="sub">and authority.</text></g>
+<g class="good"><rect x="6" y="181" width="451" height="99" rx="12"/><text x="22" y="211" class="strong">Current · five days</text><text x="22" y="236" class="sub">A hedge stays pending. A stale answer fails.</text><text x="22" y="261" class="sub">The builder still sees five.</text></g>
+<g class="good"><rect x="504" y="181" width="450" height="99" rx="12"/><text x="520" y="211" class="strong">Effective yes · three days</text><text x="520" y="236" class="sub">check the new snapshot. The old test result</text><text x="520" y="261" class="sub">can no longer certify the new hold.</text></g></svg></div>
+<p>Computed labels can overlap. <b>Hole</b> marks missing structure, <b>to ask</b> an owner choice, <b>waiting</b> pending assent and <b>parked</b> an explicit deferral. <b>Settled</b> requires approval and no outstanding work.</p>
+</section>
+<section id="history"><p class="k">06 / History</p><h2>Two answers between commits</h2>
+<div class="grid"><article><h3>Git</h3><p>Committed files → diffs → ancestry</p>Who committed a file and how its text changed.</article>
+<article class="good"><h3>ogy</h3><p>Five approved → three pending → three approved</p>Who chose what, with which grant, note, baseline and exact effects. Removed ids stay reserved.</article></div>
+<p><b>One receipt</b> binds ordered cards, meaning and format context, targets, effects and authority. Show delegated choices for veto. Keep no read-back cursor.</p>
+<p>Costly, unclear or unguessable? Ask the owner. Cheap and defensible within a grant? The agent records its own reason and choice.</p>
+</section>
+<section id="delegate"><p class="k">07 / Delegate</p><h2>Who acts if nothing arrives?</h2>
+<p>Inspect the skill. The launch calls a worker with <code>waits: false</code>. Save the draft. Returning an id satisfies C5c while C5d still lacks three handlers and C5f lacks a deadline.</p>
+<p><span class="tag">P1 · agreed (round 6, owner 2026-12-12)</span> Compare immediate return and eventual result at capture and review. Check whether responsibility transfers.</p>
+<div class="plot" tabindex="0" role="region" aria-label="One immediate acknowledgement and three paths in a notification design"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 409" role="img" aria-labelledby="run"><title id="run">One immediate acknowledgement and three paths in a notification design</title><defs><marker id="tiprun" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--line)"/></marker></defs>
+<path d="M249 58H322" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tiprun)"/>
+<path d="M128 107V211" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tiprun)"/>
+<path d="M249 270H285V185H322" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tiprun)"/>
+<path d="M249 270H322" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tiprun)"/>
+<path d="M249 270H285V361H322" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tiprun)"/>
+<path d="M570 185H633" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tiprun)"/>
+<path d="M570 273H633" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tiprun)"/>
+<path d="M570 361H633" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tiprun)"/>
+<g class=""><rect x="6" y="10" width="243" height="97" rx="12"/><text x="22" y="40" class="strong">Launch</text><text x="22" y="65" class="sub">Record request</text><text x="22" y="90" class="sub">and call worker.</text></g>
+<g class="good"><rect x="322" y="10" width="248" height="97" rx="12"/><text x="338" y="40" class="strong">Immediate return</text><text x="338" y="65" class="sub">Save worker id.</text><text x="338" y="90" class="sub">Return id to caller.</text></g>
+<g class="fact"><rect x="6" y="211" width="243" height="118" rx="12"/><text x="22" y="241" class="strong">Eventual result</text><text x="22" y="266" class="sub">Match the run id to</text><text x="22" y="291" class="sub">the original request.</text><text x="22" y="316" class="sub">Watch from launch.</text></g>
+<g class=""><rect x="322" y="150" width="248" height="70" rx="12"/><text x="338" y="180" class="strong">Report</text><text x="338" y="205" class="sub">Worker finishes.</text></g>
+<g class=""><rect x="322" y="238" width="248" height="70" rx="12"/><text x="338" y="268" class="strong">Failure</text><text x="338" y="293" class="sub">Worker reports failure.</text></g>
+<g class="ask"><rect x="322" y="326" width="248" height="70" rx="12"/><text x="338" y="356" class="strong">Silence</text><text x="338" y="381" class="sub">Deadline passes.</text></g>
+<g class="good"><rect x="633" y="150" width="321" height="70" rx="12"/><text x="649" y="180" class="strong">Coordinator</text><text x="649" y="205" class="sub">Attach report → close request.</text></g>
+<g class="good"><rect x="633" y="238" width="321" height="70" rx="12"/><text x="649" y="268" class="strong">Coordinator</text><text x="649" y="293" class="sub">Notify requester → end as failed.</text></g>
+<g class="ask"><rect x="633" y="326" width="321" height="70" rx="12"/><text x="649" y="356" class="strong">Independent watcher</text><text x="649" y="381" class="sub">Check run → operator investigates.</text></g><text x="631" y="63">Example · notification with a deadline</text></svg></div>
+<p><span class="tag">P2 · agreed (round 6, owner 2026-12-12)</span> Require a known result description. An empty list from an outside actor could otherwise conceal success.</p>
+<article><h3>Owner review · Who handles the result, failure or silence, and when?</h3>
+<p>Caller polls by id · worker notifies with independent timeout monitoring · owner accepts no follow-up for a named scope.</p>
+<p>Bind the choice and effects. Check structure, current approval and selected evidence separately. Inspect two simultaneous requests and a late report.</p></article>
+<article class="ask"><h3>Ready with an accepted gap · run 42 only</h3>
+<p>Snapshot S · launch / spawn · effective owner answer <code>decision/no-follow-up</code></p>
+No report attachment, failure notice or escalation. No deadline, explicitly accepted here. Failure may go unnoticed. No contract selected.</article>
+<p><span class="tag">P5 · agreed (round 6, owner 2026-12-12)</span> Match each exception to the reviewed call and obligations. A new result would block again. An unbounded wait settles timing alone.</p>
+</section>
+<section id="shop"><p class="k">08 / Pet shop</p><h2>How long should a hold last?</h2>
+<p><b>Area · adoptions.</b> The clerk reserves an animal and writes the adopter’s contact. Collection reads it. The hold sets the deadline for release.</p>
+<div class="plot" tabindex="0" role="region" aria-label="Reservation policy and the lifecycle of an animal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 413" role="img" aria-labelledby="shopgraph"><title id="shopgraph">Reservation policy and the lifecycle of an animal</title><defs><marker id="tipshopgraph" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--line)"/></marker></defs>
+<path d="M275 63H345" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipshopgraph)"/>
+<path d="M614 63H684" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipshopgraph)"/>
+<path d="M275 262H345" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipshopgraph)"/>
+<path d="M614 262H684" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipshopgraph)"/>
+<path d="M480 310V366H140V310" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipshopgraph)"/>
+<path d="M818 118V163H528V216" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#tipshopgraph)"/>
+<g class="ask"><rect x="6" y="8" width="269" height="110" rx="12"/><text x="22" y="38" class="strong">Pain · abandoned holds</text><text x="22" y="63" class="sub">Animals wait for adopters</text><text x="22" y="88" class="sub">who never return.</text></g>
+<g class=""><rect x="345" y="8" width="269" height="110" rx="12"/><text x="361" y="38" class="strong">Decision · hold policy</text><text x="361" y="63" class="sub">Three or five calendar days?</text><text x="361" y="88" class="sub">Suppose three wins.</text></g>
+<g class="good"><rect x="684" y="8" width="270" height="110" rx="12"/><text x="700" y="38" class="strong">Parameter · hold</text><text x="700" y="63" class="sub">3 calendar days</text><text x="700" y="88" class="sub">Input to timer and test.</text></g>
+<g class=""><rect x="6" y="216" width="269" height="94" rx="12"/><text x="22" y="246" class="strong">Available</text><text x="22" y="271" class="sub">Initial state</text><text x="22" y="296" class="sub">Clerk can reserve.</text></g>
+<g class="fact"><rect x="345" y="216" width="269" height="94" rx="12"/><text x="361" y="246" class="strong">Reserved</text><text x="361" y="271" class="sub">Wait for collection</text><text x="361" y="296" class="sub">or expiry.</text></g>
+<g class="good"><rect x="684" y="216" width="270" height="94" rx="12"/><text x="700" y="246" class="strong">Adopted</text><text x="700" y="271" class="sub">Terminal state</text><text x="700" y="296" class="sub">Placement complete.</text></g><text x="244" y="202">Reserve →</text><text x="597" y="202">Collect →</text><text x="562" y="152">after hold</text><text x="195" y="395">Expire → release</text></svg></div>
+<p>Actor · clerk &nbsp; / &nbsp; Term · animal &nbsp; / &nbsp; Flow · adopt. The owner still needs to settle the time zone and exact cutoff.</p>
+</section>
+<section><p class="k">09 / Limits</p><h2>What stays outside</h2>
+<div class="grid"><article><h3>No workflow engine</h3>Trace declared paths. Runtime delivery and correct matching need testing.</article>
+<article><h3>No permission evaluator</h3>Read the guard. A person judges whether it expresses the intended rule.</article>
+<article><h3>No proof catalog</h3>Select money, time or permission tests. Plain check runs none.</article>
+<article><h3>No risk classifier</h3>People judge cost and uncertainty. Every step names a continuation.</article>
+<article><h3>No builder memory</h3>Keep implementation notes and task progress elsewhere.</article>
+<article><h3>No automatic conversion approval</h3>Keep old content recoverable. Preview losses and review changed meaning in batches.</article></div>
+</section>
+<section id="open"><p class="k">10 / Eight open points</p><h2>Five separate choices</h2>
+<ol>
+<li><span class="tag">P1 · agreed (round 6, owner 2026-12-12)</span> Show immediate return beside eventual result at capture and review to expose a mistaken transfer?</li>
+<li><span class="tag">P2 · agreed (round 6, owner 2026-12-12)</span> Require a known result description before declaring call coverage complete?</li>
+<li><span class="tag">P3 · agreed (round 6, owner 2026-12-12)</span> Display common effects once above the additional effects on each branch?</li>
+<li><span class="tag">P4 · agreed (round 6, owner 2026-12-12)</span> Follow dependencies from the claimed flow, explain each edge and group findings by obligation?</li>
+<li><span class="tag">P5 · agreed (round 6, owner 2026-12-12)</span> Match an exception to the reviewed call and individual obligations, including timing separately?</li>
+</ol>
+<h3>Two conflicts · working readings</h3>
+<p><b>F1 · agreed</b> Default starts to the first step. Name the step for a later interaction explicitly.</p>
+<p><b>F2 · agreed</b> Keep an unknown reason visible. Recover existing reasons first and take genuine uncertainty to the owner.</p>
+<article class="good"><h3>T1 · One authorized prototype before replacement</h3>
+Start with the real delegate skill, without a prepared flow. Can the agent capture the call and the builder explain who acts on silence? Try a stale answer, a new completion and a changed shop cutoff. The trial awaits authorization.</article>
+</section>
+</main>
+<footer><a href="#top">Back to the top ↑</a></footer>
+</body>
+</html>

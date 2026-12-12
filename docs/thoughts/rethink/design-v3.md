@@ -1,0 +1,482 @@
+# ogy v3 · What did we agree to build?
+
+## 1. Purpose and jobs
+
+A builder can ask what holds today, why, what would change under a proposal and where the design still has holes. An owner can see the consequences of a choice, answer once and later recover exactly what that answer covered. This is an **untested design**. The twelve owner choices govern it. Five additions marked **agreed (round 6, owner 2026-12-12)** await separate decisions.
+
+Capture the pain, the words people use, policy choices and the behavior those choices require. Check typed links and declared obligations. Keep observations separate from intent, proposals separate from effective policy and selected test evidence separate from both. Builders bring changed requirements back for review. Implementation notes, task progress and builder memory live elsewhere.
+
+No workflow engine, permission evaluator, proof catalog or risk classifier. ogy neither runs a flow nor decides whether English guards are true. It cannot spot every missing requirement in prose, prove a remedy works, or infer readiness from a passing suite. Capture asks about money, irreversible actions, handoffs and failure. Use a decision for real ambiguity. No compulsory starter card, inbox, shared-by-two rule or layer sequence.
+
+## 2. Kinds
+
+All seven are always available. There are no packs. A pain creates no duty to invent a clerk or timer. A call creates work even when its result paths are entirely absent. Resolve every target by type, including targets inside options.
+
+Keep a format version and a designated constitution area. Separate business policy and engineering by area without restricting link direction. Each entry has a permanent base-wide id, kind and area placement. Address it as `kind/id` regardless of file or placement. Append `#facts/key`, `#states/key`, `#steps/key` or `#outcomes/step/key` for a part. Fact and state map keys are stable. The tool allocates and retains local ids for options, steps, outcomes and entries. Reordering never changes identity. Reserve removed ids and keys forever.
+
+### Field dictionary
+
+Brackets mean a list, braces a keyed map. A kind in a link column or reference type means a typed reference. A subject is an entry or part. A reason is a list of pain or decision references, or explicit `unknown`. A required semantic value may be missing or unknown in a draft. Report it wherever completeness depends on it. Identity and readable structure are mandatory at save. `null` is reserved for removal in a patch. No default expresses owner assent.
+
+| Kind | Field | Type | Required or default | Job and links |
+|---|---|---|---|---|
+| area | says | text | required | Define the topic boundary. Placement supplies membership. |
+| term | says | text | required | Define the canonical word given by the id. |
+| term | because | reason | absent | Explain modeled data directly or use a consuming flow’s reason. |
+| term | src | [Source] | empty | Locate observed usage. |
+| term | avoid | [text] | empty | Suggest the canonical word in place of these names. |
+| term | facts | {key → Fact} | empty | Own business data read or written by behavior. |
+| term | states | {key → State} | empty | Own lifecycle states. Derive exits from moves. |
+| pain | says | text | required | Describe what goes wrong and for whom. |
+| pain | src | [Source] | empty | Locate evidence of the problem. |
+| pain | wanted | text | absent | State the desired result independently of a remedy. |
+| decision | says | text | required | Ask one question. |
+| decision | because | reason | required except foundational constitution decisions | Justify the choice. A settled foundation can anchor other reasons. |
+| decision | src | [Source] | empty | Locate observed practice. |
+| decision | options | ordered [Option] | empty draft, required to resolve | Offer distinct choices and effects. |
+| decision | proposal | Proposal | absent | Recommend an option while preserving the current answer. |
+| decision | applies_to | [subject] | empty | Name what the policy governs, independently of what it changes. |
+| decision | uses | [parameter] | empty | Consume values outside guards. |
+| decision | verify | [Contract] | empty | Check selected policy behavior. |
+| parameter | says | text | required | Name the agreed quantity, setting default or closed set. |
+| parameter | because | reason | required | Explain why the value matters. |
+| parameter | src | [Source] | empty | Locate the observed value. |
+| parameter | value | exact number, text, boolean or ordered [scalar] | required or unknown | Hold the effective literal. Keep money exact. Exclude live measurements. |
+| parameter | unit | text | required or unknown | Interpret the value, e.g. EUR, calendar days, time zone or `one of`. |
+| parameter | verify | [Contract] | empty | Test a selected shared value directly. |
+| actor | says | text | required | Identify a participant or provider. Observe participation through flow.src. |
+| actor | because | reason | absent | Keep an independent reason even before a flow exists. Derive uses separately. |
+| actor | nature | human, ai, program or unknown | unknown | Identify human interactions without guessing from the name. |
+| flow | says | text | required | State the result, even before steps exist. |
+| flow | because | reason | required | Explain the behavior. |
+| flow | src | [Source] | empty | Locate existing behavior and participants. |
+| flow | steps | ordered [Step] | empty draft | Describe actions and explicit continuations. |
+| flow | entries | [Entry] | empty | Describe starts and later encounters. A caller can supply a start. |
+
+### Nested records
+
+Each row defines one member. A reference to a fact, state, step or outcome names its qualified part. Stable local ids are tool metadata.
+
+| Record | Member | Type | Required or default | Job and links |
+|---|---|---|---|---|
+| Source | location | text | required | Repository-relative path with optional anchor. Never execute it or include secrets. |
+| Source | revision | immutable revision or unknown | required | Identify the inspected version. |
+| Fact | says | text | required | Define the datum. |
+| Fact | source | actor or unknown | absent | Name an external provider when supply comes from outside. |
+| Fact | reads | [fact] | empty | Nonempty inputs declare derivation instead of external supply. Index modeled writers separately. |
+| State | says | text | required | Explain the state. |
+| State | initial | boolean | false | Mark a starting state. |
+| State | terminal | boolean | false | End onward responsibility. |
+| Option | label | text | required | Give an answer understandable on its own. |
+| Option | sets | {entry → sparse patch or null} | empty | Create, change or remove targets of any kind. |
+| Option | delegates | Grant | absent | Give bounded authority through an effective answer. |
+| Option | defers | [subject] | empty | Postpone named work explicitly. |
+| Proposal | chose | local option id | required | Identify the recommendation. |
+| Proposal | why | text | required | Explain the preference. |
+| Proposal | heard | text | absent | Paraphrase the owner’s input when it grounds the proposal. |
+| Grant | targets | [decision or area] | required, nonempty | Bound authority to reviewed decisions or displayed area membership. |
+| Grant | when | Condition | absent | Restrict the grant. |
+| Step | who | actor or unknown | required | Identify the performer. |
+| Step | does | text | required | Describe the action. |
+| Step | to | actor or flow | absent | Call this recipient. The caller retains result responsibility. |
+| Step | waits | boolean | false on a call | Distinguish waiting for the result from returning immediately. |
+| Step | uses | [parameter] | empty | Consume literals outside guards and timers. |
+| Step | reads | [fact] | empty | Read before branching. |
+| Step | writes | [fact] | empty | Supply on every branch, including failure. |
+| Step | mode | automatic, choice, call or unknown | infer call from recipient or automatic from one unconditional continuation, else unknown | Select how outcomes are taken. |
+| Step | outcomes | ordered [Outcome] | empty draft, required on every complete step | Name every next responsibility explicitly. |
+| Outcome | label | text | required | Name the result or offered action. |
+| Outcome | to | Destination or unknown | required | Continue, transfer, finish or refer to a policy. |
+| Outcome | when | Condition | absent | Guard selection or permission. |
+| Outcome | after | parameter or unknown | absent | Set an elapsed wait. |
+| Outcome | reads | [fact] | empty | Add inputs on this branch. |
+| Outcome | writes | [fact] | empty | Supply only on this branch. |
+| Outcome | moves | [Move] | empty | Perform these state changes. |
+| Outcome | covers | [callee completion outcome, `failure` or `silence`] | empty | Link one call continuation to one or more results. |
+| Condition | text | text | required | Describe the predicate in plain English. |
+| Condition | uses | [parameter] | empty | Bind literal inputs by reference. |
+| Condition | reads | [fact or state] | empty | Identify business inputs. |
+| Move | from | [state] or unknown | required | List permitted prior states. |
+| Move | to | state or unknown | required | Enter this state. Derive the common term from both ends. |
+| Entry | kind | start, interaction, event or schedule | required | Distinguish a fresh start from a later encounter or triggered start. |
+| Entry | source | actor, outcome/state, parameter or unknown | required | Actor for start or interaction, outcome/state for event, parameter for schedule. |
+| Entry | to | step | first step for starts, explicit for interaction | Identify the entry point. |
+| Entry | via | text | absent | Name the screen, command or message route. |
+| Entry | when | Condition | absent | Restrict access or resumption. |
+| Contract | runner | text | required | Name a trusted test or adapter configured in the repository. No shell from entries. |
+| Contract | inputs | [subject] | empty | Identify additional inputs. Always include the host implicitly. |
+
+**Destination** takes exactly one tag. `step` names a local next action, `flow` transfers the job, `actor` delivers it, `complete` gives a domain result in text, and `decision` links a policy governing what happens next. The sixth variant is `unknown`. Delivery alone leaves handling owed. A decision link alone cannot excuse missing work.
+
+Automatic branches run in order by first match with exactly one final unconditional fallback. Choices are offered together subject to their guards. Timers may accompany either. Calls match eventual results through `covers`. A detached call also declares its immediate continuation. An interaction cannot restart a flow. List order never supplies an implicit next step.
+
+Record common effects once on the step and additions on each outcome. A failed launch can retain a request without ever getting a worker id. **P3 · agreed (round 6, owner 2026-12-12)** — display common effects once above branch effects so a reader can inspect what a handler actually receives.
+
+## 3. Checks
+
+Evaluate the fact that creates the obligation even if its answer is absent. A required description left blank or unknown is incomplete in a claim relying on it. Each finding names the snapshot, subject, missing fact, responsible party and next action. “Structure”, “observation”, “approval” and “verification” below identify the only claims each row can block. Hints always print and never block.
+
+| Id | Trigger | Hole caught | Blocks |
+|---|---|---|---|
+| C1a | Any typed link, local pick, patch target or binding | Missing, removed, wrong-kind or wrong-parent target, including crossed state owners and another call’s result. Resolve creates against the whole proposed batch. | Structure |
+| C1c | A Source is supplied | Unknown or unavailable revision, missing location or anchor at that revision. Report what could be inspected without inferring intent. | Observation only |
+| C4a | Nonfoundational decision, parameter or flow | Missing reason. Explicit unknown records the gap but cannot establish completeness. | Structure |
+| C4b | A reason chain exists | No path to pain or a settled constitutional root. Unknown ends the search as unresolved. A cycle with an outside root can pass. | Structure |
+| C4c | A term owns facts or states | No reason through the term or consuming behavior. A plain definition owes none. | Structure |
+| C5a | A flow exists | Empty flow, no external or caller start, or unreachable steps or results. | Structure |
+| C5b | A step selects outcomes | Missing mode, unexplained guards or missing, repeated or misplaced automatic fallback. | Structure |
+| C5c | Any step or branch, including the last | Missing outcome or destination, bare delivery, or closed cycle with no completion or designed continuing responsibility. | Structure |
+| C5d | A call exists, waiting or detached | A declared completion, failure or silence lacks a linked handling action or accepted gap. A recipient alone fails. | Structure |
+| C5f | A wait, timer or call silence obligation exists | No known duration or explicitly approved unbounded wait. Timing alone supplies no handler. | Structure |
+| C5g | States or moves exist | Missing or ambiguous start, unreachable state or move, nonterminal without onward action, or exit from a terminal. | Structure |
+| C6a | A parameter exists | Missing or unknown exact value or unit, or incompatible declared forms such as a scalar for a closed list. No unit algebra. | Structure |
+| C6c | A fact is consumed | No step or outcome writer, known outside provider or grounded derivation. A derivation cycle alone supplies nothing. | Structure |
+| C9d | Effective assignments overlap | Incompatible prescriptions without explicit supersession of the affected fields. No prose comparison. | Approval |
+| C10a | Claiming a candidate or current meaning as approved | Meaning differs from the effective answer snapshot. A pending replacement leaves the old approval intact. | Approval |
+| V1a | Evidence is claimed for a selected contract | Missing, unavailable or stale result for the exact policy, inputs, runner and code snapshot. | Verification |
+| V1b | A contract result is requested | The selected test failed or has no passing run. Execute only on explicit request. | Verification |
+| C2b | Definitions or facts appear to compete | Possible duplicate owners. Never auto-merge meanings. | Hint |
+| C3a | Text uses an avoided word | Suggest the canonical term in context. | Hint |
+| C5h | A human acts or a route is declared | Missing route, mismatched participant or unclear access restrictions. | Hint |
+| C6b | A parameter exists | No declared consumer. | Hint |
+| C7a | A pain exists | No linked response, proposal or deferral. | Hint |
+| C8a | A decision offers choices | Missing alternatives, a single option without a fill-in or apparently duplicate answers. | Hint |
+
+**P2 · agreed (round 6, owner 2026-12-12)** — extend C5d to require a known result description. An outside actor with no declared completion list would leave success coverage incomplete even after failure and silence have handlers.
+
+### Refusals
+
+| Id | Refuse when | Preserve |
+|---|---|---|
+| R1 | Unreadable format, invalid shape, unknown field, wrong patch or fill-in type, identity collision or reuse, or a batch that cannot be applied atomically | Return the specific error and original input. Unknown business answers and unresolved references can save. |
+| R2 | An inspected target changed, a create collides, or the displayed review binding is stale, missing or altered | Identify changed cards. Ignore unrelated edits. Re-display before retrying. |
+| R3 | A write fabricates approval, edits protected history, activates an unresolved condition, exceeds authority or directly replaces approved meaning | Preserve the effective baseline. A proposal or pending account can still be recorded separately. |
+
+Reject the whole transaction and retain the previous base. Never report malformed input as saved. Apply the same integrity validators to imported records and historical receipts against their original snapshots.
+
+### Computed work
+
+| Status | Meaning on this snapshot |
+|---|---|
+| hole | A structural obligation remains unsatisfied. |
+| to ask | The owner must supply a choice or value. |
+| waiting | A proposal or change awaits assent or clarification. |
+| parked | An effective owner deferral names this work. Its holes remain visible. |
+| settled | Approved meaning has no applicable unresolved work. Implementation and proof remain separate. |
+
+Use table order for a compact headline. Show all applicable labels, with settled exclusive. Print waiting, owner questions and agent repairs separately. Counts overlap. A pending answer and a test result are separate facts.
+
+## 4. The three barriers
+
+1. **Save.** Only R1–R3 refuse. Save partial facts, unknowns, missing outcomes and hedged answers. Return all applicable diagnostics.
+2. **Hand over.** Plain `check` fails only for integrity faults. If structure, identity or approval history is corrupt, hand over the diagnosis and affected scope without claiming a trustworthy base. Otherwise show unfinished work, who can resolve it, accepted limitations and hints. An agent can hand off an incomplete design.
+3. **Claim readiness.** Name a subject, snapshot and claim. Fail on integrity faults or any applicable blocker in the corresponding table rows. Report structural completeness, current approval, checked observations when requested and selected verification independently. Outside work and hints stay visible without vetoing this claim. Never interpret exit zero as universal correctness.
+
+**P4 · agreed (round 6, owner 2026-12-12)** — follow dependencies from the named flow across areas, explain each inclusion and group findings by obligation. One missing timeout could carry hole, to ask and waiting together. Changing a remote worker’s completions would reopen the caller’s coverage even without an edit to the launch.
+
+## 5. Authority
+
+### Who answers a gap
+
+Send costly or unguessable gaps, including unknown expiry times and permissions, to the owner. Doubt goes there too. Within an explicit effective grant, an agent may decide a cheap, defensible detail such as report order. Record its own decision, reason, grant and answer. Show it for owner veto. Without authority, propose only. No self-grants, implicit subdelegation, expansion to future area members or agent replacement of an owner answer. Recheck grant scope and conditions at activation. A replay creates no authority.
+
+### Review and activation
+
+1. `put` edits the candidate. Builders see effective policy by default. Show a pending replacement alongside it. A proposal recommends, an answer selects, and only effective answers activate effects.
+2. `review` or a focused `show` displays current meaning, ordered cards, options, proposal, consequences, targets and authority. Issue one tool-bound receipt. A batch yes covers precisely those cards. A bare yes cannot select a changing queue. Clarify ambiguous replies.
+3. Each option patches only what it changes. Omitted fields are untouched relative to the reviewed baseline. A typed fill-in occupies a target field and inherits its type. Validate the supplied value and preview the bound effects before activation. A null field removes that field, a null target removes that entry. Record rejection even when nothing changes.
+4. On a switch, reconstruct from the reviewed pre-choice baseline. Display effects retained, reverted and replaced. Preserve independent later edits outside the choice only as shown. Explicitly name any displaced event and fields. A later timestamp cannot win a conflict.
+5. Under one writer lock validate the entire receipt, baselines, selected options, effects and live authority. Save answer, snapshots, history and effective patches atomically. A stale card fails the batch. Unchanged cards may be reviewed separately. Never activate an unresolved target effect.
+6. Capture a live paraphrase immediately, with any hedge in a note. Keep an unresolved condition pending and the previous policy effective. Clarification or correction appends a new event. Read back answers, notes, agent choices and removals even after settlement. No stored “already shown” position. Repetition after resumption is safe.
+
+### Durable tool records
+
+One append-only history travels with the base. Retain exact content behind references, including successive answers before a commit. Retain events for answers, removals, semantic conversions and the baselines needed to recover them. Ordinary puts need only the inspected baseline and current candidate. Git may be the only record of earlier unreviewed text. Never compact away a needed baseline or removal. Derive current choice, agreements, removed-id reservations and read-back from events. No separate detail wrapper.
+
+| History member | Type and presence | Job |
+|---|---|---|
+| id | generated permanent event key | Identify this operation. |
+| operation | put, answer, remove or convert, required | Distinguish ordinary change, assent, loss and conversion. |
+| at | generated instant | Order events for inspection. |
+| where | session text or explicit unknown | Locate the interaction. |
+| by | required owner or agent identity | Attribute the choice using the adapter’s trust boundary. |
+| before | required immutable content references | Recover baselines and removed content. |
+| after | required immutable content references | Recover the exact result. |
+| receipt | Receipt required for approval, otherwise absent when inapplicable | Preserve what was displayed. |
+| choice | decision and option references with bound fill-ins on answers | Preserve the actual selection, including a no. |
+| said | plain text required on answer | Keep a live paraphrase. No message archive or quotes. |
+| note | optional text | Preserve a hedge or qualification. |
+| delegated | grant event reference required for a delegated answer | Trace the authority used then. |
+| supersedes | list of event and field references, default empty | Displace only named prescriptions. |
+| reason | decision reference or text required for removal or conversion | Explain the loss or change. |
+| condition | effective or pending, effective for valid unconditional action | Separate recording from activation. |
+
+| Receipt member | Required content, including explicit empty collections |
+|---|---|
+| cards | Ordered card identities, including reopened questions. |
+| meaning | One checkable binding over the displayed questions, options and proposal, readable snapshot and format context, and the other four members. Retain the display behind it. |
+| targets | Relevant target baseline fingerprints, including absence on creates. |
+| effects | Fingerprints of exact displayed changes, removals and reversals. |
+| authority | Owner path or effective grant fingerprints and reviewed scope. |
+
+A caller recomputing hashes cannot establish display. Validate the tool-issued binding against retained content. Identity comes from the interaction boundary. Report weak local trust explicitly. A name typed into a CLI proves nothing about the speaker. Local records cannot defend against someone rewriting the entire base.
+
+**Git** preserves committed files, diffs, revision ancestry and commit attribution. **ogy** preserves which person or agent chose what, the review they saw, conditions, displaced effects, removed identities and intermediate answers between commits. A commit author cannot stand in for assent. ogy performs no automatic Git writes.
+
+## 6. Commands
+
+All six have read-only generated help and reject unknown flags. Reads default to the working copy, accept an explicit snapshot and print the snapshot and format. An unavailable revision is an error. Never silently substitute another.
+
+| Verb | Contract |
+|---|---|
+| put | Preview or atomically save creates, patches, moves, withdrawals and conversion batches. Assert absence on create and supply the inspected `seen` fingerprint on change. Bootstrap through a normal batch. Moves preserve identity. Withdraw a draft with reason and snapshot. Approved removal needs a reviewed null effect through answer. |
+| answer | Use the displayed receipt to choose or fill one or several cards, record live paraphrases and notes, validate authority and apply effective changes together. |
+| review | Select questions and changed meanings, compare options and consequences against current policy and issue the receipt. Display alone creates no stored round or assent. |
+| show | Open with constitution, glossary and work counts. Inspect entries, areas, generated schemas, current and proposed meaning, history, snapshot differences, reverse impact, work or read-back. Separate reasons from impact. |
+| find | Search by words or stable ids across live and removed entries and answers. Distinguish current, superseded, rejected and removed hits. |
+| check | Diagnose integrity and work or test named claims. Plain mode reads recorded evidence only. Explicit execution selects trusted declared contracts and reports pass, fail, not run or unavailable with exact inputs and freshness. |
+
+For conversion, use a version-specific reader to map old addresses and keys to stable identities. Preview the ordinary batch with old content recoverable, lost values listed and evidence for preserved agreements. Preserve placement-only changes. Return changed meaning, including semantic merges and dropped values, for batch review. Never guess an unreadable format. No generic migration language or separate writer.
+
+## 7. The delegate case end to end
+
+**Capture.** Find the real delegate skill and inspect what it launches, what comes back immediately and who needs the work later. In this example `flow/launch#steps/spawn` records the request and calls `flow/worker` with `waits: false`. Its acknowledgement writes the worker id and completes with “id returned”. The worker separately completes at `flow/worker#outcomes/finish/report`. A flow destination would instead transfer responsibility. A prose-only launch would hide the call entirely.
+
+**P1 · agreed (round 6, owner 2026-12-12)** — at capture and review place immediate return beside eventual result and ask whether this is a call or a transfer.
+
+**Save and hand over.** Save this draft. Plain `check` can pass integrity and C5c for the immediate return. C5d reports missing handling for report, failure and silence. C5f reports missing timing. Waiting synchronously would still owe these paths. The agent can look up worker results. The owner decides unknown responsibility and deadline.
+
+**Review.** Ask the owner **“Who handles the delegated run’s result, failure or silence, and how long should they wait?”** Show the old policy and the exact changes each choice makes.
+
+| Choice | What the owner gets | What still needs attention |
+|---|---|---|
+| Caller polls | Coordinator checks by run id and handles the returned state. | Agree polling and escalation timing and actions. |
+| Worker notifies | Coordinator receives the report or failure. | An independent watcher must detect silence. A silent worker cannot notify anyone. |
+| Accept no follow-up | A named run or scope may end at launch acknowledgement. | Disclose the missing actions, timing and risk of unnoticed loss. |
+
+**Answer.** Suppose the owner chooses notification and supplies a duration. Bind the choice, value, receiving steps and changes to the receipt. Save the paraphrase and effects together. Until effective, this remains a candidate. Link the run id to its originating request on acknowledgement.
+
+| Launch outcome covers | Handling action | Explicit continuation |
+|---|---|---|
+| `flow/worker#outcomes/finish/report` | Coordinator matches the id and attaches the report to that request. | Complete as delivered. |
+| `failure` | Coordinator sends the failure to the requester. | Complete as failed. |
+| `silence`, after `parameter/deadline` from launch | Coordinator checks by id and escalates to the operator. | Operator opens an investigation and completes the escalation. |
+
+Inspect two simultaneous launches and a late result. An inbox alone cannot identify which request to close. Linked actions establish responsibility. They cannot prove delivery, correct correlation or handling on every runtime path.
+
+**Ready?** Ask about `flow/launch` on snapshot S. Check the declared continuations, worker results, receiving actions, deadline and effective policy. Report structure, approval and selected evidence separately. A complete proposal can still be waiting. A pending exception, deferral or recipient alone covers nothing. An agreed unbounded wait settles timing only.
+
+If the owner instead accepts no follow-up, keep the limitation next to the result. Example display for a single run with timing explicitly included in the answer:
+
+```
+flow/launch · snapshot S · run 42 · spawn
+Structure   ready with an accepted gap for this run
+Approval    decision/no-follow-up · effective owner answer
+Absent      report attachment, failure notice, silence escalation
+Timing      no deadline for this run, explicitly accepted
+Consequence the requester may never learn that the work failed
+Evidence    no contract selected
+```
+
+**P5 · agreed (round 6, owner 2026-12-12)** — match exceptions against the reviewed call and individual obligations. Excuse timing only if named. A new completion outside that match would block again. The owner’s right to a visible bounded exception is already agreed.
+
+## 8. Pet-shop example
+
+Seven entries in one area. The notation shows stable ids returned by the tool. Assume the short option has become effective for this illustration only. The timer and test refer to the value. A test should exercise the cutoff independently of the code calculating it.
+
+```yaml
+area/adoptions:
+  says: Placing animals in suitable homes.
+term/animal:
+  says: An animal awaiting placement.
+  avoid: [stock]
+  facts:
+    contact: {says: The adopter’s reminder address.}
+  states:
+    available: {says: Can be reserved., initial: true}
+    reserved: {says: Held for an adopter.}
+    adopted: {says: Placed in a home., terminal: true}
+pain/abandoned-reservations:
+  says: Animals wait for adopters who never return.
+  wanted: Animals reach suitable homes promptly.
+decision/hold-policy:
+  says: How long should the shop hold an animal?
+  because: [pain/abandoned-reservations]
+  applies_to: [flow/adopt]
+  uses: [parameter/hold]
+  options:
+    - id: short
+      label: Hold for three calendar days.
+      sets: {parameter/hold: {value: 3, unit: calendar days}}
+    - id: long
+      label: Hold for five calendar days.
+      sets: {parameter/hold: {value: 5, unit: calendar days}}
+  proposal: {chose: short, why: Release abandoned holds sooner.}
+  verify:
+    - runner: expiry-boundary
+      inputs: [parameter/hold]
+parameter/hold:
+  says: Reservation duration.
+  because: [decision/hold-policy]
+  value: 3
+  unit: calendar days
+actor/clerk:
+  says: The clerk who handles adoptions.
+  nature: human
+  because: [pain/abandoned-reservations]
+flow/adopt:
+  says: Reserve an animal until collection or expiry.
+  because: [pain/abandoned-reservations]
+  entries:
+    - {id: desk, kind: start, source: actor/clerk, to: flow/adopt#steps/reserve, via: Reservation desk}
+    - {id: pickup, kind: interaction, source: actor/clerk, to: flow/adopt#steps/wait, via: Collection desk}
+  steps:
+    - id: reserve
+      who: actor/clerk
+      does: Record the adopter’s contact and reserve the animal.
+      writes: [term/animal#facts/contact]
+      mode: automatic
+      outcomes:
+        - id: held
+          label: Reservation made
+          to: {step: flow/adopt#steps/wait}
+          moves:
+            - {from: [term/animal#states/available], to: term/animal#states/reserved}
+    - id: wait
+      who: actor/clerk
+      does: Use the contact to identify the adopter at collection.
+      reads: [term/animal#facts/contact]
+      mode: choice
+      outcomes:
+        - id: collect
+          label: Collect before expiry
+          when: {text: The adopter arrives within the hold., uses: [parameter/hold]}
+          to: {complete: Adopted}
+          moves:
+            - {from: [term/animal#states/reserved], to: term/animal#states/adopted}
+        - id: expire
+          label: Release an uncollected animal
+          after: parameter/hold
+          to: {complete: Released}
+          moves:
+            - {from: [term/animal#states/reserved], to: term/animal#states/available}
+```
+
+The shop still needs a cutoff rule, including time zone and collection exactly at expiry. No passing evidence is assumed. Start contract coverage with selected money, time and permission policies only. Other policies remain unverified.
+
+## 9. Map from today’s ogy
+
+### Kinds
+
+| Today | Disposition | Where the job goes |
+|---|---|---|
+| actor | Kept | actor, including typed nature or unknown. |
+| answer | Merged | Tool history answer event. Current answer derived on decision. |
+| area | Kept | area. Placement independent of identity. |
+| attribute | Merged | term.facts and read/write links. Scalar storage schema stays in code. |
+| capability | Merged | flow before steps are designed. |
+| case | Merged | Automatic guarded outcome. |
+| choice | Merged | Person-selected guarded outcome. |
+| decision | Kept | decision with sparse alternatives and independent proposal. |
+| dependency | Merged / cut | Outside behavior → actor. Package pins → manifest, no duplicate entries. |
+| effect | Merged | Outcome/step writes, moves and destinations. Database transaction detail → code, consequential atomicity → policy. |
+| end | Merged | Explicit labelled completion destination and call outcome coverage. |
+| entity | Merged | term with optional owned facts/states. |
+| enum | Merged | parameter with list value and `one of` unit. |
+| goal | Merged | pain.wanted. Distinct remedy results may be policy decisions. |
+| handler | Cut | Code owns implementation. Optional verify supplies selected executable bridge. |
+| input | Merged | Entry route plus fact writes. Business absence rules → decision. |
+| interface | Merged | Flow entries for starts and interactions. Detailed screen composition → design/code. |
+| option | Merged | decision.options. |
+| pain | Kept | pain, optionally wanted. |
+| principle | Merged | Settled decision in distinguished constitution area. |
+| proposal | Merged | decision.proposal. Independent of the effective answer. |
+| quantity | Kept | Renamed parameter, exact value and unit. |
+| rule | Merged | Applicable policy decision. Literal values → parameter. |
+| setting | Cut / merged | Runtime binding → code. Agreed default → parameter. Override permission → decision. |
+| state | Merged | term.states. |
+| step | Merged | flow.steps with stable key. |
+| term | Kept | term. Canonical word is its id. |
+| timeout | Merged | Timed outcome with after → parameter. |
+| transition | Merged | Outcome-owned Move. Reverse state exits derived. |
+| workaround | Cut / merged | Adapter detail → code. Observable consequence → flow/decision/parameter. |
+| workflow | Kept | Renamed flow. |
+
+### Commands
+
+| Today | Disposition | Where the job goes |
+|---|---|---|
+| agent-hook | Cut as a verb | Reminder adapter calling show/check. |
+| anchors | Cut from ogy | Shared Markdown utility. No requirements command. |
+| answer | Kept | answer, single/batch choice and fill-in. |
+| check | Kept | check, explicit snapshot and optional contract execution. |
+| diagram | Derived | Renderer over flows/states. |
+| diff | Derived | show between snapshots for meaning. Ordinary repository tools for textual diffs. |
+| dropped | Derived | show disclosure/read-back of delegated answers, notes and removals. |
+| find | Kept | find, live and removed meanings. |
+| glossary | Derived | show opens with constitution then words. |
+| history | Merged | show/find over stable identity and durable history, including uncommitted events. |
+| hook | Cut as a verb | Gate adapter calling check on the intended snapshot. |
+| impact | Derived | show reverse typed dependencies, separating reasons from impact. |
+| init | Merged | put bootstrap batch. Integration installation remains explicit outside core. |
+| kinds | Derived | Generated help through show/help, including nested records. |
+| mcp | Cut as a verb | Transport over the same six operations. |
+| migrate | Merged | Converter produces previewed ordinary put batch. No separate writer. |
+| move | Merged | put relocation, preserving stable id and meaning. |
+| put | Kept | One atomic candidate writer. |
+| remove | Merged | put withdrawal/removal preview. Approved removal through answer. |
+| reply | Merged | answer with the displayed receipt and card selection. |
+| review | Kept | review, exact content and effects before approval. |
+| serve | Cut as a verb | Local service/board transport with the same authority checks. |
+| show | Kept | show, opening context and focused computed views. |
+| stamp | Cut | No universal build ledger. Check verification mode for declared contracts. |
+| status | Derived | show overview from work model. |
+| work | Derived | check findings and show work. No universal implementation-status claims. |
+
+## 10. Counts
+
+Count declarations, including defaults. Expand shared fields once per host kind, nested members once per record definition and obligations once per distinct id. Exclude examples, repeated instances, destination variants, identity and configuration from authored fields. Keep tool metadata separate. Today’s inventory counts checker codes, whereas v2 and v3 count obligations. The comparisons describe surface area only.
+
+| Inventory | Today | v2 | v3 |
+|---|---:|---:|---:|
+| Kinds | 31 | 7 | 7 |
+| Authored fields | 110 | 91 | 78 |
+| Nested record types | — | 14 | 12 |
+| Check codes or obligations excluding separate hints | 69 | 33 | 17 |
+| Separate hints | — | — | 6 |
+| Refusal classes | 14 | 3 | 3 |
+| Computed work statuses | 44 | 5 | 5 |
+| Command verbs | 26 | 6 | 6 |
+
+A dash means no separate inventory. Today’s two maps enumerate the kinds and commands. The other current figures count field, code, refusal and work rows in the current inventory. For v2, shared slots 7 × 3 plus 15 kind slots and 55 nested members give 91. Its check groups contain 4 + 2 + 1 + 3 + 9 + 3 + 1 + 2 + 4 + 2 + 2 obligations.
+
+| v3 recount | Rows in table order | Total |
+|---|---|---:|
+| Top level | area 1, term 6, pain 3, decision 8, parameter 6, actor 3, flow 5 | 32 |
+| Nested | Source 2, Fact 3, State 3, Option 4, Proposal 3, Grant 2, Step 9, Outcome 8, Condition 3, Move 2, Entry 5, Contract 2 | 46 |
+| Authored | 32 + 46 | 78 |
+| Claim checks in seven families | C1 2, C4 3, C5 6, C6 2, C9 1, C10 1, V1 2 | 17 |
+| Checks including hints | 12 structure + 1 observation + 2 approval + 2 verification + 6 hints | 23 |
+| Tool metadata | 15 history + 5 receipt + 4 local ids | 24 |
+| Authored plus audited metadata | 78 + 24 | 102 |
+
+The four local ids moved from authored fields in v2. The 24 excludes entry identity, placement, map keys, format, constitution selector and adapter formats. Counts measure neither effort nor correctness.
+
+## 11. Open points
+
+Eight items were open. The owner accepted the five round 6 changes (P1–P5) on 2026-12-12; they stand independently of each other. The owner also accepted the working readings for F1 and F2. Only the trial (T1) remains.
+
+| Item | Standing | Question or working reading |
+|---|---|---|
+| P1 | agreed (round 6, owner 2026-12-12) | Show immediate return beside eventual result at capture and review to expose a mistaken transfer? |
+| P2 | agreed (round 6, owner 2026-12-12) | Require a known result description before declaring call coverage complete? |
+| P3 | agreed (round 6, owner 2026-12-12) | Display common effects once above the additional effects on each branch? |
+| P4 | agreed (round 6, owner 2026-12-12) | Follow dependencies from the claimed flow, explain each edge and group findings by obligation? |
+| P5 | agreed (round 6, owner 2026-12-12) | Match an exception to the reviewed call and individual obligations, including timing separately? |
+| F1 | Agreed (owner 2026-12-12): working reading below | v2 defaults every Entry.to to the first step. Round 4 limits that default to starts. Keep the default for start, event and schedule, and require an explicit interaction target for completeness. Preserve any old first-step interaction explicitly during conversion. |
+| F2 | Agreed (owner 2026-12-12): working reading below | v2 sends an unknown reason to the owner. Round 5 allows unknown without an immediate question. Keep the visible structural hole and trace to unknown. Let the agent recover existing reasons first, then use the owner’s gap rule for any actual choice. |
+| T1 | Agreed prototype, trial pending | Can one real capture survive review and handoff without losing the eventual result? |
+
+**First trial under decision 12.** Wait for explicit authorization to resume evaluation. Start from the real delegate skill description, with no hand-written flow or hint that supplies the call. See whether the agent discovers the detached boundary, records the call and exposes missing report, failure and silence handling before the builder is prompted. Ask the builder who acts if nothing arrives. A prose-only launch or mistaken transfer that looks complete is a capture failure.
+
+Carry that same capture through partial save, review, stale-answer rejection, valid answer and builder handoff. Compare notification against a bounded exception. Test concurrent runs, a late report and a new completion. Record which proposed displays or checks would change the outcome. Use shop expiry as a second boundary check within the trial. Change five days to three, confirm the pending proposal leaves five effective, then check that old evidence cannot certify the changed cutoff. No replacement or behavioral evaluation has been performed.
