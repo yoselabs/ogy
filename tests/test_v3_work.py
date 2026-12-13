@@ -242,7 +242,7 @@ def test_effective_decision_deferral_parks_waiting_proposal_and_its_holes():
 
 
 def test_plain_check_distinguishes_status_lines_from_finding_codes(capsys):
-    assert run(["check", str(T1)]) == 1
+    assert run(["check", str(T1)]) == 0
     lines = capsys.readouterr().out.splitlines()
     codes = {finding.check for finding in check(load(T1))}
     assert lines[0].startswith("# snapshot:")

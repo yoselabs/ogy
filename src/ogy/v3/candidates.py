@@ -7,7 +7,7 @@ lazy from collections.abc import Iterator
 
 from ogy.v3.identities import collision_key
 from ogy.v3.model import Record
-lazy from ogy.v3.snapshot import Snapshot
+lazy from ogy.v3.snapshot import LoadError, Snapshot
 
 
 def candidate_options(entry: Record) -> list[Record]:
@@ -43,6 +43,7 @@ def invalid_selections(entry: Record) -> Iterator[tuple[str, str]]:
 
 def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
     entries = dict(snapshot.entries)
+    errors = []
     effects = option.sets()
     reserved = set(snapshot.reserved_ids)
     for target, patch in effects.items() if isinstance(effects, dict) else ():
@@ -53,8 +54,14 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
         elif isinstance(patch, dict):
             kind, _, identity = target.partition("/")
             baseline = entries.get(target, Record({"id": identity, "kind": kind}))
+            # Creates need placement; existing identities are never assigned by an option.
+            errors.extend(
+                LoadError(target, f"{key} cannot be written through sets", key)
+                for key in {"id", "kind", "area"} & patch.keys()
+                if target in entries or key != "area"
+            )
             entries[target] = baseline.patched(Record(patch))
-    projected = replace(snapshot, entries={}, subjects={}, errors=[], reserved_ids=frozenset(reserved))
+    projected = replace(snapshot, entries={}, subjects={}, errors=errors, reserved_ids=frozenset(reserved))
     for address, entry in entries.items():
         projected.add(entry, address)
     return projected

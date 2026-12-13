@@ -23,7 +23,7 @@ def diagnostic_lines(output):
 
 
 def test_delegate_capture_exposes_eventual_result_and_timing(capsys):
-    assert run(["check", str(SOL)]) == 1
+    assert run(["check", str(SOL)]) == 0
     lines = diagnostic_lines(capsys.readouterr().out)
     assert len([line for line in lines if line.startswith(("C5d ", "C5f "))]) == 14
     assert {tuple(line.split()[:2]) for line in lines if line.startswith(("C5d ", "C5f "))} == {
@@ -50,7 +50,7 @@ def test_complete_flow_is_ready(fixture, capsys):
 
 
 def test_detached_call_without_handling_is_incomplete(capsys):
-    assert run(["check", str(FIXTURES / "delegate-missing")]) == 1
+    assert run(["check", str(FIXTURES / "delegate-missing")]) == 0
     lines = capsys.readouterr().out
     assert "C5d flow/launch#steps/spawn" in lines
     assert "C5f flow/launch#steps/spawn" in lines
@@ -126,7 +126,7 @@ def test_declared_obligations_are_checked(tmp_path, capsys, *, fixture, file, ol
     text = path.read_text()
     assert old in text
     path.write_text(text.replace(old, new, 1))
-    assert run(["check", str(tmp_path)]) == 1
+    assert run(["check", str(tmp_path)]) == 0
     assert any(line.startswith(check + " ") for line in diagnostic_lines(capsys.readouterr().out))
 
 
@@ -196,7 +196,7 @@ def test_waiting_and_detached_calls_both_owe_result_handling(tmp_path, capsys, w
     shutil.copytree(FIXTURES / "delegate-missing", tmp_path, dirs_exist_ok=True)
     launch = tmp_path / "flow/launch.yml"
     launch.write_text(launch.read_text().replace("waits: false", "waits: " + waits))
-    assert run(["check", str(tmp_path)]) == 1
+    assert run(["check", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     assert "C5d flow/launch#steps/spawn" in output and "C5f flow/launch#steps/spawn" in output
 
@@ -205,7 +205,7 @@ def test_actor_recipient_has_unknown_success_even_with_failure_and_silence_handl
     shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
     launch = tmp_path / "flow/launch.yml"
     launch.write_text(launch.read_text().replace("to: flow/worker", "to: actor/service"))
-    assert run(["check", str(tmp_path)]) == 1
+    assert run(["check", str(tmp_path)]) == 0
     assert "declare known results for actor/service" in capsys.readouterr().out
 
 
@@ -223,7 +223,7 @@ def test_state_move_cannot_cross_term_owners(tmp_path, capsys):
     (tmp_path / "term/other.yml").write_text(animal.read_text().replace("id: animal", "id: other"))
     flow = tmp_path / "flow/launch.yml"
     flow.write_text(flow.read_text().replace("to: term/animal#states/reserved", "to: term/other#states/reserved"))
-    assert run(["check", str(tmp_path)]) == 1
+    assert run(["check", str(tmp_path)]) == 0
     assert "move states must have the same term owner" in capsys.readouterr().out
 
 
@@ -239,7 +239,7 @@ def test_missing_semantic_descriptions_remain_incomplete_drafts(tmp_path, capsys
     path = tmp_path / "flow/draft.yml"
     path.parent.mkdir()
     path.write_text("id: draft\nkind: flow\narea: unknown\n")
-    assert run(["check", str(tmp_path)]) == 1
+    assert run(["check", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     assert "C5a flow/draft describe the flow result" in output
     assert "R1" not in output
@@ -262,7 +262,7 @@ def test_detached_ack_must_be_immediate(tmp_path, capsys):
     shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
     path = tmp_path / "flow/launch.yml"
     path.write_text(path.read_text().replace("id: ack", "id: ack\n    after: parameter/deadline"))
-    assert run(["check", str(tmp_path)]) == 1
+    assert run(["check", str(tmp_path)]) == 0
     assert "C5c flow/launch#steps/spawn detached call needs an immediate continuation" in capsys.readouterr().out
 
 
@@ -271,7 +271,7 @@ def test_silence_duration_requires_a_known_scalar(tmp_path, capsys, invalid):
     shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
     path = tmp_path / "parameter/deadline.yml"
     path.write_text(path.read_text().replace("value: 3", "value: " + invalid))
-    assert run(["check", str(tmp_path)]) == 1
+    assert run(["check", str(tmp_path)]) == 0
     assert "C5f flow/launch#steps/spawn" in capsys.readouterr().out
 
 
@@ -331,7 +331,7 @@ def test_option_links_resolve_creations_in_the_same_option_only(tmp_path, capsys
         ]
     data["proposal"] = {"chose": "create"}
     (tmp_path / "decision/hold-policy.yml").write_text(any_yaml.dump(data))
-    assert run(["check", str(tmp_path)]) == int(missing)
+    assert run(["check", str(tmp_path)]) == 0
     assert ("target actor/new" in capsys.readouterr().out) is missing
 
 
@@ -339,7 +339,7 @@ def test_proposal_must_pick_an_existing_option(tmp_path, capsys):
     shutil.copytree(FIXTURES / "pet-shop", tmp_path, dirs_exist_ok=True)
     path = tmp_path / "decision/hold-policy.yml"
     path.write_text(path.read_text().replace("chose: short", "chose: absent"))
-    assert run(["check", str(tmp_path)]) == 1
+    assert run(["check", str(tmp_path)]) == 0
     assert "proposal picks missing option absent" in capsys.readouterr().out
 
 
@@ -578,7 +578,7 @@ def test_granting_closure_findings_block_readiness(tmp_path, capsys, variant, mu
         deadline.data["area"] = "missing"
     (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
     (tmp_path / "parameter/deadline.yml").write_text(any_yaml.dump(deadline.data))
-    assert run(["check", str(tmp_path)]) == 1
+    assert run(["check", str(tmp_path)]) == 0
     added = set(diagnostic_lines(capsys.readouterr().out)) - baseline
     expected = {"C1", "C5a", "C5c"} if mutation == "created-outcome" else {"C5a" if mutation == "flow-structure" else "C1"}
     if mutation in {"created-outcome", "patch-reference", "flow-structure", "decision-chain"}:
@@ -615,7 +615,7 @@ def test_readiness_rejects_grant_and_incoming_start_bypasses(tmp_path, capsys, b
         shutil.copyfile(FIXTURES / "gap-decisions/rogue.yml", tmp_path / "flow/rogue.yml")
         expected = "C1 flow/rogue"
     (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
-    assert run(["check", str(tmp_path)]) == 1
+    assert run(["check", str(tmp_path)]) == 0
     plain = capsys.readouterr().out
     assert expected in plain
     if bypass == "cross-flow-start":
@@ -730,7 +730,7 @@ def test_every_reference_joins_readiness_closure(tmp_path, capsys, counterexampl
         shutil.copyfile(FIXTURES / "gap-decisions/foreign-coverage.yml", tmp_path / "flow/foreign.yml")
         actor = {"id": "reporter", "kind": "actor", "area": "shop", "nature": "program"}
         (tmp_path / "actor/reporter.yml").write_text(any_yaml.dump(actor))
-    assert run(["check", str(tmp_path)]) == 1
+    assert run(["check", str(tmp_path)]) == 0
     plain = diagnostic_lines(capsys.readouterr().out)
     errors = {line for line in plain if line.startswith("C1 ")}
     assert errors
@@ -758,7 +758,7 @@ def test_new_address_field_is_checked_and_traversed(tmp_path, capsys, monkeypatc
     parameter = load(tmp_path).entries["parameter/deadline"]
     parameter.data["new_reference"] = ["flow/worker", "decision/missing"]
     (tmp_path / "parameter/deadline.yml").write_text(any_yaml.dump(parameter.data))
-    assert run(["check", str(tmp_path)]) == 1
+    assert run(["check", str(tmp_path)]) == 0
     errors = {line for line in diagnostic_lines(capsys.readouterr().out) if line.startswith("C1 ")}
     assert any("decision/missing" in line for line in errors)
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
@@ -787,7 +787,7 @@ def test_schema_references_and_option_removals(tmp_path, capsys, mutation):
             any_yaml.dump({"id": "unrelated", "kind": "flow", "area": "shop", "says": "flow/worker"})
         )
     (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
-    assert run(["check", str(tmp_path)]) == 1
+    assert run(["check", str(tmp_path)]) == 0
     plain = capsys.readouterr().out
     if mutation == "prose":
         assert "C5a flow/unrelated" in plain

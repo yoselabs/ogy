@@ -33,11 +33,12 @@ def test_readiness_checks_owning_area_references_without_other_members(tmp_path,
     area.data["area"] = "missing"
     (tmp_path / "area/shop.yml").write_text(any_yaml.dump(area.data))
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) == 1
+        assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
         output = capsys.readouterr().out
         assert "C1 area/shop target area/missing" in output
         if claim:
-            assert "flow/unrelated" not in output
+            assert "outside: C5a flow/unrelated" in output
+            assert "scope: flow/unrelated |" not in output
 
 
 def test_option_snapshot_recurses_into_replacement_with_same_id(tmp_path, capsys):
@@ -57,7 +58,7 @@ def test_option_snapshot_recurses_into_replacement_with_same_id(tmp_path, capsys
     }
     (tmp_path / "decision/policy.yml").write_text(any_yaml.dump(policy))
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) == 1
+        assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
         output = capsys.readouterr().out
         assert "C1 decision/no-follow-up#options/handle/decision/policy#options/create/term/new#facts/x target actor/missing" in output
 
@@ -86,7 +87,7 @@ def test_option_snapshot_rejects_nested_removals_picks_and_addresses(tmp_path, c
         diagnostic = "missing required field"
     patch_fixture(tmp_path, patches)
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) != 0
+        assert run(["check", str(tmp_path), *claim]) == (3 if not with_area or "flow/bad/id" in patches else int(bool(claim)))
         output = capsys.readouterr().out
         assert diagnostic in output
 
@@ -170,7 +171,7 @@ def test_option_removing_unused_entry_is_clean(tmp_path, capsys):
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(tmp_path), *claim]) == 0
         lines = capsys.readouterr().out.splitlines()
-        projected = [line for line in lines if "#options/handle" in line]
+        projected = [line for line in lines if " | category: " in line and "#options/handle" in line]
         assert all(line.startswith("C7a ") and "pain/timeout-needed" in line for line in projected)
 
 
@@ -184,7 +185,7 @@ def test_unrelated_option_findings_do_not_leak_into_projection_readiness(tmp_pat
         "answer": {"chose": "keep"},
     }
     (tmp_path / "decision/policy.yml").write_text(any_yaml.dump(policy))
-    assert run(["check", str(tmp_path)]) == 1
+    assert run(["check", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     assert output.count("target parameter/missing") == 1
     assert "#options/handle" not in output
@@ -211,7 +212,7 @@ def test_option_does_not_inherit_unrelated_base_findings(tmp_path, capsys):
     patch_fixture(tmp_path, {"parameter/deadline": {"value": 4}})
     path = tmp_path / "decision/unrelated.yml"
     path.write_text(any_yaml.dump({"id": "unrelated", "kind": "decision", "area": "shop", "uses": ["parameter/missing"]}))
-    assert run(["check", str(tmp_path)]) != 0
+    assert run(["check", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     assert output.count("target parameter/missing") == 1
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
@@ -228,7 +229,7 @@ def test_unknown_sources_do_not_connect_unrelated_projection_findings(tmp_path, 
     }
     (tmp_path / "term").mkdir(exist_ok=True)
     (tmp_path / "term/two.yml").write_text(any_yaml.dump(unrelated))
-    assert run(["check", str(tmp_path)]) == 1
+    assert run(["check", str(tmp_path)]) == 0
     assert "target term/missing#facts/x" in capsys.readouterr().out
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
     assert capsys.readouterr().out.endswith("ready\n")
@@ -249,7 +250,7 @@ def test_option_runs_identity_and_call_checks(tmp_path, capsys, case, nested):
         patches = {"decision/policy": {"area": "shop", "options": [{"id": "apply", "sets": patches}]}}
     patch_fixture(tmp_path, patches)
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) != 0
+        assert run(["check", str(tmp_path), *claim]) == (3 if case == "duplicate" else int(bool(claim)))
         assert diagnostic in capsys.readouterr().out
 
 
@@ -265,7 +266,7 @@ def test_nested_option_does_not_inherit_its_parent_findings(tmp_path, capsys):
         },
     )
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) != 0
+        assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
         output = capsys.readouterr().out
         assert output.count("target parameter/missing") == 1
         assert "#options/adjust/decision/policy target parameter/missing" not in output
@@ -282,7 +283,7 @@ def test_removal_checks_unchanged_decision_options(tmp_path, capsys):
     }
     (tmp_path / "decision/policy.yml").write_text(any_yaml.dump(policy))
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) != 0
+        assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
         assert "target parameter/deadline" in capsys.readouterr().out
 
 
@@ -297,7 +298,7 @@ def test_projected_answer_error_is_distinct_from_existing_proposal_error(tmp_pat
     }
     (tmp_path / "decision/policy.yml").write_text(any_yaml.dump(policy))
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) != 0
+        assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
         assert "answer picks missing option bad" in capsys.readouterr().out
 
 
@@ -313,7 +314,7 @@ def test_local_option_pick_never_connects_unrelated_readiness(tmp_path, capsys, 
         field: {"chose": pick},
     }
     (tmp_path / "decision/policy.yml").write_text(any_yaml.dump(policy))
-    assert run(["check", str(tmp_path)]) != 0
+    assert run(["check", str(tmp_path)]) == 0
     assert f"{field} picks missing option {pick}" in capsys.readouterr().out
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
     assert capsys.readouterr().out.endswith("ready\n")

@@ -137,8 +137,8 @@ inputs; existing approval claims and shelf canonical hashing supply the local pr
 ### Selected execution (proposed, slice 7)
 
 `check DIRECTORY --rev COMMIT --run HOST#verify/INDEX` explicitly selects one declared
-contract by zero-based occurrence. `--ready` and `--run` are mutually exclusive; plain
-check, readiness, option projections and help never launch an adapter. V1b is the plain
+contract by zero-based occurrence. Since slice 14, `--ready` can accompany an explicit
+`--run`; readiness without `--run`, plain check, option projections and help never launch an adapter. V1b is the plain
 check over explicit success requests and V1a records, including freshness and projected differences.
 
 The evaluated revision's `base.yml` may add `trusted_runners`, a mapping from runner
@@ -407,6 +407,44 @@ Untested as an agent eval; deterministic scenarios live in `tests/test_v3_work.p
 3. **Claim readiness.** Name a subject, snapshot and claim. Fail on integrity faults or any applicable blocker in the corresponding table rows. Report structural completeness, current approval, checked observations when requested and selected verification independently. Outside work and hints stay visible without vetoing this claim. Never interpret exit zero as universal correctness.
 
 **P4 · agreed (round 6, owner 2026-12-12)** — follow dependencies from the named flow across areas, explain each inclusion and group findings by obligation. One missing timeout could carry hole, to ask and waiting together. Changing a remote worker’s completions would reopen the caller’s coverage even without an edit to the launch.
+
+### Barrier display (proposed, slice 14)
+
+Plain `check` now exits zero for ordinary C-findings, observation holes, unanswered
+work, waiting, accepted limitations and hints. Integrity findings still exit 3;
+usage is 2, an unavailable entry is 4, and a blocked named claim is 1. A requested
+`--run` is a selected verification claim and can exit 1. Integrity corruption is
+global, even outside a readiness closure, and prevents execution and any trustworthy
+base claim. The existing batch preview alone determines save eligibility; no writer
+or second validation path is introduced. Refused candidate checks retain all diagnostics.
+
+Readiness reuses the full check, its effective-reference fixpoint closure and the
+existing explicit C10a/V1a/V1b selections. It introduces no blanket approval request:
+unselected approval or verification prints `not requested`. `--observations` requires
+`--ready` and adds C1c to that claim's blockers. Findings remain visible when that
+dimension is not selected. Only `--run` permits execution, with or without readiness;
+invalid readiness targets never execute. Separate result sections name structure,
+approval, observations and verification. Exact current meaning, recorded prescriptions,
+choices and evidence accompany each obligation, including satisfied entries. Work
+labels overlap within an obligation. Every inclusion has a dependency path; outside
+work remains visible without vetoing the scoped claim, except global integrity.
+Scoped option differences retain their applicable blockers: a proposed three-day
+projection can fail an explicit approval request against recorded five days without
+changing five days in the base. The display separates candidate choices from that
+recorded meaning; it does not filter out projected C10a findings.
+Loaded choices and synthetic effective answers are labelled not receipt-verified.
+Exit zero explicitly covers only the printed scope and requested claims.
+
+Rival readings: silently claim approval for every field, retain explicit requests,
+or postpone the display. Explicit requests are narrowest because `one-owner-per-fact`
+and `deterministic-first` preserve the existing check's selection contract. Blanket
+approval would change C10a's trigger; postponement would omit this slice's acceptance.
+Prior art opened: [SLSA provenance](https://slsa.dev/spec/v1.2/provenance) distinguishes
+verifiable production information from an unsupported claim; the local explicit
+approval requests, evidence bindings and computed work supply the implementation.
+No new approval, authority or receipt mechanism is introduced. Deterministic validation
+and the old exit-code dependencies are recorded in `evals/P3-readiness/README.md`;
+untested as an agent eval. No KB decision is answered.
 
 ### Stale inspection (proposed, slice 11)
 

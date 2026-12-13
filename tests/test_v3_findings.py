@@ -61,7 +61,7 @@ def test_reviewed_outcome_keeps_option_path(tmp_path, capsys, ready):
         path = tmp_path / f"{entry['kind']}/{entry['id']}.yml"
         path.parent.mkdir(exist_ok=True)
         path.write_text(any_yaml.dump(entry))
-    assert run(["check", str(tmp_path), *(["--ready", "flow/work"] if ready else [])]) == 1
+    assert run(["check", str(tmp_path), *(["--ready", "flow/work"] if ready else [])]) == int(ready)
     output = capsys.readouterr().out
     assert "decision/policy#options/add/decision/d" in output
     findings = check(load(tmp_path))
@@ -336,7 +336,7 @@ def test_option_differences_preserve_claim_metadata_and_snapshot():
 def test_cli_displays_metadata_beside_existing_explanations(capsys):
     """Given a structural readiness claim, the user sees category, snapshot, repair party and action."""
     assert run(["check", str(SOL), "--ready", "flow/launch"]) == 1
-    lines = capsys.readouterr().out.splitlines()[1:]
+    lines = [line for line in capsys.readouterr().out.splitlines() if " | category: " in line]
     assert lines
     assert all(" | category: " in line and " | snapshot: . | responsible: " in line and " | next: " in line for line in lines)
     for line in lines:
@@ -378,7 +378,7 @@ def test_answer_shape_is_agent_repair_and_missing_choice_requires_owner(tmp_path
     (tmp_path / "decision/policy.yml").write_text(
         any_yaml.dump({"id": "policy", "kind": "decision", "area": "shop", "options": [{"id": "keep"}], "answer": answer})
     )
-    assert run(["check", str(tmp_path)]) == (3 if code == "R1" else 1)
+    assert run(["check", str(tmp_path)]) == (3 if code == "R1" else 0)
     line = next(line for line in capsys.readouterr().out.splitlines() if line.startswith(code + " "))
     if code == "R1":
         assert " | responsible: agent | next: Correct " in line
