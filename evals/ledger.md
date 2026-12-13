@@ -1,5 +1,35 @@
 # OGY eval ledger
 
+Phase 3 computed work (2026-12-13, ogy-1ebi, slice 13): **untested as an agent eval**.
+Question: can snapshot findings and effective decision facts derive overlapping work
+labels while preserving agent research, parked holes and independent pending/effective
+meaning? Primary metric: deterministic acceptance failures; adoption requires zero,
+`just check` exit 0, and frozen T1 counts 14 C5d/C5f and 32 C4/C6 unchanged.
+Coverage: `tests/test_v3_work.py`; existing finding/readiness assertions in
+`tests/test_v3.py` and `tests/test_v3_checks.py` now select finding metadata rather
+than treating the appended work display as diagnostics. The initial gate failed on
+the absent work module. The first implementation preserved findings but exposed
+32 failures in those two output selectors; the selectors retain all finding checks.
+T1 probe: hole 46, to ask 18, waiting 5, parked 0, settled 0; counts overlap per work
+item (finding obligations plus decision facts). Its 31 reason findings remain agent
+research. Observation 45 and single-option hints five are unchanged.
+Proposed choices and plain-loading settlement limits are in `design-v3.md`,
+"Computed work display (proposed, slice 13)". No model comparison, owner-load metric,
+production receipts or durable history activation is claimed.
+Corrected `just check` exited 0: 2,358 Python cases and 38 shell scenarios passed,
+including 19 computed-work cases. `just install` and `just ogy check` passed.
+Final review reproduced and corrected a same-id proposed effect change missing its
+waiting label; the regression compares effects with the shared typed choice reader.
+The effective-view AST guard also caught direct selection in the new consumer;
+proposal selection now stays at the existing candidate-accessor boundary.
+Review corrections: candidate projections no longer unsettle unchanged approved
+meaning when they reuse its option id; effective deferrals also park a decision's
+own waiting item. Every work-display line now begins `status:` so the original
+finding-code probe remains stable. Three regressions were seen red, then green
+(23 computed-work cases). The T1 probe preserves exactly 45 C1c, 14 C4a, 17 C4b,
+12 C5d, 2 C5f, 1 C6a and 5 C8a; its status headline is unchanged. These corrections
+remain **untested as an agent eval**.
+
 Slice 12 security corrections (2026-12-13, ogy-1w4a; typed accessor guard ogy-kq1l):
 **untested as an agent eval**. Primary metric: deterministic regression failures;
 acceptance requires zero, `just check` exit 0, and T1 counts 14 C5d/C5f, 32 C4/C6,

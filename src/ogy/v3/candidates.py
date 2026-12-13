@@ -26,6 +26,11 @@ def candidate_answer(entry: Record) -> Record:
     return entry.child("answer")
 
 
+def proposal_options(entry: Record) -> list[Record]:
+    """Inspect a candidate proposal without establishing an effective choice."""
+    return entry.selected("proposal")
+
+
 def decision_body(entry: Record) -> Record:
     return Record({key: value for key, value in entry.data.items() if key != "options"})
 

@@ -21,6 +21,7 @@ from ogy.v3.model import literal_data
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import SnapshotUsageError, load, yaml_value
 from ogy.v3.transactions import preview_batch
+from ogy.v3.work import computed_work
 
 __all__ = ["check", "plain_check", "run"]
 
@@ -138,6 +139,8 @@ def check_command(snapshot: Snapshot, args: argparse.Namespace) -> int:
         findings.sort(key=lambda finding: (finding.subject, finding.obligation, finding.check, finding.result, finding.identity))
     for finding in findings:
         sys.stdout.write((explanation(finding, paths) if paths else finding.line() + finding.details()) + "\n")
+    if not args.ready:
+        sys.stdout.write(computed_work(snapshot, findings).render())
     blocked = any(
         not (finding.hint or finding.accepted_by) and (not args.ready or finding.category in {"structure", "integrity"})
         for finding in findings
