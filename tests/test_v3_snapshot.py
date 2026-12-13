@@ -168,12 +168,12 @@ def test_constitution_selector_changes_grounding_and_survives_projection(tmp_pat
     )
     base(tmp_path, constitution="area/policy")
     snapshot = load(entries)
-    assert not check(snapshot)
+    assert not [finding for finding in check(snapshot) if not finding.hint]
     projected = option_snapshot(snapshot, Record({"sets": {"decision/child": {"says": "Changed."}}}))
     assert projected.context == snapshot.context
-    assert not check(projected)
+    assert not [finding for finding in check(projected) if not finding.hint]
     base(tmp_path)
-    assert {(f.check, f.subject) for f in check(load(entries))} == {("C4a", "decision/root"), ("C4b", "decision/child")}
+    assert {(f.check, f.subject) for f in check(load(entries)) if not f.hint} == {("C4a", "decision/root"), ("C4b", "decision/child")}
 
 
 @pytest.mark.parametrize("command", [["check"], ["show", "flow/launch"]])

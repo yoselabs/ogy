@@ -7,8 +7,9 @@ from typing import TYPE_CHECKING
 from ogy.v3.assignments import effective_answers
 from ogy.v3.graph import reachable
 from ogy.v3.links import Finding, walk
-from ogy.v3.model import COMMON, KINDS, SHAPES, Unresolved
+from ogy.v3.model import COMMON, KINDS, SHAPES
 from ogy.v3.rules import Rule
+from ogy.v3.values import is_known
 
 if TYPE_CHECKING:
     from ogy.v3.model import Record
@@ -44,8 +45,7 @@ def check_reasons(snapshot: Snapshot) -> list[Finding]:
         if kind in {"decision", "parameter", "flow"}:
             reasons = entry.strings("because")
             raw = entry.value("because")
-            unknown = isinstance(raw, list) and any(item is Unresolved.UNKNOWN for item in raw)
-            if (not reasons or unknown) and not foundational(snapshot, entry):
+            if (not reasons or not is_known(raw)) and not foundational(snapshot, entry):
                 findings.append(Finding(Rule.KNOWN_REASON, address, "supply a known reason", field_path="because"))
         fields = {**COMMON, **SHAPES.get(kind, {})} if kind in KINDS else {}
         for field, form in fields.items():

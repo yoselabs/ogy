@@ -14,8 +14,19 @@ from ogy.v3 import snapshot as reader
 from ogy.v3.cli import check, plain_check
 from ogy.v3.evidence import bindings
 from ogy.v3.links import Finding, option_snapshot
-from ogy.v3.model import EffectiveAnswer, EvidenceClaim, Record, RecordedEvidence, Supersession, Unresolved, Value, validate_entry
+from ogy.v3.model import (
+    EffectiveAnswer,
+    EvidenceClaim,
+    Record,
+    RecordedEvidence,
+    Supersession,
+    Unresolved,
+    Value,
+    parse_fields,
+    validate_entry,
+)
 from ogy.v3.snapshot import Context, Snapshot, load
+from ogy.v3.values import FillValue
 
 
 def shop() -> Snapshot:
@@ -77,7 +88,7 @@ def test_decision_hosted_evidence_tracks_surviving_prescriptions(change: str) ->
     assert [f.occurrence[-1] for f in verification(snapshot)] == ["host"]
 
 
-@pytest.mark.parametrize("value", [Unresolved.MISSING, None, Unresolved.UNKNOWN])
+@pytest.mark.parametrize("value", [Unresolved.MISSING, None, Unresolved.UNKNOWN, FillValue("days")])
 def test_recording_an_incomplete_input_cannot_make_it_fresh(value: Value) -> None:
     """Given absent input content, recording matching bindings still requires a rerun."""
     snapshot = shop()
@@ -97,6 +108,17 @@ def test_blank_runner_with_matching_evidence_is_a_shape_error() -> None:
     snapshot.evidence_claims = (EvidenceClaim("parameter/hold", 0, RecordedEvidence(bindings(snapshot, "parameter/hold", 0), "pass")),)
     assert any(f.check == "R1" and f.field_path == "verify[0].runner" for f in plain_check(snapshot))
     assert "runner" in {f.occurrence[-1] for f in verification(snapshot)}
+
+
+@pytest.mark.parametrize("field", ["value", "runner"])
+def test_matching_unbound_host_or_runner_cannot_certify_a_projection(field: str) -> None:
+    """ogy-z5gn: Matching recorded fills are unresolved evidence, never malformed runners."""
+    patch: Value = {"value": {"fill": "days"}} if field == "value" else {"verify": [{"runner": {"fill": "adapter"}}]}
+    option = Record(parse_fields({"sets": {"parameter/hold": patch}}, "Option"))
+    snapshot = option_snapshot(shop(), option)
+    snapshot.evidence_claims = (EvidenceClaim("parameter/hold", 0, RecordedEvidence(bindings(snapshot, "parameter/hold", 0), "pass")),)
+    assert not [f for f in plain_check(snapshot) if f.check == "R1"]
+    assert ("host" if field == "value" else "runner") in {f.occurrence[-1] for f in verification(snapshot)}
 
 
 @pytest.mark.parametrize("field", ["host", "runner", "code"])
@@ -155,7 +177,7 @@ def test_each_changed_binding_requires_a_rerun(field: str) -> None:
 
 
 @pytest.mark.parametrize("field", ["host", "inputs", "runner", "code"])
-@pytest.mark.parametrize("value", [Unresolved.MISSING, Unresolved.UNKNOWN, None, "", "unknown"])
+@pytest.mark.parametrize("value", [Unresolved.MISSING, Unresolved.UNKNOWN, FillValue("binding"), None, "", "unknown"])
 def test_missing_or_unknown_recorded_binding_never_counts(field: str, value: Value) -> None:
     snapshot = shop()
     claim = snapshot.evidence_claims[0]

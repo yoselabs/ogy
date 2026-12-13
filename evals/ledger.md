@@ -1,5 +1,63 @@
 # OGY eval ledger
 
+Slice 9 whole-sets fill correction (2026-12-13, ogy-z5gn): **untested as an agent eval**.
+`child("sets")` erased a typed whole-sets `FillValue` during effect comparison and
+single-option fill detection. Both readers now retain the typed value; target
+enumeration in assignments and links still correctly has no targets for an unbound fill.
+Three of four new deterministic cases reproduced red; all 32 choice cases now pass,
+including equal versus distinct fill names and the frozen T1 counts: 14 C5d/C5f,
+32 C4/C6, 45 C1c and five C8a. Adoption also requires `just check` exit 0.
+The first full gate found a test-data type annotation error, now corrected.
+No agent arms or capture-quality metric were measured.
+
+Slice 9 review corrections (2026-12-13, ogy-z5gn): **untested as an agent eval**.
+Root cause: independent knownness checks excluded unknown but admitted unbound fills.
+Deterministic regressions in `tests/test_v3_choices.py`, `tests/test_v3_model.py`,
+`tests/test_v3_approvals.py` and `tests/test_v3_evidence.py` cover structural/scoped
+C5c, C10a, V1a, every declared patch field and the knownness architecture guard.
+The guard was seen red with a sentinel-only check planted in flows, then green
+after restoring `is_known`. Adoption requires `just check` green and unchanged
+T1 counts: 14 C5d/C5f, 32 C4/C6, 45 C1c and five C8a hints.
+The T1 CLI probe retains exactly those counts (exit 1 for its existing blockers).
+The full Python test gate passed 2,158 cases; final gate validation also checks
+the corrected import ordering. The only initial gate failure was import sorting.
+No agent arms or capture-quality metric measured this correction.
+
+Phase 3 coverage and choice hints (2026-12-13, ogy-z5gn, slice 9): **untested as an agent eval**.
+Question: do C7a/C8a surface unanswered pains and weak alternatives without blocking
+check or readiness or changing C6b consumers? Primary metric: deterministic acceptance
+failures; adoption requires zero, `just check` green, five T1 single-option hints and
+unchanged blocking counts. No agent arms, scoring or capture-quality comparison ran.
+Seventeen of the initial 22 scenarios failed before implementation.
+`tests/test_v3_choices.py` covers effective named deferrals versus pending/unchosen ones,
+typed literal comparisons, missing alternatives, pair identities, fill-in versus unknown,
+plain/scoped exit codes and full-check option projection with parent differences.
+The proposed interpretations and field marker are recorded in design-v3's slice 9 section.
+Frozen T1 adds exactly these hint lines (the displayed metadata is omitted here):
+
+```text
+C8a decision/live-access single option without a fill-in; provide alternatives
+C8a decision/refresh-policy single option without a fill-in; provide alternatives
+C8a decision/resume-eligibility single option without a fill-in; provide alternatives
+C8a decision/selection single option without a fill-in; provide alternatives
+C8a decision/worker-restrictions single option without a fill-in; provide alternatives
+```
+
+Blocking counts remain 14 C5d/C5f, 32 C4/C6 and 45 C1c; 96 findings total.
+No T1 entry changed. No grants are implemented; the T1 fold's decision 2 may change
+who answers hints later.
+Focused validation after the parser/value extraction: 133 scenarios pass across
+`test_v3_choices.py`, `test_v3_model.py` and `test_v3_evidence.py`; the 26 coverage/choice
+cases include typed list order, equal removals, equal deferrals and an immutable reviewed
+deferral after candidate edits. The first full gate passed 2,113 tests and failed only
+the spelling of the new type, now renamed `FillValue`. Typed values moved to
+`src/ogy/v3/values.py` to retain the source-file cap. `just install` exits 0.
+The next gate passed 2,117 tests but rejected a redundant import alias, now removed.
+The corrected `just check` exits 0: 2,117 Python scenarios and 38 shell scenarios pass,
+with lint, types, architecture and source caps green. Deterministic acceptance failures:
+zero. `just ogy3 check evals/T1-capture/sol/entries` exits 1 for the preserved 91
+blocking holes, with exactly the five new hints above. `just ogy check` exits 0.
+
 Slice 8 review corrections (2026-12-13, ogy-pl2c): **untested as an agent eval**.
 Primary metric: deterministic acceptance failures; adoption requires zero regression
 failures, `just check` green and frozen T1 unchanged. Four regression cases failed

@@ -9,6 +9,7 @@ from ogy.v3.graph import first_step, reachable, starts, step_graph
 from ogy.v3.links import Finding
 from ogy.v3.model import Unresolved
 from ogy.v3.rules import Rule
+from ogy.v3.values import is_known
 
 if TYPE_CHECKING:
     from ogy.v3.model import Record
@@ -28,7 +29,7 @@ def mode(step: Record) -> str | Unresolved:
 def check_selection(step: Record, subject: str) -> list[Finding]:
     findings = []
     selected = mode(step)
-    if isinstance(selected, Unresolved) or not selected:
+    if not is_known(selected) or not selected:
         findings.append(Finding(Rule.SELECTION_MODE, subject, "declare how outcomes are selected"))
     if "to" in step.data and selected != "call":
         findings.append(Finding(Rule.CALL_SELECTION, subject, "a recipient requires call selection"))
@@ -116,7 +117,8 @@ def check_outcome(step: Record, outcome: Record, local: str) -> list[Finding]:
         not target.data
         or "actor" in target.data
         or "decision" in target.data
-        or any(isinstance(value, Unresolved) or value == "" for value in target.data.values())
+        or not is_known(target.data)
+        or any(value == "" for value in target.data.values())
     ):
         findings.append(
             Finding(Rule.OUTCOME_DESTINATION, local, "declare onward handling; unknown destination or bare delivery leaves work owed")

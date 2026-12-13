@@ -1,5 +1,36 @@
 # OGY eval metrics: what each one told us
 
+Slice 9 whole-sets fill correction (2026-12-13, ogy-z5gn): **untested as an agent eval**.
+Primary metric: deterministic regression failures, required zero plus `just check`
+exit 0. Three new cases failed before correction; all 32 choice cases now pass.
+T1 retains 14 C5d/C5f, 32 C4/C6, 45 C1c and five C8a. No capture metric changed.
+The first full gate found a test-data type annotation error, now corrected.
+
+Slice 9 review corrections (2026-12-13, ogy-z5gn): **untested as an agent eval**.
+Primary metric: deterministic regression failures, required zero plus `just check`
+green and unchanged T1 blocking/hint counts. Reproduced C5c, C10a and V1a failures
+and the filled-runner R1 refusal before fixing the common knownness classification.
+The guard detects a deliberately planted sentinel-only check. Schema coverage
+includes every declared nonidentity patch field. No agent metric changed.
+T1 CLI probe: 14 C5d/C5f, 32 C4/C6, 45 C1c and five C8a hints, unchanged.
+Full Python gate: 2,158 passed. Gate lint found an import-order error; corrected.
+
+Phase 3 coverage and choice hints (2026-12-13, ogy-z5gn, slice 9): **untested as an agent eval**.
+Primary metric: deterministic acceptance failures, required zero with `just check` green.
+Initial regression run: 17 of 22 cases failed. Acceptance covers named effective deferrals,
+pending/unchosen exclusions, typed duplicate content, single-option fill-in exemption,
+independent pair identities, projection differences and nonblocking check/readiness.
+Frozen T1 has five new C8a single-option hints, no C7a hints and unchanged blocking
+counts: 14 C5d/C5f, 32 C4/C6, 45 C1c (96 findings including hints).
+No agent comparison, grant behavior or capture-quality metric was measured.
+Focused acceptance and parser/effective-view guards: 133 passed, including 26 choice
+scenarios. The first gate passed 2,113 tests; its sole failure was spelling lint for
+the new type, corrected to `FillValue`. `just install` exits 0.
+The second gate's redundant import alias was removed. Final `just check`: exit 0,
+2,117 Python scenarios and 38 shell scenarios passing. Deterministic acceptance
+failures: zero. The T1 CLI probe exits 1 for its existing 91 blocking findings;
+the five added hints change neither blocking counts nor readiness semantics.
+
 Slice 8 review corrections (2026-12-13, ogy-pl2c): **untested as an agent eval**.
 Primary metric: deterministic acceptance failures, required zero with `just check` green.
 Four regression cases failed before correction; all 35 focused cases now pass.

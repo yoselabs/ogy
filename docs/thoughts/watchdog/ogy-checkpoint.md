@@ -158,3 +158,9 @@ Slice 7 merged (#25). Slice 8 (ogy-pl2c) went to Sol.
 Tick 05:07 UTC: #18-#25 are merged; Sol is on slice 8 (d99828e5); approval present.
 Slice 8 review (9536b35f): fix first. C: combining-mark boundary. D: hint identity collides. D: a blank route condition is missed. Blocking-check equivalence verified: data.py only moved severity to the registry. Fix went to Sol.
 Slice 8 fix (2f857527): three fixes with regressions; gate green. Merged without a further replay: these are non-blocking hints only.
+Slice 8 merged (#26). Slice 9 (ogy-z5gn) went to Sol.
+Tick 05:37 UTC: #18-#26 are merged; Sol is on slice 9 (b544c366); approval present.
+Slice 9 built (b544c366): gate green, 2,117 tests; T1 blockers unchanged plus 5 C8a. Astra review a1f2b9f4 is running, focused on the model.py parser change.
+Slice 9 review (a1f2b9f4): fix first. A: an unbound fill passes readiness. B: an unbound fill counts as known in C10a/V1a. C: shape rejects a fill in verify.runner. Class fix: one is_known predicate shared with the sentinel. The worker's 'changed during read-only run' warning is the watchdog's own checkpoint append. Fix went to Sol.
+Slice 9 replay (df6cf087): A, B and C fixed; the variants pass; the guard works. One false C8a hint remains: child('sets') erases a whole-sets fill. Fix 2 went to Sol (f0f8b70b); merge after the gate, since this is a hint-only fix.
+Slice 9 fix 2 (f0f8b70b): whole-sets fills are kept typed; gate green. Merging.

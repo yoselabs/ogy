@@ -57,6 +57,9 @@ class Rule(StrEnum):
     PARAMETER_VALUE = "C6a.parameter-value"
     PARAMETER_CONSUMER = "C6b.parameter-consumer"
     FACT_SUPPLY = "C6c.fact-supply"
+    UNANSWERED_PAIN = "C7a.unanswered-pain"
+    MISSING_ALTERNATIVES = "C8a.missing-alternatives"
+    DUPLICATE_ALTERNATIVES = "C8a.duplicate-alternatives"
     ASSIGNMENT_CONFLICT = "C9d.assignment-conflict"
     SUPERSESSION_CYCLE = "C9d.supersession-cycle"
     DUPLICATE_ANSWER = "R1.duplicate-answer"
@@ -85,5 +88,8 @@ HINT_RULES = frozenset(
         Rule.ROUTE_PARTICIPANT,
         Rule.ROUTE_ACCESS,
         Rule.PARAMETER_CONSUMER,
+        Rule.UNANSWERED_PAIN,
+        Rule.MISSING_ALTERNATIVES,
+        Rule.DUPLICATE_ALTERNATIVES,
     }
 )

@@ -208,6 +208,62 @@ Evaluate the fact that creates the obligation even if its answer is absent. A re
 | C7a | A pain exists | No linked response, proposal or deferral. | Hint |
 | C8a | A decision offers choices | Missing alternatives, a single option without a fill-in or apparently duplicate answers. | Hint |
 
+### Coverage and choice hints (proposed, slice 9)
+
+C6b retains its existing typed consumer detection. C7a treats a direct `because`
+link from another entry, or a decision's `applies_to`, as a linked response.
+An effective reviewed option's `defers` explicitly names deferred work; an unchosen
+or pending deferral and prose mentioning a pain do not. Deferral leaves the other
+checks intact. Responses read parsed `effective_content`; candidate choices are
+read only through `candidate_options`. No grant or computed work status is added.
+
+C8a reports no options, or one option without an explicit fill-in. Two options
+with nonempty declared effects are apparently duplicate when their `sets`,
+`delegates`, `defers` and `accepts` compare equal with `same_literal`. Missing empty
+effect collections have their declared empty defaults. Identity and label are
+not effects. Different scalar types, list order, null removal and absent fields
+remain distinct. Pairs without declared effects cannot be compared from prose;
+different labels alone are not judged equivalent. Every duplicate pair carries
+both option addresses and IDs; missing alternatives carry the decision identity,
+and unanswered pains carry the pain identity. Severity lives only in `rules.py`.
+The full plain check and parent difference also evaluate projected options.
+
+The spec has no fill-in spelling. The minimal proposed marker is `{fill: name}`
+at a schema-declared patch field; it inherits that field's type, has a nonempty
+identifier and parses as an unbound `FillValue`. It has the same unresolved
+status as unknown; null retains its deletion meaning.
+Every declared field in a `sets` target admits a fill except `id`, `kind` and
+`area`, including fields nested in records, lists of records and maps of records.
+This includes `verify[].runner`, outcome destination tags, movement endpoints,
+reasons, prose and entire field collections. A fill replaces a field value,
+not a collection element, map key, target address or entry identity. Raw markers
+outside patches and malformed markers are refused. Projected typed fills remain
+admissible at those same fields; checks treat them as unresolved, not malformed.
+`is_known` owns this classification recursively for both sentinels and fills;
+literal prose containing the word unknown stays known. Null remains a literal
+for deletion approval; evidence also requires present, non-null bindings.
+Only this marker exempts a single option. It grants no value, approval or evidence;
+a projected unbound parameter value still has C6a and an unbound destination
+still has C5c in plain and scoped checks. Matching unbound prescriptions or
+recorded bindings cannot satisfy C10a or V1a. Binding, supplied-value type
+validation and activation remain later slices. A fill-in is not a reference.
+
+Rival readings were literal assigned effects, comparing prose labels, and no
+duplicate detector. Literal effects are the narrowest deterministic reading
+because deterministic-first forbids invented semantic equivalence. Comparing labels
+is the close second but misses identical assignments under different labels.
+The existing typed comparator, effective view and candidate parser are the local
+precedent. For fill-ins, treating unknown as a fill-in would conflate an unresolved
+answer with an explicit input; adding an answer transaction belongs to later slices.
+Prior art opened: [JSON Schema value constraints](https://json-schema.org/understanding-json-schema/reference/generic)
+distinguish enumerated and constant values; [Python comparisons](https://docs.python.org/3/library/stdtypes.html#comparisons)
+allow cross-type numeric equality, requiring our stricter existing comparator.
+These sources support the comparison distinction, not the proposed marker spelling.
+T1 adds five single-option hints, preserves all 91 blocking findings and has no
+C7a finding. The T1 fold's decision 2 may change who answers these hints later;
+slice 9 does not implement grants. Eval: `tests/test_v3_choices.py`, ledger slice 9;
+untested as an agent eval.
+
 ### Definition and route hints (proposed, slice 8)
 
 C2b compares nonblank `term.says` definitions with other terms and `Fact.says`

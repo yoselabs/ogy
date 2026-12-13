@@ -270,5 +270,5 @@ def test_t1_adds_one_observation_per_unknown_revision_preserving_existing_identi
     for entry in snapshot.entries.values():
         entry.data.pop("src", None)
     baseline = check(snapshot)
-    assert len(baseline) == 46
+    assert len(baseline) == 51
     assert {f.identity for f in findings if f.check != "C1c"} == {f.identity for f in baseline}

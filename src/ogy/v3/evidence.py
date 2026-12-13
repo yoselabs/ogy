@@ -13,17 +13,10 @@ from ogy.v3.assignments import effective_content
 from ogy.v3.links import Finding, same_literal
 from ogy.v3.model import Record, Unresolved, Value
 from ogy.v3.rules import Rule
+from ogy.v3.values import is_known
 
 if TYPE_CHECKING:
     from ogy.v3.snapshot import Snapshot
-
-
-def known(value: Value) -> bool:
-    if isinstance(value, dict):
-        return all(known(item) for item in value.values())
-    if isinstance(value, list):
-        return all(known(item) for item in value)
-    return value is not None and not isinstance(value, Unresolved)
 
 
 def selected_contract(snapshot: Snapshot, host: str, index: int) -> Record:
@@ -45,7 +38,7 @@ def input_binding(snapshot: Snapshot, contract: Record) -> Value:
         if subject.text("kind") == "parameter" and not usable(subject.value("value")):
             return Unresolved.UNKNOWN
         inputs[address] = effective_content(snapshot, address)
-    if not known(inputs):
+    if not is_known(inputs):
         return Unresolved.UNKNOWN
     try:
         # Preserve the declared selection and order as well as the resolved content.
@@ -72,7 +65,7 @@ def bindings(snapshot: Snapshot, host: str, index: int) -> Record:
 
 
 def usable(value: Value) -> bool:
-    return known(value) and (bool(value.strip()) if isinstance(value, str) else True)
+    return value is not None and is_known(value) and (bool(value.strip()) if isinstance(value, str) else True)
 
 
 def check_evidence(snapshot: Snapshot) -> list[Finding]:

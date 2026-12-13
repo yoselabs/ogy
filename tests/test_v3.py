@@ -583,6 +583,8 @@ def test_granting_closure_findings_block_readiness(tmp_path, capsys, variant, mu
     expected = {"C1", "C5a", "C5c"} if mutation == "created-outcome" else {"C5a" if mutation == "flow-structure" else "C1"}
     if mutation in {"created-outcome", "patch-reference", "flow-structure", "decision-chain"}:
         expected.add("C4b" if mutation == "decision-chain" else "C4a")
+    if mutation in {"patch-reference", "decision-chain"}:
+        expected.add("C8a")
     assert {line.split()[0] for line in added} == expected
     isolated = mutation in {"unchosen-reference", "flow-structure"} and variant in {"accepted", "handling-only", "timing-only"}
     ready = isolated and variant == "accepted"

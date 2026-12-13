@@ -8,8 +8,9 @@ from typing import TYPE_CHECKING
 from ogy.v3.assignments import effective_answers
 from ogy.v3.candidates import decision_body
 from ogy.v3.links import Finding, walk
-from ogy.v3.model import KINDS, Record, Unresolved
+from ogy.v3.model import KINDS, Record
 from ogy.v3.rules import Rule
+from ogy.v3.values import is_known
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -25,7 +26,7 @@ def exact(value: object) -> bool:
         return isfinite(value)
     if isinstance(value, str):
         return bool(value.strip())
-    return value is not None and not isinstance(value, Unresolved)
+    return value is not None and is_known(value)
 
 
 def duration(parameter: Record) -> bool:

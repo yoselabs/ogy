@@ -169,7 +169,9 @@ def test_option_removing_unused_entry_is_clean(tmp_path, capsys):
     patch_fixture(tmp_path, {"parameter/deadline": None})
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(tmp_path), *claim]) == 0
-        assert "#options/handle" not in "\n".join(line.split(" | ", 1)[0] for line in capsys.readouterr().out.splitlines())
+        lines = capsys.readouterr().out.splitlines()
+        projected = [line for line in lines if "#options/handle" in line]
+        assert all(line.startswith("C7a ") and "pain/timeout-needed" in line for line in projected)
 
 
 def test_unrelated_option_findings_do_not_leak_into_projection_readiness(tmp_path, capsys):

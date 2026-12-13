@@ -7,8 +7,8 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.graph import reachable, starts, step_graph
 from ogy.v3.links import Finding
-from ogy.v3.model import Unresolved
 from ogy.v3.rules import Rule
+from ogy.v3.values import is_known
 
 if TYPE_CHECKING:
     from ogy.v3.model import Record
@@ -46,8 +46,7 @@ def check_movement(movement: Movement, reached: set[str]) -> list[Finding]:
     sources = movement.move.strings("from")
     target = movement.move.text("to")
     raw = movement.move.value("from")
-    unknown = isinstance(raw, list) and any(isinstance(item, Unresolved) for item in raw)
-    if not sources or not target or unknown:
+    if not sources or not target or not is_known(raw):
         findings.append(
             Finding(Rule.MOVE_STATES, movement.subject, "move needs known prior and target states", occurrence=movement.occurrence)
         )
