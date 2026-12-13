@@ -10,6 +10,7 @@ import pytest
 from git_porcelain import Sha, Tree, run_git
 from tests.conftest import IDENTITY, commit
 
+from ogy.v3 import git_reader
 from ogy.v3 import snapshot as reader
 from ogy.v3.cli import check, run
 from ogy.v3.graph import dependencies, step_graph
@@ -276,7 +277,7 @@ def test_explicit_snapshot_reads_base_and_entries_from_same_tree(tmp_path, monke
             assert revision == str(tree.sha)
             return tree
 
-    monkeypatch.setattr(reader, "RealRepo", Repository)
+    monkeypatch.setattr(git_reader, "RealRepo", Repository)
     monkeypatch.chdir(tmp_path)
     base(tmp_path / "sol", format="unsupported")
     (tmp_path / "sol/entries/flow/launch.yml").unlink()
@@ -330,7 +331,7 @@ def unsupported_snapshot(tmp_path, monkeypatch):
             redirected["base.yml"] = any_yaml.dump({"format": "ogy-v3", "constitution": "area/constitution"}).encode()
             return Tree(tree.sha, lambda: dict.fromkeys(redirected, ("100644", Sha("b" * 40))), redirected.get)
 
-    monkeypatch.setattr(reader, "RealRepo", Repository)
+    monkeypatch.setattr(git_reader, "RealRepo", Repository)
     monkeypatch.chdir(tmp_path / "sol/entries")
     return tmp_path / "sol"
 
@@ -355,7 +356,7 @@ def test_invalid_revision_base_retains_requested_revision_and_commit(unsupported
 def test_revision_read_failure_retains_resolved_commit(unsupported_snapshot, command, missing_tree, monkeypatch, capsys):
     """ogy-3eqp: failures after commit resolution retain the known snapshot identity."""
     tree = None if missing_tree else Tree(Sha("a" * 40), dict, lambda path: None)
-    monkeypatch.setattr(reader.RealRepo, "tree", lambda self, revision: tree)
+    monkeypatch.setattr(git_reader.RealRepo, "tree", lambda self, revision: tree)
     assert run([*command, str(unsupported_snapshot / "entries"), "--rev", "saved"]) == 3
     output = capsys.readouterr().out
     assert f" | snapshot: {'a' * 40} |" in output

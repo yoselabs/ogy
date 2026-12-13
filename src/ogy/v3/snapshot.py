@@ -8,8 +8,8 @@ from dataclasses import dataclass, field, replace
 lazy from pathlib import Path
 
 import any_yaml
-from git_porcelain import GitError, MissingRevision, RealRepo, Tree
 
+from ogy.v3.git_reader import GitError, RevisionReader, Tree
 from ogy.v3.identities import collision_key
 from ogy.v3.model import (
     ApprovalClaim,
@@ -23,10 +23,6 @@ from ogy.v3.model import (
     validate_entry,
 )
 from ogy.v3.protection_records import Authority
-
-
-class SnapshotUsageError(Exception):
-    """The requested revision or target cannot identify a commit snapshot."""
 
 
 @dataclass(frozen=True)
@@ -198,33 +194,11 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot) -> dict[Path, 
     return files
 
 
-def inspection_repo(path: Path) -> RealRepo:
-    # Replacement refs must never substitute content absent from the named commit.
-    return RealRepo(path, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
-
-
 def revision_files(root: Path, base: Path, revision: str, snapshot: Snapshot) -> dict[Path, bytes]:
-    cwd = Path.cwd()
-    discovery = inspection_repo(cwd)
-    repo = Path(discovery.run(cwd, "rev-parse", "--show-toplevel", pin=False).out.strip())
-    if not root.is_relative_to(repo) or not base.is_relative_to(repo):
-        message = f"snapshot target outside repository: {root}"
-        raise SnapshotUsageError(message)
-    repository = inspection_repo(repo)
-    try:
-        commit = repository.commit(revision)
-    except MissingRevision as error:
-        exists = repository.try_run(repo, "rev-parse", "--verify", "--end-of-options", revision)
-        if exists.rc:
-            message = f"revision unavailable: {revision}"
-            raise ValueError(message) from error
-        message = f"revision must name a commit: {revision}"
-        raise SnapshotUsageError(message) from error
-    snapshot.context = replace(snapshot.context, revision=str(commit))
-    tree = repository.tree(str(commit))
-    if tree is None:
-        message = f"revision unavailable: {revision}"
-        raise ValueError(message)
+    reader = RevisionReader.open(revision, targets=(root, base))
+    repo = reader.root
+    snapshot.context = replace(snapshot.context, revision=reader.commit)
+    tree = reader.tree()
     snapshot.execution_tree = tree
     relative = root.relative_to(repo)
     prefix = "" if relative == Path() else relative.as_posix() + "/"
@@ -235,11 +209,6 @@ def revision_files(root: Path, base: Path, revision: str, snapshot: Snapshot) ->
         raise ValueError(message)
     if base_name in tree.files:
         paths.append(base_name)
-    for path in paths:
-        mode, _ = tree.files[path]
-        if mode not in {"100644", "100755"}:
-            message = f"snapshot file {path} is not a regular blob (mode {mode}) at requested revision {revision} (commit {commit})"
-            raise ValueError(message)
     files: dict[Path, bytes] = {}
     for path, content in tree.read_many(paths).items():
         if content is None:

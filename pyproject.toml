@@ -381,6 +381,14 @@ ignore_imports = ["ogy.v3.* -> ogy.v3.*"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
+name = "Only the immutable v3 Git adapter imports git-porcelain"
+type = "forbidden"
+source_modules = ["ogy.v3"]
+forbidden_modules = ["git_porcelain"]
+ignore_imports = ["ogy.v3.git_reader -> git_porcelain"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
 name = "Only the MCP server module imports the MCP libraries"
 type = "forbidden"
 source_modules = ["ogy"]

@@ -14,11 +14,12 @@ import any_yaml
 
 from ogy.v3.checks import check, plain_check
 from ogy.v3.execution import execute
+from ogy.v3.git_reader import SnapshotUsageError
 from ogy.v3.links import Finding
 from ogy.v3.model import literal_data, record_data
 from ogy.v3.readiness import Readiness, explanation
 from ogy.v3.rules import Rule
-from ogy.v3.snapshot import SnapshotUsageError, load, yaml_value
+from ogy.v3.snapshot import load, yaml_value
 from ogy.v3.transactions import preview_batch
 from ogy.v3.work import computed_work
 

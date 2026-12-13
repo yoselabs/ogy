@@ -12,7 +12,7 @@ from git_porcelain import Sha, Tree, blob_sha
 from stream_proc import Captured, alive, proc_start
 
 from ogy.v3 import cli, execution
-from ogy.v3 import snapshot as reader
+from ogy.v3 import git_reader as reader
 from ogy.v3.cli import check
 from ogy.v3.evidence import bindings
 from ogy.v3.execution import execute
