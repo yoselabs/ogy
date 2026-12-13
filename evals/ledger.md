@@ -1,5 +1,31 @@
 # OGY eval ledger
 
+Slice 6 review corrections (2026-12-13, ogy-olcg): **untested as an agent eval**.
+Deterministic adoption requires zero regression failures, `just check` green and frozen T1
+retaining 14 C5d/C5f, 32 C4/C6 and 45 C1c. The initial review scenarios produced five failures:
+superseded decision-hosted evidence, absent/null input values, whitespace runner and the raw-choice
+access guard. Evidence now binds effective prescriptions through assignments.py; inputs require
+known content and a present parameter value; blank host, runner and code bindings fail R1.
+The guard covers raw choice reads outside the effective builder and candidate/model parsers.
+Call acceptance, grounding and data links now consume effective answers too. The v3 suite passes
+584 scenarios, including 58 evidence scenarios; frozen T1 retains all counts. This partially
+addresses ogy-kq1l: a single immutable projection per snapshot and durable history derivation
+remain outside this slice. Repository validation: `just check` exits 0.
+No agent runs, scoring or capture metrics changed.
+
+Phase 3 V1a evidence freshness (2026-12-13, ogy-olcg, slice 6): **untested as an agent eval**.
+Question: can a recorded result certify only its exact host, inputs, runner and commit snapshot?
+Primary deterministic metric: acceptance failures, required zero; adoption requires `just check`
+green and frozen T1 retaining 14 C5d/C5f and 32 C4/C6 findings. `tests/test_v3_evidence.py`
+covers independent binding mutations, unavailable and unknown bindings, type-only changes,
+five-day evidence versus the three-day option projection, immutable revision-reader wiring,
+agent rerun work, complete occurrence paths, detached records and plain-check nonexecution.
+The initial test collection failed because the evidence module did not exist; 48 focused cases
+now pass. Explicit in-memory claims/results are documented as “proposed, slice 6” in design-v3.md.
+Disabling V1a in memory makes 45 of 48 scenarios fail. Frozen T1 retains 91 findings:
+12 C5d, 2 C5f, 14 C4a, 17 C4b, 1 C6a and 45 C1c; no V1a additions.
+No agent arms, blind scoring or capture-quality measurement ran. Execution remains slice 7.
+
 Slice 5 schema-typed unknown regression (2026-12-13, ogy-iyeb): **untested as an agent eval**.
 Primary deterministic metric: regression failures, required zero; adoption also requires `just check`
 green and frozen T1 retaining 14 C5d/C5f, 32 C4/C6 and 45 C1c findings. Loaded `says` and `label`

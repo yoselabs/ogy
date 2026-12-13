@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ogy.v3.assignments import effective_answers
 from ogy.v3.graph import reachable
 from ogy.v3.links import Finding, walk
 from ogy.v3.model import COMMON, KINDS, SHAPES, Unresolved
@@ -21,10 +22,11 @@ def foundational(snapshot: Snapshot, entry: Record) -> bool:
 
 
 def grounded(snapshot: Snapshot) -> set[str]:
+    answered = {answer.decision for answer in effective_answers(snapshot)}
     roots = {
         address
         for address, entry in snapshot.entries.items()
-        if entry.text("kind") == "pain" or (foundational(snapshot, entry) and "answer" in entry.data and bool(entry.selected()))
+        if entry.text("kind") == "pain" or (foundational(snapshot, entry) and address in answered)
     }
     reverse: dict[str, set[str]] = {}
     for address, entry in snapshot.entries.items():

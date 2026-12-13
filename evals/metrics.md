@@ -1,5 +1,24 @@
 # OGY eval metrics: what each one told us
 
+Slice 6 review corrections (2026-12-13, ogy-olcg): **untested as an agent eval**.
+Primary deterministic metric: zero regression failures, with `just check` green required for
+adoption. The initial reproductions and raw-choice access guard failed five scenarios; after
+correction, all 584 v3 scenarios pass (58 evidence scenarios). T1 remains exactly 14 C5d/C5f,
+32 C4/C6 and 45 C1c, with no V1a additions. Decision evidence now observes effective prescriptions,
+incomplete inputs cannot certify themselves, and blank bindings are shape findings. `just check`
+exits 0. No agent
+comparison, blind scoring or capture-quality metric changed.
+
+Phase 3 V1a evidence freshness (2026-12-13, ogy-olcg, slice 6): **untested as an agent eval**.
+Primary metric: deterministic acceptance failures, required zero; adoption also requires
+`just check` green and unchanged frozen T1 counts (14 C5d/C5f, 32 C4/C6).
+The 48 scenarios in `tests/test_v3_evidence.py` pass, covering four independent bindings,
+five→three expiry, missing and unknown content, typed comparisons, option projections,
+occurrence identities, immutable snapshot wiring and nonexecution. Initial collection failed
+for the absent evidence implementation. No agent comparison, scoring or capture metric changed.
+Disabling V1a in memory yields 45 failures of 48 cases. Frozen T1 retains exactly
+14 C5d/C5f, 32 C4/C6 and 45 C1c findings, with no new evidence findings.
+
 Slice 5 schema-typed unknown regression (2026-12-13, ogy-iyeb): **untested as an agent eval**.
 Primary metric: deterministic regression failures, required zero, plus `just check` green and
 unchanged T1 counts (14 C5d/C5f, 32 C4/C6, 45 C1c). Three new cases failed before the fix:

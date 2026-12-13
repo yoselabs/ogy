@@ -98,6 +98,25 @@ class Record:
 
 
 @dataclass(frozen=True)
+class RecordedEvidence:
+    bindings: Record
+    result: str
+
+    def __post_init__(self) -> None:
+        data = {key: Unresolved.UNKNOWN if same_literal(value, "unknown") else deepcopy(value) for key, value in self.bindings.data.items()}
+        object.__setattr__(self, "bindings", Record(data))
+
+
+@dataclass(frozen=True)
+class EvidenceClaim:
+    """Select one declared contract and the recorded result claimed for it."""
+
+    host: str
+    contract: int
+    recorded: RecordedEvidence | None = None
+
+
+@dataclass(frozen=True)
 class ApprovalClaim:
     """Request approval of the current content at entry-root mapping paths."""
 
@@ -279,6 +298,8 @@ def validate(value: Value, shape: str, path: str = "entry") -> None:
         shape_error(f"{path}.targets: grant needs at least one decision or area")
     if shape == "Obligation":
         validate_obligation(Record(value), path)
+    if shape == "Contract" and "runner" in value and not Record(value).text("runner").strip():
+        shape_error(f"{path}.runner: expected non-blank runner", f"{path}.runner")
 
 
 def validate_obligation(record: Record, path: str) -> None:

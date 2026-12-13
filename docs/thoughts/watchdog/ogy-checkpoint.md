@@ -145,3 +145,7 @@ Slice 5 review (a58b906d): fix first. A: the 'unknown' sentinel can approve. B: 
 Slice 5 replay (5b69ec4c): A and B pass; one regression: 'unknown' in prose became the sentinel. Fix 2 went to Sol (a1a35cf1): the sentinel only where the schema type admits it.
 Tick 03:37 UTC: Sol is on slice 5 fix 2 (a1a35cf1); approval present.
 Slice 5 final replay (253afc55): **merge**. Spec gap filed: no escape for a literal 'unknown' value.
+Slice 5 merged (#23), closing ogy-iyeb, ogy-oh0h and ogy-oxop. Slice 6 (ogy-olcg) went to Sol.
+Slice 6 review (fc003d2c): fix first. A: superseded evidence passes (a raw read again, the third time: scan class §7). A: a missing input passes. B: a blank runner passes. Fix went to Sol (486b33be), with an AST guard against raw option reads.
+Tick 04:07 UTC: Sol is on slice 6 fix (486b33be); approval present.
+Slice 6 replay (61d1cd66): **merge**. A guard gap (a key held in a variable) was noted on ogy-kq1l.

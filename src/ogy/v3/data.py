@@ -5,6 +5,8 @@ from __future__ import annotations
 from math import isfinite
 from typing import TYPE_CHECKING
 
+from ogy.v3.assignments import effective_answers
+from ogy.v3.candidates import decision_body
 from ogy.v3.links import Finding, walk
 from ogy.v3.model import KINDS, Record, Unresolved
 from ogy.v3.rules import Rule
@@ -43,17 +45,17 @@ def active_links(snapshot: Snapshot) -> Iterator[tuple[str, Link]]:
         kind = entry.text("kind")
         if kind not in KINDS:
             continue
-        active = Record({key: value for key, value in entry.data.items() if key != "options"})
+        active = decision_body(entry)
         yield from walk(active, kind, address, address)
-        if kind == "decision" and "answer" in entry.data:
-            for option in entry.selected():
-                yield from walk(
-                    option.child("delegates"),
-                    "Grant",
-                    address,
-                    f"{address}#options/{option.text('id')}",
-                    occurrence=("options", option.text("id"), "delegates"),
-                )
+    for answer in effective_answers(snapshot):
+        option = answer.option
+        yield from walk(
+            option.child("delegates"),
+            "Grant",
+            answer.decision,
+            f"{answer.decision}#options/{option.text('id')}",
+            occurrence=("options", option.text("id"), "delegates"),
+        )
 
 
 def check_data(snapshot: Snapshot) -> list[Finding]:
