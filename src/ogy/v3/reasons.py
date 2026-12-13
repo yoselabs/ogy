@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from ogy.v3.graph import reachable
 from ogy.v3.links import Finding, walk
 from ogy.v3.model import COMMON, KINDS, SHAPES
+from ogy.v3.rules import Rule
 
 if TYPE_CHECKING:
     from ogy.v3.model import Record
@@ -46,12 +47,14 @@ def check_reasons(snapshot: Snapshot) -> list[Finding]:
         if kind in {"decision", "parameter", "flow"}:
             reasons = entry.strings("because")
             if (not reasons or "unknown" in reasons) and not foundational(snapshot, entry):
-                findings.append(Finding("C4a", address, "supply a known reason", field_path="because"))
+                findings.append(Finding(Rule.KNOWN_REASON, address, "supply a known reason", field_path="because"))
         fields = {**COMMON, **SHAPES.get(kind, {})} if kind in KINDS else {}
         for field, form in fields.items():
             if form == "reason" and field in entry.data and address not in rooted:
                 findings.append(
-                    Finding("C4b", address, "ground the reason chain in a pain or settled constitution decision", field_path=field)
+                    Finding(
+                        Rule.ROOTED_REASON, address, "ground the reason chain in a pain or settled constitution decision", field_path=field
+                    )
                 )
         if kind != "term" or not (entry.mapping("facts") or entry.mapping("states")) or address in rooted:
             continue
@@ -62,5 +65,5 @@ def check_reasons(snapshot: Snapshot) -> list[Finding]:
             if link.target.startswith(f"{address}#")
         }
         if not consumers.intersection(rooted):
-            findings.append(Finding("C4c", address, "justify modeled data through the term or consuming behavior"))
+            findings.append(Finding(Rule.DATA_REASON, address, "justify modeled data through the term or consuming behavior"))
     return findings

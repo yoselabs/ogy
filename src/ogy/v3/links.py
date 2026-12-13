@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Literal
 
 from ogy.v3.model import COMMON, KINDS, SHAPES, Record, ShapeError, text_matches, validate_entry
+from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Context
 lazy from ogy.v3.snapshot import Snapshot
 
@@ -16,9 +18,9 @@ if TYPE_CHECKING:
 type Category = Literal["structure", "observation", "approval", "verification", "hint", "integrity"]
 
 
-@dataclass(frozen=True, order=True)
+@dataclass(frozen=True, eq=False)
 class Finding:
-    check: str
+    variant: Rule
     subject: str
     text: str
     hint: bool = False
@@ -27,10 +29,30 @@ class Finding:
     field_path: str = ""
     obligation: str = ""
     result: str = ""
+    occurrence: tuple[str | int, ...] = ()
     snapshot: Context = field(default_factory=Context, compare=False)
 
     def __post_init__(self) -> None:
+        if not isinstance(self.variant, Rule):
+            message = "finding requires a registered rule variant"
+            raise TypeError(message)
         object.__setattr__(self, "addresses", tuple(dict.fromkeys((self.subject, *self.addresses, *references(self.accepted_by)))))
+        if not self.occurrence and self.field_path:
+            parts = re.finditer(r"\[(\d+)\]|([^./\[\]]+)", self.field_path)
+            object.__setattr__(self, "occurrence", tuple(int(part[1]) if part[1] is not None else part[2] for part in parts))
+
+    @property
+    def check(self) -> str:
+        return self.variant.check
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Finding) and self.identity == other.identity
+
+    def __hash__(self) -> int:
+        return hash(self.identity)
+
+    def __lt__(self, other: Finding) -> bool:
+        return self.identity < other.identity
 
     def line(self) -> str:
         status = f"accepted gap ({self.accepted_by}) " if self.accepted_by else ""
@@ -109,8 +131,9 @@ class Finding:
         )
 
     @property
-    def identity(self) -> tuple[str, str, str, frozenset[str], str, str]:
-        return self.check, self.subject, self.field_path, frozenset(self.addresses), self.obligation, self.result
+    def identity(self) -> tuple[str, Rule, str, tuple[tuple[str, str], ...], tuple[str, ...]]:
+        path = tuple((type(part).__name__, str(part)) for part in self.occurrence)
+        return self.check, self.variant, self.subject, path, tuple(sorted(self.addresses))
 
 
 @dataclass(frozen=True)
@@ -122,6 +145,7 @@ class Link:
     patch_target: bool = False
     implicit_area: bool = False
     field_path: str = ""
+    occurrence: tuple[str | int, ...] = ()
 
 
 def references(value: str | list[str]) -> Iterator[str]:
@@ -154,39 +178,54 @@ def field_link(record: Record, shape: str, key: str, form: str, target: str, *, 
 def field_links(record: Record, shape: str, key: str, form: str, owner: str, *, historical: bool) -> Iterator[Link]:
     targets = record.strings(key) if form.startswith("links") or form == "reason" else [record.text(key)]
     for index, target in enumerate(targets):
-        if target == "unknown":
+        if target == "unknown" or ("-or:" in form and target in form.split(":")[1].split("|")):
             continue
         path = f"{key}[{index}]" if form.startswith("links") or form == "reason" else key
-        if "-or:" in form:
-            if target not in form.split(":")[1].split("|"):
-                yield Link(target, KINDS, field_path=path)
-        else:
-            link = Link(target, KINDS) if historical else field_link(record, shape, key, form, target, owner=owner)
-            yield replace(link, field_path=path)
+        link = Link(target, KINDS) if historical or "-or:" in form else field_link(record, shape, key, form, target, owner=owner)
+        yield replace(link, field_path=path, occurrence=(key, index) if form.startswith("links") or form == "reason" else (key,))
 
 
-def walk(record: Record, shape: str, owner: str, subject: str, *, historical: bool = False, path: str = "") -> Iterator[tuple[str, Link]]:
+def walk(
+    record: Record,
+    shape: str,
+    owner: str,
+    subject: str,
+    *,
+    historical: bool = False,
+    path: str = "",
+    occurrence: tuple[str | int, ...] = (),
+) -> Iterator[tuple[str, Link]]:
     """Extract declared references, preserving each occurrence and its patch role."""
     fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
     for key, form in fields.items():
         if key not in record.data or record.data[key] is None:
             continue
         if key == "area" and shape in KINDS:
-            yield subject, Link(f"area/{record.text(key)}", ("area",), implicit_area=True, field_path=f"{path}{key}")
+            yield (
+                subject,
+                Link(f"area/{record.text(key)}", ("area",), implicit_area=True, field_path=f"{path}{key}", occurrence=(*occurrence, key)),
+            )
         elif form.split(":")[0] in {"link", "links", "link-or", "links-or", "reason"}:
             yield from (
-                (subject, replace(link, field_path=f"{path}{link.field_path}"))
+                (subject, replace(link, field_path=f"{path}{link.field_path}", occurrence=(*occurrence, *link.occurrence)))
                 for link in field_links(record, shape, key, form, owner, historical=historical)
             )
         elif form.startswith("list:"):
-            nested_shape = form.split(":")[1]
             for index, part in enumerate(record.records(key)):
                 identity = part.text("id")
                 local = f"{subject}/{key}/{identity}" if "#" in subject else f"{owner}#{key}/{identity}"
-                if key == "outcomes":
+                if key == "outcomes" and not historical:
                     local = f"{owner}#outcomes/{record.text('id')}/{identity}"
                 field_path = f"{key}/{identity}" if "id" in part.data else f"{key}[{index}]"
-                yield from walk(part, nested_shape, owner, local, historical=historical, path=f"{path}{field_path}.")
+                yield from walk(
+                    part,
+                    form.split(":")[1],
+                    owner,
+                    local,
+                    historical=historical,
+                    path=f"{path}{field_path}.",
+                    occurrence=(*occurrence, key, identity if "id" in part.data else index),
+                )
         elif form.startswith("map:"):
             for identity, part in record.mapping(key).items():
                 yield from walk(
@@ -196,19 +235,28 @@ def walk(record: Record, shape: str, owner: str, subject: str, *, historical: bo
                     f"{owner}#{key}/{identity}",
                     historical=historical,
                     path=f"{path}{key}/{identity}.",
+                    occurrence=(*occurrence, key, identity),
                 )
         elif form in SHAPES:
             # Evidence keeps resolvable addresses without imposing today's typed constraints.
-            yield from walk(record.child(key), form, owner, subject, historical=historical or key == "reviewed", path=f"{path}{key}.")
+            yield from walk(
+                record.child(key),
+                form,
+                owner,
+                subject,
+                historical=historical or key == "reviewed",
+                path=f"{path}{key}.",
+                occurrence=(*occurrence, key),
+            )
         elif form == "patches":
-            yield from patch_links(record.child(key), subject)
+            yield from patch_links(record.child(key), subject, path=f"{path}{key}.", occurrence=(*occurrence, key))
 
 
-def patch_links(patches: Record, subject: str) -> Iterator[tuple[str, Link]]:
+def patch_links(patches: Record, subject: str, *, path: str = "", occurrence: tuple[str | int, ...] = ()) -> Iterator[tuple[str, Link]]:
     for target, patch in patches.data.items():
-        yield subject, Link(target, KINDS, patch_target=True)
+        yield subject, Link(target, KINDS, patch_target=True, field_path=f"{path}{target}", occurrence=(*occurrence, target))
         if isinstance(patch, dict) and target.split("/")[0] in KINDS:
-            yield from walk(Record(patch), target.split("/")[0], target, subject)
+            yield from walk(Record(patch), target.split("/")[0], target, subject, path=f"{path}{target}.", occurrence=(*occurrence, target))
 
 
 def valid_link(snapshot: Snapshot, link: Link) -> bool:
@@ -223,19 +271,19 @@ def valid_link(snapshot: Snapshot, link: Link) -> bool:
 
 
 def entry_findings(snapshot: Snapshot) -> list[Finding]:
-    findings = []
+    findings = [Finding(Rule.SUBJECT_ID, error.subject, error.text, field_path=error.field_path) for error in snapshot.errors]
     identities: dict[str, str] = {}
     for owner, entry in snapshot.entries.items():
         identity = entry.text("id")
         if identity in identities:
             previous = identities[identity]
-            findings.append(Finding("R1", owner, f"identity {identity} already used by {previous}", addresses=(previous,)))
+            findings.append(Finding(Rule.ENTRY_ID, owner, f"identity {identity} already used by {previous}", addresses=(previous,)))
         identities[identity] = owner
         try:
             validate_entry(entry.data, owner)
         except ValueError as error:
             path = error.field_path if isinstance(error, ShapeError) else ""
-            findings.append(Finding("R1", owner, str(error), field_path=path))
+            findings.append(Finding(Rule.ENTRY_SHAPE, owner, str(error), field_path=path))
             continue
         active = (
             Record({key: value for key, value in entry.data.items() if key != "options"}) if entry.text("kind") == "decision" else entry
@@ -244,21 +292,22 @@ def entry_findings(snapshot: Snapshot) -> list[Finding]:
             if not valid_link(snapshot, link):
                 findings.append(
                     Finding(
-                        "C1",
+                        Rule.ENTRY_LINK,
                         subject,
                         f"target {link.target} must resolve to {'/'.join(link.kinds)} {link.part}",
                         addresses=(link.target,),
                         field_path=link.field_path,
+                        occurrence=link.occurrence,
                     )
                 )
         if entry.text("kind") == "decision" and "proposal" in entry.data:
             chose = entry.child("proposal").text("chose")
             if chose not in {option.text("id") for option in entry.records("options")}:
-                findings.append(Finding("C1", owner, f"proposal picks missing option {chose}", field_path="proposal.chose"))
+                findings.append(Finding(Rule.PROPOSAL_OPTION, owner, f"proposal picks missing option {chose}", field_path="proposal.chose"))
         if entry.text("kind") == "decision" and "answer" in entry.data:
             chose = entry.child("answer").text("chose")
             if chose not in {option.text("id") for option in entry.records("options")}:
-                findings.append(Finding("C1", owner, f"answer picks missing option {chose}", field_path="answer.chose"))
+                findings.append(Finding(Rule.ANSWER_OPTION, owner, f"answer picks missing option {chose}", field_path="answer.chose"))
         if entry.text("kind") == "decision":
             for option in entry.records("options"):
                 findings.extend(option_findings(snapshot, owner, option))
@@ -270,19 +319,22 @@ def option_findings(snapshot: Snapshot, owner: str, option: Record) -> list[Find
     subject = f"{owner}#options/{option.text('id')}"
     projected = option_snapshot(snapshot, option)
     active = Record({key: value for key, value in option.data.items() if key != "sets"})
-    for local, link in walk(active, "Option", owner, subject):
+    for local, link in walk(
+        active, "Option", owner, subject, path=f"options/{option.text('id')}.", occurrence=("options", option.text("id"))
+    ):
         if not valid_link(projected, link):
             findings.append(
                 Finding(
-                    "C1",
+                    Rule.OPTION_LINK,
                     local,
                     f"target {link.target} must resolve to {'/'.join(link.kinds)} {link.part}",
                     addresses=(link.target,),
                     field_path=link.field_path,
+                    occurrence=link.occurrence,
                 )
             )
     findings.extend(
-        Finding("R1", subject, f"invalid patch target {target}", addresses=(target,))
+        Finding(Rule.PATCH_TARGET, subject, f"invalid patch target {target}", addresses=(target,))
         for target in option.child("sets").data
         if not list(references(target)) or "#" in target
     )
@@ -314,7 +366,13 @@ def check_links(
             subject = "/".join(subjects)
             if len(path) >= 32:
                 findings.append(
-                    Finding("R1", subject, "option snapshot recursion limit exceeded", addresses=subjects, snapshot=snapshot.context)
+                    Finding(
+                        Rule.OPTION_DEPTH,
+                        subject,
+                        "option snapshot recursion limit exceeded",
+                        addresses=subjects,
+                        snapshot=snapshot.context,
+                    )
                 )
                 continue
             projected = option_snapshot(snapshot, option)

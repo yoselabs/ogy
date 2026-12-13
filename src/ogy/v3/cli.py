@@ -10,13 +10,14 @@ from typing import TYPE_CHECKING
 
 import any_yaml
 
-from ogy.v3.assignments import check_assignments
+from ogy.v3.assignments import check_assignments, duplicate_answer_ids
 from ogy.v3.data import check_data
 from ogy.v3.flows import check_flow
 from ogy.v3.graph import dependency_paths
 from ogy.v3.links import Finding, check_links, entry_findings
 from ogy.v3.observations import check_observations
 from ogy.v3.reasons import check_reasons
+from ogy.v3.rules import Rule
 from ogy.v3.snapshot import SnapshotUsageError, load
 from ogy.v3.states import check_states
 
@@ -41,6 +42,18 @@ def parser() -> argparse.ArgumentParser:
 
 
 def plain_check(snapshot: Snapshot) -> list[Finding]:
+    duplicates = duplicate_answer_ids(snapshot.answers or ())
+    if duplicates:
+        return [
+            Finding(
+                Rule.DUPLICATE_ANSWER,
+                "answers",
+                f"duplicate answer id {identity}",
+                occurrence=("answers", identity),
+                snapshot=snapshot.context,
+            )
+            for identity in duplicates
+        ]
     findings = entry_findings(snapshot)
     for flow in snapshot.flows():
         findings.extend(check_flow(snapshot, flow))
@@ -74,7 +87,7 @@ def run(argv: Sequence[str] | None = None) -> int:
         return 2
     if snapshot.errors:
         for error in snapshot.errors:
-            finding = Finding("R1", error.subject, error.text, field_path=error.field_path, snapshot=snapshot.context)
+            finding = Finding(Rule.LOAD_ERROR, error.subject, error.text, field_path=error.field_path, snapshot=snapshot.context)
             sys.stdout.write(finding.line() + finding.details() + "\n")
         return 3
     sys.stdout.write(snapshot.context.header())
@@ -87,16 +100,16 @@ def run(argv: Sequence[str] | None = None) -> int:
         return 0
     findings = check(snapshot)
     paths: dict[str, tuple[str, ...]] = {}
-    if args.ready:
+    if args.ready and not duplicate_answer_ids(snapshot.answers or ()):
         if args.ready not in snapshot.entries or not args.ready.startswith("flow/"):
-            finding = Finding("C1", args.ready, "readiness claim must name a live flow", snapshot=snapshot.context)
+            finding = Finding(Rule.READINESS_TARGET, args.ready, "readiness claim must name a live flow", snapshot=snapshot.context)
             sys.stdout.write(finding.line() + finding.details() + "\n")
             return 1
         paths = dependency_paths(snapshot, args.ready)
         findings = [finding for finding in findings if any(address.split("#")[0] in paths for address in finding.addresses)]
         findings.sort(key=lambda finding: (finding.subject, finding.obligation, finding.check, finding.result, finding.identity))
     for finding in findings:
-        sys.stdout.write((explanation(finding, paths) if args.ready else finding.line() + finding.details()) + "\n")
+        sys.stdout.write((explanation(finding, paths) if paths else finding.line() + finding.details()) + "\n")
     blocked = any(
         not (finding.hint or finding.accepted_by) and (not args.ready or finding.category in {"structure", "integrity"})
         for finding in findings

@@ -1,5 +1,7 @@
 """Structured claim findings preserve the existing checker and readiness evidence."""
 
+import ast
+from collections import defaultdict
 from dataclasses import replace
 from itertools import pairwise
 from pathlib import Path
@@ -7,12 +9,262 @@ from pathlib import Path
 import any_yaml
 import pytest
 
+from ogy.v3.assignments import effective_answers, supersession_cycles
 from ogy.v3.cli import check, explanation, plain_check, run
 from ogy.v3.graph import dependency_graph, dependency_paths
-from ogy.v3.links import Finding
-from ogy.v3.snapshot import Context, load
+from ogy.v3.links import Finding, check_links, option_snapshot, walk
+from ogy.v3.model import EffectiveAnswer, Record
+from ogy.v3.rules import Rule
+from ogy.v3.snapshot import Context, Snapshot, load
 
 SOL = Path("evals/T1-capture/sol/entries")
+
+
+@pytest.mark.parametrize("ready", [False, True])
+def test_reviewed_outcome_keeps_option_path(tmp_path, capsys, ready):
+    """ogy-nmch: An unchosen option adding the same reviewed outcome still blocks readiness."""
+    reviewed = {"id": "work", "outcomes": [{"id": "done", "reads": ["term/missing#facts/value"]}]}
+    option = {"id": "a", "accepts": [{"call": "unknown", "reviewed": reviewed, "obligations": []}]}
+    entries = [
+        {"kind": "area", "id": "shop", "area": "shop"},
+        {"kind": "pain", "id": "need", "area": "shop"},
+        {"kind": "pain", "id": "other", "area": "shop"},
+        {"kind": "decision", "id": "d", "area": "shop", "because": ["pain/other"], "options": [option]},
+        {
+            "kind": "flow",
+            "id": "work",
+            "area": "shop",
+            "says": "Work.",
+            "because": ["pain/need"],
+            "entries": [{"id": "start", "kind": "start", "source": "actor/agent"}],
+            "steps": [
+                {
+                    "id": "work",
+                    "who": "actor/agent",
+                    "does": "Work.",
+                    "outcomes": [{"id": "done", "label": "Done.", "to": {"complete": "Done."}}],
+                }
+            ],
+        },
+        {"kind": "actor", "id": "agent", "area": "shop", "nature": "ai"},
+        {
+            "kind": "decision",
+            "id": "policy",
+            "area": "shop",
+            "applies_to": ["flow/work"],
+            "because": ["pain/need"],
+            "options": [{"id": "keep"}, {"id": "add", "sets": {"decision/d": {"options": [option, {**option, "id": "b"}]}}}],
+            "answer": {"chose": "keep"},
+        },
+    ]
+    for entry in entries:
+        path = tmp_path / f"{entry['kind']}/{entry['id']}.yml"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(any_yaml.dump(entry))
+    assert run(["check", str(tmp_path), *(["--ready", "flow/work"] if ready else [])]) == 1
+    output = capsys.readouterr().out
+    assert "decision/policy#options/add/decision/d" in output
+    findings = check(load(tmp_path))
+    added = next(
+        f for f in findings if f.variant == Rule.OPTION_LINK and "#options/add/" in f.subject and f.field_path.endswith("reads[0]")
+    )
+    assert added.occurrence == ("options", "b", "accepts", 0, "reviewed", "outcomes", "done", "reads", 0)
+
+
+@pytest.mark.parametrize("projected", [False, True])
+def test_duplicate_selected_options_report_integrity(tmp_path, capsys, projected):
+    """ogy-nmch: Loaded and option-produced duplicate chosen ids report R1 without crashing."""
+    target = {"kind": "decision", "id": "target", "area": "shop", "options": [{"id": "x"}, {"id": "x"}], "answer": {"chose": "x"}}
+    entry = (
+        {"kind": "decision", "id": "policy", "area": "shop", "options": [{"id": "add", "sets": {"decision/target": target}}]}
+        if projected
+        else target
+    )
+    (tmp_path / "decision").mkdir()
+    (tmp_path / f"decision/{entry['id']}.yml").write_text(any_yaml.dump(entry))
+    assert run(["check", str(tmp_path)]) == 3
+    assert "duplicate local id x" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("variant", ["C1", "C1.option-link", None])
+def test_finding_alias_rejects_unregistered_variant(variant):
+    """ogy-nmch: Constructor validation also governs aliases and dataclass replacement."""
+    constructor = Finding
+    with pytest.raises(TypeError, match="registered rule variant"):
+        constructor(variant, "decision/d", "Invalid.")
+    with pytest.raises(TypeError, match="registered rule variant"):
+        replace(constructor(Rule.OPTION_LINK, "decision/d", "Valid."), variant=variant)
+
+
+def test_reference_occurrences_preserve_nested_patch_and_mapping_keys():
+    """ogy-nmch: Entry-root paths retain every option, patch, mapping and list component."""
+    entry = Record(
+        {
+            "options": [
+                {
+                    "id": "a",
+                    "sets": {
+                        "decision/child": {
+                            "options": [{"id": "b", "sets": {"term/item": {"facts": {"value": {"reads": ["term/missing#facts/value"]}}}}}]
+                        }
+                    },
+                }
+            ]
+        }
+    )
+    links = [link for _, link in walk(entry, "decision", "decision/root", "decision/root")]
+    reference = next(link for link in links if link.target == "term/missing#facts/value")
+    assert reference.occurrence == (
+        "options",
+        "a",
+        "sets",
+        "decision/child",
+        "options",
+        "b",
+        "sets",
+        "term/item",
+        "facts",
+        "value",
+        "reads",
+        0,
+    )
+    assert {link.occurrence for link in links if link.patch_target} == {
+        ("options", "a", "sets", "decision/child"),
+        ("options", "a", "sets", "decision/child", "options", "b", "sets", "term/item"),
+    }
+
+
+def test_missing_description_survives_existing_missing_start():
+    """ogy-nmch: Given a startless flow, removing its description adds an option failure."""
+    snapshot = Snapshot()
+    snapshot.add(Record({"kind": "flow", "id": "work", "area": "shop", "says": "Work."}))
+    snapshot.add(
+        Record({"kind": "decision", "id": "policy", "area": "shop", "options": [{"id": "strip", "sets": {"flow/work": {"says": None}}}]})
+    )
+    projected = [f for f in check(snapshot) if "#options/strip/flow/work" in f.subject and f.check == "C5a"]
+    assert len(projected) == 1
+    assert projected[0].text == "describe the flow result"
+
+
+def test_missing_guards_have_distinct_occurrences():
+    """ogy-nmch: Given two unexplained guards, both survive deduplication and option differences."""
+    snapshot = Snapshot()
+    step = Record(
+        {
+            "id": "choose",
+            "mode": "choice",
+            "outcomes": [
+                {"id": name, "label": name, "when": {"text": "unknown"}, "to": {"complete": name}} for name in ("first", "second")
+            ],
+        }
+    )
+    snapshot.add(Record({"kind": "flow", "id": "work", "area": "shop", "steps": [step.data]}))
+    guards = [f for f in check(snapshot) if f.check == "C5b" and "guard" in f.text]
+    assert len(guards) == len({f.identity for f in guards}) == 2
+    assert all(f.occurrence for f in guards)
+    step.records("outcomes")[1].child("when").data["text"] = "Known."
+    snapshot.add(
+        Record(
+            {
+                "kind": "decision",
+                "id": "policy",
+                "area": "shop",
+                "options": [
+                    {
+                        "id": "strip",
+                        "sets": {
+                            "flow/work": {
+                                "steps": [
+                                    {
+                                        **step.data,
+                                        "outcomes": [{**outcome.data, "when": {"text": "unknown"}} for outcome in step.records("outcomes")],
+                                    }
+                                ]
+                            }
+                        },
+                    }
+                ],
+            }
+        )
+    )
+    assert len([f for f in check(snapshot) if "#options/strip/" in f.subject and "guard" in f.text]) == 1
+
+
+@pytest.mark.parametrize("projected", [False, True])
+def test_duplicate_answer_ids_fail_before_indexing(projected, monkeypatch, capsys):
+    """ogy-nmch: Repeated reviewed ids are integrity failures, even across inactive answers."""
+    snapshot = Snapshot(
+        answers=(
+            EffectiveAnswer("same", "decision/first", Record({})),
+            EffectiveAnswer("same", "decision/second", Record({}), effective=False),
+        )
+    )
+    if projected:
+        snapshot = option_snapshot(snapshot, Record({"sets": {"area/shop": {"area": "shop"}}}))
+    findings = check(snapshot)
+    assert any(f.check == "R1" and "duplicate answer id same" in f.text for f in findings)
+    with pytest.raises(ValueError, match="duplicate answer id same"):
+        effective_answers(snapshot)
+    assert snapshot.answers is not None
+    with pytest.raises(ValueError, match="duplicate answer id same"):
+        supersession_cycles(snapshot.answers)
+    monkeypatch.setattr("ogy.v3.cli.load", lambda *args, **kwargs: snapshot)
+    assert run(["check", ".", "--ready", "flow/work"]) == 3
+    assert "duplicate answer id same" in capsys.readouterr().out
+
+
+def test_rewording_creates_no_delta_or_duplicate():
+    """ogy-nmch: Given the same rule occurrence, changed wording and snapshot add no finding."""
+    finding = Finding(Rule.FLOW_START, "flow/work", "First wording.")
+    reworded = replace(finding, text="Second wording.", snapshot=Context(revision="a" * 40))
+    assert len({finding, reworded}) == 1
+    snapshot = Snapshot()
+    snapshot.add(
+        Record(
+            {
+                "kind": "decision",
+                "id": "policy",
+                "area": "shop",
+                "options": [{"id": "wording", "sets": {"flow/work": {"area": "shop", "says": "Changed."}}}],
+            }
+        )
+    )
+
+    def checker(current):
+        return [reworded if "flow/work" in current.entries else finding]
+
+    assert not check_links(snapshot, checker)
+
+
+def test_emit_sites_use_registered_variants_without_ambiguous_reuse():
+    """ogy-nmch: Every emitting rule is registered; shared sites need distinct explicit occurrences."""
+    sites = defaultdict(list)
+    for path in sorted(Path("src/ogy/v3").glob("*.py")):
+        tree = ast.parse(path.read_text())
+        for function in (node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)):
+            bindings = {
+                node.targets[0].id: node.value
+                for node in ast.walk(function)
+                if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+            }
+            for call in ast.walk(function):
+                if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name) or call.func.id != "Finding":
+                    continue
+                variant = call.args[0]
+                variants = [variant]
+                if isinstance(variant, ast.Name):
+                    selection = bindings[variant.id]
+                    assert isinstance(selection, ast.Subscript) and isinstance(selection.value, ast.Dict)
+                    variants = selection.value.values
+                occurrence = next((ast.dump(kw.value) for kw in call.keywords if kw.arg == "occurrence"), "")
+                for item in variants:
+                    assert isinstance(item, ast.Attribute) and isinstance(item.value, ast.Name) and item.value.id == "Rule"
+                    assert item.attr in Rule.__members__, (path, call.lineno)
+                    sites[item.attr].append((path, call.lineno, occurrence))
+    assert sites
+    for variant, emissions in sites.items():
+        occurrences = [occurrence for _, _, occurrence in emissions]
+        assert len(emissions) == 1 or (all(occurrences) and len(set(occurrences)) == len(emissions)), (variant, emissions)
 
 
 @pytest.mark.parametrize(
@@ -32,7 +284,8 @@ SOL = Path("evals/T1-capture/sol/entries")
 )
 def test_category_and_next_action_do_not_depend_on_message_parsing(code, hint, category):
     """Given any check family, its category follows the code rather than diagnostic words."""
-    finding = Finding(code, "flow/launch", "Recover the missing fact.", hint=hint)
+    variant = next(rule for rule in Rule if rule.check == code)
+    finding = Finding(variant, "flow/launch", "Recover the missing fact.", hint=hint)
     assert finding.category == category
     assert finding.next_action
     reworded = replace(finding, text="A different instruction containing approval and verification.")
@@ -51,6 +304,7 @@ def test_t1_findings_carry_context_without_changing_identities_or_edges():
     assert len(findings) == 91
     assert sum(f.check in {"C5d", "C5f"} for f in findings) == 14
     assert sum(f.check.startswith(("C4", "C6")) for f in findings) == 32
+    assert sum(f.check == "C1c" for f in findings) == 45
     assert all(f.snapshot == snapshot.context for f in [*findings, *plain_check(snapshot)])
     assert all(f.category == ("observation" if f.check == "C1c" else "structure") and f.next_action for f in findings)
     paths = dependency_paths(snapshot, "flow/launch")

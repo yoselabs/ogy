@@ -12,9 +12,61 @@ from ogy.v3 import snapshot as reader
 from ogy.v3.cli import check, run
 from ogy.v3.links import option_snapshot
 from ogy.v3.model import Record
-from ogy.v3.snapshot import load
+from ogy.v3.snapshot import Snapshot, load
 
 SOL = Path("evals/T1-capture/sol")
+
+
+@pytest.mark.parametrize("group", ["steps", "outcomes"])
+@pytest.mark.parametrize("projected", [False, True])
+def test_duplicate_local_ids_are_refused_before_indexing(tmp_path, group, projected):
+    """ogy-nmch: Loaded and projected duplicate qualified subjects are integrity failures."""
+    step = Record({"id": "work", "outcomes": [{"id": "done"}]})
+    if group == "outcomes":
+        step.data["outcomes"] = [{"id": "done"}, {"id": "done"}]
+    entry = Record({"id": "launch", "kind": "flow", "area": "shop", "steps": [step.data, step.data] if group == "steps" else [step.data]})
+    if projected:
+        snapshot = option_snapshot(Snapshot(), Record({"sets": {"flow/launch": entry.data}}))
+        assert not snapshot.subjects and not snapshot.entries
+        assert snapshot.errors
+        assert any(f.check == "R1" for f in check(snapshot))
+    else:
+        (tmp_path / "flow").mkdir()
+        (tmp_path / "flow/launch.yml").write_text(any_yaml.dump(entry.data))
+        snapshot = load(tmp_path)
+        assert snapshot.errors and not snapshot.subjects and not snapshot.entries
+
+
+def test_duplicate_qualified_subject_keeps_original_index():
+    """ogy-nmch: Repeated top-level subjects cannot overwrite the original entry."""
+    snapshot = Snapshot()
+    original = Record({"kind": "flow", "id": "launch", "area": "shop"})
+    snapshot.add(original)
+    snapshot.add(Record({**original.data, "says": "Replacement."}))
+    assert snapshot.entries[original.address] is original
+    assert snapshot.subjects[original.address] is original
+    assert snapshot.errors
+
+
+def test_separate_flows_keep_repeated_local_ids(tmp_path):
+    """ogy-nmch: The same step/outcome ids in separate flows have distinct qualified subjects."""
+    (tmp_path / "flow").mkdir()
+    for identity in ("first", "second"):
+        (tmp_path / f"flow/{identity}.yml").write_text(
+            any_yaml.dump(
+                {
+                    "kind": "flow",
+                    "id": identity,
+                    "area": "shop",
+                    "steps": [{"id": "work", "outcomes": [{"id": "done"}]}],
+                }
+            )
+        )
+    snapshot = load(tmp_path)
+    assert not snapshot.errors
+    projected = option_snapshot(snapshot, Record({"sets": {"flow/first": {"says": "Changed."}}}))
+    assert not projected.errors
+    assert {f"flow/{identity}#outcomes/work/done" for identity in ("first", "second")} <= projected.subjects.keys()
 
 
 def base(root, **patch):

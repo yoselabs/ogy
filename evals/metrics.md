@@ -1,5 +1,16 @@
 # OGY eval metrics: what each one told us
 
+Stable v3 finding identities (2026-12-13, ogy-nmch): **untested as an agent eval**.
+Primary deterministic metric: acceptance failures (required zero); adoption also requires
+`just check` green. Identity regressions and emitter registration are measured by
+`tests/test_v3_findings.py`; loaded/projected duplicate rejection and independent local ids
+by `tests/test_v3_snapshot.py`. Frozen T1 retains 91 findings and 91 unique keys: 14 C5d/C5f,
+32 C4/C6 and 45 C1c. No counts increased and no hidden collision needs enumeration.
+No model comparison, scoring or capture-quality metric was measured.
+Review follow-up measures zero failures for reviewed-outcome deltas and readiness,
+loaded/projected duplicate chosen options, complete nested reference paths and constructor
+aliases. T1's required counts remain 14 C5d/C5f, 32 C4/C6 and 45 C1c; **untested as an agent eval**.
+
 Phase 3 C9d conflicting assignments (2026-12-13, ogy-vsf9, slice 4): **untested as an agent eval**.
 Primary deterministic metric: acceptance failures (required zero), plus `just check` green.
 `tests/test_v3_assignments.py` measures equal versus incompatible sparse prescriptions, bounded

@@ -10,6 +10,7 @@ from any_markdown import find, github_outline
 from git_porcelain import GitError
 
 from ogy.v3.links import Finding
+from ogy.v3.rules import Rule
 from ogy.v3.snapshot import inspection_repo
 
 if TYPE_CHECKING:
@@ -27,7 +28,7 @@ def check_observations(snapshot: Snapshot) -> list[Finding]:
             if problem:
                 field, message = problem
                 path = f"src[{index}].{field}"
-                findings.append(Finding("C1c", address, f"{path}: {message}", field_path=path))
+                findings.append(Finding(Rule.SOURCE_INSPECTION, address, f"{path}: {message}", field_path=path))
     return findings
 
 

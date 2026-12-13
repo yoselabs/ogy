@@ -44,16 +44,25 @@ class Snapshot:
 
     def add(self, entry: Record, address: str = "") -> None:
         address = address or entry.address
-        self.entries[address] = entry
-        self.subjects[address] = entry
+        subjects = [(address, entry)]
         for group in ("facts", "states"):
             for key, part in entry.mapping(group).items():
-                self.subjects[f"{address}#{group}/{key}"] = part
+                subjects.append((f"{address}#{group}/{key}", part))
         for step in entry.records("steps"):
             identity = step.text("id")
-            self.subjects[f"{address}#steps/{identity}"] = step
-            for outcome in step.records("outcomes"):
-                self.subjects[f"{address}#outcomes/{identity}/{outcome.text('id')}"] = outcome
+            subjects.append((f"{address}#steps/{identity}", step))
+            subjects.extend((f"{address}#outcomes/{identity}/{outcome.text('id')}", outcome) for outcome in step.records("outcomes"))
+        seen = set(self.subjects)
+        duplicates = []
+        for subject, _ in subjects:
+            if subject in seen:
+                duplicates.append(LoadError(subject, f"duplicate qualified subject {subject}"))
+            seen.add(subject)
+        if duplicates:
+            self.errors.extend(duplicates)
+            return
+        self.entries[address] = entry
+        self.subjects.update(subjects)
 
     def completions(self, address: str) -> set[str]:
         return {

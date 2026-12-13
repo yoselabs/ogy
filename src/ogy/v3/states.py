@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.graph import reachable, starts, step_graph
 from ogy.v3.links import Finding
+from ogy.v3.rules import Rule
 
 if TYPE_CHECKING:
     from ogy.v3.model import Record
@@ -18,6 +19,7 @@ class Movement:
     subject: str
     move: Record
     reachable: bool
+    occurrence: tuple[str | int, ...] = ()
 
 
 def movements(snapshot: Snapshot) -> list[Movement]:
@@ -31,8 +33,9 @@ def movements(snapshot: Snapshot) -> list[Movement]:
                         f"{flow.address}#outcomes/{step.text('id')}/{outcome.text('id')}",
                         move,
                         f"{flow.address}#steps/{step.text('id')}" in reached,
+                        ("steps", step.text("id"), "outcomes", outcome.text("id"), "moves", index),
                     )
-                    for move in outcome.records("moves")
+                    for index, move in enumerate(outcome.records("moves"))
                 )
     return result
 
@@ -42,11 +45,22 @@ def check_movement(movement: Movement, reached: set[str]) -> list[Finding]:
     sources = movement.move.strings("from")
     target = movement.move.text("to")
     if not sources or "unknown" in sources or target == "unknown":
-        findings.append(Finding("C5g", movement.subject, "move needs known prior and target states"))
+        findings.append(
+            Finding(Rule.MOVE_STATES, movement.subject, "move needs known prior and target states", occurrence=movement.occurrence)
+        )
     if any(source.split("#")[0] != target.split("#")[0] for source in sources):
-        findings.append(Finding("C1", movement.subject, "move states must have the same term owner"))
+        findings.append(
+            Finding(Rule.MOVE_OWNER, movement.subject, "move states must have the same term owner", occurrence=movement.occurrence)
+        )
     if not movement.reachable or not set(sources) & reached:
-        findings.append(Finding("C5g", movement.subject, "move is unreachable from flow start and initial state"))
+        findings.append(
+            Finding(
+                Rule.MOVE_REACHABILITY,
+                movement.subject,
+                "move is unreachable from flow start and initial state",
+                occurrence=movement.occurrence,
+            )
+        )
     return findings
 
 
@@ -55,18 +69,18 @@ def check_term(term: Record, edges: dict[str, set[str]]) -> tuple[list[Finding],
     findings = []
     initial = {f"{term.address}#states/{key}" for key, state in states.items() if state.flag("initial")}
     if len(initial) != 1:
-        findings.append(Finding("C5g", term.address, "declare exactly one unambiguous initial state"))
+        findings.append(Finding(Rule.INITIAL_STATE, term.address, "declare exactly one unambiguous initial state"))
     reached = reachable(initial, edges)
     for key, state in states.items():
         subject = f"{term.address}#states/{key}"
         if state.text("says") in ("unknown", ""):
-            findings.append(Finding("C5g", subject, "describe the state"))
+            findings.append(Finding(Rule.STATE_DESCRIPTION, subject, "describe the state"))
         if subject not in reached:
-            findings.append(Finding("C5g", subject, "state is unreachable from initial state"))
+            findings.append(Finding(Rule.STATE_REACHABILITY, subject, "state is unreachable from initial state"))
         if state.flag("terminal") and edges.get(subject):
-            findings.append(Finding("C5g", subject, "terminal state has an onward move"))
+            findings.append(Finding(Rule.TERMINAL_MOVE, subject, "terminal state has an onward move"))
         if not state.flag("terminal") and not edges.get(subject):
-            findings.append(Finding("C5g", subject, "nonterminal state needs an onward action"))
+            findings.append(Finding(Rule.NONTERMINAL_ACTION, subject, "nonterminal state needs an onward action"))
     return findings, reached
 
 

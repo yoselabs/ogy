@@ -135,3 +135,7 @@ The owner asked for a grand scan: Astra 9a90e70a writes docs/thoughts/shelf-scan
 Slice 4 replay (d94e9bb5): cycles are fixed; C remains, because an unchosen option of an answered decision is still walked (graph.py:91). Fix 2 went to Sol (db5df7b5).
 Grand scan done (docs/thoughts/shelf-scan.md): 16 shelf candidates, 10 bug classes, top 10. Its 17 proposed beads are filed (label shelf-scan), and one extends ogy-saye. Rank 1 (ogy-nmch, identity collisions hiding failures) goes next, after slice 4.
 Slice 4 final replay (5407beef): C is fixed; it flags an existing gap in test_v3.py:593, noted on ogy-3cqi. Merging.
+Slice 4 merged (#21). Next: ogy-nmch (scan rank 1, identity collisions) before slice 5.
+Tick 02:38 UTC: slices 1-4 are merged (#18-#21); Sol is on ogy-nmch (4caaa88b); approval present.
+ogy-nmch review (bee63ae3): fix first. A/B: the occurrence path drops the option id. D: duplicate options crash. Plus a registry alias gap. Fix went to Sol (2e901c0c).
+ogy-nmch replay (9a45047f): **merge**.
