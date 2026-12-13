@@ -20,6 +20,7 @@ from ogy.v3.model import EffectiveAnswer, Record
 from ogy.v3.records import record_data
 from ogy.v3.rules import POLICIES, DiagnosticPolicy, Rule
 from ogy.v3.snapshot import Context, Snapshot, load
+from ogy.v3.transactions import preview_batch
 
 SOL = Path("evals/T1-capture/sol/entries")
 
@@ -261,19 +262,32 @@ def test_missing_guards_have_distinct_occurrences():
     assert len([f for f in check(snapshot) if "#options/strip/" in f.subject and "guard" in f.text]) == 1
 
 
-@pytest.mark.parametrize("projected", [False, True])
-def test_duplicate_answer_ids_fail_before_indexing(projected, monkeypatch, capsys):
-    """ogy-nmch: Repeated reviewed ids are integrity failures, even across inactive answers."""
+@pytest.mark.parametrize("projected", ["loaded", "option", "replacement", "preview"])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_duplicate_answer_ids_fail_before_indexing(projected, reverse, monkeypatch, capsys):
+    """ogy-5deg: Either duplicate order fails before indexing, including inactive answers."""
     snapshot = Snapshot(
         answers=(
             EffectiveAnswer("same", "decision/first", Record({})),
             EffectiveAnswer("same", "decision/second", Record({}), effective=False),
         )
     )
-    if projected:
+    if reverse:
+        snapshot = replace(snapshot, answers=tuple(reversed(snapshot.answers or ())))
+    if projected == "option":
         snapshot = option_snapshot(snapshot, Record({"sets": {"area/shop": {"area": "shop"}}}))
+    elif projected == "replacement":
+        snapshot = replace(snapshot)
+    elif projected == "preview":
+        preview = preview_batch(snapshot, [])
+        assert preview.snapshot is None
+        assert any(f.variant == Rule.DUPLICATE_ANSWER for f in preview.findings)
     findings = check(snapshot)
     assert any(f.check == "R1" and "duplicate answer id same" in f.text for f in findings)
+    duplicate = next(f for f in findings if f.variant == Rule.DUPLICATE_ANSWER)
+    assert duplicate.category == "integrity" and duplicate.responsible_party == "agent"
+    assert duplicate.next_action and duplicate.snapshot == snapshot.context
+    assert check(replace(snapshot, answers=tuple(reversed(snapshot.answers or ())))) == findings
     with pytest.raises(ValueError, match="duplicate answer id same"):
         effective_answers(snapshot)
     assert snapshot.answers is not None

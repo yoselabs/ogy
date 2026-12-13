@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import dataclass, replace
 
+from ogy.v3.assignments import duplicate_answer_ids
 from ogy.v3.checks import check
 from ogy.v3.identities import validate_identity
 from ogy.v3.inspections import check_coverage, check_inspection, unpack_batch
@@ -125,6 +126,8 @@ def apply_member(snapshot: Snapshot, value: Value, seen: set[str]) -> None:
 
 def preview_batch(snapshot: Snapshot, batch: Value | ProtectedBatch, *, preview_only: bool | None = None) -> BatchPreview:
     """Return a detached complete candidate or R1/R2/R3 repairs; never mutate either input."""
+    if any(error.subject_collision for error in snapshot.errors) or duplicate_answer_ids(snapshot.answers or ()):
+        return BatchPreview(None, tuple(check(snapshot)))
     subject = "batch"
     removed: tuple[Finding, ...] = ()
     occurrence: tuple[str | int, ...] = ("batch",)
@@ -147,10 +150,7 @@ def preview_batch(snapshot: Snapshot, batch: Value | ProtectedBatch, *, preview_
             subject = member.get("address", "batch") if isinstance(member, dict) else "batch"
             subject = subject if isinstance(subject, str) else "batch"
             apply_member(candidate, member, seen)
-        entries = candidate.entries
-        candidate.entries = {}
-        for address, entry in entries.items():
-            candidate.add(entry, address)
+        candidate = replace(candidate)
         candidate, protected_findings = protect_batch(snapshot, candidate, protected)
         if candidate is None:
             return BatchPreview(None, protected_findings)

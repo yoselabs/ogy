@@ -31,6 +31,8 @@ def plain_check(snapshot: Snapshot) -> list[Finding]:
             for identity in duplicates
         ]
     findings = entry_findings(snapshot)
+    if any(error.subject_collision for error in snapshot.errors):
+        return findings
     for flow in snapshot.flows():
         findings.extend(check_flow(snapshot, flow))
     findings.extend(check_states(snapshot))
@@ -48,7 +50,7 @@ def plain_check(snapshot: Snapshot) -> list[Finding]:
 
 def check(snapshot: Snapshot) -> list[Finding]:
     findings = plain_check(snapshot)
-    if duplicate_answer_ids(snapshot.answers or ()):
+    if any(error.subject_collision for error in snapshot.errors) or duplicate_answer_ids(snapshot.answers or ()):
         return findings
     findings += check_links(snapshot, lambda current: [finding for finding in plain_check(current) if finding.variant != Rule.ENTRY_ID])
     findings += check_links(

@@ -246,3 +246,6 @@ az1i review (05bdc09e): fix first. B: run from inside .git, the adapter accepts 
 Tick 16:38 UTC: az1i fix with Sol; approval present.
 az1i fix (0591603f): main discovery restored; guard scoped to source observations; Sol reports 2,844 tests green, 18 outputs identical. Astra replay plus gate running. Shelf 255-byte path cap bead filed.
 az1i: Astra replay says merge; gate green; merging.
+16:46 #40 merged (az1i). Filed ogy-t6it (shelf 255-byte path cap). ogy-5deg went to Sol.
+5deg (706d3010): duplicates rejected before indexing in construction, replacement and preview; reuses R1 codes; 19 lines; T1 and fixtures unchanged. Gate running, merging if green.
+5deg: gate green; merging.
