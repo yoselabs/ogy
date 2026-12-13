@@ -131,7 +131,7 @@ def test_reviewed_outcome_keeps_option_path(tmp_path, capsys, ready):
     for entry in entries:
         path = tmp_path / f"{entry['kind']}/{entry['id']}.yml"
         path.parent.mkdir(exist_ok=True)
-        path.write_text(any_yaml.dump(entry))
+        any_yaml.replace(path, entry)
     assert run(["check", str(tmp_path), *(["--ready", "flow/work"] if ready else [])]) == int(ready)
     output = capsys.readouterr().out
     assert "decision/policy#options/add/decision/d" in output
@@ -152,7 +152,7 @@ def test_duplicate_selected_options_report_integrity(tmp_path, capsys, projected
         else target
     )
     (tmp_path / "decision").mkdir()
-    (tmp_path / f"decision/{entry['id']}.yml").write_text(any_yaml.dump(entry))
+    any_yaml.replace((tmp_path / f"decision/{entry['id']}.yml"), entry)
     assert run(["check", str(tmp_path)]) == 3
     assert "duplicate local id x" in capsys.readouterr().out
 
@@ -450,8 +450,8 @@ def test_accepted_gaps_retain_structural_category_and_owner_repair_party():
 def test_unknown_policy_value_requires_owner_answer(tmp_path, identity):
     """ogy-3eqp: an unknown duration needs an answer, without an effective grant."""
     (tmp_path / "parameter").mkdir()
-    (tmp_path / f"parameter/{identity}.yml").write_text(
-        any_yaml.dump({"id": identity, "kind": "parameter", "area": "shop", "value": "unknown", "unit": "days"})
+    any_yaml.replace(
+        (tmp_path / f"parameter/{identity}.yml"), {"id": identity, "kind": "parameter", "area": "shop", "value": "unknown", "unit": "days"}
     )
     finding = next(f for f in check(load(tmp_path)) if f.check == "C6a")
     assert finding.responsible_party == "owner"
@@ -464,8 +464,9 @@ def test_unknown_policy_value_requires_owner_answer(tmp_path, identity):
 def test_answer_shape_is_agent_repair_and_missing_choice_requires_owner(tmp_path, capsys, answer, code):
     """ogy-xjmg: R1 repairs structure; a valid but missing choice still needs the owner."""
     (tmp_path / "decision").mkdir()
-    (tmp_path / "decision/policy.yml").write_text(
-        any_yaml.dump({"id": "policy", "kind": "decision", "area": "shop", "options": [{"id": "keep"}], "answer": answer})
+    any_yaml.replace(
+        (tmp_path / "decision/policy.yml"),
+        {"id": "policy", "kind": "decision", "area": "shop", "options": [{"id": "keep"}], "answer": answer},
     )
     assert run(["check", str(tmp_path)]) == (3 if code == "R1" else 0)
     line = next(line for line in capsys.readouterr().out.splitlines() if line.startswith(code + " "))

@@ -1,5 +1,22 @@
 # OGY eval ledger
 
+Canonical YAML adoption (2026-12-13, ogy-pf6w, ogy-rumi): **untested as an agent eval**.
+Because fix-the-class, 83 exact fixture writes use any-yaml 0.2.0 `replace`;
+no matching call needed the merging writer, and authored merge writes are unchanged.
+The AST guard covers multiline calls, import aliases and keyword data, and its
+repository scan rejects a planted violation. V3 snapshot, base and batch readers
+use `load_plain`; v1 mutable and frozen readers are unchanged. Entry and base
+regressions preserve R1 for non-text keys, recursive aliases, dates and binary,
+with paths `facts[1]`, `facts[0]`, `facts.created` and `facts.blob` respectively.
+An atomic-io source override retains the existing baseline because shelf tags
+otherwise conflict; yaml-merge remains 0.3.0 at the new any-yaml release source.
+Direct comparison against source exported read-only from `origin/main` preserves
+all 37 plain/readiness exit codes and output bytes: T1, every live flow in the
+three fixture directories and seven gap-decision overlays. No fixture load-error
+message changes. Frozen fixture/snapshot bytes are unchanged. T1 retains
+45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+No agent arms, scoring or capture metric measured.
+
 Long source paths (2026-12-13, ogy-t6it, ogy-rkai): **untested as an agent eval**.
 Because fix-the-class, ogy adopts git-porcelain 0.32.2's segment-length check;
 no ogy code duplicates the former whole-path limit. any-file is absent from

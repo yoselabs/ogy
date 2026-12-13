@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import os
 from dataclasses import dataclass, field, replace
+from typing import cast
 lazy from pathlib import Path
 
 import any_yaml
@@ -111,17 +112,6 @@ class Snapshot:
         return [entry for entry in self.entries.values() if entry.text("kind") == "flow"]
 
 
-def yaml_value(value: object) -> Value:
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    if isinstance(value, list):
-        return [yaml_value(item) for item in value]
-    if isinstance(value, dict) and all(isinstance(key, str) for key in value):
-        return {str(key): yaml_value(item) for key, item in value.items()}
-    message = "only text-keyed mappings, lists and scalar business values are allowed"
-    raise ValueError(message)
-
-
 def load(root: Path, *, revision: str = ".") -> Snapshot:
     snapshot = Snapshot(context=Context(revision="." if revision == "." else None, requested_revision=revision))
     try:
@@ -133,7 +123,8 @@ def load(root: Path, *, revision: str = ".") -> Snapshot:
     identities: dict[str, Path] = {}
     for path, content in sorted(files.items()):
         try:
-            data = yaml_value(any_yaml.load(content.decode("utf-8")))
+            # Plain values are a subset of v3 Value; mutable containers are invariant.
+            data = cast("Value", any_yaml.load_plain(content.decode("utf-8")))
             entry = read_entry(data, path, root)
             identity = entry.text("id")
             unique_identity(identity, identities)
@@ -149,7 +140,7 @@ def load(root: Path, *, revision: str = ".") -> Snapshot:
 def read_context(content: bytes | None, revision: str) -> Context:
     if content is None:
         return Context(revision=revision)
-    value = yaml_value(any_yaml.load(content.decode("utf-8")))
+    value = cast("Value", any_yaml.load_plain(content.decode("utf-8")))
     if (
         not isinstance(value, dict)
         or not {"format", "constitution"} <= set(value)

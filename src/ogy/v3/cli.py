@@ -8,7 +8,7 @@ import re
 import sys
 from dataclasses import replace
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import any_yaml
 
@@ -16,10 +16,10 @@ from ogy.v3.checks import check, plain_check
 from ogy.v3.execution import execute
 from ogy.v3.git_reader import SnapshotUsageError
 from ogy.v3.links import Finding
-from ogy.v3.model import literal_data, record_data
+from ogy.v3.model import Value, literal_data, record_data
 from ogy.v3.readiness import Readiness, explanation
 from ogy.v3.rules import Rule
-from ogy.v3.snapshot import load, yaml_value
+from ogy.v3.snapshot import load
 from ogy.v3.transactions import preview_batch
 from ogy.v3.work import computed_work
 
@@ -147,7 +147,8 @@ def check_command(snapshot: Snapshot, args: argparse.Namespace) -> int:
 
 def preview_command(snapshot: Snapshot, path: Path) -> int:
     try:
-        batch = yaml_value(any_yaml.load(path.read_text(encoding="utf-8")))
+        # Plain values fit Value; the cast widens invariant mutable containers.
+        batch = cast("Value", any_yaml.load_plain(path.read_text(encoding="utf-8")))
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         finding = Finding(Rule.BATCH_SHAPE, "batch", str(error), occurrence=("input",), snapshot=snapshot.context)
         sys.stdout.write(finding.line() + finding.details() + "\n")

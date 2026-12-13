@@ -1,5 +1,16 @@
 # OGY eval metrics: what each one told us
 
+Canonical YAML adoption (2026-12-13, ogy-pf6w, ogy-rumi): **untested as an agent eval**.
+Deterministic adoption requires bare `just check` exit 0, unchanged frozen bytes,
+and zero plain/readiness output or exit-code differences against `origin/main`.
+Measured: 83 exact fixture writes migrated; zero differences in 37 CLI cases
+across T1, all three v3 fixtures and all seven gap-decision overlays (each live
+flow selected for readiness). No fixture load-error text changes. T1 retains
+45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+Eight entry/base wiring scenarios cover paths for non-text keys, recursive aliases,
+dates and binary values; the AST guard includes a planted repository violation.
+No agent metric measured; no model comparison ran.
+
 Long source paths (2026-12-13, ogy-t6it, ogy-rkai): **untested as an agent eval**.
 Deterministic measures: two regressions fail on git-porcelain 0.32.1 and pass on 0.32.2;
 both inspect a 302-byte source path composed of segments of at most 48 bytes.

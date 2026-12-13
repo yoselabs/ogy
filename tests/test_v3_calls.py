@@ -33,7 +33,7 @@ def test_new_remote_completion_reopens_ready_caller(tmp_path, capsys):
             "to": {"complete": "Cancelled report"},
         },
     )
-    worker.write_text(any_yaml.dump(data))
+    any_yaml.replace(worker, data)
     assert run(args) == 1
     assert "flow/worker#outcomes/work/cancelled" in capsys.readouterr().out
 

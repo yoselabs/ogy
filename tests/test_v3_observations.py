@@ -37,7 +37,7 @@ def source_fixture(root, sources):
         kind, identity = address.split("/")
         path = root / f"{address}.yml"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(any_yaml.dump({"id": identity, "kind": kind, "area": "shop", **fields}))
+        any_yaml.replace(path, {"id": identity, "kind": kind, "area": "shop", **fields})
 
 
 @pytest.fixture
@@ -255,12 +255,12 @@ def test_replacement_objects_cannot_certify_sources_or_change_snapshots(repo, mo
     root = repo / "entries"
     source_fixture(root, [])
     pain = root / "pain/delay.yml"
-    pain.write_text(any_yaml.dump({"id": "delay", "kind": "pain", "area": "shop", "says": "Original."}))
+    any_yaml.replace(pain, {"id": "delay", "kind": "pain", "area": "shop", "says": "Original."})
     guide = repo / "guide.md"
     guide.write_text("# Saved\n")
     original = commit(repo, "original source")
     guide.write_text("# Forged\n")
-    pain.write_text(any_yaml.dump({"id": "delay", "kind": "pain", "area": "shop", "says": "Replacement."}))
+    any_yaml.replace(pain, {"id": "delay", "kind": "pain", "area": "shop", "says": "Replacement."})
     changed = commit(repo, "replacement source")
     suffix = {"commit": "", "tree": "^{tree}", "blob": ":guide.md"}[replacement]
     objects = [run_git(repo, "rev-parse", revision + suffix, ambient=os.environ).strip() for revision in (original, changed)]
@@ -289,19 +289,18 @@ def test_option_sources_use_full_check_and_parent_difference(tmp_path, committed
     source_fixture(root, [{"revision": "unknown", "location": "guide.md"}])
     path = root / "decision/inspect.yml"
     path.parent.mkdir()
-    path.write_text(
-        any_yaml.dump(
-            {
-                "id": "inspect",
-                "kind": "decision",
-                "area": "shop",
-                "because": ["pain/delay"],
-                "options": [
-                    {"id": "same", "sets": {"pain/delay": {"says": "Wording."}}},
-                    {"id": "missing", "sets": {"pain/delay": {"src": [{"revision": REVISION, "location": "gone.md"}]}}},
-                ],
-            }
-        )
+    any_yaml.replace(
+        path,
+        {
+            "id": "inspect",
+            "kind": "decision",
+            "area": "shop",
+            "because": ["pain/delay"],
+            "options": [
+                {"id": "same", "sets": {"pain/delay": {"says": "Wording."}}},
+                {"id": "missing", "sets": {"pain/delay": {"src": [{"revision": REVISION, "location": "gone.md"}]}}},
+            ],
+        },
     )
     findings = check(load(root))
     assert {(f.subject, f.field_path) for f in findings} == {

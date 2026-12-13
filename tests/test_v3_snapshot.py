@@ -5,6 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 from shutil import copytree
 from types import SimpleNamespace
+from typing import cast
 
 import any_yaml
 import pytest
@@ -32,7 +33,7 @@ def test_unknown_option_id_is_reserved(tmp_path, projected):
         snapshot = option_snapshot(Snapshot(), Record({"sets": {"decision/policy": data}}))
     else:
         (tmp_path / "decision").mkdir()
-        (tmp_path / "decision/policy.yml").write_text(any_yaml.dump(data))
+        any_yaml.replace((tmp_path / "decision/policy.yml"), data)
         snapshot = load(tmp_path)
         assert not snapshot.entries
     assert any(f.check == "R1" and "reserved option id" in f.text for f in check(snapshot))
@@ -42,25 +43,24 @@ def test_unresolved_fields_and_literal_prose_round_trip(tmp_path):
     """ogy-oh0h: Given unknown references and quoted prose, null still means deletion."""
     (tmp_path / "flow").mkdir()
     for identity in ("one", "two"):
-        (tmp_path / f"flow/{identity}.yml").write_text(
-            any_yaml.dump(
-                {
-                    "kind": "flow",
-                    "id": identity,
-                    "area": "unknown",
-                    "says": 'Say "unknown"; keep this prose.',
-                    "because": ["unknown"],
-                    "steps": [
-                        {
-                            "id": "work",
-                            "who": "unknown",
-                            "outcomes": [
-                                {"id": "done", "to": {"step": "unknown"}},
-                            ],
-                        }
-                    ],
-                }
-            )
+        any_yaml.replace(
+            (tmp_path / f"flow/{identity}.yml"),
+            {
+                "kind": "flow",
+                "id": identity,
+                "area": "unknown",
+                "says": 'Say "unknown"; keep this prose.',
+                "because": ["unknown"],
+                "steps": [
+                    {
+                        "id": "work",
+                        "who": "unknown",
+                        "outcomes": [
+                            {"id": "done", "to": {"step": "unknown"}},
+                        ],
+                    }
+                ],
+            },
         )
     snapshot = load(tmp_path)
     assert not snapshot.errors
@@ -71,13 +71,13 @@ def test_unresolved_fields_and_literal_prose_round_trip(tmp_path):
     assert dependencies(snapshot, "flow/one") == {"flow/one", "flow/one#steps/work", "flow/one#outcomes/work/done"}
     assert all(not targets for targets in step_graph(snapshot).values())
     path = tmp_path / "flow/one.yml"
-    path.write_text(any_yaml.dump(literal_data(record_data(entry))))
+    any_yaml.replace(path, literal_data(record_data(entry)))
     reloaded = load(tmp_path).entries["flow/one"]
     assert same_literal(record_data(entry), record_data(reloaded))
     assert reloaded.text("says") == 'Say "unknown"; keep this prose.'
     option = Record({"sets": {"flow/two": None, "flow/one": {"says": None}}})
     encoded = any_yaml.dump(literal_data(record_data(option)))
-    decoded = reader.yaml_value(any_yaml.load(encoded))
+    decoded = cast("Value", any_yaml.load_plain(encoded))
     assert isinstance(decoded, dict)
     projected = option_snapshot(snapshot, Record(decoded))
     assert "flow/two" not in projected.entries
@@ -106,7 +106,7 @@ def test_duplicate_local_ids_are_refused_before_indexing(tmp_path, group, projec
         assert any(f.check == "R1" for f in check(snapshot))
     else:
         (tmp_path / "flow").mkdir()
-        (tmp_path / "flow/launch.yml").write_text(any_yaml.dump(record_data(entry)))
+        any_yaml.replace((tmp_path / "flow/launch.yml"), record_data(entry))
         snapshot = load(tmp_path)
         assert snapshot.errors and not snapshot.subjects and not snapshot.entries
 
@@ -156,15 +156,14 @@ def test_separate_flows_keep_repeated_local_ids(tmp_path):
     """ogy-nmch: The same step/outcome ids in separate flows have distinct qualified subjects."""
     (tmp_path / "flow").mkdir()
     for identity in ("first", "second"):
-        (tmp_path / f"flow/{identity}.yml").write_text(
-            any_yaml.dump(
-                {
-                    "kind": "flow",
-                    "id": identity,
-                    "area": "shop",
-                    "steps": [{"id": "work", "outcomes": [{"id": "done"}]}],
-                }
-            )
+        any_yaml.replace(
+            (tmp_path / f"flow/{identity}.yml"),
+            {
+                "kind": "flow",
+                "id": identity,
+                "area": "shop",
+                "steps": [{"id": "work", "outcomes": [{"id": "done"}]}],
+            },
         )
     snapshot = load(tmp_path)
     assert not snapshot.errors
@@ -174,7 +173,7 @@ def test_separate_flows_keep_repeated_local_ids(tmp_path):
 
 
 def base(root, **patch):
-    (root / "base.yml").write_text(any_yaml.dump({"format": "ogy-v3", "constitution": "area/constitution", **patch}))
+    any_yaml.replace((root / "base.yml"), {"format": "ogy-v3", "constitution": "area/constitution", **patch})
 
 
 @pytest.fixture
@@ -205,7 +204,7 @@ def test_revision_nonregular_files_fail_integrity_before_decoding(revision_mode_
     def forbidden_decode(*args, **kwargs):
         pytest.fail("nonregular snapshot files must fail before YAML decoding")
 
-    monkeypatch.setattr(reader.any_yaml, "load", forbidden_decode)
+    monkeypatch.setattr(reader.any_yaml, "load_plain", forbidden_decode)
     snapshot = load(root, revision="HEAD")
     assert not snapshot.entries
     assert snapshot.context.revision == sha
@@ -293,13 +292,12 @@ def test_constitution_selector_changes_grounding_and_survives_projection(tmp_pat
     (entries / "area").mkdir(parents=True)
     (entries / "decision").mkdir()
     for identity in ("constitution", "policy"):
-        (entries / f"area/{identity}.yml").write_text(any_yaml.dump({"id": identity, "kind": "area", "area": identity}))
-    (entries / "decision/root.yml").write_text(
-        any_yaml.dump({"id": "root", "kind": "decision", "area": "policy", "options": [{"id": "keep"}], "answer": {"chose": "keep"}})
+        any_yaml.replace((entries / f"area/{identity}.yml"), {"id": identity, "kind": "area", "area": identity})
+    any_yaml.replace(
+        (entries / "decision/root.yml"),
+        {"id": "root", "kind": "decision", "area": "policy", "options": [{"id": "keep"}], "answer": {"chose": "keep"}},
     )
-    (entries / "decision/child.yml").write_text(
-        any_yaml.dump({"id": "child", "kind": "decision", "area": "policy", "because": ["decision/root"]})
-    )
+    any_yaml.replace((entries / "decision/child.yml"), {"id": "child", "kind": "decision", "area": "policy", "because": ["decision/root"]})
     base(tmp_path, constitution="area/policy")
     snapshot = load(entries)
     assert not [finding for finding in check(snapshot) if not finding.hint]
@@ -485,3 +483,28 @@ def test_revision_target_cannot_lexically_leave_repository(tmp_path, command, ca
     """ogy-sh1w: outside targets are usage errors before any snapshot read."""
     assert run([*command, str(tmp_path / "entries"), "--rev", "HEAD"]) == 2
     assert "outside repository" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("target", ["entry", "base"])
+@pytest.mark.parametrize(
+    ("payload", "location"),
+    [
+        ("facts: {1: invalid}\n", "facts[1]"),
+        ("facts: &loop [*loop]\n", "facts[0]"),
+        ("facts: {created: 2026-12-13}\n", "facts.created"),
+        ("facts: {blob: !!binary SGk=}\n", "facts.blob"),
+    ],
+)
+def test_plain_yaml_load_failures_keep_integrity_code_and_path(tmp_path, capsys, target, payload, location):
+    """ogy-rumi: Invalid plain YAML at either snapshot boundary reports R1 with its structural path."""
+    entries = tmp_path / "entries"
+    entries.mkdir()
+    path = tmp_path / "base.yml" if target == "base" else entries / "area/shop.yml"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(payload)
+    snapshot = load(entries)
+    assert len(snapshot.errors) == 1
+    assert location in snapshot.errors[0].text
+    assert run(["check", str(entries)]) == 3
+    output = capsys.readouterr().out
+    assert output.startswith("R1 ") and location in output

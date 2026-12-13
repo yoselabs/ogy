@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
     "any-markdown==0.7.0",
-    "any-yaml",
+    "any-yaml==0.2.0",
     "argparse-mcp==0.1.0",
     "async-scope",
     "content-digest",
@@ -76,7 +76,7 @@ settings-base = { git = "https://github.com/yoselabs/shelf", subdirectory = "pac
 process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "process-lock-v0.7.0" }
 git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "git-porcelain-v0.32.2" }
 any-markdown = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-markdown", tag = "blueprint-v0.43.0" }
-any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "blueprint-v0.43.0" }
+any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "any-yaml-v0.2.0" }
 argparse-mcp = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/argparse-mcp", tag = "argparse-mcp-v0.1.0" }
 content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "blueprint-v0.43.0" }
 py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/py-symbols", tag = "blueprint-v0.43.0" }
@@ -137,6 +137,8 @@ filterwarnings = [
 required-version = ">=0.13.0"
 # Keep git-porcelain's transitive shelf sources on ogy's existing baseline.
 override-dependencies = [
+    # any-yaml 0.2.0 names its release tag for atomic-io; other consumers name this baseline.
+    "atomic-io @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.0#subdirectory=packages/atomic-io",
     "child-env @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.0#subdirectory=packages/child-env",
     "stream-proc @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.0#subdirectory=packages/stream-proc",
     # any-lease (through gate-runner) still names the baseline process-lock source.

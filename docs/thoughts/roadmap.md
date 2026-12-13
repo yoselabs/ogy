@@ -132,6 +132,10 @@ line here (owner, 2026-12-13). The watchdog loop works through them with Codex w
 - ogy-yeh8: long-path regression on macOS.
 - ogy-x59i: Unicode path segments at 255 and 256 bytes.
 
+- ogy-cz1n: property tests for any-yaml's plain reader.
+
+- ogy-2x55: one command for the v3 fixture parity comparison against main.
+
 ### Panel and role skills (Claude runs; not the Codex loop)
 
 These are the not-lazy list from the expert-skills session, 2026-12-13. The skills are in iorlas-wip/skills, uncommitted. The beads
