@@ -1,5 +1,19 @@
 # OGY eval ledger
 
+Phase 3 C1c observations (2026-12-13, ogy-kmhq, slice 3) are **untested as an agent eval**.
+Question: can sources be inspected at immutable revisions without checkout leakage or blocking
+structure? Primary deterministic metric: acceptance failures, required zero; adoption also requires
+`just check` green and all 46 frozen T1 finding identities preserved. The new source scenarios were
+seen red before implementation. They cover revision/location/anchor holes, unavailable trees/blobs,
+checkout file and directory symlinks, committed non-files, unsafe paths, parent-diffed options and
+observation-only blocking. T1 adds exactly 45 C1c findings at unknown source revisions, keeping its
+14 C5d/C5f and 32 C4/C6 findings. [Probe and finding list](T1-capture/sol/v3-observations.md).
+No agent arms, scoring or capture metric ran. Source syntax remains proposed in design-v3.md.
+Review regressions (untested as an agent eval): commit, tree and blob replacement refs cannot
+certify source anchors or alter `--rev` entries; `.github/` and `.gitignore` sources are inspected.
+All five new replacement/path scenarios reproduced red before the fix. The shared repository
+factory disables replacements through shelf's per-instance environment; process environment is unchanged.
+
 Slice 2 replay D (2026-12-13, ogy-3eqp) is **untested as an agent eval**.
 Question: do R1 refusals preserve the requested revision and every known resolved commit?
 Primary deterministic metric: acceptance failures (required zero); adoption requires `just check`

@@ -127,3 +127,5 @@ Slice 2 review (448df1bb): fix first, D. Every repair was assigned to the agent,
 Slice 2 replay (21b2746d): routing fixed; one more D (R1 reports snapshot '.' rather than the revision). Fix 2 went to Sol (c94bded1).
 Tick 01:37 UTC: Sol slice 2 fix 2 (c94bded1) running; approval present.
 Slice 2 fix 2 (c94bded1): R1 keeps the revision and its SHA; gate green; T1 at 14/46. Merged without a further replay: the change only adds metadata, and the replay found nothing else.
+Slice 3 review (5680444e): fix first. A: Git replacement objects were honoured. C: shelf's unsafe_repo_path rejects .github and .gitignore. Fix round went to Sol.
+Slice 3 replay (a4384863): **merge**. Shelf bug filed.

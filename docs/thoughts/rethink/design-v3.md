@@ -174,6 +174,33 @@ Use table order for a compact headline. Show all applicable labels, with settled
 
 **P4 · agreed (round 6, owner 2026-12-12)** — follow dependencies from the named flow across areas, explain each inclusion and group findings by obligation. One missing timeout could carry hole, to ask and waiting together. Changing a remote worker’s completions would reopen the caller’s coverage even without an edit to the launch.
 
+### Source inspection (proposed, slice 3)
+
+C1c inspects each supplied Source separately. Missing or unknown revisions, unavailable
+commits, missing locations and missing anchors block observation alone. Plain check prints
+these findings; `--ready` still claims structure and displays the same closure-filtered
+findings without letting observation holes veto structure. No new claim command is added.
+
+The narrow reading of immutable revision is a 7–40 lowercase hexadecimal commit id,
+resolved through shelf `git-porcelain` before reading the tree at the resolved commit.
+Mutable names, including `HEAD` and `.`, cannot establish observations. Locations are
+repository-relative regular or executable blobs, never symlinks or submodules. Repository
+discovery starts at the command's cwd; source paths never select a repository or touch the
+checkout. Unsafe and credential paths are refused before any blob read.
+
+Anchors use shelf `any-markdown`: GitHub heading anchors and its `lines:` ranges. No
+language-specific symbol lookup or execution is implied. Absence of `src` creates no
+observation obligation. Option-produced snapshots run the same inspection and retain only
+findings new against their parent, with structured `src[index].field` identities.
+
+Rival readings: accept mutable names, require immutable commit ids, or add no inspection.
+The second follows the Source revision type and `error-first`; named snapshots prevent a
+checkout replacement from certifying an observation. Existing shelf readers supply the
+mechanism (`one-owner-per-fact`). Prior art opened: [Git revisions](https://git-scm.com/docs/gitrevisions),
+`git-porcelain`'s commit/tree and path contracts, and `any-markdown`'s section reader.
+Heading and line anchors reuse those contracts; code symbols and new claim interfaces wait
+outside slice 3. Agent eval: untested; deterministic scenarios and the T1 probe only.
+
 ### Structured finding metadata (proposed, slice 2)
 
 Each finding carries the snapshot Context (format, constitution selector and resolved revision),

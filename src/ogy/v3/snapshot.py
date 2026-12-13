@@ -133,14 +133,19 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot) -> dict[Path, 
     return files
 
 
+def inspection_repo(path: Path) -> RealRepo:
+    # Replacement refs must never substitute content absent from the named commit.
+    return RealRepo(path, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+
+
 def revision_files(root: Path, base: Path, revision: str, snapshot: Snapshot) -> dict[Path, bytes]:
     cwd = Path.cwd()
-    discovery = RealRepo(cwd, ambient=os.environ)
+    discovery = inspection_repo(cwd)
     repo = Path(discovery.run(cwd, "rev-parse", "--show-toplevel", pin=False).out.strip())
     if not root.is_relative_to(repo) or not base.is_relative_to(repo):
         message = f"snapshot target outside repository: {root}"
         raise SnapshotUsageError(message)
-    repository = RealRepo(repo, ambient=os.environ)
+    repository = inspection_repo(repo)
     try:
         commit = repository.commit(revision)
     except MissingRevision as error:

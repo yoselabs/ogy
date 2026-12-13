@@ -1,5 +1,18 @@
 # OGY eval metrics: what each one told us
 
+Phase 3 C1c observations (2026-12-13, ogy-kmhq, slice 3): **untested as an agent eval**.
+Primary deterministic metric: acceptance failures (required zero); adoption requires `just check`
+green. Frozen T1 changes from 46 to 91 findings: 45 new C1c unknown source revisions, with all
+14 call and 32 reason/data identities unchanged. The 45 source identities are enumerated in the
+[probe](T1-capture/sol/v3-observations.md). Deterministic source scenarios were seen red first;
+they separate observation from structural readiness, inspect committed blobs and shelf anchors,
+reject non-files, and preserve option-parent differences. No model comparison, agent scoring or
+capture-quality metric was measured.
+Review regressions remain untested as an agent eval: five scenarios reproduced replacement-ref
+leakage and rejection of `.github/` and `.gitignore` sources. Deterministic acceptance additionally
+requires original commit/tree/blob content for observations and `--rev`, with no global environment
+mutation. T1 must retain its 46 existing identities and 45 C1c findings; no agent metric changed.
+
 Slice 2 replay D (2026-12-13, ogy-3eqp): **untested as an agent eval**.
 Deterministic acceptance requires zero failures for R1 revision metadata on `check` and `show`
 (`tests/test_v3_snapshot.py`), including failed base validation and failures after commit resolution.
