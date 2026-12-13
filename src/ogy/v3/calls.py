@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ogy.v3.data import duration
 from ogy.v3.graph import destination
 from ogy.v3.links import Finding, references
 
@@ -14,14 +15,7 @@ if TYPE_CHECKING:
 
 def known_duration(snapshot: Snapshot, outcome: Record) -> bool:
     parameter = snapshot.entries.get(outcome.text("after"))
-    return bool(
-        parameter
-        and parameter.text("kind") == "parameter"
-        and isinstance(parameter.data.get("value"), (str, int, float))
-        and not isinstance(parameter.data.get("value"), bool)
-        and parameter.data.get("value") not in (None, "unknown", "")
-        and parameter.text("unit") not in ("unknown", "")
-    )
+    return bool(parameter and parameter.text("kind") == "parameter" and duration(parameter))
 
 
 def handles(snapshot: Snapshot, outcome: Record) -> bool:
@@ -49,7 +43,7 @@ def call_finding(snapshot: Snapshot, step: Record, subject: str, kind: str, resu
     recipient = snapshot.entries.get(step.text("to"))
     addresses = tuple(references([result, step.text("to")]))
     if recipient is None or recipient.text("kind") not in {"actor", "flow"}:
-        return Finding(check, subject, text, addresses=addresses)
+        return Finding(check, subject, text, addresses=addresses, obligation=kind, result=result)
     for decision in snapshot.entries.values():
         if decision.text("kind") != "decision" or "answer" not in decision.data:
             continue
@@ -59,8 +53,8 @@ def call_finding(snapshot: Snapshot, step: Record, subject: str, kind: str, resu
                 continue
             for acceptance in option.records("accepts"):
                 if accepts_obligation(snapshot, step, subject, kind, result, acceptance=acceptance):
-                    return Finding(check, subject, text, accepted_by=decision.address, addresses=addresses)
-    return Finding(check, subject, text, addresses=addresses)
+                    return Finding(check, subject, text, accepted_by=decision.address, addresses=addresses, obligation=kind, result=result)
+    return Finding(check, subject, text, addresses=addresses, obligation=kind, result=result)
 
 
 def check_call(snapshot: Snapshot, step: Record, subject: str) -> list[Finding]:

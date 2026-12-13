@@ -106,3 +106,8 @@ Area and option fix (Sol 1e1c7569): gate green. Astra replay (2c9fc27c): A pass,
 **Verdict: merge.** ogy-w4pr is done after the owner's structural round: 8 review rounds. In order, they moved readiness to a fixpoint
 over the plain check, a schema-typed reference extractor, structured finding identity, full-check projections diffed by parent, and
 an exact recursion algorithm.
+
+## Run 5, ~00:50: ogy-w4pr merged (PR 16, a2e22157); ogy-uirf dispatched to Sol (scratchpad/v3-uirf.md)
+ogy-uirf (Sol 0ef43676): gate green, 1,491 tests; the 32 new T1 findings all match the paper. Astra (fddfb414): fix first; 4 A and 1 C (an unanswered decision defaults to unknown; actor reasons are not followed; NaN and blank durations pass; condition reads and uses are not counted; explanation edges are invented). WHAT ELSE went into beads ogy-pl65 and ogy-ldge. Fix sent to Sol (scratchpad/v3-uirf-fix.md).
+ogy-uirf fix (Sol 1dd306ec): gate green, 1,519 tests. Astra replay (61a81301): all 5 pass; 1 new A (a circular derivation counts as supplied, data.py:77-80). Fix sent to Sol (6f5cd834): supply as a least fixpoint.
+Cycle fix (Sol 6f5cd834): gate green; T1 has 46 findings (14 + 32), unchanged; regression tests cover self, two-fact and grounded cycles. Shipped as a PR, merged under standing-approval-ogy.

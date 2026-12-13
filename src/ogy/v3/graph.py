@@ -75,11 +75,49 @@ def starts(snapshot: Snapshot, flow: Record) -> set[str]:
 
 
 def dependencies(snapshot: Snapshot, claimed: str) -> set[str]:
+    return set(dependency_paths(snapshot, claimed))
+
+
+def dependency_graph(snapshot: Snapshot) -> dict[str, set[str]]:
+    """Qualified containment, reference and eventual call-result edges of the closure."""
     edges: dict[str, set[str]] = {}
+    for subject in snapshot.subjects:
+        owner = subject.split("#")[0]
+        if subject != owner:
+            edges.setdefault(owner, set()).add(subject)
+            edges.setdefault(subject, set()).add(owner)
     for address, entry in snapshot.entries.items():
-        for _, link in walk(entry, entry.text("kind"), address, address):
-            target = link.target.split("#")[0]
-            edges.setdefault(address, set()).add(target)
+        for subject, link in walk(entry, entry.text("kind"), address, address):
+            edges.setdefault(address, set()).add(subject)
+            edges.setdefault(subject, set()).add(link.target)
+            target_owner = link.target.split("#")[0]
+            if target_owner != link.target:
+                edges.setdefault(link.target, set()).add(target_owner)
+                edges.setdefault(target_owner, set()).add(link.target)
             if not link.implicit_area:
-                edges.setdefault(target, set()).add(address)
-    return reachable({claimed}, edges)
+                edges.setdefault(link.target, set()).add(subject)
+                edges.setdefault(subject, set()).add(address)
+        for step in entry.records("steps"):
+            subject = f"{address}#steps/{step.text('id')}"
+            edges.setdefault(subject, set()).update(snapshot.completions(step.text("to")))
+    return edges
+
+
+def dependency_paths(snapshot: Snapshot, claimed: str) -> dict[str, tuple[str, ...]]:
+    """Walk parent pointers from the closure fixpoint to explain each reached subject."""
+    edges = dependency_graph(snapshot)
+    parents: dict[str, str | None] = {claimed: None}
+    pending = [claimed]
+    for current in pending:
+        for target in sorted(edges.get(current, set()), key=lambda address: ("#" not in address, address)):
+            if target in parents:
+                continue
+            parents[target] = current
+            pending.append(target)
+    paths = {}
+    for target in parents:
+        chain = [target]
+        while (parent := parents[chain[-1]]) is not None:
+            chain.append(parent)
+        paths[target] = tuple(reversed(chain))
+    return paths

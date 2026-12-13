@@ -1,5 +1,18 @@
 # OGY eval metrics: what each one told us
 
+V3 derived fact supply (2026-12-13) remains untested as an agent eval.
+Deterministic CLI regressions reproduce self-cycles and two-fact cycles with actor sources;
+nonempty reads require grounded inputs, while independent writers seed supply through either cycle.
+T1 retains fourteen spawn plus 32 C4/C6 findings unchanged; no capture metric or model comparison changed.
+
+V3 broader structural readiness (2026-12-13, ogy-uirf) is untested as an agent eval.
+Deterministic regressions cover C4/C6, qualified dependency explanations and call-obligation grouping.
+Frozen T1 retains fourteen spawn findings and adds 32 findings matching the paper check.
+No capture metric or model comparison changed; see [validation notes](T1-capture/sol/v3-readiness.md).
+The ogy-uirf fix round adds deterministic regressions for absent constitutional assent, optional
+reason chains, finite durations and units, delegation-condition consumption, and real explanation
+edges across every v3 fixture and T1. It remains untested as an agent eval; T1 findings are unchanged.
+
 V3 area closure and same-id option replacement (2026-12-13) are untested as an agent eval.
 Deterministic CLI regressions cover an owning area's missing reference, exclusion of unrelated members,
 and a rewritten option creating a fact sourced from a missing actor. The area case reproduced red;

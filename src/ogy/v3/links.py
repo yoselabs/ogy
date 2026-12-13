@@ -21,6 +21,8 @@ class Finding:
     accepted_by: str = ""
     addresses: tuple[str, ...] = ()
     field_path: str = ""
+    obligation: str = ""
+    result: str = ""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "addresses", tuple(dict.fromkeys((self.subject, *self.addresses, *references(self.accepted_by)))))
@@ -30,8 +32,8 @@ class Finding:
         return f"{self.check} {self.subject} {status}{self.text}"
 
     @property
-    def identity(self) -> tuple[str, str, str, frozenset[str]]:
-        return self.check, self.subject, self.field_path, frozenset(self.addresses)
+    def identity(self) -> tuple[str, str, str, frozenset[str], str, str]:
+        return self.check, self.subject, self.field_path, frozenset(self.addresses), self.obligation, self.result
 
 
 @dataclass(frozen=True)
