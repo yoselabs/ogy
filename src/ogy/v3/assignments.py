@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass
 from itertools import combinations
 from typing import TYPE_CHECKING
 
 from ogy.v3.links import Finding, walk
 from ogy.v3.model import EffectiveAnswer, Record, Value
+from ogy.v3.rules import Rule
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -26,6 +28,10 @@ class Prescription:
 
 
 def effective_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
+    duplicates = duplicate_answer_ids(snapshot.answers or ())
+    if duplicates:
+        message = f"duplicate answer id {', '.join(duplicates)}"
+        raise ValueError(message)
     if snapshot.answers is not None:
         return tuple(answer for answer in snapshot.answers if answer.effective)
     return tuple(
@@ -34,7 +40,13 @@ def effective_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
         if entry.text("kind") == "decision" and "answer" in entry.data
         for option in entry.records("options")
         if option.text("id") == entry.child("answer").text("chose")
+        if sum(candidate.text("id") == option.text("id") for candidate in entry.records("options")) == 1
     )
+
+
+def duplicate_answer_ids(answers: tuple[EffectiveAnswer, ...]) -> tuple[str, ...]:
+    counts = Counter(answer.id for answer in answers)
+    return tuple(sorted(identity for identity, count in counts.items() if count > 1))
 
 
 def prescribed_fields(value: Value, path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Value]]:
@@ -48,6 +60,10 @@ def prescribed_fields(value: Value, path: tuple[str, ...] = ()) -> Iterator[tupl
 
 
 def supersession_cycles(answers: tuple[EffectiveAnswer, ...]) -> set[frozenset[str]]:
+    duplicates = duplicate_answer_ids(answers)
+    if duplicates:
+        message = f"duplicate answer id {', '.join(duplicates)}"
+        raise ValueError(message)
     edges = {answer.id: {item.answer for item in answer.supersedes if item.fields} for answer in answers}
     closure: dict[str, set[str]] = {}
     for identity, targets in edges.items():
@@ -120,7 +136,7 @@ def live_decision_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Lin
     for answer in answers:
         active = Record({key: value for key, value in answer.option.data.items() if key != "sets"})
         subject = f"{answer.decision}#options/{answer.option.text('id')}"
-        for local, link in walk(active, "Option", answer.decision, subject):
+        for local, link in walk(active, "Option", answer.decision, subject, occurrence=("options", answer.option.text("id"))):
             yield answer.decision, local, link
     for decision, option in prescribed_options(snapshot):
         for subject, link in walk(option, "Option", decision, decision):
@@ -153,12 +169,13 @@ def check_assignments(snapshot: Snapshot) -> list[Finding]:
         decisions = tuple(sorted({answer.decision for answer in answers if answer.id in cycle}))
         findings.append(
             Finding(
-                "C9d",
+                Rule.SUPERSESSION_CYCLE,
                 decisions[0],
                 "cyclic supersession; retain prescriptions and ask the owner to resolve precedence",
                 addresses=decisions,
                 field_path="supersedes",
                 obligation="supersession-cycle",
+                occurrence=("supersession", *sorted(cycle)),
             )
         )
     for left, right in combinations(prescriptions(snapshot), 2):
@@ -168,11 +185,12 @@ def check_assignments(snapshot: Snapshot) -> list[Finding]:
         path = min((left.path, right.path), key=len)
         findings.append(
             Finding(
-                "C9d",
+                Rule.ASSIGNMENT_CONFLICT,
                 left.target,
                 f"incompatible effective prescriptions from {decisions[0]} and {decisions[1]}; name explicit supersession",
                 addresses=decisions,
                 field_path=".".join(path),
+                occurrence=("assignments", *sorted((left.answer, right.answer)), *path),
             )
         )
     return findings

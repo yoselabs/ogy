@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from ogy.v3.data import duration
 from ogy.v3.graph import destination
 from ogy.v3.links import Finding, references
+from ogy.v3.rules import Rule
 
 if TYPE_CHECKING:
     from ogy.v3.model import Record
@@ -39,11 +41,12 @@ def accepts_obligation(snapshot: Snapshot, step: Record, subject: str, kind: str
 
 
 def call_finding(snapshot: Snapshot, step: Record, subject: str, kind: str, result: str, *, text: str) -> Finding:
-    check = "C5f" if kind == "timing" else "C5d"
+    rule = {"handling": Rule.CALL_HANDLING, "description": Rule.CALL_DESCRIPTION, "timing": Rule.CALL_TIMING}[kind]
     recipient = snapshot.entries.get(step.text("to"))
     addresses = tuple(references([result, step.text("to")]))
+    finding = Finding(rule, subject, text, addresses=addresses, obligation=kind, result=result, occurrence=(kind, result))
     if recipient is None or recipient.text("kind") not in {"actor", "flow"}:
-        return Finding(check, subject, text, addresses=addresses, obligation=kind, result=result)
+        return finding
     for decision in snapshot.entries.values():
         if decision.text("kind") != "decision" or "answer" not in decision.data:
             continue
@@ -53,8 +56,8 @@ def call_finding(snapshot: Snapshot, step: Record, subject: str, kind: str, resu
                 continue
             for acceptance in option.records("accepts"):
                 if accepts_obligation(snapshot, step, subject, kind, result, acceptance=acceptance):
-                    return Finding(check, subject, text, accepted_by=decision.address, addresses=addresses, obligation=kind, result=result)
-    return Finding(check, subject, text, addresses=addresses, obligation=kind, result=result)
+                    return replace(finding, accepted_by=decision.address)
+    return finding
 
 
 def check_call(snapshot: Snapshot, step: Record, subject: str) -> list[Finding]:
@@ -66,12 +69,13 @@ def check_call(snapshot: Snapshot, step: Record, subject: str) -> list[Finding]:
     for outcome in outcomes:
         findings.extend(
             Finding(
-                "C1",
+                Rule.FOREIGN_COVER,
                 f"{subject.split('#', maxsplit=1)[0]}#outcomes/{step.text('id')}/{outcome.text('id')}",
                 f"covers {cover} is not this call's completion, failure or silence",
                 addresses=tuple(references(cover)),
+                occurrence=("steps", step.text("id"), "outcomes", outcome.text("id"), "covers", index),
             )
-            for cover in outcome.strings("covers")
+            for index, cover in enumerate(outcome.strings("covers"))
             if cover not in expected
         )
     if not results:
@@ -114,7 +118,7 @@ def check_timers(snapshot: Snapshot, step: Record, subject: str) -> list[Finding
     outcomes = step.records("outcomes")
     findings = [
         Finding(
-            "C5f",
+            Rule.TIMER_DURATION,
             f"{subject.split('#', maxsplit=1)[0]}#outcomes/{step.text('id')}/{outcome.text('id')}",
             "timer needs a known duration and unit",
         )
@@ -122,5 +126,5 @@ def check_timers(snapshot: Snapshot, step: Record, subject: str) -> list[Finding
         if "after" in outcome.data and not known_duration(snapshot, outcome)
     ]
     if step.flag("waits") and "to" not in step.data and not any(known_duration(snapshot, outcome) for outcome in outcomes):
-        findings.append(Finding("C5f", subject, "wait needs a known duration"))
+        findings.append(Finding(Rule.WAIT_DURATION, subject, "wait needs a known duration"))
     return findings

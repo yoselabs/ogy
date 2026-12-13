@@ -1,5 +1,24 @@
 # OGY eval ledger
 
+Stable v3 finding identities (2026-12-13, ogy-nmch): **untested as an agent eval**.
+Question: do registered rule variants and structured occurrences preserve independent failures
+without treating diagnostic rewording as a change? Primary deterministic metric: acceptance
+failures, required zero; adoption requires `just check` green and frozen T1 retaining 14 C5d/C5f,
+32 C4/C6 and 45 C1c findings. `tests/test_v3_findings.py` covers missing descriptions beside
+missing starts, two unexplained guards, rewording without a delta, registered emit sites and
+duplicate answer ids. The first three defect scenarios reproduced red before implementation.
+`tests/test_v3_snapshot.py` covers atomic rejection of duplicate qualified subjects in loaded
+and projected inputs, preservation of the original index and repeated local ids across flows.
+The deterministic T1 probe retains 91 unique keys: 12 C5d, 2 C5f, 14 C4a, 17 C4b, 1 C6a and
+45 C1c. No hidden T1 collisions were exposed; no counts rose. No agent arms, scoring or
+capture-quality measurement ran; agent effectiveness remains unmeasured.
+Review follow-up: both supplied regressions were seen red: reviewed outcomes in an added
+option vanished from the delta (readiness returned zero), and duplicate chosen option ids
+in a projection raised `ValueError`. Regressions now cover both loaded and projected ids,
+full nested option/patch/map/list paths, and alias-safe runtime constructor validation.
+The occurrence audit also restored step/outcome prefixes for guards, moves and coverage.
+These remain deterministic checks, **untested as an agent eval**.
+
 Phase 3 C9d conflicting assignments (2026-12-13, ogy-vsf9, slice 4) is **untested as an agent eval**.
 Question: do effective prescriptions detect incompatible overlaps without activating pending proposals?
 Primary deterministic metric: acceptance failures, required zero; adoption requires `just check` green

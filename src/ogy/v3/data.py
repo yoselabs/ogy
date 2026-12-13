@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.links import Finding, walk
 from ogy.v3.model import KINDS, Record
+from ogy.v3.rules import Rule
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -47,7 +48,13 @@ def active_links(snapshot: Snapshot) -> Iterator[tuple[str, Link]]:
         if kind == "decision" and "answer" in entry.data:
             for option in entry.records("options"):
                 if option.text("id") == entry.child("answer").text("chose", ""):
-                    yield from walk(option.child("delegates"), "Grant", address, f"{address}#options/{option.text('id')}")
+                    yield from walk(
+                        option.child("delegates"),
+                        "Grant",
+                        address,
+                        f"{address}#options/{option.text('id')}",
+                        occurrence=("options", option.text("id"), "delegates"),
+                    )
 
 
 def check_data(snapshot: Snapshot) -> list[Finding]:
@@ -65,9 +72,9 @@ def check_data(snapshot: Snapshot) -> list[Finding]:
             or (entry.text("unit") == "one of" and not isinstance(value, list))
             or (address in timers and not duration(entry))
         ):
-            findings.append(Finding("C6a", address, "supply an exact value and unit"))
+            findings.append(Finding(Rule.PARAMETER_VALUE, address, "supply an exact value and unit"))
         if address not in consumers:
-            findings.append(Finding("C6b", address, "declare a consumer", hint=True))
+            findings.append(Finding(Rule.PARAMETER_CONSUMER, address, "declare a consumer", hint=True))
     findings.extend(check_supply(snapshot))
     return findings
 
@@ -97,7 +104,7 @@ def check_supply(snapshot: Snapshot) -> list[Finding]:
             break
         supplied.update(derived)
     return [
-        Finding("C6c", subject, "supply a writer, outside provider or grounded derivation")
+        Finding(Rule.FACT_SUPPLY, subject, "supply a writer, outside provider or grounded derivation")
         for subject in sorted(consumed - supplied)
         if subject in facts
     ]
