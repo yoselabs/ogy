@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from content_digest import digest
@@ -10,6 +9,7 @@ from content_digest import digest
 from ogy.v3.assignments import effective_content, projection_options
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.identities import collision_key
+from ogy.v3.inspection_records import DisplayedBinding, InspectedTarget, Inspection
 from ogy.v3.links import Finding
 from ogy.v3.model import Record, shape_error
 from ogy.v3.rules import Rule
@@ -34,7 +34,7 @@ def binding_value(snapshot: Snapshot, address: str, path: tuple[str, ...] = (), 
     if decision:
         selected = [item for owner, item in projection_options(snapshot) if owner == decision and item.text("id") == option]
         # Empty superseded answers add no binding alongside surviving prescriptions.
-        selected = [item for item in selected if item.child("sets").data] or selected[:1]
+        selected = [item for item in selected if item.sets()] or selected[:1]
         if len(selected) != 1:
             return Unresolved.MISSING
         snapshot = option_snapshot(snapshot, selected[0])
@@ -42,28 +42,6 @@ def binding_value(snapshot: Snapshot, address: str, path: tuple[str, ...] = (), 
     for key in path:
         value = value.get(key, Unresolved.MISSING) if isinstance(value, dict) else Unresolved.MISSING
     return value
-
-
-@dataclass(frozen=True)
-class InspectedTarget:
-    address: str
-    seen: str
-
-
-@dataclass(frozen=True)
-class DisplayedBinding:
-    address: str
-    seen: str
-    path: tuple[str, ...] = ()
-    decision: str = ""
-    option: str = ""
-
-
-@dataclass(frozen=True)
-class Inspection:
-    targets: tuple[InspectedTarget, ...] = ()
-    absent: tuple[str, ...] = ()
-    bindings: tuple[DisplayedBinding, ...] = ()
 
 
 def inspection_record(value: Value, fields: set[str]) -> Record:

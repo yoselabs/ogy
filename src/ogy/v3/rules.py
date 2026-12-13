@@ -74,6 +74,12 @@ class Rule(StrEnum):
     INSPECTED_TARGET = "R2.inspected-target"
     ABSENCE_ASSERTION = "R2.absence-assertion"
     DISPLAYED_BINDING = "R2.displayed-binding"
+    ASSENT = "R3.assent"
+    PROTECTED_HISTORY = "R3.protected-history"
+    PROTECTED_MEANING = "R3.protected-meaning"
+    UNRESOLVED_ACTIVATION = "R3.unresolved-activation"
+    AUTHORITY = "R3.authority"
+    PROTECTION_RECORD = "R3.protection-record"
 
     @property
     def check(self) -> str:

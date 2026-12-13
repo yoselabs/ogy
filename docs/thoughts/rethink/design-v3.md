@@ -502,6 +502,66 @@ Send costly or unguessable gaps, including unknown expiry times and permissions,
 
 ### Durable tool records
 
+#### Protected batch interface (proposed, slice 12)
+
+`preview_batch(snapshot, ProtectedBatch(members, answers, claims, receipt))` accepts typed
+in-memory records before durable history exists. `members` retains slice 11's list or
+inspection envelope. Bare lists remain explicitly unsaveable previews. R3 applies to
+previews too. No writer, receipt issuer, authentication adapter or history store is added.
+
+R3 covers the batch path only. Plain loading continues to trust a raw `answer.chose`
+from YAML. Until reviewed history exists (row 19) and tool-bound receipts exist (row 21),
+a committed answer in YAML is trusted as committed by Git. This slice adds no loading
+trust rule and no receipt field to entry YAML.
+
+The narrow trust boundary is `Snapshot.authority`: its owner, authenticated speaker,
+retained receipts and grants come from the constitution/config at the evaluated revision,
+supplied by a trusted adapter. Loading ordinary YAML supplies none of them; candidate
+entries cannot supply or change them. Like slice 7's trusted runners, these are trusted
+snapshot inputs, never fields the batch may set about itself. Python callers holding the
+whole snapshot are inside that boundary; this interface does not authenticate a person.
+
+`review_binding` computes the five receipt members, never proof of display. Owner approval
+requires exact equality with a receipt retained by the snapshot and the current binding.
+Cards preserve order. Meaning binds the displayed decision content, format, revision,
+constitution selector and the other members. Targets reuse effective bindings and slice
+11 inspections, including a missing-value fingerprint for absent entries. Effects bind
+the exact member batch, bound option, condition, supersession and approval field paths.
+Authority binds the snapshot's owner, speaker and exact grants. Recomputed hashes alone
+cannot issue a receipt. A retained receipt's `by` is the snapshot's owner; delegated
+speakers remain separate from this owner attribution. Owner approval requires the snapshot's owner as speaker; a
+delegated answer records its agent as speaker and cites a snapshot-held owner grant.
+
+`AnswerEvent` carries an `EffectiveAnswer`, `by`, optional grant reference and an explicit
+effective/pending condition. Pending events append without applying effects. Validation
+compares the before and after effective views through the full shared prescription projection.
+Every newly effective answer or prescription, and changed effective content, must match
+an event covering the final content, with an owner receipt or an in-scope snapshot grant.
+Selected effects use the typed `sets` accessor and `is_known`; a whole-map fill or sentinel
+cannot activate or supersede. Earlier event ids cannot recur. Raw answer fields cannot create assent.
+The selected option must already exist in the inspected snapshot and survive the batch
+unchanged; creating an option and answering it together waits for the later answer transaction.
+Chosen option edits and direct writes over approved prescriptions fail R3; new options,
+proposals and unrelated fields remain saveable. Snapshot-held historical answer content
+stays effective until a valid answer, including explicit sparse supersession, replaces it.
+
+Grants enumerate existing decision addresses; area selectors and future members are
+excluded. Only direct owner grants are recognised. A delegated answer cannot issue a
+subgrant or replace an existing effective answer or another decision's protected meaning.
+Because historical `EffectiveAnswer` has no authenticated author yet, any previous effective
+answer is conservatively protected from delegated replacement. This narrower reading
+waits for durable attribution in later slices. The existing typed comparator, `is_known`,
+content-digest fingerprint and effective prescription view remain their sole owners.
+An effective removal reserves its normalised bare id in the returned snapshot across
+all kinds. Durable reservation persistence remains with `ogy-sr30`.
+
+Prior art opened: [OWASP Transaction Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html),
+especially displayed significant data, server-side validation and tamper protection.
+Rival readings: trust caller-computed hashes; validate typed records against snapshot
+trust (chosen, because `error-first` and `deterministic-first`); defer R3 until storage
+(rejected for this slice because it leaves the specified protected writes unchecked).
+Regression eval: `tests/test_v3_protection.py`; untested as an agent eval.
+
 One append-only history travels with the base. Retain exact content behind references, including successive answers before a commit. Retain events for answers, removals, semantic conversions and the baselines needed to recover them. Ordinary puts need only the inspected baseline and current candidate. Git may be the only record of earlier unreviewed text. Never compact away a needed baseline or removal. Derive current choice, agreements, removed-id reservations and read-back from events. No separate detail wrapper.
 
 | History member | Type and presence | Job |

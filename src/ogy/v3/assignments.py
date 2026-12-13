@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from itertools import combinations
 from typing import TYPE_CHECKING
 
-from ogy.v3.candidates import candidate_options
+from ogy.v3.candidates import candidate_options, option_snapshot
 from ogy.v3.links import Finding, walk
 from ogy.v3.model import EffectiveAnswer, Record, Unresolved, Value, same_literal
 from ogy.v3.rules import Rule
@@ -111,10 +111,19 @@ def prescriptions(snapshot: Snapshot) -> list[Prescription]:
     return [
         Prescription(answer.id, answer.decision, target, path, value)
         for answer in answers
-        for target, patch in answer.option.child("sets").data.items()
+        for effects in (answer.option.sets(),)
+        if isinstance(effects, dict)
+        for target, patch in effects.items()
         for path, value in prescribed_fields(patch)
         if not any(old == answer.id and address == target and path[: len(field)] == field for old, address, field in displaced)
     ]
+
+
+def effective_snapshot(snapshot: Snapshot) -> Snapshot:
+    """Apply the full surviving prescription view through the shared option projection."""
+    for _, option in prescribed_options(snapshot):
+        snapshot = option_snapshot(snapshot, option)
+    return snapshot
 
 
 def prescribed_options(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:

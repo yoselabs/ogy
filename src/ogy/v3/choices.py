@@ -28,7 +28,7 @@ def contains_fill(value: Value) -> bool:
 
 def effects(option: Record) -> Value:
     return {
-        "sets": option.data.get("sets", {}),
+        "sets": option.sets(),
         "delegates": option.child("delegates").data,
         "defers": option.value("defers") if "defers" in option.data else [],
         "accepts": option.value("accepts") if "accepts" in option.data else [],
@@ -37,12 +37,12 @@ def effects(option: Record) -> Value:
 
 def choice_hints(address: str, entry: Record) -> list[Finding]:
     options = candidate_options(entry)
-    if len(options) < 2 and not any(contains_fill(option.value("sets")) for option in options):
+    if len(options) < 2 and not any(contains_fill(option.sets()) for option in options):
         text = "single option without a fill-in; provide alternatives" if options else "missing alternatives; provide options"
         return [Finding(Rule.MISSING_ALTERNATIVES, address, text, field_path="options")]
     findings = []
     for left, right in combinations(options, 2):
-        if not any(left.value(key) for key in ("sets", "delegates", "defers", "accepts") if key in left.data):
+        if not left.sets() and not any(left.value(key) for key in ("delegates", "defers", "accepts") if key in left.data):
             continue
         if not same_literal(effects(left), effects(right)):
             continue

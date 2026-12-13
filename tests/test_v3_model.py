@@ -9,6 +9,50 @@ from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, Record, Unresolved, Va
 from ogy.v3.values import FillValue, is_known
 
 
+def sets_reads(tree: ast.AST) -> list[int]:
+    """ogy-kq1l: Explicit sets reads belong only to Record.sets."""
+    violations = []
+    readers = {"get", "pop", "setdefault", "__getitem__", "value", "child", "mapping", "records", "strings", "text", "flag"}
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr in readers
+            and any(isinstance(arg, ast.Constant) and arg.value == "sets" for arg in node.args)
+        ):
+            violations.append(node.lineno)
+        if (
+            isinstance(node, ast.Subscript)
+            and isinstance(node.ctx, ast.Load)
+            and isinstance(node.slice, ast.Constant)
+            and node.slice.value == "sets"
+        ):
+            violations.append(node.lineno)
+    return violations
+
+
+def test_only_typed_accessor_reads_option_sets():
+    violations = []
+    for path in Path("src/ogy/v3").rglob("*.py"):
+        tree = ast.parse(path.read_text())
+        if path.name == "model.py":
+            record = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "Record")
+            record.body = [node for node in record.body if not (isinstance(node, ast.FunctionDef) and node.name == "sets")]
+        violations.extend(f"{path}:{line}" for line in sets_reads(tree))
+    assert not violations, violations
+
+
+@pytest.mark.parametrize("read", ['option.child("sets")', 'option.value("sets")', 'option.data.get("sets", {})', 'option.data["sets"]'])
+def test_sets_guard_detects_bypasses(read):
+    assert sets_reads(ast.parse(read)) == [1]
+
+
+@pytest.mark.parametrize("value", [FillValue("duration"), Unresolved.UNKNOWN, Unresolved.MISSING, None, {}])
+def test_sets_accessor_preserves_typed_whole_value(value):
+    assert same_literal(Record({"sets": value}).sets(), value)
+    assert Record({}).sets() == {}
+
+
 def test_only_parser_compares_raw_unknown() -> None:
     """ogy-iyeb: All v3 consumers use typed values, including prose and collections."""
     violations = []

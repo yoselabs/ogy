@@ -1,5 +1,35 @@
 # OGY eval ledger
 
+Slice 12 security corrections (2026-12-13, ogy-1w4a; typed accessor guard ogy-kq1l):
+**untested as an agent eval**. Primary metric: deterministic regression failures;
+acceptance requires zero, `just check` exit 0, and T1 counts 14 C5d/C5f, 32 C4/C6,
+45 C1c and five C8a unchanged. Five new regression cases failed before correction.
+Coverage: `tests/test_v3_protection.py` (final projection, raw activation, unresolved
+whole effects, returned removal reservations, owner and delegated happy paths) and
+`tests/test_v3_model.py` (typed accessor and a seeded AST guard against bypass reads).
+Loading trust remains deferred to rows 19 and 21; durable reservations to ogy-sr30.
+No agent comparison or owner-load measurement was run.
+Corrected `just check` exited 0: 2,339 Python cases and 38 shell scenarios passed.
+T1 stayed at 14 C5d/C5f, 32 C4/C6, 45 C1c and five C8a. `just ogy check` passed.
+The size gate counts token-bearing source lines, excluding blanks, comments and
+docstrings; `links.py` now has 396 physical lines and 350 counted source lines.
+
+Phase 3 R3 protected meaning (2026-12-13, ogy-1w4a, slice 12): **untested as an agent eval**.
+Question: do forged assent, protected-history edits, unresolved activation and exceeded
+authority refuse the entire batch while legitimate owner/delegated answers pass?
+Primary metric: deterministic acceptance failures; adoption requires zero, `just check`
+exit 0 and unchanged frozen T1 counts (14 C5d/C5f, 32 C4/C6).
+Coverage: `tests/test_v3_protection.py`, including shop five → proposed/pending three.
+Initial gate failed on the intentionally absent R3 module. Interface choices are marked
+proposed in `docs/thoughts/rethink/design-v3.md`. No agent comparison or owner-load
+measurement was run. The full gate passed 2,319 Python cases and 38 shell scenarios.
+Final review added a distinct-identity regression for multiple historical options;
+the acceptance threshold remains zero failures after that correction. T1 is unchanged:
+14 C5d/C5f, 32 C4/C6, 45 C1c and five C8a. `just install` and `just ogy check` passed.
+Final corrected `just check` exited 0: 2,320 Python cases and 38 shell scenarios passed,
+including 47 protected-meaning cases. Grants and receipts remain synthetic trusted
+snapshot inputs; production issuance, persistence and authority integration are later slices.
+
 Slice 11 review corrections (2026-12-13, ogy-9ncx): **untested as an agent eval**.
 Primary metric: deterministic regression failures; acceptance requires zero,
 `just check` exit 0 and frozen T1 counts 14 C5d/C5f, 32 C4/C6, 45 C1c, five C8a.

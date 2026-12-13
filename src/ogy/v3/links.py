@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Literal
 
-from ogy.v3.candidates import candidate_options, decision_body, invalid_selections, option_snapshot
+from ogy.v3.candidates import candidate_options, candidate_projections, decision_body, invalid_selections, option_snapshot
 from ogy.v3.identities import collision_key, validate_identity
 from ogy.v3.model import COMMON, KINDS, SHAPES, Record, ShapeError, reference_form, same_literal, text_matches, validate_entry
 from ogy.v3.rules import Rule
@@ -66,7 +66,7 @@ class Finding:
 
     @property
     def responsible_party(self) -> Literal["agent", "owner"]:
-        if self.check in {"R1", "R2"}:
+        if self.check in {"R1", "R2"} or self.variant == Rule.PROTECTION_RECORD:
             return "agent"
         # Only meaning-preserving repairs need no answer; no effective grants exist yet.
         structural = self.check in {"R1", "R2", "C1", "C1a", "C1c", "C2b", "C3a", "C4a", "C4b", "C4c"}
@@ -94,6 +94,9 @@ class Finding:
     @property
     def next_action(self) -> str:
         if self.responsible_party == "owner":
+            if self.check == "R3":
+                decision = next((address for address in self.addresses if address.startswith("decision/")), self.subject)
+                return f"ask: {decision}"
             target = self.accepted_by or self.subject
             if self.accepted_by:
                 return f"ask: Should {target}'s accepted limitation be retained or replaced?"
@@ -212,7 +215,7 @@ def walk(
     """Extract declared references, preserving each occurrence and its patch role."""
     fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
     for key, form in fields.items():
-        value = record.value(key)
+        value = record.sets() if shape == "Option" and key == "sets" else record.value(key)
         if key not in record.data or value is None or (not isinstance(value, (list, dict)) and not is_known(value)):
             continue
         if key == "area" and shape in KINDS:
@@ -345,17 +348,12 @@ def option_findings(snapshot: Snapshot, owner: str, option: Record) -> list[Find
             )
     findings.extend(
         Finding(Rule.PATCH_TARGET, subject, f"invalid patch target {target}", addresses=(target,))
-        for target in option.child("sets").data
+        for effects in (option.sets(),)
+        if isinstance(effects, dict)
+        for target in effects
         if not list(references(target)) or "#" in target
     )
     return findings
-
-
-def candidate_projections(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:
-    for owner, entry in snapshot.entries.items():
-        if entry.text("kind") == "decision":
-            for option in candidate_options(entry):
-                yield owner, option
 
 
 def check_links(
@@ -372,7 +370,7 @@ def check_links(
     previous = {(owner, option.text("id")): option.data for owner, option in projection_options(parent)} if parent else {}
     for owner, option in projection_options(snapshot):
         key = (owner, option.text("id"))
-        if key in path or not option.child("sets").data or (parent is not None and same_literal(previous.get(key), option.data)):
+        if key in path or not option.sets() or (parent is not None and same_literal(previous.get(key), option.data)):
             continue
         applied = (*path, key)
         subjects = tuple(f"{address}#options/{identity}" for address, identity in applied)
