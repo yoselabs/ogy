@@ -22,7 +22,7 @@ import os
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from git_porcelain import GitError, RealRepo
+from git_porcelain import GitError, MissingRevision, RealRepo
 
 from ogy import astgrep, captured, evidence
 
@@ -124,10 +124,12 @@ class Finder:
     def _diff(self, commit: str) -> Touched:
         if not commit:
             return Touched({}, (), "it has no captured commit")
+        git = RealRepo(self.repo, ambient=os.environ)
         try:
-            git = RealRepo(self.repo, ambient=os.environ)
-            if git.try_run(self.repo, "rev-parse", "-q", "--verify", f"{commit}^{{commit}}").rc != 0:
-                return Touched({}, (), f"its captured commit {commit} is gone")
+            git.commit(commit)
+        except MissingRevision:
+            return Touched({}, (), f"its captured commit {commit} is gone")
+        try:
             done = git.try_run(self.repo, "diff", "-M", "--name-status", commit, *(() if self.rev == "." else (self.rev,)))
             extra = git.try_run(self.repo, "ls-files", "--others", "--exclude-standard") if self.rev == "." else None
         except GitError:

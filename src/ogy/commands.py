@@ -9,6 +9,8 @@ import sys
 from typing import Protocol
 lazy import argparse
 
+from any_file import PathEscapeError, resolve_within
+
 from ogy import agenthooks, confirm, hookedit, hookowed, ops, put, render, stamping, statement, wire
 from ogy.asked import asked_before
 from ogy.kindreasons import unreasoned
@@ -168,10 +170,13 @@ def _migrate(target: Target, _: argparse.Namespace, **__: object) -> Result:
 def _put(target: Target, args: argparse.Namespace, *, agent: bool) -> Result:
     if args.file == "-" and agent:  # over MCP stdin is the protocol, not the caller's text
         raise ops.WriteRefusedError(["--file - reads standard input, which an MCP tool cannot: pass the records"])
-    path = (target.repo / args.file).resolve() if args.file else target.repo
-    if args.file and args.file != "-" and not path.is_relative_to(target.repo.resolve()):
-        message = "file must stay inside the repository (including symlink targets)"
-        raise ops.WriteRefusedError(message)
+    path = target.repo
+    if args.file and args.file != "-":
+        try:
+            path = resolve_within(target.repo, args.file)
+        except PathEscapeError as error:
+            message = "file must stay inside the repository (including symlink targets)"
+            raise ops.WriteRefusedError(message) from error
     texts = [*args.records, *([sys.stdin.read() if args.file == "-" else path.read_text(encoding="utf-8")] if args.file else [])]
     records = put.read_records(texts)
     done = ops.run_put(target, records, args.why, dry_run=args.dry_run)
@@ -233,8 +238,11 @@ def _stamp(target: Target, args: argparse.Namespace, **_: object) -> Result:
             return Verdict.USAGE, ["usage: ogy stamp --confirm <address> takes --seen <hash> and --where <who>"]
         return Verdict.OK, confirm.confirm(target, args.confirm, seen=args.seen, where=args.where)
     if args.report is not None:
-        path = (target.repo / args.report).resolve()
-        if not path.is_relative_to(target.repo.resolve()) or not path.is_file():
+        try:
+            path = resolve_within(target.repo, args.report)
+        except PathEscapeError:
+            path = None
+        if path is None or not path.is_file():
             return Verdict.USAGE, [f"usage: --report names a file inside the repository: {args.report}"]
         done = stamping.stamp_passed(target, path.read_text(encoding="utf-8"))
         return done.verdict, done.lines()

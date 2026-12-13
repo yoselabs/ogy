@@ -68,7 +68,11 @@ def landed(repo: Path) -> str:
     if found.startswith("refs/remotes/"):
         return found
     origin = f"refs/remotes/origin/{land}"
-    return origin if git.try_run(repo, "rev-parse", "-q", "--verify", f"{origin}^{{commit}}").rc == 0 else land
+    try:
+        git.commit(origin)
+    except MissingRevision:
+        return land
+    return origin
 
 
 def merge_base(target: Target) -> str | None:

@@ -15,6 +15,8 @@ import json
 import re
 from typing import TYPE_CHECKING
 
+from any_file import resolve_within
+
 from ogy import astgrep, built, moved, movedwork
 from ogy.receipts import Status, link_of, sourced, what
 from ogy.verdict import RefusalError
@@ -51,7 +53,7 @@ def edited(payload: str, repo: Path) -> list[str]:
     root, found = repo.resolve(), list[str]()
     for name in named:
         try:
-            found.append((root / name).resolve().relative_to(root).as_posix())
+            found.append(resolve_within(root, name).relative_to(root).as_posix())
         except ValueError:
             continue
     return list(dict.fromkeys(found))

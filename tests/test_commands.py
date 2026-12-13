@@ -1,7 +1,9 @@
 """The CLI and library calls over a small knowledge base kept in Git."""
 
+import io
 lazy from pathlib import Path
 
+import pytest
 from tests.conftest import commit, ogy
 
 from ogy import cli, ops
@@ -80,3 +82,54 @@ def test_diagram_draws_a_workflow_only(repo: Path) -> None:
     assert code == cli.OK and lines[0] == "flowchart TD"
     assert any("ask" in line and "done" in line and "--" in line for line in lines)
     assert ogy(repo, "diagram", "product/app/quantity/fee") == (cli.REFUSED, ["product/app/quantity/fee has no flow to draw"])
+
+
+@pytest.mark.parametrize("command", ["put", "stamp"])
+@pytest.mark.parametrize("escape", ["parent", "parent-link", "absolute"])
+def test_file_input_refuses_checkout_escape(repo: Path, command: str, escape: str) -> None:
+    """ogy-cdhf: given an outside file, parent traversal and linked parents cannot make it an input."""
+    outside = repo.with_name(repo.name + "-outside")
+    outside.mkdir()
+    (outside / "input").write_text("not an input")
+    (repo / "linked").symlink_to(outside, target_is_directory=True)
+    paths = {"parent": f"../{outside.name}/input", "parent-link": "linked/input", "absolute": str(outside / "input")}
+    name = paths[escape]
+    flag = "--file" if command == "put" else "--report"
+    code, lines = cli.run(["--repo", str(repo), command, flag, name])
+    if command == "put":
+        assert code == cli.REFUSED
+        assert lines == ["refused: file must stay inside the repository (including symlink targets)"]
+    else:
+        assert code == cli.USAGE
+        assert lines == [f"usage: --report names a file inside the repository: {name}"]
+
+
+def test_file_input_missing_behavior(repo: Path) -> None:
+    """ogy-cdhf: a missing report is usage; a missing put file raises its read error."""
+    assert cli.run(["--repo", str(repo), "stamp", "--report", "missing.xml"]) == (
+        cli.USAGE,
+        ["usage: --report names a file inside the repository: missing.xml"],
+    )
+    with pytest.raises(FileNotFoundError):
+        cli.run(["--repo", str(repo), "put", "--file", "missing.json"])
+
+
+def test_put_stdin_stays_separate_from_checkout_paths(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """ogy-cdhf: stdin ignores a disk path named dash; MCP still refuses stdin."""
+    (repo / "-").symlink_to(repo.parent, target_is_directory=True)
+    monkeypatch.setattr("sys.stdin", io.StringIO("[]"))
+    args = ["--repo", str(repo), "put"]
+    assert cli.run([*args, "--file", "-"]) == cli.run([*args, "[]"])
+    assert cli.run([*args, "--file", "-"], agent=True) == (
+        cli.REFUSED,
+        ["refused: --file - reads standard input, which an MCP tool cannot: pass the records"],
+    )
+
+
+@pytest.mark.parametrize("prefix", ["ogy.yml", "missing-dir"])
+@pytest.mark.parametrize("command,flag,text", [("put", "--file", "[]"), ("stamp", "--report", "<testsuite/>")])
+def test_file_inputs_keep_normalized_traversal(repo: Path, prefix: str, command: str, flag: str, text: str) -> None:
+    """ogy-cdhf: Unlike evidence reads, these inputs already normalized file/.. and missing/.. on main."""
+    (repo / "input").write_text(text)
+    args = ["--repo", str(repo), command, flag]
+    assert cli.run([*args, f"{prefix}/../input"]) == cli.run([*args, "input"])

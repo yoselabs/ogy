@@ -1,5 +1,31 @@
 # OGY eval ledger
 
+Typed commit and checkout path lookups (2026-12-13, ogy-cdhf): **untested as an agent eval**.
+Round 1, because fix-the-class: four regressions reproduced before correction.
+Evidence containment is checked on the resolved path, but reads use the original
+path, retaining filesystem refusal of file/.. and missing/..; the other three
+checkout boundaries retain main's existing normalization, covered by six cases.
+Malformed remote revisions retain the no-base fallback. Non-landing pushes no
+longer probe an unused remote commit. A real Git detached-HEAD scenario covers
+gate, pre-commit and both push destinations. Moved-citation and tracker failures
+still propagate; tests assert the readable command, exit code and Git diagnostic.
+Validation: 69 targeted cases and all 2,945 Python cases pass; the frozen T1
+probe retains every count below. Caps pass; no agent eval was run.
+Because error-first, four commit probes use git-porcelain `commit`, catching only
+`MissingRevision`; failed commands now raise instead of selecting the absent-ref
+fallback. Twelve process-boundary characterization cases passed before replacement;
+the four failure-propagation cases were then red before implementation, green after.
+Infrastructure failures no longer select local land, a full citation search, no
+landing push base, or an empty tracker tip respectively. Option-like revisions
+raise `ValueError` in moved-citation and tracker lookups; push input falls back.
+No new exit-code translation is added: these errors propagate to callers; console
+entry points fail with the exception rather than continuing an absent-ref path.
+Four checkout boundaries use any-file 0.4.0 `resolve_within`. Regressions retain
+parent traversal and symlinked-parent refusals, absolute-path policy, missing-file
+handling, CLI/MCP stdin policy and historical reads independent of checkout symlinks.
+Frozen T1 retains 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+No agent arms, scoring or capture metric measured.
+
 Canonical YAML adoption (2026-12-13, ogy-pf6w, ogy-rumi): **untested as an agent eval**.
 Because fix-the-class, 83 exact fixture writes use any-yaml 0.2.0 `replace`;
 no matching call needed the merging writer, and authored merge writes are unchanged.

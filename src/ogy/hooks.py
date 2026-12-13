@@ -15,7 +15,7 @@ import os
 from dataclasses import dataclass
 lazy from pathlib import Path
 
-from git_porcelain import RealRepo
+from git_porcelain import MissingRevision, RealRepo
 
 from ogy import config
 
@@ -83,6 +83,12 @@ def pushed(repo: Path, text: str) -> list[Update]:
         if _zero(sha) or not remote.startswith(BRANCHES):
             continue
         land = remote == landing
-        known = not _zero(old) and bool(_git(repo, "rev-parse", "-q", "--verify", f"{old}^{{commit}}"))
+        known = False
+        if land and not _zero(old):
+            try:
+                RealRepo(repo, ambient=os.environ).commit(old)
+                known = True
+            except MissingRevision, ValueError:
+                pass
         found.append(Update(remote, sha, old if known and land else None, land=land))
     return found
