@@ -19,6 +19,15 @@ class SnapshotUsageError(Exception):
     """The requested revision or target cannot identify a commit snapshot."""
 
 
+def repository_root(start: Path) -> Path:
+    """Discover a validated work tree from a directory, never from ambient Git overrides."""
+    if not start.is_dir():
+        message = f"repository path is not a directory or does not exist: {start}"
+        raise ValueError(message)
+    repository = RealRepo(start, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+    return Path(repository.run(start, "rev-parse", "--show-toplevel", pin=False).out.strip())
+
+
 def inspectable_path(path: str) -> bool:
     """Repository inspection excludes metadata aliases and ogy's credential paths."""
     return not unsafe_repo_path(path) and not any(
@@ -41,11 +50,10 @@ class RevisionReader:
     _repository: RealRepo
 
     @classmethod
-    def open(cls, revision: str, *, targets: Sequence[Path] = ()) -> RevisionReader:
-        cwd = Path.cwd()
+    def open(cls, revision: str, *, targets: Sequence[Path] = (), start: Path | None = None) -> RevisionReader:
+        cwd = Path.cwd() if start is None else start
         # The same environment is retained by all lazy readers; never change the process environment.
-        repository = RealRepo(cwd, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
-        root = Path(repository.run(cwd, "rev-parse", "--show-toplevel", pin=False).out.strip())
+        root = repository_root(cwd)
         if any(not target.is_relative_to(root) for target in targets):
             message = f"snapshot target outside repository: {targets[0]}"
             raise SnapshotUsageError(message)

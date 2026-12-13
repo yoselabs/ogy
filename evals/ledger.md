@@ -1,5 +1,44 @@
 # OGY eval ledger
 
+Explicit v3 repository selection (2026-12-13, ogy-ciho): **untested as an agent eval**.
+Because fix-the-class, check, show and preview accept `--repo` and `--rev` before
+or after the command. Explicit repository paths resolve symlinks before validated
+discovery; relative entry directories start there. Revision and source-observation
+reads use that repository, without changing cwd or importing v1 code.
+Deterministic regressions cover unrelated cwd, nested repositories, symlinked
+repository paths, historical reads through checkout symlinks, committed symlink
+refusal, outside targets, invalid paths, help and unknown flags. Plain check and
+every available flow's readiness output and exit code match byte-for-byte between
+cwd discovery and explicit selection on T1, every v3 fixture directory and all
+seven gap-decision overlays.
+T1 retains 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+No agent arms, scoring or capture metric measured.
+
+Round 1 (ogy-ciho), because fix-the-class: working snapshots validate resolved
+entry directories, YAML files and base.yml against the selected repository before
+reading; preview batch inputs obey the same boundary. Historical snapshots retain
+immutable tree mode checks and never follow checkout symlinks. Main also follows
+working directory symlinks outside the cwd-discovered repository; snapshots inside
+that repository now receive containment checks. Standalone snapshots outside the
+cwd repository retain their existing no-`--repo` behavior.
+Required check/put directories and command-local `--rev` parsing without `--repo`
+are restored. Regressions cover absolute/parent escapes, four symlink boundaries,
+all three commands' missing/extra arguments and flag order, and bare repositories.
+A direct origin/main comparison found zero differences in 84 byte/exit comparisons
+across 42 check/readiness invocations on T1, every fixture and seven overlays;
+all seven T1 counts remain unchanged. Untested as an agent eval.
+
+Round 2 (ogy-ciho), because fix-the-class: the working walk selects exactly
+main's `rglob("*.yml")` paths, including YAML-named directories, and checks
+containment only for selected YAML, existing base.yml and directories traversed.
+Ignored file and directory symlinks do not trigger containment; external YAML
+still refuses. A frozen main-rule oracle compares selected paths, command exits
+and output for ordinary, hidden, nested and symlink cases, with and without
+`--repo`; restoring the old walk makes the regression scenarios fail.
+All 81 CLI scenarios pass, including the seven frozen T1 counts. Direct comparison
+with origin/main passes all 84 byte/exit comparisons across 42 check/readiness
+invocations on T1, every fixture and seven overlays. Untested as an agent eval.
+
 Typed commit and checkout path lookups (2026-12-13, ogy-cdhf): **untested as an agent eval**.
 Round 1, because fix-the-class: four regressions reproduced before correction.
 Evidence containment is checked on the resolved path, but reads use the original

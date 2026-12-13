@@ -10,7 +10,7 @@ lazy from pathlib import Path
 
 import any_yaml
 
-from ogy.v3.git_reader import GitError, RevisionReader, Tree
+from ogy.v3.git_reader import GitError, RevisionReader, Tree, repository_root
 from ogy.v3.identities import collision_key
 from ogy.v3.model import (
     ApprovalClaim,
@@ -66,6 +66,7 @@ class Snapshot:
     execution_tree: Tree | None = None
     reserved_ids: frozenset[str] = frozenset()
     authority: Authority = field(default_factory=Authority)
+    repository: Path | None = None
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[EffectiveAnswer, ...] | None = field(default=None, init=False, repr=False, compare=False)
     inline_source: tuple[tuple[str, tuple[object, ...]], ...] = field(default=(), init=False, repr=False, compare=False)
@@ -112,9 +113,11 @@ class Snapshot:
         return [entry for entry in self.entries.values() if entry.text("kind") == "flow"]
 
 
-def load(root: Path, *, revision: str = ".") -> Snapshot:
-    snapshot = Snapshot(context=Context(revision="." if revision == "." else None, requested_revision=revision))
+def load(root: Path, *, revision: str = ".", repository: Path | None = None) -> Snapshot:
+    snapshot = Snapshot(context=Context(revision="." if revision == "." else None, requested_revision=revision), repository=repository)
     try:
+        if repository is not None:
+            root = repository / root
         root = Path(os.path.normpath(root.absolute()))
         files = snapshot_files(root, revision, snapshot)
     except (OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError) as error:
@@ -181,12 +184,16 @@ def read_runners(value: Value) -> tuple[TrustedRunner, ...]:
 def snapshot_files(root: Path, revision: str, snapshot: Snapshot) -> dict[Path, bytes]:
     base = root.parent / "base.yml" if root.name == "entries" else root / "base.yml"
     if revision == ".":
+        repository = working_repository(root, snapshot.repository)
+        require_contained(root, repository)
         if not root.is_dir():
             message = "entry directory unavailable"
             raise ValueError(message)
-        paths = set(root.rglob("*.yml"))
+        paths = working_paths(root, repository)
         if base.exists():
             paths.add(base)
+        for path in paths:
+            require_contained(path, repository)
         files = {path: path.read_bytes() for path in paths}
     else:
         files = revision_files(root, base, revision, snapshot)
@@ -194,8 +201,34 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot) -> dict[Path, 
     return files
 
 
+def working_paths(root: Path, repository: Path | None) -> set[Path]:
+    paths = set()
+    for directory, children, files in root.walk():
+        require_contained(directory, repository)
+        # Match rglob("*.yml"), including directories, without following directory links.
+        paths.update(directory / name for name in (*children, *files) if name.endswith(".yml"))
+    return paths
+
+
+def working_repository(root: Path, selected: Path | None) -> Path | None:
+    if selected is not None:
+        return repository_root(selected).resolve()
+    try:
+        repository = repository_root(Path.cwd()).resolve()
+    except OSError, ValueError, GitError:
+        return None
+    # Standalone snapshots outside cwd's repository remain usable without --repo.
+    return repository if root.is_relative_to(repository) else None
+
+
+def require_contained(path: Path, repository: Path | None) -> None:
+    if repository is not None and not path.resolve().is_relative_to(repository):
+        message = f"snapshot target outside repository: {path}"
+        raise ValueError(message)
+
+
 def revision_files(root: Path, base: Path, revision: str, snapshot: Snapshot) -> dict[Path, bytes]:
-    reader = RevisionReader.open(revision, targets=(root, base))
+    reader = RevisionReader.open(revision, targets=(root, base), start=snapshot.repository)
     repo = reader.root
     snapshot.context = replace(snapshot.context, revision=reader.commit)
     tree = reader.tree()

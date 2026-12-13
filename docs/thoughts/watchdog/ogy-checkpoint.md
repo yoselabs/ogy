@@ -319,3 +319,17 @@ cdhf (539f2f0e): 4 probes and 4 path checks moved to shelf APIs; Git failures no
 19:25 cdhf fix 1 done (0f85e079); Astra replay running. Shelf 0.33.0: Astra fix-first (2 B, 1 C); Sol fixing. Filed ogy-84p6; macOS bead ogy-yeh8 extended.
 19:26 cdhf: Astra replay says merge (eddf9449). Gate running.
 cdhf: gate green; merging.
+19:32 #49 merged; cdhf closed.
+19:32 Shelf 0.33.0 fix 1 done (0151d508); Astra replay running. ciho went to Sol (7346c6df). fmjr waits: no storage writer exists yet. Filed ogy-7vl7 and ogy-5p69.
+19:34 Shelf 0.33.0 replay 1: fix first (B: lossy default index path, line 39). Sol fix 2 is d19412a0. The non-UTF-8 test is in that fix, so no new bead.
+19:38 Shelf 0.33.0 fix 2 done (d19412a0); Astra replay 2 plus shelf gate running. ogy-5p69 notes extended.
+19:40 Shelf #377 merged; git-porcelain-v0.33.0 tagged. ogy-ujtl ogy side is next, after ciho lands (same worktree).
+19:41 ciho done (7346c6df): --repo added; outputs identical. Astra review running. Filed ogy-dsah. Shelf main gate running after #377 (the branch was 4 behind; those commits are blueprint-only).
+Tick 19:41: fetched; approval present. ciho in Astra review; shelf main gate running.
+19:43 Shelf main gate after #377: 7,722 passed. 1 FAIL is environmental: static-kit node suites, where the mise node shim in shelf-wt/hook-index refuses to auto-install node@lts. Not caused by #377. Owner item: mise node setup for shelf worktrees.
+19:43 ciho: Astra fix-first. S: --repo with --rev . reads an outside dir via an absolute path, .., or a symlink. B: dir arg became optional. D: --rev HEAD without --repo accepted. Sol fix 1 running.
+19:55 ciho fix 1 done (b6bec22b); Astra replay running. Filed ogy-8v9u; fk5q appended.
+19:57 ciho replay 1: earlier S, B and D fixed. The new walk has C (an unrelated external symlink refuses) and B (dir *.yml skipped). Sol fix 2 running.
+20:03 ciho fix 2 done (c8993f5f); Astra replay 2 running. Follow-ups appended to 2x55 and dsah.
+20:05 ciho: Astra replay 2 says merge (9560df7d). Gate running.
+ciho: gate green; merging.
