@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 def first_step(flow: Record) -> str:
     steps = flow.records("steps")
-    return f"{flow.address}#steps/{steps[0].text('id')}" if steps else "unknown"
+    return f"{flow.address}#steps/{steps[0].text('id')}" if steps else ""
 
 
 def destination(snapshot: Snapshot, outcome: Record) -> str:
@@ -23,14 +23,14 @@ def destination(snapshot: Snapshot, outcome: Record) -> str:
         return target.text("step")
     if "flow" in target.data:
         flow = snapshot.entries.get(target.text("flow"))
-        return first_step(flow) if flow else "unknown"
-    return "unknown"
+        return first_step(flow) if flow else ""
+    return ""
 
 
 def step_graph(snapshot: Snapshot) -> dict[str, set[str]]:
     return {
         f"{flow.address}#steps/{step.text('id')}": {
-            target for outcome in step.records("outcomes") if (target := destination(snapshot, outcome)) != "unknown"
+            target for outcome in step.records("outcomes") if (target := destination(snapshot, outcome))
         }
         for flow in snapshot.flows()
         for step in flow.records("steps")
@@ -55,7 +55,7 @@ def starts(snapshot: Snapshot, flow: Record) -> set[str]:
         for step in caller.records("steps"):
             subject = f"{caller.address}#steps/{step.text('id')}"
             callee = snapshot.entries.get(step.text("to"))
-            if callee and callee.text("kind") == "flow":
+            if callee and callee.text("kind") == "flow" and first_step(callee):
                 edges[subject].add(first_step(callee))
             for outcome in step.records("outcomes"):
                 edges[subject].add(f"{caller.address}#outcomes/{step.text('id')}/{outcome.text('id')}")
@@ -69,7 +69,7 @@ def starts(snapshot: Snapshot, flow: Record) -> set[str]:
             elif entry.text("kind") == "event":
                 edges.setdefault(source, set()).add(target)
         # Later interactions can resume a flow only after it has been initiated.
-        interactions = {entry.text("to") for entry in caller.records("entries") if entry.text("kind") == "interaction"}
+        interactions = {entry.text("to") for entry in caller.records("entries") if entry.text("kind") == "interaction" and entry.text("to")}
         for step in caller.records("steps"):
             edges[f"{caller.address}#steps/{step.text('id')}"].update(interactions)
     return {subject for subject in reachable(roots, edges) if subject.startswith(f"{flow.address}#steps/")}

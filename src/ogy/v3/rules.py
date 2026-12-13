@@ -6,8 +6,9 @@ from enum import StrEnum
 class Rule(StrEnum):
     """Values are permanent rule names, independent of diagnostic wording."""
 
-    # Reserved by the existing claim metadata contract; no checker emits these yet.
     MEANING_PRESERVATION = "C10a.meaning-preservation"
+    MISSING_APPROVAL = "C10a.missing-approval"
+    # Reserved by the existing claim metadata contract; no checker emits these yet.
     CONTRACT_EVIDENCE = "V1a.contract-evidence"
     CONTRACT_SUCCESS = "V1b.contract-success"
 

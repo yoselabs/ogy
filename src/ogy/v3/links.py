@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Literal
 
-from ogy.v3.model import COMMON, KINDS, SHAPES, Record, ShapeError, text_matches, validate_entry
+from ogy.v3.model import COMMON, KINDS, SHAPES, Record, ShapeError, Unresolved, reference_form, same_literal, text_matches, validate_entry
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Context
 lazy from ogy.v3.snapshot import Snapshot
@@ -176,9 +176,11 @@ def field_link(record: Record, shape: str, key: str, form: str, target: str, *, 
 
 
 def field_links(record: Record, shape: str, key: str, form: str, owner: str, *, historical: bool) -> Iterator[Link]:
-    targets = record.strings(key) if form.startswith("links") or form == "reason" else [record.text(key)]
+    multiple = form.startswith("links") or form == "reason"
+    value = record.value(key)
+    targets = value if multiple and isinstance(value, list) else [value]
     for index, target in enumerate(targets):
-        if target == "unknown" or ("-or:" in form and target in form.split(":")[1].split("|")):
+        if not isinstance(target, str) or not target or ("-or:" in form and target in form.split(":")[1].split("|")):
             continue
         path = f"{key}[{index}]" if form.startswith("links") or form == "reason" else key
         link = Link(target, KINDS) if historical or "-or:" in form else field_link(record, shape, key, form, target, owner=owner)
@@ -198,14 +200,14 @@ def walk(
     """Extract declared references, preserving each occurrence and its patch role."""
     fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
     for key, form in fields.items():
-        if key not in record.data or record.data[key] is None:
+        if key not in record.data or record.data[key] is None or isinstance(record.value(key), Unresolved):
             continue
         if key == "area" and shape in KINDS:
             yield (
                 subject,
                 Link(f"area/{record.text(key)}", ("area",), implicit_area=True, field_path=f"{path}{key}", occurrence=(*occurrence, key)),
             )
-        elif form.split(":")[0] in {"link", "links", "link-or", "links-or", "reason"}:
+        elif reference_form(form):
             yield from (
                 (subject, replace(link, field_path=f"{path}{link.field_path}", occurrence=(*occurrence, *link.occurrence)))
                 for link in field_links(record, shape, key, form, owner, historical=historical)
@@ -300,15 +302,12 @@ def entry_findings(snapshot: Snapshot) -> list[Finding]:
                         occurrence=link.occurrence,
                     )
                 )
-        if entry.text("kind") == "decision" and "proposal" in entry.data:
-            chose = entry.child("proposal").text("chose")
-            if chose not in {option.text("id") for option in entry.records("options")}:
-                findings.append(Finding(Rule.PROPOSAL_OPTION, owner, f"proposal picks missing option {chose}", field_path="proposal.chose"))
-        if entry.text("kind") == "decision" and "answer" in entry.data:
-            chose = entry.child("answer").text("chose")
-            if chose not in {option.text("id") for option in entry.records("options")}:
-                findings.append(Finding(Rule.ANSWER_OPTION, owner, f"answer picks missing option {chose}", field_path="answer.chose"))
         if entry.text("kind") == "decision":
+            for field in ("proposal", "answer"):
+                if field in entry.data and not entry.selected(field):
+                    variant = {"proposal": Rule.PROPOSAL_OPTION, "answer": Rule.ANSWER_OPTION}[field]
+                    chose = entry.child(field).text("chose")
+                    findings.append(Finding(variant, owner, f"{field} picks missing option {chose}", field_path=f"{field}.chose"))
             for option in entry.records("options"):
                 findings.extend(option_findings(snapshot, owner, option))
     return findings
@@ -359,7 +358,7 @@ def check_links(
         previous = {option.text("id"): option.data for option in parent.entries.get(owner, Record({})).records("options")} if parent else {}
         for option in entry.records("options"):
             key = (owner, option.text("id"))
-            if key in path or not option.child("sets").data or (parent is not None and previous.get(key[1]) == option.data):
+            if key in path or not option.child("sets").data or (parent is not None and same_literal(previous.get(key[1]), option.data)):
                 continue
             applied = (*path, key)
             subjects = tuple(f"{address}#options/{identity}" for address, identity in applied)
@@ -394,7 +393,7 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
             kind, _, identity = target.partition("/")
             baseline = entries.get(target, Record({"id": identity, "kind": kind}))
             entries[target] = baseline.patched(Record(patch))
-    projected = Snapshot(context=snapshot.context, answers=snapshot.answers)
+    projected = Snapshot(context=snapshot.context, answers=snapshot.answers, approval_claims=snapshot.approval_claims)
     for address, entry in entries.items():
         projected.add(entry, address)
     return projected

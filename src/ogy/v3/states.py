@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.graph import reachable, starts, step_graph
 from ogy.v3.links import Finding
+from ogy.v3.model import Unresolved
 from ogy.v3.rules import Rule
 
 if TYPE_CHECKING:
@@ -44,7 +45,9 @@ def check_movement(movement: Movement, reached: set[str]) -> list[Finding]:
     findings = []
     sources = movement.move.strings("from")
     target = movement.move.text("to")
-    if not sources or "unknown" in sources or target == "unknown":
+    raw = movement.move.value("from")
+    unknown = isinstance(raw, list) and any(isinstance(item, Unresolved) for item in raw)
+    if not sources or not target or unknown:
         findings.append(
             Finding(Rule.MOVE_STATES, movement.subject, "move needs known prior and target states", occurrence=movement.occurrence)
         )
@@ -73,7 +76,7 @@ def check_term(term: Record, edges: dict[str, set[str]]) -> tuple[list[Finding],
     reached = reachable(initial, edges)
     for key, state in states.items():
         subject = f"{term.address}#states/{key}"
-        if state.text("says") in ("unknown", ""):
+        if not state.text("says"):
             findings.append(Finding(Rule.STATE_DESCRIPTION, subject, "describe the state"))
         if subject not in reached:
             findings.append(Finding(Rule.STATE_REACHABILITY, subject, "state is unreachable from initial state"))
@@ -88,7 +91,7 @@ def check_states(snapshot: Snapshot) -> list[Finding]:
     moves = movements(snapshot)
     edges: dict[str, set[str]] = {}
     for movement in moves:
-        if movement.reachable:
+        if movement.reachable and movement.move.text("to"):
             for source in movement.move.strings("from"):
                 edges.setdefault(source, set()).add(movement.move.text("to"))
     findings = []

@@ -7,7 +7,7 @@ import pytest
 from ogy.v3.cli import check, plain_check, run
 from ogy.v3.graph import dependency_paths
 from ogy.v3.links import option_snapshot
-from ogy.v3.model import EffectiveAnswer, Record, Supersession, Value
+from ogy.v3.model import EffectiveAnswer, Record, Supersession, Unresolved, Value
 from ogy.v3.snapshot import Snapshot
 
 
@@ -207,7 +207,7 @@ def ready_shop_snapshot():
     ]
     for kind, identity, fields in records:
         snapshot.add(Record({"kind": kind, "id": identity, "area": "shop", "says": "Shop work.", **fields}))
-    snapshot.add(Record({"kind": "parameter", "id": "obsolete", "area": "shop", "value": "unknown", "unit": "days"}))
+    snapshot.add(Record({"kind": "parameter", "id": "obsolete", "area": "shop", "value": Unresolved.UNKNOWN, "unit": "days"}))
     snapshot.answers = (
         EffectiveAnswer("old", "decision/policy", Record({"sets": {"decision/policy": {"uses": ["parameter/obsolete"]}}})),
         EffectiveAnswer(

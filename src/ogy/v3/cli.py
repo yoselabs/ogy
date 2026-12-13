@@ -10,11 +10,13 @@ from typing import TYPE_CHECKING
 
 import any_yaml
 
+from ogy.v3.approvals import check_approvals
 from ogy.v3.assignments import check_assignments, duplicate_answer_ids
 from ogy.v3.data import check_data
 from ogy.v3.flows import check_flow
 from ogy.v3.graph import dependency_paths
 from ogy.v3.links import Finding, check_links, entry_findings
+from ogy.v3.model import literal_data
 from ogy.v3.observations import check_observations
 from ogy.v3.reasons import check_reasons
 from ogy.v3.rules import Rule
@@ -62,6 +64,7 @@ def plain_check(snapshot: Snapshot) -> list[Finding]:
     findings.extend(check_data(snapshot))
     findings.extend(check_observations(snapshot))
     findings.extend(check_assignments(snapshot))
+    findings.extend(check_approvals(snapshot))
     return sorted({replace(finding, snapshot=snapshot.context) for finding in findings})
 
 
@@ -96,7 +99,7 @@ def run(argv: Sequence[str] | None = None) -> int:
         if entry is None:
             sys.stdout.write(f"not found: {args.address}\n")
             return 4
-        sys.stdout.write(any_yaml.dump(entry.data))
+        sys.stdout.write(any_yaml.dump(literal_data(entry.data)))
         return 0
     findings = check(snapshot)
     paths: dict[str, tuple[str, ...]] = {}

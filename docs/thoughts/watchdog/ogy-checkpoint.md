@@ -139,3 +139,9 @@ Slice 4 merged (#21). Next: ogy-nmch (scan rank 1, identity collisions) before s
 Tick 02:38 UTC: slices 1-4 are merged (#18-#21); Sol is on ogy-nmch (4caaa88b); approval present.
 ogy-nmch review (bee63ae3): fix first. A/B: the occurrence path drops the option id. D: duplicate options crash. Plus a registry alias gap. Fix went to Sol (2e901c0c).
 ogy-nmch replay (9a45047f): **merge**.
+ogy-nmch merged (#22). Slice 5 (ogy-iyeb) went to Sol.
+Tick 03:07 UTC: #18-#22 are merged; Sol is on slice 5 (3186c892); approval present.
+Slice 5 review (a58b906d): fix first. A: the 'unknown' sentinel can approve. B: type-blind equality. These are scan classes ogy-oh0h and ogy-oxop, fixed at the root in the same round (Sol b04bc194).
+Slice 5 replay (5b69ec4c): A and B pass; one regression: 'unknown' in prose became the sentinel. Fix 2 went to Sol (a1a35cf1): the sentinel only where the schema type admits it.
+Tick 03:37 UTC: Sol is on slice 5 fix 2 (a1a35cf1); approval present.
+Slice 5 final replay (253afc55): **merge**. Spec gap filed: no escape for a literal 'unknown' value.

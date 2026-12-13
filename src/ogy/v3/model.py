@@ -4,17 +4,55 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import dataclass
-from typing import Never
+from enum import Enum, auto
+from typing import ClassVar, Never
 
-type Value = str | int | float | bool | list[Value] | dict[str, Value] | None
+
+class Unresolved(Enum):
+    MISSING = auto()
+    UNKNOWN = auto()
 
 
-@dataclass(frozen=True)
+type Value = str | int | float | bool | list[Value] | dict[str, Value] | Unresolved | None
+
+
+def same_literal(left: Value, right: Value) -> bool:
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(same_literal(a, b) for a, b in zip(left, right, strict=True))
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(same_literal(value, right[key]) for key, value in left.items())
+    return left == right
+
+
+def literal_data(value: Value) -> Value:
+    """Render the unknown marker as YAML text while preserving prose and deletion null."""
+    if value is Unresolved.UNKNOWN:
+        return "unknown"
+    if value is Unresolved.MISSING:
+        message = "absence has no literal representation; omit the field"
+        raise ValueError(message)
+    if isinstance(value, dict):
+        return {key: literal_data(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [literal_data(item) for item in value]
+    return value
+
+
+@dataclass(frozen=True, eq=False)
 class Record:
     data: dict[str, Value]
+    __hash__: ClassVar[None] = None
 
-    def text(self, key: str, default: str = "unknown") -> str:
-        value = self.data.get(key, default)
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Record) and same_literal(self.data, other.data)
+
+    def value(self, key: str) -> Value:
+        return self.data.get(key, Unresolved.MISSING)
+
+    def text(self, key: str, default: str = "") -> str:
+        value = self.value(key)
         return value if isinstance(value, str) else default
 
     def flag(self, key: str) -> bool:
@@ -36,6 +74,13 @@ class Record:
         value = self.data.get(key, {})
         return Record(value if isinstance(value, dict) else {})
 
+    def selected(self, field: str = "answer") -> list[Record]:
+        chosen = self.child(field).value("chose")
+        if not isinstance(chosen, str) or not chosen:
+            return []
+        options = [option for option in self.records("options") if same_literal(option.value("id"), chosen)]
+        return options if len(options) == 1 else []
+
     def patched(self, patch: Record) -> Record:
         data = dict(self.data)
         for key, value in patch.data.items():
@@ -50,6 +95,14 @@ class Record:
     @property
     def address(self) -> str:
         return f"{self.text('kind')}/{self.text('id')}"
+
+
+@dataclass(frozen=True)
+class ApprovalClaim:
+    """Request approval of the current content at entry-root mapping paths."""
+
+    target: str
+    fields: tuple[tuple[str, ...], ...]
 
 
 @dataclass(frozen=True)
@@ -70,16 +123,16 @@ class EffectiveAnswer:
     effective: bool = True
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "option", Record(deepcopy(self.option.data)))
+        object.__setattr__(self, "option", Record(parse_fields(deepcopy(self.option.data), "Option")))
 
 
-COMMON = {"id": "id", "kind": "text", "area": "id", "says": "text", "because": "reason", "src": "list:Source"}
+COMMON = {"id": "id", "kind": "text", "area": "id?", "says": "text", "because": "reason", "src": "list:Source"}
 SHAPES: dict[str, dict[str, str]] = {
     "area": {},
     "term": {"avoid": "texts", "facts": "map:Fact", "states": "map:State"},
     "pain": {"wanted": "text"},
     "actor": {"nature": "enum:human,ai,program,unknown"},
-    "parameter": {"value": "value", "unit": "text", "verify": "list:Contract"},
+    "parameter": {"value": "value", "unit": "text?", "verify": "list:Contract"},
     "decision": {
         "options": "list:Option",
         "proposal": "Proposal",
@@ -89,14 +142,14 @@ SHAPES: dict[str, dict[str, str]] = {
         "verify": "list:Contract",
     },
     "flow": {"steps": "list:Step", "entries": "list:Entry"},
-    "Source": {"location": "text", "revision": "text"},
+    "Source": {"location": "text", "revision": "text?"},
     "Fact": {"says": "text", "source": "link:actor", "reads": "links:term:facts"},
     "State": {"says": "text", "initial": "bool", "terminal": "bool"},
     "Option": {"id": "id", "label": "text", "sets": "patches", "delegates": "Grant", "defers": "links", "accepts": "list:Acceptance"},
-    "Answer": {"chose": "text"},
+    "Answer": {"chose": "text?"},
     "Acceptance": {"call": "link:flow:steps", "reviewed": "Step", "obligations": "list:Obligation"},
     "Obligation": {"kind": "enum:handling,description,timing", "result": "link-or:failure|silence|results", "reviewed": "Outcome"},
-    "Proposal": {"chose": "text", "why": "text", "heard": "text"},
+    "Proposal": {"chose": "text?", "why": "text", "heard": "text"},
     "Grant": {"targets": "links:decision|area", "when": "Condition"},
     "Step": {
         "id": "id",
@@ -164,11 +217,48 @@ def validate_entry(data: Value, address: str = "") -> Record:
     validate(data, entry.text("kind"))
     if address and address != entry.address:
         shape_error(f"address must match identity {entry.address}")
-    return entry
+    return Record(parse_fields(data, entry.text("kind")))
+
+
+def reference_form(form: str) -> bool:
+    return form.partition(":")[0] in {"link", "links", "link-or", "links-or", "reason"}
+
+
+def admits_unknown(form: str) -> bool:
+    """A question-mark suffix explicitly admits the unresolved marker alongside a scalar."""
+    return (
+        form.endswith("?")
+        or reference_form(form)
+        or form in {"value", "Destination"}
+        or (form.startswith("enum:") and "unknown" in form[5:].split(","))
+    )
+
+
+def parse_fields(data: dict[str, Value], shape: str) -> dict[str, Value]:
+    """Keep prose and deletion null literal; parse unresolved semantic fields at load."""
+    fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
+    parsed = dict(data)
+    for key, value in data.items():
+        form = fields.get(key, "")
+        if admits_unknown(form) and same_literal(value, "unknown"):
+            parsed[key] = Unresolved.UNKNOWN
+        elif isinstance(value, dict) and form in SHAPES:
+            parsed[key] = parse_fields(value, form)
+        elif isinstance(value, list) and form.startswith("list:"):
+            parsed[key] = [parse_fields(item, form[5:]) if isinstance(item, dict) else item for item in value]
+        elif isinstance(value, dict) and form.startswith("map:"):
+            parsed[key] = {name: parse_fields(item, form[4:]) if isinstance(item, dict) else item for name, item in value.items()}
+        elif isinstance(value, dict) and form == "patches":
+            parsed[key] = {
+                target: parse_fields(patch, target.split("/")[0]) if isinstance(patch, dict) else patch for target, patch in value.items()
+            }
+        elif isinstance(value, list) and admits_unknown(form):
+            parsed[key] = [Unresolved.UNKNOWN if same_literal(item, "unknown") else item for item in value]
+    return parsed
 
 
 def validate(value: Value, shape: str, path: str = "entry") -> None:
-    if shape == "Destination" and value == "unknown":
+    if shape == "Destination" and (value is Unresolved.UNKNOWN or same_literal(value, "unknown")):
         return
     if not isinstance(value, dict):
         shape_error(f"{path}: expected {shape} mapping", path)
@@ -181,6 +271,8 @@ def validate(value: Value, shape: str, path: str = "entry") -> None:
         if key not in fields:
             shape_error(f"{path}.{key}: unknown field")
         validate_field(item, fields[key], f"{path}.{key}")
+    if shape == "Option" and value.get("id") in ("unknown", Unresolved.UNKNOWN):
+        shape_error(f"{path}.id: unknown is a reserved option id", f"{path}.id")
     if shape == "Destination" and len(value) != 1:
         shape_error(f"{path}: destination needs exactly one tag")
     if shape == "Grant" and not value.get("targets"):
@@ -217,21 +309,25 @@ def validate_field(value: Value, form: str, path: str) -> None:
 
 
 def scalar_matches(value: Value, form: str) -> bool:
-    if form.partition(":")[0] in {"link", "links", "link-or", "links-or"}:
+    if value is Unresolved.UNKNOWN:
+        if not admits_unknown(form):
+            return False
+        value = "unknown"
+    form = form.removesuffix("?")
+    if reference_form(form) and form != "reason":
         form = "texts" if form.startswith("links") else "text"
     if form == "bool":
         return isinstance(value, bool)
     if form in {"text", "id"} or form.startswith("enum:"):
         return isinstance(value, str) and text_matches(value, form)
-    if form == "reason" and value == "unknown":
+    if form == "reason" and same_literal(value, "unknown"):
         return True
     if form in {"texts", "reason"}:
-        return isinstance(value, list) and all(isinstance(item, str) for item in value)
-    if form == "value":
-        return isinstance(value, (str, int, float, bool)) or (
-            isinstance(value, list) and all(isinstance(item, (str, int, float, bool)) for item in value)
-        )
-    return False
+        return isinstance(value, list) and all(isinstance(item, str) or item is Unresolved.UNKNOWN for item in value)
+    return form == "value" and (
+        isinstance(value, (str, int, float, bool))
+        or (isinstance(value, list) and all(isinstance(item, (str, int, float, bool)) or item is Unresolved.UNKNOWN for item in value))
+    )
 
 
 def text_matches(value: str, form: str) -> bool:
