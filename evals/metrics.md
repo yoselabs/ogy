@@ -1,5 +1,31 @@
 # OGY eval metrics: what each one told us
 
+Explicit v3 repository selection (2026-12-13, ogy-ciho): **untested as an agent eval**.
+Deterministic measures: zero byte or exit-code differences for plain check and
+each available flow's readiness claim across T1, all v3 fixture directories and
+all seven gap-decision overlays;
+invalid fixtures also retain their exact refusal output. Repository selection
+scenarios cover all three commands, both flag positions and working/historical
+reads, unrelated cwd, nested repositories, resolved repository symlinks, checkout
+symlink isolation, committed symlink refusal, invalid paths and strict parsing.
+T1 retains 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+No agent metric measured; no model comparison ran.
+
+Round 1 (ogy-ciho): 84 byte/exit comparisons against origin/main remain identical
+across 42 check/readiness invocations, including all seven overlays. T1 retains
+the seven counts above. Deterministic regressions add working snapshot containment,
+preview input containment, 16 no-`--repo` invocation comparisons and bare repository
+refusal. Cwd-discovered snapshots inside the repository receive the same working
+symlink containment; standalone outside snapshots keep their prior behavior.
+Untested as an agent eval; no agent metric changed.
+
+Round 2 (ogy-ciho): 84 direct origin/main byte/exit comparisons remain identical;
+all seven T1 counts remain unchanged. Twelve odd-tree scenarios compare selected
+paths against main's rglob rules and command exits/output against its frozen read
+rules. YAML-named directories refuse, skipped external links pass, and external
+YAML refuses. All 81 CLI scenarios pass. Untested as an agent eval; no agent metric
+changed.
+
 Typed commit and checkout path lookups (2026-12-13, ogy-cdhf): **untested as an agent eval**.
 Round 1: four reproduced failures corrected; six sibling-path cases preserve
 main's normalization; real Git detached HEAD covers gate, commit and push hooks.

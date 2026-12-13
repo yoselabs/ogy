@@ -141,6 +141,13 @@ line here (owner, 2026-12-13). The watchdog loop works through them with Codex w
 
 - ogy-84p6: pre-push hook with mixed multi-ref input.
 
+- ogy-7vl7: index_from_env with symlink and .. paths, and linked worktrees.
+- ogy-5p69: lossless file-name decoding across git-porcelain.
+
+- ogy-dsah: ogy.v3 --repo with linked worktrees and ambient Git overrides.
+
+- ogy-8v9u: v3 path containment on case-insensitive and Windows filesystems.
+
 ### Panel and role skills (Claude runs; not the Codex loop)
 
 These are the not-lazy list from the expert-skills session, 2026-12-13. The skills are in iorlas-wip/skills, uncommitted. The beads

@@ -14,12 +14,12 @@ import any_yaml
 
 from ogy.v3.checks import check, plain_check
 from ogy.v3.execution import execute
-from ogy.v3.git_reader import SnapshotUsageError
+from ogy.v3.git_reader import GitError, SnapshotUsageError, repository_root
 from ogy.v3.links import Finding
 from ogy.v3.model import Value, literal_data, record_data
 from ogy.v3.readiness import Readiness, explanation
 from ogy.v3.rules import Rule
-from ogy.v3.snapshot import load
+from ogy.v3.snapshot import load, require_contained
 from ogy.v3.transactions import preview_batch
 from ogy.v3.work import computed_work
 
@@ -38,8 +38,11 @@ def nonempty(value: str) -> str:
     return value
 
 
-def parser() -> argparse.ArgumentParser:
+def parser(*, repository: bool = False) -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="ogy3", description="Read-only v3 requirements checker", allow_abbrev=False)
+    root.add_argument("--repo", type=Path, help="discover from this directory (symlinks resolved); default: current directory")
+    if repository:
+        root.add_argument("--rev", default=".", help="read this repository revision; default: working copy (.)")
     commands = root.add_subparsers(dest="command", required=True)
     check = commands.add_parser("check", help="check a directory of v3 entries", allow_abbrev=False)
     check.add_argument("directory", type=Path)
@@ -56,7 +59,10 @@ def parser() -> argparse.ArgumentParser:
     put.add_argument("--preview", action="store_true", required=True, help="preview only; no storage writer exists")
     put.add_argument("--file", type=Path, required=True, help="YAML or JSON batch file")
     for command in (check, show, put):
-        command.add_argument("--rev", default=".", help="read this repository revision; default: working copy (.)")
+        command.add_argument("--repo", type=Path, default=argparse.SUPPRESS, help="discover from this directory (symlinks resolved)")
+        command.add_argument(
+            "--rev", default=argparse.SUPPRESS if repository else ".", help="read this repository revision; default: working copy (.)"
+        )
     return root
 
 
@@ -89,16 +95,23 @@ def requested_execution(snapshot: Snapshot, selection: str) -> Snapshot:
 
 
 def run(argv: Sequence[str] | None = None) -> int:
-    args = parser().parse_args(argv)
+    argv = list(sys.argv[1:] if argv is None else argv)
+    options = argv[: argv.index("--")] if "--" in argv else argv
+    args = parser(repository=any(arg == "--repo" or arg.startswith("--repo=") for arg in options)).parse_args(argv)
     if args.command == "check" and args.run and len(args.run) > 1:
         parser().error("--run may only be specified once")
     if args.command == "check" and args.observations and not args.ready:
         parser().error("--observations requires --ready")
     try:
-        snapshot = load(args.directory, revision=args.rev)
-    except SnapshotUsageError as error:
-        sys.stdout.write(f"{error}\n")
-        return 2
+        repository = None
+        if args.repo is not None:
+            repository = args.repo.resolve(strict=True)
+            repository_root(repository)
+        snapshot = load(args.directory, revision=args.rev, repository=repository)
+    except (OSError, ValueError, GitError, SnapshotUsageError) as error:
+        usage = isinstance(error, SnapshotUsageError)
+        sys.stdout.write(f"{error}\n" if usage else f"repository unavailable: {args.repo}: {error}\n")
+        return 2 if usage else 3
     if snapshot.errors:
         for error in snapshot.errors:
             finding = Finding(Rule.LOAD_ERROR, error.subject, error.text, field_path=error.field_path, snapshot=snapshot.context)
@@ -147,6 +160,8 @@ def check_command(snapshot: Snapshot, args: argparse.Namespace) -> int:
 
 def preview_command(snapshot: Snapshot, path: Path) -> int:
     try:
+        if snapshot.repository is not None:
+            require_contained(path, repository_root(snapshot.repository).resolve())
         # Plain values fit Value; the cast widens invariant mutable containers.
         batch = cast("Value", any_yaml.load_plain(path.read_text(encoding="utf-8")))
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:

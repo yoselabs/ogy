@@ -12,6 +12,8 @@ from ogy.v3.links import Finding
 from ogy.v3.rules import Rule
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from ogy.v3.git_reader import Tree
     from ogy.v3.model import Record
     from ogy.v3.snapshot import Snapshot
@@ -21,7 +23,7 @@ def check_observations(snapshot: Snapshot) -> list[Finding]:
     findings = []
     for address, entry in snapshot.entries.items():
         for index, source in enumerate(entry.records("src")):
-            problem = inspect_source(source)
+            problem = inspect_source(source, repository=snapshot.repository)
             if problem:
                 field, message = problem
                 path = f"src[{index}].{field}"
@@ -29,7 +31,7 @@ def check_observations(snapshot: Snapshot) -> list[Finding]:
     return findings
 
 
-def inspect_source(source: Record) -> tuple[str, str] | None:
+def inspect_source(source: Record, *, repository: Path | None = None) -> tuple[str, str] | None:
     revision = source.text("revision")
     if not revision:
         return "revision", "source has unknown revision; location not inspected"
@@ -41,12 +43,12 @@ def inspect_source(source: Record) -> tuple[str, str] | None:
     path = location.partition("#")[0]
     if not inspectable_path(path):
         return "location", "source location is not an inspectable repository path"
-    return inspect_location(location, revision)
+    return inspect_location(location, revision, repository=repository)
 
 
-def inspect_location(location: str, revision: str) -> tuple[str, str] | None:
+def inspect_location(location: str, revision: str, *, repository: Path | None = None) -> tuple[str, str] | None:
     try:
-        reader = RevisionReader.open(revision)
+        reader = RevisionReader.open(revision, start=repository)
         commit = reader.commit
         if not commit.startswith(revision):
             return "revision", "source revision must resolve to its immutable commit id"
