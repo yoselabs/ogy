@@ -13,6 +13,7 @@ import any_yaml
 from ogy.v3.approvals import check_approvals
 from ogy.v3.assignments import check_assignments, duplicate_answer_ids
 from ogy.v3.data import check_data
+from ogy.v3.evidence import check_evidence
 from ogy.v3.flows import check_flow
 from ogy.v3.graph import dependency_paths
 from ogy.v3.links import Finding, check_links, entry_findings
@@ -65,6 +66,7 @@ def plain_check(snapshot: Snapshot) -> list[Finding]:
     findings.extend(check_observations(snapshot))
     findings.extend(check_assignments(snapshot))
     findings.extend(check_approvals(snapshot))
+    findings.extend(check_evidence(snapshot))
     return sorted({replace(finding, snapshot=snapshot.context) for finding in findings})
 
 

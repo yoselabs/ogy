@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from ogy.v3.assignments import effective_answers
 from ogy.v3.data import duration
 from ogy.v3.graph import destination
 from ogy.v3.links import Finding, references
@@ -48,13 +49,10 @@ def call_finding(snapshot: Snapshot, step: Record, subject: str, kind: str, resu
     finding = Finding(rule, subject, text, addresses=addresses, obligation=kind, result=result, occurrence=(kind, result))
     if recipient is None or recipient.text("kind") not in {"actor", "flow"}:
         return finding
-    for decision in snapshot.entries.values():
-        if decision.text("kind") != "decision" or "answer" not in decision.data:
-            continue
-        for option in decision.selected():
-            for acceptance in option.records("accepts"):
-                if accepts_obligation(snapshot, step, subject, kind, result, acceptance=acceptance):
-                    return replace(finding, accepted_by=decision.address)
+    for answer in effective_answers(snapshot):
+        for acceptance in answer.option.records("accepts"):
+            if accepts_obligation(snapshot, step, subject, kind, result, acceptance=acceptance):
+                return replace(finding, accepted_by=answer.decision)
     return finding
 
 

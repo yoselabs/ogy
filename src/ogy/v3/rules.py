@@ -8,8 +8,8 @@ class Rule(StrEnum):
 
     MEANING_PRESERVATION = "C10a.meaning-preservation"
     MISSING_APPROVAL = "C10a.missing-approval"
-    # Reserved by the existing claim metadata contract; no checker emits these yet.
     CONTRACT_EVIDENCE = "V1a.contract-evidence"
+    # Selected execution is reserved for slice 7.
     CONTRACT_SUCCESS = "V1b.contract-success"
 
     ANSWER_OPTION = "C1.answer-option"
@@ -59,6 +59,7 @@ class Rule(StrEnum):
     DUPLICATE_ANSWER = "R1.duplicate-answer"
     ENTRY_ID = "R1.entry-id"
     ENTRY_SHAPE = "R1.entry-shape"
+    EVIDENCE_SHAPE = "R1.evidence-shape"
     LOAD_ERROR = "R1.load-error"
     OPTION_DEPTH = "R1.option-depth"
     PATCH_TARGET = "R1.patch-target"

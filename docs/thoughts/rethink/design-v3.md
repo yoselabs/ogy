@@ -106,6 +106,34 @@ Each row defines one member. A reference to a fact, state, step or outcome names
 | Contract | runner | text | required | Name a trusted test or adapter configured in the repository. No shell from entries. |
 | Contract | inputs | [subject] | empty | Identify additional inputs. Always include the host implicitly. |
 
+**Evidence claims (proposed, slice 6).** Until durable result storage exists, an explicit
+in-memory `EvidenceClaim` selects a host address and zero-based `verify` index, with an optional
+`RecordedEvidence`. Declaring a contract alone makes no evidence claim. A recorded result holds
+`bindings` (`host`, `inputs`, `runner`, `code`) and `result` (pass, fail, not-run or unavailable).
+V1a checks freshness, including a fresh failure; V1b will check success and execute selected trusted
+adapters. Slice 6 adds no execution or persistence.
+
+The host binding copies its entry, including its declared contracts. For a decision, it replaces
+candidate options, proposal and inline answer with surviving effective prescriptions from
+`assignments.py`, including answer identity, target and field path. Inputs use that same view and bind the
+ordered declared addresses and their resolved subject content through shelf's `content-digest`
+(full SHA-256); every declared input must resolve with known content, including a parameter's value.
+Missing or unknown input content is not hashed as evidence. An omitted input list
+means no additional inputs. Runner identity is the exact declared string. Code is the full commit
+SHA supplied by the slice 1 revision reader, which disables replacement objects; a working-copy
+context, unavailable revision or symbolic revision cannot provide it. A blank host, runner or code
+binding is an R1 shape finding. Compare each binding through
+the shared type-sensitive comparator exposed by `links.py`. Any missing, unknown or changed binding
+requires a rerun by the agent. Evidence findings retain full `verify[index].evidence` occurrence paths
+and enter the ordinary full check, including parent-diffed option projections and readiness filtering.
+
+Rival readings were embedding results in Contract, reusing explicit snapshot claims, or postponing
+freshness until execution. Reuse is the narrowest independent test of row 6 because
+deterministic-first keeps freshness computable without running code. The close second, embedding,
+would prematurely add a persistence contract. Prior art opened:
+[SLSA provenance](https://slsa.dev/spec/v1.2/provenance), which relates results to source and production
+inputs; existing approval claims and shelf canonical hashing supply the local precedent.
+
 **Destination** takes exactly one tag. `step` names a local next action, `flow` transfers the job, `actor` delivers it, `complete` gives a domain result in text, and `decision` links a policy governing what happens next. The sixth variant is `unknown`. Delivery alone leaves handling owed. A decision link alone cannot excuse missing work.
 
 Automatic branches run in order by first match with exactly one final unconditional fallback. Choices are offered together subject to their guards. Timers may accompany either. Calls match eventual results through `covers`. A detached call also declares its immediate continuation. An interaction cannot restart a flow. List order never supplies an implicit next step.

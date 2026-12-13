@@ -8,7 +8,7 @@ from itertools import combinations
 from typing import TYPE_CHECKING
 
 from ogy.v3.links import Finding, walk
-from ogy.v3.model import EffectiveAnswer, Record, Value, same_literal
+from ogy.v3.model import EffectiveAnswer, Record, Unresolved, Value, same_literal
 from ogy.v3.rules import Rule
 
 if TYPE_CHECKING:
@@ -25,6 +25,23 @@ class Prescription:
     target: str
     path: tuple[str, ...]
     value: Value
+
+
+def effective_content(snapshot: Snapshot, address: str) -> Value:
+    """Bind decision meaning to surviving prescriptions, never mutable candidate choices."""
+    entry = snapshot.subjects.get(address)
+    if entry is None:
+        return Unresolved.MISSING
+    if entry.text("kind") != "decision":
+        return entry.data
+    return {
+        **{key: value for key, value in entry.data.items() if key not in {"options", "answer", "proposal"}},
+        "effective": [
+            {"answer": item.answer, "target": item.target, "path": list(item.path), "value": item.value}
+            for item in prescriptions(snapshot)
+            if item.decision == address
+        ],
+    }
 
 
 def effective_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
