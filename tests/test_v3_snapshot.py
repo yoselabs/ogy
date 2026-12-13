@@ -79,8 +79,9 @@ def test_explicit_snapshot_reads_base_and_entries_from_same_tree(tmp_path, monke
     tree = Tree(Sha("a" * 40), lambda: dict.fromkeys(files, ("100644", Sha("b" * 40))), files.get)
 
     class Repository:
-        def __init__(self, path, *, ambient):
+        def __init__(self, path, *, ambient, env):
             assert path == tmp_path
+            assert env == {"GIT_NO_REPLACE_OBJECTS": "1"}
 
         def run(self, cwd, *args, pin):
             assert cwd == tmp_path
@@ -129,7 +130,7 @@ def unsupported_snapshot(tmp_path, monkeypatch):
     tree = Tree(Sha("a" * 40), lambda: dict.fromkeys(files, ("100644", Sha("b" * 40))), files.get)
 
     class Repository:
-        def __init__(self, path, *, ambient):
+        def __init__(self, path, *, ambient, env):
             self.path = path
 
         def run(self, cwd, *args, pin):

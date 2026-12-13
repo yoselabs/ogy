@@ -14,6 +14,7 @@ from ogy.v3.data import check_data
 from ogy.v3.flows import check_flow
 from ogy.v3.graph import dependency_paths
 from ogy.v3.links import Finding, check_links, entry_findings
+from ogy.v3.observations import check_observations
 from ogy.v3.reasons import check_reasons
 from ogy.v3.snapshot import SnapshotUsageError, load
 from ogy.v3.states import check_states
@@ -45,6 +46,7 @@ def plain_check(snapshot: Snapshot) -> list[Finding]:
     findings.extend(check_states(snapshot))
     findings.extend(check_reasons(snapshot))
     findings.extend(check_data(snapshot))
+    findings.extend(check_observations(snapshot))
     return sorted({replace(finding, snapshot=snapshot.context) for finding in findings})
 
 
@@ -93,7 +95,10 @@ def run(argv: Sequence[str] | None = None) -> int:
         findings.sort(key=lambda finding: (finding.subject, finding.obligation, finding.check, finding.result, finding.identity))
     for finding in findings:
         sys.stdout.write((explanation(finding, paths) if args.ready else finding.line() + finding.details()) + "\n")
-    blocked = any(not (finding.hint or finding.accepted_by) for finding in findings)
+    blocked = any(
+        not (finding.hint or finding.accepted_by) and (not args.ready or finding.category in {"structure", "integrity"})
+        for finding in findings
+    )
     if args.ready and not blocked:
         sys.stdout.write("ready\n")
     return 3 if any(finding.check == "R1" for finding in findings) else int(blocked)
