@@ -364,6 +364,42 @@ Reject the whole transaction and retain the previous base. Never report malforme
 
 Use table order for a compact headline. Show all applicable labels, with settled exclusive. Print waiting, owner questions and agent repairs separately. Counts overlap. A pending answer and a test result are separate facts.
 
+#### Computed work display (proposed, slice 13)
+
+Count work items, not unique entries: each structured finding is one obligation;
+each decision has a separate pending proposal/answer or unanswered question item,
+and surviving effective answers have their own meaning items. This lets effective
+five days be settled while proposed three days waits. A proposal matching the
+effective pick and effects creates no new waiting item; changed effects under the
+same option id still wait. No status is stored or accepted as YAML.
+Every work display line starts with `status:` (proposed, slice 13), including
+headlines and section headings. Finding lines keep their leading check code;
+the snapshot header keeps its `# snapshot:` prefix.
+Projected findings under a waiting option also carry waiting. Deferral matches only
+the named work and its qualified parts; it never clears a finding or changes its party.
+The decision's own proposal, pending answer or question also carries parked when
+an effective deferral names it, alongside any waiting or to ask label.
+Unknown reasons stay hole / agent research, using the finding's existing routing.
+
+Only effective, known prescriptions that match current content can be settled, with
+no applicable unresolved structural, integrity or approval finding. Unchosen option
+holes, including a changed candidate reusing the approved option id, do not
+unsettle the effective meaning. Observation and verification keep
+their findings separately: neither a test result nor its absence answers a proposal.
+The display says **settled on this snapshot**, under a proposed display header;
+plain-loaded picks still have no receipt-validated claim of owner assent (rows 19/21).
+This does not change check findings, readiness closure, execution or exit codes.
+
+Rival readings: one label per entry, overlapping labels on one entry, or separate
+work items for findings and decision facts. The third preserves the shop example
+and follows `deterministic-first` because existing findings and effective facts
+compute every label; no new approval or authority mechanism is added. No display
+would omit the required statuses. Prior art opened: Kubernetes
+[Pod conditions](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-conditions)
+distinguish multiple observed conditions from a summary phase; its statuses are not
+adopted. Existing ogy finding identities and effective prescriptions own the facts.
+Untested as an agent eval; deterministic scenarios live in `tests/test_v3_work.py`.
+
 ## 4. The three barriers
 
 1. **Save.** Only R1–R3 refuse. Save partial facts, unknowns, missing outcomes and hedged answers. Return all applicable diagnostics.

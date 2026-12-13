@@ -258,7 +258,7 @@ def test_new_checks_apply_to_option_snapshots_and_readiness(tmp_path, capsys, pa
     fixture(tmp_path, **{"decision/policy": {"options": [{"id": "change", "sets": {"parameter/hold": patch}}]}})
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(tmp_path), *claim]) == 1
-        lines = [line for line in capsys.readouterr().out.splitlines()[1:] if " | category: hint |" not in line]
+        lines = [line for line in capsys.readouterr().out.splitlines() if " | category: " in line and " | category: hint |" not in line]
         assert {line.split()[0] for line in lines} == expected
         assert all("decision/policy#options/change/parameter/hold" in line for line in lines)
 

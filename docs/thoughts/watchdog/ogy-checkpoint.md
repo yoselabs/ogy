@@ -185,3 +185,8 @@ Slice 12 security review (f2798496): fix first. 4 S in slice 12: dangling answer
 Tick 08:07 UTC: Sol is on the slice 12 security fix (001e69ac); approval present.
 Slice 12 fix (001e69ac): gate green bare, 2,339 tests; T1 unchanged. Security replay a43f3f24 is running. Gate line-count mismatch filed.
 Slice 12 security replay (a43f3f24): merge. The four S findings are fixed, and five attack variants and both happy paths pass. Merging.
+Slice 12 merged (#30). Slice 13 (ogy-1ebi, computed statuses) went to Sol.
+Tick 08:37 UTC: #18-#30 are merged; Sol is on slice 13 (934c06ed); approval present.
+Slice 13 built (934c06ed): gate green bare, 2,359 tests; T1 codes unchanged. Plain check now prints status lines. Review f42738e2 is running, checking T1's 18 to-ask items against F2.
+Slice 13 review (f42738e2): fix first. D: a candidate unsettles approved meaning. D: deferral skips the decision's own waiting item. F2 is clean: the 18 to-ask items are real owner questions and the 31 reasons are agent research. The status lines get a fixed prefix. Fix went to Sol.
+Slice 13 fix (6fbfba1c): gate green bare, 2,362 tests; T1 codes match; status lines prefixed. Merging without a further replay: D-only display fixes.
