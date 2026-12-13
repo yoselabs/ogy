@@ -1,5 +1,15 @@
 # OGY eval ledger
 
+Historical snapshot file modes (2026-12-13, ogy-ovtp): **untested as an agent eval**.
+Question: does every historical entry and base read reject nonregular tree entries before
+decoding while preserving revision identity? Deterministic acceptance failures: zero;
+eight rejection cases reproduced red before the fix. `tests/test_v3_snapshot.py` passes
+66 cases, including real Git symlinks and gitlinks at both entry and base paths,
+both regular modes, check/show R1 output, requested revision and resolved commit SHA.
+Adoption requires `just check` exit 0 and the unchanged frozen T1 counts, observed as
+45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+No model comparison or capture metric was measured.
+
 Phase 3 barriers and readiness (2026-12-13, ogy-f1eo / ogy-ldge, slice 14):
 **untested as an agent eval**. Question: can one full check compose save eligibility,
 integrity-only handoff and scoped independent claims without implying receipt-backed

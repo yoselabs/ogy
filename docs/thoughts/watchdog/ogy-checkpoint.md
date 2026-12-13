@@ -197,3 +197,9 @@ Slice 14 review (5c7c495d): fix first. B/A: an identity rewrite through a nested
 Shelf stream-proc review (5a101117): fix first. False timeouts: a sleep can overrun the deadline and the result is judged by when the exit is observed. any-agent printf portability is to be split out. Fix 2 went to Sol (bounded waits on the process, classification by exit).
 Slice 14 fix (d9da0e5b): gate green bare, 2,434 tests; T1 codes and exits correct. Replay 5fcac55b is running.
 Slice 14 replay (5fcac55b): merge. Both findings are fixed; legit nested creates pass; T1 plain exits 0 and corrupt identity exits 3. Merging. Shelf: any-agent printf fix (e94e9b84) and stream-proc replay (2afb8786) are running.
+Slice 14 merged (#32). Rows 1-14 are done; rows 15-30 wait on the owner's T1 fold. Next from the v3 backlog: ogy-ovtp (regular blob modes under --rev), went to Sol.
+Shelf: any-agent printf fix green (e94e9b84); release shape for 0.33.1 went to Sol (cfb5dc36). stream-proc replay (2afb8786) found the race: a wait times out at the deadline, a later poll sees the exit, and the result is success. Fix 3 went to Sol (f292475b).
+Shelf yoselabs/shelf#359 merged (93a1afb7), tagged any-agent-v0.33.1. stream-proc fix 3 can now rebase onto main for a green gate.
+Tick 09:37 UTC: #18-#32 are merged, plus shelf#359. Sol is on ogy-ovtp (3aff9e81) and stream-proc fix 3 (f292475b); approval present.
+Shelf yoselabs/shelf#360 merged and tagged stream-proc-v0.20.1; ogy-00a9 closed; follow-up ogy-fwke (git-porcelain regular-file accessor). ogy-ovtp built (3aff9e81) and is under Astra review.
+ogy-ovtp: review clean (5fea0530); follow-up (47046f2e) found no bypass and one D, filed as ogy-uxh9. Gate green. Merging.

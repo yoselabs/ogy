@@ -1,5 +1,12 @@
 # OGY eval metrics: what each one told us
 
+Historical snapshot file modes (2026-12-13, ogy-ovtp): **untested as an agent eval**.
+Deterministic regression failures: eight before the fix, zero after; all 66 snapshot
+cases pass. Real Git coverage includes symlink/gitlink entry and base paths, both regular
+modes, refusal before YAML decoding, and revision/SHA in R1 output from check and show.
+Adoption requires `just check` exit 0. Frozen T1 counts are unchanged: 45 C1c, 14 C4a,
+17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a. No agent metric was measured.
+
 Slice 12 security corrections (2026-12-13, ogy-1w4a/ogy-kq1l): **untested as an agent eval**.
 Primary metric: deterministic regression failures, required zero with `just check`
 exit 0 and unchanged T1 counts (14 C5d/C5f, 32 C4/C6, 45 C1c, five C8a).

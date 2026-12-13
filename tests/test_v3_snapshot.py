@@ -1,12 +1,14 @@
 """Snapshot context and explicit read scenarios (phase 3, slice 1)."""
 
+import os
 from pathlib import Path
 from shutil import copytree
 from types import SimpleNamespace
 
 import any_yaml
 import pytest
-from git_porcelain import Sha, Tree
+from git_porcelain import Sha, Tree, run_git
+from tests.conftest import IDENTITY, commit
 
 from ogy.v3 import snapshot as reader
 from ogy.v3.cli import check, run
@@ -132,6 +134,63 @@ def test_separate_flows_keep_repeated_local_ids(tmp_path):
 
 def base(root, **patch):
     (root / "base.yml").write_text(any_yaml.dump({"format": "ogy-v3", "constitution": "area/constitution", **patch}))
+
+
+@pytest.fixture
+def revision_mode_snapshot(repo, monkeypatch):
+    monkeypatch.chdir(repo)
+    root = repo / "entries"
+    (root / "area").mkdir(parents=True)
+    (root / "area/constitution.yml").write_text("kind: area\nid: constitution\narea: constitution\n")
+    base(repo)
+    original = commit(repo, "snapshot files")
+
+    def saved(path, mode):
+        object_id = original if mode == "160000" else run_git(repo, "rev-parse", f"HEAD:{path}", ambient=os.environ).strip()
+        run_git(repo, "update-index", "--cacheinfo", mode, object_id, path, ambient=os.environ)
+        run_git(repo, *IDENTITY, "commit", "--allow-empty", "-q", "-m", "snapshot mode", ambient=os.environ)
+        return root, run_git(repo, "rev-parse", "HEAD", ambient=os.environ).strip()
+
+    return saved
+
+
+@pytest.mark.parametrize("path", ["entries/area/constitution.yml", "base.yml"])
+@pytest.mark.parametrize("mode", ["120000", "160000"])
+@pytest.mark.parametrize("command", [["check"], ["show", "area/constitution"]])
+def test_revision_nonregular_files_fail_integrity_before_decoding(revision_mode_snapshot, path, mode, command, *, capsys, monkeypatch):
+    """ogy-ovtp: Given a committed link at an entry or base, --rev refuses it with R1 and revision identity."""
+    root, sha = revision_mode_snapshot(path, mode)
+
+    def forbidden_decode(*args, **kwargs):
+        pytest.fail("nonregular snapshot files must fail before YAML decoding")
+
+    monkeypatch.setattr(reader.any_yaml, "load", forbidden_decode)
+    snapshot = load(root, revision="HEAD")
+    assert not snapshot.entries
+    assert snapshot.context.revision == sha
+    assert snapshot.context.requested_revision == "HEAD"
+    assert len(snapshot.errors) == 1
+    assert f"requested revision HEAD (commit {sha})" in snapshot.errors[0].text
+    assert run([*command, str(root), "--rev", "HEAD"]) == 3
+    output = capsys.readouterr().out
+    assert output.startswith("R1 ")
+    assert f"not a regular blob (mode {mode})" in output
+    assert path in output
+    assert "requested revision: HEAD" in output
+    assert f"snapshot: {sha}" in output
+
+
+@pytest.mark.parametrize("path", ["entries/area/constitution.yml", "base.yml"])
+@pytest.mark.parametrize("mode", ["100644", "100755"])
+def test_revision_regular_blob_modes_are_decoded(revision_mode_snapshot, path, mode, capsys):
+    """ogy-ovtp: Given either regular Git mode at an entry or base, --rev loads its YAML."""
+    root, sha = revision_mode_snapshot(path, mode)
+    snapshot = load(root, revision="HEAD")
+    assert not snapshot.errors
+    assert "area/constitution" in snapshot.entries
+    assert snapshot.context.revision == sha
+    assert run(["show", "area/constitution", str(root), "--rev", "HEAD"]) == 0
+    assert capsys.readouterr().out.startswith(f"# snapshot: {sha} | format: ogy-v3\n")
 
 
 def test_t1_base_context_preserves_findings(capsys):
