@@ -4,3 +4,5 @@ area: shop
 says: Result deadline.
 value: 3
 unit: days
+because:
+- pain/timeout-needed

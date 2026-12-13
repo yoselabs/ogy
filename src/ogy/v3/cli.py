@@ -9,9 +9,11 @@ from typing import TYPE_CHECKING
 
 import any_yaml
 
+from ogy.v3.data import check_data
 from ogy.v3.flows import check_flow
-from ogy.v3.graph import dependencies
+from ogy.v3.graph import dependency_paths
 from ogy.v3.links import Finding, check_links, entry_findings
+from ogy.v3.reasons import check_reasons
 from ogy.v3.snapshot import load
 from ogy.v3.states import check_states
 
@@ -38,11 +40,22 @@ def plain_check(snapshot: Snapshot) -> list[Finding]:
     for flow in snapshot.flows():
         findings.extend(check_flow(snapshot, flow))
     findings.extend(check_states(snapshot))
+    findings.extend(check_reasons(snapshot))
+    findings.extend(check_data(snapshot))
     return sorted(set(findings))
 
 
 def check(snapshot: Snapshot) -> list[Finding]:
     return sorted(set(plain_check(snapshot) + check_links(snapshot, plain_check)))
+
+
+def explanation(finding: Finding, paths: dict[str, tuple[str, ...]]) -> str:
+    target = next((address for address in (finding.result, finding.subject, *finding.addresses) if address in paths), None)
+    if target is None:
+        target = next(address.split("#")[0] for address in finding.addresses if address.split("#")[0] in paths)
+    path = paths[target]
+    group = f" | obligation: {finding.obligation}" if finding.obligation else ""
+    return f"{finding.line()}{group} | via: {' -> '.join(path)}"
 
 
 def run(argv: Sequence[str] | None = None) -> int:
@@ -59,14 +72,16 @@ def run(argv: Sequence[str] | None = None) -> int:
         sys.stdout.write(any_yaml.dump(entry.data))
         return 0
     findings = check(snapshot)
+    paths: dict[str, tuple[str, ...]] = {}
     if args.ready:
         if args.ready not in snapshot.entries or not args.ready.startswith("flow/"):
             sys.stdout.write(f"C1 {args.ready} readiness claim must name a live flow\n")
             return 1
-        included = dependencies(snapshot, args.ready)
-        findings = [finding for finding in findings if any(address.split("#")[0] in included for address in finding.addresses)]
+        paths = dependency_paths(snapshot, args.ready)
+        findings = [finding for finding in findings if any(address.split("#")[0] in paths for address in finding.addresses)]
+        findings.sort(key=lambda finding: (finding.subject, finding.obligation, finding.check, finding.result, finding.identity))
     for finding in findings:
-        sys.stdout.write(finding.line() + "\n")
+        sys.stdout.write((explanation(finding, paths) if args.ready else finding.line()) + "\n")
     blocked = any(not (finding.hint or finding.accepted_by) for finding in findings)
     if args.ready and not blocked:
         sys.stdout.write("ready\n")

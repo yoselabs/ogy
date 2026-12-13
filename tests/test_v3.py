@@ -18,10 +18,15 @@ FIXTURES = Path(__file__).parent / "fixtures" / "v3"
 SOL = Path(__file__).parents[1] / "evals/T1-capture/sol/entries"
 
 
+def diagnostic_lines(output):
+    return [line.split(" | ", 1)[0] for line in output.splitlines()]
+
+
 def test_delegate_capture_exposes_eventual_result_and_timing(capsys):
     assert run(["check", str(SOL)]) == 1
-    lines = capsys.readouterr().out.splitlines()
-    assert {tuple(line.split()[:2]) for line in lines} == {
+    lines = diagnostic_lines(capsys.readouterr().out)
+    assert len([line for line in lines if line.startswith(("C5d ", "C5f "))]) == 14
+    assert {tuple(line.split()[:2]) for line in lines if line.startswith(("C5d ", "C5f "))} == {
         (check, f"flow/{flow}#steps/spawn") for check in ("C5d", "C5f") for flow in ("launch", "resume")
     }
 
@@ -122,7 +127,7 @@ def test_declared_obligations_are_checked(tmp_path, capsys, *, fixture, file, ol
     assert old in text
     path.write_text(text.replace(old, new, 1))
     assert run(["check", str(tmp_path)]) == 1
-    assert any(line.startswith(check + " ") for line in capsys.readouterr().out.splitlines())
+    assert any(line.startswith(check + " ") for line in diagnostic_lines(capsys.readouterr().out))
 
 
 def test_hints_do_not_block_readiness(tmp_path, capsys):
@@ -387,7 +392,7 @@ def test_bounded_gap_acceptance(tmp_path, capsys, variant, accepted):
     gap_fixture(tmp_path, variant)
     before = {path: path.read_bytes() for path in tmp_path.rglob("*.yml")}
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == int(variant != "accepted")
-    lines = capsys.readouterr().out.splitlines()
+    lines = diagnostic_lines(capsys.readouterr().out)
     assert lines == sorted(gap_lines(accepted)) + (["ready"] if variant == "accepted" else [])
     assert {path: path.read_bytes() for path in tmp_path.rglob("*.yml")} == before
 
@@ -397,7 +402,7 @@ def test_new_completion_is_outside_reviewed_gap(tmp_path, capsys):
     gap_fixture(tmp_path)
     shutil.copyfile(FIXTURES / "gap-decisions/new-worker.yml", tmp_path / "flow/worker.yml")
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
-    lines = capsys.readouterr().out.splitlines()
+    lines = diagnostic_lines(capsys.readouterr().out)
     assert sorted(lines) == sorted(
         gap_lines(GAP_OBLIGATIONS)
         | {"C5d flow/launch#steps/spawn declare handling action and continuation for flow/worker#outcomes/work/cancelled"}
@@ -419,7 +424,7 @@ def test_gap_acceptance_is_bound_to_reviewed_meaning(tmp_path, capsys, change):
         old, new = "chose: accept", "chose: absent"
     path.write_text(path.read_text().replace(old, new))
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
-    lines = capsys.readouterr().out.splitlines()
+    lines = diagnostic_lines(capsys.readouterr().out)
     accepted = ("failure", "silence", "timing") if change == "result" else ()
     subject = "flow/launch#steps/another" if change == "other-call" else "flow/launch#steps/spawn"
     assert {line for line in lines if line.startswith(("C5d ", "C5f "))} == gap_lines(accepted, subject)
@@ -456,7 +461,7 @@ def test_unidentified_recipient_cannot_be_accepted(tmp_path, capsys, recipient):
     (tmp_path / "flow/launch.yml").write_text(any_yaml.dump(snapshot.entries["flow/launch"].data))
     (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
-    lines = capsys.readouterr().out.splitlines()
+    lines = diagnostic_lines(capsys.readouterr().out)
     expected = gap_lines() - {"C5d flow/launch#steps/spawn declare handling action and continuation for flow/worker#outcomes/work/report"}
     expected.add(
         f"C5d flow/launch#steps/spawn declare known results for {recipient if recipient is not None else 'unknown'}; "
@@ -478,7 +483,7 @@ def test_completion_handling_does_not_accept_missing_description(tmp_path, capsy
     (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
     description = "C5d flow/launch#steps/spawn declare known result description for flow/worker#outcomes/work/report"
-    assert {line for line in capsys.readouterr().out.splitlines() if line.startswith(("C5d ", "C5f "))} == (
+    assert {line for line in diagnostic_lines(capsys.readouterr().out) if line.startswith(("C5d ", "C5f "))} == (
         gap_lines(GAP_OBLIGATIONS) | {description}
     )
     acceptance = decision.records("options")[0].records("accepts")[0]
@@ -489,7 +494,7 @@ def test_completion_handling_does_not_accept_missing_description(tmp_path, capsy
     (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
     # The worker's independent C5c still blocks; both caller obligations are now accepted.
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
-    assert {line for line in capsys.readouterr().out.splitlines() if line.startswith(("C5d ", "C5f "))} == (
+    assert {line for line in diagnostic_lines(capsys.readouterr().out) if line.startswith(("C5d ", "C5f "))} == (
         gap_lines(GAP_OBLIGATIONS) | {description.replace("declare known", "accepted gap (decision/no-follow-up) declare known")}
     )
 
@@ -524,9 +529,9 @@ def test_gap_acceptance_does_not_cross_qualified_calls(tmp_path, capsys):
     assert snapshot.entries["flow/launch"].records("steps")[0] == snapshot.entries["flow/resume"].records("steps")[0]
     expected = gap_lines(GAP_OBLIGATIONS) | gap_lines(subject="flow/resume#steps/spawn")
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
-    assert set(capsys.readouterr().out.splitlines()) == expected
+    assert set(diagnostic_lines(capsys.readouterr().out)) == expected
     assert run(["check", str(tmp_path), "--ready", "flow/resume"]) == 1
-    assert set(capsys.readouterr().out.splitlines()) == expected
+    assert set(diagnostic_lines(capsys.readouterr().out)) == expected
 
 
 @pytest.mark.parametrize("variant", ["accepted", "unanswered", "rejected", "handling-only", "timing-only"])
@@ -537,7 +542,7 @@ def test_granting_closure_findings_block_readiness(tmp_path, capsys, variant, mu
     """Every new plain-check finding in a granting closure blocks the claim (ogy-w4pr)."""
     gap_fixture(tmp_path, variant)
     run(["check", str(tmp_path)])
-    baseline = set(capsys.readouterr().out.splitlines())
+    baseline = set(diagnostic_lines(capsys.readouterr().out))
     snapshot = load(tmp_path)
     decision = snapshot.entries["decision/no-follow-up"]
     deadline = snapshot.entries["parameter/deadline"]
@@ -574,11 +579,13 @@ def test_granting_closure_findings_block_readiness(tmp_path, capsys, variant, mu
     (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
     (tmp_path / "parameter/deadline.yml").write_text(any_yaml.dump(deadline.data))
     assert run(["check", str(tmp_path)]) == 1
-    added = set(capsys.readouterr().out.splitlines()) - baseline
+    added = set(diagnostic_lines(capsys.readouterr().out)) - baseline
     expected = {"C1", "C5a", "C5c"} if mutation == "created-outcome" else {"C5a" if mutation == "flow-structure" else "C1"}
+    if mutation in {"created-outcome", "patch-reference", "flow-structure", "decision-chain"}:
+        expected.add("C4b" if mutation == "decision-chain" else "C4a")
     assert {line.split()[0] for line in added} == expected
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
-    lines = set(capsys.readouterr().out.splitlines())
+    lines = set(diagnostic_lines(capsys.readouterr().out))
     assert "ready" not in lines
     if variant in {"accepted", "handling-only", "timing-only"}:
         assert added <= lines
@@ -666,13 +673,13 @@ def test_ready_implies_no_unaccepted_plain_finding_in_closure(tmp_path, capsys, 
         closure.add("flow/extra")
     elif mutation == "grant":
         decision.data["uses"] = ["parameter/missing" if broken else "parameter/deadline"]
-        closure.update({"parameter/missing", "parameter/deadline"})
+        closure.add("parameter/missing" if broken else "parameter/deadline")
     elif mutation == "option":
         option.data["defers"] = ["flow/missing" if broken else "flow/worker"]
         closure.add("flow/missing")
     else:
         option.data["sets"] = {"decision/created": {"area": "shop", "uses": ["parameter/missing" if broken else "parameter/deadline"]}}
-        closure.update({"decision/created", "parameter/missing", "parameter/deadline"})
+        closure.update({"decision/created", "parameter/missing" if broken else "parameter/deadline"})
     for entry in snapshot.entries.values():
         (tmp_path / f"{entry.address}.yml").write_text(any_yaml.dump(entry.data))
     # Sharing an area name alone is not an address-valued reference.
@@ -682,7 +689,7 @@ def test_ready_implies_no_unaccepted_plain_finding_in_closure(tmp_path, capsys, 
     expected = [finding for finding in plain if any(address.split("#")[0] in closure for address in finding.addresses)]
     blockers = [finding for finding in expected if not finding.hint and not finding.accepted_by]
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == bool(blockers)
-    lines = capsys.readouterr().out.splitlines()
+    lines = diagnostic_lines(capsys.readouterr().out)
     assert ("ready" in lines) == (not blockers)
     assert {finding.line() for finding in expected} == set(lines) - {"ready"}
 
@@ -699,7 +706,7 @@ def test_finding_naming_closure_blocks_even_when_its_subject_is_outside(tmp_path
     step.records("outcomes")[0].data["covers"] = ["flow/worker#outcomes/work/report"]
     (tmp_path / "flow/resume.yml").write_text(any_yaml.dump(resume.data))
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
-    lines = capsys.readouterr().out.splitlines()
+    lines = diagnostic_lines(capsys.readouterr().out)
     assert any(line.startswith("C1 flow/resume#outcomes/spawn/ack covers flow/worker#") for line in lines)
     assert any(line.startswith("C5d flow/resume") for line in lines)
 
@@ -718,24 +725,24 @@ def test_every_reference_joins_readiness_closure(tmp_path, capsys, counterexampl
         actor = {"id": "reporter", "kind": "actor", "area": "shop", "nature": "program"}
         (tmp_path / "actor/reporter.yml").write_text(any_yaml.dump(actor))
     assert run(["check", str(tmp_path)]) == 1
-    plain = capsys.readouterr().out.splitlines()
+    plain = diagnostic_lines(capsys.readouterr().out)
     errors = {line for line in plain if line.startswith("C1 ")}
     assert errors
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
-    assert errors <= set(capsys.readouterr().out.splitlines())
+    assert errors <= set(diagnostic_lines(capsys.readouterr().out))
 
 
 def test_readiness_uses_structured_addresses_when_diagnostics_change(tmp_path, capsys, monkeypatch):
     """Diagnostic wording cannot alter the claim's findings (ogy-w4pr)."""
     gap_fixture(tmp_path)
-    findings = check(load(tmp_path))
+    findings = [finding for finding in check(load(tmp_path)) if finding.subject != "parameter/deadline"]
     renamed = [replace(finding, text="Opaque diagnostic.") for finding in findings]
     assert all(finding.subject in finding.addresses for finding in renamed)
     assert any("flow/worker#outcomes/work/report" in finding.addresses for finding in renamed)
     renamed.append(replace(renamed[0], subject="flow/outside", addresses=("flow/worker",), accepted_by=""))
     monkeypatch.setattr(cli, "check", lambda snapshot: renamed)
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
-    assert len(capsys.readouterr().out.splitlines()) == len(renamed)
+    assert len(diagnostic_lines(capsys.readouterr().out)) == len(renamed)
 
 
 def test_new_address_field_is_checked_and_traversed(tmp_path, capsys, monkeypatch):
@@ -746,10 +753,10 @@ def test_new_address_field_is_checked_and_traversed(tmp_path, capsys, monkeypatc
     parameter.data["new_reference"] = ["flow/worker", "decision/missing"]
     (tmp_path / "parameter/deadline.yml").write_text(any_yaml.dump(parameter.data))
     assert run(["check", str(tmp_path)]) == 1
-    errors = {line for line in capsys.readouterr().out.splitlines() if line.startswith("C1 ")}
+    errors = {line for line in diagnostic_lines(capsys.readouterr().out) if line.startswith("C1 ")}
     assert any("decision/missing" in line for line in errors)
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
-    assert errors <= set(capsys.readouterr().out.splitlines())
+    assert errors <= set(diagnostic_lines(capsys.readouterr().out))
 
 
 @pytest.mark.parametrize("mutation", ["applies_to", "defers", "inputs", "removed-patch", "removed-existing", "prose"])

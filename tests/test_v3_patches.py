@@ -95,8 +95,14 @@ def test_option_snapshot_resolves_its_own_creations(tmp_path, capsys):
     patch_fixture(
         tmp_path,
         {
-            "decision/policy": {"area": "shop", "uses": ["parameter/new"], "options": [{"id": "keep"}], "proposal": {"chose": "keep"}},
-            "parameter/new": {"area": "shop", "value": 5},
+            "decision/policy": {
+                "area": "shop",
+                "because": ["pain/work-needed"],
+                "uses": ["parameter/new"],
+                "options": [{"id": "keep"}],
+                "proposal": {"chose": "keep"},
+            },
+            "parameter/new": {"area": "shop", "because": ["pain/work-needed"], "value": 5, "unit": "days"},
         },
     )
     for claim in ([], ["--ready", "flow/launch"]):
@@ -136,7 +142,16 @@ def test_option_snapshot_recurses_with_sibling_creations(tmp_path, capsys):
         {
             "decision/policy": {
                 "area": "shop",
-                "options": [{"id": "create", "sets": {"parameter/new": {"area": "shop", "value": 5}}, "defers": ["parameter/new"]}],
+                "because": ["pain/work-needed"],
+                "options": [
+                    {
+                        "id": "create",
+                        "sets": {
+                            "parameter/new": {"area": "shop", "because": ["pain/work-needed"], "value": 5, "unit": "days"},
+                        },
+                        "defers": ["parameter/new"],
+                    }
+                ],
             },
         },
     )
@@ -154,7 +169,7 @@ def test_option_removing_unused_entry_is_clean(tmp_path, capsys):
     patch_fixture(tmp_path, {"parameter/deadline": None})
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(tmp_path), *claim]) == 0
-        assert "#options/handle" not in capsys.readouterr().out
+        assert "#options/handle" not in "\n".join(line.split(" | ", 1)[0] for line in capsys.readouterr().out.splitlines())
 
 
 def test_unrelated_option_findings_do_not_leak_into_projection_readiness(tmp_path, capsys):
@@ -202,7 +217,7 @@ def test_option_does_not_inherit_unrelated_base_findings(tmp_path, capsys):
 
 
 def test_unknown_sources_do_not_connect_unrelated_projection_findings(tmp_path, capsys):
-    patch_fixture(tmp_path, {"term/one": {"area": "shop", "facts": {"x": {"source": "unknown"}}}})
+    patch_fixture(tmp_path, {"term/one": {"area": "shop", "because": ["pain/work-needed"], "facts": {"x": {"source": "unknown"}}}})
     unrelated = {
         "id": "two",
         "kind": "term",
