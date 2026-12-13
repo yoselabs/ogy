@@ -26,24 +26,32 @@ def mode(step: Record) -> str | Unresolved:
     return "automatic" if len(outcomes) == 1 and "when" not in outcomes[0].data else Unresolved.MISSING
 
 
-def check_selection(step: Record, subject: str) -> list[Finding]:
+def check_selection(snapshot: Snapshot, step: Record, subject: str) -> list[Finding]:
     findings = []
     selected = mode(step)
     if not is_known(selected) or not selected:
-        findings.append(Finding(Rule.SELECTION_MODE, subject, "declare how outcomes are selected"))
+        findings.append(Finding(Rule.SELECTION_MODE, subject, "declare how outcomes are selected", snapshot=snapshot.context))
     if "to" in step.data and selected != "call":
-        findings.append(Finding(Rule.CALL_SELECTION, subject, "a recipient requires call selection"))
+        findings.append(Finding(Rule.CALL_SELECTION, subject, "a recipient requires call selection", snapshot=snapshot.context))
     outcomes = [outcome for outcome in step.records("outcomes") if "after" not in outcome.data]
     if selected == "automatic" and outcomes:
         fallback = [index for index, outcome in enumerate(outcomes) if "when" not in outcome.data]
         if fallback != [len(outcomes) - 1]:
-            findings.append(Finding(Rule.AUTOMATIC_FALLBACK, subject, "automatic selection needs exactly one final unconditional fallback"))
+            findings.append(
+                Finding(
+                    Rule.AUTOMATIC_FALLBACK,
+                    subject,
+                    "automatic selection needs exactly one final unconditional fallback",
+                    snapshot=snapshot.context,
+                )
+            )
     findings.extend(
         Finding(
             Rule.GUARD_DESCRIPTION,
             subject,
             f"explain guard on outcome {outcome.text('id')}",
             occurrence=("steps", step.text("id"), "outcomes", outcome.text("id"), "when", "text"),
+            snapshot=snapshot.context,
         )
         for outcome in step.records("outcomes")
         if "when" in outcome.data and not outcome.child("when").text("text")
@@ -66,7 +74,15 @@ def check_routes(snapshot: Snapshot, flow: Record) -> list[Finding]:
                 and entry.text("via").strip()
             ]
             if not routes:
-                findings.append(Finding(Rule.HUMAN_ROUTE, subject, "human action needs a route and matching participant", field_path="who"))
+                findings.append(
+                    Finding(
+                        Rule.HUMAN_ROUTE,
+                        subject,
+                        "human action needs a route and matching participant",
+                        field_path="who",
+                        snapshot=snapshot.context,
+                    )
+                )
     for entry in entries:
         target = entry.text("to", first_step(flow) if entry.text("kind") == "start" else "")
         step = snapshot.subjects.get(target)
@@ -92,6 +108,7 @@ def check_routes(snapshot: Snapshot, flow: Record) -> list[Finding]:
                     "route needs a known participant matching the action",
                     addresses=tuple(value for value in (source, target) if value),
                     occurrence=("entries", entry.text("id"), "source"),
+                    snapshot=snapshot.context,
                 )
             )
         if "when" in entry.data and not entry.child("when").text("text").strip():
@@ -101,18 +118,19 @@ def check_routes(snapshot: Snapshot, flow: Record) -> list[Finding]:
                     flow.address,
                     "describe the declared access restriction",
                     occurrence=("entries", entry.text("id"), "when", "text"),
+                    snapshot=snapshot.context,
                 )
             )
     return findings
 
 
-def check_outcome(step: Record, outcome: Record, local: str) -> list[Finding]:
+def check_outcome(snapshot: Snapshot, step: Record, outcome: Record, local: str) -> list[Finding]:
     findings = []
     target = outcome.child("to")
     if not outcome.text("label"):
-        findings.append(Finding(Rule.OUTCOME_DESCRIPTION, local, "describe the outcome"))
+        findings.append(Finding(Rule.OUTCOME_DESCRIPTION, local, "describe the outcome", snapshot=snapshot.context))
     if outcome.strings("covers") and "to" not in step.data and mode(step) != "call":
-        findings.append(Finding(Rule.COVER_CALL, local, "result coverage must belong to a call"))
+        findings.append(Finding(Rule.COVER_CALL, local, "result coverage must belong to a call", snapshot=snapshot.context))
     if (
         not target.data
         or "actor" in target.data
@@ -121,7 +139,12 @@ def check_outcome(step: Record, outcome: Record, local: str) -> list[Finding]:
         or any(value == "" for value in target.data.values())
     ):
         findings.append(
-            Finding(Rule.OUTCOME_DESTINATION, local, "declare onward handling; unknown destination or bare delivery leaves work owed")
+            Finding(
+                Rule.OUTCOME_DESTINATION,
+                local,
+                "declare onward handling; unknown destination or bare delivery leaves work owed",
+                snapshot=snapshot.context,
+            )
         )
     return findings
 
@@ -133,9 +156,9 @@ def check_flow(snapshot: Snapshot, flow: Record) -> list[Finding]:
     edges = step_graph(snapshot)
     reached = reachable(roots, edges)
     if not steps or not roots:
-        findings.append(Finding(Rule.FLOW_START, flow.address, "declare steps and an external or caller start"))
+        findings.append(Finding(Rule.FLOW_START, flow.address, "declare steps and an external or caller start", snapshot=snapshot.context))
     if not flow.text("says"):
-        findings.append(Finding(Rule.FLOW_DESCRIPTION, flow.address, "describe the flow result"))
+        findings.append(Finding(Rule.FLOW_DESCRIPTION, flow.address, "describe the flow result", snapshot=snapshot.context))
     escaping = {
         subject
         for subject, record in snapshot.subjects.items()
@@ -145,25 +168,34 @@ def check_flow(snapshot: Snapshot, flow: Record) -> list[Finding]:
     for step in steps:
         subject = f"{flow.address}#steps/{step.text('id')}"
         if subject not in reached:
-            findings.append(Finding(Rule.STEP_REACHABILITY, subject, "step and its results are unreachable from a start"))
+            findings.append(
+                Finding(Rule.STEP_REACHABILITY, subject, "step and its results are unreachable from a start", snapshot=snapshot.context)
+            )
         if not step.text("who") or not step.text("does"):
-            findings.append(Finding(Rule.STEP_ACTION, subject, "declare performer and action"))
+            findings.append(Finding(Rule.STEP_ACTION, subject, "declare performer and action", snapshot=snapshot.context))
         if not step.records("outcomes"):
-            findings.append(Finding(Rule.STEP_OUTCOMES, subject, "declare an explicit outcome and destination"))
+            findings.append(Finding(Rule.STEP_OUTCOMES, subject, "declare an explicit outcome and destination", snapshot=snapshot.context))
         elif not reachable({subject}, edges) & escaping:
             findings.append(
-                Finding(Rule.STEP_ESCAPE, subject, "closed continuation has no completion or designed continuing responsibility")
+                Finding(
+                    Rule.STEP_ESCAPE,
+                    subject,
+                    "closed continuation has no completion or designed continuing responsibility",
+                    snapshot=snapshot.context,
+                )
             )
-        findings.extend(check_selection(step, subject))
+        findings.extend(check_selection(snapshot, step, subject))
         findings.extend(check_timers(snapshot, step, subject))
         if "to" in step.data or mode(step) == "call":
             findings.extend(check_call(snapshot, step, subject))
             if not step.flag("waits") and not any(
                 not outcome.strings("covers") and "after" not in outcome.data for outcome in step.records("outcomes")
             ):
-                findings.append(Finding(Rule.DETACHED_CONTINUATION, subject, "detached call needs an immediate continuation"))
+                findings.append(
+                    Finding(Rule.DETACHED_CONTINUATION, subject, "detached call needs an immediate continuation", snapshot=snapshot.context)
+                )
         for outcome in step.records("outcomes"):
             local = f"{flow.address}#outcomes/{step.text('id')}/{outcome.text('id')}"
-            findings.extend(check_outcome(step, outcome, local))
+            findings.extend(check_outcome(snapshot, step, outcome, local))
     findings.extend(check_routes(snapshot, flow))
     return findings

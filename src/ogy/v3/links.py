@@ -11,15 +11,12 @@ from ogy.v3.identities import collision_key, validate_identity
 from ogy.v3.model import KINDS, Record, ShapeError, record_data, validate_entry
 from ogy.v3.records import thaw_value
 from ogy.v3.reference_walk import Link, references, walk
-from ogy.v3.rules import Rule
+from ogy.v3.rules import Category, Rule
 from ogy.v3.snapshot import Context
 lazy from ogy.v3.snapshot import Snapshot
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
-
-
-type Category = Literal["structure", "observation", "approval", "verification", "hint", "integrity"]
 
 
 @dataclass(frozen=True, eq=False)
@@ -33,13 +30,17 @@ class Finding:
     obligation: str = ""
     result: str = ""
     occurrence: tuple[str | int, ...] = ()
-    snapshot: Context = field(default_factory=Context, compare=False)
+    snapshot: Context = field(kw_only=True, compare=False)
     obligation_subject: str = ""
 
     def __post_init__(self) -> None:
         if not isinstance(self.variant, Rule):
             message = "finding requires a registered rule variant"
             raise TypeError(message)
+        if not isinstance(self.snapshot, Context):
+            message = "finding requires snapshot context"
+            raise TypeError(message)
+        _ = self.variant.policy
         object.__setattr__(self, "addresses", tuple(dict.fromkeys((self.subject, *self.addresses, *references(self.accepted_by)))))
         object.__setattr__(self, "obligation_subject", self.obligation_subject or self.subject)
         if not self.occurrence and self.field_path:
@@ -72,27 +73,18 @@ class Finding:
         if self.check in {"R1", "R2"} or self.variant == Rule.PROTECTION_RECORD:
             return "agent"
         # Only meaning-preserving repairs need no answer; no effective grants exist yet.
-        structural = self.check in {"R1", "R2", "C1", "C1a", "C1c", "C2b", "C3a", "C4a", "C4b", "C4c"}
         selection = self.field_path == "answer" or self.field_path.startswith("answer.")
         return (
             "agent"
-            if self.check == "V1a" or self.variant == Rule.CONTRACT_SUCCESS or (structural and not (selection or self.accepted_by))
+            if self.check == "V1a"
+            or self.variant == Rule.CONTRACT_SUCCESS
+            or (self.variant.policy.party == "agent" and not (selection or self.accepted_by))
             else "owner"
         )
 
     @property
     def category(self) -> Category:
-        if self.hint:
-            return "hint"
-        if self.check in {"R1", "R2", "R3"}:
-            return "integrity"
-        if self.check == "C1c":
-            return "observation"
-        if self.check in {"C9d", "C10a"}:
-            return "approval"
-        if self.check in {"V1a", "V1b"}:
-            return "verification"
-        return "structure"
+        return self.variant.policy.category
 
     @property
     def next_action(self) -> str:
@@ -109,36 +101,7 @@ class Finding:
                 return f"ask: What exact value and unit should {target} use?"
             fact = "/".join(filter(None, (self.field_path or self.obligation or self.check, self.result)))
             return f"ask: What choice should govern {target} ({fact})?"
-        actions = {
-            "R1": "Correct the invalid format, shape or identity.",
-            "R2": "Show the changed targets again before retrying.",
-            "R3": "Preserve approved meaning and obtain valid authority.",
-            "C1": "Repair the typed reference or local selection.",
-            "C1a": "Repair the typed reference or local selection.",
-            "C1c": "Supply an inspectable source location and revision.",
-            "C2b": "Compare the competing definitions.",
-            "C3a": "Use the canonical term in context.",
-            "C4a": "Recover the reason; propose any remaining choice.",
-            "C4b": "Trace the reason to a pain or settled constitution decision.",
-            "C4c": "Justify the modeled data through its consuming behavior.",
-            "C5a": "Connect the flow and its steps to a valid start.",
-            "C5b": "Declare outcome selection and explain its guards.",
-            "C5c": "Declare an action and explicit onward responsibility.",
-            "C5d": "Declare result descriptions and handling for each call obligation.",
-            "C5f": "Recover timing; propose any unknown duration for owner review.",
-            "C5g": "Repair the state lifecycle and its reachable moves.",
-            "C5h": "Describe the route and its participants.",
-            "C6a": "Supply the exact parameter value and unit.",
-            "C6b": "Identify the parameter's consumer.",
-            "C6c": "Identify a writer, provider or grounded derivation.",
-            "C7a": "Link a response, proposal or deferral to the pain.",
-            "C8a": "Provide distinct alternatives or a typed fill-in.",
-            "C9d": "Resolve overlapping assignments with explicit supersession.",
-            "C10a": "Compare the claimed meaning with the effective answer.",
-            "V1a": "Rerun the selected contract with current host, inputs, runner and code snapshot.",
-            "V1b": "Request a passing run of the selected contract.",
-        }
-        return actions[self.check]
+        return self.variant.policy.action
 
     def details(self) -> str:
         requested = f" | requested revision: {self.snapshot.requested_revision}" if self.snapshot.requested_revision != "." else ""
@@ -166,7 +129,10 @@ def valid_link(snapshot: Snapshot, link: Link) -> bool:
 
 
 def entry_findings(snapshot: Snapshot) -> list[Finding]:
-    findings = [Finding(Rule.SUBJECT_ID, error.subject, error.text, field_path=error.field_path) for error in snapshot.errors]
+    findings = [
+        Finding(Rule.SUBJECT_ID, error.subject, error.text, field_path=error.field_path, snapshot=snapshot.context)
+        for error in snapshot.errors
+    ]
     identities: dict[str, str] = {}
     for owner, entry in snapshot.entries.items():
         identity = collision_key(entry.text("id"))
@@ -174,13 +140,17 @@ def entry_findings(snapshot: Snapshot) -> list[Finding]:
             validate_identity(entry.text("id"), identities, snapshot.reserved_ids)
         except ShapeError as error:
             previous = identities.get(identity)
-            findings.append(Finding(Rule.ENTRY_ID, owner, str(error), addresses=(previous,) if previous else (), field_path="id"))
+            findings.append(
+                Finding(
+                    Rule.ENTRY_ID, owner, str(error), addresses=(previous,) if previous else (), field_path="id", snapshot=snapshot.context
+                )
+            )
         identities[identity] = owner
         try:
             validate_entry(record_data(entry), owner)
         except ValueError as error:
             path = error.field_path if isinstance(error, ShapeError) else ""
-            findings.append(Finding(Rule.ENTRY_SHAPE, owner, str(error), field_path=path))
+            findings.append(Finding(Rule.ENTRY_SHAPE, owner, str(error), field_path=path, snapshot=snapshot.context))
             continue
         active = decision_body(entry) if entry.text("kind") == "decision" else entry
         for subject, link in walk(active, entry.text("kind"), owner, owner):
@@ -193,12 +163,15 @@ def entry_findings(snapshot: Snapshot) -> list[Finding]:
                         addresses=(link.target,),
                         field_path=link.field_path,
                         occurrence=link.occurrence,
+                        snapshot=snapshot.context,
                     )
                 )
         if entry.text("kind") == "decision":
             for field, chose in invalid_selections(entry):
                 variant = {"proposal": Rule.PROPOSAL_OPTION, "answer": Rule.ANSWER_OPTION}[field]
-                findings.append(Finding(variant, owner, f"{field} picks missing option {chose}", field_path=f"{field}.chose"))
+                findings.append(
+                    Finding(variant, owner, f"{field} picks missing option {chose}", field_path=f"{field}.chose", snapshot=snapshot.context)
+                )
             for option in candidate_options(entry):
                 findings.extend(option_findings(snapshot, owner, option))
     return findings
@@ -221,10 +194,11 @@ def option_findings(snapshot: Snapshot, owner: str, option: Record) -> list[Find
                     addresses=(link.target,),
                     field_path=link.field_path,
                     occurrence=link.occurrence,
+                    snapshot=snapshot.context,
                 )
             )
     findings.extend(
-        Finding(Rule.PATCH_TARGET, subject, f"invalid patch target {target}", addresses=(target,))
+        Finding(Rule.PATCH_TARGET, subject, f"invalid patch target {target}", addresses=(target,), snapshot=snapshot.context)
         for effects in (thaw_value(option.sets()),)
         if isinstance(effects, dict)
         for target in effects

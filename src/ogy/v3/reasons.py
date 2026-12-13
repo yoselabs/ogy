@@ -46,13 +46,19 @@ def check_reasons(snapshot: Snapshot) -> list[Finding]:
             reasons = entry.strings("because")
             raw = entry.value("because")
             if (not reasons or not is_known(raw)) and not foundational(snapshot, entry):
-                findings.append(Finding(Rule.KNOWN_REASON, address, "supply a known reason", field_path="because"))
+                findings.append(
+                    Finding(Rule.KNOWN_REASON, address, "supply a known reason", field_path="because", snapshot=snapshot.context)
+                )
         fields = {**COMMON, **SHAPES.get(kind, {})} if kind in KINDS else {}
         for field, form in fields.items():
             if form == "reason" and field in entry.data and address not in rooted:
                 findings.append(
                     Finding(
-                        Rule.ROOTED_REASON, address, "ground the reason chain in a pain or settled constitution decision", field_path=field
+                        Rule.ROOTED_REASON,
+                        address,
+                        "ground the reason chain in a pain or settled constitution decision",
+                        field_path=field,
+                        snapshot=snapshot.context,
                     )
                 )
         if kind != "term" or not (entry.mapping("facts") or entry.mapping("states")) or address in rooted:
@@ -64,5 +70,7 @@ def check_reasons(snapshot: Snapshot) -> list[Finding]:
             if link.target.startswith(f"{address}#")
         }
         if not consumers.intersection(rooted):
-            findings.append(Finding(Rule.DATA_REASON, address, "justify modeled data through the term or consuming behavior"))
+            findings.append(
+                Finding(Rule.DATA_REASON, address, "justify modeled data through the term or consuming behavior", snapshot=snapshot.context)
+            )
     return findings

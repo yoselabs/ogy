@@ -46,7 +46,9 @@ def call_finding(snapshot: Snapshot, step: Record, subject: str, kind: str, resu
     rule = {"handling": Rule.CALL_HANDLING, "description": Rule.CALL_DESCRIPTION, "timing": Rule.CALL_TIMING}[kind]
     recipient = snapshot.entries.get(step.text("to"))
     addresses = tuple(references([result, step.text("to")]))
-    finding = Finding(rule, subject, text, addresses=addresses, obligation=kind, result=result, occurrence=(kind, result))
+    finding = Finding(
+        rule, subject, text, addresses=addresses, obligation=kind, result=result, occurrence=(kind, result), snapshot=snapshot.context
+    )
     if recipient is None or recipient.text("kind") not in {"actor", "flow"}:
         return finding
     for answer in effective_answers(snapshot):
@@ -70,6 +72,7 @@ def check_call(snapshot: Snapshot, step: Record, subject: str) -> list[Finding]:
                 f"covers {cover} is not this call's completion, failure or silence",
                 addresses=tuple(references(cover)),
                 occurrence=("steps", step.text("id"), "outcomes", outcome.text("id"), "covers", index),
+                snapshot=snapshot.context,
             )
             for index, cover in enumerate(outcome.strings("covers"))
             if cover not in expected
@@ -118,10 +121,11 @@ def check_timers(snapshot: Snapshot, step: Record, subject: str) -> list[Finding
             Rule.TIMER_DURATION,
             f"{subject.split('#', maxsplit=1)[0]}#outcomes/{step.text('id')}/{outcome.text('id')}",
             "timer needs a known duration and unit",
+            snapshot=snapshot.context,
         )
         for outcome in outcomes
         if "after" in outcome.data and not known_duration(snapshot, outcome)
     ]
     if step.flag("waits") and "to" not in step.data and not any(known_duration(snapshot, outcome) for outcome in outcomes):
-        findings.append(Finding(Rule.WAIT_DURATION, subject, "wait needs a known duration"))
+        findings.append(Finding(Rule.WAIT_DURATION, subject, "wait needs a known duration", snapshot=snapshot.context))
     return findings

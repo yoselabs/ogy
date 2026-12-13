@@ -57,6 +57,7 @@ def check_approvals(snapshot: Snapshot) -> list[Finding]:
                     field_path=".".join(path),
                     occurrence=path,
                     obligation="approved-meaning",
+                    snapshot=snapshot.context,
                 )
             )
     return findings

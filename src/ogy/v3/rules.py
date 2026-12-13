@@ -1,6 +1,10 @@
 """Stable variants declared once for every v3 check rule."""
 
+from dataclasses import dataclass
 from enum import StrEnum
+from typing import Literal
+
+type Category = Literal["structure", "observation", "approval", "verification", "hint", "integrity"]
 
 
 class Rule(StrEnum):
@@ -86,20 +90,52 @@ class Rule(StrEnum):
         return self.value.partition(".")[0]
 
     @property
+    def policy(self) -> DiagnosticPolicy:
+        return POLICIES[self.check]
+
+    @property
     def blocking(self) -> bool:
-        return self not in HINT_RULES
+        return self.policy.category != "hint"
 
 
-HINT_RULES = frozenset(
-    {
-        Rule.DUPLICATE_DEFINITION,
-        Rule.AVOIDED_WORD,
-        Rule.HUMAN_ROUTE,
-        Rule.ROUTE_PARTICIPANT,
-        Rule.ROUTE_ACCESS,
-        Rule.PARAMETER_CONSUMER,
-        Rule.UNANSWERED_PAIN,
-        Rule.MISSING_ALTERNATIVES,
-        Rule.DUPLICATE_ALTERNATIVES,
-    }
-)
+@dataclass(frozen=True)
+class DiagnosticPolicy:
+    category: Category
+    party: Literal["agent", "owner"]
+    action: str
+
+    def __post_init__(self) -> None:
+        if not self.category or not self.party or not self.action.strip():
+            message = "diagnostic policy requires category, party and action"
+            raise ValueError(message)
+
+
+POLICIES = {
+    "R1": DiagnosticPolicy("integrity", "agent", "Correct the invalid format, shape or identity."),
+    "R2": DiagnosticPolicy("integrity", "agent", "Show the changed targets again before retrying."),
+    "R3": DiagnosticPolicy("integrity", "owner", "Preserve approved meaning and obtain valid authority."),
+    "C1": DiagnosticPolicy("structure", "agent", "Repair the typed reference or local selection."),
+    "C1a": DiagnosticPolicy("structure", "agent", "Repair the typed reference or local selection."),
+    "C1c": DiagnosticPolicy("observation", "agent", "Supply an inspectable source location and revision."),
+    "C2b": DiagnosticPolicy("hint", "agent", "Compare the competing definitions."),
+    "C3a": DiagnosticPolicy("hint", "agent", "Use the canonical term in context."),
+    "C4a": DiagnosticPolicy("structure", "agent", "Recover the reason; propose any remaining choice."),
+    "C4b": DiagnosticPolicy("structure", "agent", "Trace the reason to a pain or settled constitution decision."),
+    "C4c": DiagnosticPolicy("structure", "agent", "Justify the modeled data through its consuming behavior."),
+    "C5a": DiagnosticPolicy("structure", "owner", "Connect the flow and its steps to a valid start."),
+    "C5b": DiagnosticPolicy("structure", "owner", "Declare outcome selection and explain its guards."),
+    "C5c": DiagnosticPolicy("structure", "owner", "Declare an action and explicit onward responsibility."),
+    "C5d": DiagnosticPolicy("structure", "owner", "Declare result descriptions and handling for each call obligation."),
+    "C5f": DiagnosticPolicy("structure", "owner", "Recover timing; propose any unknown duration for owner review."),
+    "C5g": DiagnosticPolicy("structure", "owner", "Repair the state lifecycle and its reachable moves."),
+    "C5h": DiagnosticPolicy("hint", "owner", "Describe the route and its participants."),
+    "C6a": DiagnosticPolicy("structure", "owner", "Supply the exact parameter value and unit."),
+    "C6b": DiagnosticPolicy("hint", "owner", "Identify the parameter's consumer."),
+    "C6c": DiagnosticPolicy("structure", "owner", "Identify a writer, provider or grounded derivation."),
+    "C7a": DiagnosticPolicy("hint", "owner", "Link a response, proposal or deferral to the pain."),
+    "C8a": DiagnosticPolicy("hint", "owner", "Provide distinct alternatives or a typed fill-in."),
+    "C9d": DiagnosticPolicy("approval", "owner", "Resolve overlapping assignments with explicit supersession."),
+    "C10a": DiagnosticPolicy("approval", "owner", "Compare the claimed meaning with the effective answer."),
+    "V1a": DiagnosticPolicy("verification", "agent", "Rerun the selected contract with current host, inputs, runner and code snapshot."),
+    "V1b": DiagnosticPolicy("verification", "owner", "Request a passing run of the selected contract."),
+}

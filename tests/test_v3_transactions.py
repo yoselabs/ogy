@@ -13,7 +13,7 @@ from ogy.v3.links import Finding
 from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, EffectiveAnswer, Record, Supersession, Value, literal_data
 from ogy.v3.records import record_data
 from ogy.v3.rules import Rule
-from ogy.v3.snapshot import Snapshot, load
+from ogy.v3.snapshot import Context, Snapshot, load
 from ogy.v3.transactions import preview_batch
 
 SHOP = Path("tests/fixtures/v3/pet-shop")
@@ -197,7 +197,7 @@ def test_rejected_option_effect_rejects_entire_batch():
 
 
 def test_all_r1_findings_are_agent_repairs_even_in_answer_fields():
-    finding = Finding(Rule.ENTRY_SHAPE, "decision/policy", "Invalid pick type", field_path="answer.chose")
+    finding = Finding(Rule.ENTRY_SHAPE, "decision/policy", "Invalid pick type", field_path="answer.chose", snapshot=Context())
     assert finding.responsible_party == "agent"
     assert not finding.next_action.startswith("ask:")
 

@@ -88,6 +88,7 @@ def check_evidence(snapshot: Snapshot) -> list[Finding]:
                         f"evidence {field} must be non-blank",
                         field_path=f"{path}.{field}",
                         occurrence=(*prefix, *field.split(".")),
+                        snapshot=snapshot.context,
                     )
                 )
         if recorded is None or recorded.result not in {"pass", "fail"}:
@@ -99,6 +100,7 @@ def check_evidence(snapshot: Snapshot) -> list[Finding]:
                     addresses=addresses,
                     field_path=f"{path}.result",
                     occurrence=(*prefix, "result"),
+                    snapshot=snapshot.context,
                 )
             )
             continue
@@ -115,6 +117,7 @@ def check_evidence(snapshot: Snapshot) -> list[Finding]:
                     addresses=addresses,
                     field_path=f"{path}.bindings.{field}",
                     occurrence=(*prefix, "bindings", field),
+                    snapshot=snapshot.context,
                 )
             )
     return findings
@@ -139,6 +142,7 @@ def check_success(snapshot: Snapshot) -> list[Finding]:
                 "selected contract has no fresh passing run" if trusted else "runner is not trusted; ask the owner",
                 addresses=tuple(contract.strings("inputs")),
                 field_path=path,
+                snapshot=snapshot.context,
             )
         )
     return findings
