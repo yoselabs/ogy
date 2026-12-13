@@ -1,5 +1,43 @@
 # OGY eval ledger
 
+Git discovery review correction (2026-12-13, ogy-saye / ogy-7a6p): **untested as an agent eval**.
+Because fix-the-class, all six consumers use Git's `rev-parse --absolute-git-dir`
+through git-porcelain's `RealRepo.try_run`, restoring ancestor discovery while
+rejecting invalid metadata before locking. The directory writer was
+`process_lock._try_once`, which creates `key.parent` before opening `ogy.lock`.
+Deterministic regressions: `tests/test_gitdirectory.py`, 21 cases seen red before
+the fix and green afterward, using pytest temporary directories for ordinary and
+linked checkouts, subdirectories, stray ancestor locks and dangling pointers at
+write, read and remove surfaces. Frozen T1 counts match 45 C1c, 14 C4a, 17 C4b,
+12 C5d, 2 C5f, 1 C6a, 5 C8a. Acceptance also requires bare `just check` exit 0.
+No agent comparison or capture metric measured; no shelf changes.
+
+Shelf inspection path adoption (2026-12-13, ogy-saye): **untested as an agent eval**.
+Because one-owner-per-fact, source inspection uses git-porcelain 0.32.1's
+`unsafe_repo_path` instead of ogy's local path workaround; credential exclusions
+remain ogy policy. Resolution overrides retain child-env and stream-proc at the
+existing blueprint-v0.43.0 baseline; no other package version changes.
+Deterministic acceptance: `tests/test_v3_observations.py` keeps `.github` and
+`.gitignore` inspectable, adds `.gitattributes` and `.gitmodules`, and refuses
+metadata aliases and absolute paths before blob reads. `just check` must exit 0;
+frozen T1 counts must stay 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a, 5 C8a.
+No agent comparison or capture metric measured.
+
+Watchdog follow-up: **untested as an agent eval**. Because fix-the-class, ogy's
+init, history base, locks, review rounds and scratch copies use shelf's checkout-local
+`git_porcelain.real_env.git_dir`, matching `RealRepo`, rather than its ancestor-walking
+top-level probe. Existing init scenarios reproduced `NotARepo` before the correction;
+init and board scenarios now include an ancestor metadata directory explicitly.
+The requested shelf tag range contains only commit `8776ae2d` (inspection guards);
+`symbolic_ref` and discovery are unchanged. The old lock already resolved 0.32.0.
+The earlier green gate (16:03:37, 2,521 tests) preceded `/tmp/.git`'s filesystem birth
+at 16:07:25 during the watchdog run. That non-repository metadata directory made
+the probe find Git, shared locks and a land obligation where `RealRepo` found none.
+`just install` confirmed 0.32.1 with no sync changes; no temporary-path or ceiling
+override was used. The six reported failures and two init cases pass after correction;
+all seven frozen T1 counts match. Bare `just check` exits 0: 2,524 Python cases and
+38 shell scenarios pass, including the six watchdog failures and ancestor regressions.
+
 Projection cache float correction (2026-12-13, ogy-kq1l follow-up): **untested as an agent eval**.
 Because fix-the-class, float cache keys use `float.hex()` to distinguish signed zero
 and retain literal types, matching the evidence fingerprint's finite-number distinctions.

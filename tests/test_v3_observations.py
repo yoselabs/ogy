@@ -127,7 +127,22 @@ def test_source_inspection_ignores_checkout_changes_and_symlinks(tmp_path, commi
 
 @pytest.mark.parametrize(
     "location",
-    ["../guide.md", "/guide.md", ".git/config", "nested/.git/config", "nested/../guide.md", ".env", ".ssh/config", ".aws/config"],
+    [
+        "../guide.md",
+        "/guide.md",
+        ".git/config",
+        "nested/.git/config",
+        "nested/../guide.md",
+        ".GIT/config",
+        ".g\u200bit/config",
+        "git~1/config",
+        ".git./config",
+        ".git:stream",
+        "C:/guide.md",
+        ".env",
+        ".ssh/config",
+        ".aws/config",
+    ],
 )
 def test_unsafe_source_locations_are_not_read(tmp_path, committed_sources, location):
     root = tmp_path / "entries"
@@ -184,7 +199,7 @@ def test_source_discovery_ignores_checkout_directory_symlink(tmp_path, committed
     assert reads == ["elsewhere/guide.md"]
 
 
-@pytest.mark.parametrize("location", [".github/workflows/test.yml", ".gitignore"])
+@pytest.mark.parametrize("location", [".github/workflows/test.yml", ".gitignore", ".gitattributes", ".gitmodules"])
 def test_git_prefixed_source_names_are_inspected(tmp_path, committed_sources, location):
     """ogy-kmhq: ordinary Git configuration and workflow files are valid sources."""
     files, modes, reads, _ = committed_sources

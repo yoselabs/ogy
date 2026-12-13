@@ -1,5 +1,27 @@
 # OGY eval metrics: what each one told us
 
+Git discovery review correction (2026-12-13, ogy-saye / ogy-7a6p): **untested as an agent eval**.
+Deterministic regression metric: 21 failures before correction, zero afterward.
+Ordinary and linked checkout roots stay unchanged from subdirectories; stray
+lock-only metadata is rejected and dangling pointers create no directory.
+Direct frozen T1 verification: 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a,
+5 C8a. Adoption requires bare `just check` exit 0. No agent metric measured.
+
+Shelf inspection path adoption (2026-12-13, ogy-saye): **untested as an agent eval**.
+Adoption requires `just check` exit 0, ordinary Git configuration and workflow
+blobs remaining inspectable through shelf's guard, and metadata aliases,
+absolute paths and ogy's excluded credential paths refused before blob reads.
+Frozen T1 must retain 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+No agent, capture or exploration metric measured.
+
+Watchdog follow-up: **untested as an agent eval**. Init and board routes must work
+without Git even beneath unrelated ancestor metadata; each checkout must own its
+locks, review rounds and scratch copies. The six reported failing cases and two
+init regression cases pass with shelf's checkout-local probe. Direct frozen T1
+verification gives 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+Validation: after `just install`, bare `just check` exits 0 with 2,524 Python cases
+and 38 shell scenarios passing. The host's `/tmp/.git` was left untouched.
+
 Projection cache float correction (2026-12-13, ogy-kq1l follow-up): **untested as an agent eval**.
 Deterministic acceptance requires cached/fresh evidence agreement for signed zero
 and float/integer changes; stable nonfinite cache reuse must preserve unknown input

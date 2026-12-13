@@ -27,8 +27,13 @@ BOARD_ROUTES = ("/", "/icon.svg", *("/" + path.relative_to(STATIC).as_posix() fo
 
 
 @pytest.mark.parametrize("source", [LIBRARY, Path(__file__).resolve().parents[1]], ids=["tool-library", "ogy"])
-def test_every_board_route_answers_and_inspection_equals_the_library_document(tmp_path, source):
+@pytest.mark.parametrize("ancestor_metadata", [False, True])
+def test_every_board_route_answers_and_inspection_equals_the_library_document(tmp_path, source, ancestor_metadata):
     """Given the fixture, health, the page and its assets answer with no credential and inspection equals the library document."""
+    if ancestor_metadata:
+        (tmp_path / ".git").mkdir()
+        tmp_path = tmp_path / "checkout"
+        tmp_path.mkdir()
     shutil.copytree(source / "docs/kb", tmp_path / "docs/kb")
     target = Target(tmp_path)
     with TestClient(application(target), base_url="http://127.0.0.1:8123") as client:

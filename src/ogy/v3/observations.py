@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from any_markdown import find, github_outline
-from git_porcelain import GitError
+from git_porcelain import GitError, unsafe_repo_path
 
 from ogy.v3.links import Finding
 from ogy.v3.rules import Rule
@@ -42,7 +42,7 @@ def inspect_source(source: Record) -> tuple[str, str] | None:
     if not location:
         return "location", f"source has missing location at {revision}"
     path = location.partition("#")[0]
-    if Path(path).is_absolute() or any(part in {"..", ".git"} for part in path.split("/")) or secret_path(path):
+    if unsafe_repo_path(path) or secret_path(path):
         return "location", "source location is not an inspectable repository path"
     return inspect_location(location, revision)
 

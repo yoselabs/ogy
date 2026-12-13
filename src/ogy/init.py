@@ -20,11 +20,12 @@ lazy from pathlib import Path
 
 import any_yaml
 from atomic_io import atomic_write_text
-from git_porcelain import RealRepo, config_get, git_dir, symbolic_ref
+from git_porcelain import RealRepo, config_get, symbolic_ref
 from managed_region import replace_region
 
 from ogy import agenthooks, config, prek, removed
 from ogy.edit import Editor
+from ogy.gitdirectory import git_dir
 from ogy.kinds import Shape
 from ogy.model import Address, parse_address
 from ogy.ontology import DEFAULT_ONTOLOGY, Ontology, named

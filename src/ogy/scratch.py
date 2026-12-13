@@ -15,8 +15,9 @@ from pathlib import Path
 lazy from collections.abc import Generator, Mapping
 
 from atomic_io import atomic_write_text
-from git_porcelain import GitError, git_dir, ls_files
+from git_porcelain import GitError, ls_files
 
+from ogy.gitdirectory import git_dir
 lazy from ogy.target import Target
 
 PREFIX = "ogy-scratch-"
