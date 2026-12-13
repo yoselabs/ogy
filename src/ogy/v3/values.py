@@ -21,6 +21,24 @@ class FillValue:
 type Value = str | int | float | bool | list[Value] | dict[str, Value] | Unresolved | FillValue | None
 
 
+def is_missing(value: Value) -> bool:
+    """Distinguish absent content from displayed unknowns, fills and literal null."""
+    return value is Unresolved.MISSING
+
+
+def typed_literal(value: Value) -> Value:
+    """JSON-compatible tagged meaning, keeping marker syntax distinct from literal data."""
+    if isinstance(value, Unresolved):
+        return ["unresolved", value.name]
+    if isinstance(value, FillValue):
+        return ["fill", value.name]
+    if isinstance(value, dict):
+        return ["mapping", {key: typed_literal(item) for key, item in value.items()}]
+    if isinstance(value, list):
+        return ["list", [typed_literal(item) for item in value]]
+    return [type(value).__name__, value]
+
+
 def is_known(value: object) -> bool:
     """No unresolved sentinel or unbound fill occurs in this value; null stays literal."""
     if isinstance(value, (Unresolved, FillValue)):

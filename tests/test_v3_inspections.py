@@ -1,0 +1,308 @@
+"""Stale inspection refuses a batch before applying any member (ogy-9ncx)."""
+
+from copy import deepcopy
+from dataclasses import replace
+from pathlib import Path
+from shutil import copytree
+
+import any_yaml
+import pytest
+
+from ogy.v3.cli import run
+from ogy.v3.inspections import binding_value, fingerprint
+from ogy.v3.model import EffectiveAnswer, Record, Supersession
+from ogy.v3.snapshot import load, yaml_value
+from ogy.v3.transactions import preview_batch
+from ogy.v3.values import FillValue, Unresolved, Value
+
+SHOP = Path("tests/fixtures/v3/pet-shop")
+
+
+@pytest.mark.parametrize("inspection", [None, {}, {"targets": []}])
+@pytest.mark.parametrize("operation,address", [("patch", "parameter/hold"), ("create", "pain/new")])
+def test_save_requires_inspection_for_each_member(inspection, operation, address):
+    """ogy-9ncx: An omitted read cannot authorize a stale patch or an unchecked create."""
+    snapshot = load(SHOP)
+    snapshot.entries["parameter/hold"].data["value"] = 5
+    batch: dict[str, Value] = {"members": [{"address": address, operation: {"area": "shop"}}]}
+    if inspection is not None:
+        batch["inspection"] = inspection
+    result = preview_batch(snapshot, batch, preview_only=False)
+    assert result.snapshot is None
+    assert {finding.check for finding in result.findings} == {"R2"}
+    assert {finding.subject for finding in result.findings} == {address}
+
+
+@pytest.mark.parametrize(
+    "second",
+    [
+        {"address": "actor/clerk", "patch": {"says": "Clerk."}},
+        {"address": "pain/new", "create": {"area": "shop"}},
+    ],
+)
+def test_partial_inspection_cannot_save_two_targets(second):
+    snapshot = load(SHOP)
+    batch: Value = {
+        "members": [
+            {"address": "parameter/hold", "patch": {"value": 5}},
+            second,
+        ],
+        "inspection": {"targets": [{"address": "parameter/hold", "seen": fingerprint(snapshot.entries["parameter/hold"].data)}]},
+    }
+    result = preview_batch(snapshot, batch)
+    assert result.snapshot is None
+    assert [(finding.check, finding.subject) for finding in result.findings] == [("R2", second["address"])]
+
+
+def test_uninspected_preview_is_explicitly_unsaveable():
+    batch: Value = [{"address": "parameter/hold", "patch": {"value": 5}}]
+    preview = preview_batch(load(SHOP), batch)
+    assert preview.snapshot is not None and preview.preview_only
+    assert not preview.can_save
+    assert preview_batch(load(SHOP), batch, preview_only=False).findings[0].check == "R2"
+
+
+def test_repeated_answer_with_empty_superseded_projection_keeps_binding():
+    snapshot = load(SHOP)
+    decision = "decision/hold-policy"
+    short = snapshot.entries[decision].records("options")[0]
+    snapshot.answers = (EffectiveAnswer("first", decision, short),)
+    seen = fingerprint(binding_value(snapshot, "parameter/hold", ("value",), decision, "short"))
+    snapshot.answers += (EffectiveAnswer("second", decision, short, (Supersession("first", "parameter/hold", ((),)),)),)
+    batch: Value = {
+        "members": [],
+        "inspection": {
+            "bindings": [{"address": "parameter/hold", "path": ["value"], "decision": decision, "option": "short", "seen": seen}]
+        },
+    }
+    result = preview_batch(snapshot, batch)
+    assert binding_value(snapshot, "parameter/hold", ("value",), decision, "short") == 3
+    assert result.snapshot is not None and not result.findings
+
+
+def test_changed_shop_hold_rejects_entire_batch(tmp_path, capsys):
+    """Given an inspected hold, changing it requires showing it again to the agent."""
+    snapshot = load(SHOP)
+    batch: Value = {
+        "members": [{"address": "parameter/hold", "patch": {"value": 7}}],
+        "inspection": {"targets": [{"address": "parameter/hold", "seen": fingerprint(snapshot.entries["parameter/hold"].data)}]},
+    }
+    assert preview_batch(snapshot, batch).can_save
+    changed = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"value": 5}}]).snapshot
+    assert changed is not None
+    before = deepcopy(changed)
+    result = preview_batch(changed, batch)
+    assert result.snapshot is None and changed == before
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "R2" and finding.subject == "parameter/hold"
+    assert finding.responsible_party == "agent" and finding.category == "integrity"
+    assert not finding.next_action.startswith("ask:")
+    assert finding.addresses == ("parameter/hold",)
+    batch_file = tmp_path / "batch.yml"
+    batch_file.write_text(any_yaml.dump(batch))
+    assert run(["put", str(SHOP), "--preview", "--file", str(batch_file)]) == 0
+    assert "preview valid" in capsys.readouterr().out
+    root = tmp_path / "entries"
+    copytree(SHOP, root)
+    path = root / "parameter/hold.yml"
+    path.write_text(any_yaml.dump({**snapshot.entries["parameter/hold"].data, "value": 5}))
+    stored = {path: path.read_bytes() for path in root.rglob("*.yml")}
+    assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 3
+    assert "R2 parameter/hold" in capsys.readouterr().out
+    assert {path: path.read_bytes() for path in root.rglob("*.yml")} == stored
+
+
+@pytest.mark.parametrize("address", ["parameter/hold", "pain/HOLD", "term/HoLd"])
+def test_absence_assertion_detects_base_wide_create_collisions(address):
+    snapshot = load(SHOP)
+    batch: Value = {
+        "members": [{"address": address, "create": {"area": "shop"}}],
+        "inspection": {"absent": [address]},
+    }
+    result = preview_batch(snapshot, batch)
+    assert result.snapshot is None
+    assert result.findings[0].check == "R2"
+    assert "parameter/hold" in result.findings[0].addresses
+
+
+def test_absence_assertion_uses_unicode_normalizer_and_allows_own_create():
+    snapshot = load(SHOP)
+    batch: Value = {
+        "members": [{"address": "pain/café", "create": {"area": "shop"}}],
+        "inspection": {"absent": ["pain/café"]},
+    }
+    created = preview_batch(snapshot, batch).snapshot
+    assert created is not None
+    collision: Value = {"members": [], "inspection": {"absent": ["term/cafe\u0301"]}}
+    assert preview_batch(created, collision).findings[0].check == "R2"
+    assert preview_batch(snapshot, batch).snapshot is not None
+
+
+@pytest.mark.parametrize("patch,stale", [({"value": 5}, True), ({"says": "Another description."}, False)])
+def test_displayed_field_binding_ignores_unrelated_fields(patch, stale):
+    snapshot = load(SHOP)
+    seen = fingerprint(binding_value(snapshot, "parameter/hold", ("value",)))
+    batch: Value = {"members": [], "inspection": {"bindings": [{"address": "parameter/hold", "path": ["value"], "seen": seen}]}}
+    changed = preview_batch(snapshot, [{"address": "parameter/hold", "patch": patch}]).snapshot
+    assert changed is not None
+    result = preview_batch(changed, batch)
+    assert (result.snapshot is None) == stale
+    if stale:
+        assert result.findings[0].check == "R2" and result.findings[0].field_path == "value"
+
+
+def test_unrelated_entry_passes_but_whole_target_includes_all_fields():
+    snapshot = load(SHOP)
+    batch: Value = {
+        "members": [],
+        "inspection": {"targets": [{"address": "parameter/hold", "seen": fingerprint(snapshot.entries["parameter/hold"].data)}]},
+    }
+    unrelated = preview_batch(snapshot, [{"address": "actor/clerk", "patch": {"says": "Shop clerk."}}]).snapshot
+    assert unrelated is not None and preview_batch(unrelated, batch).snapshot is not None
+    same_entry = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"says": "Changed."}}]).snapshot
+    assert same_entry is not None and preview_batch(same_entry, batch).snapshot is None
+
+
+def test_option_binding_uses_surviving_effective_view():
+    snapshot = load(SHOP)
+    decision = "decision/hold-policy"
+    option = snapshot.entries[decision].records("options")[0]
+    snapshot.answers = (EffectiveAnswer("reviewed", decision, option),)
+    seen = fingerprint(binding_value(snapshot, "parameter/hold", ("value",), decision, "short"))
+    batch: Value = {
+        "members": [],
+        "inspection": {
+            "bindings": [{"address": "parameter/hold", "path": ["value"], "decision": decision, "option": "short", "seen": seen}]
+        },
+    }
+    changed = deepcopy(snapshot)
+    changed.entries[decision].records("options")[0].child("sets").child("parameter/hold").data["value"] = 9
+    assert preview_batch(changed, batch).snapshot is not None
+    changed.answers = (EffectiveAnswer("new", decision, Record({"id": "short", "sets": {"parameter/hold": {"value": 8}}})),)
+    assert preview_batch(changed, batch).findings[0].check == "R2"
+    pending = replace(snapshot, answers=())
+    pending_seen = fingerprint(binding_value(pending, "parameter/hold", ("value",), decision, "short"))
+    assert pending_seen == seen
+    changed.answers = ()
+    assert preview_batch(changed, batch).findings[0].check == "R2"
+
+
+def test_decision_binding_observes_effective_prescriptions_only():
+    snapshot = load(SHOP)
+    address = "decision/hold-policy"
+    short, long = snapshot.entries[address].records("options")
+    snapshot.answers = (EffectiveAnswer("a", address, long),)
+    batch: Value = {
+        "members": [],
+        "inspection": {"bindings": [{"address": address, "seen": fingerprint(binding_value(snapshot, address))}]},
+    }
+    snapshot.entries[address].child("proposal").data["chose"] = "long"
+    assert preview_batch(snapshot, batch).snapshot is not None
+    snapshot.answers = (EffectiveAnswer("b", address, short),)
+    assert preview_batch(snapshot, batch).findings[0].check == "R2"
+
+
+def test_effective_binding_is_independent_of_prescription_mapping_order():
+    snapshot = load(SHOP)
+    address = "decision/hold-policy"
+    option = Record({"id": "short", "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}})
+    snapshot.answers = (EffectiveAnswer("a", address, option),)
+    seen = fingerprint(binding_value(snapshot, address))
+    reordered = Record({"id": "short", "sets": {"parameter/hold": {"unit": "calendar days", "value": 3}}})
+    snapshot.answers = (EffectiveAnswer("a", address, reordered),)
+    assert fingerprint(binding_value(snapshot, address)) == seen
+
+
+def test_effective_option_without_effects_still_displays_unchanged_target():
+    snapshot = load(SHOP)
+    address = "decision/hold-policy"
+    snapshot.answers = (EffectiveAnswer("keep", address, Record({"id": "short"})),)
+    assert binding_value(snapshot, "parameter/hold", ("value",), address, "short") == 3
+    batch: Value = {
+        "members": [],
+        "inspection": {
+            "bindings": [{"address": "parameter/hold", "path": ["value"], "decision": address, "option": "short", "seen": fingerprint(3)}]
+        },
+    }
+    assert preview_batch(snapshot, batch).snapshot is not None
+
+
+def test_missing_targets_and_bindings_report_every_changed_card_without_mutation():
+    snapshot = load(SHOP)
+    batch: Value = {
+        "members": [{"address": "parameter/hold", "patch": {"value": 10}}],
+        "inspection": {
+            "targets": [
+                {"address": "parameter/missing", "seen": fingerprint({})},
+                {"address": "parameter/hold", "seen": fingerprint(snapshot.entries["parameter/hold"].data)},
+            ],
+            "absent": ["pain/hold"],
+            "bindings": [{"address": "parameter/hold", "path": ["value"], "seen": "changed"}],
+        },
+    }
+    before = deepcopy((snapshot, batch))
+    result = preview_batch(snapshot, batch)
+    assert result.snapshot is None
+    assert len({finding.identity for finding in result.findings}) == 3
+    assert all(finding.check == "R2" and finding.snapshot == snapshot.context for finding in result.findings)
+    assert (snapshot, batch) == before
+
+
+def test_reserved_absence_and_missing_projection_fail():
+    snapshot = replace(load(SHOP), reserved_ids=frozenset({"Gone"}))
+    batch: Value = {
+        "members": [],
+        "inspection": {
+            "absent": ["pain/gone"],
+            "bindings": [{"address": "parameter/hold", "decision": "decision/hold-policy", "option": "gone", "seen": fingerprint(3)}],
+        },
+    }
+    result = preview_batch(snapshot, batch)
+    assert result.snapshot is None and len(result.findings) == 2
+    assert all(finding.check == "R2" for finding in result.findings)
+
+
+@pytest.mark.parametrize(
+    "left,right",
+    [
+        (True, 1),
+        (1, 1.0),
+        (1, "1"),
+        (None, Unresolved.MISSING),
+        ("unknown", Unresolved.UNKNOWN),
+        ({"fill": "x"}, FillValue("x")),
+        ([1, 2], [2, 1]),
+    ],
+)
+def test_fingerprints_preserve_literal_types(left, right):
+    assert fingerprint(left) != fingerprint(right)
+
+
+def test_fingerprints_ignore_mapping_order_and_yaml_formatting():
+    assert fingerprint({"a": [1, True], "b": "é"}) == fingerprint({"b": "é", "a": [1, True]})
+    assert fingerprint(yaml_value(any_yaml.load("a: 1\nb: true"))) == fingerprint(yaml_value(any_yaml.load("{b: true, a: 1}")))
+
+
+@pytest.mark.parametrize("seen", [None, "", "altered"])
+def test_missing_or_altered_binding_fails_even_for_answer_path(seen):
+    snapshot = load(SHOP)
+    batch: Value = {"members": [], "inspection": {"bindings": [{"address": "decision/hold-policy", "path": ["answer"], "seen": seen}]}}
+    result = preview_batch(snapshot, batch)
+    assert result.snapshot is None
+    assert result.findings[0].check == "R2" and result.findings[0].responsible_party == "agent"
+
+
+@pytest.mark.parametrize(
+    "inspection",
+    [
+        False,
+        {"unexpected": []},
+        {"targets": [True]},
+        {"bindings": [{"address": "parameter/hold", "path": [1]}]},
+        {"bindings": [{"address": "parameter/hold", "option": "short"}]},
+    ],
+)
+def test_malformed_inspection_is_r1(inspection):
+    result = preview_batch(load(SHOP), {"members": [], "inspection": inspection})
+    assert result.snapshot is None and result.findings[0].check == "R1"

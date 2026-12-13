@@ -1,4 +1,4 @@
-"""Pure all-or-nothing R1 validation, without a storage or approval writer."""
+"""Pure all-or-nothing batch validation, without a storage or approval writer."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 
 from ogy.v3.checks import check
 from ogy.v3.identities import validate_identity
+from ogy.v3.inspections import check_coverage, check_inspection, unpack_batch
 from ogy.v3.links import Finding
 from ogy.v3.model import (
     KINDS,
@@ -30,6 +31,11 @@ lazy from ogy.v3.snapshot import Snapshot
 class BatchPreview:
     snapshot: Snapshot | None
     findings: tuple[Finding, ...]
+    preview_only: bool = True
+
+    @property
+    def can_save(self) -> bool:
+        return self.snapshot is not None and not self.preview_only
 
 
 def bind_fills(data: dict[str, Value], shape: str, supplied: dict[str, Value], used: set[str], path: str = "entry") -> dict[str, Value]:
@@ -114,13 +120,19 @@ def apply_member(snapshot: Snapshot, value: Value, seen: set[str]) -> None:
     snapshot.entries[address] = validate_entry(baseline.patched(parsed).data, address)
 
 
-def preview_batch(snapshot: Snapshot, batch: Value) -> BatchPreview:
-    """Return a detached complete candidate or only R1 repairs; never mutate either input."""
+def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None = None) -> BatchPreview:
+    """Return a detached complete candidate or R1/R2 repairs; never mutate either input."""
     subject = "batch"
     occurrence: tuple[str | int, ...] = ("batch",)
     try:
+        if preview_only is None:
+            preview_only = not isinstance(batch, dict)
+        batch, inspection = unpack_batch(batch)
         if not isinstance(batch, list):
             shape_error("expected a list of batch members", "batch")
+        stale = check_inspection(snapshot, inspection) + (() if preview_only else check_coverage(snapshot, batch, inspection))
+        if stale:
+            return BatchPreview(None, stale)
         candidate = replace(snapshot, entries=deepcopy(snapshot.entries), subjects={}, errors=deepcopy(snapshot.errors))
         seen: set[str] = set()
         for index, member in enumerate(batch):
@@ -134,7 +146,7 @@ def preview_batch(snapshot: Snapshot, batch: Value) -> BatchPreview:
             candidate.add(entry, address)
         findings = tuple(check(candidate))
         repairs = tuple(finding for finding in findings if finding.check == "R1")
-        return BatchPreview(None, repairs) if repairs else BatchPreview(candidate, findings)
+        return BatchPreview(None, repairs) if repairs else BatchPreview(candidate, findings, preview_only)
     except (ValueError, TypeError) as error:
         path = error.field_path if isinstance(error, ShapeError) else ""
         finding = Finding(

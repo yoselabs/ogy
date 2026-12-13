@@ -1,5 +1,38 @@
 # OGY eval ledger
 
+Slice 11 review corrections (2026-12-13, ogy-9ncx): **untested as an agent eval**.
+Primary metric: deterministic regression failures; acceptance requires zero,
+`just check` exit 0 and frozen T1 counts 14 C5d/C5f, 32 C4/C6, 45 C1c, five C8a.
+The initial gate reproduced ten regression failures: missing inspection coverage,
+unmarked preview eligibility, repeated-answer bindings and main-ordered evidence.
+Saving validation now requires coverage per member; unchecked previews cannot save.
+Binding selection ignores empty superseded projections beside a surviving projection.
+Prescription order stays intact for evidence; fingerprint canonicalisation alone
+ignores effective-prescription order. Coverage is in `tests/test_v3_inspections.py`
+and `tests/test_v3_evidence.py`. T1 counts were checked and remain unchanged.
+The corrected gate passed all behavioral cases; its sole failure was the finding-site
+guard rejecting a conditional variant expression. That site now uses the required
+explicit variant lookup. No agent comparison or owner-load metric was measured.
+Final `just check` exited 0: 2,273 Python cases and 38 shell scenarios passed.
+
+Phase 3 R2 stale inspection (2026-12-13, ogy-9ncx, slice 11): **untested as an agent eval**.
+Question: do stale inspected targets, absence assertions and displayed bindings refuse
+the entire preview, while unrelated edits pass? Primary metric: deterministic acceptance
+failures; adoption requires zero, `just check` exit 0, and unchanged frozen T1 counts
+(14 C5d/C5f and 32 C4/C6). `tests/test_v3_inspections.py` covers shop hold changes,
+case/NFD collisions, typed canonical fingerprints, effective option projections,
+field-specific bindings, whole-target scope, malformed records and CLI nonwrites.
+Initial gate failed on the absent inspection module. Whole-target scope and the
+batch-carried interface are documented as proposed, slice 11 in design-v3.md.
+The next gate found the marker-classification guard; tagged serialization and absence
+classification now live in `values.py`. The first complete gate passed all 29 initial
+inspection cases: `just install` and `just check` exited 0 (2,261 Python tests and
+38 shell scenarios). The expanded 30-case suite also requires effective no-effect options
+to display unchanged targets, retaining those options in the shared projection view.
+Adoption requires this expanded suite and the final gate green. Frozen T1 retains
+14 C5d/C5f, 32 C4/C6, 45 C1c and five C8a findings; no count changed.
+No agent comparison, capture-quality or owner-load metric was measured.
+
 Slice 10 effective identity projection correction (2026-12-13, ogy-xjmg): **untested as an agent eval**.
 Question: do reservation and collision checks ignore superseded creates while retaining effective
 and unanswered alternatives? Because one-owner-per-fact, projections reuse `assignments.py`'s

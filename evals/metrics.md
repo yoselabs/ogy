@@ -1,5 +1,26 @@
 # OGY eval metrics: what each one told us
 
+Slice 11 review corrections (2026-12-13, ogy-9ncx): **untested as an agent eval**.
+Primary metric: deterministic regression failures, required zero plus `just check` exit 0.
+Initial gate: ten new regressions failed before correction. Tests cover omitted,
+empty and partial inspection, preview-only eligibility, a wholly superseded repeated
+answer and evidence recorded with main's prescription ordering. T1 remains
+14 C5d/C5f, 32 C4/C6, 45 C1c and five C8a. No agent metric changed.
+The corrected gate passed all behavioral regressions; its finding-site declaration
+failure was corrected with the required explicit variant lookup.
+Final `just check` exited 0: 2,273 Python cases and 38 shell scenarios passed.
+
+Phase 3 R2 stale inspection (2026-12-13, ogy-9ncx, slice 11): **untested as an agent eval**.
+Primary metric: deterministic acceptance failures, required zero with `just check` exit 0
+and frozen T1 counts unchanged (14 C5d/C5f, 32 C4/C6). Initial gate failed on the
+missing inspection module; acceptance is in `tests/test_v3_inspections.py`.
+First complete gate: zero failures across 29 inspection cases. `just install`
+and `just check` exited 0: 2,261 Python tests and 38 shell scenarios passed. The expanded
+30-case suite adds effective no-effect option bindings; adoption requires the final gate green. The intervening
+marker-classification guard failure was corrected in `values.py`, preserving one owner.
+T1 stays at 14 C5d/C5f, 32 C4/C6, 45 C1c and five C8a; no count changed.
+No agent capture, exploration or owner-load metric was measured.
+
 Slice 10 effective identity projection correction (2026-12-13, ogy-xjmg): **untested as an agent eval**.
 Primary metric: deterministic regression failures, required zero plus `just check` exit 0.
 Two superseded-create cases reproduced red; four effective/unanswered controls already passed.

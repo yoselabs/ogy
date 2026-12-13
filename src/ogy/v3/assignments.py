@@ -119,7 +119,7 @@ def prescriptions(snapshot: Snapshot) -> list[Prescription]:
 
 def prescribed_options(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:
     """Reconstruct only surviving fields for the schema-typed reference walker."""
-    patches: dict[tuple[str, str], dict[str, Value]] = {}
+    patches: dict[tuple[str, str], dict[str, Value]] = {(answer.id, answer.decision): {} for answer in effective_answers(snapshot)}
     for item in prescriptions(snapshot):
         targets = patches.setdefault((item.answer, item.decision), {})
         if not item.path:
