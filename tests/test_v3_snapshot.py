@@ -234,6 +234,40 @@ def test_revision_regular_blob_modes_are_decoded(revision_mode_snapshot, path, m
     assert capsys.readouterr().out.startswith(f"# snapshot: {sha} | format: ogy-v3\n")
 
 
+@pytest.mark.parametrize("path", ["knowledge/entries", "knowledge"])
+@pytest.mark.parametrize("mode", ["120000", "160000"])
+def test_revision_nonregular_directories_name_obstruction(repo, monkeypatch, capsys, path, mode):
+    """ogy-uxh9: Given a linked directory or ancestor, check reports its mode and revision as R1."""
+    monkeypatch.chdir(repo)
+    original = run_git(repo, "rev-parse", "HEAD", ambient=os.environ).strip()
+    if mode == "120000":
+        link = repo / path
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to("missing-directory", target_is_directory=True)
+        sha = commit(repo, "directory symlink")
+    else:
+        run_git(repo, "update-index", "--add", "--cacheinfo", mode, original, path, ambient=os.environ)
+        run_git(repo, *IDENTITY, "commit", "-q", "-m", "directory gitlink", ambient=os.environ)
+        sha = run_git(repo, "rev-parse", "HEAD", ambient=os.environ).strip()
+    root = repo / "knowledge/entries"
+    snapshot = load(root, revision="HEAD")
+    assert not snapshot.entries
+    assert len(snapshot.errors) == 1
+    expected = f"snapshot directory {path} is not a tree (mode {mode}) at requested revision HEAD (commit {sha})"
+    assert snapshot.errors[0].text == expected
+    findings = check(snapshot)
+    assert len(findings) == 1
+    finding = findings[0]
+    assert finding.variant == Rule.SUBJECT_ID and finding.check == "R1"
+    assert finding.category == "integrity" and finding.responsible_party == "agent"
+    assert finding.next_action and finding.snapshot == snapshot.context
+    assert snapshot.context.revision == sha and snapshot.context.requested_revision == "HEAD"
+    assert run(["check", str(root), "--rev", "HEAD"]) == 3
+    output = capsys.readouterr().out
+    assert output.startswith("R1 ") and expected in output
+    assert "requested revision: HEAD" in output and f"snapshot: {sha}" in output
+
+
 def test_t1_base_context_preserves_findings(capsys):
     snapshot = load(SOL / "entries")
     assert not snapshot.errors

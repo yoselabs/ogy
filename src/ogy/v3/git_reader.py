@@ -62,6 +62,18 @@ class RevisionReader:
             raise SnapshotUsageError(message) from error
         return cls(root, revision, commit, repository)
 
+    def require_directory(self, tree: Tree, path: Path) -> None:
+        """Reject a non-tree directory or ancestor using the immutable tree's modes."""
+        for length in range(1, len(path.parts) + 1):
+            prefix = Path(*path.parts[:length]).as_posix()
+            item = tree.files.get(prefix)
+            if item is not None and item[0] != "040000":
+                message = (
+                    f"snapshot directory {prefix} is not a tree (mode {item[0]}) "
+                    f"at requested revision {self.requested} (commit {self.commit})"
+                )
+                raise ValueError(message)
+
     def tree(self) -> Tree:
         """Return a guarded tree bound to the resolved commit, never a checkout or replacement."""
         tree = self._repository.tree(self.commit)

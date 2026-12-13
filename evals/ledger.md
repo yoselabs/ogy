@@ -1,5 +1,15 @@
 # OGY eval ledger
 
+Historical snapshot directory modes (2026-12-13, ogy-uxh9): **untested as an agent eval**.
+Because error-first, `ogy.v3.git_reader.RevisionReader.require_directory` checks
+the entries directory and its ancestors before snapshot file selection. R1 names
+the obstructing path, mode, requested revision and resolved commit; registered
+diagnostic context and exit 3 are preserved. Four Real-Git regressions in
+`tests/test_v3_snapshot.py` cover symlinks and gitlinks at the directory and ancestor;
+all four reproduced the generic message before correction. Frozen T1 retains
+45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+Acceptance requires bare `just check` exit 0. No agent comparison ran.
+
 Outside-scope diagnostic context (2026-12-13, ogy-q8iz): **untested as an agent eval**.
 Because one-owner-per-fact, readiness outside findings now call the same registered
 `Finding.details()` path as scoped and plain diagnostics. The outside C6b CLI
