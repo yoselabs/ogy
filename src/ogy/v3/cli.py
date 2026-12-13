@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -44,7 +45,7 @@ def plain_check(snapshot: Snapshot) -> list[Finding]:
     findings.extend(check_states(snapshot))
     findings.extend(check_reasons(snapshot))
     findings.extend(check_data(snapshot))
-    return sorted(set(findings))
+    return sorted({replace(finding, snapshot=snapshot.context) for finding in findings})
 
 
 def check(snapshot: Snapshot) -> list[Finding]:
@@ -57,7 +58,7 @@ def explanation(finding: Finding, paths: dict[str, tuple[str, ...]]) -> str:
         target = next(address.split("#")[0] for address in finding.addresses if address.split("#")[0] in paths)
     path = paths[target]
     group = f" | obligation: {finding.obligation}" if finding.obligation else ""
-    return f"{finding.line()}{group} | via: {' -> '.join(path)}"
+    return f"{finding.line()}{finding.details()}{group} | via: {' -> '.join(path)}"
 
 
 def run(argv: Sequence[str] | None = None) -> int:
@@ -68,7 +69,9 @@ def run(argv: Sequence[str] | None = None) -> int:
         sys.stdout.write(f"{error}\n")
         return 2
     if snapshot.errors:
-        sys.stdout.write("\n".join(snapshot.errors) + "\n")
+        for error in snapshot.errors:
+            finding = Finding("R1", error.subject, error.text, field_path=error.field_path, snapshot=snapshot.context)
+            sys.stdout.write(finding.line() + finding.details() + "\n")
         return 3
     sys.stdout.write(snapshot.context.header())
     if args.command == "show":
@@ -82,13 +85,14 @@ def run(argv: Sequence[str] | None = None) -> int:
     paths: dict[str, tuple[str, ...]] = {}
     if args.ready:
         if args.ready not in snapshot.entries or not args.ready.startswith("flow/"):
-            sys.stdout.write(f"C1 {args.ready} readiness claim must name a live flow\n")
+            finding = Finding("C1", args.ready, "readiness claim must name a live flow", snapshot=snapshot.context)
+            sys.stdout.write(finding.line() + finding.details() + "\n")
             return 1
         paths = dependency_paths(snapshot, args.ready)
         findings = [finding for finding in findings if any(address.split("#")[0] in paths for address in finding.addresses)]
         findings.sort(key=lambda finding: (finding.subject, finding.obligation, finding.check, finding.result, finding.identity))
     for finding in findings:
-        sys.stdout.write((explanation(finding, paths) if args.ready else finding.line()) + "\n")
+        sys.stdout.write((explanation(finding, paths) if args.ready else finding.line() + finding.details()) + "\n")
     blocked = any(not (finding.hint or finding.accepted_by) for finding in findings)
     if args.ready and not blocked:
         sys.stdout.write("ready\n")

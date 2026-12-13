@@ -66,7 +66,10 @@ def test_constitution_selector_changes_grounding_and_survives_projection(tmp_pat
 @pytest.mark.parametrize("command", [["check"], ["show", "flow/launch"]])
 def test_unavailable_revision_never_reads_working_copy(command, capsys):
     assert run([*command, str(SOL / "entries"), "--rev", "unavailable-slice-one-revision"]) == 3
-    assert "revision unavailable" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "revision unavailable" in output
+    assert " | snapshot: none |" in output
+    assert " | requested revision: unavailable-slice-one-revision" in output
 
 
 def test_explicit_snapshot_reads_base_and_entries_from_same_tree(tmp_path, monkeypatch, capsys):
@@ -120,7 +123,7 @@ def test_snapshot_flags_are_exact_and_help_does_not_load(command, monkeypatch, c
 @pytest.fixture
 def unsupported_snapshot(tmp_path, monkeypatch):
     copytree(SOL, tmp_path / "sol")
-    base(tmp_path / "sol", format="unsupported")
+    base(tmp_path / "sol", format="ogy-v99")
     (tmp_path / ".git").mkdir()
     files = {path.relative_to(tmp_path).as_posix(): path.read_bytes() for path in (tmp_path / "sol").rglob("*.yml")}
     tree = Tree(Sha("a" * 40), lambda: dict.fromkeys(files, ("100644", Sha("b" * 40))), files.get)
@@ -149,6 +152,33 @@ def unsupported_snapshot(tmp_path, monkeypatch):
     monkeypatch.setattr(reader, "RealRepo", Repository)
     monkeypatch.chdir(tmp_path / "sol/entries")
     return tmp_path / "sol"
+
+
+@pytest.mark.parametrize("command", [["check"], ["show", "flow/launch"]])
+def test_invalid_revision_base_retains_requested_revision_and_commit(unsupported_snapshot, command, capsys):
+    """ogy-3eqp: a resolved saved snapshot keeps its identity when base validation fails."""
+    snapshot = load(unsupported_snapshot / "entries", revision="saved")
+    assert snapshot.errors
+    assert snapshot.context.revision == "a" * 40
+    assert snapshot.context.requested_revision == "saved"
+    assert run([*command, str(unsupported_snapshot / "entries"), "--rev", "saved"]) == 3
+    output = capsys.readouterr().out
+    assert output.startswith("R1 ")
+    assert "unsupported format in base.yml" in output
+    assert f" | snapshot: {'a' * 40} |" in output
+    assert " | requested revision: saved" in output
+
+
+@pytest.mark.parametrize("command", [["check"], ["show", "flow/launch"]])
+@pytest.mark.parametrize("missing_tree", [False, True])
+def test_revision_read_failure_retains_resolved_commit(unsupported_snapshot, command, missing_tree, monkeypatch, capsys):
+    """ogy-3eqp: failures after commit resolution retain the known snapshot identity."""
+    tree = None if missing_tree else Tree(Sha("a" * 40), dict, lambda path: None)
+    monkeypatch.setattr(reader.RealRepo, "tree", lambda self, revision: tree)
+    assert run([*command, str(unsupported_snapshot / "entries"), "--rev", "saved"]) == 3
+    output = capsys.readouterr().out
+    assert f" | snapshot: {'a' * 40} |" in output
+    assert " | requested revision: saved" in output
 
 
 @pytest.mark.parametrize("revision", [".", "saved"])

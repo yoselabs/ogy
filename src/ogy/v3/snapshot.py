@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 lazy from pathlib import Path
 
 import any_yaml
 from git_porcelain import GitError, MissingRevision, RealRepo
 
-from ogy.v3.model import Record, Value, text_matches, validate_entry
+from ogy.v3.model import Record, ShapeError, Value, text_matches, validate_entry
 
 
 class SnapshotUsageError(Exception):
@@ -20,17 +20,25 @@ class SnapshotUsageError(Exception):
 class Context:
     format: str = "ogy-v3"
     constitution: str = "area/constitution"
-    revision: str = "."
+    revision: str | None = "."
+    requested_revision: str = "."
 
     def header(self) -> str:
         return f"# snapshot: {self.revision} | format: {self.format}\n"
 
 
 @dataclass
+class LoadError:
+    subject: str
+    text: str
+    field_path: str = ""
+
+
+@dataclass
 class Snapshot:
     entries: dict[str, Record] = field(default_factory=dict)
     subjects: dict[str, Record] = field(default_factory=dict)
-    errors: list[str] = field(default_factory=list)
+    errors: list[LoadError] = field(default_factory=list)
     context: Context = field(default_factory=Context)
 
     def add(self, entry: Record, address: str = "") -> None:
@@ -69,12 +77,12 @@ def yaml_value(value: object) -> Value:
 
 
 def load(root: Path, *, revision: str = ".") -> Snapshot:
-    snapshot = Snapshot()
+    snapshot = Snapshot(context=Context(revision="." if revision == "." else None, requested_revision=revision))
     try:
         root = Path(os.path.normpath(root.absolute()))
-        files, snapshot.context = snapshot_files(root, revision)
+        files = snapshot_files(root, revision, snapshot)
     except (OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError) as error:
-        snapshot.errors.append(f"R1 {root}: {error}")
+        snapshot.errors.append(LoadError(str(root), str(error)))
         return snapshot
     identities: dict[str, Path] = {}
     for path, content in sorted(files.items()):
@@ -86,7 +94,9 @@ def load(root: Path, *, revision: str = ".") -> Snapshot:
             identities[identity] = path
             snapshot.add(entry)
         except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
-            snapshot.errors.append(f"R1 {path}: {error}")
+            field_path = error.field_path if isinstance(error, ShapeError) else ""
+            subject = path.relative_to(root).with_suffix("").as_posix()
+            snapshot.errors.append(LoadError(subject, f"{path}: {error}", field_path))
     return snapshot
 
 
@@ -107,7 +117,7 @@ def read_context(content: bytes | None, revision: str) -> Context:
     return Context(constitution=constitution, revision=revision)
 
 
-def snapshot_files(root: Path, revision: str) -> tuple[dict[Path, bytes], Context]:
+def snapshot_files(root: Path, revision: str, snapshot: Snapshot) -> dict[Path, bytes]:
     base = root.parent / "base.yml" if root.name == "entries" else root / "base.yml"
     if revision == ".":
         if not root.is_dir():
@@ -117,13 +127,13 @@ def snapshot_files(root: Path, revision: str) -> tuple[dict[Path, bytes], Contex
         if base.exists():
             paths.add(base)
         files = {path: path.read_bytes() for path in paths}
-        resolved = "."
     else:
-        files, resolved = revision_files(root, base, revision)
-    return files, read_context(files.pop(base, None), resolved)
+        files = revision_files(root, base, revision, snapshot)
+    snapshot.context = replace(read_context(files.pop(base, None), snapshot.context.revision or revision), requested_revision=revision)
+    return files
 
 
-def revision_files(root: Path, base: Path, revision: str) -> tuple[dict[Path, bytes], str]:
+def revision_files(root: Path, base: Path, revision: str, snapshot: Snapshot) -> dict[Path, bytes]:
     cwd = Path.cwd()
     discovery = RealRepo(cwd, ambient=os.environ)
     repo = Path(discovery.run(cwd, "rev-parse", "--show-toplevel", pin=False).out.strip())
@@ -140,6 +150,7 @@ def revision_files(root: Path, base: Path, revision: str) -> tuple[dict[Path, by
             raise ValueError(message) from error
         message = f"revision must name a commit: {revision}"
         raise SnapshotUsageError(message) from error
+    snapshot.context = replace(snapshot.context, revision=str(commit))
     tree = repository.tree(str(commit))
     if tree is None:
         message = f"revision unavailable: {revision}"
@@ -159,7 +170,7 @@ def revision_files(root: Path, base: Path, revision: str) -> tuple[dict[Path, by
             message = f"snapshot file unavailable: {path}"
             raise ValueError(message)
         files[base if path == base_name else root / Path(path).relative_to(relative)] = content
-    return files, str(commit)
+    return files
 
 
 def unique_identity(identity: str, identities: dict[str, Path]) -> None:

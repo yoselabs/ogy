@@ -1,5 +1,26 @@
 # OGY eval metrics: what each one told us
 
+Slice 2 replay D (2026-12-13, ogy-3eqp): **untested as an agent eval**.
+Deterministic acceptance requires zero failures for R1 revision metadata on `check` and `show`
+(`tests/test_v3_snapshot.py`), including failed base validation and failures after commit resolution.
+Unresolvable revisions report no resolved snapshot while preserving the request. Four cases
+reproduced red first. Adoption requires `just check` green and unchanged frozen T1 findings
+(14 spawn, 32 C4/C6); no model comparison or capture metric changed.
+
+Phase 3 structured claim findings (2026-12-13, ogy-3eqp, slice 2) are **untested as an agent eval**.
+Primary deterministic metric: acceptance failures (required zero), with unchanged frozen T1 counts
+of 14 call findings and 32 reason/data findings. `tests/test_v3_findings.py` checks categories,
+snapshot propagation, repair responsibility and action, unchanged identities and option differences,
+real explanation edges and CLI metadata. The new scenarios failed before implementation.
+No agent runs, model comparison, scoring or capture metric was measured; adoption requires the
+deterministic scenarios, existing P5 regressions and `just check` to pass.
+
+Slice 2 authority review (2026-12-13): **untested as an agent eval**. Deterministic acceptance
+requires zero failures for unknown durations, answer selections, accepted limitations, dangling
+references and loader/readiness metadata (`tests/test_v3_findings.py`). Nine cases reproduced red.
+Adoption also requires `just check` green and unchanged T1 identities, including 14 call and 32 C4/C6
+findings. No agent run, capture-quality metric or default-grant implementation is claimed.
+
 Phase 3 snapshot context (2026-12-13, ogy-sh1w) is **untested as an agent eval**.
 Only deterministic snapshot-reader acceptance failures are measured (required zero):
 unsupported formats, unavailable revisions, constitution grounding, option context,

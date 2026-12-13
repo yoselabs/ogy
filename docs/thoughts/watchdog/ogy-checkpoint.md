@@ -123,3 +123,7 @@ Slice 1 review (a94801a1): fix first, 2 A (relative-path root, symlink during --
 Slice 1 re-review (e2343c2f): the earlier findings are fixed; a new A (repository discovery follows a symlink to a foreign repository) and a D (a tree revision is accepted). Fix round 2 went to Sol.
 Tick 01:07 UTC: Sol fix 2 on slice 1 (eb9fc2c6) is running; approval present; main 0 behind.
 Slice 1 final replay (877b2571): **merge**. WHAT ELSE: --repo is unsupported, filed. Committing slice 1 together with the T1 Astra arm, the fold draft and the slice plan.
+Slice 2 review (448df1bb): fix first, D. Every repair was assigned to the agent, including the owner's values and choices; R1 and C1 had no metadata. Fix round went to Sol.
+Slice 2 replay (21b2746d): routing fixed; one more D (R1 reports snapshot '.' rather than the revision). Fix 2 went to Sol (c94bded1).
+Tick 01:37 UTC: Sol slice 2 fix 2 (c94bded1) running; approval present.
+Slice 2 fix 2 (c94bded1): R1 keeps the revision and its SHA; gate green; T1 at 14/46. Merged without a further replay: the change only adds metadata, and the replay found nothing else.

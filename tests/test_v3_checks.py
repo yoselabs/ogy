@@ -193,7 +193,9 @@ def test_readiness_explains_reason_dependency_exactly(tmp_path, capsys):
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
     assert capsys.readouterr().out == (
         "# snapshot: . | format: ogy-v3\n"
-        "C6a parameter/hold supply an exact value and unit | via: flow/launch -> flow/launch#steps/work -> parameter/hold\n"
+        "C6a parameter/hold supply an exact value and unit"
+        " | category: structure | snapshot: . | responsible: owner | next: ask: What exact value and unit should parameter/hold use?"
+        " | via: flow/launch -> flow/launch#steps/work -> parameter/hold\n"
     )
 
 
@@ -203,12 +205,20 @@ def test_call_findings_are_grouped_and_explain_eventual_result(capsys):
     assert capsys.readouterr().out == (
         "# snapshot: . | format: ogy-v3\n"
         "C5d flow/launch#steps/spawn declare handling action and continuation for failure"
+        " | category: structure | snapshot: . | responsible: owner"
+        " | next: ask: What choice should govern flow/launch#steps/spawn (handling/failure)?"
         " | obligation: handling | via: flow/launch -> flow/launch#steps/spawn\n"
         "C5d flow/launch#steps/spawn declare handling action and continuation for flow/worker#outcomes/work/report"
+        " | category: structure | snapshot: . | responsible: owner"
+        " | next: ask: What choice should govern flow/launch#steps/spawn (handling/flow/worker#outcomes/work/report)?"
         " | obligation: handling | via: flow/launch -> flow/launch#steps/spawn -> flow/worker#outcomes/work/report\n"
         "C5d flow/launch#steps/spawn declare handling action and continuation for silence"
+        " | category: structure | snapshot: . | responsible: owner"
+        " | next: ask: What choice should govern flow/launch#steps/spawn (handling/silence)?"
         " | obligation: handling | via: flow/launch -> flow/launch#steps/spawn\n"
         "C5f flow/launch#steps/spawn supply a known silence duration; execution timeout does not time caller silence"
+        " | category: structure | snapshot: . | responsible: owner"
+        " | next: ask: What choice should govern flow/launch#steps/spawn (timing/silence)?"
         " | obligation: timing | via: flow/launch -> flow/launch#steps/spawn\n"
     )
 
@@ -237,7 +247,8 @@ def test_unused_parameter_hint_does_not_block_readiness(tmp_path, capsys):
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
     lines = capsys.readouterr().out.splitlines()[1:]
     assert lines[-1] == "ready"
-    assert lines[0].startswith("C6b parameter/hold declare a consumer | via: ")
+    assert lines[0].startswith("C6b parameter/hold declare a consumer | category: hint | snapshot: . | responsible: owner")
+    assert " | via: " in lines[0]
 
 
 def test_unanswered_unknown_option_is_not_constitutional_assent(tmp_path):

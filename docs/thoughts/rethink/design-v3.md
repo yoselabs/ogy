@@ -174,6 +174,39 @@ Use table order for a compact headline. Show all applicable labels, with settled
 
 **P4 · agreed (round 6, owner 2026-12-12)** — follow dependencies from the named flow across areas, explain each inclusion and group findings by obligation. One missing timeout could carry hole, to ask and waiting together. Changing a remote worker’s completions would reopen the caller’s coverage even without an edit to the launch.
 
+### Structured finding metadata (proposed, slice 2)
+
+Each finding carries the snapshot Context (format, constitution selector and resolved revision),
+its category, responsible party and next action. Option projections inherit that Context;
+their existing qualified option subjects and addresses identify the hypothetical branch.
+No new snapshot hash or durable history is implied. Category, snapshot and repair guidance
+do not change structured finding identity, parent differences or dependency explanation edges.
+
+The four claim categories are `structure`, `observation`, `approval` and `verification`.
+Hints use `hint` and refusals use `integrity`; neither is mislabelled as a claim category.
+The check code and hint flag determine category, never diagnostic prose. Existing check ids
+remain unchanged, including C1. This adds metadata only: no new checks or exit-code changes.
+
+Responsibility follows the finding's structure, never its message or the flow performer.
+A repair needing a value, choice or acceptance that only an answer can supply goes to the
+owner. Its next action starts `ask:` and names the decision to put. This includes unknown
+expiry or deadline values, missing or invalid answer selections and accepted limitations.
+Agent repairs change no meaning: shape and dangling-address fixes, source inspection,
+canonical wording and recovering reasons from existing material. F2 authorizes reason
+recovery, not invention of missing values. Doubt and remaining choices go to the owner.
+An agent may supply a missing value only under an effective grant. No grants exist in this
+slice; the default grant waits on T1 fold, decision 2 (`docs/thoughts/rethink/t1-fold.md`).
+The CLI renders loader R1 and invalid-readiness C1 diagnostics through the same structured
+Finding display, preserving their exit codes and printing metadata before explanation paths.
+
+Rival readings were: default every repair to the agent, route semantic answers to the owner,
+or leave responsibility unstated. The second follows §5; F2 applies only to recovering reasons.
+Reusing Context and existing finding identities fits `one-owner-per-fact` and `rigid-where-checked`.
+Prior art opened: OASIS [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/sarif-v2.1.0-os.html)
+separates rule identity, diagnostic messages and structured result data; it does not establish
+ogy's responsibility policy. No new business mechanism or KB answer is introduced.
+Validation: `tests/test_v3_findings.py`; untested as an agent eval, recorded in the ledger and metrics.
+
 ## 5. Authority
 
 ### Who answers a gap
