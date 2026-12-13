@@ -221,6 +221,11 @@ def revision_files(root: Path, base: Path, revision: str, snapshot: Snapshot) ->
         raise ValueError(message)
     if base_name in tree.files:
         paths.append(base_name)
+    for path in paths:
+        mode, _ = tree.files[path]
+        if mode not in {"100644", "100755"}:
+            message = f"snapshot file {path} is not a regular blob (mode {mode}) at requested revision {revision} (commit {commit})"
+            raise ValueError(message)
     files: dict[Path, bytes] = {}
     for path, content in tree.read_many(paths).items():
         if content is None:
