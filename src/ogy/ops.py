@@ -136,10 +136,13 @@ def run_hook(target: Target, name: str, pushed: str = "") -> Run[list[tuple[hook
     """What a Git hook or the gate guards, each update checked at the commit it will hold: `pre-commit` the staged tree,
     `pre-push` each branch of the push (`pushed`: the hook's standard input), `gate` the worktree; a land (`ogy.hooks`) with the
     landing checks."""
-    if name == "pre-commit" and affected.unaffected(target.repo, target.kb):
-        return Run([], 0, Verdict.OK)  # affected-file selection: nothing the check reads changed, so no work
-    one = {"pre-commit": hooks.staged, "gate": hooks.checked_out}.get(name)
-    updates = [one(target.repo)] if one else hooks.pushed(target.repo, pushed)
+    if name == "pre-commit":
+        index, unaffected = affected.selection(target.repo, target.kb)
+        if unaffected:
+            return Run([], 0, Verdict.OK)  # affected-file selection: nothing the check reads changed, so no work
+        updates = [hooks.staged(target.repo, index)]
+    else:
+        updates = [hooks.checked_out(target.repo)] if name == "gate" else hooks.pushed(target.repo, pushed)
     found = [(update, run_check(target.at(update.rev), update.base, landing=update.land).value) for update in updates]
     if name == "pre-commit":
         for update, _ in found:

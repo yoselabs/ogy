@@ -148,6 +148,11 @@ line here (owner, 2026-12-13). The watchdog loop works through them with Codex w
 
 - ogy-8v9u: v3 path containment on case-insensitive and Windows filesystems.
 
+- ogy-mdr5: benchmark pre-commit changed-path detection on a large KB.
+
+- ogy-rgrz: guarded batch reads for v3 snapshot loading.
+- ogy-20p8: FakeRepo models every tree-entry mode.
+
 ### Panel and role skills (Claude runs; not the Codex loop)
 
 These are the not-lazy list from the expert-skills session, 2026-12-13. The skills are in iorlas-wip/skills, uncommitted. The beads

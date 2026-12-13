@@ -2,7 +2,7 @@
 files its `src` items cite, so a commit that changes none of them has nothing new to check and the hook does no work.
 
 The cited paths are remembered per knowledge-base tree id in one small file inside the Git directory (nothing in the worktree): a
-check that ran on a tree writes its paths, the next commit reads the file and asks Git one question (`git diff --cached --quiet`)
+check that ran on a tree writes its paths, the next commit reads the file and asks Git for changed paths in the selected index
 about those paths and the knowledge base. No file, or a file of another tree: the hook cannot tell and checks.
 
 Built here: decision software/checks/decision/check-every-commit.
@@ -10,10 +10,11 @@ Built here: decision software/checks/decision/check-every-commit.
 
 import json
 import os
-from pathlib import Path
+lazy from pathlib import Path
 
 from atomic_io import atomic_write_text
 from git_porcelain import RealRepo
+lazy from git_porcelain import RealIndex
 
 from ogy.evidence import Link, parse_link
 from ogy.model import link_values
@@ -35,27 +36,29 @@ def cited_paths(snapshot: Snapshot) -> list[str]:
     return sorted(found)
 
 
-def _index_env() -> dict[str, str] | None:
-    index = os.environ.get("GIT_INDEX_FILE")
-    return {"GIT_INDEX_FILE": str(Path(index).absolute())} if index else None
-
-
-def unaffected(repo: Path, kb: str) -> bool:
-    """Whether the commit holds no change under the knowledge base or in a file it cites (two Git commands, one file read)."""
+def selection(repo: Path, kb: str) -> tuple[RealIndex, bool]:
+    """Bind one index and tell whether it changes anything the check reads, using two Git commands on a cache hit."""
     git = RealRepo(repo, ambient=os.environ)
-    asked = git.try_run(repo, "rev-parse", "--git-path", CACHE, f"HEAD:{kb}")
-    where, _, tree = asked.out.strip().partition("\n")
-    if asked.rc != 0 or not tree:
-        return False
+    asked = git.try_run(repo, "rev-parse", "--git-path", "index", "--git-path", CACHE, f"HEAD:{kb}")
+    paths = asked.raw.decode("utf-8", "surrogateescape").removesuffix("\n").split("\n")
+    # Git resolves the default index in the same query as the cache; the shelf still binds explicit hook paths.
+    environ = dict(os.environ)
+    if asked.rc == 0 and "GIT_INDEX_FILE" not in environ:
+        environ["GIT_INDEX_FILE"] = str(repo / paths[0])
+    index = git.index_from_env(environ)
+    if asked.rc != 0 or len(paths) != 3 or not paths[2]:
+        return index, False
+    _, where, tree = paths
     try:
         known = json.loads((repo / where).read_text())
     except OSError, ValueError:
-        return False
+        return index, False
     if not isinstance(known, dict) or known.get("tree") != tree or not isinstance(known.get("paths"), list):
-        return False
-    paths = [str(path) for path in known["paths"]]
-    done = git.try_run(repo, "--literal-pathspecs", "diff", "--cached", "--quiet", "--", kb, *paths, env=_index_env())
-    return done.rc == 0
+        return index, False
+    cited = known["paths"]
+    if any(not isinstance(path, str) or not path or "\0" in path for path in cited):
+        return index, False
+    return index, not index.changed_paths(include=(kb, *cited))
 
 
 def remember(repo: Path, kb: str, rev: str, snapshot: Snapshot) -> None:
