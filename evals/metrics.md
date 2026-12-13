@@ -1,5 +1,31 @@
 # OGY eval metrics: what each one told us
 
+Slice 10 effective identity projection correction (2026-12-13, ogy-xjmg): **untested as an agent eval**.
+Primary metric: deterministic regression failures, required zero plus `just check` exit 0.
+Two superseded-create cases reproduced red; four effective/unanswered controls already passed.
+All 141 focused transaction, assignment and choice cases passed after correction.
+Frozen T1 retains 14 C5d/C5f, 32 C4/C6, 45 C1c and five C8a.
+No agent capture, exploration or owner-load metric was measured.
+
+Slice 10 review corrections (2026-12-13, ogy-xjmg): **untested as an agent eval**.
+Primary metric: deterministic regression failures, required zero plus `just check` green.
+Six cases reproduced reservation bypass, area disagreement or record-fill crashes before
+correction. Coverage includes case/Unicode reservations and every patch field with fills
+and unknowns. The area sentinel is admitted consistently by loading and preview through
+one schema rule (proposed, slice 10). No agent capture or exploration metric changed.
+Final `just check` exited 0: 2,226 Python cases and 38 shell scenarios passed.
+T1 retains 14 C5d/C5f, 32 C4/C6, 45 C1c and five C8a findings.
+
+Phase 3 R1 transaction integrity (2026-12-13, ogy-xjmg, slice 10): **untested as an agent eval**.
+Primary metric: deterministic regression failures, required zero plus `just check` green.
+Atomicity measures both unchanged in-memory input and byte-identical shop files after a
+middle-member failure. T1 must retain 14 C5d/C5f and 32 C4/C6 findings; no agent capture,
+owner-load or exploration metric was measured. See `tests/test_v3_transactions.py`.
+Focused acceptance: 37 passed; T1 counts remain 14 C5d/C5f, 32 C4/C6, 45 C1c
+and five C8a hints. The first full gate identified lint and test annotation failures,
+now corrected; its test stage passed 2,196 cases. Final `just check` exited 0 with
+2,199 Python tests and 38 shell scenarios passing. No agent metric changed.
+
 Slice 9 whole-sets fill correction (2026-12-13, ogy-z5gn): **untested as an agent eval**.
 Primary metric: deterministic regression failures, required zero plus `just check`
 exit 0. Three new cases failed before correction; all 32 choice cases now pass.

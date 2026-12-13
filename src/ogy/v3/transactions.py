@@ -1,0 +1,148 @@
+"""Pure all-or-nothing R1 validation, without a storage or approval writer."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from dataclasses import dataclass, replace
+
+from ogy.v3.checks import check
+from ogy.v3.identities import validate_identity
+from ogy.v3.links import Finding
+from ogy.v3.model import (
+    KINDS,
+    Record,
+    ShapeError,
+    literal_data,
+    parse_fields,
+    shape_error,
+    text_matches,
+    validate_entry,
+    validate_field,
+    validate_patch,
+)
+from ogy.v3.rules import Rule
+from ogy.v3.schema import COMMON, SHAPES
+from ogy.v3.values import Value, fill_marker, same_literal
+lazy from ogy.v3.snapshot import Snapshot
+
+
+@dataclass(frozen=True)
+class BatchPreview:
+    snapshot: Snapshot | None
+    findings: tuple[Finding, ...]
+
+
+def bind_fills(data: dict[str, Value], shape: str, supplied: dict[str, Value], used: set[str], path: str = "entry") -> dict[str, Value]:
+    """Substitute named inputs once; the owning schema validates the resulting value."""
+    fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
+    bound = deepcopy(data)
+    for key, value in data.items():
+        form = fields[key]
+        location = f"{path}.{key}"
+        marker = fill_marker(value)
+        if marker is not None:
+            if marker.name in supplied:
+                used.add(marker.name)
+                item = parse_fields({key: supplied[marker.name]}, shape, patch=True)[key]
+                validate_field(item, form, location)
+                bound[key] = deepcopy(supplied[marker.name])
+        elif isinstance(value, dict) and form in SHAPES:
+            bound[key] = bind_fills(value, form, supplied, used, location)
+        elif isinstance(value, list) and form.startswith("list:"):
+            bound[key] = [
+                bind_fills(item, form[5:], supplied, used, f"{location}[{index}]") if isinstance(item, dict) else item
+                for index, item in enumerate(value)
+            ]
+        elif isinstance(value, dict) and (form.startswith("map:") or form == "patches") and marker is None:
+            bound[key] = {
+                name: bind_fills(item, name.split("/")[0] if form == "patches" else form[4:], supplied, used, f"{location}/{name}")
+                if isinstance(item, dict)
+                else item
+                for name, item in value.items()
+            }
+    return bound
+
+
+def batch_member(value: Value) -> tuple[str, str, dict[str, Value]]:
+    if not isinstance(value, dict) or set(value) - {"address", "create", "patch", "fills"}:
+        shape_error("batch member requires address and exactly one create or patch mapping")
+    address = value.get("address")
+    if not isinstance(address, str):
+        shape_error("batch address must be kind/id", "address")
+    kind, slash, identity = address.partition("/")
+    if kind not in KINDS or not slash or not text_matches(identity, "id"):
+        shape_error(f"invalid batch address {address}", "address")
+    operations = set(value) & {"create", "patch"}
+    if len(operations) != 1:
+        shape_error("batch member requires exactly one create or patch", "address")
+    operation = operations.pop()
+    patch = value[operation]
+    if not isinstance(patch, dict):
+        shape_error("create or patch must be a mapping", operation)
+    # Identity fills are invalid even if a supplied input could bind them.
+    validate_patch(patch, kind)
+    supplied = value.get("fills", {})
+    if not isinstance(supplied, dict):
+        shape_error("fills must be a mapping", "fills")
+    used: set[str] = set()
+    raw = literal_data(patch)
+    if not isinstance(raw, dict):
+        shape_error("expected patch mapping", operation)
+    bound = bind_fills(raw, kind, supplied, used)
+    if set(supplied) != used:
+        shape_error("fills contain unused names", "fills")
+    validate_patch(bound, kind)
+    return address, operation, bound
+
+
+def apply_member(snapshot: Snapshot, value: Value, seen: set[str]) -> None:
+    address, operation, patch = batch_member(value)
+    kind, _, identity = address.partition("/")
+    if address in seen:
+        shape_error(f"duplicate batch address {address}", "address")
+    seen.add(address)
+    existing = snapshot.entries.get(address)
+    if operation == "create":
+        validate_identity(identity, (entry.text("id") for entry in snapshot.entries.values()), snapshot.reserved_ids)
+    elif existing is None:
+        shape_error(f"patch target does not exist: {address}", "address")
+    for key, expected in (("id", identity), ("kind", kind)):
+        if key in patch and not same_literal(patch[key], expected):
+            shape_error(f"{key} cannot change entry identity", key)
+    baseline = existing or Record({"kind": kind, "id": identity})
+    parsed = Record(parse_fields(patch, kind, patch=True))
+    snapshot.entries[address] = validate_entry(baseline.patched(parsed).data, address)
+
+
+def preview_batch(snapshot: Snapshot, batch: Value) -> BatchPreview:
+    """Return a detached complete candidate or only R1 repairs; never mutate either input."""
+    subject = "batch"
+    occurrence: tuple[str | int, ...] = ("batch",)
+    try:
+        if not isinstance(batch, list):
+            shape_error("expected a list of batch members", "batch")
+        candidate = replace(snapshot, entries=deepcopy(snapshot.entries), subjects={}, errors=deepcopy(snapshot.errors))
+        seen: set[str] = set()
+        for index, member in enumerate(batch):
+            occurrence = ("batch", index)
+            subject = member.get("address", "batch") if isinstance(member, dict) else "batch"
+            subject = subject if isinstance(subject, str) else "batch"
+            apply_member(candidate, member, seen)
+        entries = candidate.entries
+        candidate.entries = {}
+        for address, entry in entries.items():
+            candidate.add(entry, address)
+        findings = tuple(check(candidate))
+        repairs = tuple(finding for finding in findings if finding.check == "R1")
+        return BatchPreview(None, repairs) if repairs else BatchPreview(candidate, findings)
+    except (ValueError, TypeError) as error:
+        path = error.field_path if isinstance(error, ShapeError) else ""
+        finding = Finding(
+            Rule.BATCH_SHAPE,
+            subject,
+            str(error),
+            field_path=path,
+            occurrence=(*occurrence, path),
+            snapshot=snapshot.context,
+        )
+        return BatchPreview(None, (finding,))

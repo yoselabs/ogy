@@ -6,6 +6,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import ClassVar, Never
 
+from ogy.v3.schema import COMMON, KINDS, REQUIRED, SHAPES
 from ogy.v3.values import FillValue, Unresolved, Value, fill_marker, is_known, same_literal
 
 
@@ -130,81 +131,6 @@ class EffectiveAnswer:
         object.__setattr__(self, "option", Record(parse_fields(deepcopy(self.option.data), "Option")))
 
 
-COMMON = {"id": "id", "kind": "text", "area": "id?", "says": "text", "because": "reason", "src": "list:Source"}
-SHAPES: dict[str, dict[str, str]] = {
-    "area": {},
-    "term": {"avoid": "texts", "facts": "map:Fact", "states": "map:State"},
-    "pain": {"wanted": "text"},
-    "actor": {"nature": "enum:human,ai,program,unknown"},
-    "parameter": {"value": "value", "unit": "text?", "verify": "list:Contract"},
-    "decision": {
-        "options": "list:Option",
-        "proposal": "Proposal",
-        "answer": "Answer",
-        "applies_to": "links",
-        "uses": "links:parameter",
-        "verify": "list:Contract",
-    },
-    "flow": {"steps": "list:Step", "entries": "list:Entry"},
-    "Source": {"location": "text", "revision": "text?"},
-    "Fact": {"says": "text", "source": "link:actor", "reads": "links:term:facts"},
-    "State": {"says": "text", "initial": "bool", "terminal": "bool"},
-    "Option": {"id": "id", "label": "text", "sets": "patches", "delegates": "Grant", "defers": "links", "accepts": "list:Acceptance"},
-    "Answer": {"chose": "text?"},
-    "Acceptance": {"call": "link:flow:steps", "reviewed": "Step", "obligations": "list:Obligation"},
-    "Obligation": {"kind": "enum:handling,description,timing", "result": "link-or:failure|silence|results", "reviewed": "Outcome"},
-    "Proposal": {"chose": "text?", "why": "text", "heard": "text"},
-    "Grant": {"targets": "links:decision|area", "when": "Condition"},
-    "Step": {
-        "id": "id",
-        "who": "link:actor",
-        "does": "text",
-        "to": "link:actor|flow",
-        "waits": "bool",
-        "uses": "links:parameter",
-        "reads": "links:term:facts",
-        "writes": "links:term:facts",
-        "mode": "enum:automatic,choice,call,unknown",
-        "outcomes": "list:Outcome",
-    },
-    "Outcome": {
-        "id": "id",
-        "label": "text",
-        "to": "Destination",
-        "when": "Condition",
-        "after": "link:parameter",
-        "reads": "links:term:facts",
-        "writes": "links:term:facts",
-        "moves": "list:Move",
-        "covers": "links-or:failure|silence",
-    },
-    "Condition": {"text": "text", "uses": "links:parameter", "reads": "links:term:facts|states"},
-    "Move": {"from": "links:term:states", "to": "link:term:states"},
-    "Entry": {
-        "id": "id",
-        "kind": "enum:start,interaction,event,schedule",
-        "source": "link",
-        "to": "link:flow:steps",
-        "via": "text",
-        "when": "Condition",
-    },
-    "Contract": {"runner": "text", "inputs": "links"},
-    "Destination": {"step": "link:flow:steps", "flow": "link:flow", "actor": "link:actor", "complete": "text", "decision": "link:decision"},
-}
-KINDS = tuple(name for name in SHAPES if name.islower())
-REQUIRED = {
-    "Contract": {"runner"},
-    "Answer": {"chose"},
-    "Acceptance": {"call", "reviewed", "obligations"},
-    "Obligation": {"kind", "result"},
-    "Option": {"id"},
-    "Grant": {"targets"},
-    "Step": {"id"},
-    "Outcome": {"id"},
-    "Entry": {"id", "kind"},
-}
-
-
 class ShapeError(ValueError):
     def __init__(self, message: str, path: str = "") -> None:
         super().__init__(message)
@@ -216,7 +142,7 @@ def shape_error(message: str, path: str = "") -> Never:
 
 
 def validate_entry(data: Value, address: str = "") -> Record:
-    if not isinstance(data, dict) or data.get("kind") not in KINDS:
+    if not isinstance(data, dict) or not isinstance(data.get("kind"), str) or data.get("kind") not in KINDS:
         shape_error("expected entry mapping with a known kind")
     entry = Record(data)
     validate(data, entry.text("kind"))
@@ -245,7 +171,7 @@ def parse_fields(data: dict[str, Value], shape: str, *, patch: bool = False) -> 
     parsed = dict(data)
     for key, value in data.items():
         form = fields.get(key, "")
-        if patch and form and key not in {"id", "kind", "area"} and (marker := fill_marker(value)) is not None:
+        if (patch or form == "patches") and form and key not in {"id", "kind", "area"} and (marker := fill_marker(value)) is not None:
             parsed[key] = marker
         elif admits_unknown(form) and same_literal(value, "unknown"):
             parsed[key] = Unresolved.UNKNOWN
@@ -259,7 +185,9 @@ def parse_fields(data: dict[str, Value], shape: str, *, patch: bool = False) -> 
             }
         elif isinstance(value, dict) and form == "patches":
             parsed[key] = {
-                target: parse_fields(item, target.split("/")[0], patch=True) if isinstance(item, dict) else item
+                target: parse_fields(item, target.split("/")[0], patch=True)
+                if isinstance(item, dict) and target.split("/")[0] in KINDS
+                else item
                 for target, item in value.items()
             }
         elif isinstance(value, list) and admits_unknown(form):
@@ -280,9 +208,7 @@ def validate(value: Value, shape: str, path: str = "entry") -> None:
     for key, item in value.items():
         if key not in fields:
             shape_error(f"{path}.{key}: unknown field")
-        if key in {"id", "kind", "area"} and isinstance(item, FillValue):
-            shape_error(f"{path}.{key}: identity cannot be a fill-in", f"{path}.{key}")
-        validate_field(item, fields[key], f"{path}.{key}")
+        validate_field(item, fields[key], f"{path}.{key}", identity=key in {"id", "kind", "area"})
     if shape == "Option" and value.get("id") in ("unknown", Unresolved.UNKNOWN):
         shape_error(f"{path}.id: unknown is a reserved option id", f"{path}.id")
     if shape == "Destination" and len(value) != 1:
@@ -313,8 +239,12 @@ def validate_obligation(record: Record, path: str) -> None:
         shape_error(f"{path}.reviewed: required only for a completion obligation")
 
 
-def validate_field(value: Value, form: str, path: str) -> None:
+def validate_field(value: Value, form: str, path: str, *, identity: bool = False) -> None:
+    if identity and (isinstance(value, FillValue) or fill_marker(value) is not None):
+        shape_error(f"{path}: identity cannot be a fill-in", path)
     if isinstance(value, FillValue) and form != "id":
+        return
+    if form == "patches" and fill_marker(value) is not None:
         return
     if form in SHAPES:
         validate(value, form, path)
@@ -370,7 +300,7 @@ def validate_collection(value: Value, form: str, path: str) -> None:
             validate_field(key, "id", path)
             validate(item, shape, f"{path}/{key}")
     else:
-        shape_error(f"{path}: expected {group}")
+        shape_error(f"{path}: expected {group}", path)
 
 
 def validate_patches(value: Value, path: str) -> None:
@@ -378,14 +308,36 @@ def validate_patches(value: Value, path: str) -> None:
         shape_error(f"{path}: expected patch map")
         return
     for target, patch in value.items():
-        kind = target.split("/")[0]
-        if kind not in KINDS or "#" in target:
-            shape_error(f"{path}: invalid patch target {target}")
+        kind, slash, identity = target.partition("/")
+        if kind not in KINDS or not slash or not text_matches(identity, "id"):
+            shape_error(f"{path}: invalid patch target {target}", f"{path}.{target}")
         if patch is None:
             continue
         if not isinstance(patch, dict):
             shape_error(f"{path}.{target}: expected sparse patch or null")
             continue
-        for key in patch:
-            if key not in COMMON and key not in SHAPES[kind]:
-                shape_error(f"{path}.{target}.{key}: unknown field")
+        validate_patch(patch, kind, f"{path}.{target}")
+
+
+def validate_patch(patch: dict[str, Value], shape: str, path: str = "entry") -> None:
+    """Validate sparse mappings against their schema, preserving deletion and field fills."""
+    fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
+    parsed = parse_fields(patch, shape, patch=True)
+    for key, value in parsed.items():
+        location = f"{path}.{key}"
+        if key not in fields:
+            shape_error(f"{location}: unknown field", location)
+        if value is None:
+            continue
+        form = fields[key]
+        if isinstance(value, dict) and form in SHAPES:
+            validate_patch(value, form, location)
+        elif isinstance(value, dict) and form.startswith("map:"):
+            for name, item in value.items():
+                validate_field(name, "id", location)
+                if item is not None:
+                    if not isinstance(item, dict):
+                        shape_error(f"{location}/{name}: expected mapping", f"{location}/{name}")
+                    validate_patch(item, form[4:], f"{location}/{name}")
+        else:
+            validate_field(value, form, location, identity=key in {"id", "kind", "area"})

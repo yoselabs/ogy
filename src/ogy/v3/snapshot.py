@@ -10,6 +10,7 @@ lazy from pathlib import Path
 import any_yaml
 from git_porcelain import GitError, MissingRevision, RealRepo, Tree
 
+from ogy.v3.identities import collision_key
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, EvidenceClaim, Record, ShapeError, Value, text_matches, validate_entry
 
 
@@ -54,6 +55,7 @@ class Snapshot:
     evidence_claims: tuple[EvidenceClaim, ...] = ()
     requested_contracts: tuple[tuple[str, int], ...] = ()
     execution_tree: Tree | None = None
+    reserved_ids: frozenset[str] = frozenset()
 
     def add(self, entry: Record, address: str = "") -> None:
         address = address or entry.address
@@ -227,8 +229,9 @@ def revision_files(root: Path, base: Path, revision: str, snapshot: Snapshot) ->
 
 
 def unique_identity(identity: str, identities: dict[str, Path]) -> None:
-    if identity in identities:
-        message = f"identity {identity} already used by {identities[identity]}"
+    previous = next((name for name in identities if collision_key(name) == collision_key(identity)), None)
+    if previous is not None:
+        message = f"identity {identity} already used by {identities[previous]}"
         raise ValueError(message)
 
 

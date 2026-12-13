@@ -372,15 +372,18 @@ def test_unknown_policy_value_requires_owner_answer(tmp_path, identity):
 
 
 @pytest.mark.parametrize("answer,code", [({}, "R1"), ({"chose": "missing"}, "C1"), ({"chose": 3}, "R1")])
-def test_missing_or_invalid_answer_selection_requires_owner(tmp_path, capsys, answer, code):
-    """ogy-3eqp: the checker cannot invent or repair an owner's selection."""
+def test_answer_shape_is_agent_repair_and_missing_choice_requires_owner(tmp_path, capsys, answer, code):
+    """ogy-xjmg: R1 repairs structure; a valid but missing choice still needs the owner."""
     (tmp_path / "decision").mkdir()
     (tmp_path / "decision/policy.yml").write_text(
         any_yaml.dump({"id": "policy", "kind": "decision", "area": "shop", "options": [{"id": "keep"}], "answer": answer})
     )
     assert run(["check", str(tmp_path)]) == (3 if code == "R1" else 1)
     line = next(line for line in capsys.readouterr().out.splitlines() if line.startswith(code + " "))
-    assert " | responsible: owner | next: ask: " in line
+    if code == "R1":
+        assert " | responsible: agent | next: Correct " in line
+    else:
+        assert " | responsible: owner | next: ask: " in line
     assert "decision/policy" in line
 
 

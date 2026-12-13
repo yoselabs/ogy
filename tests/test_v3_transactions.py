@@ -1,0 +1,325 @@
+"""Atomic candidate previews and schema-typed fills (ogy-xjmg)."""
+
+from copy import deepcopy
+from pathlib import Path
+from shutil import copytree
+lazy from collections.abc import Iterator
+
+import any_yaml
+import pytest
+
+from ogy.v3.cli import check, run
+from ogy.v3.links import Finding
+from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, EffectiveAnswer, Record, Supersession, Value, literal_data
+from ogy.v3.rules import Rule
+from ogy.v3.snapshot import Snapshot, load
+from ogy.v3.transactions import preview_batch
+
+SHOP = Path("tests/fixtures/v3/pet-shop")
+T1 = Path("evals/T1-capture/sol/entries")
+
+
+def test_bad_shop_member_rejects_whole_preview_without_changing_store(tmp_path, capsys):
+    """Given a shop, when a middle member is invalid, no candidate or file changes."""
+    copytree(SHOP, tmp_path / "entries")
+    root = tmp_path / "entries"
+    before = {path: path.read_bytes() for path in root.rglob("*.yml")}
+    snapshot = load(root)
+    original = deepcopy(snapshot)
+    batch: list[Value] = [
+        {"address": "parameter/hold", "patch": {"value": 3}},
+        {"address": "flow/launch", "patch": {"steps": False}},
+        {"address": "pain/new", "create": {"area": "shop"}},
+    ]
+    original_batch = deepcopy(batch)
+    result = preview_batch(snapshot, batch)
+    assert result.snapshot is None
+    assert snapshot == original
+    assert batch == original_batch
+    assert result.findings and all(f.check == "R1" and f.responsible_party == "agent" for f in result.findings)
+    assert result.findings[0].field_path == "steps"
+    batch_file = tmp_path / "batch.yml"
+    batch_file.write_text(any_yaml.dump(batch))
+    assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 3
+    assert "responsible: agent" in capsys.readouterr().out
+    assert {path: path.read_bytes() for path in root.rglob("*.yml")} == before
+
+
+def test_incomplete_t1_is_saveable_and_keeps_its_obligations():
+    """Given T1's partial launch, preview accepts holes and preserves the full check."""
+    snapshot = load(T1)
+    result = preview_batch(snapshot, [{"address": "flow/launch", "patch": {"because": "unknown"}}])
+    assert result.snapshot is not None
+    assert not [f for f in result.findings if f.check == "R1"]
+    assert sum(f.check in {"C5d", "C5f"} for f in result.findings) == 14
+    assert any(f.check == "C4a" and f.subject == "flow/launch" for f in result.findings)
+    assert sum(f.check.startswith(("C4", "C6")) for f in check(snapshot)) == 32
+
+
+@pytest.mark.parametrize(
+    "batch",
+    [
+        [{"address": "pain/new", "create": {"area": "shop"}}] * 2,
+        [{"address": "parameter/hold", "create": {"area": "shop"}}],
+        [{"address": "pain/HOLD", "create": {"area": "shop"}}],
+        [{"address": "pain/Straße", "create": {"area": "shop"}}, {"address": "term/STRASSE", "create": {"area": "shop"}}],
+        [{"address": "pain/café", "create": {"area": "shop"}}, {"address": "term/cafe\u0301", "create": {"area": "shop"}}],
+        [{"address": "flow/launch", "patch": {"id": "other"}}],
+        [{"address": "flow/launch", "patch": {"id": {"fill": "name"}}}],
+        [{"address": "flow/launch", "patch": {"kind": {"fill": "name"}}}],
+        [{"address": "flow/launch", "patch": {"area": {"fill": "name"}}}],
+        [{"address": "flow/launch", "patch": {"steps": [{"id": "x", "waits": 1}]}}],
+        [{"address": "pain/new", "create": {"area": "shop"}, "patch": {}}],
+        [{"address": "flow/absent", "patch": {"says": "Missing"}}],
+        [{"address": "decision/hold-policy", "patch": {"options": [{"id": "bad", "sets": {"nonsense/id": {}}}]}}],
+        [True],
+        {"address": "flow/launch", "patch": {}},
+    ],
+)
+def test_reserved_identity_and_malformed_batch_are_agent_repairs(batch):
+    snapshot = load(SHOP)
+    before = deepcopy(snapshot)
+    result = preview_batch(snapshot, batch)
+    assert result.snapshot is None
+    assert result.findings and all(f.check == "R1" and f.responsible_party == "agent" for f in result.findings)
+    assert snapshot == before
+
+
+def test_creates_resolve_against_whole_batch_and_are_detached():
+    snapshot = Snapshot()
+    batch: list[Value] = [
+        {"address": "flow/start", "create": {"area": "shop", "because": ["pain/late"]}},
+        {"address": "pain/late", "create": {"area": "shop"}},
+        {"address": "area/shop", "create": {"area": "shop"}},
+    ]
+    before = deepcopy(batch)
+    result = preview_batch(snapshot, batch)
+    assert result.snapshot is not None
+    assert not [f for f in result.findings if f.check in {"R1", "C1"}]
+    result.snapshot.entries["flow/start"].data["because"] = []
+    assert batch == before
+    assert not snapshot.entries
+
+
+@pytest.mark.parametrize("value", [3, "unknown", {"fill": "duration"}])
+def test_patch_fill_values_inherit_schema_and_remain_holes(value: Value):
+    snapshot = load(SHOP)
+    patch: dict[str, Value] = {"options": [{"id": "specify", "sets": {"parameter/hold": {"value": value}}}]}
+    result = preview_batch(snapshot, [{"address": "decision/hold-policy", "patch": patch}])
+    assert result.snapshot is not None
+    assert literal_data(result.snapshot.entries["decision/hold-policy"].value("options")) == patch["options"]
+    if value != 3:
+        assert any(f.check == "C6a" for f in result.findings)
+
+
+@pytest.mark.parametrize("supplied,accepted", [(False, True), (1, False), ("yes", False), (None, False), ({"fill": "later"}, True)])
+def test_bound_fill_uses_schema_instead_of_current_value(supplied: Value, accepted):
+    patch: dict[str, Value] = {
+        "options": [{"id": "specify", "sets": {"term/animal": {"states": {"available": {"initial": {"fill": "flag"}}}}}}]
+    }
+    batch: list[Value] = [{"address": "decision/hold-policy", "patch": patch, "fills": {"flag": supplied}}]
+    result = preview_batch(load(SHOP), batch)
+    assert (result.snapshot is not None) is accepted
+    if not accepted:
+        assert result.findings[0].check == "R1"
+        assert "initial" in result.findings[0].field_path
+
+
+def test_unresolved_reference_is_saveable_and_reported():
+    result = preview_batch(load(SHOP), [{"address": "flow/launch", "patch": {"because": ["pain/not-found"]}}])
+    assert result.snapshot is not None
+    assert any(f.check == "C1" and "pain/not-found" in f.addresses for f in result.findings)
+
+
+def test_reserved_removed_identity_cannot_be_recreated_under_another_kind():
+    snapshot = load(SHOP)
+    snapshot.reserved_ids = frozenset({"Former"})
+    result = preview_batch(snapshot, [{"address": "pain/former", "create": {"area": "shop"}}])
+    assert result.snapshot is None
+    assert result.findings[0].field_path == "id"
+
+
+def test_imported_whole_sets_fill_remains_saveable(tmp_path):
+    copytree(SHOP, tmp_path, dirs_exist_ok=True)
+    path = tmp_path / "decision/hold-policy.yml"
+    entry = load(tmp_path).entries["decision/hold-policy"]
+    entry.data["options"] = [{"id": "specify", "sets": {"fill": "changes"}}]
+    path.write_text(any_yaml.dump(literal_data(entry.data)))
+    snapshot = load(tmp_path)
+    assert not snapshot.errors
+    result = preview_batch(snapshot, [])
+    assert result.snapshot is not None
+    assert not [f for f in result.findings if f.check == "C8a" and f.subject == "decision/hold-policy"]
+
+
+def test_schema_allows_parameter_type_change_and_typed_values_stay_distinct():
+    snapshot = load(SHOP)
+    snapshot.entries["parameter/hold"].data["value"] = True
+    result = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"value": 1}}])
+    assert result.snapshot is not None
+    assert type(result.snapshot.entries["parameter/hold"].value("value")) is int
+    assert snapshot.entries["parameter/hold"].value("value") is True
+
+
+@pytest.mark.parametrize("value", [{"fill": ""}, {"fill": 3}, {"fill": "flag", "extra": True}])
+def test_malformed_fill_marker_is_refused(value: Value):
+    patch: dict[str, Value] = {"options": [{"id": "specify", "sets": {"parameter/hold": {"value": value}}}]}
+    result = preview_batch(load(SHOP), [{"address": "decision/hold-policy", "patch": patch}])
+    assert result.snapshot is None
+    assert result.findings[0].check == "R1"
+
+
+def test_put_success_preserves_incomplete_flow_and_writes_nothing(tmp_path, capsys):
+    root = tmp_path / "entries"
+    copytree(T1, root)
+    before = {path: path.read_bytes() for path in root.rglob("*.yml")}
+    path = tmp_path / "batch.yml"
+    path.write_text(any_yaml.dump([{"address": "flow/launch", "patch": {}}]))
+    assert run(["put", str(root), "--preview", "--file", str(path)]) == 0
+    output = capsys.readouterr().out
+    assert "preview valid; no files saved" in output
+    assert "C5d flow/launch#steps/spawn" in output
+    assert {file: file.read_bytes() for file in root.rglob("*.yml")} == before
+
+
+def test_rejected_option_effect_rejects_entire_batch():
+    batch: list[Value] = [
+        {"address": "parameter/hold", "patch": {"value": 3}},
+        {"address": "decision/hold-policy", "patch": {"options": [{"id": "bad", "sets": {"parameter/hold": {"area": None}}}]}},
+    ]
+    snapshot = load(SHOP)
+    before = deepcopy(snapshot)
+    result = preview_batch(snapshot, batch)
+    assert result.snapshot is None
+    assert any(f.check == "R1" and "#options/bad/" in f.subject for f in result.findings)
+    assert snapshot == before
+
+
+def test_all_r1_findings_are_agent_repairs_even_in_answer_fields():
+    finding = Finding(Rule.ENTRY_SHAPE, "decision/policy", "Invalid pick type", field_path="answer.chose")
+    assert finding.responsible_party == "agent"
+    assert not finding.next_action.startswith("ask:")
+
+
+def test_put_help_and_exact_flags_change_nothing(tmp_path, capsys):
+    for flags, code in [(["--help"], 0), (["--preview", "--fil", "missing"], 2), (["--file", "missing"], 2)]:
+        with pytest.raises(SystemExit) as error:
+            run(["put", str(tmp_path), *flags])
+        assert error.value.code == code
+        capsys.readouterr()
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("target", ["pain/former", "pain/HOLD", "pain/STRASSE", "pain/café"])
+def test_projected_creates_obey_direct_identity_reservations(target):
+    snapshot = load(SHOP)
+    snapshot.reserved_ids = frozenset({"Former", "Straße", "cafe\u0301"})
+    direct = preview_batch(snapshot, [{"address": target, "create": {"area": "shop"}}])
+    projected = preview_batch(
+        snapshot,
+        [{"address": "decision/hold-policy", "patch": {"options": [{"id": "new", "sets": {target: {"area": "shop"}}}]}}],
+    )
+    for result in (direct, projected):
+        assert result.snapshot is None
+        assert any(f.check == "R1" and f.field_path == "id" for f in result.findings)
+
+
+@pytest.mark.parametrize("restriction", ["reservation", "collision"])
+@pytest.mark.parametrize("state", ["superseded", "effective", "unanswered"])
+def test_projected_identity_checks_follow_effective_prescriptions(restriction, state):
+    """ogy-xjmg: Superseded creates pass; effective and unanswered reserved/colliding creates fail R1."""
+    snapshot = load(SHOP)
+    if restriction == "reservation":
+        snapshot.reserved_ids = frozenset({"former"})
+    else:
+        snapshot.add(Record({"kind": "term", "id": "FORMER", "area": "shop"}))
+    options = [
+        Record({"id": "a", "sets": {"pain/former": {"area": "shop"}}}),
+        Record({"id": "b", "sets": {"pain/former": None}}),
+    ]
+    snapshot.add(Record({"kind": "decision", "id": "reuse", "area": "shop", "options": [option.data for option in options]}))
+    if state != "unanswered":
+        snapshot.answers = (
+            EffectiveAnswer("a", "decision/reuse", options[0]),
+            EffectiveAnswer(
+                "b",
+                "decision/reuse",
+                options[1],
+                (Supersession("a", "pain/former", ((),)),) if state == "superseded" else (),
+            ),
+        )
+    result = preview_batch(snapshot, [])
+    assert (result.snapshot is not None) == (state == "superseded")
+    repairs = [f for f in result.findings if f.check == "R1"]
+    if state == "superseded":
+        assert not repairs
+    else:
+        assert any(f.field_path == "id" and "#options/a/" in f.subject for f in repairs)
+
+
+@pytest.mark.parametrize(
+    "area,accepted",
+    [("shop", True), ("unknown", True), ({"fill": "place"}, False), (False, False), ("", False), (None, False), ("two/areas", False)],
+)
+def test_loader_and_preview_share_area_schema(tmp_path, area: Value, accepted):
+    data: dict[str, Value] = {"kind": "pain", "id": "new", "area": area}
+    (tmp_path / "pain").mkdir()
+    (tmp_path / "pain/new.yml").write_text(any_yaml.dump(data))
+    loaded = load(tmp_path)
+    preview = preview_batch(Snapshot(), [{"address": "pain/new", "create": {"area": area}}])
+    assert (not loaded.errors) is accepted
+    assert (preview.snapshot is not None) is accepted
+    if accepted:
+        assert preview.snapshot is not None
+        assert loaded.entries["pain/new"] == preview.snapshot.entries["pain/new"]
+
+
+@pytest.mark.parametrize(
+    "address,patch",
+    [
+        ("decision/hold-policy", {"proposal": {"fill": "x"}}),
+        ("flow/launch", {"steps": [{"id": "start", "outcomes": [{"id": "done", "to": {"fill": "x"}}]}]}),
+    ],
+)
+def test_unbound_record_fills_remain_saveable(address, patch):
+    result = preview_batch(load(SHOP), [{"address": address, "patch": patch}])
+    assert result.snapshot is not None
+    assert not [f for f in result.findings if f.check == "R1"]
+
+
+def field_patches(shape: str, marker: Value) -> Iterator[dict[str, Value]]:
+    fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
+    defaults: dict[str, Value] = {
+        "id": "probe",
+        "kind": "start" if shape == "Entry" else "handling",
+        "runner": "adapter",
+        "chose": "one",
+        "call": "flow/probe#steps/probe",
+        "reviewed": {"id": "probe"},
+        "obligations": [],
+        "result": "failure",
+        "targets": ["decision/probe"],
+    }
+    base = {name: defaults[name] for name in REQUIRED.get(shape, ())}
+    for key, form in fields.items():
+        yield {**base, key: marker}
+        nested = form.split(":", 1)[1] if form.startswith(("list:", "map:")) else form
+        if nested not in SHAPES:
+            continue
+        for patch in field_patches(nested, marker):
+            if form.startswith("list:"):
+                yield {**base, key: [patch]}
+            elif form.startswith("map:"):
+                yield {**base, key: {"probe": patch}}
+            else:
+                yield {**base, key: patch}
+
+
+@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("marker", [{"fill": "x"}, "unknown"])
+def test_every_patch_field_with_a_hole_returns_preview_or_r1(kind, marker: Value):
+    for patch in field_patches(kind, marker):
+        snapshot = preview_batch(Snapshot(), [{"address": f"{kind}/probe", "create": {"area": "shop"}}]).snapshot
+        assert snapshot is not None
+        result = preview_batch(snapshot, [{"address": f"{kind}/probe", "patch": patch}])
+        assert result.snapshot is not None or (result.findings and all(f.check == "R1" for f in result.findings)), patch

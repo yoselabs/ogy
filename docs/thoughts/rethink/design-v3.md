@@ -301,6 +301,47 @@ Validation: `tests/test_v3_definitions.py`; untested as an agent eval, recorded 
 
 **P2 · agreed (round 6, owner 2026-12-12)** — extend C5d to require a known result description. An outside actor with no declared completion list would leave success coverage incomplete even after failure and silence have handlers.
 
+### Transaction previews (proposed, slice 10)
+
+`put DIRECTORY --preview --file BATCH [--rev REV]` validates a YAML or JSON list;
+preview is mandatory. No storage writer, history event, answer activation or R2/R3
+authority claim is introduced. `preview_batch(snapshot, batch)` is the pure API:
+a complete detached snapshot plus ordinary full-check findings, or no snapshot
+and structured R1 agent repairs. The original snapshot, batch and files stay unchanged.
+An invalid member or projected R1 rejects the whole batch. Other findings remain
+visible and do not refuse a preview; unknowns, unbound fills and unresolved typed
+references remain holes, using `is_known` through the ordinary check.
+
+Each member has `address: kind/id` and exactly one mapping, `create` or `patch`.
+Creates supply their fields, with id and kind derived from the address; patches
+require an existing address. Omitted fields stay untouched, mapping members merge,
+ordered lists replace whole and null removes a field. Identity cannot change.
+Duplicate addresses, existing creates and base-wide id collisions are R1, including
+case folding and canonical Unicode equivalents. The slice 7 collision normalizer
+owns this comparison. `Snapshot.reserved_ids` supplies explicit in-memory removed-id
+reservations; durable reservations remain a history adapter's job in later slices.
+Area placement (proposed, slice 10): the shared `id?` schema admits an explicit
+`unknown` sentinel in both loading and preview; placement must be present, but may
+remain unresolved because drafts preserve unknowns. Identity fills remain refused.
+Projected creates use the same reservation and collision check as direct creates.
+
+Optional member `fills: {name: value}` binds named patch-field markers once before
+preview, without approving them. Unused names are refused. Supplied values inherit
+the exact field schema, including nested option effects; no current value determines
+a type. Missing inputs retain their marker, and identity fills are refused even when
+an input is supplied. Type-sensitive identity comparisons use `same_literal`.
+The ordinary shape parser validates imported options with the same sparse patch
+validator. No fill is a reference and no binding executes or activates an option.
+
+Rival readings: build persistence now, extend load checks alone, or expose the pure
+validator through a preview-only put. The last fits the slice's explicit scope because
+`deterministic-first` keeps integrity computable and `one-owner-per-fact` reuses the
+schema and full check. Load-only validation misses batch atomicity; persistence
+would add an unspecified storage contract. Prior art opened: [RFC 7396 §2](https://www.rfc-editor.org/rfc/rfc7396.html#section-2),
+whose sparse mappings, whole lists and null deletion match existing `Record.patched`.
+No KB decision or owner answer is recorded. Deterministic validation:
+`tests/test_v3_transactions.py`; untested as an agent eval.
+
 ### Refusals
 
 | Id | Refuse when | Preserve |

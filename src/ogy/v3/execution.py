@@ -8,13 +8,13 @@ from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 from time import monotonic
 from typing import TYPE_CHECKING
-from unicodedata import normalize
 
 from child_env import allow
 from git_porcelain import GitError, blob_sha
 from stream_proc import capture
 
 from ogy.v3.evidence import bindings, selected_contract, usable
+from ogy.v3.identities import collision_key
 from ogy.v3.model import EvidenceClaim, RecordedEvidence, literal_data
 
 if TYPE_CHECKING:
@@ -44,8 +44,7 @@ def materialize(tree: Tree, destination: Path) -> None:
             raise ValueError(message)
         for index in range(1, len(path.parts) + 1):
             prefix = PurePosixPath(*path.parts[:index]).as_posix()
-            # Canonical decomposition after folding covers both NFC and NFD filesystems.
-            key = normalize("NFD", normalize("NFD", prefix).casefold())
+            key = collision_key(prefix)
             directory = index < len(path.parts)
             previous = destinations.get(key)
             if previous is not None and (previous != (prefix, directory) or not directory):
