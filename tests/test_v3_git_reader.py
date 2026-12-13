@@ -3,12 +3,15 @@
 import ast
 import os
 from pathlib import Path
+from shutil import copytree
 
 import pytest
 from git_porcelain import run_git
 from tests.conftest import commit
 from tests.test_hooks import _spawned
+from tests.test_removed import make, ok
 
+from ogy import removed
 from ogy.v3 import git_reader
 from ogy.v3.cli import run
 from ogy.v3.model import Record
@@ -25,6 +28,23 @@ def test_revision_check_batches_pet_shop_within_twelve_git_calls(monkeypatch, ca
     assert "snapshot:" in capsys.readouterr().out
     # Main used five calls; shelf's ancestor validation adds seven for this fixture's depth.
     assert len(calls) <= 12, calls
+
+
+@pytest.mark.parametrize("homes", [(), ("product/shop",), ("product/shop", "product/other")])
+def test_revision_check_batches_ledgers_without_calls_per_area(repo, monkeypatch, capsys, homes):
+    """ogy-sr30: Ledgers in two areas cost only their extra tree depth."""
+    root = repo / "tests/fixtures/v3/pet-shop"
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    for home in homes:
+        removed.append(root, home, make(f"{home}/term/former-{home.rsplit('/', 1)[-1]}"), ok)
+    commit(repo, "batched area ledgers")
+    monkeypatch.chdir(repo)
+    calls = _spawned(monkeypatch)
+    assert run(["check", str(root), "--rev", "HEAD"]) == 0
+    assert "snapshot:" in capsys.readouterr().out
+    # Calls = 6 fixed + max repository-relative file components: 12 without ledgers, 13 with one or two.
+    # Shelf batches ancestor trees per depth; another area at the same depth adds no call.
+    assert len(calls) == 12 + bool(homes), calls
 
 
 @pytest.mark.parametrize("name", ["back\\slash.yml", "new\nline.yml", "x" * 256 + ".yml"])

@@ -411,3 +411,11 @@ Tick 21:40: fetched; approval present. 0.35.0 replay 7 running (gate passed).
 21:57 Shelf PR #382 merged (680be3ba); tag git-porcelain-v0.35.0 pushed, after Astra replay 10 said merge and the gate passed on the merged tree. Note: my approval check ran from the shelf worktree (shelf bd) and returned 0; re-checked from ogy = 1. Always check from the ogy worktree. Sol amending fwke for read_regular_many.
 22:03 fwke amend done (Sol 3491b0c2): pin 0.35.0, batch read, pet-shop 12 calls (main 5, was 60), bound 12, 233 identical, Sol gate passed. Astra review plus my gate running.
 22:05 fwke Astra review: merge (C only: missing-blob message wording). Waiting on the gate.
+22:09 yoselabs/ogy#52 merged; ogy-fwke and ogy-rgrz closed. Sol started on sr30 (removed.yml ledgers at the revision).
+Tick 22:10: fetched; approval present. sr30 with Sol 670ce8c7.
+Triage 22:10: dc4o is owned by the program session ogy-reflection (not this loop). pl65 needs a history adapter with receipts (phase 3 core; none exists). fmjr needs a storage writer (none exists). Once sr30 merges, every original agent bead is done or blocked, so stop the loop and report.
+22:18 sr30 build done (Sol 670ce8c7): 3,065 tests passing. Astra review plus gate running.
+22:20 sr30 review: A (part scope dropped, a reused step passes ready), C (an unrelated term refused), B (ledger symlink and dir parity). Sol fix 1 running. Owner asked for a roadmap.
+22:31 sr30 fix 1 done (f4ecf558). Astra replay plus gate running.
+22:33 sr30 replay: A, B, C fixed. A cross-area refusal is intended (v3 global ids). One extra Git call with a ledger; a deeper removed.yml is parsed as an entry (false refusal). Sol fix 2 running. (Astra saw the checkpoint change mid-run: that was me.)
+22:38 sr30 fix 2 done (c56195ce): 12/13/13 calls, extra from tree depth. Remaining findings C/D only, so gate then merge.

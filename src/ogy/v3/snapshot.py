@@ -10,9 +10,13 @@ lazy from pathlib import Path
 
 import any_yaml
 
+from ogy.removed import FILE as REMOVED_FILE
+from ogy.removed import Item, find_reuse, is_part
+from ogy.removed import parse as parse_removed
 from ogy.v3.git_reader import GitError, RevisionReader, Tree, repository_root
 from ogy.v3.identities import collision_key
 from ogy.v3.model import (
+    KINDS,
     ApprovalClaim,
     EffectiveAnswer,
     EffectiveView,
@@ -65,6 +69,7 @@ class Snapshot:
     requested_contracts: tuple[tuple[str, int], ...] = ()
     execution_tree: Tree | None = None
     reserved_ids: frozenset[str] = frozenset()
+    reserved_parts: tuple[tuple[str, Item], ...] = ()
     authority: Authority = field(default_factory=Authority)
     repository: Path | None = None
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
@@ -102,6 +107,31 @@ class Snapshot:
         self.entries[address] = entry
         self.subjects.update(subjects)
 
+    def reused_parts(self) -> list[LoadError]:
+        """Compare live qualified parts with v1 ledgers without flattening their identities."""
+        errors = []
+        for home, item in self.reserved_parts:
+            live = {}
+            for owner, entry in self.entries.items():
+                if entry.text("area") != home.rsplit("/", 1)[-1]:
+                    continue
+                parent = f"{home}/{owner}"
+                for group, kind in (("facts", "fact"), ("states", "state")):
+                    live.update((f"{parent}/{kind}/{key}", f"{owner}#{group}/{key}") for key in entry.mapping(group))
+                for group, kind in (("steps", "step"), ("options", "option"), ("entries", "entry")):
+                    parts = entry.options() if group == "options" else entry.records(group)
+                    for part in parts:
+                        identity = part.text("id")
+                        address = f"{parent}/{kind}/{identity}"
+                        live[address] = f"{owner}#{group}/{identity}"
+                        if group == "steps":
+                            live.update(
+                                (f"{address}/outcome/{outcome.text('id')}", f"{owner}#outcomes/{identity}/{outcome.text('id')}")
+                                for outcome in part.records("outcomes")
+                            )
+            errors.extend(LoadError(live[problem.address], problem.detail) for problem in find_reuse([item], live))
+        return errors
+
     def completions(self, address: str) -> set[str]:
         return {
             subject
@@ -126,6 +156,21 @@ def load(root: Path, *, revision: str = ".", repository: Path | None = None) -> 
     identities: dict[str, Path] = {}
     for path, content in sorted(files.items()):
         try:
+            relative = path.relative_to(root)
+            if ledger_path(relative):
+                home = relative.as_posix()
+                ledgers, problems = parse_removed({home: content.decode("utf-8")})
+                snapshot.errors.extend(LoadError(home, f"{path}: {problem.detail}") for problem in problems)
+                # design-v3 event-history reservations await a history adapter; the durable ledger supplies them today.
+                for home, ledger in ledgers.items():
+                    snapshot.reserved_ids |= frozenset(
+                        collision_key(item.id.rsplit("/", 1)[-1]) for item in ledger.items if not is_part(item.id, home)
+                    )
+                    snapshot.reserved_parts += tuple((home, item) for item in ledger.items if is_part(item.id, home))
+                continue
+            if relative.name == REMOVED_FILE and not (len(relative.parts) == 2 and relative.parts[0] in KINDS):
+                # v1 ignores removed.yml at every depth, even outside its reservation homes.
+                continue
             # Plain values are a subset of v3 Value; mutable containers are invariant.
             data = cast("Value", any_yaml.load_plain(content.decode("utf-8")))
             entry = read_entry(data, path, root)
@@ -207,7 +252,16 @@ def working_paths(root: Path, repository: Path | None) -> set[Path]:
         require_contained(directory, repository)
         # Match rglob("*.yml"), including directories, without following directory links.
         paths.update(directory / name for name in (*children, *files) if name.endswith(".yml"))
+    for path in paths:
+        if ledger_path(path.relative_to(root)) and (path.is_symlink() or not path.is_file()):
+            message = f"snapshot ledger {path} is not a regular file"
+            raise ValueError(message)
     return paths
+
+
+def ledger_path(relative: Path) -> bool:
+    """Recognize v1's two home depths without stealing kind/removed.yml entries."""
+    return relative.name == REMOVED_FILE and len(relative.parts) in (2, 3) and not (len(relative.parts) == 2 and relative.parts[0] in KINDS)
 
 
 def working_repository(root: Path, selected: Path | None) -> Path | None:
@@ -238,6 +292,13 @@ def revision_files(root: Path, base: Path, revision: str, snapshot: Snapshot) ->
     prefix = "" if relative == Path() else relative.as_posix() + "/"
     base_name = base.relative_to(repo).as_posix()
     paths = [path for path in tree.files if path.startswith(prefix) and path.endswith(".yml")]
+    for path in tree.files:
+        if not path.startswith(prefix):
+            continue
+        for parent in Path(path).parents:
+            if parent.as_posix().startswith(prefix) and ledger_path(parent.relative_to(relative)):
+                message = f"snapshot ledger {parent} is a directory at requested revision {revision} (commit {reader.commit})"
+                raise ValueError(message)
     if not paths:
         message = f"entry directory unavailable at revision: {revision}"
         raise ValueError(message)

@@ -145,7 +145,7 @@ def check_envelope(raw: object, home: str) -> list[Problem]:
         return [_bad(home, "an item is not a mapping")]
     address = raw.get("id") if isinstance(raw.get("id"), str) else home
     if set(raw) != {*_KEYS, "snapshot"}:
-        return [_bad(address, f"keys differ from the envelope: {sorted(set(raw) ^ {*_KEYS, 'snapshot'})}")]
+        return [_bad(address, f"keys differ from the envelope: {sorted(set(raw) ^ {*_KEYS, 'snapshot'}, key=str)}")]
     problems: list[Problem] = []
     if not isinstance(raw["id"], str) or not raw["id"].startswith(home + "/") or len(_segments(raw["id"])) < len(_segments(home)) + 2:
         return [_bad(address, f"id is not an address in {home}")]
@@ -207,7 +207,7 @@ def _ledger(home: str, text: str) -> tuple[Ledger | None, list[Problem]]:
     if doc["format"] != FORMAT:
         return None, [_bad(home, f"unknown removed format {doc['format']!r}; this ogy reads {FORMAT}")]
     found = [p for raw in doc["items"] for p in check_envelope(raw, home)]
-    ids = [raw["id"] for raw in doc["items"] if isinstance(raw, dict) and "id" in raw]
+    ids = [raw["id"] for raw in doc["items"] if isinstance(raw, dict) and isinstance(raw.get("id"), str)]
     found += [_bad(i, "id appears twice") for i in sorted({i for i in ids if ids.count(i) > 1})]
     return (None if found else Ledger(home, FORMAT, tuple(from_raw(raw) for raw in doc["items"]))), found
 

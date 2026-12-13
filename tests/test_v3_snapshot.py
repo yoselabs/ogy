@@ -11,7 +11,9 @@ import any_yaml
 import pytest
 from git_porcelain import Sha, Tree, run_git
 from tests.conftest import IDENTITY, commit
+from tests.test_removed import make, ok
 
+from ogy import removed
 from ogy.v3 import git_reader
 from ogy.v3 import snapshot as reader
 from ogy.v3.cli import check, run
@@ -21,8 +23,203 @@ from ogy.v3.model import Record, Unresolved, Value, literal_data, same_literal
 from ogy.v3.records import record_data
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Snapshot, load
+from ogy.v3.transactions import preview_batch
 
 SOL = Path("evals/T1-capture/sol")
+
+
+@pytest.mark.parametrize("identity,reused", [("Former", "former"), ("Straße", "STRASSE"), ("cafe\u0301", "café")])
+def test_removed_ledger_reserves_global_ids_at_later_revisions(repo, monkeypatch, capsys, identity, reused):
+    """ogy-sr30: Given removal then recreation commits, HEAD and the working copy refuse reuse as R1."""
+    monkeypatch.chdir(repo)
+    root = repo / "entries"
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    removed.append(root, "product/shop", make(f"product/shop/pain/{identity}"), ok)
+    removed.append(root, "software/other", make("software/other/term/Another"), ok)
+    removed_commit = commit(repo, "removed id recorded")
+    removed_snapshot = load(root, revision=removed_commit)
+    assert removed_snapshot.reserved_ids
+    preview = preview_batch(removed_snapshot, [{"address": f"term/{reused}", "create": {"area": "shop"}}])
+    assert preview.snapshot is None
+    assert any(f.check == "R1" and "reserved" in f.text for f in preview.findings)
+    (root / "term").mkdir(exist_ok=True)
+    any_yaml.replace(root / f"term/{reused}.yml", {"kind": "term", "id": reused, "area": "shop", "says": "A former entry."})
+    recreated_commit = commit(repo, "recreated id")
+    batches = []
+    original = git_reader.RealRepo.read_regular_many
+
+    def read_many(self, revision, paths):
+        batches.append(tuple(paths))
+        return original(self, revision, paths)
+
+    monkeypatch.setattr(git_reader.RealRepo, "read_regular_many", read_many)
+    for revision in ("HEAD", recreated_commit, "."):
+        batches.clear()
+        snapshot = load(root, revision=revision)
+        assert not snapshot.errors
+        assert "another" in snapshot.reserved_ids
+        if revision != ".":
+            assert len(batches) == 1
+            assert {"entries/product/shop/removed.yml", "entries/software/other/removed.yml", f"entries/term/{reused}.yml"} <= set(
+                batches[0]
+            )
+        assert any(f.check == "R1" and f.subject == f"term/{reused}" and "reserved" in f.text for f in check(snapshot))
+        assert run(["check", str(root), "--rev", revision]) == 3
+        assert "reserved" in capsys.readouterr().out
+    # The immutable removal revision stays valid even after the checkout changes.
+    assert not load(root, revision=removed_commit).errors
+    assert not any(f.check == "R1" for f in check(load(root, revision=removed_commit)))
+    (root / "product/shop/removed.yml").write_text("[")
+    assert not load(root, revision="HEAD").errors
+    assert load(root).errors
+
+
+@pytest.mark.parametrize("revision", [".", "HEAD"])
+@pytest.mark.parametrize(
+    "content",
+    ["[", "format: 99\nitems: []", "format: 1\nitems: [{}]", "format: 1\nitems: [{id: []}, {id: []}]", "format: 1\nitems: [{1: x}]"],
+)
+def test_malformed_removed_ledger_is_a_finding(repo, monkeypatch, content, revision):
+    """ogy-sr30: Given a malformed ledger, check explains the file rather than crashing."""
+    monkeypatch.chdir(repo)
+    root = repo / "entries"
+    path = root / "product/shop/removed.yml"
+    path.parent.mkdir(parents=True)
+    path.write_text(content)
+    commit(repo, "malformed ledger")
+    snapshot = load(root, revision=revision)
+    assert snapshot.errors
+    findings = check(snapshot)
+    assert any(f.check == "R1" and "removed.yml" in f.text for f in findings)
+
+
+def test_area_without_removed_ledger_has_no_reservations(tmp_path):
+    """ogy-sr30: Given an area without a ledger, no global ids are reserved."""
+    (tmp_path / "area").mkdir()
+    any_yaml.replace(tmp_path / "area/shop.yml", {"kind": "area", "id": "shop", "area": "shop"})
+    snapshot = load(tmp_path)
+    assert not snapshot.errors
+    assert snapshot.reserved_ids == frozenset()
+
+
+def test_removed_is_still_a_valid_entry_id(tmp_path):
+    """ogy-sr30: A kind/removed.yml entry must not be mistaken for an area's ledger."""
+    (tmp_path / "term").mkdir()
+    any_yaml.replace(tmp_path / "term/removed.yml", {"kind": "term", "id": "removed", "area": "shop", "says": "No longer live."})
+    snapshot = load(tmp_path)
+    assert not snapshot.errors
+    assert "term/removed" in snapshot.entries
+    assert not snapshot.reserved_ids
+
+
+@pytest.mark.parametrize(
+    "address,subject",
+    [
+        ("product/shop/flow/launch/step/reserve", "flow/launch#steps/reserve"),
+        ("product/shop/flow/launch/step/reserve/outcome/held", "flow/launch#outcomes/reserve/held"),
+        ("product/shop/term/animal/fact/contact", "term/animal#facts/contact"),
+        ("product/shop/term/animal/state/reserved", "term/animal#states/reserved"),
+        ("product/shop/decision/hold-policy/option/short", "decision/hold-policy#options/short"),
+        ("product/shop/flow/launch/entry/desk", "flow/launch#entries/desk"),
+        ("product/shop/flow/other/step/reserve", None),
+        ("product/shop/flow/other/step/animal", None),
+        ("product/shop/flow/launch/step/Reserve", None),
+        ("product/shop/flow/launch/option/reserve", None),
+        ("product/other/flow/launch/step/reserve", None),
+    ],
+)
+def test_removed_parts_keep_parent_and_area_scope(repo, monkeypatch, capsys, address, subject):
+    """ogy-sr30: Given a removed part, readiness refuses only reuse of its qualified address."""
+    monkeypatch.chdir(repo)
+    root = repo / "entries"
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    home = "/".join(address.split("/")[:2])
+    removed.append(root, home, make(address), ok)
+    commit(repo, "qualified reservation")
+    reused = subject is not None
+    for revision in (".", "HEAD"):
+        snapshot = load(root, revision=revision)
+        assert not snapshot.errors
+        assert "animal" not in snapshot.reserved_ids
+        findings = [f for f in check(snapshot) if f.check == "R1"]
+        assert bool(findings) is reused
+        if reused:
+            assert any(f.subject == subject for f in findings)
+        if address == "product/shop/flow/launch/step/reserve":
+            assert any(f.subject == "flow/launch#outcomes/reserve/held" for f in findings)
+        assert run(["check", str(root), "--rev", revision, "--ready", "flow/launch"]) == (3 if reused else 0)
+        output = capsys.readouterr().out
+        assert ("removed.yml" in output) is reused
+        projected = option_snapshot(snapshot, Record({"sets": {"flow/launch": {"says": "Updated."}}}))
+        assert bool([f for f in check(projected) if f.check == "R1"]) is reused
+
+
+@pytest.mark.parametrize("shape", ["symlink", "gitlink", "directory", "invalid-utf8"])
+def test_removed_ledger_file_types_have_revision_parity(repo, monkeypatch, capsys, shape):
+    """ogy-sr30: Given a nonregular or undecodable ledger, checkout and HEAD both refuse readiness."""
+    monkeypatch.chdir(repo)
+    root = repo / "entries"
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    ledger = root / "product/shop/removed.yml"
+    ledger.parent.mkdir(parents=True)
+    if shape == "symlink":
+        removed.append(root, "product/shop", make("product/shop/pain/former"), ok)
+        target = ledger.with_name("ledger.txt")
+        ledger.rename(target)
+        ledger.symlink_to(target.name)
+    elif shape in {"directory", "gitlink"}:
+        ledger.mkdir()
+        if shape == "directory":
+            (ledger / "placeholder.txt").write_text("placeholder")
+    else:
+        ledger.write_bytes(b"\xff")
+    commit(repo, "ledger file type")
+    if shape == "gitlink":
+        sha = run_git(repo, "rev-parse", "HEAD", ambient=os.environ).strip()
+        run_git(repo, "update-index", "--add", "--cacheinfo", "160000", sha, "entries/product/shop/removed.yml", ambient=os.environ)
+        run_git(repo, *IDENTITY, "commit", "-q", "-m", "ledger gitlink", ambient=os.environ)
+    for revision in (".", "HEAD"):
+        snapshot = load(root, revision=revision)
+        assert snapshot.errors
+        assert any("removed.yml" in f.text for f in check(snapshot) if f.check == "R1")
+        assert run(["check", str(root), "--rev", revision, "--ready", "flow/launch"]) == 3
+        assert "removed.yml" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("home,supported", [("constitution", True), ("product/shop", True), ("product/shop/deeper", False)])
+def test_removed_ledger_discovery_matches_v1_home_depths(repo, monkeypatch, home, supported):
+    """ogy-sr30: Given ledgers at different depths, only v1's supported homes supply reservations."""
+    monkeypatch.chdir(repo)
+    root = repo / "entries"
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    removed.append(root, home, make(f"{home}/pain/former", parent=None), ok)
+    commit(repo, "ledger depth")
+    for revision in (".", "HEAD"):
+        snapshot = load(root, revision=revision)
+        assert ("former" in snapshot.reserved_ids) is supported
+        assert not snapshot.errors
+        assert not [finding for finding in check(snapshot) if finding.check == "R1"]
+
+
+def test_removed_entry_identity_stays_reserved_across_areas(repo, monkeypatch):
+    """ogy-sr30: A removed entry cannot return in another area in v3."""
+    monkeypatch.chdir(repo)
+    root = repo / "entries"
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    item = make("product/other/term/former")
+    removed.append(root, "product/other", item, ok)
+    # design-v3.md:15: permanent base-wide ids reserve removed ids forever, unlike v1's area-qualified addresses.
+    assert not removed.find_reuse([item], ["product/shop/term/former"])
+    (root / "term").mkdir(exist_ok=True)
+    any_yaml.replace(root / "term/former.yml", {"kind": "term", "id": "former", "area": "shop", "says": "Former."})
+    commit(repo, "entry identity reused in another area")
+    for revision in (".", "HEAD"):
+        snapshot = load(root, revision=revision)
+        assert not snapshot.errors
+        assert any(f.check == "R1" and f.subject == "term/former" and "reserved" in f.text for f in check(snapshot))
+        preview = preview_batch(snapshot, [{"address": "term/former", "create": {"area": "shop"}}])
+        assert preview.snapshot is None
+        assert any(f.check == "R3" and "removed" in f.text for f in preview.findings)
 
 
 @pytest.mark.parametrize("projected", [False, True])

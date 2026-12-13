@@ -1,5 +1,32 @@
 # OGY eval metrics: what each one told us
 
+Durable v3 id reservations (2026-12-13, ogy-sr30): **untested as an agent eval**.
+Deterministic regressions cover three normalized identity pairs at HEAD,
+an explicit recreation commit and the working copy, while the earlier removal
+commit stays free of R1 findings. Two area ledgers and entries share one
+historical regular-file batch. Five malformed-ledger cases run against both
+working and committed snapshots; an absent ledger leaves reservations empty.
+A `term/removed.yml` regression failed before narrowing ledger detection to
+preserve canonical v3 entry paths.
+No agent metric measured; design-v3 event history has no adapter and is excluded.
+
+Review round 2 (ogy-sr30): **untested as an agent eval**. The deep-ledger
+false refusal failed before the fix; depth regressions now assert no load
+errors or R1 findings for working-copy and HEAD snapshots. Cross-area entry
+reuse is explicitly permitted by v1's address comparison and refused by v3's
+base-wide reservation check (R1) and batch protection (R3).
+Pet-shop HEAD call counts with zero/one/two ledgers are exactly 12/13/13:
+6 fixed calls plus maximum repository-relative file path components, independent
+of ledger count at the same depth. No model comparison or agent metric measured.
+
+Review round 1 (ogy-sr30): **untested as an agent eval**. Deterministic measures:
+11 qualified-part cases, four nonregular/undecodable ledger cases and three
+home-depth cases each exercise working-copy and HEAD snapshots. The part cases
+also inspect option projections; a removed step reserves its nested outcome.
+Both review repros and the symlink/directory gaps were observed failing first.
+The existing pet-shop HEAD regression still asserts at most 12 Git calls.
+No agent metric measured.
+
 Regular historical reads (2026-12-13, ogy-fwke): **untested as an agent eval**.
 Deterministic measures: 233 CLI exit/stdout/stderr comparisons against exported
 origin/main sources are identical across T1, all v3 fixture directories (working

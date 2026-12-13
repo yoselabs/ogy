@@ -135,6 +135,7 @@ def entry_findings(snapshot: Snapshot) -> list[Finding]:
     ]
     if any(error.subject_collision for error in snapshot.errors):
         return findings
+    identity_errors: list[tuple[str, str, tuple[str, ...]]] = [(error.subject, error.text, ()) for error in snapshot.reused_parts()]
     identities: dict[str, str] = {}
     for owner, entry in snapshot.entries.items():
         identity = collision_key(entry.text("id"))
@@ -142,11 +143,7 @@ def entry_findings(snapshot: Snapshot) -> list[Finding]:
             validate_identity(entry.text("id"), identities, snapshot.reserved_ids)
         except ShapeError as error:
             previous = identities.get(identity)
-            findings.append(
-                Finding(
-                    Rule.ENTRY_ID, owner, str(error), addresses=(previous,) if previous else (), field_path="id", snapshot=snapshot.context
-                )
-            )
+            identity_errors.append((owner, str(error), (previous,) if previous else ()))
         identities[identity] = owner
         try:
             validate_entry(record_data(entry), owner)
@@ -176,6 +173,10 @@ def entry_findings(snapshot: Snapshot) -> list[Finding]:
                 )
             for option in candidate_options(entry):
                 findings.extend(option_findings(snapshot, owner, option))
+    findings.extend(
+        Finding(Rule.ENTRY_ID, owner, text, addresses=addresses, field_path="id", snapshot=snapshot.context)
+        for owner, text, addresses in identity_errors
+    )
     return findings
 
 
