@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from ogy.v3.model import COMMON, SHAPES, Record, Unresolved, Value, literal_data, parse_fields, same_literal
+from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, Record, Unresolved, Value, literal_data, parse_fields, same_literal, validate
+from ogy.v3.values import FillValue, is_known
 
 
 def test_only_parser_compares_raw_unknown() -> None:
@@ -24,6 +25,86 @@ def test_only_parser_compares_raw_unknown() -> None:
             if any(isinstance(part, ast.Constant) and part.value == "unknown" for operand in operands for part in ast.walk(operand)):
                 violations.append(f"{path}:{node.lineno}")
     assert not violations
+
+
+def test_only_values_classifies_known_values() -> None:
+    """ogy-z5gn: Consumers cannot independently classify unknown or fill sentinels."""
+    violations = []
+    for path in Path("src/ogy/v3").rglob("*.py"):
+        if path.name == "values.py":
+            continue
+        tree = ast.parse(path.read_text())
+        syntax = {"literal_data", "parse_fields", "validate", "validate_field", "scalar_matches"}
+        for function in (node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)):
+            if path.name == "model.py" and function.name in syntax:  # Parse, validate and serialize marker syntax.
+                continue
+            if (path.name, function.name) == ("choices.py", "contains_fill"):  # Detect the C8a exemption, not knownness.
+                continue
+            for node in ast.walk(function):
+                if not isinstance(node, (ast.Compare, ast.Call)):
+                    continue
+                if isinstance(node, ast.Call) and not (isinstance(node.func, ast.Name) and node.func.id == "isinstance"):
+                    continue
+                markers = {part.id for part in ast.walk(node) if isinstance(part, ast.Name)} & {"Unresolved", "FillValue"}
+                if not markers:
+                    continue
+                if (
+                    (path.name, function.name) == ("evidence.py", "input_binding")
+                    and isinstance(node, ast.Compare)
+                    and any(isinstance(part, ast.Attribute) and part.attr == "MISSING" for part in ast.walk(node))
+                ):  # Missing input selection has a declared empty default.
+                    continue
+                violations.append(f"{path}:{node.lineno}")
+    assert not violations, violations
+
+
+@pytest.mark.parametrize(
+    "value,known",
+    [
+        (Unresolved.UNKNOWN, False),
+        (FillValue("days"), False),
+        ([{"nested": FillValue("days")}], False),
+        (None, True),
+        ("unknown", True),
+        (3, True),
+    ],
+)
+def test_knownness_is_recursive_without_reinterpreting_literals(value: Value, known: bool) -> None:
+    assert is_known(value) is known
+
+
+@pytest.mark.parametrize("shape", SHAPES)
+def test_patch_fills_are_admitted_exactly_at_nonidentity_fields(shape: str) -> None:
+    """ogy-z5gn: Every declared patch field admits a fill except id, kind and area."""
+    fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
+    required = {"id", "kind", "area"} if shape in KINDS else REQUIRED.get(shape, set())
+    defaults: dict[str, Value] = {
+        "id": "entry",
+        "kind": shape if shape in KINDS else "handling",
+        "area": "shop",
+        "runner": "adapter",
+        "chose": "one",
+        "call": "flow/launch#steps/wait",
+        "reviewed": {"id": "wait"},
+        "obligations": [],
+        "result": "failure",
+        "targets": ["decision/policy"],
+    }
+    for key in fields:
+        base = {name: defaults[name] for name in required}
+        if shape == "Entry":
+            base["kind"] = "start"
+        if shape == "Obligation" and key == "reviewed":
+            base["result"] = "flow/launch#outcomes/wait/collect"
+        base[key] = {"fill": "answer"}
+        parsed = parse_fields(base, shape, patch=True)
+        if key in {"id", "kind", "area"}:
+            with pytest.raises(ValueError):
+                validate(parsed, shape)
+        else:
+            assert isinstance(parsed[key], FillValue)
+            validate(parsed, shape)
+            assert literal_data(parsed) == base
 
 
 @pytest.mark.parametrize("shape,fields", [("common", COMMON), *SHAPES.items()])

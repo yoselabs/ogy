@@ -14,6 +14,7 @@ import any_yaml
 
 from ogy.v3.approvals import check_approvals
 from ogy.v3.assignments import check_assignments, duplicate_answer_ids
+from ogy.v3.choices import check_choices
 from ogy.v3.data import check_data
 from ogy.v3.definitions import check_definitions
 from ogy.v3.evidence import check_evidence, check_success
@@ -78,6 +79,7 @@ def plain_check(snapshot: Snapshot) -> list[Finding]:
     findings.extend(check_states(snapshot))
     findings.extend(check_reasons(snapshot))
     findings.extend(check_data(snapshot))
+    findings.extend(check_choices(snapshot))
     findings.extend(check_definitions(snapshot))
     findings.extend(check_observations(snapshot))
     findings.extend(check_assignments(snapshot))

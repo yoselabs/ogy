@@ -300,12 +300,12 @@ def test_t1_findings_carry_context_without_changing_identities_or_edges():
     snapshot.context = Context(constitution="area/foundation", revision="a" * 40)
     findings = check(snapshot)
     assert {f.identity for f in findings} == {f.identity for f in baseline}
-    assert len(findings) == 91
+    assert len(findings) == 96
     assert sum(f.check in {"C5d", "C5f"} for f in findings) == 14
     assert sum(f.check.startswith(("C4", "C6")) for f in findings) == 32
     assert sum(f.check == "C1c" for f in findings) == 45
     assert all(f.snapshot == snapshot.context for f in [*findings, *plain_check(snapshot)])
-    assert all(f.category == ("observation" if f.check == "C1c" else "structure") and f.next_action for f in findings)
+    assert all(f.category == ("hint" if f.hint else "observation" if f.check == "C1c" else "structure") and f.next_action for f in findings)
     paths = dependency_paths(snapshot, "flow/launch")
     edges = dependency_graph(snapshot)
     for finding in findings:
@@ -340,7 +340,7 @@ def test_cli_displays_metadata_beside_existing_explanations(capsys):
     assert lines
     assert all(" | category: " in line and " | snapshot: . | responsible: " in line and " | next: " in line for line in lines)
     for line in lines:
-        category = "observation" if line.startswith("C1c ") else "structure"
+        category = "hint" if line.startswith("C8a ") else "observation" if line.startswith("C1c ") else "structure"
         assert f" | category: {category} |" in line
     assert all(" | via: " in line for line in lines)
 

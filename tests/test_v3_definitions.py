@@ -146,7 +146,7 @@ def test_route_hints_cover_missing_route_participant_and_access(tmp_path, change
 
 def test_hint_registry_governs_every_variant():
     """Every hint variant is nonblocking without an emit-site severity argument."""
-    families = {"C2b", "C3a", "C5h", "C6b"}
+    families = {"C2b", "C3a", "C5h", "C6b", "C7a", "C8a"}
     for rule in Rule:
         finding = Finding(rule, "flow/launch", "Arbitrary text.")
         assert finding.hint == (rule.check in families)

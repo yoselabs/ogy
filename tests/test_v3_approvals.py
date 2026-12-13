@@ -9,6 +9,7 @@ import pytest
 from ogy.v3.cli import check, plain_check
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Value, parse_fields
 from ogy.v3.snapshot import Snapshot, load
+from ogy.v3.values import FillValue
 
 
 @pytest.mark.parametrize("field", ["says", "label"])
@@ -118,6 +119,8 @@ def test_supersession_uses_only_surviving_effective_prescriptions() -> None:
         ([1, 2], [2, 1], "C10a.meaning-preservation"),
         ("unknown", "unknown", "C10a.missing-approval"),
         (["unknown"], ["unknown"], "C10a.missing-approval"),
+        (FillValue("days"), FillValue("days"), "C10a.missing-approval"),
+        ([FillValue("days")], [FillValue("days")], "C10a.missing-approval"),
         (None, None, None),
         ({"a": 5}, {"a": 3}, "C10a.meaning-preservation"),
         ({"a": 5}, {}, "C10a.meaning-preservation"),

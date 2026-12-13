@@ -6,8 +6,9 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import prescribed_fields, prescriptions
 from ogy.v3.links import Finding
-from ogy.v3.model import Unresolved, same_literal
+from ogy.v3.model import same_literal
 from ogy.v3.rules import Rule
+from ogy.v3.values import is_known
 
 if TYPE_CHECKING:
     from ogy.v3.model import Value
@@ -34,14 +35,6 @@ def matches(content: tuple[bool, Value], approved: Value) -> bool:
     return present and (isinstance(current, dict) if isinstance(approved, dict) else same_literal(current, approved))
 
 
-def known_meaning(value: Value) -> bool:
-    if isinstance(value, list):
-        return all(known_meaning(item) for item in value)
-    if isinstance(value, dict):
-        return all(known_meaning(item) for item in value.values())
-    return not isinstance(value, Unresolved)
-
-
 def check_approvals(snapshot: Snapshot) -> list[Finding]:
     effective = prescriptions(snapshot)
     findings = []
@@ -51,7 +44,7 @@ def check_approvals(snapshot: Snapshot) -> list[Finding]:
         paths.update(item.path for item in target if any(item.path[: len(field)] == field for field in claim.fields))
         for path in sorted(paths):
             approved = [item for item in target if item.path == path]
-            known = approved if approved and all(known_meaning(item.value) for item in approved) else []
+            known = approved if approved and all(is_known(item.value) for item in approved) else []
             if known and all(matches(current_content(snapshot, claim.target, path), item.value) for item in known):
                 continue
             variant = {False: Rule.MISSING_APPROVAL, True: Rule.MEANING_PRESERVATION}[bool(known)]

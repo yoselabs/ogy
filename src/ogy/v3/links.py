@@ -7,9 +7,10 @@ from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Literal
 
 from ogy.v3.candidates import candidate_options, decision_body, invalid_selections
-from ogy.v3.model import COMMON, KINDS, SHAPES, Record, ShapeError, Unresolved, reference_form, same_literal, text_matches, validate_entry
+from ogy.v3.model import COMMON, KINDS, SHAPES, Record, ShapeError, reference_form, same_literal, text_matches, validate_entry
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Context
+from ogy.v3.values import is_known
 lazy from ogy.v3.snapshot import Snapshot
 
 if TYPE_CHECKING:
@@ -208,7 +209,8 @@ def walk(
     """Extract declared references, preserving each occurrence and its patch role."""
     fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
     for key, form in fields.items():
-        if key not in record.data or record.data[key] is None or isinstance(record.value(key), Unresolved):
+        value = record.value(key)
+        if key not in record.data or value is None or (not isinstance(value, (list, dict)) and not is_known(value)):
             continue
         if key == "area" and shape in KINDS:
             yield (

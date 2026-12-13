@@ -4,30 +4,15 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import dataclass
-from enum import Enum, auto
 from typing import ClassVar, Never
 
-
-class Unresolved(Enum):
-    MISSING = auto()
-    UNKNOWN = auto()
-
-
-type Value = str | int | float | bool | list[Value] | dict[str, Value] | Unresolved | None
-
-
-def same_literal(left: Value, right: Value) -> bool:
-    if type(left) is not type(right):
-        return False
-    if isinstance(left, list) and isinstance(right, list):
-        return len(left) == len(right) and all(same_literal(a, b) for a, b in zip(left, right, strict=True))
-    if isinstance(left, dict) and isinstance(right, dict):
-        return left.keys() == right.keys() and all(same_literal(value, right[key]) for key, value in left.items())
-    return left == right
+from ogy.v3.values import FillValue, Unresolved, Value, fill_marker, is_known, same_literal
 
 
 def literal_data(value: Value) -> Value:
-    """Render the unknown marker as YAML text while preserving prose and deletion null."""
+    """Render unresolved markers while preserving prose and deletion null."""
+    if isinstance(value, FillValue):
+        return {"fill": value.name}
     if value is Unresolved.UNKNOWN:
         return "unknown"
     if value is Unresolved.MISSING:
@@ -254,23 +239,28 @@ def admits_unknown(form: str) -> bool:
     )
 
 
-def parse_fields(data: dict[str, Value], shape: str) -> dict[str, Value]:
+def parse_fields(data: dict[str, Value], shape: str, *, patch: bool = False) -> dict[str, Value]:
     """Keep prose and deletion null literal; parse unresolved semantic fields at load."""
     fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
     parsed = dict(data)
     for key, value in data.items():
         form = fields.get(key, "")
-        if admits_unknown(form) and same_literal(value, "unknown"):
+        if patch and form and key not in {"id", "kind", "area"} and (marker := fill_marker(value)) is not None:
+            parsed[key] = marker
+        elif admits_unknown(form) and same_literal(value, "unknown"):
             parsed[key] = Unresolved.UNKNOWN
         elif isinstance(value, dict) and form in SHAPES:
-            parsed[key] = parse_fields(value, form)
+            parsed[key] = parse_fields(value, form, patch=patch)
         elif isinstance(value, list) and form.startswith("list:"):
-            parsed[key] = [parse_fields(item, form[5:]) if isinstance(item, dict) else item for item in value]
+            parsed[key] = [parse_fields(item, form[5:], patch=patch) if isinstance(item, dict) else item for item in value]
         elif isinstance(value, dict) and form.startswith("map:"):
-            parsed[key] = {name: parse_fields(item, form[4:]) if isinstance(item, dict) else item for name, item in value.items()}
+            parsed[key] = {
+                name: parse_fields(item, form[4:], patch=patch) if isinstance(item, dict) else item for name, item in value.items()
+            }
         elif isinstance(value, dict) and form == "patches":
             parsed[key] = {
-                target: parse_fields(patch, target.split("/")[0]) if isinstance(patch, dict) else patch for target, patch in value.items()
+                target: parse_fields(item, target.split("/")[0], patch=True) if isinstance(item, dict) else item
+                for target, item in value.items()
             }
         elif isinstance(value, list) and admits_unknown(form):
             parsed[key] = [Unresolved.UNKNOWN if same_literal(item, "unknown") else item for item in value]
@@ -290,6 +280,8 @@ def validate(value: Value, shape: str, path: str = "entry") -> None:
     for key, item in value.items():
         if key not in fields:
             shape_error(f"{path}.{key}: unknown field")
+        if key in {"id", "kind", "area"} and isinstance(item, FillValue):
+            shape_error(f"{path}.{key}: identity cannot be a fill-in", f"{path}.{key}")
         validate_field(item, fields[key], f"{path}.{key}")
     if shape == "Option" and value.get("id") in ("unknown", Unresolved.UNKNOWN):
         shape_error(f"{path}.id: unknown is a reserved option id", f"{path}.id")
@@ -299,11 +291,13 @@ def validate(value: Value, shape: str, path: str = "entry") -> None:
         shape_error(f"{path}.targets: grant needs at least one decision or area")
     if shape == "Obligation":
         validate_obligation(Record(value), path)
-    if shape == "Contract" and "runner" in value and not Record(value).text("runner").strip():
+    if shape == "Contract" and "runner" in value and is_known(value["runner"]) and not Record(value).text("runner").strip():
         shape_error(f"{path}.runner: expected non-blank runner", f"{path}.runner")
 
 
 def validate_obligation(record: Record, path: str) -> None:
+    if not is_known(record.value("result")):
+        return
     result = record.text("result")
     base, _, part = result.partition("#outcomes/")
     completion = (
@@ -320,6 +314,8 @@ def validate_obligation(record: Record, path: str) -> None:
 
 
 def validate_field(value: Value, form: str, path: str) -> None:
+    if isinstance(value, FillValue) and form != "id":
+        return
     if form in SHAPES:
         validate(value, form, path)
     elif form.startswith(("list:", "map:")):

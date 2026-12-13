@@ -18,7 +18,7 @@ def fixture(root, **changes):
         "area/shop": {"says": "Shop."},
         "pain/delay": {"says": "Work is delayed."},
         "actor/service": {"says": "Service.", "nature": "program"},
-        "decision/policy": {"says": "Which policy?", "because": ["pain/delay"]},
+        "decision/policy": {"says": "Which policy?", "because": ["pain/delay"], "options": [{"id": "yes"}, {"id": "no"}]},
         "parameter/hold": {"says": "Hold.", "because": ["decision/policy"], "value": 3, "unit": "days"},
         "term/item": {"says": "Item.", "facts": {"contact": {"says": "Contact.", "source": "actor/service"}}},
         "flow/launch": {
@@ -258,7 +258,7 @@ def test_new_checks_apply_to_option_snapshots_and_readiness(tmp_path, capsys, pa
     fixture(tmp_path, **{"decision/policy": {"options": [{"id": "change", "sets": {"parameter/hold": patch}}]}})
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(tmp_path), *claim]) == 1
-        lines = capsys.readouterr().out.splitlines()[1:]
+        lines = [line for line in capsys.readouterr().out.splitlines()[1:] if " | category: hint |" not in line]
         assert {line.split()[0] for line in lines} == expected
         assert all("decision/policy#options/change/parameter/hold" in line for line in lines)
 
@@ -414,4 +414,4 @@ def test_frozen_t1_reason_and_data_findings_are_unchanged():
     assert {(f.check, f.subject) for f in findings if f.check.startswith(("C4", "C6"))} == {
         (check_id, subject) for check_id, subjects in expected.items() for subject in subjects
     }
-    assert len(findings) == 91
+    assert len(findings) == 96
