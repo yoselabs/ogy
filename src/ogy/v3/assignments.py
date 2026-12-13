@@ -1,0 +1,178 @@
+"""Compare effective sparse field prescriptions without inferring policy precedence."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from itertools import combinations
+from typing import TYPE_CHECKING
+
+from ogy.v3.links import Finding, walk
+from ogy.v3.model import EffectiveAnswer, Record, Value
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+    from ogy.v3.links import Link
+    from ogy.v3.snapshot import Snapshot
+
+
+@dataclass(frozen=True)
+class Prescription:
+    answer: str
+    decision: str
+    target: str
+    path: tuple[str, ...]
+    value: Value
+
+
+def effective_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
+    if snapshot.answers is not None:
+        return tuple(answer for answer in snapshot.answers if answer.effective)
+    return tuple(
+        EffectiveAnswer(address, address, option)
+        for address, entry in snapshot.entries.items()
+        if entry.text("kind") == "decision" and "answer" in entry.data
+        for option in entry.records("options")
+        if option.text("id") == entry.child("answer").text("chose")
+    )
+
+
+def prescribed_fields(value: Value, path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Value]]:
+    if isinstance(value, dict):
+        # A mapping requires an object, but says nothing about unmentioned members.
+        yield path, {}
+        for key, child in value.items():
+            yield from prescribed_fields(child, (*path, key))
+    else:
+        yield path, value
+
+
+def supersession_cycles(answers: tuple[EffectiveAnswer, ...]) -> set[frozenset[str]]:
+    edges = {answer.id: {item.answer for item in answer.supersedes if item.fields} for answer in answers}
+    closure: dict[str, set[str]] = {}
+    for identity, targets in edges.items():
+        seen: set[str] = set()
+        pending = list(targets)
+        while pending:
+            current = pending.pop()
+            if current not in seen:
+                seen.add(current)
+                pending.extend(edges.get(current, set()) - seen)
+        closure[identity] = seen
+    return {
+        frozenset(other for other in closure if other in reached and identity in closure[other])
+        for identity, reached in closure.items()
+        if identity in reached
+    }
+
+
+def prescriptions(snapshot: Snapshot) -> list[Prescription]:
+    answers = effective_answers(snapshot)
+    cycles = supersession_cycles(answers)
+    displaced = [
+        (supersession.answer, supersession.target, path)
+        for answer in answers
+        for supersession in answer.supersedes
+        if supersession.answer != answer.id and not any({answer.id, supersession.answer} <= cycle for cycle in cycles)
+        for path in supersession.fields
+    ]
+    return [
+        Prescription(answer.id, answer.decision, target, path, value)
+        for answer in answers
+        for target, patch in answer.option.child("sets").data.items()
+        for path, value in prescribed_fields(patch)
+        if not any(old == answer.id and address == target and path[: len(field)] == field for old, address, field in displaced)
+    ]
+
+
+def prescribed_options(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:
+    """Reconstruct only surviving fields for the schema-typed reference walker."""
+    patches: dict[tuple[str, str], dict[str, Value]] = {}
+    for item in prescriptions(snapshot):
+        targets = patches.setdefault((item.answer, item.decision), {})
+        if not item.path:
+            targets[item.target] = {} if isinstance(item.value, dict) else item.value
+            continue
+        current = targets.setdefault(item.target, {})
+        for key in item.path[:-1]:
+            if isinstance(current, dict):
+                current = current.setdefault(key, {})
+        if isinstance(current, dict):
+            current[item.path[-1]] = {} if isinstance(item.value, dict) else item.value
+    for (_, decision), targets in patches.items():
+        yield decision, Record({"sets": targets})
+
+
+def live_decision_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Link]]:
+    """Answered decisions follow effective prescriptions; unanswered ones follow every option."""
+    answers = effective_answers(snapshot)
+    answered = {answer.decision for answer in answers}
+    for address, entry in snapshot.entries.items():
+        if entry.text("kind") != "decision":
+            continue
+        active = (
+            Record({key: value for key, value in entry.data.items() if key != "options"})
+            if address in answered or "answer" in entry.data
+            else entry
+        )
+        for subject, link in walk(active, "decision", address, address):
+            yield address, subject, link
+    for answer in answers:
+        active = Record({key: value for key, value in answer.option.data.items() if key != "sets"})
+        subject = f"{answer.decision}#options/{answer.option.text('id')}"
+        for local, link in walk(active, "Option", answer.decision, subject):
+            yield answer.decision, local, link
+    for decision, option in prescribed_options(snapshot):
+        for subject, link in walk(option, "Option", decision, decision):
+            yield decision, subject, link
+
+
+def same_literal(left: Value, right: Value) -> bool:
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(same_literal(a, b) for a, b in zip(left, right, strict=True))
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(same_literal(value, right[key]) for key, value in left.items())
+    return left == right
+
+
+def incompatible(left: Prescription, right: Prescription) -> bool:
+    if left.target != right.target or left.answer == right.answer:
+        return False
+    if left.path == right.path:
+        return not same_literal(left.value, right.value)
+    parent, child = sorted((left, right), key=lambda item: len(item.path))
+    return child.path[: len(parent.path)] == parent.path and not isinstance(parent.value, dict) and child.value is not None
+
+
+def check_assignments(snapshot: Snapshot) -> list[Finding]:
+    findings = []
+    answers = effective_answers(snapshot)
+    for cycle in sorted(supersession_cycles(answers), key=sorted):
+        decisions = tuple(sorted({answer.decision for answer in answers if answer.id in cycle}))
+        findings.append(
+            Finding(
+                "C9d",
+                decisions[0],
+                "cyclic supersession; retain prescriptions and ask the owner to resolve precedence",
+                addresses=decisions,
+                field_path="supersedes",
+                obligation="supersession-cycle",
+            )
+        )
+    for left, right in combinations(prescriptions(snapshot), 2):
+        if not incompatible(left, right):
+            continue
+        decisions = tuple(sorted((left.decision, right.decision)))
+        path = min((left.path, right.path), key=len)
+        findings.append(
+            Finding(
+                "C9d",
+                left.target,
+                f"incompatible effective prescriptions from {decisions[0]} and {decisions[1]}; name explicit supersession",
+                addresses=decisions,
+                field_path=".".join(path),
+            )
+        )
+    return findings

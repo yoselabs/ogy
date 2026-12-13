@@ -129,3 +129,9 @@ Tick 01:37 UTC: Sol slice 2 fix 2 (c94bded1) running; approval present.
 Slice 2 fix 2 (c94bded1): R1 keeps the revision and its SHA; gate green; T1 at 14/46. Merged without a further replay: the change only adds metadata, and the replay found nothing else.
 Slice 3 review (5680444e): fix first. A: Git replacement objects were honoured. C: shelf's unsafe_repo_path rejects .github and .gitignore. Fix round went to Sol.
 Slice 3 replay (a4384863): **merge**. Shelf bug filed.
+Tick 02:07 UTC: slices 1-3 are merged (#18-#20); Sol is on slice 4 (7327da91); approval present.
+Slice 4 review (b25643ac): fix first. C: closure follows superseded fields. B: a supersession cycle hides both values. Fix went to Sol.
+The owner asked for a grand scan: Astra 9a90e70a writes docs/thoughts/shelf-scan.md (shelf candidates and class fixes).
+Slice 4 replay (d94e9bb5): cycles are fixed; C remains, because an unchosen option of an answered decision is still walked (graph.py:91). Fix 2 went to Sol (db5df7b5).
+Grand scan done (docs/thoughts/shelf-scan.md): 16 shelf candidates, 10 bug classes, top 10. Its 17 proposed beads are filed (label shelf-scan), and one extends ogy-saye. Rank 1 (ogy-nmch, identity collisions hiding failures) goes next, after slice 4.
+Slice 4 final replay (5407beef): C is fixed; it flags an existing gap in test_v3.py:593, noted on ogy-3cqi. Merging.

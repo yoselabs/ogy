@@ -9,7 +9,7 @@ lazy from pathlib import Path
 import any_yaml
 from git_porcelain import GitError, MissingRevision, RealRepo
 
-from ogy.v3.model import Record, ShapeError, Value, text_matches, validate_entry
+from ogy.v3.model import EffectiveAnswer, Record, ShapeError, Value, text_matches, validate_entry
 
 
 class SnapshotUsageError(Exception):
@@ -40,6 +40,7 @@ class Snapshot:
     subjects: dict[str, Record] = field(default_factory=dict)
     errors: list[LoadError] = field(default_factory=list)
     context: Context = field(default_factory=Context)
+    answers: tuple[EffectiveAnswer, ...] | None = None
 
     def add(self, entry: Record, address: str = "") -> None:
         address = address or entry.address

@@ -336,7 +336,7 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
             kind, _, identity = target.partition("/")
             baseline = entries.get(target, Record({"id": identity, "kind": kind}))
             entries[target] = baseline.patched(Record(patch))
-    projected = Snapshot(context=snapshot.context)
+    projected = Snapshot(context=snapshot.context, answers=snapshot.answers)
     for address, entry in entries.items():
         projected.add(entry, address)
     return projected

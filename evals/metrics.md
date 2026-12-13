@@ -1,5 +1,19 @@
 # OGY eval metrics: what each one told us
 
+Phase 3 C9d conflicting assignments (2026-12-13, ogy-vsf9, slice 4): **untested as an agent eval**.
+Primary deterministic metric: acceptance failures (required zero), plus `just check` green.
+`tests/test_v3_assignments.py` measures equal versus incompatible sparse prescriptions, bounded
+explicit supersession, pending shop three versus effective five, and option projection identity.
+Frozen T1 must retain 91 findings: 14 call, 32 reason/data and 45 observation findings, with no C9d.
+No model comparison, agent scoring or capture-quality metric changed. Durable approval and
+activation are unmeasured and remain outside this slice.
+Review regression metric: zero acceptance failures for superseded-reference readiness and
+two-/three-member supersession cycles, including reversed input order. These are deterministic
+checks only; the change remains untested as an agent eval.
+Replay C requires zero failures for answered candidate-option isolation and unanswered option
+reach, measured through closure paths and CLI readiness in `tests/test_v3_assignments.py`.
+Frozen T1 adoption counts remain 14 C5d/C5f, 32 C4/C6 and 45 C1c; no agent metric was measured.
+
 Phase 3 C1c observations (2026-12-13, ogy-kmhq, slice 3): **untested as an agent eval**.
 Primary deterministic metric: acceptance failures (required zero); adoption requires `just check`
 green. Frozen T1 changes from 46 to 91 findings: 45 new C1c unknown source revisions, with all
