@@ -5,12 +5,25 @@ from __future__ import annotations
 from dataclasses import replace
 lazy from collections.abc import Iterator
 
+from ogy.v3.identities import collision_key
 from ogy.v3.model import Record
 lazy from ogy.v3.snapshot import Snapshot
 
 
 def candidate_options(entry: Record) -> list[Record]:
     return entry.records("options")
+
+
+def candidate_projections(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:
+    for owner, entry in snapshot.entries.items():
+        if entry.text("kind") == "decision":
+            for option in candidate_options(entry):
+                yield owner, option
+
+
+def candidate_answer(entry: Record) -> Record:
+    """Inspect candidate assent for integrity validation, without activating a choice."""
+    return entry.child("answer")
 
 
 def decision_body(entry: Record) -> Record:
@@ -25,14 +38,18 @@ def invalid_selections(entry: Record) -> Iterator[tuple[str, str]]:
 
 def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
     entries = dict(snapshot.entries)
-    for target, patch in option.child("sets").data.items():
+    effects = option.sets()
+    reserved = set(snapshot.reserved_ids)
+    for target, patch in effects.items() if isinstance(effects, dict) else ():
         if patch is None:
-            entries.pop(target, None)
+            if target in entries:
+                entries.pop(target)
+                reserved.add(collision_key(target.partition("/")[2]))
         elif isinstance(patch, dict):
             kind, _, identity = target.partition("/")
             baseline = entries.get(target, Record({"id": identity, "kind": kind}))
             entries[target] = baseline.patched(Record(patch))
-    projected = replace(snapshot, entries={}, subjects={}, errors=[])
+    projected = replace(snapshot, entries={}, subjects={}, errors=[], reserved_ids=frozenset(reserved))
     for address, entry in entries.items():
         projected.add(entry, address)
     return projected

@@ -12,6 +12,7 @@ from git_porcelain import GitError, MissingRevision, RealRepo, Tree
 
 from ogy.v3.identities import collision_key
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, EvidenceClaim, Record, ShapeError, Value, text_matches, validate_entry
+from ogy.v3.protection_records import Authority
 
 
 class SnapshotUsageError(Exception):
@@ -56,6 +57,7 @@ class Snapshot:
     requested_contracts: tuple[tuple[str, int], ...] = ()
     execution_tree: Tree | None = None
     reserved_ids: frozenset[str] = frozenset()
+    authority: Authority = field(default_factory=Authority)
 
     def add(self, entry: Record, address: str = "") -> None:
         address = address or entry.address

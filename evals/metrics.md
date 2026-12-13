@@ -1,5 +1,24 @@
 # OGY eval metrics: what each one told us
 
+Slice 12 security corrections (2026-12-13, ogy-1w4a/ogy-kq1l): **untested as an agent eval**.
+Primary metric: deterministic regression failures, required zero with `just check`
+exit 0 and unchanged T1 counts (14 C5d/C5f, 32 C4/C6, 45 C1c, five C8a).
+Five failing regression cases reproduced the review findings before correction;
+`tests/test_v3_protection.py` and `tests/test_v3_model.py` cover the corrections.
+No capture, exploration or owner-load metric was measured.
+Corrected gate: zero failures across 2,339 Python cases and 38 shell scenarios;
+`just check` exited 0. T1 retained exactly 14 C5d/C5f, 32 C4/C6, 45 C1c and five C8a.
+
+Phase 3 R3 protected meaning (2026-12-13, ogy-1w4a, slice 12): **untested as an agent eval**.
+Primary metric: deterministic regression failures; required zero with `just check`
+exit 0 and frozen T1 counts 14 C5d/C5f, 32 C4/C6 unchanged. Acceptance scenarios live
+in `tests/test_v3_protection.py`; the initial gate failed on the absent implementation.
+No capture, exploration or owner-load metric changed. The full gate passed 2,319 Python
+cases and 38 shell scenarios before final review added a multi-option finding-identity
+regression. T1 remains 14 C5d/C5f, 32 C4/C6, 45 C1c and five C8a; no count changed.
+Final corrected gate: zero failures across 2,320 Python cases (47 R3 cases) and 38 shell
+scenarios; `just check` exited 0. This is deterministic validation, not an agent eval.
+
 Slice 11 review corrections (2026-12-13, ogy-9ncx): **untested as an agent eval**.
 Primary metric: deterministic regression failures, required zero plus `just check` exit 0.
 Initial gate: ten new regressions failed before correction. Tests cover omitted,

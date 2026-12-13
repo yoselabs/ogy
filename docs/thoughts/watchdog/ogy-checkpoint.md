@@ -178,3 +178,10 @@ Slice 11 built (ebc7862a): gate green, 2,262 tests; T1 unchanged. Astra review 5
 Slice 11 review (531c3160): fix first. A: an omitted or empty inspection lets a stale patch pass (§6 requires seen). C: an empty superseded projection makes a binding MISSING. C: prescription sorting invalidates evidence. The whole-target fingerprint was judged defensible. Fix went to Sol.
 Slice 11 fix (c118f3ae): gate green, 2,273 tests; assignments.py is a 1-line diff vs main. Replay c5402339 is running.
 Slice 11 replay (c5402339): merge. The three originals and four variants pass. Preview-snapshot marker filed for the future writer. Merging.
+Slice 11 merged (#29). Slice 12 (ogy-1w4a, R3 protected meaning) went to Sol.
+Tick 07:37 UTC: #18-#29 are merged; Sol is on slice 12 (2f95db1e); approval present.
+Slice 12 built (2f95db1e): gate green, 2,320 tests; T1 unchanged. Security review f2798496 is running.
+Slice 12 security review (f2798496): fix first. 4 S in slice 12: dangling answer activated by a later patch; whole-sets fill erased by child('sets'), the third time; delegated option rewrites its own content; removed id reusable. 1 S/A pre-existing on main: plain load trusts answer.chose, deferred by the spec to rows 19/21, filed and listed for the owner. links.py is 401 lines. Fix went to Sol; a full security replay is required before merging.
+Tick 08:07 UTC: Sol is on the slice 12 security fix (001e69ac); approval present.
+Slice 12 fix (001e69ac): gate green bare, 2,339 tests; T1 unchanged. Security replay a43f3f24 is running. Gate line-count mismatch filed.
+Slice 12 security replay (a43f3f24): merge. The four S findings are fixed, and five attack variants and both happy paths pass. Merging.

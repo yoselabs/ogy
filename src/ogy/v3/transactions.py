@@ -21,6 +21,8 @@ from ogy.v3.model import (
     validate_field,
     validate_patch,
 )
+from ogy.v3.protection import check_removed, protect_batch
+from ogy.v3.protection_records import ProtectedBatch
 from ogy.v3.rules import Rule
 from ogy.v3.schema import COMMON, SHAPES
 from ogy.v3.values import Value, fill_marker, same_literal
@@ -120,19 +122,23 @@ def apply_member(snapshot: Snapshot, value: Value, seen: set[str]) -> None:
     snapshot.entries[address] = validate_entry(baseline.patched(parsed).data, address)
 
 
-def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None = None) -> BatchPreview:
-    """Return a detached complete candidate or R1/R2 repairs; never mutate either input."""
+def preview_batch(snapshot: Snapshot, batch: Value | ProtectedBatch, *, preview_only: bool | None = None) -> BatchPreview:
+    """Return a detached complete candidate or R1/R2/R3 repairs; never mutate either input."""
     subject = "batch"
+    removed: tuple[Finding, ...] = ()
     occurrence: tuple[str | int, ...] = ("batch",)
     try:
+        protected = batch if isinstance(batch, ProtectedBatch) else ProtectedBatch(batch)
+        batch = protected.members
         if preview_only is None:
             preview_only = not isinstance(batch, dict)
         batch, inspection = unpack_batch(batch)
         if not isinstance(batch, list):
             shape_error("expected a list of batch members", "batch")
+        removed = check_removed(snapshot, batch)
         stale = check_inspection(snapshot, inspection) + (() if preview_only else check_coverage(snapshot, batch, inspection))
         if stale:
-            return BatchPreview(None, stale)
+            return BatchPreview(None, (*stale, *removed))
         candidate = replace(snapshot, entries=deepcopy(snapshot.entries), subjects={}, errors=deepcopy(snapshot.errors))
         seen: set[str] = set()
         for index, member in enumerate(batch):
@@ -144,6 +150,9 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
         candidate.entries = {}
         for address, entry in entries.items():
             candidate.add(entry, address)
+        candidate, protected_findings = protect_batch(snapshot, candidate, protected)
+        if candidate is None:
+            return BatchPreview(None, protected_findings)
         findings = tuple(check(candidate))
         repairs = tuple(finding for finding in findings if finding.check == "R1")
         return BatchPreview(None, repairs) if repairs else BatchPreview(candidate, findings, preview_only)
@@ -157,4 +166,4 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
             occurrence=(*occurrence, path),
             snapshot=snapshot.context,
         )
-        return BatchPreview(None, (finding,))
+        return BatchPreview(None, (finding, *removed))

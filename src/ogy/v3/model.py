@@ -37,6 +37,10 @@ class Record:
     def value(self, key: str) -> Value:
         return self.data.get(key, Unresolved.MISSING)
 
+    def sets(self) -> Value:
+        """Read option effects without erasing an unresolved whole-map value."""
+        return self.data.get("sets", {})
+
     def text(self, key: str, default: str = "") -> str:
         value = self.value(key)
         return value if isinstance(value, str) else default
