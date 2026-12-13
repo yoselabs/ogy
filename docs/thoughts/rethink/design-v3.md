@@ -134,6 +134,44 @@ would prematurely add a persistence contract. Prior art opened:
 [SLSA provenance](https://slsa.dev/spec/v1.2/provenance), which relates results to source and production
 inputs; existing approval claims and shelf canonical hashing supply the local precedent.
 
+### Selected execution (proposed, slice 7)
+
+`check DIRECTORY --rev COMMIT --run HOST#verify/INDEX` explicitly selects one declared
+contract by zero-based occurrence. `--ready` and `--run` are mutually exclusive; plain
+check, readiness, option projections and help never launch an adapter. V1b is the plain
+check over explicit success requests and V1a records, including freshness and projected differences.
+
+The evaluated revision's `base.yml` may add `trusted_runners`, a mapping from runner
+name to `{path: tools/expiry-boundary, timeout: 30}`. Path names one executable regular
+file relative to the repository root; timeout is finite, positive seconds. No entry can
+grant trust. Untrusted selection yields `not-run` and an owner finding. Missing immutable
+tree, incomplete bindings, missing executable or timeout yields `unavailable`. Exit zero
+is `pass`; other completed exits are `fail`. All four results retain the slice 6
+`RecordedEvidence(bindings, result)` shape. CLI shows the evidence claim as JSON with a
+diagnostic reason; it saves no record. A fresh failure satisfies V1a but fails V1b.
+
+Shelf `stream-proc.capture` executes the trusted file directly, without shell command
+construction, with a process-group timeout. Shelf `child-env.allow` passes only a temporary HOME,
+TMPDIR and fixed locale, with no inherited environment. The working directory is a
+temporary materialization of the immutable revision tree; links, submodules, escaping
+paths and credential locations are refused before blob reads. This isolates working
+files and environment; it is not an OS filesystem or network sandbox. The configured
+runner and its code are trusted. Working-copy execution is unavailable.
+The declared runner is the trust boundary: ogy kills the process group it started;
+processes detached by a trusted runner are outside its containment, and evidence reports only the run's own exit.
+
+Rival readings were constitution-hosted trust, shell commands from entries, and reusing
+V1a claims without an explicit success request. Config-hosted executable paths and a
+separate request are the narrow reading because deterministic-first keeps selection,
+trust and checking computable, while one-owner-per-fact reuses the existing evidence.
+The close second, constitution-hosted trust, would add entry schema before a real need.
+Prior art opened: [GitHub secure use](https://docs.github.com/en/actions/reference/security/secure-use)
+for trust and secrets, and shelf's any-proc, child-env, any-contract, any-shell-policy
+and stream-proc contracts. `any-proc.call` times out only the direct child; capture stops
+the process group on timeout. Shell-policy explicitly is not a security boundary.
+Validation: `tests/test_v3_execution.py`; untested as an agent eval. Durable persistence
+and authority history remain later rows.
+
 **Destination** takes exactly one tag. `step` names a local next action, `flow` transfers the job, `actor` delivers it, `complete` gives a domain result in text, and `decision` links a policy governing what happens next. The sixth variant is `unknown`. Delivery alone leaves handling owed. A decision link alone cannot excuse missing work.
 
 Automatic branches run in order by first match with exactly one final unconditional fallback. Choices are offered together subject to their guards. Timers may accompany either. Calls match eventual results through `covers`. A detached call also declares its immediate continuation. An interaction cannot restart a flow. List order never supplies an implicit next step.

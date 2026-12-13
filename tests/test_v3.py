@@ -775,7 +775,7 @@ def test_schema_references_and_option_removals(tmp_path, capsys, mutation):
     elif mutation == "defers":
         option.data["defers"] = ["#steps/x"]
     elif mutation == "inputs":
-        decision.data["verify"] = [{"inputs": ["#steps/x"]}]
+        decision.data["verify"] = [{"runner": "fixture", "inputs": ["#steps/x"]}]
     elif mutation.startswith("removed"):
         option.data["sets"] = {"flow/worker": None}
         if mutation == "removed-patch":

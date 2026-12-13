@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import math
 import os
 from dataclasses import dataclass, field, replace
 lazy from pathlib import Path
 
 import any_yaml
-from git_porcelain import GitError, MissingRevision, RealRepo
+from git_porcelain import GitError, MissingRevision, RealRepo, Tree
 
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, EvidenceClaim, Record, ShapeError, Value, text_matches, validate_entry
 
@@ -17,11 +18,19 @@ class SnapshotUsageError(Exception):
 
 
 @dataclass(frozen=True)
+class TrustedRunner:
+    name: str
+    path: str
+    timeout: float
+
+
+@dataclass(frozen=True)
 class Context:
     format: str = "ogy-v3"
     constitution: str = "area/constitution"
     revision: str | None = "."
     requested_revision: str = "."
+    trusted_runners: tuple[TrustedRunner, ...] = ()
 
     def header(self) -> str:
         return f"# snapshot: {self.revision} | format: {self.format}\n"
@@ -43,6 +52,8 @@ class Snapshot:
     answers: tuple[EffectiveAnswer, ...] | None = None
     approval_claims: tuple[ApprovalClaim, ...] = ()
     evidence_claims: tuple[EvidenceClaim, ...] = ()
+    requested_contracts: tuple[tuple[str, int], ...] = ()
+    execution_tree: Tree | None = None
 
     def add(self, entry: Record, address: str = "") -> None:
         address = address or entry.address
@@ -116,8 +127,12 @@ def read_context(content: bytes | None, revision: str) -> Context:
     if content is None:
         return Context(revision=revision)
     value = yaml_value(any_yaml.load(content.decode("utf-8")))
-    if not isinstance(value, dict) or set(value) != {"format", "constitution"}:
-        message = "base.yml requires only format and constitution"
+    if (
+        not isinstance(value, dict)
+        or not {"format", "constitution"} <= set(value)
+        or set(value) - {"format", "constitution", "trusted_runners"}
+    ):
+        message = "base.yml requires format and constitution; optional trusted_runners"
         raise ValueError(message)
     if value["format"] != "ogy-v3":
         message = "unsupported format in base.yml; expected ogy-v3"
@@ -126,7 +141,27 @@ def read_context(content: bytes | None, revision: str) -> Context:
     if not isinstance(constitution, str) or not constitution.startswith("area/") or not text_matches(constitution[5:], "id"):
         message = "base.yml constitution must name an area/id"
         raise ValueError(message)
-    return Context(constitution=constitution, revision=revision)
+    return Context(constitution=constitution, revision=revision, trusted_runners=read_runners(value.get("trusted_runners", {})))
+
+
+def read_runners(value: Value) -> tuple[TrustedRunner, ...]:
+    if not isinstance(value, dict):
+        message = "trusted_runners must map names to path and timeout"
+        raise ShapeError(message, "trusted_runners")
+    runners = []
+    for name, config in value.items():
+        if not name.strip() or not isinstance(config, dict) or set(config) != {"path", "timeout"}:
+            message = "trusted runner requires a name, path and timeout"
+            raise ValueError(message)
+        path, timeout = config["path"], config["timeout"]
+        if not isinstance(path, str) or not path or Path(path).is_absolute() or ".." in Path(path).parts:
+            message = "trusted runner path must be inside the revision tree"
+            raise ValueError(message)
+        if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or timeout <= 0:
+            message = "trusted runner timeout must be finite and positive"
+            raise ValueError(message)
+        runners.append(TrustedRunner(name, path, float(timeout)))
+    return tuple(runners)
 
 
 def snapshot_files(root: Path, revision: str, snapshot: Snapshot) -> dict[Path, bytes]:
@@ -172,6 +207,7 @@ def revision_files(root: Path, base: Path, revision: str, snapshot: Snapshot) ->
     if tree is None:
         message = f"revision unavailable: {revision}"
         raise ValueError(message)
+    snapshot.execution_tree = tree
     relative = root.relative_to(repo)
     prefix = "" if relative == Path() else relative.as_posix() + "/"
     base_name = base.relative_to(repo).as_posix()

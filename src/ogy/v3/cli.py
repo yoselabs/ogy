@@ -1,8 +1,10 @@
-"""Read-only v3 commands; entry text is never executed."""
+"""V3 checks with explicitly selected trusted execution."""
 
 from __future__ import annotations
 
 import argparse
+import json
+import re
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -13,7 +15,8 @@ import any_yaml
 from ogy.v3.approvals import check_approvals
 from ogy.v3.assignments import check_assignments, duplicate_answer_ids
 from ogy.v3.data import check_data
-from ogy.v3.evidence import check_evidence
+from ogy.v3.evidence import check_evidence, check_success
+from ogy.v3.execution import execute
 from ogy.v3.flows import check_flow
 from ogy.v3.graph import dependency_paths
 from ogy.v3.links import Finding, check_links, entry_findings
@@ -30,12 +33,23 @@ if TYPE_CHECKING:
     from ogy.v3.snapshot import Snapshot
 
 
+def nonempty(value: str) -> str:
+    if not value.strip():
+        message = "expected a non-empty selection"
+        raise argparse.ArgumentTypeError(message)
+    return value
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="ogy3", description="Read-only v3 requirements checker", allow_abbrev=False)
     commands = root.add_subparsers(dest="command", required=True)
     check = commands.add_parser("check", help="check a directory of v3 entries", allow_abbrev=False)
     check.add_argument("directory", type=Path)
-    check.add_argument("--ready", metavar="flow/id", help="claim structural readiness of this flow and its dependencies")
+    selection = check.add_mutually_exclusive_group()
+    selection.add_argument("--ready", type=nonempty, metavar="flow/id", help="claim structural readiness of this flow and its dependencies")
+    selection.add_argument(
+        "--run", action="append", type=nonempty, metavar="host#verify/index", help="explicitly run one declared trusted revision contract"
+    )
     show = commands.add_parser("show", help="print one v3 entry", allow_abbrev=False)
     show.add_argument("address", metavar="kind/id")
     show.add_argument("directory", type=Path, nargs="?", default=Path())
@@ -67,6 +81,7 @@ def plain_check(snapshot: Snapshot) -> list[Finding]:
     findings.extend(check_assignments(snapshot))
     findings.extend(check_approvals(snapshot))
     findings.extend(check_evidence(snapshot))
+    findings.extend(check_success(snapshot))
     return sorted({replace(finding, snapshot=snapshot.context) for finding in findings})
 
 
@@ -83,8 +98,38 @@ def explanation(finding: Finding, paths: dict[str, tuple[str, ...]]) -> str:
     return f"{finding.line()}{finding.details()}{group} | via: {' -> '.join(path)}"
 
 
+def requested_execution(snapshot: Snapshot, selection: str) -> Snapshot:
+    match = re.fullmatch(r"([^#]+)#verify/(0|[1-9][0-9]*)", selection)
+    if match is None:
+        parser().error("--run requires host#verify/index")
+    host, index = match[1], int(match[2])
+    if host not in snapshot.entries or index >= len(snapshot.entries[host].records("verify")):
+        parser().error("--run must select a declared contract")
+    outcome = execute(snapshot, host, index)
+    recorded = outcome.claim.recorded
+    if recorded is None:
+        message = "execution returned no evidence record"
+        raise RuntimeError(message)
+    sys.stdout.write(
+        json.dumps(
+            {
+                "host": host,
+                "contract": index,
+                "recorded": {"bindings": literal_data(recorded.bindings.data), "result": recorded.result},
+                "reason": outcome.reason,
+                "scope": "Run exit only; detached descendants are not tracked.",
+            }
+        )
+        + "\n"
+    )
+    other_claims = tuple(claim for claim in snapshot.evidence_claims if (claim.host, claim.contract) != (host, index))
+    return replace(snapshot, evidence_claims=(*other_claims, outcome.claim), requested_contracts=((host, index),))
+
+
 def run(argv: Sequence[str] | None = None) -> int:
     args = parser().parse_args(argv)
+    if args.command == "check" and args.run and len(args.run) > 1:
+        parser().error("--run may only be specified once")
     try:
         snapshot = load(args.directory, revision=args.rev)
     except SnapshotUsageError as error:
@@ -103,6 +148,8 @@ def run(argv: Sequence[str] | None = None) -> int:
             return 4
         sys.stdout.write(any_yaml.dump(literal_data(entry.data)))
         return 0
+    if args.run:
+        snapshot = requested_execution(snapshot, args.run[0])
     findings = check(snapshot)
     paths: dict[str, tuple[str, ...]] = {}
     if args.ready and not duplicate_answer_ids(snapshot.answers or ()):
