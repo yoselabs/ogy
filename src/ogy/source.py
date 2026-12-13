@@ -5,6 +5,7 @@ from typing import Protocol
 lazy from collections.abc import Iterable
 lazy from pathlib import Path
 
+from any_file import PathEscapeError, resolve_within
 from git_porcelain import GitError, MissingRevision, RealRepo, Tree, ls_files, worktree_tree
 
 from ogy.verdict import MissingTargetError
@@ -150,9 +151,11 @@ class WorktreeSource(_TreeSource):
         if rev is not None:
             self.reads += 1
             return _at(self.root, rev, path)
-        target = self.root / path
-        if not target.resolve().is_relative_to(self.root.resolve()):
+        try:
+            resolve_within(self.root, path)
+        except PathEscapeError:
             return None
+        target = self.root / path  # Preserve the filesystem's refusal of file/.. and missing/.. components.
         if not target.is_file():
             return None
         self.reads += 1

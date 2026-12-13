@@ -311,3 +311,11 @@ Tick 18:43 UTC: any-yaml 0.2.0 with Sol; approval present.
 18:48 Shelf #374 merged; any-yaml-v0.2.0 tagged. Filed ogy-cz1n (property tests). The ogy adoption of pf6w and rumi went to Sol.
 pf6w and rumi ogy side (c4506640): 83 writes migrated to replace; v3 uses load_plain; 37 outputs identical. Filed ogy-2x55; mqf6 notes atomic-io. Astra review of the narrowing swap plus gate running.
 pf6w and rumi: Astra says merge (no B or C; 12 D; 3 RecursionErrors now clean refusals); gate green; merging.
+19:04 #48 merged (pf6w, rumi closed). Filed ogy-2x55 (parity harness).
+19:04 cdhf went to Sol (539f2f0e). ujtl next; it needs a shelf git-porcelain index binding (A4).
+Tick 19:11: main is current; approval present; weekly usage 5%. cdhf with Sol 539f2f0e. The ujtl shelf side (git-porcelain 0.33.0 hook index) went to Sol in shelf-wt/hook-index.
+cdhf (539f2f0e): 4 probes and 4 path checks moved to shelf APIs; Git failures now surface. Filed ogy-w0u9 and ogy-fk5q. Astra review plus gate running.
+19:17 cdhf: Astra fix-first (B: file/.. path now read; 2 D in hooks). Sol fix 1 is 0f85e079. Shelf 0.33.0 index_from_env built (2e84a879); Astra review 8a3526e4.
+19:25 cdhf fix 1 done (0f85e079); Astra replay running. Shelf 0.33.0: Astra fix-first (2 B, 1 C); Sol fixing. Filed ogy-84p6; macOS bead ogy-yeh8 extended.
+19:26 cdhf: Astra replay says merge (eddf9449). Gate running.
+cdhf: gate green; merging.

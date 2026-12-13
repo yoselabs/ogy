@@ -49,7 +49,7 @@ from any_tracker import plan as plan_items
 from any_tracker.beads import NO_BODY, BeadsTracker
 from any_tracker.tracker import failed
 from beads_client import Bd, Bead
-from git_porcelain import RealRepo
+from git_porcelain import MissingRevision, RealRepo
 
 from ogy import cli
 from ogy.tracker import DECISION_KEY, SESSION_MARK
@@ -151,8 +151,10 @@ def plan_now(bd: Bd, tracker: BeadsTracker, label: str, wanted: list[Item]) -> P
 
 def tip(repo: Path, ref: str) -> str:
     """The commit a ref names, or an empty string when the repository has no such ref."""
-    done = RealRepo(repo, ambient=os.environ).try_run(repo, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
-    return done.out.strip() if done.rc == 0 else ""
+    try:
+        return str(RealRepo(repo, ambient=os.environ).commit(ref))
+    except MissingRevision:
+        return ""
 
 
 def refusal(repo: Path, rev: str) -> str:

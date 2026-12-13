@@ -1,5 +1,21 @@
 # OGY eval metrics: what each one told us
 
+Typed commit and checkout path lookups (2026-12-13, ogy-cdhf): **untested as an agent eval**.
+Round 1: four reproduced failures corrected; six sibling-path cases preserve
+main's normalization; real Git detached HEAD covers gate, commit and push hooks.
+Moved-citation and tracker failures retain readable command/exit/diagnostic text.
+Validation: 69 targeted cases and 2,945 Python cases pass; the direct T1 count
+probe retains all seven counts below. No agent metric changed.
+Deterministic measures: twelve commit characterization cases, including four
+failed-command regressions seen red before implementation; fifteen checkout-path
+cases cover four boundaries, missing files, stdin and historical-tree isolation.
+Commit-boundary regressions cover option-like revision validation and the hook's
+no-base fallback for malformed remote input.
+The latter retain existing refusal messages and exit codes; lookup infrastructure
+errors propagate as Git errors rather than absent-ref fallbacks. Frozen T1 retains
+45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+No agent metric measured; no model comparison ran.
+
 Canonical YAML adoption (2026-12-13, ogy-pf6w, ogy-rumi): **untested as an agent eval**.
 Deterministic adoption requires bare `just check` exit 0, unchanged frozen bytes,
 and zero plain/readiness output or exit-code differences against `origin/main`.

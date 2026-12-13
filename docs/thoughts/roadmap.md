@@ -136,6 +136,11 @@ line here (owner, 2026-12-13). The watchdog loop works through them with Codex w
 
 - ogy-2x55: one command for the v3 fixture parity comparison against main.
 
+- ogy-w0u9: remaining quiet Git probes (upstream, staged HEAD).
+- ogy-fk5q: checkout reads that resist a symlink swap.
+
+- ogy-84p6: pre-push hook with mixed multi-ref input.
+
 ### Panel and role skills (Claude runs; not the Codex loop)
 
 These are the not-lazy list from the expert-skills session, 2026-12-13. The skills are in iorlas-wip/skills, uncommitted. The beads

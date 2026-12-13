@@ -12,7 +12,7 @@ from git_porcelain import RealRepo, run_git
 from tests.conftest import IDENTITY, init_repo
 lazy from git_porcelain.real import Done
 
-from ogy import affected, cli
+from ogy import affected, cli, hooks
 from ogy.mcp_server import NO_TOOL
 from ogy.target import Target
 
@@ -77,6 +77,46 @@ def test_a_push_of_another_branch_is_no_land(fresh: Path, monkeypatch: pytest.Mo
     assert code == cli.OK and not any("term-not-agreed" in line for line in lines), lines
     code, lines = hook(fresh, monkeypatch, "pre-push", f"refs/heads/main {sha} refs/heads/feature/main {ZERO}\n")
     assert code == cli.OK, lines  # the remote ref decides, not the local one
+
+
+@pytest.mark.parametrize("old", ["-bad", "missing-commit"])
+def test_a_malformed_remote_revision_uses_no_push_base(fresh: Path, monkeypatch: pytest.MonkeyPatch, old: str) -> None:
+    """ogy-cdhf: Given an invalid remote revision, pre-push checks a land without that base."""
+    sha = first_commit(fresh)
+    text = f"refs/heads/main {sha} refs/heads/main {old}\n"
+    assert hooks.pushed(fresh, text) == [hooks.Update("refs/heads/main", sha, None, land=True)]
+    assert hook(fresh, monkeypatch, "pre-push", text) == hook(
+        fresh, monkeypatch, "pre-push", f"refs/heads/main {sha} refs/heads/main {ZERO}\n"
+    )
+
+
+def test_a_non_landing_push_never_probes_the_remote_commit(fresh: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """ogy-cdhf: Given a remote probe that would fail, a non-land still checks normally."""
+    sha = first_commit(fresh)
+    old = "b" * 40
+    real = RealRepo.try_run
+
+    def command(self: RealRepo, cwd: Path, *args: str, **kwargs: Unpack[TryRun]) -> Done:
+        if args[0] == "rev-parse" and f"{old}^{{commit}}" in args:
+            return Done(128, b"", "fatal: broken remote probe")
+        return real(self, cwd, *args, **kwargs)
+
+    monkeypatch.setattr(RealRepo, "try_run", command)
+    code, lines = hook(fresh, monkeypatch, "pre-push", f"HEAD {sha} refs/heads/later {old}\n")
+    assert code == cli.OK and lines[0] == f"check refs/heads/later at {sha[:12]}", lines
+
+
+def test_detached_head_supports_gate_commit_and_push_hooks(fresh: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """ogy-cdhf: Given a real detached HEAD, gate and commit do not land; the remote push ref still decides."""
+    sha = first_commit(fresh)
+    run_git(fresh, "checkout", "-q", "--detach", sha, ambient=os.environ)
+    assert hook(fresh, monkeypatch, "gate") == (cli.OK, ["check HEAD at .", "ok"])
+    code, lines = hook(fresh, monkeypatch, "pre-commit")
+    assert code == cli.OK, lines
+    assert lines[0].startswith("check HEAD at "), lines
+    assert hook(fresh, monkeypatch, "pre-push", f"HEAD {sha} refs/heads/later {sha}\n")[0] == cli.OK
+    code, lines = hook(fresh, monkeypatch, "pre-push", f"HEAD {sha} refs/heads/main {sha}\n")
+    assert code == cli.FINDINGS and lines[0] == f"land refs/heads/main at {sha[:12]}", lines
 
 
 def test_a_deletion_and_a_tag_check_nothing(fresh: Path, monkeypatch: pytest.MonkeyPatch) -> None:
