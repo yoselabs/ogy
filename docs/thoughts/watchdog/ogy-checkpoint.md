@@ -249,3 +249,7 @@ az1i: Astra replay says merge; gate green; merging.
 16:46 #40 merged (az1i). Filed ogy-t6it (shelf 255-byte path cap). ogy-5deg went to Sol.
 5deg (706d3010): duplicates rejected before indexing in construction, replacement and preview; reuses R1 codes; 19 lines; T1 and fixtures unchanged. Gate running, merging if green.
 5deg: gate green; merging.
+17:01 #41 merged (5deg). ogy-ji3o (test-only) went to Sol; lhq1 and pf6w next.
+Tick 17:08 UTC: ji3o with Sol; approval present.
+ji3o (eb77f2d4): 25 repo inits share isolated Git setup; hostile-config regressions; AST guard; test-only. Gate running.
+ji3o: gate green; merging.

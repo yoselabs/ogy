@@ -1,5 +1,13 @@
 # OGY eval ledger
 
+Test repository isolation (2026-12-13, ogy-ji3o): **untested as an agent eval**.
+All 25 Git initialization sites use `tests.conftest.init_repo`; an autouse fixture
+isolates config, identity, signing and discovery through shelf's hermetic environment.
+Deterministic scenarios in `tests/test_git_environment.py` cover hostile global/system
+config, empty repositories, alternate branches, local hooks and ancestor discovery.
+The AST guard was seen red with an initialization planted outside the helper.
+No agent comparison ran; no agent metric changed.
+
 Duplicate identity rejection (2026-12-13, ogy-5deg): **untested as an agent eval**.
 Because error-first and fix-the-class, snapshot construction and replacement rebuild
 qualified subjects through checked insertion before indexing. Invalid snapshots stop

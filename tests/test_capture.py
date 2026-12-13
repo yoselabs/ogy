@@ -3,12 +3,10 @@ area and the do-now says to capture it before the why wait (decisions product/in
 capture-before-why)."""
 
 import json
-import os
 lazy from pathlib import Path
 
 import pytest
-from git_porcelain import run_git
-from tests.conftest import AREAS, CODE, commit, ogy
+from tests.conftest import AREAS, CODE, commit, init_repo, ogy
 
 from ogy import cli
 
@@ -26,7 +24,7 @@ CAPTURE = "do now (agent): capture from code what product/app holds (2 area(s)):
 
 def _repo(root: Path, files: dict[str, str]) -> Path:
     """A committed repository: ogy.yml declaring Python, the areas, a why waiting on the owner, and `files`."""
-    run_git(root, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(root)
     every = {
         "ogy.yml": "land: main\nevidence: {code: [.py]}\nproof: [.py]\n",
         **{f"docs/kb/{rel}": text for rel, text in AREAS.items()},

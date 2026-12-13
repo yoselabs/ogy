@@ -9,7 +9,7 @@ lazy from pathlib import Path
 import pytest
 from blueprint import hook_config
 from git_porcelain import RealRepo, run_git
-from tests.conftest import IDENTITY
+from tests.conftest import IDENTITY, init_repo
 lazy from git_porcelain.real import Done
 
 from ogy import affected, cli
@@ -23,7 +23,7 @@ ZERO = "0" * 40
 def fresh(tmp_path: Path) -> Path:
     """A repository `ogy init` just set up, with one principle the agent proposed that waits for the owner's yes, so it is not
     ready to land (init itself seeds no principle: decision what-a-new-kb-starts-with)."""
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     assert cli.run(["--repo", str(tmp_path), "init", "--land", "main"])[0] == cli.OK
     with (tmp_path / "ogy.yml").open("a") as settings:  # the suffixes a Python repository declares
         settings.write("evidence: {code: [.py]}\nproof: [.py]\n")
@@ -158,7 +158,7 @@ def test_ogys_own_push_runs_the_landing_hook_outside_the_gate_record() -> None:
 
 def test_the_land_branch_is_the_one_ogy_yml_names(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Fable's second review, problem 4: `ogy init` records the land branch, and the hooks read it; no `main` is assumed."""
-    run_git(tmp_path, "init", "-q", "-b", "trunk", ambient=os.environ)
+    init_repo(tmp_path, "trunk")
     assert cli.run(["--repo", str(tmp_path), "init", "--land", "trunk"])[0] == cli.OK
     assert "land: trunk" in (tmp_path / "ogy.yml").read_text()
     waits(tmp_path)

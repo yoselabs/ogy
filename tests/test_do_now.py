@@ -4,13 +4,11 @@ product/inspection/decision/do-now), the why stopping the agent (why-stops), onl
 (plain-task-do-now)."""
 
 import json
-import os
 lazy from collections.abc import Callable, Mapping
 lazy from pathlib import Path
 
 import pytest
-from git_porcelain import run_git
-from tests.conftest import REASON, Kb, ogy, write
+from tests.conftest import REASON, Kb, init_repo, ogy, write
 
 from ogy import cli, ops
 from ogy.donow import STARTER, DoNow, do_now, scope_of
@@ -37,7 +35,7 @@ def _decision(question: str, sets: Mapping[str, object]) -> str:
 
 
 def test_an_empty_knowledge_base_asks_for_a_starter_card(tmp_path: Path) -> None:
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     assert cli.run(["--repo", str(tmp_path), "init", "--land", "main"])[0] == cli.OK
     code, lines = ogy(tmp_path, "--rev", ".", "work")
     assert ogy(tmp_path, "--rev", ".", "check")[0] == cli.OK  # the packaged kind files a user cannot edit fail no check

@@ -8,7 +8,7 @@ from pathlib import Path
 import any_yaml
 import pytest
 from git_porcelain import run_git
-from tests.conftest import IDENTITY, dig, line_for, write, wrote
+from tests.conftest import IDENTITY, dig, init_repo, line_for, write, wrote
 
 from ogy import built, cli, ops, writes
 from ogy.model import Address, parse_address
@@ -70,7 +70,7 @@ def _names(ontology: Ontology) -> set[str]:
 
 @pytest.fixture
 def toy(tmp_path: Path) -> Path:
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     for rel, text in {**FILES, "ogy.yml": f"ontology: {TOY}\nland: main\n"}.items():
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text(text)

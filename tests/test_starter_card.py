@@ -9,13 +9,11 @@ Built here: decision software/writes/decision/goal-reason-in-option.
 """
 
 import json
-import os
 import re
 lazy from pathlib import Path
 
 import pytest
-from git_porcelain import run_git
-from tests.conftest import REASON, entry, ogy, write
+from tests.conftest import REASON, entry, init_repo, ogy, write
 
 from ogy import cli
 from ogy.target import Target
@@ -26,7 +24,7 @@ WHERE = ("--where", "ai:test/1")
 
 def _fresh(tmp_path: Path) -> list[object]:
     """An empty repository after `ogy init`, and the starter card its AGENTS.md prints, parsed as it would be put."""
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     assert cli.run(["--repo", str(tmp_path), "init", "--land", "main"])[0] == cli.OK
     text = (tmp_path / "AGENTS.md").read_text()
     found = re.search(r"put '(\[\{\"address\": \"product/inbox/area/inbox\".*?\])'`", text, re.DOTALL)
