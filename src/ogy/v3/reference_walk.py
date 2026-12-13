@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.model import COMMON, KINDS, SHAPES, Record, reference_form, text_matches
 from ogy.v3.records import thaw_value
+from ogy.v3.schema import Reference, ReferenceRole
 from ogy.v3.values import Value, is_known
 
 if TYPE_CHECKING:
@@ -23,6 +24,7 @@ class Link:
     implicit_area: bool = False
     field_path: str = ""
     occurrence: tuple[str | int, ...] = ()
+    role: ReferenceRole = "reference"
 
 
 def references(value: str | list[str]) -> Iterator[str]:
@@ -38,30 +40,22 @@ def references(value: str | list[str]) -> Iterator[str]:
             yield from references(item)
 
 
-def field_link(record: Record, shape: str, key: str, form: str, target: str, *, owner: str) -> Link:
-    pieces = form.split(":")
-    kinds = tuple(pieces[1].split("|")) if len(pieces) > 1 else KINDS
-    part = pieces[2] if len(pieces) > 2 else ""
-    if form == "reason":
-        kinds = ("pain", "decision")
-    if shape == "Entry" and key == "source":
-        entry_kind = record.text("kind")
-        kinds = {"start": ("actor",), "interaction": ("actor",), "event": ("flow", "term"), "schedule": ("parameter",)}[entry_kind]
-        part = "outcomes|states" if entry_kind == "event" else ""
-    parent = owner if (shape, key) in {("Entry", "to"), ("Destination", "step")} else ""
-    return Link(target, kinds, part, parent)
+def field_link(record: Record, form: Reference, target: str, *, owner: str) -> Link:
+    if form.role == "area":
+        return Link(f"area/{target}", ("area",), implicit_area=True, role=form.role)
+    kinds, part = form.sources[record.text("kind")] if form.sources else (form.kinds or KINDS, form.part)
+    return Link(target, kinds, part, owner if form.parent else "", role=form.role)
 
 
-def field_links(record: Record, shape: str, key: str, form: str, owner: str, *, historical: bool) -> Iterator[Link]:
-    multiple = form.startswith("links") or form == "reason"
+def field_links(record: Record, key: str, form: Reference, owner: str, *, historical: bool) -> Iterator[Link]:
     value = record.value(key)
-    targets = value if multiple and isinstance(value, list) else [value]
+    targets = value if form.multiple and isinstance(value, list) else [value]
     for index, target in enumerate(targets):
-        if not isinstance(target, str) or not target or ("-or:" in form and target in form.split(":")[1].split("|")):
+        if not isinstance(target, str) or not target or target in form.alternatives:
             continue
-        path = f"{key}[{index}]" if form.startswith("links") or form == "reason" else key
-        link = Link(target, KINDS) if historical or "-or:" in form else field_link(record, shape, key, form, target, owner=owner)
-        yield replace(link, field_path=path, occurrence=(key, index) if form.startswith("links") or form == "reason" else (key,))
+        path = f"{key}[{index}]" if form.multiple else key
+        link = Link(target, KINDS, role=form.role) if historical and form.role != "area" else field_link(record, form, target, owner=owner)
+        yield replace(link, field_path=path, occurrence=(key, index) if form.multiple else (key,))
 
 
 def field_value(record: Record, shape: str, key: str) -> Value:
@@ -86,15 +80,13 @@ def walk(
         value = field_value(record, shape, key)
         if (not record.has(key)) or value is None or (not isinstance(value, (list, dict)) and not is_known(value)):
             continue
-        if key == "area" and shape in KINDS:
-            yield (
-                subject,
-                Link(f"area/{record.text(key)}", ("area",), implicit_area=True, field_path=f"{path}{key}", occurrence=(*occurrence, key)),
-            )
-        elif reference_form(form):
+        if (reference_form(form) or form == "patches") and not isinstance(form, Reference):
+            message = f"{shape}.{key}: reference form needs a schema descriptor"
+            raise TypeError(message)
+        if isinstance(form, Reference) and form.role != "patch":
             yield from (
                 (subject, replace(link, field_path=f"{path}{link.field_path}", occurrence=(*occurrence, *link.occurrence)))
-                for link in field_links(record, shape, key, form, owner, historical=historical)
+                for link in field_links(record, key, form, owner, historical=historical)
             )
         elif form.startswith("list:"):
             parts = record.options() if shape == "decision" and key == "options" else record.records(key)
@@ -135,14 +127,19 @@ def walk(
                 path=f"{path}{key}.",
                 occurrence=(*occurrence, key),
             )
-        elif form == "patches":
-            yield from patch_links(value, subject, path=f"{path}{key}.", occurrence=(*occurrence, key))
+        elif isinstance(form, Reference) and form.role == "patch":
+            yield from patch_links(value, subject, form, path=f"{path}{key}.", occurrence=(*occurrence, key))
 
 
-def patch_links(patches: Value, subject: str, *, path: str = "", occurrence: tuple[str | int, ...] = ()) -> Iterator[tuple[str, Link]]:
+def patch_links(
+    patches: Value, subject: str, form: Reference, *, path: str = "", occurrence: tuple[str | int, ...] = ()
+) -> Iterator[tuple[str, Link]]:
     if not isinstance(patches, dict):
         return
     for target, patch in patches.items():
-        yield subject, Link(target, KINDS, patch_target=True, field_path=f"{path}{target}", occurrence=(*occurrence, target))
+        yield (
+            subject,
+            Link(target, KINDS, patch_target=True, field_path=f"{path}{target}", occurrence=(*occurrence, target), role=form.role),
+        )
         if isinstance(patch, dict) and target.split("/")[0] in KINDS:
             yield from walk(Record(patch), target.split("/")[0], target, subject, path=f"{path}{target}.", occurrence=(*occurrence, target))

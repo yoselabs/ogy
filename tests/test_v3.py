@@ -14,6 +14,7 @@ from ogy.v3 import cli
 from ogy.v3.cli import check, run
 from ogy.v3.model import SHAPES, Record
 from ogy.v3.records import record_data
+from ogy.v3.schema import Reference
 from ogy.v3.snapshot import load
 
 FIXTURES = Path(__file__).parent / "fixtures" / "v3"
@@ -731,7 +732,7 @@ def test_readiness_uses_structured_addresses_when_diagnostics_change(tmp_path, c
 def test_new_address_field_is_checked_and_traversed(tmp_path, capsys, monkeypatch):
     """An added field needs no extractor, C1 or closure code change (ogy-w4pr)."""
     gap_fixture(tmp_path)
-    monkeypatch.setitem(SHAPES["parameter"], "new_reference", "links")
+    monkeypatch.setitem(SHAPES["parameter"], "new_reference", Reference("links"))
     parameter = load(tmp_path).entries["parameter/deadline"]
     parameter.write("new_reference", ["flow/worker", "decision/missing"])
     (tmp_path / "parameter/deadline.yml").write_text(any_yaml.dump(record_data(parameter)))

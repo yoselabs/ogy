@@ -62,7 +62,7 @@ def active_links(snapshot: Snapshot) -> Iterator[tuple[str, Link]]:
 def check_data(snapshot: Snapshot) -> list[Finding]:
     links = [link for _, link in active_links(snapshot) if not link.patch_target]
     consumers = {link.target for link in links}
-    timers = {link.target for link in links if link.field_path.endswith(".after")}
+    timers = {link.target for link in links if link.role == "timer"}
     findings = []
     for address, entry in snapshot.entries.items():
         if entry.text("kind") != "parameter":
@@ -94,9 +94,9 @@ def check_supply(snapshot: Snapshot) -> list[Finding]:
     for _, link in active_links(snapshot):
         if "#facts/" not in link.target:
             continue
-        if ".writes[" in link.field_path or link.field_path.startswith("writes["):
+        if link.role == "write":
             supplied.add(link.target)
-        elif ".reads[" in link.field_path or link.field_path.startswith("reads["):
+        elif link.role == "read":
             consumed.add(link.target)
     for fact in facts.values():
         consumed.update(fact.strings("reads"))

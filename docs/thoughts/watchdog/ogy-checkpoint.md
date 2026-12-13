@@ -235,3 +235,8 @@ saye: Astra replay says merge; gate green; merging.
 Tick 15:38 UTC: a0md with Sol; approval present.
 a0md (07847219): diagnostics need category, party, action and revision; Sol reports 2,771 tests green, T1 unchanged. Astra review plus gate running.
 a0md: Astra says merge; my byte-for-byte check vs main is identical on T1, T1 --ready and 3 fixtures; gate green; merging.
+15:54 #38 merged (a0md). Filed ogy-q8iz (outside-scope metadata, D). ogy-nsps went to Sol.
+16:05 Owner: manage the sessions under me. Approved E20's one extra prose-writer pair for the reflection session; expert-skills is working through its Sonnet cases.
+Tick 16:08 UTC: nsps with Sol; approval present.
+nsps (fce3b8f3): schema declares reference classes; Sol reports 2,818 tests green and T1 byte-identical. Gate plus all-fixture diff vs main running.
+nsps: gate green; output identical to main on 10 checks; merging.

@@ -1,5 +1,6 @@
 """Reason, parameter, data supply and readiness explanation scenarios."""
 
+from dataclasses import replace
 from itertools import pairwise
 from pathlib import Path
 from shutil import copytree
@@ -7,11 +8,38 @@ from shutil import copytree
 import any_yaml
 import pytest
 
+from ogy.v3 import reference_walk
 from ogy.v3.cli import check, run
+from ogy.v3.data import check_data
 from ogy.v3.graph import dependency_graph, dependency_paths
 from ogy.v3.records import record_data
 from ogy.v3.snapshot import load
 lazy from ogy.v3.model import Value
+
+
+@pytest.mark.parametrize("writer", [False, True])
+@pytest.mark.parametrize("fields", [("after",), ("reads",), ("writes",), ("after", "reads", "writes")])
+def test_data_roles_survive_reference_path_formatting(tmp_path, monkeypatch, writer, fields):
+    """ogy-nsps: Formatting cannot hide timers, consumers or writers."""
+    fixture(tmp_path, **{"parameter/hold": {"value": 0}})
+    snapshot = load(tmp_path)
+    snapshot.entries["term/item"].mapping("facts")["contact"].drop("source")
+    step = snapshot.entries["flow/launch"].records("steps")[0]
+    outcome = step.records("outcomes")[0]
+    outcome.write("after", "parameter/hold")
+    if writer:
+        outcome.write("writes", ["term/item#facts/contact"])
+    expected = {(finding.check, finding.subject) for finding in check_data(snapshot)}
+    assert ("C6a", "parameter/hold") in expected
+    assert (("C6c", "term/item#facts/contact") in expected) != writer
+    original = reference_walk.field_links
+
+    def formatted(*args, **kwargs):
+        for link in original(*args, **kwargs):
+            yield replace(link, field_path="opaque::slot(number)") if any(key in link.occurrence for key in fields) else link
+
+    monkeypatch.setattr(reference_walk, "field_links", formatted)
+    assert {(finding.check, finding.subject) for finding in check_data(snapshot)} == expected
 
 
 def fixture(root, **changes):

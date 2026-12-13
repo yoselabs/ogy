@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Never
 
 from ogy.v3.records import Record, record_data
-from ogy.v3.schema import COMMON, KINDS, REQUIRED, SHAPES
+from ogy.v3.schema import COMMON, KINDS, REQUIRED, SHAPES, Reference
 from ogy.v3.values import FillValue, Unresolved, Value, fill_marker, is_known, same_literal
 
 
@@ -236,9 +236,10 @@ def scalar_matches(value: Value, form: str) -> bool:
         if not admits_unknown(form):
             return False
         value = "unknown"
-    form = form.removesuffix("?")
-    if reference_form(form) and form != "reason":
-        form = "texts" if form.startswith("links") else "text"
+    if isinstance(form, Reference) and form.role not in {"area", "patch", "reason"}:
+        form = "texts" if form.multiple else "text"
+    else:
+        form = form.removesuffix("?")
     if form == "bool":
         return isinstance(value, bool)
     if form in {"text", "id"} or form.startswith("enum:"):

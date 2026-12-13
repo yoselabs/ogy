@@ -1,6 +1,52 @@
 """Schema types shared by entry and sparse-patch validation."""
 
-COMMON = {"id": "id", "kind": "text", "area": "id?", "says": "text", "because": "reason", "src": "list:Source"}
+from __future__ import annotations
+
+from typing import Literal, Self
+
+type ReferenceRole = Literal["reference", "reason", "area", "patch", "timer", "read", "write"]
+
+
+class Reference(str):
+    """A scalar form with compiled reference semantics, shared by validation and traversal."""
+
+    role: ReferenceRole
+    multiple: bool
+    kinds: tuple[str, ...]
+    part: str
+    parent: bool
+    alternatives: tuple[str, ...]
+    sources: dict[str, tuple[tuple[str, ...], str]] | None
+
+    def __new__(
+        cls,
+        form: str,
+        *,
+        role: ReferenceRole = "reference",
+        parent: bool = False,
+        sources: dict[str, tuple[tuple[str, ...], str]] | None = None,
+    ) -> Self:
+        result = super().__new__(cls, form)
+        tag, _, rest = form.partition(":")
+        kinds, _, part = rest.partition(":")
+        result.role = role
+        result.multiple = tag in {"links", "links-or", "reason"}
+        result.kinds = ("pain", "decision") if tag == "reason" else tuple(kinds.split("|")) if kinds and "-or" not in tag else ()
+        result.part = part
+        result.parent = parent
+        result.alternatives = tuple(rest.split("|")) if "-or" in tag else ()
+        result.sources = sources
+        return result
+
+
+COMMON = {
+    "id": "id",
+    "kind": "text",
+    "area": Reference("id?", role="area"),
+    "says": "text",
+    "because": Reference("reason", role="reason"),
+    "src": "list:Source",
+}
 SHAPES: dict[str, dict[str, str]] = {
     "area": {},
     "term": {"avoid": "texts", "facts": "map:Fact", "states": "map:State"},
@@ -11,29 +57,40 @@ SHAPES: dict[str, dict[str, str]] = {
         "options": "list:Option",
         "proposal": "Proposal",
         "answer": "Answer",
-        "applies_to": "links",
-        "uses": "links:parameter",
+        "applies_to": Reference("links"),
+        "uses": Reference("links:parameter"),
         "verify": "list:Contract",
     },
     "flow": {"steps": "list:Step", "entries": "list:Entry"},
     "Source": {"location": "text", "revision": "text?"},
-    "Fact": {"says": "text", "source": "link:actor", "reads": "links:term:facts"},
+    "Fact": {"says": "text", "source": Reference("link:actor"), "reads": Reference("links:term:facts", role="read")},
     "State": {"says": "text", "initial": "bool", "terminal": "bool"},
-    "Option": {"id": "id", "label": "text", "sets": "patches", "delegates": "Grant", "defers": "links", "accepts": "list:Acceptance"},
+    "Option": {
+        "id": "id",
+        "label": "text",
+        "sets": Reference("patches", role="patch"),
+        "delegates": "Grant",
+        "defers": Reference("links"),
+        "accepts": "list:Acceptance",
+    },
     "Answer": {"chose": "text?"},
-    "Acceptance": {"call": "link:flow:steps", "reviewed": "Step", "obligations": "list:Obligation"},
-    "Obligation": {"kind": "enum:handling,description,timing", "result": "link-or:failure|silence|results", "reviewed": "Outcome"},
+    "Acceptance": {"call": Reference("link:flow:steps"), "reviewed": "Step", "obligations": "list:Obligation"},
+    "Obligation": {
+        "kind": "enum:handling,description,timing",
+        "result": Reference("link-or:failure|silence|results"),
+        "reviewed": "Outcome",
+    },
     "Proposal": {"chose": "text?", "why": "text", "heard": "text"},
-    "Grant": {"targets": "links:decision|area", "when": "Condition"},
+    "Grant": {"targets": Reference("links:decision|area"), "when": "Condition"},
     "Step": {
         "id": "id",
-        "who": "link:actor",
+        "who": Reference("link:actor"),
         "does": "text",
-        "to": "link:actor|flow",
+        "to": Reference("link:actor|flow"),
         "waits": "bool",
-        "uses": "links:parameter",
-        "reads": "links:term:facts",
-        "writes": "links:term:facts",
+        "uses": Reference("links:parameter"),
+        "reads": Reference("links:term:facts", role="read"),
+        "writes": Reference("links:term:facts", role="write"),
         "mode": "enum:automatic,choice,call,unknown",
         "outcomes": "list:Outcome",
     },
@@ -42,24 +99,38 @@ SHAPES: dict[str, dict[str, str]] = {
         "label": "text",
         "to": "Destination",
         "when": "Condition",
-        "after": "link:parameter",
-        "reads": "links:term:facts",
-        "writes": "links:term:facts",
+        "after": Reference("link:parameter", role="timer"),
+        "reads": Reference("links:term:facts", role="read"),
+        "writes": Reference("links:term:facts", role="write"),
         "moves": "list:Move",
-        "covers": "links-or:failure|silence",
+        "covers": Reference("links-or:failure|silence"),
     },
-    "Condition": {"text": "text", "uses": "links:parameter", "reads": "links:term:facts|states"},
-    "Move": {"from": "links:term:states", "to": "link:term:states"},
+    "Condition": {"text": "text", "uses": Reference("links:parameter"), "reads": Reference("links:term:facts|states", role="read")},
+    "Move": {"from": Reference("links:term:states"), "to": Reference("link:term:states")},
     "Entry": {
         "id": "id",
         "kind": "enum:start,interaction,event,schedule",
-        "source": "link",
-        "to": "link:flow:steps",
+        "source": Reference(
+            "link",
+            sources={
+                "start": (("actor",), ""),
+                "interaction": (("actor",), ""),
+                "event": (("flow", "term"), "outcomes|states"),
+                "schedule": (("parameter",), ""),
+            },
+        ),
+        "to": Reference("link:flow:steps", parent=True),
         "via": "text",
         "when": "Condition",
     },
-    "Contract": {"runner": "text", "inputs": "links"},
-    "Destination": {"step": "link:flow:steps", "flow": "link:flow", "actor": "link:actor", "complete": "text", "decision": "link:decision"},
+    "Contract": {"runner": "text", "inputs": Reference("links")},
+    "Destination": {
+        "step": Reference("link:flow:steps", parent=True),
+        "flow": Reference("link:flow"),
+        "actor": Reference("link:actor"),
+        "complete": "text",
+        "decision": Reference("link:decision"),
+    },
 }
 KINDS = tuple(name for name in SHAPES if name.islower())
 REQUIRED = {
