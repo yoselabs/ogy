@@ -1,0 +1,8 @@
+pain/lost-work:
+  says: "The calling session can end while a delegate is still working. The requester can miss the result, a failure or a missing transcript."
+  src:
+    - location: "input/delegate/skills/delegate/SKILL.md"
+      revision: "unknown"
+    - location: "input/delegate/README.md"
+      revision: "unknown"
+  wanted: "Keep each run identifiable and inspectable across sessions."

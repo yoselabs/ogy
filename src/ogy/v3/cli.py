@@ -14,7 +14,7 @@ from ogy.v3.flows import check_flow
 from ogy.v3.graph import dependency_paths
 from ogy.v3.links import Finding, check_links, entry_findings
 from ogy.v3.reasons import check_reasons
-from ogy.v3.snapshot import load
+from ogy.v3.snapshot import SnapshotUsageError, load
 from ogy.v3.states import check_states
 
 if TYPE_CHECKING:
@@ -32,6 +32,8 @@ def parser() -> argparse.ArgumentParser:
     show = commands.add_parser("show", help="print one v3 entry", allow_abbrev=False)
     show.add_argument("address", metavar="kind/id")
     show.add_argument("directory", type=Path, nargs="?", default=Path())
+    for command in (check, show):
+        command.add_argument("--rev", default=".", help="read this repository revision; default: working copy (.)")
     return root
 
 
@@ -60,10 +62,15 @@ def explanation(finding: Finding, paths: dict[str, tuple[str, ...]]) -> str:
 
 def run(argv: Sequence[str] | None = None) -> int:
     args = parser().parse_args(argv)
-    snapshot = load(args.directory)
+    try:
+        snapshot = load(args.directory, revision=args.rev)
+    except SnapshotUsageError as error:
+        sys.stdout.write(f"{error}\n")
+        return 2
     if snapshot.errors:
         sys.stdout.write("\n".join(snapshot.errors) + "\n")
         return 3
+    sys.stdout.write(snapshot.context.header())
     if args.command == "show":
         entry = snapshot.entries.get(args.address)
         if entry is None:

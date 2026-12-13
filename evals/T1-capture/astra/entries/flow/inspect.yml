@@ -1,0 +1,123 @@
+flow/inspect:
+  says: "Show a scoped session snapshot and locate the full record."
+  because: ["pain/lost-work","pain/wrong-process"]
+  src:
+    - location: "input/delegate/skills/delegate/SKILL.md"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/server.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/registry.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/__main__.py"
+      revision: "unknown"
+  entries:
+    - id: "mcp"
+      kind: "start"
+      source: "actor/coordinator"
+      via: "MCP sessions via dispatch"
+      to: "flow/inspect#steps/scope"
+      when:
+        text: "Scope this or all on a validated request."
+    - id: "cli"
+      kind: "start"
+      source: "actor/requester"
+      via: "Local delegate sessions with optional --parent, --all or --json"
+      to: "flow/inspect#steps/scope"
+      when:
+        text: "Local registry access."
+  steps:
+    - id: "scope"
+      who: "actor/service"
+      does: "Use the calling parent by default, a selected CLI parent or all parents on explicit request. Restrict registry paths to the data root."
+      reads: ["term/invocation#facts/local","term/invocation#facts/args","term/session#facts/parent"]
+      uses: ["parameter/scope"]
+      mode: "automatic"
+      outcomes:
+        - id: "bad"
+          label: "Invalid scope or inaccessible records"
+          when:
+            text: "Scope is invalid or registry read fails."
+          to:
+            complete: "Explain listing error"
+        - id: "empty"
+          label: "Nothing in scope"
+          when:
+            text: "There are no matching records."
+          to:
+            complete: "No sessions"
+        - id: "rows"
+          label: "Inspect each matching session"
+          to:
+            step: "flow/inspect#steps/reconcile"
+    - id: "reconcile"
+      who: "actor/service"
+      does: "Prefer a durable result. Without one preserve interruption or inspect supervisor (launcher if absent) and registered worker. Never infer success from exit."
+      reads: ["term/session#facts/identity","term/session#facts/result","term/session#facts/observation"]
+      writes: ["term/session#facts/status"]
+      mode: "automatic"
+      outcomes:
+        - id: "known"
+          label: "Use recorded result"
+          when:
+            text: "A final result exists."
+            reads: ["term/session#facts/result"]
+          to:
+            step: "flow/inspect#steps/display"
+        - id: "already"
+          label: "Keep interruption"
+          when:
+            text: "Interruption was already recorded."
+            reads: ["term/session#facts/status"]
+          to:
+            step: "flow/inspect#steps/display"
+        - id: "gone"
+          label: "Mark interrupted"
+          when:
+            text: "An expected identity is gone or replaced."
+            reads: ["term/session#facts/observation"]
+          moves:
+            - from: ["term/session#states/launching","term/session#states/running","term/session#states/uncertain"]
+              to: "term/session#states/interrupted"
+          to:
+            step: "flow/inspect#steps/display"
+        - id: "unsure"
+          label: "Expose unknown"
+          when:
+            text: "Identity unreadable or a finished label lacks a result."
+            reads: ["term/session#facts/observation","term/session#facts/status"]
+          moves:
+            - from: ["term/session#states/launching","term/session#states/running","term/session#states/uncertain"]
+              to: "term/session#states/uncertain"
+          to:
+            step: "flow/inspect#steps/display"
+        - id: "active"
+          label: "Keep current status"
+          to:
+            step: "flow/inspect#steps/display"
+    - id: "display"
+      who: "actor/service"
+      does: "Return CLI rows or JSON, or bounded MCP descriptions with parent, id, owner, state, harness/model, activity and transcript path or reason. Fall back to host, folder and short parent id for owner."
+      reads: ["term/session#facts/id","term/session#facts/parent","term/session#facts/request","term/session#facts/status","term/session#facts/selection","term/session#facts/transcript","term/session#facts/activity"]
+      mode: "automatic"
+      outcomes:
+        - id: "cli"
+          label: "Local listing"
+          when:
+            text: "Invoked from the CLI."
+            reads: ["term/invocation#facts/local"]
+          to:
+            complete: "Snapshot shown"
+        - id: "tools"
+          label: "Return to skill"
+          to:
+            step: "flow/inspect#steps/read"
+    - id: "read"
+      who: "actor/coordinator"
+      does: "Use the returned transcript path for the full record. Report missing transcripts and failures plainly."
+      reads: ["term/session#facts/transcript","term/session#facts/status"]
+      mode: "automatic"
+      outcomes:
+        - id: "inspected"
+          label: "Report available information"
+          to:
+            complete: "Inspection complete"

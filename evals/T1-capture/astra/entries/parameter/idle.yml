@@ -1,0 +1,8 @@
+parameter/idle:
+  says: "Idle threshold without launching or running sessions."
+  because: ["pain/lost-work"]
+  src:
+    - location: "input/delegate/src/delegate/web.py"
+      revision: "unknown"
+  value: 3600
+  unit: "seconds"

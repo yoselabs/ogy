@@ -1,0 +1,3 @@
+actor/service:
+  says: "Delegate MCP server and local session management tools."
+  nature: "program"

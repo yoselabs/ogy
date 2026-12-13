@@ -1,0 +1,173 @@
+flow/worker:
+  says: "Execute a detached run across eligible attempts, preserving the final result independently of the caller."
+  because: ["pain/lost-work","pain/blocked-role","pain/overreach","pain/wrong-process"]
+  src:
+    - location: "input/delegate/src/delegate/worker.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/policy.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/harnesses.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/routing.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/registry.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/shell.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/matchers.py"
+      revision: "unknown"
+    - location: "input/delegate/skills/delegate/_vendor/any_agent/supervisor.py"
+      revision: "unknown"
+  steps:
+    - id: "prepare"
+      who: "actor/supervisor"
+      does: "Work only in the parent scope on a launching session. Record supervisor identity and observe initial HEAD and branch if available."
+      reads: ["term/session#facts/id","term/session#facts/parent","term/session#facts/request","term/session#facts/stop"]
+      writes: ["term/session#facts/identity"]
+      mode: "automatic"
+      outcomes:
+        - id: "skip"
+          label: "Already stopped or no longer launching"
+          when:
+            text: "Stop was already requested or state changed before execution."
+            reads: ["term/session#facts/stop","term/session#facts/status"]
+          to:
+            complete: "Exited before execution without writing a new result"
+        - id: "start"
+          label: "Begin attempt"
+          to:
+            step: "flow/worker#steps/register"
+    - id: "register"
+      who: "actor/supervisor"
+      does: "Use a scrubbed environment. Recheck readiness and apply the selected sandbox. Prepend worker rules and project instructions root to cwd, preferring AGENTS.md over CLAUDE.md per directory. Refuse registration on a concurrent stop. Codex uses fixed sandbox and no approvals, ignoring user configuration and rules, with networking disabled for writes. Claude hooks check secret paths and Git changes, restrict read-only commands and block foreign process stops in write mode. Treat text filters as accident prevention only."
+      reads: ["term/session#facts/selection","term/session#facts/request","term/session#facts/stop","term/environment#facts/ready","term/session#facts/ref"]
+      mode: "automatic"
+      outcomes:
+        - id: "error"
+          label: "Record readiness, startup or registration error"
+          when:
+            text: "Attempt cannot register or stop intervenes."
+            reads: ["term/environment#facts/ready","term/session#facts/stop"]
+          writes: ["term/session#facts/attempt"]
+          to:
+            step: "flow/worker#steps/classify"
+        - id: "running"
+          label: "Register worker and update available vendor reference"
+          writes: ["term/session#facts/identity","term/session#facts/ref"]
+          moves:
+            - from: ["term/session#states/launching","term/session#states/uncertain"]
+              to: "term/session#states/running"
+          to:
+            step: "flow/worker#steps/execute"
+    - id: "execute"
+      who: "actor/delegate"
+      does: "Perform the brief within granted scope. Leave changes uncommitted. No Git mutations, credential reads, recursive delegation or interference with other jobs. Report sandbox denials without workarounds."
+      reads: ["term/session#facts/request","term/session#facts/selection"]
+      mode: "automatic"
+      outcomes:
+        - id: "finished"
+          label: "Attempt ends or is halted"
+          to:
+            step: "flow/worker#steps/record"
+    - id: "record"
+      who: "actor/supervisor"
+      does: "Track events during execution under a cumulative cap. Capture actual settings, vendor reference when available, classification, watchdog and process stop evidence, cleanup and persistence errors. Export the transcript or explain absence. Screen streamed events for credential paths. A zero overall runtime timeout disables that limit. Internal stall detection supplies no caller deadline."
+      reads: ["term/session#facts/selection","term/session#facts/identity"]
+      writes: ["term/session#facts/activity","term/session#facts/attempt","term/session#facts/transcript","term/session#facts/ref"]
+      uses: ["parameter/activity-cap"]
+      mode: "automatic"
+      outcomes:
+        - id: "saved"
+          label: "Retain attempt before any retry"
+          to:
+            step: "flow/worker#steps/classify"
+    - id: "classify"
+      who: "actor/supervisor"
+      does: "Check process safety and stop requests before considering the next ready candidate."
+      reads: ["term/session#facts/attempt","term/session#facts/stop","term/session#facts/selection"]
+      mode: "automatic"
+      outcomes:
+        - id: "unsafe"
+          label: "Stop errors or survivors"
+          when:
+            text: "A process stop reports an error or survivors."
+            reads: ["term/session#facts/attempt"]
+          to:
+            step: "flow/worker#steps/finalize"
+        - id: "cancel"
+          label: "Stop requested"
+          when:
+            text: "Stop requested with no unsafe stop evidence."
+            reads: ["term/session#facts/stop"]
+          to:
+            step: "flow/worker#steps/finalize"
+        - id: "retry"
+          label: "Quota failure with another candidate"
+          when:
+            text: "A remaining role candidate exists and the attempt has an eligible quota reason."
+            reads: ["term/session#facts/attempt","term/session#facts/selection"]
+            uses: ["parameter/quota"]
+          to:
+            step: "flow/worker#steps/switch"
+        - id: "last"
+          label: "No fallback"
+          to:
+            step: "flow/worker#steps/finalize"
+    - id: "switch"
+      who: "actor/supervisor"
+      does: "Advance the role selection. Allocate a new attempt within this run, clear the prior worker and vendor reference, and append the prior result with instructions to inspect possible partial edits."
+      reads: ["term/session#facts/attempt","term/session#facts/selection"]
+      writes: ["term/session#facts/selection","term/session#facts/ref","term/session#facts/identity"]
+      mode: "automatic"
+      outcomes:
+        - id: "again"
+          label: "Try next candidate"
+          moves:
+            - from: ["term/session#states/running","term/session#states/launching"]
+              to: "term/session#states/launching"
+          to:
+            step: "flow/worker#steps/register"
+    - id: "finalize"
+      who: "actor/supervisor"
+      does: "Compare final HEAD and branch only if both snapshots available. Flag a difference without attribution or rollback. Save state then final result last, including attempts and transcript or absence reason. Try a best-effort macOS notice with title or short id, status and owner unless disabled, with no change on notice failure."
+      reads: ["term/session#facts/attempt","term/session#facts/stop","term/session#facts/id","term/session#facts/parent"]
+      writes: ["term/session#facts/result","term/session#facts/transcript","term/session#facts/status"]
+      mode: "automatic"
+      outcomes:
+        - id: "unsafe"
+          label: "Unsafe stop"
+          when:
+            text: "Stop evidence shows survivors or an error."
+            reads: ["term/session#facts/attempt","term/session#facts/stop"]
+          moves:
+            - from: ["term/session#states/launching","term/session#states/running","term/session#states/uncertain","term/session#states/interrupted"]
+              to: "term/session#states/uncertain"
+          to:
+            complete: "Unknown outcome recorded"
+        - id: "cancelled"
+          label: "Confirmed cancellation"
+          when:
+            text: "Stop was requested and no unsafe evidence remains."
+            reads: ["term/session#facts/attempt","term/session#facts/stop"]
+          moves:
+            - from: ["term/session#states/launching","term/session#states/running","term/session#states/uncertain","term/session#states/interrupted"]
+              to: "term/session#states/stopped"
+          to:
+            complete: "Stopped result recorded"
+        - id: "failed"
+          label: "Attempt failed"
+          when:
+            text: "Final attempt has an error or classified failure."
+            reads: ["term/session#facts/attempt","term/session#facts/stop"]
+          moves:
+            - from: ["term/session#states/launching","term/session#states/running","term/session#states/uncertain","term/session#states/interrupted"]
+              to: "term/session#states/failed"
+          to:
+            complete: "Failed result recorded"
+        - id: "report"
+          label: "Successful attempt"
+          moves:
+            - from: ["term/session#states/launching","term/session#states/running","term/session#states/uncertain","term/session#states/interrupted"]
+              to: "term/session#states/done"
+          to:
+            complete: "Done result available in the registry"

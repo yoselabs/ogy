@@ -1,0 +1,5 @@
+term/harness:
+  says: "Execution adapter for a provider, including pinned OpenCode profiles."
+  src:
+    - location: "input/delegate/src/delegate/harnesses.py"
+      revision: "unknown"

@@ -1,0 +1,162 @@
+flow/dispatch:
+  says: "Serve a validated stdio MCP tool request with a shared live link."
+  because: ["pain/lost-work","pain/stale-service"]
+  src:
+    - location: "input/delegate/src/delegate/server.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/upgrade.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/web.py"
+      revision: "unknown"
+    - location: "input/delegate/README.md"
+      revision: "unknown"
+  entries:
+    - id: "rpc"
+      kind: "start"
+      source: "actor/coordinator"
+      via: "POSIX Python 3.12+ stdio MCP request"
+      to: "flow/dispatch#steps/reload"
+      when:
+        text: "Registered delegate server connection."
+  steps:
+    - id: "reload"
+      who: "actor/service"
+      does: "On each request try the newest eligible installation. Keep the transport loop until reconnect."
+      reads: ["term/environment#facts/versions"]
+      mode: "automatic"
+      outcomes:
+        - id: "swap"
+          label: "New server loaded"
+          when:
+            text: "A newer server loads successfully."
+            reads: ["term/environment#facts/versions"]
+          to:
+            step: "flow/dispatch#steps/announce"
+        - id: "retain"
+          label: "Keep current server"
+          when:
+            text: "No eligible newer installation exists."
+            reads: ["term/environment#facts/versions"]
+          to:
+            step: "flow/dispatch#steps/validate"
+        - id: "failed"
+          label: "Log failed import to stderr and retain previous modules, skipping that version on retry"
+          to:
+            step: "flow/dispatch#steps/validate"
+    - id: "announce"
+      who: "actor/service"
+      does: "Announce tools/list_changed."
+      mode: "automatic"
+      outcomes:
+        - id: "sent"
+          label: "Continue processing"
+          to:
+            step: "flow/dispatch#steps/validate"
+    - id: "validate"
+      who: "actor/service"
+      does: "Reserve stdout for JSON-RPC. Handle initialize, tools/list, ping and shutdown. Validate known tool fields and required strings, allowing empty model and effort."
+      reads: ["term/invocation#facts/args"]
+      uses: ["parameter/brief-limit","parameter/field-limit"]
+      mode: "automatic"
+      outcomes:
+        - id: "invalid"
+          label: "Reject malformed frames, unknown methods or invalid arguments"
+          when:
+            text: "Request or arguments are invalid."
+            reads: ["term/invocation#facts/args"]
+          to:
+            complete: "Protocol or tool error"
+        - id: "control"
+          label: "Handle discovery or connection traffic"
+          when:
+            text: "No tool invocation is required."
+            reads: ["term/invocation#facts/args"]
+          to:
+            complete: "Protocol handling finished"
+        - id: "tool"
+          label: "Valid tool envelope"
+          to:
+            step: "flow/dispatch#steps/ensure"
+    - id: "ensure"
+      who: "actor/service"
+      does: "Check the saved shared endpoint. Request replacement of an older reachable version by recorded identity. Respect the configured port on startup."
+      reads: ["term/environment#facts/versions","term/environment#facts/reachability"]
+      uses: ["parameter/port"]
+      mode: "automatic"
+      outcomes:
+        - id: "reuse"
+          label: "Reuse current shared link"
+          when:
+            text: "The service responds and is current."
+            reads: ["term/environment#facts/versions","term/environment#facts/reachability"]
+          writes: ["term/invocation#facts/url"]
+          to:
+            step: "flow/dispatch#steps/route"
+        - id: "start"
+          label: "Require a live endpoint"
+          to:
+            step: "flow/dispatch#steps/connect"
+    - id: "connect"
+      who: "actor/service"
+      does: "Start the listener process detached and wait for a reachable shared endpoint before performing the tool operation."
+      mode: "call"
+      to: "flow/open-page"
+      waits: true
+      outcomes:
+        - id: "ready"
+          label: "Endpoint reachable"
+          covers: ["flow/open-page#outcomes/bind/ready"]
+          writes: ["term/invocation#facts/url"]
+          to:
+            step: "flow/dispatch#steps/route"
+        - id: "failure"
+          label: "Process launch failed"
+          covers: ["failure"]
+          to:
+            step: "flow/dispatch#steps/error"
+        - id: "timeout"
+          label: "No endpoint by startup deadline"
+          covers: ["silence"]
+          after: "parameter/startup"
+          to:
+            step: "flow/dispatch#steps/error"
+    - id: "route"
+      who: "actor/service"
+      does: "Dispatch the validated command and include parent, bounded file metadata and live link in tool replies."
+      reads: ["term/invocation#facts/args","term/invocation#facts/url"]
+      mode: "automatic"
+      outcomes:
+        - id: "run"
+          label: "run"
+          when:
+            text: "The requested tool is run."
+            reads: ["term/invocation#facts/args"]
+          to:
+            flow: "flow/launch"
+        - id: "resume"
+          label: "resume"
+          when:
+            text: "The requested tool is resume."
+            reads: ["term/invocation#facts/args"]
+          to:
+            flow: "flow/resume"
+        - id: "stop"
+          label: "stop"
+          when:
+            text: "The requested tool is stop."
+            reads: ["term/invocation#facts/args"]
+          to:
+            flow: "flow/stop"
+        - id: "sessions"
+          label: "List sessions"
+          to:
+            flow: "flow/inspect"
+    - id: "error"
+      who: "actor/service"
+      does: "Return a tool error explaining the live page startup failure."
+      mode: "automatic"
+      outcomes:
+        - id: "aborted"
+          label: "Operation withheld"
+          to:
+            complete: "Tool failed before execution"

@@ -1,0 +1,3 @@
+actor/supervisor:
+  says: "Detached process responsible for one run and its attempts."
+  nature: "program"

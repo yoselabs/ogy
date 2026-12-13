@@ -1,0 +1,42 @@
+flow/idle-shutdown:
+  says: "Release the shared listener when unused and no worker is active."
+  because: ["pain/lost-work"]
+  src:
+    - location: "input/delegate/src/delegate/web.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/panel.py"
+      revision: "unknown"
+  entries:
+    - id: "service"
+      kind: "start"
+      source: "actor/page"
+      via: "Detached loopback service idle check"
+      to: "flow/idle-shutdown#steps/check"
+      when:
+        text: "Listener is running."
+  steps:
+    - id: "check"
+      who: "actor/page"
+      does: "Consider all parents and elapsed time since the last GET or startup."
+      reads: ["term/session#facts/status","term/environment#facts/reachability"]
+      mode: "automatic"
+      outcomes:
+        - id: "busy"
+          label: "Retain listener"
+          when:
+            text: "A run is launching or running."
+            reads: ["term/session#facts/status"]
+          to:
+            complete: "Listener retained for active work"
+        - id: "idle"
+          label: "Close listener"
+          when:
+            text: "Inactivity exceeds the idle threshold."
+            reads: ["term/environment#facts/reachability"]
+            uses: ["parameter/idle"]
+          to:
+            complete: "Listener closed"
+        - id: "keep"
+          label: "Recent use"
+          to:
+            complete: "Listener retained"

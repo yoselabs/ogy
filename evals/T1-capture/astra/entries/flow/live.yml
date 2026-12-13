@@ -1,0 +1,62 @@
+flow/live:
+  says: "Inspect all owners through the shared local live page and offer stop on active runs."
+  because: ["pain/lost-work","pain/wrong-process"]
+  src:
+    - location: "input/delegate/README.md"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/web.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/panel.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/panel.html"
+      revision: "unknown"
+  entries:
+    - id: "open"
+      kind: "start"
+      source: "actor/requester"
+      via: "Loopback Live view URL with optional session fragment"
+      to: "flow/live#steps/access"
+      when:
+        text: "Local host and capability path required. Origin must match when supplied."
+  steps:
+    - id: "access"
+      who: "actor/page"
+      does: "Check host, origin and capability path on snapshot requests. Keep worker text inert and prevent response caching and referrer leakage."
+      reads: ["term/invocation#facts/local","term/invocation#facts/url"]
+      mode: "automatic"
+      outcomes:
+        - id: "denied"
+          label: "Deny invalid host, origin or path"
+          when:
+            text: "Host, origin or capability check fails."
+            reads: ["term/invocation#facts/local"]
+          to:
+            complete: "Access refused"
+        - id: "ok"
+          label: "Permitted"
+          to:
+            step: "flow/live#steps/snapshot"
+    - id: "snapshot"
+      who: "actor/page"
+      does: "Group by owner with active and recent work first. Select requested id if available. Show bounded brief and activity tail, settings, paths and status. Indicate disconnection on failed refresh. Offer inspection for unknown and agent resume for interrupted runs."
+      reads: ["term/session#facts/id","term/session#facts/parent","term/session#facts/request","term/session#facts/activity","term/session#facts/transcript","term/session#facts/selection","term/session#facts/status","term/environment#facts/reachability"]
+      mode: "automatic"
+      outcomes:
+        - id: "leave"
+          label: "Page closed"
+          when:
+            text: "The page is hidden by a pagehide event."
+          to:
+            complete: "Refresh ended"
+        - id: "stop"
+          label: "User selects Stop"
+          when:
+            text: "The user requests stop on an active selection."
+            reads: ["term/invocation#facts/local","term/session#facts/status"]
+          to:
+            flow: "flow/stop"
+        - id: "poll"
+          label: "Refresh while open"
+          after: "parameter/refresh"
+          to:
+            step: "flow/live#steps/access"

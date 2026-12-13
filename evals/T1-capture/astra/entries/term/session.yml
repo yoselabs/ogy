@@ -1,0 +1,62 @@
+term/session:
+  says: "One durable delegated run under a parent. A resume creates a distinct run."
+  because: ["pain/lost-work","pain/wrong-process"]
+  src:
+    - location: "input/delegate/src/delegate/registry.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/worker.py"
+      revision: "unknown"
+  facts:
+    request:
+      says: "Saved brief, project directory, optional title, display owner and execution request."
+    parent:
+      says: "Parent identity and host kind for the current invocation."
+      source: "actor/host"
+    id:
+      says: "Registry identifier allocated before process launch."
+    ack:
+      says: "Returned session id associated with the originating request and Live view link."
+    selection:
+      says: "Current harness, requested model, effort, write scope and remaining fallback candidates."
+    identity:
+      says: "Recorded launcher, supervisor and worker identities as available."
+    observation:
+      says: "Current identity observations, including absent, different and unreadable processes."
+      source: "actor/host"
+    stop:
+      says: "Recorded stop request, if any."
+    stopReport:
+      says: "Observed process matches, survivors and uncertainty at stop."
+    ref:
+      says: "Last available vendor session reference, possibly absent."
+    successor:
+      says: "Most recent new run launched from this session, if recorded."
+    attempt:
+      says: "Attempt identifier, classification, actual settings, errors and stop evidence retained before fallback."
+    activity:
+      says: "Bounded activity stream grouped by attempt, possibly empty or incomplete."
+    result:
+      says: "Final record with state, attempts, errors, actual settings and Git observations. Absence leaves completion unproven."
+    transcript:
+      says: "Existing transcript location or an explicit reason for its absence."
+    status:
+      says: "Status shown after consulting the final record or reconciling process observations."
+  states:
+    launching:
+      says: "Allocated or between attempts."
+      initial: true
+    running:
+      says: "Worker registered."
+    done:
+      says: "Successful result recorded."
+      terminal: true
+    failed:
+      says: "Failed result recorded."
+      terminal: true
+    stopped:
+      says: "Stop confirmed in a result."
+      terminal: true
+    interrupted:
+      says: "No result and an expected process is gone or replaced. Reconciliation preserves this label while the result is absent."
+    uncertain:
+      says: "Displayed as unknown when identity or completion cannot be established. A later result or observed disappearance can resolve provisional uncertainty."

@@ -2,12 +2,28 @@
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 lazy from pathlib import Path
 
 import any_yaml
+from git_porcelain import GitError, MissingRevision, RealRepo
 
-from ogy.v3.model import Record, Value, validate_entry
+from ogy.v3.model import Record, Value, text_matches, validate_entry
+
+
+class SnapshotUsageError(Exception):
+    """The requested revision or target cannot identify a commit snapshot."""
+
+
+@dataclass(frozen=True)
+class Context:
+    format: str = "ogy-v3"
+    constitution: str = "area/constitution"
+    revision: str = "."
+
+    def header(self) -> str:
+        return f"# snapshot: {self.revision} | format: {self.format}\n"
 
 
 @dataclass
@@ -15,6 +31,7 @@ class Snapshot:
     entries: dict[str, Record] = field(default_factory=dict)
     subjects: dict[str, Record] = field(default_factory=dict)
     errors: list[str] = field(default_factory=list)
+    context: Context = field(default_factory=Context)
 
     def add(self, entry: Record, address: str = "") -> None:
         address = address or entry.address
@@ -51,15 +68,18 @@ def yaml_value(value: object) -> Value:
     raise ValueError(message)
 
 
-def load(root: Path) -> Snapshot:
+def load(root: Path, *, revision: str = ".") -> Snapshot:
     snapshot = Snapshot()
-    if not root.is_dir():
-        snapshot.errors.append(f"R1 {root}: entry directory unavailable")
+    try:
+        root = Path(os.path.normpath(root.absolute()))
+        files, snapshot.context = snapshot_files(root, revision)
+    except (OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError) as error:
+        snapshot.errors.append(f"R1 {root}: {error}")
         return snapshot
     identities: dict[str, Path] = {}
-    for path in sorted(root.rglob("*.yml")):
+    for path, content in sorted(files.items()):
         try:
-            data = yaml_value(any_yaml.load(path.read_text(encoding="utf-8")))
+            data = yaml_value(any_yaml.load(content.decode("utf-8")))
             entry = read_entry(data, path, root)
             identity = entry.text("id")
             unique_identity(identity, identities)
@@ -68,6 +88,78 @@ def load(root: Path) -> Snapshot:
         except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
             snapshot.errors.append(f"R1 {path}: {error}")
     return snapshot
+
+
+def read_context(content: bytes | None, revision: str) -> Context:
+    if content is None:
+        return Context(revision=revision)
+    value = yaml_value(any_yaml.load(content.decode("utf-8")))
+    if not isinstance(value, dict) or set(value) != {"format", "constitution"}:
+        message = "base.yml requires only format and constitution"
+        raise ValueError(message)
+    if value["format"] != "ogy-v3":
+        message = "unsupported format in base.yml; expected ogy-v3"
+        raise ValueError(message)
+    constitution = value["constitution"]
+    if not isinstance(constitution, str) or not constitution.startswith("area/") or not text_matches(constitution[5:], "id"):
+        message = "base.yml constitution must name an area/id"
+        raise ValueError(message)
+    return Context(constitution=constitution, revision=revision)
+
+
+def snapshot_files(root: Path, revision: str) -> tuple[dict[Path, bytes], Context]:
+    base = root.parent / "base.yml" if root.name == "entries" else root / "base.yml"
+    if revision == ".":
+        if not root.is_dir():
+            message = "entry directory unavailable"
+            raise ValueError(message)
+        paths = set(root.rglob("*.yml"))
+        if base.exists():
+            paths.add(base)
+        files = {path: path.read_bytes() for path in paths}
+        resolved = "."
+    else:
+        files, resolved = revision_files(root, base, revision)
+    return files, read_context(files.pop(base, None), resolved)
+
+
+def revision_files(root: Path, base: Path, revision: str) -> tuple[dict[Path, bytes], str]:
+    cwd = Path.cwd()
+    discovery = RealRepo(cwd, ambient=os.environ)
+    repo = Path(discovery.run(cwd, "rev-parse", "--show-toplevel", pin=False).out.strip())
+    if not root.is_relative_to(repo) or not base.is_relative_to(repo):
+        message = f"snapshot target outside repository: {root}"
+        raise SnapshotUsageError(message)
+    repository = RealRepo(repo, ambient=os.environ)
+    try:
+        commit = repository.commit(revision)
+    except MissingRevision as error:
+        exists = repository.try_run(repo, "rev-parse", "--verify", "--end-of-options", revision)
+        if exists.rc:
+            message = f"revision unavailable: {revision}"
+            raise ValueError(message) from error
+        message = f"revision must name a commit: {revision}"
+        raise SnapshotUsageError(message) from error
+    tree = repository.tree(str(commit))
+    if tree is None:
+        message = f"revision unavailable: {revision}"
+        raise ValueError(message)
+    relative = root.relative_to(repo)
+    prefix = "" if relative == Path() else relative.as_posix() + "/"
+    base_name = base.relative_to(repo).as_posix()
+    paths = [path for path in tree.files if path.startswith(prefix) and path.endswith(".yml")]
+    if not paths:
+        message = f"entry directory unavailable at revision: {revision}"
+        raise ValueError(message)
+    if base_name in tree.files:
+        paths.append(base_name)
+    files: dict[Path, bytes] = {}
+    for path, content in tree.read_many(paths).items():
+        if content is None:
+            message = f"snapshot file unavailable: {path}"
+            raise ValueError(message)
+        files[base if path == base_name else root / Path(path).relative_to(relative)] = content
+    return files, str(commit)
 
 
 def unique_identity(identity: str, identities: dict[str, Path]) -> None:

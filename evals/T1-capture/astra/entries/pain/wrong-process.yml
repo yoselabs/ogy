@@ -1,0 +1,8 @@
+pain/wrong-process:
+  says: "A reused process id or ambiguous session can lead a stop request to affect unrelated work."
+  src:
+    - location: "input/delegate/src/delegate/registry.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/worker.py"
+      revision: "unknown"
+  wanted: "Act only on identified processes and make uncertainty visible."

@@ -1,0 +1,8 @@
+parameter/quota:
+  says: "Failure reasons eligible for another candidate."
+  because: ["pain/blocked-role"]
+  src:
+    - location: "input/delegate/src/delegate/routing.py"
+      revision: "unknown"
+  value: ["rate_limited","credit_exhausted"]
+  unit: "one of"

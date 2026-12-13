@@ -1,0 +1,16 @@
+decision/follow-up:
+  says: "Who takes responsibility for eventual outcomes of run and resume?"
+  because: ["pain/lost-work"]
+  src:
+    - location: "input/delegate/skills/delegate/SKILL.md"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/worker.py"
+      revision: "unknown"
+  applies_to: ["flow/launch#steps/spawn","flow/resume#steps/spawn"]
+  options:
+    - id: "poll"
+      label: "Coordinator polls by id, matches the result to the request and reports it. Provide a successor when the caller exits."
+    - id: "notify"
+      label: "Send results and failures to a durable receiver. Assign an independent watcher for missing results."
+    - id: "exception"
+      label: "For explicitly reviewed calls only, accept missing result, failure and silence handling. Unnoticed loss is possible. Timing requires a separate choice."

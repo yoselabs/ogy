@@ -1,0 +1,209 @@
+"""Snapshot context and explicit read scenarios (phase 3, slice 1)."""
+
+from pathlib import Path
+from shutil import copytree
+from types import SimpleNamespace
+
+import any_yaml
+import pytest
+from git_porcelain import Sha, Tree
+
+from ogy.v3 import snapshot as reader
+from ogy.v3.cli import check, run
+from ogy.v3.links import option_snapshot
+from ogy.v3.model import Record
+from ogy.v3.snapshot import load
+
+SOL = Path("evals/T1-capture/sol")
+
+
+def base(root, **patch):
+    (root / "base.yml").write_text(any_yaml.dump({"format": "ogy-v3", "constitution": "area/constitution", **patch}))
+
+
+def test_t1_base_context_preserves_findings(capsys):
+    snapshot = load(SOL / "entries")
+    assert not snapshot.errors
+    assert snapshot.context.format == "ogy-v3"
+    assert snapshot.context.constitution == "area/constitution"
+    findings = check(snapshot)
+    assert len([f for f in findings if f.check in {"C5d", "C5f"}]) == 14
+    assert len([f for f in findings if f.check.startswith(("C4", "C6"))]) == 32
+    assert run(["show", "flow/launch", str(SOL / "entries")]) == 0
+    assert capsys.readouterr().out.startswith("# snapshot: . | format: ogy-v3\n")
+
+
+@pytest.mark.parametrize("patch", [{"format": "ogy-v99"}, {"format": 3}, {"constitution": "decision/root"}, {"extra": True}])
+def test_invalid_base_is_refused_before_entries(tmp_path, capsys, patch):
+    (tmp_path / "entries").mkdir()
+    base(tmp_path, **patch)
+    assert run(["check", str(tmp_path / "entries")]) == 3
+    assert "R1" in capsys.readouterr().out
+
+
+def test_constitution_selector_changes_grounding_and_survives_projection(tmp_path):
+    entries = tmp_path / "entries"
+    (entries / "area").mkdir(parents=True)
+    (entries / "decision").mkdir()
+    for identity in ("constitution", "policy"):
+        (entries / f"area/{identity}.yml").write_text(any_yaml.dump({"id": identity, "kind": "area", "area": identity}))
+    (entries / "decision/root.yml").write_text(
+        any_yaml.dump({"id": "root", "kind": "decision", "area": "policy", "options": [{"id": "keep"}], "answer": {"chose": "keep"}})
+    )
+    (entries / "decision/child.yml").write_text(
+        any_yaml.dump({"id": "child", "kind": "decision", "area": "policy", "because": ["decision/root"]})
+    )
+    base(tmp_path, constitution="area/policy")
+    snapshot = load(entries)
+    assert not check(snapshot)
+    projected = option_snapshot(snapshot, Record({"sets": {"decision/child": {"says": "Changed."}}}))
+    assert projected.context == snapshot.context
+    assert not check(projected)
+    base(tmp_path)
+    assert {(f.check, f.subject) for f in check(load(entries))} == {("C4a", "decision/root"), ("C4b", "decision/child")}
+
+
+@pytest.mark.parametrize("command", [["check"], ["show", "flow/launch"]])
+def test_unavailable_revision_never_reads_working_copy(command, capsys):
+    assert run([*command, str(SOL / "entries"), "--rev", "unavailable-slice-one-revision"]) == 3
+    assert "revision unavailable" in capsys.readouterr().out
+
+
+def test_explicit_snapshot_reads_base_and_entries_from_same_tree(tmp_path, monkeypatch, capsys):
+    copytree(SOL, tmp_path / "sol")
+    (tmp_path / ".git").mkdir()
+    files = {path.relative_to(tmp_path).as_posix(): path.read_bytes() for path in (tmp_path / "sol").rglob("*.yml")}
+    tree = Tree(Sha("a" * 40), lambda: dict.fromkeys(files, ("100644", Sha("b" * 40))), files.get)
+
+    class Repository:
+        def __init__(self, path, *, ambient):
+            assert path == tmp_path
+
+        def run(self, cwd, *args, pin):
+            assert cwd == tmp_path
+            assert args == ("rev-parse", "--show-toplevel") and pin is False
+            return SimpleNamespace(out=str(tmp_path))
+
+        def commit(self, revision):
+            assert revision == "saved"
+            return tree.sha
+
+        def tree(self, revision):
+            assert revision == str(tree.sha)
+            return tree
+
+    monkeypatch.setattr(reader, "RealRepo", Repository)
+    monkeypatch.chdir(tmp_path)
+    base(tmp_path / "sol", format="unsupported")
+    (tmp_path / "sol/entries/flow/launch.yml").unlink()
+    snapshot = load(tmp_path / "sol/entries", revision="saved")
+    assert not snapshot.errors
+    assert "flow/launch" in snapshot.entries
+    assert snapshot.context.revision == "a" * 40
+    assert run(["show", "flow/launch", str(tmp_path / "sol/entries"), "--rev", "saved"]) == 0
+    assert capsys.readouterr().out.startswith(f"# snapshot: {'a' * 40} | format: ogy-v3\n")
+
+
+@pytest.mark.parametrize("command", [["check", "missing"], ["show", "flow/launch", "missing"]])
+def test_snapshot_flags_are_exact_and_help_does_not_load(command, monkeypatch, capsys):
+    def forbidden(*args, **kwargs):
+        pytest.fail("help must not load snapshots")
+
+    monkeypatch.setattr("ogy.v3.cli.load", forbidden)
+    for flag, code in (("--help", 0), ("--re", 2), ("--revision", 2)):
+        with pytest.raises(SystemExit) as result:
+            run([*command, flag])
+        assert result.value.code == code
+        capsys.readouterr()
+
+
+@pytest.fixture
+def unsupported_snapshot(tmp_path, monkeypatch):
+    copytree(SOL, tmp_path / "sol")
+    base(tmp_path / "sol", format="unsupported")
+    (tmp_path / ".git").mkdir()
+    files = {path.relative_to(tmp_path).as_posix(): path.read_bytes() for path in (tmp_path / "sol").rglob("*.yml")}
+    tree = Tree(Sha("a" * 40), lambda: dict.fromkeys(files, ("100644", Sha("b" * 40))), files.get)
+
+    class Repository:
+        def __init__(self, path, *, ambient):
+            self.path = path
+
+        def run(self, cwd, *args, pin):
+            assert cwd == Path.cwd()
+            assert args == ("rev-parse", "--show-toplevel") and pin is False
+            return SimpleNamespace(out=str(tmp_path))
+
+        def commit(self, revision):
+            assert revision == "saved"
+            return tree.sha
+
+        def tree(self, revision):
+            assert revision in {"saved", str(tree.sha)}
+            if self.path == tmp_path:
+                return tree
+            redirected = {path.removeprefix("sol/"): content for path, content in files.items()}
+            redirected["base.yml"] = any_yaml.dump({"format": "ogy-v3", "constitution": "area/constitution"}).encode()
+            return Tree(tree.sha, lambda: dict.fromkeys(redirected, ("100644", Sha("b" * 40))), redirected.get)
+
+    monkeypatch.setattr(reader, "RealRepo", Repository)
+    monkeypatch.chdir(tmp_path / "sol/entries")
+    return tmp_path / "sol"
+
+
+@pytest.mark.parametrize("revision", [".", "saved"])
+@pytest.mark.parametrize(
+    ("command", "directory"),
+    [(command, directory) for command in ("check", "show") for directory in (".", "../entries", "absolute")] + [("show", "default")],
+)
+def test_unsupported_base_cannot_be_bypassed_by_path_form(unsupported_snapshot, revision, directory, command, capsys):
+    """ogy-sh1w: sibling base context applies to every CLI path spelling."""
+    path = str(unsupported_snapshot / "entries") if directory == "absolute" else directory
+    args = ["check", path, "--ready", "flow/launch"] if command == "check" else ["show", "flow/launch", path]
+    if directory == "default":
+        args.pop()
+    assert run([*args, "--rev", revision]) == 3
+    assert "unsupported format in base.yml" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "command",
+    [["check", ".", "--ready", "flow/launch"], ["show", "flow/launch"], ["check", "absolute"], ["show", "flow/launch", "absolute"]],
+)
+def test_revision_base_ignores_working_copy_symlink(unsupported_snapshot, command, capsys):
+    """ogy-sh1w: a valid working target cannot replace unsupported committed context."""
+    base(unsupported_snapshot, format="ogy-v3")
+    target = unsupported_snapshot / "valid.yml"
+    (unsupported_snapshot / "base.yml").rename(target)
+    (unsupported_snapshot / "base.yml").symlink_to(target)
+    command = [str(unsupported_snapshot / "entries") if arg == "absolute" else arg for arg in command]
+    assert run([*command, "--rev", "saved"]) == 3
+    assert "unsupported format in base.yml" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("command", [["check", "sol/entries", "--ready", "flow/launch"], ["show", "flow/launch", "sol/entries"]])
+def test_revision_repository_is_not_selected_through_target_symlink(unsupported_snapshot, tmp_path, monkeypatch, command, capsys):
+    """ogy-sh1w: discover from cwd even when the target links to another repository."""
+    other = tmp_path / "other"
+    unsupported_snapshot.rename(other)
+    (other / ".git").mkdir()
+    base(other)
+    unsupported_snapshot.symlink_to(other, target_is_directory=True)
+    monkeypatch.chdir(tmp_path)
+    assert run([*command, "--rev", "saved"]) == 3
+    assert "unsupported format in base.yml" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("revision", ["HEAD^{tree}", "HEAD:tests/fixtures", "HEAD:README.md"])
+@pytest.mark.parametrize("command", [["check"], ["show", "flow/launch"]])
+def test_revision_requires_a_commit(revision, command, capsys):
+    """ogy-sh1w: trees cannot be presented as commit snapshots."""
+    assert run([*command, str(SOL / "entries"), "--rev", revision]) == 2
+    assert "revision must name a commit" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("command", [["check"], ["show", "flow/launch"]])
+def test_revision_target_cannot_lexically_leave_repository(tmp_path, command, capsys):
+    """ogy-sh1w: outside targets are usage errors before any snapshot read."""
+    assert run([*command, str(tmp_path / "entries"), "--rev", "HEAD"]) == 2
+    assert "outside repository" in capsys.readouterr().out

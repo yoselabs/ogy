@@ -1,0 +1,10 @@
+decision/silence:
+  says: "When is an outstanding detached result overdue?"
+  because: ["pain/lost-work"]
+  applies_to: ["flow/launch#steps/spawn","flow/resume#steps/spawn","parameter/deadline"]
+  options:
+    - id: "bounded"
+      label: "Specify a duration and unit from launch for the responsible party to investigate."
+    - id: "unbounded"
+      label: "Explicitly accept an unbounded wait for named calls, leaving handling obligations open."
+  uses: ["parameter/deadline"]

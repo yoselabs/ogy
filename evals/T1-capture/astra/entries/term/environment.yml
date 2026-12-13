@@ -1,0 +1,23 @@
+term/environment:
+  says: "Local conditions affecting execution and service availability."
+  because: ["pain/blocked-role","pain/stale-service","pain/lost-work"]
+  src:
+    - location: "input/delegate/src/delegate/harnesses.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/web.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/upgrade.py"
+      revision: "unknown"
+  facts:
+    order:
+      says: "Optional local harness preference list."
+      source: "actor/host"
+    ready:
+      says: "Executable, login, sandbox and model availability observations."
+      source: "actor/host"
+    versions:
+      says: "Installed versions and module loading results."
+      source: "actor/host"
+    reachability:
+      says: "Current local page response and last GET time."
+      source: "actor/host"

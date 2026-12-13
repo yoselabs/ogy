@@ -111,3 +111,15 @@ an exact recursion algorithm.
 ogy-uirf (Sol 0ef43676): gate green, 1,491 tests; the 32 new T1 findings all match the paper. Astra (fddfb414): fix first; 4 A and 1 C (an unanswered decision defaults to unknown; actor reasons are not followed; NaN and blank durations pass; condition reads and uses are not counted; explanation edges are invented). WHAT ELSE went into beads ogy-pl65 and ogy-ldge. Fix sent to Sol (scratchpad/v3-uirf-fix.md).
 ogy-uirf fix (Sol 1dd306ec): gate green, 1,519 tests. Astra replay (61a81301): all 5 pass; 1 new A (a circular derivation counts as supplied, data.py:77-80). Fix sent to Sol (6f5cd834): supply as a least fixpoint.
 Cycle fix (Sol 6f5cd834): gate green; T1 has 46 findings (14 + 32), unchanged; regression tests cover self, two-fact and grounded cycles. Shipped as a PR, merged under standing-approval-ogy.
+
+## Run 5, end (~01:20): phase 2 done
+ogy-uirf merged as PR 17 (500597f9). The roadmap phase 2 checker is complete (PRs 15, 16 and 17). Phase 3 (v3 core: put, answer, review, authority, history) is a multi-hour build, so it **stops for the owner** under the over-2-hours rule. Open v3 beads: ogy-w7kd and ogy-dc4o (after the 14:00 UTC reset); ogy-8czu (after w7kd); ogy-pl65 and ogy-ldge (phase 3 material).
+
+## Unattended window (owner 2026-12-13 01:37 CET): 'Go unattended for next 18 hours'. It ends at about 19:37 CET (18:37 UTC). Plan: phase 3 slices that are independent of the T1 fold come first. The Opus arm and the journal follow the reset at 15:00 CET; then the fold (8czu); then the authority and capture slices.
+Owner 01:40: 'Use codex for it all'. The T1 second arm (ogy-w7kd) now runs on Astra with no reset wait; the journal (ogy-dc4o) goes through Codex.
+Slice plan saved to docs/thoughts/phase3-slices.md: 30 slices, 1-14 independent of the fold; the fold needs owner decisions. Beads were created for slices 1-14. Slice 1 (ogy-sh1w) went to Sol.
+T1 Astra arm (fb1d74e9): **PASS**; copied to evals/T1-capture/astra. ogy-w7kd closed. The envelope gap was shown mechanically (ogy3 R1 on all 52 Astra files) and filed as ogy-3thw. The fold draft (ogy-8czu) went to Astra (bf42d93f) as t1-fold.md for the owner; it is not applied.
+Slice 1 review (a94801a1): fix first, 2 A (relative-path root, symlink during --rev) and 1 D (tree id wording). The fix round went to Sol.
+Slice 1 re-review (e2343c2f): the earlier findings are fixed; a new A (repository discovery follows a symlink to a foreign repository) and a D (a tree revision is accepted). Fix round 2 went to Sol.
+Tick 01:07 UTC: Sol fix 2 on slice 1 (eb9fc2c6) is running; approval present; main 0 behind.
+Slice 1 final replay (877b2571): **merge**. WHAT ELSE: --repo is unsupported, filed. Committing slice 1 together with the T1 Astra arm, the fold draft and the slice plan.

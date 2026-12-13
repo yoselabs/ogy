@@ -1,0 +1,3 @@
+actor/coordinator:
+  says: "Calling agent using the delegate skill and retaining Git responsibility."
+  nature: "ai"

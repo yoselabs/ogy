@@ -1,0 +1,8 @@
+parameter/refresh:
+  says: "Live page snapshot interval."
+  because: ["pain/lost-work"]
+  src:
+    - location: "input/delegate/src/delegate/panel.html"
+      revision: "unknown"
+  value: 2000
+  unit: "milliseconds"

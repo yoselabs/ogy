@@ -13,8 +13,10 @@ if TYPE_CHECKING:
     from ogy.v3.snapshot import Snapshot
 
 
-def foundational(entry: Record) -> bool:
-    return entry.text("kind") == "decision" and entry.text("area") == "constitution" and "because" not in entry.data
+def foundational(snapshot: Snapshot, entry: Record) -> bool:
+    return (
+        entry.text("kind") == "decision" and f"area/{entry.text('area')}" == snapshot.context.constitution and "because" not in entry.data
+    )
 
 
 def grounded(snapshot: Snapshot) -> set[str]:
@@ -23,7 +25,7 @@ def grounded(snapshot: Snapshot) -> set[str]:
         for address, entry in snapshot.entries.items()
         if entry.text("kind") == "pain"
         or (
-            foundational(entry)
+            foundational(snapshot, entry)
             and "answer" in entry.data
             and entry.child("answer").text("chose", "") in {option.text("id") for option in entry.records("options")}
         )
@@ -43,7 +45,7 @@ def check_reasons(snapshot: Snapshot) -> list[Finding]:
         kind = entry.text("kind")
         if kind in {"decision", "parameter", "flow"}:
             reasons = entry.strings("because")
-            if (not reasons or "unknown" in reasons) and not foundational(entry):
+            if (not reasons or "unknown" in reasons) and not foundational(snapshot, entry):
                 findings.append(Finding("C4a", address, "supply a known reason", field_path="because"))
         fields = {**COMMON, **SHAPES.get(kind, {})} if kind in KINDS else {}
         for field, form in fields.items():

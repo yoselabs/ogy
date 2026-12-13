@@ -1,0 +1,8 @@
+pain/stale-service:
+  says: "A long-lived host can keep serving old tools after a newer installation."
+  src:
+    - location: "input/delegate/README.md"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/upgrade.py"
+      revision: "unknown"
+  wanted: "Make updates available without losing a working server on import failure."

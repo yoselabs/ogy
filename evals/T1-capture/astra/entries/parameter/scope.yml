@@ -1,0 +1,8 @@
+parameter/scope:
+  says: "Default sessions scope."
+  because: ["pain/lost-work"]
+  src:
+    - location: "input/delegate/src/delegate/server.py"
+      revision: "unknown"
+  value: "this"
+  unit: "parent scope"

@@ -1,0 +1,17 @@
+term/invocation:
+  says: "One command with its supplied arguments and route."
+  because: ["pain/lost-work","pain/blocked-role"]
+  src:
+    - location: "input/delegate/src/delegate/server.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/__main__.py"
+      revision: "unknown"
+  facts:
+    args:
+      says: "MCP operation and arguments including brief, selection, scope or target id."
+      source: "actor/coordinator"
+    local:
+      says: "Local CLI or browser selection, target and access context."
+      source: "actor/requester"
+    url:
+      says: "Shared live URL available to a valid tool call."

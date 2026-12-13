@@ -1,0 +1,8 @@
+parameter/roles:
+  says: "Supported role requests."
+  because: ["pain/blocked-role"]
+  src:
+    - location: "input/delegate/src/delegate/routing.py"
+      revision: "unknown"
+  value: ["scout","implement","review","design"]
+  unit: "one of"

@@ -1,0 +1,121 @@
+flow/resume:
+  says: "Continue a vendor conversation in a new detached run and return its new id."
+  because: ["pain/lost-work","pain/wrong-process"]
+  src:
+    - location: "input/delegate/skills/delegate/SKILL.md"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/server.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/registry.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/worker.py"
+      revision: "unknown"
+  entries:
+    - id: "mcp"
+      kind: "start"
+      source: "actor/coordinator"
+      via: "MCP resume via dispatch"
+      to: "flow/resume#steps/lookup"
+      when:
+        text: "Validated command with the shared live service available."
+  steps:
+    - id: "lookup"
+      who: "actor/service"
+      does: "Resolve session id across parents, reconcile status and check the most recent successor under exclusive access."
+      reads: ["term/invocation#facts/args","term/session#facts/status","term/session#facts/ref","term/session#facts/successor"]
+      mode: "automatic"
+      outcomes:
+        - id: "invalid"
+          label: "Refuse missing, invalid or ambiguous id, missing reference, active or unknown original or successor"
+          when:
+            text: "Lookup fails, vendor reference is absent, or original or prior resume is outside done, failed, stopped and interrupted."
+            reads: ["term/invocation#facts/args","term/session#facts/status","term/session#facts/ref","term/session#facts/successor"]
+          to:
+            complete: "Resume refused with reason"
+        - id: "eligible"
+          label: "Inactive session with reference"
+          to:
+            step: "flow/resume#steps/restore"
+    - id: "restore"
+      who: "actor/service"
+      does: "Keep last selected harness, model, effort, project directory, write scope and vendor reference. Clear role and fallback. Use replacement brief if supplied, otherwise reload saved brief."
+      reads: ["term/session#facts/request","term/session#facts/selection","term/session#facts/ref","term/invocation#facts/args"]
+      mode: "automatic"
+      outcomes:
+        - id: "missing"
+          label: "Cannot recover request"
+          when:
+            text: "Required saved input cannot be read."
+            reads: ["term/session#facts/request"]
+          to:
+            complete: "Explain resume error"
+        - id: "prepared"
+          label: "Continuation prepared"
+          writes: ["term/session#facts/selection"]
+          to:
+            step: "flow/resume#steps/allocate"
+    - id: "allocate"
+      who: "actor/service"
+      does: "Allocate the session and first attempt under the calling parent. Persist the brief, request and launcher identity before spawning."
+      reads: ["term/invocation#facts/args","term/session#facts/parent","term/session#facts/selection"]
+      mode: "automatic"
+      outcomes:
+        - id: "failed"
+          label: "Report allocation or persistence error"
+          when:
+            text: "The registry cannot create the required records."
+          to:
+            complete: "Launch preparation failed"
+        - id: "saved"
+          label: "Durable session created"
+          writes: ["term/session#facts/request","term/session#facts/id","term/session#facts/identity"]
+          to:
+            step: "flow/resume#steps/spawn"
+    - id: "spawn"
+      who: "actor/service"
+      does: "Launch the supervisor detached from the caller. Keep the allocated request on either immediate path."
+      reads: ["term/session#facts/request","term/session#facts/id","term/session#facts/identity"]
+      mode: "call"
+      to: "flow/worker"
+      waits: false
+      outcomes:
+        - id: "error"
+          label: "Immediate spawn error after allocation, record unknown and explain failure without an acknowledged id"
+          moves:
+            - from: ["term/session#states/launching"]
+              to: "term/session#states/uncertain"
+          to:
+            complete: "Launch error reported"
+          writes: ["term/session#facts/status"]
+        - id: "ack"
+          label: "Immediate acknowledgement with id linked to this request"
+          writes: ["term/session#facts/ack","term/session#facts/identity"]
+          to:
+            step: "flow/resume#steps/link"
+    - id: "link"
+      who: "actor/service"
+      does: "Record the new id as resumed_by on the original session."
+      reads: ["term/session#facts/ack","term/session#facts/id"]
+      mode: "automatic"
+      outcomes:
+        - id: "error"
+          label: "Link persistence fails after launch"
+          when:
+            text: "The original record cannot be updated."
+          to:
+            complete: "Tool error despite possible live run"
+        - id: "linked"
+          label: "Successor recorded"
+          writes: ["term/session#facts/successor"]
+          to:
+            step: "flow/resume#steps/show"
+    - id: "show"
+      who: "actor/coordinator"
+      does: "Show the returned Live view URL with session fragment as a link. Read owner, current state, harness/model, transcript path or reason and activity path when available. Report failures and missing transcripts plainly."
+      reads: ["term/session#facts/ack","term/invocation#facts/url","term/session#facts/status","term/session#facts/transcript","term/session#facts/activity"]
+      mode: "automatic"
+      outcomes:
+        - id: "returned"
+          label: "Started or resumed"
+          to:
+            complete: "Id returned, eventual result outstanding"

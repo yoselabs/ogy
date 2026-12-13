@@ -1,0 +1,15 @@
+decision/spend:
+  says: "Which providers may consume credit without a further cost decision?"
+  because: ["pain/blocked-role"]
+  src:
+    - location: "input/delegate/src/delegate/harnesses.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/routing.py"
+      revision: "unknown"
+  applies_to: ["flow/launch#steps/select","flow/worker#steps/switch"]
+  options:
+    - id: "ready"
+      label: "Continue to route by readiness and configured order, with an exact free-model check for DeepSeek only. Other costs may be unknown."
+    - id: "free"
+      label: "Exclude paid and unknown-price routes until specifically authorized. Some roles may have no usable candidate."
+  uses: ["parameter/providers"]
