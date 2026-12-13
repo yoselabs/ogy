@@ -377,7 +377,7 @@ def test_missing_runner_is_r1_without_execution(shop_revision, tmp_path, monkeyp
     data = any_yaml.load(files["entries/parameter/hold.yml"].decode())
     assert isinstance(data, dict)
     data["verify"] = [{}]
-    entry.write_text(any_yaml.dump(data))
+    any_yaml.replace(entry, data)
     (tmp_path / "base.yml").write_bytes(files["base.yml"])
     monkeypatch.setattr(execution, "capture", lambda *a, **kw: pytest.fail("missing runner launch"))
     assert cli.run(["check", str(tmp_path / "entries"), *flags]) == 3

@@ -40,7 +40,7 @@ def test_bad_shop_member_rejects_whole_preview_without_changing_store(tmp_path, 
     assert result.findings and all(f.check == "R1" and f.responsible_party == "agent" for f in result.findings)
     assert result.findings[0].field_path == "steps"
     batch_file = tmp_path / "batch.yml"
-    batch_file.write_text(any_yaml.dump(batch))
+    any_yaml.replace(batch_file, batch)
     assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 3
     assert "responsible: agent" in capsys.readouterr().out
     assert {path: path.read_bytes() for path in root.rglob("*.yml")} == before
@@ -145,7 +145,7 @@ def test_imported_whole_sets_fill_remains_saveable(tmp_path):
     path = tmp_path / "decision/hold-policy.yml"
     entry = load(tmp_path).entries["decision/hold-policy"]
     entry.write("options", [{"id": "specify", "sets": {"fill": "changes"}}])
-    path.write_text(any_yaml.dump(literal_data(record_data(entry))))
+    any_yaml.replace(path, literal_data(record_data(entry)))
     snapshot = load(tmp_path)
     assert not snapshot.errors
     result = preview_batch(snapshot, [])
@@ -175,7 +175,7 @@ def test_put_success_preserves_incomplete_flow_and_writes_nothing(tmp_path, caps
     copytree(T1, root)
     before = {path: path.read_bytes() for path in root.rglob("*.yml")}
     path = tmp_path / "batch.yml"
-    path.write_text(any_yaml.dump([{"address": "flow/launch", "patch": {}}]))
+    any_yaml.replace(path, [{"address": "flow/launch", "patch": {}}])
     assert run(["put", str(root), "--preview", "--file", str(path)]) == 0
     output = capsys.readouterr().out
     assert "preview valid; no files saved" in output
@@ -265,7 +265,7 @@ def test_projected_identity_checks_follow_effective_prescriptions(restriction, s
 def test_loader_and_preview_share_area_schema(tmp_path, area: Value, accepted):
     data: dict[str, Value] = {"kind": "pain", "id": "new", "area": area}
     (tmp_path / "pain").mkdir()
-    (tmp_path / "pain/new.yml").write_text(any_yaml.dump(data))
+    any_yaml.replace((tmp_path / "pain/new.yml"), data)
     loaded = load(tmp_path)
     preview = preview_batch(Snapshot(), [{"address": "pain/new", "create": {"area": area}}])
     assert (not loaded.errors) is accepted

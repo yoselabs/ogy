@@ -369,7 +369,7 @@ def test_generated_readiness_matches_independent_entry_oracle(tmp_path, capsys, 
     for address, data in entries.items():
         path = tmp_path / f"{address}.yml"
         path.parent.mkdir(exist_ok=True)
-        path.write_text(any_yaml.dump(data))
+        any_yaml.replace(path, data)
     snapshot = load(tmp_path)
     claim = Readiness(snapshot, "flow/node-0", tuple(cli.check(snapshot)))
     assert_generated_readiness(entries, claim)

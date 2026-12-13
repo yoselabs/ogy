@@ -19,7 +19,7 @@ def test_literal_unknown_prose_keeps_identical_approval(tmp_path: Path, field: s
     content: dict[str, Value] = {"kind": "decision", "id": "policy", "area": "shop"}
     patch: dict[str, Value] = {field: "unknown"} if field == "says" else {"options": [{"id": "keep", "label": "unknown"}]}
     content.update(patch)
-    (tmp_path / "decision/policy.yml").write_text(any_yaml.dump(content))
+    any_yaml.replace((tmp_path / "decision/policy.yml"), content)
     snapshot = load(tmp_path)
     assert not snapshot.errors
     entry = snapshot.entries["decision/policy"]

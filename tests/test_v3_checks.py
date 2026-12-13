@@ -112,26 +112,25 @@ def fixture(root, **changes):
         kind, identity = address.split("/")
         path = root / f"{address}.yml"
         path.parent.mkdir(exist_ok=True)
-        path.write_text(any_yaml.dump({"id": identity, "kind": kind, "area": "shop", **data}))
+        any_yaml.replace(path, {"id": identity, "kind": kind, "area": "shop", **data})
 
 
 def test_unknown_movement_does_not_supply_an_onward_state_action(tmp_path):
     """ogy-oh0h: An unresolved move remains incomplete and creates no onward state edge."""
     fixture(tmp_path)
     term = tmp_path / "term/item.yml"
-    term.write_text(
-        any_yaml.dump(
-            {
-                "id": "item",
-                "kind": "term",
-                "area": "shop",
-                "states": {"new": {"says": "New.", "initial": True}},
-            }
-        )
+    any_yaml.replace(
+        term,
+        {
+            "id": "item",
+            "kind": "term",
+            "area": "shop",
+            "states": {"new": {"says": "New.", "initial": True}},
+        },
     )
     flow = load(tmp_path).entries["flow/launch"]
     flow.records("steps")[0].records("outcomes")[0].write("moves", [{"from": ["unknown", "term/item#states/new"], "to": "unknown"}])
-    (tmp_path / "flow/launch.yml").write_text(any_yaml.dump(record_data(flow)))
+    any_yaml.replace((tmp_path / "flow/launch.yml"), record_data(flow))
     findings = check(load(tmp_path))
     assert any(f.variant.value == "C5g.move-states" for f in findings)
     assert any(f.subject == "term/item#states/new" and "onward action" in f.text for f in findings)
@@ -167,13 +166,13 @@ def test_reason_cycle_needs_an_outside_root(tmp_path, rooted):
 def test_only_answered_constitution_decisions_are_roots(tmp_path, settled):
     fixture(tmp_path)
     area = tmp_path / "area/constitution.yml"
-    area.write_text(any_yaml.dump({"id": "constitution", "kind": "area", "area": "constitution", "says": "Foundations."}))
+    any_yaml.replace(area, {"id": "constitution", "kind": "area", "area": "constitution", "says": "Foundations."})
     data = record_data(load(tmp_path).entries["decision/policy"])
     data.update(area="constitution", options=[{"id": "keep", "label": "Keep it."}])
     data.pop("because")
     if settled:
         data["answer"] = {"chose": "keep"}
-    (tmp_path / "decision/policy.yml").write_text(any_yaml.dump(data))
+    any_yaml.replace((tmp_path / "decision/policy.yml"), data)
     findings = check(load(tmp_path))
     assert any(f.check == "C4b" and f.subject == "flow/launch" for f in findings) != settled
 
@@ -222,7 +221,7 @@ def test_unused_parameter_is_only_a_hint(tmp_path, consumed):
     fixture(tmp_path)
     flow = load(tmp_path).entries["flow/launch"]
     flow.records("steps")[0].write("uses", ["parameter/hold"] if consumed else [])
-    (tmp_path / "flow/launch.yml").write_text(any_yaml.dump(record_data(flow)))
+    any_yaml.replace((tmp_path / "flow/launch.yml"), record_data(flow))
     hints = [f for f in check(load(tmp_path)) if f.check == "C6b"]
     assert bool(hints) != consumed
     assert all(f.hint for f in hints)
@@ -248,7 +247,7 @@ def test_consumed_fact_supply(tmp_path, supply):
             "base", {"says": "Base.", **({"source": "actor/service"} if supply == "derivation" else {"reads": ["term/item#facts/contact"]})}
         )
     for address in ("term/item", "flow/launch"):
-        (tmp_path / f"{address}.yml").write_text(any_yaml.dump(record_data(snapshot.entries[address])))
+        any_yaml.replace((tmp_path / f"{address}.yml"), record_data(snapshot.entries[address]))
     assert any(f.check == "C6c" for f in check(load(tmp_path))) == (supply in {"missing", "unknown", "cycle"})
 
 
@@ -269,7 +268,7 @@ def test_fact_derivation_cycle_needs_independent_supply(tmp_path, capsys, cycle_
     if writer:
         snapshot.entries["flow/launch"].records("steps")[0].write("writes", [f"term/item#facts/{names[-1]}"])
     for address in ("term/item", "flow/launch"):
-        (tmp_path / f"{address}.yml").write_text(any_yaml.dump(record_data(snapshot.entries[address])))
+        any_yaml.replace((tmp_path / f"{address}.yml"), record_data(snapshot.entries[address]))
     findings = check(load(tmp_path))
     assert {f.subject for f in findings if f.check == "C6c"} == (set() if writer else {f"term/item#facts/{name}" for name in names})
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == int(not writer)
@@ -337,7 +336,7 @@ def test_unused_parameter_hint_does_not_block_readiness(tmp_path, capsys):
     fixture(tmp_path)
     flow = load(tmp_path).entries["flow/launch"]
     flow.records("steps")[0].drop("uses")
-    (tmp_path / "flow/launch.yml").write_text(any_yaml.dump(record_data(flow)))
+    any_yaml.replace((tmp_path / "flow/launch.yml"), record_data(flow))
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
     lines = [line for line in capsys.readouterr().out.splitlines() if " | category: " in line or line == "ready"]
     assert lines[-1] == "ready"
@@ -372,7 +371,7 @@ def test_timer_requires_positive_finite_duration_in_time_units(tmp_path, value, 
     fixture(tmp_path, **{"parameter/hold": {"value": value, "unit": unit}})
     flow = load(tmp_path).entries["flow/launch"]
     flow.records("steps")[0].records("outcomes")[0].write("after", "parameter/hold")
-    (tmp_path / "flow/launch.yml").write_text(any_yaml.dump(record_data(flow)))
+    any_yaml.replace((tmp_path / "flow/launch.yml"), record_data(flow))
     assert any(f.check == "C5f" for f in check(load(tmp_path)))
     assert any(f.check == "C6a" for f in check(load(tmp_path)))
 
@@ -399,7 +398,7 @@ def test_answered_delegation_condition_consumes_facts_and_parameters(tmp_path, c
     if not answered:
         snapshot.entries["decision/policy"].drop("answer")
     for address in ("term/item", "flow/launch", "decision/policy"):
-        (tmp_path / f"{address}.yml").write_text(any_yaml.dump(record_data(snapshot.entries[address])))
+        any_yaml.replace((tmp_path / f"{address}.yml"), record_data(snapshot.entries[address]))
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == int(answered)
     output = capsys.readouterr().out
     assert ("C6c term/item#facts/contact" in output) == answered
@@ -411,7 +410,7 @@ def test_sibling_fact_explanations_do_not_invent_edges(tmp_path, capsys):
     fixture(tmp_path, **{"term/item": {"facts": {"a": {"says": "A."}, "b": {"says": "B."}}}})
     flow = load(tmp_path).entries["flow/launch"]
     flow.records("steps")[0].write("reads", ["term/item#facts/a", "term/item#facts/b"])
-    (tmp_path / "flow/launch.yml").write_text(any_yaml.dump(record_data(flow)))
+    any_yaml.replace((tmp_path / "flow/launch.yml"), record_data(flow))
     paths = dependency_paths(load(tmp_path), "flow/launch")
     assert all((left, right) != ("term/item#facts/a", "term/item#facts/b") for path in paths.values() for left, right in pairwise(path))
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
@@ -437,7 +436,7 @@ def test_every_displayed_chain_edge_exists_in_closure_graph(directory, tmp_path,
         assert isinstance(data, dict)
         target = tmp_path / f"{data['kind']}/{data['id']}.yml"
         target.parent.mkdir(exist_ok=True)
-        target.write_text(any_yaml.dump(data))
+        any_yaml.replace(target, data)
         directory = tmp_path
     snapshot = load(directory)
     assert not snapshot.errors

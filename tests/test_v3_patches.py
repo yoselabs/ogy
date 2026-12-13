@@ -23,17 +23,17 @@ def patch_fixture(root, patches):
     shutil.copyfile(FIXTURES / "gap-decisions/accepted.yml", path)
     decision = load(root).entries["decision/no-follow-up"]
     edit_options(decision)[1].write("sets", patches)
-    path.write_text(any_yaml.dump(record_data(decision)))
+    any_yaml.replace(path, record_data(decision))
 
 
 def test_readiness_checks_owning_area_references_without_other_members(tmp_path, capsys):
     patch_fixture(tmp_path, {})
-    (tmp_path / "flow/unrelated.yml").write_text(any_yaml.dump({"id": "unrelated", "kind": "flow", "area": "shop"}))
+    any_yaml.replace((tmp_path / "flow/unrelated.yml"), {"id": "unrelated", "kind": "flow", "area": "shop"})
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
     capsys.readouterr()
     area = load(tmp_path).entries["area/shop"]
     area.write("area", "missing")
-    (tmp_path / "area/shop.yml").write_text(any_yaml.dump(record_data(area)))
+    any_yaml.replace((tmp_path / "area/shop.yml"), record_data(area))
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
         output = capsys.readouterr().out
@@ -58,7 +58,7 @@ def test_option_snapshot_recurses_into_replacement_with_same_id(tmp_path, capsys
         "area": "shop",
         "options": [{"id": "create", "sets": {"term/new": {"area": "shop", "facts": {"x": {"source": "actor/service"}}}}}],
     }
-    (tmp_path / "decision/policy.yml").write_text(any_yaml.dump(policy))
+    any_yaml.replace((tmp_path / "decision/policy.yml"), policy)
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
         output = capsys.readouterr().out
@@ -186,7 +186,7 @@ def test_unrelated_option_findings_do_not_leak_into_projection_readiness(tmp_pat
         "options": [{"id": "keep", "defers": ["parameter/missing"]}],
         "answer": {"chose": "keep"},
     }
-    (tmp_path / "decision/policy.yml").write_text(any_yaml.dump(policy))
+    any_yaml.replace((tmp_path / "decision/policy.yml"), policy)
     assert run(["check", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     assert output.count("target parameter/missing") == 1
@@ -213,7 +213,7 @@ def test_created_nested_option_is_diffed_against_parent_projection(tmp_path):
 def test_option_does_not_inherit_unrelated_base_findings(tmp_path, capsys):
     patch_fixture(tmp_path, {"parameter/deadline": {"value": 4}})
     path = tmp_path / "decision/unrelated.yml"
-    path.write_text(any_yaml.dump({"id": "unrelated", "kind": "decision", "area": "shop", "uses": ["parameter/missing"]}))
+    any_yaml.replace(path, {"id": "unrelated", "kind": "decision", "area": "shop", "uses": ["parameter/missing"]})
     assert run(["check", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     assert output.count("target parameter/missing") == 1
@@ -230,7 +230,7 @@ def test_unknown_sources_do_not_connect_unrelated_projection_findings(tmp_path, 
         "facts": {"x": {"source": "unknown", "reads": ["term/missing#facts/x"]}},
     }
     (tmp_path / "term").mkdir(exist_ok=True)
-    (tmp_path / "term/two.yml").write_text(any_yaml.dump(unrelated))
+    any_yaml.replace((tmp_path / "term/two.yml"), unrelated)
     assert run(["check", str(tmp_path)]) == 0
     assert "target term/missing#facts/x" in capsys.readouterr().out
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
@@ -283,7 +283,7 @@ def test_removal_checks_unchanged_decision_options(tmp_path, capsys):
         "options": [{"id": "keep", "defers": ["parameter/deadline"]}],
         "answer": {"chose": "keep"},
     }
-    (tmp_path / "decision/policy.yml").write_text(any_yaml.dump(policy))
+    any_yaml.replace((tmp_path / "decision/policy.yml"), policy)
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
         assert "target parameter/deadline" in capsys.readouterr().out
@@ -298,7 +298,7 @@ def test_projected_answer_error_is_distinct_from_existing_proposal_error(tmp_pat
         "options": [{"id": "keep"}],
         "proposal": {"chose": "absent"},
     }
-    (tmp_path / "decision/policy.yml").write_text(any_yaml.dump(policy))
+    any_yaml.replace((tmp_path / "decision/policy.yml"), policy)
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
         assert "answer picks missing option bad" in capsys.readouterr().out
@@ -315,7 +315,7 @@ def test_local_option_pick_never_connects_unrelated_readiness(tmp_path, capsys, 
         "options": [{"id": "keep"}],
         field: {"chose": pick},
     }
-    (tmp_path / "decision/policy.yml").write_text(any_yaml.dump(policy))
+    any_yaml.replace((tmp_path / "decision/policy.yml"), policy)
     assert run(["check", str(tmp_path)]) == 0
     assert f"{field} picks missing option {pick}" in capsys.readouterr().out
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
@@ -337,7 +337,7 @@ def test_projected_reference_errors_keep_distinct_field_paths(tmp_path, patch, p
         "area": "shop",
         "uses": ["parameter/missing"],
     }
-    (tmp_path / "decision/policy.yml").write_text(any_yaml.dump(policy))
+    any_yaml.replace((tmp_path / "decision/policy.yml"), policy)
     findings = check(load(tmp_path))
     assert any(finding.field_path == path and finding.subject.startswith("decision/no-follow-up#options/handle/") for finding in findings)
     assert {finding.identity for finding in findings} == {replace(finding, text="Reworded diagnostic").identity for finding in findings}

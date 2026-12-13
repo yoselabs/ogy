@@ -293,3 +293,21 @@ t6it (6b2a514c): per-segment 255-byte cap in git-porcelain 0.32.2 and any-file 0
 18:32 Shelf #373 merged; git-porcelain-v0.32.2 and any-file-v0.4.2 tagged (on 072395ed). The ogy pin, with ogy-rkai, went to Sol.
 t6it ogy side (f2db6afc): pin 0.32.2; 302-byte regressions; filed ogy-yeh8 and ogy-x59i. Gate running.
 t6it: gate green; merging.
+18:42 #47 merged (t6it, rkai). pf6w and rumi went together to Sol as any-yaml 0.2.0 in shelf-wt/any-yaml-replace.
+Tick 18:43 UTC: any-yaml 0.2.0 with Sol; approval present.
+
+### Resume state, 18:44 UTC (the context will compact soon)
+- Loop: cron 3f238256 (`7,37 * * * *`). Run until the agent v3 beads are done. The not-lazy rule (bd memory `watchdog-not-lazy`):
+  every WHAT ELSE item becomes a v3 bead with the `not-lazy` label, plus a line in the roadmap's "Hardening backlog".
+- In flight: Sol fc809e05 is building any-yaml 0.2.0 in /home/iorlas/Workspaces/shelf-wt/any-yaml-replace, branch
+  feat/any-yaml-replace (replace and plain reader; beads ogy-pf6w and ogy-rumi). Next: shelf gate, PR, merge, tag any-yaml-v0.2.0,
+  then ogy adoption (pin, migrate about 60 test writes, use the plain reader in v3 snapshot).
+- Merged today after the restart: ogy #46 and #47; shelf #370 (process-lock-v0.7.0) and #373 (git-porcelain-v0.32.2,
+  any-file-v0.4.2).
+- Left v3: ogy-ujtl, cdhf, sr30, fmjr, ciho, fwke, dc4o (a2kay journal, maybe not Codex-reachable), pl65 (may need the owner's fold
+  decisions). Not-lazy: xy7h, 6q46, mqf6, plus the macOS and Unicode path beads.
+- Merge rule: Astra review for logic or guard changes; the gate alone for test-only and small message changes. After an S, A or B
+  finding, a replay must say merge.
+18:48 Shelf #374 merged; any-yaml-v0.2.0 tagged. Filed ogy-cz1n (property tests). The ogy adoption of pf6w and rumi went to Sol.
+pf6w and rumi ogy side (c4506640): 83 writes migrated to replace; v3 uses load_plain; 37 outputs identical. Filed ogy-2x55; mqf6 notes atomic-io. Astra review of the narrowing swap plus gate running.
+pf6w and rumi: Astra says merge (no B or C; 12 D; 3 RecursionErrors now clean refusals); gate green; merging.

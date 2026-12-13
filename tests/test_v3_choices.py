@@ -100,7 +100,7 @@ def test_fill_in_exemption_is_explicit_and_survives_load(tmp_path, value, exempt
     decision = load(tmp_path).entries["decision/hold-policy"]
     decision.drop("answer")
     decision.write("options", [{"id": "specify", "sets": {"parameter/hold": {"value": value}}}])
-    (tmp_path / "decision/hold-policy.yml").write_text(any_yaml.dump(literal_data(record_data(decision))))
+    any_yaml.replace((tmp_path / "decision/hold-policy.yml"), literal_data(record_data(decision)))
     snapshot = load(tmp_path)
     assert not snapshot.errors
     findings = check(snapshot)
@@ -116,8 +116,8 @@ def test_hints_do_not_block_plain_check_or_scoped_readiness(tmp_path, capsys):
     copytree(SHOP, tmp_path, dirs_exist_ok=True)
     decision = load(tmp_path).entries["decision/hold-policy"]
     decision.write("options", [record_data(option) for option in decision.options() if option.text("id") == "short"])
-    (tmp_path / "decision/hold-policy.yml").write_text(any_yaml.dump(literal_data(record_data(decision))))
-    (tmp_path / "pain/unanswered.yml").write_text(any_yaml.dump({"kind": "pain", "id": "unanswered", "area": "shop"}))
+    any_yaml.replace((tmp_path / "decision/hold-policy.yml"), literal_data(record_data(decision)))
+    any_yaml.replace((tmp_path / "pain/unanswered.yml"), {"kind": "pain", "id": "unanswered", "area": "shop"})
     for flags in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(tmp_path), *flags]) == 0
         output = capsys.readouterr().out
@@ -189,7 +189,7 @@ def test_unresolved_projected_destination_blocks_structure_and_readiness(tmp_pat
     decision.drop("answer")
     decision.write("options", [{"id": "route", "sets": {"flow/launch": {"steps": [record_data(step) for step in steps]}}}])
     decision.write("proposal", {"chose": "route"})
-    (tmp_path / "decision/hold-policy.yml").write_text(any_yaml.dump(literal_data(record_data(decision))))
+    any_yaml.replace((tmp_path / "decision/hold-policy.yml"), literal_data(record_data(decision)))
     for flags in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(tmp_path), *flags]) == int(bool(flags))
         output = capsys.readouterr().out

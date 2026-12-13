@@ -19,7 +19,7 @@ SHOP = Path(__file__).parent / "fixtures/v3/pet-shop"
 def write(root, entry):
     path = root / f"{entry.address}.yml"
     path.parent.mkdir(exist_ok=True)
-    path.write_text(any_yaml.dump(literal_data(record_data(entry))))
+    any_yaml.replace(path, literal_data(record_data(entry)))
 
 
 @pytest.mark.parametrize(

@@ -4,6 +4,7 @@ from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
 from shutil import copytree
+from typing import cast
 
 import any_yaml
 import pytest
@@ -13,7 +14,7 @@ from ogy.v3.cli import run
 from ogy.v3.inspections import binding_value, fingerprint
 from ogy.v3.model import EffectiveAnswer, Record, Supersession
 from ogy.v3.records import record_data
-from ogy.v3.snapshot import load, yaml_value
+from ogy.v3.snapshot import load
 from ogy.v3.transactions import preview_batch
 from ogy.v3.values import FillValue, Unresolved, Value
 
@@ -99,13 +100,13 @@ def test_changed_shop_hold_rejects_entire_batch(tmp_path, capsys):
     assert not finding.next_action.startswith("ask:")
     assert finding.addresses == ("parameter/hold",)
     batch_file = tmp_path / "batch.yml"
-    batch_file.write_text(any_yaml.dump(batch))
+    any_yaml.replace(batch_file, batch)
     assert run(["put", str(SHOP), "--preview", "--file", str(batch_file)]) == 0
     assert "preview valid" in capsys.readouterr().out
     root = tmp_path / "entries"
     copytree(SHOP, root)
     path = root / "parameter/hold.yml"
-    path.write_text(any_yaml.dump({**record_data(snapshot.entries["parameter/hold"]), "value": 5}))
+    any_yaml.replace(path, {**record_data(snapshot.entries["parameter/hold"]), "value": 5})
     stored = {path: path.read_bytes() for path in root.rglob("*.yml")}
     assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 3
     assert "R2 parameter/hold" in capsys.readouterr().out
@@ -280,7 +281,9 @@ def test_fingerprints_preserve_literal_types(left, right):
 
 def test_fingerprints_ignore_mapping_order_and_yaml_formatting():
     assert fingerprint({"a": [1, True], "b": "é"}) == fingerprint({"b": "é", "a": [1, True]})
-    assert fingerprint(yaml_value(any_yaml.load("a: 1\nb: true"))) == fingerprint(yaml_value(any_yaml.load("{b: true, a: 1}")))
+    assert fingerprint(cast("Value", any_yaml.load_plain("a: 1\nb: true"))) == fingerprint(
+        cast("Value", any_yaml.load_plain("{b: true, a: 1}"))
+    )
 
 
 @pytest.mark.parametrize("seen", [None, "", "altered"])
