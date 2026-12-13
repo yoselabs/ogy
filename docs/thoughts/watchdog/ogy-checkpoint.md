@@ -149,3 +149,8 @@ Slice 5 merged (#23), closing ogy-iyeb, ogy-oh0h and ogy-oxop. Slice 6 (ogy-olcg
 Slice 6 review (fc003d2c): fix first. A: superseded evidence passes (a raw read again, the third time: scan class §7). A: a missing input passes. B: a blank runner passes. Fix went to Sol (486b33be), with an AST guard against raw option reads.
 Tick 04:07 UTC: Sol is on slice 6 fix (486b33be); approval present.
 Slice 6 replay (61d1cd66): **merge**. A guard gap (a key held in a variable) was noted on ogy-kq1l.
+Slice 6 merged (#24). Slice 7 (V1b execution, ogy-zq78) went to Sol, process launch through shelf only.
+Slice 7 security review (1a6b2cbf): fix first. Two S findings: a case-collision overwrite of the trusted runner, and '--ready= --run' reaching execution. One A: an overdue success is accepted. One D: verify:[{}] crashes. Banned-api table verified unchanged. Fix went to Sol (caa90945).
+Tick 04:37 UTC: Sol is on the slice 7 security fix (caa90945); approval present.
+Slice 7 security replay (bf2e1fcc): all four findings fixed. A setsid grandchild of a TRUSTED runner escapes. Watchdog call: documented as an accepted limit, because trust is the declared runner, with containment filed for shelf. Duplicate --run is being fixed. Fix 2 went to Sol.
+Slice 7 fix 2: duplicate --run exits 2; the detached limit is documented in the spec and in the result JSON. Gate green. Merging.

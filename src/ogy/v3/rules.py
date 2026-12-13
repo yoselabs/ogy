@@ -9,8 +9,8 @@ class Rule(StrEnum):
     MEANING_PRESERVATION = "C10a.meaning-preservation"
     MISSING_APPROVAL = "C10a.missing-approval"
     CONTRACT_EVIDENCE = "V1a.contract-evidence"
-    # Selected execution is reserved for slice 7.
     CONTRACT_SUCCESS = "V1b.contract-success"
+    CONTRACT_TRUST = "V1b.contract-trust"
 
     ANSWER_OPTION = "C1.answer-option"
     COVER_CALL = "C1.cover-call"

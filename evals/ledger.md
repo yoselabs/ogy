@@ -1,5 +1,48 @@
 # OGY eval ledger
 
+Slice 7 repeated selection and containment notice (2026-12-13, ogy-zq78): **untested as an agent eval**.
+Deterministic adoption requires zero regression failures, `just check` green and frozen T1
+retaining 14 C5d/C5f, 32 C4/C6 and 45 C1c. Nine regression cases initially failed:
+eight identical/different repeated `--run` selections across separated and equals forms,
+plus the missing JSON scope notice. Repeated flags now fail before snapshot loading;
+the scope notice states that evidence reports the run exit and detached descendants are
+not tracked. Containment is unchanged; design-v3.md documents the declared runner boundary.
+Frozen T1 retains all stated counts. `just check` exits 0, with 2,056 Python scenarios
+passing, including the nine regression cases. No agent comparison ran.
+
+Slice 7 security review corrections (2026-12-13, ogy-zq78): **untested as an agent eval**.
+Deterministic adoption requires zero regression failures, `just check` green and frozen T1
+retaining 14 C5d/C5f, 32 C4/C6 and 45 C1c. The expanded `tests/test_v3_execution.py`
+initially reproduced 50 failures; all 220 scenarios pass after correction. Coverage includes
+case-folded and canonically equivalent Unicode destinations (directories and file/directory
+conflicts included), rejection before copying or reading blobs, copied runner Git blob identity,
+empty and conflicting execution flags in both orders, missing required runner as R1, late
+success/failure despite a shelf completion report, and child/grandchild cleanup on timeout.
+Every launched test adapter is a fixture under `tmp_path`. Shelf is unchanged; its polling
+deadline defect is in `packages/stream-proc/src/stream_proc/runner.py:71`.
+Frozen T1 retains 12 C5d, 2 C5f, 14 C4a, 17 C4b, 1 C6a and 45 C1c, with no V1 findings.
+The first full gate also exposed two reference-test contracts missing their now-required
+runner; those fixtures now declare one while preserving their missing-reference assertions.
+All 2,048 Python scenarios pass in the full test gate. Final adoption still requires
+`just check` exit 0 at handoff. No agent comparison or capture-quality metric changed.
+
+Phase 3 V1b selected execution (2026-12-13, ogy-zq78, slice 7): **untested as an agent eval**.
+Question: can an explicit trusted revision adapter report bound results without implicit execution?
+Primary deterministic metric: acceptance failures, required zero; adoption also requires
+`just check` green and frozen T1 retaining 14 C5d/C5f, 32 C4/C6 and 45 C1c findings.
+`tests/test_v3_execution.py` exercises the shop expiry-boundary fixture, pass, fail,
+timeout/unavailable, untrusted/not-run, revision-only trust and code, minimal launch environment,
+temporary writes, unsafe-tree refusal before blob reads, exact flags, selection validation,
+nonexecution in plain check/readiness/help and JSON V1a evidence display. An existing failed
+claim initially shadowed a passing rerun; the CLI regression now verifies replacement of
+the selected in-memory claim while preserving other claims. Initial collection
+failed for the absent execution module. All 41 execution scenarios now pass; `just install`
+and `just check` exit 0, with 1,869 Python scenarios green. Frozen T1 is unchanged:
+12 C5d, 2 C5f, 14 C4a, 17 C4b, 1 C6a and 45 C1c, with no V1 findings.
+The proposed configuration and result protocol are in design-v3.md, “proposed, slice 7”.
+No agent arms, blind scoring or capture-quality measurements ran. Follow-up: durable
+evidence persistence and authority remain later phase 3 rows. No tracker actions or KB answers.
+
 Slice 6 review corrections (2026-12-13, ogy-olcg): **untested as an agent eval**.
 Deterministic adoption requires zero regression failures, `just check` green and frozen T1
 retaining 14 C5d/C5f, 32 C4/C6 and 45 C1c. The initial review scenarios produced five failures:

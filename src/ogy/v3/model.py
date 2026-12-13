@@ -208,6 +208,7 @@ SHAPES: dict[str, dict[str, str]] = {
 }
 KINDS = tuple(name for name in SHAPES if name.islower())
 REQUIRED = {
+    "Contract": {"runner"},
     "Answer": {"chose"},
     "Acceptance": {"call", "reviewed", "obligations"},
     "Obligation": {"kind", "result"},

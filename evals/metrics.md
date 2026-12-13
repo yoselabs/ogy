@@ -1,5 +1,31 @@
 # OGY eval metrics: what each one told us
 
+Slice 7 repeated selection and containment notice (2026-12-13, ogy-zq78): **untested as an agent eval**.
+Primary deterministic metric: acceptance failures, required zero, with `just check` green.
+All nine new regression cases initially failed (eight repeated selections and one result
+scope notice); all 2,056 Python scenarios now pass and `just check` exits 0.
+Frozen T1 retains 14 C5d/C5f, 32 C4/C6
+and 45 C1c. No agent comparison or capture-quality metric changed.
+
+Slice 7 security review corrections (2026-12-13, ogy-zq78): **untested as an agent eval**.
+Primary deterministic metric: acceptance failures, required zero. New regressions initially
+produced 50 failures; all 220 execution scenarios now pass, covering destination collisions,
+runner blob identity, argument combinations, independent monotonic deadlines, missing runner
+validation and descendant cleanup. Adoption also requires `just check` green and frozen T1
+unchanged (14 C5d/C5f, 32 C4/C6, 45 C1c). T1 retains those counts with no V1 findings;
+all 2,048 Python scenarios pass after correcting two existing reference-test contracts to
+name runners. Final adoption requires `just check` exit 0 at handoff.
+No agent comparison, scoring or capture-quality metric changed.
+
+Phase 3 V1b selected execution (2026-12-13, ogy-zq78, slice 7): **untested as an agent eval**.
+Primary deterministic metric: acceptance failures (required zero), plus `just check` green
+and unchanged frozen T1 counts (14 C5d/C5f, 32 C4/C6, 45 C1c). The execution scenarios
+cover bound pass/fail/unavailable/not-run, trusted revision execution, minimal environment,
+temporary writes, unsafe-tree refusals and no launch in plain check/readiness/help.
+Initial collection failed because execution was absent. All 41 execution scenarios pass;
+`just install` and `just check` exit 0 (1,869 Python scenarios). T1 retains all stated counts,
+with no V1 additions. No agent comparison, blind scoring or capture-quality metric changed.
+
 Slice 6 review corrections (2026-12-13, ogy-olcg): **untested as an agent eval**.
 Primary deterministic metric: zero regression failures, with `just check` green required for
 adoption. The initial reproductions and raw-choice access guard failed five scenarios; after

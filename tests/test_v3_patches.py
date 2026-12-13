@@ -320,7 +320,7 @@ def test_local_option_pick_never_connects_unrelated_readiness(tmp_path, capsys, 
 @pytest.mark.parametrize(
     ("patch", "path"),
     [
-        ({"verify": [{"inputs": ["parameter/missing"]}]}, "verify[0].inputs[0]"),
+        ({"verify": [{"runner": "fixture", "inputs": ["parameter/missing"]}]}, "verify[0].inputs[0]"),
         ({"uses": ["parameter/missing", "parameter/missing"]}, "uses[1]"),
     ],
 )

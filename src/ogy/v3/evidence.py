@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from copy import deepcopy
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from content_digest import digest
@@ -123,4 +124,28 @@ def check_evidence(snapshot: Snapshot) -> list[Finding]:
                     occurrence=(*prefix, "bindings", field),
                 )
             )
+    return findings
+
+
+def check_success(snapshot: Snapshot) -> list[Finding]:
+    """Selected success claims use recorded freshness; this check never executes."""
+    findings = []
+    for host, index in snapshot.requested_contracts:
+        contract = selected_contract(snapshot, host, index)
+        trusted = any(runner.name == contract.text("runner") for runner in snapshot.context.trusted_runners)
+        path = f"verify[{index}].runner" if not trusted else f"verify[{index}].evidence.result"
+        claim = next((claim for claim in snapshot.evidence_claims if (claim.host, claim.contract) == (host, index)), None)
+        stale = claim is None or bool(check_evidence(replace(snapshot, evidence_claims=(claim,))))
+        if trusted and claim and claim.recorded and claim.recorded.result == "pass" and not stale:
+            continue
+        variant = {True: Rule.CONTRACT_SUCCESS, False: Rule.CONTRACT_TRUST}[trusted]
+        findings.append(
+            Finding(
+                variant,
+                host,
+                "selected contract has no fresh passing run" if trusted else "runner is not trusted; ask the owner",
+                addresses=tuple(contract.strings("inputs")),
+                field_path=path,
+            )
+        )
     return findings
