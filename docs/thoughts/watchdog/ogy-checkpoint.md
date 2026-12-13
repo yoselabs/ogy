@@ -205,3 +205,5 @@ Shelf yoselabs/shelf#360 merged and tagged stream-proc-v0.20.1; ogy-00a9 closed;
 ogy-ovtp: review clean (5fea0530); follow-up (47046f2e) found no bypass and one D, filed as ogy-uxh9. Gate green. Merging.
 ogy-ovtp merged (#33); D follow-up ogy-uxh9. Next: ogy-fi13 (abbreviated tracker flags) went to Sol.
 ogy-fi13 (20a4d479): gate green, 2,456 tests. Hardening-only (parser setting plus guard), merged after the gate.
+ogy-fi13 merged (#34). Next: ogy-3cqi (readiness vs an independent closure) went to Sol.
+ogy-3cqi (08846f1b): test-only, oracle independent of dependency_paths (used only in the mutation). Gate green, 2,494 tests. Merged after the gate.

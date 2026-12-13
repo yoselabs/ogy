@@ -1,5 +1,16 @@
 # OGY eval metrics: what each one told us
 
+Independent readiness closure (2026-12-13, ogy-3cqi): **untested as an agent eval**.
+Deterministic acceptance failures: zero across 36 generated closure comparisons,
+two mutation checks and the existing 30-case granting table. Both deliberately broken
+results are detected: removing a nested grant edge and returning no findings.
+The oracle enumerates expected identities from entries without calling the checker
+or its closure helpers; CLI scope and status are checked too. Unanswered/rejected
+variants now assert which added findings belong inside and outside the closure.
+Adoption requires `just check` exit 0. T1 retains 45 C1c, 14 C4a, 17 C4b, 12 C5d,
+2 C5f, 1 C6a and 5 C8a. No capture, exploration or owner-load metric measured.
+Validation: `just check` exits 0 with 2,494 Python cases and 38 shell scenarios passing.
+
 Exact tracker flags (2026-12-13, ogy-fi13): **untested as an agent eval**.
 Deterministic acceptance failures must be zero: prefix refusal, exact apply parsing,
 help without tracker access, and an AST guard over all command trees

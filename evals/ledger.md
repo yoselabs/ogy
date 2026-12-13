@@ -1,5 +1,19 @@
 # OGY eval ledger
 
+Independent readiness closure (2026-12-13, ogy-3cqi): **untested as an agent eval**.
+Deterministic coverage in `tests/test_v3_readiness.py`: 36 generated snapshots combine
+three grant depths, accepted/unanswered/rejected choices and four defect variants.
+A test-side relational fixed point and fault enumerator read only generated entries;
+they compare exact finding identities, scope membership and CLI status. Unrelated
+defects share areas but never enter the closure. Both a dropped nested grant edge
+and an empty finding result fail the same assertion. The existing 30-case granting
+table now checks finding inclusion/exclusion for unanswered and rejected variants too.
+Focused validation: 68 passing cases; frozen T1 retains 45 C1c, 14 C4a, 17 C4b,
+12 C5d, 2 C5f, 1 C6a and 5 C8a. No readiness bug found; no checker changes.
+Adoption requires `just check` exit 0. No model comparison or agent metric measured.
+Validation: `just check` exits 0; 2,494 Python cases and 38 shell scenarios pass;
+`just ogy check` exits 0. Both test files remain under 800 lines.
+
 Exact tracker flags (2026-12-13, ogy-fi13): **untested as an agent eval**.
 Question: can a flag prefix enable tracker writes? Deterministic acceptance in
 `tests/test_ogy_beads.py` parses directly without tracker access: `--appl` and

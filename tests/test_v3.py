@@ -539,7 +539,7 @@ def test_gap_acceptance_does_not_cross_qualified_calls(tmp_path, capsys):
     "mutation", ["uses", "created-outcome", "unchosen-reference", "patch-reference", "decision-chain", "flow-structure"]
 )
 def test_granting_closure_findings_block_readiness(tmp_path, capsys, variant, mutation):
-    """Every new plain-check finding in a granting closure blocks the claim (ogy-w4pr)."""
+    """Every variant checks inclusion/exclusion of granting-closure findings (ogy-3cqi)."""
     gap_fixture(tmp_path, variant)
     run(["check", str(tmp_path)])
     baseline = set(diagnostic_lines(capsys.readouterr().out))
@@ -591,10 +591,10 @@ def test_granting_closure_findings_block_readiness(tmp_path, capsys, variant, mu
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == int(not ready)
     lines = set(diagnostic_lines(capsys.readouterr().out))
     assert ("ready" in lines) == ready
-    if isolated:
-        assert added.isdisjoint(lines)
-    elif variant in {"accepted", "handling-only", "timing-only"}:
-        assert added <= lines
+    for line in added:
+        outside = isolated or (variant == "rejected" and mutation == "decision-chain")
+        outside |= variant == "rejected" and mutation == "patch-reference" and line.startswith("C1 parameter/deadline ")
+        assert (line in lines) != outside
 
 
 @pytest.mark.parametrize("bypass", ["nested-grants", "cross-flow-start"])

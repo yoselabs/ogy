@@ -1,14 +1,18 @@
 """Three barriers and scoped readiness at the public CLI (ogy-f1eo, ogy-ldge)."""
 
+from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
 
+import any_yaml
 import pytest
 
-from ogy.v3 import cli
+from ogy.v3 import cli, readiness
 from ogy.v3.evidence import bindings
+from ogy.v3.graph import dependency_paths
 from ogy.v3.model import ApprovalClaim, EvidenceClaim, Record, RecordedEvidence, Value
-from ogy.v3.snapshot import TrustedRunner, load
+from ogy.v3.readiness import Readiness
+from ogy.v3.snapshot import Snapshot, TrustedRunner, load
 from ogy.v3.transactions import preview_batch
 
 T1 = Path("evals/T1-capture/sol/entries")
@@ -206,3 +210,157 @@ def test_fresh_failed_evidence_does_not_certify_requested_success(monkeypatch, c
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 1
     output = capsys.readouterr().out
     assert "selected verification: blocked" in output and "V1b" in output
+
+
+def generated_entries(depth, variant, defect):
+    """Small schema subset: private actors/reasons, cross-area grants and a detached faulty island."""
+    entries = {}
+
+    def add(kind, identity, area, **fields):
+        entries[f"{kind}/{identity}"] = {"kind": kind, "id": identity, "area": area, "says": identity, **fields}
+
+    for area in ("west", "east"):
+        add("area", area, area)
+    for index in range(depth + 2):
+        name = f"node-{index}"
+        area = "west" if index % 2 else "east"
+        add("actor", f"actor-{index}", area, nature="program")
+        add("pain", f"pain-{index}", area)
+        reason = [f"pain/pain-{index}"]
+        add("parameter", f"limit-{index}", area, value=3, unit="days", because=reason)
+        add(
+            "flow",
+            name,
+            area,
+            because=reason,
+            entries=[{"id": "start", "kind": "start", "source": f"actor/actor-{index}", "to": f"flow/{name}#steps/work"}],
+            steps=[
+                {
+                    "id": "work",
+                    "who": f"actor/actor-{index}",
+                    "does": "Work.",
+                    "uses": [f"parameter/limit-{index}"],
+                    "outcomes": [{"id": "done", "label": "Done", "to": {"complete": "Finished."}}],
+                }
+            ],
+        )
+        if index <= depth:
+            grant: dict[str, Value] = {"id": "grant", "defers": [f"flow/{name}"]}
+            if index < depth:
+                grant["delegates"] = {"targets": [f"decision/grant-{index + 1}"]}
+            choice = {} if variant == "unanswered" else {"answer": {"chose": "skip" if variant == "rejected" else "grant"}}
+            add("decision", f"grant-{index}", area, because=reason, applies_to=[f"flow/{name}"], options=[grant, {"id": "skip"}], **choice)
+    # Every snapshot has outside defects, even when the subject is ready. Same area never joins it.
+    entries[f"flow/node-{depth + 1}"]["says"] = ""
+    entries[f"parameter/limit-{depth + 1}"]["area"] = "outside-absent"
+    target = entries[f"parameter/limit-{depth}"]
+    if defect == "value":
+        target["value"] = ""
+    elif defect == "area":
+        target["area"] = "absent"
+    elif defect == "description":
+        entries[f"flow/node-{depth}"]["says"] = ""
+    return entries
+
+
+def oracle_relations(owner, value, relations, areas):
+    if isinstance(value, dict):
+        for field, content in value.items():
+            if field == "area":
+                areas.add((owner, f"area/{content}"))
+            elif field in {"because", "who", "source", "to", "uses", "defers", "targets", "applies_to"}:
+                targets = content if isinstance(content, list) else [content]
+                relations.update((owner, target.split("#")[0]) for target in targets if isinstance(target, str) and "/" in target)
+                oracle_relations(owner, content, relations, areas)
+            elif field not in {"options", "answer"}:
+                oracle_relations(owner, content, relations, areas)
+    elif isinstance(value, list):
+        for item in value:
+            oracle_relations(owner, item, relations, areas)
+
+
+def entry_closure(entries, subject):
+    """Relational fixed point over this generator's vocabulary; no production graph/link helpers."""
+    relations = set()
+    areas = set()
+
+    for address, entry in entries.items():
+        oracle_relations(address, entry, relations, areas)
+        if entry["kind"] == "decision":
+            chosen = entry.get("answer", {}).get("chose")
+            for option in entry["options"]:
+                if chosen is None or option["id"] == chosen:
+                    oracle_relations(address, option, relations, areas)
+    closure = {subject}
+    while True:
+        expanded = closure | {right for left, right in areas | relations if left in closure}
+        expanded |= {left for left, right in relations if right in closure}
+        if expanded == closure:
+            return closure
+        closure = expanded
+
+
+def expected_identities(entries, subject):
+    """Enumerate all possible faults of the generated subset, independently of plain check too."""
+    closure = entry_closure(entries, subject)
+    identities: set[tuple[str, str, str, tuple[tuple[str, str], ...], tuple[str, ...]]] = set()
+    for address, entry in entries.items():
+        if address not in closure:
+            continue
+        if f"area/{entry['area']}" not in entries:
+            identities.add(("C1", "C1.entry-link", address, (("str", "area"),), tuple(sorted((address, f"area/{entry['area']}")))))
+        if entry["kind"] == "parameter" and entry["value"] == "":
+            identities.add(("C6a", "C6a.parameter-value", address, (), (address,)))
+        if entry["kind"] == "flow" and not entry["says"]:
+            identities.add(("C5a", "C5a.flow-description", address, (), (address,)))
+    return identities
+
+
+def assert_generated_readiness(entries, claim):
+    expected = expected_identities(entries, "flow/node-0")
+    assert {finding.identity for finding in claim.scoped} == expected
+    assert claim.exit_code == int(bool(expected))
+
+
+@pytest.mark.parametrize("depth", [1, 2, 4])
+@pytest.mark.parametrize("variant", ["accepted", "unanswered", "rejected"])
+@pytest.mark.parametrize("defect", ["none", "value", "area", "description"])
+def test_generated_readiness_matches_independent_entry_oracle(tmp_path, capsys, depth, variant, defect):
+    """ogy-3cqi: exact identities/status for nested grants, cross-area links and unrelated defects."""
+    entries = generated_entries(depth, variant, defect)
+    for address, data in entries.items():
+        path = tmp_path / f"{address}.yml"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(any_yaml.dump(data))
+    snapshot = load(tmp_path)
+    claim = Readiness(snapshot, "flow/node-0", tuple(cli.check(snapshot)))
+    assert_generated_readiness(entries, claim)
+    assert any(f.subject == f"flow/node-{depth + 1}" for f in claim.findings)
+    assert cli.run(["check", str(tmp_path), "--ready", "flow/node-0"]) == int(bool(expected_identities(entries, "flow/node-0")))
+    output = capsys.readouterr().out
+    actual_scope = {line.split()[1].split("#")[0] for line in output.splitlines() if line.startswith("scope:")}
+    assert actual_scope == entry_closure(entries, "flow/node-0")
+    assert ("ready" in output.splitlines()) == (claim.exit_code == 0)
+
+
+@pytest.mark.parametrize("mutation", ["drop-edge", "no-findings"])
+def test_independent_oracle_detects_broken_readiness(monkeypatch, mutation):
+    """ogy-3cqi: the same assertion fails for a lost grant edge and for an empty finding result."""
+    entries = generated_entries(2, "accepted", "value")
+    snapshot = Snapshot()
+    for data in entries.values():
+        snapshot.add(Record(data))
+    claim = Readiness(snapshot, "flow/node-0", tuple(cli.check(snapshot)))
+    assert_generated_readiness(entries, claim)
+    if mutation == "drop-edge":
+        # Only remove the grant-1 -> grant-2 edge; the independent expectation retains it.
+        broken_entries = deepcopy(entries)
+        broken_entries["decision/grant-1"]["options"][0].pop("delegates")
+        broken = Snapshot()
+        for data in broken_entries.values():
+            broken.add(Record(data))
+        monkeypatch.setattr(readiness, "dependency_paths", lambda base, subject: dependency_paths(broken, subject))
+    else:
+        claim = replace(claim, findings=())
+    with pytest.raises(AssertionError):
+        assert_generated_readiness(entries, claim)
