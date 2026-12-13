@@ -1,5 +1,16 @@
 # OGY eval ledger
 
+Long source paths (2026-12-13, ogy-t6it, ogy-rkai): **untested as an agent eval**.
+Because fix-the-class, ogy adopts git-porcelain 0.32.2's segment-length check;
+no ogy code duplicates the former whole-path limit. any-file is absent from
+ogy's dependency graph. Two regressions in `tests/test_v3_observations.py`
+failed on 0.32.1: a fake committed source and a real Git commit both use a
+302-byte repository path with short segments. The real Git scenario deletes
+the checkout file, verifies the committed anchor, then refuses a missing anchor.
+Both pass on 0.32.2 on Linux; macOS has not been run. Direct frozen T1
+verification retains 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+No agent comparison ran.
+
 Git lock parent creation (2026-12-13, ogy-yxi0): **untested as an agent eval**.
 Because error-first, all three Git-directory lock sites use process-lock 0.7.0
 with `create_parent=False` and translate a missing lock parent into the existing

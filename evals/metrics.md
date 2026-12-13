@@ -1,5 +1,13 @@
 # OGY eval metrics: what each one told us
 
+Long source paths (2026-12-13, ogy-t6it, ogy-rkai): **untested as an agent eval**.
+Deterministic measures: two regressions fail on git-porcelain 0.32.1 and pass on 0.32.2;
+both inspect a 302-byte source path composed of segments of at most 48 bytes.
+The real Git lane runs on Linux and verifies immutable content and a missing
+anchor after checkout deletion. Direct frozen T1 verification retains 45 C1c,
+14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+macOS is unmeasured. No agent metric measured.
+
 Git lock parent creation (2026-12-13, ogy-yxi0): **untested as an agent eval**.
 Deterministic regressions: three failures before correction, zero after;
 validation-bypassed writes, removal and reads create no dangling gitdir target

@@ -129,6 +129,9 @@ line here (owner, 2026-12-13). The watchdog loop works through them with Codex w
 - ogy-6q46: test the Git directory being removed between validation and lock.
 - ogy-mqf6: drop the shelf source overrides once ogy's pins align.
 
+- ogy-yeh8: long-path regression on macOS.
+- ogy-x59i: Unicode path segments at 255 and 256 bytes.
+
 ### Panel and role skills (Claude runs; not the Codex loop)
 
 These are the not-lazy list from the expert-skills session, 2026-12-13. The skills are in iorlas-wip/skills, uncommitted. The beads
