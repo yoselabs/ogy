@@ -283,7 +283,8 @@ def test_emit_sites_use_registered_variants_without_ambiguous_reuse():
 def test_category_and_next_action_do_not_depend_on_message_parsing(code, hint, category):
     """Given any check family, its category follows the code rather than diagnostic words."""
     variant = next(rule for rule in Rule if rule.check == code)
-    finding = Finding(variant, "flow/launch", "Recover the missing fact.", hint=hint)
+    finding = Finding(variant, "flow/launch", "Recover the missing fact.")
+    assert finding.hint == hint
     assert finding.category == category
     assert finding.next_action
     reworded = replace(finding, text="A different instruction containing approval and verification.")

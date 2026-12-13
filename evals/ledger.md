@@ -1,5 +1,40 @@
 # OGY eval ledger
 
+Slice 8 review corrections (2026-12-13, ogy-pl2c): **untested as an agent eval**.
+Primary metric: deterministic acceptance failures; adoption requires zero regression
+failures, `just check` green and frozen T1 unchanged. Four regression cases failed
+before correction: a combining mark after stock, an option replacing stock with goods,
+and a second route without via whose access text is empty or whitespace-only.
+All 35 cases in `tests/test_v3_definitions.py` now pass. C3a uses NFC/case-folded
+word identity with its glossary owner and treats Unicode marks as word characters.
+C2b owner pairs and C5h route IDs are also tested as independent identities.
+Every declared entry receives route checks independently of via. Frozen T1 remains
+91 findings: 14 C5d/C5f, 32 C4/C6 and 45 C1c. No agent comparison ran.
+The first gate passed tests but found two type errors in the new route fixtures;
+their entry lists now use typed record data rather than appending to a union value.
+`just install` and the corrected `just check` exit 0; the gate passes 2,091 Python
+scenarios and 38 shell scenarios. Deterministic acceptance failures: zero.
+
+Phase 3 definition and route hints (2026-12-13, ogy-pl2c, slice 8): **untested as an agent eval**.
+Question: do literal definition, avoided-word and route hints surface the shop cases without
+blocking check, readiness or loading? Primary metric: deterministic acceptance failures;
+adoption requires zero, `just check` green and frozen T1 unchanged. No agent arms or scoring ran.
+`tests/test_v3_definitions.py` covers duplicate term/fact owners, allowed words, case and
+canonical Unicode equivalence, whole-word boundaries, quoted/code text, typed unknown,
+effective content and parent-diffed options, route participant/access gaps and registry severity.
+Eleven of the first seventeen cases failed before implementation. The completed suite has
+25 cases. The unmodified shop is the negative probe; independent changes introduce stock,
+an identical competing animal definition and a route from a visitor to the clerk's action.
+Each hint remains save/load compatible and nonblocking in plain check and readiness.
+Frozen T1 retains 91 findings: 14 C5d/C5f, 32 C4/C6 and 45 C1c; no count changed.
+Proposed slice 8 matching choices are in `docs/thoughts/rethink/design-v3.md`.
+The first full gate exposed one type-narrowing error and two Unicode string lint errors;
+these were corrected. A broadened duplicate-fact scenario also needed an explicit reason
+for its new data owner, so that its C4c hole did not confound the nonblocking hint test.
+All 25 focused cases pass. `just install` and `just check` exit 0; the full gate passes
+2,081 Python scenarios and 38 shell scenarios, including the P5 and shared-path guards.
+No agent comparison or capture-quality metric changed.
+
 Slice 7 repeated selection and containment notice (2026-12-13, ogy-zq78): **untested as an agent eval**.
 Deterministic adoption requires zero regression failures, `just check` green and frozen T1
 retaining 14 C5d/C5f, 32 C4/C6 and 45 C1c. Nine regression cases initially failed:

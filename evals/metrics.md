@@ -1,5 +1,30 @@
 # OGY eval metrics: what each one told us
 
+Slice 8 review corrections (2026-12-13, ogy-pl2c): **untested as an agent eval**.
+Primary metric: deterministic acceptance failures, required zero with `just check` green.
+Four regression cases failed before correction; all 35 focused cases now pass.
+Combining-mark boundaries, replacement-word projection identity and per-route access
+checks are covered, along with independent duplicate-owner and route identities.
+Frozen T1 retains 14 C5d/C5f, 32 C4/C6 and 45 C1c (91 total).
+The first gate's two fixture type errors were corrected; its tests passed.
+The corrected `just check` exits 0 (2,091 Python scenarios, 38 shell scenarios).
+Deterministic acceptance failures: zero.
+No agent comparison or capture-quality metric changed.
+
+Phase 3 definition and route hints (2026-12-13, ogy-pl2c, slice 8): **untested as an agent eval**.
+Primary metric: deterministic acceptance failures, required zero, with `just check` green.
+Eleven of the initial seventeen scenarios failed before implementation. The final 25-case
+suite covers positive and negative definition/route hints, Unicode and boundary matching,
+allowed synonyms, typed sentinel exclusion, effective content and option projection.
+Each hint family is exercised through save/load, plain check and scoped readiness;
+the registry test checks every variant's nonblocking declaration. Frozen T1 remains
+91 findings: 14 C5d/C5f, 32 C4/C6 and 45 C1c. No count changed.
+The initial full gate identified one type and two string-lint errors, now corrected;
+the broadened fact-owner fixture now supplies its reason to isolate hint severity.
+All 25 focused cases pass. `just install` and `just check` exit 0, with 2,081 Python
+scenarios and 38 shell scenarios passing in the full gate. Acceptance failures: zero.
+No agent comparison or capture metric changed.
+
 Slice 7 repeated selection and containment notice (2026-12-13, ogy-zq78): **untested as an agent eval**.
 Primary deterministic metric: acceptance failures, required zero, with `just check` green.
 All nine new regression cases initially failed (eight repeated selections and one result

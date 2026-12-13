@@ -208,6 +208,41 @@ Evaluate the fact that creates the obligation even if its answer is absent. A re
 | C7a | A pain exists | No linked response, proposal or deferral. | Hint |
 | C8a | A decision offers choices | Missing alternatives, a single option without a fill-in or apparently duplicate answers. | Hint |
 
+### Definition and route hints (proposed, slice 8)
+
+C2b compares nonblank `term.says` definitions with other terms and `Fact.says`
+definitions with other facts. Equality after NFC normalization, case folding and trimming
+suggests competing owners; it never merges them. Different sentences are not judged
+semantically equivalent. C3a matches each term's literal `avoid` phrases against
+schema-declared prose with Unicode word boundaries and the same normalization.
+Quoted and code spans are included: the spec grants no exemption. Allowed words
+absent from `avoid` produce no substitution hint. Declarations of avoided words,
+identities, references, local picks, source locations and runner names are not prose.
+Typed unknown is not text; literal prose spelling unknown remains text.
+
+Both checks read parsed effective content through `effective_content`; candidate patches
+are checked by the existing full-check projection and parent difference, without reading
+raw choices. C5h requires a nonblank route with the same participant for a human
+action. A declared route needs a known source; start and interaction sources are actors.
+Participant matching applies to human performers, since an actor may enter an automated
+action. An explicit access predicate needs nonblank text; absence of `when` imposes no
+invented access policy. Only a start defaults its destination to the first step.
+Every hint's nonblocking severity lives in the `rules.py` registry, covering C2b, C3a,
+C5h and the existing C6b. Hints affect neither exit status nor readiness and introduce
+no save refusal; slice 8 adds no writer.
+
+Rival readings were exact matching, semantic similarity, or adding no detector.
+Exact matching is the narrowest computable reading because deterministic-first avoids
+invented semantic judgements; semantic similarity is the close second but has no
+specified threshold. Existing route checks and the schema parser are the local precedent.
+Prior art opened: [Vale substitutions](https://docs.vale.sh/checks/substitution)
+use preferred forms, word boundaries and optional case-insensitivity;
+[Python Unicode normalization](https://docs.python.org/3/library/unicodedata.html#unicodedata.normalize)
+distinguishes canonical NFC from broader compatibility folding. Neither establishes
+duplicate business meaning. No new ontology field, term or owner answer is introduced.
+Validation: `tests/test_v3_definitions.py`; untested as an agent eval, recorded in
+`evals/ledger.md` and `evals/metrics.md`.
+
 **P2 · agreed (round 6, owner 2026-12-12)** — extend C5d to require a known result description. An outside actor with no declared completion list would leave success coverage incomplete even after failure and silence have handlers.
 
 ### Refusals
