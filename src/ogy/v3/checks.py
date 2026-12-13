@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from ogy.v3.approvals import check_approvals
 from ogy.v3.assignments import check_assignments, duplicate_answer_ids, projection_options
 from ogy.v3.choices import check_choices
@@ -45,7 +43,7 @@ def plain_check(snapshot: Snapshot) -> list[Finding]:
     findings.extend(check_approvals(snapshot))
     findings.extend(check_evidence(snapshot))
     findings.extend(check_success(snapshot))
-    return sorted({replace(finding, snapshot=snapshot.context) for finding in findings})
+    return sorted(set(findings))
 
 
 def check(snapshot: Snapshot) -> list[Finding]:

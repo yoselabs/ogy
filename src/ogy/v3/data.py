@@ -74,9 +74,9 @@ def check_data(snapshot: Snapshot) -> list[Finding]:
             or (entry.text("unit") == "one of" and not isinstance(value, list))
             or (address in timers and not duration(entry))
         ):
-            findings.append(Finding(Rule.PARAMETER_VALUE, address, "supply an exact value and unit"))
+            findings.append(Finding(Rule.PARAMETER_VALUE, address, "supply an exact value and unit", snapshot=snapshot.context))
         if address not in consumers:
-            findings.append(Finding(Rule.PARAMETER_CONSUMER, address, "declare a consumer"))
+            findings.append(Finding(Rule.PARAMETER_CONSUMER, address, "declare a consumer", snapshot=snapshot.context))
     findings.extend(check_supply(snapshot))
     return findings
 
@@ -106,7 +106,7 @@ def check_supply(snapshot: Snapshot) -> list[Finding]:
             break
         supplied.update(derived)
     return [
-        Finding(Rule.FACT_SUPPLY, subject, "supply a writer, outside provider or grounded derivation")
+        Finding(Rule.FACT_SUPPLY, subject, "supply a writer, outside provider or grounded derivation", snapshot=snapshot.context)
         for subject in sorted(consumed - supplied)
         if subject in facts
     ]

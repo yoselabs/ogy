@@ -36,11 +36,11 @@ def effects(option: Record) -> Value:
     }
 
 
-def choice_hints(address: str, entry: Record) -> list[Finding]:
+def choice_hints(snapshot: Snapshot, address: str, entry: Record) -> list[Finding]:
     options = candidate_options(entry)
     if len(options) < 2 and not any(contains_fill(thaw_value(option.sets())) for option in options):
         text = "single option without a fill-in; provide alternatives" if options else "missing alternatives; provide options"
-        return [Finding(Rule.MISSING_ALTERNATIVES, address, text, field_path="options")]
+        return [Finding(Rule.MISSING_ALTERNATIVES, address, text, field_path="options", snapshot=snapshot.context)]
     findings = []
     for left, right in combinations(options, 2):
         if not left.sets() and not any(left.value(key) for key in ("delegates", "defers", "accepts") if key in left.data):
@@ -57,6 +57,7 @@ def choice_hints(address: str, entry: Record) -> list[Finding]:
                 addresses=subjects,
                 field_path="options",
                 occurrence=("options", *pair),
+                snapshot=snapshot.context,
             )
         )
     return findings
@@ -76,9 +77,15 @@ def check_choices(snapshot: Snapshot) -> list[Finding]:
             if kind == "decision":
                 responded.update(active.strings("applies_to"))
         if kind == "decision":
-            findings.extend(choice_hints(address, entry))
+            findings.extend(choice_hints(snapshot, address, entry))
     findings.extend(
-        Finding(Rule.UNANSWERED_PAIN, address, "link a response, proposal or explicit deferral", field_path="response")
+        Finding(
+            Rule.UNANSWERED_PAIN,
+            address,
+            "link a response, proposal or explicit deferral",
+            field_path="response",
+            snapshot=snapshot.context,
+        )
         for address, entry in snapshot.entries.items()
         if entry.text("kind") == "pain" and address not in responded
     )

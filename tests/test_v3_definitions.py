@@ -11,7 +11,7 @@ from ogy.v3.links import Finding
 from ogy.v3.model import EffectiveAnswer, Record, literal_data
 from ogy.v3.records import record_data
 from ogy.v3.rules import Rule
-from ogy.v3.snapshot import load
+from ogy.v3.snapshot import Context, load
 
 SHOP = Path(__file__).parent / "fixtures/v3/pet-shop"
 
@@ -149,7 +149,7 @@ def test_hint_registry_governs_every_variant():
     """Every hint variant is nonblocking without an emit-site severity argument."""
     families = {"C2b", "C3a", "C5h", "C6b", "C7a", "C8a"}
     for rule in Rule:
-        finding = Finding(rule, "flow/launch", "Arbitrary text.")
+        finding = Finding(rule, "flow/launch", "Arbitrary text.", snapshot=Context())
         assert finding.hint == (rule.check in families)
         assert rule.blocking != finding.hint
 

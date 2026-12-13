@@ -1,10 +1,13 @@
 """Structured claim findings preserve the existing checker and readiness evidence."""
 
 import ast
+import re
 from collections import defaultdict
 from dataclasses import replace
 from itertools import pairwise
 from pathlib import Path
+from typing import cast
+lazy from collections.abc import Callable
 
 import any_yaml
 import pytest
@@ -15,10 +18,76 @@ from ogy.v3.graph import dependency_graph, dependency_paths
 from ogy.v3.links import Finding, check_links, option_snapshot, walk
 from ogy.v3.model import EffectiveAnswer, Record
 from ogy.v3.records import record_data
-from ogy.v3.rules import Rule
+from ogy.v3.rules import POLICIES, DiagnosticPolicy, Rule
 from ogy.v3.snapshot import Context, Snapshot, load
 
 SOL = Path("evals/T1-capture/sol/entries")
+
+
+def test_diagnostic_requires_context_at_construction():
+    """ogy-a0md: Given an emitter without a snapshot, construction fails immediately."""
+    construct = cast("Callable[..., Finding]", Finding)
+    with pytest.raises(TypeError, match="snapshot"):
+        construct(Rule.FLOW_START, "flow/work", "Missing start.")
+    with pytest.raises(TypeError, match="context"):
+        construct(Rule.FLOW_START, "flow/work", "Missing start.", snapshot=None)
+
+
+def test_unregistered_policy_fails_at_construction(monkeypatch):
+    """ogy-a0md: A known rule with missing routing cannot become a diagnostic."""
+    monkeypatch.delitem(POLICIES, "C5a")
+    with pytest.raises(KeyError, match="C5a"):
+        Finding(Rule.FLOW_START, "flow/work", "Missing start.", snapshot=Context())
+
+
+def test_diagnostic_registry_covers_every_used_code():
+    """ogy-a0md: Any v3 rule reference or diagnostic code literal must be registered."""
+    for path in sorted(Path("src/ogy/v3").rglob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "Rule":
+                assert node.attr in Rule.__members__, (path, node.lineno, node.attr)
+                assert Rule[node.attr].check in POLICIES
+            if isinstance(node, ast.Constant) and isinstance(node.value, str) and re.fullmatch(r"[A-Z]\d+[a-z]?(?:\.[\w-]+)?", node.value):
+                code, _, variant = node.value.partition(".")
+                assert code in POLICIES, (path, node.lineno, code)
+                if variant:
+                    assert node.value in Rule, (path, node.lineno, node.value)
+
+
+@pytest.mark.parametrize("missing", ["category", "party", "action"])
+def test_registry_policy_requires_every_field(missing):
+    """ogy-a0md: Missing metadata is rejected while registering its policy."""
+    fields = {"category": "structure", "party": "agent", "action": "Repair it."}
+    del fields[missing]
+    construct = cast("Callable[..., DiagnosticPolicy]", DiagnosticPolicy)
+    with pytest.raises(TypeError, match=missing):
+        construct(**fields)
+
+
+@pytest.mark.parametrize("rule", list(Rule))
+@pytest.mark.parametrize("revision", [".", "a" * 40, None])
+def test_every_registered_diagnostic_renders_complete_context(rule, revision):
+    """ogy-a0md: Even failed resolution renders category, repair party, action and revision."""
+    context = Context(revision=revision, requested_revision="requested")
+    finding = Finding(rule, "decision/policy", "Failure.", snapshot=context)
+    rendered = finding.line() + finding.details()
+    assert f" | category: {finding.category}" in rendered
+    assert f" | snapshot: {revision or 'none'}" in rendered
+    assert f" | responsible: {finding.responsible_party}" in rendered
+    assert f" | next: {finding.next_action}" in rendered
+    assert finding.next_action
+    assert " | requested revision: requested" in rendered
+
+
+def test_recursion_failure_renders_bound_context():
+    """ogy-a0md: Given an exhausted projection branch, its refusal keeps the input revision."""
+    snapshot = Snapshot(context=Context(revision="b" * 40))
+    option = Record({"id": "add", "sets": {"area/shop": {"area": "shop"}}})
+    snapshot.add(Record({"kind": "decision", "id": "policy", "options": [record_data(option)]}))
+    path = tuple((f"decision/ancestor{index}", option) for index in range(32))
+    (finding,) = check_links(snapshot, lambda current: [], path)
+    assert finding.variant == Rule.OPTION_DEPTH
+    assert " | category: integrity | snapshot: " + "b" * 40 + " | responsible: agent | next: " in finding.details()
 
 
 @pytest.mark.parametrize("ready", [False, True])
@@ -92,9 +161,9 @@ def test_finding_alias_rejects_unregistered_variant(variant):
     """ogy-nmch: Constructor validation also governs aliases and dataclass replacement."""
     constructor = Finding
     with pytest.raises(TypeError, match="registered rule variant"):
-        constructor(variant, "decision/d", "Invalid.")
+        constructor(variant, "decision/d", "Invalid.", snapshot=Context())
     with pytest.raises(TypeError, match="registered rule variant"):
-        replace(constructor(Rule.OPTION_LINK, "decision/d", "Valid."), variant=variant)
+        replace(constructor(Rule.OPTION_LINK, "decision/d", "Valid.", snapshot=Context()), variant=variant)
 
 
 def test_reference_occurrences_preserve_nested_patch_and_mapping_keys():
@@ -217,7 +286,7 @@ def test_duplicate_answer_ids_fail_before_indexing(projected, monkeypatch, capsy
 
 def test_rewording_creates_no_delta_or_duplicate():
     """ogy-nmch: Given the same rule occurrence, changed wording and snapshot add no finding."""
-    finding = Finding(Rule.FLOW_START, "flow/work", "First wording.")
+    finding = Finding(Rule.FLOW_START, "flow/work", "First wording.", snapshot=Context())
     reworded = replace(finding, text="Second wording.", snapshot=Context(revision="a" * 40))
     assert len({finding, reworded}) == 1
     snapshot = Snapshot()
@@ -287,7 +356,7 @@ def test_emit_sites_use_registered_variants_without_ambiguous_reuse():
 def test_category_and_next_action_do_not_depend_on_message_parsing(code, hint, category):
     """Given any check family, its category follows the code rather than diagnostic words."""
     variant = next(rule for rule in Rule if rule.check == code)
-    finding = Finding(variant, "flow/launch", "Recover the missing fact.")
+    finding = Finding(variant, "flow/launch", "Recover the missing fact.", snapshot=Context())
     assert finding.hint == hint
     assert finding.category == category
     assert finding.next_action
@@ -332,6 +401,7 @@ def test_option_differences_preserve_claim_metadata_and_snapshot():
     assert finding.category == "integrity"
     assert finding.snapshot == snapshot.context
     assert finding.responsible_party == "agent" and finding.next_action
+    assert " | category: integrity | snapshot: " + "b" * 40 + " | responsible: agent | next: " in finding.details()
     assert {"parameter/follow-up-deadline", "decision/result-timing#options/missing"} <= set(finding.addresses)
     policy.write("options", [{"id": "unchanged", "sets": {"parameter/follow-up-deadline": {"value": "unknown"}}}])
     assert not any("#options/unchanged/" in f.subject for f in check(snapshot))

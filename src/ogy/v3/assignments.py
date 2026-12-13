@@ -236,6 +236,7 @@ def check_assignments(snapshot: Snapshot) -> list[Finding]:
                 field_path="supersedes",
                 obligation="supersession-cycle",
                 occurrence=("supersession", *sorted(cycle)),
+                snapshot=snapshot.context,
             )
         )
     for left, right in combinations(prescriptions(snapshot), 2):
@@ -251,6 +252,7 @@ def check_assignments(snapshot: Snapshot) -> list[Finding]:
                 addresses=decisions,
                 field_path=".".join(path),
                 occurrence=("assignments", *sorted((left.answer, right.answer)), *path),
+                snapshot=snapshot.context,
             )
         )
     return findings

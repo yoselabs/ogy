@@ -1,5 +1,15 @@
 # OGY eval metrics: what each one told us
 
+Diagnostic context at construction (2026-12-13, ogy-a0md): **untested as an agent eval**.
+Deterministic metric: missing snapshot context is rejected at construction
+(the regression first failed against the default worktree context). Every
+registered variant must render category, party, action and revision, including
+failed revision resolution; every code used in v3 must have a policy. Load,
+readiness, recursion and projection failures exercise the same contract.
+Frozen T1 measured unchanged: 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a,
+5 C8a. Finding text and formatting are unchanged. Adoption requires bare
+`just check` exit 0. No capture or agent metric measured.
+
 Git discovery review correction (2026-12-13, ogy-saye / ogy-7a6p): **untested as an agent eval**.
 Deterministic regression metric: 21 failures before correction, zero afterward.
 Ordinary and linked checkout roots stay unchanged from subdirectories; stray

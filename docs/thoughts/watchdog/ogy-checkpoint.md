@@ -231,3 +231,7 @@ Owner 15:20 UTC: may remove temporary artifacts carefully; work autonomously.
 saye review (b0d1290c): fix first. C: subdirs regress to not-a-repo under the checkout-local probe. B: a dangling gitdir pointer lets ProcessLock mkdir. Fix 2 went to Sol (5443f3a4); the interrupted gate was stopped. /tmp/.git deleted by the parent session on the owner's yes.
 saye fix 2 (5443f3a4): validated ancestor discovery; 21 regressions; Sol reports 2,545 tests green. The lock writer is shelf process_lock._try_once (mkdir parent). Astra replay plus gate running.
 saye: Astra replay says merge; gate green; merging.
+15:35 #37 merged (ogy-saye, ogy-7a6p closed). Shelf lock bead ogy-yxi0 filed. ogy-a0md went to Sol.
+Tick 15:38 UTC: a0md with Sol; approval present.
+a0md (07847219): diagnostics need category, party, action and revision; Sol reports 2,771 tests green, T1 unchanged. Astra review plus gate running.
+a0md: Astra says merge; my byte-for-byte check vs main is identical on T1, T1 --ready and 3 fixtures; gate green; merging.

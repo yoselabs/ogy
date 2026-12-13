@@ -1,5 +1,18 @@
 # OGY eval ledger
 
+Diagnostic context at construction (2026-12-13, ogy-a0md): **untested as an agent eval**.
+Because error-first and fix-the-class, every v3 finding requires snapshot context;
+its registered policy requires category, responsible party and action. Missing
+context or policy fails during construction, before rendering. Checks no longer
+stamp findings afterward. Deterministic regressions in `tests/test_v3_findings.py`
+cover all registered variants at worktree, resolved and unresolved revisions,
+registry coverage of code uses, and load, readiness, recursion and projection
+failures. Missing context and a planted unregistered code were each seen red.
+Finding text and rendered format stay unchanged; direct helper results now carry
+their input snapshot. Frozen T1 retains 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f,
+1 C6a, 5 C8a.
+Acceptance requires bare `just check` exit 0. No agent comparison ran.
+
 Git discovery review correction (2026-12-13, ogy-saye / ogy-7a6p): **untested as an agent eval**.
 Because fix-the-class, all six consumers use Git's `rev-parse --absolute-git-dir`
 through git-porcelain's `RealRepo.try_run`, restoring ancestor discovery while

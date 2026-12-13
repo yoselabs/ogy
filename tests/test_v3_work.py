@@ -12,7 +12,7 @@ from ogy.v3.links import Finding
 from ogy.v3.model import EffectiveAnswer, Record, parse_fields
 from ogy.v3.records import record_data
 from ogy.v3.rules import Rule
-from ogy.v3.snapshot import Snapshot, load
+from ogy.v3.snapshot import Context, Snapshot, load
 from ogy.v3.work import Status, computed_work
 
 SHOP = Path("tests/fixtures/v3/pet-shop")
@@ -44,7 +44,7 @@ def test_overlapping_labels_follow_precedence_and_preserve_parked_holes():
     """Given deferred owner work, its structural hole stays visible before its other labels."""
     snapshot = Snapshot()
     snapshot.answers = (EffectiveAnswer("later", "decision/defer", Record({"defers": ["parameter/hold"]})),)
-    finding = Finding(Rule.PARAMETER_VALUE, "parameter/hold", "missing", field_path="value")
+    finding = Finding(Rule.PARAMETER_VALUE, "parameter/hold", "missing", field_path="value", snapshot=Context())
     report = computed_work(snapshot, [finding])
     item = next(item for item in report.items if item.finding == finding)
     assert item.labels == (Status.HOLE, Status.TO_ASK, Status.PARKED)
@@ -58,7 +58,10 @@ def test_overlapping_labels_follow_precedence_and_preserve_parked_holes():
 @pytest.mark.parametrize("effective", [False, True])
 def test_only_effective_deferral_parks_named_work(effective):
     snapshot = Snapshot(answers=(EffectiveAnswer("a", "decision/defer", Record({"defers": ["flow/work"]}), effective=effective),))
-    findings = [Finding(Rule.STEP_ACTION, "flow/work#steps/do", "missing"), Finding(Rule.STEP_ACTION, "flow/other#steps/do", "missing")]
+    findings = [
+        Finding(Rule.STEP_ACTION, "flow/work#steps/do", "missing", snapshot=Context()),
+        Finding(Rule.STEP_ACTION, "flow/other#steps/do", "missing", snapshot=Context()),
+    ]
     report = computed_work(snapshot, findings)
     assert report.counts[Status.PARKED] == int(effective)
 
@@ -72,7 +75,7 @@ def test_five_day_meaning_stays_settled_beside_waiting_three_and_failed_test():
         EffectiveAnswer("five", "decision/policy", Record({"id": "five", "sets": {"parameter/hold": {"value": 5}}})),
         EffectiveAnswer("three", "decision/policy", Record({"id": "three", "sets": {"parameter/hold": {"value": 3}}}), effective=False),
     )
-    evidence = Finding(Rule.CONTRACT_SUCCESS, "decision/policy", "failed", field_path="verify[0]")
+    evidence = Finding(Rule.CONTRACT_SUCCESS, "decision/policy", "failed", field_path="verify[0]", snapshot=Context())
     report = computed_work(snapshot, [evidence])
     assert report.counts[Status.WAITING] == 1
     assert report.counts[Status.SETTLED] == 1
@@ -135,7 +138,9 @@ def test_projected_waiting_hole_has_all_applicable_labels_in_order():
     snapshot = Snapshot()
     policy(snapshot)
     snapshot.answers = (EffectiveAnswer("later", "decision/defer", Record({"defers": ["decision/policy#options/three"]})),)
-    finding = Finding(Rule.PARAMETER_VALUE, "decision/policy#options/three/parameter/hold", "missing", field_path="value")
+    finding = Finding(
+        Rule.PARAMETER_VALUE, "decision/policy#options/three/parameter/hold", "missing", field_path="value", snapshot=Context()
+    )
     report = computed_work(snapshot, [finding])
     item = next(item for item in report.items if item.finding == finding)
     assert item.labels == (Status.HOLE, Status.TO_ASK, Status.WAITING, Status.PARKED)
@@ -145,7 +150,7 @@ def test_projected_waiting_hole_has_all_applicable_labels_in_order():
 
 @pytest.mark.parametrize("variant", [Rule.KNOWN_REASON, Rule.MISSING_APPROVAL, Rule.CONTRACT_SUCCESS, Rule.SOURCE_INSPECTION])
 def test_approval_observation_and_evidence_keep_their_own_findings(variant):
-    finding = Finding(variant, "parameter/hold", "unresolved", field_path="because")
+    finding = Finding(variant, "parameter/hold", "unresolved", field_path="because", snapshot=Context())
     (item,) = computed_work(Snapshot(), [finding]).items
     assert item.finding is finding
     assert (Status.HOLE in item.labels) == (finding.category == "structure")
@@ -168,7 +173,9 @@ def test_reviewed_deferral_survives_mutable_candidate_rewrite():
     policy(snapshot)
     snapshot.answers = (EffectiveAnswer("defer", "decision/policy", Record({"id": "five", "defers": ["parameter/hold"]})),)
     snapshot.entries["decision/policy"].write("options", [{"id": "five", "defers": ["parameter/other"]}])
-    findings = [Finding(Rule.PARAMETER_VALUE, f"parameter/{name}", "missing", field_path="value") for name in ("hold", "other")]
+    findings = [
+        Finding(Rule.PARAMETER_VALUE, f"parameter/{name}", "missing", field_path="value", snapshot=Context()) for name in ("hold", "other")
+    ]
     report = computed_work(snapshot, findings)
     parked = [item.subject for item in report.items if Status.PARKED in item.labels]
     assert parked == ["parameter/hold"]

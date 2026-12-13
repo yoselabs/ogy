@@ -92,6 +92,7 @@ def check_definitions(snapshot: Snapshot) -> list[Finding]:
                     f"compare definition owners {left.subject} and {right.subject}",
                     addresses=(right.subject,),
                     field_path="says",
+                    snapshot=snapshot.context,
                 )
             )
     for term in terms:
@@ -109,6 +110,7 @@ def check_definitions(snapshot: Snapshot) -> list[Finding]:
                             addresses=(term.address,),
                             occurrence=(*path, "avoid", term.address, matched_word),
                             field_path=".".join(map(str, path)),
+                            snapshot=snapshot.context,
                         )
                     )
     return findings

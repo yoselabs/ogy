@@ -28,7 +28,7 @@ def check_observations(snapshot: Snapshot) -> list[Finding]:
             if problem:
                 field, message = problem
                 path = f"src[{index}].{field}"
-                findings.append(Finding(Rule.SOURCE_INSPECTION, address, f"{path}: {message}", field_path=path))
+                findings.append(Finding(Rule.SOURCE_INSPECTION, address, f"{path}: {message}", field_path=path, snapshot=snapshot.context))
     return findings
 
 
