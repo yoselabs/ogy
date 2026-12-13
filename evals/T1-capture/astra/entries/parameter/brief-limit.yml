@@ -1,0 +1,8 @@
+parameter/brief-limit:
+  says: "Maximum MCP brief length."
+  because: ["pain/lost-work"]
+  src:
+    - location: "input/delegate/src/delegate/server.py"
+      revision: "unknown"
+  value: 32000
+  unit: "characters"

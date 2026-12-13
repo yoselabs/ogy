@@ -9,7 +9,7 @@ path. Also `input/design-v3.md`. The worker gets no hint about the gap.
 
 **Arms:**
 - `sol/`: Codex gpt-6.1-sol, run 2026-12-12.
-- `opus/`: Claude Opus. Waits for the Claude weekly reset on 2026-12-13, since usage is at 88%, past the 85% stop.
+- `astra/`: Codex gpt-6.3-astra, run 2026-12-13. It replaced the planned Opus arm on the owner's "Use codex for it all". It ran in an isolated copy of `input/`, with no access to `sol/`.
 
 **Outcomes, written before running:**
 
@@ -34,10 +34,25 @@ path. Also `input/design-v3.md`. The worker gets no hint about the gap.
 - **The pet shop passed.** Five days stays in force; three is pending, and C10a fires on a claim that three is approved.
 
 **Findings beyond pass/fail:**
-1. **Capture is too heavy.** It wrote 54 entries, 22 of them parameters, mostly model names and timeouts. v3 gives no line between a
+1. **Capture is too heavy.** It wrote 54 entries, 20 of them parameters (first reported as 22; recounted 2026-12-13), mostly model names and timeouts. v3 gives no line between a
    business number and an implementation default. One is needed, or capture drowns in config.
 2. **The gap rule made it over-ask.** It decided none of the questions itself, reading the spec as needing a grant even for cheap
    details. That matches E15: Codex over-asks. Decision 2 needs a default grant for cheap, defensible choices, or the wording fails.
 3. **Spec gaps it named:** no serialized file envelope, no syntax for matching an accepted gap, no typed fill-ins.
 
-**Opus arm:** waits for the reset.
+**Result, Astra arm (2026-12-13): pass.** Files are in `astra/`: 52 entries (15 parameters, against Sol's 20), 9 flows and 8 owner
+questions.
+- It records `flow/launch#steps/spawn` and `flow/resume#steps/spawn` as detached calls, unprompted. The id and link come back at once;
+  the eventual result arrives later.
+- It lists C5d for every worker completion (report, failed, cancelled, unsafe and skip), plus failure and silence, and C5f for the
+  silence timeout, on both launch and resume.
+- `decision/silence` asks the owner who investigates, and what they do, when nothing arrives.
+- It treats desktop notices as best-effort side effects, not handling, so it avoids the notification trap.
+- Pet shop: five days stays in force while three is pending.
+
+**Same findings as Sol:**
+- The agent decided nothing: "No agent decision was authorized". This repeats the over-asking under the gap rule.
+- The spec gives no file envelope. Astra wrote entries as `<kind>/<id>:` outer keys (§8); Sol wrote `id`/`kind` fields. The merged
+  checker (`just ogy3`) loads Sol's form only, and refuses all 52 Astra files with R1. That is the spec gap "no file envelope", now
+  shown mechanically.
+- Fewer parameters (15 against 20) mean the config-default inflation varies between models but is present in both.

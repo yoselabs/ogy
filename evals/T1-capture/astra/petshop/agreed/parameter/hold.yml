@@ -1,0 +1,5 @@
+parameter/hold:
+  says: Reservation duration.
+  because: [decision/hold-policy]
+  value: 5
+  unit: calendar days

@@ -1,5 +1,29 @@
 # OGY eval ledger
 
+Phase 3 snapshot context (2026-12-13, ogy-sh1w) is **untested as an agent eval**.
+Deterministic acceptance: `tests/test_v3_snapshot.py` rejects unsupported formats
+and unavailable revisions, changes grounding through the constitution selector,
+preserves context in option projections, and reads T1's base and entries from one
+explicit snapshot. New cases were seen red before implementation. Frozen T1 keeps
+14 C5d/C5f and 32 C4/C6 findings. Adoption rule: all acceptance cases and `just check`
+must pass; no capture metric, model comparison, or approval/history claim is made.
+Question: can snapshot selection change context without silently mixing versions?
+Primary deterministic metric: acceptance failures, required zero. No agent arms or
+runs were conducted; the agent-eval protocol remains unrun.
+
+Slice 1 review regressions (`tests/test_v3_snapshot.py`, ogy-sh1w) cover sibling
+context for relative, absolute and default directories, including `..`, and reject
+unsupported revision context despite a valid working-copy symlink target.
+Both bypasses were reproduced before the fix. These are deterministic regressions;
+the change remains untested as an agent eval, with the same zero-failure adoption rule.
+
+Slice 1 second review regressions (`tests/test_v3_snapshot.py`, ogy-sh1w) cover
+repository discovery from the process directory when the target links to another
+repository, lexical containment, and refusal of tree and blob revisions (exit 2).
+The new scenarios failed before implementation; commit selection now precedes all
+tree reads. Untested as an agent eval; the zero-failure adoption rule and frozen
+T1 counts remain unchanged.
+
 Status: **record**. One row per eval, newest first. Each row: the question, the arms, n, what moved, the verdict and
 what it left open. Metric definitions and their history: [metrics](metrics.md). How to run one: [protocol](README.md).
 Full outputs stay in the eval's own folder under `evals/`; probes are in `docs/probes/`.

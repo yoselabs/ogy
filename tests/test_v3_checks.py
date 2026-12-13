@@ -58,7 +58,7 @@ def test_missing_reason_and_grounding(tmp_path, kind, reason):
 def test_grounded_fixture_is_clean(tmp_path, capsys):
     fixture(tmp_path)
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
-    assert capsys.readouterr().out == "ready\n"
+    assert capsys.readouterr().out == "# snapshot: . | format: ogy-v3\nready\n"
 
 
 @pytest.mark.parametrize("rooted", [False, True])
@@ -185,13 +185,14 @@ def test_fact_derivation_cycle_needs_independent_supply(tmp_path, capsys, cycle_
     findings = check(load(tmp_path))
     assert {f.subject for f in findings if f.check == "C6c"} == (set() if writer else {f"term/item#facts/{name}" for name in names})
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == int(not writer)
-    assert (capsys.readouterr().out == "ready\n") == writer
+    assert (capsys.readouterr().out == "# snapshot: . | format: ogy-v3\nready\n") == writer
 
 
 def test_readiness_explains_reason_dependency_exactly(tmp_path, capsys):
     fixture(tmp_path, **{"parameter/hold": {"value": "unknown"}})
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
     assert capsys.readouterr().out == (
+        "# snapshot: . | format: ogy-v3\n"
         "C6a parameter/hold supply an exact value and unit | via: flow/launch -> flow/launch#steps/work -> parameter/hold\n"
     )
 
@@ -200,6 +201,7 @@ def test_call_findings_are_grouped_and_explain_eventual_result(capsys):
     directory = Path(__file__).parent / "fixtures/v3/delegate-missing"
     assert run(["check", str(directory), "--ready", "flow/launch"]) == 1
     assert capsys.readouterr().out == (
+        "# snapshot: . | format: ogy-v3\n"
         "C5d flow/launch#steps/spawn declare handling action and continuation for failure"
         " | obligation: handling | via: flow/launch -> flow/launch#steps/spawn\n"
         "C5d flow/launch#steps/spawn declare handling action and continuation for flow/worker#outcomes/work/report"
@@ -222,7 +224,7 @@ def test_new_checks_apply_to_option_snapshots_and_readiness(tmp_path, capsys, pa
     fixture(tmp_path, **{"decision/policy": {"options": [{"id": "change", "sets": {"parameter/hold": patch}}]}})
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(tmp_path), *claim]) == 1
-        lines = capsys.readouterr().out.splitlines()
+        lines = capsys.readouterr().out.splitlines()[1:]
         assert {line.split()[0] for line in lines} == expected
         assert all("decision/policy#options/change/parameter/hold" in line for line in lines)
 
@@ -233,7 +235,7 @@ def test_unused_parameter_hint_does_not_block_readiness(tmp_path, capsys):
     flow.records("steps")[0].data.pop("uses")
     (tmp_path / "flow/launch.yml").write_text(any_yaml.dump(flow.data))
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
-    lines = capsys.readouterr().out.splitlines()
+    lines = capsys.readouterr().out.splitlines()[1:]
     assert lines[-1] == "ready"
     assert lines[0].startswith("C6b parameter/hold declare a consumer | via: ")
 

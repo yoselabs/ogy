@@ -1,0 +1,8 @@
+parameter/role-profiles:
+  says: "Role suggestions in role order, each giving role, Codex model, Claude model and effort."
+  because: ["pain/blocked-role"]
+  src:
+    - location: "input/delegate/src/delegate/routing.py"
+      revision: "unknown"
+  value: ["scout gpt-6-luna claude-haiku-5-5 low","implement gpt-6.1-sol claude-sonnet-5-5 medium","review gpt-6.1-sol claude-sonnet-5-5 high","design gpt-6.1-sol claude-opus-5-5 high"]
+  unit: "ordered role profiles"

@@ -1,0 +1,5 @@
+term/owner:
+  says: "Calling session, identified by Claude session id, otherwise unverified Codex thread id, otherwise unscoped. A display title alone conveys no authority."
+  src:
+    - location: "input/delegate/README.md"
+      revision: "unknown"

@@ -1,0 +1,8 @@
+parameter/order:
+  says: "Default candidate priority absent local preferences."
+  because: ["pain/blocked-role"]
+  src:
+    - location: "input/delegate/src/delegate/routing.py"
+      revision: "unknown"
+  value: ["codex","deepseek","grok","claude"]
+  unit: "ordered harness names"

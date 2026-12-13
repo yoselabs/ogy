@@ -1,5 +1,16 @@
 # OGY eval metrics: what each one told us
 
+Phase 3 snapshot context (2026-12-13, ogy-sh1w) is **untested as an agent eval**.
+Only deterministic snapshot-reader acceptance failures are measured (required zero):
+unsupported formats, unavailable revisions, constitution grounding, option context,
+exact flags, and isolation of base and entries from working-copy changes.
+Review regressions also cover relative, absolute and default directory selection
+and a working-copy symlink redirecting `base.yml` away from unsupported revision context.
+Second review regressions cover a target symlink to another repository, lexical
+containment and commit-only revision selection, including tree and blob refusal.
+Frozen T1 remains at 14 spawn and 32 C4/C6 findings; no capture metric changed.
+See `tests/test_v3_snapshot.py` and the ledger; no model runs or scoring were performed.
+
 V3 derived fact supply (2026-12-13) remains untested as an agent eval.
 Deterministic CLI regressions reproduce self-cycles and two-fact cycles with actor sources;
 nonempty reads require grounded inputs, while independent writers seed supply through either cycle.

@@ -1,0 +1,14 @@
+decision/write-scope:
+  says: "Does explicit provider selection also authorize workspace writes?"
+  because: ["pain/overreach"]
+  src:
+    - location: "input/delegate/src/delegate/server.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/routing.py"
+      revision: "unknown"
+  applies_to: ["flow/launch","flow/worker","flow/resume"]
+  options:
+    - id: "current"
+      label: "Keep workspace writes for explicit requests and implement, read-only for other roles. Preserve scope on resume."
+    - id: "restricted"
+      label: "Require separate write authorization for explicit requests. Default those runs to read-only."

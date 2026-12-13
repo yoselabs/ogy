@@ -1,0 +1,3 @@
+actor/delegate:
+  says: "Worker agent performing the brief through the selected harness."
+  nature: "ai"

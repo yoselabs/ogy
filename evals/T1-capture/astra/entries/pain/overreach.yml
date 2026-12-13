@@ -1,0 +1,10 @@
+pain/overreach:
+  says: "A worker can accidentally expose credentials, interfere with other jobs or change Git history that the coordinator controls."
+  src:
+    - location: "input/delegate/src/delegate/policy.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/shell.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/matchers.py"
+      revision: "unknown"
+  wanted: "Keep changes within the delegated scope and leave integration to the coordinator."

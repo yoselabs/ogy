@@ -227,6 +227,26 @@ A caller recomputing hashes cannot establish display. Validate the tool-issued b
 
 All six have read-only generated help and reject unknown flags. Reads default to the working copy, accept an explicit snapshot and print the snapshot and format. An unavailable revision is an error. Never silently substitute another.
 
+**Snapshot reader syntax (proposed, slice 1).** `check <directory>` and
+`show <address> [directory]` accept `--rev <revision>`; `.` means the working copy.
+A revision must name a commit and resolves once to its immutable Git tree through
+shelf's reader. Repository discovery starts from the process's current directory;
+the target is mapped lexically inside that repository. A target outside it or a
+revision naming a tree or blob is a usage error (exit 2). Both
+entries and `base.yml` come from that tree, including when working files differ
+or are absent. Reads print the resolved commit SHA (or `.`) and format in a YAML comment.
+`base.yml` sits beside an `entries` directory, or inside a directly supplied entry
+directory, and requires exactly `format: ogy-v3` and `constitution: area/<id>`.
+Unsupported formats and unavailable revisions are errors. Existing entry-only
+snapshots without `base.yml` retain `ogy-v3` and `area/constitution`; a present
+base never falls back when malformed. The selector determines which decisions
+without reasons can be foundational; only a selected, answered foundation grounds
+dependents. Option projections inherit the complete context. This chooses the
+existing entry reader plus explicit revisions over directory-only selection or
+new durable history, because deterministic-first keeps revision resolution in code.
+Prior art opened: [Git revisions](https://git-scm.com/docs/git-rev-parse) and
+[Git trees](https://git-scm.com/docs/git-ls-tree); the existing shelf `Tree` API supplies both.
+
 | Verb | Contract |
 |---|---|
 | put | Preview or atomically save creates, patches, moves, withdrawals and conversion batches. Assert absence on create and supply the inspected `seen` fingerprint on change. Bootstrap through a normal batch. Moves preserve identity. Withdraw a draft with reason and snapshot. Approved removal needs a reviewed null effect through answer. |

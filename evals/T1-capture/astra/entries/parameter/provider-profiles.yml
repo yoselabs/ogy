@@ -1,0 +1,8 @@
+parameter/provider-profiles:
+  says: "Other provider model suggestions independent of role. Generic OpenCode uses its native default."
+  because: ["pain/blocked-role"]
+  src:
+    - location: "input/delegate/src/delegate/routing.py"
+      revision: "unknown"
+  value: ["deepseek opencode/deepseek-v4.1-flash-free","grok xai/grok-4.7","zai zai-coding-plan/glm-5.3","opencode native default"]
+  unit: "provider model bindings"

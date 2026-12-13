@@ -1,0 +1,15 @@
+decision/fallback:
+  says: "May quota fallback send prior work to another ready provider?"
+  because: ["pain/blocked-role","pain/overreach"]
+  src:
+    - location: "input/delegate/src/delegate/worker.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/routing.py"
+      revision: "unknown"
+  applies_to: ["flow/worker#steps/classify"]
+  options:
+    - id: "automatic"
+      label: "Continue in configured order with prior attempt details and a warning about possible edits."
+    - id: "confirm"
+      label: "Stop at quota and require approval before another provider receives prior work."
+  uses: ["parameter/order","parameter/quota"]

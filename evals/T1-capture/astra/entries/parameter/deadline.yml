@@ -1,0 +1,5 @@
+parameter/deadline:
+  says: "Maximum time from detached launch to follow-up on a missing result."
+  because: ["pain/lost-work"]
+  value: "unknown"
+  unit: "unknown"

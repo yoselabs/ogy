@@ -1,0 +1,3 @@
+actor/requester:
+  says: "User receiving the live link and inspecting or stopping local sessions."
+  nature: "human"

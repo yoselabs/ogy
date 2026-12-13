@@ -1,0 +1,8 @@
+parameter/startup:
+  says: "Budget for finding the newly started live service."
+  because: ["pain/lost-work"]
+  src:
+    - location: "input/delegate/src/delegate/web.py"
+      revision: "unknown"
+  value: 5
+  unit: "seconds"

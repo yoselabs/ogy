@@ -1,0 +1,14 @@
+decision/uncertain-stop:
+  says: "How should the live page report an uncertain stop with no reported survivors?"
+  because: ["pain/wrong-process"]
+  src:
+    - location: "input/delegate/src/delegate/panel.html"
+      revision: "unknown"
+    - location: "input/delegate/skills/delegate/SKILL.md"
+      revision: "unknown"
+  applies_to: ["flow/stop"]
+  options:
+    - id: "warn"
+      label: "Display uncertainty and request inspection even if the survivor list is empty."
+    - id: "existing"
+      label: "Keep the current clean indication based on survivors alone, risking false reassurance."

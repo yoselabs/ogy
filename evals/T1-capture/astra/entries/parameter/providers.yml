@@ -1,0 +1,8 @@
+parameter/providers:
+  says: "Supported harness names."
+  because: ["pain/blocked-role"]
+  src:
+    - location: "input/delegate/src/delegate/harnesses.py"
+      revision: "unknown"
+  value: ["codex","deepseek","grok","claude","opencode","zai"]
+  unit: "one of"

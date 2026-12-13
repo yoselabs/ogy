@@ -1,0 +1,113 @@
+flow/stop:
+  says: "Request a stop by id and expose survivors and identity uncertainty."
+  because: ["pain/wrong-process","pain/lost-work"]
+  src:
+    - location: "input/delegate/src/delegate/worker.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/registry.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/server.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/__main__.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/web.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/panel.html"
+      revision: "unknown"
+    - location: "input/delegate/skills/delegate/SKILL.md"
+      revision: "unknown"
+  entries:
+    - id: "mcp"
+      kind: "start"
+      source: "actor/coordinator"
+      via: "MCP stop via dispatch"
+      to: "flow/stop#steps/locate"
+      when:
+        text: "Validated tool request with session id, including another parent."
+    - id: "cli"
+      kind: "start"
+      source: "actor/requester"
+      via: "Local delegate stop SESSION"
+      to: "flow/stop#steps/locate"
+      when:
+        text: "Local registry access."
+    - id: "button"
+      kind: "start"
+      source: "actor/requester"
+      via: "Live view Stop button"
+      to: "flow/stop#steps/locate"
+      when:
+        text: "Launching or running selection on the capability URL with matching host and explicit same origin."
+  steps:
+    - id: "locate"
+      who: "actor/service"
+      does: "Validate the route and id, then resolve exactly one session across parents. Require a same-origin capability request with only a session string on the web route."
+      reads: ["term/invocation#facts/args","term/invocation#facts/local","term/session#facts/id"]
+      mode: "automatic"
+      outcomes:
+        - id: "refuse"
+          label: "Reject invalid access, absent or ambiguous target"
+          when:
+            text: "Access, input or lookup checks fail."
+          to:
+            complete: "Explain stop request error"
+        - id: "unique"
+          label: "Unique target"
+          to:
+            step: "flow/stop#steps/mark"
+    - id: "mark"
+      who: "actor/service"
+      does: "Record stop_requested under exclusive access before acting on process identities."
+      reads: ["term/session#facts/id"]
+      writes: ["term/session#facts/stop"]
+      mode: "automatic"
+      outcomes:
+        - id: "marked"
+          label: "Registration must honor stop"
+          to:
+            step: "flow/stop#steps/observe"
+    - id: "observe"
+      who: "actor/service"
+      does: "Re-read recorded supervisor and worker. Only stop matching process identities. Skip unrecorded, gone, replaced or unreadable identities. Save observations and any survivors."
+      reads: ["term/session#facts/identity","term/session#facts/observation","term/session#facts/stop"]
+      writes: ["term/session#facts/stopReport"]
+      mode: "automatic"
+      outcomes:
+        - id: "page"
+          label: "Page request"
+          when:
+            text: "Called from the Live view."
+            reads: ["term/invocation#facts/local"]
+          to:
+            step: "flow/stop#steps/render"
+        - id: "cli"
+          label: "Return survivors and uncertainty, nonzero on either"
+          when:
+            text: "Called via CLI."
+            reads: ["term/invocation#facts/local"]
+          to:
+            complete: "CLI stop report"
+        - id: "mcp"
+          label: "Return survivors and uncertainty"
+          to:
+            step: "flow/stop#steps/report"
+    - id: "render"
+      who: "actor/page"
+      does: "Refresh after reporting survivors. The current browser labels an empty list clean even when the API indicates uncertainty."
+      reads: ["term/session#facts/stopReport"]
+      mode: "automatic"
+      outcomes:
+        - id: "posted"
+          label: "Show request response"
+          to:
+            complete: "Browser stop indication"
+    - id: "report"
+      who: "actor/coordinator"
+      does: "Report failures, uncertainty and survivors plainly. A request alone cannot establish a stopped result."
+      reads: ["term/session#facts/stopReport"]
+      mode: "automatic"
+      outcomes:
+        - id: "reported"
+          label: "Stop response delivered"
+          to:
+            complete: "Stop requested"

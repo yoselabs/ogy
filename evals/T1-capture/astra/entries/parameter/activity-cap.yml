@@ -1,0 +1,8 @@
+parameter/activity-cap:
+  says: "Default cumulative activity allowance per run."
+  because: ["pain/lost-work"]
+  src:
+    - location: "input/delegate/src/delegate/registry.py"
+      revision: "unknown"
+  value: 1048576
+  unit: "bytes"

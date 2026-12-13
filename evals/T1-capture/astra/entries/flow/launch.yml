@@ -1,0 +1,126 @@
+flow/launch:
+  says: "Start independent work and return the run id while execution continues."
+  because: ["pain/lost-work","pain/blocked-role","pain/overreach"]
+  src:
+    - location: "input/delegate/skills/delegate/SKILL.md"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/server.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/routing.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/harnesses.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/worker.py"
+      revision: "unknown"
+  entries:
+    - id: "mcp"
+      kind: "start"
+      source: "actor/coordinator"
+      via: "MCP run via dispatch"
+      to: "flow/launch#steps/brief"
+      when:
+        text: "Validated command with the shared live service available."
+  steps:
+    - id: "brief"
+      who: "actor/coordinator"
+      does: "For this command the skill calls for a brief, project directory and session title as owner. Request a role unless the user names a harness or model, then pass the explicit triple including effort."
+      reads: ["term/invocation#facts/args"]
+      mode: "automatic"
+      outcomes:
+        - id: "submitted"
+          label: "Request submitted"
+          to:
+            step: "flow/launch#steps/validate"
+    - id: "validate"
+      who: "actor/service"
+      does: "Resolve cwd (default process directory) and validate the selection. Owner and title are optional at the API."
+      reads: ["term/invocation#facts/args"]
+      mode: "automatic"
+      outcomes:
+        - id: "invalid"
+          label: "Reject selection or directory"
+          when:
+            text: "Directory invalid, role unsupported, explicit harness unsupported, or neither exactly one role nor a complete exclusive triple supplied."
+            reads: ["term/invocation#facts/args"]
+            uses: ["parameter/roles","parameter/providers"]
+          to:
+            complete: "Explain invalid request"
+        - id: "explicit"
+          label: "Use explicit write-enabled request, native defaults for empty model or effort"
+          when:
+            text: "The complete triple is supplied."
+            reads: ["term/invocation#facts/args"]
+          writes: ["term/session#facts/selection"]
+          to:
+            step: "flow/launch#steps/allocate"
+        - id: "role"
+          label: "Route by role"
+          to:
+            step: "flow/launch#steps/select"
+    - id: "select"
+      who: "actor/service"
+      does: "Apply fixed role models and effort. Use local order if present. Require executable and positive login, supported command sandbox and preflight for OpenCode profiles, and exact free model for DeepSeek."
+      reads: ["term/environment#facts/ready","term/environment#facts/order","term/invocation#facts/args"]
+      uses: ["parameter/order","parameter/providers","parameter/role-profiles","parameter/provider-profiles"]
+      mode: "automatic"
+      outcomes:
+        - id: "none"
+          label: "Explain preferences error or readiness failures"
+          when:
+            text: "Local preferences are malformed, empty, duplicated or unsupported, or no candidate is ready."
+            reads: ["term/environment#facts/order","term/environment#facts/ready"]
+          to:
+            complete: "No role launch"
+        - id: "chosen"
+          label: "Select first ready candidate, retain ready alternatives and allow writes only for implement"
+          writes: ["term/session#facts/selection"]
+          to:
+            step: "flow/launch#steps/allocate"
+    - id: "allocate"
+      who: "actor/service"
+      does: "Allocate the session and first attempt under the calling parent. Persist the brief, request and launcher identity before spawning."
+      reads: ["term/invocation#facts/args","term/session#facts/parent","term/session#facts/selection"]
+      mode: "automatic"
+      outcomes:
+        - id: "failed"
+          label: "Report allocation or persistence error"
+          when:
+            text: "The registry cannot create the required records."
+          to:
+            complete: "Launch preparation failed"
+        - id: "saved"
+          label: "Durable session created"
+          writes: ["term/session#facts/request","term/session#facts/id","term/session#facts/identity"]
+          to:
+            step: "flow/launch#steps/spawn"
+    - id: "spawn"
+      who: "actor/service"
+      does: "Launch the supervisor detached from the caller. Keep the allocated request on either immediate path."
+      reads: ["term/session#facts/request","term/session#facts/id","term/session#facts/identity"]
+      mode: "call"
+      to: "flow/worker"
+      waits: false
+      outcomes:
+        - id: "error"
+          label: "Immediate spawn error after allocation, record unknown and explain failure without an acknowledged id"
+          moves:
+            - from: ["term/session#states/launching"]
+              to: "term/session#states/uncertain"
+          to:
+            complete: "Launch error reported"
+          writes: ["term/session#facts/status"]
+        - id: "ack"
+          label: "Immediate acknowledgement with id linked to this request"
+          writes: ["term/session#facts/ack","term/session#facts/identity"]
+          to:
+            step: "flow/launch#steps/show"
+    - id: "show"
+      who: "actor/coordinator"
+      does: "Show the returned Live view URL with session fragment as a link. Read owner, current state, harness/model, transcript path or reason and activity path when available. Report failures and missing transcripts plainly."
+      reads: ["term/session#facts/ack","term/invocation#facts/url","term/session#facts/status","term/session#facts/transcript","term/session#facts/activity"]
+      mode: "automatic"
+      outcomes:
+        - id: "returned"
+          label: "Started or resumed"
+          to:
+            complete: "Id returned, eventual result outstanding"

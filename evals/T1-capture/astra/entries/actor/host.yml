@@ -1,0 +1,3 @@
+actor/host:
+  says: "Host supplying parent identity, local preferences and process observations."
+  nature: "program"

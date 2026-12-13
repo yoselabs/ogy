@@ -1,0 +1,8 @@
+pain/blocked-role:
+  says: "A coordinator can have no usable harness for a role or exhaust quota after partial edits."
+  src:
+    - location: "input/delegate/src/delegate/routing.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/worker.py"
+      revision: "unknown"
+  wanted: "Preserve prior work and distinguish unavailable providers from failed tasks."

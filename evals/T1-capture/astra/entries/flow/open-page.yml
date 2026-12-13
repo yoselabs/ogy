@@ -1,0 +1,18 @@
+flow/open-page:
+  says: "Make the stable loopback endpoint reachable for tool requests."
+  because: ["pain/lost-work"]
+  src:
+    - location: "input/delegate/src/delegate/web.py"
+      revision: "unknown"
+  steps:
+    - id: "bind"
+      who: "actor/page"
+      does: "Bind loopback at the configured port. Reuse the stored capability across restarts. Publish the listener identity and stable URL. A busy port can leave another instance serving. The caller observes readiness through a successful sessions probe."
+      reads: ["term/environment#facts/reachability"]
+      uses: ["parameter/port"]
+      mode: "automatic"
+      outcomes:
+        - id: "ready"
+          label: "Shared endpoint answers"
+          to:
+            complete: "Live page reachable"

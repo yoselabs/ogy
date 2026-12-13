@@ -1,0 +1,16 @@
+decision/access:
+  says: "Which sessions may another parent inspect, stop or resume?"
+  because: ["pain/wrong-process","pain/overreach"]
+  src:
+    - location: "input/delegate/src/delegate/server.py"
+      revision: "unknown"
+    - location: "input/delegate/src/delegate/web.py"
+      revision: "unknown"
+  applies_to: ["flow/inspect","flow/stop","flow/resume","flow/live"]
+  options:
+    - id: "machine"
+      label: "Keep machine-wide lookup and controls, including the shared view and stop capability."
+    - id: "parent"
+      label: "Restrict visibility and control to a verified parent and define recovery for unscoped sessions."
+    - id: "split"
+      label: "Allow shared inspection but require separate authority to stop or resume."
