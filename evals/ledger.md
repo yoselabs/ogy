@@ -1,5 +1,15 @@
 # OGY eval ledger
 
+Exact tracker flags (2026-12-13, ogy-fi13): **untested as an agent eval**.
+Question: can a flag prefix enable tracker writes? Deterministic acceptance in
+`tests/test_ogy_beads.py` parses directly without tracker access: `--appl` and
+`--tra tracker` must exit 2, exact `--apply` must parse, and help must print usage.
+The AST guard covers parser constructors and subparser factories in `src/`, `tools/`
+and `scripts/`, including imported and assigned aliases; a runtime traversal checks
+shared helpers and every generated subparser. Both prefix cases and the repository
+guard reproduced red before the fix; all ten focused checks pass. Adoption requires zero deterministic
+failures and `just check` exit 0. No model comparison or agent metric was measured.
+
 Historical snapshot file modes (2026-12-13, ogy-ovtp): **untested as an agent eval**.
 Question: does every historical entry and base read reject nonregular tree entries before
 decoding while preserving revision identity? Deterministic acceptance failures: zero;

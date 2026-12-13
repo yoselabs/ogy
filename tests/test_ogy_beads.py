@@ -3,6 +3,8 @@
 never touches a task that has neither the label nor a key, and writes only with --apply from main's tip. The round trips run on a
 real bd database in a temporary folder, through shelf's any-tracker."""
 
+import argparse
+import ast
 import os
 import shutil
 from dataclasses import replace
@@ -19,6 +21,7 @@ from tools import ogy_beads
 from tools.ogy_beads import main, plan, refusal
 
 from ogy.tracker import SESSION_MARK
+from ogy.v3 import cli as v3_cli
 
 A, B, C = "product/app/rule/a", "product/app/rule/b", "product/app/rule/c"
 D1, D2 = "software/ontology/decision/one", "software/ontology/decision/two"
@@ -252,6 +255,83 @@ def test_the_runner_answers_help_and_refuses_an_unknown_flag(capsys: pytest.Capt
     with pytest.raises(SystemExit) as refused:
         main(["--no-such-flag"])
     assert refused.value.code == 2
+
+
+@pytest.mark.parametrize("args", [["--appl"], ["--tra", "tracker"]])
+def test_tracker_parser_refuses_abbreviated_flags(args: list[str]) -> None:
+    """ogy-fi13: Given a flag prefix, parsing refuses it before any tracker access."""
+    with pytest.raises(SystemExit) as refused:
+        ogy_beads.parser().parse_args(args)
+    assert refused.value.code == 2
+
+
+def test_tracker_parser_accepts_exact_apply_and_help_without_tracker(capsys: pytest.CaptureFixture[str]) -> None:
+    parser = ogy_beads.parser()
+    assert parser.parse_args(["--apply"]).apply is True
+    assert parser.parse_args([]).apply is False
+    with pytest.raises(SystemExit) as helped:
+        parser.parse_args(["--help"])
+    assert helped.value.code == 0
+    assert "usage: ogy-tasks" in capsys.readouterr().out
+
+
+def _abbreviating_parsers(source: str) -> list[int]:
+    tree = ast.parse(source)
+    names = {"ArgumentParser", "add_parser"}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module == "argparse":
+            names.update(alias.asname or alias.name for alias in node.names if alias.name == "ArgumentParser")
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Attribute) and node.value.attr in names:
+            names.update(target.id for target in node.targets if isinstance(target, ast.Name))
+    return [
+        node.lineno
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and (
+            (isinstance(node.func, ast.Attribute) and node.func.attr in names)
+            or (isinstance(node.func, ast.Name) and node.func.id in names)
+        )
+        and not any(
+            keyword.arg == "allow_abbrev" and isinstance(keyword.value, ast.Constant) and keyword.value.value is False
+            for keyword in node.keywords
+        )
+    ]
+
+
+def test_all_parser_constructors_disable_abbreviations() -> None:
+    """ogy-fi13: Every root and subparser in the command trees requires exact flags."""
+    root = Path(__file__).resolve().parents[1]
+    violations = [
+        f"{path.relative_to(root)}:{line}"
+        for directory in ("src", "tools", "scripts")
+        for path in (root / directory).rglob("*.py")
+        for line in _abbreviating_parsers(path.read_text())
+    ]
+    assert not violations, violations
+
+
+def test_shared_parser_helpers_disable_abbreviations() -> None:
+    pending = [ogy_beads.parser(), ogy_beads.cli.parser(), v3_cli.parser()]
+    while pending:
+        parser = pending.pop()
+        assert parser.allow_abbrev is False, parser.prog
+        for action in parser._actions:
+            if isinstance(action.choices, dict):
+                pending.extend(child for child in action.choices.values() if isinstance(child, argparse.ArgumentParser))
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "argparse.ArgumentParser()",
+        "ArgumentParser(allow_abbrev=True)",
+        "commands.add_parser('write')",
+        "from argparse import ArgumentParser as Parser\nParser()",
+        "add = root.add_subparsers().add_parser\nadd('write')",
+    ],
+)
+def test_parser_guard_detects_missing_or_enabled_abbreviations(source: str) -> None:
+    assert _abbreviating_parsers(source)
 
 
 def test_the_plan_is_the_same_for_a_removed_item_with_no_body() -> None:
