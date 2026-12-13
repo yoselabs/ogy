@@ -1,5 +1,20 @@
 # OGY eval metrics: what each one told us
 
+Regular historical reads (2026-12-13, ogy-fwke): **untested as an agent eval**.
+Deterministic measures: 233 CLI exit/stdout/stderr comparisons against exported
+origin/main sources are identical across T1, all v3 fixture directories (working
+copy and committed HEAD), and seven working-copy gap-decision overlays.
+T1 retains 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+Real Git regressions retain R1/exit 3 and existing wording for entry/base
+symlinks and gitlinks and directory obstructions; both regular modes load.
+Historical snapshots now use one shelf batch with path and ancestor validation.
+Pet-shop `check --rev HEAD`: 12 Git calls (main: 5; per-file accessor: 60),
+bounded by `tests/test_v3_git_reader.py` using the hook tests' `RealRepo.try_run`
+counter. Four existing setup calls plus shelf's commit resolution, root listing,
+five ancestor-tree batches and one blob batch account for all 12. The unsafe-name
+regression covers backslash, newline and segments over 255 bytes at HEAD.
+No timing benchmark or agent metric measured.
+
 Hook-bound index adoption (2026-12-13, ogy-ujtl): **untested as an agent eval**.
 Deterministic measures: six real Git wiring scenarios cover default, relative
 alternate and non-UTF-8 index filenames, each with and without a chdir. A deliberate

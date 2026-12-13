@@ -75,6 +75,10 @@ def shop_revision(tmp_path, monkeypatch):
         def tree(self, revision):
             return tree
 
+        def read_regular_many(self, revision, paths):
+            assert revision == str(tree.sha)
+            return {path: files.get(path) for path in paths}
+
     monkeypatch.setattr(reader, "RealRepo", Repository)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("SECRET_TOKEN", "fixture-secret")

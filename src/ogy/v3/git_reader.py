@@ -7,16 +7,20 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from git_porcelain import GitError, MissingRevision, RealRepo, Tree, blob_sha, unsafe_repo_path
+from git_porcelain import GitError, MissingRevision, NotRegularFile, RealRepo, Tree, blob_sha, unsafe_repo_path
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-__all__ = ["GitError", "RevisionReader", "SnapshotUsageError", "Tree", "blob_sha", "inspectable_path", "regular_blob"]
+__all__ = ["GitError", "NonRegularBlobError", "RevisionReader", "SnapshotUsageError", "Tree", "blob_sha", "inspectable_path"]
 
 
 class SnapshotUsageError(Exception):
     """The requested revision or target cannot identify a commit snapshot."""
+
+
+class NonRegularBlobError(ValueError):
+    """A historical file read was refused before decoding."""
 
 
 def repository_root(start: Path) -> Path:
@@ -35,11 +39,6 @@ def inspectable_path(path: str) -> bool:
         or (part.startswith(".env") and part not in {".env.example", ".env.sample"})
         for part in Path(path).parts
     )
-
-
-def regular_blob(tree: Tree, path: str) -> bool:
-    item = tree.files.get(path)
-    return item is not None and item[0] in {"100644", "100755"}
 
 
 @dataclass(frozen=True)
@@ -89,23 +88,19 @@ class RevisionReader:
             message = f"revision unavailable: {self.requested}"
             raise ValueError(message)
 
-        def guard(path: str) -> None:
-            if path in tree.files and not regular_blob(tree, path):
-                mode = tree.files[path][0]
+        def batch(paths: Sequence[str]) -> list[bytes | None]:
+            try:
+                contents = self._repository.read_regular_many(self.commit, paths)
+            except NotRegularFile as error:
                 message = (
-                    f"snapshot file {path} is not a regular blob (mode {mode}) "
+                    f"snapshot file {error.path} is not a regular blob (mode {error.mode}) "
                     f"at requested revision {self.requested} (commit {self.commit})"
                 )
-                raise ValueError(message)
+                raise NonRegularBlobError(message) from error
+            return [contents[path] for path in paths]
 
         def read(path: str) -> bytes | None:
-            guard(path)
-            return tree.read(path)
+            return batch([path])[0]
 
-        def batch(paths: Sequence[str]) -> list[bytes | None]:
-            for path in paths:
-                guard(path)
-            return list(tree.read_many(paths).values())
-
-        # Keep mode/SHA metadata and batch reads; ogy-fwke can replace this wrapper with a shelf accessor.
+        # Tree consumers retain immutable mode/SHA metadata; shelf owns regular-file reads.
         return Tree(tree.sha, lambda: tree.files, read, batch=batch)

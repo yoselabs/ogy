@@ -19,7 +19,7 @@ dependencies = [
     "stream-proc",
     "fastmcp>=3.4,<4",
     "atomic-io",
-    "git-porcelain==0.33.0",
+    "git-porcelain==0.35.0",
     "lean-wire==0.4.0",
     "managed-region==0.1.0",
     "pydantic==2.14.3",
@@ -75,7 +75,7 @@ lean-wire = { git = "https://github.com/yoselabs/shelf", subdirectory = "package
 managed-region = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/managed-region", tag = "blueprint-v0.43.0" }
 settings-base = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/settings-base", tag = "blueprint-v0.43.0" }
 process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "process-lock-v0.7.0" }
-git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "git-porcelain-v0.33.0" }
+git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "git-porcelain-v0.35.0" }
 any-file = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-file", tag = "any-file-v0.4.0" }
 any-markdown = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-markdown", tag = "blueprint-v0.43.0" }
 any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "any-yaml-v0.2.0" }

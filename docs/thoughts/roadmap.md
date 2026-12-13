@@ -153,6 +153,8 @@ line here (owner, 2026-12-13). The watchdog loop works through them with Codex w
 - ogy-rgrz: guarded batch reads for v3 snapshot loading.
 - ogy-20p8: FakeRepo models every tree-entry mode.
 
+- git-porcelain: strict ls-files framing in the remaining parsers (capture, history, read and files); write-feeding ones first.
+- v3 historical reads: cut the 7 extra Git calls (reuse validated tree metadata); competing-refusal and missing-blob regressions; keep the comparison harness.
 ### Panel and role skills (Claude runs; not the Codex loop)
 
 These are the not-lazy list from the expert-skills session, 2026-12-13. The skills are in iorlas-wip/skills, uncommitted. The beads

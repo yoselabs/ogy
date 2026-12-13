@@ -341,6 +341,10 @@ def test_explicit_snapshot_reads_base_and_entries_from_same_tree(tmp_path, monke
             assert revision == str(tree.sha)
             return tree
 
+        def read_regular_many(self, revision, paths):
+            assert revision == str(tree.sha)
+            return {path: files.get(path) for path in paths}
+
     monkeypatch.setattr(git_reader, "RealRepo", Repository)
     monkeypatch.chdir(tmp_path)
     base(tmp_path / "sol", format="unsupported")
@@ -394,6 +398,9 @@ def unsupported_snapshot(tmp_path, monkeypatch):
             redirected = {path.removeprefix("sol/"): content for path, content in files.items()}
             redirected["base.yml"] = any_yaml.dump({"format": "ogy-v3", "constitution": "area/constitution"}).encode()
             return Tree(tree.sha, lambda: dict.fromkeys(redirected, ("100644", Sha("b" * 40))), redirected.get)
+
+        def read_regular_many(self, revision, paths):
+            return self.tree(revision).read_many(paths)
 
     monkeypatch.setattr(git_reader, "RealRepo", Repository)
     monkeypatch.chdir(tmp_path / "sol/entries")
