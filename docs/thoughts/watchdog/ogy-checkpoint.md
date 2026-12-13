@@ -260,3 +260,6 @@ lhq1: Astra says merge; gate green; merging.
 q8iz (625e339c): outside lines reuse Finding.details(); only outside lines change (10 pairs, 57 lines); T1 counts unchanged. Gate running.
 Tick 17:38 UTC: q8iz gate running; approval present.
 q8iz: gate green; merging. Window closing: no more dispatches.
+17:43 #44 merged (q8iz). Correction: window ends 18:37 UTC, not now; ogy-uxh9 (small, message only) went to Sol as the final dispatch.
+uxh9 (da76ba43): directory R1 names path, mode, revision and SHA; 4 real-git regressions; 13 lines. Gate running.
+uxh9: gate green; merging. Final merge of the window.

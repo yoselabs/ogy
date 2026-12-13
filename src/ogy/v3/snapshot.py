@@ -210,6 +210,7 @@ def revision_files(root: Path, base: Path, revision: str, snapshot: Snapshot) ->
     tree = reader.tree()
     snapshot.execution_tree = tree
     relative = root.relative_to(repo)
+    reader.require_directory(tree, relative)
     prefix = "" if relative == Path() else relative.as_posix() + "/"
     base_name = base.relative_to(repo).as_posix()
     paths = [path for path in tree.files if path.startswith(prefix) and path.endswith(".yml")]

@@ -1,5 +1,12 @@
 # OGY eval metrics: what each one told us
 
+Historical snapshot directory modes (2026-12-13, ogy-uxh9): **untested as an agent eval**.
+Deterministic regression failures: four before correction, zero after. Real Git
+scenarios cover entries-directory and ancestor symlinks/gitlinks, with path, mode,
+requested revision, commit SHA, registered context and exit 3 assertions.
+Adoption requires bare `just check` exit 0. T1 retains 45 C1c, 14 C4a, 17 C4b,
+12 C5d, 2 C5f, 1 C6a and 5 C8a. No agent metric was measured.
+
 Outside-scope diagnostic context (2026-12-13, ogy-q8iz): **untested as an agent eval**.
 Deterministic measures: outside C6b metadata regression seen red before correction;
 40 CLI cases with zero exit-code or non-outside-line changes. The 57 changed outside
