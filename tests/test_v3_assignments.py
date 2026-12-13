@@ -1,0 +1,278 @@
+"""Effective prescription conflicts and bounded supersession (ogy-vsf9)."""
+
+from dataclasses import replace
+
+import pytest
+
+from ogy.v3.cli import check, plain_check, run
+from ogy.v3.graph import dependency_paths
+from ogy.v3.links import option_snapshot
+from ogy.v3.model import EffectiveAnswer, Record, Supersession, Value
+from ogy.v3.snapshot import Snapshot
+
+
+def policy(identity, patch, *, answered=True, target="parameter/hold"):
+    return Record(
+        {
+            "id": identity,
+            "kind": "decision",
+            "area": "shop",
+            "options": [{"id": "keep", "sets": {target: patch}}],
+            **({"answer": {"chose": "keep"}} if answered else {"proposal": {"chose": "keep"}}),
+        }
+    )
+
+
+def shop(left, right, *, answered=True, target="parameter/hold"):
+    snapshot = Snapshot()
+    kind, identity = target.split("/")
+    snapshot.add(Record({"kind": kind, "id": identity, "area": "shop", **({"value": 5, "unit": "days"} if kind == "parameter" else {})}))
+    snapshot.add(policy("first", left, target=target))
+    snapshot.add(policy("second", right, answered=answered, target=target))
+    return snapshot
+
+
+@pytest.mark.parametrize(
+    "left,right,conflict",
+    [
+        ({"value": 5}, {"value": 5}, False),
+        ({"value": 5}, {"value": 3}, True),
+        ({"value": 5}, {"unit": "days"}, False),
+        ({"value": [1, 2]}, {"value": [1, 2]}, False),
+        ({"value": [1, 2]}, {"value": [2, 1]}, True),
+        ({"value": True}, {"value": 1}, True),
+        ({"value": None}, {"value": 3}, True),
+        ({"value": None}, {"value": None}, False),
+        (None, {"value": 3}, True),
+        (None, None, False),
+    ],
+)
+def test_effective_overlaps_compare_only_prescribed_fields(left, right, conflict):
+    """Given two effective choices, equal assignments pass and incompatible overlap fails."""
+    snapshot = shop(left, right)
+    findings = [finding for finding in plain_check(snapshot) if finding.check == "C9d"]
+    assert bool(findings) == conflict
+    for finding in findings:
+        assert finding.subject == "parameter/hold"
+        assert {"decision/first", "decision/second", "parameter/hold"} <= set(finding.addresses)
+        assert finding.category == "approval" and finding.responsible_party == "owner"
+        assert finding.next_action.startswith("ask:")
+        assert replace(finding, text="Opaque wording").identity == finding.identity
+
+
+def test_pending_three_days_does_not_conflict_with_effective_five():
+    """Given five agreed days and a pending three, no projection prescribes three."""
+    snapshot = shop({"value": 5}, {"value": 3}, answered=False)
+    assert not any(finding.check == "C9d" for finding in check(snapshot))
+    assert snapshot.entries["parameter/hold"].data["value"] == 5
+
+
+def test_option_that_introduces_answer_uses_parent_diff():
+    """Given a pending answer, an option activating it exposes the new conflict once."""
+    snapshot = shop({"value": 5}, {"value": 3}, answered=False)
+    snapshot.add(
+        Record(
+            {
+                "kind": "decision",
+                "id": "activate",
+                "area": "shop",
+                "options": [{"id": "apply", "sets": {"decision/second": {"answer": {"chose": "keep"}}}}],
+            }
+        )
+    )
+    findings = [finding for finding in check(snapshot) if finding.check == "C9d"]
+    assert len(findings) == 1
+    assert findings[0].subject == "decision/activate#options/apply/parameter/hold"
+    assert findings[0].field_path == "value"
+
+
+def reviewed(snapshot, *, supersedes=(), effective=True):
+    snapshot.answers = (
+        EffectiveAnswer("old", "decision/first", snapshot.entries["decision/first"].records("options")[0]),
+        EffectiveAnswer("new", "decision/second", snapshot.entries["decision/second"].records("options")[0], supersedes, effective),
+    )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("fields,remaining", [(("value",), {"unit"}), (("unit",), {"value"}), (("value", "unit"), set())])
+def test_partial_supersession_replaces_only_named_fields(reverse, fields, remaining):
+    """Given two differing fields, explicitly displacing one leaves the other conflict."""
+    snapshot = shop({"value": 5, "unit": "days"}, {"value": 3, "unit": "hours"})
+    reviewed(snapshot, supersedes=(Supersession("old", "parameter/hold", tuple((field,) for field in fields)),))
+    assert snapshot.answers is not None
+    if reverse:
+        snapshot.answers = tuple(reversed(snapshot.answers))
+        snapshot.entries = dict(reversed(snapshot.entries.items()))
+    assert {finding.field_path for finding in plain_check(snapshot) if finding.check == "C9d"} == remaining
+
+
+@pytest.mark.parametrize("reference,target", [("absent", "parameter/hold"), ("old", "parameter/other"), ("new", "parameter/hold")])
+def test_supersession_requires_the_named_answer_and_target(reference, target):
+    """Given an unrelated supersession, the old field prescription remains effective."""
+    snapshot = shop({"value": 5}, {"value": 3})
+    reviewed(snapshot, supersedes=(Supersession(reference, target, (("value",),)),))
+    assert any(finding.check == "C9d" for finding in plain_check(snapshot))
+
+
+def test_pending_answer_neither_prescribes_nor_supersedes():
+    snapshot = shop({"value": 5}, {"value": 3})
+    reviewed(snapshot, supersedes=(Supersession("old", "parameter/hold", (("value",),)),), effective=False)
+    assert snapshot.answers is not None
+    assert not any(finding.check == "C9d" for finding in check(snapshot))
+    snapshot.answers = (*snapshot.answers, EffectiveAnswer("third", "decision/third", Record({"sets": {"parameter/hold": {"value": 2}}})))
+    assert any(finding.check == "C9d" for finding in plain_check(snapshot))
+
+
+def test_supplied_reviewed_options_survive_candidate_projections():
+    """Given reviewed snapshots, editing candidate options cannot rewrite their prescriptions."""
+    snapshot = shop({"value": 5}, {"value": 3})
+    reviewed(snapshot)
+    patch = Record({"sets": {"decision/second": {"options": [{"id": "keep", "sets": {"parameter/hold": {"value": 5}}}]}}})
+    projected = option_snapshot(snapshot, patch)
+    before = {finding.identity for finding in plain_check(snapshot) if finding.check == "C9d"}
+    assert before
+    assert {finding.identity for finding in plain_check(projected) if finding.check == "C9d"} == before
+    snapshot.add(policy("edit", {"value": 5}, answered=False).patched(Record({"options": [{"id": "change", **patch.data}]})))
+    assert len([finding for finding in check(snapshot) if finding.check == "C9d"]) == 1
+
+
+@pytest.mark.parametrize(
+    "right,paths",
+    [
+        ({"facts": {"a": {"says": "Old"}}}, set()),
+        ({"facts": {"b": {"says": "Other"}}}, set()),
+        ({"facts": {"a": {"says": "New"}}}, {"facts.a.says"}),
+        ({"facts": None}, {"facts"}),
+    ],
+)
+def test_nested_mapping_prescriptions_have_sparse_overlap(right, paths):
+    snapshot = shop({"facts": {"a": {"says": "Old"}}}, right, target="term/item")
+    assert {finding.field_path for finding in plain_check(snapshot) if finding.check == "C9d"} == paths
+
+
+@pytest.mark.parametrize("fields", [((),), (("facts",),)])
+def test_explicit_parent_supersession_covers_only_its_subtree(fields):
+    snapshot = shop({"facts": {"a": {"says": "Old"}}, "says": "Item"}, {"facts": None, "says": "Animal"}, target="term/item")
+    reviewed(snapshot, supersedes=(Supersession("old", "term/item", fields),))
+    assert {finding.field_path for finding in plain_check(snapshot) if finding.check == "C9d"} == ({"says"} if fields != ((),) else set())
+
+
+def test_reviewed_content_is_detached_from_input_option():
+    snapshot = shop({"value": 5}, {"value": 3})
+    reviewed(snapshot)
+    snapshot.entries["decision/second"].records("options")[0].child("sets").child("parameter/hold").data["value"] = 5
+    assert any(finding.check == "C9d" for finding in plain_check(snapshot))
+
+
+def test_reviewed_target_joins_fixpoint_closure_without_candidate_reference():
+    snapshot = shop({"value": 5}, {"value": 3})
+    reviewed(snapshot)
+    snapshot.entries["decision/first"].data["options"] = []
+    snapshot.entries["decision/second"].data["options"] = []
+    paths = dependency_paths(snapshot, "parameter/hold")
+    assert {"decision/first", "decision/second"} <= paths.keys()
+
+
+def test_explicit_empty_effective_history_prescribes_nothing():
+    snapshot = shop({"value": 5}, {"value": 3})
+    snapshot.answers = ()
+    assert not any(finding.check == "C9d" for finding in check(snapshot))
+
+
+def ready_shop_snapshot():
+    snapshot = Snapshot()
+    records: list[tuple[str, str, dict[str, Value]]] = [
+        ("area", "shop", {}),
+        ("pain", "delay", {}),
+        ("actor", "service", {"nature": "program"}),
+        ("decision", "policy", {"because": ["pain/delay"]}),
+        ("parameter", "hold", {"value": 5, "unit": "days", "because": ["decision/policy"]}),
+        (
+            "flow",
+            "launch",
+            {
+                "because": ["decision/policy"],
+                "entries": [{"id": "start", "kind": "start", "source": "actor/service"}],
+                "steps": [
+                    {
+                        "id": "work",
+                        "who": "actor/service",
+                        "does": "Work.",
+                        "uses": ["parameter/hold"],
+                        "outcomes": [{"id": "done", "label": "Done", "to": {"complete": "Delivered."}}],
+                    }
+                ],
+            },
+        ),
+    ]
+    for kind, identity, fields in records:
+        snapshot.add(Record({"kind": kind, "id": identity, "area": "shop", "says": "Shop work.", **fields}))
+    snapshot.add(Record({"kind": "parameter", "id": "obsolete", "area": "shop", "value": "unknown", "unit": "days"}))
+    snapshot.answers = (
+        EffectiveAnswer("old", "decision/policy", Record({"sets": {"decision/policy": {"uses": ["parameter/obsolete"]}}})),
+        EffectiveAnswer(
+            "new",
+            "decision/policy",
+            Record({"sets": {"decision/policy": {"uses": ["parameter/hold"]}}}),
+            (Supersession("old", "decision/policy", (("uses",),)),),
+        ),
+    )
+    return snapshot
+
+
+def test_superseded_reviewed_reference_cannot_block_ready_shop():
+    """Given replaced uses, an obsolete parameter's C6a stays outside readiness (ogy-vsf9)."""
+    snapshot = ready_shop_snapshot()
+    findings = check(snapshot)
+    assert any(f.check == "C6a" and f.subject == "parameter/obsolete" for f in findings)
+    paths = dependency_paths(snapshot, "flow/launch")
+    assert "parameter/hold" in paths
+    assert "parameter/obsolete" not in paths
+    assert not any(f.category in {"structure", "integrity"} and any(address in paths for address in f.addresses) for f in findings)
+
+
+@pytest.mark.parametrize("answered", [True, False])
+def test_ready_shop_follows_only_live_decision_options(answered, monkeypatch, capsys):
+    """Given candidate references, only unanswered choices can import obsolete C6a (ogy-vsf9)."""
+    snapshot = ready_shop_snapshot()
+    options: list[Value] = [
+        {"id": identity, "sets": {"decision/policy": {"uses": [f"parameter/{parameter}"]}}}
+        for identity, parameter in (("old", "obsolete"), ("new", "hold"))
+    ]
+    patch: dict[str, Value] = {"options": options, **({"answer": {"chose": "new"}} if answered else {})}
+    snapshot = option_snapshot(snapshot, Record({"sets": {"decision/policy": patch}}))
+    if not answered:
+        snapshot.answers = None
+    paths = dependency_paths(snapshot, "flow/launch")
+    assert ("parameter/obsolete" in paths) == (not answered)
+    assert "parameter/hold" in paths
+    monkeypatch.setattr("ogy.v3.cli.load", lambda *args, **kwargs: snapshot)
+    assert run(["check", ".", "--ready", "flow/launch"]) == int(not answered)
+    output = capsys.readouterr().out
+    assert ("C6a parameter/obsolete" in output) == (not answered)
+    if not answered:
+        assert "decision/policy#options/old" in output
+
+
+@pytest.mark.parametrize("size", [2, 3])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_supersession_cycles_report_owner_finding_and_keep_conflicts(size, reverse):
+    """Given circular replacements, no member loses its conflicting value (ogy-vsf9)."""
+    snapshot = shop({"value": 5}, {"value": 3})
+    snapshot.answers = tuple(
+        EffectiveAnswer(
+            f"answer-{index}",
+            f"decision/member-{index}",
+            Record({"sets": {"parameter/hold": {"value": index}}}),
+            (Supersession(f"answer-{(index + 1) % size}", "parameter/hold", (("value",),)),),
+        )
+        for index in range(size)
+    )
+    if reverse:
+        snapshot.answers = tuple(reversed(snapshot.answers))
+    findings = [f for f in plain_check(snapshot) if f.check == "C9d"]
+    cycles = [f for f in findings if f.field_path == "supersedes"]
+    assert len(cycles) == 1
+    assert cycles[0].responsible_party == "owner" and cycles[0].category == "approval"
+    assert {f"decision/member-{index}" for index in range(size)} <= set(cycles[0].addresses)
+    assert len([f for f in findings if f.field_path == "value"]) == size * (size - 1) // 2

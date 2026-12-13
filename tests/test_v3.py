@@ -584,10 +584,14 @@ def test_granting_closure_findings_block_readiness(tmp_path, capsys, variant, mu
     if mutation in {"created-outcome", "patch-reference", "flow-structure", "decision-chain"}:
         expected.add("C4b" if mutation == "decision-chain" else "C4a")
     assert {line.split()[0] for line in added} == expected
-    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
+    isolated = mutation in {"unchosen-reference", "flow-structure"} and variant in {"accepted", "handling-only", "timing-only"}
+    ready = isolated and variant == "accepted"
+    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == int(not ready)
     lines = set(diagnostic_lines(capsys.readouterr().out))
-    assert "ready" not in lines
-    if variant in {"accepted", "handling-only", "timing-only"}:
+    assert ("ready" in lines) == ready
+    if isolated:
+        assert added.isdisjoint(lines)
+    elif variant in {"accepted", "handling-only", "timing-only"}:
         assert added <= lines
 
 
@@ -679,7 +683,7 @@ def test_ready_implies_no_unaccepted_plain_finding_in_closure(tmp_path, capsys, 
         closure.add("flow/missing")
     else:
         option.data["sets"] = {"decision/created": {"area": "shop", "uses": ["parameter/missing" if broken else "parameter/deadline"]}}
-        closure.update({"decision/created", "parameter/missing" if broken else "parameter/deadline"})
+        closure.update({"decision/created", "parameter/missing" if broken else "parameter/deadline"} if variant == "unanswered" else ())
     for entry in snapshot.entries.values():
         (tmp_path / f"{entry.address}.yml").write_text(any_yaml.dump(entry.data))
     # Sharing an area name alone is not an address-valued reference.

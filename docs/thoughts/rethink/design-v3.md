@@ -360,6 +360,38 @@ Evidence    no contract selected
 
 **P5 · agreed (round 6, owner 2026-12-12)** — match exceptions against the reviewed call and individual obligations. Excuse timing only if named. A new completion outside that match would block again. The owner’s right to a visible bounded exception is already agreed.
 
+### Effective assignment comparison (proposed, slice 4)
+
+C9d compares prescriptions after effective answers and their explicit supersessions are projected.
+An unanswered proposal prescribes nothing, including while its option is tried for structural findings.
+Five agreed days and a pending three days therefore do not conflict. A projection that introduces
+another effective answer runs C9d through the same full plain check and parent finding difference.
+
+Before durable history exists, `Snapshot.answers` accepts trusted in-memory `EffectiveAnswer`
+records: an answer id, decision address, reviewed Option, explicit supersessions and an effective
+flag. Pending records contribute neither assignments nor supersession. An explicit empty tuple
+means no effective answers. `None` retains the prototype's `decision.answer.chose` projection from
+the selected option; it supplies no supersession. These inputs prove neither approval nor authority.
+Supplied reviewed options survive candidate edits and option projections. Durable loading,
+activation, receipts and history protection remain later slices; no answer fields are added to YAML.
+
+Each `Supersession` names an answer id, target entry and field paths (tuples of mapping keys).
+Only those fields and their descendants lose the named answer's prescriptions. The empty path
+names the whole target; an empty fields tuple displaces nothing. A supersession never names itself.
+Neither input order nor dates resolve incompatible assignments. Conflicts belong to the owner.
+
+Mapping patches prescribe their named members recursively; omitted members are unconstrained.
+Mappings require object presence, including empty mappings. Lists are whole ordered literals,
+compared recursively with scalar types preserved: boolean true differs from number one.
+Null removes a field or target and conflicts with prescriptions requiring its presence.
+No English comparison, set interpretation, unit conversion or expression evaluation is attempted.
+The narrow reading follows existing `Record.patched` behavior and the mapping/list distinction in
+[RFC 7396, section 2](https://www.rfc-editor.org/rfc/rfc7396.html#section-2) (opened).
+Rival readings were whole-entry comparison, which constrains omitted fields, and set-style lists,
+which discards order. Both add meaning absent from sparse patches. This clarification follows
+`rigid-where-checked` and `one-owner-per-fact`; deterministic acceptance is recorded in the eval ledger,
+untested as an agent eval.
+
 ### Accepted-gap snapshot syntax (proposed, slice 2)
 
 The read-only prototype consumes a projected effective answer as `decision.answer: {chose: <option id>}`.

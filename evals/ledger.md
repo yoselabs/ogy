@@ -1,5 +1,26 @@
 # OGY eval ledger
 
+Phase 3 C9d conflicting assignments (2026-12-13, ogy-vsf9, slice 4) is **untested as an agent eval**.
+Question: do effective prescriptions detect incompatible overlaps without activating pending proposals?
+Primary deterministic metric: acceptance failures, required zero; adoption requires `just check` green
+and frozen T1 preserving its 14 C5d/C5f, 32 C4/C6 and 45 C1c findings. Scenarios in
+`tests/test_v3_assignments.py` cover equality, sparse fields, ordered lists, typed literals, removals,
+explicit answer/target/field supersession, pending answers, order independence, supplied reviewed
+content, parent-diffed options and closure reach. Conflict cases and parent supersession/closure
+cases were seen red first. The shop probe keeps agreed five days while three is pending.
+No agent arms, scoring or capture metric ran. In-memory answer projection and comparison choices
+remain proposed in `docs/thoughts/rethink/design-v3.md`; durable history is outside slice 4.
+Review regressions (untested as an agent eval): readiness reads only surviving reviewed
+prescriptions; obsolete superseded references cannot import C6a. Two- and three-member
+supersession cycles produce an owner-facing C9d and preserve every conflicting value.
+All five regression cases were seen red first in `tests/test_v3_assignments.py`.
+Replay C adds candidate old/new options to the ready shop: answered decisions follow only
+effective prescriptions after supersession, while unanswered decisions still follow every option.
+Both closure and CLI readiness are covered in `test_ready_shop_follows_only_live_decision_options`;
+the answered case reproduced the stale candidate reference before the fix. Untested as an agent eval.
+Phase 2 closure scenarios in `tests/test_v3.py` now require rejected candidate references to stay
+outside answered closure, retaining all unanswered options and effective accepted-gap references.
+
 Phase 3 C1c observations (2026-12-13, ogy-kmhq, slice 3) are **untested as an agent eval**.
 Question: can sources be inspected at immutable revisions without checkout leakage or blocking
 structure? Primary deterministic metric: acceptance failures, required zero; adoption also requires

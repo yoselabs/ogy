@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ogy.v3.assignments import live_decision_references
 from ogy.v3.links import walk
 lazy from ogy.v3.model import Record
 
@@ -86,17 +87,24 @@ def dependency_graph(snapshot: Snapshot) -> dict[str, set[str]]:
         if subject != owner:
             edges.setdefault(owner, set()).add(subject)
             edges.setdefault(subject, set()).add(owner)
+    references = [
+        (address, subject, link)
+        for address, entry in snapshot.entries.items()
+        if entry.text("kind") != "decision"
+        for subject, link in walk(entry, entry.text("kind"), address, address)
+    ]
+    references.extend(live_decision_references(snapshot))
+    for address, subject, link in references:
+        edges.setdefault(address, set()).add(subject)
+        edges.setdefault(subject, set()).add(link.target)
+        target_owner = link.target.split("#")[0]
+        if target_owner != link.target:
+            edges.setdefault(link.target, set()).add(target_owner)
+            edges.setdefault(target_owner, set()).add(link.target)
+        if not link.implicit_area:
+            edges.setdefault(link.target, set()).add(subject)
+            edges.setdefault(subject, set()).add(address)
     for address, entry in snapshot.entries.items():
-        for subject, link in walk(entry, entry.text("kind"), address, address):
-            edges.setdefault(address, set()).add(subject)
-            edges.setdefault(subject, set()).add(link.target)
-            target_owner = link.target.split("#")[0]
-            if target_owner != link.target:
-                edges.setdefault(link.target, set()).add(target_owner)
-                edges.setdefault(target_owner, set()).add(link.target)
-            if not link.implicit_area:
-                edges.setdefault(link.target, set()).add(subject)
-                edges.setdefault(subject, set()).add(address)
         for step in entry.records("steps"):
             subject = f"{address}#steps/{step.text('id')}"
             edges.setdefault(subject, set()).update(snapshot.completions(step.text("to")))

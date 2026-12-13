@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 import any_yaml
 
+from ogy.v3.assignments import check_assignments
 from ogy.v3.data import check_data
 from ogy.v3.flows import check_flow
 from ogy.v3.graph import dependency_paths
@@ -47,6 +48,7 @@ def plain_check(snapshot: Snapshot) -> list[Finding]:
     findings.extend(check_reasons(snapshot))
     findings.extend(check_data(snapshot))
     findings.extend(check_observations(snapshot))
+    findings.extend(check_assignments(snapshot))
     return sorted({replace(finding, snapshot=snapshot.context) for finding in findings})
 
 

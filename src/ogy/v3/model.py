@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Never
 
@@ -49,6 +50,27 @@ class Record:
     @property
     def address(self) -> str:
         return f"{self.text('kind')}/{self.text('id')}"
+
+
+@dataclass(frozen=True)
+class Supersession:
+    answer: str
+    target: str
+    fields: tuple[tuple[str, ...], ...]
+
+
+@dataclass(frozen=True)
+class EffectiveAnswer:
+    """Trusted in-memory reviewed content, pending durable history projection."""
+
+    id: str
+    decision: str
+    option: Record
+    supersedes: tuple[Supersession, ...] = ()
+    effective: bool = True
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "option", Record(deepcopy(self.option.data)))
 
 
 COMMON = {"id": "id", "kind": "text", "area": "id", "says": "text", "because": "reason", "src": "list:Source"}
