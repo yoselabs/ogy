@@ -11,8 +11,9 @@ from ogy.v3.candidates import candidate_answer, candidate_options
 from ogy.v3.identities import collision_key
 from ogy.v3.inspections import DisplayedBinding, Inspection, binding_value, check_inspection, fingerprint
 from ogy.v3.links import Finding
-from ogy.v3.model import Record
+from ogy.v3.model import Record, record_data
 from ogy.v3.protection_records import AnswerEvent, ProtectedBatch, Receipt
+from ogy.v3.records import thaw_value
 from ogy.v3.rules import Rule
 from ogy.v3.values import is_known, same_literal
 
@@ -27,7 +28,13 @@ def review_binding(snapshot: Snapshot, batch: ProtectedBatch) -> Receipt:
     displaced = {item.target for event in batch.answers for item in event.answer.supersedes}
     prior = {item.answer for event in batch.answers for item in event.answer.supersedes}
     addresses = sorted(
-        {target for event in batch.answers for effects in (event.answer.option.sets(),) if isinstance(effects, dict) for target in effects}
+        {
+            target
+            for event in batch.answers
+            for effects in (thaw_value(event.answer.option.sets()),)
+            if isinstance(effects, dict)
+            for target in effects
+        }
         | set(cards)
         | displaced
         | {answer.decision for answer in snapshot.answers or effective_answers(snapshot) if answer.id in prior}
@@ -52,7 +59,7 @@ def review_binding(snapshot: Snapshot, batch: ProtectedBatch) -> Receipt:
                 {
                     "id": event.answer.id,
                     "decision": event.answer.decision,
-                    "option": event.answer.option.data,
+                    "option": record_data(event.answer.option),
                     "by": event.by,
                     "delegated": event.delegated,
                     "condition": event.condition,
@@ -73,7 +80,7 @@ def review_binding(snapshot: Snapshot, batch: ProtectedBatch) -> Receipt:
             "format": snapshot.context.format,
             "revision": snapshot.context.revision,
             "constitution": snapshot.context.constitution,
-            "display": [snapshot.entries.get(card, Record({})).data for card in cards],
+            "display": [record_data(snapshot.entries.get(card, Record({}))) for card in cards],
             "targets": [{"address": target.address, "seen": target.seen} for target in targets],
             "effects": effects,
             "authority": authority_hash,
@@ -133,16 +140,11 @@ def check_event(snapshot: Snapshot, candidate: Snapshot, event: AnswerEvent, use
     current = [
         option for option in candidate_options(candidate.entries.get(decision, Record({}))) if option.text("id") == answer.option.text("id")
     ]
-    if (
-        len(selected) != 1
-        or not same_literal(selected[0].data, answer.option.data)
-        or len(current) != 1
-        or not same_literal(current[0].data, answer.option.data)
-    ):
+    if len(selected) != 1 or selected[0] != answer.option or len(current) != 1 or current[0] != answer.option:
         findings.append(fault(snapshot, Rule.ASSENT, decision, "selected meaning was not the displayed option", path="answer"))
     if event.condition not in {"pending", "effective"} or answer.effective != (event.condition == "effective"):
         findings.append(fault(snapshot, Rule.UNRESOLVED_ACTIVATION, decision, "pending conditions cannot activate", path="answer"))
-    if answer.effective and not is_known(answer.option.sets()):
+    if answer.effective and not is_known(thaw_value(answer.option.sets())):
         findings.append(fault(snapshot, Rule.UNRESOLVED_ACTIVATION, decision, "selected effects contain unresolved values", path="answer"))
     authority = snapshot.authority
     owner = bool(authority.owner) and event.by == authority.owner == authority.speaker and not event.delegated
@@ -180,9 +182,9 @@ def check_history(snapshot: Snapshot, candidate: Snapshot) -> list[Finding]:
         if not same_literal(candidate_answer(before).data, candidate_answer(after).data):
             findings.append(fault(snapshot, Rule.PROTECTED_HISTORY, answer.decision, "earlier answers cannot be edited", path="answer"))
         identity = answer.option.text("id")
-        old: list[Value] = [option.data for option in candidate_options(before) if option.text("id") == identity]
-        new: list[Value] = [option.data for option in candidate_options(after) if option.text("id") == identity]
-        if (old and not same_literal(old, new)) or (not old and new and not same_literal(new, [answer.option.data])):
+        old = [option for option in candidate_options(before) if option.text("id") == identity]
+        new = [option for option in candidate_options(after) if option.text("id") == identity]
+        if (old and old != new) or (not old and new and new != [answer.option]):
             findings.append(
                 fault(snapshot, Rule.PROTECTED_HISTORY, answer.decision, "reviewed options cannot be rewritten", path=f"options/{identity}")
             )

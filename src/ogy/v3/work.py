@@ -129,7 +129,7 @@ def settled_work(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...], findi
         fields = [item for item in prescribed if item.answer == answer.id]
         if not fields and answer.option.sets():
             continue
-        if not is_known(answer.option.data) or any(
+        if not answer.option.known() or any(
             not is_known(item.value) or not matches(current_content(snapshot, item.target, item.path), item.value) for item in fields
         ):
             continue

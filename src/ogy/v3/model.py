@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import dataclass
-from typing import ClassVar, Never
+from typing import Never
 
+from ogy.v3.records import Record, record_data
 from ogy.v3.schema import COMMON, KINDS, REQUIRED, SHAPES
 from ogy.v3.values import FillValue, Unresolved, Value, fill_marker, is_known, same_literal
 
@@ -24,67 +25,6 @@ def literal_data(value: Value) -> Value:
     if isinstance(value, list):
         return [literal_data(item) for item in value]
     return value
-
-
-@dataclass(frozen=True, eq=False)
-class Record:
-    data: dict[str, Value]
-    __hash__: ClassVar[None] = None
-
-    def __eq__(self, other: object) -> bool:
-        return isinstance(other, Record) and same_literal(self.data, other.data)
-
-    def value(self, key: str) -> Value:
-        return self.data.get(key, Unresolved.MISSING)
-
-    def sets(self) -> Value:
-        """Read option effects without erasing an unresolved whole-map value."""
-        return self.data.get("sets", {})
-
-    def text(self, key: str, default: str = "") -> str:
-        value = self.value(key)
-        return value if isinstance(value, str) else default
-
-    def flag(self, key: str) -> bool:
-        return self.data.get(key) is True
-
-    def strings(self, key: str) -> list[str]:
-        value = self.data.get(key, [])
-        return [item for item in value if isinstance(item, str)] if isinstance(value, list) else []
-
-    def records(self, key: str) -> list[Record]:
-        value = self.data.get(key, [])
-        return [Record(item) for item in value if isinstance(item, dict)] if isinstance(value, list) else []
-
-    def mapping(self, key: str) -> dict[str, Record]:
-        value = self.data.get(key, {})
-        return {name: Record(item) for name, item in value.items() if isinstance(item, dict)} if isinstance(value, dict) else {}
-
-    def child(self, key: str) -> Record:
-        value = self.data.get(key, {})
-        return Record(value if isinstance(value, dict) else {})
-
-    def selected(self, field: str = "answer") -> list[Record]:
-        chosen = self.child(field).value("chose")
-        if not isinstance(chosen, str) or not chosen:
-            return []
-        options = [option for option in self.records("options") if same_literal(option.value("id"), chosen)]
-        return options if len(options) == 1 else []
-
-    def patched(self, patch: Record) -> Record:
-        data = dict(self.data)
-        for key, value in patch.data.items():
-            if value is None:
-                data.pop(key, None)
-            elif isinstance(value, dict):
-                data[key] = self.child(key).patched(Record(value)).data
-            else:
-                data[key] = value
-        return Record(data)
-
-    @property
-    def address(self) -> str:
-        return f"{self.text('kind')}/{self.text('id')}"
 
 
 @dataclass(frozen=True)
@@ -132,7 +72,38 @@ class EffectiveAnswer:
     effective: bool = True
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "option", Record(parse_fields(deepcopy(self.option.data), "Option")))
+        object.__setattr__(self, "option", Record(parse_fields(record_data(self.option), "Option"), readonly=True))
+
+
+@dataclass(frozen=True, init=False)
+class Prescription:
+    answer: str
+    decision: str
+    target: str
+    path: tuple[str, ...]
+    __value: Value
+
+    def __init__(self, answer: str, decision: str, target: str, path: tuple[str, ...], value: Value) -> None:
+        for key, item in (
+            ("answer", answer),
+            ("decision", decision),
+            ("target", target),
+            ("path", path),
+            ("_Prescription__value", deepcopy(value)),
+        ):
+            object.__setattr__(self, key, item)
+
+    @property
+    def value(self) -> Value:
+        return deepcopy(self.__value)
+
+
+@dataclass(frozen=True)
+class EffectiveView:
+    answers: tuple[EffectiveAnswer, ...]
+    cycles: frozenset[frozenset[str]]
+    prescriptions: tuple[Prescription, ...]
+    options: tuple[tuple[str, Record], ...]
 
 
 class ShapeError(ValueError):

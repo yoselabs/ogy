@@ -15,6 +15,7 @@ from ogy.v3.cli import check, run
 from ogy.v3.graph import dependencies, step_graph
 from ogy.v3.links import option_snapshot
 from ogy.v3.model import Record, Unresolved, Value, literal_data, same_literal
+from ogy.v3.records import record_data
 from ogy.v3.snapshot import Snapshot, load
 
 SOL = Path("evals/T1-capture/sol")
@@ -67,17 +68,17 @@ def test_unresolved_fields_and_literal_prose_round_trip(tmp_path):
     assert dependencies(snapshot, "flow/one") == {"flow/one", "flow/one#steps/work", "flow/one#outcomes/work/done"}
     assert all(not targets for targets in step_graph(snapshot).values())
     path = tmp_path / "flow/one.yml"
-    path.write_text(any_yaml.dump(literal_data(entry.data)))
+    path.write_text(any_yaml.dump(literal_data(record_data(entry))))
     reloaded = load(tmp_path).entries["flow/one"]
-    assert same_literal(entry.data, reloaded.data)
+    assert same_literal(record_data(entry), record_data(reloaded))
     assert reloaded.text("says") == 'Say "unknown"; keep this prose.'
     option = Record({"sets": {"flow/two": None, "flow/one": {"says": None}}})
-    encoded = any_yaml.dump(literal_data(option.data))
+    encoded = any_yaml.dump(literal_data(record_data(option)))
     decoded = reader.yaml_value(any_yaml.load(encoded))
     assert isinstance(decoded, dict)
     projected = option_snapshot(snapshot, Record(decoded))
     assert "flow/two" not in projected.entries
-    assert "says" not in projected.entries["flow/one"].data
+    assert "says" not in record_data(projected.entries["flow/one"])
 
 
 @pytest.mark.parametrize("group", ["steps", "outcomes"])
@@ -86,16 +87,23 @@ def test_duplicate_local_ids_are_refused_before_indexing(tmp_path, group, projec
     """ogy-nmch: Loaded and projected duplicate qualified subjects are integrity failures."""
     step = Record({"id": "work", "outcomes": [{"id": "done"}]})
     if group == "outcomes":
-        step.data["outcomes"] = [{"id": "done"}, {"id": "done"}]
-    entry = Record({"id": "launch", "kind": "flow", "area": "shop", "steps": [step.data, step.data] if group == "steps" else [step.data]})
+        step.write("outcomes", [{"id": "done"}, {"id": "done"}])
+    entry = Record(
+        {
+            "id": "launch",
+            "kind": "flow",
+            "area": "shop",
+            "steps": [record_data(step), record_data(step)] if group == "steps" else [record_data(step)],
+        }
+    )
     if projected:
-        snapshot = option_snapshot(Snapshot(), Record({"sets": {"flow/launch": entry.data}}))
+        snapshot = option_snapshot(Snapshot(), Record({"sets": {"flow/launch": record_data(entry)}}))
         assert not snapshot.subjects and not snapshot.entries
         assert snapshot.errors
         assert any(f.check == "R1" for f in check(snapshot))
     else:
         (tmp_path / "flow").mkdir()
-        (tmp_path / "flow/launch.yml").write_text(any_yaml.dump(entry.data))
+        (tmp_path / "flow/launch.yml").write_text(any_yaml.dump(record_data(entry)))
         snapshot = load(tmp_path)
         assert snapshot.errors and not snapshot.subjects and not snapshot.entries
 
@@ -105,7 +113,7 @@ def test_duplicate_qualified_subject_keeps_original_index():
     snapshot = Snapshot()
     original = Record({"kind": "flow", "id": "launch", "area": "shop"})
     snapshot.add(original)
-    snapshot.add(Record({**original.data, "says": "Replacement."}))
+    snapshot.add(Record({**record_data(original), "says": "Replacement."}))
     assert snapshot.entries[original.address] is original
     assert snapshot.subjects[original.address] is original
     assert snapshot.errors

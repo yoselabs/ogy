@@ -14,6 +14,7 @@ from ogy.v3.cli import check, explanation, plain_check, run
 from ogy.v3.graph import dependency_graph, dependency_paths
 from ogy.v3.links import Finding, check_links, option_snapshot, walk
 from ogy.v3.model import EffectiveAnswer, Record
+from ogy.v3.records import record_data
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Context, Snapshot, load
 
@@ -156,11 +157,12 @@ def test_missing_guards_have_distinct_occurrences():
             "outcomes": [{"id": name, "label": name, "when": {"text": ""}, "to": {"complete": name}} for name in ("first", "second")],
         }
     )
-    snapshot.add(Record({"kind": "flow", "id": "work", "area": "shop", "steps": [step.data]}))
+    snapshot.add(Record({"kind": "flow", "id": "work", "area": "shop", "steps": [record_data(step)]}))
+    step = snapshot.entries["flow/work"].records("steps")[0]
     guards = [f for f in check(snapshot) if f.check == "C5b" and "guard" in f.text]
     assert len(guards) == len({f.identity for f in guards}) == 2
     assert all(f.occurrence for f in guards)
-    step.records("outcomes")[1].child("when").data["text"] = "Known."
+    step.records("outcomes")[1].child("when").write("text", "Known.")
     snapshot.add(
         Record(
             {
@@ -174,8 +176,10 @@ def test_missing_guards_have_distinct_occurrences():
                             "flow/work": {
                                 "steps": [
                                     {
-                                        **step.data,
-                                        "outcomes": [{**outcome.data, "when": {"text": ""}} for outcome in step.records("outcomes")],
+                                        **record_data(step),
+                                        "outcomes": [
+                                            {**record_data(outcome), "when": {"text": ""}} for outcome in step.records("outcomes")
+                                        ],
                                     }
                                 ]
                             }
@@ -320,7 +324,7 @@ def test_option_differences_preserve_claim_metadata_and_snapshot():
     snapshot = load(SOL)
     snapshot.context = Context(revision="b" * 40)
     policy = snapshot.entries["decision/result-timing"]
-    policy.data["options"] = [{"id": "missing", "sets": {"parameter/follow-up-deadline": {"uses": []}}}]
+    policy.write("options", [{"id": "missing", "sets": {"parameter/follow-up-deadline": {"uses": []}}}])
     # The invalid field is an integrity fault in the projection, not a new structural obligation.
     projected = [f for f in check(snapshot) if "#options/missing/" in f.subject]
     assert len(projected) == 1
@@ -329,7 +333,7 @@ def test_option_differences_preserve_claim_metadata_and_snapshot():
     assert finding.snapshot == snapshot.context
     assert finding.responsible_party == "agent" and finding.next_action
     assert {"parameter/follow-up-deadline", "decision/result-timing#options/missing"} <= set(finding.addresses)
-    policy.data["options"] = [{"id": "unchanged", "sets": {"parameter/follow-up-deadline": {"value": "unknown"}}}]
+    policy.write("options", [{"id": "unchanged", "sets": {"parameter/follow-up-deadline": {"value": "unknown"}}}])
     assert not any("#options/unchanged/" in f.subject for f in check(snapshot))
 
 
@@ -390,7 +394,7 @@ def test_answer_shape_is_agent_repair_and_missing_choice_requires_owner(tmp_path
 def test_dangling_reference_is_agent_repair():
     """ogy-3eqp: a typed dangling address permits a structural repair, without a policy choice."""
     snapshot = load(SOL)
-    snapshot.entries["decision/result-timing"].data["uses"] = ["parameter/missing"]
+    snapshot.entries["decision/result-timing"].write("uses", ["parameter/missing"])
     finding = next(f for f in check(snapshot) if f.check == "C1" and f.field_path == "uses[0]")
     assert finding.responsible_party == "agent"
     assert not finding.next_action.startswith("ask: ")

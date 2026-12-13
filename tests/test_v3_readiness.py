@@ -34,7 +34,7 @@ def test_nested_identity_prescriptions_refuse_all_barriers(monkeypatch, capsys, 
     effects: Value = {"parameter/hold": {field: value}}
     for index in range(depth):
         effects = {"decision/hold-policy": {"options": [{"id": "short" if same_id else f"inner-{index}", "sets": effects}]}}
-    snapshot.entries["decision/hold-policy"].data["options"] = [{"id": "short", "sets": effects}]
+    snapshot.entries["decision/hold-policy"].write("options", [{"id": "short", "sets": effects}])
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
     for flags in ([], ["--ready", "flow/launch"]):
         assert cli.run(["check", ".", *flags]) == 3
@@ -49,7 +49,7 @@ def test_projected_verification_displays_evidence_for_its_parameter(monkeypatch,
     snapshot = load(SHOP)
     snapshot.context = replace(snapshot.context, revision="a" * 40)
     host = "parameter/hold"
-    snapshot.entries[host].data["verify"] = [{"runner": "expiry-boundary"}]
+    snapshot.entries[host].write("verify", [{"runner": "expiry-boundary"}])
     snapshot.evidence_claims = (EvidenceClaim(host, 0, RecordedEvidence(bindings(snapshot, host, 0), "pass")),)
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 1
@@ -59,6 +59,32 @@ def test_projected_verification_displays_evidence_for_its_parameter(monkeypatch,
     assert "evidence: recorded results; no implicit execution" in projected
     assert "parameter/hold#verify/0:" in projected and '"result": "pass"' in projected
     assert "none selected for this obligation" not in projected
+
+
+def test_reordered_inline_patch_invalidates_cached_readiness():
+    """ogy-kq1l: Reordering an answered patch stales evidence equally with and without a cache."""
+    snapshot = load(SHOP)
+    snapshot.context = replace(snapshot.context, revision="a" * 40)
+    host = "decision/hold-policy"
+    decision = snapshot.entries[host]
+    decision.write("answer", {"chose": "short"})
+    decision.write(
+        "options", [{"id": identity, "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}} for identity in ("short", "long")]
+    )
+    decision.child("proposal").write("chose", "long")
+    snapshot.evidence_claims = (EvidenceClaim(host, 0, RecordedEvidence(bindings(snapshot, host, 0), "pass")),)
+    assert Readiness(snapshot, "flow/launch", tuple(cli.check(snapshot))).exit_code == 0
+    options: Value = [
+        {"id": "short", "sets": {"parameter/hold": {"unit": "calendar days", "value": 3}}},
+        {"id": "long", "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}},
+    ]
+    decision.write("options", options)
+    cached = Readiness(snapshot, "flow/launch", tuple(cli.check(snapshot)))
+    fresh = replace(snapshot)
+    uncached = Readiness(fresh, "flow/launch", tuple(cli.check(fresh)))
+    assert cached.findings == uncached.findings
+    assert cached.exit_code == uncached.exit_code == 1
+    assert any(f.check == "V1a" for f in cached.scoped)
 
 
 def test_partial_capture_can_save_and_hand_over_but_cannot_claim_ready(capsys):
@@ -94,7 +120,7 @@ def test_save_refusal_keeps_other_applicable_diagnostics():
 def test_shop_separates_claims_and_displays_exact_meaning(monkeypatch, capsys):
     """Given a selected unapproved hold and missing evidence, each result fails independently."""
     snapshot = load(SHOP)
-    snapshot.entries["parameter/hold"].data["value"] = 5
+    snapshot.entries["parameter/hold"].write("value", 5)
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)
     snapshot.evidence_claims = (EvidenceClaim("decision/hold-policy", 0),)
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
@@ -113,7 +139,7 @@ def test_shop_separates_claims_and_displays_exact_meaning(monkeypatch, capsys):
 def test_observation_blocks_only_when_requested(monkeypatch, capsys):
     """Given an unknown source revision, structure passes; an observation claim fails."""
     snapshot = load(SHOP)
-    snapshot.entries["flow/launch"].data["src"] = [{"location": "missing.py", "revision": "unknown"}]
+    snapshot.entries["flow/launch"].write("src", [{"location": "missing.py", "revision": "unknown"}])
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
     capsys.readouterr()
@@ -124,8 +150,8 @@ def test_observation_blocks_only_when_requested(monkeypatch, capsys):
 def test_loaded_choice_is_never_presented_as_receipt_verified(monkeypatch, capsys):
     """Given a plain YAML choice, readiness names its actual trust boundary."""
     snapshot = load(SHOP)
-    snapshot.entries["parameter/hold"].data["value"] = 5
-    snapshot.entries["decision/hold-policy"].data["answer"] = {"chose": "long"}
+    snapshot.entries["parameter/hold"].write("value", 5)
+    snapshot.entries["decision/hold-policy"].write("answer", {"chose": "long"})
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
     # The full check also compares the proposed three-day projection to the recorded five.
@@ -196,8 +222,8 @@ def test_fresh_failed_evidence_does_not_certify_requested_success(monkeypatch, c
     snapshot.context = replace(snapshot.context, revision="a" * 40, trusted_runners=(TrustedRunner("expiry-boundary", "tools/expiry", 30),))
     host = "decision/hold-policy"
     # This scenario selects fixed evidence; alternative policy changes have their own freshness regressions.
-    snapshot.entries[host].data["options"] = []
-    snapshot.entries[host].data.pop("proposal")
+    snapshot.entries[host].write("options", [])
+    snapshot.entries[host].drop("proposal")
     snapshot.evidence_claims = (EvidenceClaim(host, 0, RecordedEvidence(bindings(snapshot, host, 0), "fail")),)
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
     monkeypatch.setattr(cli, "execute", lambda *a, **kw: pytest.fail("readiness ran a contract"))

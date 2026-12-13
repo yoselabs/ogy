@@ -11,7 +11,7 @@ from ogy.v3.candidates import option_snapshot
 from ogy.v3.identities import collision_key
 from ogy.v3.inspection_records import DisplayedBinding, InspectedTarget, Inspection
 from ogy.v3.links import Finding
-from ogy.v3.model import Record, shape_error
+from ogy.v3.model import Record, record_data, shape_error
 from ogy.v3.rules import Rule
 from ogy.v3.values import Unresolved, Value, is_missing, typed_literal
 
@@ -130,7 +130,7 @@ def check_inspection(snapshot: Snapshot, inspection: Inspection) -> tuple[Findin
     findings = []
     for index, target in enumerate(inspection.targets):
         entry = snapshot.subjects.get(target.address)
-        if entry is None or not target.seen or fingerprint(entry.data) != target.seen:
+        if entry is None or not target.seen or fingerprint(record_data(entry)) != target.seen:
             findings.append(
                 Finding(
                     Rule.INSPECTED_TARGET,

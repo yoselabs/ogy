@@ -1,14 +1,166 @@
 """Effective prescription conflicts and bounded supersession (ogy-vsf9)."""
 
 from dataclasses import replace
+from itertools import permutations
+from pathlib import Path
+from typing import cast
 
 import pytest
+from tests.v3_records import edit_options, patch_record
 
+from ogy.v3 import assignments
+from ogy.v3.approvals import check_approvals
+from ogy.v3.assignments import prescriptions
 from ogy.v3.cli import check, plain_check, run
+from ogy.v3.data import active_links
 from ogy.v3.graph import dependency_paths
 from ogy.v3.links import option_snapshot
-from ogy.v3.model import EffectiveAnswer, Record, Supersession, Unresolved, Value
-from ogy.v3.snapshot import Snapshot
+from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Unresolved, Value
+from ogy.v3.records import record_data
+from ogy.v3.snapshot import Snapshot, load
+
+
+def test_typed_decision_views_cannot_change_cached_approval():
+    """ogy-kq1l: Given a cached answer, edits through typed readers cannot change its meaning."""
+    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    decision = snapshot.entries["decision/hold-policy"]
+    snapshot.answers = (EffectiveAnswer("a", "decision/hold-policy", decision.options()[0]),)
+    snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)
+    before = prescriptions(snapshot)
+    approvals = check_approvals(snapshot)
+    for option in (decision.options()[0], snapshot.answers[0].option, *[option for _, option in assignments.prescribed_options(snapshot)]):
+        with pytest.raises(TypeError):
+            effects = cast("dict[str, dict[str, Value]]", option.sets())
+            effects["parameter/hold"]["value"] = 5
+        with pytest.raises(TypeError):
+            option.write("sets", {"parameter/hold": {"value": 5}})
+    with pytest.raises(TypeError):
+        decision.answer().write("chose", "long")
+    assert prescriptions(snapshot) == before
+    assert check_approvals(snapshot) == approvals
+    changed = option_snapshot(snapshot, Record({"sets": {"parameter/hold": {"value": 5}}}))
+    assert assignments.projection(changed) is not assignments.projection(snapshot)
+    assert check_approvals(changed) != approvals
+    assert prescriptions(snapshot) == before
+
+
+@pytest.mark.parametrize("history,expected", [("empty", set()), ("replacement", {"new"}), ("partial", {"new", "keep"})])
+def test_assignments_grant_use_and_edges_share_one_projection(history, expected, monkeypatch):
+    """ogy-kq1l: Given reviewed history, all effective readers agree and build it once."""
+    snapshot = Snapshot()
+    for name in ("old", "new", "keep", "candidate"):
+        snapshot.add(Record({"kind": "parameter", "id": name, "area": "shop", "value": 5, "unit": "days"}))
+    candidate: dict[str, Value] = {"id": "live", "sets": {"decision/host": {"uses": ["parameter/candidate"]}}}
+    snapshot.add(Record({"kind": "decision", "id": "host", "area": "shop", "options": [candidate], "answer": {"chose": "live"}}))
+    old = EffectiveAnswer(
+        "old",
+        "decision/host",
+        Record(
+            {
+                "id": "old",
+                "sets": {"decision/host": {"uses": ["parameter/old"], "applies_to": ["parameter/keep"]}},
+                "delegates": {"targets": ["decision/host"], "when": {"uses": ["parameter/keep"] if history == "partial" else []}},
+            }
+        ),
+    )
+    new = EffectiveAnswer(
+        "new",
+        "decision/host",
+        Record(
+            {
+                "id": "new",
+                "sets": {"decision/host": {"uses": ["parameter/new"]}},
+                "delegates": {"targets": ["decision/host"], "when": {"uses": ["parameter/new"]}},
+            }
+        ),
+        (Supersession("old", "decision/host", (("uses",),) if history == "partial" else ((),)),),
+    )
+    snapshot.answers = () if history == "empty" else (old, new)
+    builds = []
+    original = assignments.build_effective_view
+
+    def counted(current):
+        builds.append(current)
+        return original(current)
+
+    monkeypatch.setattr(assignments, "build_effective_view", counted)
+    prescribed = {
+        target.removeprefix("parameter/")
+        for item in assignments.prescriptions(snapshot)
+        if isinstance(item.value, list)
+        for target in item.value
+        if isinstance(target, str)
+    }
+    granted = {link.target.removeprefix("parameter/") for _, link in active_links(snapshot) if link.target.startswith("parameter/")}
+    reached = {
+        target.removeprefix("parameter/") for target in dependency_paths(snapshot, "decision/host") if target.startswith("parameter/")
+    }
+    assert prescribed == granted == reached == expected
+    assert not assignments.check_assignments(snapshot)
+    assert list(assignments.prescribed_options(snapshot)) == list(assignments.prescribed_options(snapshot))
+    assert len(builds) == 1 and builds[0] is snapshot
+    projected = option_snapshot(snapshot, Record(candidate))
+    assert assignments.projection(projected) is not assignments.projection(snapshot)
+    assert len(builds) == 2
+
+
+def test_reviewed_projection_does_not_hide_candidate_only_defects():
+    """ogy-kq1l: Given an approved choice, a broken candidate with that id still fails its projection."""
+    snapshot = shop({"value": 5}, {"value": 5})
+    reviewed(snapshot)
+    snapshot.entries["decision/first"].write("options", [{"id": "keep", "sets": {"parameter/hold": {"value": Unresolved.UNKNOWN}}}])
+    findings = check(snapshot)
+    assert any(f.check == "C6a" and f.subject == "decision/first#options/keep/parameter/hold" for f in findings)
+    assert {item.value for item in prescriptions(snapshot) if item.path == ("value",)} == {5}
+
+
+def test_inline_projection_cache_follows_edited_choices_and_explicit_empty_history():
+    """An edited inline choice is a new source; explicit empty history never falls back to it."""
+    snapshot = shop({"value": 5}, {"value": 3})
+    before = assignments.projection(snapshot)
+    assert assignments.projection(snapshot) is before
+    patch_record(edit_options(snapshot.entries["decision/second"])[0]).child("parameter/hold").write("value", 5)
+    after = assignments.projection(snapshot)
+    assert after is not before
+    assert {item.value for item in after.prescriptions if item.path == ("value",)} == {5}
+    assert assignments.projection(snapshot) is after
+    snapshot.answers = ()
+    assert not assignments.projection(snapshot).prescriptions
+    assert not assignments.effective_answers(snapshot)
+    assert assignments.projection(replace(snapshot)) is not assignments.projection(snapshot)
+
+
+def test_prescription_collections_cannot_mutate_the_cached_view():
+    """ogy-kq1l: Exported prescription values are detached, including inside the cached projection."""
+    snapshot = shop({"value": [1, 2]}, {"value": [1, 2]})
+    reviewed(snapshot)
+    view = assignments.projection(snapshot)
+    before = prescriptions(snapshot)
+    for item in view.prescriptions:
+        value = item.value
+        if isinstance(value, list):
+            value.append(3)
+        elif isinstance(value, dict):
+            value["extra"] = True
+    assert assignments.projection(snapshot) is view
+    assert prescriptions(snapshot) == before
+    other = replace(snapshot)
+    assert assignments.projection(other) is not view
+
+
+def test_cached_projection_matches_fresh_across_nested_reorderings():
+    """ogy-kq1l: Every ordering of a nested prescription agrees with a fresh projection."""
+    snapshot = shop({"value": 3, "unit": "days"}, {"value": 3, "unit": "days"})
+    assignments.projection(snapshot)
+    detail: dict[str, Value] = {"first": 1, "second": 2}
+    fields: dict[str, Value] = {"value": 3, "unit": "days", "detail": detail}
+    for order in permutations(fields):
+        for nested_order in permutations(("first", "second")):
+            patch: dict[str, Value] = {key: fields[key] for key in order}
+            patch["detail"] = {key: detail[key] for key in nested_order}
+            patch_record(edit_options(snapshot.entries["decision/first"])[0]).write("parameter/hold", patch)
+            assert assignments.projection(snapshot) == assignments.build_effective_view(snapshot)
+            assert assignments.projection(snapshot) == assignments.projection(replace(snapshot))
 
 
 def policy(identity, patch, *, answered=True, target="parameter/hold"):
@@ -64,7 +216,7 @@ def test_pending_three_days_does_not_conflict_with_effective_five():
     """Given five agreed days and a pending three, no projection prescribes three."""
     snapshot = shop({"value": 5}, {"value": 3}, answered=False)
     assert not any(finding.check == "C9d" for finding in check(snapshot))
-    assert snapshot.entries["parameter/hold"].data["value"] == 5
+    assert record_data(snapshot.entries["parameter/hold"])["value"] == 5
 
 
 def test_option_that_introduces_answer_uses_parent_diff():
@@ -88,8 +240,8 @@ def test_option_that_introduces_answer_uses_parent_diff():
 
 def reviewed(snapshot, *, supersedes=(), effective=True):
     snapshot.answers = (
-        EffectiveAnswer("old", "decision/first", snapshot.entries["decision/first"].records("options")[0]),
-        EffectiveAnswer("new", "decision/second", snapshot.entries["decision/second"].records("options")[0], supersedes, effective),
+        EffectiveAnswer("old", "decision/first", snapshot.entries["decision/first"].options()[0]),
+        EffectiveAnswer("new", "decision/second", snapshot.entries["decision/second"].options()[0], supersedes, effective),
     )
 
 
@@ -132,7 +284,7 @@ def test_supplied_reviewed_options_survive_candidate_projections():
     before = {finding.identity for finding in plain_check(snapshot) if finding.check == "C9d"}
     assert before
     assert {finding.identity for finding in plain_check(projected) if finding.check == "C9d"} == before
-    snapshot.add(policy("edit", {"value": 5}, answered=False).patched(Record({"options": [{"id": "change", **patch.data}]})))
+    snapshot.add(policy("edit", {"value": 5}, answered=False).patched(Record({"options": [{"id": "change", **record_data(patch)}]})))
     assert len([finding for finding in check(snapshot) if finding.check == "C9d"]) == 1
 
 
@@ -160,15 +312,15 @@ def test_explicit_parent_supersession_covers_only_its_subtree(fields):
 def test_reviewed_content_is_detached_from_input_option():
     snapshot = shop({"value": 5}, {"value": 3})
     reviewed(snapshot)
-    snapshot.entries["decision/second"].records("options")[0].child("sets").child("parameter/hold").data["value"] = 5
+    patch_record(edit_options(snapshot.entries["decision/second"])[0]).child("parameter/hold").write("value", 5)
     assert any(finding.check == "C9d" for finding in plain_check(snapshot))
 
 
 def test_reviewed_target_joins_fixpoint_closure_without_candidate_reference():
     snapshot = shop({"value": 5}, {"value": 3})
     reviewed(snapshot)
-    snapshot.entries["decision/first"].data["options"] = []
-    snapshot.entries["decision/second"].data["options"] = []
+    snapshot.entries["decision/first"].write("options", [])
+    snapshot.entries["decision/second"].write("options", [])
     paths = dependency_paths(snapshot, "parameter/hold")
     assert {"decision/first", "decision/second"} <= paths.keys()
 
