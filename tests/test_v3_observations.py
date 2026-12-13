@@ -62,6 +62,9 @@ def committed_sources(tmp_path, monkeypatch):
             assert args == ("rev-parse", "--show-toplevel") and pin is False
             return SimpleNamespace(out=str(tmp_path))
 
+        def try_run(self, *args):
+            return SimpleNamespace(rc=1)
+
         def commit(self, revision):
             if revision == "c" * 40:
                 message = "not available"
@@ -74,7 +77,7 @@ def committed_sources(tmp_path, monkeypatch):
             return tree
 
     # Discovery and reads must never depend on the source location's checkout path.
-    monkeypatch.setattr("ogy.v3.snapshot.RealRepo", Repository)
+    monkeypatch.setattr("ogy.v3.git_reader.RealRepo", Repository)
     monkeypatch.chdir(tmp_path)
     return files, modes, reads, Repository
 

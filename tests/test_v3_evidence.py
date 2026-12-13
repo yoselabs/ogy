@@ -12,7 +12,7 @@ from git_porcelain import Sha, Tree
 from tests.v3_records import patch_record
 
 from ogy.v3 import assignments
-from ogy.v3 import snapshot as reader
+from ogy.v3 import git_reader as reader
 from ogy.v3.cli import check, plain_check
 from ogy.v3.evidence import bindings, check_evidence
 from ogy.v3.links import Finding, option_snapshot

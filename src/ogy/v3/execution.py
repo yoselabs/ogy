@@ -10,16 +10,15 @@ from time import monotonic
 from typing import TYPE_CHECKING
 
 from child_env import allow
-from git_porcelain import GitError, blob_sha
 from stream_proc import capture
 
 from ogy.v3.evidence import bindings, selected_contract, usable
+from ogy.v3.git_reader import GitError, blob_sha
 from ogy.v3.identities import collision_key
 from ogy.v3.model import EvidenceClaim, RecordedEvidence, literal_data
 
 if TYPE_CHECKING:
-    from git_porcelain import Tree
-
+    from ogy.v3.git_reader import Tree
     from ogy.v3.snapshot import Snapshot
 
 

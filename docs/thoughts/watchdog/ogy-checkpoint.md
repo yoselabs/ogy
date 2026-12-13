@@ -240,3 +240,9 @@ a0md: Astra says merge; my byte-for-byte check vs main is identical on T1, T1 --
 Tick 16:08 UTC: nsps with Sol; approval present.
 nsps (fce3b8f3): schema declares reference classes; Sol reports 2,818 tests green and T1 byte-identical. Gate plus all-fixture diff vs main running.
 nsps: gate green; output identical to main on 10 checks; merging.
+16:19 #39 merged (nsps). ogy-az1i went to Sol.
+az1i (680bb7ad): git_reader.py is the only v3 git_porcelain import (import-linter); Sol reports 18 outputs byte-identical. Astra guard review plus gate running.
+az1i review (05bdc09e): fix first. B: run from inside .git, the adapter accepts what main refused. C: a 256-byte path is refused by the new unsafe_repo_path use. Fix went to Sol.
+Tick 16:38 UTC: az1i fix with Sol; approval present.
+az1i fix (0591603f): main discovery restored; guard scoped to source observations; Sol reports 2,844 tests green, 18 outputs identical. Astra replay plus gate running. Shelf 255-byte path cap bead filed.
+az1i: Astra replay says merge; gate green; merging.

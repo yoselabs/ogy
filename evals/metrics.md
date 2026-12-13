@@ -1,5 +1,19 @@
 # OGY eval metrics: what each one told us
 
+Immutable Git inspection (2026-12-13, ogy-az1i): **untested as an agent eval**.
+Deterministic metrics: zero revision replacement leaks, forbidden source reads or
+Git access outside the adapter; zero differences in stdout or exit status for
+18 plain/readiness commands on T1 and every v3 fixture against exported
+`origin/main` 891e7e4f. Review regressions for discovery from inside `.git` and
+256-byte repository-relative YAML paths both failed before correction and pass
+afterward with real Git in pytest temporary directories. Discovery retains main's
+`rev-parse --show-toplevel` semantics. The shelf path guard's 255-byte total limit
+stays at source observations; it does not apply to snapshot entry reads.
+Real Git tests preserve main's behavior: commit, tree and blob replacements are
+ignored, and symlink-mode entries are refused. Frozen T1
+counts remain 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a, 5 C8a.
+Adoption requires bare `just check` exit 0. No agent runs measured.
+
 Schema-declared reference classification (2026-12-13, ogy-nsps): **untested as an agent eval**.
 Deterministic metric: reference traversal and formatting regression failures
 (required zero). Every declared reference has a fixture witness; a planted new

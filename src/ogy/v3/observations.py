@@ -3,19 +3,16 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 from any_markdown import find, github_outline
-from git_porcelain import GitError, unsafe_repo_path
 
+from ogy.v3.git_reader import GitError, RevisionReader, SnapshotUsageError, inspectable_path, regular_blob
 from ogy.v3.links import Finding
 from ogy.v3.rules import Rule
-from ogy.v3.snapshot import inspection_repo
 
 if TYPE_CHECKING:
-    from git_porcelain import Tree
-
+    from ogy.v3.git_reader import Tree
     from ogy.v3.model import Record
     from ogy.v3.snapshot import Snapshot
 
@@ -42,24 +39,19 @@ def inspect_source(source: Record) -> tuple[str, str] | None:
     if not location:
         return "location", f"source has missing location at {revision}"
     path = location.partition("#")[0]
-    if unsafe_repo_path(path) or secret_path(path):
+    if not inspectable_path(path):
         return "location", "source location is not an inspectable repository path"
     return inspect_location(location, revision)
 
 
 def inspect_location(location: str, revision: str) -> tuple[str, str] | None:
     try:
-        cwd = Path.cwd()
-        discovery = inspection_repo(cwd)
-        root = Path(discovery.run(cwd, "rev-parse", "--show-toplevel", pin=False).out.strip())
-        repository = inspection_repo(root)
-        commit = str(repository.commit(revision))
+        reader = RevisionReader.open(revision)
+        commit = reader.commit
         if not commit.startswith(revision):
             return "revision", "source revision must resolve to its immutable commit id"
-        tree = repository.tree(commit)
-        if tree is None:
-            return "revision", f"source has unavailable revision {revision}"
-    except GitError, OSError, ValueError:
+        tree = reader.tree()
+    except GitError, OSError, ValueError, SnapshotUsageError:
         return "revision", f"source has unavailable revision {revision}"
     return inspect_blob(tree, location, commit)
 
@@ -67,8 +59,7 @@ def inspect_location(location: str, revision: str) -> tuple[str, str] | None:
 def inspect_blob(tree: Tree, location: str, commit: str) -> tuple[str, str] | None:
     path, separator, anchor = location.partition("#")
     try:
-        mode = tree.files.get(path)
-        if mode is None or mode[0] not in {"100644", "100755"}:
+        if not regular_blob(tree, path):
             return "location", f"source has missing location or non-file {location} at {commit}"
         content = tree.read(path)
         if content is None:
@@ -80,12 +71,3 @@ def inspect_blob(tree: Tree, location: str, commit: str) -> tuple[str, str] | No
     except GitError, OSError, ValueError:
         return "location", f"cannot inspect source location {location} at {commit}"
     return None
-
-
-def secret_path(path: str) -> bool:
-    parts = Path(path).parts
-    return any(
-        part in {".ssh", ".aws", "tokens", ".tokens", "keychain", "keychains"}
-        or (part.startswith(".env") and part not in {".env.example", ".env.sample"})
-        for part in parts
-    )

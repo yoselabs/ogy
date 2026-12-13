@@ -1,0 +1,153 @@
+"""Immutable revision inspection and the single v3 Git boundary."""
+
+import ast
+import os
+from pathlib import Path
+
+import pytest
+from git_porcelain import run_git
+from tests.conftest import commit
+
+from ogy.v3 import git_reader
+from ogy.v3.model import Record
+from ogy.v3.observations import inspect_location, inspect_source
+from ogy.v3.snapshot import load
+
+
+def test_revision_inspection_refuses_cwd_inside_git_directory(repo, monkeypatch):
+    """ogy-az1i: An absolute snapshot target cannot bypass checkout discovery from .git."""
+    entry = repo / "entries/area/constitution.yml"
+    entry.parent.mkdir(parents=True)
+    entry.write_text("kind: area\nid: constitution\narea: constitution\n")
+    (repo / "guide.md").write_text("# Saved\n")
+    sha = commit(repo, "inspection from metadata")
+    monkeypatch.chdir(repo / ".git")
+    snapshot = load(repo / "entries", revision="HEAD")
+    assert not snapshot.entries
+    assert len(snapshot.errors) == 1
+    assert "must be run in a work tree" in snapshot.errors[0].text
+    assert inspect_location("guide.md#saved", sha) == ("revision", f"source has unavailable revision {sha}")
+
+
+def test_revision_snapshot_accepts_256_byte_repository_path(repo, monkeypatch):
+    """ogy-az1i: Snapshot entry reads retain main's acceptance beyond the source path limit."""
+    suffix = "entries/area/constitution.yml"
+    prefix = "x" * (256 - len(suffix) - 1)
+    entry = repo / prefix / suffix
+    assert len(entry.relative_to(repo).as_posix().encode()) == 256
+    entry.parent.mkdir(parents=True)
+    entry.write_text("kind: area\nid: constitution\narea: constitution\n")
+    sha = commit(repo, "long snapshot path")
+    monkeypatch.chdir(repo)
+    snapshot = load(entry.parent.parent, revision="HEAD")
+    assert not snapshot.errors
+    assert "area/constitution" in snapshot.entries
+    assert snapshot.context.revision == sha
+
+
+def git_access(source):
+    forbidden = {"git_porcelain", "subprocess", "git", "pygit2", "dulwich"}
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            yield from (alias.name for alias in node.names if alias.name.split(".")[0] in forbidden)
+        elif isinstance(node, ast.ImportFrom) and node.module and node.module.split(".")[0] in forbidden:
+            yield node.module
+        elif isinstance(node, ast.Call):
+            name = ast.unparse(node.func)
+            if name.endswith((".system", ".popen", ".run_git", ".try_git", ".try_run", ".run")):
+                yield name
+            if any(
+                isinstance(arg, ast.Constant) and isinstance(arg.value, str) and arg.value.split(".")[0] in forbidden
+                for arg in ast.walk(node)
+            ):
+                yield name
+
+
+def test_git_access_stays_in_adapter():
+    """ogy-az1i: Every v3 Git import and raw access belongs to one adapter."""
+    adapter = Path("src/ogy/v3/git_reader.py")
+    violations = {str(path): list(git_access(path.read_text())) for path in adapter.parent.rglob("*.py") if path != adapter}
+    assert not {name: calls for name, calls in violations.items() if calls}
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import git_porcelain as gp",
+        "from git_porcelain import RealRepo",
+        "import subprocess as sp",
+        "os.system('git show HEAD')",
+        "capture(['git', 'show', 'HEAD'])",
+        "repository.try_run(root, 'show', 'HEAD')",
+        "repository.run(root, 'show', 'HEAD')",
+        "__import__('git_porcelain')",
+    ],
+)
+def test_git_access_guard_detects_bypasses(source):
+    assert list(git_access(source))
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "../guide.md",
+        ".GIT/config",
+        ".git:stream",
+        ".env",
+        ".env.local",
+        ".ssh/config",
+        ".aws/config",
+        "tokens/file",
+        ".tokens/file",
+        "keychain/file",
+        "keychains/file",
+        "x" * 256,
+    ],
+)
+def test_source_refuses_unsafe_and_credential_paths_before_git_access(monkeypatch, path):
+    """ogy-az1i: Source exclusions apply before discovery, where main applied them."""
+
+    def forbidden_open(*args, **kwargs):
+        pytest.fail("excluded source paths must fail before Git access")
+
+    monkeypatch.setattr(git_reader.RevisionReader, "open", forbidden_open)
+    assert inspect_source(Record({"revision": "a" * 40, "location": path})) == (
+        "location",
+        "source location is not an inspectable repository path",
+    )
+
+
+@pytest.mark.parametrize("mode", ["100644", "100755", "120000"])
+def test_both_clients_inspect_regular_committed_files_in_whitespace_root(repo, monkeypatch, mode):
+    """ogy-az1i: Real Git modes and whitespace inside a root retain main's behavior."""
+    root = repo.rename(repo.with_name(f"{repo.name} with spaces"))
+    monkeypatch.chdir(root)
+    entry = root / "entries/area/constitution.yml"
+    entry.parent.mkdir(parents=True)
+    entry.write_text("kind: area\nid: constitution\narea: constitution\n")
+    guide = root / "guide.md"
+    guide.write_text("# Saved\n")
+    if mode == "120000":
+        target = root / "target"
+        entry.rename(target)
+        entry.symlink_to(target)
+        guide.unlink()
+        guide.symlink_to(target)
+    elif mode == "100755":
+        entry.chmod(0o755)
+        guide.chmod(0o755)
+    sha = commit(root, "inspection modes")
+    nested = root / "nested"
+    nested.mkdir()
+    monkeypatch.chdir(nested)
+    snapshot = load(entry.parent.parent, revision=sha)
+    problem = inspect_location("guide.md#saved", sha)
+    if mode == "120000":
+        assert snapshot.errors and "not a regular blob" in snapshot.errors[0].text
+        assert problem and "non-file" in problem[1]
+    else:
+        assert not snapshot.errors
+        assert "area/constitution" in snapshot.entries
+        assert problem is None
+    assert snapshot.context.revision == sha
+    assert run_git(root, "rev-parse", "HEAD", ambient=os.environ).strip() == sha

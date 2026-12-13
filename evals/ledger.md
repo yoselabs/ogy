@@ -1,5 +1,26 @@
 # OGY eval ledger
 
+Immutable Git inspection (2026-12-13, ogy-az1i): **untested as an agent eval**.
+Because fix-the-class and one-owner-per-fact, `ogy.v3.git_reader` binds discovery,
+requested revision, commit identity and guarded lazy/batch tree reads for both
+snapshot loading and source inspection. Checkout discovery uses main's
+`rev-parse --show-toplevel`, including refusal from inside `.git`; replacement refs
+remain disabled for commit, tree and blob reads, matching main. Regular blob modes
+are checked before reading bytes; shelf's `unsafe_repo_path` and ogy's credential
+exclusions apply to source observations, where main applied them. Shelf's guard
+limits total paths to 255 bytes; snapshot entry reads retain main's acceptance of
+256-byte paths. The local regular-file
+wrapper can switch to the accessor proposed in ogy-fwke; no shelf change made.
+`tests/test_v3_git_reader.py` covers scattered Git imports, whitespace inside roots,
+both clients and symlink modes. The review regressions for cwd inside `.git` and
+a 256-byte repository-relative YAML path both failed before correction and pass
+afterward with real Git in pytest temporary directories. Existing replacement
+tests cover commit, tree and blob replacements; AST and import-linter guards keep
+Git access inside the adapter. Deterministic acceptance: bare `just check` exit 0;
+18 plain/readiness command outputs and statuses match exported `origin/main`
+891e7e4f across T1 and all v3 fixtures. Frozen T1 retains 45 C1c, 14 C4a, 17 C4b,
+12 C5d, 2 C5f, 1 C6a, 5 C8a. No agent or capture-quality measurement performed.
+
 Schema-declared reference classification (2026-12-13, ogy-nsps): **untested as an agent eval**.
 Because one-owner-per-fact and fix-the-class, reference descriptors in the v3 schema
 own roles, cardinality, target constraints and local scope. Validation and traversal
