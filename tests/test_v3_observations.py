@@ -214,6 +214,39 @@ def test_git_prefixed_source_names_are_inspected(tmp_path, committed_sources, lo
     assert reads == [location]
 
 
+def test_long_source_path_with_short_segments_is_observed(tmp_path, committed_sources):
+    """ogy-rkai: Given a 302-byte source path, check observes its committed anchor."""
+    location = "/".join(["x" * 48] * 6 + ["guide.md"])
+    assert len(location.encode()) == 302
+    assert all(len(part.encode()) < 255 for part in location.split("/"))
+    files, modes, reads, _ = committed_sources
+    files[location] = b"# Saved\n"
+    modes[location] = ("100644", Sha("b" * 40))
+    root = tmp_path / "entries"
+    source_fixture(root, [{"revision": REVISION, "location": f"{location}#saved"}])
+    assert not check(load(root))
+    assert reads == [location]
+
+
+def test_long_source_path_is_read_from_real_git(repo, monkeypatch):
+    """ogy-rkai: Given a committed 302-byte path, check reads Git after checkout deletion."""
+    monkeypatch.chdir(repo)
+    location = "/".join(["x" * 48] * 6 + ["guide.md"])
+    assert len(location.encode()) == 302
+    guide = repo / location
+    guide.parent.mkdir(parents=True)
+    guide.write_text("# Saved\n")
+    revision = commit(repo, "long source path")
+    guide.unlink()
+    root = repo / "entries"
+    source_fixture(root, [{"revision": revision, "location": f"{location}#saved"}])
+    assert not check(load(root))
+    source_fixture(root, [{"revision": revision, "location": f"{location}#missing"}])
+    findings = check(load(root))
+    assert len(findings) == 1 and findings[0].check == "C1c"
+    assert "missing anchor" in findings[0].text
+
+
 @pytest.mark.parametrize("replacement", ["commit", "tree", "blob"])
 def test_replacement_objects_cannot_certify_sources_or_change_snapshots(repo, monkeypatch, replacement):
     """ogy-kmhq: observations and --rev inspect original objects despite replacement refs."""

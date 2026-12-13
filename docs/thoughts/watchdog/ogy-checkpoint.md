@@ -288,3 +288,8 @@ yxi0 (fbb59238): create_parent opt-out in shelf process-lock 0.7.0; 461 consumer
 18:12 Shelf #370 merged; process-lock-v0.7.0 tagged (annotated, on 04ee5f9f). ogy-side adoption went to Sol.
 yxi0 ogy side (d3fd6925): pin 0.7.0 plus a narrow override; 3 lock sites use create_parent=False; 3 regressions. Filed ogy-6q46 and ogy-mqf6; roadmap updated. Gate running.
 yxi0: gate green; merging, with the roadmap hardening backlog.
+18:26 #46 merged (yxi0 plus roadmap). ogy-t6it (shelf per-segment path length) went to Sol in shelf-wt/repo-path-length.
+t6it (6b2a514c): per-segment 255-byte cap in git-porcelain 0.32.2 and any-file 0.4.2; 1,469 tests. Shelf gate running.
+18:32 Shelf #373 merged; git-porcelain-v0.32.2 and any-file-v0.4.2 tagged (on 072395ed). The ogy pin, with ogy-rkai, went to Sol.
+t6it ogy side (f2db6afc): pin 0.32.2; 302-byte regressions; filed ogy-yeh8 and ogy-x59i. Gate running.
+t6it: gate green; merging.
