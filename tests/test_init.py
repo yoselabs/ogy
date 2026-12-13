@@ -7,7 +7,7 @@ lazy from pathlib import Path
 
 import pytest
 from git_porcelain import run_git
-from tests.conftest import GOOD, commit, ogy, quiet
+from tests.conftest import GOOD, commit, init_repo, ogy, quiet
 
 from ogy import cli, config, init
 
@@ -118,7 +118,7 @@ def test_config_path_can_be_moved_by_the_environment(tmp_path: Path, monkeypatch
 
 def test_the_commands_the_agents_block_names_parse_and_bootstrap_the_first_actor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("ogy.init.shutil.which", lambda _: "/usr/bin/ogy")
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     assert cli.run(["--repo", str(tmp_path), "init", "--land", "main"])[0] == cli.OK
     block = read(tmp_path, "AGENTS.md")
     assert "ogy check --rev ." not in block  # a global flag after the command is `unrecognized arguments`
@@ -186,7 +186,7 @@ def test_init_records_the_remotes_default_branch_as_land_on_a_feature_branch(tmp
     feature branch it is the remote's default branch, not the branch checked out."""
     origin, here = tmp_path / "origin", tmp_path / "here"
     origin.mkdir()
-    run_git(origin, "init", "-q", "-b", "trunk", ambient=os.environ)
+    init_repo(origin, "trunk")
     (origin / "README.md").write_text("A project.\n")
     commit(origin, "first")
     run_git(tmp_path, "clone", "-q", str(origin), str(here), ambient=os.environ)
@@ -204,7 +204,7 @@ def test_init_records_the_remotes_default_branch_as_land_on_a_feature_branch(tmp
 
 
 def test_init_with_no_remote_refuses_to_guess_the_land_branch_until_it_is_given(tmp_path: Path) -> None:
-    run_git(tmp_path, "init", "-q", "-b", "feature", ambient=os.environ)
+    init_repo(tmp_path, "feature")
     code, lines = cli.run(["--repo", str(tmp_path), "init"])
     assert code == cli.REFUSED and any("--land <branch>" in line for line in lines), lines
     assert sorted(p.name for p in tmp_path.iterdir()) == [".git"]  # refused before writing anything
@@ -216,7 +216,7 @@ def test_init_with_no_remote_refuses_to_guess_the_land_branch_until_it_is_given(
 
 
 def test_init_installs_the_hooks_that_run_ogy_hook(tmp_path: Path) -> None:
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     code, lines = cli.run(["--repo", str(tmp_path), "init", "--land", "main"])
     hook = tmp_path / ".githooks/pre-commit"
     assert code == cli.OK and ".githooks/pre-commit" in "".join(lines) and ".githooks/pre-push" in "".join(lines)
@@ -245,7 +245,7 @@ def test_init_starts_with_the_ontologys_entries_and_never_re_adds_a_removed_one(
 
 
 def test_a_starter_removed_before_the_first_commit_is_recorded(tmp_path: Path) -> None:
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     assert cli.run(["--repo", str(tmp_path), "init", "--land", "main"])[0] == cli.OK
     code, lines = cli.run(["--repo", str(tmp_path), "--rev", ".", "remove", "product/shared/actor/agent", "--why", "No agents here"])
     assert code == cli.OK and "recorded in product/shared/removed.yml" in lines[0], lines
@@ -263,7 +263,7 @@ def test_a_starter_removed_before_the_first_commit_is_recorded(tmp_path: Path) -
     ],
 )
 def test_a_refusal_on_the_shape_of_a_file_writes_nothing(tmp_path: Path, rel: str, text: str, fault: str) -> None:
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     (tmp_path / rel).parent.mkdir(exist_ok=True)
     (tmp_path / rel).write_text(text)
     code, lines = cli.run(["--repo", str(tmp_path), "init", "--land", "main"])
@@ -275,7 +275,7 @@ def test_a_refusal_on_the_shape_of_a_file_writes_nothing(tmp_path: Path, rel: st
 
 @pytest.mark.parametrize("rel", ["AGENTS.md", "CLAUDE.md", ".mcp.json", ".claude/settings.json"])
 def test_a_file_that_is_not_utf8_is_refused_by_name_and_nothing_is_written(tmp_path: Path, rel: str) -> None:
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     (tmp_path / rel).parent.mkdir(exist_ok=True)
     (tmp_path / rel).write_bytes(b"\xff\xfe not utf-8")
     code, lines = cli.run(["--repo", str(tmp_path), "init", "--land", "main"])
@@ -286,7 +286,7 @@ def test_a_file_that_is_not_utf8_is_refused_by_name_and_nothing_is_written(tmp_p
 
 
 def test_an_ogy_yml_that_is_not_utf8_is_refused_like_the_other_files(tmp_path: Path) -> None:
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     (tmp_path / "ogy.yml").write_bytes(b"\xff\xfe not utf-8")
     code, lines = cli.run(["--repo", str(tmp_path), "init", "--land", "main"])
     assert code == cli.REFUSED and len(lines) == 1 and lines[0].startswith("not set up: ogy.yml ") and "UTF-8" in lines[0], lines
@@ -297,7 +297,7 @@ def test_an_ogy_yml_that_is_not_utf8_is_refused_like_the_other_files(tmp_path: P
 
 @pytest.mark.parametrize("rel", [".githooks", ".claude"])
 def test_a_file_where_init_needs_a_folder_is_refused_before_any_write(tmp_path: Path, rel: str) -> None:
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     (tmp_path / rel).write_text("mine\n")
     code, lines = cli.run(["--repo", str(tmp_path), "init", "--land", "main"])
     assert code == cli.REFUSED and lines == [f"not set up: {rel} is a file, not a folder; move it and run again"], lines
@@ -307,7 +307,7 @@ def test_a_file_where_init_needs_a_folder_is_refused_before_any_write(tmp_path: 
 
 @pytest.mark.parametrize("rel", ["AGENTS.md", ".mcp.json", ".githooks/pre-commit"])
 def test_a_folder_where_init_writes_a_file_is_refused_before_any_write(tmp_path: Path, rel: str) -> None:
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     (tmp_path / rel).mkdir(parents=True)
     code, lines = cli.run(["--repo", str(tmp_path), "init", "--land", "main"])
     assert code == cli.REFUSED and len(lines) == 1 and lines[0].startswith(f"not set up: {rel} "), lines
@@ -323,7 +323,7 @@ PREK = (
 def test_in_a_prek_repo_init_merges_one_pre_commit_entry_and_leaves_core_hooks_path(tmp_path: Path) -> None:
     """Decision init-hook-owner, follow-the-repo: prek owns the hooks, so init adds its entry and claims no core.hooksPath; the
     pre-push check stays in the repository's gate entry, and the doctor asks for none beside it."""
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     (tmp_path / ".pre-commit-config.yaml").write_text(PREK)
     code, lines = cli.run(["--repo", str(tmp_path), "init", "--land", "main"])
     assert code == cli.OK and "wrote .pre-commit-config.yaml" in lines, lines
@@ -338,7 +338,7 @@ def test_in_a_prek_repo_init_merges_one_pre_commit_entry_and_leaves_core_hooks_p
 
 def test_a_config_under_dot_config_is_the_one_init_merges_into_and_wins_over_the_root_one(tmp_path: Path) -> None:
     """ADR 0035: blueprint looks in `.config/` first, then the root; init follows the same order and writes the one that exists."""
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     moved = tmp_path / ".config" / "pre-commit-config.yaml"
     moved.parent.mkdir()
     moved.write_text(PREK)
@@ -358,7 +358,7 @@ def test_a_config_under_dot_config_is_the_one_init_merges_into_and_wins_over_the
 
 
 def test_a_prek_entry_that_already_runs_ogy_hook_is_kept_and_a_missing_one_is_reported(tmp_path: Path) -> None:
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     own = PREK + "- repo: local\n  hooks:\n  - id: kb\n    entry: just ogy hook pre-commit\n    language: system\n"
     (tmp_path / ".pre-commit-config.yaml").write_text(own)
     assert cli.run(["--repo", str(tmp_path), "init", "--land", "main"])[0] == cli.OK
@@ -380,7 +380,7 @@ def test_a_prek_entry_that_already_runs_ogy_hook_is_kept_and_a_missing_one_is_re
     ],
 )
 def test_a_prek_config_init_cannot_merge_into_is_refused_before_any_write(tmp_path: Path, text: str, fault: str) -> None:
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     (tmp_path / ".pre-commit-config.yaml").write_text(text)
     code, lines = cli.run(["--repo", str(tmp_path), "init", "--land", "main"])
     assert code == cli.REFUSED and len(lines) == 1 and fault in lines[0], lines
@@ -388,7 +388,7 @@ def test_a_prek_config_init_cannot_merge_into_is_refused_before_any_write(tmp_pa
 
 
 def test_with_no_prek_config_init_refuses_when_another_tool_owns_core_hooks_path(tmp_path: Path) -> None:
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     run_git(tmp_path, "config", "core.hooksPath", ".husky", ambient=os.environ)
     code, lines = cli.run(["--repo", str(tmp_path), "init", "--land", "main"])
     assert code == cli.REFUSED and len(lines) == 1 and "core.hooksPath is .husky" in lines[0], lines

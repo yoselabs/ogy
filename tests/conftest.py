@@ -11,6 +11,7 @@ lazy from pathlib import Path
 import any_yaml
 import pytest
 from git_porcelain import run_git
+from git_porcelain.testing import apply_hermetic_env
 
 from ogy import built, cli, stamping
 from ogy.check import check
@@ -116,6 +117,35 @@ def kb(tmp_path: Path, ontology: Ontology) -> Callable[[Mapping[str, str | None]
 
 
 IDENTITY = ("-c", "user.name=ogy-test", "-c", "user.email=test@ogy.invalid", "-c", "commit.gpgsign=false")
+
+
+def isolate_git(monkeypatch: pytest.MonkeyPatch, ceiling: Path) -> None:
+    """Keep every Git call, including discovery outside a repository, inside the test's sandbox."""
+    apply_hermetic_env(
+        monkeypatch,
+        config={
+            "user.name": "ogy-test",
+            "user.email": "test@ogy.invalid",
+            "commit.gpgsign": "false",
+            "init.defaultBranch": "main",
+            "init.templateDir": "",
+        },
+    )
+    monkeypatch.setenv("GIT_CONFIG_SYSTEM", os.devnull)
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(ceiling))
+
+
+@pytest.fixture(autouse=True)
+def git_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    isolate_git(monkeypatch, tmp_path.parent)
+
+
+def init_repo(root: Path, branch: str = "main") -> Path:
+    """Create an empty repository under the isolated Git environment, with hooks available locally."""
+    run_git(root, "init", "-q", "-b", branch, ambient=os.environ)
+    return root
+
+
 FILES = {
     "ogy.yml": "land: main\nevidence: {code: [.py]}\nproof: [.py]\n",  # what `ogy init` records on main, and the suffixes
     **{f"docs/kb/{rel}": text for rel, text in AREAS.items()},
@@ -160,7 +190,7 @@ def commit(repo: Path, message: str) -> str:
 
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
-    run_git(tmp_path, "init", "-q", "-b", "main", ambient=os.environ)
+    init_repo(tmp_path)
     for rel, text in FILES.items():
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text(text)

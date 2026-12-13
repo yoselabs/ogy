@@ -1,5 +1,10 @@
 # OGY eval metrics: what each one told us
 
+Test repository isolation (2026-12-13, ogy-ji3o): **untested as an agent eval**.
+Deterministic regression tests measure config isolation, hook execution and bounded
+discovery; the AST guard prevents direct Git initialization outside the shared helper.
+All 25 former initialization sites are replaced. No agent metric changed.
+
 Duplicate identity rejection (2026-12-13, ogy-5deg): **untested as an agent eval**.
 The four construction/replacement subject collision scenarios failed before the fix.
 Regression coverage also exercises loaded and option-produced duplicates, both answer
