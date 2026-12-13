@@ -12,22 +12,17 @@ from typing import TYPE_CHECKING
 
 import any_yaml
 
-from ogy.v3.approvals import check_approvals
-from ogy.v3.assignments import check_assignments, duplicate_answer_ids
-from ogy.v3.choices import check_choices
-from ogy.v3.data import check_data
-from ogy.v3.definitions import check_definitions
-from ogy.v3.evidence import check_evidence, check_success
+from ogy.v3.assignments import duplicate_answer_ids
+from ogy.v3.checks import check, plain_check
 from ogy.v3.execution import execute
-from ogy.v3.flows import check_flow
 from ogy.v3.graph import dependency_paths
-from ogy.v3.links import Finding, check_links, entry_findings
+from ogy.v3.links import Finding
 from ogy.v3.model import literal_data
-from ogy.v3.observations import check_observations
-from ogy.v3.reasons import check_reasons
 from ogy.v3.rules import Rule
-from ogy.v3.snapshot import SnapshotUsageError, load
-from ogy.v3.states import check_states
+from ogy.v3.snapshot import SnapshotUsageError, load, yaml_value
+from ogy.v3.transactions import preview_batch
+
+__all__ = ["check", "plain_check", "run"]
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -55,42 +50,13 @@ def parser() -> argparse.ArgumentParser:
     show = commands.add_parser("show", help="print one v3 entry", allow_abbrev=False)
     show.add_argument("address", metavar="kind/id")
     show.add_argument("directory", type=Path, nargs="?", default=Path())
-    for command in (check, show):
+    put = commands.add_parser("put", help="validate an atomic candidate batch without saving", allow_abbrev=False)
+    put.add_argument("directory", type=Path)
+    put.add_argument("--preview", action="store_true", required=True, help="preview only; no storage writer exists")
+    put.add_argument("--file", type=Path, required=True, help="YAML or JSON batch file")
+    for command in (check, show, put):
         command.add_argument("--rev", default=".", help="read this repository revision; default: working copy (.)")
     return root
-
-
-def plain_check(snapshot: Snapshot) -> list[Finding]:
-    duplicates = duplicate_answer_ids(snapshot.answers or ())
-    if duplicates:
-        return [
-            Finding(
-                Rule.DUPLICATE_ANSWER,
-                "answers",
-                f"duplicate answer id {identity}",
-                occurrence=("answers", identity),
-                snapshot=snapshot.context,
-            )
-            for identity in duplicates
-        ]
-    findings = entry_findings(snapshot)
-    for flow in snapshot.flows():
-        findings.extend(check_flow(snapshot, flow))
-    findings.extend(check_states(snapshot))
-    findings.extend(check_reasons(snapshot))
-    findings.extend(check_data(snapshot))
-    findings.extend(check_choices(snapshot))
-    findings.extend(check_definitions(snapshot))
-    findings.extend(check_observations(snapshot))
-    findings.extend(check_assignments(snapshot))
-    findings.extend(check_approvals(snapshot))
-    findings.extend(check_evidence(snapshot))
-    findings.extend(check_success(snapshot))
-    return sorted({replace(finding, snapshot=snapshot.context) for finding in findings})
-
-
-def check(snapshot: Snapshot) -> list[Finding]:
-    return sorted(set(plain_check(snapshot) + check_links(snapshot, plain_check)))
 
 
 def explanation(finding: Finding, paths: dict[str, tuple[str, ...]]) -> str:
@@ -145,6 +111,8 @@ def run(argv: Sequence[str] | None = None) -> int:
             sys.stdout.write(finding.line() + finding.details() + "\n")
         return 3
     sys.stdout.write(snapshot.context.header())
+    if args.command == "put":
+        return preview_command(snapshot, args.file)
     if args.command == "show":
         entry = snapshot.entries.get(args.address)
         if entry is None:
@@ -152,6 +120,10 @@ def run(argv: Sequence[str] | None = None) -> int:
             return 4
         sys.stdout.write(any_yaml.dump(literal_data(entry.data)))
         return 0
+    return check_command(snapshot, args)
+
+
+def check_command(snapshot: Snapshot, args: argparse.Namespace) -> int:
     if args.run:
         snapshot = requested_execution(snapshot, args.run[0])
     findings = check(snapshot)
@@ -173,6 +145,22 @@ def run(argv: Sequence[str] | None = None) -> int:
     if args.ready and not blocked:
         sys.stdout.write("ready\n")
     return 3 if any(finding.check == "R1" for finding in findings) else int(blocked)
+
+
+def preview_command(snapshot: Snapshot, path: Path) -> int:
+    try:
+        batch = yaml_value(any_yaml.load(path.read_text(encoding="utf-8")))
+    except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
+        finding = Finding(Rule.BATCH_SHAPE, "batch", str(error), occurrence=("input",), snapshot=snapshot.context)
+        sys.stdout.write(finding.line() + finding.details() + "\n")
+        return 3
+    result = preview_batch(snapshot, batch)
+    for finding in result.findings:
+        sys.stdout.write(finding.line() + finding.details() + "\n")
+    if result.snapshot is None:
+        return 3
+    sys.stdout.write("preview valid; no files saved\n")
+    return 0
 
 
 def main() -> None:

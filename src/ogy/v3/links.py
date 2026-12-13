@@ -6,7 +6,8 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Literal
 
-from ogy.v3.candidates import candidate_options, decision_body, invalid_selections
+from ogy.v3.candidates import candidate_options, decision_body, invalid_selections, option_snapshot
+from ogy.v3.identities import collision_key, validate_identity
 from ogy.v3.model import COMMON, KINDS, SHAPES, Record, ShapeError, reference_form, same_literal, text_matches, validate_entry
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Context
@@ -65,6 +66,8 @@ class Finding:
 
     @property
     def responsible_party(self) -> Literal["agent", "owner"]:
+        if self.check == "R1":
+            return "agent"
         # Only meaning-preserving repairs need no answer; no effective grants exist yet.
         structural = self.check in {"R1", "R2", "C1", "C1a", "C1c", "C2b", "C3a", "C4a", "C4b", "C4c"}
         selection = self.field_path == "answer" or self.field_path.startswith("answer.")
@@ -286,10 +289,12 @@ def entry_findings(snapshot: Snapshot) -> list[Finding]:
     findings = [Finding(Rule.SUBJECT_ID, error.subject, error.text, field_path=error.field_path) for error in snapshot.errors]
     identities: dict[str, str] = {}
     for owner, entry in snapshot.entries.items():
-        identity = entry.text("id")
-        if identity in identities:
-            previous = identities[identity]
-            findings.append(Finding(Rule.ENTRY_ID, owner, f"identity {identity} already used by {previous}", addresses=(previous,)))
+        identity = collision_key(entry.text("id"))
+        try:
+            validate_identity(entry.text("id"), identities, snapshot.reserved_ids)
+        except ShapeError as error:
+            previous = identities.get(identity)
+            findings.append(Finding(Rule.ENTRY_ID, owner, str(error), addresses=(previous,) if previous else (), field_path="id"))
         identities[identity] = owner
         try:
             validate_entry(entry.data, owner)
@@ -346,60 +351,48 @@ def option_findings(snapshot: Snapshot, owner: str, option: Record) -> list[Find
     return findings
 
 
+def candidate_projections(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:
+    for owner, entry in snapshot.entries.items():
+        if entry.text("kind") == "decision":
+            for option in candidate_options(entry):
+                yield owner, option
+
+
 def check_links(
     snapshot: Snapshot,
     plain_check: Callable[[Snapshot], list[Finding]],
     path: tuple[tuple[str, str], ...] = (),
     parent: Snapshot | None = None,
+    *,
+    projection_options: Callable[[Snapshot], Iterator[tuple[str, Record]]] = candidate_projections,
 ) -> list[Finding]:
-    """Diff each option's full check against its parent; recurse only into new or changed options.
-
-    Apply each (decision address, option id) at most once per path, retaining a depth guard.
-    """
+    """Diff each option's full check against its parent; bound recursion by applied option ids."""
     findings = []
     baseline = {finding.identity for finding in plain_check(snapshot)}
-    for owner, entry in snapshot.entries.items():
-        if entry.text("kind") != "decision":
+    previous = {(owner, option.text("id")): option.data for owner, option in projection_options(parent)} if parent else {}
+    for owner, option in projection_options(snapshot):
+        key = (owner, option.text("id"))
+        if key in path or not option.child("sets").data or (parent is not None and same_literal(previous.get(key), option.data)):
             continue
-        previous = {option.text("id"): option.data for option in candidate_options(parent.entries.get(owner, Record({})))} if parent else {}
-        for option in candidate_options(entry):
-            key = (owner, option.text("id"))
-            if key in path or not option.child("sets").data or (parent is not None and same_literal(previous.get(key[1]), option.data)):
-                continue
-            applied = (*path, key)
-            subjects = tuple(f"{address}#options/{identity}" for address, identity in applied)
-            subject = "/".join(subjects)
-            if len(path) >= 32:
-                findings.append(
-                    Finding(
-                        Rule.OPTION_DEPTH,
-                        subject,
-                        "option snapshot recursion limit exceeded",
-                        addresses=subjects,
-                        snapshot=snapshot.context,
-                    )
+        applied = (*path, key)
+        subjects = tuple(f"{address}#options/{identity}" for address, identity in applied)
+        subject = "/".join(subjects)
+        if len(path) >= 32:
+            findings.append(
+                Finding(
+                    Rule.OPTION_DEPTH,
+                    subject,
+                    "option snapshot recursion limit exceeded",
+                    addresses=subjects,
+                    snapshot=snapshot.context,
                 )
-                continue
-            projected = option_snapshot(snapshot, option)
-            findings.extend(
-                replace(finding, subject=f"{subject}/{finding.subject}", addresses=(*finding.addresses, *subjects))
-                for finding in plain_check(projected)
-                if finding.identity not in baseline
             )
-            findings.extend(check_links(projected, plain_check, applied, snapshot))
+            continue
+        projected = option_snapshot(snapshot, option)
+        findings.extend(
+            replace(finding, subject=f"{subject}/{finding.subject}", addresses=(*finding.addresses, *subjects))
+            for finding in plain_check(projected)
+            if finding.identity not in baseline
+        )
+        findings.extend(check_links(projected, plain_check, applied, snapshot, projection_options=projection_options))
     return findings
-
-
-def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
-    entries = dict(snapshot.entries)
-    for target, patch in option.child("sets").data.items():
-        if patch is None:
-            entries.pop(target, None)
-        elif isinstance(patch, dict):
-            kind, _, identity = target.partition("/")
-            baseline = entries.get(target, Record({"id": identity, "kind": kind}))
-            entries[target] = baseline.patched(Record(patch))
-    projected = replace(snapshot, entries={}, subjects={}, errors=[])
-    for address, entry in entries.items():
-        projected.add(entry, address)
-    return projected

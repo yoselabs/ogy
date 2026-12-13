@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from itertools import combinations
 from typing import TYPE_CHECKING
 
+from ogy.v3.candidates import candidate_options
 from ogy.v3.links import Finding, walk
 from ogy.v3.model import EffectiveAnswer, Record, Unresolved, Value, same_literal
 from ogy.v3.rules import Rule
@@ -130,8 +131,20 @@ def prescribed_options(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:
                 current = current.setdefault(key, {})
         if isinstance(current, dict):
             current[item.path[-1]] = {} if isinstance(item.value, dict) else item.value
-    for (_, decision), targets in patches.items():
-        yield decision, Record({"sets": targets})
+    options = {answer.id: answer.option for answer in effective_answers(snapshot)}
+    for (answer, decision), targets in patches.items():
+        yield decision, Record({"id": options[answer].text("id"), "sets": targets})
+
+
+def projection_options(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:
+    """Project surviving prescriptions and candidate alternatives without reviewed prescriptions."""
+    reviewed = {(answer.decision, answer.option.text("id")) for answer in effective_answers(snapshot)}
+    for address, entry in snapshot.entries.items():
+        if entry.text("kind") == "decision":
+            for option in candidate_options(entry):
+                if (address, option.text("id")) not in reviewed:
+                    yield address, option
+    yield from prescribed_options(snapshot)
 
 
 def live_decision_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Link]]:

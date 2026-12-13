@@ -1,5 +1,53 @@
 # OGY eval ledger
 
+Slice 10 effective identity projection correction (2026-12-13, ogy-xjmg): **untested as an agent eval**.
+Question: do reservation and collision checks ignore superseded creates while retaining effective
+and unanswered alternatives? Because one-owner-per-fact, projections reuse `assignments.py`'s
+surviving prescriptions rather than introducing another supersession filter.
+Primary metric: deterministic regression failures; adoption requires zero, `just check` exit 0,
+and unchanged T1 counts: 14 C5d/C5f, 32 C4/C6, 45 C1c and five C8a.
+Two of six new transaction cases reproduced red (superseded reservation and collision);
+the effective and unanswered controls already refused R1 correctly. All 141 focused
+transaction, assignment and choice cases passed after correction, including frozen T1.
+The first full gate caught an import cycle; the effective-view function is now supplied
+by the existing check composition root. Expanded regressions require candidate semantic
+checks and unreviewed alternatives of answered decisions to remain projected; only
+identity checks use the surviving prescription view. Duplicate answer ids still fail R1
+before projection. No owner answer or agent metric was measured.
+
+Slice 10 review corrections (2026-12-13, ogy-xjmg): **untested as an agent eval**.
+Primary metric: deterministic regression failures, required zero and `just check` exit 0.
+`tests/test_v3_transactions.py` reproduces projected reservation bypass, loader/preview
+area disagreement and unbound record-fill crashes; six cases failed before correction.
+Direct and projected identities now share reservation/collision validation. The shared
+area schema admits `unknown` (proposed, slice 10); unbound record fills remain holes.
+The regression table walks every declared patch field with a fill and with `unknown`.
+The first gate found a recursive helper annotation error and a return-count lint error;
+both are corrected. Two existing tests rejected an initial area-schema narrowing;
+the final rule preserves their explicit unknown-placement contract instead.
+No agent comparison, owner answer or capture metric was measured.
+Focused transaction/model acceptance after correction: 141 cases passed. T1 retains
+14 C5d/C5f, 32 C4/C6, 45 C1c and five C8a findings.
+Final `just check` exited 0 with 2,226 Python cases and 38 shell scenarios passing;
+test-helper lazy-import lint and ordering findings were corrected before that run.
+
+Phase 3 R1 transaction integrity (2026-12-13, ogy-xjmg, slice 10): **untested as an agent eval**.
+Question: can a candidate batch reject structural errors atomically while keeping semantic holes?
+Primary metric: deterministic acceptance failures; adoption requires zero and `just check` exit 0.
+`tests/test_v3_transactions.py` covers a mid-batch shop failure with byte-identical files and
+unchanged memory, T1 partial saveability, whole-batch link resolution, duplicate/case/Unicode
+identities, patch types, schema-bound fills, exact flags and R1 agent responsibility.
+Initial test collection was red for the absent transaction API; the first implementation
+exposed a missing structured collection field path, now corrected. Interface choices are
+marked proposed in design-v3 §3. No agent comparison, capture trial or owner answer ran.
+Focused acceptance: 37 transaction cases passed. The full gate's first run passed
+2,196 Python cases but rejected lint and test-data annotations; these were corrected.
+Additional coverage checks imported whole-sets fills, malformed nested patch targets,
+reserved removed ids and null supplied to a boolean fill (R1, unlike explicit patch deletion).
+T1's CLI probe retains 14 C5d/C5f, 32 C4/C6, 45 C1c and five C8a findings; exit 1
+still reflects its existing blockers. Final `just check` exited 0: 2,199 Python tests
+and 38 shell scenarios passed, with lint, types, architecture and size checks green.
+
 Slice 9 whole-sets fill correction (2026-12-13, ogy-z5gn): **untested as an agent eval**.
 `child("sets")` erased a typed whole-sets `FillValue` during effect comparison and
 single-option fill detection. Both readers now retain the typed value; target

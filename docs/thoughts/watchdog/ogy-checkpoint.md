@@ -164,3 +164,11 @@ Slice 9 built (b544c366): gate green, 2,117 tests; T1 blockers unchanged plus 5 
 Slice 9 review (a1f2b9f4): fix first. A: an unbound fill passes readiness. B: an unbound fill counts as known in C10a/V1a. C: shape rejects a fill in verify.runner. Class fix: one is_known predicate shared with the sentinel. The worker's 'changed during read-only run' warning is the watchdog's own checkpoint append. Fix went to Sol.
 Slice 9 replay (df6cf087): A, B and C fixed; the variants pass; the guard works. One false C8a hint remains: child('sets') erases a whole-sets fill. Fix 2 went to Sol (f0f8b70b); merge after the gate, since this is a hint-only fix.
 Slice 9 fix 2 (f0f8b70b): whole-sets fills are kept typed; gate green. Merging.
+Slice 9 merged (#27). Slice 10 (ogy-xjmg, R1 transaction integrity) went to Sol.
+Tick 06:08 UTC: #18-#27 are merged; Sol is on slice 10 (938a9679); approval present.
+Slice 10 built (938a9679): gate green, 2,199 tests; T1 unchanged. Astra review 9487108c is running.
+Slice 10 review (9487108c): fix first. B: projected creates skip reservations. C: preview and loader disagree on area:unknown. C: fills crash the preview. Atomicity, T1, 16 comparison probes vs main, the shared normaliser and the schema reuse all pass. Fix went to Sol.
+Tick 06:37 UTC: Sol is on the slice 10 fix (ba78b3c0); approval present.
+Slice 10 fix (ba78b3c0): gate green, 2,226 tests. Replay running. Durable reservations filed.
+Slice 10 replay (0d4b9c68): the three originals and the variants pass. One C remains: reservation projection ignores supersession (links.py:367). Fix 2 went to Sol, using the effective view with tests in both directions; merge after the gate.
+Slice 10 fix 2 (f6097ea2): the effective view is reused; gate green. Merging.
