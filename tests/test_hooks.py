@@ -1,14 +1,15 @@
 """`ogy hook`: the one entry point every Git hook calls; it decides from the ref being updated whether the update is a land."""
 
 import io
+import json
 import os
 from typing import TypedDict, Unpack
-lazy from collections.abc import Mapping
+lazy from collections.abc import Mapping, Sequence
 lazy from pathlib import Path
 
 import pytest
 from blueprint import hook_config
-from git_porcelain import RealRepo, run_git
+from git_porcelain import GitUnavailable, RealIndex, RealRepo, run_git
 from tests.conftest import IDENTITY, init_repo
 lazy from git_porcelain.real import Done
 
@@ -249,14 +250,87 @@ def cited(fresh: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_affected_selection_a_commit_that_changes_nothing_the_check_reads_does_no_work(
     cited: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Owner rule: when no file the check reads changed (the knowledge base and the files it cites), the hook runs two Git
-    commands and reads no entry. If this test needs a looser bound, the rule is broken, not the test."""
+    """ogy-ujtl: With GIT_INDEX_FILE unset, unchanged checked files cost two Git commands and no entry reads."""
+    monkeypatch.delenv("GIT_INDEX_FILE", raising=False)
     (cited / "notes.txt").write_text("not a cited file\n")
     run_git(cited, "add", "-A", ambient=os.environ)
     seen = _spawned(monkeypatch)
     code, lines = hook(cited, monkeypatch, "pre-commit")
     assert code == cli.OK, lines
     assert [args[0] for args in seen] == ["rev-parse", "--literal-pathspecs"], seen
+
+
+@pytest.mark.parametrize("paths", ['[""]', '"lib.py"', None, "invalid JSON", "[null]", "[42]"])
+@pytest.mark.parametrize("broken", [False, True])
+def test_malformed_cited_cache_checks_the_full_staged_tree(
+    cited: Path, monkeypatch: pytest.MonkeyPatch, paths: str | None, broken: bool
+) -> None:
+    """ogy-ujtl: Given a matching malformed cache, pre-commit checks staged contents instead of trusting or failing selection."""
+    cache = cited / ".git" / affected.CACHE
+    known = json.loads(cache.read_text())
+    text = '{"tree": ' + json.dumps(known["tree"])
+    cache.write_text(text + ("}" if paths is None else ', "paths": ' + paths + "}"))
+    if broken:
+        (cited / "lib.py").write_text("def borrow() -> None:\n    return None\n")
+        run_git(cited, "add", "-A", ambient=os.environ)
+    code, lines = hook(cited, monkeypatch, "pre-commit")
+    assert code == (cli.FINDINGS if broken else cli.OK), lines
+    assert any("missing-code" in line for line in lines) == broken, lines
+    assert any(line.startswith("check ") for line in lines), lines
+
+
+@pytest.mark.parametrize("operation", ["diff", "write-tree"])
+def test_real_index_failures_propagate(cited: Path, monkeypatch: pytest.MonkeyPatch, operation: str) -> None:
+    """ogy-ujtl: Given an actual Git failure with a valid cache, neither selection nor staged capture hides it."""
+    (cited / "lib.py").write_text("def borrow() -> None:\n    return None\n")
+    run_git(cited, "add", "-A", ambient=os.environ)
+    real = RealRepo.try_run
+
+    def fail(self: RealRepo, cwd: Path, *args: str, **kwargs: Unpack[TryRun]) -> Done:
+        if operation in args:
+            return Done(128, b"", "fatal: index read failed")
+        return real(self, cwd, *args, **kwargs)
+
+    monkeypatch.setattr(RealRepo, "try_run", fail)
+    with pytest.raises(GitUnavailable, match="index read failed"):
+        hook(cited, monkeypatch, "pre-commit")
+
+
+@pytest.mark.parametrize("selected", [None, ".git/alternate-index", os.fsdecode(b".git/alternate-\xff")])
+@pytest.mark.parametrize("chdir", [False, True])
+def test_pre_commit_uses_one_index_for_selection_and_contents(
+    cited: Path, monkeypatch: pytest.MonkeyPatch, selected: str | None, chdir: bool
+) -> None:
+    """ogy-ujtl: Given staged invalid KB data, selection and contents agree even after a chdir; unstaged data is ignored."""
+    monkeypatch.chdir(cited)
+    default = cited / ".git/index"
+    before = default.read_bytes()
+    if selected is not None:
+        (cited / selected).write_bytes(before)
+        monkeypatch.setenv("GIT_INDEX_FILE", selected)
+    kb = "docs/kb/product/shared/actors.yml"
+    actors = cited / kb
+    clean = actors.read_bytes()
+    broken = clean + b"- {id: ghost, nature: robot, says: A ghost.}\n"
+    actors.write_bytes(broken)
+    assert hook(cited, monkeypatch, "pre-commit") == (cli.OK, [])
+    git = RealRepo(cited, ambient=os.environ)
+    git.run(cited, "add", "--", kb, env={} if selected is None else {"GIT_INDEX_FILE": selected})
+    actors.write_bytes(clean)
+    changed_paths = RealIndex.changed_paths
+
+    def detect(self: RealIndex, base: str | None = None, *, include: Sequence[str] = ()) -> tuple[str, ...]:
+        paths = changed_paths(self, base, include=include)
+        assert paths == (kb,)
+        if chdir:
+            monkeypatch.chdir(cited.parent)
+        return paths
+
+    monkeypatch.setattr(RealIndex, "changed_paths", detect)
+    code, lines = hook(cited, monkeypatch, "pre-commit")
+    assert code == cli.FINDINGS and any("ghost" in line for line in lines), lines
+    if selected is not None:
+        assert default.read_bytes() == before
 
 
 def test_a_change_to_a_cited_file_is_checked(cited: Path, monkeypatch: pytest.MonkeyPatch) -> None:

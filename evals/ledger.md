@@ -1,5 +1,20 @@
 # OGY eval ledger
 
+Hook-bound index adoption (2026-12-13, ogy-ujtl): **untested as an agent eval**.
+Because deterministic-first, git-porcelain 0.33.0 owns index-path resolution;
+one handle supplies affected paths and the staged tree. Real Git regressions
+cover default and relative alternate indexes, non-UTF-8 index filenames, unstaged
+changes, and a chdir between selection and capture. Rebinding during capture
+produces two regression failures; sharing the handle removes both. Review round 1
+combines default-index resolution with the cache/tree query, restoring two commands
+on the unchanged-commit fast path. Malformed cached paths (empty, non-list, missing,
+invalid JSON and non-string elements) fall back to the full staged-tree check;
+regressions cover both valid and broken staged contents. Empty index variables
+refuse; real diff and staged-tree failures propagate. Git path spelling is preserved. Landing/ref selection,
+commit identity and parent handling remain in ogy. Overrides are unchanged.
+Frozen T1 retains 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+No agent arms, scoring or capture metric measured.
+
 Explicit v3 repository selection (2026-12-13, ogy-ciho): **untested as an agent eval**.
 Because fix-the-class, check, show and preview accept `--repo` and `--rev` before
 or after the command. Explicit repository paths resolve symlinks before validated

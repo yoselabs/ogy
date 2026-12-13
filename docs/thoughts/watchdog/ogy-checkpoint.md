@@ -333,3 +333,13 @@ Tick 19:41: fetched; approval present. ciho in Astra review; shelf main gate run
 20:03 ciho fix 2 done (c8993f5f); Astra replay 2 running. Follow-ups appended to 2x55 and dsah.
 20:05 ciho: Astra replay 2 says merge (9560df7d). Gate running.
 ciho: gate green; merging.
+20:09 #50 merged; ciho closed. ujtl ogy side went to Sol.
+Tick 20:11: fetched; approval present; weekly usage 6%. ujtl ogy side with Sol c916d9ce. The fwke shelf side (git-porcelain 0.34.0 read_regular) went to Sol in shelf-wt/regular-blob.
+20:18 ujtl ogy side done (c916d9ce); Astra review plus gate running. Filed ogy-mdr5; 7vl7 appended.
+20:19 fwke shelf side done (53a157ae, read_regular 0.34.0); Astra review running. Filed ogy-rgrz and ogy-20p8.
+20:21 ujtl: Astra fix-first, no S or B. C: a malformed cited cache raises instead of falling back. D: 3 Git commands against the KB's 2-command bound. Renames and empty index are safe. Sol fix 1 running. (The gate run before the fix is moot.)
+20:21 Shelf 0.34.0: Astra fix-first. B: lossy .out in read_regular, so a \xff symlink escapes refusal. D: fake tag of a tree raises KeyError. Sol fix 1 running. FakeRepo modes stay in ogy-20p8.
+20:24 Shelf 0.34.0 fix 1 done (34db278f); Astra replay running. Shelf gate run starting.
+20:25 Shelf 0.34.0 replay 1: B fixed. One D remains (fake t^ and t~1 on a tree tag raise KeyError). Sol fix 2 running; a D may merge after the gate.
+20:28 ujtl fix 1 done (9db95a9a): a malformed cache falls back; fast path is 2 commands. C and D only, so it merges after the gate. Gate running.
+ujtl: gate green; merging.

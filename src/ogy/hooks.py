@@ -16,6 +16,7 @@ from dataclasses import dataclass
 lazy from pathlib import Path
 
 from git_porcelain import MissingRevision, RealRepo
+lazy from git_porcelain import RealIndex
 
 from ogy import config
 
@@ -44,12 +45,10 @@ def _git(repo: Path, *args: str, env: dict[str, str] | None = None) -> str:
     return done.out.strip() if done.rc == 0 else ""
 
 
-def staged(repo: Path) -> Update:
+def staged(repo: Path, index: RealIndex) -> Update:
     """pre-commit: a throwaway commit of the index (the one `git commit` writes from, `GIT_INDEX_FILE` in a hook), on HEAD."""
-    index = os.environ.get("GIT_INDEX_FILE")
-    env = {"GIT_INDEX_FILE": str(Path(index).absolute())} if index else {}
     git = RealRepo(repo, ambient=os.environ)
-    tree = git.run(repo, "write-tree", env=env).out.strip()
+    tree = index.tree()
     parent = _git(repo, "rev-parse", "-q", "--verify", "HEAD")
     rev = git.run(repo, "commit-tree", tree, *(("-p", parent) if parent else ()), "-m", "staged", env=STAGED).out.strip()
     branch = _git(repo, "symbolic-ref", "-q", "HEAD")

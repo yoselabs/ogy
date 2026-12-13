@@ -1,5 +1,17 @@
 # OGY eval metrics: what each one told us
 
+Hook-bound index adoption (2026-12-13, ogy-ujtl): **untested as an agent eval**.
+Deterministic measures: six real Git wiring scenarios cover default, relative
+alternate and non-UTF-8 index filenames, each with and without a chdir. A deliberate
+capture-time rebind fails both alternate-index chdir cases. The shared handle
+passes all six; alternate-index runs leave default-index bytes unchanged.
+Review round 1 restores the two-command unchanged-commit default-index bound by
+combining Git path queries. Twelve malformed-cache cases check valid and broken
+staged contents; two injected Git failures prove propagation from selection and
+capture. Seven targeted regressions failed before the fixes. The shelf binds
+the one shared handle, using Git's resolved default path. Frozen T1 retains 45 C1c, 14 C4a, 17 C4b, 12 C5d,
+2 C5f, 1 C6a and 5 C8a. No agent metric measured.
+
 Explicit v3 repository selection (2026-12-13, ogy-ciho): **untested as an agent eval**.
 Deterministic measures: zero byte or exit-code differences for plain check and
 each available flow's readiness claim across T1, all v3 fixture directories and
