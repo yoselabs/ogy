@@ -155,7 +155,7 @@ def preview_batch(snapshot: Snapshot, batch: Value | ProtectedBatch, *, preview_
             return BatchPreview(None, protected_findings)
         findings = tuple(check(candidate))
         repairs = tuple(finding for finding in findings if finding.check == "R1")
-        return BatchPreview(None, repairs) if repairs else BatchPreview(candidate, findings, preview_only)
+        return BatchPreview(None, findings) if repairs else BatchPreview(candidate, findings, preview_only)
     except (ValueError, TypeError) as error:
         path = error.field_path if isinstance(error, ShapeError) else ""
         finding = Finding(

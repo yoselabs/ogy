@@ -249,7 +249,8 @@ def test_ready_shop_follows_only_live_decision_options(answered, monkeypatch, ca
     monkeypatch.setattr("ogy.v3.cli.load", lambda *args, **kwargs: snapshot)
     assert run(["check", ".", "--ready", "flow/launch"]) == int(not answered)
     output = capsys.readouterr().out
-    assert ("C6a parameter/obsolete" in output) == (not answered)
+    assert any(line.startswith("C6a parameter/obsolete") for line in output.splitlines()) == (not answered)
+    assert ("outside: C6a parameter/obsolete" in output) == answered
     if not answered:
         assert "decision/policy#options/old" in output
 

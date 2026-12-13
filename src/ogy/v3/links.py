@@ -33,12 +33,14 @@ class Finding:
     result: str = ""
     occurrence: tuple[str | int, ...] = ()
     snapshot: Context = field(default_factory=Context, compare=False)
+    obligation_subject: str = ""
 
     def __post_init__(self) -> None:
         if not isinstance(self.variant, Rule):
             message = "finding requires a registered rule variant"
             raise TypeError(message)
         object.__setattr__(self, "addresses", tuple(dict.fromkeys((self.subject, *self.addresses, *references(self.accepted_by)))))
+        object.__setattr__(self, "obligation_subject", self.obligation_subject or self.subject)
         if not self.occurrence and self.field_path:
             parts = re.finditer(r"\[(\d+)\]|([^./\[\]]+)", self.field_path)
             object.__setattr__(self, "occurrence", tuple(int(part[1]) if part[1] is not None else part[2] for part in parts))
@@ -359,21 +361,22 @@ def option_findings(snapshot: Snapshot, owner: str, option: Record) -> list[Find
 def check_links(
     snapshot: Snapshot,
     plain_check: Callable[[Snapshot], list[Finding]],
-    path: tuple[tuple[str, str], ...] = (),
+    path: tuple[tuple[str, Record], ...] = (),
     parent: Snapshot | None = None,
     *,
     projection_options: Callable[[Snapshot], Iterator[tuple[str, Record]]] = candidate_projections,
 ) -> list[Finding]:
-    """Diff each option's full check against its parent; bound recursion by applied option ids."""
+    """Diff changed option contents against their parent, with a bounded projection depth."""
     findings = []
     baseline = {finding.identity for finding in plain_check(snapshot)}
     previous = {(owner, option.text("id")): option.data for owner, option in projection_options(parent)} if parent else {}
     for owner, option in projection_options(snapshot):
         key = (owner, option.text("id"))
-        if key in path or not option.sets() or (parent is not None and same_literal(previous.get(key), option.data)):
+        repeated = any(address == owner and earlier == option for address, earlier in path)
+        if repeated or not option.sets() or (parent is not None and same_literal(previous.get(key), option.data)):
             continue
-        applied = (*path, key)
-        subjects = tuple(f"{address}#options/{identity}" for address, identity in applied)
+        applied = (*path, (owner, option))
+        subjects = tuple(f"{address}#options/{earlier.text('id')}" for address, earlier in applied)
         subject = "/".join(subjects)
         if len(path) >= 32:
             findings.append(

@@ -190,3 +190,10 @@ Tick 08:37 UTC: #18-#30 are merged; Sol is on slice 13 (934c06ed); approval pres
 Slice 13 built (934c06ed): gate green bare, 2,359 tests; T1 codes unchanged. Plain check now prints status lines. Review f42738e2 is running, checking T1's 18 to-ask items against F2.
 Slice 13 review (f42738e2): fix first. D: a candidate unsettles approved meaning. D: deferral skips the decision's own waiting item. F2 is clean: the 18 to-ask items are real owner questions and the 31 reasons are agent research. The status lines get a fixed prefix. Fix went to Sol.
 Slice 13 fix (6fbfba1c): gate green bare, 2,362 tests; T1 codes match; status lines prefixed. Merging without a further replay: D-only display fixes.
+Slice 13 merged (#31). Slice 14 (ogy-f1eo + ogy-ldge, barriers and readiness display) went to Sol.
+Tick 09:07 UTC: #18-#31 are merged; Sol is on slice 14 (611be8e2); approval present.
+Slice 14 built (611be8e2): gate green bare, 2,373 tests; T1 plain check exits 0, readiness 1, codes unchanged. Review 5c7c495d is running. In parallel: Sol (e1b08c2f) on the shelf stream-proc late-success fix (ogy-00a9) in shelf worktree ~/Workspaces/shelf-wt/stream-proc-late-success, branch fix/stream-proc-late-success.
+Slice 14 review (5c7c495d): fix first. B/A: an identity rewrite through a nested same-id option passes all barriers (links.py:373). D: the evidence display looks up the decision, not the parameter. The 33 exit changes fit §4. Fix went to Sol; a replay is needed (B/A).
+Shelf stream-proc review (5a101117): fix first. False timeouts: a sleep can overrun the deadline and the result is judged by when the exit is observed. any-agent printf portability is to be split out. Fix 2 went to Sol (bounded waits on the process, classification by exit).
+Slice 14 fix (d9da0e5b): gate green bare, 2,434 tests; T1 codes and exits correct. Replay 5fcac55b is running.
+Slice 14 replay (5fcac55b): merge. Both findings are fixed; legit nested creates pass; T1 plain exits 0 and corrupt identity exits 3. Merging. Shelf: any-agent printf fix (e94e9b84) and stream-proc replay (2afb8786) are running.

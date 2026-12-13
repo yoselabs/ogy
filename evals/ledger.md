@@ -1,5 +1,26 @@
 # OGY eval ledger
 
+Phase 3 barriers and readiness (2026-12-13, ogy-f1eo / ogy-ldge, slice 14):
+**untested as an agent eval**. Question: can one full check compose save eligibility,
+integrity-only handoff and scoped independent claims without implying receipt-backed
+approval? Primary metric: deterministic acceptance failures; adoption requires zero,
+`just check` exit 0 and unchanged frozen T1 counts. The acceptance tests were seen
+red against the previous CLI. T1 now exits 0 plain and 1 ready; findings remain
+12 C5d, 2 C5f, 14 C4a, 17 C4b, 1 C6a, 45 C1c and 5 C8a.
+Coverage, prior exit dependencies and proposed display choices:
+[P3-readiness](P3-readiness/README.md), `tests/test_v3_readiness.py` and the existing
+P5/projection regressions. No model comparison or capture metric is claimed.
+Later receipt validation and the T1 fold remain the plan's next boundaries.
+Validation: `just check` exits 0, 2,373 Python cases and 38 shell scenarios pass;
+`just install` and `just ogy check` exit 0. Deterministic acceptance failures: zero.
+Review follow-up: nested identity prescriptions (including ancestor ids) and
+projected V1a evidence display regressions were seen red, then repaired; expanded
+targeted suite: 243 passing cases. An existing effective-prescription case also
+guards identical-content recursion stopping; readiness/assignment suite: 112 passing.
+Final review `just check` exits 0: 2,434 Python cases and 38 shell scenarios pass;
+T1 plain 0, readiness 1, all seven counts unchanged; `just ogy check` exits 0. Still
+untested as an agent eval; details in [P3-readiness](P3-readiness/README.md).
+
 Phase 3 computed work (2026-12-13, ogy-1ebi, slice 13): **untested as an agent eval**.
 Question: can snapshot findings and effective decision facts derive overlapping work
 labels while preserving agent research, parked holes and independent pending/effective

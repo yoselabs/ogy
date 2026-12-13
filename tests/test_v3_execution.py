@@ -210,7 +210,7 @@ def test_unsafe_tree_is_refused_before_blob_reads(shop_revision, monkeypatch, na
     assert recorded is not None and recorded.result == "unavailable"
 
 
-@pytest.mark.parametrize("flags", [["--run", "parameter/hold#verify/0", "--ready", "flow/launch"], ["--ru", "x"], ["--runner", "x"]])
+@pytest.mark.parametrize("flags", [["--ru", "x"], ["--runner", "x"]])
 def test_execution_flags_are_exact(shop_revision, monkeypatch, flags):
     monkeypatch.setattr("ogy.v3.execution.capture", lambda *a, **kw: pytest.fail("invalid launch"))
     with pytest.raises(SystemExit) as result:
@@ -347,7 +347,7 @@ def test_deadline_overrides_shelf_completed_exit(shop_revision, monkeypatch, exi
 @pytest.mark.parametrize("ready", [[], ["--ready", "flow/missing"], ["--ready="], ["--ready"], ["--ready", ""]])
 @pytest.mark.parametrize("run_flags", [[], ["--run="], ["--run"], ["--run", "parameter/hold#verify/0"]])
 @pytest.mark.parametrize("reverse", [False, True])
-def test_only_explicit_run_without_ready_can_launch(shop_revision, monkeypatch, *, command, revision, ready, run_flags, reverse):
+def test_only_explicit_run_with_valid_claim_can_launch(shop_revision, monkeypatch, *, command, revision, ready, run_flags, reverse):
     if command == "check" and not ready and run_flags == ["--run", "parameter/hold#verify/0"]:
         return  # The explicit execution scenario above covers the sole permitted combination.
     snapshot, _, _ = shop_revision
@@ -358,7 +358,6 @@ def test_only_explicit_run_without_ready_can_launch(shop_revision, monkeypatch, 
     positionals = ["entries"] if command == "check" else ["parameter/hold", "entries"]
     invalid = bool(
         (command == "show" and (ready or run_flags))
-        or (ready and run_flags)
         or ready in (["--ready="], ["--ready"], ["--ready", ""])
         or run_flags in (["--run="], ["--run"])
     )

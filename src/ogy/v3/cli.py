@@ -12,18 +12,17 @@ from typing import TYPE_CHECKING
 
 import any_yaml
 
-from ogy.v3.assignments import duplicate_answer_ids
 from ogy.v3.checks import check, plain_check
 from ogy.v3.execution import execute
-from ogy.v3.graph import dependency_paths
 from ogy.v3.links import Finding
 from ogy.v3.model import literal_data
+from ogy.v3.readiness import Readiness, explanation
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import SnapshotUsageError, load, yaml_value
 from ogy.v3.transactions import preview_batch
 from ogy.v3.work import computed_work
 
-__all__ = ["check", "plain_check", "run"]
+__all__ = ["check", "explanation", "plain_check", "run"]
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -43,9 +42,9 @@ def parser() -> argparse.ArgumentParser:
     commands = root.add_subparsers(dest="command", required=True)
     check = commands.add_parser("check", help="check a directory of v3 entries", allow_abbrev=False)
     check.add_argument("directory", type=Path)
-    selection = check.add_mutually_exclusive_group()
-    selection.add_argument("--ready", type=nonempty, metavar="flow/id", help="claim structural readiness of this flow and its dependencies")
-    selection.add_argument(
+    check.add_argument("--ready", type=nonempty, metavar="flow/id", help="claim readiness of this flow and its dependencies")
+    check.add_argument("--observations", action="store_true", help="include source observations in a readiness claim")
+    check.add_argument(
         "--run", action="append", type=nonempty, metavar="host#verify/index", help="explicitly run one declared trusted revision contract"
     )
     show = commands.add_parser("show", help="print one v3 entry", allow_abbrev=False)
@@ -58,15 +57,6 @@ def parser() -> argparse.ArgumentParser:
     for command in (check, show, put):
         command.add_argument("--rev", default=".", help="read this repository revision; default: working copy (.)")
     return root
-
-
-def explanation(finding: Finding, paths: dict[str, tuple[str, ...]]) -> str:
-    target = next((address for address in (finding.result, finding.subject, *finding.addresses) if address in paths), None)
-    if target is None:
-        target = next(address.split("#")[0] for address in finding.addresses if address.split("#")[0] in paths)
-    path = paths[target]
-    group = f" | obligation: {finding.obligation}" if finding.obligation else ""
-    return f"{finding.line()}{finding.details()}{group} | via: {' -> '.join(path)}"
 
 
 def requested_execution(snapshot: Snapshot, selection: str) -> Snapshot:
@@ -101,6 +91,8 @@ def run(argv: Sequence[str] | None = None) -> int:
     args = parser().parse_args(argv)
     if args.command == "check" and args.run and len(args.run) > 1:
         parser().error("--run may only be specified once")
+    if args.command == "check" and args.observations and not args.ready:
+        parser().error("--observations requires --ready")
     try:
         snapshot = load(args.directory, revision=args.rev)
     except SnapshotUsageError as error:
@@ -110,6 +102,7 @@ def run(argv: Sequence[str] | None = None) -> int:
         for error in snapshot.errors:
             finding = Finding(Rule.LOAD_ERROR, error.subject, error.text, field_path=error.field_path, snapshot=snapshot.context)
             sys.stdout.write(finding.line() + finding.details() + "\n")
+        sys.stdout.write("Integrity corrupt; no trustworthy base. Affected scope is named above.\n")
         return 3
     sys.stdout.write(snapshot.context.header())
     if args.command == "put":
@@ -125,29 +118,30 @@ def run(argv: Sequence[str] | None = None) -> int:
 
 
 def check_command(snapshot: Snapshot, args: argparse.Namespace) -> int:
-    if args.run:
-        snapshot = requested_execution(snapshot, args.run[0])
     findings = check(snapshot)
-    paths: dict[str, tuple[str, ...]] = {}
-    if args.ready and not duplicate_answer_ids(snapshot.answers or ()):
-        if args.ready not in snapshot.entries or not args.ready.startswith("flow/"):
-            finding = Finding(Rule.READINESS_TARGET, args.ready, "readiness claim must name a live flow", snapshot=snapshot.context)
-            sys.stdout.write(finding.line() + finding.details() + "\n")
-            return 1
-        paths = dependency_paths(snapshot, args.ready)
-        findings = [finding for finding in findings if any(address.split("#")[0] in paths for address in finding.addresses)]
-        findings.sort(key=lambda finding: (finding.subject, finding.obligation, finding.check, finding.result, finding.identity))
+    corrupt = any(finding.category == "integrity" for finding in findings)
+    if args.ready and corrupt:
+        claim = Readiness(snapshot, args.ready, tuple(findings), args.observations)
+        sys.stdout.write(claim.render())
+        return claim.exit_code
+    if args.ready and (args.ready not in snapshot.entries or not args.ready.startswith("flow/")):
+        finding = Finding(Rule.READINESS_TARGET, args.ready, "readiness claim must name a live flow", snapshot=snapshot.context)
+        sys.stdout.write(finding.line() + finding.details() + "\n")
+        return 1
+    if args.run and not corrupt:
+        snapshot = requested_execution(snapshot, args.run[0])
+        findings = check(snapshot)
+    if args.ready:
+        claim = Readiness(snapshot, args.ready, tuple(findings), args.observations)
+        sys.stdout.write(claim.render())
+        return claim.exit_code
     for finding in findings:
-        sys.stdout.write((explanation(finding, paths) if paths else finding.line() + finding.details()) + "\n")
-    if not args.ready:
-        sys.stdout.write(computed_work(snapshot, findings).render())
-    blocked = any(
-        not (finding.hint or finding.accepted_by) and (not args.ready or finding.category in {"structure", "integrity"})
-        for finding in findings
-    )
-    if args.ready and not blocked:
-        sys.stdout.write("ready\n")
-    return 3 if any(finding.check == "R1" for finding in findings) else int(blocked)
+        sys.stdout.write(finding.line() + finding.details() + "\n")
+    sys.stdout.write(computed_work(snapshot, findings).render())
+    if any(finding.category == "integrity" for finding in findings):
+        sys.stdout.write("Integrity corrupt; no trustworthy base. Affected scope is named above.\n")
+        return 3
+    return int(bool(args.run) and any(f.category == "verification" and not (f.hint or f.accepted_by) for f in findings))
 
 
 def preview_command(snapshot: Snapshot, path: Path) -> int:

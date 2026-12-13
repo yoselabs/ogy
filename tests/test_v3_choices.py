@@ -190,7 +190,7 @@ def test_unresolved_projected_destination_blocks_structure_and_readiness(tmp_pat
     decision.data["proposal"] = {"chose": "route"}
     (tmp_path / "decision/hold-policy.yml").write_text(any_yaml.dump(literal_data(decision.data)))
     for flags in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *flags]) == 1
+        assert run(["check", str(tmp_path), *flags]) == int(bool(flags))
         output = capsys.readouterr().out
         assert "C5c decision/hold-policy#options/route/flow/launch#outcomes/wait/collect" in output
         assert "R1 " not in output

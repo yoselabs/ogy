@@ -105,7 +105,7 @@ def test_source_holes_block_observation_alone(tmp_path, capsys, source, field, d
     assert finding.check == "C1c" and finding.category == "observation"
     assert finding.subject == "pain/delay" and finding.field_path == f"src[0].{field}"
     assert diagnostic in finding.text
-    assert run(["check", str(root)]) == 1
+    assert run(["check", str(root)]) == 0
     capsys.readouterr()
     assert run(["check", str(root), "--ready", "flow/work"]) == 0
     assert "C1c pain/delay" in capsys.readouterr().out
