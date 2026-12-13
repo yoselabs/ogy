@@ -1,5 +1,12 @@
 # OGY eval metrics: what each one told us
 
+Git lock parent creation (2026-12-13, ogy-yxi0): **untested as an agent eval**.
+Deterministic regressions: three failures before correction, zero after;
+validation-bypassed writes, removal and reads create no dangling gitdir target
+and report an invalid repository. Direct frozen T1 verification remains
+45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+No agent metric measured.
+
 Historical snapshot directory modes (2026-12-13, ogy-uxh9): **untested as an agent eval**.
 Deterministic regression failures: four before correction, zero after. Real Git
 scenarios cover entries-directory and ancestor symlinks/gitlinks, with path, mode,

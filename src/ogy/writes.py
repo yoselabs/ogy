@@ -56,10 +56,13 @@ def locked(target: Target, label: str) -> Generator[None]:
     if git is None:
         raise WriteRefusedError([f"{target.repo} is not a Git repository"])
     try:
-        with ProcessLock.acquire(git / "ogy.lock", label=f"ogy {label}"):
-            yield
+        lock = ProcessLock.acquire(git / "ogy.lock", label=f"ogy {label}", create_parent=False)
+    except FileNotFoundError as error:
+        raise WriteRefusedError([f"{target.repo} is not a Git repository"]) from error
     except LockHeldError as error:
         raise WriteRefusedError([f"another ogy write holds {error.path}"]) from error
+    with lock:
+        yield
 
 
 @contextmanager
@@ -70,11 +73,15 @@ def reading(target: Target) -> Generator[None]:
         yield
         return
     try:
-        with ProcessLock.acquire_exclusive(git / "ogy.lock", label="ogy read"):
-            yield
+        lock = ProcessLock.acquire_exclusive(git / "ogy.lock", label="ogy read", create_parent=False)
+    except FileNotFoundError as error:
+        message = f"{target.repo} is not a Git repository"
+        raise RefusalError(message) from error
     except LockHeldError as error:
         message = "another ogy operation holds the repository lock; retry after it finishes"
         raise RefusalError(message) from error
+    with lock:
+        yield
 
 
 def files(target: Target) -> dict[str, str]:

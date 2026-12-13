@@ -1,5 +1,14 @@
 # OGY eval ledger
 
+Git lock parent creation (2026-12-13, ogy-yxi0): **untested as an agent eval**.
+Because error-first, all three Git-directory lock sites use process-lock 0.7.0
+with `create_parent=False` and translate a missing lock parent into the existing
+invalid-repository refusal. Three regressions in `tests/test_gitdirectory.py`
+bypass discovery validation: migrate, remove and read refuse without creating
+the dangling gitdir target. Each reproduced the failure before correction.
+Frozen T1 retains 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+No agent comparison ran; no agent metric changed.
+
 Historical snapshot directory modes (2026-12-13, ogy-uxh9): **untested as an agent eval**.
 Because error-first, `ogy.v3.git_reader.RevisionReader.require_directory` checks
 the entries directory and its ancestors before snapshot file selection. R1 names

@@ -55,6 +55,37 @@ def test_dangling_gitdir_never_creates_a_directory(tmp_path, command):
     assert writes.git_dir(checkout) is None
 
 
+@pytest.mark.parametrize("command", ["migrate", "remove"])
+def test_dangling_gitdir_is_refused_even_without_validation(tmp_path, monkeypatch, command):
+    """ogy-yxi0: Given bypassed discovery, locking refuses without creating the dangling Git directory."""
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    (checkout / ".git").write_text("gitdir: ../absent/.git\n")
+    git = tmp_path / "absent" / ".git"
+    monkeypatch.setattr(writes, "git_dir", lambda _: git)
+    monkeypatch.setattr(ops, "git_dir", lambda _: git)
+    args = ["product/app/quantity/fee", "--why", "test"] if command == "remove" else []
+
+    code, lines = cli.run(["--repo", str(checkout), command, *args])
+
+    assert not git.parent.exists()
+    assert code == cli.REFUSED and f"{checkout} is not a Git repository" in "\n".join(lines)
+
+
+def test_reading_dangling_gitdir_is_refused_even_without_validation(tmp_path, monkeypatch):
+    """ogy-yxi0: Given bypassed discovery, a read lock also refuses without creating directories."""
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    (checkout / ".git").write_text("gitdir: ../absent/.git\n")
+    git = tmp_path / "absent" / ".git"
+    monkeypatch.setattr(writes, "git_dir", lambda _: git)
+
+    with pytest.raises(writes.RefusalError, match="is not a Git repository"), writes.reading(target.Target(checkout)):
+        pytest.fail("a read must refuse before entering the missing Git directory")
+
+    assert not git.parent.exists()
+
+
 @pytest.mark.parametrize("probe", PROBES)
 def test_linked_worktree_keeps_its_own_git_directory(tmp_path, probe):
     common = metadata(tmp_path / "main" / ".git")

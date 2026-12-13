@@ -6,6 +6,7 @@ requires-python = ">=3.15"
 constraints = [{ name = "mcp", specifier = "<2" }]
 overrides = [
     { name = "child-env", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fchild-env&tag=blueprint-v0.43.0" },
+    { name = "process-lock", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fprocess-lock&tag=process-lock-v0.7.0" },
     { name = "stream-proc", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fstream-proc&tag=blueprint-v0.43.0" },
 ]
 
@@ -1121,7 +1122,7 @@ requires-dist = [
     { name = "git-porcelain", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fgit-porcelain&tag=git-porcelain-v0.32.1" },
     { name = "lean-wire", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Flean-wire&tag=blueprint-v0.43.0" },
     { name = "managed-region", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fmanaged-region&tag=blueprint-v0.43.0" },
-    { name = "process-lock", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fprocess-lock&tag=blueprint-v0.43.0" },
+    { name = "process-lock", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fprocess-lock&tag=process-lock-v0.7.0" },
     { name = "pydantic", specifier = "==2.14.3" },
     { name = "settings-base", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fsettings-base&tag=blueprint-v0.43.0" },
     { name = "stream-proc", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fstream-proc&tag=blueprint-v0.43.0" },
@@ -1278,8 +1279,8 @@ wheels = [
 
 [[package]]
 name = "process-lock"
-version = "0.6.0"
-source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fprocess-lock&tag=blueprint-v0.43.0#4af331201bfe9ebdcc744dabec0fa7aa3eea0f5c" }
+version = "0.7.0"
+source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fprocess-lock&tag=process-lock-v0.7.0#04ee5f9fa3015895b54b5e038d003e1b9d88363a" }
 dependencies = [
     { name = "stream-proc" },
 ]
