@@ -428,9 +428,10 @@ def test_cli_displays_metadata_beside_existing_explanations(capsys):
     assert lines
     assert all(" | category: " in line and " | snapshot: . | responsible: " in line and " | next: " in line for line in lines)
     for line in lines:
-        category = "hint" if line.startswith("C8a ") else "observation" if line.startswith("C1c ") else "structure"
+        diagnostic = line.removeprefix("outside: ")
+        category = "hint" if diagnostic.startswith("C8a ") else "observation" if diagnostic.startswith("C1c ") else "structure"
         assert f" | category: {category} |" in line
-    assert all(" | via: " in line for line in lines)
+        assert (" | affected: " if line.startswith("outside: ") else " | via: ") in line
 
 
 def test_accepted_gaps_retain_structural_category_and_owner_repair_party():

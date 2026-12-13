@@ -256,3 +256,7 @@ ji3o: gate green; merging.
 17:15 #42 merged (ji3o). ogy-lhq1 went to Sol; likely the last dispatch before 18:37.
 lhq1 (21fa7b67): directed_graph.py shared, net -39 lines; 66,067-graph oracle; 41 outputs identical. Astra review plus gate running.
 lhq1: Astra says merge; gate green; merging.
+17:30 #43 merged (lhq1). ogy-q8iz (small) went to Sol as the last dispatch of the window.
+q8iz (625e339c): outside lines reuse Finding.details(); only outside lines change (10 pairs, 57 lines); T1 counts unchanged. Gate running.
+Tick 17:38 UTC: q8iz gate running; approval present.
+q8iz: gate green; merging. Window closing: no more dispatches.

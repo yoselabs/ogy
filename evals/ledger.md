@@ -1,5 +1,15 @@
 # OGY eval ledger
 
+Outside-scope diagnostic context (2026-12-13, ogy-q8iz): **untested as an agent eval**.
+Because one-owner-per-fact, readiness outside findings now call the same registered
+`Finding.details()` path as scoped and plain diagnostics. The outside C6b CLI
+regression failed before correction and passes afterward; existing metadata coverage
+also checks outside observation lines. All 40 plain/readiness comparisons preserve
+exit codes and every non-outside line; 57 outside occurrences form 10 distinct pairs,
+listed [before and after](T1-capture/sol/v3-outside-context.md).
+T1 remains 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+No agent comparison ran; no agent metric changed.
+
 Shared v3 graph algorithms (2026-12-13, ogy-lhq1): **untested as an agent eval**.
 Because fix-the-class, `ogy.v3.directed_graph` owns reachability, real-edge path
 witnesses, strongly connected components and all-input derivation closure.

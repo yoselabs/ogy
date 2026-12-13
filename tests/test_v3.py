@@ -22,7 +22,11 @@ SOL = Path(__file__).parents[1] / "evals/T1-capture/sol/entries"
 
 
 def diagnostic_lines(output):
-    return [line.split(" | ", 1)[0] for line in output.splitlines() if " | category: " in line or line == "ready"]
+    return [
+        line.split(" | ", 1)[0]
+        for line in output.splitlines()
+        if (" | category: " in line and not line.startswith("outside: ")) or line == "ready"
+    ]
 
 
 def test_delegate_capture_exposes_eventual_result_and_timing(capsys):
