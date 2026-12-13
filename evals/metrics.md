@@ -1,5 +1,13 @@
 # OGY eval metrics: what each one told us
 
+Exact tracker flags (2026-12-13, ogy-fi13): **untested as an agent eval**.
+Deterministic acceptance failures must be zero: prefix refusal, exact apply parsing,
+help without tracker access, and an AST guard over all command trees
+(`tests/test_ogy_beads.py`). Three regressions reproduced red before the fix;
+five synthetic violations test the guard itself. All ten focused checks pass, including
+the traversal of shared helpers and their subparsers. Adoption also requires `just check`
+exit 0. No capture, exploration or owner-load metric was measured.
+
 Historical snapshot file modes (2026-12-13, ogy-ovtp): **untested as an agent eval**.
 Deterministic regression failures: eight before the fix, zero after; all 66 snapshot
 cases pass. Real Git coverage includes symlink/gitlink entry and base paths, both regular

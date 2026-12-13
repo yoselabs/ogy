@@ -235,15 +235,19 @@ def sync(args: argparse.Namespace, bd: Bd) -> int:
     return 1 if problems else 0
 
 
-def main(argv: list[str] | None = None, bd: Bd | None = None) -> int:
+def parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="ogy-tasks", description="Sync the tracker from ogy work --tracker; shows the plan unless --apply."
+        prog="ogy-tasks", description="Sync the tracker from ogy work --tracker; shows the plan unless --apply.", allow_abbrev=False
     )
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--rev", default="HEAD", help="the commit to read the work left from (default HEAD: what is committed)")
     parser.add_argument("--apply", action="store_true", help="make the changes in the tracker; without it nothing is written")
     parser.add_argument("--tracker-dir", type=Path, help="the folder whose bd to sync (default: the repository)")
-    args = parser.parse_args(argv)
+    return parser
+
+
+def main(argv: list[str] | None = None, bd: Bd | None = None) -> int:
+    args = parser().parse_args(argv)
     bd = bd or Bd("ogy-beads", cwd=str(args.tracker_dir or args.repo), env=os.environ)  # find bd on the PATH of the shell that ran it
     try:
         return sync(args, bd)

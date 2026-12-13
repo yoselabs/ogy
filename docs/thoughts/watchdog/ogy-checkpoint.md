@@ -203,3 +203,5 @@ Shelf yoselabs/shelf#359 merged (93a1afb7), tagged any-agent-v0.33.1. stream-pro
 Tick 09:37 UTC: #18-#32 are merged, plus shelf#359. Sol is on ogy-ovtp (3aff9e81) and stream-proc fix 3 (f292475b); approval present.
 Shelf yoselabs/shelf#360 merged and tagged stream-proc-v0.20.1; ogy-00a9 closed; follow-up ogy-fwke (git-porcelain regular-file accessor). ogy-ovtp built (3aff9e81) and is under Astra review.
 ogy-ovtp: review clean (5fea0530); follow-up (47046f2e) found no bypass and one D, filed as ogy-uxh9. Gate green. Merging.
+ogy-ovtp merged (#33); D follow-up ogy-uxh9. Next: ogy-fi13 (abbreviated tracker flags) went to Sol.
+ogy-fi13 (20a4d479): gate green, 2,456 tests. Hardening-only (parser setting plus guard), merged after the gate.
