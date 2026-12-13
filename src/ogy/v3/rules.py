@@ -71,6 +71,9 @@ class Rule(StrEnum):
     OPTION_DEPTH = "R1.option-depth"
     PATCH_TARGET = "R1.patch-target"
     SUBJECT_ID = "R1.subject-id"
+    INSPECTED_TARGET = "R2.inspected-target"
+    ABSENCE_ASSERTION = "R2.absence-assertion"
+    DISPLAYED_BINDING = "R2.displayed-binding"
 
     @property
     def check(self) -> str:

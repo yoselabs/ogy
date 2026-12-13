@@ -372,6 +372,59 @@ Use table order for a compact headline. Show all applicable labels, with settled
 
 **P4 · agreed (round 6, owner 2026-12-12)** — follow dependencies from the named flow across areas, explain each inclusion and group findings by obligation. One missing timeout could carry hole, to ask and waiting together. Changing a remote worker’s completions would reopen the caller’s coverage even without an edit to the launch.
 
+### Stale inspection (proposed, slice 11)
+
+`preview_batch` also accepts `{members: [...], inspection: {...}}` through the existing
+preview-only CLI. A plain member list retains slice 10 behavior and returns
+`preview_only=True`, `can_save=False`. An envelope defaults to save validation;
+`preview_only=False` explicitly requires it for either input form. Every patch needs
+its target in `targets` with a matching `seen`, and every create needs its address in
+`absent`. Missing, empty or partial coverage fails R2. An explicit `preview_only=True`
+permits incomplete coverage but can never return `can_save=True`. No durable inspection
+store exists yet: the batch carries these records; they establish freshness, never assent
+or proof that a display occurred. Trusted receipts remain slice 21.
+
+Inspection has three optional lists (omitted means empty):
+
+- `targets`: `{address, seen}` for each inspected subject. `seen` is the fingerprint of
+  its whole `Record.data`, including all fields. Missing or changed subjects fail R2.
+- `absent`: addresses asserted absent. Compare their ids against every live and reserved id
+  with the shared case-fold/NFD collision normalizer, across kinds. A colliding create
+  since inspection fails R2 before the batch's ordinary R1 create checks. The batch's
+  own creates are checked against the baseline, so do not invalidate their assertions.
+- `bindings`: `{address, path: [...], seen, decision?, option?}`. Mapping-key `path` defaults
+  to the whole value. Resolve through `assignments.effective_content`; an optional paired
+  decision/option selects a projection from the shared surviving-prescription/candidate
+  view before resolving. Reviewed options therefore use reviewed prescriptions even when
+  a candidate option was edited. Empty superseded projections contribute no binding
+  alongside a surviving projection of the same option. Effective options without surviving effects still
+  project the unchanged baseline. Missing selections, missing values, omitted/null/empty
+  fingerprints and altered fingerprints fail R2. Malformed record shapes fail R1.
+
+`inspections.fingerprint` uses the already pinned shelf content-digest, with canonical
+sorted mapping keys and recursively tagged literal types. Ordered lists, boolean/number,
+integer/float, null/absence, unknown/text and fill/literal mapping remain distinct.
+YAML formatting and mapping insertion order do not matter. Only the effective decision's
+prescription collection is unordered inside the fingerprint; the shared effective view
+keeps its original traversal order so recorded evidence remains valid.
+No hand-written hash is used.
+
+All stale records are reported with structured identity and their snapshot; the whole
+batch is refused without mutating inputs. R2 always belongs to the agent: show it again,
+then retry. No owner question, execution, writer, history or authority check is added.
+
+Rival readings were a whole-base fingerprint, whole-target fingerprints, or field-only
+inspection. Choose whole named targets for `targets`, the narrow reading of §5's target
+baseline fingerprints. An unrelated entry passes; an unrelated field of that same whole
+target invalidates it. Field-specific displayed bindings permit unrelated fields of the
+same entry to change. No implicit read set or automatic field inference is introduced.
+Because `one-owner-per-fact` and `deterministic-first`, resolution reuses the effective
+view and canonical digest rather than duplicating assignment or hash logic.
+Prior art opened: [RFC 9110 §§13.1.1–13.1.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1),
+conditional target comparison and absence assertions. This is freshness support only;
+it supplies no approval authority. Validation: `tests/test_v3_inspections.py`, ledger and
+metrics; untested as an agent eval. No KB decision is answered.
+
 ### Source inspection (proposed, slice 3)
 
 C1c inspects each supplied Source separately. Missing or unknown revisions, unavailable

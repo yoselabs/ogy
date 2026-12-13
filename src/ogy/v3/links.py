@@ -66,7 +66,7 @@ class Finding:
 
     @property
     def responsible_party(self) -> Literal["agent", "owner"]:
-        if self.check == "R1":
+        if self.check in {"R1", "R2"}:
             return "agent"
         # Only meaning-preserving repairs need no answer; no effective grants exist yet.
         structural = self.check in {"R1", "R2", "C1", "C1a", "C1c", "C2b", "C3a", "C4a", "C4b", "C4c"}
@@ -105,7 +105,7 @@ class Finding:
             return f"ask: What choice should govern {target} ({fact})?"
         actions = {
             "R1": "Correct the invalid format, shape or identity.",
-            "R2": "Inspect the changed targets again.",
+            "R2": "Show the changed targets again before retrying.",
             "R3": "Preserve approved meaning and obtain valid authority.",
             "C1": "Repair the typed reference or local selection.",
             "C1a": "Repair the typed reference or local selection.",

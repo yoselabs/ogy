@@ -54,6 +54,26 @@ def verification(snapshot: Snapshot, *, projected: bool = False) -> list[Finding
     return [finding for finding in (check(snapshot) if projected else plain_check(snapshot)) if finding.check == "V1a"]
 
 
+def test_main_ordered_decision_evidence_remains_fresh():
+    """ogy-9ncx: Recorded value/unit prescriptions retain main's binding order."""
+    snapshot = shop()
+    option = Record({"id": "short", "sets": {"parameter/hold": {"value": 3, "unit": "days"}}})
+    snapshot.add(
+        validate_entry(
+            {"kind": "decision", "id": "policy", "area": "shop", "options": [option.data], "verify": [{"runner": "expiry-boundary"}]}
+        )
+    )
+    snapshot.answers = (EffectiveAnswer("short", "decision/policy", option),)
+    recorded = bindings(snapshot, "decision/policy", 0)
+    recorded.child("host").data["effective"] = [
+        {"answer": "short", "target": "parameter/hold", "path": [], "value": {}},
+        {"answer": "short", "target": "parameter/hold", "path": ["value"], "value": 3},
+        {"answer": "short", "target": "parameter/hold", "path": ["unit"], "value": "days"},
+    ]
+    snapshot.evidence_claims = (EvidenceClaim("decision/policy", 0, RecordedEvidence(recorded, "pass")),)
+    assert not [finding for finding in plain_check(snapshot) if finding.check in {"V1a", "V1b"}]
+
+
 @pytest.mark.parametrize("change", ["superseded", "empty-history"])
 def test_decision_hosted_evidence_tracks_surviving_prescriptions(change: str) -> None:
     """Given five-day decision evidence without inputs, superseding five with three stales it."""

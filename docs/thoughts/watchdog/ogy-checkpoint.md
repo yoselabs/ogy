@@ -172,3 +172,9 @@ Tick 06:37 UTC: Sol is on the slice 10 fix (ba78b3c0); approval present.
 Slice 10 fix (ba78b3c0): gate green, 2,226 tests. Replay running. Durable reservations filed.
 Slice 10 replay (0d4b9c68): the three originals and the variants pass. One C remains: reservation projection ignores supersession (links.py:367). Fix 2 went to Sol, using the effective view with tests in both directions; merge after the gate.
 Slice 10 fix 2 (f6097ea2): the effective view is reused; gate green. Merging.
+Slice 10 merged (#28). Slice 11 (ogy-9ncx, R2 stale inspection) went to Sol.
+Tick 07:07 UTC: #18-#28 are merged; Sol is on slice 11 (ebc7862a); approval present.
+Slice 11 built (ebc7862a): gate green, 2,262 tests; T1 unchanged. Astra review 531c3160 is running.
+Slice 11 review (531c3160): fix first. A: an omitted or empty inspection lets a stale patch pass (§6 requires seen). C: an empty superseded projection makes a binding MISSING. C: prescription sorting invalidates evidence. The whole-target fingerprint was judged defensible. Fix went to Sol.
+Slice 11 fix (c118f3ae): gate green, 2,273 tests; assignments.py is a 1-line diff vs main. Replay c5402339 is running.
+Slice 11 replay (c5402339): merge. The three originals and four variants pass. Preview-snapshot marker filed for the future writer. Merging.
