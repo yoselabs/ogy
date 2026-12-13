@@ -7,11 +7,45 @@ from pathlib import Path
 import pytest
 from git_porcelain import run_git
 from tests.conftest import commit
+from tests.test_hooks import _spawned
 
 from ogy.v3 import git_reader
+from ogy.v3.cli import run
 from ogy.v3.model import Record
 from ogy.v3.observations import inspect_location, inspect_source
 from ogy.v3.snapshot import load
+
+
+def test_revision_check_batches_pet_shop_within_twelve_git_calls(monkeypatch, capsys):
+    """Given committed pet-shop entries, checking HEAD batches ancestor validation and blobs."""
+    project = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(project)
+    calls = _spawned(monkeypatch)
+    assert run(["check", "tests/fixtures/v3/pet-shop", "--rev", "HEAD"]) == 0
+    assert "snapshot:" in capsys.readouterr().out
+    # Main used five calls; shelf's ancestor validation adds seven for this fixture's depth.
+    assert len(calls) <= 12, calls
+
+
+@pytest.mark.parametrize("name", ["back\\slash.yml", "new\nline.yml", "x" * 256 + ".yml"])
+def test_revision_check_refuses_shelf_unsafe_entry_paths(monkeypatch, capsys, name):
+    """Historical entry names inherit shelf's refusals, including names no checkout can hold."""
+    project = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(project)
+    original = git_reader.RealRepo.tree
+
+    def tree_with_unsafe_entry(self, revision):
+        tree = original(self, revision)
+        assert tree is not None
+        files = dict(tree.files)
+        files[f"tests/fixtures/v3/pet-shop/area/{name}"] = next(iter(files.values()))
+        return git_reader.Tree(tree.sha, lambda: files, tree.read)
+
+    monkeypatch.setattr(git_reader.RealRepo, "tree", tree_with_unsafe_entry)
+    assert run(["check", "tests/fixtures/v3/pet-shop", "--rev", "HEAD"]) == 3
+    output = capsys.readouterr().out
+    assert output.startswith("R1 ")
+    assert git_reader.unsafe_repo_path(f"tests/fixtures/v3/pet-shop/area/{name}") in output
 
 
 def test_revision_inspection_refuses_cwd_inside_git_directory(repo, monkeypatch):

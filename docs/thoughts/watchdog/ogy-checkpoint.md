@@ -343,3 +343,71 @@ Tick 20:11: fetched; approval present; weekly usage 6%. ujtl ogy side with Sol c
 20:25 Shelf 0.34.0 replay 1: B fixed. One D remains (fake t^ and t~1 on a tree tag raise KeyError). Sol fix 2 running; a D may merge after the gate.
 20:28 ujtl fix 1 done (9db95a9a): a malformed cache falls back; fast path is 2 commands. C and D only, so it merges after the gate. Gate running.
 ujtl: gate green; merging.
+20:34 #51 merged; ujtl closed. 0.34.0 fix 2 done; shelf gate next.
+20:35 Shelf #379 merged; git-porcelain-v0.34.0 tagged. fwke ogy side went to Sol.
+Tick 20:40: fetched; approval present. fwke ogy side with Sol f43ef235.
+
+### Resume state, 20:41 UTC
+- Merged since 18:44: ogy #47 through #51 (t6it, rkai, pf6w, rumi, cdhf, ciho, ujtl closed); shelf #373, #374, #377, #379
+  (git-porcelain-v0.32.2, any-file-v0.4.2, any-yaml-v0.2.0, git-porcelain-v0.33.0, git-porcelain-v0.34.0).
+- In flight:
+  - Sol f43ef235 is on fwke ogy side (adopt read_regular, pin 0.34.0) in this worktree.
+  - Astra is analysing sr30 options (durable reserved ids), read-only.
+- Left of the original v3 agent beads:
+  - fwke (in flight);
+  - sr30 (design question first);
+  - fmjr (waits for a storage writer that does not exist);
+  - dc4o (a2kay journal);
+  - pl65 (may need owner fold decisions).
+- Not-lazy beads: 26 open and growing. Each task adds 1–2, so "until the beads are done" never ends if they count. Flag this to the owner.
+- Owner items:
+  - mise node setup for shelf worktrees (the static-kit node suite cannot run);
+  - fold decisions 8czu, 3thw, 35sw;
+  - d3j6, urj6, 9eoe, lcj6.
+20:42 sr30 plan (Astra 31fae177): v3 reads the v1 removed.yml ledgers at the revision, per the AGREED KB decision software/storage/decision/removed-ledger-store. No owner decision needed. The design-v3 event-history source waits for the history adapter. Dispatch after fwke lands.
+20:43 fwke ogy side done (f43ef235): 233 comparisons identical. Astra review plus gate running. Follow-ups appended to rgrz (2x55 already covers the harness).
+20:46 fwke review: no S or B. C: shelf's unsafe paths (backslash, newline, >255 segment) are now refused at HEAD; accepted as intended, to note in the PR. D: Git calls went from 5 to 60 on pet-shop. Building ogy-rgrz (read_regular_many, 0.35.0) first; fwke waits uncommitted.
+20:52 rgrz shelf side built (0.35.0); Astra review plus shelf gate running.
+20:54 0.35.0 review: fix first. 2 B (missing blob gives None; positional batch matching) and 1 C (an unrelated missing subtree breaks the listing). Sol fix 1 running.
+20:59 0.35.0 fix 1 done (3bc4a2cb); Astra replay running (incl. ARG_MAX and literal pathspecs).
+21:01 0.35.0 replay 1: one B (argv E2BIG at 20k paths). Others held. Sol fix 2 running.
+21:06 0.35.0 fix 2 done (b6983f0e): stdin tree walk, d+2 calls. Astra replay 2 plus shelf gate running.
+21:08 0.35.0 replay 2: 2 B (duplicate, empty and slash names in the raw tree parse; a later missing subtree masks an earlier refusal) and 1 D (docstring). Hash widths, names, equivalence and 20k paths pass. Sol fix 3 running.
+Tick 21:10: fetched; approval present. 0.35.0 fix 3 with Sol b84c55f5; fwke (uncommitted) and sr30 wait.
+
+### Resume state, 21:11 UTC (the context compacts soon)
+- In flight: Sol b84c55f5 is on git-porcelain 0.35.0 fix 3 in /home/iorlas/Workspaces/shelf-wt/read-regular-many (branch
+  feat/read-regular-many, uncommitted). It adds read_regular_many, a stdin tree walk with d+2 calls.
+  - Fix 3 targets two B findings: duplicate, empty and slash names in real_parse.py; a later missing subtree masking an earlier
+    refusal in real_read.py.
+  - It also fixes a D: the api.py docstring.
+  - Then: an Astra replay (it must say merge), the shelf gate, a PR, a merge, and tag git-porcelain-v0.35.0.
+- Waiting, uncommitted, in the ogy worktree: fwke ogy side (Sol f43ef235, read_regular per file). Astra d9b7eb18 found:
+  - C: unsafe shelf paths are now refused at HEAD. Accepted as intended; note it in the PR.
+  - D: Git calls went from 5 to 60.
+  - After 0.35.0: brief Sol to switch v3 to read_regular_many and pin 0.35.0. Assert the Git-call count is not above main's.
+    Re-gate, have Astra review, then merge, and close fwke and rgrz.
+- Then sr30: v3 reads the v1 removed.yml ledgers at the revision (agreed KB decision
+  software/storage/decision/removed-ledger-store; Astra 31fae177).
+- Then dc4o and pl65 if they need no owner input. fmjr waits: no storage writer exists.
+- Stop rule I proposed to the owner (no reply yet): stop the loop when the original agent beads are done or blocked, and leave the
+  not-lazy beads (about 28) on the roadmap.
+21:13 0.35.0 fix 3 done (b84c55f5); Astra replay 3 plus shelf gate running.
+21:15 0.35.0 replay 3: one B (duplicate root entries in the root ls-tree parse). All else passes. Sol fix 4 running (one shared entry validator).
+21:20 0.35.0 fix 4 done (743e8940): shared entry validator. Astra replay 4 running (also checks whether 0.34.0 read_regular has the duplicate weakness). Shelf gate running.
+21:22 0.35.0 replay 4: batch read clean. Pre-existing B in released 0.34.0: the ls-tree text parser (read_regular, Tree.files) overwrites duplicates; recursive listing decodes lossily. Fixing in the same branch (Sol fix 5).
+21:27 0.35.0 fix 5 done (a5c2e3fc). Astra replay 5 plus shelf gate running.
+21:29 0.35.0 replay 5: readers clean (108 malformed checks). B left in Tree.files: ancestor collision (x symlink, then x/y) and changed order; _base_rules keeps a separate parser. Sol fix 6 running.
+21:32 0.35.0 fix 6 done (31764ae3). Astra replay 6 plus gate running.
+21:35 0.35.0 replay 6: all read paths clean (192 cases). Last bypass: real_write.py _keep_ignored (truncated listing reaches writes; lossy names). Sol fix 7 running.
+21:40 0.35.0 fix 7 done (b4d3891c). Astra replay 7 plus gate running.
+Tick 21:40: fetched; approval present. 0.35.0 replay 7 running (gate passed).
+21:41 0.35.0 replay 7: ls-tree and cat-file now fully routed. B in _keep_ignored ls-files truncation (reaches writes). Sol fix 8, narrow; other ls-files parsers go to a follow-up bead.
+21:44 0.35.0 fix 8 done (3aeb69d0); other ls-files parsers filed as a bead. Astra replay 8 plus gate running.
+21:45 0.35.0 replay 8: fix 8 holds. A regression from this branch: dirty() raises UnicodeEncodeError on a non-UTF-8 .gitignore directory (strict encode of surrogate names). Sol fix 9 running.
+21:49 0.35.0 fix 9 done (7776cfbf). Astra replay 9 plus gate running.
+21:51 0.35.0 replay 9: crash fixed, no unsafe sinks. C: unescaped dir prefix in the flattened ignore rules (glob chars, newline injection) hides wrong files. Sol fix 10 running.
+21:53 0.35.0 fix 10 done (6459eb50); the flaw predates this branch (also in 0.34.0). Astra replay 10 plus gate running.
+21:57 Shelf PR #382 merged (680be3ba); tag git-porcelain-v0.35.0 pushed, after Astra replay 10 said merge and the gate passed on the merged tree. Note: my approval check ran from the shelf worktree (shelf bd) and returned 0; re-checked from ogy = 1. Always check from the ogy worktree. Sol amending fwke for read_regular_many.
+22:03 fwke amend done (Sol 3491b0c2): pin 0.35.0, batch read, pet-shop 12 calls (main 5, was 60), bound 12, 233 identical, Sol gate passed. Astra review plus my gate running.
+22:05 fwke Astra review: merge (C only: missing-blob message wording). Waiting on the gate.

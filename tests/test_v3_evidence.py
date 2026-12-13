@@ -436,6 +436,10 @@ def test_code_binding_comes_from_revision_reader_with_replacements_disabled(tmp_
             assert revision == str(tree.sha)
             return tree
 
+        def read_regular_many(self, revision, paths):
+            assert revision == str(tree.sha)
+            return {path: files.get(path) for path in paths}
+
     monkeypatch.setattr(reader, "RealRepo", Repository)
     monkeypatch.chdir(tmp_path)
     snapshot = load(tmp_path / "entries", revision="saved")

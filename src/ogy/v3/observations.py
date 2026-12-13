@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from any_markdown import find, github_outline
 
-from ogy.v3.git_reader import GitError, RevisionReader, SnapshotUsageError, inspectable_path, regular_blob
+from ogy.v3.git_reader import GitError, NonRegularBlobError, RevisionReader, SnapshotUsageError, inspectable_path
 from ogy.v3.links import Finding
 from ogy.v3.rules import Rule
 
@@ -61,7 +61,7 @@ def inspect_location(location: str, revision: str, *, repository: Path | None = 
 def inspect_blob(tree: Tree, location: str, commit: str) -> tuple[str, str] | None:
     path, separator, anchor = location.partition("#")
     try:
-        if not regular_blob(tree, path):
+        if path not in tree.files:
             return "location", f"source has missing location or non-file {location} at {commit}"
         content = tree.read(path)
         if content is None:
@@ -70,6 +70,8 @@ def inspect_blob(tree: Tree, location: str, commit: str) -> tuple[str, str] | No
             text = content.decode("utf-8")
             if not anchor or find(text, anchor, rows=github_outline(text)) is None:
                 return "location", f"source has missing anchor {location} at {commit}"
+    except NonRegularBlobError:
+        return "location", f"source has missing location or non-file {location} at {commit}"
     except GitError, OSError, ValueError:
         return "location", f"cannot inspect source location {location} at {commit}"
     return None

@@ -1,5 +1,26 @@
 # OGY eval ledger
 
+Regular historical reads (2026-12-13, ogy-fwke): **untested as an agent eval**.
+Because deterministic-first, git-porcelain 0.35.0 owns regular-file validation
+through `Repo.read_regular_many`; v3 translates `NotRegularFile` into its existing
+R1 refusal and C1c observation wording. Directory-tree and execution-materialization
+checks retain their separate contracts. Only git-porcelain changes in the lock;
+transitive overrides remain unchanged. Existing real Git regressions cover entry
+and base symlinks/gitlinks, directory obstructions, and both regular modes.
+An external read-only harness compares 233 CLI results (exit, stdout and stderr)
+with exported origin/main sources: T1 and all four v3 fixture directories at
+working copy and HEAD, check/readiness/observations/show, plus seven working-copy
+gap-decision overlays. All are byte-identical. T1 retains 45 C1c, 14 C4a, 17 C4b,
+12 C5d, 2 C5f, 1 C6a and 5 C8a. No model comparison or agent metric measured.
+Historical snapshots use one regular-file batch and inherit shelf's unsafe-path
+refusals before reading bytes (backslash, newline and segments over 255 bytes).
+The pet-shop HEAD check uses 12 Git calls, down from 60 individual reads;
+main used five. Four discovery/resolution/listing calls remain, then shelf adds
+commit resolution, one root listing, five ancestor-tree batches and one blob batch.
+`tests/test_v3_git_reader.py` counts `RealRepo.try_run` and bounds this at 12;
+the initial five-call assertion failed with 60 before switching to the batch.
+V1 `source.py` historical reads have no equivalent local mode check and remain frozen.
+
 Hook-bound index adoption (2026-12-13, ogy-ujtl): **untested as an agent eval**.
 Because deterministic-first, git-porcelain 0.33.0 owns index-path resolution;
 one handle supplies affected paths and the staged tree. Real Git regressions

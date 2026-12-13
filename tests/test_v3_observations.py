@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import any_yaml
 import pytest
-from git_porcelain import MissingRevision, Sha, Tree, run_git
+from git_porcelain import MissingRevision, NotRegularFile, Sha, Tree, run_git
 from tests.conftest import commit
 
 from ogy.v3.cli import check, run
@@ -75,6 +75,13 @@ def committed_sources(tmp_path, monkeypatch):
         def tree(self, revision):
             assert revision == REVISION
             return tree
+
+        def read_regular_many(self, revision, paths):
+            assert revision == REVISION
+            for path in paths:
+                if path in modes and modes[path][0] not in {"100644", "100755"}:
+                    raise NotRegularFile(path, revision, revision, modes[path][0])
+            return tree.read_many(paths)
 
     # Discovery and reads must never depend on the source location's checkout path.
     monkeypatch.setattr("ogy.v3.git_reader.RealRepo", Repository)
