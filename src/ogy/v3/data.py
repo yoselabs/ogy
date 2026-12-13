@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import effective_answers
 from ogy.v3.candidates import decision_body
+from ogy.v3.directed_graph import derived_closure
 from ogy.v3.links import Finding, walk
 from ogy.v3.model import KINDS, Record
 from ogy.v3.rules import Rule
@@ -100,11 +101,7 @@ def check_supply(snapshot: Snapshot) -> list[Finding]:
             consumed.add(link.target)
     for fact in facts.values():
         consumed.update(fact.strings("reads"))
-    while True:
-        derived = {subject for subject, fact in facts.items() if fact.strings("reads") and set(fact.strings("reads")) <= supplied}
-        if derived <= supplied:
-            break
-        supplied.update(derived)
+    supplied = derived_closure(supplied, {subject: set(fact.strings("reads")) for subject, fact in facts.items()})
     return [
         Finding(Rule.FACT_SUPPLY, subject, "supply a writer, outside provider or grounded derivation", snapshot=snapshot.context)
         for subject in sorted(consumed - supplied)

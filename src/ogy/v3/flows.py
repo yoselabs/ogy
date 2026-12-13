@@ -5,7 +5,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ogy.v3.calls import check_call, check_timers, known_duration
-from ogy.v3.graph import first_step, reachable, starts, step_graph
+from ogy.v3.directed_graph import reachable
+from ogy.v3.graph import first_step, starts, step_graph
 from ogy.v3.links import Finding
 from ogy.v3.model import Unresolved
 from ogy.v3.rules import Rule

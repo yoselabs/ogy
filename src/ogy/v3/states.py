@@ -5,7 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from ogy.v3.graph import reachable, starts, step_graph
+from ogy.v3.directed_graph import reachable
+from ogy.v3.graph import starts, step_graph
 from ogy.v3.links import Finding
 from ogy.v3.rules import Rule
 from ogy.v3.values import is_known

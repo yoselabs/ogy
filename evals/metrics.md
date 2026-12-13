@@ -1,5 +1,12 @@
 # OGY eval metrics: what each one told us
 
+Shared v3 graph algorithms (2026-12-13, ogy-lhq1): **untested as an agent eval**.
+Deterministic measures: 66,067 exhaustive directed graphs up to four vertices,
+every generated witness edge valid, and entry-order permutations preserving
+ungrounded fact and reason cycles. All 41 fixture/T1 CLI output and exit-code
+comparisons match starting HEAD (`915d9d0`); local main has no v3 package.
+The seven requested T1 finding counts are unchanged. No agent metric changed.
+
 Test repository isolation (2026-12-13, ogy-ji3o): **untested as an agent eval**.
 Deterministic regression tests measure config isolation, hook execution and bounded
 discovery; the AST guard prevents direct Git initialization outside the shared helper.
