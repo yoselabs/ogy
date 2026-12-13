@@ -1,5 +1,40 @@
 # OGY eval ledger
 
+Durable v3 id reservations (2026-12-13, ogy-sr30): **untested as an agent eval**.
+Because deterministic-first, v3 reads removed ledgers from the checked snapshot,
+using the shared `ogy.removed.parse` reader and `collision_key` for global ids.
+Historical ledgers join the existing regular-file batch; working reads use the
+checkout. `tests/test_v3_snapshot.py` covers removal and recreation commits,
+HEAD/explicit commit/working-copy R1 refusals, case folding and Unicode
+normalization, multiple ledgers, malformed files, absent ledgers and an entry
+whose id is `removed` (its kind directory distinguishes it from a ledger). The
+reservation regression failed before implementation. Malformed envelope keys
+and non-string ids now return parser findings rather than crashes. Design-v3
+event history remains out of scope until a history adapter exists.
+No model comparison or agent metric measured.
+
+Review round 2 (ogy-sr30): **untested as an agent eval**. Because fix-the-class,
+`removed.yml` outside v1's reservation home depths is ignored during entry
+parsing too, while canonical `kind/removed.yml` entries remain readable.
+`tests/test_v3_snapshot.py` checks working-copy/HEAD integrity at those depths
+and documents cross-area reuse: v1 permits it, v3 reserves the base-wide id
+(design-v3.md:15) and reports R1/R3. `tests/test_v3_git_reader.py` measures
+pet-shop HEAD with zero, one and two area ledgers: 12, 13 and 13 Git calls.
+The extra call is the additional ancestor-tree depth in shelf's existing batch,
+not a per-ledger read. No agent metric measured.
+
+Review round 1 (ogy-sr30): **untested as an agent eval**. Because fix-the-class,
+qualified removed parts stay separate from global entry ids and use v1's
+`ogy.removed.find_reuse` address/descendant comparison. Snapshot and projection
+regressions cover parent, area, kind and case distinctions, nested outcomes,
+facts, states, options and flow entries. Ledger discovery uses v1's one- and
+two-segment homes, preserving `kind/removed.yml` entry paths. Real temporary
+repositories exercise working-copy/HEAD parity for internal symlinks, gitlinks,
+directories containing a non-YAML file and invalid UTF-8. Both reported reuse
+bugs, the working symlink and the historical directory failed before the fix.
+The pet-shop HEAD check retains its asserted maximum of 12 Git calls.
+No model comparison or agent metric measured.
+
 Regular historical reads (2026-12-13, ogy-fwke): **untested as an agent eval**.
 Because deterministic-first, git-porcelain 0.35.0 owns regular-file validation
 through `Repo.read_regular_many`; v3 translates `NotRegularFile` into its existing
