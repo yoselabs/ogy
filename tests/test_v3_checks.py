@@ -310,6 +310,10 @@ def test_call_findings_are_grouped_and_explain_eventual_result(capsys):
         " | category: structure | snapshot: . | responsible: owner"
         " | next: ask: What choice should govern flow/launch#steps/spawn (timing/silence)?"
         " | obligation: timing | via: flow/launch -> flow/launch#steps/spawn\n"
+        "outside: C6b parameter/deadline declare a consumer"
+        " | category: hint | snapshot: . | responsible: owner"
+        " | next: ask: What choice should govern parameter/deadline (C6b)?"
+        " | affected: parameter/deadline\n"
     )
 
 

@@ -182,6 +182,18 @@ def test_outside_work_is_visible_without_vetoing_shop(monkeypatch, capsys):
     assert "scope: parameter/hold | via: flow/launch" in output
 
 
+def test_outside_parameter_finding_displays_registered_context(capsys):
+    """ogy-q8iz: Given an unused parameter, scoped readiness shows its registered diagnostic context."""
+    assert cli.run(["check", "tests/fixtures/v3/delegate-missing", "--ready", "flow/launch"]) == 1
+    outside = next(line for line in capsys.readouterr().out.splitlines() if line.startswith("outside: C6b "))
+    assert outside == (
+        "outside: C6b parameter/deadline declare a consumer"
+        " | category: hint | snapshot: . | responsible: owner"
+        " | next: ask: What choice should govern parameter/deadline (C6b)?"
+        " | affected: parameter/deadline"
+    )
+
+
 @pytest.mark.parametrize("flags", [["--observations"], ["--ready", "flow/launch", "--observ"]])
 def test_observation_flags_are_exact_and_scoped(flags):
     with pytest.raises(SystemExit) as result:

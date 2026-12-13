@@ -150,7 +150,9 @@ class Readiness:
         else:
             lines.extend(self.obligations())
         lines.append("outside work (does not veto this claim; global integrity still does):")
-        lines.extend(f"outside: {f.line()} | affected: {', '.join(f.addresses)}" for f in self.findings if not in_scope(f, paths))
+        lines.extend(
+            f"outside: {f.line()}{f.details()} | affected: {', '.join(f.addresses)}" for f in self.findings if not in_scope(f, paths)
+        )
         if any(f.category == "integrity" for f in self.findings):
             lines.append("Integrity corrupt; no trustworthy base. Affected scope follows the integrity diagnostics.")
         lines.append("Checked only the named scope and requested claims; not universal correctness.")

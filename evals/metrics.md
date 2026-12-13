@@ -1,5 +1,12 @@
 # OGY eval metrics: what each one told us
 
+Outside-scope diagnostic context (2026-12-13, ogy-q8iz): **untested as an agent eval**.
+Deterministic measures: outside C6b metadata regression seen red before correction;
+40 CLI cases with zero exit-code or non-outside-line changes. The 57 changed outside
+occurrences form 10 distinct pairs, [all listed](T1-capture/sol/v3-outside-context.md).
+Frozen T1 remains 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+Adoption requires bare `just check` exit 0. No agent metric measured.
+
 Shared v3 graph algorithms (2026-12-13, ogy-lhq1): **untested as an agent eval**.
 Deterministic measures: 66,067 exhaustive directed graphs up to four vertices,
 every generated witness edge valid, and entry-order permutations preserving
