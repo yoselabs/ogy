@@ -1,5 +1,32 @@
 # OGY eval ledger
 
+Slice 2 replay D (2026-12-13, ogy-3eqp) is **untested as an agent eval**.
+Question: do R1 refusals preserve the requested revision and every known resolved commit?
+Primary deterministic metric: acceptance failures (required zero); adoption requires `just check`
+green and frozen T1 retaining 14 spawn plus 32 C4/C6 findings with unchanged identities.
+`tests/test_v3_snapshot.py` covers both `check` and `show`: unsupported saved `ogy-v99`
+base, unavailable revision, and missing tree or entry directory after resolution. The base and
+unavailable-revision cases were seen red first. No agent arms, scoring or capture metric ran.
+
+Phase 3 structured claim findings (2026-12-13, ogy-3eqp, slice 2) are **untested as an agent eval**.
+Question: can claim category, snapshot, repair responsibility and next action be added without
+changing finding identities, option differences or explanation edges? Primary deterministic metric:
+acceptance failures, required zero; adoption also requires `just check` green and frozen T1 retaining
+14 C5d/C5f plus 32 C4/C6 findings. New scenarios in `tests/test_v3_findings.py` were seen red first.
+Coverage includes all four claim categories, hints and integrity, explicit snapshot propagation,
+option-parent differences, message-independent repair instructions and CLI display. Existing P5
+regressions remain required. No model arms, scoring or capture metric was run; the agent-eval
+protocol remains unrun. Repair responsibility is proposed in design-v3.md, not an owner answer.
+
+The slice 2 authority review fix (2026-12-13) remains **untested as an agent eval**.
+Question: do answer-only repairs reach the owner while structural repairs retain agent responsibility?
+Primary deterministic metric: acceptance failures (required zero); adoption also requires `just check`
+green and identical frozen T1 finding identities (14 call and 32 C4/C6 findings).
+Nine regressions were seen red before the fix: unknown expiry/deadline, missing/malformed/invalid
+answer selections, accepted limitations, loader R1 on both commands and invalid-readiness C1 metadata.
+A dangling-reference regression passes. No grant is inferred; the default grant awaits T1 fold decision 2.
+Coverage: `tests/test_v3_findings.py`; no agent arms, scoring or capture metric was run.
+
 Phase 3 snapshot context (2026-12-13, ogy-sh1w) is **untested as an agent eval**.
 Deterministic acceptance: `tests/test_v3_snapshot.py` rejects unsupported formats
 and unavailable revisions, changes grounding through the constitution selector,

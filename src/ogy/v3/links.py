@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
+from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING, Literal
 
-from ogy.v3.model import COMMON, KINDS, SHAPES, Record, text_matches, validate_entry
+from ogy.v3.model import COMMON, KINDS, SHAPES, Record, ShapeError, text_matches, validate_entry
+from ogy.v3.snapshot import Context
 lazy from ogy.v3.snapshot import Snapshot
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
+
+
+type Category = Literal["structure", "observation", "approval", "verification", "hint", "integrity"]
 
 
 @dataclass(frozen=True, order=True)
@@ -23,6 +27,7 @@ class Finding:
     field_path: str = ""
     obligation: str = ""
     result: str = ""
+    snapshot: Context = field(default_factory=Context, compare=False)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "addresses", tuple(dict.fromkeys((self.subject, *self.addresses, *references(self.accepted_by)))))
@@ -30,6 +35,78 @@ class Finding:
     def line(self) -> str:
         status = f"accepted gap ({self.accepted_by}) " if self.accepted_by else ""
         return f"{self.check} {self.subject} {status}{self.text}"
+
+    @property
+    def responsible_party(self) -> Literal["agent", "owner"]:
+        # Only meaning-preserving repairs need no answer; no effective grants exist yet.
+        structural = self.check in {"R1", "R2", "C1", "C1a", "C1c", "C2b", "C3a", "C4a", "C4b", "C4c"}
+        selection = self.field_path == "answer" or self.field_path.startswith("answer.")
+        return "agent" if structural and not (selection or self.accepted_by) else "owner"
+
+    @property
+    def category(self) -> Category:
+        if self.hint:
+            return "hint"
+        if self.check in {"R1", "R2", "R3"}:
+            return "integrity"
+        if self.check == "C1c":
+            return "observation"
+        if self.check in {"C9d", "C10a"}:
+            return "approval"
+        if self.check in {"V1a", "V1b"}:
+            return "verification"
+        return "structure"
+
+    @property
+    def next_action(self) -> str:
+        if self.responsible_party == "owner":
+            target = self.accepted_by or self.subject
+            if self.accepted_by:
+                return f"ask: Should {target}'s accepted limitation be retained or replaced?"
+            if self.field_path == "answer" or self.field_path.startswith("answer."):
+                return f"ask: Which option should {target} choose?"
+            if self.check == "C6a":
+                return f"ask: What exact value and unit should {target} use?"
+            fact = "/".join(filter(None, (self.field_path or self.obligation or self.check, self.result)))
+            return f"ask: What choice should govern {target} ({fact})?"
+        actions = {
+            "R1": "Correct the invalid format, shape or identity.",
+            "R2": "Inspect the changed targets again.",
+            "R3": "Preserve approved meaning and obtain valid authority.",
+            "C1": "Repair the typed reference or local selection.",
+            "C1a": "Repair the typed reference or local selection.",
+            "C1c": "Supply an inspectable source location and revision.",
+            "C2b": "Compare the competing definitions.",
+            "C3a": "Use the canonical term in context.",
+            "C4a": "Recover the reason; propose any remaining choice.",
+            "C4b": "Trace the reason to a pain or settled constitution decision.",
+            "C4c": "Justify the modeled data through its consuming behavior.",
+            "C5a": "Connect the flow and its steps to a valid start.",
+            "C5b": "Declare outcome selection and explain its guards.",
+            "C5c": "Declare an action and explicit onward responsibility.",
+            "C5d": "Declare result descriptions and handling for each call obligation.",
+            "C5f": "Recover timing; propose any unknown duration for owner review.",
+            "C5g": "Repair the state lifecycle and its reachable moves.",
+            "C5h": "Describe the route and its participants.",
+            "C6a": "Supply the exact parameter value and unit.",
+            "C6b": "Identify the parameter's consumer.",
+            "C6c": "Identify a writer, provider or grounded derivation.",
+            "C7a": "Link a response, proposal or deferral to the pain.",
+            "C8a": "Provide distinct alternatives or a typed fill-in.",
+            "C9d": "Resolve overlapping assignments with explicit supersession.",
+            "C10a": "Compare the claimed meaning with the effective answer.",
+            "V1a": "Obtain evidence bound to the selected contract and snapshot.",
+            "V1b": "Request a passing run of the selected contract.",
+        }
+        return actions[self.check]
+
+    def details(self) -> str:
+        requested = f" | requested revision: {self.snapshot.requested_revision}" if self.snapshot.requested_revision != "." else ""
+        return (
+            f" | category: {self.category} | snapshot: {self.snapshot.revision or 'none'}"
+            f" | responsible: {self.responsible_party} | next: {self.next_action}"
+            f"{requested}"
+        )
 
     @property
     def identity(self) -> tuple[str, str, str, frozenset[str], str, str]:
@@ -157,7 +234,8 @@ def entry_findings(snapshot: Snapshot) -> list[Finding]:
         try:
             validate_entry(entry.data, owner)
         except ValueError as error:
-            findings.append(Finding("R1", owner, str(error)))
+            path = error.field_path if isinstance(error, ShapeError) else ""
+            findings.append(Finding("R1", owner, str(error), field_path=path))
             continue
         active = (
             Record({key: value for key, value in entry.data.items() if key != "options"}) if entry.text("kind") == "decision" else entry
@@ -235,7 +313,9 @@ def check_links(
             subjects = tuple(f"{address}#options/{identity}" for address, identity in applied)
             subject = "/".join(subjects)
             if len(path) >= 32:
-                findings.append(Finding("R1", subject, "option snapshot recursion limit exceeded", addresses=subjects))
+                findings.append(
+                    Finding("R1", subject, "option snapshot recursion limit exceeded", addresses=subjects, snapshot=snapshot.context)
+                )
                 continue
             projected = option_snapshot(snapshot, option)
             findings.extend(

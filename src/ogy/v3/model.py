@@ -125,8 +125,14 @@ REQUIRED = {
 }
 
 
-def shape_error(message: str) -> Never:
-    raise ValueError(message)
+class ShapeError(ValueError):
+    def __init__(self, message: str, path: str = "") -> None:
+        super().__init__(message)
+        self.field_path = path.removeprefix("entry.")
+
+
+def shape_error(message: str, path: str = "") -> Never:
+    raise ShapeError(message, path)
 
 
 def validate_entry(data: Value, address: str = "") -> Record:
@@ -143,12 +149,12 @@ def validate(value: Value, shape: str, path: str = "entry") -> None:
     if shape == "Destination" and value == "unknown":
         return
     if not isinstance(value, dict):
-        shape_error(f"{path}: expected {shape} mapping")
+        shape_error(f"{path}: expected {shape} mapping", path)
         return
     fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
     required = {"id", "kind", "area"} if shape in KINDS else REQUIRED.get(shape, set())
     for key in sorted(required - value.keys()):
-        shape_error(f"{path}.{key}: missing required field")
+        shape_error(f"{path}.{key}: missing required field", f"{path}.{key}")
     for key, item in value.items():
         if key not in fields:
             shape_error(f"{path}.{key}: unknown field")
@@ -185,7 +191,7 @@ def validate_field(value: Value, form: str, path: str) -> None:
     elif form == "patches":
         validate_patches(value, path)
     elif not scalar_matches(value, form):
-        shape_error(f"{path}: expected {form}")
+        shape_error(f"{path}: expected {form}", path)
 
 
 def scalar_matches(value: Value, form: str) -> bool:
