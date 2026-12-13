@@ -34,12 +34,12 @@ def check_observations(snapshot: Snapshot) -> list[Finding]:
 
 def inspect_source(source: Record) -> tuple[str, str] | None:
     revision = source.text("revision")
-    if not revision or revision == "unknown":
+    if not revision:
         return "revision", "source has unknown revision; location not inspected"
     if not re.fullmatch(r"[0-9a-f]{7,40}", revision):
         return "revision", "source revision must be an immutable commit id"
     location = source.text("location")
-    if not location or location == "unknown":
+    if not location:
         return "location", f"source has missing location at {revision}"
     path = location.partition("#")[0]
     if Path(path).is_absolute() or any(part in {"..", ".git"} for part in path.split("/")) or secret_path(path):

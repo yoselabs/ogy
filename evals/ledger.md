@@ -1,5 +1,45 @@
 # OGY eval ledger
 
+Slice 5 schema-typed unknown regression (2026-12-13, ogy-iyeb): **untested as an agent eval**.
+Primary deterministic metric: regression failures, required zero; adoption also requires `just check`
+green and frozen T1 retaining 14 C5d/C5f, 32 C4/C6 and 45 C1c findings. Loaded `says` and `label`
+equal to `unknown` and the raw-comparison guard reproduced three failures before the fix.
+Schema types now govern sentinel parsing, including effective answer patches; consumers read typed
+values. Tests cover every text field, unresolved reasons, references, values and picks, literal prose
+approval, and the absence of raw sentinel comparisons outside the parser. Existing missing-description
+scenarios now use empty text; synthetic unresolved values use the sentinel or schema parser.
+The focused v3 suite passes 526 scenarios. Frozen T1 retains exactly 14 C5d/C5f, 32 C4/C6,
+45 C1c and no C10a findings.
+No agent arms, blind scoring or capture-quality measurement ran.
+
+Phase 3 C10a approved meaning (2026-12-13, ogy-iyeb, slice 5): **untested as an agent eval**.
+Question: does claimed meaning match surviving effective answer content without approving pending proposals?
+Primary deterministic metric: acceptance failures, required zero; adoption requires `just check` green
+and frozen T1 preserving 14 C5d/C5f, 32 C4/C6 and 45 C1c findings. Scenarios in
+`tests/test_v3_approvals.py` cover missing approval only on explicit requests, effective five days
+beside pending three, changed meaning, bounded supersession, ordered and typed values, nested
+paths, removed fields, unknown sentinels, owner responsibility and parent-diffed option projections.
+Initial collection failed for the absent claim input. Disabling C10a in memory subsequently
+made 14 of 20 scenarios fail, confirming the guards observe the missing behavior.
+Frozen T1 retains 91 findings: 12 C5d, 2 C5f, 14 C4a, 17 C4b, 1 C6a and 45 C1c; no C10a.
+Choice: explicit in-memory entry-field requests, documented as “proposed, slice 5” in
+`docs/thoughts/rethink/design-v3.md`. No agent arms, blind scoring or capture-quality measurement ran.
+Follow-up: durable history and authority projection remain planned in phase 3 rows 17–19 and 26;
+claim display remains row 14. No tracker action or KB answer is part of this slice.
+
+Slice 5 review (ogy-oh0h, ogy-oxop): **untested as an agent eval**. Five new approval cases
+reproduced red: absent/unknown picks selecting a reserved option, and nested rewrites between
+boolean, integer and float literals. The superseded `answer.chose` claim already failed correctly
+and now has an explicit regression. `tests/test_v3_model.py` checks recursive typed comparison;
+`tests/test_v3_snapshot.py` covers reserved ids on load/projection, typed unresolved fields,
+unknown references without shared graph nodes, deletion null and quoted prose round trips.
+`tests/test_v3_checks.py` keeps unresolved moves incomplete and prevents unknown targets from
+satisfying a state's onward-action obligation. Frozen T1 retains all 91 findings with the counts above.
+One comparator now serves prescriptions, approval, option rewrites and reviewed call content;
+one typed selection method serves all local pick consumers. Existing sibling and self-patch
+regressions remain in `tests/test_v3_patches.py`. Adoption still requires the gate and unchanged
+T1 counts above; no agent measurement ran.
+
 Stable v3 finding identities (2026-12-13, ogy-nmch): **untested as an agent eval**.
 Question: do registered rule variants and structured occurrences preserve independent failures
 without treating diagnostic rewording as a change? Primary deterministic metric: acceptance

@@ -47,6 +47,30 @@ def fixture(root, **changes):
         path.write_text(any_yaml.dump({"id": identity, "kind": kind, "area": "shop", **data}))
 
 
+def test_unknown_movement_does_not_supply_an_onward_state_action(tmp_path):
+    """ogy-oh0h: An unresolved move remains incomplete and creates no onward state edge."""
+    fixture(tmp_path)
+    term = tmp_path / "term/item.yml"
+    term.write_text(
+        any_yaml.dump(
+            {
+                "id": "item",
+                "kind": "term",
+                "area": "shop",
+                "states": {"new": {"says": "New.", "initial": True}},
+            }
+        )
+    )
+    flow = load(tmp_path).entries["flow/launch"]
+    flow.records("steps")[0].records("outcomes")[0].data["moves"] = [
+        {"from": ["unknown", "term/item#states/new"], "to": "unknown"},
+    ]
+    (tmp_path / "flow/launch.yml").write_text(any_yaml.dump(flow.data))
+    findings = check(load(tmp_path))
+    assert any(f.variant.value == "C5g.move-states" for f in findings)
+    assert any(f.subject == "term/item#states/new" and "onward action" in f.text for f in findings)
+
+
 @pytest.mark.parametrize("reason", [None, "unknown", [], ["unknown"]])
 @pytest.mark.parametrize("kind", ["flow/launch", "decision/policy", "parameter/hold"])
 def test_missing_reason_and_grounding(tmp_path, kind, reason):

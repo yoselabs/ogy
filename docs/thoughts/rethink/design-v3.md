@@ -392,6 +392,34 @@ which discards order. Both add meaning absent from sparse patches. This clarific
 `rigid-where-checked` and `one-owner-per-fact`; deterministic acceptance is recorded in the eval ledger,
 untested as an agent eval.
 
+### Approved meaning requests (proposed, slice 5)
+
+C10a consumes `Snapshot.approval_claims`: trusted in-memory `ApprovalClaim(target, fields)`
+requests over the current content of an entry's named mapping paths. Paths start at the entry
+root; `()` requests the whole entry, including every field. No request means no missing-approval
+finding. This adds neither YAML fields nor CLI flags; claim display and durable activation stay
+in their planned slices. A claim requests a comparison, never supplies approval.
+
+Compare only `assignments.prescriptions`, the single surviving effective answer view.
+Pending answers and proposals confer no approval. Explicit supersession bounds what survives;
+cycles retain prescriptions and their owner findings. Missing prescriptions fail C10a only for
+requested content. A prescribed `unknown` cannot certify meaning. Changed values, missing
+approved content and incompatible surviving prescriptions fail approval, with the owner to answer.
+Mappings constrain presence and their named descendants; lists remain ordered, typed literals.
+Requested subtrees include both current fields and prescribed fields, so deletion cannot hide
+a change. Unapproved fields inside a requested subtree still need approval. Option projections
+retain the requests, run the same plain check and report only differences from their parent.
+Five approved days therefore passes while three days remains pending; claiming the changed
+three days fails against five. Unclaimed draft content has no C10a finding.
+
+Rival readings were implicit approval checks on every draft, whole-entry claims only, and
+explicit field requests. The third is the narrowest reading of §3's claimed-or-requested trigger,
+because `rigid-where-checked` keeps the request explicit and `one-owner-per-fact` reuses the
+effective prescription view. Prior art opened: [RFC 7396 §2](https://www.rfc-editor.org/rfc/rfc7396.html#section-2)
+explains sparse mapping patches and literal lists, but establishes no approval authority.
+Validation: `tests/test_v3_approvals.py`; untested as an agent eval. Durable history, trusted
+receipt validation and authority remain later work; no KB decision is answered here.
+
 ### Accepted-gap snapshot syntax (proposed, slice 2)
 
 The read-only prototype consumes a projected effective answer as `decision.answer: {chose: <option id>}`.

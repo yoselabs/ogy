@@ -10,11 +10,72 @@ from git_porcelain import Sha, Tree
 
 from ogy.v3 import snapshot as reader
 from ogy.v3.cli import check, run
+from ogy.v3.graph import dependencies, step_graph
 from ogy.v3.links import option_snapshot
-from ogy.v3.model import Record
+from ogy.v3.model import Record, Unresolved, Value, literal_data, same_literal
 from ogy.v3.snapshot import Snapshot, load
 
 SOL = Path("evals/T1-capture/sol")
+
+
+@pytest.mark.parametrize("projected", [False, True])
+def test_unknown_option_id_is_reserved(tmp_path, projected):
+    """ogy-oh0h: Given a literal unknown option id, both load and projection report R1."""
+    data: dict[str, Value] = {"kind": "decision", "id": "policy", "area": "shop", "options": [{"id": "unknown"}]}
+    if projected:
+        snapshot = option_snapshot(Snapshot(), Record({"sets": {"decision/policy": data}}))
+    else:
+        (tmp_path / "decision").mkdir()
+        (tmp_path / "decision/policy.yml").write_text(any_yaml.dump(data))
+        snapshot = load(tmp_path)
+        assert not snapshot.entries
+    assert any(f.check == "R1" and "reserved option id" in f.text for f in check(snapshot))
+
+
+def test_unresolved_fields_and_literal_prose_round_trip(tmp_path):
+    """ogy-oh0h: Given unknown references and quoted prose, null still means deletion."""
+    (tmp_path / "flow").mkdir()
+    for identity in ("one", "two"):
+        (tmp_path / f"flow/{identity}.yml").write_text(
+            any_yaml.dump(
+                {
+                    "kind": "flow",
+                    "id": identity,
+                    "area": "unknown",
+                    "says": 'Say "unknown"; keep this prose.',
+                    "because": ["unknown"],
+                    "steps": [
+                        {
+                            "id": "work",
+                            "who": "unknown",
+                            "outcomes": [
+                                {"id": "done", "to": {"step": "unknown"}},
+                            ],
+                        }
+                    ],
+                }
+            )
+        )
+    snapshot = load(tmp_path)
+    assert not snapshot.errors
+    entry = snapshot.entries["flow/one"]
+    assert entry.value("area") is Unresolved.UNKNOWN
+    assert entry.value("missing") is Unresolved.MISSING
+    assert entry.records("steps")[0].value("who") is Unresolved.UNKNOWN
+    assert dependencies(snapshot, "flow/one") == {"flow/one", "flow/one#steps/work", "flow/one#outcomes/work/done"}
+    assert all(not targets for targets in step_graph(snapshot).values())
+    path = tmp_path / "flow/one.yml"
+    path.write_text(any_yaml.dump(literal_data(entry.data)))
+    reloaded = load(tmp_path).entries["flow/one"]
+    assert same_literal(entry.data, reloaded.data)
+    assert reloaded.text("says") == 'Say "unknown"; keep this prose.'
+    option = Record({"sets": {"flow/two": None, "flow/one": {"says": None}}})
+    encoded = any_yaml.dump(literal_data(option.data))
+    decoded = reader.yaml_value(any_yaml.load(encoded))
+    assert isinstance(decoded, dict)
+    projected = option_snapshot(snapshot, Record(decoded))
+    assert "flow/two" not in projected.entries
+    assert "says" not in projected.entries["flow/one"].data
 
 
 @pytest.mark.parametrize("group", ["steps", "outcomes"])

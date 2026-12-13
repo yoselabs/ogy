@@ -153,9 +153,7 @@ def test_missing_guards_have_distinct_occurrences():
         {
             "id": "choose",
             "mode": "choice",
-            "outcomes": [
-                {"id": name, "label": name, "when": {"text": "unknown"}, "to": {"complete": name}} for name in ("first", "second")
-            ],
+            "outcomes": [{"id": name, "label": name, "when": {"text": ""}, "to": {"complete": name}} for name in ("first", "second")],
         }
     )
     snapshot.add(Record({"kind": "flow", "id": "work", "area": "shop", "steps": [step.data]}))
@@ -177,7 +175,7 @@ def test_missing_guards_have_distinct_occurrences():
                                 "steps": [
                                     {
                                         **step.data,
-                                        "outcomes": [{**outcome.data, "when": {"text": "unknown"}} for outcome in step.records("outcomes")],
+                                        "outcomes": [{**outcome.data, "when": {"text": ""}} for outcome in step.records("outcomes")],
                                     }
                                 ]
                             }

@@ -1,5 +1,28 @@
 # OGY eval metrics: what each one told us
 
+Slice 5 schema-typed unknown regression (2026-12-13, ogy-iyeb): **untested as an agent eval**.
+Primary metric: deterministic regression failures, required zero, plus `just check` green and
+unchanged T1 counts (14 C5d/C5f, 32 C4/C6, 45 C1c). Three new cases failed before the fix:
+literal `unknown` prose in `says` and `label`, and raw sentinel comparisons outside the parser.
+The focused v3 suite passes 526 scenarios, covering all schema text fields and typed holes;
+existing reason and parameter scenarios retain their unresolved findings. No agent comparison,
+capture-quality or scoring metric was measured.
+
+Phase 3 C10a approved meaning (2026-12-13, ogy-iyeb, slice 5): **untested as an agent eval**.
+Primary deterministic metric: acceptance failures (required zero), plus `just check` green.
+`tests/test_v3_approvals.py` measures explicit missing approval, changed approved meaning,
+effective shop five versus pending three, surviving sparse prescriptions, typed literals,
+entry-root occurrence paths and option projection differences. The frozen T1 probe must retain
+14 C5d/C5f, 32 C4/C6 and 45 C1c findings, with no new C10a on unclaimed drafts;
+the probe retains exactly those counts. Disabling C10a in memory made 14 of 20 scenarios fail.
+No agent comparison, scoring or capture-quality metric changed. Durable authority remains unmeasured.
+
+Slice 5 review (ogy-oh0h, ogy-oxop): **untested as an agent eval**. Deterministic coverage adds
+five reproduced approval failures, a superseded-pick claim, recursive literal-type comparisons,
+reserved option ids, unresolved-reference isolation and null/prose round trips. Acceptance remains
+zero regression failures, `just check` green and T1 retaining 14 C5d/C5f, 32 C4/C6 and 45 C1c.
+No capture-quality metric or model comparison was measured.
+
 Stable v3 finding identities (2026-12-13, ogy-nmch): **untested as an agent eval**.
 Primary deterministic metric: acceptance failures (required zero); adoption also requires
 `just check` green. Identity regressions and emitter registration are measured by

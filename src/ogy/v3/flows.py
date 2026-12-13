@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from ogy.v3.calls import check_call, check_timers, known_duration
 from ogy.v3.graph import reachable, starts, step_graph
 from ogy.v3.links import Finding
+from ogy.v3.model import Unresolved
 from ogy.v3.rules import Rule
 
 if TYPE_CHECKING:
@@ -14,19 +15,20 @@ if TYPE_CHECKING:
     from ogy.v3.snapshot import Snapshot
 
 
-def mode(step: Record) -> str:
+def mode(step: Record) -> str | Unresolved:
     if "mode" in step.data:
-        return step.text("mode")
+        selected = step.value("mode")
+        return selected if isinstance(selected, str) else Unresolved.UNKNOWN
     if "to" in step.data:
         return "call"
     outcomes = [outcome for outcome in step.records("outcomes") if "after" not in outcome.data]
-    return "automatic" if len(outcomes) == 1 and "when" not in outcomes[0].data else "unknown"
+    return "automatic" if len(outcomes) == 1 and "when" not in outcomes[0].data else Unresolved.MISSING
 
 
 def check_selection(step: Record, subject: str) -> list[Finding]:
     findings = []
     selected = mode(step)
-    if selected == "unknown":
+    if isinstance(selected, Unresolved) or not selected:
         findings.append(Finding(Rule.SELECTION_MODE, subject, "declare how outcomes are selected"))
     if "to" in step.data and selected != "call":
         findings.append(Finding(Rule.CALL_SELECTION, subject, "a recipient requires call selection"))
@@ -43,7 +45,7 @@ def check_selection(step: Record, subject: str) -> list[Finding]:
             occurrence=("steps", step.text("id"), "outcomes", outcome.text("id"), "when", "text"),
         )
         for outcome in step.records("outcomes")
-        if "when" in outcome.data and outcome.child("when").text("text") in ("unknown", "")
+        if "when" in outcome.data and not outcome.child("when").text("text")
     )
     return findings
 
@@ -59,7 +61,7 @@ def check_routes(snapshot: Snapshot, flow: Record) -> list[Finding]:
                 for entry in flow.records("entries")
                 if entry.text("to", flow.address + "#steps/" + flow.records("steps")[0].text("id")) == subject
                 and entry.text("source") == step.text("who")
-                and entry.text("via") not in ("unknown", "")
+                and entry.text("via")
             ]
             if not routes:
                 findings.append(Finding(Rule.HUMAN_ROUTE, subject, "hint: human action needs a route and matching participant", hint=True))
@@ -72,7 +74,7 @@ def check_routes(snapshot: Snapshot, flow: Record) -> list[Finding]:
             occurrence=("entries", entry.text("id"), "source"),
         )
         for entry in flow.records("entries")
-        if "via" in entry.data and entry.text("source") in ("", "unknown")
+        if "via" in entry.data and not entry.text("source")
     )
     return findings
 
@@ -80,7 +82,7 @@ def check_routes(snapshot: Snapshot, flow: Record) -> list[Finding]:
 def check_outcome(step: Record, outcome: Record, local: str) -> list[Finding]:
     findings = []
     target = outcome.child("to")
-    if outcome.text("label") in ("unknown", ""):
+    if not outcome.text("label"):
         findings.append(Finding(Rule.OUTCOME_DESCRIPTION, local, "describe the outcome"))
     if outcome.strings("covers") and "to" not in step.data and mode(step) != "call":
         findings.append(Finding(Rule.COVER_CALL, local, "result coverage must belong to a call"))
@@ -88,7 +90,7 @@ def check_outcome(step: Record, outcome: Record, local: str) -> list[Finding]:
         not target.data
         or "actor" in target.data
         or "decision" in target.data
-        or any(value in ("", "unknown") for value in target.data.values())
+        or any(isinstance(value, Unresolved) or value == "" for value in target.data.values())
     ):
         findings.append(
             Finding(Rule.OUTCOME_DESTINATION, local, "declare onward handling; unknown destination or bare delivery leaves work owed")
@@ -104,7 +106,7 @@ def check_flow(snapshot: Snapshot, flow: Record) -> list[Finding]:
     reached = reachable(roots, edges)
     if not steps or not roots:
         findings.append(Finding(Rule.FLOW_START, flow.address, "declare steps and an external or caller start"))
-    if flow.text("says") in ("unknown", ""):
+    if not flow.text("says"):
         findings.append(Finding(Rule.FLOW_DESCRIPTION, flow.address, "describe the flow result"))
     escaping = {
         subject
@@ -116,7 +118,7 @@ def check_flow(snapshot: Snapshot, flow: Record) -> list[Finding]:
         subject = f"{flow.address}#steps/{step.text('id')}"
         if subject not in reached:
             findings.append(Finding(Rule.STEP_REACHABILITY, subject, "step and its results are unreachable from a start"))
-        if step.text("who") in ("unknown", "") or step.text("does") in ("unknown", ""):
+        if not step.text("who") or not step.text("does"):
             findings.append(Finding(Rule.STEP_ACTION, subject, "declare performer and action"))
         if not step.records("outcomes"):
             findings.append(Finding(Rule.STEP_OUTCOMES, subject, "declare an explicit outcome and destination"))

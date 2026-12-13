@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.graph import reachable
 from ogy.v3.links import Finding, walk
-from ogy.v3.model import COMMON, KINDS, SHAPES
+from ogy.v3.model import COMMON, KINDS, SHAPES, Unresolved
 from ogy.v3.rules import Rule
 
 if TYPE_CHECKING:
@@ -24,12 +24,7 @@ def grounded(snapshot: Snapshot) -> set[str]:
     roots = {
         address
         for address, entry in snapshot.entries.items()
-        if entry.text("kind") == "pain"
-        or (
-            foundational(snapshot, entry)
-            and "answer" in entry.data
-            and entry.child("answer").text("chose", "") in {option.text("id") for option in entry.records("options")}
-        )
+        if entry.text("kind") == "pain" or (foundational(snapshot, entry) and "answer" in entry.data and bool(entry.selected()))
     }
     reverse: dict[str, set[str]] = {}
     for address, entry in snapshot.entries.items():
@@ -46,7 +41,9 @@ def check_reasons(snapshot: Snapshot) -> list[Finding]:
         kind = entry.text("kind")
         if kind in {"decision", "parameter", "flow"}:
             reasons = entry.strings("because")
-            if (not reasons or "unknown" in reasons) and not foundational(snapshot, entry):
+            raw = entry.value("because")
+            unknown = isinstance(raw, list) and any(item is Unresolved.UNKNOWN for item in raw)
+            if (not reasons or unknown) and not foundational(snapshot, entry):
                 findings.append(Finding(Rule.KNOWN_REASON, address, "supply a known reason", field_path="because"))
         fields = {**COMMON, **SHAPES.get(kind, {})} if kind in KINDS else {}
         for field, form in fields.items():

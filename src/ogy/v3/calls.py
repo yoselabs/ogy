@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from ogy.v3.data import duration
 from ogy.v3.graph import destination
 from ogy.v3.links import Finding, references
+from ogy.v3.model import same_literal
 from ogy.v3.rules import Rule
 
 if TYPE_CHECKING:
@@ -22,17 +23,17 @@ def known_duration(snapshot: Snapshot, outcome: Record) -> bool:
 
 def handles(snapshot: Snapshot, outcome: Record) -> bool:
     target = snapshot.subjects.get(destination(snapshot, outcome))
-    return bool(target and target.text("does") not in ("unknown", "") and target.text("who") not in ("unknown", ""))
+    return bool(target and target.text("does") and target.text("who"))
 
 
 def accepts_obligation(snapshot: Snapshot, step: Record, subject: str, kind: str, result: str, *, acceptance: Record) -> bool:
-    if acceptance.text("call") != subject or acceptance.child("reviewed").data != step.data:
+    if acceptance.text("call") != subject or not same_literal(acceptance.child("reviewed").data, step.data):
         return False
     for obligation in acceptance.records("obligations"):
         if obligation.text("kind") != kind or obligation.text("result") != result:
             continue
         if result in snapshot.completions(step.text("to")):
-            if obligation.child("reviewed").data != snapshot.subjects[result].data:
+            if not same_literal(obligation.child("reviewed").data, snapshot.subjects[result].data):
                 continue
         elif result not in {"failure", "silence", "results"}:
             continue
@@ -50,10 +51,7 @@ def call_finding(snapshot: Snapshot, step: Record, subject: str, kind: str, resu
     for decision in snapshot.entries.values():
         if decision.text("kind") != "decision" or "answer" not in decision.data:
             continue
-        chosen = decision.child("answer").text("chose")
-        for option in decision.records("options"):
-            if option.text("id") != chosen:
-                continue
+        for option in decision.selected():
             for acceptance in option.records("accepts"):
                 if accepts_obligation(snapshot, step, subject, kind, result, acceptance=acceptance):
                     return replace(finding, accepted_by=decision.address)
@@ -86,7 +84,8 @@ def check_call(snapshot: Snapshot, step: Record, subject: str) -> list[Finding]:
                 subject,
                 "description",
                 "results",
-                text=f"declare known results for {callee}; recipient alone leaves success handling owed",
+                text=f"declare known results for {callee if isinstance(step.value('to'), str) else 'unknown'}; "
+                "recipient alone leaves success handling owed",
             )
         )
     for result in sorted(expected):
@@ -95,7 +94,7 @@ def check_call(snapshot: Snapshot, step: Record, subject: str) -> list[Finding]:
             findings.append(
                 call_finding(snapshot, step, subject, "handling", result, text=f"declare handling action and continuation for {result}")
             )
-        if result in results and snapshot.subjects[result].child("to").text("complete") in ("", "unknown"):
+        if result in results and not snapshot.subjects[result].child("to").text("complete"):
             findings.append(
                 call_finding(snapshot, step, subject, "description", result, text=f"declare known result description for {result}")
             )

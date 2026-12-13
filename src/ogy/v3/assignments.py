@@ -8,7 +8,7 @@ from itertools import combinations
 from typing import TYPE_CHECKING
 
 from ogy.v3.links import Finding, walk
-from ogy.v3.model import EffectiveAnswer, Record, Value
+from ogy.v3.model import EffectiveAnswer, Record, Value, same_literal
 from ogy.v3.rules import Rule
 
 if TYPE_CHECKING:
@@ -38,9 +38,7 @@ def effective_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
         EffectiveAnswer(address, address, option)
         for address, entry in snapshot.entries.items()
         if entry.text("kind") == "decision" and "answer" in entry.data
-        for option in entry.records("options")
-        if option.text("id") == entry.child("answer").text("chose")
-        if sum(candidate.text("id") == option.text("id") for candidate in entry.records("options")) == 1
+        for option in entry.selected()
     )
 
 
@@ -141,16 +139,6 @@ def live_decision_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Lin
     for decision, option in prescribed_options(snapshot):
         for subject, link in walk(option, "Option", decision, decision):
             yield decision, subject, link
-
-
-def same_literal(left: Value, right: Value) -> bool:
-    if type(left) is not type(right):
-        return False
-    if isinstance(left, list) and isinstance(right, list):
-        return len(left) == len(right) and all(same_literal(a, b) for a, b in zip(left, right, strict=True))
-    if isinstance(left, dict) and isinstance(right, dict):
-        return left.keys() == right.keys() and all(same_literal(value, right[key]) for key, value in left.items())
-    return left == right
 
 
 def incompatible(left: Prescription, right: Prescription) -> bool:

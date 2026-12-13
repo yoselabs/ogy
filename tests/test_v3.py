@@ -475,7 +475,7 @@ def test_completion_handling_does_not_accept_missing_description(tmp_path, capsy
     gap_fixture(tmp_path)
     snapshot = load(tmp_path)
     report = snapshot.entries["flow/worker"].records("steps")[0].records("outcomes")[0]
-    report.child("to").data["complete"] = "unknown"
+    report.child("to").data["complete"] = ""
     decision = snapshot.entries["decision/no-follow-up"]
     obligation = decision.records("options")[0].records("accepts")[0].records("obligations")[0]
     obligation.data["reviewed"] = report.data
@@ -638,7 +638,7 @@ def test_ready_implies_no_unaccepted_plain_finding_in_closure(tmp_path, capsys, 
     decision = snapshot.entries["decision/no-follow-up"]
     option = decision.records("options")[1]
     closure = {"flow/launch", "flow/worker", "decision/no-follow-up", "actor/service", "area/shop"}
-    value = "unknown" if broken else "Known."
+    value = "" if broken else "Known."
     if mutation == "flow":
         flow.data["says"] = value
     elif mutation == "step":

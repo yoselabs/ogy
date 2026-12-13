@@ -6,7 +6,7 @@ from math import isfinite
 from typing import TYPE_CHECKING
 
 from ogy.v3.links import Finding, walk
-from ogy.v3.model import KINDS, Record
+from ogy.v3.model import KINDS, Record, Unresolved
 from ogy.v3.rules import Rule
 
 if TYPE_CHECKING:
@@ -22,8 +22,8 @@ def exact(value: object) -> bool:
     if isinstance(value, float):
         return isfinite(value)
     if isinstance(value, str):
-        return bool(value.strip()) and value != "unknown"
-    return value is not None
+        return bool(value.strip())
+    return value is not None and not isinstance(value, Unresolved)
 
 
 def duration(parameter: Record) -> bool:
@@ -46,15 +46,14 @@ def active_links(snapshot: Snapshot) -> Iterator[tuple[str, Link]]:
         active = Record({key: value for key, value in entry.data.items() if key != "options"})
         yield from walk(active, kind, address, address)
         if kind == "decision" and "answer" in entry.data:
-            for option in entry.records("options"):
-                if option.text("id") == entry.child("answer").text("chose", ""):
-                    yield from walk(
-                        option.child("delegates"),
-                        "Grant",
-                        address,
-                        f"{address}#options/{option.text('id')}",
-                        occurrence=("options", option.text("id"), "delegates"),
-                    )
+            for option in entry.selected():
+                yield from walk(
+                    option.child("delegates"),
+                    "Grant",
+                    address,
+                    f"{address}#options/{option.text('id')}",
+                    occurrence=("options", option.text("id"), "delegates"),
+                )
 
 
 def check_data(snapshot: Snapshot) -> list[Finding]:
