@@ -263,3 +263,28 @@ q8iz: gate green; merging. Window closing: no more dispatches.
 17:43 #44 merged (q8iz). Correction: window ends 18:37 UTC, not now; ogy-uxh9 (small, message only) went to Sol as the final dispatch.
 uxh9 (da76ba43): directory R1 names path, mode, revision and SHA; 4 real-git regressions; 13 lines. Gate running.
 uxh9: gate green; merging. Final merge of the window.
+
+## Window close, 2026-12-13 ~17:57 UTC
+
+Dispatching has stopped and cron 1438a05a is deleted; nothing is in flight.
+
+- **ogy PRs merged this stretch:** #32 to #45. Beads closed: slice 14, ogy-ovtp, ogy-fi13, ogy-3cqi, ogy-kq1l, ogy-saye,
+  ogy-7a6p, ogy-a0md, ogy-q8iz, ogy-nsps, ogy-az1i, ogy-5deg, ogy-ji3o, ogy-lhq1, ogy-uxh9.
+- **Shelf:** #359, #360, #361. Tags: any-agent-v0.33.1, stream-proc-v0.20.1, git-porcelain-v0.32.1, any-file-v0.4.1.
+- **Filed today:** ogy-yxi0 (shelf process-lock creates a missing parent) and ogy-t6it (shelf unsafe_repo_path caps the whole
+  path at 255 bytes).
+- **The owner's:**
+  - fold decisions ogy-8czu, ogy-3thw and ogy-35sw, which block phase 3 rows 15–30;
+  - ogy-d3j6;
+  - ogy-urj6;
+  - ogy-9eoe (cli.py and ops.py are over 400 lines).
+- **Agent backlog left:** ogy-pf6w, ogy-rumi, ogy-ujtl, ogy-cdhf, ogy-sr30, ogy-fmjr, ogy-ciho, ogy-fwke, ogy-dc4o, ogy-pl65,
+  ogy-yxi0, ogy-t6it.
+18:05 Owner: restart the loop until the v3 beads are done. Same terms: Codex workers, merges under the standing approval, Claude about 12% a day.
+18:05 Owner: after each task, ask every session (workers and linked sessions) what else would make sense if we were not lazy; each item becomes a bead and goes on the roadmap.
+18:07 The expert-skills not-lazy list became beads ogy-ficv, e63m, venl, 14t0, aj4z, m5v8, 1jlj, ibtv, 5q49 and lcj6 (owner), plus a roadmap section. iorlas-wip's tracker has no DB, so they went into ogy's.
+Tick 18:10 UTC: yxi0 with Sol (shelf); approval present.
+yxi0 (fbb59238): create_parent opt-out in shelf process-lock 0.7.0; 461 consumer tests pass. Fixed a wording slip that credited the default to the owner. Shelf gate running.
+18:12 Shelf #370 merged; process-lock-v0.7.0 tagged (annotated, on 04ee5f9f). ogy-side adoption went to Sol.
+yxi0 ogy side (d3fd6925): pin 0.7.0 plus a narrow override; 3 lock sites use create_parent=False; 3 regressions. Filed ogy-6q46 and ogy-mqf6; roadmap updated. Gate running.
+yxi0: gate green; merging, with the roadmap hardening backlog.

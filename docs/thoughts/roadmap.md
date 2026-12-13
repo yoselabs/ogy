@@ -107,6 +107,44 @@ Pass: ogy's own KB converts. The owner reviews the changed-meaning batch in one 
 - **Test:** two real designs captured with and without v3, counting holes found before building and the owner's minutes.
 - **Not this:** builder memory. E14 and E15 found no effect there.
 
+## Hardening backlog (no owner gate)
+
+Every session ends a task by naming what it would also do if we weren't being lazy. Each item becomes a bead, labelled v3, and a
+line here (owner, 2026-12-13). The watchdog loop works through them with Codex workers and merges under the standing approval.
+
+- ogy-pf6w: canonical YAML replacement (any-yaml), then migrate the fixture writes.
+- ogy-rumi: plain YAML value reader that rejects cyclic aliases, non-text keys and odd scalars at a named path.
+- ogy-ujtl: hook operations bound to one Git index.
+- ogy-cdhf: typed commit lookup, and checkout guards that refuse parent-link escapes.
+- ogy-sr30: durable reservations for retired ids.
+- ogy-fmjr: mark preview snapshots so that no writer can save them.
+- ogy-ciho: `--repo` flag for v3.
+- ogy-fwke: git-porcelain regular-file accessor for historical trees.
+- ogy-pl65: versioned constitution config and history-backed answers. It may wait on the phase 3 fold decisions.
+- ogy-dc4o: research journal into a2kay.
+- ogy-yxi0: shelf process-lock opt-out of parent creation, after a stray `/tmp/.git` on 2026-12-13.
+- ogy-t6it: shelf `unsafe_repo_path` caps the whole path at 255 bytes; Git allows longer.
+
+- ogy-xy7h: shelf subprocess cleanup warnings in passing test runs.
+- ogy-6q46: test the Git directory being removed between validation and lock.
+- ogy-mqf6: drop the shelf source overrides once ogy's pins align.
+
+### Panel and role skills (Claude runs; not the Codex loop)
+
+These are the not-lazy list from the expert-skills session, 2026-12-13. The skills are in iorlas-wip/skills, uncommitted. The beads
+are in ogy's tracker, labelled `panel-skills`.
+
+- ogy-ficv: filled example in panel/SKILL.md from PN-01.
+- ogy-e63m: one panel case with the synthesiser on Fable.
+- ogy-venl: rerun PN-04 and AD-09 after the fixes.
+- ogy-14t0: AD-02a, IE-11 and PN-06 on Claude.
+- ogy-aj4z: the synthesis check as a script.
+- ogy-m5v8: a reviewer objection names the attack the guard stopped.
+- ogy-1jlj: narrow intent-engineer routing; it takes about 284 of A9's items instead of 65.
+- ogy-ibtv: fix-round regressions on Sonnet.
+- ogy-5q49: no-skill baselines on Sonnet.
+- ogy-lcj6: commit and release the seven skills (the owner's word).
+
 ## On purpose later
 
 - The Rust rewrite.

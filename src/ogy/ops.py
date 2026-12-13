@@ -384,7 +384,13 @@ def run_remove(target: Target, text: str, why: str | None = None, to: str | None
     if git is None:
         raise RemoveRefusedError([f"{target.repo} is not a Git repository"])
     try:
-        with ProcessLock.acquire(git / "ogy.lock", label="ogy remove"):  # both writes under one lock
+        lock = ProcessLock.acquire(git / "ogy.lock", label="ogy remove", create_parent=False)
+    except FileNotFoundError as error:
+        raise RemoveRefusedError([f"{target.repo} is not a Git repository"]) from error
+    except LockHeldError as error:
+        raise RemoveRefusedError([f"another ogy write holds {error.path}"]) from error
+    try:
+        with lock:  # both writes under one lock
             shown = removal_snapshot(target)
             item = removal.remove(
                 target.repo,
@@ -399,8 +405,6 @@ def run_remove(target: Target, text: str, why: str | None = None, to: str | None
                 base=removal_base(target),
                 shown=shown,
             )
-    except LockHeldError as error:
-        raise RemoveRefusedError([f"another ogy write holds {error.path}"]) from error
     except LookupError as error:
         raise UnknownEntryError(near.no_entry(target.read()[1], text)) from error
     return Run(item, 0)

@@ -22,7 +22,7 @@ dependencies = [
     "lean-wire==0.4.0",
     "managed-region==0.1.0",
     "pydantic==2.14.3",
-    "process-lock",
+    "process-lock==0.7.0",
     "settings-base==0.4.0",
     "verb-cli==0.7.0",
     "ast-grep-py==0.51.3",
@@ -73,7 +73,7 @@ atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "package
 lean-wire = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/lean-wire", tag = "blueprint-v0.43.0" }
 managed-region = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/managed-region", tag = "blueprint-v0.43.0" }
 settings-base = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/settings-base", tag = "blueprint-v0.43.0" }
-process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "blueprint-v0.43.0" }
+process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "process-lock-v0.7.0" }
 git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "git-porcelain-v0.32.1" }
 any-markdown = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-markdown", tag = "blueprint-v0.43.0" }
 any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "blueprint-v0.43.0" }
@@ -139,6 +139,8 @@ required-version = ">=0.13.0"
 override-dependencies = [
     "child-env @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.0#subdirectory=packages/child-env",
     "stream-proc @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.0#subdirectory=packages/stream-proc",
+    # any-lease (through gate-runner) still names the baseline process-lock source.
+    "process-lock @ git+https://github.com/yoselabs/shelf@process-lock-v0.7.0#subdirectory=packages/process-lock",
 ]
 # ogy imports no mcp module itself: the former direct pin on the transitive dependency of fastmcp is now a constraint.
 constraint-dependencies = ["mcp<2"]
