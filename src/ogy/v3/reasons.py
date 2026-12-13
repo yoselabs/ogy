@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import effective_answers
-from ogy.v3.graph import reachable
+from ogy.v3.directed_graph import reachable
 from ogy.v3.links import Finding, walk
 from ogy.v3.model import COMMON, KINDS, SHAPES
 from ogy.v3.rules import Rule

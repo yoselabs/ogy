@@ -1,7 +1,7 @@
 """Reason, parameter, data supply and readiness explanation scenarios."""
 
 from dataclasses import replace
-from itertools import pairwise
+from itertools import pairwise, permutations
 from pathlib import Path
 from shutil import copytree
 
@@ -10,11 +10,50 @@ import pytest
 
 from ogy.v3 import reference_walk
 from ogy.v3.cli import check, run
-from ogy.v3.data import check_data
+from ogy.v3.data import check_data, check_supply
 from ogy.v3.graph import dependency_graph, dependency_paths
+from ogy.v3.reasons import grounded
 from ogy.v3.records import record_data
-from ogy.v3.snapshot import load
-lazy from ogy.v3.model import Value
+from ogy.v3.snapshot import Snapshot, load
+lazy from ogy.v3.model import Record, Value
+
+
+@pytest.mark.parametrize("seed", [False, True])
+def test_fact_cycles_need_external_supply_under_every_entry_order(seed):
+    """ogy-lhq1: Cycles cannot supply themselves, and derivations require every input."""
+    entries = {
+        "actor/provider": Record({"kind": "actor", "id": "provider"}),
+        "term/a": Record({"kind": "term", "id": "a", "facts": {"value": {"reads": ["term/b#facts/value"]}}}),
+        "term/b": Record({"kind": "term", "id": "b", "facts": {"value": {"reads": ["term/a#facts/value"]}}}),
+        "term/c": Record(
+            {
+                "kind": "term",
+                "id": "c",
+                "facts": {"value": {"reads": ["term/a#facts/value", "term/c#facts/outside"]}, "outside": {"source": "actor/provider"}},
+            }
+        ),
+    }
+    if seed:
+        entries["term/a"].mapping("facts")["value"].write("reads", [])
+        entries["term/a"].mapping("facts")["value"].write("source", "actor/provider")
+    for order in permutations(entries):
+        snapshot = Snapshot(entries={address: entries[address] for address in order})
+        findings = check_supply(snapshot)
+        assert {finding.subject for finding in findings} == (set() if seed else {"term/a#facts/value", "term/b#facts/value"})
+
+
+@pytest.mark.parametrize("seed", [False, True])
+def test_reason_cycles_need_external_grounding_under_every_entry_order(seed):
+    """ogy-lhq1: Only a real path to pain grounds a circular chain of reasons."""
+    entries = {
+        "decision/a": Record({"kind": "decision", "id": "a", "because": ["decision/b", *(["pain/root"] if seed else [])]}),
+        "decision/b": Record({"kind": "decision", "id": "b", "because": ["decision/a"]}),
+        "flow/work": Record({"kind": "flow", "id": "work", "because": ["decision/a"]}),
+        "pain/root": Record({"kind": "pain", "id": "root"}),
+    }
+    for order in permutations(entries):
+        snapshot = Snapshot(entries={address: entries[address] for address in order})
+        assert grounded(snapshot) == (set(entries) if seed else {"pain/root"})
 
 
 @pytest.mark.parametrize("writer", [False, True])

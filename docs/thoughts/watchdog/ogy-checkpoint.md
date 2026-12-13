@@ -253,3 +253,6 @@ az1i: Astra replay says merge; gate green; merging.
 Tick 17:08 UTC: ji3o with Sol; approval present.
 ji3o (eb77f2d4): 25 repo inits share isolated Git setup; hostile-config regressions; AST guard; test-only. Gate running.
 ji3o: gate green; merging.
+17:15 #42 merged (ji3o). ogy-lhq1 went to Sol; likely the last dispatch before 18:37.
+lhq1 (21fa7b67): directed_graph.py shared, net -39 lines; 66,067-graph oracle; 41 outputs identical. Astra review plus gate running.
+lhq1: Astra says merge; gate green; merging.

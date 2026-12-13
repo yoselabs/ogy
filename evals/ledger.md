@@ -1,5 +1,22 @@
 # OGY eval ledger
 
+Shared v3 graph algorithms (2026-12-13, ogy-lhq1): **untested as an agent eval**.
+Because fix-the-class, `ogy.v3.directed_graph` owns reachability, real-edge path
+witnesses, strongly connected components and all-input derivation closure.
+`tests/test_v3_directed_graph.py` compares all 66,067 directed graphs with up to
+four vertices (self edges included) against an independent transitive-closure
+oracle, checks every witness edge, and covers deep graphs and conjunctive supply.
+`tests/test_v3_checks.py` permutes every entry order for grounded and ungrounded
+fact and reason cycles. Supersession retains its local precedence policy.
+The supply regression was seen red after deliberately seeding ungrounded nodes;
+the mutation was removed before validation.
+All 41 CLI outputs and exit codes for T1, every v3 fixture directory and every
+gap-decision variant, including readiness for every flow, match starting HEAD
+`915d9d039673a0112a16ff401561c0e454e2bcee` byte for byte. No witness text changed.
+Local `main` (`7af2332`) has no v3 package, so parity against main is unavailable.
+T1 counts remain 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+No agent comparison ran; no agent metric changed.
+
 Test repository isolation (2026-12-13, ogy-ji3o): **untested as an agent eval**.
 All 25 Git initialization sites use `tests.conftest.init_repo`; an autouse fixture
 isolates config, identity, signing and discovery through shelf's hermetic environment.

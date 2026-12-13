@@ -7,6 +7,7 @@ from itertools import combinations
 from typing import TYPE_CHECKING
 
 from ogy.v3.candidates import candidate_options, decision_body, option_snapshot
+from ogy.v3.directed_graph import cyclic_components
 from ogy.v3.links import Finding, walk
 from ogy.v3.model import EffectiveAnswer, EffectiveView, Prescription, Record, Unresolved, Value, same_literal
 from ogy.v3.records import record_data, thaw_value
@@ -112,21 +113,7 @@ def supersession_cycles(answers: tuple[EffectiveAnswer, ...]) -> set[frozenset[s
         message = f"duplicate answer id {', '.join(duplicates)}"
         raise ValueError(message)
     edges = {answer.id: {item.answer for item in answer.supersedes if item.fields} for answer in answers}
-    closure: dict[str, set[str]] = {}
-    for identity, targets in edges.items():
-        seen: set[str] = set()
-        pending = list(targets)
-        while pending:
-            current = pending.pop()
-            if current not in seen:
-                seen.add(current)
-                pending.extend(edges.get(current, set()) - seen)
-        closure[identity] = seen
-    return {
-        frozenset(other for other in closure if other in reached and identity in closure[other])
-        for identity, reached in closure.items()
-        if identity in reached
-    }
+    return cyclic_components(edges)
 
 
 def prescriptions(snapshot: Snapshot) -> list[Prescription]:

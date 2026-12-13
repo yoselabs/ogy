@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import live_decision_references
+from ogy.v3.directed_graph import path_witnesses, reachable
 from ogy.v3.links import walk
 lazy from ogy.v3.model import Record
 
@@ -35,17 +36,6 @@ def step_graph(snapshot: Snapshot) -> dict[str, set[str]]:
         for flow in snapshot.flows()
         for step in flow.records("steps")
     }
-
-
-def reachable(roots: set[str], edges: dict[str, set[str]]) -> set[str]:
-    seen: set[str] = set()
-    pending = list(roots)
-    while pending:
-        current = pending.pop()
-        if current not in seen:
-            seen.add(current)
-            pending.extend(edges.get(current, set()) - seen)
-    return seen
 
 
 def starts(snapshot: Snapshot, flow: Record) -> set[str]:
@@ -112,20 +102,5 @@ def dependency_graph(snapshot: Snapshot) -> dict[str, set[str]]:
 
 
 def dependency_paths(snapshot: Snapshot, claimed: str) -> dict[str, tuple[str, ...]]:
-    """Walk parent pointers from the closure fixpoint to explain each reached subject."""
-    edges = dependency_graph(snapshot)
-    parents: dict[str, str | None] = {claimed: None}
-    pending = [claimed]
-    for current in pending:
-        for target in sorted(edges.get(current, set()), key=lambda address: ("#" not in address, address)):
-            if target in parents:
-                continue
-            parents[target] = current
-            pending.append(target)
-    paths = {}
-    for target in parents:
-        chain = [target]
-        while (parent := parents[chain[-1]]) is not None:
-            chain.append(parent)
-        paths[target] = tuple(reversed(chain))
-    return paths
+    """Explain the closure with real-edge paths, preferring qualified subjects on ties."""
+    return path_witnesses({claimed}, dependency_graph(snapshot), key=lambda address: ("#" not in address, address))
