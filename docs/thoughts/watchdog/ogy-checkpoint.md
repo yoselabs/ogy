@@ -222,3 +222,12 @@ Owner 14:46 UTC: at most 10% of the weekly Claude limit today; run eval iteratio
 kq1l fix 2 (80a3d0bd): the cache check now respects order and literal type; 2,508 tests. Replay dispatched; gate running.
 kq1l replay (4d52d051): the order fix is confirmed. Remaining: signed zero collides in the cache key (cached check_evidence passes, fresh gives V1a; readiness blocks either way). Fix 3 went to Sol (d6577e2c).
 kq1l fix 3 (d6577e2c): float.hex keys; signed zero consistent; 5 regressions. Readiness was not affected, so it merges after the gate.
+ogy-kq1l merged (#36). ogy-saye ogy side (pin bump to git-porcelain-v0.32.1, workaround removal) went to Sol.
+ogy-saye ogy side (71cdcce9): git-porcelain pinned to its own tag v0.32.1; overrides keep child-env 0.5.0 and stream-proc 0.20.0, within declared ranges; local check replaced by shelf unsafe_repo_path (stricter or equal). Gate running.
+Tick 15:08 UTC: #36 (kq1l) merged; the saye ogy-side gate is running; approval present.
+ogy-saye gate RED: 6 tests (init, stdio, web). Root: git-porcelain 0.32.1 symbolic_ref raises NotARepo outside a repo; the 0.32.1 pin brings in all shelf changes since blueprint-v0.43.0. Fix went to Sol.
+saye fix (c001c965): the root cause was a stray /tmp/.git/ogy.lock written during the watchdog gate, which fooled the ancestor-walking repo probe. Six modules now use the checkout-local probe; 2,524 tests. Astra review dispatched. Lock-writer bug filed.
+Owner 15:20 UTC: may remove temporary artifacts carefully; work autonomously.
+saye review (b0d1290c): fix first. C: subdirs regress to not-a-repo under the checkout-local probe. B: a dangling gitdir pointer lets ProcessLock mkdir. Fix 2 went to Sol (5443f3a4); the interrupted gate was stopped. /tmp/.git deleted by the parent session on the owner's yes.
+saye fix 2 (5443f3a4): validated ancestor discovery; 21 regressions; Sol reports 2,545 tests green. The lock writer is shelf process_lock._try_once (mkdir parent). Astra replay plus gate running.
+saye: Astra replay says merge; gate green; merging.

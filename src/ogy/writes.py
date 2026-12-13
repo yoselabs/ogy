@@ -17,7 +17,6 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 
 from atomic_io import atomic_write_text
-from git_porcelain import git_dir
 from process_lock import LockHeldError, ProcessLock
 
 from ogy import delegation, followup, near, removal
@@ -25,6 +24,7 @@ from ogy.decidedstamp import restamp
 from ogy.edit import Editor
 from ogy.fieldtypes import AGREED_HASH
 from ogy.fieldwords import write_limits
+from ogy.gitdirectory import git_dir
 from ogy.model import Address, Finding, Problem, parse_address
 from ogy.removal import RemoveRefusedError
 from ogy.scratch import scratch, write_all

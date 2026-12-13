@@ -4,6 +4,10 @@ requires-python = ">=3.15"
 
 [manifest]
 constraints = [{ name = "mcp", specifier = "<2" }]
+overrides = [
+    { name = "child-env", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fchild-env&tag=blueprint-v0.43.0" },
+    { name = "stream-proc", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fstream-proc&tag=blueprint-v0.43.0" },
+]
 
 [[package]]
 name = "aiofile"
@@ -665,8 +669,8 @@ pytest = [
 
 [[package]]
 name = "git-porcelain"
-version = "0.32.0"
-source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fgit-porcelain&tag=blueprint-v0.43.0#4af331201bfe9ebdcc744dabec0fa7aa3eea0f5c" }
+version = "0.32.1"
+source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fgit-porcelain&tag=git-porcelain-v0.32.1#1337c74f831e1e3576551d273cf3ef4c1ddb670d" }
 dependencies = [
     { name = "child-env" },
     { name = "stream-proc" },
@@ -1114,7 +1118,7 @@ requires-dist = [
     { name = "child-env", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fchild-env&tag=blueprint-v0.43.0" },
     { name = "content-digest", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fcontent-digest&tag=blueprint-v0.43.0" },
     { name = "fastmcp", specifier = ">=3.4,<4" },
-    { name = "git-porcelain", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fgit-porcelain&tag=blueprint-v0.43.0" },
+    { name = "git-porcelain", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fgit-porcelain&tag=git-porcelain-v0.32.1" },
     { name = "lean-wire", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Flean-wire&tag=blueprint-v0.43.0" },
     { name = "managed-region", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fmanaged-region&tag=blueprint-v0.43.0" },
     { name = "process-lock", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fprocess-lock&tag=blueprint-v0.43.0" },

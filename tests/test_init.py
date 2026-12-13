@@ -18,7 +18,13 @@ def read(repo: Path, rel: str) -> str:
     return (repo / rel).read_text()
 
 
-def test_init_sets_everything_up(tmp_path: Path) -> None:
+@pytest.mark.parametrize("ancestor_metadata", [False, True])
+def test_init_sets_everything_up(tmp_path: Path, ancestor_metadata: bool) -> None:
+    """Given a folder without Git, even below ancestor metadata, init sets up only that folder."""
+    if ancestor_metadata:
+        (tmp_path / ".git").mkdir()
+        tmp_path = tmp_path / "checkout"
+        tmp_path.mkdir()
     (tmp_path / "AGENTS.md").write_text(AGENTS)
     code, lines = cli.run(["--repo", str(tmp_path), "init"])
     assert code == cli.OK and lines[0] == "ogy is set up for the software ontology in docs/kb/"
@@ -38,6 +44,7 @@ def test_init_sets_everything_up(tmp_path: Path) -> None:
     ]
     waiting = (cli.OK, ["ok"])  # the starters need no yes: actors are agreed by being used
     assert cli.run(["--repo", str(tmp_path), "--rev", ".", "check"]) == waiting
+    assert cli.run(["--repo", str(tmp_path), "init", "--check"])[0] == cli.OK
 
 
 def test_init_is_idempotent_and_keeps_the_rest(tmp_path: Path) -> None:

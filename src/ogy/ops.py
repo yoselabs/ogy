@@ -8,7 +8,6 @@ from typing import override
 lazy from collections.abc import Callable, Mapping
 lazy from pathlib import Path
 
-from git_porcelain import git_dir
 from process_lock import LockHeldError, ProcessLock
 
 from ogy import affected, config, held, hooks, movedwork, near, oldtext, put, removal, removed, reply, rounds, writes
@@ -25,6 +24,7 @@ from ogy.diagram import mermaid
 from ogy.done import tally
 from ogy.evidence import anchors
 from ogy.find import Found, find
+from ogy.gitdirectory import git_dir
 from ogy.graph import Impact, impact
 from ogy.history import History, history
 from ogy.init import Initialised, InitRefusedError, init

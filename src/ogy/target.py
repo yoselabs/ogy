@@ -5,10 +5,11 @@ import os
 from dataclasses import dataclass, replace
 lazy from pathlib import Path
 
-from git_porcelain import GitError, MissingRevision, RealRepo, git_dir, head
+from git_porcelain import GitError, MissingRevision, RealRepo, head
 
 from ogy import config
 from ogy.check import check
+from ogy.gitdirectory import git_dir
 from ogy.kindchange import migrated
 from ogy.ontology import DEFAULT_ONTOLOGY, Ontology, fitted, named
 from ogy.snapshot import Snapshot, load

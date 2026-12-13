@@ -8,9 +8,9 @@ lazy from pathlib import Path
 
 from atomic_io import atomic_write_text
 from content_digest import digest_text
-from git_porcelain import git_dir
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from ogy.gitdirectory import git_dir
 lazy from ogy.status import Card
 
 FOLDER = "ogy-rounds"
