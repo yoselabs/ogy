@@ -1,5 +1,19 @@
 # OGY eval ledger
 
+Duplicate identity rejection (2026-12-13, ogy-5deg): **untested as an agent eval**.
+Because error-first and fix-the-class, snapshot construction and replacement rebuild
+qualified subjects through checked insertion before indexing. Invalid snapshots stop
+before downstream checks and preview protection. Existing registered R1 variants
+`duplicate-answer` and `subject-id` retain integrity category, agent repair and snapshot
+context; no new code is added. Deterministic scenarios cover both duplicate orders,
+loaded and projected subjects, inactive duplicate answers, replacement snapshots and
+batch previews. Same local step and outcome IDs in separate flows remain valid.
+All 10 plain/readiness fixture command outputs and statuses match exported
+`origin/main` 92760ad4; local `main` 7af2332d has no v3 implementation.
+T1 remains 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a, 5 C8a.
+Regression tests: `tests/test_v3_snapshot.py`, `tests/test_v3_findings.py`.
+No capture-quality or model comparison was run.
+
 Immutable Git inspection (2026-12-13, ogy-az1i): **untested as an agent eval**.
 Because fix-the-class and one-owner-per-fact, `ogy.v3.git_reader` binds discovery,
 requested revision, commit identity and guarded lazy/batch tree reads for both

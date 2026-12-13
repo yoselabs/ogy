@@ -1,6 +1,7 @@
 """Snapshot context and explicit read scenarios (phase 3, slice 1)."""
 
 import os
+from dataclasses import replace
 from pathlib import Path
 from shutil import copytree
 from types import SimpleNamespace
@@ -17,6 +18,7 @@ from ogy.v3.graph import dependencies, step_graph
 from ogy.v3.links import option_snapshot
 from ogy.v3.model import Record, Unresolved, Value, literal_data, same_literal
 from ogy.v3.records import record_data
+from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Snapshot, load
 
 SOL = Path("evals/T1-capture/sol")
@@ -113,11 +115,41 @@ def test_duplicate_qualified_subject_keeps_original_index():
     """ogy-nmch: Repeated top-level subjects cannot overwrite the original entry."""
     snapshot = Snapshot()
     original = Record({"kind": "flow", "id": "launch", "area": "shop"})
+    replacement = Record({**record_data(original), "says": "Replacement.", "because": ["goal/missing"]})
     snapshot.add(original)
-    snapshot.add(Record({**record_data(original), "says": "Replacement."}))
+    snapshot.add(replacement)
     assert snapshot.entries[original.address] is original
     assert snapshot.subjects[original.address] is original
     assert snapshot.errors
+    reversed_snapshot = Snapshot()
+    reversed_snapshot.add(replacement)
+    reversed_snapshot.add(original)
+    assert check(snapshot) == check(reversed_snapshot)
+    assert len(check(snapshot)) == 1
+
+
+@pytest.mark.parametrize("replacement", [False, True])
+@pytest.mark.parametrize("group", ["steps", "outcomes"])
+def test_snapshot_construction_rejects_subject_collisions(group, replacement):
+    """ogy-5deg: Given either duplicate order, construction refuses indexing before checks."""
+    diagnostics = []
+    for reverse in (False, True):
+        parts: list[Value] = [{"id": "same", "says": text} for text in ("First.", "Last.")]
+        if reverse:
+            parts.reverse()
+        steps: list[Value] = parts if group == "steps" else [{"id": "work", "outcomes": parts}]
+        entry = Record({"kind": "flow", "id": "launch", "area": "shop", "steps": steps})
+        entries = {entry.address: entry}
+        snapshot = replace(Snapshot(), entries=entries) if replacement else Snapshot(entries=entries)
+        assert snapshot.errors and not snapshot.entries and not snapshot.subjects
+        findings = check(snapshot)
+        assert len(findings) == 1
+        finding = findings[0]
+        assert finding.variant == Rule.SUBJECT_ID
+        assert finding.category == "integrity" and finding.responsible_party == "agent"
+        assert finding.next_action and finding.snapshot == snapshot.context
+        diagnostics.append(finding)
+    assert diagnostics[0] == diagnostics[1]
 
 
 def test_separate_flows_keep_repeated_local_ids(tmp_path):

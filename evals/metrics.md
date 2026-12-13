@@ -1,5 +1,14 @@
 # OGY eval metrics: what each one told us
 
+Duplicate identity rejection (2026-12-13, ogy-5deg): **untested as an agent eval**.
+The four construction/replacement subject collision scenarios failed before the fix.
+Regression coverage also exercises loaded and option-produced duplicates, both answer
+orders including inactive answers, previews and reuse of local IDs across flows.
+Deterministic compatibility: zero stdout or exit-status differences across all 10
+fixture plain/readiness commands against `origin/main` 92760ad4. T1 counts remain
+45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a; no duplicates found there.
+These checks measure rejection and compatibility, not agent capture quality.
+
 Immutable Git inspection (2026-12-13, ogy-az1i): **untested as an agent eval**.
 Deterministic metrics: zero revision replacement leaks, forbidden source reads or
 Git access outside the adapter; zero differences in stdout or exit status for

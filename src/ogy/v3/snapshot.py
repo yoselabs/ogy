@@ -49,6 +49,7 @@ class LoadError:
     subject: str
     text: str
     field_path: str = ""
+    subject_collision: bool = False
 
 
 @dataclass
@@ -68,6 +69,14 @@ class Snapshot:
     answer_source: tuple[EffectiveAnswer, ...] | None = field(default=None, init=False, repr=False, compare=False)
     inline_source: tuple[tuple[str, tuple[object, ...]], ...] = field(default=(), init=False, repr=False, compare=False)
 
+    def __post_init__(self) -> None:
+        entries = self.entries
+        self.entries = {}
+        self.subjects = {}
+        self.errors = list(self.errors)
+        for address, entry in entries.items():
+            self.add(entry, address)
+
     def add(self, entry: Record, address: str = "") -> None:
         self.effective_view = None
         address = address or entry.address
@@ -83,7 +92,7 @@ class Snapshot:
         duplicates = []
         for subject, _ in subjects:
             if subject in seen:
-                duplicates.append(LoadError(subject, f"duplicate qualified subject {subject}"))
+                duplicates.append(LoadError(subject, f"duplicate qualified subject {subject}", subject_collision=True))
             seen.add(subject)
         if duplicates:
             self.errors.extend(duplicates)

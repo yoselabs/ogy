@@ -133,6 +133,8 @@ def entry_findings(snapshot: Snapshot) -> list[Finding]:
         Finding(Rule.SUBJECT_ID, error.subject, error.text, field_path=error.field_path, snapshot=snapshot.context)
         for error in snapshot.errors
     ]
+    if any(error.subject_collision for error in snapshot.errors):
+        return findings
     identities: dict[str, str] = {}
     for owner, entry in snapshot.entries.items():
         identity = collision_key(entry.text("id"))
