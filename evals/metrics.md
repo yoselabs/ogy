@@ -1,5 +1,16 @@
 # OGY eval metrics: what each one told us
 
+Schema-declared reference classification (2026-12-13, ogy-nsps): **untested as an agent eval**.
+Deterministic metric: reference traversal and formatting regression failures
+(required zero). Every declared reference has a fixture witness; a planted new
+field without a witness and a raw unclassified reference are rejected. Formatting
+timer, read and write paths independently or together preserves data findings
+with and without a writer; the initial two formatting cases failed before the fix.
+Frozen T1 counts are unchanged: 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a,
+5 C8a. Plain check and readiness for all seven T1 flows have byte-identical stdout
+and matching exit status against exported `origin/main` bc2886f5. Adoption requires
+bare `just check` exit 0. No agent runs or capture-quality measurements performed.
+
 Diagnostic context at construction (2026-12-13, ogy-a0md): **untested as an agent eval**.
 Deterministic metric: missing snapshot context is rejected at construction
 (the regression first failed against the default worktree context). Every

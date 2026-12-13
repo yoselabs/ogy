@@ -1,5 +1,20 @@
 # OGY eval ledger
 
+Schema-declared reference classification (2026-12-13, ogy-nsps): **untested as an agent eval**.
+Because one-owner-per-fact and fix-the-class, reference descriptors in the v3 schema
+own roles, cardinality, target constraints and local scope. Validation and traversal
+consume the descriptors; data checks use roles rather than diagnostic path strings.
+Deterministic regressions in `tests/test_v3_reference_walk.py` require a traversal
+witness for every declared reference, including entry-source variants, reviewed
+records, nested patches and literal alternatives. The witness guard rejects a
+planted unwitnessed declaration and an unclassified form. Path-format regressions
+in `tests/test_v3_checks.py` vary timer, read and write formatting independently
+and together; both initial cases failed before implementation. Frozen T1 retains
+45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a, 5 C8a. Plain check and readiness
+for all seven T1 flows have byte-identical stdout and matching exit status against
+an exported `origin/main` at bc2886f5. Acceptance requires bare `just check`
+exit 0. No agent comparison or capture metric measured.
+
 Diagnostic context at construction (2026-12-13, ogy-a0md): **untested as an agent eval**.
 Because error-first and fix-the-class, every v3 finding requires snapshot context;
 its registered policy requires category, responsible party and action. Missing
