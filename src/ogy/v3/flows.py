@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ogy.v3.calls import check_call, check_timers, known_duration
-from ogy.v3.graph import reachable, starts, step_graph
+from ogy.v3.graph import first_step, reachable, starts, step_graph
 from ogy.v3.links import Finding
 from ogy.v3.model import Unresolved
 from ogy.v3.rules import Rule
@@ -52,30 +52,56 @@ def check_selection(step: Record, subject: str) -> list[Finding]:
 
 def check_routes(snapshot: Snapshot, flow: Record) -> list[Finding]:
     findings = []
+    entries = flow.records("entries")
     for step in flow.records("steps"):
         actor = snapshot.entries.get(step.text("who"))
         if actor and actor.text("nature") == "human":
             subject = f"{flow.address}#steps/{step.text('id')}"
             routes = [
                 entry
-                for entry in flow.records("entries")
-                if entry.text("to", flow.address + "#steps/" + flow.records("steps")[0].text("id")) == subject
+                for entry in entries
+                if entry.text("to", first_step(flow) if entry.text("kind") == "start" else "") == subject
                 and entry.text("source") == step.text("who")
-                and entry.text("via")
+                and entry.text("via").strip()
             ]
             if not routes:
-                findings.append(Finding(Rule.HUMAN_ROUTE, subject, "hint: human action needs a route and matching participant", hint=True))
-    findings.extend(
-        Finding(
-            Rule.ROUTE_PARTICIPANT,
-            flow.address,
-            "hint: route needs a known participant and access description",
-            hint=True,
-            occurrence=("entries", entry.text("id"), "source"),
-        )
-        for entry in flow.records("entries")
-        if "via" in entry.data and not entry.text("source")
-    )
+                findings.append(Finding(Rule.HUMAN_ROUTE, subject, "human action needs a route and matching participant", field_path="who"))
+    for entry in entries:
+        target = entry.text("to", first_step(flow) if entry.text("kind") == "start" else "")
+        step = snapshot.subjects.get(target)
+        source = entry.text("source")
+        participant = snapshot.entries.get(source)
+        performer = snapshot.entries.get(step.text("who")) if step is not None else None
+        if (
+            not source
+            or source not in snapshot.subjects
+            or (
+                entry.text("kind") in {"start", "interaction"}
+                and (
+                    not participant
+                    or participant.text("kind") != "actor"
+                    or (performer is not None and performer.text("nature") == "human" and step is not None and source != step.text("who"))
+                )
+            )
+        ):
+            findings.append(
+                Finding(
+                    Rule.ROUTE_PARTICIPANT,
+                    flow.address,
+                    "route needs a known participant matching the action",
+                    addresses=tuple(value for value in (source, target) if value),
+                    occurrence=("entries", entry.text("id"), "source"),
+                )
+            )
+        if "when" in entry.data and not entry.child("when").text("text").strip():
+            findings.append(
+                Finding(
+                    Rule.ROUTE_ACCESS,
+                    flow.address,
+                    "describe the declared access restriction",
+                    occurrence=("entries", entry.text("id"), "when", "text"),
+                )
+            )
     return findings
 
 

@@ -24,7 +24,6 @@ class Finding:
     variant: Rule
     subject: str
     text: str
-    hint: bool = False
     accepted_by: str = ""
     addresses: tuple[str, ...] = ()
     field_path: str = ""
@@ -45,6 +44,10 @@ class Finding:
     @property
     def check(self) -> str:
         return self.variant.check
+
+    @property
+    def hint(self) -> bool:
+        return not self.variant.blocking
 
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Finding) and self.identity == other.identity

@@ -154,3 +154,7 @@ Slice 7 security review (1a6b2cbf): fix first. Two S findings: a case-collision 
 Tick 04:37 UTC: Sol is on the slice 7 security fix (caa90945); approval present.
 Slice 7 security replay (bf2e1fcc): all four findings fixed. A setsid grandchild of a TRUSTED runner escapes. Watchdog call: documented as an accepted limit, because trust is the declared runner, with containment filed for shelf. Duplicate --run is being fixed. Fix 2 went to Sol.
 Slice 7 fix 2: duplicate --run exits 2; the detached limit is documented in the spec and in the result JSON. Gate green. Merging.
+Slice 7 merged (#25). Slice 8 (ogy-pl2c) went to Sol.
+Tick 05:07 UTC: #18-#25 are merged; Sol is on slice 8 (d99828e5); approval present.
+Slice 8 review (9536b35f): fix first. C: combining-mark boundary. D: hint identity collides. D: a blank route condition is missed. Blocking-check equivalence verified: data.py only moved severity to the registry. Fix went to Sol.
+Slice 8 fix (2f857527): three fixes with regressions; gate green. Merged without a further replay: these are non-blocking hints only.

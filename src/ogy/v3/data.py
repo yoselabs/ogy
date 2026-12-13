@@ -75,7 +75,7 @@ def check_data(snapshot: Snapshot) -> list[Finding]:
         ):
             findings.append(Finding(Rule.PARAMETER_VALUE, address, "supply an exact value and unit"))
         if address not in consumers:
-            findings.append(Finding(Rule.PARAMETER_CONSUMER, address, "declare a consumer", hint=True))
+            findings.append(Finding(Rule.PARAMETER_CONSUMER, address, "declare a consumer"))
     findings.extend(check_supply(snapshot))
     return findings
 

@@ -21,6 +21,8 @@ class Rule(StrEnum):
     PROPOSAL_OPTION = "C1.proposal-option"
     READINESS_TARGET = "C1.readiness-target"
     SOURCE_INSPECTION = "C1c.source-inspection"
+    DUPLICATE_DEFINITION = "C2b.duplicate-definition"
+    AVOIDED_WORD = "C3a.avoided-word"
     KNOWN_REASON = "C4a.known-reason"
     ROOTED_REASON = "C4b.rooted-reason"
     DATA_REASON = "C4c.data-reason"
@@ -51,6 +53,7 @@ class Rule(StrEnum):
     TERMINAL_MOVE = "C5g.terminal-move"
     HUMAN_ROUTE = "C5h.human-route"
     ROUTE_PARTICIPANT = "C5h.route-participant"
+    ROUTE_ACCESS = "C5h.route-access"
     PARAMETER_VALUE = "C6a.parameter-value"
     PARAMETER_CONSUMER = "C6b.parameter-consumer"
     FACT_SUPPLY = "C6c.fact-supply"
@@ -68,3 +71,19 @@ class Rule(StrEnum):
     @property
     def check(self) -> str:
         return self.value.partition(".")[0]
+
+    @property
+    def blocking(self) -> bool:
+        return self not in HINT_RULES
+
+
+HINT_RULES = frozenset(
+    {
+        Rule.DUPLICATE_DEFINITION,
+        Rule.AVOIDED_WORD,
+        Rule.HUMAN_ROUTE,
+        Rule.ROUTE_PARTICIPANT,
+        Rule.ROUTE_ACCESS,
+        Rule.PARAMETER_CONSUMER,
+    }
+)
