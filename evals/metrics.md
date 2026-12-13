@@ -1,5 +1,40 @@
 # OGY eval metrics: what each one told us
 
+Projection cache float correction (2026-12-13, ogy-kq1l follow-up): **untested as an agent eval**.
+Deterministic acceptance requires cached/fresh evidence agreement for signed zero
+and float/integer changes; stable nonfinite cache reuse must preserve unknown input
+bindings and stale evidence, while restoring finite inputs restores evidence freshness.
+Two failures reproduced before correction across five parameter cases.
+Adoption requires zero regression failures, `just check` exit 0 and frozen T1 counts
+45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+No agent, capture or exploration metric measured.
+Focused validation: zero failures across 230 cases; all seven frozen T1 counts match.
+
+Projection cache order correction (2026-12-13, ogy-kq1l follow-up): **untested as an agent eval**.
+Deterministic guard: zero cached/fresh projection mismatches across twelve nested
+mapping reorderings, identical cached/fresh readiness findings, and V1a blocking
+after an answered patch's field order changes. Both new regressions were seen red
+before the fix and green afterward. Frozen T1 must retain 45 C1c, 14 C4a, 17 C4b,
+12 C5d, 2 C5f, 1 C6a and 5 C8a; `just check` must exit 0.
+No agent, capture or exploration metric measured.
+Validation: zero test failures across 2,508 Python cases; frozen T1 counts match the required values.
+
+Effective answer projection (2026-12-13, ogy-kq1l): **untested as an agent eval**.
+Deterministic acceptance requires identical assignment, grant-use and effective-edge
+targets for empty history, replacement and partial supersession; exactly one builder
+call for repeated reads of a snapshot; and candidate-only defects remaining visible.
+Variable-key reads through generic record APIs must never expose decision fields.
+Follow-up acceptance also rejects edits through typed decision views, freezes nested
+effect collections, detaches metadata and prescription exports, and preserves approval
+consistency after caching. Fresh candidate snapshots must build their own view.
+Frozen T1 finding counts remain 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+Adoption also requires `just check` exit 0, plain T1 exit 0 and readiness exit 1.
+No capture, exploration or owner-load metric measured.
+Initial validation: zero deterministic acceptance failures; `just check` exits 0 with
+2,503 Python cases and 38 shell scenarios passing. T1 plain exits 0; readiness exits 1.
+Follow-up: zero failures across the 141-case focused run, including three new regression
+cases; frozen T1 finding counts remain unchanged. No agent metric measured.
+
 Independent readiness closure (2026-12-13, ogy-3cqi): **untested as an agent eval**.
 Deterministic acceptance failures: zero across 36 generated closure comparisons,
 two mutation checks and the existing 30-case granting table. Both deliberately broken

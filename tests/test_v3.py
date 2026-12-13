@@ -8,10 +8,12 @@ from pathlib import Path
 
 import any_yaml
 import pytest
+from tests.v3_records import edit_options, patch_record
 
 from ogy.v3 import cli
 from ogy.v3.cli import check, run
 from ogy.v3.model import SHAPES, Record
+from ogy.v3.records import record_data
 from ogy.v3.snapshot import load
 
 FIXTURES = Path(__file__).parent / "fixtures" / "v3"
@@ -54,30 +56,6 @@ def test_detached_call_without_handling_is_incomplete(capsys):
     lines = capsys.readouterr().out
     assert "C5d flow/launch#steps/spawn" in lines
     assert "C5f flow/launch#steps/spawn" in lines
-
-
-def test_new_remote_completion_reopens_ready_caller(tmp_path, capsys):
-    shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
-    args = ["check", str(tmp_path), "--ready", "flow/launch"]
-    assert run(args) == 0
-    capsys.readouterr()
-    worker = tmp_path / "flow/worker.yml"
-    entry = load(tmp_path).entries["flow/worker"]
-    data = entry.data
-    outcomes = entry.records("steps")[0].data["outcomes"]
-    assert isinstance(outcomes, list)
-    outcomes.insert(
-        0,
-        {
-            "id": "cancelled",
-            "label": "Cancelled",
-            "when": {"text": "Cancelled externally"},
-            "to": {"complete": "Cancelled report"},
-        },
-    )
-    worker.write_text(any_yaml.dump(data))
-    assert run(args) == 1
-    assert "flow/worker#outcomes/work/cancelled" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(
@@ -201,14 +179,6 @@ def test_waiting_and_detached_calls_both_owe_result_handling(tmp_path, capsys, w
     assert "C5d flow/launch#steps/spawn" in output and "C5f flow/launch#steps/spawn" in output
 
 
-def test_actor_recipient_has_unknown_success_even_with_failure_and_silence_handlers(tmp_path, capsys):
-    shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
-    launch = tmp_path / "flow/launch.yml"
-    launch.write_text(launch.read_text().replace("to: flow/worker", "to: actor/service"))
-    assert run(["check", str(tmp_path)]) == 0
-    assert "declare known results for actor/service" in capsys.readouterr().out
-
-
 def test_closed_cycle_requires_completion_or_designed_continuing_responsibility(tmp_path, capsys):
     shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
     worker = tmp_path / "flow/worker.yml"
@@ -249,7 +219,7 @@ def test_missing_semantic_descriptions_remain_incomplete_drafts(tmp_path, capsys
 def test_event_and_call_cycles_need_an_outside_initiator(tmp_path, capsys, initiated):
     shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
     path = tmp_path / "flow/launch.yml"
-    data = load(tmp_path).entries["flow/launch"].data
+    data = record_data(load(tmp_path).entries["flow/launch"])
     data["entries"] = [{"id": "loop", "kind": "event", "source": "flow/launch#outcomes/spawn/ack"}]
     if initiated:
         data["entries"].append({"id": "outside", "kind": "start", "source": "actor/service"})
@@ -314,7 +284,7 @@ def test_flag_abbreviations_are_refused(command, capsys):
 @pytest.mark.parametrize("missing", [False, True])
 def test_option_links_resolve_creations_in_the_same_option_only(tmp_path, capsys, missing):
     shutil.copytree(FIXTURES / "pet-shop", tmp_path, dirs_exist_ok=True)
-    data = load(tmp_path).entries["decision/hold-policy"].data
+    data = record_data(load(tmp_path).entries["decision/hold-policy"])
     data["options"] = [
         {
             "id": "create",
@@ -349,17 +319,17 @@ def gap_fixture(tmp_path, variant="accepted"):
     path = tmp_path / "decision/no-follow-up.yml"
     shutil.copyfile(FIXTURES / "gap-decisions/accepted.yml", path)
     decision = load(tmp_path).entries["decision/no-follow-up"]
-    acceptance = decision.records("options")[0].records("accepts")[0]
+    acceptance = edit_options(decision)[0].records("accepts")[0]
     if variant == "unanswered":
-        decision.data.pop("answer")
-        decision.data["proposal"] = {"chose": "accept"}
+        decision.drop("answer")
+        decision.write("proposal", {"chose": "accept"})
     elif variant == "rejected":
-        decision.child("answer").data["chose"] = "handle"
+        decision.write("answer", {"chose": "handle"})
     elif variant == "handling-only":
-        acceptance.data["obligations"] = [item.data for item in acceptance.records("obligations")[:-1]]
+        acceptance.write("obligations", [record_data(item) for item in acceptance.records("obligations")[:-1]])
     elif variant == "timing-only":
-        acceptance.data["obligations"] = [{"kind": "timing", "result": "silence"}]
-    path.write_text(any_yaml.dump(decision.data))
+        acceptance.write("obligations", [{"kind": "timing", "result": "silence"}])
+    path.write_text(any_yaml.dump(record_data(decision)))
 
 
 GAP_OBLIGATIONS = {
@@ -434,7 +404,7 @@ def test_ready_includes_granting_decision_integrity(tmp_path, capsys):
     """A broken reference in the granting decision blocks its caller's claim (ogy-w4pr)."""
     gap_fixture(tmp_path)
     path = tmp_path / "decision/no-follow-up.yml"
-    data = load(tmp_path).entries["decision/no-follow-up"].data
+    data = record_data(load(tmp_path).entries["decision/no-follow-up"])
     data["applies_to"] = ["flow/launch#steps/gone"]
     path.write_text(any_yaml.dump(data))
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
@@ -447,19 +417,20 @@ def test_unidentified_recipient_cannot_be_accepted(tmp_path, capsys, recipient):
     gap_fixture(tmp_path)
     snapshot = load(tmp_path)
     step = snapshot.entries["flow/launch"].records("steps")[0]
-    step.data.pop("to")
+    step.drop("to")
     if recipient is not None:
-        step.data["to"] = recipient
-    step.data["mode"] = "call"
+        step.write("to", recipient)
+    step.write("mode", "call")
     decision = snapshot.entries["decision/no-follow-up"]
-    acceptance = decision.records("options")[0].records("accepts")[0]
-    acceptance.data["reviewed"] = step.data
-    acceptance.data["obligations"] = [{"kind": "handling", "result": result} for result in ("failure", "silence")] + [
-        {"kind": "description", "result": "results"},
-        {"kind": "timing", "result": "silence"},
-    ]
-    (tmp_path / "flow/launch.yml").write_text(any_yaml.dump(snapshot.entries["flow/launch"].data))
-    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
+    acceptance = edit_options(decision)[0].records("accepts")[0]
+    acceptance.write("reviewed", record_data(step))
+    acceptance.write(
+        "obligations",
+        [{"kind": "handling", "result": result} for result in ("failure", "silence")]
+        + [{"kind": "description", "result": "results"}, {"kind": "timing", "result": "silence"}],
+    )
+    (tmp_path / "flow/launch.yml").write_text(any_yaml.dump(record_data(snapshot.entries["flow/launch"])))
+    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(record_data(decision)))
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
     lines = diagnostic_lines(capsys.readouterr().out)
     expected = gap_lines() - {"C5d flow/launch#steps/spawn declare handling action and continuation for flow/worker#outcomes/work/report"}
@@ -475,23 +446,26 @@ def test_completion_handling_does_not_accept_missing_description(tmp_path, capsy
     gap_fixture(tmp_path)
     snapshot = load(tmp_path)
     report = snapshot.entries["flow/worker"].records("steps")[0].records("outcomes")[0]
-    report.child("to").data["complete"] = ""
+    report.child("to").write("complete", "")
     decision = snapshot.entries["decision/no-follow-up"]
-    obligation = decision.records("options")[0].records("accepts")[0].records("obligations")[0]
-    obligation.data["reviewed"] = report.data
-    (tmp_path / "flow/worker.yml").write_text(any_yaml.dump(snapshot.entries["flow/worker"].data))
-    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
+    obligation = edit_options(decision)[0].records("accepts")[0].records("obligations")[0]
+    obligation.write("reviewed", record_data(report))
+    (tmp_path / "flow/worker.yml").write_text(any_yaml.dump(record_data(snapshot.entries["flow/worker"])))
+    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(record_data(decision)))
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
     description = "C5d flow/launch#steps/spawn declare known result description for flow/worker#outcomes/work/report"
     assert {line for line in diagnostic_lines(capsys.readouterr().out) if line.startswith(("C5d ", "C5f "))} == (
         gap_lines(GAP_OBLIGATIONS) | {description}
     )
-    acceptance = decision.records("options")[0].records("accepts")[0]
-    acceptance.data["obligations"] = [
-        *[item.data for item in acceptance.records("obligations")],
-        {"kind": "description", "result": "flow/worker#outcomes/work/report", "reviewed": report.data},
-    ]
-    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
+    acceptance = edit_options(decision)[0].records("accepts")[0]
+    acceptance.write(
+        "obligations",
+        [
+            *[record_data(item) for item in acceptance.records("obligations")],
+            {"kind": "description", "result": "flow/worker#outcomes/work/report", "reviewed": record_data(report)},
+        ],
+    )
+    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(record_data(decision)))
     # The worker's independent C5c still blocks; both caller obligations are now accepted.
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
     assert {line for line in diagnostic_lines(capsys.readouterr().out) if line.startswith(("C5d ", "C5f "))} == (
@@ -515,8 +489,8 @@ def test_invalid_obligation_kind_result_is_refused(tmp_path, capsys, kind, resul
     """An impossible timing/result combination is refused at load (ogy-w4pr)."""
     gap_fixture(tmp_path)
     decision = load(tmp_path).entries["decision/no-follow-up"]
-    decision.records("options")[0].records("accepts")[0].data["obligations"] = [{"kind": kind, "result": result}]
-    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
+    edit_options(decision)[0].records("accepts")[0].write("obligations", [{"kind": kind, "result": result}])
+    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(record_data(decision)))
     assert run(["check", str(tmp_path)]) == 3
     assert "R1" in capsys.readouterr().out
 
@@ -547,26 +521,29 @@ def test_granting_closure_findings_block_readiness(tmp_path, capsys, variant, mu
     decision = snapshot.entries["decision/no-follow-up"]
     deadline = snapshot.entries["parameter/deadline"]
     if mutation == "uses":
-        decision.data["uses"] = ["parameter/deadline"]
-        deadline.data["area"] = "missing"
+        decision.write("uses", ["parameter/deadline"])
+        deadline.write("area", "missing")
     elif mutation == "created-outcome":
-        decision.records("options")[1].data["sets"] = {
-            "flow/extra": {
-                "area": "shop",
-                "steps": [{"id": "s", "who": "actor/service", "outcomes": [{"id": "o", "to": {"step": "flow/extra#steps/gone"}}]}],
-            }
-        }
+        edit_options(decision)[1].write(
+            "sets",
+            {
+                "flow/extra": {
+                    "area": "shop",
+                    "steps": [{"id": "s", "who": "actor/service", "outcomes": [{"id": "o", "to": {"step": "flow/extra#steps/gone"}}]}],
+                }
+            },
+        )
     elif mutation == "unchosen-reference":
-        decision.records("options")[1].data["defers"] = ["parameter/deadline"]
-        deadline.data["area"] = "missing"
+        edit_options(decision)[1].write("defers", ["parameter/deadline"])
+        deadline.write("area", "missing")
     elif mutation == "patch-reference":
-        decision.records("options")[0].data["sets"] = {"decision/extra": {"area": "shop", "uses": ["parameter/deadline"]}}
-        deadline.data["area"] = "missing"
+        edit_options(decision)[0].write("sets", {"decision/extra": {"area": "shop", "uses": ["parameter/deadline"]}})
+        deadline.write("area", "missing")
     elif mutation == "flow-structure":
-        decision.records("options")[1].data["defers"] = ["flow/extra"]
+        edit_options(decision)[1].write("defers", ["flow/extra"])
         (tmp_path / "flow/extra.yml").write_text(any_yaml.dump({"id": "extra", "kind": "flow", "area": "shop"}))
     else:
-        decision.data["because"] = ["decision/other"]
+        decision.write("because", ["decision/other"])
         other = {
             "id": "other",
             "kind": "decision",
@@ -575,9 +552,9 @@ def test_granting_closure_findings_block_readiness(tmp_path, capsys, variant, mu
             "uses": ["parameter/deadline"],
         }
         (tmp_path / "decision/other.yml").write_text(any_yaml.dump(other))
-        deadline.data["area"] = "missing"
-    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
-    (tmp_path / "parameter/deadline.yml").write_text(any_yaml.dump(deadline.data))
+        deadline.write("area", "missing")
+    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(record_data(decision)))
+    (tmp_path / "parameter/deadline.yml").write_text(any_yaml.dump(record_data(deadline)))
     assert run(["check", str(tmp_path)]) == 0
     added = set(diagnostic_lines(capsys.readouterr().out)) - baseline
     expected = {"C1", "C5a", "C5c"} if mutation == "created-outcome" else {"C5a" if mutation == "flow-structure" else "C1"}
@@ -603,18 +580,18 @@ def test_readiness_rejects_grant_and_incoming_start_bypasses(tmp_path, capsys, b
     gap_fixture(tmp_path)
     shutil.copyfile(FIXTURES / "gap-decisions/resume.yml", tmp_path / "flow/resume.yml")
     decision = load(tmp_path).entries["decision/no-follow-up"]
-    decision.records("options")[0].data["defers"] = ["flow/resume"]
+    edit_options(decision)[0].write("defers", ["flow/resume"])
     if bypass == "nested-grants":
         shutil.copyfile(FIXTURES / "gap-decisions/second.yml", tmp_path / "decision/second.yml")
         expected = "C1 decision/second"
     else:
         resume = load(tmp_path).entries["flow/resume"]
-        resume.data.pop("entries")
-        resume.records("steps")[0].data.pop("to")
-        (tmp_path / "flow/resume.yml").write_text(any_yaml.dump(resume.data))
+        resume.drop("entries")
+        resume.records("steps")[0].drop("to")
+        (tmp_path / "flow/resume.yml").write_text(any_yaml.dump(record_data(resume)))
         shutil.copyfile(FIXTURES / "gap-decisions/rogue.yml", tmp_path / "flow/rogue.yml")
         expected = "C1 flow/rogue"
-    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
+    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(record_data(decision)))
     assert run(["check", str(tmp_path)]) == 0
     plain = capsys.readouterr().out
     assert expected in plain
@@ -638,21 +615,21 @@ def test_ready_implies_no_unaccepted_plain_finding_in_closure(tmp_path, capsys, 
     step = flow.records("steps")[0]
     outcome = step.records("outcomes")[0]
     decision = snapshot.entries["decision/no-follow-up"]
-    option = decision.records("options")[1]
+    option = edit_options(decision)[1]
     closure = {"flow/launch", "flow/worker", "decision/no-follow-up", "actor/service", "area/shop"}
     value = "" if broken else "Known."
     if mutation == "flow":
-        flow.data["says"] = value
+        flow.write("says", value)
     elif mutation == "step":
-        step.data["does"] = value
+        step.write("does", value)
     elif mutation == "outcome":
-        outcome.data["label"] = value
+        outcome.write("label", value)
     elif mutation == "timer":
         closure.add("parameter/deadline")
-        outcome.data["after"] = "parameter/deadline"
-        snapshot.entries["parameter/deadline"].data["value"] = "unknown" if broken else 3
+        outcome.write("after", "parameter/deadline")
+        snapshot.entries["parameter/deadline"].write("value", "unknown" if broken else 3)
     elif mutation == "completion":
-        snapshot.entries["flow/worker"].records("steps")[0].records("outcomes")[0].child("to").data["complete"] = value
+        snapshot.entries["flow/worker"].records("steps")[0].records("outcomes")[0].child("to").write("complete", value)
     elif mutation in {"receiver", "incoming"}:
         extra = Record(
             {
@@ -671,23 +648,23 @@ def test_ready_implies_no_unaccepted_plain_finding_in_closure(tmp_path, capsys, 
             }
         )
         if mutation == "receiver":
-            outcome.data["to"] = {"flow": "flow/extra"}
+            outcome.write("to", {"flow": "flow/extra"})
         else:
-            extra.data["entries"] = [{"id": "start", "kind": "start", "source": "actor/service", "to": "flow/extra#steps/receive"}]
-            extra.records("steps")[0].records("outcomes")[0].data["to"] = {"flow": "flow/launch"}
-        (tmp_path / "flow/extra.yml").write_text(any_yaml.dump(extra.data))
+            extra.write("entries", [{"id": "start", "kind": "start", "source": "actor/service", "to": "flow/extra#steps/receive"}])
+            extra.records("steps")[0].records("outcomes")[0].write("to", {"flow": "flow/launch"})
+        (tmp_path / "flow/extra.yml").write_text(any_yaml.dump(record_data(extra)))
         closure.add("flow/extra")
     elif mutation == "grant":
-        decision.data["uses"] = ["parameter/missing" if broken else "parameter/deadline"]
+        decision.write("uses", ["parameter/missing" if broken else "parameter/deadline"])
         closure.add("parameter/missing" if broken else "parameter/deadline")
     elif mutation == "option":
-        option.data["defers"] = ["flow/missing" if broken else "flow/worker"]
+        option.write("defers", ["flow/missing" if broken else "flow/worker"])
         closure.add("flow/missing")
     else:
-        option.data["sets"] = {"decision/created": {"area": "shop", "uses": ["parameter/missing" if broken else "parameter/deadline"]}}
+        option.write("sets", {"decision/created": {"area": "shop", "uses": ["parameter/missing" if broken else "parameter/deadline"]}})
         closure.update({"decision/created", "parameter/missing" if broken else "parameter/deadline"} if variant == "unanswered" else ())
     for entry in snapshot.entries.values():
-        (tmp_path / f"{entry.address}.yml").write_text(any_yaml.dump(entry.data))
+        (tmp_path / f"{entry.address}.yml").write_text(any_yaml.dump(record_data(entry)))
     # Sharing an area name alone is not an address-valued reference.
     (tmp_path / "flow/unrelated.yml").write_text(any_yaml.dump({"id": "unrelated", "kind": "flow", "area": "shop"}))
     plain = check(load(tmp_path))
@@ -706,11 +683,11 @@ def test_finding_naming_closure_blocks_even_when_its_subject_is_outside(tmp_path
     shutil.copyfile(FIXTURES / "gap-decisions/resume.yml", tmp_path / "flow/resume.yml")
     resume = load(tmp_path).entries["flow/resume"]
     recipient = Record({"id": "outside", "kind": "actor", "area": "shop", "says": "External recipient.", "nature": "program"})
-    (tmp_path / "actor/outside.yml").write_text(any_yaml.dump(recipient.data))
+    (tmp_path / "actor/outside.yml").write_text(any_yaml.dump(record_data(recipient)))
     step = resume.records("steps")[0]
-    step.data["to"] = "actor/outside"
-    step.records("outcomes")[0].data["covers"] = ["flow/worker#outcomes/work/report"]
-    (tmp_path / "flow/resume.yml").write_text(any_yaml.dump(resume.data))
+    step.write("to", "actor/outside")
+    step.records("outcomes")[0].write("covers", ["flow/worker#outcomes/work/report"])
+    (tmp_path / "flow/resume.yml").write_text(any_yaml.dump(record_data(resume)))
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
     lines = diagnostic_lines(capsys.readouterr().out)
     assert any(line.startswith("C1 flow/resume#outcomes/spawn/ack covers flow/worker#") for line in lines)
@@ -723,8 +700,8 @@ def test_every_reference_joins_readiness_closure(tmp_path, capsys, counterexampl
     gap_fixture(tmp_path)
     if counterexample == "parameter-reason":
         worker = load(tmp_path).entries["flow/worker"]
-        worker.records("steps")[0].data["uses"] = ["parameter/deadline"]
-        (tmp_path / "flow/worker.yml").write_text(any_yaml.dump(worker.data))
+        worker.records("steps")[0].write("uses", ["parameter/deadline"])
+        (tmp_path / "flow/worker.yml").write_text(any_yaml.dump(record_data(worker)))
         shutil.copyfile(FIXTURES / "gap-decisions/parameter-reason.yml", tmp_path / "decision/deadline-policy.yml")
     else:
         shutil.copyfile(FIXTURES / "gap-decisions/foreign-coverage.yml", tmp_path / "flow/foreign.yml")
@@ -756,8 +733,8 @@ def test_new_address_field_is_checked_and_traversed(tmp_path, capsys, monkeypatc
     gap_fixture(tmp_path)
     monkeypatch.setitem(SHAPES["parameter"], "new_reference", "links")
     parameter = load(tmp_path).entries["parameter/deadline"]
-    parameter.data["new_reference"] = ["flow/worker", "decision/missing"]
-    (tmp_path / "parameter/deadline.yml").write_text(any_yaml.dump(parameter.data))
+    parameter.write("new_reference", ["flow/worker", "decision/missing"])
+    (tmp_path / "parameter/deadline.yml").write_text(any_yaml.dump(record_data(parameter)))
     assert run(["check", str(tmp_path)]) == 0
     errors = {line for line in diagnostic_lines(capsys.readouterr().out) if line.startswith("C1 ")}
     assert any("decision/missing" in line for line in errors)
@@ -771,22 +748,22 @@ def test_schema_references_and_option_removals(tmp_path, capsys, mutation):
     gap_fixture(tmp_path)
     snapshot = load(tmp_path)
     decision = snapshot.entries["decision/no-follow-up"]
-    option = decision.records("options")[1]
+    option = edit_options(decision)[1]
     if mutation == "applies_to":
-        decision.data["applies_to"] = ["#steps/x"]
+        decision.write("applies_to", ["#steps/x"])
     elif mutation == "defers":
-        option.data["defers"] = ["#steps/x"]
+        option.write("defers", ["#steps/x"])
     elif mutation == "inputs":
-        decision.data["verify"] = [{"runner": "fixture", "inputs": ["#steps/x"]}]
+        decision.write("verify", [{"runner": "fixture", "inputs": ["#steps/x"]}])
     elif mutation.startswith("removed"):
-        option.data["sets"] = {"flow/worker": None}
+        option.write("sets", {"flow/worker": None})
         if mutation == "removed-patch":
-            option.child("sets").data["decision/new"] = {"area": "shop", "applies_to": ["flow/worker"]}
+            patch_record(option).write("decision/new", {"area": "shop", "applies_to": ["flow/worker"]})
     else:
         (tmp_path / "flow/unrelated.yml").write_text(
             any_yaml.dump({"id": "unrelated", "kind": "flow", "area": "shop", "says": "flow/worker"})
         )
-    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(decision.data))
+    (tmp_path / "decision/no-follow-up.yml").write_text(any_yaml.dump(record_data(decision)))
     assert run(["check", str(tmp_path)]) == 0
     plain = capsys.readouterr().out
     if mutation == "prose":

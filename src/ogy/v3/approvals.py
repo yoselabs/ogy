@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import prescribed_fields, prescriptions
 from ogy.v3.links import Finding
-from ogy.v3.model import same_literal
+from ogy.v3.model import record_data, same_literal
 from ogy.v3.rules import Rule
 from ogy.v3.values import is_known
 
@@ -19,7 +19,7 @@ def current_content(snapshot: Snapshot, target: str, path: tuple[str, ...]) -> t
     entry = snapshot.entries.get(target)
     if entry is None:
         return False, None
-    value: Value = entry.data
+    value: Value = record_data(entry)
     for key in path:
         if not isinstance(value, dict) or key not in value:
             return False, None

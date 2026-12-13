@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
 from itertools import combinations
 from typing import TYPE_CHECKING
 
-from ogy.v3.candidates import candidate_options, option_snapshot
+from ogy.v3.candidates import candidate_options, decision_body, option_snapshot
 from ogy.v3.links import Finding, walk
-from ogy.v3.model import EffectiveAnswer, Record, Unresolved, Value, same_literal
+from ogy.v3.model import EffectiveAnswer, EffectiveView, Prescription, Record, Unresolved, Value, same_literal
+from ogy.v3.records import record_data, thaw_value
 from ogy.v3.rules import Rule
 
 if TYPE_CHECKING:
@@ -19,13 +19,40 @@ if TYPE_CHECKING:
     from ogy.v3.snapshot import Snapshot
 
 
-@dataclass(frozen=True)
-class Prescription:
-    answer: str
-    decision: str
-    target: str
-    path: tuple[str, ...]
-    value: Value
+def build_effective_view(snapshot: Snapshot) -> EffectiveView:
+    """Own answer selection, supersession and surviving option reconstruction."""
+    answers = read_answers(snapshot)
+    cycles = supersession_cycles(answers)
+    fields = surviving_prescriptions(answers, cycles)
+    return EffectiveView(answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)))
+
+
+def projection(snapshot: Snapshot) -> EffectiveView:
+    """Memoize the view until its answer source changes; replacements start uncached."""
+    inline = (
+        tuple(
+            (address, ordered_source(record_data(entry))) for address, entry in snapshot.entries.items() if entry.text("kind") == "decision"
+        )
+        if snapshot.answers is None
+        else ()
+    )
+    if snapshot.effective_view is None or snapshot.answers is not snapshot.answer_source or inline != snapshot.inline_source:
+        snapshot.effective_view = build_effective_view(snapshot)
+        snapshot.answer_source = snapshot.answers
+        snapshot.inline_source = inline
+    return snapshot.effective_view
+
+
+def ordered_source(value: Value) -> tuple[object, ...]:
+    """Preserve traversal order and literal types in the projection's input key."""
+    if isinstance(value, dict):
+        return (dict, tuple((key, ordered_source(child)) for key, child in value.items()))
+    if isinstance(value, list):
+        return (list, tuple(ordered_source(child) for child in value))
+    if isinstance(value, float):
+        # Match fingerprint distinctions (signed zero); nonfinite inputs stay stable but cannot bind evidence.
+        return (float, float.hex(value))
+    return (type(value), value)
 
 
 def effective_content(snapshot: Snapshot, address: str) -> Value:
@@ -46,6 +73,10 @@ def effective_content(snapshot: Snapshot, address: str) -> Value:
 
 
 def effective_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
+    return projection(snapshot).answers
+
+
+def read_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
     duplicates = duplicate_answer_ids(snapshot.answers or ())
     if duplicates:
         message = f"duplicate answer id {', '.join(duplicates)}"
@@ -55,7 +86,7 @@ def effective_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
     return tuple(
         EffectiveAnswer(address, address, option)
         for address, entry in snapshot.entries.items()
-        if entry.text("kind") == "decision" and "answer" in entry.data
+        if entry.text("kind") == "decision" and entry.has("answer")
         for option in entry.selected()
     )
 
@@ -99,8 +130,10 @@ def supersession_cycles(answers: tuple[EffectiveAnswer, ...]) -> set[frozenset[s
 
 
 def prescriptions(snapshot: Snapshot) -> list[Prescription]:
-    answers = effective_answers(snapshot)
-    cycles = supersession_cycles(answers)
+    return list(projection(snapshot).prescriptions)
+
+
+def surviving_prescriptions(answers: tuple[EffectiveAnswer, ...], cycles: set[frozenset[str]]) -> list[Prescription]:
     displaced = [
         (supersession.answer, supersession.target, path)
         for answer in answers
@@ -111,7 +144,7 @@ def prescriptions(snapshot: Snapshot) -> list[Prescription]:
     return [
         Prescription(answer.id, answer.decision, target, path, value)
         for answer in answers
-        for effects in (answer.option.sets(),)
+        for effects in (thaw_value(answer.option.sets()),)
         if isinstance(effects, dict)
         for target, patch in effects.items()
         for path, value in prescribed_fields(patch)
@@ -128,8 +161,12 @@ def effective_snapshot(snapshot: Snapshot) -> Snapshot:
 
 def prescribed_options(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:
     """Reconstruct only surviving fields for the schema-typed reference walker."""
-    patches: dict[tuple[str, str], dict[str, Value]] = {(answer.id, answer.decision): {} for answer in effective_answers(snapshot)}
-    for item in prescriptions(snapshot):
+    yield from projection(snapshot).options
+
+
+def reconstruct_options(answers: tuple[EffectiveAnswer, ...], fields: list[Prescription]) -> Iterator[tuple[str, Record]]:
+    patches: dict[tuple[str, str], dict[str, Value]] = {(answer.id, answer.decision): {} for answer in answers}
+    for item in fields:
         targets = patches.setdefault((item.answer, item.decision), {})
         if not item.path:
             targets[item.target] = {} if isinstance(item.value, dict) else item.value
@@ -140,9 +177,9 @@ def prescribed_options(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:
                 current = current.setdefault(key, {})
         if isinstance(current, dict):
             current[item.path[-1]] = {} if isinstance(item.value, dict) else item.value
-    options = {answer.id: answer.option for answer in effective_answers(snapshot)}
+    options = {answer.id: answer.option for answer in answers}
     for (answer, decision), targets in patches.items():
-        yield decision, Record({"id": options[answer].text("id"), "sets": targets})
+        yield decision, Record({"id": options[answer].text("id"), "sets": targets}, readonly=True)
 
 
 def projection_options(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:
@@ -163,11 +200,7 @@ def live_decision_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Lin
     for address, entry in snapshot.entries.items():
         if entry.text("kind") != "decision":
             continue
-        active = (
-            Record({key: value for key, value in entry.data.items() if key != "options"})
-            if address in answered or "answer" in entry.data
-            else entry
-        )
+        active = decision_body(entry) if address in answered or entry.has("answer") else entry
         for subject, link in walk(active, "decision", address, address):
             yield address, subject, link
     for answer in answers:
@@ -192,7 +225,7 @@ def incompatible(left: Prescription, right: Prescription) -> bool:
 def check_assignments(snapshot: Snapshot) -> list[Finding]:
     findings = []
     answers = effective_answers(snapshot)
-    for cycle in sorted(supersession_cycles(answers), key=sorted):
+    for cycle in sorted(projection(snapshot).cycles, key=sorted):
         decisions = tuple(sorted({answer.decision for answer in answers if answer.id in cycle}))
         findings.append(
             Finding(

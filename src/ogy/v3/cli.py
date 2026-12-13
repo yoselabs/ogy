@@ -15,7 +15,7 @@ import any_yaml
 from ogy.v3.checks import check, plain_check
 from ogy.v3.execution import execute
 from ogy.v3.links import Finding
-from ogy.v3.model import literal_data
+from ogy.v3.model import literal_data, record_data
 from ogy.v3.readiness import Readiness, explanation
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import SnapshotUsageError, load, yaml_value
@@ -112,7 +112,7 @@ def run(argv: Sequence[str] | None = None) -> int:
         if entry is None:
             sys.stdout.write(f"not found: {args.address}\n")
             return 4
-        sys.stdout.write(any_yaml.dump(literal_data(entry.data)))
+        sys.stdout.write(any_yaml.dump(literal_data(record_data(entry))))
         return 0
     return check_command(snapshot, args)
 

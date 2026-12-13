@@ -193,7 +193,7 @@ def test_unavailable_binding_never_launches(shop_revision, monkeypatch, mode):
     elif mode == "wrong-tree":
         snapshot.context = replace(snapshot.context, revision="c" * 40)
     else:
-        snapshot.entries["parameter/hold"].data["verify"][0]["inputs"] = ["parameter/absent"]
+        snapshot.entries["parameter/hold"].records("verify")[0].write("inputs", ["parameter/absent"])
     monkeypatch.setattr("ogy.v3.execution.capture", lambda *a, **kw: pytest.fail("unavailable launch"))
     recorded = execute(snapshot, "parameter/hold", 0).claim.recorded
     assert recorded is not None and recorded.result == "unavailable"
@@ -227,7 +227,7 @@ def test_success_request_uses_freshness_without_running(shop_revision, monkeypat
     snapshot.evidence_claims = (EvidenceClaim("parameter/hold", 0, recorded),)
     snapshot.requested_contracts = (("parameter/hold", 0),)
     if stale:
-        snapshot.entries["parameter/hold"].data["value"] = 3
+        snapshot.entries["parameter/hold"].write("value", 3)
     monkeypatch.setattr(execution, "capture", lambda *a, **kw: pytest.fail("check launched"))
     findings = [finding for finding in check(snapshot) if finding.check == "V1b"]
     assert bool(findings) == (stale or result != "pass")

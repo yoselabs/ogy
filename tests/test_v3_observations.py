@@ -268,7 +268,7 @@ def test_t1_adds_one_observation_per_unknown_revision_preserving_existing_identi
     assert len(observations) == 45
     assert {(f.subject, f.field_path) for f in observations} == expected
     for entry in snapshot.entries.values():
-        entry.data.pop("src", None)
+        entry.drop("src")
     baseline = check(snapshot)
     assert len(baseline) == 51
     assert {f.identity for f in findings if f.check != "C1c"} == {f.identity for f in baseline}

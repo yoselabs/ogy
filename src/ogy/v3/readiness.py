@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import duplicate_answer_ids, effective_answers, effective_content, prescriptions
 from ogy.v3.graph import dependency_paths
-from ogy.v3.model import literal_data
+from ogy.v3.model import literal_data, record_data
 from ogy.v3.work import computed_work
 
 if TYPE_CHECKING:
@@ -79,7 +79,10 @@ class Readiness:
             lines.append(f"meaning: {target} {exact(effective_content(self.snapshot, target))}")
         entry = self.snapshot.entries.get(owner)
         if entry and entry.text("kind") == "decision":
-            candidate: Value = {key: entry.data[key] for key in ("options", "proposal") if key in entry.data}
+            candidate: Value = {
+                **({"options": [record_data(option) for option in entry.options()]} if entry.has("options") else {}),
+                **({"proposal": entry.value("proposal")} if entry.has("proposal") else {}),
+            }
             lines.append(f"candidate choices (not approval): {owner} {exact(candidate)}")
         approved = [item for item in prescriptions(self.snapshot) if owner in (item.target, item.decision)]
         lines.append("approval: recorded in the base, not receipt-verified" if approved else "approval: no effective prescription recorded")
@@ -88,7 +91,7 @@ class Readiness:
             for item in approved
         )
         lines.extend(
-            f"recorded choice (not receipt-verified): {answer.decision} {exact(answer.option.data)}"
+            f"recorded choice (not receipt-verified): {answer.decision} {exact(record_data(answer.option))}"
             for answer in effective_answers(self.snapshot)
             if answer.decision == owner or any(item.answer == answer.id for item in approved)
         )

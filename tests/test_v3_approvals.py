@@ -23,7 +23,7 @@ def test_literal_unknown_prose_keeps_identical_approval(tmp_path: Path, field: s
     snapshot = load(tmp_path)
     assert not snapshot.errors
     entry = snapshot.entries["decision/policy"]
-    prose = entry if field == "says" else entry.records("options")[0]
+    prose = entry if field == "says" else entry.options()[0]
     assert prose.text(field) == "unknown"
     snapshot.answers = (EffectiveAnswer("a", "decision/approval", Record({"sets": {"decision/policy": patch}})),)
     snapshot.approval_claims = (ApprovalClaim("decision/policy", (("says",) if field == "says" else ("options",),)),)

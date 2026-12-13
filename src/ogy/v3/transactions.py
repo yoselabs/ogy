@@ -15,6 +15,7 @@ from ogy.v3.model import (
     ShapeError,
     literal_data,
     parse_fields,
+    record_data,
     shape_error,
     text_matches,
     validate_entry,
@@ -119,7 +120,7 @@ def apply_member(snapshot: Snapshot, value: Value, seen: set[str]) -> None:
             shape_error(f"{key} cannot change entry identity", key)
     baseline = existing or Record({"kind": kind, "id": identity})
     parsed = Record(parse_fields(patch, kind, patch=True))
-    snapshot.entries[address] = validate_entry(baseline.patched(parsed).data, address)
+    snapshot.entries[address] = validate_entry(record_data(baseline.patched(parsed)), address)
 
 
 def preview_batch(snapshot: Snapshot, batch: Value | ProtectedBatch, *, preview_only: bool | None = None) -> BatchPreview:

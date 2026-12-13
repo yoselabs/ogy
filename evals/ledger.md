@@ -1,5 +1,53 @@
 # OGY eval ledger
 
+Projection cache float correction (2026-12-13, ogy-kq1l follow-up): **untested as an agent eval**.
+Because fix-the-class, float cache keys use `float.hex()` to distinguish signed zero
+and retain literal types, matching the evidence fingerprint's finite-number distinctions.
+The fingerprint refuses nonfinite inputs; their cache keys remain stable and cannot
+make evidence pass. Deterministic regressions in `tests/test_v3_evidence.py` cover
+`0.0` → `-0.0`, `1.0` → `1`, NaN and both infinities, cache reuse and return to finite
+inputs. Signed zero and separately constructed NaN reproduced red before correction.
+Acceptance requires zero regression failures, `just check` exit 0 and unchanged
+frozen T1 counts. No agent comparison or capture metric measured.
+Focused validation: 230 cases pass; all seven frozen T1 counts match acceptance.
+
+Projection cache order correction (2026-12-13, ogy-kq1l follow-up): **untested as an agent eval**.
+Because fix-the-class, inline decision cache keys preserve mapping traversal order,
+list order and literal types at every depth instead of comparing records by meaning.
+The pet-shop readiness regression and twelve nested prescription reorderings in
+`tests/test_v3_readiness.py` and `tests/test_v3_assignments.py` failed before the fix
+and pass after it. Cached and fresh checks must agree and reordered decision evidence
+must block with V1a. Acceptance also requires a green `just check` and unchanged
+frozen T1 counts. No agent comparison or capture metric measured.
+Validation: 2,508 Python cases pass; the frozen T1 probe matches all seven required counts.
+
+Effective answer projection (2026-12-13, ogy-kq1l): **untested as an agent eval**.
+`assignments.py` builds and memoizes selected answers, supersession cycles, surviving
+prescriptions and reconstructed options on each snapshot. Its readers cover assignments;
+call acceptance and grant use (`calls`, `data`); effective references (`graph`, `reasons`);
+approval and content comparisons (`approvals`, `evidence`, `definitions`, `choices`);
+and readiness, inspections, protection, transactions and computed work. Candidate
+validation keeps its separate options view. Record metadata and generic field readers
+cannot expose options, answers or sets, including variable keys; only the codec exports
+complete stored content at validation, display and fingerprint boundaries.
+Follow-up: typed options and answers are detached read-only records; effects expose
+nested mapping proxies and tuples. Mutable metadata exports and prescription values
+are detached copies. Candidate builders thaw effects into new records; fixture edits
+explicitly replace option data instead of mutating typed views. The pet-shop regression
+rejects in-place edits after caching and compares prescriptions and approval findings
+before and after a fresh preview. Additional regressions cover nested collections,
+metadata exports, prescription exports and snapshot-local cache identity.
+Deterministic acceptance: `tests/test_v3_assignments.py` compares assignment fields,
+grant use and effective edges for empty history, replacement and partial supersession,
+counts one build per snapshot and checks a candidate-only defect under a reviewed id.
+`tests/test_v3_model.py` exercises variable keys against every generic reader.
+Frozen T1 retains 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a and 5 C8a.
+Adoption requires `just check` exit 0. No model comparison or agent metric measured.
+Initial validation: `just install` and `just check` exit 0; 2,503 Python cases and 38 shell
+scenarios pass. Frozen T1 plain check exits 0 and readiness for `flow/launch` exits 1.
+Follow-up validation: the three added regression cases and retained completion scenario
+pass in the 141-case focused run; frozen T1 counts are unchanged.
+
 Independent readiness closure (2026-12-13, ogy-3cqi): **untested as an agent eval**.
 Deterministic coverage in `tests/test_v3_readiness.py`: 36 generated snapshots combine
 three grant depths, accepted/unanswered/rejected choices and four defect variants.

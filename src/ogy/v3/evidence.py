@@ -10,8 +10,8 @@ from typing import TYPE_CHECKING
 from content_digest import digest
 
 from ogy.v3.assignments import effective_content
-from ogy.v3.links import Finding, same_literal
-from ogy.v3.model import Record, Unresolved, Value
+from ogy.v3.links import Finding
+from ogy.v3.model import Record, Unresolved, Value, same_literal
 from ogy.v3.rules import Rule
 from ogy.v3.values import is_known
 

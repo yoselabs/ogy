@@ -9,6 +9,7 @@ import pytest
 from ogy.v3.cli import check, run
 from ogy.v3.links import Finding
 from ogy.v3.model import EffectiveAnswer, Record, literal_data
+from ogy.v3.records import record_data
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import load
 
@@ -18,7 +19,7 @@ SHOP = Path(__file__).parent / "fixtures/v3/pet-shop"
 def write(root, entry):
     path = root / f"{entry.address}.yml"
     path.parent.mkdir(exist_ok=True)
-    path.write_text(any_yaml.dump(literal_data(entry.data)))
+    path.write_text(any_yaml.dump(literal_data(record_data(entry))))
 
 
 @pytest.mark.parametrize(
@@ -55,14 +56,14 @@ def test_shop_hints_do_not_block_check_readiness_or_loading(tmp_path, capsys, ca
     else:
         flow = snapshot.entries["flow/launch"]
         if case == "word":
-            flow.data["says"] = "Reserve STOCK."
+            flow.write("says", "Reserve STOCK.")
         elif case == "participant":
-            flow.records("entries")[0].data["source"] = "actor/visitor"
+            flow.records("entries")[0].write("source", "actor/visitor")
             write(tmp_path, Record({"kind": "actor", "id": "visitor", "area": "shop", "nature": "human", "says": "Visitor."}))
         elif case == "missing":
-            flow.records("entries")[0].data.pop("via")
+            flow.records("entries")[0].drop("via")
         else:
-            flow.records("entries")[0].data["when"] = {"text": ""}
+            flow.records("entries")[0].write("when", {"text": ""})
         write(tmp_path, flow)
     snapshot = load(tmp_path)
     assert not snapshot.errors
@@ -99,10 +100,10 @@ def test_avoided_words_match_normalized_whole_words(tmp_path, text, avoided, exp
     copytree(SHOP, tmp_path, dirs_exist_ok=True)
     snapshot = load(tmp_path)
     term = snapshot.entries["term/animal"]
-    term.data["avoid"] = [avoided]
+    term.write("avoid", [avoided])
     write(tmp_path, term)
     flow = snapshot.entries["flow/launch"]
-    flow.data["says"] = text
+    flow.write("says", text)
     write(tmp_path, flow)
     hints = [f for f in check(load(tmp_path)) if f.check == "C3a"]
     assert bool(hints) == expected
@@ -139,7 +140,7 @@ def test_route_hints_cover_missing_route_participant_and_access(tmp_path, change
     copytree(SHOP, tmp_path, dirs_exist_ok=True)
     flow = load(tmp_path).entries["flow/launch"]
     route = flow.records("entries")[0]
-    route.data[change] = {"text": ""} if change == "when" else ""
+    route.write(change, {"text": ""} if change == "when" else "")
     write(tmp_path, flow)
     assert any(f.variant.value == f"C5h.{variant}" for f in check(load(tmp_path)))
 
@@ -191,17 +192,17 @@ def test_typed_unknown_and_reference_fields_are_never_words(tmp_path):
     copytree(SHOP, tmp_path, dirs_exist_ok=True)
     snapshot = load(tmp_path)
     term = snapshot.entries["term/animal"]
-    term.data["avoid"] = ["unknown", "clerk", "short"]
+    term.write("avoid", ["unknown", "clerk", "short"])
     write(tmp_path, term)
     actor = snapshot.entries["actor/clerk"]
-    actor.data["says"] = "The adoption operator."
+    actor.write("says", "The adoption operator.")
     write(tmp_path, actor)
     flow = snapshot.entries["flow/launch"]
-    flow.records("entries")[0].data["to"] = "unknown"
+    flow.records("entries")[0].write("to", "unknown")
     write(tmp_path, flow)
     # Literal prose is deliberately different from the typed unresolved destination.
     assert not [f for f in check(load(tmp_path)) if f.check == "C3a"]
-    flow.data["says"] = "unknown"
+    flow.write("says", "unknown")
     write(tmp_path, flow)
     assert [f for f in check(load(tmp_path)) if f.check == "C3a"]
 
@@ -237,7 +238,7 @@ def test_option_replacing_avoided_word_keeps_new_occurrence(tmp_path):
     """Given stock and goods prose, replacing the avoided word introduces a distinct hint."""
     copytree(SHOP, tmp_path, dirs_exist_ok=True)
     flow = load(tmp_path).entries["flow/launch"]
-    flow.data["says"] = "Stock or goods"
+    flow.write("says", "Stock or goods")
     write(tmp_path, flow)
     write(
         tmp_path,
@@ -263,10 +264,10 @@ def test_each_route_checks_access_without_via(tmp_path, text):
     """A valid clerk route cannot hide another route's blank access restriction without via."""
     copytree(SHOP, tmp_path, dirs_exist_ok=True)
     flow = load(tmp_path).entries["flow/launch"]
-    route = dict(flow.records("entries")[0].data)
+    route = dict(record_data(flow.records("entries")[0]))
     route.update(id="restricted", when={"text": text})
     route.pop("via")
-    flow.data["entries"] = [*(entry.data for entry in flow.records("entries")), route]
+    flow.write("entries", [*(record_data(entry) for entry in flow.records("entries")), route])
     write(tmp_path, flow)
     hints = [f for f in check(load(tmp_path)) if f.variant == Rule.ROUTE_ACCESS]
     assert len(hints) == 1
@@ -284,8 +285,8 @@ def test_hint_identities_distinguish_definition_owners_and_routes(tmp_path, fami
     else:
         flow = snapshot.entries["flow/launch"]
         route = flow.records("entries")[0]
-        route.data["when"] = {"text": ""}
-        flow.data["entries"] = [*(entry.data for entry in flow.records("entries")), {**route.data, "id": "restricted"}]
+        route.write("when", {"text": ""})
+        flow.write("entries", [*(record_data(entry) for entry in flow.records("entries")), {**record_data(route), "id": "restricted"}])
         write(tmp_path, flow)
     hints = [f for f in check(load(tmp_path)) if f.check == family]
     assert len(hints) == (3 if family == "C2b" else 2)

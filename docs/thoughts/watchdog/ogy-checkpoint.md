@@ -207,3 +207,18 @@ ogy-ovtp merged (#33); D follow-up ogy-uxh9. Next: ogy-fi13 (abbreviated tracker
 ogy-fi13 (20a4d479): gate green, 2,456 tests. Hardening-only (parser setting plus guard), merged after the gate.
 ogy-fi13 merged (#34). Next: ogy-3cqi (readiness vs an independent closure) went to Sol.
 ogy-3cqi (08846f1b): test-only, oracle independent of dependency_paths (used only in the mutation). Gate green, 2,494 tests. Merged after the gate.
+ogy-3cqi merged (#35). In parallel: ogy-kq1l (one effective-answer projection) went to Sol in the ogy worktree, and ogy-saye (shelf inspection paths) went to Sol in shelf-wt/inspection-paths.
+Tick 10:09 UTC: #33-#35 merged since the last tick. Sol is on ogy-kq1l (42e0cd11) and the shelf ogy-saye fix (be8e98d9); approval present.
+ogy-kq1l built (42e0cd11): 35 files plus records.py and reference_walk.py; Sol reports a green gate (2,503 tests). Astra review dispatched. Shelf saye built (be8e98d9): the worker's gate was blocked by the tag-check fetch, so the watchdog runs the shelf gate.
+Owner 14:23 UTC: usage reset, all models at 0%. Resume messages sent to the program session (local_411a447d) and the skills session (local_000e830e); budget under about 60% weekly.
+Shelf yoselabs/shelf#361 merged and tagged git-porcelain-v0.32.1 and any-file-v0.4.1 (ogy-saye, shelf side). ogy pin bump and workaround removal wait for kq1l to free the worktree. kq1l read-only accessor fix running (b53cb854).
+14:32 UTC: delegate plugin updated on disk from 0.77.2 to 0.95.0. This session's server stays on 0.77.2 until the owner reconnects it; the app refuses a reconnect while it is connected. Sol b53cb854 (kq1l) is still alive.
+14:37 UTC: the owner asked to hand the watchdog to a new session so delegate 0.95.0 loads. Handed off; the new session keeps working in this worktree path. In flight: Sol b53cb854 (kq1l read-only accessors). This session's cron 0207d4f4 is removed.
+14:37 UTC: the watchdog continues in a new session on delegate 0.95.0, cron 1438a05a, waiting on Sol b53cb854 (kq1l read-only accessors). If the old session's cron 0207d4f4 still exists, it must be deleted there to avoid double ticks.
+kq1l read-only fix (b53cb854) done; Sol reports a green gate (2,506 tests) and T1 unchanged. The watchdog runs the gate; an Astra equivalence review is dispatched.
+Owner 14:39 UTC on evals: 'Feel free to run new evaluations, but be conservative. We need to care about token spent. Claude.' Relayed to the program session.
+kq1l round-2 review (a8955c32): A. The cache check ignores the order of a patch's fields, so a reordered patch reuses a stale pass, while main blocks with V1a. Other checks clean. Fix 2 went to Sol (80a3d0bd); a replay is required before merge.
+Owner 14:46 UTC: at most 10% of the weekly Claude limit today; run eval iterations on Claude and Codex in parallel, a few at a time, reflect, adjust. Relayed to the program session.
+kq1l fix 2 (80a3d0bd): the cache check now respects order and literal type; 2,508 tests. Replay dispatched; gate running.
+kq1l replay (4d52d051): the order fix is confirmed. Remaining: signed zero collides in the cache key (cached check_evidence passes, fresh gives V1a; readiness blocks either way). Fix 3 went to Sol (d6577e2c).
+kq1l fix 3 (d6577e2c): float.hex keys; signed zero consistent; 5 regressions. Readiness was not affected, so it merges after the gate.

@@ -9,10 +9,12 @@ from types import SimpleNamespace
 import any_yaml
 import pytest
 from git_porcelain import Sha, Tree
+from tests.v3_records import patch_record
 
+from ogy.v3 import assignments
 from ogy.v3 import snapshot as reader
 from ogy.v3.cli import check, plain_check
-from ogy.v3.evidence import bindings
+from ogy.v3.evidence import bindings, check_evidence
 from ogy.v3.links import Finding, option_snapshot
 from ogy.v3.model import (
     EffectiveAnswer,
@@ -25,6 +27,7 @@ from ogy.v3.model import (
     parse_fields,
     validate_entry,
 )
+from ogy.v3.records import record_data
 from ogy.v3.snapshot import Context, Snapshot, load
 from ogy.v3.values import FillValue
 
@@ -54,22 +57,94 @@ def verification(snapshot: Snapshot, *, projected: bool = False) -> list[Finding
     return [finding for finding in (check(snapshot) if projected else plain_check(snapshot)) if finding.check == "V1a"]
 
 
+@pytest.mark.parametrize("before,after", [(0.0, -0.0), (1.0, 1)])
+def test_inline_float_change_stales_cached_decision_input_evidence(before, after):
+    """ogy-kq1l: Given passing fee evidence, an exact numeric change stales cached and fresh checks."""
+    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    snapshot.context = replace(snapshot.context, revision="a" * 40)
+    host = "parameter/fee"
+    snapshot.add(
+        Record(
+            {
+                "kind": "parameter",
+                "id": "fee",
+                "area": "shop",
+                "value": before,
+                "unit": "EUR",
+                "verify": [{"runner": "fee-boundary", "inputs": ["decision/hold-policy"]}],
+            }
+        )
+    )
+    decision = snapshot.entries["decision/hold-policy"]
+    decision.write("answer", {"chose": "short"})
+    decision.write("options", [{"id": "short", "sets": {host: {"value": before}}}])
+    recorded = bindings(snapshot, host, 0)
+    snapshot.evidence_claims = (EvidenceClaim(host, 0, RecordedEvidence(recorded, "pass")),)
+    assert not check_evidence(snapshot)
+    decision.write("options", [{"id": "short", "sets": {host: {"value": after}}}])
+    fresh = replace(snapshot)
+    assert bindings(fresh, host, 0).value("inputs") != recorded.value("inputs")
+    cached_findings = check_evidence(snapshot)
+    assert cached_findings == check_evidence(fresh)
+    assert any(f.check == "V1a" and f.field_path == "verify[0].evidence.bindings.inputs" for f in cached_findings)
+
+
+@pytest.mark.parametrize("nonfinite", ["nan", "inf", "-inf"])
+def test_nonfinite_inline_inputs_reuse_cache_without_passing_evidence(nonfinite):
+    """ogy-kq1l: Nonfinite inputs stay unknown across cache reuse and cannot retain finite evidence."""
+    snapshot = shop()
+    decision = Record(
+        {
+            "kind": "decision",
+            "id": "policy",
+            "area": "shop",
+            "answer": {"chose": "short"},
+            "options": [{"id": "short", "sets": {"parameter/cutoff": {"value": 0.0}}}],
+        }
+    )
+    snapshot.add(decision)
+    snapshot.entries["parameter/hold"].write("verify", [{"runner": "expiry-boundary", "inputs": ["decision/policy"]}])
+    snapshot.evidence_claims = (EvidenceClaim("parameter/hold", 0, RecordedEvidence(bindings(snapshot, "parameter/hold", 0), "pass")),)
+    assert not check_evidence(snapshot)
+    decision.write("options", [{"id": "short", "sets": {"parameter/cutoff": {"value": float(nonfinite)}}}])
+    assert bindings(snapshot, "parameter/hold", 0).value("inputs") is Unresolved.UNKNOWN
+    view = assignments.projection(snapshot)
+    assert assignments.projection(snapshot) is view
+    # A separately constructed NaN must also have a stable key despite NaN != NaN.
+    decision.write("options", [{"id": "short", "sets": {"parameter/cutoff": {"value": float(nonfinite)}}}])
+    assert assignments.projection(snapshot) is view
+    assert check_evidence(snapshot) == check_evidence(replace(snapshot))
+    assert any(f.field_path == "verify[0].evidence.bindings.inputs" for f in check_evidence(snapshot))
+    decision.write("options", [{"id": "short", "sets": {"parameter/cutoff": {"value": 0.0}}}])
+    assert assignments.projection(snapshot) is not view
+    assert not check_evidence(snapshot)
+
+
 def test_main_ordered_decision_evidence_remains_fresh():
     """ogy-9ncx: Recorded value/unit prescriptions retain main's binding order."""
     snapshot = shop()
     option = Record({"id": "short", "sets": {"parameter/hold": {"value": 3, "unit": "days"}}})
     snapshot.add(
         validate_entry(
-            {"kind": "decision", "id": "policy", "area": "shop", "options": [option.data], "verify": [{"runner": "expiry-boundary"}]}
+            {
+                "kind": "decision",
+                "id": "policy",
+                "area": "shop",
+                "options": [record_data(option)],
+                "verify": [{"runner": "expiry-boundary"}],
+            }
         )
     )
     snapshot.answers = (EffectiveAnswer("short", "decision/policy", option),)
     recorded = bindings(snapshot, "decision/policy", 0)
-    recorded.child("host").data["effective"] = [
-        {"answer": "short", "target": "parameter/hold", "path": [], "value": {}},
-        {"answer": "short", "target": "parameter/hold", "path": ["value"], "value": 3},
-        {"answer": "short", "target": "parameter/hold", "path": ["unit"], "value": "days"},
-    ]
+    recorded.child("host").write(
+        "effective",
+        [
+            {"answer": "short", "target": "parameter/hold", "path": [], "value": {}},
+            {"answer": "short", "target": "parameter/hold", "path": ["value"], "value": 3},
+            {"answer": "short", "target": "parameter/hold", "path": ["unit"], "value": "days"},
+        ],
+    )
     snapshot.evidence_claims = (EvidenceClaim("decision/policy", 0, RecordedEvidence(recorded, "pass")),)
     assert not [finding for finding in plain_check(snapshot) if finding.check in {"V1a", "V1b"}]
 
@@ -85,7 +160,7 @@ def test_decision_hosted_evidence_tracks_surviving_prescriptions(change: str) ->
                 "kind": "decision",
                 "id": "expiry",
                 "area": "shop",
-                "options": [five.data],
+                "options": [record_data(five)],
                 "answer": {"chose": "five"},
                 "verify": [{"runner": "expiry-boundary"}],
             }
@@ -95,7 +170,7 @@ def test_decision_hosted_evidence_tracks_surviving_prescriptions(change: str) ->
     snapshot.evidence_claims = (EvidenceClaim("decision/expiry", 0, RecordedEvidence(bindings(snapshot, "decision/expiry", 0), "pass")),)
     assert not verification(snapshot)
     # Candidate edits cannot rewrite the reviewed answer used by evidence.
-    five.child("sets").child("parameter/hold").data["value"] = 99
+    patch_record(five).child("parameter/hold").write("value", 99)
     assert not verification(snapshot)
     three = EffectiveAnswer(
         "three",
@@ -112,11 +187,11 @@ def test_decision_hosted_evidence_tracks_surviving_prescriptions(change: str) ->
 def test_recording_an_incomplete_input_cannot_make_it_fresh(value: Value) -> None:
     """Given absent input content, recording matching bindings still requires a rerun."""
     snapshot = shop()
-    content = snapshot.subjects["parameter/cutoff"].data
+    content = snapshot.subjects["parameter/cutoff"]
     if value is Unresolved.MISSING:
-        content.pop("value")
+        content.drop("value")
     else:
-        content["value"] = value
+        content.write("value", value)
     snapshot.evidence_claims = (EvidenceClaim("parameter/hold", 0, RecordedEvidence(bindings(snapshot, "parameter/hold", 0), "pass")),)
     assert any(f.check == "C6a" for f in plain_check(snapshot))
     assert [f.occurrence[-1] for f in verification(snapshot)] == ["inputs"]
@@ -145,7 +220,7 @@ def test_matching_unbound_host_or_runner_cannot_certify_a_projection(field: str)
 def test_blank_recorded_binding_is_a_shape_error(field: str) -> None:
     snapshot = shop()
     recorded = bindings(snapshot, "parameter/hold", 0)
-    recorded.data[field] = " \t\n"
+    recorded.write(field, " \t\n")
     snapshot.evidence_claims = (EvidenceClaim("parameter/hold", 0, RecordedEvidence(recorded, "pass")),)
     assert any(f.check == "R1" and f.field_path == f"verify[0].evidence.bindings.{field}" for f in plain_check(snapshot))
     assert field in {f.occurrence[-1] for f in verification(snapshot)}
@@ -155,7 +230,7 @@ def test_only_effective_builder_and_parser_read_raw_decision_choices() -> None:
     """Consumers use the effective view; candidate inspection stays at its explicit boundary."""
     violations = []
     for path in Path("src/ogy/v3").rglob("*.py"):
-        if path.name in {"assignments.py", "model.py", "candidates.py"}:
+        if path.name in {"assignments.py", "model.py", "records.py", "candidates.py"}:
             continue
         for node in ast.walk(ast.parse(path.read_text())):
             raw = False
@@ -182,7 +257,7 @@ def test_each_changed_binding_requires_a_rerun(field: str) -> None:
     assert not verification(snapshot)
     claim = snapshot.evidence_claims[0]
     assert claim.recorded is not None
-    changed = deepcopy(claim.recorded.bindings.data)
+    changed = deepcopy(record_data(claim.recorded.bindings))
     changed[field] = "different"
     snapshot.evidence_claims = (replace(claim, recorded=RecordedEvidence(Record(changed), "pass")),)
     findings = verification(snapshot)
@@ -202,7 +277,7 @@ def test_missing_or_unknown_recorded_binding_never_counts(field: str, value: Val
     snapshot = shop()
     claim = snapshot.evidence_claims[0]
     assert claim.recorded is not None
-    data = deepcopy(claim.recorded.bindings.data)
+    data = deepcopy(record_data(claim.recorded.bindings))
     if value is Unresolved.MISSING:
         data.pop(field)
     else:
@@ -313,7 +388,7 @@ def test_runner_change_and_missing_contract_require_a_rerun() -> None:
 def test_duplicate_contract_occurrences_keep_distinct_identity() -> None:
     snapshot = shop()
     host = snapshot.entries["parameter/hold"]
-    contracts: list[Value] = [contract.data for contract in host.records("verify")]
+    contracts: list[Value] = [record_data(contract) for contract in host.records("verify")]
     snapshot = option_snapshot(snapshot, Record({"sets": {host.address: {"verify": contracts * 2}}}))
     snapshot.evidence_claims = (EvidenceClaim(host.address, 0), EvidenceClaim(host.address, 1))
     findings = verification(snapshot)
@@ -331,10 +406,10 @@ def test_recorded_bindings_are_detached_and_plain_check_does_not_execute(tmp_pat
     original = bindings(snapshot, "parameter/hold", 0)
     evidence = RecordedEvidence(original, "pass")
     snapshot.evidence_claims = (EvidenceClaim("parameter/hold", 0, evidence),)
-    original.data["runner"] = "changed"
+    original.write("runner", "changed")
     assert not verification(snapshot)
     assert not marker.exists()
-    snapshot.entries["parameter/hold"].data["unit"] = "hours"
+    snapshot.entries["parameter/hold"].write("unit", "hours")
     assert evidence.bindings.child("host").text("unit") == "days"
     assert [f.occurrence[-1] for f in verification(snapshot)] == ["host"]
 
@@ -342,7 +417,7 @@ def test_recorded_bindings_are_detached_and_plain_check_does_not_execute(tmp_pat
 def test_code_binding_comes_from_revision_reader_with_replacements_disabled(tmp_path: Path, monkeypatch) -> None:
     """Given an explicit revision read, the recorded binding uses its resolved SHA."""
     entry = shop().entries["parameter/hold"]
-    files = {f"entries/{entry.address}.yml": any_yaml.dump(entry.data).encode()}
+    files = {f"entries/{entry.address}.yml": any_yaml.dump(record_data(entry)).encode()}
     tree = Tree(Sha("c" * 40), lambda: dict.fromkeys(files, ("100644", Sha("b" * 40))), files.get)
 
     class Repository:

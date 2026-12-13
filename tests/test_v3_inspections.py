@@ -7,10 +7,12 @@ from shutil import copytree
 
 import any_yaml
 import pytest
+from tests.v3_records import edit_options, patch_record
 
 from ogy.v3.cli import run
 from ogy.v3.inspections import binding_value, fingerprint
 from ogy.v3.model import EffectiveAnswer, Record, Supersession
+from ogy.v3.records import record_data
 from ogy.v3.snapshot import load, yaml_value
 from ogy.v3.transactions import preview_batch
 from ogy.v3.values import FillValue, Unresolved, Value
@@ -23,7 +25,7 @@ SHOP = Path("tests/fixtures/v3/pet-shop")
 def test_save_requires_inspection_for_each_member(inspection, operation, address):
     """ogy-9ncx: An omitted read cannot authorize a stale patch or an unchecked create."""
     snapshot = load(SHOP)
-    snapshot.entries["parameter/hold"].data["value"] = 5
+    snapshot.entries["parameter/hold"].write("value", 5)
     batch: dict[str, Value] = {"members": [{"address": address, operation: {"area": "shop"}}]}
     if inspection is not None:
         batch["inspection"] = inspection
@@ -43,11 +45,8 @@ def test_save_requires_inspection_for_each_member(inspection, operation, address
 def test_partial_inspection_cannot_save_two_targets(second):
     snapshot = load(SHOP)
     batch: Value = {
-        "members": [
-            {"address": "parameter/hold", "patch": {"value": 5}},
-            second,
-        ],
-        "inspection": {"targets": [{"address": "parameter/hold", "seen": fingerprint(snapshot.entries["parameter/hold"].data)}]},
+        "members": [{"address": "parameter/hold", "patch": {"value": 5}}, second],
+        "inspection": {"targets": [{"address": "parameter/hold", "seen": fingerprint(record_data(snapshot.entries["parameter/hold"]))}]},
     }
     result = preview_batch(snapshot, batch)
     assert result.snapshot is None
@@ -65,7 +64,7 @@ def test_uninspected_preview_is_explicitly_unsaveable():
 def test_repeated_answer_with_empty_superseded_projection_keeps_binding():
     snapshot = load(SHOP)
     decision = "decision/hold-policy"
-    short = snapshot.entries[decision].records("options")[0]
+    short = snapshot.entries[decision].options()[0]
     snapshot.answers = (EffectiveAnswer("first", decision, short),)
     seen = fingerprint(binding_value(snapshot, "parameter/hold", ("value",), decision, "short"))
     snapshot.answers += (EffectiveAnswer("second", decision, short, (Supersession("first", "parameter/hold", ((),)),)),)
@@ -85,7 +84,7 @@ def test_changed_shop_hold_rejects_entire_batch(tmp_path, capsys):
     snapshot = load(SHOP)
     batch: Value = {
         "members": [{"address": "parameter/hold", "patch": {"value": 7}}],
-        "inspection": {"targets": [{"address": "parameter/hold", "seen": fingerprint(snapshot.entries["parameter/hold"].data)}]},
+        "inspection": {"targets": [{"address": "parameter/hold", "seen": fingerprint(record_data(snapshot.entries["parameter/hold"]))}]},
     }
     assert preview_batch(snapshot, batch).can_save
     changed = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"value": 5}}]).snapshot
@@ -106,7 +105,7 @@ def test_changed_shop_hold_rejects_entire_batch(tmp_path, capsys):
     root = tmp_path / "entries"
     copytree(SHOP, root)
     path = root / "parameter/hold.yml"
-    path.write_text(any_yaml.dump({**snapshot.entries["parameter/hold"].data, "value": 5}))
+    path.write_text(any_yaml.dump({**record_data(snapshot.entries["parameter/hold"]), "value": 5}))
     stored = {path: path.read_bytes() for path in root.rglob("*.yml")}
     assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 3
     assert "R2 parameter/hold" in capsys.readouterr().out
@@ -156,7 +155,7 @@ def test_unrelated_entry_passes_but_whole_target_includes_all_fields():
     snapshot = load(SHOP)
     batch: Value = {
         "members": [],
-        "inspection": {"targets": [{"address": "parameter/hold", "seen": fingerprint(snapshot.entries["parameter/hold"].data)}]},
+        "inspection": {"targets": [{"address": "parameter/hold", "seen": fingerprint(record_data(snapshot.entries["parameter/hold"]))}]},
     }
     unrelated = preview_batch(snapshot, [{"address": "actor/clerk", "patch": {"says": "Shop clerk."}}]).snapshot
     assert unrelated is not None and preview_batch(unrelated, batch).snapshot is not None
@@ -167,7 +166,7 @@ def test_unrelated_entry_passes_but_whole_target_includes_all_fields():
 def test_option_binding_uses_surviving_effective_view():
     snapshot = load(SHOP)
     decision = "decision/hold-policy"
-    option = snapshot.entries[decision].records("options")[0]
+    option = snapshot.entries[decision].options()[0]
     snapshot.answers = (EffectiveAnswer("reviewed", decision, option),)
     seen = fingerprint(binding_value(snapshot, "parameter/hold", ("value",), decision, "short"))
     batch: Value = {
@@ -177,7 +176,7 @@ def test_option_binding_uses_surviving_effective_view():
         },
     }
     changed = deepcopy(snapshot)
-    changed.entries[decision].records("options")[0].child("sets").child("parameter/hold").data["value"] = 9
+    patch_record(edit_options(changed.entries[decision])[0]).child("parameter/hold").write("value", 9)
     assert preview_batch(changed, batch).snapshot is not None
     changed.answers = (EffectiveAnswer("new", decision, Record({"id": "short", "sets": {"parameter/hold": {"value": 8}}})),)
     assert preview_batch(changed, batch).findings[0].check == "R2"
@@ -191,13 +190,13 @@ def test_option_binding_uses_surviving_effective_view():
 def test_decision_binding_observes_effective_prescriptions_only():
     snapshot = load(SHOP)
     address = "decision/hold-policy"
-    short, long = snapshot.entries[address].records("options")
+    short, long = snapshot.entries[address].options()
     snapshot.answers = (EffectiveAnswer("a", address, long),)
     batch: Value = {
         "members": [],
         "inspection": {"bindings": [{"address": address, "seen": fingerprint(binding_value(snapshot, address))}]},
     }
-    snapshot.entries[address].child("proposal").data["chose"] = "long"
+    snapshot.entries[address].child("proposal").write("chose", "long")
     assert preview_batch(snapshot, batch).snapshot is not None
     snapshot.answers = (EffectiveAnswer("b", address, short),)
     assert preview_batch(snapshot, batch).findings[0].check == "R2"
@@ -235,7 +234,7 @@ def test_missing_targets_and_bindings_report_every_changed_card_without_mutation
         "inspection": {
             "targets": [
                 {"address": "parameter/missing", "seen": fingerprint({})},
-                {"address": "parameter/hold", "seen": fingerprint(snapshot.entries["parameter/hold"].data)},
+                {"address": "parameter/hold", "seen": fingerprint(record_data(snapshot.entries["parameter/hold"]))},
             ],
             "absent": ["pain/hold"],
             "bindings": [{"address": "parameter/hold", "path": ["value"], "seen": "changed"}],

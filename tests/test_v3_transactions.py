@@ -11,6 +11,7 @@ import pytest
 from ogy.v3.cli import check, run
 from ogy.v3.links import Finding
 from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, EffectiveAnswer, Record, Supersession, Value, literal_data
+from ogy.v3.records import record_data
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Snapshot, load
 from ogy.v3.transactions import preview_batch
@@ -96,7 +97,7 @@ def test_creates_resolve_against_whole_batch_and_are_detached():
     result = preview_batch(snapshot, batch)
     assert result.snapshot is not None
     assert not [f for f in result.findings if f.check in {"R1", "C1"}]
-    result.snapshot.entries["flow/start"].data["because"] = []
+    result.snapshot.entries["flow/start"].write("because", [])
     assert batch == before
     assert not snapshot.entries
 
@@ -107,7 +108,7 @@ def test_patch_fill_values_inherit_schema_and_remain_holes(value: Value):
     patch: dict[str, Value] = {"options": [{"id": "specify", "sets": {"parameter/hold": {"value": value}}}]}
     result = preview_batch(snapshot, [{"address": "decision/hold-policy", "patch": patch}])
     assert result.snapshot is not None
-    assert literal_data(result.snapshot.entries["decision/hold-policy"].value("options")) == patch["options"]
+    assert [literal_data(record_data(option)) for option in result.snapshot.entries["decision/hold-policy"].options()] == patch["options"]
     if value != 3:
         assert any(f.check == "C6a" for f in result.findings)
 
@@ -143,8 +144,8 @@ def test_imported_whole_sets_fill_remains_saveable(tmp_path):
     copytree(SHOP, tmp_path, dirs_exist_ok=True)
     path = tmp_path / "decision/hold-policy.yml"
     entry = load(tmp_path).entries["decision/hold-policy"]
-    entry.data["options"] = [{"id": "specify", "sets": {"fill": "changes"}}]
-    path.write_text(any_yaml.dump(literal_data(entry.data)))
+    entry.write("options", [{"id": "specify", "sets": {"fill": "changes"}}])
+    path.write_text(any_yaml.dump(literal_data(record_data(entry))))
     snapshot = load(tmp_path)
     assert not snapshot.errors
     result = preview_batch(snapshot, [])
@@ -154,7 +155,7 @@ def test_imported_whole_sets_fill_remains_saveable(tmp_path):
 
 def test_schema_allows_parameter_type_change_and_typed_values_stay_distinct():
     snapshot = load(SHOP)
-    snapshot.entries["parameter/hold"].data["value"] = True
+    snapshot.entries["parameter/hold"].write_fields(value=True)
     result = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"value": 1}}])
     assert result.snapshot is not None
     assert type(result.snapshot.entries["parameter/hold"].value("value")) is int
@@ -237,7 +238,7 @@ def test_projected_identity_checks_follow_effective_prescriptions(restriction, s
         Record({"id": "a", "sets": {"pain/former": {"area": "shop"}}}),
         Record({"id": "b", "sets": {"pain/former": None}}),
     ]
-    snapshot.add(Record({"kind": "decision", "id": "reuse", "area": "shop", "options": [option.data for option in options]}))
+    snapshot.add(Record({"kind": "decision", "id": "reuse", "area": "shop", "options": [record_data(option) for option in options]}))
     if state != "unanswered":
         snapshot.answers = (
             EffectiveAnswer("a", "decision/reuse", options[0]),

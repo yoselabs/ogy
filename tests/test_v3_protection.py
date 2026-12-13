@@ -5,11 +5,13 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from tests.v3_records import edit_options, patch_record
 
 from ogy.v3.inspections import binding_value, fingerprint
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Value
 from ogy.v3.protection import review_binding
 from ogy.v3.protection_records import AnswerEvent, Authority, Grant, ProtectedBatch
+from ogy.v3.records import record_data
 from ogy.v3.snapshot import load
 from ogy.v3.transactions import preview_batch
 from ogy.v3.values import FillValue, Unresolved
@@ -19,14 +21,14 @@ DECISION = "decision/hold-policy"
 
 def shop():
     snapshot = load(Path("tests/fixtures/v3/pet-shop"))
-    snapshot.entries["parameter/hold"].data["value"] = 5
-    snapshot.answers = (EffectiveAnswer("five", DECISION, snapshot.entries[DECISION].records("options")[1]),)
+    snapshot.entries["parameter/hold"].write("value", 5)
+    snapshot.answers = (EffectiveAnswer("five", DECISION, snapshot.entries[DECISION].options()[1]),)
     snapshot.authority = Authority(owner="actor/owner", speaker="actor/owner")
     return snapshot
 
 
 def answer(snapshot, *, pending=False, by="actor/owner", delegated=""):
-    option = snapshot.entries[DECISION].records("options")[0]
+    option = snapshot.entries[DECISION].options()[0]
     return AnswerEvent(
         EffectiveAnswer(
             "three",
@@ -98,7 +100,7 @@ def test_fabricated_or_changed_display_cannot_approve(attack):
         snapshot.authority = replace(snapshot.authority, receipts=(forged,))
         batch = replace(batch, receipt=forged)
     elif attack == "option":
-        snapshot.entries[DECISION].records("options")[0].data["label"] = "Altered meaning."
+        edit_options(snapshot.entries[DECISION])[0].write("label", "Altered meaning.")
     else:
         value = () if attack in {"targets", "cards"} else "forged"
         batch = replace(batch, receipt=replace(receipt, **{attack: value}))
@@ -121,7 +123,7 @@ def test_raw_assent_and_chosen_option_history_edits_fail(patch):
 
 def test_new_option_and_unrelated_field_leave_history_intact():
     snapshot = shop()
-    options = deepcopy(snapshot.entries[DECISION].value("options"))
+    options: list[Value] = [record_data(option) for option in snapshot.entries[DECISION].options()]
     assert isinstance(options, list)
     options.append({"id": "new", "sets": {"parameter/hold": {"value": 7}}})
     result = preview_batch(
@@ -134,7 +136,7 @@ def test_new_option_and_unrelated_field_leave_history_intact():
 @pytest.mark.parametrize("value", [Unresolved.UNKNOWN, FillValue("days"), {"nested": [Unresolved.UNKNOWN]}])
 def test_unresolved_selected_effect_never_activates(value):
     snapshot = shop()
-    snapshot.entries[DECISION].records("options")[0].child("sets").child("parameter/hold").data["value"] = value
+    patch_record(edit_options(snapshot.entries[DECISION])[0]).child("parameter/hold").write("value", value)
     batch = reviewed(snapshot, ProtectedBatch([], answers=(answer(snapshot),)))
     rejected(snapshot, batch, "R3.unresolved-activation")
 
@@ -196,13 +198,13 @@ def test_removed_identity_cannot_return_and_repair_is_structural():
 
 def test_raw_earlier_answer_cannot_be_erased():
     snapshot = shop()
-    snapshot.entries[DECISION].data["answer"] = {"chose": "long"}
+    snapshot.entries[DECISION].write("answer", {"chose": "long"})
     rejected(snapshot, [{"address": DECISION, "patch": {"answer": None}}], "R3.protected-history")
 
 
 def test_unknown_pending_effect_can_be_recorded_without_activation():
     snapshot = shop()
-    snapshot.entries[DECISION].records("options")[0].child("sets").child("parameter/hold").data["value"] = FillValue("duration")
+    patch_record(edit_options(snapshot.entries[DECISION])[0]).child("parameter/hold").write("value", FillValue("duration"))
     batch = reviewed(snapshot, ProtectedBatch([], answers=(answer(snapshot, pending=True),)))
     result = preview_batch(snapshot, batch)
     assert result.snapshot is not None
@@ -220,8 +222,8 @@ def test_mixed_valid_and_invalid_answers_reject_atomically():
 def test_agent_cannot_replace_owner_through_a_different_decision():
     snapshot = shop()
     other = "decision/other"
-    option = snapshot.entries[DECISION].records("options")[0]
-    snapshot.add(Record({"kind": "decision", "id": "other", "area": "shop", "options": [option.data]}))
+    option = snapshot.entries[DECISION].options()[0]
+    snapshot.add(Record({"kind": "decision", "id": "other", "area": "shop", "options": [record_data(option)]}))
     snapshot.authority = Authority(owner="actor/owner", speaker="actor/agent", grants=(Grant("g", "actor/owner", "actor/agent", (other,)),))
     event = AnswerEvent(EffectiveAnswer("other", other, option), "actor/agent", "g")
     batch = reviewed(snapshot, ProtectedBatch([], answers=(event,)))
@@ -231,7 +233,7 @@ def test_agent_cannot_replace_owner_through_a_different_decision():
 def test_delegated_answer_cannot_subdelegate_in_its_selected_option():
     snapshot = shop()
     snapshot.answers = ()
-    snapshot.entries[DECISION].records("options")[0].data["delegates"] = {"targets": [DECISION]}
+    edit_options(snapshot.entries[DECISION])[0].write("delegates", {"targets": [DECISION]})
     snapshot.authority = Authority(
         owner="actor/owner", speaker="actor/agent", grants=(Grant("g", "actor/owner", "actor/agent", (DECISION,)),)
     )
@@ -248,22 +250,23 @@ def test_agent_authored_owner_record_supplies_no_identity():
 
 def test_selected_effect_cannot_hide_approval_or_history_edits():
     snapshot = shop()
-    sets = snapshot.entries[DECISION].records("options")[0].child("sets").data
-    sets["decision/other"] = {"area": "shop", "options": [{"id": "yes"}], "answer": {"chose": "yes"}}
+    patch_record(edit_options(snapshot.entries[DECISION])[0]).write(
+        "decision/other", {"area": "shop", "options": [{"id": "yes"}], "answer": {"chose": "yes"}}
+    )
     batch = reviewed(snapshot, ProtectedBatch([], answers=(answer(snapshot),)))
     rejected(snapshot, batch, "R3.assent")
 
 
 def test_approval_receipt_cannot_certify_mismatching_meaning():
     snapshot = shop()
-    snapshot.entries["parameter/hold"].data["value"] = 3
+    snapshot.entries["parameter/hold"].write("value", 3)
     batch = reviewed(snapshot, ProtectedBatch([], claims=(ApprovalClaim("parameter/hold", (("value",),)),)))
     rejected(snapshot, batch, "R3.assent")
 
 
 def test_same_batch_cannot_rewrite_the_selected_display():
     snapshot = shop()
-    options = deepcopy(snapshot.entries[DECISION].data["options"])
+    options = deepcopy(record_data(snapshot.entries[DECISION])["options"])
     assert isinstance(options, list) and isinstance(options[0], dict)
     options[0]["label"] = "A different displayed choice."
     batch = ProtectedBatch([{"address": DECISION, "patch": {"options": options}}], answers=(answer(snapshot),))
@@ -287,7 +290,7 @@ def test_delegate_cannot_displace_owner_prescriptions_without_writing_a_target()
 def test_selected_effect_cannot_reuse_removed_identity():
     snapshot = shop()
     snapshot.reserved_ids = frozenset({"former"})
-    snapshot.entries[DECISION].records("options")[0].child("sets").data["pain/former"] = {"area": "shop"}
+    patch_record(edit_options(snapshot.entries[DECISION])[0]).write("pain/former", {"area": "shop"})
     result = preview_batch(snapshot, reviewed(snapshot, ProtectedBatch([], answers=(answer(snapshot),))))
     assert result.snapshot is None
     assert any(f.check == "R3" and f.responsible_party == "agent" for f in result.findings)
@@ -299,9 +302,9 @@ def test_changed_snapshot_invalidates_retained_receipt(change):
     snapshot.add(Record({"kind": "area", "id": "constitution", "area": "constitution", "says": "Owner decides."}))
     batch = reviewed(snapshot, ProtectedBatch([], answers=(answer(snapshot),)))
     if change == "target":
-        snapshot.entries["parameter/hold"].data["value"] = 7
+        snapshot.entries["parameter/hold"].write("value", 7)
     elif change == "constitution":
-        snapshot.entries["area/constitution"].data["says"] = "Changed constitution."
+        snapshot.entries["area/constitution"].write("says", "Changed constitution.")
     else:
         snapshot.authority = replace(snapshot.authority, grants=(Grant("new", "actor/owner", "actor/agent", (DECISION,)),))
     rejected(snapshot, batch, "R3.assent")
@@ -309,10 +312,10 @@ def test_changed_snapshot_invalidates_retained_receipt(change):
 
 def test_each_rewritten_historical_option_has_a_distinct_identity():
     snapshot = shop()
-    previous = snapshot.entries[DECISION].records("options")[0]
+    previous = snapshot.entries[DECISION].options()[0]
     assert snapshot.answers is not None
     snapshot.answers += (EffectiveAnswer("pending", DECISION, previous, effective=False),)
-    options: list[Value] = [{**option.data, "label": "Rewritten."} for option in snapshot.entries[DECISION].records("options")]
+    options: list[Value] = [{**record_data(option), "label": "Rewritten."} for option in snapshot.entries[DECISION].options()]
     result = preview_batch(snapshot, [{"address": DECISION, "patch": {"options": options}}])
     findings = [finding for finding in result.findings if finding.variant.value == "R3.protected-history"]
     assert result.snapshot is None
@@ -323,16 +326,16 @@ def test_each_rewritten_historical_option_has_a_distinct_identity():
 def test_later_option_cannot_activate_dangling_raw_answer():
     snapshot = shop()
     snapshot.answers = None
-    snapshot.entries[DECISION].data["answer"] = {"chose": "later"}
+    snapshot.entries[DECISION].write("answer", {"chose": "later"})
     options: list[Value] = [
-        *(option.data for option in snapshot.entries[DECISION].records("options")),
+        *(record_data(option) for option in snapshot.entries[DECISION].options()),
         {"id": "later", "sets": {"parameter/hold": {"value": 2}}},
     ]
     rejected(
         snapshot,
         {
             "members": [{"address": DECISION, "patch": {"options": options}}],
-            "inspection": {"targets": [{"address": DECISION, "seen": fingerprint(snapshot.entries[DECISION].data)}]},
+            "inspection": {"targets": [{"address": DECISION, "seen": fingerprint(record_data(snapshot.entries[DECISION]))}]},
         },
         "R3.assent",
     )
@@ -341,8 +344,8 @@ def test_later_option_cannot_activate_dangling_raw_answer():
 def test_delegated_effect_cannot_rewrite_its_selected_option():
     snapshot = shop()
     snapshot.answers = ()
-    option = snapshot.entries[DECISION].records("options")[0]
-    option.child("sets").data[DECISION] = {"options": [{"id": "short", "sets": {"parameter/hold": {"value": 1}}}]}
+    option = edit_options(snapshot.entries[DECISION])[0]
+    patch_record(option).write(DECISION, {"options": [{"id": "short", "sets": {"parameter/hold": {"value": 1}}}]})
     snapshot.authority = Authority(
         owner="actor/owner", speaker="actor/agent", grants=(Grant("g", "actor/owner", "actor/agent", (DECISION,)),)
     )
@@ -353,7 +356,7 @@ def test_delegated_effect_cannot_rewrite_its_selected_option():
 @pytest.mark.parametrize("value", [FillValue("duration"), Unresolved.UNKNOWN])
 def test_unresolved_whole_sets_cannot_activate_or_supersede(value):
     snapshot = shop()
-    snapshot.entries[DECISION].records("options")[0].data["sets"] = value
+    edit_options(snapshot.entries[DECISION])[0].write("sets", value)
     batch = reviewed(snapshot, ProtectedBatch([], answers=(answer(snapshot),)))
     rejected(snapshot, batch, "R3.unresolved-activation")
 
@@ -361,7 +364,7 @@ def test_unresolved_whole_sets_cannot_activate_or_supersede(value):
 def test_answer_removal_reserves_normalised_bare_identity_across_kinds():
     snapshot = shop()
     snapshot.add(Record({"kind": "pain", "id": "Former", "area": "shop"}))
-    snapshot.entries[DECISION].records("options")[0].child("sets").data["pain/Former"] = None
+    patch_record(edit_options(snapshot.entries[DECISION])[0]).write("pain/Former", None)
     result = preview_batch(snapshot, reviewed(snapshot, ProtectedBatch([], answers=(answer(snapshot),))))
     assert result.snapshot is not None, result.findings
     assert "pain/Former" not in result.snapshot.entries
@@ -385,18 +388,18 @@ def test_in_scope_delegated_answer_needs_no_owner_receipt():
 def test_projected_effect_cannot_activate_another_dangling_answer():
     snapshot = shop()
     snapshot.add(Record({"kind": "decision", "id": "other", "area": "shop", "answer": {"chose": "later"}}))
-    snapshot.entries[DECISION].records("options")[0].child("sets").data["decision/other"] = {
-        "options": [{"id": "later", "sets": {"parameter/hold": {"value": 1}}}]
-    }
+    patch_record(edit_options(snapshot.entries[DECISION])[0]).write(
+        "decision/other", {"options": [{"id": "later", "sets": {"parameter/hold": {"value": 1}}}]}
+    )
     rejected(snapshot, reviewed(snapshot, ProtectedBatch([], answers=(answer(snapshot),))), "R3.assent")
 
 
 def test_same_projection_cannot_remove_and_reuse_an_identity():
     snapshot = shop()
     snapshot.add(Record({"kind": "pain", "id": "Former", "area": "shop"}))
-    effects = snapshot.entries[DECISION].records("options")[0].sets()
-    assert isinstance(effects, dict)
-    effects.update({"pain/Former": None, "term/former": {"area": "shop", "says": "Former."}})
+    patches = patch_record(edit_options(snapshot.entries[DECISION])[0])
+    patches.write("pain/Former", None)
+    patches.write("term/former", {"area": "shop", "says": "Former."})
     rejected(snapshot, reviewed(snapshot, ProtectedBatch([], answers=(answer(snapshot),))), "R3.protection-record")
 
 
@@ -405,6 +408,6 @@ def test_combined_answers_must_match_the_final_projected_effects():
     snapshot.add(
         Record({"kind": "decision", "id": "other", "area": "shop", "options": [{"id": "one", "sets": {"parameter/hold": {"value": 1}}}]})
     )
-    option = snapshot.entries["decision/other"].records("options")[0]
+    option = snapshot.entries["decision/other"].options()[0]
     other = AnswerEvent(EffectiveAnswer("one", "decision/other", option), "actor/owner")
     rejected(snapshot, reviewed(snapshot, ProtectedBatch([], answers=(answer(snapshot), other))), "R3.assent")

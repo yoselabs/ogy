@@ -2,55 +2,81 @@
 
 import ast
 from pathlib import Path
+from types import MappingProxyType
 
 import pytest
 
 from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, Record, Unresolved, Value, literal_data, parse_fields, same_literal, validate
+from ogy.v3.records import record_data, thaw_value
 from ogy.v3.values import FillValue, is_known
 
 
-def sets_reads(tree: ast.AST) -> list[int]:
-    """ogy-kq1l: Explicit sets reads belong only to Record.sets."""
-    violations = []
-    readers = {"get", "pop", "setdefault", "__getitem__", "value", "child", "mapping", "records", "strings", "text", "flag"}
-    for node in ast.walk(tree):
-        if (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Attribute)
-            and node.func.attr in readers
-            and any(isinstance(arg, ast.Constant) and arg.value == "sets" for arg in node.args)
-        ):
-            violations.append(node.lineno)
-        if (
-            isinstance(node, ast.Subscript)
-            and isinstance(node.ctx, ast.Load)
-            and isinstance(node.slice, ast.Constant)
-            and node.slice.value == "sets"
-        ):
-            violations.append(node.lineno)
-    return violations
+@pytest.mark.parametrize("key", ["options", "answer", "sets"])
+def test_generic_readers_cannot_expose_decision_fields_even_with_variable_keys(key):
+    """ogy-kq1l: Given a key held in a variable, only typed accessors expose decision content."""
+    record = Record({"options": [{"id": "one"}], "answer": {"chose": "one"}, "sets": {"parameter/hold": None}})
+    assert key not in record.data
+    with pytest.raises(KeyError):
+        record.data[key]
+    assert record.value(key) is Unresolved.MISSING
+    assert not record.child(key).data
+    assert not record.mapping(key)
+    assert not record.records(key)
+    assert not record.strings(key)
+    assert record.options()[0].text("id") == "one"
+    assert record.answer().text("chose") == "one"
+    assert record.sets() == {"parameter/hold": None}
 
 
-def test_only_typed_accessor_reads_option_sets():
-    violations = []
-    for path in Path("src/ogy/v3").rglob("*.py"):
-        tree = ast.parse(path.read_text())
-        if path.name == "model.py":
-            record = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "Record")
-            record.body = [node for node in record.body if not (isinstance(node, ast.FunctionDef) and node.name == "sets")]
-        violations.extend(f"{path}:{line}" for line in sets_reads(tree))
-    assert not violations, violations
-
-
-@pytest.mark.parametrize("read", ['option.child("sets")', 'option.value("sets")', 'option.data.get("sets", {})', 'option.data["sets"]'])
-def test_sets_guard_detects_bypasses(read):
-    assert sets_reads(ast.parse(read)) == [1]
+@pytest.mark.parametrize("key", ["options", "answer", "sets"])
+@pytest.mark.parametrize("reader", ["data", "value"])
+def test_variable_key_guard_rejects_raw_representation_mutations(key, reader, monkeypatch):
+    """The structural guard fails if either generic entry path exposes stored decision content."""
+    if reader == "data":
+        monkeypatch.setattr(Record, "data", property(record_data))
+    else:
+        monkeypatch.setattr(Record, "value", lambda self, field: record_data(self).get(field, Unresolved.MISSING))
+    with pytest.raises(AssertionError):
+        test_generic_readers_cannot_expose_decision_fields_even_with_variable_keys(key)
 
 
 @pytest.mark.parametrize("value", [FillValue("duration"), Unresolved.UNKNOWN, Unresolved.MISSING, None, {}])
 def test_sets_accessor_preserves_typed_whole_value(value):
-    assert same_literal(Record({"sets": value}).sets(), value)
+    assert same_literal(thaw_value(Record({"sets": value}).sets()), value)
     assert Record({}).sets() == {}
+
+
+def test_decision_views_freeze_nested_effects_and_detach_metadata():
+    """ogy-kq1l: Every collection exposed by a choice is frozen or detached from its record."""
+    data: dict[str, Value] = {
+        "options": [{"id": "one", "sets": {"term/item": {"facts": {"a": {"says": "Item"}}, "avoid": ["Other"]}}, "defers": ["pain/wait"]}],
+        "answer": {"chose": "one"},
+    }
+    decision = Record(data)
+    options = decision.options()
+    assert isinstance(options, tuple)
+    option = options[0]
+    effects = option.sets()
+    assert isinstance(effects, MappingProxyType)
+    patch = effects["term/item"]
+    assert isinstance(patch, MappingProxyType)
+    assert patch["avoid"] == ("Other",)
+    facts = patch["facts"]
+    assert isinstance(facts, MappingProxyType)
+    assert isinstance(facts["a"], MappingProxyType)
+    metadata = option.data
+    metadata["defers"] = []
+    defers = option.value("defers")
+    assert isinstance(defers, list)
+    defers.append("pain/other")
+    exported = record_data(option)
+    exported["sets"] = None
+    for edit in (lambda: option.drop("id"), lambda: option.write_fields(id="two"), lambda: decision.answer().drop("chose")):
+        with pytest.raises(TypeError):
+            edit()
+    assert option.strings("defers") == ["pain/wait"]
+    assert option.sets() == effects
+    assert decision.answer().text("chose") == "one"
 
 
 def test_only_parser_compares_raw_unknown() -> None:

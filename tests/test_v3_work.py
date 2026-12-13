@@ -4,11 +4,13 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from tests.v3_records import edit_options
 
 from ogy.v3.checks import check
 from ogy.v3.cli import run
 from ogy.v3.links import Finding
 from ogy.v3.model import EffectiveAnswer, Record, parse_fields
+from ogy.v3.records import record_data
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Snapshot, load
 from ogy.v3.work import Status, computed_work
@@ -118,8 +120,8 @@ def test_check_prints_three_sections_without_changing_findings(capsys):
 def test_loaded_five_remains_snapshot_settled_while_three_waits(monkeypatch, capsys):
     """Plain loading trusts the pick provisionally; the display claims no verified assent."""
     snapshot = load(SHOP)
-    snapshot.entries["parameter/hold"].data["value"] = 5
-    snapshot.entries["decision/hold-policy"].data["answer"] = {"chose": "long"}
+    snapshot.entries["parameter/hold"].write("value", 5)
+    snapshot.entries["decision/hold-policy"].write("answer", {"chose": "long"})
     monkeypatch.setattr("ogy.v3.cli.load", lambda *args, **kwargs: snapshot)
     assert run(["check", str(SHOP)]) == 0
     output = capsys.readouterr().out
@@ -153,7 +155,7 @@ def test_approval_observation_and_evidence_keep_their_own_findings(variant):
 def test_pending_answer_without_proposal_is_waiting():
     snapshot = Snapshot()
     policy(snapshot)
-    snapshot.entries["decision/policy"].data.pop("proposal")
+    snapshot.entries["decision/policy"].drop("proposal")
     snapshot.answers = (EffectiveAnswer("conditional", "decision/policy", Record({"id": "three"}), effective=False),)
     report = computed_work(snapshot, [])
     assert report.counts[Status.WAITING] == 1
@@ -165,7 +167,7 @@ def test_reviewed_deferral_survives_mutable_candidate_rewrite():
     snapshot = Snapshot()
     policy(snapshot)
     snapshot.answers = (EffectiveAnswer("defer", "decision/policy", Record({"id": "five", "defers": ["parameter/hold"]})),)
-    snapshot.entries["decision/policy"].data["options"] = [{"id": "five", "defers": ["parameter/other"]}]
+    snapshot.entries["decision/policy"].write("options", [{"id": "five", "defers": ["parameter/other"]}])
     findings = [Finding(Rule.PARAMETER_VALUE, f"parameter/{name}", "missing", field_path="value") for name in ("hold", "other")]
     report = computed_work(snapshot, findings)
     parked = [item.subject for item in report.items if Status.PARKED in item.labels]
@@ -197,10 +199,10 @@ def test_changed_proposal_under_same_pick_still_waits():
     """Reusing the reviewed option id cannot conceal a newly proposed meaning."""
     snapshot = Snapshot()
     policy(snapshot)
-    snapshot.entries["decision/policy"].data["proposal"] = {"chose": "five"}
+    snapshot.entries["decision/policy"].write("proposal", {"chose": "five"})
     snapshot.answers = (EffectiveAnswer("five", "decision/policy", Record({"id": "five", "sets": {"parameter/hold": {"value": 5}}})),)
     assert not computed_work(snapshot, []).waiting
-    snapshot.entries["decision/policy"].records("options")[0].data["sets"] = {"parameter/hold": {"value": 3}}
+    edit_options(snapshot.entries["decision/policy"])[0].write("sets", {"parameter/hold": {"value": 3}})
     assert computed_work(snapshot, []).waiting
 
 
@@ -213,16 +215,21 @@ def test_status_is_not_accepted_from_yaml(tmp_path):
 def test_unknown_candidate_under_approved_pick_keeps_five_settled():
     """An unknown candidate owns its projected holes even when it reuses the approved id."""
     snapshot = load(SHOP)
-    snapshot.entries["parameter/hold"].data["value"] = 5
+    snapshot.entries["parameter/hold"].write("value", 5)
     decision = snapshot.entries["decision/hold-policy"]
-    approved = decision.records("options")[1]
+    approved = decision.options()[1]
     snapshot.answers = (EffectiveAnswer("five", "decision/hold-policy", approved),)
-    decision.data["proposal"] = {"chose": "long"}
-    decision.data["options"] = [
-        Record(parse_fields({"options": [{"id": "long", "sets": {"parameter/hold": {"value": "unknown"}}}]}, "decision"))
-        .records("options")[0]
-        .data
-    ]
+    decision.write("proposal", {"chose": "long"})
+    decision.write(
+        "options",
+        [
+            record_data(
+                Record(parse_fields({"options": [{"id": "long", "sets": {"parameter/hold": {"value": "unknown"}}}]}, "decision")).options()[
+                    0
+                ]
+            )
+        ],
+    )
     report = computed_work(snapshot, check(snapshot))
     assert report.counts[Status.SETTLED] == 1
     assert any(item.subject == "decision/hold-policy#effective/long" and item.labels == (Status.SETTLED,) for item in report.items)
@@ -233,7 +240,7 @@ def test_unknown_candidate_under_approved_pick_keeps_five_settled():
 def test_effective_decision_deferral_parks_waiting_proposal_and_its_holes():
     snapshot = load(SHOP)
     snapshot.answers = (EffectiveAnswer("later", "decision/defer", Record({"defers": ["decision/hold-policy"]})),)
-    snapshot.entries["decision/hold-policy"].data["because"] = []
+    snapshot.entries["decision/hold-policy"].write("because", [])
     report = computed_work(snapshot, check(snapshot))
     proposal = next(item for item in report.waiting if item.subject == "decision/hold-policy#proposal/short")
     assert proposal.labels == (Status.WAITING, Status.PARKED)

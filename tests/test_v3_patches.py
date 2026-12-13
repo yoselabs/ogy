@@ -7,8 +7,10 @@ from pathlib import Path
 
 import any_yaml
 import pytest
+from tests.v3_records import edit_options
 
 from ogy.v3.cli import check, run
+from ogy.v3.records import record_data
 from ogy.v3.snapshot import load
 
 FIXTURES = Path(__file__).parent / "fixtures/v3"
@@ -20,8 +22,8 @@ def patch_fixture(root, patches):
     path.parent.mkdir(exist_ok=True)
     shutil.copyfile(FIXTURES / "gap-decisions/accepted.yml", path)
     decision = load(root).entries["decision/no-follow-up"]
-    decision.records("options")[1].data["sets"] = patches
-    path.write_text(any_yaml.dump(decision.data))
+    edit_options(decision)[1].write("sets", patches)
+    path.write_text(any_yaml.dump(record_data(decision)))
 
 
 def test_readiness_checks_owning_area_references_without_other_members(tmp_path, capsys):
@@ -30,8 +32,8 @@ def test_readiness_checks_owning_area_references_without_other_members(tmp_path,
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
     capsys.readouterr()
     area = load(tmp_path).entries["area/shop"]
-    area.data["area"] = "missing"
-    (tmp_path / "area/shop.yml").write_text(any_yaml.dump(area.data))
+    area.write("area", "missing")
+    (tmp_path / "area/shop.yml").write_text(any_yaml.dump(record_data(area)))
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
         output = capsys.readouterr().out
@@ -243,8 +245,8 @@ def test_option_runs_identity_and_call_checks(tmp_path, capsys, case, nested):
         diagnostic = "identity worker"
     else:
         launch = load(FIXTURES / "delegate-missing").entries["flow/launch"]
-        launch.records("steps")[0].records("outcomes")[0].data["covers"] = ["flow/launch#outcomes/spawn/ack"]
-        patches = {"flow/launch": {"steps": launch.data["steps"]}}
+        launch.records("steps")[0].records("outcomes")[0].write("covers", ["flow/launch#outcomes/spawn/ack"])
+        patches = {"flow/launch": {"steps": record_data(launch)["steps"]}}
         diagnostic = "not this call's completion"
     if nested:
         patches = {"decision/policy": {"area": "shop", "options": [{"id": "apply", "sets": patches}]}}
