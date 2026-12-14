@@ -1,5 +1,24 @@
 # OGY eval metrics: what each one told us
 
+Protected preview reload integrity (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Primary deterministic metric: reload integrity regression failures. Two
+restored-ancestor cases returned a saveable preview before the guard, despite
+R1 on reload; two fresh-source controls already refused. Four direct-fill cases
+failed without stored-form validation, covering preview and direct check.
+Adoption requires zero regressions and bare `just check` exit 0. Because
+one-owner-per-fact, protection calls the same checker and projection after
+removing transient projection state; root shapes use the existing literal
+encoder and schema. Supplied history, supersession and option-effect holes
+remain covered by the existing scenarios. Writer refusal now agrees with
+preview before staging. No agent comparison or capture metric changed; final
+gate result at handoff.
+The first gate found one diagnostic-retention failure among 3,479 cases; keeping
+the full checker result preserves fourteen T1 C5d/C5f holes on R1 refusal.
+Eight R1-only property expectations were updated to permit those retained
+diagnostics while still requiring an integrity refusal.
+Final result: zero regression failures; 317 focused cases and the bare gate
+pass (3,479 Python tests, 38 shell scenarios). Deterministic fix adopted.
+
 Slice 16 round 4 (2026-12-14, ogy-108i): **untested as an agent eval**.
 Primary deterministic metric: acceptance regression failures. Ten requested cases red before correction (plus one invalid nested-list
 fixture, corrected without changing the schema), with explicit-history and unrelated-entry controls green.

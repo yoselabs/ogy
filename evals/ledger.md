@@ -1,5 +1,28 @@
 # OGY eval ledger
 
+Protected preview reload integrity (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Question: does a saveable preview preserve the reader's R1 boundary? Primary
+deterministic metric: reload integrity regression failures; adopt at zero and
+bare `just check` exit 0. Two restored-ancestor cases (labelled and unlabelled,
+carrying an earlier undo-selection origin) returned `can_save=True` while their
+stored entries failed R1; both were observed red with the guard absent. Two
+fresh-source controls already refused. Four direct-fill cases, across preview
+and direct check, were observed red without stored-form validation. Protection
+now checks a reader-shaped candidate through the existing `check` and its shared
+projection; supplied answer history and supersession stay authoritative. Root
+entry validation uses the existing literal encoder and schema, while projected
+option effects retain unresolved fills. Allocation and writer tests follow the
+owner's `v3-direct-fill-markers/option-only` answer. The actual serialization
+round trip still belongs to publication; neither writer nor publication changes.
+Golden data, KB and tracker remain unchanged. Final gate result at handoff.
+The first gate exposed one diagnostic-retention regression (3,478 passed):
+refusal must preserve the full check result, including T1's fourteen C5d/C5f
+holes. The guard now retains that result; its existing acceptance passes.
+Eight property cases then exposed their old R1-only diagnostic assumption;
+the property now requires R1 without forbidding the retained findings.
+Final validation: 317 focused cases pass; bare `just check` exits 0 with 3,479
+Python tests and 38 shell scenarios passing. Adopt the deterministic fix.
+
 Slice 16 round 4 (2026-12-14, ogy-108i): **untested as an agent eval**.
 Primary deterministic metric: acceptance regression failures. Ten requested cases red before correction (plus one invalid nested-list
 fixture, corrected without changing the schema), with explicit-history and unrelated-entry controls green.

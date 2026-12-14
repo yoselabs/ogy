@@ -1,6 +1,7 @@
 """Atomic candidate previews and schema-typed fills (ogy-xjmg)."""
 
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 from shutil import copytree
 from typing import cast
@@ -12,8 +13,9 @@ from tests.v3_records import load_fixture
 
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.cli import check, run
+from ogy.v3.inspections import fingerprint
 from ogy.v3.links import Finding
-from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, EffectiveAnswer, Record, Supersession, Value, literal_data
+from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, EffectiveAnswer, Record, Supersession, Value, literal_data, parse_fields
 from ogy.v3.records import record_data
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Context, Snapshot, load, read_entry
@@ -344,10 +346,75 @@ def test_loader_and_preview_share_area_schema(tmp_path, area: Value, accepted):
         ("flow/launch", {"steps": [{"id": "start", "outcomes": [{"id": "done", "to": {"fill": "x"}}]}]}),
     ],
 )
-def test_unbound_record_fills_remain_saveable(address, patch):
-    result = preview_batch(load_fixture(SHOP), [{"address": address, "patch": patch}])
-    assert result.snapshot is not None
-    assert not [f for f in result.findings if f.check == "R1"]
+@pytest.mark.parametrize("surface", ["preview", "check"])
+def test_unbound_record_fills_are_r1(address, patch, surface):
+    """ogy-ul5v: Direct markers outside option effects refuse in preview and check."""
+    snapshot = load_fixture(SHOP)
+    if surface == "preview":
+        result = preview_batch(snapshot, [{"address": address, "patch": patch}])
+        assert result.snapshot is None and not result.can_save
+        findings = result.findings
+    else:
+        parsed = Record(parse_fields(patch, address.partition("/")[0], patch=True))
+        snapshot.entries[address] = snapshot.entries[address].patched(parsed)
+        findings = check(snapshot)
+    assert any(f.check == "R1" for f in findings)
+
+
+@pytest.mark.parametrize("labelled", [False, True])
+@pytest.mark.parametrize("projected", [False, True])
+def test_inspected_restored_ancestor_refuses_the_reload_identity_error(tmp_path, labelled, projected):
+    """ogy-ul5v: Given an undo restoring short, preview must retain the check's retired identity."""
+    snapshot = load_fixture(SHOP)
+    owner = "decision/hold-policy"
+    baseline = snapshot.entries.pop(owner)
+    original: dict[str, Value] = {
+        "id": "short",
+        "sets": {
+            "term/extra": {"area": "shop", "says": "Extra."},
+            owner: {"options": [{"id": "short", "sets": {"parameter/hold": {"value": 4}}}, {"id": "long"}]},
+            "decision/revert": {"answer": {"chose": "undo"}},
+        },
+    }
+    restored = {**deepcopy(original), **({"label": "Restore the original choice."} if labelled else {})}
+    patch: dict[str, Value] = {**record_data(baseline), "options": [original, {"id": "long"}]}
+    patch.pop("kind")
+    patch.pop("id")
+    revert: dict[str, Value] = {
+        "area": "shop",
+        "says": "Undo the creation.",
+        "because": ["pain/abandoned-reservations"],
+        "options": [{"id": "undo", "sets": {"term/extra": None, owner: {"options": [restored, {"id": "long"}]}}}],
+    }
+    batch: Value = {
+        "members": [{"address": "decision/revert", "create": revert}, {"address": owner, "create": patch}],
+        "inspection": {
+            "absent": [owner, "decision/revert"],
+        },
+    }
+    if projected:
+        pending = Record({"kind": "decision", "id": "revert", **revert, "answer": {"chose": "undo"}})
+        snapshot = replace(snapshot, entries={**snapshot.entries, "decision/revert": pending}, answers=())
+        snapshot = option_snapshot(snapshot, Record({"sets": {"decision/revert": {"answer": None}}}))
+        batch = {
+            "members": [{"address": "decision/revert", "patch": revert}, {"address": owner, "create": patch}],
+            "inspection": {
+                "targets": [{"address": "decision/revert", "seen": fingerprint(record_data(snapshot.entries["decision/revert"]))}],
+                "absent": [owner],
+            },
+        }
+    entries = {
+        **snapshot.entries,
+        owner: baseline.patched(Record(patch)),
+        "decision/revert": Record({"kind": "decision", "id": "revert", **revert}),
+    }
+    for address, entry in entries.items():
+        any_yaml.replace(tmp_path / f"{address}.yml", literal_data(record_data(entry)))
+    reloaded = check(load(tmp_path))
+    assert any(f.check == "R1" and "identity extra" in f.text for f in reloaded)
+    result = preview_batch(snapshot, batch)
+    assert not result.can_save and result.snapshot is None
+    assert any(f.check == "R1" and "identity extra" in f.text for f in result.findings)
 
 
 def field_patches(shape: str, marker: Value) -> Iterator[dict[str, Value]]:
@@ -385,4 +452,5 @@ def test_every_patch_field_with_a_hole_returns_preview_or_r1(kind, marker: Value
         snapshot = preview_batch(Snapshot(), [{"address": f"{kind}/probe", "create": {"area": "shop"}}]).snapshot
         assert snapshot is not None
         result = preview_batch(snapshot, [{"address": f"{kind}/probe", "patch": patch}])
-        assert result.snapshot is not None or (result.findings and all(f.check == "R1" for f in result.findings)), patch
+        # ogy-ul5v: Refusing R1 must not suppress other applicable diagnostics.
+        assert result.snapshot is not None or any(f.check == "R1" for f in result.findings), patch

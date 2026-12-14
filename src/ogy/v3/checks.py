@@ -14,7 +14,7 @@ from ogy.v3.states import check_states
 lazy from ogy.v3.snapshot import Snapshot
 
 
-def plain_check(snapshot: Snapshot) -> list[Finding]:
+def plain_check(snapshot: Snapshot, *, stored: bool = False) -> list[Finding]:
     duplicates = duplicate_answer_ids(snapshot.answers or ())
     if duplicates:
         return [
@@ -27,7 +27,7 @@ def plain_check(snapshot: Snapshot) -> list[Finding]:
             )
             for identity in duplicates
         ]
-    findings = entry_findings(snapshot)
+    findings = entry_findings(snapshot, stored=stored)
     if any(error.subject_collision for error in snapshot.errors):
         return findings
     for flow in snapshot.flows():
@@ -42,7 +42,7 @@ def plain_check(snapshot: Snapshot) -> list[Finding]:
 
 
 def check(snapshot: Snapshot) -> list[Finding]:
-    findings = plain_check(snapshot)
+    findings = plain_check(snapshot, stored=True)
     if any(error.subject_collision for error in snapshot.errors) or duplicate_answer_ids(snapshot.answers or ()):
         return findings
     findings += check_links(snapshot, plain_check, projection_options=projection_sources)

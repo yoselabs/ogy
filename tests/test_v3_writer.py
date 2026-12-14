@@ -403,11 +403,11 @@ def test_serialized_direct_fill_refuses_without_publishing(tmp_path, *, explicit
     step: Value = {"does": {"fill": "job"}, **({"id": "work"} if explicit else {})}
     batch: Value = {"members": [{"address": "flow/f", "create": {"area": "work", "steps": [step]}}], "inspection": {"absent": ["flow/f"]}}
     preview = preview_batch(source.snapshot, batch)
-    assert preview.can_save
-    batch = carry_ids(batch, preview)
+    assert not preview.can_save and any(f.check == "R1" for f in preview.findings)
     before = contents(tmp_path)
     result = save_batch(root, source, batch)
     assert result.snapshot is None and any(f.check == "R1" for f in result.findings)
+    assert result.findings == preview.findings
     assert contents(tmp_path) == before
 
 

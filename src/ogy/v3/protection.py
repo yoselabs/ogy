@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from ogy.v3.approvals import current_content, matches
 from ogy.v3.assignments import effective_snapshot, prescriptions
 from ogy.v3.candidates import candidate_answer, candidate_options, reviewed_history
+from ogy.v3.checks import check
 from ogy.v3.identities import collision_key
 from ogy.v3.inspections import fingerprint
 from ogy.v3.links import Finding
@@ -81,6 +82,18 @@ def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot | N
     answers = reviewed_history(snapshot)
     projected = effective_snapshot(replace(candidate, answers=answers))
     findings.extend(check_history(snapshot, projected))
+    # Preserve supplied history; rebuild transient projection state as the reader does.
+    reloaded = replace(
+        projected,
+        entries=dict(sorted(projected.entries.items())),
+        answers=snapshot.answers,
+        reviewed_answers=None,
+        selection_origins={},
+        allocated_ids=frozenset(),
+    )
+    reloaded_findings = check(reloaded)
+    if any(finding.check == "R1" for finding in reloaded_findings):
+        findings.extend(reloaded_findings)
     raw_before = {answer.decision: answer.option for answer in read_answers(None, snapshot.entries)}
     findings.extend(
         fault(snapshot, Rule.ASSENT, answer.decision, "projection cannot establish raw assent", path="answer")
