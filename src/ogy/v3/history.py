@@ -11,8 +11,9 @@ import any_yaml
 from ogy.v3.directed_graph import cyclic_components, reachable
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import content_key, read_event, references, require
-from ogy.v3.identities import collision_key
+from ogy.v3.identities import collision_key, validate_identity
 from ogy.v3.model import Record, Value, record_data, same_literal, validate_entry
+from ogy.v3.qualified_ids import entry_keys, part_address, retired_keys
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -135,10 +136,26 @@ def validate_history(history: History, entries: dict[str, Record]) -> None:
     index = index_history(history)
     for event in index.events.values():
         for side in (event.before, event.after):
+            identities: dict[str, str] = {}
             for address, ref in side.items():
                 if isinstance(ref, str):
-                    history.resolve(address, ref, entries)
+                    identity = Record(history.resolve(address, ref, entries)).text("id")
+                    key = collision_key(identity)
+                    previous = identities.get(key)
+                    validate_identity(identity, () if previous is None else (previous,))
+                    identities[key] = identity
                     used.add(ref)
+        losses = False
+        for address, before in event.before.items():
+            if not isinstance(before, str):
+                continue
+            after = event.after[address]
+            old = history.resolve(address, before, entries)
+            new = history.resolve(address, after, entries) if isinstance(after, str) else None
+            losses |= bool(retired_keys(address, old, new))
+        operation = event.record.text("operation")
+        require(operation != "remove" or losses, "remove must retain a removed target or part")
+        require(operation != "put" or not losses, "put cannot disguise removed identities; use remove, answer or convert")
         if event.record.text("operation") == "answer":
             validate_choice(history, event.record, entries)
     for key, entry in history.content.items():
@@ -153,6 +170,32 @@ def validate_history(history: History, entries: dict[str, Record]) -> None:
                 right in closure[left] or left in closure[right],
                 f"history conflict: fork for {target}: {left} and {right} need explicit supersession",
             )
+    validate_retirements(history, entries, index, closure)
+
+
+def validate_retirements(history: History, entries: dict[str, Record], index: HistoryIndex, closure: dict[str, set[str]]) -> None:
+    retirements: dict[tuple[str, str], set[str]] = {}
+    presence: dict[tuple[str, str], set[tuple[str, bool]]] = {}
+    for key, event in index.events.items():
+        if event.record.text("condition") == "pending":
+            continue
+        for address, before in event.before.items():
+            after = event.after[address]
+            old = history.resolve(address, before, entries) if isinstance(before, str) else None
+            new = history.resolve(address, after, entries) if isinstance(after, str) else None
+            for identity in retired_keys(address, old, new):
+                retirements.setdefault(identity, set()).add(key)
+            for identity in entry_keys(address, old):
+                presence.setdefault(identity, set()).add((key, False))
+            for identity in entry_keys(address, new):
+                presence.setdefault(identity, set()).add((key, True))
+    for identity, retired in sorted(retirements.items()):
+        for event, in_after in sorted(presence[identity]):
+            for removed in sorted(retired):
+                require(
+                    (event == removed and not in_after) or (event != removed and removed in closure[event]),
+                    f"history resurrects retired identity {part_address(*identity)} in {event} after {removed}",
+                )
 
 
 def validate_choice(history: History, event: Record, entries: dict[str, Record]) -> None:
@@ -168,8 +211,12 @@ def validate_choice(history: History, event: Record, entries: dict[str, Record])
         )
 
 
-def extend_history(history: History, events: dict[str, Value], content: dict[str, Value]) -> History:
+def require_import_mappings(events: object, content: object) -> None:
     require(isinstance(events, dict) and isinstance(content, dict), "history imports require event and content mappings")
+
+
+def extend_history(history: History, events: dict[str, Value], content: dict[str, Value]) -> History:
+    require_import_mappings(events, content)
     require(all(isinstance(key, str) for records in (events, content) for key in records), "history import keys must be text")
     merged_events, merged_content = dict(history.events), dict(history.content)
     for key, value in events.items():

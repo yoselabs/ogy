@@ -1,5 +1,63 @@
 # OGY eval ledger
 
+Slice 18 round 4 (ogy-112p): **untested as an agent eval**. Primary metric:
+review regression failures; adopt at zero and bare `just check` exit 0. The
+80-case lane first had 60 collision failures and 20 distinct-ID controls passing;
+all 80 pass after correction. Each event's before-image and after-image now
+independently use the existing base-wide identity validator and collision key.
+An indexed lookup limits that validator to the matching prior identity, keeping
+image validation linear in material targets. Cross-kind, case-fold and canonical
+Unicode collisions are refused on import and diagnosed by check in both layouts
+and both working-copy and immutable read paths. Golden data unchanged. See
+[round 4](P3-writer/README.md#slice-18-round-4-historical-image-identity-collisions).
+Final gate results are reported at handoff.
+
+Slice 18 round 3 (ogy-112p): **untested as an agent eval**. Primary metric:
+review regression failures; adopt at zero and bare `just check` exit 0. The
+failure-first lane recorded 29 failures and six passing controls across 35 cases:
+effective before-images, both import orders, CLI reintroduction, reason normalization,
+mixed-batch attribution and independent-history scaling. All 35 now pass.
+Retirement validation indexes consumed and resulting material identities by key;
+only keys with actual retirements are compared through precedence. A corrupt live
+retired identity is refused before applying a batch. Optional reasons normalize
+once in member parsing, and projection errors carry the responsible move's address
+and index. Golden data unchanged. See
+[round 3](P3-writer/README.md#slice-18-round-3-consumed-identities-and-indexed-retirements).
+Final validation is reported at handoff.
+
+Slice 18 round 2 (ogy-112p): **untested as an agent eval**. Primary metric:
+review regression failures; adopt at zero plus bare `just check` exit 0. Red
+evidence: 20 publication/move/preview/import cases, four historical resurrection
+cases and eight repository-selection guard cases, with four inner-repository
+controls. Publication refuses failed inspections before mutation; moves refuse
+semantic projection; prospective reservations make preview agree with save;
+history precedence prevents resurrection hidden by later removal. One qualified
+loss calculation serves generation, validation and reservation derivation.
+Both legacy ledgers and slice 17 put-loss events are documented Phase 4 conversion
+inputs; no converter is added. Golden data unchanged. See
+[round 2](P3-writer/README.md#slice-18-round-2-preservation-and-prospective-integrity).
+Final validation is reported at handoff.
+
+Round 2 continuation: two additional cases failed before the event writer retained
+projected losses outside submitted members. The same single loss calculation and
+writer now make these valid previews save with recoverable content. The corrected
+focused mutation/reservation/allocation/publication run passes 212 cases.
+
+Slice 18 (ogy-112p): **untested as an agent eval**. Primary metric: acceptance
+regression failures; adopt at zero plus bare `just check` exit 0. Initial operation
+run: 14 failures, four refusal controls passing. A further real Git replay exposed
+eight failures across outside-repository calls and symlink aliases; those are fixed.
+One inspected batch writer now handles moves, draft withdrawals and conversion
+patches, retaining losses in the existing event history. Reservations are derived;
+the legacy ledger reader and its architecture exception are removed. HEAD anchors
+detect evidence loss before preview and between CLI calls. Golden data unchanged;
+legacy compatibility tests now require explicit conversion, with event-based
+reservation coverage replacing their v3 assumption. See
+[slice 18](P3-writer/README.md#slice-18-moves-withdrawals-conversions-and-reservations).
+Two further regressions failed before conversion supersession was narrowed to
+changed prescription fields. Observed: 70 focused operation, reservation and real HEAD cases pass. Final
+validation is recorded at handoff.
+
 Slice 17 round 4, FIX FIRST (ogy-vs8s): **untested as an agent eval**. Primary
 metric: review regression failures; adopt at zero plus bare `just check` exit 0.
 The initial selected run has 22 failures and 14 passing controls: root inspection

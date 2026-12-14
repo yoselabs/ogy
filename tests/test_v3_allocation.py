@@ -9,7 +9,6 @@ from typing import cast
 
 import any_yaml
 import pytest
-from tests.test_removed import make
 from tests.v3_records import load_fixture
 
 from ogy.v3.candidates import option_snapshot
@@ -342,7 +341,7 @@ def test_available_removed_part_reservations_are_excluded_from_allocation():
     first = preview_batch(Snapshot(), [{"address": "flow/f", "create": {"area": "work", "steps": [{"does": "Work"}]}}])
     assert first.snapshot is not None
     original = first.snapshot.entries["flow/f"].records("steps")[0].text("id")
-    baseline = Snapshot(reserved_parts=(("product/work", make(f"product/work/flow/f/step/{original}")),))
+    baseline = Snapshot(reserved_parts=frozenset({("flow/f#steps", original)}))
     result = preview_batch(baseline, [{"address": "flow/f", "create": {"area": "work", "steps": [{"does": "Work"}]}}])
     assert result.snapshot is not None
     assert result.snapshot.entries["flow/f"].records("steps")[0].text("id") != original
@@ -633,6 +632,10 @@ def test_pending_effect_cannot_keep_a_removed_target_identity_alive(field, kind)
     )
     assert first.snapshot is not None
     second = inspected_patch(first.snapshot, address, removed)
+    assert second.snapshot is None and any("decision/d#options/pending" in f.subject and f.check == "R1" for f in second.findings)
+    cleared = inspected_patch(first.snapshot, "decision/d", {"options": []})
+    assert cleared.snapshot is not None
+    second = inspected_patch(cleared.snapshot, address, removed)
     assert second.snapshot is not None and second.can_save
     result = inspected_patch(second.snapshot, address, before)
     assert result.snapshot is None and any(f.check == "R1" for f in result.findings)

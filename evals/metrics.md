@@ -1,5 +1,53 @@
 # OGY eval metrics: what each one told us
 
+Slice 18 round 4 (ogy-112p): **untested as an agent eval**. Primary metric:
+review regression failures; adopt at zero plus bare `just check` exit 0. Initial
+result: 60 failures and 20 passing controls across 80 cases; corrected: all 80 pass.
+The matrix covers three collision classes and a distinct-ID control, five
+operation/image combinations, two layouts and working-copy/immutable checks.
+Import and stored-check outcomes are asserted together, with exact preservation
+on refused publication. Identity uniqueness resets per image and ignores null
+absences. The existing identity owner supplies normalization and validation;
+there is no new rule, registry or storage path. Golden data fixed. See
+[round 4](P3-writer/README.md#slice-18-round-4-historical-image-identity-collisions).
+
+Slice 18 round 3 (ogy-112p): **untested as an agent eval**. Primary metric:
+review regression failures; adopt at zero plus bare `just check` exit 0. Initial
+result: 29 failures and six controls passing; corrected result: all 35 pass.
+The independent-history lane measures executed validator lines rather than wall
+time or private loop layout. For 40 / 160 / 640 independent events, counts changed
+from 18,626 / 247,226 / 3,753,626 to 4,306 / 17,146 / 68,506. The indexed retirement
+join performs no pairwise retirement checks for histories with no retirements.
+Both layouts and before-image import orders are covered; pending accounts and
+earlier states remain covered by the existing suites. Golden data fixed. See
+[round 3](P3-writer/README.md#slice-18-round-3-consumed-identities-and-indexed-retirements).
+
+Slice 18 round 2 (ogy-112p): **untested as an agent eval**. Primary metric:
+review regression failures; adopt only at zero and bare `just check` exit 0.
+Failure-first lanes expose 20 publication/move/preview/import failures, four
+resurrection failures and eight nested-repository guard failures, alongside four
+inner-repository controls. Both layouts, global and qualified evidence, pending
+accounts, unrelated parents and exact rollback remain covered. No model-quality
+or stronger uncommitted-evidence guarantee is claimed. Golden data fixed. See
+[round 2](P3-writer/README.md#slice-18-round-2-preservation-and-prospective-integrity).
+
+Two additional failure-first cases cover valid projected losses outside submitted
+members. After correcting event coverage, 212 focused mutation, reservation,
+allocation and publication cases pass; the final bare gate is reported at handoff.
+
+Slice 18 (ogy-112p): **untested as an agent eval**. Primary metric: acceptance
+regression failures; adopt only at zero with bare `just check` exit 0. Initial
+operation cases: 14 failures and four controls passing. Real HEAD replay added
+eight failing outside-repository and alias cases before correction. Coverage includes both
+layouts, global and qualified reservations, loss before preview and between CLI
+calls, unrelated additions, all six local identity collections, placement changes,
+approved-meaning refusals, conversion recovery and a T1 draft withdrawal. No
+agent-quality or power-loss claim. Two additional conversion-preservation cases
+failed before supersession was scoped to changed fields. Observed: zero failures
+across 70 focused cases.
+Golden data fixed. See
+[validation](P3-writer/README.md#slice-18-moves-withdrawals-conversions-and-reservations).
+
 Slice 17 round 4 (ogy-vs8s): **untested as an agent eval**. Primary metric:
 review regression failures; adopt at zero plus bare `just check` exit 0. Initial
 selected result: 22 failures and 14 controls passing. Discovery expands from 42

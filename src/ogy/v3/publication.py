@@ -6,6 +6,7 @@ import stat
 import tempfile
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
+lazy from os import stat_result
 lazy from pathlib import Path
 
 import any_yaml
@@ -183,18 +184,47 @@ def stage_candidate(root: Path, changes: dict[Path, Value], removed: set[Path], 
 def validate_destinations(paths: set[Path]) -> None:
     for path in sorted(paths):
         for parent in path.parents:
-            if (parent.exists() or parent.is_symlink()) and not parent.is_dir():
+            inspected = inspect_path(parent)
+            if inspected is not None and not stat.S_ISDIR(inspected.st_mode):
                 message = f"destination ancestor is not a directory: {parent}"
                 raise ReloadRefusedError(message)
 
 
+def inspect_path(path: Path) -> stat_result | None:
+    """Only genuine absence can discard a before-image or mark a directory as new."""
+    try:
+        try:
+            return path.stat()
+        except FileNotFoundError, NotADirectoryError:
+            try:
+                path.lstat()
+            except FileNotFoundError, NotADirectoryError:
+                return None
+    except OSError as error:
+        message = f"publication inspection failed for {path}: {error}"
+        raise ReloadRefusedError(message) from error
+    message = f"publication path cannot be inspected: {path}"
+    raise ReloadRefusedError(message)
+
+
+def before_image(path: Path) -> tuple[bytes, int] | None:
+    inspected = inspect_path(path)
+    if inspected is None:
+        return None
+    try:
+        return path.read_bytes(), stat.S_IMODE(inspected.st_mode)
+    except OSError as error:
+        message = f"publication before-image unavailable for {path}: {error}"
+        raise ReloadRefusedError(message) from error
+
+
 def restore_path(path: Path, saved: tuple[bytes, int] | None) -> None:
     if saved is None:
-        if path.exists() or path.is_symlink():
+        if inspect_path(path) is not None:
             path.unlink()
     else:
         content, mode = saved
-        if not path.exists() or path.read_bytes() != content:
+        if inspect_path(path) is None or path.read_bytes() != content:
             atomic_write_bytes(path, content)
         path.chmod(mode)
 
@@ -232,13 +262,13 @@ def rollback(
 def publish(root: Path, changes: dict[Path, Value], removed: set[Path], verify: Callable[[], Snapshot]) -> Snapshot:
     paths = set(changes) | removed
     immutable = {path for path in paths if path.is_relative_to(root / "history")}
-    if immutable & removed or any(path.exists() or path.is_symlink() for path in immutable):
+    if immutable & removed or any(inspect_path(path) is not None for path in immutable):
         message = "history publication is create-only; an immutable destination already exists or was removed"
         raise ReloadRefusedError(message)
     validate_destinations(paths | {root / ".probe"})
-    before = {path: (path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) if path.exists() else None for path in paths - immutable}
-    missing = {parent for path in paths for parent in path.parents if not parent.exists()}
-    missing.update(parent for parent in (root, *root.parents) if not parent.exists())
+    before = {path: before_image(path) for path in paths - immutable}
+    parents = {parent for path in paths for parent in path.parents} | {root, *root.parents}
+    missing = {parent for parent in parents if inspect_path(parent) is None}
     created = ImmutableFiles(immutable)
     try:
         root.mkdir(parents=True, exist_ok=True)

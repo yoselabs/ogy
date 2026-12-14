@@ -1,5 +1,162 @@
 # Atomic candidate writer
 
+## Slice 18 round 4: historical image identity collisions
+
+**Untested as an agent eval.** Primary metric: review regression failures;
+adopt at zero and bare `just check` exit 0. Initial result: 60 failures and 20
+passing controls across 80 cases. All 80 pass after correction.
+
+Historical images now apply the same base-wide identity rule as live entries.
+Each before-image and after-image independently indexes material identities with
+`identities.collision_key` and passes matching identities to the existing
+`validate_identity`. Cross-kind, case-fold and canonical Unicode collisions
+therefore refuse before publication and become reader integrity faults. Null
+references occupy no identity, and repeated references across separate images
+remain valid. No retirement, identity traversal, serialization or publication
+mechanism is added. Lookup work is linear in each image's material target count.
+
+The regression matrix compares the live rule with import and persisted-check
+outcomes for removals, conversions and puts in both layouts. It covers working
+copies and immutable reads; the latter use frozen bytes at the existing revision
+file boundary, retaining the actual decoder and history validator. Exact bytes,
+modes and directories are checked after refused imports. A distinct-ID control
+remains accepted. Golden data, fixtures, KB and tracker are unchanged. Final
+focused and bare gate results are reported at handoff.
+
+## Slice 18 round 3: consumed identities and indexed retirements
+
+**Untested as an agent eval.** Primary metric: review regression failures;
+adopt at zero and bare `just check` exit 0. The initial 35-case lane had 29 failures
+and six passing controls. All 35 pass after correction.
+
+Effective before-images now participate in retirement validation along with
+after-images. A retirement may consume its own identity; other effective presence
+must provably precede that retirement. A later removal or conversion cannot conceal
+resurrection, including different retained content and either import order. Pending
+accounts remain excluded from effective presence, and genuine earlier content
+remains recoverable. Batch validation also refuses material reuse already present
+in its storage baseline, so another withdrawal cannot clear the integrity fault.
+
+Actual retirements and before/after presence are indexed by permanent identity.
+Independent histories with no losses require no pairwise retirement comparisons.
+A deterministic executed-line budget exercises the public history validator at
+40, 160 and 640 independent events. Counts improve from 18,626 / 247,226 / 3,753,626
+to 4,306 / 17,146 / 68,506. This is an algorithm-scaling check, not a clock benchmark
+or a test-selection mechanism.
+
+Member parsing strips reason whitespace once. Optional empty or blank reasons
+use the documented unknown reason; withdrawal and conversion still require a
+nonempty reason. Both preview and event generation consume that parsed member.
+Placement errors carry a move's actual address and input index, preferring the
+affected moved target and selecting consistently across member orders.
+
+One identity traversal, fingerprint owner, event history, writer lock and publication
+path remain. Golden data, fixtures, KB and tracker are unchanged. The contradictory
+filesystem-observation case and Phase 4 conversion remain the separate follow-ups
+identified by Astra; this round adds neither a converter nor a recovery mechanism.
+Final gate results are reported at handoff.
+
+## Slice 18 round 2: preservation and prospective integrity
+
+**Untested as an agent eval.** Primary metric: review regression failures;
+adopt only at zero and bare `just check` exit 0. The event-files design stands.
+Failure-first evidence covers 20 publication, move, preview and malformed-import
+cases, four historical resurrection cases and eight nested repository selection
+cases. The repository-selection guard was also restored to its old preference
+to confirm the eight failures with four inner-repository controls, then fixed again.
+
+Publication captures mutable before-images and missing directories through an
+explicit inspection that distinguishes genuine absence from inspection failure.
+EIO refuses before any publication or verification, retaining bytes, modes and
+directories. The existing rollback uses that same inspection. No second lock,
+writer or durable recovery mechanism is introduced.
+
+Moves compare authored content with the effective projection and refuse if that
+projection changes stored meaning. Prospective global and qualified reservations
+are present before final preview validation, including option checks. Six earlier
+allocation cases now require immediate refusal while the stale option remains;
+after removing that option, removal succeeds and later reuse still fails.
+Preview and unchanged save expose the same retired-identity diagnostic.
+Two further failure-first cases cover a valid projected loss outside submitted
+members. The same event writer and preview loss display now retain every actual
+loss in the validated candidate, so that case also saves and recovers its content.
+
+The HEAD anchor resolves the repository owning canonical storage, including
+nested repositories regardless of the caller or a containing explicit selector.
+Effective historical transitions cannot reintroduce retired identities and hide
+the reuse behind a later removal. Precedence, never display time or file order,
+establishes which retained states predate retirement. Pending accounts remain
+readable. Malformed event/content imports reach the existing mapping validator
+before any mapping method is used.
+
+`qualified_ids.py` owns material identity traversal and the single before/after
+loss calculation, including descendant retirement and exclusion of hypothetical
+effects. Durable keys contain no list positions. Inheritance matching may inspect
+more ancestry without changing these keys; no inheritance matcher is added here.
+
+Phase 4 has **two incompatible input classes** to convert: v1 `removed.yml`
+ledgers and slice 17 `put` history events that lost qualified identities. Both
+are refused with exit 3. Their original content and reservations must survive
+conversion to explicit loss evidence; nothing is silently discarded or rewritten
+in committed immutable history. Paired authored import cases show the refused
+put-loss shape and an accepted removal retaining the same old content and keys.
+No converter is added. Complete destruction of uncommitted evidence between
+separate calls remains outside the selected HEAD guarantee.
+
+Golden data, fixtures, KB and tracker remain unchanged. The corrected focused
+mutation/reservation/allocation/publication run passes 212 cases. Final counts and
+the bare gate result are reported at handoff.
+
+## Slice 18: moves, withdrawals, conversions and reservations
+
+Question: can ordinary inspected batches retain losses and permanently reserve
+removed identities without another ledger, lock, fingerprint or publication path?
+Primary metric: acceptance regression failures. Adopt at zero and bare
+`just check` exit 0. **Untested as an agent eval**; these are deterministic
+public-surface scenarios, without model arms or a capture-quality claim.
+
+`put` accepts placement-only `move`, reasoned draft `withdraw`, and reasoned
+`convert` sparse patches alongside creates and patches. The same inspection
+and approval protections apply. Preview shows displaced content and reasons.
+Withdrawals and qualified losses create durable removal events; conversions
+create conversion events when content changes. Supersession names only changed
+fields, using the existing prescription field boundaries, so unrelated approved
+fields survive. Whole-entry withdrawals name the whole target. Existing history references preserve displaced
+content through the slice 17 writer. Attribution remains explicitly unknown
+where no interaction adapter supplied it. Qualified patch losses without a
+supplied reason retain an explicitly unknown reason; whole-entry withdrawal
+and conversion require one. No new code reads inline answers.
+
+`reservations` derives global ids and qualified keys from effective before/after
+transitions. Qualified reservations keep their permanent parent through area
+moves; removing a parent reserves descendants. Pending transitions reserve
+nothing. Current HEAD's immutable event files must remain present and unchanged.
+The Git adapter anchors the canonical base even when its caller is outside its
+repository or uses a symlink alias; containment checks remain in force.
+Only genuinely unborn branches and standalone bases have no committed anchor.
+Missing evidence is a reader integrity fault before preview or save, implementing
+`software/ontology/decision/v3-reservation-evidence` / `integrity-fault`.
+Unrelated additions remain valid. No Git writes or tracking writes are made by
+the application. The one-account boundary and the one publication lock remain.
+
+The v3 reader no longer consumes v1 removal ledgers; recognized ledger files
+require version-specific conversion. Its v1 import and architecture exception
+are removed. Former ledger tests now require refusal, with event-based global,
+qualified, Unicode collision and immutable-revision cases retaining reservation
+coverage. The v1 reader remains Phase 4 work. Slice 19 projection is unchanged.
+Golden data is unchanged; T1 is copied into temporary storage for withdrawal
+and recovery, and its ordinary capture still has 38 entries.
+
+Initial operation run: 14 failures and four refusal controls passing. The real
+HEAD replay then exposed eight outside-repository and alias failures before correction.
+Scenarios cover both layouts, both reservation scopes, both loss timings,
+all six qualified identity collections, descendants, placement, approved meaning,
+unrelated additions, conversion content, CLI preview and exact refusal bytes.
+Two preservation regressions failed before supersession was narrowed to changed
+fields. Observed: all 70 focused operation, reservation and real HEAD cases pass, including
+eight exact byte/mode/directory rollback cases with existing and new history.
+The final bare gate result is recorded at handoff.
+
 ## Slice 17 — durable event files
 
 Untested as an agent eval (ogy-vs8s, 2026-12-14). Question: can operation-specific

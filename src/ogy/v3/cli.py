@@ -13,6 +13,7 @@ from ogy.v3.checks import check, plain_check
 from ogy.v3.git_reader import GitError, SnapshotUsageError, repository_root
 from ogy.v3.links import Finding
 from ogy.v3.model import Value, literal_data, record_data
+from ogy.v3.mutations import preview_losses
 from ogy.v3.readiness import Readiness, explanation, unbuilt_checks
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import load, require_contained
@@ -155,6 +156,7 @@ def preview_command(snapshot: Snapshot, path: Path, *, root: Path | None = None,
         sys.stdout.write("candidate saved atomically\n")
         return 0
     sys.stdout.write("preview valid; no files saved\n")
+    losses = preview_losses(snapshot, result.snapshot, result.members)
     sys.stdout.write("# candidate\n")
     sys.stdout.write(
         any_yaml.dump(
@@ -162,6 +164,7 @@ def preview_command(snapshot: Snapshot, path: Path, *, root: Path | None = None,
                 {
                     "base": {"format": result.snapshot.context.format, "constitution": result.snapshot.context.constitution},
                     "entries": {address: record_data(entry) for address, entry in sorted(result.snapshot.entries.items())},
+                    **({"losses": losses} if losses else {}),
                 }
             )
         )
