@@ -11,6 +11,12 @@ and supersession) and inline presence/content must survive unrelated edits in
 each encoding. Result: zero regression failures; bare `just check` passes and
 frozen CLI comparisons pass with unchanged golden data. No capture, exploration
 or model-comparison metric measured.
+A15 extends this same regression metric: nested direct readiness must exit 1,
+retaining the out-of-scope outer and in-scope inner C10a findings independently.
+Before correction, the nested repro exits 0 on `5250329a`. Equivalent inline,
+explicit and mirrored inputs must return equal complete histories. Evidence
+sources are compared independently before deduplication using the existing
+approval checker and traversal; no answer representation or history changes.
 
 Historical reads and frozen CLI output (2026-12-14, ogy-8uky): **untested as an agent eval**.
 Retained main call counts: 12/13/13/13 for zero/one/two/48 ledgers; four for a

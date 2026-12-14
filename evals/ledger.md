@@ -10,6 +10,12 @@ exit 0. Scenarios in `tests/test_v3_protection.py` cover new-field self-approval
 inline answer withdrawal, conflicting selection, pending history followed by a
 protected edit, and inline/explicit/empty-history previews. A focused helper
 compares full returned history and raw inline assent through an unrelated edit.
+The A15 follow-up compares returned histories across inline, explicit and mirrored
+encodings. Its nested remote-policy repro fails on `5250329a`: an out-of-scope
+outer approval finding suppresses an in-scope inner finding and readiness exits
+0 instead of 1. Compare projected and frozen evidence independently with the
+existing traversal and approval checker, then deduplicate. Adoption also requires
+both findings to survive, with only the inner one scoped to `flow/launch`.
 The original direct case failed before the patch. Bare `just check` passes,
 including all protection controls and frozen CLI comparisons; golden data is
 unchanged. No model arms, blind scoring or agent metric claimed.

@@ -8,7 +8,7 @@ import pytest
 from ogy.v3.assignments import effective_answers
 from ogy.v3.checks import check
 from ogy.v3.inspections import binding_value, fingerprint
-from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Supersession, Value
+from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Value
 from ogy.v3.readiness import Readiness
 from ogy.v3.records import record_data
 from ogy.v3.snapshot import load
@@ -290,3 +290,72 @@ def test_unrelated_edit_preserves_pending_and_inactive_history(inline):
     if inline:
         snapshot.entries[DECISION].write("answer", {"chose": "long"})
     unrelated_edit_preserves_answers(snapshot)
+
+
+def test_unrelated_edit_returns_equal_histories_across_encodings(self_approving_candidate):
+    """ogy-leym: Equivalent inline, explicit and mirrored inputs return the same history."""
+    snapshot, _, _ = self_approving_candidate
+    history = deepcopy(effective_answers(snapshot))
+    returned = []
+    for encoding in ("inline", "explicit", "mirrored"):
+        encoded = deepcopy(snapshot)
+        if encoding != "inline":
+            encoded.answers = history
+        if encoding == "explicit":
+            encoded.entries[DECISION].drop("answer")
+        returned.append(unrelated_edit_preserves_answers(encoded).answers)
+    assert returned == [history, history, history]
+
+
+def test_outer_approval_failure_does_not_hide_scoped_inner_failure(self_approving_candidate):
+    """ogy-leym A15: An out-of-scope baseline failure cannot mask a scoped projected failure."""
+    snapshot, long, _ = self_approving_candidate
+    remote = "parameter/remote"
+    policy = "decision/remote-policy"
+    snapshot.add(Record({"id": "remote", "kind": "parameter", "area": "shop", "because": [policy], "value": 5, "unit": "days"}))
+    snapshot.add(Record({"id": "remote-problem", "kind": "pain", "area": "shop", "says": "Remote holds need a duration."}))
+    approved: Value = {"id": "long", "sets": {remote: {"value": 5}}}
+    snapshot.add(
+        Record(
+            {
+                "id": "remote-policy",
+                "kind": "decision",
+                "area": "shop",
+                "because": ["pain/remote-problem"],
+                "uses": [remote],
+                "options": [approved],
+                "answer": {"chose": "long"},
+            }
+        )
+    )
+    snapshot.approval_claims += (ApprovalClaim(remote, (("value",),)),)
+    initial = Readiness(snapshot, "flow/launch", tuple(check(snapshot)))
+    assert not [f for f in initial.findings if not f.hint], initial.findings
+    assert initial.exit_code == 0
+    assert remote not in initial.paths
+    assert policy not in initial.paths
+    snapshot.entries[policy].write(
+        "options",
+        [
+            approved,
+            {
+                "id": "outer",
+                "sets": {
+                    remote: {"value": 3},
+                    policy: {"options": [{"id": "long", "sets": {remote: {"value": 3}}}]},
+                    DECISION: {"options": [long, {"id": "inner", "sets": {remote: {"value": 4}}}]},
+                },
+            },
+        ],
+    )
+    readiness = Readiness(snapshot, "flow/launch", tuple(check(snapshot)))
+    outer = f"{policy}#options/outer/{remote}"
+    inner = f"{policy}#options/outer/{DECISION}#options/inner/{remote}"
+    assert readiness.exit_code == 1, readiness.render()
+    assert readiness.result("approval") == "blocked"
+    assert {(f.variant.value, f.subject, f.field_path) for f in readiness.findings if f.check == "C10a"} == {
+        ("C10a.meaning-preservation", outer, "value"),
+        ("C10a.meaning-preservation", inner, "value"),
+    }
+    assert inner in {f.subject for f in readiness.scoped}
+    assert outer not in {f.subject for f in readiness.scoped}
