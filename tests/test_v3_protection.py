@@ -6,14 +6,34 @@ from pathlib import Path
 import pytest
 
 from ogy.v3.assignments import effective_answers
+from ogy.v3.checks import check
 from ogy.v3.inspections import binding_value, fingerprint
-from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Value
+from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Value
 from ogy.v3.readiness import Readiness
 from ogy.v3.records import record_data
 from ogy.v3.snapshot import load
 from ogy.v3.transactions import preview_batch
 
 DECISION = "decision/hold-policy"
+
+
+def unrelated_edit_preserves_answers(snapshot):
+    """ogy-leym: Compare history content and raw assent within each encoding."""
+    history = deepcopy(snapshot.answers if snapshot.answers is not None else effective_answers(snapshot))
+    inline = {
+        address: (entry.has("answer"), deepcopy(record_data(entry).get("answer")))
+        for address, entry in snapshot.entries.items()
+        if entry.text("kind") == "decision"
+    }
+    result = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"says": "Shop hold duration."}}])
+    assert result.snapshot is not None, result.findings
+    assert result.snapshot.answers == history
+    assert {
+        address: (entry.has("answer"), record_data(entry).get("answer"))
+        for address, entry in result.snapshot.entries.items()
+        if entry.text("kind") == "decision"
+    } == inline
+    return result.snapshot
 
 
 def shop():
@@ -43,10 +63,12 @@ def test_proposed_three_preserves_five_and_direct_replacement_fails(pending_answ
     if pending_answer:
         assert snapshot.answers is not None
         snapshot.answers += (EffectiveAnswer("three", DECISION, snapshot.entries[DECISION].options()[0], effective=False),)
+    snapshot = unrelated_edit_preserves_answers(snapshot)
     pending = preview_batch(snapshot, [{"address": DECISION, "patch": {"proposal": {"chose": "short"}}}])
     assert pending.snapshot is not None
     assert binding_value(pending.snapshot, "parameter/hold", ("value",)) == 5
-    rejected(snapshot, [{"address": "parameter/hold", "patch": {"value": 3}}], "R3.protected-meaning")
+    assert pending.snapshot.answers == snapshot.answers
+    rejected(pending.snapshot, [{"address": "parameter/hold", "patch": {"value": 3}}], "R3.protected-meaning")
 
 
 @pytest.mark.parametrize("field", ["answers", "claims", "receipt", "authority"])
@@ -160,9 +182,8 @@ def test_fingerprint_changing_chosen_option_is_refused(value, replacement):
     assert fingerprint(binding_value(snapshot, DECISION)) == before
 
 
-@pytest.mark.parametrize("answers", ["inline", "explicit", "empty"])
-def test_projected_option_cannot_approve_its_own_replacement(answers):
-    """ogy-dqfo A: A projected three-day option cannot rewrite its five-day approval."""
+@pytest.fixture
+def self_approving_candidate():
     snapshot = shop()
     snapshot.answers = None
     decision = snapshot.entries[DECISION]
@@ -170,8 +191,6 @@ def test_projected_option_cannot_approve_its_own_replacement(answers):
     decision.write("options", [long])
     decision.write("answer", {"chose": "long"})
     decision.write("proposal", {"chose": "long"})
-    if answers != "inline":
-        snapshot.answers = effective_answers(snapshot) if answers == "explicit" else ()
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)
     short: Value = {
         "id": "short",
@@ -180,6 +199,17 @@ def test_projected_option_cannot_approve_its_own_replacement(answers):
             DECISION: {"options": [{"id": "long", "sets": {"parameter/hold": {"value": 3}}}]},
         },
     }
+    return snapshot, long, short
+
+
+@pytest.mark.parametrize("answers", ["inline", "explicit", "empty"])
+def test_projected_option_cannot_approve_its_own_replacement(answers, self_approving_candidate):
+    """ogy-dqfo A: A projected three-day option cannot rewrite its five-day approval."""
+    snapshot, long, short = self_approving_candidate
+    if answers != "inline":
+        snapshot.answers = effective_answers(snapshot) if answers == "explicit" else ()
+    unrelated_edit_preserves_answers(snapshot)
+    decision = snapshot.entries[DECISION]
     preview = preview_batch(
         snapshot,
         {
@@ -196,3 +226,136 @@ def test_projected_option_cannot_approve_its_own_replacement(answers):
         assert preview.snapshot.answers == ()
     else:
         assert binding_value(preview.snapshot, "parameter/hold", ("value",)) == 5
+
+
+@pytest.mark.parametrize("path", ["direct", "preview"])
+def test_self_approval_has_the_same_exact_finding(path, self_approving_candidate):
+    """ogy-leym: Five-day evidence survives a candidate rewriting its approving option."""
+    snapshot, long, short = self_approving_candidate
+    unrelated_edit_preserves_answers(snapshot)
+    if path == "direct":
+        snapshot.entries[DECISION].write("options", [long, short])
+        findings = tuple(check(snapshot))
+    else:
+        result = preview_batch(snapshot, [{"address": DECISION, "patch": {"options": [long, short]}}])
+        assert result.snapshot is not None, result.findings
+        snapshot, findings = result.snapshot, result.findings
+    readiness = Readiness(snapshot, "flow/launch", findings)
+    assert readiness.exit_code == 1, readiness.render()
+    assert [(f.variant.value, f.subject, f.field_path) for f in findings if f.check == "C10a"] == [
+        ("C10a.meaning-preservation", f"{DECISION}#options/short/parameter/hold", "value")
+    ]
+
+
+@pytest.mark.parametrize("change", ["new-field", "clear", "conflict"])
+def test_direct_inline_approval_controls(change, self_approving_candidate):
+    """ogy-leym: Preserve projected approval withdrawals and assignment conflicts."""
+    snapshot, long, _ = self_approving_candidate
+    unrelated_edit_preserves_answers(snapshot)
+    if change == "new-field":
+        snapshot.entries["parameter/hold"].write("value", {"days": 5})
+        long["sets"] = {"parameter/hold": {"value": {"days": 5}}}
+        patch = {
+            "parameter/hold": {"value": {"hours": 3}},
+            DECISION: {"options": [{"id": "long", "sets": {"parameter/hold": {"value": {"days": 5, "hours": 3}}}}]},
+        }
+    else:
+        patch = {DECISION: {"answer": None if change == "clear" else {"chose": "other"}}}
+    options = [long, {"id": "short", "sets": patch}]
+    if change == "conflict":
+        options.append({"id": "other", "sets": {"parameter/hold": {"value": 3}}})
+        other = deepcopy(snapshot.entries[DECISION])
+        other.write("id", "separate-policy")
+        snapshot.entries["decision/separate-policy"] = other
+    snapshot.entries[DECISION].write("options", options)
+    findings = tuple(check(snapshot))
+    rule = "C9d" if change == "conflict" else "C10a"
+    assert any(f.check == rule and f.subject.startswith(f"{DECISION}#options/short/") for f in findings), findings
+
+
+@pytest.mark.parametrize("inline", [False, True])
+def test_unrelated_edit_preserves_pending_and_inactive_history(inline):
+    """ogy-leym: Unrelated edits preserve history metadata and optional raw assent."""
+    snapshot = shop()
+    assert snapshot.answers is not None
+    snapshot.answers += (
+        EffectiveAnswer(
+            "pending",
+            DECISION,
+            snapshot.entries[DECISION].options()[0],
+            supersedes=(Supersession("five", "parameter/hold", (("value",),)),),
+            effective=False,
+        ),
+    )
+    if inline:
+        snapshot.entries[DECISION].write("answer", {"chose": "long"})
+    unrelated_edit_preserves_answers(snapshot)
+
+
+def test_unrelated_edit_returns_equal_histories_across_encodings(self_approving_candidate):
+    """ogy-leym: Equivalent inline, explicit and mirrored inputs return the same history."""
+    snapshot, _, _ = self_approving_candidate
+    history = deepcopy(effective_answers(snapshot))
+    returned = []
+    for encoding in ("inline", "explicit", "mirrored"):
+        encoded = deepcopy(snapshot)
+        if encoding != "inline":
+            encoded.answers = history
+        if encoding == "explicit":
+            encoded.entries[DECISION].drop("answer")
+        returned.append(unrelated_edit_preserves_answers(encoded).answers)
+    assert returned == [history, history, history]
+
+
+def test_outer_approval_failure_does_not_hide_scoped_inner_failure(self_approving_candidate):
+    """ogy-leym A15: An out-of-scope baseline failure cannot mask a scoped projected failure."""
+    snapshot, long, _ = self_approving_candidate
+    remote = "parameter/remote"
+    policy = "decision/remote-policy"
+    snapshot.add(Record({"id": "remote", "kind": "parameter", "area": "shop", "because": [policy], "value": 5, "unit": "days"}))
+    snapshot.add(Record({"id": "remote-problem", "kind": "pain", "area": "shop", "says": "Remote holds need a duration."}))
+    approved: Value = {"id": "long", "sets": {remote: {"value": 5}}}
+    snapshot.add(
+        Record(
+            {
+                "id": "remote-policy",
+                "kind": "decision",
+                "area": "shop",
+                "because": ["pain/remote-problem"],
+                "uses": [remote],
+                "options": [approved],
+                "answer": {"chose": "long"},
+            }
+        )
+    )
+    snapshot.approval_claims += (ApprovalClaim(remote, (("value",),)),)
+    initial = Readiness(snapshot, "flow/launch", tuple(check(snapshot)))
+    assert not [f for f in initial.findings if not f.hint], initial.findings
+    assert initial.exit_code == 0
+    assert remote not in initial.paths
+    assert policy not in initial.paths
+    snapshot.entries[policy].write(
+        "options",
+        [
+            approved,
+            {
+                "id": "outer",
+                "sets": {
+                    remote: {"value": 3},
+                    policy: {"options": [{"id": "long", "sets": {remote: {"value": 3}}}]},
+                    DECISION: {"options": [long, {"id": "inner", "sets": {remote: {"value": 4}}}]},
+                },
+            },
+        ],
+    )
+    readiness = Readiness(snapshot, "flow/launch", tuple(check(snapshot)))
+    outer = f"{policy}#options/outer/{remote}"
+    inner = f"{policy}#options/outer/{DECISION}#options/inner/{remote}"
+    assert readiness.exit_code == 1, readiness.render()
+    assert readiness.result("approval") == "blocked"
+    assert {(f.variant.value, f.subject, f.field_path) for f in readiness.findings if f.check == "C10a"} == {
+        ("C10a.meaning-preservation", outer, "value"),
+        ("C10a.meaning-preservation", inner, "value"),
+    }
+    assert inner in {f.subject for f in readiness.scoped}
+    assert outer not in {f.subject for f in readiness.scoped}

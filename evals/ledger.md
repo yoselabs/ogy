@@ -79,6 +79,26 @@ Primary metric and adoption rule: zero deterministic acceptance failures and bar
 no capture-quality or over-asking measurement is claimed. Original arms unchanged.
 V1 put duplication is left for phase 5. See [revised T1](T1-capture/revised/README.md).
 
+Inline approval evidence (2026-12-14, ogy-leym): **untested as an agent eval**.
+Because one-owner-per-fact, pass pre-projection prescriptions into the existing
+approval checker while retaining its projected check. Question: can a candidate
+rewrite its own inline approval? Primary deterministic metric: protection
+regression failures. Adoption requires zero, the exact original C10a rule,
+subject and field on both paths, unchanged frozen CLI data and bare `just check`
+exit 0. Scenarios in `tests/test_v3_protection.py` cover new-field self-approval,
+inline answer withdrawal, conflicting selection, pending history followed by a
+protected edit, and inline/explicit/empty-history previews. A focused helper
+compares full returned history and raw inline assent through an unrelated edit.
+The A15 follow-up compares returned histories across inline, explicit and mirrored
+encodings. Its nested remote-policy repro fails on `5250329a`: an out-of-scope
+outer approval finding suppresses an in-scope inner finding and readiness exits
+0 instead of 1. Compare projected and frozen evidence independently with the
+existing traversal and approval checker, then deduplicate. Adoption also requires
+both findings to survive, with only the inner one scoped to `flow/launch`.
+The original direct case failed before the patch. Bare `just check` passes,
+including all protection controls and frozen CLI comparisons; golden data is
+unchanged. No model arms, blind scoring or agent metric claimed.
+
 Historical reads and frozen CLI output (2026-12-14, ogy-8uky): **untested as an agent eval**.
 Because one-owner-per-fact, restore the reader byte for byte from `origin/main`
 (02df732b) and return optimisation-only snapshot fixtures to main's interface.
