@@ -9,14 +9,42 @@ import any_yaml
 import pytest
 
 from ogy.v3 import cli, readiness
+from ogy.v3.candidates import option_snapshot
 from ogy.v3.graph import dependency_paths
-from ogy.v3.model import ApprovalClaim, Record, Value
+from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Value
 from ogy.v3.readiness import Readiness
 from ogy.v3.snapshot import Snapshot, load
 from ogy.v3.transactions import preview_batch
 
 T1 = Path("evals/T1-capture/sol/entries")
 SHOP = Path("tests/fixtures/v3/pet-shop")
+
+
+@pytest.mark.parametrize("warm", [False, True])
+def test_projected_selection_displays_meaning_apart_from_reviewed_approval(warm):
+    """ogy-ukkg: Given reviewed five and inline assent, selecting three changes meaning, never approval."""
+    decision = "decision/hold-policy"
+    snapshot = load(SHOP)
+    snapshot.entries["parameter/hold"].write("value", 5)
+    snapshot.entries[decision].write("answer", {"chose": "long"})
+    snapshot.answers = (EffectiveAnswer("five", decision, snapshot.entries[decision].options()[1]),)
+    if warm:
+        assert '"value": 5' in Readiness(snapshot, decision, ()).meaning(decision)[0]
+    before = deepcopy(snapshot)
+    projected = option_snapshot(snapshot, Record({"sets": {decision: {"answer": {"chose": "short"}}}}))
+    projected_before = deepcopy(projected)
+    lines = Readiness(projected, decision, ()).meaning(decision)
+    meaning = next(line for line in lines if line.startswith("meaning:"))
+    assert '"value": 3' in meaning
+    assert '"value": 5' not in meaning
+    assert "approval: recorded in the base, not receipt-verified" in lines
+    assert f"  {decision} answer five -> parameter/hold value: 5" in lines
+    assert f"  {decision} answer five -> parameter/hold value: 3" not in lines
+    recorded = next(line for line in lines if line.startswith("recorded choice"))
+    assert '"id": "long"' in recorded and '"value": 5' in recorded
+    assert '"value": 3' not in recorded
+    assert projected == projected_before
+    assert snapshot == before
 
 
 @pytest.mark.parametrize("depth,same_id", [(0, False), (1, False), (2, False), (1, True), (2, True)])

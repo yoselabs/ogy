@@ -1,5 +1,19 @@
 # OGY eval ledger
 
+Projected readiness meaning (2026-12-14, ogy-ukkg): **untested as an agent eval**.
+Because one-owner-per-fact, readiness reuses `effective_content` and its existing
+inline-selection projection for displayed decision meaning; approval and recorded
+choices keep the original evidence source. Question: does selecting three days
+over reviewed five display three without granting approval? Primary deterministic
+metric: readiness regression failures. Adoption requires zero, preserved snapshots
+and answer history, unchanged golden CLI data and bare `just check` exit 0.
+`tests/test_v3_readiness.py::test_projected_selection_displays_meaning_apart_from_reviewed_approval`
+starts with explicit five-day evidence and matching inline assent, projects a
+three-day selection and checks separate meaning and approval with cold and warm
+views. The original repro failed before the display change; it passes afterward.
+Frozen CLI comparisons pass with unchanged golden data. Final gate results are
+reported at handoff. No model arms, blind scoring or agent metric claimed.
+
 Inline approval evidence (2026-12-14, ogy-leym): **untested as an agent eval**.
 Because one-owner-per-fact, pass pre-projection prescriptions into the existing
 approval checker while retaining its projected check. Question: can a candidate

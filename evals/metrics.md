@@ -1,5 +1,14 @@
 # OGY eval metrics: what each one told us
 
+Projected readiness meaning (2026-12-14, ogy-ukkg): **untested as an agent eval**.
+Primary deterministic metric: readiness regression failures; adoption requires
+zero and bare `just check` exit 0. The unmodified display failed the three-day
+meaning assertion. Cold and warm views must display three, retain reviewed
+five-day prescriptions and recorded choices, and preserve both snapshots and
+complete answer history. Frozen CLI comparisons pass with unchanged golden data.
+Final gate results are reported at handoff. No capture, exploration or
+model-comparison metric measured.
+
 Inline approval evidence (2026-12-14, ogy-leym): **untested as an agent eval**.
 Primary deterministic metric: protection regression failures; adoption requires
 zero and bare `just check` exit 0. The unchanged implementation failed the direct

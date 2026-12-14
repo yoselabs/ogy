@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import duplicate_answer_ids, effective_answers, effective_content, prescriptions
@@ -85,10 +85,16 @@ class Readiness:
     def meaning(self, subject: str) -> list[str]:
         owner = subject.split("#", maxsplit=1)[0]
         target = subject if subject in self.snapshot.subjects else owner
+        entry = self.snapshot.entries.get(owner)
+        # Display the current selection through the same projection; approval below retains its evidence source.
+        meaning_snapshot = (
+            replace(self.snapshot, answers=None)
+            if self.snapshot.answers is not None and entry and entry.text("kind") == "decision" and entry.has("answer")
+            else self.snapshot
+        )
         lines = []
         if target in self.snapshot.subjects:
-            lines.append(f"meaning: {target} {exact(effective_content(self.snapshot, target))}")
-        entry = self.snapshot.entries.get(owner)
+            lines.append(f"meaning: {target} {exact(effective_content(meaning_snapshot, target))}")
         if entry and entry.text("kind") == "decision":
             candidate: Value = {
                 **({"options": [record_data(option) for option in entry.options()]} if entry.has("options") else {}),
