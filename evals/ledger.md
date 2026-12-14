@@ -1,5 +1,71 @@
 # OGY eval ledger
 
+Slice 17 round 4, FIX FIRST (ogy-vs8s): **untested as an agent eval**. Primary
+metric: review regression failures; adopt at zero plus bare `just check` exit 0.
+The initial selected run has 22 failures and 14 passing controls: root inspection
+is not silently empty, hypothetical reader baselines cannot publish, and cleanup
+first reached during rollback gets the same two-attempt budget. Discovery now
+owns one explicit root classification, including bootstrap absence handling;
+staging has no silent fallback. The existing baseline guard owns the hypothetical
+refusal. Cleanup attempt state belongs to the existing immutable-file owner.
+Golden data, fixtures, KB and tracker unchanged. See
+[round 4](P3-writer/README.md#slice-17-round-4-root-inspection-and-the-complete-cleanup-budget).
+Observed: all 295 focused cases pass, and the full test step passes 3,696 cases.
+Root classification and per-directory cleanup are factored within their existing
+owners for complexity limits. The final bare-gate result is reported at handoff.
+
+Slice 17 round 3, FIX FIRST (ogy-vs8s): **untested as an agent eval**. Primary
+metric: review regression failures; adopt at zero plus bare `just check` exit 0.
+All 18 classification and eight cleanup cases failed first. The one discovery
+function now explicitly classifies scandir entries and refuses failures; its
+42 directory/phase/layout cases include the earlier 24 enumeration controls.
+Witness cleanup retains pending objects for rollback to retry; transient faults
+restore the exact base, persistent faults report incomplete cleanup with the
+original exceptions. Earlier post-cleanup controls now require every original
+exception to survive aggregation. The out-of-lock inode-check/unlink race is
+documented without changing supported concurrency. Golden data, fixtures, KB
+and tracker unchanged. See [round 3](P3-writer/README.md#slice-17-round-3-classification-and-retryable-cleanup).
+Observed: 239 focused cases pass, including all 52 discovery/cleanup controls;
+the full test step passes 3,612 cases. Test-style corrections are applied. Final
+bare-gate results are reported at handoff.
+
+Slice 17 round 2, FIX FIRST (ogy-vs8s): **untested as an agent eval**. Primary
+metric: review regression failures; adopt at zero plus bare `just check` exit 0.
+The initial run reproduced 13 failures with 20 controls passing across S1,
+A1/A2, B1/B2 and C1/C2. Discovery errors now refuse through the existing reader
+and staging path; deleting the enumeration handler makes all 24 strengthened
+phase/layout/directory cases fail. Changed, unique content occurrences and
+explicit supersession own ordering. Puts refuse whole-entry removals; immutable
+rollback uses inode witnesses. Event ids use the existing collision normalizer;
+independent histories are indexed once. Golden files, KB and tracker unchanged.
+See [round 2](P3-writer/README.md#slice-17-round-2-discovery-forks-and-rollback-ownership).
+Final focused and bare-gate results are reported at handoff.
+
+Round 2 observed validation: 213 focused cases pass (113 history cases), and
+the first full test step passes 3,584 cases. Remaining test annotations/import
+ordering were corrected; adoption awaits the final bare gate reported at handoff.
+Two additional failures after witness cleanup were reproduced and corrected:
+cleanup shares the exception boundary and prepared inode identities survive it.
+
+Slice 17, durable event records (2026-12-14, ogy-vs8s): **untested as an agent
+eval**. Primary deterministic metric: acceptance regression failures; adopt at
+zero plus bare `just check` exit 0. Initial acceptance: 13 failing, 6 passing
+cases. The owner-selected create-only event/content layout retains operation
+members and referenced baselines, rejects malformed imports and unresolved
+history conflicts, and joins slice 16's staging/publication/rollback. The first
+full gate exposed an import cycle, corrected by moving the existing fingerprint
+owner unchanged. Golden data, KB and tracker remain unchanged. Slice 18
+reservation projection and HEAD evidence checks remain unbuilt. See
+[writer validation](P3-writer/README.md#slice-17-durable-event-files); final
+validation results at handoff.
+
+Slice 17 focused result: all 67 history cases pass. The multi-target ordering
+and real pet-shop cases failed before event-wide precedence replaced per-target
+ordering. The unchanged shared target cannot erase ordering established by a
+chain or explicit supersession elsewhere in the same operation. Final bare gate
+is reported at handoff; the intermediate passing gate did not record a receipt
+because the tree changed during its run.
+
 Hypothetical protected bases (2026-12-14, ogy-lmpg): **untested as an agent eval**.
 Question: can a projected base authorize an inspected edit or lose its provenance
 through detached exploration? Primary deterministic metric: regression failures;

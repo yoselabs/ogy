@@ -1,0 +1,141 @@
+"""Operation-specific durable event shapes; decoding establishes no assent."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from uuid import uuid4
+
+from ogy.v3.model import KINDS, Record, text_matches
+lazy from ogy.v3.values import Value
+
+COMMON = frozenset({"operation", "at", "where", "by", "before", "after", "note", "supersedes", "condition"})
+SPECIFIC = {
+    "put": frozenset(),
+    "answer": frozenset({"receipt", "choice", "said", "delegated"}),
+    "remove": frozenset({"reason"}),
+    "convert": frozenset({"reason"}),
+}
+
+
+def new_event(data: dict[str, Value]) -> tuple[str, Record]:
+    """Issue content-independent identity and time; interaction adapters supply attribution."""
+    identity = uuid4().hex
+    return identity, read_event(identity, {**data, "at": datetime.now(UTC).isoformat()})
+
+
+def require(test: object, message: str) -> None:
+    if not test:
+        raise ValueError(message)
+
+
+def nonempty(value: Value) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def event_key(value: str) -> bool:
+    return text_matches(value, "id")
+
+
+def content_key(value: Value) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(char in "0123456789abcdef" for char in value)
+
+
+def address_key(value: str) -> bool:
+    kind, slash, identity = value.partition("/")
+    return bool(slash) and kind in KINDS and text_matches(identity, "id")
+
+
+def references(value: Value) -> dict[str, Value]:
+    require(isinstance(value, dict), "before and after must be address-to-fingerprint mappings")
+    if not isinstance(value, dict):
+        return {}
+    require(
+        all(isinstance(key, str) and address_key(key) and (ref is None or content_key(ref)) for key, ref in value.items()),
+        "invalid content reference",
+    )
+    return value
+
+
+def read_supersedes(value: Value) -> None:
+    require(isinstance(value, list), "supersedes must be a list")
+    if not isinstance(value, list):
+        return
+    for item in value:
+        require(isinstance(item, dict), "supersedes requires event, target and fields")
+        if not isinstance(item, dict):
+            continue
+        require(set(item) == {"event", "target", "fields"}, "supersedes requires exactly event, target and fields")
+        key, target, fields = item["event"], item["target"], item["fields"]
+        require(isinstance(key, str) and event_key(key), "invalid superseded event id")
+        require(isinstance(target, str) and address_key(target), "invalid superseded target")
+        require(isinstance(fields, list), "superseded fields must be a list of paths")
+        if isinstance(fields, list):
+            require(
+                all(isinstance(path, list) and bool(path) and all(nonempty(part) for part in path) for path in fields),
+                "superseded fields must be nonempty text paths; an empty list names the whole target",
+            )
+
+
+def read_answer(data: dict[str, Value]) -> None:
+    require(nonempty(data.get("said")), "answer requires a live paraphrase in said")
+    receipt = data.get("receipt")
+    require(isinstance(receipt, dict), "answer requires a receipt mapping")
+    if isinstance(receipt, dict):
+        require(set(receipt) == {"cards", "meaning", "targets", "effects", "authority"}, "receipt requires all five members")
+        cards = receipt.get("cards")
+        require(isinstance(cards, list) and all(nonempty(card) for card in cards), "receipt cards must be ordered text identities")
+        require(content_key(receipt.get("meaning")), "receipt requires a meaning fingerprint")
+        require(all(isinstance(receipt.get(key), dict) for key in ("targets", "effects", "authority")), "invalid receipt mappings")
+        references(receipt.get("targets"))
+        effects = receipt.get("effects")
+        if isinstance(effects, dict):
+            require(all(nonempty(key) and content_key(ref) for key, ref in effects.items()), "invalid receipt effect fingerprints")
+    choice = data.get("choice")
+    require(isinstance(choice, dict), "answer requires choice")
+    if isinstance(choice, dict):
+        require({"decision", "option"} <= set(choice) <= {"decision", "option", "fills"}, "invalid choice members")
+        decision, option = choice.get("decision"), choice.get("option")
+        require(isinstance(decision, str) and decision.startswith("decision/") and address_key(decision), "invalid choice decision")
+        require(isinstance(option, str) and text_matches(option, "id"), "invalid choice option")
+        require(isinstance(choice.get("fills", {}), dict), "choice fills must be a mapping")
+    if data["by"] == "agent":
+        require(nonempty(data.get("delegated")), "every agent answer requires delegated authority")
+    elif "delegated" in data:
+        message = "owner answers cannot claim delegated authority"
+        raise ValueError(message)
+
+
+def read_event(identity: str, value: Value) -> Record:
+    require(event_key(identity), "invalid event file identity")
+    require(isinstance(value, dict), "event must be a mapping")
+    if not isinstance(value, dict):
+        return Record({})
+    operation = value.get("operation")
+    require(isinstance(operation, str) and operation in SPECIFIC, "event operation must be put, answer, remove or convert")
+    if not isinstance(operation, str):
+        return Record({})
+    require(set(value) <= COMMON | SPECIFIC[operation], "unknown or inapplicable event member (id belongs only in the filename)")
+    require({"operation", "at", "where", "by", "before", "after"} <= set(value), "missing required event members")
+    require(value["by"] in ("owner", "agent"), "by must identify owner or agent at the interaction boundary")
+    require(nonempty(value["where"]), "where must be session text or explicit unknown")
+    instant = value["at"]
+    require(isinstance(instant, str), "at must be an instant string")
+    parsed = datetime.fromisoformat(instant) if isinstance(instant, str) else None
+    require(parsed is not None and parsed.utcoffset() is not None, "at must include a timezone")
+    before, after = references(value["before"]), references(value["after"])
+    require(bool(before) and before.keys() == after.keys(), "before and after must name the same nonempty target set")
+    require(all(before[key] is not None or after[key] is not None for key in before), "an event cannot reference absence on both sides")
+    if "note" in value:
+        require(nonempty(value["note"]), "note must be nonempty text")
+    require(value.get("condition", "effective") in ("effective", "pending"), "invalid event condition")
+    require(operation == "answer" or value.get("condition", "effective") == "effective", "only answers can be pending")
+    read_supersedes(value.get("supersedes", []))
+    if operation == "answer":
+        read_answer(value)
+    if operation in {"remove", "convert"}:
+        require(nonempty(value.get("reason")), "removal or conversion requires reason")
+    if operation == "put":
+        require(all(ref is not None for ref in after.values()), "put cannot encode a whole-entry removal; use remove, answer or convert")
+    if operation == "remove":
+        require(any(before[key] is not None and after[key] is None for key in before), "remove must retain a removed target")
+    return Record({"condition": "effective", "supersedes": [], **value}, readonly=True)

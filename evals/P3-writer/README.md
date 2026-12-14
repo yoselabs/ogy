@@ -1,5 +1,218 @@
 # Atomic candidate writer
 
+## Slice 17 — durable event files
+
+Untested as an agent eval (ogy-vs8s, 2026-12-14). Question: can operation-specific
+records and their exact referenced content survive successive pre-commit saves
+without adding a lock, publication path, fingerprint algorithm or inline answers?
+Primary deterministic metric: acceptance regression failures. Adopt at zero
+failures plus bare `just check` exit 0. No model arms or capture-quality claim.
+
+Owner decision `software/ontology/decision/v3-history-layout` / `event-files`
+selects create-only event files and fingerprint-named content under the entry
+root's `history/`. The filename owns event identity, separate from content.
+The existing fingerprint function moves unchanged into an independent module;
+inspection keeps its existing import surface. any-yaml owns all serialization;
+the pinned atomic-io prepares immutable files and syncs their directories.
+
+`writer.save_batch` accepts optional `events` and `content` import mappings beside
+its existing concrete batch. Imports are structurally checked storage records,
+not an answer transaction. `history_events.new_event` issues tool event identity
+and time; adapters supply attribution and the other operation members. Ordinary
+unreviewed puts remain unarchived, as §5 permits. When a later put changes live
+content referenced by a retained event, that save files the displaced snapshot.
+Missing imported content is refused, never reconstructed from a newer candidate.
+
+The reader handles history separately in both storage layouts. Before/after
+references resolve by address and existing fingerprint, including literal types,
+unknown markers, signed zeros and nonfinite values. Stored records return copies
+of their content. Filenames, operation-specific members, required answer
+paraphrases, delegated agent answers, choices, five receipt member shapes,
+reference closure, orphan files and supersession are checked. Choice decoding
+requires the retained decision and option. It does not verify a tool-issued
+display, authority, fill activation or effective approval: slices 19, 21, 23
+and 26 retain that work. No new code reads inline answers.
+
+Before→after chains and named supersession establish precedence. Same-target
+events without precedence fail, even if timestamps differ or their content is
+equal. Reversals that make chains ambiguous require explicit supersession.
+The writer retains inspected immutable history through its locked reread.
+Staging and final reload compare all events and retained content, independently
+of effective projection. New history files join the existing publication and
+rollback. Existing files are reused; replacing or deleting history through
+publication is refused. Injected failures after content creation, event creation
+and final reload restore the original directory tree, bytes and permissions.
+
+`tests/test_v3_history.py` exercises operation round trips, malformed imports,
+pre-commit recovery, the retained five-day policy, pending accounts, conflicting
+equal-content answers, content sharing, literal fidelity, immutable identities,
+rollback and revised T1. Initial acceptance run: 13 failing, 6 passing cases;
+the six malformed-file cases already failed loading before a history reader
+existed, so later shape tables exercise the import API as well. Revised T1 stays
+at 38 entries with ordinary drafts unarchived. All golden data stays unchanged.
+
+The first full gate exposed a fingerprint import cycle, including two spawned
+writer failures; extracting the existing owner removes that cycle. Final focused
+history validation: 67 cases pass. Two further cases first exposed a multi-target
+precedence defect: a chain on one target, or a field-specific supersession,
+orders the whole event even when a shared target is unchanged. Both now pass,
+including the real pet-shop fixture's retained five calendar days and pending
+three. Bare-gate results are reported at handoff. Slice 18 alone will derive
+removed-id reservations and compare retained events with HEAD. Crash/power-loss
+recovery and authenticity against arbitrary filesystem rewriting remain outside
+this slice.
+
+## Slice 17 round 2 — discovery, forks and rollback ownership
+
+Untested as an agent eval. Astra's review keeps the owner-selected layout.
+Question: do discovery errors refuse before publication, do content coincidences
+remain insufficient to order a fork, and does rollback remove only files this
+publication created? Primary metric: review regression failures; adopt only at
+zero plus bare `just check` exit 0. Golden files, KB and tracker stay unchanged.
+
+S1: the one working-copy traversal supplies an error handler that raises an
+integrity refusal. Inspection, locked rereads and staging unchanged files all
+use it. Locked-read errors are reported before stale-history comparison. The
+fixture keeps the five-day baseline live, with no historical copy, so skipping
+the event directory can genuinely lose its last copy. Each of the entry root,
+`history/`, `events/` and `content/` is tested in both layouts at all three
+discovery phases. Each refusal occurs before publication and enumeration
+restoration recovers the original base's exact bytes, modes and directories.
+Removing the enumeration handler makes all 24 cases fail; it is restored.
+
+A1/A2: decoding builds one target index and changed-fingerprint producer/consumer
+index. Unchanged events establish no content-chain edges. A matching changed
+output/input supplies an edge only when both occurrences are unique. Reusing a
+baseline in a reversal therefore cannot order an independent branch. Named
+supersession still establishes event-wide precedence, and a unique chain on a
+changed target still orders unchanged shared targets. Incomparable events and
+ambiguous cycles are reported as fork findings; timestamps never choose policy.
+Tests cover mixed changed/unchanged accounts, the three-event reversal/fork,
+explicit disambiguation, the two-event reversal control and the prior
+multi-target/pet-shop cases.
+
+B1: a put cannot carry a null whole-entry result. The import must name remove,
+answer or convert, with their existing required members. Reviewed answer
+removals, explained conversions and removal records remain accepted. This does
+not activate answers or implement slice 18's removal operations/reservations.
+
+B2: publication retains a private hard-link witness for each prepared immutable
+inode. atomic-io creates the prepared file; publication links that inode into
+the destination and syncs the directory, within the existing lock and rollback
+boundary. Witnesses live in private temporary directories beside destinations,
+on the same filesystem, and have no entry-YAML names. They survive a successful
+link whose caller receives an exception. Rollback compares inode identity before
+unlinking, then removes the witnesses. Planned future destinations are not owned.
+Independent files, including identical-byte replacements and the directories
+they require, survive. Existing byte/mode restoration remains unchanged for
+mutable entry files. Tests inject at the actual filesystem link boundary.
+Two further regressions exposed cleanup outside the exception boundary. Cleanup
+now runs inside it; prepared device/inode identities survive deletion of the
+witnesses, so a failure after cleanup still restores the exact original base.
+
+C1 reuses the entry identity collision normalizer for event ids, covering raw
+files and same-call/later imports. C2 decodes references once and indexes
+participants by target instead of comparing every independent event pair. The
+40-independent-event regression observed 3,240 reference reads before the fix;
+it now requires at most eight per event. No latency threshold or benchmark-based
+adoption claim is introduced.
+
+Initial review regression run: 13 failing and 20 passing cases, including each
+of S1, A1, A2, B1, B2, C1 and C2. Strengthened fixtures and ownership controls
+cover the sibling paths above. All 213 focused history/writer/publication/lock
+cases pass, including 113 history cases. The earlier full test step passes 3,584 cases;
+test annotations/import order were then corrected for the remaining static
+findings. Final bare-gate results are reported at handoff. No new lock,
+publication entry point, fingerprint owner, dependency,
+HEAD-history check or effective-answer projection is added.
+
+## Slice 17 round 3 — classification and retryable cleanup
+
+Untested as an agent eval. Astra confirmed all seven original reproductions
+pass and retained the layout. Question: does a failed directory classification
+refuse before publication, and can rollback finish cleanup after a transient
+removal failure? Primary metric: review regression failures; adopt at zero plus
+bare `just check` exit 0. No golden, fixture, KB or tracker changes.
+
+S1: Python 3.15's walk suppresses `DirEntry.is_dir()` errors independently of
+its enumeration error callback. The single `working_paths` traversal now uses
+`os.scandir` directly, with explicit `is_dir(follow_symlinks=False)`. Enumeration
+and classification failures propagate as integrity refusals, including when
+staging unchanged files. Directory containment and history symlink checks remain
+in the same traversal. The existing 24 enumeration cases are joined by 18
+classification cases: history, events and content at inspection, locked read
+and staging, in both layouts. All 18 classification cases failed before the
+fix, including the live-only five-day baseline with no retained content copy.
+
+B1: cleanup ownership is held as actual temporary-directory objects rather than
+consumed ExitStack callbacks. Failed cleanup stays pending for rollback; missing
+directories are idempotently cleared using `lstat`, and successful cleanup clears
+its ownership. Cleanup attempts continue independently. Multiple failures retain
+their original exception objects in an exception group, with notes naming the
+private directories. The prior post-cleanup failure regression now verifies
+every injected original exception survives, as well as exact base restoration.
+
+Eight new cases inject real witness-file unlink failures, with existing/new
+history directories and both layouts. A transient error restores all original
+files, bytes, modes and directories and still surfaces the initial error. A
+persistent error is retried during rollback, reports incomplete cleanup and keeps
+the original failure visible. All eight failed before the fix.
+
+The existing concurrency boundary remains cooperative readers/writers under one
+lock. Inode comparison and unlink are separate filesystem operations: a producer
+ignoring that lock can replace a path between them. This round documents that
+limit and adds no stronger concurrency guarantee.
+
+Observed validation: 239 focused cases pass; all 52 discovery/cleanup controls
+pass after the test-style corrections. The full test step passes 3,612 cases.
+The final bare-gate result is reported at handoff. One discovery
+function, one publication/rollback path and the existing fingerprint owner remain.
+
+## Slice 17 round 4 — root inspection and the complete cleanup budget
+
+Untested as an agent eval. Astra confirmed all earlier reproductions pass after
+the main merge, including `Snapshot.hypothetical`. Question: can a failed root
+inspection still look like an empty base, can hypothetical reader baselines
+publish, and does witness cleanup get its bounded retry when verification fails
+first? Primary metric: review regression failures; adopt at zero plus bare
+`just check` exit 0. Golden files, fixtures, KB and tracker stay unchanged.
+
+A1: `working_paths` now owns explicit root classification as well as traversal.
+It uses one `stat` result, accepts genuine absence only for bootstrap, and
+refuses other inspection errors, non-directories and dangling root links. The
+reader and staging call this same discovery function; neither has an `is_dir`
+fallback that can silently return empty paths. Six root-classification cases
+join the prior 42 discovery cases. Two additional controls ensure a complete
+read inspects its root once, even if a second inspection would fail; bootstrap
+controls distinguish absence from a file or dangling link in both layouts.
+
+B1: the existing storage-baseline boundary rejects `hypothetical=True` beside
+its internal `reviewed_answers` guard. No new marker or preview semantics are
+introduced. Events-only, combined patch/history and patch-only saves are tested
+in both layouts, with ordinary reader baselines as controls. Hypothetical
+historical-content resolution remains slice 19's projection work.
+
+B2: each pending witness directory tracks its attempt count and last failure.
+Normal publication gets one cleanup attempt; rollback allows a second attempt
+in total, including when its first cleanup happens after verification failed.
+A recovered transient cleanup error leaves the original publication exception
+visible and restores the exact base. Persistent cleanup remains explicit, with
+the original publication exception preserved. Each failing directory is tried
+twice at most; directories that clean successfully need no retry. The existing
+cleanup matrix is doubled to cover cleanup-first and verification-first failures,
+both transient and persistent, in new/existing history directories and layouts.
+Earlier post-cleanup failure and immutable ownership controls remain in force.
+
+The initial selected run reproduced 22 failures across all three findings, with
+14 controls passing. All 295 focused cases pass. The full test step passes
+3,696 cases. Root classification and per-directory cleanup are factored within
+their existing owners to keep each function within the complexity limits.
+The final bare-gate result is reported at handoff.
+One discovery function, reader/writer lock, publication path and fingerprint
+owner remain. There is no new history layout or reservation projection.
+
+## Slice 16 history
+
 Untested as an agent eval. This is deterministic implementation validation for
 phase 3 slice 16, ogy-108i, including ogy-fmjr and shelf-akdx.
 

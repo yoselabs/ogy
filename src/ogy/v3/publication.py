@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import stat
 import tempfile
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
 import any_yaml
-from atomic_io import atomic_write_bytes
+from atomic_io import atomic_write_bytes, fsync_directory, write_new_bytes
 
 from ogy.v3.assignments import effective_answers, prescriptions
 from ogy.v3.checks import check
+from ogy.v3.history_write import history_documents
 from ogy.v3.model import Value, literal_data, record_data, same_literal
 from ogy.v3.part_ids import identity_registry, normalize_allocations
 from ogy.v3.snapshot import Snapshot, base_path, entry_path, load_locked, working_paths
@@ -26,11 +28,96 @@ class ReloadRefusedError(ValueError):
     """The real reader could not reconstruct the candidate that was validated."""
 
 
+@dataclass
+class ImmutableFiles:
+    """Keep a private hard link so rollback can prove ownership even after an interrupted create."""
+
+    planned: set[Path]
+    witnesses: dict[Path, tuple[int, int]] = field(default_factory=dict)
+    directories: dict[Path, Path] = field(default_factory=dict)
+    temporaries: list[tempfile.TemporaryDirectory[str]] = field(default_factory=list)
+    cleanup_attempts: dict[str, tuple[int, BaseException | None]] = field(default_factory=dict)
+
+    def create(self, path: Path, value: Value) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.parent not in self.directories:
+            temporary = tempfile.TemporaryDirectory(prefix=".ogy-v3-owned-", dir=path.parent)
+            self.temporaries.append(temporary)
+            self.directories[path.parent] = Path(temporary.name)
+        witness = self.directories[path.parent] / f"{len(self.witnesses)}.tmp"
+        write_new_bytes(witness, any_yaml.dump(value).encode("utf-8"))
+        prepared = witness.stat()
+        self.witnesses[path] = (prepared.st_dev, prepared.st_ino)
+        path.hardlink_to(witness)
+        fsync_directory(path.parent)
+
+    def remove_owned(self, path: Path, expected: tuple[int, int]) -> None:
+        try:
+            actual = path.lstat()
+        except FileNotFoundError:
+            return
+        if (actual.st_dev, actual.st_ino) == expected:
+            path.unlink()
+
+    def preserves(self, directory: Path) -> bool:
+        return any(path.is_relative_to(directory) and (path.exists() or path.is_symlink()) for path in self.planned)
+
+    def cleanup_directory(self, temporary: tempfile.TemporaryDirectory[str], limit: int) -> BaseException | None:
+        count, failure = self.cleanup_attempts.get(temporary.name, (0, None))
+        while True:
+            try:
+                Path(temporary.name).lstat()
+            except FileNotFoundError:
+                self.temporaries.remove(temporary)
+                failure = None
+                break
+            except BaseException as error:
+                failure = error
+                count += 1
+                if count >= limit:
+                    break
+                continue
+            if count >= limit:
+                break
+            count += 1
+            try:
+                temporary.cleanup()
+            except BaseException as error:
+                failure = error
+                if count >= limit:
+                    break
+            else:
+                self.temporaries.remove(temporary)
+                failure = None
+                break
+        if failure is not None:
+            failure.add_note(f"private witness cleanup failed: {temporary.name}")
+            self.cleanup_attempts[temporary.name] = (count, failure)
+        else:
+            self.cleanup_attempts.pop(temporary.name, None)
+        return failure
+
+    def cleanup(self, *, retry: bool = False) -> None:
+        """Allow at most two attempts per owned directory, including a first attempt in rollback."""
+        errors = []
+        limit = 2 if retry else 1
+        for temporary in tuple(self.temporaries):
+            failure = self.cleanup_directory(temporary, limit)
+            if failure is not None:
+                errors.append(failure)
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            message = "could not remove private witness directories"
+            raise BaseExceptionGroup(message, errors)
+
+
 def documents(root: Path, candidate: Snapshot) -> dict[Path, Value]:
     result: dict[Path, Value] = {
         entry_path(root, address): literal_data(record_data(entry)) for address, entry in candidate.entries.items()
     }
     result[base_path(root)] = {"format": candidate.context.format, "constitution": candidate.context.constitution}
+    result.update(history_documents(root, candidate.history))
     return result
 
 
@@ -39,6 +126,7 @@ def candidate_meaning(snapshot: Snapshot) -> Value:
     return {
         "format": snapshot.context.format,
         "constitution": snapshot.context.constitution,
+        "history": snapshot.history.data(),
         "entries": {address: record_data(entry) for address, entry in snapshot.entries.items()},
         "prescriptions": [
             {"answer": item.answer, "decision": item.decision, "target": item.target, "path": list(item.path), "value": item.value}
@@ -84,7 +172,7 @@ def stage_candidate(root: Path, changes: dict[Path, Value], removed: set[Path], 
         staged_root = staging / root.relative_to(owner)
         staged_root.mkdir(parents=True, exist_ok=True)
         # Retain ledgers and other reader-visible files; copy no non-YAML project files.
-        unchanged = working_paths(root, None) - changes.keys() - removed if root.is_dir() else set()
+        unchanged = working_paths(root, None, bootstrap=True) - changes.keys() - removed
         for path in unchanged:
             atomic_write_bytes(staging / path.relative_to(owner), path.read_bytes())
         for path, value in changes.items():
@@ -111,8 +199,20 @@ def restore_path(path: Path, saved: tuple[bytes, int] | None) -> None:
         path.chmod(mode)
 
 
-def rollback(before: dict[Path, tuple[bytes, int] | None], missing: set[Path], error: BaseException) -> None:
+def rollback(
+    before: dict[Path, tuple[bytes, int] | None], missing: set[Path], error: BaseException, immutable: ImmutableFiles | None = None
+) -> None:
     errors = []
+    if immutable is not None:
+        for path, witness in immutable.witnesses.items():
+            try:
+                immutable.remove_owned(path, witness)
+            except BaseException as failure:
+                errors.append(failure)
+        try:
+            immutable.cleanup(retry=True)
+        except BaseException as failure:
+            errors.append(failure)
     for path, saved in before.items():
         try:
             restore_path(path, saved)
@@ -120,7 +220,7 @@ def rollback(before: dict[Path, tuple[bytes, int] | None], missing: set[Path], e
             errors.append(failure)
     for directory in sorted(missing, key=lambda path: len(path.parts), reverse=True):
         try:
-            if directory.is_dir():
+            if directory.is_dir() and not (immutable is not None and immutable.preserves(directory)):
                 directory.rmdir()
         except BaseException as failure:
             errors.append(failure)
@@ -131,17 +231,27 @@ def rollback(before: dict[Path, tuple[bytes, int] | None], missing: set[Path], e
 
 def publish(root: Path, changes: dict[Path, Value], removed: set[Path], verify: Callable[[], Snapshot]) -> Snapshot:
     paths = set(changes) | removed
+    immutable = {path for path in paths if path.is_relative_to(root / "history")}
+    if immutable & removed or any(path.exists() or path.is_symlink() for path in immutable):
+        message = "history publication is create-only; an immutable destination already exists or was removed"
+        raise ReloadRefusedError(message)
     validate_destinations(paths | {root / ".probe"})
-    before = {path: (path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) if path.exists() else None for path in paths}
+    before = {path: (path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) if path.exists() else None for path in paths - immutable}
     missing = {parent for path in paths for parent in path.parents if not parent.exists()}
     missing.update(parent for parent in (root, *root.parents) if not parent.exists())
+    created = ImmutableFiles(immutable)
     try:
         root.mkdir(parents=True, exist_ok=True)
         for path, value in changes.items():
-            any_yaml.replace(path, value)
+            if path in immutable:
+                created.create(path, value)
+            else:
+                any_yaml.replace(path, value)
         for path in sorted(removed):
             path.unlink()
-        return verify()
+        reloaded = verify()
+        created.cleanup()
     except BaseException as error:
-        rollback(before, missing, error)
+        rollback(before, missing, error, created)
         raise
+    return reloaded

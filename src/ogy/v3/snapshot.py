@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import stat
 from dataclasses import dataclass, field, replace
 from typing import cast
 lazy from pathlib import Path
@@ -13,6 +14,7 @@ from ogy.removed import FILE as REMOVED_FILE
 from ogy.removed import Item, find_reuse, is_part
 from ogy.removed import parse as parse_removed
 from ogy.v3.git_reader import GitError, RevisionReader, repository_root
+from ogy.v3.history import History, decode_history, validate_history
 from ogy.v3.identities import collision_key
 from ogy.v3.model import (
     KINDS,
@@ -61,6 +63,7 @@ class Snapshot:
     repository: Path | None = None
     reviewed_answers: tuple[EffectiveAnswer, ...] | None = None
     selection_origins: dict[str, Record | None] = field(default_factory=dict)
+    history: History = field(default_factory=History)
     hypothetical: bool = False
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[EffectiveAnswer, ...] | None = field(default=None, init=False, repr=False, compare=False)
@@ -161,7 +164,10 @@ def load_locked(root: Path, *, revision: str = ".", repository: Path | None = No
         snapshot.errors.append(LoadError(str(root), str(error)))
         return snapshot
     identities: dict[str, Path] = {}
+    history_files = {path: content for path, content in files.items() if path.relative_to(root).parts[0] == "history"}
     for path, content in sorted(files.items()):
+        if path in history_files:
+            continue
         try:
             relative = path.relative_to(root)
             if ledger_path(relative):
@@ -189,6 +195,11 @@ def load_locked(root: Path, *, revision: str = ".", repository: Path | None = No
             field_path = error.field_path if isinstance(error, ShapeError) else ""
             subject = path.relative_to(root).with_suffix("").as_posix()
             snapshot.errors.append(LoadError(subject, f"{path}: {error}", field_path))
+    try:
+        snapshot.history = decode_history(history_files, root)
+        validate_history(snapshot.history, snapshot.entries)
+    except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
+        snapshot.errors.append(LoadError("history", str(error)))
     return snapshot
 
 
@@ -218,16 +229,7 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
     base = base_path(root)
     if revision == ".":
         repository = working_repository(root, snapshot.repository)
-        require_contained(root, repository)
-        if not root.is_dir() and not (bootstrap and not root.exists() and not root.is_symlink()):
-            message = "entry directory unavailable"
-            raise ValueError(message)
-        if bootstrap and not root.is_dir():
-            ancestor = next(parent for parent in root.parents if parent.exists() or parent.is_symlink())
-            if not ancestor.is_dir():
-                message = "entry directory has a non-directory ancestor"
-                raise ValueError(message)
-        paths = working_paths(root, repository) if root.is_dir() else set()
+        paths = working_paths(root, repository, bootstrap=bootstrap)
         if base.exists():
             paths.add(base)
         for path in paths:
@@ -239,12 +241,55 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
     return files
 
 
-def working_paths(root: Path, repository: Path | None) -> set[Path]:
+def discovery_error(error: OSError) -> None:
+    message = f"snapshot discovery failed: {error}"
+    raise ValueError(message) from error
+
+
+def classify_root(root: Path, *, bootstrap: bool) -> bool:
+    """Inspect once; only a genuinely absent bootstrap root can have no entries."""
+    unavailable = "entry directory unavailable"
+    try:
+        mode = root.stat().st_mode
+    except FileNotFoundError as error:
+        if bootstrap:
+            try:
+                root.lstat()
+            except FileNotFoundError:
+                return False
+        raise ValueError(unavailable) from error
+    if not stat.S_ISDIR(mode):
+        raise ValueError(unavailable)
+    return True
+
+
+def working_paths(root: Path, repository: Path | None, *, bootstrap: bool = False) -> set[Path]:
     paths = set()
-    for directory, children, files in root.walk():
-        require_contained(directory, repository)
-        # Match rglob("*.yml"), including directories, without following directory links.
-        paths.update(directory / name for name in (*children, *files) if name.endswith(".yml"))
+    try:
+        require_contained(root, repository)
+        if not classify_root(root, bootstrap=bootstrap):
+            return paths
+    except OSError as error:
+        discovery_error(error)
+    pending = [root]
+    while pending:
+        directory = pending.pop()
+        try:
+            require_contained(directory, repository)
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    path = directory / entry.name
+                    is_directory = entry.is_dir(follow_symlinks=False)
+                    if path.is_relative_to(root / "history") and entry.is_symlink():
+                        message = f"history path must not be a symlink: {path}"
+                        raise ValueError(message)
+                    if is_directory:
+                        pending.append(path)
+                    # Include YAML directories for the reader to refuse; follow no directory links.
+                    if entry.name.endswith(".yml"):
+                        paths.add(path)
+        except OSError as error:
+            discovery_error(error)
     for path in paths:
         if ledger_path(path.relative_to(root)) and (path.is_symlink() or not path.is_file()):
             message = f"snapshot ledger {path} is not a regular file"

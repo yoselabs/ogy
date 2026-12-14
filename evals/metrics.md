@@ -1,5 +1,62 @@
 # OGY eval metrics: what each one told us
 
+Slice 17 round 4 (ogy-vs8s): **untested as an agent eval**. Primary metric:
+review regression failures; adopt at zero plus bare `just check` exit 0. Initial
+selected result: 22 failures and 14 controls passing. Discovery expands from 42
+to 48 cases with root classification, plus single-inspection and bootstrap
+controls. Hypothetical saves cover three write modes, both layouts and ordinary
+baseline controls. The 16-case cleanup matrix covers both initial failure paths,
+bounded retry and persistent failure reporting. No model-quality or stronger
+concurrency claim. Golden data and fixtures fixed. See
+[validation](P3-writer/README.md#slice-17-round-4-root-inspection-and-the-complete-cleanup-budget);
+observed: zero failures across 295 focused cases and the 3,696-case full test
+step. The final bare gate after the complexity refactor is reported at handoff.
+
+Slice 17 round 3 (ogy-vs8s): **untested as an agent eval**. Primary metric:
+review regression failures; adopt at zero plus bare `just check` exit 0. Initial
+result: 18 classification failures and eight cleanup failures. Discovery tests
+cover 42 combinations alongside the original enumeration controls. Transient
+cleanup faults require exact byte/mode/directory restoration; persistent faults
+require visible retry and preservation of original exceptions. No timing,
+capture-quality or stronger concurrency claim. Golden data and fixtures stay
+fixed. See [validation](P3-writer/README.md#slice-17-round-3-classification-and-retryable-cleanup);
+observed results are zero failures across 239 focused cases (52 discovery/cleanup
+controls), and across the 3,612-case full test step. Final bare gate at handoff.
+
+Slice 17 round 2 (ogy-vs8s): **untested as an agent eval**. Primary metric:
+review regression failures; adopt only at zero plus bare `just check` exit 0.
+Initial result: 13 failures and 20 passes. Disabling enumeration refusal yields
+24 failures across four directories, three phases and both layouts. Ordering
+regressions cover unchanged accounts and reused baselines, retaining explicit
+and multi-target controls. Ownership tests distinguish identical bytes from the
+same inode and preserve independently created future destinations. The C2
+deterministic complexity guard replaces 3,240 reference reads for 40 independent
+events with a bound of eight per event; no wall-clock latency claim. Final
+focused and gate results are reported at handoff. No model-quality measurement.
+See [review fixes](P3-writer/README.md#slice-17-round-2-discovery-forks-and-rollback-ownership).
+
+Round 2 observed: zero failures in 213 focused cases, including 113 history
+cases; zero failures in the 3,584-case full test step. The final bare gate, after
+test annotation/import corrections and two additional cleanup regressions,
+remains the adoption boundary.
+
+Slice 17, durable event records (2026-12-14, ogy-vs8s): **untested as an agent
+eval**. Primary deterministic metric: acceptance regression failures. Adopt only
+at zero plus bare `just check` exit 0. Initial acceptance: 13 failures and 6
+passes; malformed import tables subsequently exercise the real import API.
+Coverage includes operation members, immutable snapshot recovery between commits,
+retained five-day meaning, pending accounts, precedence conflicts, literal
+fidelity and combined entry/history rollback in both layouts. Revised T1 and
+golden data remain unchanged. No model, capture-quality, authenticity or
+crash-recovery metric is claimed. See [validation](P3-writer/README.md#slice-17-durable-event-files);
+final focused and gate results at handoff.
+
+Slice 17 focused observation: zero failures across 67 history cases. Two cases
+exposed and then guarded event-wide precedence with unchanged shared targets,
+including the real pet-shop five-day/pending-three baseline. The intermediate
+full gate passed, but its changing tree produced no reusable check receipt;
+the final unchanged-tree gate remains the adoption boundary.
+
 Hypothetical protected bases (2026-12-14, ogy-lmpg): **untested as an agent eval**.
 Primary deterministic metric: regression failures. Twelve cases failed before
 correction and now pass: four protected-base cases and eight detached-provenance

@@ -4,29 +4,18 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from content_digest import digest
-
 from ogy.v3.assignments import effective_content, projection_sources
 from ogy.v3.candidates import projection_steps
+from ogy.v3.fingerprints import fingerprint
 from ogy.v3.identities import collision_key
 from ogy.v3.inspection_records import DisplayedBinding, InspectedTarget, Inspection
 from ogy.v3.links import Finding
 from ogy.v3.model import Record, record_data, shape_error
 from ogy.v3.rules import Rule
-from ogy.v3.values import Unresolved, Value, is_missing, typed_literal
+from ogy.v3.values import Unresolved, Value, is_missing
 
 if TYPE_CHECKING:
     from ogy.v3.snapshot import Snapshot
-
-
-def fingerprint(value: Value) -> str:
-    """Canonical typed meaning, including unresolved markers distinct from literal text."""
-    if isinstance(value, dict) and value.get("kind") == "decision" and isinstance(value.get("effective"), list):
-        # Prescription traversal order is evidence history, not decision meaning.
-        effective = value["effective"]
-        if isinstance(effective, list):
-            value = {**value, "effective": sorted(effective, key=fingerprint)}
-    return digest(typed_literal(value), length=64)
 
 
 def binding_value(snapshot: Snapshot, address: str, path: tuple[str, ...] = (), decision: str = "", option: str = "") -> Value:

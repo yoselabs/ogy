@@ -1,10 +1,12 @@
 """Inspected reservations and projected identity normalization (ogy-108i)."""
 
+from pathlib import Path
 from typing import cast
 
 import any_yaml
 import pytest
 from tests.test_removed import make, ok
+from tests.test_v3_history import event
 from tests.test_v3_writer import contents, creates, edit
 
 from ogy import removed
@@ -12,10 +14,68 @@ from ogy.v3 import writer
 from ogy.v3.candidates import reviewed_history, same_projection
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
-from ogy.v3.model import EffectiveAnswer, Record, Value
+from ogy.v3.model import EffectiveAnswer, Record, Value, record_data
+from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.transactions import preview_batch
 from ogy.v3.writer import save_batch
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("mode", ["events", "patch-and-events", "patch"])
+@pytest.mark.parametrize("hypothetical", [False, True])
+def test_hypothetical_reader_baselines_cannot_publish(tmp_path, layout, mode, hypothetical):
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    baseline = read_baseline(root)
+    five = record_data(baseline.snapshot.entries["parameter/duration"])
+    after = {**five, "value": 3} if mode != "events" else five
+    events: dict[str, Value] = (
+        {}
+        if mode == "patch"
+        else {"stored": event("put", {"parameter/duration": fingerprint(five)}, {"parameter/duration": fingerprint(after)})}
+    )
+    batch: Value = {"members": [], "inspection": {}} if mode == "events" else edit(baseline.snapshot, 3)
+    baseline.snapshot.hypothetical = hypothetical
+    before = contents(tmp_path)
+    result = save_batch(root, baseline, batch, events=events)
+    assert result.can_save is not hypothetical
+    if hypothetical:
+        assert contents(tmp_path) == before
+        assert any("hypothetical" in finding.text for finding in result.findings)
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_root_classification_is_reused_through_the_complete_read(tmp_path, monkeypatch, layout):
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    original, inspections = Path.stat, []
+
+    def inspect(path, *args, **kwargs):
+        if path == root:
+            inspections.append(True)
+            if len(inspections) > 1:
+                raise OSError(5, "injected repeated root classification")
+        return original(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "stat", inspect)
+        snapshot = load(root)
+    assert not snapshot.errors and len(inspections) == 1
+    assert set(snapshot.entries) == {"area/work", "parameter/duration"}
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("state", ["absent", "file", "dangling-symlink"])
+def test_bootstrap_accepts_only_genuine_root_absence(tmp_path, layout, state):
+    root = tmp_path / layout
+    if state == "file":
+        root.write_text("An ordinary file.", encoding="utf-8")
+    elif state == "dangling-symlink":
+        root.symlink_to(tmp_path / "missing-target", target_is_directory=True)
+    baseline = read_baseline(root, bootstrap=True)
+    assert bool(baseline.snapshot.errors) is (state != "absent")
+    assert save_batch(root, baseline, creates()).can_save is (state == "absent")
 
 
 @pytest.mark.parametrize("change", ["lost-ledger", "memory", "unchanged"])

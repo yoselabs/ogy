@@ -10,10 +10,11 @@ from process_lock import LockHeldError
 
 from ogy.v3.candidates import reviewed_history
 from ogy.v3.git_reader import repository_root
+from ogy.v3.history_write import prepare_history, retained_history
 from ogy.v3.links import Finding
 from ogy.v3.part_ids import identity_registry
 from ogy.v3.protection import check_history
-from ogy.v3.publication import ReloadRefusedError, documents, publish, reload_candidate, stage_candidate
+from ogy.v3.publication import documents, publish, reload_candidate, stage_candidate
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Snapshot, entry_path, load_locked, require_contained
 from ogy.v3.storage import StorageBaseline
@@ -44,10 +45,12 @@ def prepare_save(source: Snapshot, batch: Value) -> BatchPreview:
     return result
 
 
-def save_batch(root: Path, baseline: StorageBaseline, batch: Value) -> BatchPreview:
-    """Save concrete preview members against inspected storage; reviewed_answers is internal projection state."""
-    if not isinstance(baseline, StorageBaseline) or baseline.snapshot.reviewed_answers is not None:
-        return refused(Snapshot(), "preview, reconstructed snapshots and internal reviewed_answers are not storage baselines (ogy-fmjr)")
+def save_batch(
+    root: Path, baseline: StorageBaseline, batch: Value, *, events: dict[str, Value] | None = None, content: dict[str, Value] | None = None
+) -> BatchPreview:
+    """Publish concrete members and structurally checked history imports; imports establish no authority or activation."""
+    if not isinstance(baseline, StorageBaseline) or baseline.snapshot.reviewed_answers is not None or baseline.snapshot.hypothetical:
+        return refused(Snapshot(), "preview, hypothetical or reviewed_answers projections are not storage baselines (ogy-fmjr)")
     source = baseline.snapshot
     source = replace(source, reviewed_answers=reviewed_history(source))
     if source.context.requested_revision != "." or source.context.revision != ".":
@@ -67,15 +70,17 @@ def save_batch(root: Path, baseline: StorageBaseline, batch: Value) -> BatchPrev
     except LockHeldError as error:
         return refused(source, f"base busy: another reader or writer holds {error.path}; retry after it finishes")
     with lock:
-        return save_locked(root, source, batch)
+        return save_locked(root, source, batch, events if events is not None else {}, content if content is not None else {})
 
 
-def save_locked(root: Path, source: Snapshot, batch: Value) -> BatchPreview:
+def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Value], content: dict[str, Value]) -> BatchPreview:
     current = load_locked(root, repository=source.repository, bootstrap=True)
     current = replace(current, answers=source.answers, approval_claims=source.approval_claims)
-    stale = check_history(source, current)
+    stale = prepare_save(current, batch).findings if current.errors else check_history(source, current)
     if stale:
         return BatchPreview(None, tuple(stale))
+    if not retained_history(source.history, current.history):
+        return refused(current, "inspected immutable history changed or disappeared")
     current = replace(current, reviewed_answers=reviewed_history(source))
     result = prepare_save(current, batch)
     if not result.can_save or result.snapshot is None:
@@ -95,6 +100,7 @@ def save_locked(root: Path, source: Snapshot, batch: Value) -> BatchPreview:
             ),
         )
     try:
+        candidate.history = prepare_history(current, candidate, events, content)
         changes = documents(root, candidate)
         repository = repository_root(source.repository).resolve() if source.repository is not None else None
         for path in changes:
@@ -102,6 +108,6 @@ def save_locked(root: Path, source: Snapshot, batch: Value) -> BatchPreview:
         removed = {entry_path(root, address) for address in current.entries.keys() - candidate.entries.keys()}
         stage_candidate(root, changes, removed, candidate, result.findings)
         reloaded = publish(root, changes, removed, lambda: reload_candidate(root, candidate, result.findings, repository=source.repository))
-    except (ReloadRefusedError, any_yaml.YAMLError) as error:
+    except (ValueError, any_yaml.YAMLError) as error:
         return refused(current, str(error))
     return BatchPreview(reloaded, result.findings, preview_only=False)

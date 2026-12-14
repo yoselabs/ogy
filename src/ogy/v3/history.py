@@ -1,0 +1,189 @@
+"""Retained event accounts and immutable entry content, without effective projection."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from itertools import combinations
+from typing import TYPE_CHECKING, cast
+
+import any_yaml
+
+from ogy.v3.directed_graph import cyclic_components, reachable
+from ogy.v3.fingerprints import fingerprint
+from ogy.v3.history_events import content_key, read_event, references, require
+from ogy.v3.identities import collision_key
+from ogy.v3.model import Record, Value, record_data, same_literal, validate_entry
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+@dataclass(frozen=True)
+class History:
+    events: dict[str, Record] = field(default_factory=dict)
+    content: dict[str, Record] = field(default_factory=dict)
+
+    def resolve(self, address: str, ref: str, entries: dict[str, Record]) -> dict[str, Value]:
+        live = entries.get(address)
+        if live is not None and fingerprint(record_data(live)) == ref:
+            return record_data(live)
+        saved = self.content.get(ref)
+        if saved is not None and saved.address == address:
+            return record_data(saved)
+        message = f"dangling history reference {address} at {ref}"
+        raise ValueError(message)
+
+    def data(self) -> Value:
+        return {
+            "events": {key: record_data(event) for key, event in self.events.items()},
+            "content": {key: record_data(entry) for key, entry in self.content.items()},
+        }
+
+
+def read_content(key: str, value: Value) -> Record:
+    entry = validate_entry(value)
+    require(content_key(key) and fingerprint(record_data(entry)) == key, f"content filename does not match fingerprint: {key}")
+    return Record(record_data(entry), readonly=True)
+
+
+def decode_history(files: dict[Path, bytes], root: Path) -> History:
+    events: dict[str, Record] = {}
+    content: dict[str, Record] = {}
+    for path, raw in files.items():
+        relative = path.relative_to(root)
+        require(len(relative.parts) == 3 and relative.parts[1] in {"events", "content"}, f"invalid history path: {relative}")
+        value = cast("Value", any_yaml.load_plain(raw.decode("utf-8")))
+        key = path.stem
+        if relative.parts[1] == "events":
+            events[key] = read_event(key, value)
+        else:
+            content[key] = read_content(key, value)
+    return History(events, content)
+
+
+@dataclass(frozen=True)
+class IndexedEvent:
+    record: Record
+    before: dict[str, Value]
+    after: dict[str, Value]
+    supersedes: tuple[Record, ...]
+
+
+@dataclass(frozen=True)
+class HistoryIndex:
+    events: dict[str, IndexedEvent] = field(default_factory=dict)
+    participants: dict[str, set[str]] = field(default_factory=dict)
+    producers: dict[tuple[str, str], set[str]] = field(default_factory=dict)
+    consumers: dict[tuple[str, str], set[str]] = field(default_factory=dict)
+
+
+def index_history(history: History) -> HistoryIndex:
+    index = HistoryIndex()
+    identities: set[str] = set()
+    for key, event in history.events.items():
+        identity = collision_key(key)
+        require(identity not in identities, f"event file identity collision: {key}")
+        identities.add(identity)
+        data = record_data(event)
+        read_event(key, data)
+        before, after = references(data["before"]), references(data["after"])
+        raw = data.get("supersedes", [])
+        supersedes = tuple(Record(item) for item in raw if isinstance(item, dict)) if isinstance(raw, list) else ()
+        index.events[key] = IndexedEvent(event, before, after, supersedes)
+        for target in before:
+            index.participants.setdefault(target, set()).add(key)
+            a, b = before[target], after[target]
+            if a == b:
+                continue
+            if isinstance(a, str):
+                index.consumers.setdefault((target, a), set()).add(key)
+            if isinstance(b, str):
+                index.producers.setdefault((target, b), set()).add(key)
+    return index
+
+
+def explicit_edges(index: HistoryIndex) -> dict[str, set[str]]:
+    edges: dict[str, set[str]] = {key: set() for key in index.events}
+    for key in edges:
+        for item in index.events[key].supersedes:
+            prior, target = item.text("event"), item.text("target")
+            require(prior in edges, f"dangling supersedes reference {prior} for {target}")
+            require(target in index.events[prior].before, "superseded target is outside the earlier event")
+            require(target in index.events[key].before, "supersedes target is outside this event")
+            edges[prior].add(key)
+    return edges
+
+
+def precedence(index: HistoryIndex) -> dict[str, set[str]]:
+    edges = explicit_edges(index)
+    require(not cyclic_components(edges), "history precedence cycle")
+    explicit = {key: reachable({key}, edges) for key in edges}
+    for match in index.producers.keys() & index.consumers.keys():
+        producers, consumers = index.producers[match], index.consumers[match]
+        # A fingerprint names content, not its occurrence. A repeated baseline cannot order a fork.
+        if len(producers) != 1 or len(consumers) != 1:
+            continue
+        left, right = next(iter(producers)), next(iter(consumers))
+        if right in explicit[left] or left in explicit[right]:
+            continue
+        edges[left].add(right)
+    return edges
+
+
+def validate_history(history: History, entries: dict[str, Record]) -> None:
+    used = set()
+    index = index_history(history)
+    for event in index.events.values():
+        for side in (event.before, event.after):
+            for address, ref in side.items():
+                if isinstance(ref, str):
+                    history.resolve(address, ref, entries)
+                    used.add(ref)
+        if event.record.text("operation") == "answer":
+            validate_choice(history, event.record, entries)
+    for key, entry in history.content.items():
+        read_content(key, record_data(entry))
+    require(history.content.keys() <= used, "orphan history content file")
+    edges = precedence(index)
+    require(not cyclic_components(edges), "history conflict: ambiguous before/after fork cycle")
+    closure = {key: reachable({key}, edges) for key in edges}
+    for target, participants in sorted(index.participants.items()):
+        for left, right in combinations(sorted(participants), 2):
+            require(
+                right in closure[left] or left in closure[right],
+                f"history conflict: fork for {target}: {left} and {right} need explicit supersession",
+            )
+
+
+def validate_choice(history: History, event: Record, entries: dict[str, Record]) -> None:
+    choice = event.child("choice")
+    decision = choice.text("decision")
+    ref = references(event.value("before")).get(decision)
+    require(isinstance(ref, str), "answer choice requires its retained decision baseline")
+    if isinstance(ref, str):
+        baseline = Record(history.resolve(decision, ref, entries))
+        require(
+            sum(option.text("id") == choice.text("option") for option in baseline.options()) == 1,
+            "dangling answer choice option",
+        )
+
+
+def extend_history(history: History, events: dict[str, Value], content: dict[str, Value]) -> History:
+    require(isinstance(events, dict) and isinstance(content, dict), "history imports require event and content mappings")
+    require(all(isinstance(key, str) for records in (events, content) for key in records), "history import keys must be text")
+    merged_events, merged_content = dict(history.events), dict(history.content)
+    for key, value in events.items():
+        event = read_event(key, value)
+        require(
+            key not in merged_events or same_literal(record_data(merged_events[key]), record_data(event)),
+            f"immutable event conflict: {key}",
+        )
+        merged_events[key] = event
+    for key, value in content.items():
+        entry = read_content(key, value)
+        require(
+            key not in merged_content or same_literal(record_data(merged_content[key]), record_data(entry)),
+            f"immutable content conflict: {key}",
+        )
+        merged_content[key] = entry
+    return History(merged_events, merged_content)
