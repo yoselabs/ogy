@@ -6,6 +6,7 @@ from collections import defaultdict
 from dataclasses import replace
 from itertools import pairwise
 from pathlib import Path
+from shutil import copytree
 from typing import cast
 lazy from collections.abc import Callable
 
@@ -400,7 +401,7 @@ def test_category_and_next_action_do_not_depend_on_message_parsing(code, hint, c
 
 def test_t1_findings_carry_context_without_changing_identities_or_edges():
     """Given frozen T1, metadata preserves structure and observation identities and explanation paths."""
-    snapshot = load(SOL)
+    snapshot = load_fixture(SOL)
     baseline = check(snapshot)
     snapshot.context = Context(constitution="area/foundation", revision="a" * 40)
     findings = check(snapshot)
@@ -421,7 +422,7 @@ def test_t1_findings_carry_context_without_changing_identities_or_edges():
 
 def test_option_differences_preserve_claim_metadata_and_snapshot():
     """Given an option that adds a hole, only new findings retain the option and input context."""
-    snapshot = load(SOL)
+    snapshot = load_fixture(SOL)
     snapshot.context = Context(revision="b" * 40)
     policy = snapshot.entries["decision/result-timing"]
     policy.write("options", [{"id": "missing", "sets": {"parameter/follow-up-deadline": {"uses": []}}}])
@@ -438,9 +439,10 @@ def test_option_differences_preserve_claim_metadata_and_snapshot():
     assert not any("#options/unchanged/" in f.subject for f in check(snapshot))
 
 
-def test_cli_displays_metadata_beside_existing_explanations(capsys):
+def test_cli_displays_metadata_beside_existing_explanations(tmp_path, capsys):
     """Given a structural readiness claim, the user sees category, snapshot, repair party and action."""
-    assert run(["check", str(SOL), "--ready", "flow/launch"]) == 1
+    copytree(SOL.parent, tmp_path, dirs_exist_ok=True)
+    assert run(["check", str(tmp_path / "entries"), "--ready", "flow/launch"]) == 1
     lines = [line for line in capsys.readouterr().out.splitlines() if " | category: " in line]
     assert lines
     assert all(" | category: " in line and " | snapshot: . | responsible: " in line and " | next: " in line for line in lines)
@@ -496,7 +498,7 @@ def test_answer_shape_is_agent_repair_and_missing_choice_requires_owner(tmp_path
 
 def test_dangling_reference_is_agent_repair():
     """ogy-3eqp: a typed dangling address permits a structural repair, without a policy choice."""
-    snapshot = load(SOL)
+    snapshot = load_fixture(SOL)
     snapshot.entries["decision/result-timing"].write("uses", ["parameter/missing"])
     finding = next(f for f in check(snapshot) if f.check == "C1" and f.field_path == "uses[0]")
     assert finding.responsible_party == "agent"
@@ -512,9 +514,10 @@ def test_loader_integrity_diagnostic_carries_metadata(tmp_path, capsys, command)
     assert " | category: integrity | snapshot: . | responsible: agent | next: " in capsys.readouterr().out
 
 
-def test_invalid_readiness_diagnostic_carries_metadata(capsys):
+def test_invalid_readiness_diagnostic_carries_metadata(tmp_path, capsys):
     """ogy-3eqp: a nonexistent readiness target remains a C1 failure with context."""
-    assert run(["check", str(SOL), "--ready", "flow/missing"]) == 1
+    copytree(SOL.parent, tmp_path, dirs_exist_ok=True)
+    assert run(["check", str(tmp_path / "entries"), "--ready", "flow/missing"]) == 1
     line = capsys.readouterr().out.splitlines()[-1]
     assert line.startswith("C1 flow/missing ")
     assert " | category: structure | snapshot: . | responsible: agent | next: " in line

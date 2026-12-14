@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ogy.v3.assignments import prescribed_fields, prescriptions
+from ogy.v3.assignments import prescribed_fields, prescriptions, proposed_prescriptions
 from ogy.v3.links import Finding
 from ogy.v3.model import record_data, same_literal
 from ogy.v3.rules import Rule
@@ -35,11 +35,19 @@ def matches(content: tuple[bool, Value], approved: Value) -> bool:
     return present and (isinstance(current, dict) if isinstance(approved, dict) else same_literal(current, approved))
 
 
-def check_approvals(snapshot: Snapshot, *, evidence: tuple[Prescription, ...] | None = None) -> list[Finding]:
-    effective = prescriptions(snapshot) if evidence is None else evidence
+def check_approvals(snapshot: Snapshot) -> list[Finding]:
+    return claim_differences(snapshot, prescriptions(snapshot))
+
+
+def check_proposed_claims(snapshot: Snapshot) -> list[Finding]:
+    """Reject inconsistent projected claims; this comparison cannot supply approval."""
+    return claim_differences(snapshot, proposed_prescriptions(snapshot))
+
+
+def claim_differences(snapshot: Snapshot, constraints: list[Prescription]) -> list[Finding]:
     findings = []
     for claim in snapshot.approval_claims:
-        target = [item for item in effective if item.target == claim.target]
+        target = [item for item in constraints if item.target == claim.target]
         paths = {path for field in claim.fields for path, _ in prescribed_fields(current_content(snapshot, claim.target, field)[1], field)}
         paths.update(item.path for item in target if any(item.path[: len(field)] == field for field in claim.fields))
         for path in sorted(paths):

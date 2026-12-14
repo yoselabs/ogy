@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from tests.v3_protection import DECISION, candidate_findings, claim_findings, encoded_policy
 from tests.v3_records import edit_options, load_fixture, patch_record
 
 from ogy.v3 import assignments
@@ -16,8 +17,87 @@ from ogy.v3.cli import check, plain_check, run
 from ogy.v3.data import active_links
 from ogy.v3.graph import dependency_paths
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Unresolved, Value
+from ogy.v3.readiness import Readiness
 from ogy.v3.records import record_data
 from ogy.v3.snapshot import Snapshot
+
+
+@pytest.mark.parametrize("encoding", ["inline", "explicit", "mirrored"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+@pytest.mark.parametrize("nested", [False, True])
+def test_option_rewrite_cannot_hide_a_new_conflicting_selection(encoding, path, nested, self_approving_candidate):
+    """ogy-1vrk review A5: A rewrite and a changed selection contribute independently, including through nesting."""
+    snapshot, long, _ = self_approving_candidate
+    snapshot.approval_claims = ()
+    snapshot.add(snapshot.entries[DECISION].patched(Record({"id": "other"})))
+    three: dict[str, Value] = {"id": "three", "sets": {"parameter/hold": {"value": 3}}}
+    snapshot.entries[DECISION].write("options", [long, three])
+    encoded_policy(snapshot, encoding)
+    history = snapshot.answers if snapshot.answers is not None else assignments.effective_answers(snapshot)
+    reviewed_fields = prescriptions(snapshot)
+    selection: dict[str, Value] = {"answer": {"chose": "three"}}
+    options: list[Value] = [{"id": "long", "sets": {"parameter/hold": {"value": 5}}}, three]
+    if nested:
+        options.append({"id": "finish", "sets": {DECISION: selection}})
+    patch: dict[str, Value] = {"options": options, **({} if nested else selection)}
+    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: patch}}, path)
+    subject = f"{DECISION}#options/candidate/" + (f"{DECISION}#options/finish/" if nested else "") + "parameter/hold"
+    assert claim_findings(findings) == {("C9d.assignment-conflict", subject, "value")}
+    assert Readiness(current, "flow/launch", tuple(findings)).exit_code == 1
+    assert assignments.effective_answers(current) == history
+    assert prescriptions(current) == reviewed_fields
+
+
+@pytest.mark.parametrize("encoding", ["inline", "mirrored"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+@pytest.mark.parametrize("nested", [False, True])
+def test_option_rewrite_cannot_hide_withdrawal_of_its_mirror(encoding, path, nested, self_approving_candidate):
+    """ogy-vm8j review A6: Rewriting an option cannot bypass simultaneous or nested withdrawal of its assent."""
+    snapshot, _, _ = self_approving_candidate
+    encoded_policy(snapshot, encoding)
+    history = snapshot.answers if snapshot.answers is not None else assignments.effective_answers(snapshot)
+    reviewed_fields = prescriptions(snapshot)
+    options: list[Value] = [{"id": "long", "sets": {"parameter/hold": {"value": 5}}}]
+    if nested:
+        options.append({"id": "finish", "sets": {DECISION: {"answer": None}}})
+    patch: dict[str, Value] = {"options": options, **({} if nested else {"answer": None})}
+    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: patch}}, path)
+    subject = f"{DECISION}#options/candidate/" + (f"{DECISION}#options/finish/" if nested else "") + "parameter/hold"
+    assert claim_findings(findings) == {("C10a.missing-approval", subject, "value")}
+    assert Readiness(current, "flow/launch", tuple(findings)).exit_code == 1
+    assert assignments.effective_answers(current) == history
+    assert prescriptions(current) == reviewed_fields
+
+
+@pytest.mark.parametrize("encoding", ["inline", "explicit", "mirrored"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+@pytest.mark.parametrize("nested", [False, True])
+@pytest.mark.parametrize("replacement", ["units", "empty"])
+@pytest.mark.parametrize("rewrite", [False, True])
+def test_replacement_cannot_inherit_approval_from_deselected_rewrite(
+    encoding, path, nested, replacement, rewrite, *, self_approving_candidate
+):
+    """ogy-vm8j review A7: Selected unit-only or empty effects cannot borrow approval from the rewritten old option."""
+    snapshot, long, _ = self_approving_candidate
+    alternate: dict[str, Value] = {
+        "id": replacement,
+        "sets": {"parameter/hold": {"unit": "calendar days"}} if replacement == "units" else {},
+    }
+    snapshot.entries[DECISION].write("options", [long, alternate])
+    encoded_policy(snapshot, encoding)
+    history = snapshot.answers if snapshot.answers is not None else assignments.effective_answers(snapshot)
+    reviewed_fields = prescriptions(snapshot)
+    options: list[Value] = [{"id": "long", "sets": {"parameter/hold": {"value": 5}}} if rewrite else long, alternate]
+    selection: dict[str, Value] = {"answer": {"chose": replacement}}
+    if nested:
+        options.append({"id": "finish", "sets": {DECISION: selection}})
+    patch: dict[str, Value] = {"options": options, **({} if nested else selection)}
+    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: patch}}, path)
+    subject = f"{DECISION}#options/candidate/" + (f"{DECISION}#options/finish/" if nested else "") + "parameter/hold"
+    assert claim_findings(findings) == {("C10a.missing-approval", subject, "value")}
+    assert Readiness(current, "flow/launch", tuple(findings)).exit_code == 1
+    assert assignments.effective_answers(current) == history
+    assert prescriptions(current) == reviewed_fields
 
 
 def test_typed_decision_views_cannot_change_cached_approval():
@@ -402,7 +482,7 @@ def test_ready_shop_follows_only_live_decision_options(answered, monkeypatch, ca
         for identity, parameter in (("old", "obsolete"), ("new", "hold"))
     ]
     patch: dict[str, Value] = {"options": options, **({"answer": {"chose": "new"}} if answered else {})}
-    snapshot = option_snapshot(snapshot, Record({"sets": {"decision/policy": patch}}))
+    snapshot.entries["decision/policy"] = snapshot.entries["decision/policy"].patched(Record(patch))
     if not answered:
         snapshot.answers = None
     paths = dependency_paths(snapshot, "flow/launch")

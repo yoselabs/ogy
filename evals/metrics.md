@@ -38,6 +38,66 @@ Observed: zero failures in all 43 writer cases and the full 2,922-test run;
 failures before restoration. Bare `just check` exits zero. See
 [validation and limits](P3-writer/README.md); final unchanged-tree gate at handoff.
 
+Reviewed evidence baseline, round 4 (2026-12-14; ogy-vm8j): **untested as an
+agent eval**. Primary deterministic metric: A7 regression failures. Before the
+fix, 24 rewritten-option cases failed while 24 unchanged-option controls passed.
+After correction, all 521 focused cases pass, including the existing A5/A6 and
+cei8 cases. The selection replaces deselected comparison inputs for C10a while
+C9d retains both. Adoption requires zero failures, exact findings and readiness
+exits on direct/preview and simultaneous/nested paths, preserved reviewed history,
+unchanged golden data and bare `just check` exit 0. Final gate status is reported
+at handoff. No agent metric was measured.
+
+Reviewed evidence baseline, round 3 (2026-12-14; ogy-1vrk, ogy-vm8j):
+**untested as an agent eval**. Primary deterministic metric: combined-change
+regression failures. All 20 simultaneous/nested A5/A6 cases failed before the fix;
+473 focused cases now pass. Adoption requires zero failures, exact C9d/C10a
+findings and readiness exits on both paths, preserved reviewed history and
+prescriptions, unchanged golden data and bare `just check` exit 0. One reader
+combines independent comparison inputs: withdrawal removes approval support
+without concealing rewrites from assignment comparison. Earlier baseline and
+cei8 cases remain green. Final gate status is reported at handoff. No agent
+metric was measured.
+
+Baseline/cei8 merge validation (2026-12-14): **untested as an agent eval**.
+Primary deterministic metric: combined regression failures. The 345 focused cases
+pass, including all 38 cei8 selection and 40 baseline cases. Adoption requires
+zero failures, unchanged goldens and bare `just check` exit 0. One surviving
+reviewed-source reader supplies C1 and traversal; hypothetical choices cannot
+become reviewed membership obligations. The fixtures retain exact C1/readiness
+assertions and now provide the live independent decision they cite. No agent
+metric was measured; final gate results are reported at handoff.
+
+Reviewed evidence baseline, round 2 (2026-12-14; ogy-cky1, ogy-vm8j,
+ogy-1vrk, ogy-5rip, ogy-7mg4): **untested as an agent eval**.
+Primary deterministic metric: review regression failures. Adoption requires zero,
+exact findings and readiness exits on direct/preview paths, preserved history,
+unchanged golden data and bare `just check` exit 0. Forty added cases cover
+Astra A1–A4 and C1–C2; each finding was observed red. Reintroducing whole-decision
+withdrawal makes four mirrored cases fail while four explicit controls pass.
+The focused suite passed 455 cases before six same-option deselection companions.
+Structural tuple origins and a separate
+hypothetical prescription type prevent identity collisions; original candidate
+effects prevent unrelated edits from inventing rewrites. The reviewed history
+remains the only approval source. Final gate status is reported at handoff.
+No agent metric was measured.
+
+Reviewed evidence baseline (2026-12-14, ogy-cky1, ogy-vm8j, ogy-1vrk,
+ogy-5rip, ogy-7mg4): **untested as an agent eval**.
+Primary deterministic metric: regression failures; adoption requires zero,
+unchanged frozen CLI data and bare `just check` exit 0. Thirty cases reproduced
+23 failures before correction; a separate standalone projection guard failed when
+the original evidence reader was restored. Coverage totals 33 added cases across
+inline, explicit and mirrored history, with multiple active answers in the two
+encodings that support them. Reviewed prescriptions stay fixed through rewriting,
+removal and nested projection; candidate prescriptions supply comparisons only.
+The existing independent claim comparisons retain nested failure attribution.
+The focused suites passed 343 cases before the standalone guard was added.
+The full gate also guards structural traversal of newly selected hypothetical
+choices without promoting their effects to evidence. Bare `just check` exits 0:
+2,957 Python cases and 38 shell scenarios pass; frozen CLI comparisons pass with
+unchanged golden data. No agent metric was measured.
+
 Reviewed option membership (2026-12-14, ogy-cei8): **untested as an agent eval**.
 Primary deterministic metric: missing-option regression failures. Two of six
 cases fail before correction (explicit-only direct and preview); inline and
