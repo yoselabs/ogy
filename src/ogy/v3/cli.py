@@ -1,23 +1,19 @@
-"""V3 checks with explicitly selected trusted execution."""
+"""V3 built checks, scoped readiness and candidate previews."""
 
 from __future__ import annotations
 
 import argparse
-import json
-import re
 import sys
-from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import any_yaml
 
 from ogy.v3.checks import check, plain_check
-from ogy.v3.execution import execute
 from ogy.v3.git_reader import GitError, SnapshotUsageError, repository_root
 from ogy.v3.links import Finding
 from ogy.v3.model import Value, literal_data, record_data
-from ogy.v3.readiness import Readiness, explanation
+from ogy.v3.readiness import Readiness, explanation, unbuilt_checks
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import load, require_contained
 from ogy.v3.transactions import preview_batch
@@ -47,10 +43,6 @@ def parser(*, repository: bool = False) -> argparse.ArgumentParser:
     check = commands.add_parser("check", help="check a directory of v3 entries", allow_abbrev=False)
     check.add_argument("directory", type=Path)
     check.add_argument("--ready", type=nonempty, metavar="flow/id", help="claim readiness of this flow and its dependencies")
-    check.add_argument("--observations", action="store_true", help="include source observations in a readiness claim")
-    check.add_argument(
-        "--run", action="append", type=nonempty, metavar="host#verify/index", help="explicitly run one declared trusted revision contract"
-    )
     show = commands.add_parser("show", help="print one v3 entry", allow_abbrev=False)
     show.add_argument("address", metavar="kind/id")
     show.add_argument("directory", type=Path, nargs="?", default=Path())
@@ -66,42 +58,10 @@ def parser(*, repository: bool = False) -> argparse.ArgumentParser:
     return root
 
 
-def requested_execution(snapshot: Snapshot, selection: str) -> Snapshot:
-    match = re.fullmatch(r"([^#]+)#verify/(0|[1-9][0-9]*)", selection)
-    if match is None:
-        parser().error("--run requires host#verify/index")
-    host, index = match[1], int(match[2])
-    if host not in snapshot.entries or index >= len(snapshot.entries[host].records("verify")):
-        parser().error("--run must select a declared contract")
-    outcome = execute(snapshot, host, index)
-    recorded = outcome.claim.recorded
-    if recorded is None:
-        message = "execution returned no evidence record"
-        raise RuntimeError(message)
-    sys.stdout.write(
-        json.dumps(
-            {
-                "host": host,
-                "contract": index,
-                "recorded": {"bindings": literal_data(recorded.bindings.data), "result": recorded.result},
-                "reason": outcome.reason,
-                "scope": "Run exit only; detached descendants are not tracked.",
-            }
-        )
-        + "\n"
-    )
-    other_claims = tuple(claim for claim in snapshot.evidence_claims if (claim.host, claim.contract) != (host, index))
-    return replace(snapshot, evidence_claims=(*other_claims, outcome.claim), requested_contracts=((host, index),))
-
-
 def run(argv: Sequence[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     options = argv[: argv.index("--")] if "--" in argv else argv
     args = parser(repository=any(arg == "--repo" or arg.startswith("--repo=") for arg in options)).parse_args(argv)
-    if args.command == "check" and args.run and len(args.run) > 1:
-        parser().error("--run may only be specified once")
-    if args.command == "check" and args.observations and not args.ready:
-        parser().error("--observations requires --ready")
     try:
         repository = None
         if args.repo is not None:
@@ -111,12 +71,16 @@ def run(argv: Sequence[str] | None = None) -> int:
     except (OSError, ValueError, GitError, SnapshotUsageError) as error:
         usage = isinstance(error, SnapshotUsageError)
         sys.stdout.write(f"{error}\n" if usage else f"repository unavailable: {args.repo}: {error}\n")
+        if args.command == "check" and args.ready:
+            sys.stdout.write(unbuilt_checks())
         return 2 if usage else 3
     if snapshot.errors:
         for error in snapshot.errors:
             finding = Finding(Rule.LOAD_ERROR, error.subject, error.text, field_path=error.field_path, snapshot=snapshot.context)
             sys.stdout.write(finding.line() + finding.details() + "\n")
         sys.stdout.write("Integrity corrupt; no trustworthy base. Affected scope is named above.\n")
+        if args.command == "check" and args.ready:
+            sys.stdout.write(unbuilt_checks())
         return 3
     sys.stdout.write(snapshot.context.header())
     if args.command == "put":
@@ -135,18 +99,16 @@ def check_command(snapshot: Snapshot, args: argparse.Namespace) -> int:
     findings = check(snapshot)
     corrupt = any(finding.category == "integrity" for finding in findings)
     if args.ready and corrupt:
-        claim = Readiness(snapshot, args.ready, tuple(findings), args.observations)
+        claim = Readiness(snapshot, args.ready, tuple(findings))
         sys.stdout.write(claim.render())
         return claim.exit_code
     if args.ready and (args.ready not in snapshot.entries or not args.ready.startswith("flow/")):
         finding = Finding(Rule.READINESS_TARGET, args.ready, "readiness claim must name a live flow", snapshot=snapshot.context)
+        sys.stdout.write(unbuilt_checks())
         sys.stdout.write(finding.line() + finding.details() + "\n")
         return 1
-    if args.run and not corrupt:
-        snapshot = requested_execution(snapshot, args.run[0])
-        findings = check(snapshot)
     if args.ready:
-        claim = Readiness(snapshot, args.ready, tuple(findings), args.observations)
+        claim = Readiness(snapshot, args.ready, tuple(findings))
         sys.stdout.write(claim.render())
         return claim.exit_code
     for finding in findings:
@@ -155,7 +117,7 @@ def check_command(snapshot: Snapshot, args: argparse.Namespace) -> int:
     if any(finding.category == "integrity" for finding in findings):
         sys.stdout.write("Integrity corrupt; no trustworthy base. Affected scope is named above.\n")
         return 3
-    return int(bool(args.run) and any(f.category == "verification" and not (f.hint or f.accepted_by) for f in findings))
+    return 0
 
 
 def preview_command(snapshot: Snapshot, path: Path) -> int:

@@ -212,7 +212,7 @@ def test_module_entry_point_help(monkeypatch, capsys):
 def test_missing_semantic_descriptions_remain_incomplete_drafts(tmp_path, capsys):
     path = tmp_path / "flow/draft.yml"
     path.parent.mkdir()
-    path.write_text("id: draft\nkind: flow\narea: unknown\n")
+    path.write_text("id: draft\nkind: flow\narea: drafts\n")
     assert run(["check", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     assert "C5a flow/draft describe the flow result" in output

@@ -28,25 +28,6 @@ def literal_data(value: Value) -> Value:
 
 
 @dataclass(frozen=True)
-class RecordedEvidence:
-    bindings: Record
-    result: str
-
-    def __post_init__(self) -> None:
-        data = {key: Unresolved.UNKNOWN if same_literal(value, "unknown") else deepcopy(value) for key, value in self.bindings.data.items()}
-        object.__setattr__(self, "bindings", Record(data))
-
-
-@dataclass(frozen=True)
-class EvidenceClaim:
-    """Select one declared contract and the recorded result claimed for it."""
-
-    host: str
-    contract: int
-    recorded: RecordedEvidence | None = None
-
-
-@dataclass(frozen=True)
 class ApprovalClaim:
     """Request approval of the current content at entry-root mapping paths."""
 
@@ -232,6 +213,8 @@ def validate_field(value: Value, form: str, path: str, *, identity: bool = False
 
 
 def scalar_matches(value: Value, form: str) -> bool:
+    if isinstance(form, Reference) and form.role == "area" and same_literal(value, "unknown"):
+        value = Unresolved.UNKNOWN
     if value is Unresolved.UNKNOWN:
         if not admits_unknown(form):
             return False

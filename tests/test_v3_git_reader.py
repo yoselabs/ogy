@@ -5,8 +5,9 @@ import os
 from pathlib import Path
 from shutil import copytree
 
+import any_yaml
 import pytest
-from git_porcelain import run_git
+from git_porcelain import run_git, unsafe_repo_path
 from tests.conftest import commit
 from tests.test_hooks import _spawned
 from tests.test_removed import make, ok
@@ -14,9 +15,32 @@ from tests.test_removed import make, ok
 from ogy import removed
 from ogy.v3 import git_reader
 from ogy.v3.cli import run
-from ogy.v3.model import Record
-from ogy.v3.observations import inspect_location, inspect_source
 from ogy.v3.snapshot import load
+
+
+@pytest.mark.parametrize("replacement", ["commit", "tree", "blob"])
+def test_replacement_objects_cannot_change_explicit_snapshots(repo, monkeypatch, replacement):
+    """ogy-kmhq, ogy-ss29 D1: Real replacement refs cannot rewrite a selected snapshot."""
+    monkeypatch.chdir(repo)
+    monkeypatch.delenv("GIT_NO_REPLACE_OBJECTS", raising=False)
+    root = repo / "entries"
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    path = root / "parameter/hold.yml"
+    original = commit(repo, "original policy")
+    data = any_yaml.load_plain(path.read_text())
+    assert isinstance(data, dict) and data["value"] == 3
+    data["value"] = 5
+    any_yaml.replace(path, data)
+    changed = commit(repo, "replacement policy")
+    suffix = {"commit": "", "tree": "^{tree}", "blob": ":entries/parameter/hold.yml"}[replacement]
+    objects = [run_git(repo, "rev-parse", revision + suffix, ambient=os.environ).strip() for revision in (original, changed)]
+    run_git(repo, "replace", *objects, ambient=os.environ)
+    forged = any_yaml.load_plain(run_git(repo, "show", f"{original}:entries/parameter/hold.yml", ambient=os.environ))
+    assert isinstance(forged, dict) and forged["value"] == 5
+    snapshot = load(root, revision=original)
+    assert not snapshot.errors
+    assert snapshot.entries["parameter/hold"].value("value") == 3
+    assert "GIT_NO_REPLACE_OBJECTS" not in os.environ
 
 
 def test_revision_check_batches_pet_shop_within_twelve_git_calls(monkeypatch, capsys):
@@ -65,7 +89,7 @@ def test_revision_check_refuses_shelf_unsafe_entry_paths(monkeypatch, capsys, na
     assert run(["check", "tests/fixtures/v3/pet-shop", "--rev", "HEAD"]) == 3
     output = capsys.readouterr().out
     assert output.startswith("R1 ")
-    assert git_reader.unsafe_repo_path(f"tests/fixtures/v3/pet-shop/area/{name}") in output
+    assert unsafe_repo_path(f"tests/fixtures/v3/pet-shop/area/{name}") in output
 
 
 def test_revision_inspection_refuses_cwd_inside_git_directory(repo, monkeypatch):
@@ -74,13 +98,12 @@ def test_revision_inspection_refuses_cwd_inside_git_directory(repo, monkeypatch)
     entry.parent.mkdir(parents=True)
     entry.write_text("kind: area\nid: constitution\narea: constitution\n")
     (repo / "guide.md").write_text("# Saved\n")
-    sha = commit(repo, "inspection from metadata")
+    commit(repo, "inspection from metadata")
     monkeypatch.chdir(repo / ".git")
     snapshot = load(repo / "entries", revision="HEAD")
     assert not snapshot.entries
     assert len(snapshot.errors) == 1
     assert "must be run in a work tree" in snapshot.errors[0].text
-    assert inspect_location("guide.md#saved", sha) == ("revision", f"source has unavailable revision {sha}")
 
 
 def test_revision_snapshot_accepts_256_byte_repository_path(repo, monkeypatch):
@@ -141,38 +164,8 @@ def test_git_access_guard_detects_bypasses(source):
     assert list(git_access(source))
 
 
-@pytest.mark.parametrize(
-    "path",
-    [
-        "../guide.md",
-        ".GIT/config",
-        ".git:stream",
-        ".env",
-        ".env.local",
-        ".ssh/config",
-        ".aws/config",
-        "tokens/file",
-        ".tokens/file",
-        "keychain/file",
-        "keychains/file",
-        "x" * 256,
-    ],
-)
-def test_source_refuses_unsafe_and_credential_paths_before_git_access(monkeypatch, path):
-    """ogy-az1i: Source exclusions apply before discovery, where main applied them."""
-
-    def forbidden_open(*args, **kwargs):
-        pytest.fail("excluded source paths must fail before Git access")
-
-    monkeypatch.setattr(git_reader.RevisionReader, "open", forbidden_open)
-    assert inspect_source(Record({"revision": "a" * 40, "location": path})) == (
-        "location",
-        "source location is not an inspectable repository path",
-    )
-
-
 @pytest.mark.parametrize("mode", ["100644", "100755", "120000"])
-def test_both_clients_inspect_regular_committed_files_in_whitespace_root(repo, monkeypatch, mode):
+def test_snapshot_reads_regular_committed_files_in_whitespace_root(repo, monkeypatch, mode):
     """ogy-az1i: Real Git modes and whitespace inside a root retain main's behavior."""
     root = repo.rename(repo.with_name(f"{repo.name} with spaces"))
     monkeypatch.chdir(root)
@@ -195,13 +188,10 @@ def test_both_clients_inspect_regular_committed_files_in_whitespace_root(repo, m
     nested.mkdir()
     monkeypatch.chdir(nested)
     snapshot = load(entry.parent.parent, revision=sha)
-    problem = inspect_location("guide.md#saved", sha)
     if mode == "120000":
         assert snapshot.errors and "not a regular blob" in snapshot.errors[0].text
-        assert problem and "non-file" in problem[1]
     else:
         assert not snapshot.errors
         assert "area/constitution" in snapshot.entries
-        assert problem is None
     assert snapshot.context.revision == sha
     assert run_git(root, "rev-parse", "HEAD", ambient=os.environ).strip() == sha

@@ -1,0 +1,25 @@
+because:
+- constitution/principle/earned-on-a-real-case
+question: Which of the 17 proposed sections of design-v3 stand, judged only on what a real case needs from now on?
+context: Astra wrote them unattended; slices 1-14 build on them. Fable and Astra each reviewed all 17 against T1, the pet-shop fixture and the phase-6 claim (docs/thoughts/rethink/v3-strike-list.md).
+options:
+  merged:
+    label: "Fable's set: strike source inspection, evidence claims, selected execution, definition hints, unknown placement and the status prefix; cut the protected batch to its R3 refusal and the choice hints to the fill marker and single-option hint; keep the rest"
+    decided: design-v3 keeps 9 proposed sections, cuts 2 and strikes 6 that no real case reaches.
+    decided_of: 901a6fa96b32
+  astra:
+    label: "Astra's set: strike source inspection, selected execution, definition hints, unknown placement, the protected batch and the status prefix; cut five others down"
+    decided: design-v3 takes Astra's strike set and cuts five sections down.
+    decided_of: 9ab1b537291d
+  all:
+    label: All 17 stand as written
+    decided: All 17 proposed design-v3 sections stand as written.
+    decided_of: 95dfe6d2c04e
+proposal:
+  chose: merged
+  why: Both reviewers strike five of these; Fable's case is stronger on evidence claims and the protected batch; each kept section has a T1 or pet-shop case.
+answers:
+- chose: merged
+  said: 'Go with the merged pick: strike six, cut two down, keep the rest'
+  at: '2026-12-14T02:53:33+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1

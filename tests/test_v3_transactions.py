@@ -8,6 +8,7 @@ lazy from collections.abc import Iterator
 import any_yaml
 import pytest
 
+from ogy.v3.candidates import option_snapshot
 from ogy.v3.cli import check, run
 from ogy.v3.links import Finding
 from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, EffectiveAnswer, Record, Supersession, Value, literal_data
@@ -15,6 +16,30 @@ from ogy.v3.records import record_data
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Context, Snapshot, load
 from ogy.v3.transactions import preview_batch
+
+
+@pytest.mark.parametrize("contract", [{}, {"runner": ""}, {"runner": " \t\n"}])
+@pytest.mark.parametrize("surface", ["load", "projection", "preview"])
+def test_blank_or_missing_contract_runner_is_r1(tmp_path, contract, surface):
+    """ogy-ss29 D1: Runner declarations retain shape validation on every entry surface."""
+    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    patch: dict[str, Value] = {"verify": [contract]}
+    if surface == "load":
+        path = tmp_path / "parameter/hold.yml"
+        path.parent.mkdir()
+        any_yaml.replace(path, {"kind": "parameter", "id": "hold", "area": "shop", **patch})
+        snapshot = load(tmp_path)
+        assert snapshot.errors and "verify[0].runner" in snapshot.errors[0].text
+        findings = check(snapshot)
+    elif surface == "projection":
+        snapshot = option_snapshot(snapshot, Record({"sets": {"parameter/hold": patch}}))
+        findings = check(snapshot)
+    else:
+        result = preview_batch(snapshot, [{"address": "parameter/hold", "patch": patch}])
+        assert result.snapshot is None
+        findings = result.findings
+    assert any(f.check == "R1" and "verify[0].runner" in (f.field_path + f.text) for f in findings)
+
 
 SHOP = Path("tests/fixtures/v3/pet-shop")
 T1 = Path("evals/T1-capture/sol/entries")
@@ -260,7 +285,7 @@ def test_projected_identity_checks_follow_effective_prescriptions(restriction, s
 
 @pytest.mark.parametrize(
     "area,accepted",
-    [("shop", True), ("unknown", True), ({"fill": "place"}, False), (False, False), ("", False), (None, False), ("two/areas", False)],
+    [("shop", True), ("unknown", False), ({"fill": "place"}, False), (False, False), ("", False), (None, False), ("two/areas", False)],
 )
 def test_loader_and_preview_share_area_schema(tmp_path, area: Value, accepted):
     data: dict[str, Value] = {"kind": "pain", "id": "new", "area": area}

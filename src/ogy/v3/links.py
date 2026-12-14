@@ -74,13 +74,7 @@ class Finding:
             return "agent"
         # Only meaning-preserving repairs need no answer; no effective grants exist yet.
         selection = self.field_path == "answer" or self.field_path.startswith("answer.")
-        return (
-            "agent"
-            if self.check == "V1a"
-            or self.variant == Rule.CONTRACT_SUCCESS
-            or (self.variant.policy.party == "agent" and not (selection or self.accepted_by))
-            else "owner"
-        )
+        return "agent" if self.variant.policy.party == "agent" and not (selection or self.accepted_by) else "owner"
 
     @property
     def category(self) -> Category:
