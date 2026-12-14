@@ -11,8 +11,10 @@ There are no calendar dates: each phase is gated on an owner answer. Every phase
 
 | Line | Now |
 |---|---|
-| v3 design | Settled: all 12 cut-sheet answers, P1–P5, F1–F2. 7 kinds, 78 fields, 17 checks plus 6 hints, 3 refusals, 5 statuses, 6 commands. |
-| v3 proof | None. The one open point is the trial T1. |
+| v3 design | Settled, with the T1 fold applied 2026-12-14. |
+| v3 proof | T1 passed on both arms. |
+| Phase 3 | Slices 1–14 merged; 15–30 approved, in order, on 2026-12-14. |
+| Spec review | The 17 “(proposed, slice N)” sections in design-v3 await the owner's strike list. |
 | v1 | Running. 34 decisions wait and 25 are held. The holding-rule builds are half done. |
 | Evals | Stopped by the owner on 2026-12-12 until cutting was done. Cutting is done; G2 allows T1 only, at most 2 hours. |
 | Research journal | Drafts in `evals/journal-drafts/` (program worktree). Written into a2kay after the Claude reset, 2026-12-13 14:00 UTC. |

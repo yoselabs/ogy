@@ -1,6 +1,6 @@
 # Phase 3 slice plan (Astra, 2026-12-13)
 
-Written by Astra (delegate worker 46ca981d) during the owner's unattended window ("Go unattended for next 18 hours"). The watchdog works through it in order. The owner has not approved it as a plan.
+Written by Astra (delegate worker 46ca981d) during the owner's unattended window ("Go unattended for next 18 hours"). The watchdog works through it in order. The owner approved slices 15–30, in order, on 2026-12-14; slices 1–14 are merged.
 
 ## Phase 3 · v3 core
 

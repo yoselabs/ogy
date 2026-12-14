@@ -1,7 +1,12 @@
-# T1 · Three proposed changes to v3
+# T1 · Three applied changes to v3
 
-For the owner to decide. No option is in force. Each blockquote is replacement or insertion text for
-[design-v3](design-v3.md). Recommendations judge the resulting design independently of migration cost.
+Applied to [design-v3](design-v3.md) on 2026-12-14: option A in each section, per decisions
+`software/ontology/decision/v3-parameter-line`, `software/ontology/decision/v3-cheap-detail-grant`
+and `software/storage/decision/v3-entry-envelope`. Each blockquote preserves the replacement or insertion
+text. Recommendations judge the resulting design independently of migration cost.
+
+Astra's 52 T1 files stay frozen and unconverted: nothing reads them, and their refusal is the evidence.
+Validation uses the frozen [T1 capture](../../../evals/T1-capture/README.md); the revised spec is untested as an agent eval.
 
 **How to read the counts.** Each check starts again from the frozen [T1 delegate captures](../../../evals/T1-capture/README.md).
 Count one file under each arm’s `entries/` once, including any surviving consumer that needs editing.
