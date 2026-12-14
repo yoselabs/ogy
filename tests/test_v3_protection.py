@@ -12,6 +12,7 @@ from tests.v3_protection import (
     claim_findings,
     encoded_policy,
     independent_answers,
+    pending_selection_has_no_missing_option_obligation,
     rejected,
     shop,
     unrelated_edit_preserves_answers,
@@ -42,18 +43,9 @@ def test_projected_removal_of_reviewed_option_blocks_readiness(encoding, path, c
     if encoding == "explicit":
         decision.drop("answer")
     long = record_data(decision.options()[1])
-    other: Value = {"id": "other"}
     decision.write("proposal", {"chose": "short"})
-    decision.write(
-        "options",
-        [
-            {
-                "id": "short",
-                "sets": {DECISION: {"options": [other], "proposal": {"chose": "other"}, **({"answer": None} if clear_answer else {})}},
-            },
-            long,
-        ],
-    )
+    patch: Value = {"options": [{"id": "other"}], "proposal": {"chose": "other"}, **({"answer": None} if clear_answer else {})}
+    decision.write("options", [{"id": "short", "sets": {DECISION: patch}}, long])
     if path == "direct":
         findings = tuple(check(snapshot))
     else:
@@ -65,6 +57,16 @@ def test_projected_removal_of_reviewed_option_blocks_readiness(encoding, path, c
     assert [(f.variant.value, f.subject, f.field_path) for f in findings if f.variant.value == "C1.answer-option"] == [
         ("C1.answer-option", f"{DECISION}#options/short/{DECISION}", "answer.chose")
     ]
+
+
+@pytest.mark.parametrize("encoding", ["explicit", "mirrored"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+@pytest.mark.parametrize("source", ["answers", "reviewed_answers"])
+@pytest.mark.parametrize("effective", [False, True])
+@pytest.mark.parametrize("clear_answer", [False, True])
+def test_pending_selection_has_no_missing_option_obligation(encoding, path, source, effective, clear_answer):
+    """ogy-gl5x: Pending mirrors create no C1 obligation; effective selections still do."""
+    pending_selection_has_no_missing_option_obligation(encoding, path, source, effective, clear_answer)
 
 
 @pytest.mark.parametrize("encoding", ["inline", "explicit", "mirrored"])

@@ -313,7 +313,17 @@ def assignment_occurrence(left: Prescription, right: Prescription, path: tuple[s
 def check_selections(snapshot: Snapshot) -> list[Finding]:
     reviewed = list(reviewed_sources(snapshot))
     choices = {item.choice for item in reviewed}
-    displaced = {(answer.decision, answer.option.text("id")) for answer in effective_answers(snapshot)} - choices
+    # Pending history exempts only its unchanged original mirror, never a projected selection.
+    displaced = {
+        (answer.decision, answer.option.text("id"))
+        for answer in reviewed_history(snapshot)
+        if answer.effective
+        or (
+            (original := snapshot.selection_origins.get(answer.decision, snapshot.entries.get(answer.decision))) is not None
+            and original.answer().text("chose") == answer.option.text("id")
+            and snapshot.entries.get(answer.decision, Record({})).answer().text("chose") == answer.option.text("id")
+        )
+    } - choices
     selections = {
         (address, entry.answer().text("chose"))
         for address, entry in snapshot.entries.items()

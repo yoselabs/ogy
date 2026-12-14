@@ -1,5 +1,39 @@
 # OGY eval ledger
 
+Pending mirrored selection, round 2 (2026-12-14; ogy-gl5x): **untested as an
+agent eval**. Because fix-the-class, pending history exempts only an unchanged
+original inline mirror, identified through existing `selection_origins`.
+The same C1 validator and reviewed-history reader still own selection checks;
+fully displaced effective choices retain their existing treatment. Astra's A1
+(fresh dangling pick matching pending history) and B1 (coordinated rename matching
+pending history) exposed the first correction's excessive exclusion.
+Primary deterministic metric: selection regression failures. Adoption requires
+zero failures, exact C1 occurrences and readiness exits on direct/preview paths,
+unchanged reviewed history and prescriptions, original gl5x and cei8 cases green,
+unchanged golden data and bare `just check` exit 0.
+`tests/test_v3_assignments.py` adds 80 cases: both history sources and original
+mirror states, with/without pending history, simultaneous changes, both nested
+orders for A1 and a nested coordinated rename for B1. All 40 pending-history
+cases failed before correction; all 40 controls passed. After correction, all
+458 focused protection, assignment and patch cases pass. No agent comparison,
+blinding or capture metric was run; final gate validation is reported at handoff.
+
+Pending mirrored selection (2026-12-14; ogy-gl5x): **untested as an agent
+eval**. Because storage-is-a-projection and fix-the-class, the existing C1
+validator reads the full reviewed history when excluding non-effective inline
+mirrors, including pending and fully displaced choices. No second validator or
+history reader is added. Primary deterministic metric: selection regression
+failures. Adoption requires zero failures, exact C1 findings for effective
+controls, preserved pending history, existing cei8 and reviewed-baseline cases
+green, unchanged golden data and bare `just check` exit 0.
+`tests/v3_protection.py`, collected through `tests/test_v3_protection.py`, adds
+32 cases across explicit/mirrored encodings, direct/preview paths, both history
+sources, effective/pending answers and retained/cleared mirrors. Before the fix,
+the four retained pending mirror cases failed and the other 28 passed. After
+correction, all 378 focused protection, assignment and patch cases passed. Agent
+comparison, blinding and capture metrics were not run; this is a deterministic
+regression, not an agent eval. Final validation is reported at handoff.
+
 Reviewed evidence baseline, round 4 (2026-12-14; ogy-vm8j): **untested as an
 agent eval**. Because fix-the-class, a replacement selection supplies the proposed
 approval comparison without borrowing fields from its deselected rewrite. The

@@ -1,5 +1,28 @@
 # OGY eval metrics: what each one told us
 
+Pending mirrored selection, round 2 (2026-12-14; ogy-gl5x): **untested as an
+agent eval**. Primary deterministic metric: selection regression failures.
+Before correction, 40 cases with pending history failed and 40 otherwise equal
+controls passed. The failures include fresh dangling picks and coordinated
+renames, simultaneous and nested, across both paths, history sources and original
+mirror states. After narrowing the pending exemption to unchanged original
+mirrors, all 458 focused protection, assignment and patch cases pass. Adoption
+requires zero failures, exact C1/readiness assertions, preserved history and
+prescriptions, original gl5x and cei8 cases green, unchanged golden data and bare
+`just check` exit 0. Lesson: pending history exempts its original mirror, not
+every later selection sharing its option ID. No agent metric was measured;
+final gate validation is reported at handoff.
+
+Pending mirrored selection (2026-12-14; ogy-gl5x): **untested as an agent
+eval**. Primary deterministic metric: selection regression failures. Four of
+32 cases failed before correction: pending choices with retained inline mirrors,
+on direct/preview paths with either history source. The 28 controls passed.
+After correction, all 378 focused protection, assignment and patch cases passed.
+Adoption requires zero failures, effective missing choices still producing C1,
+pending history preserved, existing cei8 and reviewed-baseline cases green,
+unchanged golden data and bare `just check` exit 0. No agent metric was measured;
+final validation is reported at handoff.
+
 Reviewed evidence baseline, round 4 (2026-12-14; ogy-vm8j): **untested as an
 agent eval**. Primary deterministic metric: A7 regression failures. Before the
 fix, 24 rewritten-option cases failed while 24 unchanged-option controls passed.
