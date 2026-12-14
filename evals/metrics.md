@@ -1,5 +1,19 @@
 # OGY eval metrics: what each one told us
 
+Historical reads and frozen CLI output (2026-12-14, ogy-8uky): **untested as an agent eval**.
+Git calls: exactly 6/6/6/6 with zero/one/two/48 ledgers, down from 12/13/13/13.
+Assertions name the command sequence, one ancestor batch, one actual blob batch,
+all ledger object ids and observable reservation refusals. Raw ancestor validation
+preserves invalid-mode and empty subtree refusals; blob replies retain identity.
+Output metric: 285 exact exit/stdout/stderr matches, represented once per command
+in 12 golden files and tested by `test_frozen_cli_output` inside ordinary pytest.
+Only temporary paths and revision metadata are substituted. Working and historical
+reads share one expected record; seven overlays retain their working-copy cases.
+Added output was rejected by the golden assertion. Baseline export, source switching,
+the standalone comparison entry point and their tests are removed. Adoption requires
+at most seven Git calls, zero golden mismatches and bare `just check` passing.
+No timing, large-ledger throughput or agent metric measured.
+
 Six v3 strikes, CLI readiness early-return disclosure (2026-12-14, ogy-ss29): **untested as an agent eval**.
 Loader integrity refusals and invalid readiness targets bypassed the fixed list.
 Three public-CLI regressions failed before repair on the absent six lines, with

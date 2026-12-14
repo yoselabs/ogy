@@ -12,6 +12,7 @@ import pytest
 from git_porcelain import Sha, Tree, run_git
 from tests.conftest import IDENTITY, commit
 from tests.test_removed import make, ok
+from tests.v3_records import snapshot_reply
 
 from ogy import removed
 from ogy.v3 import git_reader
@@ -46,13 +47,15 @@ def test_removed_ledger_reserves_global_ids_at_later_revisions(repo, monkeypatch
     any_yaml.replace(root / f"term/{reused}.yml", {"kind": "term", "id": reused, "area": "shop", "says": "A former entry."})
     recreated_commit = commit(repo, "recreated id")
     batches = []
-    original = git_reader.RealRepo.read_regular_many
+    original = git_reader.RealRepo.try_run
 
-    def read_many(self, revision, paths):
-        batches.append(tuple(paths))
-        return original(self, revision, paths)
+    def read_many(self, cwd, *args, **kwargs):
+        done = original(self, cwd, *args, **kwargs)
+        if args == ("cat-file", "--batch") and b" blob " in done.raw.split(b"\n", 1)[0]:
+            batches.append(tuple(kwargs["stdin"].splitlines()))
+        return done
 
-    monkeypatch.setattr(git_reader.RealRepo, "read_regular_many", read_many)
+    monkeypatch.setattr(git_reader.RealRepo, "try_run", read_many)
     for revision in ("HEAD", recreated_commit, "."):
         batches.clear()
         snapshot = load(root, revision=revision)
@@ -60,9 +63,8 @@ def test_removed_ledger_reserves_global_ids_at_later_revisions(repo, monkeypatch
         assert "another" in snapshot.reserved_ids
         if revision != ".":
             assert len(batches) == 1
-            assert {"entries/product/shop/removed.yml", "entries/software/other/removed.yml", f"entries/term/{reused}.yml"} <= set(
-                batches[0]
-            )
+            paths = ["product/shop/removed.yml", "software/other/removed.yml", f"term/{reused}.yml"]
+            assert {str(git_reader.blob_sha((root / path).read_bytes())) for path in paths} <= set(batches[0])
         assert any(f.check == "R1" and f.subject == f"term/{reused}" and "reserved" in f.text for f in check(snapshot))
         assert run(["check", str(root), "--rev", revision]) == 3
         assert "reserved" in capsys.readouterr().out
@@ -152,6 +154,62 @@ def test_removed_parts_keep_parent_and_area_scope(repo, monkeypatch, capsys, add
         assert ("removed.yml" in output) is reused
         projected = option_snapshot(snapshot, Record({"sets": {"flow/launch": {"says": "Updated."}}}))
         assert bool([f for f in check(projected) if f.check == "R1"]) is reused
+
+
+QUALIFIED_PARTS = {
+    "product/shop/flow/launch/step/reserve": "flow/launch#steps/reserve",
+    "product/shop/flow/launch/step/reserve/outcome/held": "flow/launch#outcomes/reserve/held",
+    "product/shop/term/animal/fact/contact": "term/animal#facts/contact",
+    "product/shop/term/animal/state/reserved": "term/animal#states/reserved",
+    "product/shop/decision/hold-policy/option/short": "decision/hold-policy#options/short",
+    "product/shop/flow/launch/entry/desk": "flow/launch#entries/desk",
+}
+
+
+@pytest.mark.parametrize(
+    "address",
+    sorted(
+        {
+            candidate
+            for address in QUALIFIED_PARTS
+            for candidate in (
+                address,
+                address.replace("product/shop/", "product/other/"),
+                address.replace("/launch/", "/other/"),
+                address.rsplit("/", 1)[0] + "/absent",
+                address.rsplit("/", 1)[0] + "/" + address.rsplit("/", 1)[1].upper(),
+                address + "/fact/absent",
+            )
+        }
+    ),
+)
+def test_qualified_removed_parts_differential_matches_v1(tmp_path, address):
+    """ogy-8uky/sr30: Generated qualified removals retain v1's exact reuse details and descendant scope."""
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", tmp_path / "entries")
+    home = "/".join(address.split("/")[:2])
+    item = make(address)
+    removed.append(tmp_path / "entries", home, item, ok)
+    snapshot = load(tmp_path / "entries")
+    assert not snapshot.errors
+    expected = sorted((QUALIFIED_PARTS[p.address], p.detail) for p in removed.find_reuse([item], QUALIFIED_PARTS))
+    assert sorted((error.subject, error.text) for error in snapshot.reused_parts()) == expected
+
+
+@pytest.mark.parametrize("revision", [".", "HEAD"])
+@pytest.mark.parametrize("content", [b"[", b"\xff"])
+def test_ignored_deep_ledgers_skip_yaml_and_utf8_decoding(repo, monkeypatch, revision, content):
+    """ogy-8uky/sr30: Malformed ignored ledgers stay outside parsing at both snapshot revisions."""
+    monkeypatch.chdir(repo)
+    root = repo / "entries"
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    ledger = root / "product/shop/deeper/removed.yml"
+    ledger.parent.mkdir(parents=True)
+    ledger.write_bytes(content)
+    commit(repo, "ignored malformed deep ledger")
+    snapshot = load(root, revision=revision)
+    assert not snapshot.errors
+    assert not snapshot.reserved_ids
+    assert not snapshot.reserved_parts
 
 
 @pytest.mark.parametrize("shape", ["symlink", "gitlink", "directory", "invalid-utf8"])
@@ -525,10 +583,12 @@ def test_explicit_snapshot_reads_base_and_entries_from_same_tree(tmp_path, monke
             assert path == tmp_path
             assert env == {"GIT_NO_REPLACE_OBJECTS": "1"}
 
-        def run(self, cwd, *args, pin):
+        def run(self, cwd, *args, pin=False, stdin=None):
             assert cwd == tmp_path
-            assert args == ("rev-parse", "--show-toplevel") and pin is False
-            return SimpleNamespace(out=str(tmp_path))
+            if args == ("rev-parse", "--show-toplevel"):
+                assert pin is False
+                return SimpleNamespace(out=str(tmp_path))
+            return snapshot_reply(files, args, stdin)
 
         def commit(self, revision):
             assert revision == "saved"
@@ -537,10 +597,6 @@ def test_explicit_snapshot_reads_base_and_entries_from_same_tree(tmp_path, monke
         def tree(self, revision):
             assert revision == str(tree.sha)
             return tree
-
-        def read_regular_many(self, revision, paths):
-            assert revision == str(tree.sha)
-            return {path: files.get(path) for path in paths}
 
     monkeypatch.setattr(git_reader, "RealRepo", Repository)
     monkeypatch.chdir(tmp_path)
@@ -579,10 +635,11 @@ def unsupported_snapshot(tmp_path, monkeypatch):
         def __init__(self, path, *, ambient, env):
             self.path = path
 
-        def run(self, cwd, *args, pin):
-            assert cwd == Path.cwd()
-            assert args == ("rev-parse", "--show-toplevel") and pin is False
-            return SimpleNamespace(out=str(tmp_path))
+        def run(self, cwd, *args, pin=False, stdin=None):
+            if args == ("rev-parse", "--show-toplevel"):
+                assert cwd == Path.cwd() and pin is False
+                return SimpleNamespace(out=str(tmp_path))
+            return snapshot_reply(files, args, stdin)
 
         def commit(self, revision):
             assert revision == "saved"
@@ -595,9 +652,6 @@ def unsupported_snapshot(tmp_path, monkeypatch):
             redirected = {path.removeprefix("sol/"): content for path, content in files.items()}
             redirected["base.yml"] = any_yaml.dump({"format": "ogy-v3", "constitution": "area/constitution"}).encode()
             return Tree(tree.sha, lambda: dict.fromkeys(redirected, ("100644", Sha("b" * 40))), redirected.get)
-
-        def read_regular_many(self, revision, paths):
-            return self.tree(revision).read_many(paths)
 
     monkeypatch.setattr(git_reader, "RealRepo", Repository)
     monkeypatch.chdir(tmp_path / "sol/entries")

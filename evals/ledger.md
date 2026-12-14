@@ -1,5 +1,23 @@
 # OGY eval ledger
 
+Historical reads and frozen CLI output (2026-12-14, ogy-8uky): **untested as an agent eval**.
+Because deterministic-first and error-first, shelf validates directory metadata,
+raw ancestor modes and blob reply identities. Historical pet-shop checks take
+exactly six Git calls with zero, one, two or 48 ledgers (previously 12/13/13/13).
+One cached ancestor batch preserves checks that ls-tree's normalized modes hide.
+Regressions retain unsafe-path and competing corruption precedence, empty and
+duplicate empty subtree refusals, and v1/v3 removed-ledger behavior.
+The normal pytest test `tests/test_v3_cli.py::test_frozen_cli_output` owns output
+regression coverage: 285 exact exit/stdout/stderr matches from 12 golden files
+under `tests/golden/v3`, covering all four v3 directories, T1 and seven overlays.
+One record per command serves working and historical reads through explicit
+path/revision placeholders. The fixture commits are local to each test; no
+baseline source or revision is needed. A stdout mutation failed the golden test.
+Standalone comparison code, its recipe and its source-switching tests are removed.
+Primary metrics: at most seven Git calls and zero golden mismatches; adoption
+also requires the normal bare `just check`. See [evaluation](P3-historical-reads/README.md).
+No model arms, scoring, timing benchmark or agent metric measured.
+
 Six v3 strikes, CLI readiness early-return disclosure (2026-12-14, ogy-ss29): **untested as an agent eval**.
 Loader integrity refusals and invalid readiness targets bypassed the fixed list.
 Three public-CLI regressions failed before repair on the absent six lines, with

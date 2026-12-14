@@ -2,12 +2,14 @@
 
 import ast
 import os
+from dataclasses import replace
 from pathlib import Path
 from shutil import copytree
 
 import any_yaml
 import pytest
-from git_porcelain import run_git, unsafe_repo_path
+from git_porcelain import GitUnavailable, run_git, unsafe_repo_path
+from git_porcelain.real import Done
 from tests.conftest import commit
 from tests.test_hooks import _spawned
 from tests.test_removed import make, ok
@@ -16,6 +18,154 @@ from ogy import removed
 from ogy.v3 import git_reader
 from ogy.v3.cli import run
 from ogy.v3.snapshot import load
+
+
+def batch_records(raw):
+    records = []
+    while raw:
+        header, _, content = raw.partition(b"\n")
+        size = int(header.rsplit(b" ", 1)[1])
+        records.append(header + b"\n" + content[: size + 1])
+        raw = content[size + 1 :]
+    return records
+
+
+def blob_batches(monkeypatch):
+    batches = []
+    original = git_reader.RealRepo.try_run
+
+    def collect(self, cwd, *args, **kwargs):
+        done = original(self, cwd, *args, **kwargs)
+        if args == ("cat-file", "--batch") and b" blob " in done.raw.split(b"\n", 1)[0]:
+            batches.append(tuple(kwargs["stdin"].splitlines()))
+        return done
+
+    monkeypatch.setattr(git_reader.RealRepo, "try_run", collect)
+    return batches
+
+
+def assert_snapshot_calls(calls, batches):
+    assert len(calls) == 6, calls
+    assert calls[0] == ("rev-parse", "--show-toplevel")
+    assert calls[1] == ("rev-parse", "--verify", "--end-of-options", "HEAD^{commit}")
+    assert calls[2][:-1] == ("rev-parse", "--verify", "-q", "--end-of-options")
+    assert calls[3][:-1] == ("ls-tree", "-r", "-t", "-z")
+    assert calls[4] == ("cat-file", "--batch")
+    assert calls[5] == ("cat-file", "--batch")
+    assert len(batches) == 1
+    assert batches[0] and len(batches[0]) == len(set(batches[0]))
+
+
+@pytest.mark.parametrize("damage", ["forged", "duplicate", "swapped", "reordered"])
+def test_blob_replies_keep_validated_object_identity(monkeypatch, capsys, damage):
+    """ogy-8uky, Astra B: Forged ids fail R1; valid reordered replies retain their path association."""
+    project = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(project)
+    original = git_reader.RealRepo.try_run
+
+    def corrupt(self, cwd, *args, **kwargs):
+        done = original(self, cwd, *args, **kwargs)
+        if args == ("cat-file", "--batch") and b" blob " in done.raw.split(b"\n", 1)[0]:
+            records = batch_records(done.raw)
+            first, second = (record.split(b" ", 1)[0] for record in records[:2])
+            if damage == "forged":
+                records[0] = records[0].replace(first, b"1" * len(first), 1)
+            elif damage == "duplicate":
+                records[1] = records[1].replace(second, first, 1)
+            elif damage == "swapped":
+                records[0] = records[0].replace(first, second, 1)
+                records[1] = records[1].replace(second, first, 1)
+            else:
+                records[0], records[1] = records[1], records[0]
+            return replace(done, raw=b"".join(records))
+        return done
+
+    monkeypatch.setattr(git_reader.RealRepo, "try_run", corrupt)
+    assert run(["check", "tests/fixtures/v3/pet-shop", "--rev", "HEAD"]) == (0 if damage == "reordered" else 3)
+    output = capsys.readouterr().out
+    if damage != "reordered":
+        assert output.startswith("R1 ")
+    if damage in {"forged", "duplicate"}:
+        assert "git cat-file: unexpected, duplicate or unavailable blob" in output
+
+
+def test_empty_subtree_is_a_nonregular_file(repo):
+    """ogy-8uky, Astra B: A committed empty subtree cannot be treated as a missing blob."""
+    empty = run_git(repo, "mktree", stdin="", ambient=os.environ).strip()
+    root = run_git(repo, "mktree", stdin=f"040000 tree {empty}\tdirectory.yml\n", ambient=os.environ).strip()
+    commit_sha = run_git(repo, "commit-tree", root, "-m", "empty subtree", ambient=os.environ).strip()
+    reader = git_reader.RevisionReader.open(commit_sha, start=repo)
+    with pytest.raises(git_reader.NonRegularBlobError) as refused:
+        reader.tree().read("directory.yml")
+    assert str(refused.value) == (
+        f"snapshot file directory.yml is not a regular blob (mode 040000) at requested revision {commit_sha} (commit {commit_sha})"
+    )
+
+
+def test_lazy_reads_reuse_raw_ancestor_validation(repo, monkeypatch):
+    """ogy-8uky: Reading another file in the same tree reuses its validated ancestor bytes."""
+    (repo / "entries").mkdir()
+    (repo / "entries/one.yml").write_bytes(b"one")
+    (repo / "entries/two.yml").write_bytes(b"two")
+    commit(repo, "lazy ancestor validation")
+    calls = _spawned(monkeypatch)
+    batches = blob_batches(monkeypatch)
+    tree = git_reader.RevisionReader.open("HEAD", start=repo).tree()
+    assert tree.read("entries/one.yml") == b"one"
+    assert tree.read("entries/two.yml") == b"two"
+    assert len(calls) == 7, calls
+    assert sum(args == ("cat-file", "--batch") for args in calls) == 3
+    assert len(batches) == 2
+
+
+@pytest.mark.parametrize("missing_first", [False, True])
+def test_missing_blob_and_malformed_ancestor_keep_input_order(repo, monkeypatch, missing_first):
+    """ogy-8uky: Ancestor errors stay deferred so an earlier unavailable blob retains precedence."""
+    repository = git_reader.RealRepo(repo, ambient=os.environ)
+    blob = repository.run(repo, "hash-object", "-w", "--stdin", stdin="saved").out.strip()
+    empty = run_git(repo, "mktree", stdin="", ambient=os.environ).strip()
+    raw = b"100644 entry.yml\0" + bytes.fromhex(blob) + (b"40000 duplicate\0" + bytes.fromhex(empty)) * 2
+    broken = repository.run(
+        repo, "hash-object", "-w", "--literally", "-t", "tree", "--stdin", stdin=raw.decode("utf-8", "surrogateescape")
+    ).out.strip()
+    root = run_git(repo, "mktree", stdin=f"040000 tree {broken}\tbad\n100644 blob {blob}\tfirst.yml\n", ambient=os.environ).strip()
+    commit_sha = run_git(repo, "commit-tree", root, "-m", "competing corruption", ambient=os.environ).strip()
+    reader = git_reader.RevisionReader.open(commit_sha, start=repo)
+    original = git_reader.RealRepo.try_run
+
+    def missing(self, cwd, *args, **kwargs):
+        if args == ("cat-file", "--batch") and kwargs["stdin"] == blob + "\n":
+            return Done(0, f"{blob} missing\n".encode(), "")
+        return original(self, cwd, *args, **kwargs)
+
+    monkeypatch.setattr(git_reader.RealRepo, "try_run", missing)
+    paths = ["first.yml", "bad/entry.yml"] if missing_first else ["bad/entry.yml", "first.yml"]
+    with pytest.raises(GitUnavailable) as refused:
+        reader.tree().read_many(paths)
+    assert str(refused.value) == (f"git cat-file: unavailable blob {blob}" if missing_first else f"git: malformed tree entry in {broken}")
+
+
+@pytest.mark.parametrize("damage", ["duplicate-empty", "noncanonical-mode"])
+def test_malformed_ancestor_tree_keeps_main_integrity_refusal(repo, monkeypatch, capsys, damage):
+    """ogy-8uky, Astra B: Duplicate empty trees and modes normalized by ls-tree retain main's raw-tree validation."""
+    root = repo / "entries"
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    commit(repo, "ancestor fixture")
+    empty = run_git(repo, "mktree", stdin="", ambient=os.environ).strip()
+    tree = run_git(repo, "rev-parse", "HEAD:entries", ambient=os.environ).strip()
+    repository = git_reader.RealRepo(repo, ambient=os.environ)
+    raw = repository.run(repo, "cat-file", "tree", tree).raw
+    extra = (b"40000 duplicate\0" + bytes.fromhex(empty)) * 2 if damage == "duplicate-empty" else b"100664 odd\0" + bytes.fromhex(empty)
+    broken = repository.run(
+        repo, "hash-object", "-w", "--literally", "-t", "tree", "--stdin", stdin=(raw + extra).decode("utf-8", "surrogateescape")
+    ).out.strip()
+    top = run_git(repo, "mktree", stdin=f"040000 tree {broken}\tentries\n", ambient=os.environ).strip()
+    commit_sha = run_git(repo, "commit-tree", top, "-m", "duplicate empty subtrees", ambient=os.environ).strip()
+    monkeypatch.chdir(repo)
+    assert run(["check", str(root), "--rev", commit_sha]) == 3
+    output = capsys.readouterr().out
+    assert output.startswith("R1 ")
+    assert f"git: malformed tree entry in {broken}" in output
 
 
 @pytest.mark.parametrize("replacement", ["commit", "tree", "blob"])
@@ -43,32 +193,37 @@ def test_replacement_objects_cannot_change_explicit_snapshots(repo, monkeypatch,
     assert "GIT_NO_REPLACE_OBJECTS" not in os.environ
 
 
-def test_revision_check_batches_pet_shop_within_twelve_git_calls(monkeypatch, capsys):
+def test_revision_check_batches_pet_shop_in_six_git_calls(monkeypatch, capsys):
     """Given committed pet-shop entries, checking HEAD batches ancestor validation and blobs."""
     project = Path(__file__).resolve().parents[1]
     monkeypatch.chdir(project)
     calls = _spawned(monkeypatch)
+    batches = blob_batches(monkeypatch)
     assert run(["check", "tests/fixtures/v3/pet-shop", "--rev", "HEAD"]) == 0
     assert "snapshot:" in capsys.readouterr().out
-    # Main used five calls; shelf's ancestor validation adds seven for this fixture's depth.
-    assert len(calls) <= 12, calls
+    assert_snapshot_calls(calls, batches)
 
 
-@pytest.mark.parametrize("homes", [(), ("product/shop",), ("product/shop", "product/other")])
+@pytest.mark.parametrize("homes", [(), ("product/shop",), ("product/shop", "product/other"), tuple(f"product/area-{n}" for n in range(48))])
 def test_revision_check_batches_ledgers_without_calls_per_area(repo, monkeypatch, capsys, homes):
-    """ogy-sr30: Ledgers in two areas cost only their extra tree depth."""
+    """ogy-8uky: Zero, one, two and many area ledgers share the validated tree and one blob batch."""
     root = repo / "tests/fixtures/v3/pet-shop"
     copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
     for home in homes:
         removed.append(root, home, make(f"{home}/term/former-{home.rsplit('/', 1)[-1]}"), ok)
+    if homes:
+        reused = f"former-{homes[0].rsplit('/', 1)[-1]}"
+        any_yaml.replace(root / f"term/{reused}.yml", {"kind": "term", "id": reused, "area": "shop", "says": "Reused id."})
     commit(repo, "batched area ledgers")
     monkeypatch.chdir(repo)
     calls = _spawned(monkeypatch)
-    assert run(["check", str(root), "--rev", "HEAD"]) == 0
-    assert "snapshot:" in capsys.readouterr().out
-    # Calls = 6 fixed + max repository-relative file components: 12 without ledgers, 13 with one or two.
-    # Shelf batches ancestor trees per depth; another area at the same depth adds no call.
-    assert len(calls) == 12 + bool(homes), calls
+    batches = blob_batches(monkeypatch)
+    assert run(["check", str(root), "--rev", "HEAD"]) == (3 if homes else 0)
+    output = capsys.readouterr().out
+    assert "snapshot:" in output
+    assert ("reserved" in output) is bool(homes)
+    assert_snapshot_calls(calls, batches)
+    assert {str(git_reader.blob_sha((root / home / "removed.yml").read_bytes())) for home in homes} <= set(batches[0])
 
 
 @pytest.mark.parametrize("name", ["back\\slash.yml", "new\nline.yml", "x" * 256 + ".yml"])
@@ -76,20 +231,97 @@ def test_revision_check_refuses_shelf_unsafe_entry_paths(monkeypatch, capsys, na
     """Historical entry names inherit shelf's refusals, including names no checkout can hold."""
     project = Path(__file__).resolve().parents[1]
     monkeypatch.chdir(project)
-    original = git_reader.RealRepo.tree
+    original = git_reader.RealRepo.try_run
 
-    def tree_with_unsafe_entry(self, revision):
-        tree = original(self, revision)
-        assert tree is not None
-        files = dict(tree.files)
-        files[f"tests/fixtures/v3/pet-shop/area/{name}"] = next(iter(files.values()))
-        return git_reader.Tree(tree.sha, lambda: files, tree.read)
+    def tree_with_unsafe_entry(self, cwd, *args, **kwargs):
+        done = original(self, cwd, *args, **kwargs)
+        if args[0] == "ls-tree":
+            meta = next(row.partition(b"\t")[0] for row in done.raw.split(b"\0") if row.startswith(b"100644 blob "))
+            row = meta + b"\t" + f"tests/fixtures/v3/pet-shop/area/{name}".encode() + b"\0"
+            return replace(done, raw=done.raw + row)
+        return done
 
-    monkeypatch.setattr(git_reader.RealRepo, "tree", tree_with_unsafe_entry)
+    monkeypatch.setattr(git_reader.RealRepo, "try_run", tree_with_unsafe_entry)
     assert run(["check", "tests/fixtures/v3/pet-shop", "--rev", "HEAD"]) == 3
     output = capsys.readouterr().out
     assert output.startswith("R1 ")
     assert unsafe_repo_path(f"tests/fixtures/v3/pet-shop/area/{name}") in output
+
+
+@pytest.mark.parametrize("unsafe_first", [False, True])
+def test_unsafe_path_wins_over_competing_mode_refusal(repo, monkeypatch, unsafe_first):
+    """ogy-8uky: All names are validated before any mode refusal, regardless of input order."""
+    (repo / "regular.yml").write_text("saved")
+    (repo / "link.yml").symlink_to("regular.yml")
+    unsafe = "new\nline.yml"
+    (repo / unsafe).write_text("unsafe")
+    commit(repo, "competing refusals")
+    reader = git_reader.RevisionReader.open("HEAD", start=repo)
+    paths = [unsafe, "link.yml"] if unsafe_first else ["link.yml", unsafe]
+    calls = _spawned(monkeypatch)
+    with pytest.raises(ValueError) as refused:
+        reader.tree().read_many(paths)
+    assert str(refused.value) == unsafe_repo_path(unsafe)
+    assert not any(args[0] == "cat-file" for args in calls)
+
+
+@pytest.mark.parametrize(
+    "path,mode", [("regular.yml", None), ("missing.yml", None), ("directory.yml", "040000"), ("link.yml/child", "120000")]
+)
+def test_regular_reader_keeps_missing_and_directory_semantics(repo, path, mode):
+    """ogy-8uky: Recursive metadata distinguishes absent paths from directories and non-tree ancestors."""
+    (repo / "regular.yml").write_bytes(b"saved")
+    (repo / "directory.yml").mkdir()
+    (repo / "directory.yml/child").write_text("child")
+    (repo / "link.yml").symlink_to("regular.yml")
+    commit(repo, "regular reader metadata")
+    reader = git_reader.RevisionReader.open("HEAD", start=repo)
+    tree = reader.tree()
+    if mode is None:
+        assert tree.read(path) == (b"saved" if path == "regular.yml" else None)
+    else:
+        with pytest.raises(git_reader.NonRegularBlobError) as refused:
+            tree.read(path)
+        assert str(refused.value) == (
+            f"snapshot file {path} is not a regular blob (mode {mode}) at requested revision HEAD (commit {reader.commit})"
+        )
+
+
+@pytest.mark.parametrize("mode_first", [False, True])
+def test_missing_blob_and_mode_refusals_keep_input_order(repo, monkeypatch, mode_first):
+    """ogy-8uky: An unavailable listed blob keeps GitUnavailable wording and competes in input order."""
+    (repo / "entries").mkdir()
+    (repo / "entries/regular.yml").write_text("saved")
+    (repo / "link.yml").symlink_to("entries/regular.yml")
+    commit(repo, "missing blob and mode")
+    reader = git_reader.RevisionReader.open("HEAD", start=repo)
+    tree = reader.tree()
+    sha = tree.files["entries/regular.yml"][1]
+    original = git_reader.RealRepo.try_run
+
+    def missing(self, cwd, *args, **kwargs):
+        if args == ("cat-file", "--batch") and str(sha) in kwargs["stdin"].splitlines():
+            names = kwargs["stdin"].splitlines()
+            assert len(names) == 1
+            return Done(0, f"{names[0]} missing\n".encode(), "")
+        return original(self, cwd, *args, **kwargs)
+
+    monkeypatch.setattr(git_reader.RealRepo, "try_run", missing)
+    paths = ["link.yml", "entries/regular.yml"] if mode_first else ["entries/regular.yml", "link.yml"]
+    error = git_reader.NonRegularBlobError if mode_first else GitUnavailable
+    expected = (
+        f"snapshot file link.yml is not a regular blob (mode 120000) at requested revision HEAD (commit {reader.commit})"
+        if mode_first
+        else f"git cat-file: unavailable blob {sha}"
+    )
+    with pytest.raises(error) as refused:
+        tree.read_many(paths)
+    assert str(refused.value) == expected
+
+    if not mode_first:
+        # The same infrastructure error is exposed unchanged through the public CLI.
+        snapshot = load(repo / "entries", revision="HEAD", repository=repo)
+        assert snapshot.errors[0].text == expected
 
 
 def test_revision_inspection_refuses_cwd_inside_git_directory(repo, monkeypatch):
