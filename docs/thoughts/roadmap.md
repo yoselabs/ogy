@@ -1,6 +1,6 @@
 # Roadmap: ogy v3
 
-Updated 2026-12-14 (status and remaining work); first written 2026-12-12 at `792dd693`. This replaces the 2026-12-10 roadmap
+Updated 2026-12-15 (status and remaining work); first written 2026-12-12 at `792dd693`. This replaces the 2026-12-10 roadmap
 (Git keeps it). That roadmap polished v1. The owner has since settled v3 by necessity: [design-v3.md](rethink/design-v3.md),
 [cut-sheet.md](rethink/cut-sheet.md).
 
@@ -13,7 +13,7 @@ There are no calendar dates: each phase is gated on an owner answer. Every phase
 |---|---|
 | v3 design | Settled, with the T1 fold applied 2026-12-14. |
 | v3 proof | T1 passed on both arms. |
-| Phase 3 | Slices 1–16 merged (16 as yoselabs/ogy#75); 17–30 approved, in order, on 2026-12-14. |
+| Phase 3 | Slices 1–18 merged (18 as yoselabs/ogy#82). Slice 19 is in its last fix round. 20–30 wait in order. |
 | Spec review | Decision `software/ontology/decision/v3-proposed-sections` answered: six struck, two cut down in ogy-dqfo, nine agreed. |
 | v1 | Running. 34 decisions wait and 25 are held. The holding-rule builds are half done. |
 | Evals | Stopped by the owner on 2026-12-12 until cutting was done. Cutting is done; G2 allows T1 only, at most 2 hours. |
@@ -82,22 +82,25 @@ case passes too.
 
 Estimate: several sessions, so it stops for the owner first, with a slice list.
 
-### Left until v3 is the one version (2026-12-14)
+### Left until v3 is the one version (2026-12-15)
 
 The target: `ogy` runs on v3, ogy's own KB is converted, and v1 is retired (the owner's "only 1 version of everything").
 
 | Stage | What is left | Estimate | Owner needed |
 |---|---|---|---|
-| Phase 3, storage | Slices 17 (durable event records) and 18 (moves, withdrawals, reserved ids; carries finding 12) | 2 days | Only if a review finds a design question |
-| Phase 3, history and review | Slices 19–22 (effective history, review cards, receipts, review and show) | 3 days | |
-| Phase 3, answers and authority | Slices 23–27 (answer transaction, pending answers, switches, delegation, default grant) | 4 days | Likely one or two decisions on authority |
-| Phase 3, read side and proof | Slices 28–30 (builder show, find across history, end-to-end T1 and pet shop) | 2 days | Reads the T1 result |
-| Phase 4 | Convert ogy's own KB to v3; `ogy` points at v3 | 2–4 days | Reviews the changed-meaning batch, one or two sittings |
-| Phase 5 | Capture skill on v3, MCP on the 6 commands, retire v1 commands, kinds and skill sections | 2–4 days | Agrees the retirement list |
+| Stage | Status | Left | Owner needed |
+|---|---|---|---|
+| Phase 3, storage | **Done.** Slices 17 (#80) and 18 (#82), within about 4 hours of slice 16 | none | |
+| Phase 3, storage hardening | **Done.** #78, #79, #81, #83–#87: one path classifier, before-images for every mutable file, rollback that restores bytes | ogy-rh55, ogy-h4zr, ogy-9fk1's siblings as found | |
+| Phase 3, history and review | Slice 19 (effective history) in round 4 of 4; 20–22 (review consequences, receipts, review and show) | 1–2 days | |
+| Phase 3, answers and authority | Slices 23–27 (answer transaction, pending answers, switches, delegation, default grant) | 2–3 days | Likely one or two decisions on authority |
+| Phase 3, read side and proof | Slices 28–30 (builder show and read-back, find across history, end-to-end T1 and pet shop) | 1 day | Reads the T1 result |
+| Phase 4 | Convert ogy's own KB to v3; `ogy` points at v3 | 2–3 days | Reviews the changed-meaning batch, one or two sittings |
+| Phase 5 | Capture skill on v3, MCP on the 6 commands, retire v1 commands, kinds and skill sections | 2–3 days | Agrees the retirement list |
 
-Total: about 15–19 working days of loop time, so roughly three weeks, if no owner decision stalls a slice.
+Total: about 8–12 working days of loop time, down from 15–19 on 2026-12-14, if no owner decision stalls a slice.
 
-Pace so far: slices 9–14 took under an hour each. Slices 15 and 16, the first to write files, took about a day each, with 5–7 review rounds on concurrency and identity edge cases. The estimates above assume write-path slices (17, 18, 21, 23–26) run near that day, and read-side slices near half a day. Slices mostly depend on each other in order; the side lane runs the follow-up beads (ogy-ul5v, ogy-lmpg, ogy-njo7, ogy-6sep, the ogy-9c1q redundancy sweep) beside them.
+Pace so far: slices 9–14 took under an hour each. Slices 17 and 18 took a few hours each, with 4 review rounds; slice 19, the first to move answers into history, is the largest so far (4 rounds, about 3,900 tests after it). Slices 15 and 16, the first to write files, took about a day each, with 5–7 review rounds on concurrency and identity edge cases. The estimates above assume write-path slices (17, 18, 21, 23–26) run near that day, and read-side slices near half a day. Slices mostly depend on each other in order; the side lane runs the follow-up beads (ogy-ul5v, ogy-lmpg, ogy-njo7, ogy-6sep, the ogy-9c1q redundancy sweep) beside them.
 
 ## Phase 4: conversion and switch-over (gate: phase 3 passes)
 
@@ -171,6 +174,10 @@ line here (owner, 2026-12-13). The watchdog loop works through them with Codex w
 
 - ogy-rgrz: guarded batch reads for v3 snapshot loading.
 - ogy-20p8: FakeRepo models every tree-entry mode.
+
+- ogy-rh55: an import retains content for a value that is live again (slice 19 review).
+- ogy-h4zr: phase 4 conversion of legacy `removed.yml` ledgers and slice 17 qualified-loss puts.
+- Slices 22 and 28 carry a note: removing inline answers hid recorded choices from `show`; they bring it back from history.
 
 - git-porcelain: strict ls-files framing in the remaining parsers (capture, history, read and files); write-feeding ones first.
 - v3 historical reads: cut the 7 extra Git calls (reuse validated tree metadata); competing-refusal and missing-blob regressions; keep the comparison harness.
