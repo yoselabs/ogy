@@ -189,3 +189,27 @@ reader/writer agreement remain covered by the transaction and 5x56 suites.
 - Two gap YAML fixtures and two golden `show` displays lost only their inline
   answer fields in round 1. Their selections now come from fixture history. No
   golden display or fixture semantics are changed by this merge repair.
+
+## Astra review addendum
+
+The review confirmed the 57-name inventory above, but found that some claimed
+behavioral equivalences were too broad. The new deterministic lane,
+`test_v3_history_review.py` (56 cases), closes those gaps without retiring any
+5x56 case or changing golden data. Its initial 44 cases had 23 failures and 21
+passing controls before the fixes.
+
+| Test file | Exact change and retained behavior |
+|---|---|
+| `test_v3_history_review.py` | New stale/fresh baseline × replay/unrelated/no-import matrix in both layouts asserts protected edits refuse with exact bytes, modes and directories. Contradictory integer, boolean, deletion and list effects refuse, while pending accounts remain inactive and consistent transitions round-trip. Missing effect targets refuse. Missing, null, mapping and valid supplied fills exercise import, reader projection and ordinary-save refusal in both layouts. Pending load/preview/save/reopen work agrees with and without an effective predecessor. Warm-cache history replacement observes empty and different sources while candidate edits retain the cached view. Three independent exceptions retain all evidence through every enumeration order and repeated staged saves. |
+| `v3_records.py` | Shared history fixture accounts now name every effective target before and after, retain its content, and link overlapping predecessors explicitly. Pending fixtures do not fabricate applied effects. Independent prescriptions still retain their fields; predecessor links only displace the fixture's `says` field. This corrects impossible transition encodings rather than replacing assertions. |
+| `test_v3_history.py` | The effect-free round-trip answer arm and agent authority-reference storage test explicitly set `condition: pending`. Both now assert `not effective_answers(loaded)` and `not prescriptions(loaded)` instead of `loaded.answers is None`. They test storage without activation; consistent effective imports and projection are positively covered by the new lane. No parameters removed. |
+| `test_v3_mutations.py` | The outstanding-move matrix keeps its parameters and exact-storage assertion. Its retired-part arm now expects the stronger R1 retirement refusal; the live value arm still requires the move/projection refusal. `test_valid_projected_loss_outside_batch_members_has_recoverable_history_at_save` becomes `test_reviewed_loss_outside_batch_members_stays_recoverable_on_unrelated_save`: its live target matches the recorded post-removal state before preview. Preview/save, permanent reservation and exact recovery of the old content remain asserted. Materializing an already recorded identity removal from a resurrected live entry is no longer a valid control. |
+| `test_v3_reservations.py` | The conversion test still approves four, converts only units, and asserts four stays live. Its consistent answer now references the value target, so the next conversion has two relevant predecessors. It asserts both event ids and each exact `unit` field scope, rather than incorrectly requiring one predecessor. Both layouts remain. |
+| `test_v3_writer.py` | `test_failure_after_publishing_an_existing_effective_removal_restores_the_base` becomes `test_failure_after_publishing_a_reviewed_withdrawal_restores_the_base`. The review is pending; the inspected batch explicitly withdraws with a reason alongside the unrelated area edit. Injected failure after unlink still restores exact storage and modes, retry succeeds, the identity is reserved and history recovers the original content. An effective removal whose retired target remains live is an integrity fault, not a valid pre-publication baseline. |
+
+No test functions or parameters were removed in this review repair. Two scenario
+names changed as listed. All other existing tests keep their assertions; the
+shared helper makes their historical results explicit. The remaining legacy
+`answer` diagnostic routing was removed from `links.py`; current rule policy and
+history-based accepted evidence now determine responsibility and next actions.
+The 5x56 guard and all inherited-fill tests are unchanged.

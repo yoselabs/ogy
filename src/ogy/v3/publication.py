@@ -146,7 +146,10 @@ def candidate_meaning(snapshot: Snapshot) -> Value:
 
 
 def finding_meanings(findings: tuple[Finding, ...]) -> list[tuple[object, ...]]:
-    return [(f.identity, f.text, f.accepted_by, f.field_path, f.obligation, f.result, f.obligation_subject) for f in findings]
+    return [
+        (f.identity, f.text, f.accepted_by, f.accepted_answers, f.field_path, f.obligation, f.result, f.obligation_subject)
+        for f in findings
+    ]
 
 
 def reload_candidate(root: Path, candidate: Snapshot, findings: tuple[Finding, ...], *, repository: Path | None = None) -> Snapshot:

@@ -7,7 +7,7 @@ from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from ogy.v3.approvals import current_content, matches
-from ogy.v3.assignments import duplicate_answer_ids, effective_answers, effective_snapshot, prescriptions
+from ogy.v3.assignments import duplicate_answer_ids, effective_answers, effective_snapshot, pending_answers, prescriptions
 from ogy.v3.candidates import proposal_options
 from ogy.v3.records import thaw_value
 from ogy.v3.values import is_known, same_literal
@@ -116,16 +116,15 @@ def decision_work(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...]) -> l
         if entry.text("kind") != "decision":
             continue
         effective = [answer for answer in answers if answer.decision == address]
-        pending = [answer for answer in snapshot.answers or () if answer.decision == address and not answer.effective]
+        pending = [answer for answer in pending_answers(snapshot) if answer.decision == address]
         proposal = entry.child("proposal").value("chose")
         proposed = is_known(proposal) and isinstance(proposal, str) and bool(proposal)
         if proposed and not any(proposal_matches(entry, answer) for answer in effective):
             items.append(WorkItem(f"{address}#proposal/{proposal}", (Status.WAITING,), scope=f"{address}#options/{proposal}"))
         elif pending:
-            items.append(
-                WorkItem(
-                    f"{address}#pending/{pending[-1].id}", (Status.WAITING,), scope=f"{address}#options/{pending[-1].option.text('id')}"
-                )
+            items.extend(
+                WorkItem(f"{address}#pending/{answer.id}", (Status.WAITING,), scope=f"{address}#options/{answer.option.text('id')}")
+                for answer in pending
             )
         elif not effective:
             items.append(WorkItem(f"{address}#question", (Status.TO_ASK,)))

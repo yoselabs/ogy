@@ -69,7 +69,7 @@ class Snapshot:
     hypothetical: bool = False
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
-    answer_source: tuple[EffectiveAnswer, ...] | None = field(default=None, init=False, repr=False, compare=False)
+    answer_source: tuple[tuple[EffectiveAnswer, ...] | None, History] | None = field(default=None, init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         entries = self.entries

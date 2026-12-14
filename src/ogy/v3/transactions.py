@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 from ogy.v3.allocation import BatchMember, FieldFill, MemberError, allocate_batch
 from ogy.v3.assignments import duplicate_answer_ids
 from ogy.v3.checks import check, check_base
-from ogy.v3.field_fills import bind_fills
+from ogy.v3.field_fills import bind_fills, validate_fills
 from ogy.v3.identities import validate_identity
 from ogy.v3.inspections import check_coverage, check_inspection, unpack_batch
 from ogy.v3.links import Finding
@@ -21,14 +21,12 @@ from ogy.v3.model import (
     shape_error,
     text_matches,
     validate_entry,
-    validate_field,
     validate_patch,
 )
 from ogy.v3.mutations import operation_patch, require_placement_only, reserve_losses
 from ogy.v3.part_ids import normalize_allocations, reuses_retired
 from ogy.v3.protection import check_removed, protect_batch
 from ogy.v3.rules import Rule
-from ogy.v3.schema import COMMON, SHAPES
 from ogy.v3.values import Value, same_literal
 lazy from ogy.v3.snapshot import Snapshot
 
@@ -76,19 +74,7 @@ def batch_member(value: Value) -> BatchMember:
 
 
 def validate_supplied(member: BatchMember) -> None:
-    for fill in member.supplied:
-        value: Value = member.patch
-        for key in fill.path:
-            match (value, key):
-                case (dict() as mapping, str() as name):
-                    value = mapping[name]
-                case (list() as items, int() as index):
-                    value = items[index]
-                case _:
-                    shape_error("invalid supplied field location", fill.location)
-        fields = {**COMMON, **SHAPES[fill.shape]} if fill.shape in KINDS else SHAPES[fill.shape]
-        parsed = parse_fields({fill.field: value}, fill.shape, patch=True)[fill.field]
-        validate_field(parsed, fields[fill.field], fill.location)
+    validate_fills(member.patch, member.supplied)
 
 
 def apply_member(snapshot: Snapshot, member: BatchMember, seen: set[str]) -> None:

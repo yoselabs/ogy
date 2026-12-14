@@ -86,8 +86,11 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         return BatchPreview(None, tuple(stale))
     if not retained_history(source.history, current.history):
         return refused(current, "inspected immutable history changed or disappeared")
+    locked = replace(current, answers=None, reviewed_answers=None)
     current = replace(current, reviewed_answers=reviewed_history(source))
     result = prepare_save(current, batch)
+    if events and result.snapshot is not None and (protected := check_history(locked, result.snapshot)):
+        result = BatchPreview(None, tuple(protected))
     if not result.can_save or result.snapshot is None:
         return result
     candidate = result.snapshot

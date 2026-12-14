@@ -1,5 +1,41 @@
 # Atomic candidate writer
 
+## Slice 19 Astra review: locked imports and coherent answers
+
+**Untested as an agent eval.** Question: do every history consumer and the locked
+writer agree on reviewed meaning? Primary metric: review regression failures;
+adopt at zero plus bare `just check` exit 0. The first 44 cases produced 23 failures
+and 21 passing controls. The expanded 56-case lane is
+`tests/test_v3_history_review.py`; it includes consistent transitions, both layout
+variants for supplied fills, and replacement by different history as controls.
+
+The writer repeats protected-meaning validation against the actual locked history
+when imports are present. Neither identical answer replays nor unrelated events
+can authorize a protected edit from a stale baseline. Refusals preserve bytes,
+modes and directories. The history adapter checks supplied fills with the same
+validator as candidate batches, refuses unresolved effective choices, and verifies
+that every reviewed sparse effect agrees with its recorded result. Pending
+accounts may retain unresolved templates without granting effects or limitations.
+Receipt authenticity and speaker authority remain later-slice work.
+
+Assignments now owns pending work as well as effective projection; its cache keys
+include the history object. Independent accepted exceptions retain every matching
+(event, decision) pair in sorted order. Display attribution uses all decisions;
+the singular compatibility field is a deterministic representative, never an
+ordering or precedence rule. Staging compares the complete evidence too. Legacy
+inline-answer diagnostic routing is removed.
+
+The [coverage addendum](slice19-coverage.md#astra-review-addendum) names every
+changed setup and assertion. Historical fixtures now include result references
+for their effects and explicit predecessor evidence where needed. Impossible
+accounts that both remove an identity and leave it live no longer model a valid
+save: retirement refusal, recovery through consistent removal history, and
+rollback after an explicit reviewed withdrawal cover the required behaviors.
+The history round-trip and agent-reference controls explicitly use pending
+accounts and assert absence of effective answers and prescriptions. Golden data,
+`qualified_ids.py`, `part_ids.py`, KB and tracker state are unchanged.
+Final gate results are reported at handoff.
+
 ## Slice 19 round 2: inherited fills and coverage audit
 
 **Untested as an agent eval.** Primary metric: merge regression failures; adopt

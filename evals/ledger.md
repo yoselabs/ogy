@@ -1,5 +1,18 @@
 # OGY eval ledger
 
+Slice 19 Astra review (ogy-xipo, base 2af9195d): **untested as an agent eval**.
+Primary metric: review regression failures; adopt at zero plus bare `just check`
+exit 0. The first 44 cases reproduced 23 failures with 21 passing controls. The
+expanded 56-case lane covers locked stale imports, coherent effect results,
+missing/invalid supplied fills, pending work, independent exception evidence and
+history replacement in a warm cache. Fixture accounts include their actual
+effects and predecessor evidence; legitimate pending templates remain inactive.
+The [coverage addendum](P3-writer/slice19-coverage.md#astra-review-addendum) records
+all changed setups and the removed diagnostic routing. Golden data unchanged;
+no model arms or receipt-authenticity claims. See the
+[review eval](P3-writer/README.md#slice-19-astra-review-locked-imports-and-coherent-answers).
+Final bare-gate results are reported at handoff.
+
 Slice 19 round 2 (ogy-xipo): **untested as an agent eval**. Primary metric:
 merge regression failures; adopt at zero plus bare `just check` exit 0. The
 inherited-fill matrix first reproduced eight failures and eight passing controls.

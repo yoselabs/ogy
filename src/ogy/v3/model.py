@@ -90,6 +90,7 @@ class EffectiveView:
     cycles: frozenset[frozenset[str]]
     prescriptions: tuple[Prescription, ...]
     options: tuple[tuple[str, Record], ...]
+    pending: tuple[EffectiveAnswer, ...] = ()
 
 
 def read_answers(answers: tuple[EffectiveAnswer, ...]) -> tuple[EffectiveAnswer, ...]:

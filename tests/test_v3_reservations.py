@@ -371,5 +371,7 @@ def test_conversion_supersedes_only_changed_fields_and_preserves_approved_value(
     assert result.can_save
     loaded = load(root)
     event = loaded.history.events[next(iter(loaded.history.events.keys() - first))]
-    assert [item.value("fields") for item in event.records("supersedes")] == [[["unit"]]]
+    superseded = event.records("supersedes")
+    assert {item.text("event") for item in superseded} == first
+    assert all(item.text("target") == "parameter/duration" and item.value("fields") == [["unit"]] for item in superseded)
     assert loaded.entries["parameter/duration"].value("value") == 4

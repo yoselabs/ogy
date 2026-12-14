@@ -315,18 +315,26 @@ def test_put_saves_only_inspected_batches_and_preview_stays_read_only(tmp_path, 
     assert contents(tmp_path) == before
 
 
-def test_failure_after_publishing_an_existing_effective_removal_restores_the_base(tmp_path, monkeypatch):
+def test_failure_after_publishing_a_reviewed_withdrawal_restores_the_base(tmp_path, monkeypatch):
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     any_yaml.replace(
         root / "decision/policy.yml",
         {"kind": "decision", "id": "policy", "area": "work", "options": [{"id": "remove", "sets": {"parameter/duration": None}}]},
     )
-    write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "remove")
+    write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "remove", pending=True)
     snapshot = read_baseline(root)
     batch: Value = {
-        "members": [{"address": "area/work", "patch": {"says": "Updated work."}}],
-        "inspection": {"targets": [{"address": "area/work", "seen": fingerprint(snapshot.snapshot.entries["area/work"].data)}]},
+        "members": [
+            {"address": "area/work", "patch": {"says": "Updated work."}},
+            {"address": "parameter/duration", "withdraw": {"reason": "Retire the reviewed draft."}},
+        ],
+        "inspection": {
+            "targets": [
+                {"address": target, "seen": fingerprint(snapshot.snapshot.entries[target].data)}
+                for target in ("area/work", "parameter/duration")
+            ]
+        },
     }
     (root / "parameter/duration.yml").chmod(0o640)
     before = contents(tmp_path)

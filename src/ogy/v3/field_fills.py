@@ -5,7 +5,7 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import dataclass
 
-from ogy.v3.model import KINDS, literal_data, shape_error, validate_field
+from ogy.v3.model import KINDS, literal_data, parse_fields, shape_error, validate_field
 from ogy.v3.schema import COMMON, SHAPES
 from ogy.v3.values import Value, binding_marker
 
@@ -74,3 +74,20 @@ def bind_fills(
                 for name, item in value.items()
             }
     return bound
+
+
+def validate_fills(data: dict[str, Value], filled: tuple[FieldFill, ...] | list[FieldFill]) -> None:
+    """Validate supplied values at their inherited field types, including deletion null."""
+    for fill in filled:
+        value: Value = data
+        for key in fill.path:
+            match (value, key):
+                case (dict() as mapping, str() as name):
+                    value = mapping[name]
+                case (list() as items, int() as index):
+                    value = items[index]
+                case _:
+                    shape_error("invalid supplied field location", fill.location)
+        fields = {**COMMON, **SHAPES[fill.shape]} if fill.shape in KINDS else SHAPES[fill.shape]
+        parsed = parse_fields({fill.field: value}, fill.shape, patch=True)[fill.field]
+        validate_field(parsed, fields[fill.field], fill.location)

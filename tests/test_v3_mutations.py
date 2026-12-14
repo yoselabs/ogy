@@ -105,7 +105,11 @@ def test_move_refuses_outstanding_projection_without_changing_meaning_or_retirin
     batch = inspected(baseline.snapshot, target, "move", {"area": "shop"})
     assert preview_batch(baseline.snapshot, batch).snapshot is None
     result = save_batch(root, baseline, batch)
-    assert not result.can_save and any("move" in f.text and "projection" in f.text for f in result.findings)
+    assert not result.can_save
+    if loss:
+        assert any(f.check == "R1" and "removed qualified identity" in f.text for f in result.findings)
+    else:
+        assert any("move" in f.text and "projection" in f.text for f in result.findings)
     assert contents(root) == original
 
 
@@ -138,7 +142,7 @@ def test_preview_and_save_both_refuse_option_reuse_of_a_prospectively_retired_fa
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
-def test_valid_projected_loss_outside_batch_members_has_recoverable_history_at_save(tmp_path, layout):
+def test_reviewed_loss_outside_batch_members_stays_recoverable_on_unrelated_save(tmp_path, layout):
     root = tmp_path / layout
     seed(root)
     old: dict[str, Value] = {"kind": "term", "id": "animal", "area": "work", "facts": {"old": {"says": "Old."}}}
@@ -153,6 +157,7 @@ def test_valid_projected_loss_outside_batch_members_has_recoverable_history_at_s
         },
     )
     write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "selected")
+    any_yaml.replace(root / "term/animal.yml", {**old, "facts": {}})
     baseline = read_baseline(root)
     batch = inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated work."})
     preview = preview_batch(baseline.snapshot, batch)

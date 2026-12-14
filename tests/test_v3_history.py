@@ -15,6 +15,7 @@ from tests.test_v3_writer import contents, creates, edit
 
 from ogy.v3 import history as history_module
 from ogy.v3 import history_events, publication, writer
+from ogy.v3.assignments import effective_answers, prescriptions
 from ogy.v3.history_events import new_event
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import Value, record_data, same_literal
@@ -91,6 +92,8 @@ def test_operation_specific_records_roundtrip_without_activating_answers(tmp_pat
     snapshot: dict[str, Value] = {"kind": "parameter", "id": "hold", "area": "shop", "value": 5, "unit": "days"}
     ref = fingerprint(snapshot)
     data = event(operation, {"parameter/hold": ref}, {"parameter/hold": None if operation == "remove" else ref})
+    if operation == "answer":
+        data["condition"] = "pending"
     supplied: dict[str, Value] = {ref: snapshot}
     if operation == "answer":
         supplied.update(policy_content())
@@ -103,7 +106,7 @@ def test_operation_specific_records_roundtrip_without_activating_answers(tmp_pat
     recovered = loaded.history.events["independent-event"].data
     assert all(recovered[key] == value for key, value in data.items())
     assert loaded.history.resolve("parameter/hold", ref, loaded.entries) == snapshot
-    assert loaded.answers is None
+    assert not effective_answers(loaded) and not prescriptions(loaded)
 
 
 @pytest.mark.parametrize("fault", ["fingerprint", "dangling", "orphan", "unknown-member", "missing-said", "bad-operation"])
@@ -426,12 +429,12 @@ def test_agent_answer_requires_authority_reference_but_does_not_activate(tmp_pat
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     baseline = read_baseline(root)
     ref = fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))
-    data = event("answer", {"parameter/duration": ref}, {"parameter/duration": ref}, by="agent")
+    data = event("answer", {"parameter/duration": ref}, {"parameter/duration": ref}, by="agent", condition="pending")
     if delegated:
         data["delegated"] = delegated
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"account": data}, content=policy_content())
     assert result.can_save == bool(delegated)
-    assert load(root).answers is None
+    assert not effective_answers(load(root)) and not prescriptions(load(root))
 
 
 @pytest.mark.parametrize("operation", ["replace", "remove"])

@@ -38,11 +38,13 @@ if TYPE_CHECKING:
 
 def build_effective_view(snapshot: Snapshot) -> EffectiveView:
     """Own answer selection, supersession and surviving option reconstruction."""
-    answers = read_answers(reviewed_history(snapshot))
+    reviewed = reviewed_history(snapshot)
+    answers = read_answers(reviewed)
     cycles = supersession_cycles(answers)
     fields = surviving_prescriptions(answers, cycles)
     answers = surviving_choices(answers, cycles, fields)
-    return EffectiveView(answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)))
+    pending = tuple(sorted((answer for answer in reviewed if not answer.effective), key=lambda answer: answer.id))
+    return EffectiveView(answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)), pending)
 
 
 def surviving_choices(
@@ -73,9 +75,10 @@ def surviving_choices(
 def projection(snapshot: Snapshot) -> EffectiveView:
     """Cache immutable reviewed evidence; candidate options never select effective answers."""
     source = snapshot.reviewed_answers if snapshot.reviewed_answers is not None else snapshot.answers
-    if snapshot.effective_view is None or source is not snapshot.answer_source:
+    previous = snapshot.answer_source
+    if snapshot.effective_view is None or previous is None or source is not previous[0] or snapshot.history is not previous[1]:
         snapshot.effective_view = build_effective_view(snapshot)
-        snapshot.answer_source = source
+        snapshot.answer_source = (source, snapshot.history)
     return snapshot.effective_view
 
 
@@ -98,6 +101,10 @@ def effective_content(snapshot: Snapshot, address: str) -> Value:
 
 def effective_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
     return projection(snapshot).answers
+
+
+def pending_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
+    return projection(snapshot).pending
 
 
 def prescribed_fields(value: Value, path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Value]]:

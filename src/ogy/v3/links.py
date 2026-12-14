@@ -33,6 +33,7 @@ class Finding:
     subject: str
     text: str
     accepted_by: str = ""
+    accepted_answers: tuple[tuple[str, str], ...] = field(default=(), kw_only=True)
     addresses: tuple[str, ...] = ()
     field_path: str = ""
     obligation: str = ""
@@ -49,7 +50,13 @@ class Finding:
             message = "finding requires snapshot context"
             raise TypeError(message)
         _ = self.variant.policy
-        object.__setattr__(self, "addresses", tuple(dict.fromkeys((self.subject, *self.addresses, *references(self.accepted_by)))))
+        evidence = tuple(sorted(set(self.accepted_answers)))
+        object.__setattr__(self, "accepted_answers", evidence)
+        object.__setattr__(
+            self,
+            "addresses",
+            tuple(dict.fromkeys((self.subject, *self.addresses, *references(self.accepted_by), *(decision for _, decision in evidence)))),
+        )
         object.__setattr__(self, "obligation_subject", self.obligation_subject or self.subject)
         if not self.occurrence and self.field_path:
             parts = re.finditer(r"\[(\d+)\]|([^./\[\]]+)", self.field_path)
@@ -73,16 +80,17 @@ class Finding:
         return self.identity < other.identity
 
     def line(self) -> str:
-        status = f"accepted gap ({self.accepted_by}) " if self.accepted_by else ""
+        decisions = sorted({decision for _, decision in self.accepted_answers})
+        attributed = ", ".join(decisions) if decisions else self.accepted_by
+        status = f"accepted gap ({attributed}) " if self.accepted_by else ""
         return f"{self.check} {self.subject} {status}{self.text}"
 
     @property
     def responsible_party(self) -> Literal["agent", "owner"]:
         if self.check in {"R1", "R2"} or self.variant == Rule.PROTECTION_RECORD:
             return "agent"
-        # Only meaning-preserving repairs need no answer; no effective grants exist yet.
-        selection = self.field_path == "answer" or self.field_path.startswith("answer.")
-        return "agent" if self.variant.policy.party == "agent" and not (selection or self.accepted_by) else "owner"
+        # Meaning-preserving repairs need no answer; accepted limitations need the owner.
+        return "agent" if self.variant.policy.party == "agent" and not self.accepted_by else "owner"
 
     @property
     def category(self) -> Category:
@@ -96,9 +104,10 @@ class Finding:
                 return f"ask: {decision}"
             target = self.accepted_by or self.subject
             if self.accepted_by:
+                decisions = sorted({decision for _, decision in self.accepted_answers})
+                if len(decisions) > 1:
+                    return f"ask: Which accepted limitations should be retained or replaced: {', '.join(decisions)}?"
                 return f"ask: Should {target}'s accepted limitation be retained or replaced?"
-            if self.field_path == "answer" or self.field_path.startswith("answer."):
-                return f"ask: Which option should {target} choose?"
             if self.check == "C6a":
                 return f"ask: What exact value and unit should {target} use?"
             fact = "/".join(filter(None, (self.field_path or self.obligation or self.check, self.result)))
