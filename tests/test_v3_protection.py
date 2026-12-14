@@ -19,6 +19,41 @@ from ogy.v3.transactions import preview_batch
 DECISION = "decision/hold-policy"
 
 
+@pytest.mark.parametrize("encoding", ["inline", "explicit", "mirrored"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+def test_projected_removal_of_reviewed_option_blocks_readiness(encoding, path):
+    """ogy-cei8: Every answer encoding reports C1 when a projection removes its reviewed option."""
+    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    snapshot.entries["parameter/hold"].write("value", 5)
+    decision = snapshot.entries[DECISION]
+    decision.write("answer", {"chose": "long"})
+    if encoding != "inline":
+        snapshot.answers = effective_answers(snapshot)
+    if encoding == "explicit":
+        decision.drop("answer")
+    long = record_data(decision.options()[1])
+    other: Value = {"id": "other"}
+    decision.write("proposal", {"chose": "short"})
+    decision.write(
+        "options",
+        [
+            {"id": "short", "sets": {DECISION: {"options": [other], "proposal": {"chose": "other"}}}},
+            long,
+        ],
+    )
+    if path == "direct":
+        findings = tuple(check(snapshot))
+    else:
+        result = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"says": "Shop hold duration."}}])
+        assert result.snapshot is not None, result.findings
+        snapshot, findings = result.snapshot, result.findings
+    readiness = Readiness(snapshot, "flow/launch", findings)
+    assert readiness.exit_code == 1, readiness.render()
+    assert [(f.variant.value, f.subject, f.field_path) for f in findings if f.variant.value == "C1.answer-option"] == [
+        ("C1.answer-option", f"{DECISION}#options/short/{DECISION}", "answer.chose")
+    ]
+
+
 def unrelated_edit_preserves_answers(snapshot):
     """ogy-leym: Compare history content and raw assent within each encoding."""
     history = deepcopy(snapshot.answers if snapshot.answers is not None else effective_answers(snapshot))

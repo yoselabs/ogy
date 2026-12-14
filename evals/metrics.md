@@ -1,5 +1,19 @@
 # OGY eval metrics: what each one told us
 
+Reviewed option membership (2026-12-14, ogy-cei8): **untested as an agent eval**.
+Primary deterministic metric: missing-option regression failures. Two of six
+cases fail before correction (explicit-only direct and preview); inline and
+mirrored cases already pass. All six now report exactly one `C1.answer-option`
+and block readiness. The focused protection, patch, assignment and readiness
+run passes 293 cases; all 12 frozen CLI comparisons pass with unchanged goldens.
+Assignment fixture builders now give reviewed options ids and retain them in
+current options; their supersession/reference assertions are unchanged.
+Adoption requires zero regression failures, unchanged frozen CLI
+data and bare `just check` exit 0. This passed with 2,908 Python tests and
+38 shell scenarios green.
+One selection validator consumes raw inline and effective history selections;
+no agent or capture-quality metric measured.
+
 Nonfinite approved literals (2026-12-14, ogy-uy2y; cleanup ogy-9c1q): **untested as an agent eval**.
 Primary deterministic metric: regression failures; adoption requires zero,
 unchanged frozen CLI data and bare `just check` exit 0. Before the encoding fix,

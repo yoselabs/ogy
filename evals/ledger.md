@@ -1,5 +1,23 @@
 # OGY eval ledger
 
+Reviewed option membership (2026-12-14, ogy-cei8): **untested as an agent eval**.
+Because storage-is-a-projection and one-owner-per-fact, validate raw inline and
+effective history selections together in the assignment checker; remove the
+inline-only answer check. Primary deterministic metric: regression failures.
+Adopt only when inline, explicit and mirrored encodings each report exactly one
+`C1.answer-option` for a projected removal on direct and preview paths, frozen
+CLI data stays unchanged and bare `just check` exits 0. The six-case scenario in
+`tests/test_v3_protection.py` initially fails both explicit-only paths; the other
+four cases are passing controls. All six pass after the fix. The superseded
+creation control now includes the option its explicit answer names, retaining
+its identity/replay assertions. Two assignment fixture builders likewise now
+give reviewed options ids and retain those ids in current options, preserving
+their supersession, reference and single-projection assertions. The focused
+protection, patch, assignment and readiness run passes 293 cases. All 12 frozen
+CLI comparisons pass without golden changes. Bare `just check` exits 0 with
+2,908 Python tests and 38 shell scenarios passing.
+No model comparison or capture-quality metric measured.
+
 Nonfinite approved literals (2026-12-14, ogy-uy2y; cleanup ogy-9c1q): **untested as an agent eval**.
 Because fix-the-class and one-owner-per-fact, encode nonfinite floats as typed
 `float.hex` tokens and retain the single `same_literal` comparison. Primary

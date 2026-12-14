@@ -216,8 +216,23 @@ def incompatible(left: Prescription, right: Prescription) -> bool:
 
 
 def check_assignments(snapshot: Snapshot) -> list[Finding]:
-    findings = []
     answers = effective_answers(snapshot)
+    selections = {
+        (address, entry.answer().text("chose"))
+        for address, entry in snapshot.entries.items()
+        if entry.text("kind") == "decision" and entry.has("answer")
+    } | {(answer.decision, answer.option.text("id")) for answer in answers}
+    findings = [
+        Finding(
+            Rule.ANSWER_OPTION,
+            address,
+            f"answer picks missing option {chose}",
+            field_path="answer.chose",
+            snapshot=snapshot.context,
+        )
+        for address, chose in sorted(selections)
+        if len([option for option in snapshot.entries.get(address, Record({})).options() if option.text("id") == chose]) != 1
+    ]
     for cycle in sorted(projection(snapshot).cycles, key=sorted):
         decisions = tuple(sorted({answer.decision for answer in answers if answer.id in cycle}))
         findings.append(

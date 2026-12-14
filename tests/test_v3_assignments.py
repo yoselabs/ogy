@@ -51,7 +51,17 @@ def test_assignments_grant_use_and_edges_share_one_projection(history, expected,
     for name in ("old", "new", "keep", "candidate"):
         snapshot.add(Record({"kind": "parameter", "id": name, "area": "shop", "value": 5, "unit": "days"}))
     candidate: dict[str, Value] = {"id": "live", "sets": {"decision/host": {"uses": ["parameter/candidate"]}}}
-    snapshot.add(Record({"kind": "decision", "id": "host", "area": "shop", "options": [candidate], "answer": {"chose": "live"}}))
+    snapshot.add(
+        Record(
+            {
+                "kind": "decision",
+                "id": "host",
+                "area": "shop",
+                "options": [candidate, {"id": "old"}, {"id": "new"}],
+                "answer": {"chose": "live"},
+            }
+        )
+    )
     old = EffectiveAnswer(
         "old",
         "decision/host",
@@ -337,7 +347,7 @@ def ready_shop_snapshot():
         ("area", "shop", {}),
         ("pain", "delay", {}),
         ("actor", "service", {"nature": "program"}),
-        ("decision", "policy", {"because": ["pain/delay"]}),
+        ("decision", "policy", {"because": ["pain/delay"], "options": [{"id": "old"}, {"id": "new"}]}),
         ("parameter", "hold", {"value": 5, "unit": "days", "because": ["decision/policy"]}),
         (
             "flow",
@@ -361,11 +371,11 @@ def ready_shop_snapshot():
         snapshot.add(Record({"kind": kind, "id": identity, "area": "shop", "says": "Shop work.", **fields}))
     snapshot.add(Record({"kind": "parameter", "id": "obsolete", "area": "shop", "value": Unresolved.UNKNOWN, "unit": "days"}))
     snapshot.answers = (
-        EffectiveAnswer("old", "decision/policy", Record({"sets": {"decision/policy": {"uses": ["parameter/obsolete"]}}})),
+        EffectiveAnswer("old", "decision/policy", Record({"id": "old", "sets": {"decision/policy": {"uses": ["parameter/obsolete"]}}})),
         EffectiveAnswer(
             "new",
             "decision/policy",
-            Record({"sets": {"decision/policy": {"uses": ["parameter/hold"]}}}),
+            Record({"id": "new", "sets": {"decision/policy": {"uses": ["parameter/hold"]}}}),
             (Supersession("old", "decision/policy", (("uses",),)),),
         ),
     )
