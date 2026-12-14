@@ -19,18 +19,27 @@ explicit-only and mirrored encodings, reverts and duplicate option ids.
 At the first `option_snapshot` boundary, capture original reviewed answers,
 including inline-derived and explicitly empty history, before any projected edit.
 The existing parser's answer reader remains shared by assignments and capture.
-Remove the stored selection pair and independent option lookup. Read the current
-option through `Record.selected()` and compare with evidence using the existing
-`OptionProjection.same_effect`; reverting to the baseline drops the hypothetical
-label without stored selection provenance. Invalid duplicate ids select nothing.
+Round 3 removed the stored selection pair and independent option lookup, but
+mistook an inline selection already different from reviewed evidence for a new
+hypothetical selection after an unrelated preview or an empty projection.
+Round 4: both regressions failed on `5cf96cf7` before correction. When projection
+first touches a decision, retain its original selected effect, including absence.
+Read the current option only through `Record.selected()` and compare with that
+original effect using `OptionProjection.same_effect`. Untouched decisions and
+unchanged selected effects cannot introduce a hypothetical label; reverting
+clears it. Store no copy of the current selection. Invalid duplicate ids select nothing.
 Only a unique applicable effective answer is replaced in the temporary display
 view inside `meaning`; ambiguous history survives and the hypothetical option is
 shown separately. Identities, supersessions, inactive and unrelated answers remain.
 Approval and recorded choices read original evidence; approval and protection
-cannot consume the local hypothetical view. Snapshot loses one field and the
-projection boundary retains only evidence capture.
-The readiness suite and frozen CLI comparisons pass all 150 cases, including
-all earlier regressions. Golden data is unchanged. Final gate results are
+cannot consume the local hypothetical view. The boundary keeps reviewed evidence
+and original effects separate: existing inline/reviewed differences are not
+projection effects. The inspected unrelated-edit and empty-projection scenarios
+preserve decision data, full history, inspection bindings, zero findings and
+readiness exit 0. Additional controls cover an unchanged decision touch and a
+selection change followed by a return to a pre-existing mismatched baseline.
+All 18 earlier readiness cases and frozen CLI comparisons remain green.
+Golden data is unchanged. Final gate results are
 reported at handoff. No model arms, blind scoring or agent metric claimed.
 
 Nonfinite approved literals (2026-12-14, ogy-uy2y; cleanup ogy-9c1q): **untested as an agent eval**.

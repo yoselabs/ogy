@@ -107,17 +107,21 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
     errors = []
     effects = thaw_value(option.sets())
     reserved = set(snapshot.reserved_ids)
+    origins = dict(snapshot.selection_origins)
     evidence = snapshot.reviewed_answers
     if evidence is None:
         evidence = snapshot.answers if snapshot.answers is not None else read_answers(snapshot.answers, snapshot.entries)
     for target, patch in effects.items() if isinstance(effects, dict) else ():
+        kind, _, identity = target.partition("/")
+        baseline = entries.get(target, Record({"id": identity, "kind": kind}))
+        if kind == "decision" and target not in origins:
+            selected = selected_options(baseline)
+            origins[target] = selected[0] if selected else None
         if patch is None:
             if target in entries:
                 entries.pop(target)
                 reserved.add(collision_key(target.partition("/")[2]))
         elif isinstance(patch, dict):
-            kind, _, identity = target.partition("/")
-            baseline = entries.get(target, Record({"id": identity, "kind": kind}))
             # Creates need placement; existing identities are never assigned by an option.
             errors.extend(
                 LoadError(target, f"{key} cannot be written through sets", key)
@@ -132,6 +136,7 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
         errors=errors,
         reserved_ids=frozenset(reserved),
         reviewed_answers=evidence,
+        selection_origins=origins,
     )
     for address, entry in entries.items():
         projected.add(entry, address)

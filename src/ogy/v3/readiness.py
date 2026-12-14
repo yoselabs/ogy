@@ -89,16 +89,17 @@ class Readiness:
         answers = self.snapshot.reviewed_answers
         return self.snapshot if answers is None else replace(self.snapshot, answers=answers)
 
-    def hypothetical_option(self, evidence: Snapshot, owner: str) -> Record | None:
-        """Derive the current choice from the entry, comparing its effect with original evidence."""
-        if self.snapshot.reviewed_answers is None:
+    def hypothetical_option(self, owner: str) -> Record | None:
+        """Derive whether projection changed the decision's original selected effect."""
+        if owner not in self.snapshot.selection_origins:
             return None
         entry = self.snapshot.entries.get(owner)
         choices = selected_options(entry) if entry and entry.text("kind") == "decision" else []
         if not choices:
             return None
         selected = OptionProjection(owner, choices[0])
-        if any(selected.same_effect(OptionProjection(answer.decision, answer.option)) for answer in effective_answers(evidence)):
+        original = self.snapshot.selection_origins[owner]
+        if original is not None and selected.same_effect(OptionProjection(owner, original)):
             return None
         return choices[0]
 
@@ -107,7 +108,7 @@ class Readiness:
         target = subject if subject in self.snapshot.subjects else owner
         entry = self.snapshot.entries.get(owner)
         evidence = self.evidence
-        hypothetical = self.hypothetical_option(evidence, owner)
+        hypothetical = self.hypothetical_option(owner)
         meaning_snapshot = evidence
         applicable = [answer for answer in effective_answers(evidence) if answer.decision == owner]
         if hypothetical is not None and len(applicable) == 1:

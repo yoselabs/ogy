@@ -12,6 +12,7 @@ from ogy.v3 import cli, readiness
 from ogy.v3.assignments import effective_content
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.graph import dependency_paths
+from ogy.v3.inspections import binding_value, fingerprint
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Value, record_data
 from ogy.v3.readiness import Readiness
 from ogy.v3.snapshot import Snapshot, load
@@ -19,6 +20,56 @@ from ogy.v3.transactions import preview_batch
 
 T1 = Path("evals/T1-capture/sol/entries")
 SHOP = Path("tests/fixtures/v3/pet-shop")
+
+
+@pytest.mark.parametrize("projection", ["inspected-edit", "empty", "unchanged-decision", "reverted-selection"])
+def test_unrelated_projection_preserves_preexisting_selection_mismatch(projection):
+    """ogy-ukkg: Given inline short beside reviewed five, unrelated projections preserve meaning without a hypothetical label."""
+    decision = "decision/hold-policy"
+    pain = "pain/abandoned-reservations"
+    snapshot = load(SHOP)
+    snapshot.entries["parameter/hold"].write("value", 5)
+    snapshot.entries[decision].write("answer", {"chose": "short"})
+    snapshot.answers = (
+        EffectiveAnswer("five", decision, snapshot.entries[decision].options()[1]),
+        EffectiveAnswer("pending", decision, snapshot.entries[decision].options()[0], effective=False),
+    )
+    assert cli.check(snapshot) == []
+    original = Readiness(snapshot, decision, ()).meaning(decision)
+    assert '"value": 5' in original[0]
+    assert not any(line.startswith("hypothetical selection") for line in original)
+    before = deepcopy(snapshot)
+    binding = binding_value(snapshot, decision)
+    if projection == "inspected-edit":
+        result = preview_batch(
+            snapshot,
+            {
+                "members": [{"address": pain, "patch": {"says": "Unclaimed animals occupy the shop."}}],
+                "inspection": {"targets": [{"address": pain, "seen": fingerprint(record_data(snapshot.entries[pain]))}]},
+            },
+        )
+        assert result.can_save and result.snapshot is not None, result.findings
+        assert result.findings == ()
+        projected = result.snapshot
+    elif projection == "empty":
+        projected = option_snapshot(snapshot, Record({"sets": {}}))
+        assert projected.entries == snapshot.entries
+    elif projection == "unchanged-decision":
+        projected = option_snapshot(snapshot, Record({"sets": {decision: {"answer": {"chose": "short"}}}}))
+        assert projected.entries == snapshot.entries
+    else:
+        projected = option_snapshot(snapshot, Record({"sets": {decision: {"answer": {"chose": "long"}}}}))
+        assert any(line.startswith("hypothetical selection") for line in Readiness(projected, decision, ()).meaning(decision))
+        projected = option_snapshot(projected, Record({"sets": {decision: {"answer": {"chose": "short"}}}}))
+    assert projected.answers == snapshot.answers
+    assert projected.entries[decision] == snapshot.entries[decision]
+    assert binding_value(projected, decision) == binding
+    findings = tuple(cli.check(projected))
+    assert not findings
+    readiness_after = Readiness(projected, decision, findings)
+    assert readiness_after.exit_code == 0
+    assert readiness_after.meaning(decision) == original
+    assert snapshot == before
 
 
 @pytest.mark.parametrize("explicit", [False, True])
