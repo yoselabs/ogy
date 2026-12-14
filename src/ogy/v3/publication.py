@@ -229,7 +229,7 @@ def before_image(path: Path, *, required: bool = False) -> tuple[bytes, int] | N
     inspected = inspect_path(path)
     if inspected is None:
         if required:
-            message = f"known withdrawal target has no inspectable before-image: {path}"
+            message = f"known publication target has no inspectable before-image: {path}"
             raise ReloadRefusedError(message)
         return None
     try:
@@ -280,15 +280,18 @@ def rollback(
         raise BaseExceptionGroup(message, [error, *errors]) from error
 
 
-def publish(root: Path, changes: dict[Path, Value], removed: set[Path], verify: Callable[[], Snapshot]) -> Snapshot:
+def publish(
+    root: Path, changes: dict[Path, Value], removed: set[Path], verify: Callable[[], Snapshot], *, required: set[Path] | None = None
+) -> Snapshot:
     paths = set(changes) | removed
     immutable = {path for path in paths if path.is_relative_to(root / "history")}
     if immutable & removed or any(inspect_path(path) is not None for path in immutable):
         message = "history publication is create-only; an immutable destination already exists or was removed"
         raise ReloadRefusedError(message)
     validate_destinations(paths | {root / ".probe"})
-    # Removed paths come from the locked snapshot's existing entries.
-    before = {path: before_image(path, required=path in removed) for path in paths - immutable}
+    # Snapshot-known entries require recovery even when serialized without a change.
+    required = removed | (required or set())
+    before = {path: before_image(path, required=path in required) for path in paths - immutable}
     parents = {parent for path in paths for parent in path.parents} | {root, *root.parents}
     missing = {parent for parent in parents if inspect_path(parent) is None}
     created = ImmutableFiles(immutable)

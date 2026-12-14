@@ -1,5 +1,20 @@
 # OGY eval ledger
 
+Snapshot-known mutable before-images (2026-12-14, ogy-9fk1):
+**untested as an agent eval**. Question: can false absence discard the before-image
+of any snapshot-known mutable entry, including one merely serialized alongside an
+edit? Primary deterministic metric: regression failures; adopt at zero and bare
+`just check` exit 0. Eight edited/unchanged cases failed first across ENOENT/ENOTDIR
+and both layouts. The fault affects preparation only, so failing final verification
+demonstrates the old rollback unlinking the known entry. Four withdrawal controls
+and two genuine-creation controls remain green.
+Because one-owner-per-fact, the locked writer supplies existing entry paths to
+publication's existing `required` before-image rule. Contradictory absence refuses
+before writes, unlinks or final verification, preserving exact bytes and modes.
+No new inspection, lock or rollback mechanism. All 389 focused publication, writer,
+mutation, storage, lock and history cases pass. Final bare-gate result is reported
+at handoff. Golden data, slice 19 files, KB and tracker remain unchanged.
+
 Publication cleanup and withdrawal before-images (2026-12-14, ogy-9vnv, ogy-br09):
 **untested as an agent eval**. Question: can staging recover transient cleanup
 failure without hiding the original exception, and can a known withdrawal target

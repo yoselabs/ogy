@@ -81,11 +81,12 @@ def test_staging_cleanup_retries_and_keeps_the_original_exception(tmp_path, monk
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 @pytest.mark.parametrize("missing_error", [FileNotFoundError, NotADirectoryError])
-def test_known_withdrawal_cannot_prepare_an_absent_before_image(tmp_path, monkeypatch, layout, missing_error):
-    """ogy-br09: contradictory absence refuses before writes, unlinks or final verification."""
+@pytest.mark.parametrize("operation", ["withdraw", "edit", "unchanged"])
+def test_snapshot_known_entry_cannot_prepare_an_absent_before_image(tmp_path, monkeypatch, layout, missing_error, *, operation):
+    """ogy-br09, ogy-9fk1: snapshot knowledge survives false absence for every existing entry."""
     root = tmp_path / layout
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
-    target = root / "parameter/duration.yml"
+    target = root / ("area/work.yml" if operation == "unchanged" else "parameter/duration.yml")
     target.chmod(0o640)
     baseline = read_baseline(root)
     before = contents(tmp_path)
@@ -94,7 +95,7 @@ def test_known_withdrawal_cannot_prepare_an_absent_before_image(tmp_path, monkey
     active, verified, modified = False, [], []
 
     def inspect(original, path, *args, **kwargs):
-        if active and path == target:
+        if active and not modified and path == target:
             raise missing_error(errno.ENOENT if missing_error is FileNotFoundError else errno.ENOTDIR, "injected false absence", str(path))
         return original(path, *args, **kwargs)
 
@@ -108,7 +109,7 @@ def test_known_withdrawal_cannot_prepare_an_absent_before_image(tmp_path, monkey
             modified.append(path)
         return original_unlink(path, *args, **kwargs)
 
-    def publishing(root, changes, removed, _verify):
+    def publishing(root, changes, removed, _verify, **kwargs):
         nonlocal active
         active = True
 
@@ -117,7 +118,7 @@ def test_known_withdrawal_cannot_prepare_an_absent_before_image(tmp_path, monkey
             message = "injected final verification failure"
             raise ValueError(message)
 
-        return original_publish(root, changes, removed, fail_verification)
+        return original_publish(root, changes, removed, fail_verification, **kwargs)
 
     batch: Value = {
         "members": [{"address": "parameter/duration", "withdraw": {"reason": "Retire draft."}}],
@@ -127,6 +128,8 @@ def test_known_withdrawal_cannot_prepare_an_absent_before_image(tmp_path, monkey
             ]
         },
     }
+    if operation != "withdraw":
+        batch = edit(baseline.snapshot, 3)
     with monkeypatch.context() as patch:
         patch.setattr(Path, "stat", lambda path, *args, **kwargs: inspect(original_stat, path, *args, **kwargs))
         patch.setattr(Path, "lstat", lambda path, *args, **kwargs: inspect(original_lstat, path, *args, **kwargs))
@@ -137,6 +140,23 @@ def test_known_withdrawal_cannot_prepare_an_absent_before_image(tmp_path, monkey
     assert contents(tmp_path) == before
     assert not verified and not modified
     assert result.snapshot is None and any(f.check == "R1" and str(target) in f.text for f in result.findings)
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_snapshot_required_before_images_still_allow_genuine_creation(tmp_path, layout):
+    """ogy-9fk1: absent new entries remain creatable alongside known mutable entries."""
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    baseline = read_baseline(root)
+    batch: Value = {
+        "members": [{"address": "term/new", "create": {"area": "work", "says": "Fresh."}}],
+        "inspection": {"absent": ["term/new"]},
+    }
+    result = save_batch(root, baseline, batch)
+    assert result.can_save, result.findings
+    loaded = load(root)
+    assert loaded.entries["term/new"].text("says") == "Fresh."
+    assert loaded.entries["parameter/duration"].value("value") == 5
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
