@@ -1,5 +1,25 @@
 # OGY eval ledger
 
+Inherited hypothetical fills rebuilt on slice 18 (2026-12-14, ogy-5x56):
+**untested as an agent eval**. Question: can inherited fills follow their full
+matching ancestry without changing stable identities? Primary deterministic
+metric: regression failures; adopt at zero and bare `just check` exit 0. All
+102 regressions and controls from the three reference rounds are ported; forty
+API/CLI cases failed on this baseline before correction. Thirteen new controls
+cover real API/CLI save-and-reload of acceptance and obligation reorders in both
+layouts, missing embedded reviewed ids without allocation, and pinned anonymous
+step/outcome ids. The reorder controls retain the exact durable key set, have no
+new reservations or history removals, and exclude matching positions and embedded
+reviewed ids from the registry.
+Because one-owner-per-fact, `qualified_ids.py` supplies both views through one
+schema traversal: `part_keys` keeps its stable defaults; inheritance alone requests
+positional and embedded ancestry. Duplicate matching keys refuse. The checker
+admits unchanged fills only from a hypothetical base. `protection.py` preserves
+already projected content when reviewed history overlaps; assignments and candidate
+projection code are untouched. Allocation and history code are unchanged.
+All 1,380 focused cases pass. The final bare-gate result is reported at handoff.
+Golden data, KB, tracker and the reference worktree are unchanged.
+
 Slice 18 round 4 (ogy-112p): **untested as an agent eval**. Primary metric:
 review regression failures; adopt at zero and bare `just check` exit 0. The
 80-case lane first had 60 collision failures and 20 distinct-ID controls passing;

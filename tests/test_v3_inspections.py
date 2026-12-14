@@ -12,10 +12,11 @@ from tests.v3_protection import DECISION, encoded_policy, shop
 from tests.v3_records import edit_options, load_fixture, patch_record
 
 from ogy.v3.candidates import option_snapshot, reviewed_history
-from ogy.v3.cli import run
+from ogy.v3.cli import check, run
 from ogy.v3.inspections import binding_value, fingerprint
-from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession
+from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, literal_data, parse_fields
 from ogy.v3.records import record_data
+from ogy.v3.snapshot import base_path, load
 from ogy.v3.transactions import preview_batch
 from ogy.v3.values import FillValue, Unresolved, Value
 
@@ -480,3 +481,164 @@ def test_missing_or_altered_binding_fails_even_for_answer_path(seen):
 def test_malformed_inspection_is_r1(inspection):
     result = preview_batch(load_fixture(SHOP), {"members": [], "inspection": inspection})
     assert result.snapshot is None and result.findings[0].check == "R1"
+
+
+def identified_fill_edit(root, case):
+    source = load(root)
+    original = cast("list[dict[str, Value]]", record_data(source.entries["flow/launch"])["steps"])
+    steps = deepcopy(original)
+    reserve, wait = steps
+    if case.startswith("unidentified"):
+        effect: dict[str, Value] = {"verify": [{"runner": FillValue("action")}, {"runner": "known"}]}
+        patch: dict[str, Value] = {"verify": [{"runner": FillValue("action")}, {"runner": "changed"}]}
+        if case == "unidentified-transfer":
+            patch["verify"] = [{"runner": "known"}, {"runner": FillValue("action")}]
+    else:
+        if case.startswith("step"):
+            reserve["does"] = FillValue("action")
+        else:
+            outcomes = cast("list[dict[str, Value]]", reserve["outcomes"])
+            outcomes[0]["label"] = FillValue("action")
+            outcomes.append({"id": "other", "label": "Other result", "to": {"complete": "Done"}})
+        effect = {"steps": cast("Value", deepcopy(steps))}
+        if case == "step-transfer":
+            reserve["does"] = original[0]["does"]
+            wait["does"] = FillValue("action")
+        elif case == "outcome-replace":
+            cast("list[dict[str, Value]]", reserve["outcomes"])[0]["id"] = "replacement"
+        elif case == "outcome-anonymous":
+            cast("list[dict[str, Value]]", reserve["outcomes"])[0].pop("id")
+        elif case == "outcome-move":
+            cast("list[dict[str, Value]]", reserve["outcomes"]).reverse()
+        elif case == "ancestor-replace":
+            reserve["id"] = "replacement"
+        elif case == "ancestor-transfer":
+            wait["outcomes"] = deepcopy(reserve["outcomes"])
+            reserve["outcomes"] = original[0]["outcomes"]
+        if case in {"step-transfer", "step-move", "outcome-move", "ancestor-transfer"}:
+            steps.reverse()
+        patch = {"steps": cast("Value", steps)}
+    target = "parameter/hold" if case.startswith("unidentified") else "flow/launch"
+    source = option_snapshot(source, Record(parse_fields({"id": "draft", "sets": {target: effect}}, "Option")))
+    return source, [{"address": target, "patch": patch}]
+
+
+@pytest.mark.parametrize("layout", ["entries", "direct"])
+@pytest.mark.parametrize("surface", ["api", "cli"])
+@pytest.mark.parametrize(
+    "case",
+    [
+        "step-transfer",
+        "step-move",
+        "outcome-replace",
+        "outcome-anonymous",
+        "outcome-move",
+        "ancestor-replace",
+        "ancestor-transfer",
+        "unidentified-kept",
+        "unidentified-transfer",
+    ],
+)
+def test_inherited_fills_follow_qualified_parts(tmp_path, monkeypatch, capsys, layout, surface, *, case):
+    """ogy-5x56 A1: moving a part retains its hole; changing any ancestor cannot transfer it."""
+    root = tmp_path / layout
+    copytree(SHOP, root)
+    source, members = identified_fill_edit(root, case)
+    assert not [f for f in check(source) if f.check == "R1"]
+    before = deepcopy(source)
+    accepted = case in {"step-move", "outcome-move", "unidentified-kept"}
+    if surface == "cli":
+        monkeypatch.setattr("ogy.v3.storage.load", lambda *args, **kwargs: deepcopy(source))
+        batch_file = tmp_path / "batch.yml"
+        any_yaml.replace(batch_file, literal_data(cast("Value", members)))
+        assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == (0 if accepted else 3)
+        assert ("R1 " in capsys.readouterr().out) is not accepted
+    else:
+        result = preview_batch(source, cast("Value", members))
+        assert (result.snapshot is not None) is accepted, result.findings
+        assert any(f.check == "R1" for f in result.findings) is not accepted
+        if not accepted:
+            assert any(f.variant.value == "R1.entry-shape" for f in result.findings), result.findings
+        if result.snapshot is not None:
+            assert result.snapshot.hypothetical and not result.can_save
+    assert source == before
+
+
+@pytest.mark.parametrize("layout", ["entries", "direct"])
+@pytest.mark.parametrize("surface", ["api", "cli"])
+@pytest.mark.parametrize("field", ["value", "verify"])
+@pytest.mark.parametrize("reviewed", [False, True])
+def test_detached_unrelated_edit_preserves_projected_fills(tmp_path, monkeypatch, capsys, layout, surface, *, field, reviewed):
+    """ogy-5x56: inherited option holes remain hypothetical across an unrelated detached edit."""
+    root = tmp_path / layout
+    root.mkdir()
+    any_yaml.replace(base_path(root), {"format": "ogy-v3", "constitution": "area/constitution"})
+    any_yaml.replace(root / "area/work.yml", {"id": "work", "kind": "area", "area": "work", "says": "Working requirements."})
+    any_yaml.replace(root / "parameter/p.yml", {"id": "p", "kind": "parameter", "area": "work", "value": 5, "unit": "days"})
+    if reviewed:
+        known: Value = 5 if field == "value" else [{"runner": "adapter"}]
+        any_yaml.replace(
+            root / "decision/policy.yml",
+            {
+                "id": "policy",
+                "kind": "decision",
+                "area": "work",
+                "because": ["unknown"],
+                "options": [{"id": "approved", "sets": {"parameter/p": {field: known}}}],
+                "answer": {"chose": "approved"},
+            },
+        )
+    source = load(root)
+    effect: Value = {"value": FillValue("amount")} if field == "value" else {"verify": [{"runner": FillValue("adapter")}]}
+    option = Record(parse_fields({"id": "specify", "sets": {"parameter/p": effect}}, "Option"))
+    source = option_snapshot(source, option)
+    assert not [f for f in check(source) if f.check == "R1"]
+    before = deepcopy(source)
+    members: list[Value] = [{"address": "parameter/p", "patch": {"says": "Duration of a hold."}}]
+    if surface == "cli":
+        observed = []
+
+        def capture(snapshot, batch):
+            result = preview_batch(snapshot, batch)
+            observed.append(result)
+            return result
+
+        monkeypatch.setattr("ogy.v3.cli.preview_batch", capture)
+        monkeypatch.setattr("ogy.v3.storage.load", lambda *args, **kwargs: deepcopy(source))
+        batch_file = tmp_path / "batch.yml"
+        any_yaml.replace(batch_file, members)
+        assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 0
+        assert "R1 " not in capsys.readouterr().out
+        result = observed[0]
+    else:
+        result = preview_batch(source, members)
+    assert result.snapshot is not None and not result.can_save, result.findings
+    assert result.snapshot.hypothetical
+    assert record_data(result.snapshot.entries["parameter/p"])[field] == record_data(source.entries["parameter/p"])[field]
+    assert not [f for f in check(result.snapshot) if f.check == "R1"]
+    assert source == before
+
+
+@pytest.mark.parametrize("layout", ["entries", "direct"])
+@pytest.mark.parametrize("surface", ["api", "cli"])
+@pytest.mark.parametrize("replacement", [FillValue("new"), {"fill": "new"}, FillValue("amount")])
+def test_detached_projection_refuses_new_direct_fills(tmp_path, monkeypatch, capsys, layout, surface, *, replacement):
+    """ogy-5x56: retaining an inherited hole never authorizes a new direct hole."""
+    source = option_snapshot(shop(), Record({"id": "hole", "sets": {"parameter/hold": {"value": FillValue("amount")}}}))
+    members: list[Value] = [{"address": "parameter/hold", "patch": {"unit": replacement}}]
+    if surface == "api":
+        result = preview_batch(source, members)
+        assert result.snapshot is None and any(f.check == "R1" for f in result.findings)
+        result = preview_batch(source, description_batch(source))
+        assert result.snapshot is None and any(f.check == "R2" for f in result.findings)
+    else:
+        root = tmp_path / layout
+        root.mkdir()
+        monkeypatch.setattr("ogy.v3.storage.load", lambda *args, **kwargs: deepcopy(source))
+        batch_file = tmp_path / "batch.yml"
+        any_yaml.replace(batch_file, literal_data(members))
+        assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 3
+        assert "R1 " in capsys.readouterr().out
+        any_yaml.replace(batch_file, description_batch(source))
+        assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 3
+        assert "R2 " in capsys.readouterr().out
