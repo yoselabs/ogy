@@ -22,6 +22,57 @@ from ogy.v3.records import record_data
 from ogy.v3.snapshot import Snapshot, load
 
 
+@pytest.mark.parametrize("encoding", ["explicit", "mirrored"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+@pytest.mark.parametrize("source", ["answers", "reviewed_answers"])
+@pytest.mark.parametrize("projection", ["dangling", "selection-first", "removal-first", "rename", "nested-rename"])
+@pytest.mark.parametrize("pending", [False, True])
+def test_projected_selection_colliding_with_pending_history_keeps_membership_validation(encoding, path, source, projection, pending):
+    """ogy-gl5x A1/B1: Pending history neither excuses a fresh dangling pick nor obstructs a coordinated rename."""
+    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    snapshot.entries["parameter/hold"].write("value", 5)
+    decision = snapshot.entries[DECISION]
+    long = record_data(decision.options()[1])
+    rename = "rename" in projection
+    chosen = "renamed" if rename else "short"
+    alternate: dict[str, Value] = {**long, "id": chosen}
+    decision.write("options", [long, alternate])
+    decision.write("proposal", {"chose": "long"})
+    decision.write("answer", {"chose": "long"})
+    if encoding == "explicit":
+        decision.drop("answer")
+    history = (EffectiveAnswer("five", DECISION, Record(long)),)
+    if pending:
+        history += (EffectiveAnswer("pending", DECISION, Record(alternate), effective=False),)
+    snapshot.answers = None
+    setattr(snapshot, source, history)
+    fields = prescriptions(snapshot)
+    assert Readiness(snapshot, "flow/launch", tuple(check(snapshot))).exit_code == 0
+    selection: dict[str, Value] = {"answer": {"chose": chosen}}
+    removal: dict[str, Value] = {"options": [alternate if rename else long], "proposal": {"chose": chosen if rename else "long"}}
+    nested = projection not in {"dangling", "rename"}
+    if nested:
+        first, second = (
+            ({}, {**selection, **removal})
+            if rename
+            else ((selection, removal) if projection == "selection-first" else (removal, selection))
+        )
+        options: list[Value] = [long, alternate] if rename or projection == "selection-first" else [long]
+        options.append({"id": "finish", "sets": {DECISION: second}})
+        patch: dict[str, Value] = {**first, "options": options}
+    else:
+        patch = {**selection, **removal}
+    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: patch}}, path)
+    subject = f"{DECISION}#options/candidate/" + (f"{DECISION}#options/finish/" if nested else "") + DECISION
+    missing = {(f.subject, f.field_path, f.occurrence) for f in findings if f.variant.value == "C1.answer-option"}
+    assert missing == (set() if rename else {(subject, "answer.chose", ("answer", "chose", chosen))})
+    readiness = Readiness(current, "flow/launch", tuple(findings))
+    assert readiness.exit_code == int(not rename), readiness.render()
+    assert assignments.effective_answers(current) == history[:1]
+    assert prescriptions(current) == fields
+    assert getattr(current, source) == history
+
+
 @pytest.mark.parametrize("encoding", ["inline", "explicit", "mirrored"])
 @pytest.mark.parametrize("path", ["direct", "preview"])
 @pytest.mark.parametrize("nested", [False, True])
