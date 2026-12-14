@@ -66,6 +66,7 @@ class Snapshot:
     selection_origins: dict[str, Record | None] = field(default_factory=dict)
     history: History = field(default_factory=History)
     hypothetical: bool = False
+    observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[EffectiveAnswer, ...] | None = field(default=None, init=False, repr=False, compare=False)
     inline_source: tuple[tuple[str, tuple[object, ...]], ...] = field(default=(), init=False, repr=False, compare=False)
@@ -211,6 +212,7 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
         files = {path: path.read_bytes() for path in paths}
     else:
         files = revision_files(root, base, revision, snapshot)
+    snapshot.observed_files = frozenset(files)
     snapshot.context = replace(read_context(files.pop(base, None), snapshot.context.revision or revision), requested_revision=revision)
     if revision == ".":
         for path, content in head_event_files(root, repository).items():

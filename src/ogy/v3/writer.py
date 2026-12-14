@@ -119,7 +119,7 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
             require_contained(path, repository)
         removed = {entry_path(root, address) for address in current.entries.keys() - candidate.entries.keys()}
         stage_candidate(root, changes, removed, candidate, result.findings)
-        required = {entry_path(root, address) for address in current.entries}
+        required = {entry_path(root, address) for address in current.entries} | set(current.observed_files)
         reloaded = publish(
             root,
             changes,

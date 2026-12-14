@@ -1,5 +1,17 @@
 # OGY eval metrics: what each one told us
 
+Observed mutable envelope before-images (2026-12-14, ogy-obrp):
+**untested as an agent eval**. Primary deterministic metric: regression failures.
+Eight envelope cases failed before correction and now pass among 565 focused cases.
+Coverage crosses both layouts, false ENOENT/ENOTDIR and default/nondefault
+constitutions; exact bytes, comments and modes survive refusal. Four controls
+allow genuinely absent envelopes for both bootstrap and existing roots. Adoption
+requires zero failures and bare `just check` exit 0, reported at handoff.
+Lesson: default context values do not prove envelope absence. Retain reader
+observations and reuse the required-before-image rule for all observed mutable
+publication files. The output audit found no further mutable base document beyond
+entries and the envelope. No agent comparison or capture metric changed.
+
 Snapshot-known mutable before-images (2026-12-14, ogy-9fk1):
 **untested as an agent eval**. Primary deterministic metric: regression failures.
 Eight cases failed before correction and now pass among 389 focused cases.
