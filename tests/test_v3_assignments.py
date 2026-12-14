@@ -26,9 +26,9 @@ from ogy.v3.snapshot import Snapshot, load
 @pytest.mark.parametrize("path", ["direct", "preview"])
 @pytest.mark.parametrize("source", ["answers", "reviewed_answers"])
 @pytest.mark.parametrize("projection", ["dangling", "selection-first", "removal-first", "rename", "nested-rename"])
-@pytest.mark.parametrize("pending", [False, True])
-def test_projected_selection_colliding_with_pending_history_keeps_membership_validation(encoding, path, source, projection, pending):
-    """ogy-gl5x A1/B1: Pending history neither excuses a fresh dangling pick nor obstructs a coordinated rename."""
+@pytest.mark.parametrize("history_state", ["absent", "pending", "superseded"])
+def test_projected_selection_colliding_with_history_keeps_membership_validation(encoding, path, source, projection, history_state):
+    """ogy-gl5x A1/B1, ogy-maqz: Inactive history neither excuses a fresh dangling pick nor obstructs a coordinated rename."""
     snapshot = load(Path("tests/fixtures/v3/pet-shop"))
     snapshot.entries["parameter/hold"].write("value", 5)
     decision = snapshot.entries[DECISION]
@@ -41,9 +41,10 @@ def test_projected_selection_colliding_with_pending_history_keeps_membership_val
     decision.write("answer", {"chose": "long"})
     if encoding == "explicit":
         decision.drop("answer")
-    history = (EffectiveAnswer("five", DECISION, Record(long)),)
-    if pending:
-        history += (EffectiveAnswer("pending", DECISION, Record(alternate), effective=False),)
+    supersedes = (Supersession("previous", "parameter/hold", ((),)),) if history_state == "superseded" else ()
+    history = (EffectiveAnswer("five", DECISION, Record(long), supersedes),)
+    if history_state != "absent":
+        history += (EffectiveAnswer("previous", DECISION, Record(alternate), effective=history_state == "superseded"),)
     snapshot.answers = None
     setattr(snapshot, source, history)
     fields = prescriptions(snapshot)
@@ -68,7 +69,7 @@ def test_projected_selection_colliding_with_pending_history_keeps_membership_val
     assert missing == (set() if rename else {(subject, "answer.chose", ("answer", "chose", chosen))})
     readiness = Readiness(current, "flow/launch", tuple(findings))
     assert readiness.exit_code == int(not rename), readiness.render()
-    assert assignments.effective_answers(current) == history[:1]
+    assert assignments.effective_answers(current) == tuple(answer for answer in history if answer.effective)
     assert prescriptions(current) == fields
     assert getattr(current, source) == history
 
