@@ -159,6 +159,7 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
         reserved_ids=frozenset(reserved),
         reviewed_answers=evidence,
         selection_origins=origins,
+        hypothetical=True,
     )
     for address, entry in entries.items():
         projected.add(entry, address)

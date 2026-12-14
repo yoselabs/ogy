@@ -61,6 +61,11 @@ def fill_marker(value: object) -> FillValue | None:
     return None
 
 
+def binding_marker(value: object) -> FillValue | None:
+    """Read authored syntax or an already typed marker at the batch binding boundary."""
+    return fill_marker({"fill": value.name} if isinstance(value, FillValue) else value)
+
+
 def same_literal(left: Value, right: Value) -> bool:
     """Typed literal identity, with reflexive nonfinite values and distinct signed zero."""
     if type(left) is not type(right):

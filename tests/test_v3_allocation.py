@@ -22,6 +22,20 @@ from ogy.v3.transactions import preview_batch
 from ogy.v3.values import Unresolved
 
 
+def test_equivalent_semantic_unknowns_seed_one_anonymous_identity():
+    """ogy-ul5v round 4: Mixed spellings of identical anonymous steps require explicit ids."""
+    steps: list[Value] = [{"does": "Work.", "who": value} for value in ("unknown", Unresolved.UNKNOWN)]
+    first, second = [preview_batch(Snapshot(), [{"address": "flow/f", "create": {"area": "work", "steps": [step]}}]) for step in steps]
+    assert first.snapshot is not None and second.snapshot is not None
+    assert first.snapshot.entries == second.snapshot.entries
+    pair = preview_batch(Snapshot(), [{"address": "flow/f", "create": {"area": "work", "steps": steps}}])
+    assert pair.snapshot is None and any(f.check == "R1" and "explicit ids" in f.text for f in pair.findings)
+    for index, step in enumerate(steps):
+        assert isinstance(step, dict)
+        step["id"] = f"step-{index}"
+    assert preview_batch(Snapshot(), [{"address": "flow/f", "create": {"area": "work", "steps": steps}}]).snapshot is not None
+
+
 def bootstrap():
     return [
         {"address": "area/constitution", "create": {"area": "constitution", "says": "Principles."}},
@@ -202,17 +216,14 @@ def test_t1_replay_refuses_changed_meaning_with_unchanged_counts(monkeypatch, mu
 
 @pytest.mark.parametrize("explicit", [False, True])
 @pytest.mark.parametrize("saving", [False, True])
-def test_unbound_direct_fill_keeps_main_behavior_pending_reload_decision(explicit, saving):
-    """ogy-ul5v: Main accepts direct fills; the known reload mismatch awaits the owner's decision."""
+def test_unbound_direct_fill_is_r1(explicit, saving):
+    """ogy-ul5v: The owner's option-only decision applies before and after allocation."""
     step: dict[str, Value] = {"does": {"fill": "job"}, **({"id": "work"} if explicit else {})}
     members: list[Value] = [{"address": "flow/f", "create": {"area": "work", "steps": [step]}}]
     batch: Value = {"members": members, "inspection": {"absent": ["flow/f"]}} if saving else members
     result = preview_batch(Snapshot(), batch)
-    assert result.snapshot is not None and result.can_save is saving
-    assert not [f for f in result.findings if f.check == "R1"]
-    entry = result.snapshot.entries["flow/f"]
-    with pytest.raises(ValueError, match="expected text"):
-        read_entry(literal_data(record_data(entry)), Path("flow/f.yml"), Path())
+    assert result.snapshot is None and not result.can_save
+    assert any(f.check == "R1" for f in result.findings)
 
 
 def test_bound_creations_keep_content_identity_and_reference_on_reorder():
@@ -294,8 +305,8 @@ def test_anonymous_creation_compares_complete_content_after_null_deletion():
     assert result.findings[0].check == "R1" and "explicit ids" in result.findings[0].text
 
 
-def test_whole_list_fill_allocates_ids_without_recursively_binding_its_content():
-    """Round 4 A2: Whole-list input gets metadata, while its supplied markers are not rebound."""
+def test_whole_list_fill_refuses_unbound_markers_in_supplied_content():
+    """ogy-ul5v: Supplied markers are not rebound and cannot survive outside effects."""
     result = preview_batch(
         Snapshot(),
         [
@@ -306,9 +317,8 @@ def test_whole_list_fill_allocates_ids_without_recursively_binding_its_content()
             }
         ],
     )
-    assert result.snapshot is not None
-    step = result.snapshot.entries["flow/f"].records("steps")[0]
-    assert literal_data(step.value("does")) == {"fill": "job"} and step.text("id")
+    assert result.snapshot is None
+    assert any(f.check == "R1" for f in result.findings)
 
 
 @pytest.mark.parametrize("remove_first", [False, True])

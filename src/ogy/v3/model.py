@@ -234,10 +234,11 @@ def validate_field(value: Value, form: str, path: str, *, identity: bool = False
 
 
 def scalar_matches(value: Value, form: str) -> bool:
+    allow_unknown = admits_unknown(form)
     if isinstance(form, Reference) and form.role == "area" and same_literal(value, "unknown"):
         value = Unresolved.UNKNOWN
     if value is Unresolved.UNKNOWN:
-        if not admits_unknown(form):
+        if not allow_unknown:
             return False
         value = "unknown"
     if isinstance(form, Reference) and form.role not in {"area", "patch", "reason"}:
@@ -251,7 +252,7 @@ def scalar_matches(value: Value, form: str) -> bool:
     if form == "reason" and same_literal(value, "unknown"):
         return True
     if form in {"texts", "reason"}:
-        return isinstance(value, list) and all(isinstance(item, str) or item is Unresolved.UNKNOWN for item in value)
+        return isinstance(value, list) and all(isinstance(item, str) or (allow_unknown and item is Unresolved.UNKNOWN) for item in value)
     return form == "value" and (
         isinstance(value, (str, int, float, bool))
         or (isinstance(value, list) and all(isinstance(item, (str, int, float, bool)) or item is Unresolved.UNKNOWN for item in value))
