@@ -1,0 +1,30 @@
+because:
+- software/ontology/decision/v3-proposed-sections
+question: How does a v3 save made in a separate CLI call know that the identity reservations seen at preview are still there?
+context: Slice 16 (ogy-108i) refuses a save when reservations of removed ids disappear between inspection and save, but only when the same process keeps the inspected baseline. A CLI preview followed by a separate CLI save rebuilds the baseline at save time, so a reservation ledger removed in between is lost silently (Astra finding 12, exit 0). The batch carries no evidence of what was inspected.
+options:
+  seen-covers-reservations:
+    label: The existing seen fingerprint also covers the reservations
+    decided: A v3 save binds the reserved ids through the existing seen fingerprints, so a reservation lost after preview refuses the save.
+    decided_of: c03707055c7e
+  evidence-field:
+    label: A new reservation-evidence field in the batch
+    decided: A v3 batch carries a dedicated reservation-evidence field from preview, and save refuses when an inspected reservation is gone.
+    decided_of: 326789efd2aa
+  narrow:
+    label: 'Not now: guarantee freshness within one call only'
+    decided: Reservation freshness is guaranteed within one save call only; separate preview and save calls wait for slice 17's durable records.
+    decided_of: 964a050b973f
+  integrity-fault:
+    label: A lost reservation is a base fault the reader finds from durable removal records (slice 18)
+    decided: Reservation loss is a base-integrity fault the reader finds from durable removal records in slice 18; slice 16 guarantees one call only.
+    decided_of: a66f25106e90
+proposal:
+  chose: integrity-fault
+  why: "Fable: options 1 and 2 close only the preview-to-save window, not a ledger lost before preview; both would duplicate slice 18's event-derived reservations (one owner per fact); no wire field survives the Rust rewrite. Risk: the gap is forgotten, so finding 12's replay joins slice 18's acceptance."
+  heard: Ask Fable
+answers:
+- chose: integrity-fault
+  said: "Take Fable's view: a lost reservation is a base fault the reader finds in slice 18; slice 16 guarantees one call."
+  at: '2026-12-14T15:06:19+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
