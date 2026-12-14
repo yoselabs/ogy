@@ -6,7 +6,7 @@ from collections import Counter
 from itertools import combinations
 from typing import TYPE_CHECKING
 
-from ogy.v3.candidates import candidate_options, decision_body, option_snapshot
+from ogy.v3.candidates import OptionProjection, candidate_options, decision_body, option_snapshot
 from ogy.v3.directed_graph import cyclic_components
 from ogy.v3.links import Finding, walk
 from ogy.v3.model import EffectiveAnswer, EffectiveView, Prescription, Record, Unresolved, Value, same_literal
@@ -169,15 +169,21 @@ def reconstruct_options(answers: tuple[EffectiveAnswer, ...], fields: list[Presc
         yield decision, Record({"id": options[answer].text("id"), "sets": targets}, readonly=True)
 
 
-def projection_options(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:
-    """Project surviving prescriptions and candidate alternatives without reviewed prescriptions."""
-    reviewed = {(answer.decision, answer.option.text("id")) for answer in effective_answers(snapshot)}
-    for address, entry in snapshot.entries.items():
+def projection_sources(snapshot: Snapshot) -> Iterator[OptionProjection]:
+    """One source list for checks and inspection, preserving candidate and prescription origins."""
+    answers = effective_answers(snapshot)
+    reviewed: dict[tuple[str, str], list[OptionProjection]] = {}
+    for answer in answers:
+        reviewed.setdefault((answer.decision, answer.option.text("id")), []).append(OptionProjection(answer.decision, answer.option))
+    for owner, entry in snapshot.entries.items():
         if entry.text("kind") == "decision":
             for option in candidate_options(entry):
-                if (address, option.text("id")) not in reviewed:
-                    yield address, option
-    yield from prescribed_options(snapshot)
+                item = OptionProjection(owner, option)
+                parents = reviewed.get(item.choice, [])
+                yield OptionProjection(owner, option, reviewed=any(item.same_effect(parent) for parent in parents))
+    for answer, (owner, option) in zip(answers, prescribed_options(snapshot), strict=True):
+        if option.sets() or not answer.option.sets():
+            yield OptionProjection(owner, option, answer.id)
 
 
 def live_decision_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Link]]:

@@ -54,7 +54,6 @@ class Rule(StrEnum):
     FACT_SUPPLY = "C6c.fact-supply"
     UNANSWERED_PAIN = "C7a.unanswered-pain"
     MISSING_ALTERNATIVES = "C8a.missing-alternatives"
-    DUPLICATE_ALTERNATIVES = "C8a.duplicate-alternatives"
     ASSIGNMENT_CONFLICT = "C9d.assignment-conflict"
     SUPERSESSION_CYCLE = "C9d.supersession-cycle"
     DUPLICATE_ANSWER = "R1.duplicate-answer"
@@ -71,8 +70,6 @@ class Rule(StrEnum):
     ASSENT = "R3.assent"
     PROTECTED_HISTORY = "R3.protected-history"
     PROTECTED_MEANING = "R3.protected-meaning"
-    UNRESOLVED_ACTIVATION = "R3.unresolved-activation"
-    AUTHORITY = "R3.authority"
     PROTECTION_RECORD = "R3.protection-record"
 
     @property

@@ -17,9 +17,9 @@ from tests.v3_records import snapshot_reply
 from ogy import removed
 from ogy.v3 import git_reader
 from ogy.v3 import snapshot as reader
+from ogy.v3.candidates import option_snapshot
 from ogy.v3.cli import check, run
 from ogy.v3.graph import dependencies, step_graph
-from ogy.v3.links import option_snapshot
 from ogy.v3.model import Record, Unresolved, Value, literal_data, same_literal
 from ogy.v3.records import record_data
 from ogy.v3.rules import Rule

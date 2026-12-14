@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from itertools import combinations
 from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import effective_answers, effective_content
 from ogy.v3.candidates import candidate_options
 from ogy.v3.links import Finding
-from ogy.v3.model import KINDS, Record, Value, parse_fields, same_literal
+from ogy.v3.model import KINDS, Record, Value, parse_fields
 from ogy.v3.records import thaw_value
 from ogy.v3.rules import Rule
 from ogy.v3.values import FillValue
@@ -27,40 +26,12 @@ def contains_fill(value: Value) -> bool:
     return False
 
 
-def effects(option: Record) -> Value:
-    return {
-        "sets": thaw_value(option.sets()),
-        "delegates": option.child("delegates").data,
-        "defers": option.value("defers") if "defers" in option.data else [],
-        "accepts": option.value("accepts") if "accepts" in option.data else [],
-    }
-
-
 def choice_hints(snapshot: Snapshot, address: str, entry: Record) -> list[Finding]:
     options = candidate_options(entry)
     if len(options) < 2 and not any(contains_fill(thaw_value(option.sets())) for option in options):
         text = "single option without a fill-in; provide alternatives" if options else "missing alternatives; provide options"
         return [Finding(Rule.MISSING_ALTERNATIVES, address, text, field_path="options", snapshot=snapshot.context)]
-    findings = []
-    for left, right in combinations(options, 2):
-        if not left.sets() and not any(left.value(key) for key in ("delegates", "defers", "accepts") if key in left.data):
-            continue
-        if not same_literal(effects(left), effects(right)):
-            continue
-        pair = tuple(sorted((left.text("id"), right.text("id"))))
-        subjects = tuple(f"{address}#options/{identity}" for identity in pair)
-        findings.append(
-            Finding(
-                Rule.DUPLICATE_ALTERNATIVES,
-                address,
-                f"options {pair[0]} and {pair[1]} set identical content; provide distinct alternatives",
-                addresses=subjects,
-                field_path="options",
-                occurrence=("options", *pair),
-                snapshot=snapshot.context,
-            )
-        )
-    return findings
+    return []
 
 
 def check_choices(snapshot: Snapshot) -> list[Finding]:

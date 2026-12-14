@@ -7,9 +7,14 @@ from pathlib import Path
 
 import any_yaml
 import pytest
-from tests.v3_records import edit_options
+from tests.v3_records import edit_options, patch_record
 
+from ogy.v3 import cli
+from ogy.v3.assignments import prescribed_options, projection_sources
+from ogy.v3.candidates import OptionProjection, option_snapshot
 from ogy.v3.cli import check, run
+from ogy.v3.links import check_links
+from ogy.v3.model import EffectiveAnswer, Record, Supersession, Value
 from ogy.v3.records import record_data
 from ogy.v3.snapshot import load
 
@@ -341,3 +346,253 @@ def test_projected_reference_errors_keep_distinct_field_paths(tmp_path, patch, p
     findings = check(load(tmp_path))
     assert any(finding.field_path == path and finding.subject.startswith("decision/no-follow-up#options/handle/") for finding in findings)
     assert {finding.identity for finding in findings} == {replace(finding, text="Reworded diagnostic").identity for finding in findings}
+
+
+def partially_superseded_shop(*, reverse=False, variant="same", identity="extra", owner="hold-policy"):
+    """Reviewed long retains only its term creation; short introduces a changed long."""
+    snapshot = load(FIXTURES / "pet-shop")
+    creation: dict[str, Value] = {f"term/{identity}": {"area": "shop", "says": "Extra."}}
+    reviewed = Record({"id": "long", "sets": {**creation, "flow/launch": {"src": [{"location": "old.py"}]}}})
+    inner: dict[str, Value] = {"id": "fresh" if variant == "fresh" else "long", "sets": creation}
+    if variant == "label":
+        inner["label"] = "Create the term."
+    waiting: dict[str, Value] = {
+        "id": "short",
+        "sets": {
+            f"actor/{identity}": {"area": "shop", "says": "Extra actor.", "nature": "human"},
+            f"decision/{owner}": {"options": [inner, {"id": "empty"}], "proposal": {"chose": inner["id"]}},
+        },
+    }
+    snapshot.entries["decision/hold-policy"].write("options", [record_data(reviewed), waiting])
+    entry = snapshot.entries.pop("decision/hold-policy")
+    entry.write("id", owner)
+    snapshot.entries[f"decision/{owner}"] = entry
+    snapshot.answers = (
+        EffectiveAnswer(f"old-{owner}", f"decision/{owner}", reviewed),
+        EffectiveAnswer(
+            f"new-{owner}",
+            f"decision/{owner}",
+            Record({"id": "source", "sets": {"flow/launch": {"src": [{"location": "new.py"}]}}}),
+            (Supersession(f"old-{owner}", "flow/launch", ((),)),),
+        ),
+    )
+    if reverse:
+        snapshot.answers = tuple(reversed(snapshot.answers))
+    return snapshot
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("variant", ["same", "label", "fresh"])
+def test_partial_supersession_nested_collision_refuses_cli(monkeypatch, capsys, reverse, variant):
+    """ogy-sr4b: Given partial supersession, a changed nested choice still exposes R1 in either order."""
+    snapshot = partially_superseded_shop(reverse=reverse, variant=variant)
+    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
+    for flags in ([], ["--ready", "flow/launch"]):
+        assert cli.run(["check", ".", *flags]) == 3
+        output = capsys.readouterr().out
+        assert "R1 " in output and "identity extra" in output
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_changed_candidate_matching_survivor_is_projected(reverse):
+    """ogy-sr4b: When a changed candidate equals a survivor, its own nested snapshot is still checked."""
+    snapshot = partially_superseded_shop(reverse=reverse)
+    survivor = next(option for _, option in prescribed_options(snapshot) if option.text("id") == "long")
+    waiting = snapshot.entries["decision/hold-policy"].options()[1]
+    nested = option_snapshot(snapshot, waiting).entries["decision/hold-policy"].options()[0]
+    assert nested == survivor
+    visited = []
+
+    def observe(current):
+        if "actor/extra" in current.entries and "term/extra" in current.entries:
+            visited.append(current)
+        return []
+
+    check_links(snapshot, observe, projection_options=projection_sources)
+    assert visited
+
+
+@pytest.mark.parametrize("count", [1, 2, 4])
+@pytest.mark.parametrize("answers", ["history", "inline"])
+def test_independent_edits_keep_siblings_at_root_with_linear_steps(count, answers):
+    """ogy-sr4b: Given independent edited choices, only their own changed children are nested."""
+    snapshot = load(FIXTURES / "pet-shop")
+    snapshot.entries.pop("decision/hold-policy")
+    snapshot.answers = () if answers == "history" else None
+    for index in range(count):
+        owner = f"policy-{index}"
+        independent = partially_superseded_shop(identity=f"extra-{index}", owner=owner)
+        entry = independent.entries[f"decision/{owner}"]
+        snapshot.entries[f"decision/{owner}"] = entry
+        if answers == "history":
+            assert independent.answers is not None and snapshot.answers is not None
+            snapshot.answers += independent.answers
+        else:
+            entry.write("answer", {"chose": "short"})
+            patch_record(edit_options(entry)[1]).child(f"decision/{owner}").write("answer", {"chose": "long"})
+    steps = []
+
+    def observe(current):
+        steps.append(current)
+        return []
+
+    check_links(snapshot, observe, projection_options=projection_sources)
+    for index in range(count):
+        combined = [current for current in steps if f"actor/extra-{index}" in current.entries and f"term/extra-{index}" in current.entries]
+        assert combined
+        for current in combined:
+            assert not any(
+                f"{kind}/extra-{other}" in current.entries for other in range(count) if other != index for kind in ("actor", "term")
+            )
+            changed = [
+                entry
+                for owner, entry in current.entries.items()
+                if owner.startswith("decision/policy-") and entry.options()[1].text("id") == "empty"
+            ]
+            assert len(changed) == 1
+    # Each projection is observed twice (diff and recursive baseline), plus the root.
+    assert len(steps) <= 1 + (8 if answers == "history" else 6) * count
+
+
+def nested_answer_shop(depth, answers, *, self_select=False, create=False):
+    snapshot = load(FIXTURES / "pet-shop")
+    owner = "decision/hold-policy"
+    effects: Value = {owner: {"answer": {"chose": "short"}}} if self_select else {"parameter/hold": {"value": 5}}
+    if create:
+        effects = {owner: {"answer": {"chose": "short"}}, "term/extra": {"area": "shop", "says": "Extra."}}
+    choice: dict[str, Value] = {"id": "short", "sets": effects}
+    for _ in range(depth - 1):
+        choice = {"id": "short", "sets": {owner: {"options": [choice, {"id": "long"}]}}}
+    entry = snapshot.entries[owner]
+    entry.write("options", [choice, {"id": "long"}])
+    if answers == "inline":
+        entry.write("answer", {"chose": "short"})
+    elif answers == "history":
+        snapshot.answers = (EffectiveAnswer("reviewed", owner, Record(choice)),)
+    return snapshot
+
+
+@pytest.mark.parametrize("depth", [2, 4, 8, 10])
+@pytest.mark.parametrize("answers", ["inline", "history"])
+def test_selected_nested_choices_use_one_projection_per_effect(depth, answers):
+    """ogy-sr4b: Astra A1: an inline or historical answer cannot duplicate a changed candidate's subtree."""
+    snapshot = nested_answer_shop(depth, answers)
+    observed = []
+
+    def observe(current):
+        observed.append(current)
+        return []
+
+    check_links(snapshot, observe, projection_options=projection_sources)
+    assert len(observed) == 1 + 2 * depth
+    assert sum(current.entries["parameter/hold"].value("value") == 5 for current in observed) == 2
+
+
+@pytest.mark.parametrize("depth,self_select,exit_code", [(1, True, 0), (31, True, 0), (32, True, 0), (32, False, 0), (33, False, 3)])
+def test_self_selecting_choice_keeps_the_projection_depth_boundary(monkeypatch, capsys, depth, self_select, exit_code):
+    """ogy-sr4b: Astra B1: selecting an already applied choice consumes no additional depth."""
+    snapshot = nested_answer_shop(depth, "none", self_select=self_select)
+    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
+    for flags in ([], ["--ready", "flow/launch"]):
+        assert cli.run(["check", ".", *flags]) == exit_code
+        assert ("option snapshot recursion limit exceeded" in capsys.readouterr().out) == (exit_code == 3)
+    observed = []
+
+    def observe(current):
+        observed.append(current)
+        return []
+
+    check_links(snapshot, observe, projection_options=projection_sources)
+    assert len(observed) == 1 + 2 * min(depth, 32)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("label", [False, True])
+def test_label_edit_does_not_replay_a_superseded_creation(monkeypatch, capsys, reverse, label):
+    """ogy-sr4b: Sonnet C: a label edit cannot restore a superseded identity prescription."""
+    snapshot = load(FIXTURES / "pet-shop")
+    owner = "decision/hold-policy"
+    original = Record({"id": "short", "sets": {"actor/extra": {"area": "shop", "nature": "human"}, "parameter/hold": {"value": 3}}})
+    candidate = record_data(original)
+    if label:
+        candidate["label"] = "Keep the same policy."
+    snapshot.entries[owner].write("options", [candidate, {"id": "long"}])
+    snapshot.add(Record({"kind": "term", "id": "extra", "area": "shop", "says": "Extra."}))
+    snapshot.answers = (
+        EffectiveAnswer("old", owner, original),
+        EffectiveAnswer(
+            "new", owner, Record({"id": "remove", "sets": {"actor/extra": None}}), (Supersession("old", "actor/extra", ((),)),)
+        ),
+    )
+    if reverse:
+        snapshot.answers = tuple(reversed(snapshot.answers))
+    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
+    for flags in ([], ["--ready", "flow/launch"]):
+        assert cli.run(["check", ".", *flags]) == 0
+        assert "R1 " not in capsys.readouterr().out
+
+
+def test_restored_ancestor_choice_checks_intervening_identity_reservations(tmp_path, capsys):
+    """ogy-sr4b: Round-2 A1: restoring old effects after undo must detect a reserved identity."""
+    shutil.copytree(FIXTURES / "pet-shop", tmp_path, dirs_exist_ok=True)
+    snapshot = load(tmp_path)
+    owner = "decision/hold-policy"
+    original: dict[str, Value] = {
+        "id": "short",
+        "sets": {
+            "term/extra": {"area": "shop", "says": "Extra."},
+            owner: {"options": [{"id": "short", "sets": {"parameter/hold": {"value": 4}}}, {"id": "long"}]},
+            "decision/revert": {"answer": {"chose": "undo"}},
+        },
+    }
+    restored = {**deepcopy(original), "label": "Restore the original choice."}
+    snapshot.entries[owner].write("options", [original, {"id": "long"}])
+    any_yaml.replace(tmp_path / "decision/hold-policy.yml", record_data(snapshot.entries[owner]))
+    any_yaml.replace(
+        tmp_path / "decision/revert.yml",
+        {
+            "kind": "decision",
+            "id": "revert",
+            "area": "shop",
+            "says": "Undo the creation.",
+            "because": ["pain/abandoned-reservations"],
+            "options": [{"id": "undo", "sets": {"term/extra": None, owner: {"options": [restored, {"id": "long"}]}}}],
+        },
+    )
+    for flags in ([], ["--ready", "flow/launch"]):
+        assert cli.run(["check", str(tmp_path), *flags]) == 3
+        output = capsys.readouterr().out
+        assert "identity extra is already used or reserved" in output
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf")], ids=["nan", "positive-infinity", "negative-infinity"])
+def test_nonfinite_inline_choice_is_projected_once(tmp_path, capsys, value):
+    """ogy-sr4b: Round-2 A2: nonfinite effects are structurally reflexive and cannot branch forever."""
+    shutil.copytree(FIXTURES / "pet-shop", tmp_path, dirs_exist_ok=True)
+    entry = load(tmp_path).entries["decision/hold-policy"]
+    entry.write("answer", {"chose": "short"})
+    entry.write("options", [{"id": "short", "sets": {"parameter/hold": {"value": value}}}, {"id": "long"}])
+    any_yaml.replace(tmp_path / "decision/hold-policy.yml", record_data(entry))
+    snapshot = load(tmp_path)
+    observed = []
+
+    def observe(current):
+        observed.append(current)
+        return []
+
+    path = tuple(OptionProjection(f"decision/prefix-{i}", Record({"id": "prefix"})) for i in range(24))
+    findings = check_links(snapshot, observe, path, projection_options=projection_sources)
+    assert not findings and len(observed) == 3
+    assert cli.run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
+    assert "C6a " in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("depth", [1, 32])
+@pytest.mark.parametrize("answers", ["none", "inline", "history"])
+def test_self_selecting_creation_is_not_replayed_as_its_own_prescription(monkeypatch, capsys, depth, answers):
+    """ogy-sr4b: A newly selected creation is already projected, not a second write to an existing identity."""
+    snapshot = nested_answer_shop(depth, answers, self_select=True, create=True)
+    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
+    for flags in ([], ["--ready", "flow/launch"]):
+        assert cli.run(["check", ".", *flags]) == 0
+        assert "R1 " not in capsys.readouterr().out

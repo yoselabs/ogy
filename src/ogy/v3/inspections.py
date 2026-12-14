@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING
 
 from content_digest import digest
 
-from ogy.v3.assignments import effective_content, projection_options
-from ogy.v3.candidates import option_snapshot
+from ogy.v3.assignments import effective_content, projection_sources
+from ogy.v3.candidates import projection_steps
 from ogy.v3.identities import collision_key
 from ogy.v3.inspection_records import DisplayedBinding, InspectedTarget, Inspection
 from ogy.v3.links import Finding
@@ -32,12 +32,10 @@ def fingerprint(value: Value) -> str:
 def binding_value(snapshot: Snapshot, address: str, path: tuple[str, ...] = (), decision: str = "", option: str = "") -> Value:
     """Resolve a displayed field through the shared effective view, optionally in one projection."""
     if decision:
-        selected = [item for owner, item in projection_options(snapshot) if owner == decision and item.text("id") == option]
-        # Empty superseded answers add no binding alongside surviving prescriptions.
-        selected = [item for item in selected if item.sets()] or selected[:1]
+        selected = [projected for item, projected in projection_steps(snapshot, projection_sources) if item.choice == (decision, option)]
         if len(selected) != 1:
             return Unresolved.MISSING
-        snapshot = option_snapshot(snapshot, selected[0])
+        snapshot = selected[0]
     value = effective_content(snapshot, address)
     for key in path:
         value = value.get(key, Unresolved.MISSING) if isinstance(value, dict) else Unresolved.MISSING

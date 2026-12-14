@@ -21,6 +21,67 @@ from ogy.v3.values import FillValue, Unresolved, Value
 SHOP = Path("tests/fixtures/v3/pet-shop")
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_signed_zero_prescriptions_refuse_inspection_in_either_answer_order(reverse):
+    """ogy-sr4b: Round-2 B1: signed-zero projections cannot select a binding by answer order."""
+    snapshot = load(SHOP)
+    owner = "decision/hold-policy"
+    snapshot.add(Record({"kind": "parameter", "id": "scale", "area": "shop", "value": 0.0, "unit": "degrees"}))
+    options = [Record({"id": "short", "sets": {"parameter/scale": {"value": value}}}) for value in (0.0, -0.0)]
+    snapshot.entries[owner].write("options", [record_data(options[0]), {"id": "long"}])
+    snapshot.answers = tuple(EffectiveAnswer(str(index), owner, option) for index, option in enumerate(options))
+    if reverse:
+        snapshot.answers = tuple(reversed(snapshot.answers))
+    batch: Value = {
+        "members": [],
+        "inspection": {
+            "bindings": [
+                {
+                    "address": "parameter/scale",
+                    "path": ["value"],
+                    "decision": owner,
+                    "option": "short",
+                    "seen": fingerprint(0.0),
+                }
+            ]
+        },
+    }
+    assert binding_value(snapshot, "parameter/scale", ("value",), owner, "short") is Unresolved.MISSING
+    result = preview_batch(snapshot, batch)
+    assert not result.can_save and any(finding.check == "R2" for finding in result.findings)
+
+
+@pytest.mark.parametrize("edit", ["empty", "omitted", "base-value"])
+def test_empty_edited_candidate_invalidates_a_reviewed_projection_binding(edit):
+    """ogy-sr4b: Round-2 B2: dropping effects projects the base value and must not retain old assent."""
+    snapshot = load(SHOP)
+    owner = "decision/hold-policy"
+    snapshot.entries["parameter/hold"].write("value", 5)
+    snapshot.answers = (EffectiveAnswer("reviewed", owner, snapshot.entries[owner].options()[0]),)
+    seen = fingerprint(binding_value(snapshot, "parameter/hold", ("value",), owner, "short"))
+    choice = edit_options(snapshot.entries[owner])[0]
+    if edit == "omitted":
+        choice.drop("sets")
+    else:
+        choice.write("sets", {} if edit == "empty" else {"parameter/hold": {"value": 5}})
+    batch: Value = {
+        "members": [],
+        "inspection": {
+            "bindings": [
+                {
+                    "address": "parameter/hold",
+                    "path": ["value"],
+                    "decision": owner,
+                    "option": "short",
+                    "seen": seen,
+                }
+            ]
+        },
+    }
+    result = preview_batch(snapshot, batch)
+    assert not result.can_save and any(finding.check == "R2" for finding in result.findings)
+
+
 @pytest.mark.parametrize("inspection", [None, {}, {"targets": []}])
 @pytest.mark.parametrize("operation,address", [("patch", "parameter/hold"), ("create", "pain/new")])
 def test_save_requires_inspection_for_each_member(inspection, operation, address):
@@ -176,9 +237,12 @@ def test_option_binding_uses_surviving_effective_view():
             "bindings": [{"address": "parameter/hold", "path": ["value"], "decision": decision, "option": "short", "seen": seen}]
         },
     }
+    labelled = deepcopy(snapshot)
+    edit_options(labelled.entries[decision])[0].write("label", "The same hold.")
+    assert preview_batch(labelled, batch).snapshot is not None
     changed = deepcopy(snapshot)
     patch_record(edit_options(changed.entries[decision])[0]).child("parameter/hold").write("value", 9)
-    assert preview_batch(changed, batch).snapshot is not None
+    assert preview_batch(changed, batch).findings[0].check == "R2"
     changed.answers = (EffectiveAnswer("new", decision, Record({"id": "short", "sets": {"parameter/hold": {"value": 8}}})),)
     assert preview_batch(changed, batch).findings[0].check == "R2"
     pending = replace(snapshot, answers=())
@@ -186,6 +250,15 @@ def test_option_binding_uses_surviving_effective_view():
     assert pending_seen == seen
     changed.answers = ()
     assert preview_batch(changed, batch).findings[0].check == "R2"
+
+
+def test_option_binding_cannot_hide_a_changed_candidate_behind_its_reviewed_id():
+    """ogy-sr4b: Sonnet D: bindings disclose the same distinct candidate effects checked for identity."""
+    snapshot = load(SHOP)
+    owner = "decision/hold-policy"
+    snapshot.answers = (EffectiveAnswer("reviewed", owner, snapshot.entries[owner].options()[0]),)
+    patch_record(edit_options(snapshot.entries[owner])[0]).child("parameter/hold").write("value", 9)
+    assert binding_value(snapshot, "parameter/hold", ("value",), owner, "short") is Unresolved.MISSING
 
 
 def test_decision_binding_observes_effective_prescriptions_only():

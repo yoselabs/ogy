@@ -1,5 +1,134 @@
 # Three barriers and readiness, slice 14
 
+## Projected state identity
+
+2026-12-14; ogy-sr4b round-2 correction. **Untested as an agent eval.**
+Question: can one projection walk preserve intermediate identity reservations,
+terminate for nonfinite literals, and give checks and inspections identical states?
+Primary metric: deterministic replay failures. Adoption requires zero, previous
+linearity and 32/33-depth bounds, the six-line disclosure, and bare `just check`
+and `just ogy check` exit 0.
+
+Nine cases in `tests/test_v3_patches.py` and `tests/test_v3_inspections.py` cover
+the full replay. Six fail before repair and three are passing controls:
+
+| Scenario | Before | After |
+|---|---|---|
+| Short creates, undo removes, labelled short restores | Exit 0 | Reserved identity R1, exit 3, plain and ready |
+| Inline NaN, eight remaining levels | Branches until depth refusal | Exactly one projection; C6a still blocks readiness |
+| Inline positive/negative infinity | One projection | Unchanged |
+| Positive/negative zero prescriptions, both answer orders | Binding chooses the first prescription | Unresolved and R2 in both orders |
+| Candidate drops effects with `{}` or omits `sets` | Retains reviewed value; stale inspection saves | Base state remains an alternative; R2 refuses |
+| Candidate explicitly writes the base value | R2 refuses | Unchanged |
+| Self-selecting creation, depths 1/32, three answer modes | Intermediate implementation replays the newly selected creation | All six cases pass |
+
+The restoration and nonfinite cases use the YAML loader. The NaN regression limits
+the pre-fix walk to eight remaining levels before asserting one projection, so a
+failed guard cannot launch the full exponential CLI traversal. With the guard green,
+it also checks the public readiness CLI. Six companion cases cover self-selecting
+creation at depths 1/32 in unanswered, inline and explicit history modes. Two
+unanswered cases failed on an intermediate implementation by replaying creation
+against its own output; all six now pass. All 1,366 v3 cases pass after repair.
+
+An option's own parent origin still determines whether it changed. For the immediately
+preceding choice, its input and actual output establish whether a source is already
+represented by that step. Otherwise the source applies to the current state. One
+structural comparison deduplicates the resulting states against the current state
+and results for that same choice, including errors, reserved entry ids and reserved
+parts. A no-op points to the current state and is not walked again. No ancestor can
+suppress a genuinely restored candidate. NaN and
+infinities have reflexive literal identity; signed zero and literal types stay distinct.
+
+| Removed redundancy | Where its job goes |
+|---|---|
+| Candidate-only check traversal | The single source list and walk run every plain check, identity included |
+| Raw candidate projection generator and identity-only source name | `projection_sources` owns candidate and surviving prescription origins |
+| Ancestor effect suppression | Deduplication compares actual projected states, including reservations |
+| Inspection-only empty-option filter and reprojection | Inspection consumes the walk's exact snapshots, including no-op candidates |
+| Empty superseded prescriptions as binding alternatives | The source list filters fully superseded effects; real no-op choices remain |
+
+No second check or inspection path remains. No fixture or readiness disclosure
+implementation changes. No agent arms, prompts, model comparison, blinding or
+capture measurement. Full gate results are reported at handoff.
+
+## Equivalent projections across answer origins
+
+2026-12-14; ogy-sr4b review correction. **Untested as an agent eval.**
+Question: can origin-sensitive change detection preserve the original A1 check
+without following a candidate and its equivalent prescription twice? Primary
+metric: deterministic acceptance failures. Adoption requires zero, linear steps
+for inline and explicit history answers, the existing 32-level boundary and fixed
+six-line readiness list, plus bare `just check` and `just ogy check` exit 0.
+
+The new cases extend `tests/test_v3_patches.py` and `tests/test_v3_inspections.py`:
+
+| Scenario | Before this correction | After |
+|---|---|---|
+| Inline selected chain, depths 2/4/8/10 | 3/15/255/1,023 projections | 2/4/8/10 projections |
+| Same chain with explicit history | 2/4/8/10 projections | Unchanged |
+| Self-selecting leaf at depth 1 | Two projections | One projection |
+| Self-selecting leaf at depth 31 | Extra projection | Exactly 31 projections |
+| Self-selecting leaf at depth 32, plain and ready | False R1, exit 3 | Exit 0, exactly 32 projections |
+| Ordinary leaf at depths 32/33 | Exit 0/3 | Unchanged |
+| Independent edits at 1/2/4 choices | Inline exceeds its bound | History at most 4 projections per choice; inline at most 3 |
+| Label-only edit after creation supersession | False R1, either answer order | Exit 0, either order |
+| Binding under a reviewed id with a genuinely changed candidate | Displays only reviewed value | Unresolved; stale inspection reports R2 |
+
+The 25 selected review cases show 14 failures and 11 passing controls before
+repair. All pass afterwards, along with the retained original A1, survivor-match
+and sibling cases (106 focused cases total). Observers count each projection
+twice plus one root observation; the chain's leaf must be observed exactly twice.
+The sibling assertions also forbid other choices' creations in each branch.
+
+Origins still determine which parent may establish that an option is unchanged.
+Once eligible, the same decision and option id with identical `sets` is one
+projection per branch regardless of origin or label. Both recursive repetition
+and same-level duplicate selection use this comparison. Complete reviewed effects
+establish whether a root edit is real, preventing label-only replay of superseded
+prescriptions. The original changed-candidate/surviving-prescription equality case
+continues to project: its own parent has different effects.
+
+Inspection bindings use the same `projection_steps` selection as identity checks,
+retaining no-effect options for display. Conflicting effects under one displayed
+choice id remain unresolved; labels alone do not invalidate a binding. The old
+merged projection reader is removed. No fixture or readiness-list implementation
+changes. No agent arms, prompts, model comparison, blinding or capture measurement.
+Full gate results are reported at handoff.
+
+## Candidate and prescription origins
+
+2026-12-14; ogy-sr4b. **Untested as an agent eval.**
+Question: does an edited nested candidate remain checked when it exactly matches
+a partially surviving reviewed prescription? Primary metric: deterministic
+acceptance failures. Adoption requires zero, unchanged frozen fixture exits and
+the exact six-line readiness list, plus green `just check` and `just ogy check`.
+Because fix-the-class, traversal identifies candidates by decision and option id,
+and prescriptions by their answer id as well. Only equality with that same origin
+in the parent can suppress a nested projection; reviewed root candidates compare
+with their own complete reviewed options, never reconstructed survivors.
+
+`tests/test_v3_patches.py` reproduces A1 with `long` partially superseded on
+`flow/launch`, leaving its creation of `term/extra`. Waiting `short` creates
+`actor/extra` and introduces a changed `long` that creates only `term/extra`.
+Plain check and readiness must report R1 and exit 3, in both answer orders, with
+an added label or a fresh id as controls. A companion asserts exact candidate to
+survivor equality and observes the genuinely changed nested snapshot. Independent
+edits at 1, 2 and 4 choices must project every changed child, keep other siblings
+out of each branch and use at most four projections per choice (9, 17 and 33
+checker observations, counting the root and two observations per projection).
+
+Before repair, four CLI cases and both companion cases failed; both fresh-id
+controls passed already. With the final sibling fixture, an in-memory restoration
+of the old merged traversal also fails all three sibling/step-bound cases: nine
+failures and two passing controls. After repair all eleven pass. Six frozen
+fixture roots (three test fixtures and Astra's agreed/proposed and Sol's pet-shop
+captures) preserve all sixteen plain/readiness exit codes. Archived captures
+still exit 3. The six-line disclosure implementation and fixtures are unchanged.
+No agent arms, prompts, model comparison, blinding or capture-quality measurement.
+Validation: bare `just check` exits 0 with 2,692 Python tests and 38 shell
+scenarios green; `just install` and `just ogy check` exit 0. Caps pass and the
+exact ordered six-line readiness-list regressions stay green.
+
 2026-12-13; ogy-f1eo and ogy-ldge. **Untested as an agent eval.**
 This is deterministic acceptance coverage, not an agent comparison or a measurement
 of capture quality. No owner decision, receipt or authority is inferred.

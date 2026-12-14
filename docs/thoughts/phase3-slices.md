@@ -8,7 +8,7 @@ Written by Astra (delegate worker 46ca981d) during the owner's unattended window
 
 Every PR stays within `ogy.v3`, adds independent pytest coverage and passes `just check`. Preserve the full plain check, recursive option projections, fixpoint dependency closure, structured finding identities and P5 regressions throughout.
 
-Before durable history exists, test approval and authority rules against explicit in-memory snapshots. Production activation comes later.
+Slice 12 preserves approved meaning through R3 only. Real receipts, answer transactions and authority wait for slices 21, 23 and 26 against design-v3 §5.
 
 | # | PR title and spec scope | Depends on | Acceptance tests and case probe | T1 fold |
 |---|---|---|---|---|
@@ -20,10 +20,10 @@ Before durable history exists, test approval and authority rules against explici
 | 6 | **V1a evidence freshness** — §§3, 6. Bind recorded results to host, inputs, runner and code snapshot. Removed by decision `software/ontology/decision/v3-proposed-sections`. | 1–2 | Not built; every readiness claim names all six agreed checks instead of claiming they ran. | No |
 | 7 | **V1b selected execution** — §§3, 6. Explicit trusted contract execution and result reporting. Removed by decision `software/ontology/decision/v3-proposed-sections`. | 6 | Not built; every readiness claim names all six agreed checks instead of claiming they ran. | No |
 | 8 | **Definition and route hints** — §3 C2b, C3a, C5h. Add duplicate and avoided-word detection, complete existing route checks. Removed by decision `software/ontology/decision/v3-proposed-sections`. | 2 | Not built; every readiness claim names all six agreed checks instead of claiming they ran. | No |
-| 9 | **Coverage and choice hints** — §3 C6b, C7a, C8a. Retain existing consumer detection, add unanswered pains and weak alternatives. | 2 | Cover deferrals, duplicate choices and fill-in exemption. T1 flags its five single-option decisions. | No |
+| 9 | **Coverage and choice hints** — §3 C6b, C7a, C8a. Retain consumer detection, unanswered pains, `{fill: name}` and the single-option hint; no duplicate-option detector. | 2 | Keep named deferrals because the work display reads `defers`. Test typed fill-in exemption. T1 flags its five single-option decisions. | No |
 | 10 | **R1 transaction integrity** — §§2–3. Extend existing shape validation to batches, reserved identities, patch and fill-in types. | 1–2 | Invalid member rejects the entire batch. Unknowns and unresolved references survive. T1’s incomplete launch remains saveable. | No |
 | 11 | **R2 stale inspection** — §§3, 5. Pure validators for inspected targets, absence assertions and displayed bindings. | 10 | Changed targets, colliding creates and altered bindings fail. Unrelated edits pass. Change shop hold after inspection. | No |
-| 12 | **R3 protected meaning** — §§3, 5. Validate protected history, effective baselines, pending conditions and supplied authority. | 4–5, 10–11 | Reject fabricated assent, direct replacement and unauthorized activation. Shop’s proposed three days preserves five. | No |
+| 12 | **R3 protected meaning** — §§3, 5. Refuse direct replacement of approved meaning; no in-memory authority, grant or receipt model. | 4–5, 10–11 | Direct replacement, raw answer edits and chosen-option rewrites fail. Shop’s proposed or pending three days preserves five. Real receipts, answers and authority wait for 21, 23 and 26. | No |
 | 13 | **Five computed statuses** — §3 Computed work, F2. Derive hole, to ask, waiting, parked and settled from findings and decision facts. | 2, 5, 9, 12 | Check precedence, overlapping counts, exclusive settlement and visible parked holes. T1’s unknown reasons stay research work. | No |
 | 14 | **Three barriers and readiness display** — §§4, 6, P4. Save eligibility, integrity-only handoff, scoped claims and `ogy-ldge`. | 2, 4–5, 9–13 | Exact-text approval per obligation; all six unbuilt checks are always named. T1 plain check exits zero with holes, readiness fails. Shop separates structure and approval; verification is not built. | No |
 | **Gate** | **Fold T1 findings into the spec** — §§2, 5. Establish the business/config boundary and default grant for cheap, defensible gaps. | Owner’s spec decisions | Classify shop hold, delegate deadline, model defaults and report ordering. Preserve frozen T1 for comparison. | **Gate** |
@@ -44,8 +44,8 @@ Before durable history exists, test approval and authority rules against explici
 | 29 | **Find across history** — §6 `find`. Search words and stable identities across live, removed, superseded and rejected meanings. | 17–19, 25 | Search shop’s five-day answer after switching to three. Recover rejected choices and removed T1 drafts. Verify all six command help contracts. | Yes |
 | 30 | **End-to-end T1 and pet-shop pass** — Roadmap Phase 3, §§7–8, 11. Fresh capture through builder handoff. | Remaining slices 1–29 | Discover detached call unprompted, partial save, review, stale refusal, valid answer, handoff. Compare notification and bounded exception, concurrent runs, late and new results. Verify five→pending three→effective three and explicit disclosure that source inspection and verification are not built. Record eval, ledger and metrics. | Yes |
 
-Slices 12, 19, 21, 23, 25 and 26 retain their approval, history, receipt and authority
-work. They do not implement source inspection, evidence freshness or selected execution.
+Slice 12 retains R3 baseline protection only. Slices 19, 21, 23, 25 and 26 retain
+their real approval, history, receipt and authority work against design-v3 §5. They do not implement source inspection, evidence freshness or selected execution.
 Cut-sheet answer 9 is deferred, not reversed. Slice 30 tests disclosure of those missing
 checks under decision `software/ontology/decision/v3-ready-unbuilt-checks`.
 

@@ -24,7 +24,6 @@ from ogy.v3.model import (
     validate_patch,
 )
 from ogy.v3.protection import check_removed, protect_batch
-from ogy.v3.protection_records import ProtectedBatch
 from ogy.v3.rules import Rule
 from ogy.v3.schema import COMMON, SHAPES
 from ogy.v3.values import Value, fill_marker, same_literal
@@ -124,7 +123,7 @@ def apply_member(snapshot: Snapshot, value: Value, seen: set[str]) -> None:
     snapshot.entries[address] = validate_entry(record_data(baseline.patched(parsed)), address)
 
 
-def preview_batch(snapshot: Snapshot, batch: Value | ProtectedBatch, *, preview_only: bool | None = None) -> BatchPreview:
+def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None = None) -> BatchPreview:
     """Return a detached complete candidate or R1/R2/R3 repairs; never mutate either input."""
     if any(error.subject_collision for error in snapshot.errors) or duplicate_answer_ids(snapshot.answers or ()):
         return BatchPreview(None, tuple(check(snapshot)))
@@ -132,8 +131,6 @@ def preview_batch(snapshot: Snapshot, batch: Value | ProtectedBatch, *, preview_
     removed: tuple[Finding, ...] = ()
     occurrence: tuple[str | int, ...] = ("batch",)
     try:
-        protected = batch if isinstance(batch, ProtectedBatch) else ProtectedBatch(batch)
-        batch = protected.members
         if preview_only is None:
             preview_only = not isinstance(batch, dict)
         batch, inspection = unpack_batch(batch)
@@ -151,7 +148,7 @@ def preview_batch(snapshot: Snapshot, batch: Value | ProtectedBatch, *, preview_
             subject = subject if isinstance(subject, str) else "batch"
             apply_member(candidate, member, seen)
         candidate = replace(candidate)
-        candidate, protected_findings = protect_batch(snapshot, candidate, protected)
+        candidate, protected_findings = protect_batch(snapshot, candidate)
         if candidate is None:
             return BatchPreview(None, protected_findings)
         findings = tuple(check(candidate))

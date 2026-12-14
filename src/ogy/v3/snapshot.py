@@ -25,7 +25,6 @@ from ogy.v3.model import (
     text_matches,
     validate_entry,
 )
-from ogy.v3.protection_records import Authority
 
 
 @dataclass(frozen=True)
@@ -57,7 +56,6 @@ class Snapshot:
     approval_claims: tuple[ApprovalClaim, ...] = ()
     reserved_ids: frozenset[str] = frozenset()
     reserved_parts: tuple[tuple[str, Item], ...] = ()
-    authority: Authority = field(default_factory=Authority)
     repository: Path | None = None
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[EffectiveAnswer, ...] | None = field(default=None, init=False, repr=False, compare=False)
