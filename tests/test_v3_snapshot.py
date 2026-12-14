@@ -12,7 +12,6 @@ import pytest
 from git_porcelain import Sha, Tree, run_git
 from tests.conftest import IDENTITY, commit
 from tests.test_removed import make, ok
-from tests.v3_records import snapshot_reply
 
 from ogy import removed
 from ogy.v3 import git_reader
@@ -583,12 +582,10 @@ def test_explicit_snapshot_reads_base_and_entries_from_same_tree(tmp_path, monke
             assert path == tmp_path
             assert env == {"GIT_NO_REPLACE_OBJECTS": "1"}
 
-        def run(self, cwd, *args, pin=False, stdin=None):
+        def run(self, cwd, *args, pin):
             assert cwd == tmp_path
-            if args == ("rev-parse", "--show-toplevel"):
-                assert pin is False
-                return SimpleNamespace(out=str(tmp_path))
-            return snapshot_reply(files, args, stdin)
+            assert args == ("rev-parse", "--show-toplevel") and pin is False
+            return SimpleNamespace(out=str(tmp_path))
 
         def commit(self, revision):
             assert revision == "saved"
@@ -597,6 +594,10 @@ def test_explicit_snapshot_reads_base_and_entries_from_same_tree(tmp_path, monke
         def tree(self, revision):
             assert revision == str(tree.sha)
             return tree
+
+        def read_regular_many(self, revision, paths):
+            assert revision == str(tree.sha)
+            return {path: files.get(path) for path in paths}
 
     monkeypatch.setattr(git_reader, "RealRepo", Repository)
     monkeypatch.chdir(tmp_path)
@@ -635,11 +636,10 @@ def unsupported_snapshot(tmp_path, monkeypatch):
         def __init__(self, path, *, ambient, env):
             self.path = path
 
-        def run(self, cwd, *args, pin=False, stdin=None):
-            if args == ("rev-parse", "--show-toplevel"):
-                assert cwd == Path.cwd() and pin is False
-                return SimpleNamespace(out=str(tmp_path))
-            return snapshot_reply(files, args, stdin)
+        def run(self, cwd, *args, pin):
+            assert cwd == Path.cwd()
+            assert args == ("rev-parse", "--show-toplevel") and pin is False
+            return SimpleNamespace(out=str(tmp_path))
 
         def commit(self, revision):
             assert revision == "saved"
@@ -652,6 +652,9 @@ def unsupported_snapshot(tmp_path, monkeypatch):
             redirected = {path.removeprefix("sol/"): content for path, content in files.items()}
             redirected["base.yml"] = any_yaml.dump({"format": "ogy-v3", "constitution": "area/constitution"}).encode()
             return Tree(tree.sha, lambda: dict.fromkeys(redirected, ("100644", Sha("b" * 40))), redirected.get)
+
+        def read_regular_many(self, revision, paths):
+            return self.tree(revision).read_many(paths)
 
     monkeypatch.setattr(git_reader, "RealRepo", Repository)
     monkeypatch.chdir(tmp_path / "sol/entries")

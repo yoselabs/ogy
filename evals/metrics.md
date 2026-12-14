@@ -1,18 +1,22 @@
 # OGY eval metrics: what each one told us
 
 Historical reads and frozen CLI output (2026-12-14, ogy-8uky): **untested as an agent eval**.
-Git calls: exactly 6/6/6/6 with zero/one/two/48 ledgers, down from 12/13/13/13.
-Assertions name the command sequence, one ancestor batch, one actual blob batch,
-all ledger object ids and observable reservation refusals. Raw ancestor validation
-preserves invalid-mode and empty subtree refusals; blob replies retain identity.
-Output metric: 285 exact exit/stdout/stderr matches, represented once per command
-in 12 golden files and tested by `test_frozen_cli_output` inside ordinary pytest.
-Only temporary paths and revision metadata are substituted. Working and historical
-reads share one expected record; seven overlays retain their working-copy cases.
-Added output was rejected by the golden assertion. Baseline export, source switching,
-the standalone comparison entry point and their tests are removed. Adoption requires
-at most seven Git calls, zero golden mismatches and bare `just check` passing.
-No timing, large-ledger throughput or agent metric measured.
+Retained main call counts: 12/13/13/13 for zero/one/two/48 ledgers; four for a
+missing directory. Tests assert the command sequence, one actual blob batch,
+every ledger id and observable reservation refusals. The former seven-call
+optimisation is withdrawn, along with its cache assertions and duplicate resolver.
+Main's reader delegates all validated reads to shelf. Its pinned regular-read API
+cannot consume previously validated metadata; reducing calls within ogy duplicates
+tree resolution. The acceptance exception is this written reason; a batched
+validated-tree read belongs in git-porcelain, with a shelf bead filed by the owner.
+Independent refusal, missing-blob, raw-entry, retry and removed-ledger tests remain.
+Round-4 regressions fail with the withdrawn resolver and cover unsafe-name refusal
+precedence, lazy literal reads, transient object recovery and missing directories.
+Output metric: 285 exact exit/stdout/stderr comparisons from 12 unchanged golden
+files through ordinary pytest's `test_frozen_cli_output`. Only explicit temporary
+path and revision placeholders are substituted; no baseline or second source exists.
+Adoption requires main-compatible regressions, zero golden mismatches and bare
+`just check` passing. No speedup, timing, large-ledger throughput or agent metric measured.
 
 Unified literal comparison merge (2026-12-14, ogy-sr4b and ogy-dqfo): **untested as an agent eval**.
 Primary deterministic metric: comparison/protection/traversal regression failures,

@@ -1,25 +1,42 @@
 # Historical reads and frozen CLI output (ogy-8uky)
 
 Deterministic regression evaluation; **untested as an agent eval**.
-Because deterministic-first and error-first, reuse validated tree metadata while
-retaining shelf's raw ancestor and object-identity checks. No shelf change.
+Because one-owner-per-fact, the production reader is restored byte for byte from
+`origin/main` (02df732b). Shelf's `Repo.read_regular_many` owns validated path
+resolution, ancestor validation, blob identity checks and refusal order. The
+optimisation's tree resolver, prefetch and cache are removed; their jobs return
+to shelf. Snapshot test doubles are restored to main's regular-read interface.
 
-Adopt at at most seven Git calls, zero golden mismatches and a passing bare
-`just check`.
+The lower-call optimisation is withdrawn. Acceptance uses the bead's written
+reason exception: the pinned shelf API accepts a revision and paths, but cannot
+consume already validated tree metadata. Reducing these calls inside ogy would
+require a second tree resolver, violating the owner's one-version rule. The
+correct place is a batched validated-tree read in git-porcelain; the owner will
+file the shelf bead. No shelf changes are made here.
 
-| Area ledgers | Before | After |
+| Area ledgers | Main / retained reader | Withdrawn optimisation |
 | --- | ---: | ---: |
-| Zero | 12 | 6 |
-| One | 13 | 6 |
-| Two | 13 | 6 |
-| 48 | 13 | 6 |
+| Zero | 12 | 7 |
+| One | 13 | 7 |
+| Two | 13 | 7 |
+| 48 | 13 | 7 |
 
-Six calls remain: repository discovery, commit resolution, tree resolution,
-complete recursive listing, one ancestor tree batch and one blob batch.
-The ancestor batch retains raw mode checks hidden by Git's normalized listing;
-validation is cached across lazy reads. Regressions cover reply identities,
-empty and malformed subtrees, competing corruption precedence, regular modes,
-v1/v3 removed parts and ignored malformed deep ledgers.
+Normal pytest assertions retain main's actual 12/13/13/13 call counts, the command
+sequence, one actual blob batch and every ledger's object id. A missing directory
+stops after four calls, including when an unrelated malformed root entry exists.
+The extra calls validate literal root and ancestor entries inside shelf rather
+than sharing ogy's recursive enumeration as another authority.
+
+Independent regressions retain competing refusals, missing blobs, reply identity,
+empty and malformed subtrees, authoritative leaf and intermediate entries,
+removed-ledger differential cases and ignored malformed deep ledgers. Cache reuse
+and seven-call assertions are removed because they tested only the withdrawn
+optimisation. The unlisted authoritative subtree test retains its byte assertion
+without requiring caching. Round-4 regressions cover refusal order, lazy reads
+independent of recursive enumeration, transient unavailable-tree recovery and the
+four-call missing-directory path. These failed under the withdrawn resolver.
+Acceptance now requires these main-compatible regressions, unchanged golden
+output and a passing bare `just check`; no speedup is claimed.
 
 Output regression coverage lives in the normal pytest test
 [`test_frozen_cli_output`](../../tests/test_v3_cli.py), collected by `just check`.

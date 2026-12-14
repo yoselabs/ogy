@@ -1,22 +1,25 @@
 # OGY eval ledger
 
 Historical reads and frozen CLI output (2026-12-14, ogy-8uky): **untested as an agent eval**.
-Because deterministic-first and error-first, shelf validates directory metadata,
-raw ancestor modes and blob reply identities. Historical pet-shop checks take
-exactly six Git calls with zero, one, two or 48 ledgers (previously 12/13/13/13).
-One cached ancestor batch preserves checks that ls-tree's normalized modes hide.
-Regressions retain unsafe-path and competing corruption precedence, empty and
-duplicate empty subtree refusals, and v1/v3 removed-ledger behavior.
-The normal pytest test `tests/test_v3_cli.py::test_frozen_cli_output` owns output
-regression coverage: 285 exact exit/stdout/stderr matches from 12 golden files
-under `tests/golden/v3`, covering all four v3 directories, T1 and seven overlays.
-One record per command serves working and historical reads through explicit
-path/revision placeholders. The fixture commits are local to each test; no
-baseline source or revision is needed. A stdout mutation failed the golden test.
-Standalone comparison code, its recipe and its source-switching tests are removed.
-Primary metrics: at most seven Git calls and zero golden mismatches; adoption
-also requires the normal bare `just check`. See [evaluation](P3-historical-reads/README.md).
-No model arms, scoring, timing benchmark or agent metric measured.
+Because one-owner-per-fact, restore the reader byte for byte from `origin/main`
+(02df732b) and return optimisation-only snapshot fixtures to main's interface.
+Remove ogy's second tree resolver, prefetch and cache; shelf alone owns literal
+path resolution, ancestor and blob validation, retries and refusal ordering.
+The lower-call optimisation is withdrawn under the bead's written-reason exception:
+the pinned `Repo.read_regular_many` cannot reuse validated tree metadata. Lower
+counts belong in a batched validated-tree read in git-porcelain; the owner will
+file the shelf bead. No shelf change is made here.
+Assert main's actual 12/13/13/13 calls for zero/one/two/48 ledgers, one blob batch
+and all ledger ids, plus four calls for missing directories. Keep independent
+competing-refusal, missing-blob, authoritative-tree and removed-ledger regressions;
+remove only optimisation-specific cache and seven-call expectations. Round-4
+refusal-order, lazy-read and recovery repros failed under the withdrawn resolver.
+The normal pytest test `tests/test_v3_cli.py::test_frozen_cli_output` retains 285
+exact exit/stdout/stderr comparisons from 12 unchanged files under `tests/golden/v3`.
+No baseline revision, second source copy or standalone comparison command is needed.
+Adoption requires unchanged output, main-compatible regressions and bare `just check`.
+See [evaluation](P3-historical-reads/README.md). No speedup, timing benchmark,
+model arms, scoring or agent metric claimed.
 
 Unified literal comparison merge (2026-12-14, ogy-sr4b and ogy-dqfo): **untested as an agent eval**.
 Because one-owner-per-fact, one recursive `same_literal` uses `float.hex` for every
