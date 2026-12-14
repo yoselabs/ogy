@@ -1,5 +1,55 @@
 # Atomic candidate writer
 
+## Slice 18: moves, withdrawals, conversions and reservations
+
+Question: can ordinary inspected batches retain losses and permanently reserve
+removed identities without another ledger, lock, fingerprint or publication path?
+Primary metric: acceptance regression failures. Adopt at zero and bare
+`just check` exit 0. **Untested as an agent eval**; these are deterministic
+public-surface scenarios, without model arms or a capture-quality claim.
+
+`put` accepts placement-only `move`, reasoned draft `withdraw`, and reasoned
+`convert` sparse patches alongside creates and patches. The same inspection
+and approval protections apply. Preview shows displaced content and reasons.
+Withdrawals and qualified losses create durable removal events; conversions
+create conversion events when content changes. Supersession names only changed
+fields, using the existing prescription field boundaries, so unrelated approved
+fields survive. Whole-entry withdrawals name the whole target. Existing history references preserve displaced
+content through the slice 17 writer. Attribution remains explicitly unknown
+where no interaction adapter supplied it. Qualified patch losses without a
+supplied reason retain an explicitly unknown reason; whole-entry withdrawal
+and conversion require one. No new code reads inline answers.
+
+`reservations` derives global ids and qualified keys from effective before/after
+transitions. Qualified reservations keep their permanent parent through area
+moves; removing a parent reserves descendants. Pending transitions reserve
+nothing. Current HEAD's immutable event files must remain present and unchanged.
+The Git adapter anchors the canonical base even when its caller is outside its
+repository or uses a symlink alias; containment checks remain in force.
+Only genuinely unborn branches and standalone bases have no committed anchor.
+Missing evidence is a reader integrity fault before preview or save, implementing
+`software/ontology/decision/v3-reservation-evidence` / `integrity-fault`.
+Unrelated additions remain valid. No Git writes or tracking writes are made by
+the application. The one-account boundary and the one publication lock remain.
+
+The v3 reader no longer consumes v1 removal ledgers; recognized ledger files
+require version-specific conversion. Its v1 import and architecture exception
+are removed. Former ledger tests now require refusal, with event-based global,
+qualified, Unicode collision and immutable-revision cases retaining reservation
+coverage. The v1 reader remains Phase 4 work. Slice 19 projection is unchanged.
+Golden data is unchanged; T1 is copied into temporary storage for withdrawal
+and recovery, and its ordinary capture still has 38 entries.
+
+Initial operation run: 14 failures and four refusal controls passing. The real
+HEAD replay then exposed eight outside-repository and alias failures before correction.
+Scenarios cover both layouts, both reservation scopes, both loss timings,
+all six qualified identity collections, descendants, placement, approved meaning,
+unrelated additions, conversion content, CLI preview and exact refusal bytes.
+Two preservation regressions failed before supersession was narrowed to changed
+fields. Observed: all 70 focused operation, reservation and real HEAD cases pass, including
+eight exact byte/mode/directory rollback cases with existing and new history.
+The final bare gate result is recorded at handoff.
+
 ## Slice 17 — durable event files
 
 Untested as an agent eval (ogy-vs8s, 2026-12-14). Question: can operation-specific

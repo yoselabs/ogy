@@ -137,5 +137,5 @@ def read_event(identity: str, value: Value) -> Record:
     if operation == "put":
         require(all(ref is not None for ref in after.values()), "put cannot encode a whole-entry removal; use remove, answer or convert")
     if operation == "remove":
-        require(any(before[key] is not None and after[key] is None for key in before), "remove must retain a removed target")
+        require(any(before[key] is not None and before[key] != after[key] for key in before), "remove must retain a removed target or part")
     return Record({"condition": "effective", "supersedes": [], **value}, readonly=True)

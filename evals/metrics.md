@@ -1,5 +1,18 @@
 # OGY eval metrics: what each one told us
 
+Slice 18 (ogy-112p): **untested as an agent eval**. Primary metric: acceptance
+regression failures; adopt only at zero with bare `just check` exit 0. Initial
+operation cases: 14 failures and four controls passing. Real HEAD replay added
+eight failing outside-repository and alias cases before correction. Coverage includes both
+layouts, global and qualified reservations, loss before preview and between CLI
+calls, unrelated additions, all six local identity collections, placement changes,
+approved-meaning refusals, conversion recovery and a T1 draft withdrawal. No
+agent-quality or power-loss claim. Two additional conversion-preservation cases
+failed before supersession was scoped to changed fields. Observed: zero failures
+across 70 focused cases.
+Golden data fixed. See
+[validation](P3-writer/README.md#slice-18-moves-withdrawals-conversions-and-reservations).
+
 Slice 17 round 4 (ogy-vs8s): **untested as an agent eval**. Primary metric:
 review regression failures; adopt at zero plus bare `just check` exit 0. Initial
 selected result: 22 failures and 14 controls passing. Discovery expands from 42

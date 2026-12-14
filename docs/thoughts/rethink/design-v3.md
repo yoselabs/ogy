@@ -218,15 +218,24 @@ An invalid member or projected R1 rejects the whole batch. Other findings remain
 visible and do not refuse a preview; unknowns, unbound fills and unresolved typed
 references remain holes, using `is_known` through the ordinary check.
 
-Each member has `address: kind/id` and exactly one mapping, `create` or `patch`.
+Each member has `address: kind/id` and exactly one mapping: `create`, `patch`,
+`move`, `withdraw` or `convert`.
 Creates supply their fields, with id and kind derived from the address; patches
 require an existing address. Omitted fields stay untouched, mapping members merge,
 ordered lists replace whole and null removes a field. Identity cannot change.
 Duplicate addresses, existing creates and base-wide id collisions are R1, including
 case folding and canonical Unicode equivalents. The shared collision normalizer
-owns this comparison. `Snapshot.reserved_ids` supplies explicit in-memory removed-id
-reservations; durable reservations remain a history adapter's job in later slices.
+owns this comparison. Removed entry ids and qualified keys derive from durable
+event transitions; `Snapshot.reserved_ids` and `reserved_parts` are their reader views.
 Area placement requires a known id in both loading and preview. Identity fills remain refused.
+
+`move: {area: <id>}` changes placement only. `withdraw: {reason: <text>}` removes
+a draft and retains its exact content. `convert` carries the ordinary sparse
+patch, with a required member `reason`; conversion never changes identity or
+supplies assent. Qualified losses through a patch also retain a removal event;
+an optional member `reason` names their reason, otherwise it is explicitly unknown.
+Preview lists the displaced content and reasons before publication. A version-specific
+reader can supply these ordinary batches; the v1 reader is Phase 4 work.
 Projected creates use the same reservation and collision check as direct creates.
 
 Optional member `fills: {name: value}` binds named patch-field markers once before
@@ -571,10 +580,14 @@ content or supersession references and orphan content files. Answer imports
 retain the selected option's decision baseline and all five receipt members;
 structural decoding establishes neither display authenticity nor assent.
 Receipt validation, effective history projection, answer activation and authority
-remain their later slices. Slice 18 derives removed-id reservations and checks
-that removal events present at HEAD have not disappeared. Slice 17 adds no
-HEAD comparison or reservation projection; the inline-answer path stays until
-slice 19 and no new history code uses it.
+remain their later slices. Slice 18 derives removed-id reservations from effective
+loss transitions and checks that every event present at HEAD is still present
+with unchanged bytes (decision `software/ontology/decision/v3-reservation-evidence`,
+option `integrity-fault`). Missing evidence refuses `check` and `put` with exit 3,
+including loss before a fresh preview. Unrelated additions remain valid.
+Legacy removal ledgers require version-specific conversion; they supply no
+parallel reservations. The inline-answer path stays until slice 19 and no new
+history code uses it.
 
 | History member | Type and presence | Job |
 |---|---|---|

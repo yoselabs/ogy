@@ -13,6 +13,7 @@ from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import content_key, read_event, references, require
 from ogy.v3.identities import collision_key
 from ogy.v3.model import Record, Value, record_data, same_literal, validate_entry
+from ogy.v3.qualified_ids import part_keys
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -139,6 +140,18 @@ def validate_history(history: History, entries: dict[str, Record]) -> None:
                 if isinstance(ref, str):
                     history.resolve(address, ref, entries)
                     used.add(ref)
+        losses = False
+        for address, before in event.before.items():
+            if not isinstance(before, str):
+                continue
+            after = event.after[address]
+            old = history.resolve(address, before, entries)
+            new = history.resolve(address, after, entries) if isinstance(after, str) else {}
+            kind = address.partition("/")[0]
+            losses |= after is None or bool(part_keys(old, kind, address, effects=False) - part_keys(new, kind, address, effects=False))
+        operation = event.record.text("operation")
+        require(operation != "remove" or losses, "remove must retain a removed target or part")
+        require(operation != "put" or not losses, "put cannot disguise removed identities; use remove, answer or convert")
         if event.record.text("operation") == "answer":
             validate_choice(history, event.record, entries)
     for key, entry in history.content.items():

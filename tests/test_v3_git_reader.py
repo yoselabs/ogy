@@ -12,9 +12,9 @@ from git_porcelain import GitUnavailable, run_git, unsafe_repo_path
 from git_porcelain.real import Done
 from tests.conftest import commit
 from tests.test_hooks import _spawned
-from tests.test_removed import make, ok
+from tests.test_v3_mutations import seed
+from tests.v3_history import retain_loss
 
-from ogy import removed
 from ogy.v3 import git_reader
 from ogy.v3.cli import run
 from ogy.v3.snapshot import load
@@ -432,7 +432,8 @@ def test_revision_check_batches_ledgers_without_calls_per_area(repo, monkeypatch
     root = repo / "tests/fixtures/v3/pet-shop"
     copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
     for home in homes:
-        removed.append(root, home, make(f"{home}/term/former-{home.rsplit('/', 1)[-1]}"), ok)
+        name = f"former-{home.rsplit('/', 1)[-1]}"
+        retain_loss(root, name, {"kind": "term", "id": name, "area": home.rsplit("/", 1)[-1]})
     if homes:
         reused = f"former-{homes[0].rsplit('/', 1)[-1]}"
         any_yaml.replace(root / f"term/{reused}.yml", {"kind": "term", "id": reused, "area": "shop", "says": "Reused id."})
@@ -445,7 +446,7 @@ def test_revision_check_batches_ledgers_without_calls_per_area(repo, monkeypatch
     assert "snapshot:" in output
     assert ("reserved" in output) is bool(homes)
     assert_snapshot_calls(calls, batches, 12 + bool(homes))
-    assert {str(git_reader.blob_sha((root / home / "removed.yml").read_bytes())) for home in homes} <= set(batches[0])
+    assert {str(git_reader.blob_sha(path.read_bytes())) for path in root.glob("history/*/*.yml")} <= set(batches[0])
 
 
 @pytest.mark.parametrize("name", ["back\\slash.yml", "new\nline.yml", "x" * 256 + ".yml"])
@@ -649,3 +650,32 @@ def test_snapshot_reads_regular_committed_files_in_whitespace_root(repo, monkeyp
         assert "area/constitution" in snapshot.entries
     assert snapshot.context.revision == sha
     assert run_git(root, "rev-parse", "HEAD", ambient=os.environ).strip() == sha
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("qualified", [False, True])
+@pytest.mark.parametrize("location", ["inside", "outside", "explicit", "alias"])
+def test_head_removal_evidence_is_checked_before_preview_and_between_cli_calls(repo, monkeypatch, capsys, *, layout, qualified, location):
+    """Finding 12 uses real immutable Git reads, independent of the caller's directory."""
+    root = repo / "base" / layout
+    seed(root)
+    before = {"kind": "flow", "id": "draft", "area": "work", "steps": [{"id": "old"}]}
+    after = {"kind": "flow", "id": "draft", "area": "work"} if qualified else None
+    retain_loss(root, "retired", before, after)
+    commit(repo, "removal evidence")
+    if location == "alias":
+        alias = repo / "alias"
+        alias.symlink_to(root, target_is_directory=True)
+        root = alias
+    monkeypatch.chdir(repo if location != "outside" else repo.parent)
+    options = ["--repo", str(repo)] if location == "explicit" else []
+    batch = repo / "batch.yml"
+    any_yaml.replace(batch, {"members": [], "inspection": {}})
+    assert run(["check", str(root), *options]) == 0
+    assert run(["put", str(root), "--file", str(batch), "--preview", *options]) == 0
+    for path in root.glob("history/*/*.yml"):
+        path.unlink()
+    assert run(["put", str(root), "--file", str(batch), "--preview", *options]) == 3
+    assert run(["check", str(root), *options]) == 3
+    assert run(["put", str(root), "--file", str(batch), *options]) == 3
+    assert "HEAD" in capsys.readouterr().out

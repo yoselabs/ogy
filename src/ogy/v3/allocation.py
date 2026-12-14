@@ -9,7 +9,8 @@ from typing import TYPE_CHECKING
 from ogy.v3.identities import collision_key
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import Record, ShapeError, Value, literal_data, record_data, shape_error
-from ogy.v3.part_ids import IdentityRegistry, PartKey, collection_items, identity_registry, owned_collections, part_keys
+from ogy.v3.part_ids import IdentityRegistry, identity_registry
+from ogy.v3.qualified_ids import PartKey, collection_items, owned_collections, part_keys
 from ogy.v3.schema import SHAPES
 from ogy.v3.values import typed_literal
 
@@ -31,9 +32,14 @@ class BatchMember:
     operation: str
     patch: dict[str, Value]
     supplied: tuple[FieldFill, ...] = ()
+    reason: str = ""
 
     def data(self) -> Value:
-        return {"address": self.address, self.operation: self.patch}
+        fields: Value = {"reason": self.reason} if self.operation == "withdraw" else self.patch
+        result: dict[str, Value] = {"address": self.address, self.operation: fields}
+        if self.reason and self.operation != "withdraw":
+            result["reason"] = self.reason
+        return result
 
 
 class MemberError(ShapeError):

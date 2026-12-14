@@ -10,10 +10,7 @@ lazy from pathlib import Path
 
 import any_yaml
 
-from ogy.removed import FILE as REMOVED_FILE
-from ogy.removed import Item, find_reuse, is_part
-from ogy.removed import parse as parse_removed
-from ogy.v3.git_reader import GitError, RevisionReader, repository_root
+from ogy.v3.git_reader import GitError, RevisionReader, head_event_files, repository_root
 from ogy.v3.history import History, decode_history, validate_history
 from ogy.v3.identities import collision_key
 from ogy.v3.model import (
@@ -24,9 +21,13 @@ from ogy.v3.model import (
     Record,
     ShapeError,
     Value,
+    record_data,
+    shape_error,
     text_matches,
     validate_entry,
 )
+from ogy.v3.qualified_ids import part_address, part_keys
+from ogy.v3.reservations import removed_identities
 from ogy.v3.storage_lock import reading
 
 
@@ -58,7 +59,7 @@ class Snapshot:
     answers: tuple[EffectiveAnswer, ...] | None = None
     approval_claims: tuple[ApprovalClaim, ...] = ()
     reserved_ids: frozenset[str] = frozenset()
-    reserved_parts: tuple[tuple[str, Item], ...] = ()
+    reserved_parts: frozenset[tuple[str, str]] = frozenset()
     allocated_ids: frozenset[tuple[str, str]] = frozenset()
     repository: Path | None = None
     reviewed_answers: tuple[EffectiveAnswer, ...] | None = None
@@ -101,29 +102,12 @@ class Snapshot:
         self.subjects.update(subjects)
 
     def reused_parts(self) -> list[LoadError]:
-        """Compare live qualified parts with v1 ledgers without flattening their identities."""
-        errors = []
-        for home, item in self.reserved_parts:
-            live = {}
-            for owner, entry in self.entries.items():
-                if entry.text("area") != home.rsplit("/", 1)[-1]:
-                    continue
-                parent = f"{home}/{owner}"
-                for group, kind in (("facts", "fact"), ("states", "state")):
-                    live.update((f"{parent}/{kind}/{key}", f"{owner}#{group}/{key}") for key in entry.mapping(group))
-                for group, kind in (("steps", "step"), ("options", "option"), ("entries", "entry")):
-                    parts = entry.options() if group == "options" else entry.records(group)
-                    for part in parts:
-                        identity = part.text("id")
-                        address = f"{parent}/{kind}/{identity}"
-                        live[address] = f"{owner}#{group}/{identity}"
-                        if group == "steps":
-                            live.update(
-                                (f"{address}/outcome/{outcome.text('id')}", f"{owner}#outcomes/{identity}/{outcome.text('id')}")
-                                for outcome in part.records("outcomes")
-                            )
-            errors.extend(LoadError(live[problem.address], problem.detail) for problem in find_reuse([item], live))
-        return errors
+        """A qualified identity remains reserved across placement changes."""
+        return [
+            LoadError(part_address(scope, identity), "removed qualified identity cannot be reused")
+            for address, entry in self.entries.items()
+            for scope, identity in part_keys(record_data(entry), entry.text("kind"), address, effects=False) & self.reserved_parts
+        ]
 
     def completions(self, address: str) -> set[str]:
         return {
@@ -171,19 +155,7 @@ def load_locked(root: Path, *, revision: str = ".", repository: Path | None = No
         try:
             relative = path.relative_to(root)
             if ledger_path(relative):
-                home = relative.as_posix()
-                ledgers, problems = parse_removed({home: content.decode("utf-8")})
-                snapshot.errors.extend(LoadError(home, f"{path}: {problem.detail}") for problem in problems)
-                # design-v3 event-history reservations await a history adapter; the durable ledger supplies them today.
-                for home, ledger in ledgers.items():
-                    snapshot.reserved_ids |= frozenset(
-                        collision_key(item.id.rsplit("/", 1)[-1]) for item in ledger.items if not is_part(item.id, home)
-                    )
-                    snapshot.reserved_parts += tuple((home, item) for item in ledger.items if is_part(item.id, home))
-                continue
-            if relative.name == REMOVED_FILE and not (len(relative.parts) == 2 and relative.parts[0] in KINDS):
-                # v1 ignores removed.yml at every depth, even outside its reservation homes.
-                continue
+                shape_error("legacy removed.yml requires version-specific conversion to history events")
             # Plain values are a subset of v3 Value; mutable containers are invariant.
             data = cast("Value", any_yaml.load_plain(content.decode("utf-8")))
             entry = read_entry(data, path, root)
@@ -198,6 +170,7 @@ def load_locked(root: Path, *, revision: str = ".", repository: Path | None = No
     try:
         snapshot.history = decode_history(history_files, root)
         validate_history(snapshot.history, snapshot.entries)
+        snapshot.reserved_ids, snapshot.reserved_parts = removed_identities(snapshot.history, snapshot.entries)
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         snapshot.errors.append(LoadError("history", str(error)))
     return snapshot
@@ -227,6 +200,7 @@ def validate_context(value: Value, revision: str = ".") -> Context:
 
 def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: bool = False) -> dict[Path, bytes]:
     base = base_path(root)
+    repository = None
     if revision == ".":
         repository = working_repository(root, snapshot.repository)
         paths = working_paths(root, repository, bootstrap=bootstrap)
@@ -238,6 +212,10 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
     else:
         files = revision_files(root, base, revision, snapshot)
     snapshot.context = replace(read_context(files.pop(base, None), snapshot.context.revision or revision), requested_revision=revision)
+    if revision == ".":
+        for path, content in head_event_files(root, repository).items():
+            if files.get(path) != content:
+                shape_error(f"immutable history event at HEAD is missing or changed: {path}")
     return files
 
 
@@ -298,8 +276,8 @@ def working_paths(root: Path, repository: Path | None, *, bootstrap: bool = Fals
 
 
 def ledger_path(relative: Path) -> bool:
-    """Recognize v1's two home depths without stealing kind/removed.yml entries."""
-    return relative.name == REMOVED_FILE and len(relative.parts) in (2, 3) and not (len(relative.parts) == 2 and relative.parts[0] in KINDS)
+    """Recognize legacy evidence without stealing a normal kind/removed.yml entry."""
+    return relative.name == "removed.yml" and not (len(relative.parts) == 2 and relative.parts[0] in KINDS)
 
 
 def working_repository(root: Path, selected: Path | None) -> Path | None:

@@ -9,7 +9,6 @@ from typing import cast
 
 import any_yaml
 import pytest
-from tests.test_removed import make
 from tests.v3_records import load_fixture
 
 from ogy.v3.candidates import option_snapshot
@@ -342,7 +341,7 @@ def test_available_removed_part_reservations_are_excluded_from_allocation():
     first = preview_batch(Snapshot(), [{"address": "flow/f", "create": {"area": "work", "steps": [{"does": "Work"}]}}])
     assert first.snapshot is not None
     original = first.snapshot.entries["flow/f"].records("steps")[0].text("id")
-    baseline = Snapshot(reserved_parts=(("product/work", make(f"product/work/flow/f/step/{original}")),))
+    baseline = Snapshot(reserved_parts=frozenset({("flow/f#steps", original)}))
     result = preview_batch(baseline, [{"address": "flow/f", "create": {"area": "work", "steps": [{"does": "Work"}]}}])
     assert result.snapshot is not None
     assert result.snapshot.entries["flow/f"].records("steps")[0].text("id") != original

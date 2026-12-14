@@ -5,11 +5,10 @@ from typing import cast
 
 import any_yaml
 import pytest
-from tests.test_removed import make, ok
 from tests.test_v3_history import event
 from tests.test_v3_writer import contents, creates, edit
+from tests.v3_history import retain_loss
 
-from ogy import removed
 from ogy.v3 import writer
 from ogy.v3.candidates import reviewed_history, same_projection
 from ogy.v3.cli import run
@@ -83,12 +82,21 @@ def test_inspected_historical_reservations_cannot_disappear(tmp_path, change):
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     any_yaml.replace(root / "flow/f.yml", {"kind": "flow", "id": "f", "area": "work"})
-    removed.append(root, "product/work", make("product/work/term/former"), ok)
-    removed.append(root, "product/work", make("product/work/flow/f/step/old", snapshot={"does": "Old."}), ok)
+
+    retain_loss(root, "global", {"kind": "term", "id": "former", "area": "work"})
+    retain_loss(
+        root,
+        "qualified",
+        {"kind": "flow", "id": "f", "area": "work", "steps": [{"id": "old", "does": "Old."}]},
+        {"kind": "flow", "id": "f", "area": "work"},
+    )
     baseline = read_baseline(root)
     assert not baseline.snapshot.errors
     if change == "lost-ledger":
-        (root / "product/work/removed.yml").unlink()
+        (root / "history/events/global.yml").unlink()
+        (root / "history/events/qualified.yml").unlink()
+        for path in (root / "history/content").glob("*.yml"):
+            path.unlink()
     elif change == "memory":
         baseline.snapshot.reserved_ids |= {"ghost"}
         baseline.snapshot.allocated_ids |= {("flow/f#steps", "extra")}
@@ -99,7 +107,7 @@ def test_inspected_historical_reservations_cannot_disappear(tmp_path, change):
         assert result.snapshot is not None and "former" in result.snapshot.reserved_ids
         assert ("flow/f#steps", "old") in result.snapshot.allocated_ids
     else:
-        assert result.snapshot is None and any(f.check == "R2" for f in result.findings)
+        assert result.snapshot is None and any(f.check == ("R1" if change == "lost-ledger" else "R2") for f in result.findings)
         assert contents(tmp_path) == before
 
 

@@ -596,7 +596,13 @@ def test_explained_and_reviewed_removal_records_remain_importable(tmp_path, oper
     ref = fingerprint(five)
     data = event(operation, {"parameter/duration": ref}, {"parameter/duration": None})
     supplied = policy_content() if operation == "answer" else {}
-    assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"loss": data}, content=supplied).can_save
+    # Importing a removal does not remove a live entry; the reservation makes its reuse invalid.
+    before = contents(root)
+    assert not save_batch(root, baseline, {"members": [], "inspection": {}}, events={"loss": data}, content=supplied).can_save
+    assert contents(root) == before
+    (root / "parameter/duration.yml").unlink()
+    supplied[ref] = five
+    assert save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events={"loss": data}, content=supplied).can_save
     loaded = load(root)
     assert loaded.history.resolve("parameter/duration", ref, loaded.entries) == five
     assert loaded.history.events["loss"].value("after") == data["after"]

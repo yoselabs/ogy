@@ -23,9 +23,9 @@ class NonRegularBlobError(ValueError):
     """A historical file read was refused before decoding."""
 
 
-def repository_root(start: Path) -> Path:
+def repository_root(start: Path, *, inspected: bool = False) -> Path:
     """Discover a validated work tree from a directory, never from ambient Git overrides."""
-    if not start.is_dir():
+    if not inspected and not start.is_dir():
         message = f"repository path is not a directory or does not exist: {start}"
         raise ValueError(message)
     repository = RealRepo(start, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
@@ -95,3 +95,50 @@ class RevisionReader:
 
         # Tree consumers retain immutable mode/SHA metadata; shelf owns regular-file reads.
         return Tree(tree.sha, lambda: tree.files, read, batch=batch)
+
+
+def containing_repository(root: Path) -> Path | None:
+    """Discover the base's repository even when its caller is outside it."""
+    start = root
+    while True:
+        try:
+            return repository_root(start, inspected=True)
+        except GitError as error:
+            if "not a git repository" in str(error) + error.output:
+                return None
+            try:
+                start.lstat()
+            except FileNotFoundError:
+                if start != start.parent:
+                    start = start.parent
+                    continue
+            raise
+
+
+def head_event_files(root: Path, repository: Path | None) -> dict[Path, bytes]:
+    """HEAD is an integrity anchor, not a second reservation database."""
+    repository = repository or containing_repository(root)
+    if repository is None:
+        return {}
+    storage = root.resolve()
+    try:
+        reader = RevisionReader.open("HEAD", targets=(storage,), start=repository)
+    except ValueError:
+        repo = RealRepo(repository, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+        symbolic = repo.try_run(repository, "symbolic-ref", "-q", "HEAD")
+        if not symbolic.rc:
+            exists = repo.try_run(repository, "show-ref", "--verify", "--quiet", symbolic.out.strip())
+            if exists.rc == 1:
+                return {}  # A genuinely unborn branch has no committed events yet.
+        raise
+    tree = reader.tree()
+    relative = storage.relative_to(reader.root)
+    prefix = (relative / "history" / "events").as_posix() + "/"
+    paths = [path for path in tree.files if path.startswith(prefix) and path.endswith(".yml")]
+    result: dict[Path, bytes] = {}
+    for path, content in tree.read_many(paths).items():
+        if content is None:
+            message = f"HEAD history event unavailable: {path}"
+            raise ValueError(message)
+        result[root / Path(path).relative_to(relative)] = content
+    return result

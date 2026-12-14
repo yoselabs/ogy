@@ -12,9 +12,12 @@ from ogy.v3.candidates import reviewed_history
 from ogy.v3.git_reader import repository_root
 from ogy.v3.history_write import prepare_history, retained_history
 from ogy.v3.links import Finding
-from ogy.v3.part_ids import identity_registry
+from ogy.v3.model import shape_error
+from ogy.v3.mutations import operation_events
+from ogy.v3.part_ids import identity_registry, normalize_allocations
 from ogy.v3.protection import check_history
 from ogy.v3.publication import documents, publish, reload_candidate, stage_candidate
+from ogy.v3.reservations import removed_identities
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Snapshot, entry_path, load_locked, require_contained
 from ogy.v3.storage import StorageBaseline
@@ -100,7 +103,14 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
             ),
         )
     try:
-        candidate.history = prepare_history(current, candidate, events, content)
+        generated = operation_events(current, candidate, result.members)
+        if generated.keys() & events.keys():
+            shape_error("generated event identity collides with import")
+        candidate.history = prepare_history(current, candidate, {**events, **generated}, content)
+        reserved, parts = removed_identities(candidate.history, candidate.entries)
+        candidate.reserved_ids |= reserved
+        candidate.reserved_parts |= parts
+        normalize_allocations(candidate)
         changes = documents(root, candidate)
         repository = repository_root(source.repository).resolve() if source.repository is not None else None
         for path in changes:

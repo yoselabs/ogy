@@ -12,6 +12,7 @@ import pytest
 from git_porcelain import Sha, Tree, run_git
 from tests.conftest import IDENTITY, commit
 from tests.test_removed import make, ok
+from tests.v3_history import retain_loss
 
 from ogy import removed
 from ogy.v3 import git_reader
@@ -28,16 +29,17 @@ from ogy.v3.transactions import preview_batch
 SOL = Path("evals/T1-capture/sol")
 
 
-@pytest.mark.parametrize("identity,reused", [("Former", "former"), ("Straße", "STRASSE"), ("cafe\u0301", "café")])
+@pytest.mark.parametrize("identity,reused", [("Former", "former"), ("Straße", "STRASSE"), ("café", "CAFÉ")])
 def test_removed_ledger_reserves_global_ids_at_later_revisions(repo, monkeypatch, capsys, identity, reused):
     """ogy-sr30: Given removal then recreation commits, HEAD and the working copy refuse reuse as R1."""
     monkeypatch.chdir(repo)
     root = repo / "entries"
     copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
-    removed.append(root, "product/shop", make(f"product/shop/pain/{identity}"), ok)
-    removed.append(root, "software/other", make("software/other/term/Another"), ok)
+    retain_loss(root, "first", {"kind": "pain", "id": identity, "area": "shop"})
+    retain_loss(root, "second", {"kind": "term", "id": "Another", "area": "other"})
     removed_commit = commit(repo, "removed id recorded")
     removed_snapshot = load(root, revision=removed_commit)
+    assert not removed_snapshot.errors
     assert removed_snapshot.reserved_ids
     preview = preview_batch(removed_snapshot, [{"address": f"term/{reused}", "create": {"area": "shop"}}])
     assert preview.snapshot is None
@@ -62,7 +64,7 @@ def test_removed_ledger_reserves_global_ids_at_later_revisions(repo, monkeypatch
         assert "another" in snapshot.reserved_ids
         if revision != ".":
             assert len(batches) == 1
-            paths = ["product/shop/removed.yml", "software/other/removed.yml", f"term/{reused}.yml"]
+            paths = [p.relative_to(root).as_posix() for p in root.glob("history/*/*.yml")] + [f"term/{reused}.yml"]
             assert {str(git_reader.blob_sha((root / path).read_bytes())) for path in paths} <= set(batches[0])
         assert any(f.check == "R1" and f.subject == f"term/{reused}" and "reserved" in f.text for f in check(snapshot))
         assert run(["check", str(root), "--rev", revision]) == 3
@@ -70,7 +72,7 @@ def test_removed_ledger_reserves_global_ids_at_later_revisions(repo, monkeypatch
     # The immutable removal revision stays valid even after the checkout changes.
     assert not load(root, revision=removed_commit).errors
     assert not any(f.check == "R1" for f in check(load(root, revision=removed_commit)))
-    (root / "product/shop/removed.yml").write_text("[")
+    (root / "history/events/first.yml").write_text("[")
     assert not load(root, revision="HEAD").errors
     assert load(root).errors
 
@@ -130,29 +132,19 @@ def test_removed_is_still_a_valid_entry_id(tmp_path):
     ],
 )
 def test_removed_parts_keep_parent_and_area_scope(repo, monkeypatch, capsys, address, subject):
-    """ogy-sr30: Given a removed part, readiness refuses only reuse of its qualified address."""
+    """The v3 reader requires conversion; a v1 ledger cannot supply parallel reservations."""
     monkeypatch.chdir(repo)
     root = repo / "entries"
     copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
     home = "/".join(address.split("/")[:2])
     removed.append(root, home, make(address), ok)
-    commit(repo, "qualified reservation")
-    reused = subject is not None
+    commit(repo, "legacy qualified reservation")
     for revision in (".", "HEAD"):
         snapshot = load(root, revision=revision)
-        assert not snapshot.errors
-        assert "animal" not in snapshot.reserved_ids
-        findings = [f for f in check(snapshot) if f.check == "R1"]
-        assert bool(findings) is reused
-        if reused:
-            assert any(f.subject == subject for f in findings)
-        if address == "product/shop/flow/launch/step/reserve":
-            assert any(f.subject == "flow/launch#outcomes/reserve/held" for f in findings)
-        assert run(["check", str(root), "--rev", revision, "--ready", "flow/launch"]) == (3 if reused else 0)
-        output = capsys.readouterr().out
-        assert ("removed.yml" in output) is reused
-        projected = option_snapshot(snapshot, Record({"sets": {"flow/launch": {"says": "Updated."}}}))
-        assert bool([f for f in check(projected) if f.check == "R1"]) is reused
+        assert snapshot.errors and not snapshot.reserved_parts
+        assert any("version-specific conversion" in error.text for error in snapshot.errors)
+        assert run(["check", str(root), "--rev", revision]) == 3
+        assert "removed.yml" in capsys.readouterr().out
 
 
 QUALIFIED_PARTS = {
@@ -183,21 +175,20 @@ QUALIFIED_PARTS = {
     ),
 )
 def test_qualified_removed_parts_differential_matches_v1(tmp_path, address):
-    """ogy-8uky/sr30: Generated qualified removals retain v1's exact reuse details and descendant scope."""
+    """Former v1 differential inputs now require conversion rather than a second ledger."""
     copytree(Path(__file__).parent / "fixtures/v3/pet-shop", tmp_path / "entries")
     home = "/".join(address.split("/")[:2])
-    item = make(address)
-    removed.append(tmp_path / "entries", home, item, ok)
+    removed.append(tmp_path / "entries", home, make(address), ok)
     snapshot = load(tmp_path / "entries")
-    assert not snapshot.errors
-    expected = sorted((QUALIFIED_PARTS[p.address], p.detail) for p in removed.find_reuse([item], QUALIFIED_PARTS))
-    assert sorted((error.subject, error.text) for error in snapshot.reused_parts()) == expected
+    assert snapshot.errors
+    assert not snapshot.reserved_parts
+    assert any("version-specific conversion" in error.text for error in snapshot.errors)
 
 
 @pytest.mark.parametrize("revision", [".", "HEAD"])
 @pytest.mark.parametrize("content", [b"[", b"\xff"])
-def test_ignored_deep_ledgers_skip_yaml_and_utf8_decoding(repo, monkeypatch, revision, content):
-    """ogy-8uky/sr30: Malformed ignored ledgers stay outside parsing at both snapshot revisions."""
+def test_deep_legacy_ledgers_require_conversion_before_decoding(repo, monkeypatch, revision, content):
+    """A deep v1 ledger cannot silently suppress reservation evidence."""
     monkeypatch.chdir(repo)
     root = repo / "entries"
     copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
@@ -206,7 +197,7 @@ def test_ignored_deep_ledgers_skip_yaml_and_utf8_decoding(repo, monkeypatch, rev
     ledger.write_bytes(content)
     commit(repo, "ignored malformed deep ledger")
     snapshot = load(root, revision=revision)
-    assert not snapshot.errors
+    assert snapshot.errors and any("version-specific conversion" in error.text for error in snapshot.errors)
     assert not snapshot.reserved_ids
     assert not snapshot.reserved_parts
 
@@ -243,9 +234,9 @@ def test_removed_ledger_file_types_have_revision_parity(repo, monkeypatch, capsy
         assert "removed.yml" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("home,supported", [("constitution", True), ("product/shop", True), ("product/shop/deeper", False)])
-def test_removed_ledger_discovery_matches_v1_home_depths(repo, monkeypatch, home, supported):
-    """ogy-sr30: Given ledgers at different depths, only v1's supported homes supply reservations."""
+@pytest.mark.parametrize("home", ["constitution", "product/shop", "product/shop/deeper"])
+def test_legacy_reservation_files_require_conversion_at_every_depth(repo, monkeypatch, home):
+    """No v1 reservation layout supplies a parallel ledger to v3."""
     monkeypatch.chdir(repo)
     root = repo / "entries"
     copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
@@ -253,21 +244,18 @@ def test_removed_ledger_discovery_matches_v1_home_depths(repo, monkeypatch, home
     commit(repo, "ledger depth")
     for revision in (".", "HEAD"):
         snapshot = load(root, revision=revision)
-        assert ("former" in snapshot.reserved_ids) is supported
-        assert not snapshot.errors
-        assert not [finding for finding in check(snapshot) if finding.check == "R1"]
+        assert snapshot.errors
+        assert not snapshot.reserved_ids
+        assert any("version-specific conversion" in error.text for error in snapshot.errors)
 
 
 def test_removed_entry_identity_stays_reserved_across_areas(repo, monkeypatch):
-    """ogy-sr30: A removed entry cannot return in another area in v3."""
+    """A global event reservation follows identity across area and kind changes."""
+
     monkeypatch.chdir(repo)
     root = repo / "entries"
     copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
-    item = make("product/other/term/former")
-    removed.append(root, "product/other", item, ok)
-    # design-v3.md:15: permanent base-wide ids reserve removed ids forever, unlike v1's area-qualified addresses.
-    assert not removed.find_reuse([item], ["product/shop/term/former"])
-    (root / "term").mkdir(exist_ok=True)
+    retain_loss(root, "retired", {"kind": "pain", "id": "former", "area": "other"})
     any_yaml.replace(root / "term/former.yml", {"kind": "term", "id": "former", "area": "shop", "says": "Former."})
     commit(repo, "entry identity reused in another area")
     for revision in (".", "HEAD"):

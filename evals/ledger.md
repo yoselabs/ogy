@@ -1,5 +1,20 @@
 # OGY eval ledger
 
+Slice 18 (ogy-112p): **untested as an agent eval**. Primary metric: acceptance
+regression failures; adopt at zero plus bare `just check` exit 0. Initial operation
+run: 14 failures, four refusal controls passing. A further real Git replay exposed
+eight failures across outside-repository calls and symlink aliases; those are fixed.
+One inspected batch writer now handles moves, draft withdrawals and conversion
+patches, retaining losses in the existing event history. Reservations are derived;
+the legacy ledger reader and its architecture exception are removed. HEAD anchors
+detect evidence loss before preview and between CLI calls. Golden data unchanged;
+legacy compatibility tests now require explicit conversion, with event-based
+reservation coverage replacing their v3 assumption. See
+[slice 18](P3-writer/README.md#slice-18-moves-withdrawals-conversions-and-reservations).
+Two further regressions failed before conversion supersession was narrowed to
+changed prescription fields. Observed: 70 focused operation, reservation and real HEAD cases pass. Final
+validation is recorded at handoff.
+
 Slice 17 round 4, FIX FIRST (ogy-vs8s): **untested as an agent eval**. Primary
 metric: review regression failures; adopt at zero plus bare `just check` exit 0.
 The initial selected run has 22 failures and 14 passing controls: root inspection

@@ -24,6 +24,7 @@ from ogy.v3.model import (
     validate_field,
     validate_patch,
 )
+from ogy.v3.mutations import operation_patch
 from ogy.v3.part_ids import normalize_allocations
 from ogy.v3.protection import check_removed, protect_batch
 from ogy.v3.rules import Rule
@@ -105,21 +106,20 @@ def bind_fills(
 
 
 def batch_member(value: Value) -> BatchMember:
-    if not isinstance(value, dict) or set(value) - {"address", "create", "patch", "fills"}:
-        shape_error("batch member requires address and exactly one create or patch mapping")
+    operations = {"create", "patch", "move", "withdraw", "convert"}
+    if not isinstance(value, dict) or set(value) - {"address", "fills", "reason", *operations}:
+        shape_error("batch member requires address and one create, patch, move, withdraw or convert mapping")
     address = value.get("address")
     if not isinstance(address, str):
         shape_error("batch address must be kind/id", "address")
     kind, slash, identity = address.partition("/")
     if kind not in KINDS or (slash and not text_matches(identity, "id")):
         shape_error(f"invalid batch address {address}", "address")
-    operations = set(value) & {"create", "patch"}
+    operations &= set(value)
     if len(operations) != 1:
-        shape_error("batch member requires exactly one create or patch", "address")
+        shape_error("batch member requires exactly one operation", "address")
     operation = operations.pop()
-    patch = value[operation]
-    if not isinstance(patch, dict):
-        shape_error("create or patch must be a mapping", operation)
+    patch, reason = operation_patch(operation, value)
     if not slash and operation != "create":
         shape_error("patch address must be kind/id", "address")
     supplied = value.get("fills", {})
@@ -130,7 +130,7 @@ def batch_member(value: Value) -> BatchMember:
     bound = bind_fills(patch, kind, supplied, used, filled)
     if set(supplied) != used:
         shape_error("fills contain unused names", "fills")
-    return BatchMember(address, operation, bound, tuple(filled))
+    return BatchMember(address, operation, bound, tuple(filled), reason)
 
 
 def validate_supplied(member: BatchMember) -> None:
@@ -162,6 +162,9 @@ def apply_member(snapshot: Snapshot, member: BatchMember, seen: set[str]) -> Non
         validate_identity(identity, (entry.text("id") for entry in snapshot.entries.values()), snapshot.reserved_ids)
     elif existing is None:
         shape_error(f"patch target does not exist: {address}", "address")
+    if operation == "withdraw":
+        del snapshot.entries[address]
+        return
     for key, expected in (("id", identity), ("kind", kind)):
         if key in patch and not same_literal(patch[key], expected):
             shape_error(f"{key} cannot change entry identity", key)
