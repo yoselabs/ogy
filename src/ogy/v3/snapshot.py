@@ -58,7 +58,6 @@ class Snapshot:
     reserved_parts: tuple[tuple[str, Item], ...] = ()
     allocated_ids: frozenset[tuple[str, str]] = frozenset()
     repository: Path | None = None
-    from_preview: bool = False
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[EffectiveAnswer, ...] | None = field(default=None, init=False, repr=False, compare=False)
     inline_source: tuple[tuple[str, tuple[object, ...]], ...] = field(default=(), init=False, repr=False, compare=False)
@@ -130,6 +129,10 @@ class Snapshot:
         return [entry for entry in self.entries.values() if entry.text("kind") == "flow"]
 
 
+def base_path(root: Path) -> Path:
+    return root.parent / "base.yml" if root.name == "entries" else root / "base.yml"
+
+
 def load(root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False) -> Snapshot:
     snapshot = Snapshot(context=Context(revision="." if revision == "." else None, requested_revision=revision), repository=repository)
     try:
@@ -190,7 +193,7 @@ def read_context(content: bytes | None, revision: str) -> Context:
 
 
 def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: bool = False) -> dict[Path, bytes]:
-    base = root.parent / "base.yml" if root.name == "entries" else root / "base.yml"
+    base = base_path(root)
     if revision == ".":
         repository = working_repository(root, snapshot.repository)
         require_contained(root, repository)

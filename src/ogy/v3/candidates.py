@@ -100,7 +100,7 @@ def invalid_selections(entry: Record) -> Iterator[tuple[str, str]]:
 
 def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
     entries = dict(snapshot.entries)
-    errors = []
+    errors = list(snapshot.errors)
     effects = thaw_value(option.sets())
     reserved = set(snapshot.reserved_ids)
     for target, patch in effects.items() if isinstance(effects, dict) else ():
@@ -118,7 +118,7 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
                 if target in entries or key != "area"
             )
             entries[target] = baseline.patched(Record(patch))
-    projected = replace(snapshot, entries={}, subjects={}, errors=errors, reserved_ids=frozenset(reserved), from_preview=True)
+    projected = replace(snapshot, entries={}, subjects={}, errors=errors, reserved_ids=frozenset(reserved))
     for address, entry in entries.items():
         projected.add(entry, address)
     return projected

@@ -1,5 +1,18 @@
 # OGY eval metrics: what each one told us
 
+Slice 16 round 2 (2026-12-14, ogy-108i): **untested as an agent eval**.
+Primary deterministic metric: review regression failures. Initial result: 36 of
+58 cases fail, including 14 added regressions and 22 strengthened filesystem
+checks. A pending-answer loss regression also failed before correction. Adoption
+requires zero failures, unchanged golden data and bare `just check` exit 0.
+The shared invariant compares reader-reloaded entry meanings, approved
+prescriptions, allocated identity reservations and structured findings in both layouts,
+including revised T1. Writer/protection/allocation: 219 cases passed before final
+invariant additions; the expanded writer suite passes 82 cases. Final full-suite
+counts at handoff. Reader isolation remains an owner
+choice (3A); no SIGKILL/power-loss guarantee or agent-quality measurement claimed.
+See [round 2 and reader alternatives](P3-writer/README.md).
+
 Slice 16, atomic candidate writer (2026-12-14, ogy-108i): **untested as an
 agent eval**. Primary deterministic metric: acceptance regression failures;
 adopt at zero plus bare `just check` exit 0. Tests cover contention, stale and

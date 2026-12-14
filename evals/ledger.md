@@ -1,5 +1,22 @@
 # OGY eval ledger
 
+Slice 16 round 2, FIX-FIRST review (2026-12-14, ogy-108i): **untested as an
+agent eval**. Primary metric: review regression failures; adopt only at zero and
+bare `just check` exit 0. Initially 36 of 58 cases failed (14 new regressions,
+22 strengthened filesystem cases); a pending-answer regression also failed
+before its fix. Reader-issued baselines replace mutable provenance. Locked
+validation preserves reviewed inputs; real-reader preflight and final reload
+inside rollback enforce equivalent meanings, prescriptions, identity reservations
+and findings. A retired-id loss regression also failed before its correction;
+saves with unrebuildable reservations now refuse until durable records exist.
+Allocation changes refuse, unrelated edits pass; bare lists cannot save, modes
+are restored and lock metadata stays outside the base. Both layouts share one
+base-file placement rule. Shared invariant includes revised T1 and approved
+nonfinite literals. Reader consistency (3A) remains unimplemented, with three
+owner alternatives and the smallest marked in [round 2](P3-writer/README.md).
+No golden, KB or tracker changes. The expanded writer suite passes 82 cases;
+final bare gate and full-suite counts at handoff.
+
 Slice 16, atomic candidate writer (2026-12-14, ogy-108i): **untested as an
 agent eval**. Primary metric: acceptance regression failures; adopt only at zero
 and bare `just check` exit 0. The initial tests failed before the writer existed.

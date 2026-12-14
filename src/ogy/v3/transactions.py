@@ -170,14 +170,14 @@ def apply_member(snapshot: Snapshot, member: BatchMember, seen: set[str]) -> Non
 
 def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None = None) -> BatchPreview:
     """Return a detached complete candidate or R1/R2/R3 repairs; never mutate either input."""
-    if any(error.subject_collision for error in snapshot.errors) or duplicate_answer_ids(snapshot.answers or ()):
+    if snapshot.errors or duplicate_answer_ids(snapshot.answers or ()):
         return BatchPreview(None, tuple(check(snapshot)))
     subject = "batch"
     removed: tuple[Finding, ...] = ()
     occurrence: tuple[str | int, ...] = ("batch",)
     try:
-        if preview_only is None:
-            preview_only = not isinstance(batch, dict)
+        saving = preview_only is False or (preview_only is None and isinstance(batch, dict))
+        preview_only = not saving or not isinstance(batch, dict)
         batch, inspection = unpack_batch(batch)
         if not isinstance(batch, list):
             shape_error("expected a list of batch members", "batch")
@@ -190,7 +190,7 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
         members, allocated_ids = allocate_batch(snapshot, prepared)
         batch = [member.data() for member in members]
         removed = check_removed(snapshot, batch)
-        stale = check_inspection(snapshot, inspection) + (() if preview_only else check_coverage(snapshot, batch, inspection))
+        stale = check_inspection(snapshot, inspection) + (check_coverage(snapshot, batch, inspection) if saving else ())
         if stale:
             return BatchPreview(None, (*stale, *removed))
         candidate = replace(
@@ -199,7 +199,6 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
             subjects={},
             errors=deepcopy(snapshot.errors),
             allocated_ids=allocated_ids,
-            from_preview=True,
         )
         seen: set[str] = set()
         for index, member in enumerate(members):

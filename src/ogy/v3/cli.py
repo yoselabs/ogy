@@ -16,6 +16,7 @@ from ogy.v3.model import Value, literal_data, record_data
 from ogy.v3.readiness import Readiness, explanation, unbuilt_checks
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import load, require_contained
+from ogy.v3.storage import read_baseline
 from ogy.v3.transactions import preview_batch
 from ogy.v3.work import computed_work
 from ogy.v3.writer import save_batch
@@ -26,6 +27,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from ogy.v3.snapshot import Snapshot
+    from ogy.v3.storage import StorageBaseline
 
 
 def nonempty(value: str) -> str:
@@ -68,7 +70,10 @@ def run(argv: Sequence[str] | None = None) -> int:
         if args.repo is not None:
             repository = args.repo.resolve(strict=True)
             repository_root(repository)
-        snapshot = load(args.directory, revision=args.rev, repository=repository, bootstrap=args.command == "put")
+        baseline = (
+            read_baseline(args.directory, revision=args.rev, repository=repository, bootstrap=True) if args.command == "put" else None
+        )
+        snapshot = baseline.snapshot if baseline is not None else load(args.directory, revision=args.rev, repository=repository)
     except (OSError, ValueError, GitError, SnapshotUsageError) as error:
         usage = isinstance(error, SnapshotUsageError)
         sys.stdout.write(f"{error}\n" if usage else f"repository unavailable: {args.repo}: {error}\n")
@@ -85,7 +90,7 @@ def run(argv: Sequence[str] | None = None) -> int:
         return 3
     sys.stdout.write(snapshot.context.header())
     if args.command == "put":
-        return preview_command(snapshot, args.file, root=None if args.preview else args.directory)
+        return preview_command(snapshot, args.file, root=None if args.preview else args.directory, baseline=baseline)
     if args.command == "show":
         entry = snapshot.entries.get(args.address)
         if entry is None:
@@ -121,13 +126,19 @@ def check_command(snapshot: Snapshot, args: argparse.Namespace) -> int:
     return 0
 
 
-def preview_command(snapshot: Snapshot, path: Path, *, root: Path | None = None) -> int:
+def preview_command(snapshot: Snapshot, path: Path, *, root: Path | None = None, baseline: StorageBaseline | None = None) -> int:
     try:
         if snapshot.repository is not None:
             require_contained(path, repository_root(snapshot.repository).resolve())
         # Plain values fit Value; the cast widens invariant mutable containers.
         batch = cast("Value", any_yaml.load_plain(path.read_text(encoding="utf-8")))
-        result = preview_batch(snapshot, batch) if root is None else save_batch(root, snapshot, batch)
+        if root is None:
+            result = preview_batch(snapshot, batch)
+        elif baseline is not None:
+            result = save_batch(root, baseline, batch)
+        else:
+            sys.stdout.write("saving requires a reader-issued storage baseline\n")
+            return 3
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         finding = Finding(Rule.BATCH_SHAPE, "batch", str(error), occurrence=("input",), snapshot=snapshot.context)
         sys.stdout.write(finding.line() + finding.details() + "\n")
@@ -137,6 +148,9 @@ def preview_command(snapshot: Snapshot, path: Path, *, root: Path | None = None)
     if result.snapshot is None:
         return 3
     if root is not None:
+        if not result.can_save:
+            sys.stdout.write("batch remains a preview; saving requires an inspected envelope\n")
+            return 3
         sys.stdout.write("candidate saved atomically\n")
         return 0
     sys.stdout.write("preview valid; no files saved\n")
