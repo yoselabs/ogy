@@ -14,7 +14,7 @@ from tests.v3_records import write_answer
 
 from ogy.v3 import publication, writer
 from ogy.v3.assignments import prescriptions
-from ogy.v3.candidates import option_snapshot, same_projection
+from ogy.v3.candidates import option_snapshot, reviewed_history, same_projection
 from ogy.v3.checks import check
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
@@ -364,10 +364,18 @@ def test_failure_after_publishing_a_reviewed_withdrawal_restores_the_base(tmp_pa
 def test_preview_and_save_preserve_inspected_answers(tmp_path):
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
-    source = read_baseline(root)
-    source.snapshot.answers = (
-        EffectiveAnswer("review", "decision/policy", Record({"id": "keep", "sets": {"parameter/duration": {"value": 5}}})),
+    any_yaml.replace(
+        root / "decision/policy.yml",
+        {
+            "kind": "decision",
+            "id": "policy",
+            "area": "work",
+            "options": [{"id": "keep", "sets": {"parameter/duration": {"value": 5}}}],
+        },
     )
+    write_answer(root, "decision/policy", "keep", identity="review")
+    source = read_baseline(root)
+    source.snapshot.answers = reviewed_history(source.snapshot)
     batch = edit(source.snapshot, 2)
     preview = preview_batch(source.snapshot, batch)
     assert preview.snapshot is None and any(f.check == "R3" for f in preview.findings)

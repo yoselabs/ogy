@@ -89,9 +89,7 @@ def decision_body(entry: Record) -> Record:
 
 
 def reviewed_history(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
-    """Explicit checking inputs override storage; ordinary snapshots derive answers from history."""
-    if snapshot.reviewed_answers is not None:
-        return snapshot.reviewed_answers
+    """One checking-input boundary; storage and returned saves derive only from history."""
     if snapshot.answers is not None:
         return snapshot.answers
     return history_answers(snapshot.history, snapshot.entries)
@@ -104,7 +102,6 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
     reserved = set(snapshot.reserved_ids)
     origins = dict(snapshot.selection_origins)
     history = snapshot.history.reviewed(snapshot.entries)
-    evidence = reviewed_history(replace(snapshot, history=history))
     for target, patch in effects.items() if isinstance(effects, dict) else ():
         kind, _, identity = target.partition("/")
         baseline = entries.get(target, Record({"id": identity, "kind": kind}))
@@ -127,7 +124,6 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
         subjects={},
         errors=errors,
         reserved_ids=frozenset(reserved),
-        reviewed_answers=evidence,
         selection_origins=origins,
         history=history,
         hypothetical=True,

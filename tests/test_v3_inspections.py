@@ -99,7 +99,7 @@ def test_detached_edits_keep_hypothetical_provenance(case, envelope):
     result = preview_batch(snapshot, batch if envelope else batch["members"], preview_only=True)
     assert result.snapshot is not None and not result.can_save, result.findings
     assert result.snapshot.entries.keys() == snapshot.entries.keys()
-    assert result.snapshot.answers == reviewed_history(snapshot)
+    assert reviewed_history(result.snapshot) == reviewed_history(snapshot)
     assert result.snapshot.hypothetical
     protected = preview_batch(result.snapshot, description_batch(result.snapshot))
     assert protected.snapshot is None and not protected.can_save
@@ -115,7 +115,7 @@ def test_reviewed_bases_still_authorize_inspected_edits(encoding):
     result = preview_batch(snapshot, description_batch(snapshot))
     assert result.snapshot is not None and result.can_save, result.findings
     assert not result.snapshot.hypothetical
-    assert result.snapshot.answers == reviewed_history(before)
+    assert reviewed_history(result.snapshot) == reviewed_history(before)
     assert record_data(result.snapshot.entries[DECISION]) == record_data(before.entries[DECISION])
     assert snapshot == before
 

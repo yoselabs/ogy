@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.approvals import current_content, matches
 from ogy.v3.assignments import effective_snapshot, prescriptions
-from ogy.v3.candidates import reviewed_history
 from ogy.v3.identities import collision_key
 from ogy.v3.inspections import fingerprint
 from ogy.v3.links import Finding
@@ -60,8 +59,7 @@ def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot, tu
     findings = check_history(snapshot, candidate)
     if findings:
         return candidate, tuple(findings)
-    answers = reviewed_history(snapshot)
-    projected = replace(candidate, answers=answers)
+    projected = replace(candidate, history=snapshot.history.reviewed(snapshot.entries))
     # Reapplying policy would erase inherited hypothetical fills; saves reject those bases upstream.
     if not snapshot.hypothetical:
         projected = effective_snapshot(projected)

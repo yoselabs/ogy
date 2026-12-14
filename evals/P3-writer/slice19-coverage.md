@@ -213,3 +213,76 @@ shared helper makes their historical results explicit. The remaining legacy
 `answer` diagnostic routing was removed from `links.py`; current rule policy and
 history-based accepted evidence now determine responsibility and next actions.
 The 5x56 guard and all inherited-fill tests are unchanged.
+
+## Round 3: one writing evidence source
+
+Astra's round-2 report confirms the six previous findings fixed. Its S1, A1 and A2
+repros exposed disagreement between checking inputs, locked history, imported
+events and returned save snapshots. The initial 44 new cases had 32 intended
+failures, ten passing controls, and two fixture errors (an unrelated-event helper
+assumed the wrong area in the accepted-gap fixture). Those fixture errors were
+corrected separately. The final new lane has 84 cases in `test_v3_history_review.py`:
+
+- 48 fresh/stale × effective/pending/empty/matching × none/replay/unrelated × layout
+  cases assert R1 for unmatched inputs and exact bytes, modes and directories on
+  refusal. Matching complete durable evidence is a control; returned saves have
+  no checking override. The effective mismatch deletes an unprescribed unit while
+  replaying a genuine five-day answer.
+- Six withdrawal cases start without any approval and reproduce the unrelated
+  put and identical put-replay bypass, with exact-storage refusal controls.
+- Twelve binding cases cover pre-existing and acquisition-time approval, all
+  three import shapes, both layouts and R2 with exact storage on refusal.
+- Four returned-save cases warm accepted-gap projection, then replace history;
+  both ordinary and import saves lose effective answers and all accepted gaps.
+- Four malformed programmatic whole-sets fills (integer/tuple keys, both layouts)
+  return R1 without a Python exception or publication.
+- Four reconstructible empty/pending controls keep their accounts through history.
+- Two complete imported-answer assertion controls agree with the imported three-day
+  result, retain its five-day before-image, and avoid retaining a redundant live copy.
+- Four combined-import binding controls refuse a stale carried binding but allow
+  the same unrelated edit when no binding is carried. There is no implicit read set.
+
+### Changed fields and uses
+
+`Snapshot.reviewed_answers` is gone. Its writer freeze, option-projection copy,
+projection-cache branch and storage-check reset are removed. The reader's
+immutable `History.reviewed` baseline replaces its hypothetical preservation job,
+including the five-day fingerprint under a three-day projection. Protection
+retains that history rather than populating `candidate.answers`.
+
+`Snapshot.answers` remains the deliberately supplied isolated checking input,
+read through the existing named `reviewed_history` boundary. It supports invalid
+or partial checking accounts, including duplicates that cannot be represented in
+an event-id mapping. It is not storage evidence: the writer compares it with the
+complete accounts reconstructed from locked history plus imports, then uses only
+that history for effects and bindings. Neither the locked reread nor the returned
+snapshot receives an answer override. The previous serialization-only comparison
+and `reloaded.answers = candidate.answers` copy are removed. Cache invalidation
+still tracks the history source.
+
+### Existing test changes
+
+- `test_v3_inspections.py`: the two general reviewed-provenance assertions now
+  compare `reviewed_history(result.snapshot)` with the original evidence, instead
+  of requiring an implicitly populated `answers` tuple. Parameters, entry meaning,
+  snapshot immutability, hypothetical provenance and save-refusal assertions stay.
+  The 5x56 inherited-fill tests in this file are unchanged.
+- `test_v3_storage.py`: the two internal `reviewed_answers` marker cases become
+  hypothetical reviewed-projection cases using the existing `hypothetical` marker.
+  Pending/empty variants and exact-storage refusal remain. The removed field no
+  longer supplies a second way to carry internal evidence.
+- `test_v3_writer.py`: the preview/save R3 comparison now records a genuine
+  five-day history event and supplies its matching checking assertion. Its protected
+  edit, identical preview/save findings and exact-storage assertion remain. The
+  separate unrecorded effective/pending cases keep their original refusals.
+- All other existing tests keep their assertions. No golden data changes, no
+  removed tests, and no changes to the qualified identity owners.
+
+### Slice-24 follow-up (B1)
+
+An effective clarification explicitly superseding an entire pending decision and
+its target still leaves pending work visible. A different proposal can hide an
+independently outstanding pending answer through the current `elif` ordering.
+Both pending clarification and proposal coexistence belong to slice 24; this
+round makes no claim to implement those semantics. Existing pending
+load/preview/save/reopen coverage remains. No tracker writes were made.

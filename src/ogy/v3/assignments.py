@@ -74,7 +74,7 @@ def surviving_choices(
 
 def projection(snapshot: Snapshot) -> EffectiveView:
     """Cache immutable reviewed evidence; candidate options never select effective answers."""
-    source = snapshot.reviewed_answers if snapshot.reviewed_answers is not None else snapshot.answers
+    source = snapshot.answers
     previous = snapshot.answer_source
     if snapshot.effective_view is None or previous is None or source is not previous[0] or snapshot.history is not previous[1]:
         snapshot.effective_view = build_effective_view(snapshot)

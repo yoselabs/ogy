@@ -64,7 +64,6 @@ class Snapshot:
     reserved_parts: frozenset[tuple[str, str]] = frozenset()
     allocated_ids: frozenset[tuple[str, str]] = frozenset()
     repository: Path | None = None
-    reviewed_answers: tuple[EffectiveAnswer, ...] | None = None
     selection_origins: dict[str, Record | None] = field(default_factory=dict)
     history: History = field(default_factory=History)
     hypothetical: bool = False

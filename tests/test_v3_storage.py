@@ -359,15 +359,16 @@ def test_locked_read_preserves_inspected_reviewed_meaning(tmp_path, monkeypatch,
 
 
 @pytest.mark.parametrize("pending", [False, True])
-def test_writer_refuses_internal_reviewed_projection_state(tmp_path, *, pending):
-    """ogy-108i finding 16: reviewed_answers is internal projection state, not storage evidence."""
+def test_writer_refuses_hypothetical_reviewed_projection_state(tmp_path, *, pending):
+    """ogy-108i: isolated reviewed projections are not storage evidence."""
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     baseline = read_baseline(root)
-    baseline.snapshot.reviewed_answers = (
+    baseline.snapshot.answers = (
         () if not pending else (EffectiveAnswer("pending", "decision/policy", Record({"id": "keep", "sets": {}}), effective=False),)
     )
+    baseline.snapshot.hypothetical = True
     before = contents(root)
     result = save_batch(root, baseline, edit(baseline.snapshot, 3))
-    assert not result.can_save and any("reviewed_answers" in finding.text for finding in result.findings)
+    assert not result.can_save and any("hypothetical" in finding.text for finding in result.findings)
     assert contents(root) == before

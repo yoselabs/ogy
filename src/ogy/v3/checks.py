@@ -75,7 +75,6 @@ def check(
             snapshot,
             entries=dict(sorted(snapshot.entries.items())),
             answers=None,
-            reviewed_answers=None,
             selection_origins={},
             allocated_ids=frozenset(),
             hypothetical=False,

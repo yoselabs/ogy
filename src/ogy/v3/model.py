@@ -159,6 +159,8 @@ def parse_fields(data: dict[str, Value], shape: str, *, patch: bool = False) -> 
                 name: parse_fields(item, form[4:], patch=patch) if isinstance(item, dict) else item for name, item in value.items()
             }
         elif isinstance(value, dict) and form == "patches":
+            if not all(isinstance(target, str) for target in value):
+                shape_error("patch targets must be text", key)
             parsed[key] = {
                 target: parse_fields(item, target.split("/")[0], patch=True)
                 if isinstance(item, dict) and target.split("/")[0] in KINDS

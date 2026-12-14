@@ -1,5 +1,35 @@
 # Atomic candidate writer
 
+## Slice 19 round 3: one writing evidence source
+
+**Untested as an agent eval.** Primary metric: conflicting writing-evidence
+regression failures; adopt at zero plus bare `just check` exit 0. The initial
+44 new cases reproduced 32 intended failures and two independent fixture errors;
+the expanded lane adds 84 regression/control cases to the prior 56.
+
+Only the locked reader's history and declared imports supply writing evidence.
+The shared preview resolves batch-supplied content references; the combined
+history then governs projection and revalidates explicitly carried bindings.
+Protected changes are compared with the actual locked policy. Explicit checking
+answers must match the complete reconstructed accounts (pending and empty
+included); they are never fed into writing projection. Serialization and the
+returned snapshot derive from history, and no implicit answer tuple is copied.
+The existing lock, event preparation, fingerprint owner and publication path stay.
+
+`Snapshot.reviewed_answers` is removed. `History.reviewed` retains the reader's
+live-only baseline for option projections and protection. `Snapshot.answers`
+remains only as a deliberate isolated checker input through `reviewed_history`;
+it supports tests of conflicting, cyclic, partial and duplicate checking accounts
+that are not valid durable histories. Removing that input would require dropping
+those deliberate checks or adding another unchecked history encoding. Readers,
+projections and saves no longer populate it. Supplied programmatic mappings with
+non-text patch targets are integrity refusals before publication.
+
+The [coverage account](slice19-coverage.md#round-3-one-writing-evidence-source)
+lists every changed use and the slice-24 B1 clarification follow-up. Golden data,
+the 5x56 tests, `qualified_ids.py` and `part_ids.py` are unchanged.
+Final bare-gate results are reported at handoff.
+
 ## Slice 19 Astra review: locked imports and coherent answers
 
 **Untested as an agent eval.** Question: do every history consumer and the locked

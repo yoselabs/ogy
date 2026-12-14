@@ -1,5 +1,20 @@
 # OGY eval metrics: what each one told us
 
+Slice 19 round 3 (ogy-xipo, base 09cf9196): **untested as an agent eval**.
+Primary metric: conflicting writing-evidence regression failures; adopt at zero
+plus bare `just check` exit 0. The initial 44 new cases exposed 32 intended
+regressions and two fixture setup errors; the fixture errors were corrected
+separately. The expanded lane adds 84 cases to the prior 56, exercising explicit
+effective/pending/empty inputs, fresh and stale baselines, identical replays,
+unrelated imports, carried bindings (including acquisition-time races), returned
+save snapshots and non-text supplied-fill keys, in both layouts. Writing now
+reconstructs one projection from locked history plus imports. `reviewed_answers`
+is removed; retained checking-only `answers` is compared with durable accounts
+and never projected by the writer or populated in returned saves. Hypothetical
+history keeps live-only baseline references. See the [round-3 coverage account](P3-writer/slice19-coverage.md#round-3-one-writing-evidence-source).
+B1 pending clarification/supersession belongs to slice 24. Golden data and 5x56
+tests unchanged. Final bare-gate results are reported at handoff.
+
 Slice 19 Astra review (ogy-xipo, base 2af9195d): **untested as an agent eval**.
 Primary metric: review regression failures; adopt at zero plus bare `just check`
 exit 0. The first 44 cases reproduced 23 failures with 21 passing controls. The
