@@ -1,5 +1,30 @@
 # OGY eval ledger
 
+Reviewed evidence baseline (2026-12-14, ogy-cky1, ogy-vm8j, ogy-1vrk,
+ogy-5rip, ogy-7mg4): **untested as an agent eval**.
+Because fix-the-class and one-owner-per-fact, reuse ukkg's `reviewed_answers`
+through one history reader for inline and explicit encodings. Prescriptions,
+inspection bindings, approval and protection use that original history; proposed
+prescriptions are comparison inputs only. Readiness retains its local hypothetical
+display without changing approval. No second stored baseline is introduced.
+Primary deterministic metric: regression failures. Adoption requires zero,
+unchanged golden data and bare `just check` exit 0.
+The 33 added cases in `tests/test_v3_protection.py` cover direct and protected
+preview paths, inline/explicit/mirrored history, absent supersession ids, rewrites,
+removals, multiple active answers with and without an echo, inspection and a
+standalone projection. The first 30 cases reproduced 23 failures before the fix;
+the independent standalone regression also failed with the original evidence
+reader restored. The 343-case focused suite passed before adding that standalone
+guard. Existing nested approval checks remain independent so an outer failure
+cannot hide a scoped inner failure. The live-options scenario now constructs its
+reviewed input directly rather than resetting history on a hypothetical snapshot.
+The full gate caught an existing identity-reservation scenario: newly selected
+hypothetical choices must remain structural traversal origins without becoming
+reviewed evidence. The shared introduced-answer reader now supplies those origins
+and comparison inputs. Bare `just check` exits 0: 2,957 Python tests and 38 shell
+scenarios pass, including unchanged frozen CLI comparisons. Golden data is
+unchanged. No agent comparison or capture-quality measurement was run.
+
 Projected readiness meaning (2026-12-14, ogy-ukkg): **untested as an agent eval**.
 Because one-owner-per-fact, readiness reuses `effective_content` and its existing
 prescription projection for displayed decision meaning; approval and recorded

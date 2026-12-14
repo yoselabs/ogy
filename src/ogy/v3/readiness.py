@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import duplicate_answer_ids, effective_answers, effective_content, prescriptions
-from ogy.v3.candidates import OptionProjection, selected_options
+from ogy.v3.candidates import OptionProjection, reviewed_history, selected_options
 from ogy.v3.graph import dependency_paths
 from ogy.v3.model import Record, literal_data, record_data
 from ogy.v3.work import computed_work
@@ -83,12 +83,6 @@ class Readiness:
             return "untrustworthy base"
         return "blocked" if any(blocking(f) and f.category == category for f in self.scoped) else "pass"
 
-    @property
-    def evidence(self) -> Snapshot:
-        """Retain the reviewed source captured before a hypothetical selection."""
-        answers = self.snapshot.reviewed_answers
-        return self.snapshot if answers is None else replace(self.snapshot, answers=answers)
-
     def hypothetical_option(self, owner: str) -> Record | None:
         """Derive whether projection changed the decision's original selected effect."""
         if owner not in self.snapshot.selection_origins:
@@ -107,14 +101,14 @@ class Readiness:
         owner = subject.split("#", maxsplit=1)[0]
         target = subject if subject in self.snapshot.subjects else owner
         entry = self.snapshot.entries.get(owner)
-        evidence = self.evidence
+        evidence = self.snapshot
         hypothetical = self.hypothetical_option(owner)
         meaning_snapshot = evidence
         applicable = [answer for answer in effective_answers(evidence) if answer.decision == owner]
         if hypothetical is not None and len(applicable) == 1:
-            history = evidence.answers if evidence.answers is not None else effective_answers(evidence)
+            history = reviewed_history(evidence)
             answers = tuple(replace(answer, option=hypothetical) if answer.id == applicable[0].id else answer for answer in history)
-            meaning_snapshot = replace(self.snapshot, answers=answers)
+            meaning_snapshot = replace(self.snapshot, answers=answers, reviewed_answers=None)
         lines = []
         if target in self.snapshot.subjects:
             lines.append(f"meaning: {target} {exact(effective_content(meaning_snapshot, target))}")

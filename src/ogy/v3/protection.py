@@ -6,12 +6,12 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from ogy.v3.approvals import current_content, matches
-from ogy.v3.assignments import effective_answers, effective_snapshot, prescriptions
-from ogy.v3.candidates import candidate_answer, candidate_options
+from ogy.v3.assignments import effective_snapshot, prescriptions
+from ogy.v3.candidates import candidate_answer, candidate_options, reviewed_history
 from ogy.v3.identities import collision_key
 from ogy.v3.inspections import fingerprint
 from ogy.v3.links import Finding
-from ogy.v3.model import Record
+from ogy.v3.model import Record, read_answers
 from ogy.v3.rules import Rule
 from ogy.v3.values import is_known, same_literal
 
@@ -33,7 +33,7 @@ def check_history(snapshot: Snapshot, candidate: Snapshot) -> list[Finding]:
         selected = candidate_answer(entry)
         if selected.text("chose") and is_known(selected.data) and not same_literal(selected.data, candidate_answer(before).data):
             findings.append(fault(snapshot, Rule.ASSENT, address, "raw answer fields cannot establish assent", path="answer"))
-    for answer in snapshot.answers or effective_answers(snapshot):
+    for answer in reviewed_history(snapshot):
         before = snapshot.entries.get(answer.decision, Record({}))
         after = candidate.entries.get(answer.decision, Record({}))
         if not same_literal(candidate_answer(before).data, candidate_answer(after).data):
@@ -78,13 +78,13 @@ def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot | N
     findings = check_history(snapshot, candidate)
     if findings:
         return None, tuple(findings)
-    answers = snapshot.answers if snapshot.answers is not None else effective_answers(snapshot)
+    answers = reviewed_history(snapshot)
     projected = effective_snapshot(replace(candidate, answers=answers))
     findings.extend(check_history(snapshot, projected))
-    raw_before = {answer.decision: answer.option for answer in effective_answers(replace(snapshot, answers=None))}
+    raw_before = {answer.decision: answer.option for answer in read_answers(None, snapshot.entries)}
     findings.extend(
         fault(snapshot, Rule.ASSENT, answer.decision, "projection cannot establish raw assent", path="answer")
-        for answer in effective_answers(replace(projected, answers=None))
+        for answer in read_answers(None, projected.entries)
         if raw_before.get(answer.decision) != answer.option
     )
     # A saved prescription must support later inspection, even when its meaning is unchanged.

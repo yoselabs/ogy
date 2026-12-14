@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from itertools import combinations
 from typing import TYPE_CHECKING
 
-from ogy.v3.candidates import OptionProjection, candidate_options, decision_body, option_snapshot
+from ogy.v3.candidates import OptionProjection, candidate_options, decision_body, option_snapshot, reviewed_history, selected_options
 from ogy.v3.directed_graph import cyclic_components
 from ogy.v3.links import Finding, walk
 from ogy.v3.model import (
@@ -31,7 +32,7 @@ if TYPE_CHECKING:
 
 def build_effective_view(snapshot: Snapshot) -> EffectiveView:
     """Own answer selection, supersession and surviving option reconstruction."""
-    answers = read_answers(snapshot.answers, snapshot.entries)
+    answers = read_answers(reviewed_history(snapshot), snapshot.entries)
     cycles = supersession_cycles(answers)
     fields = surviving_prescriptions(answers, cycles)
     return EffectiveView(answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)))
@@ -43,12 +44,13 @@ def projection(snapshot: Snapshot) -> EffectiveView:
         tuple(
             (address, ordered_source(record_data(entry))) for address, entry in snapshot.entries.items() if entry.text("kind") == "decision"
         )
-        if snapshot.answers is None
+        if snapshot.answers is None and snapshot.reviewed_answers is None
         else ()
     )
-    if snapshot.effective_view is None or snapshot.answers is not snapshot.answer_source or inline != snapshot.inline_source:
+    source = snapshot.reviewed_answers if snapshot.reviewed_answers is not None else snapshot.answers
+    if snapshot.effective_view is None or source is not snapshot.answer_source or inline != snapshot.inline_source:
         snapshot.effective_view = build_effective_view(snapshot)
-        snapshot.answer_source = snapshot.answers
+        snapshot.answer_source = source
         snapshot.inline_source = inline
     return snapshot.effective_view
 
@@ -107,6 +109,51 @@ def supersession_cycles(answers: tuple[EffectiveAnswer, ...]) -> set[frozenset[s
 
 def prescriptions(snapshot: Snapshot) -> list[Prescription]:
     return list(projection(snapshot).prescriptions)
+
+
+def proposed_prescriptions(snapshot: Snapshot) -> list[Prescription]:
+    """Compare projected choices without promoting them into reviewed evidence."""
+    answers = effective_answers(snapshot)
+    if not snapshot.selection_origins:
+        return prescriptions(snapshot)
+    proposed = []
+    for answer in answers:
+        if answer.decision not in snapshot.selection_origins:
+            proposed.append(answer)
+            continue
+        entry = snapshot.entries.get(answer.decision)
+        if entry is None or (snapshot.selection_origins[answer.decision] is not None and not entry.has("answer")):
+            continue
+        options = [option for option in candidate_options(entry) if option.text("id") == answer.option.text("id")]
+        selected = selected_options(entry)
+        siblings = [item for item in answers if item.decision == answer.decision]
+        original = snapshot.selection_origins[answer.decision]
+        changed = selected and (
+            original is None or not OptionProjection(answer.decision, selected[0]).same_effect(OptionProjection(answer.decision, original))
+        )
+        if changed and len(siblings) == 1:
+            options = selected
+        if len(options) == 1:
+            proposed.append(replace(answer, option=options[0]))
+        elif not options:
+            # Reviewed history may refer to options absent from the live candidate list.
+            proposed.append(answer)
+    # A newly selected, previously unanswered decision has no reviewed answer to replace.
+    return surviving_prescriptions(tuple(proposed), set(projection(snapshot).cycles)) + surviving_prescriptions(
+        introduced_answers(snapshot), set()
+    )
+
+
+def introduced_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
+    """Follow newly selected hypothetical origins for comparison and structural traversal only."""
+    answered = {answer.decision for answer in effective_answers(snapshot)}
+    return tuple(
+        answer
+        for answer in read_answers(None, snapshot.entries)
+        if answer.decision in snapshot.selection_origins and answer.decision not in answered
+        for original in (snapshot.selection_origins[answer.decision],)
+        if original is None or not OptionProjection(answer.decision, answer.option).same_effect(OptionProjection(answer.decision, original))
+    )
 
 
 def surviving_prescriptions(answers: tuple[EffectiveAnswer, ...], cycles: set[frozenset[str]]) -> list[Prescription]:
@@ -173,6 +220,8 @@ def projection_sources(snapshot: Snapshot) -> Iterator[OptionProjection]:
     for answer, (owner, option) in zip(answers, prescribed_options(snapshot), strict=True):
         if option.sets() or not answer.option.sets():
             yield OptionProjection(owner, option, answer.id)
+    for answer in introduced_answers(snapshot):
+        yield OptionProjection(answer.decision, answer.option, answer.id)
 
 
 def live_decision_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Link]]:
@@ -221,7 +270,14 @@ def check_assignments(snapshot: Snapshot) -> list[Finding]:
                 snapshot=snapshot.context,
             )
         )
-    for left, right in combinations(prescriptions(snapshot), 2):
+    fields = prescriptions(snapshot)
+    for item in proposed_prescriptions(snapshot) if snapshot.selection_origins else ():
+        if not any(
+            (item.answer, item.target, item.path) == (old.answer, old.target, old.path) and same_literal(item.value, old.value)
+            for old in fields
+        ):
+            fields.append(item)
+    for left, right in combinations(fields, 2):
         if not incompatible(left, right):
             continue
         decisions = tuple(sorted((left.decision, right.decision)))

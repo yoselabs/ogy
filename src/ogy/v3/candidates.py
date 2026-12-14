@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 lazy from collections.abc import Callable, Iterator
 
 from ogy.v3.identities import collision_key
-from ogy.v3.model import Record, read_answers, record_data, same_literal
+from ogy.v3.model import EffectiveAnswer, Record, read_answers, record_data, same_literal
 from ogy.v3.records import thaw_value
 lazy from ogy.v3.snapshot import LoadError, Snapshot
 
@@ -102,15 +102,20 @@ def invalid_selections(entry: Record) -> Iterator[tuple[str, str]]:
             yield field, (entry.answer() if field == "answer" else entry.child(field)).text("chose")
 
 
+def reviewed_history(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
+    """Read the original history for either encoding, retaining explicit pending answers."""
+    if snapshot.reviewed_answers is not None:
+        return snapshot.reviewed_answers
+    return snapshot.answers if snapshot.answers is not None else read_answers(None, snapshot.entries)
+
+
 def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
     entries = dict(snapshot.entries)
     errors = []
     effects = thaw_value(option.sets())
     reserved = set(snapshot.reserved_ids)
     origins = dict(snapshot.selection_origins)
-    evidence = snapshot.reviewed_answers
-    if evidence is None:
-        evidence = snapshot.answers if snapshot.answers is not None else read_answers(snapshot.answers, snapshot.entries)
+    evidence = reviewed_history(snapshot)
     for target, patch in effects.items() if isinstance(effects, dict) else ():
         kind, _, identity = target.partition("/")
         baseline = entries.get(target, Record({"id": identity, "kind": kind}))

@@ -1,5 +1,21 @@
 # OGY eval metrics: what each one told us
 
+Reviewed evidence baseline (2026-12-14, ogy-cky1, ogy-vm8j, ogy-1vrk,
+ogy-5rip, ogy-7mg4): **untested as an agent eval**.
+Primary deterministic metric: regression failures; adoption requires zero,
+unchanged frozen CLI data and bare `just check` exit 0. Thirty cases reproduced
+23 failures before correction; a separate standalone projection guard failed when
+the original evidence reader was restored. Coverage totals 33 added cases across
+inline, explicit and mirrored history, with multiple active answers in the two
+encodings that support them. Reviewed prescriptions stay fixed through rewriting,
+removal and nested projection; candidate prescriptions supply comparisons only.
+The existing independent claim comparisons retain nested failure attribution.
+The focused suites passed 343 cases before the standalone guard was added.
+The full gate also guards structural traversal of newly selected hypothetical
+choices without promoting their effects to evidence. Bare `just check` exits 0:
+2,957 Python cases and 38 shell scenarios pass; frozen CLI comparisons pass with
+unchanged golden data. No agent metric was measured.
+
 Projected readiness meaning (2026-12-14, ogy-ukkg): **untested as an agent eval**.
 Primary deterministic metric: readiness regression failures; adoption requires
 zero and bare `just check` exit 0. The unmodified display failed the three-day

@@ -392,7 +392,7 @@ def test_ready_shop_follows_only_live_decision_options(answered, monkeypatch, ca
         for identity, parameter in (("old", "obsolete"), ("new", "hold"))
     ]
     patch: dict[str, Value] = {"options": options, **({"answer": {"chose": "new"}} if answered else {})}
-    snapshot = option_snapshot(snapshot, Record({"sets": {"decision/policy": patch}}))
+    snapshot.entries["decision/policy"] = snapshot.entries["decision/policy"].patched(Record(patch))
     if not answered:
         snapshot.answers = None
     paths = dependency_paths(snapshot, "flow/launch")
