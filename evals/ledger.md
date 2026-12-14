@@ -1,5 +1,66 @@
 # OGY eval ledger
 
+Projected state identity (2026-12-14, ogy-sr4b round-2 correction): **untested as an agent eval**.
+Because fix-the-class and error-first, deduplication compares the actual resulting
+entries, errors and identity reservations with the immediately preceding projected
+state and sibling results. It never compares with every ancestor. Literal identity
+uses typed recursive comparison with `float.hex`, so NaN is reflexive and signed
+zero stays distinct. One `projection_sources` and `projection_steps` pair serves
+check and inspection; both consume the same projected snapshots. The separate
+candidate-only check pass, raw candidate generator, ancestor suppression and
+inspection-only empty-option filter are removed. All checks run in the one walk;
+no-op options expose the base state, and fully superseded prescriptions are
+filtered at the source. Empty edited candidates remain real binding alternatives.
+Primary deterministic metric: acceptance failures; adoption requires zero, retained
+step/depth bounds, the six-line readiness list and green bare repository and KB gates.
+The nine replay cases show six failures and three controls before repair, then all
+pass: reserved identity restoration, NaN branching, both signed-zero answer orders,
+empty/omitted effects, infinities and an explicit base-value control. Six companion
+cases cover self-selecting creation at depths 1/32 in unanswered, inline and history
+modes; two failed on an intermediate implementation, before it compared against the
+preceding step's input and actual output. All 1,366 v3 tests now pass.
+See [acceptance](P3-readiness/README.md#projected-state-identity).
+No agent comparison or capture-quality measurement; final gate results are reported at handoff.
+
+Equivalent projections across answer origins (2026-12-14, ogy-sr4b review correction): **untested as an agent eval**.
+Because fix-the-class, origin comparisons and effect comparisons are separate:
+an origin is compared with its own parent, then the same choice's identical
+`sets` are projected once per branch across candidate and prescription origins.
+The repeated-option guard uses that same effect comparison. Label-only edits
+compare with complete reviewed effects, so they cannot restore superseded fields.
+`inspections.binding_value` and `check_links` share `projection_steps`; genuinely
+different candidate and reviewed effects under one id yield an unresolved binding.
+The old merged binding reader is removed. Its inspected-target, empty-option and
+surviving-prescription jobs remain in the shared selection and binding resolver.
+Primary deterministic metric: acceptance failures; adoption requires zero,
+linear inline/history steps, unchanged depth and disclosure boundaries, and green
+bare `just check` and `just ogy check`. Before repair: 14 failures and 11 controls
+pass in the selected review suite; after repair all pass (106 focused cases total).
+Astra A1 at depths 2/4/8/10 takes 3/15/255/1,023 projections before and 2/4/8/10
+after. B1's self-selecting depth 32 returns 0 instead of 3; ordinary depth 33
+still refuses. Sonnet C reproduces a false R1 in both answer orders and is fixed.
+Sibling and step bounds cover inline answers and explicit history at 1/2/4 choices.
+See [acceptance](P3-readiness/README.md#equivalent-projections-across-answer-origins).
+No model comparison or agent metric measured; full gate results are reported at handoff.
+
+Nested candidate identity collision (2026-12-14, ogy-sr4b): **untested as an agent eval**.
+Because fix-the-class and error-first, identity traversal carries candidate or answer
+origin through every projection. Candidates compare only with their own parent
+candidate; surviving prescriptions retain their answer ids. The A1 collision now
+reports R1 and exits 3 in both answer orders, with unchanged, labelled and fresh
+nested ids. The exact survivor-match companion remains projected; independent
+siblings stay at the root. Primary deterministic metric: acceptance failures;
+adoption requires zero, unchanged fixture exits and readiness disclosure, and green
+`just check` and `just ogy check`. Nine regressions fail with the old traversal;
+the two fresh-id controls already pass. All eleven now pass. The 1/2/4-choice
+step bounds are 9/17/33 checker observations (at most four projections per choice).
+Six frozen fixture roots retain all sixteen plain/readiness exit codes, including
+the archived pet-shop captures. See [acceptance](P3-readiness/README.md#candidate-and-prescription-origins).
+No model comparison or agent metric measured.
+Validation: bare `just check` exits 0 with 2,692 Python tests and 38 shell
+scenarios green; `just install` and `just ogy check` exit 0. Caps and the exact
+six-line readiness disclosure pass unchanged.
+
 Six v3 strikes, CLI readiness early-return disclosure (2026-12-14, ogy-ss29): **untested as an agent eval**.
 Loader integrity refusals and invalid readiness targets bypassed the fixed list.
 Three public-CLI regressions failed before repair on the absent six lines, with
