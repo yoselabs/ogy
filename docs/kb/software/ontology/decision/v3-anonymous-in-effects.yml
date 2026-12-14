@@ -1,0 +1,25 @@
+because:
+- software/ontology/decision/v3-anonymous-identity
+question: Does put give ids to anonymous steps, outcomes and options written inside an unanswered option effect?
+context: Slice 15 took six review rounds; all six findings of the last three sit where ids inside unanswered option effects meet live allocation and retirement (a removed id comes back through a projected option, the id depends on how the batch is split). The unify rule is the coordinator's own, not in design-v3.
+options:
+  refuse:
+    label: 'No: a new anonymous record inside an option effect is R1; the option names explicit ids'
+    decided: Put refuses anonymous steps, outcomes and options inside option effects; an option names explicit ids for what it would add.
+    decided_of: c5ca0a7aca5c
+  unify:
+    label: Yes, and a hypothetical anonymous record with the same owner and content as a live one is the same identity
+    decided: Put gives ids to anonymous records inside option effects; one with a live twin of the same owner and content shares its id.
+    decided_of: 249f22356f2e
+  separate:
+    label: Yes, allocated on their own; they never share an id with a live record
+    decided: Put gives ids to anonymous records inside option effects on their own; they never share a live record's id.
+    decided_of: 4acb6f245352
+proposal:
+  chose: refuse
+  why: It removes the seam where every recent finding sat, costs an agent one id per added part in an option, and keeps the live allocation rule untouched; no real case yet needs anonymous parts in an option.
+answers:
+- chose: refuse
+  said: 'Refuse: an option names explicit ids for anything it adds'
+  at: '2026-12-14T09:36:36+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
