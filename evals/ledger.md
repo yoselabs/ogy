@@ -1,5 +1,24 @@
 # OGY eval ledger
 
+Explicit storage classification (2026-12-14, ogy-o8rp): **untested as an agent eval**.
+Question: can a failed metadata inspection still be mistaken for absence and
+publish a default constitution? Primary deterministic metric: regression failures;
+adopt at zero and bare `just check` exit 0, reported at handoff. All four new
+locked-envelope scenarios failed first (EIO/EACCES, both layouts), as did the
+source guard against error-swallowing path predicates. Refusal preserves exact
+bytes, comments, modes and the nondefault constitution. Sixteen classifier cases
+cover real absence, regular files, directories, links, and failures during the
+initial, confirmation and non-following probes. Existing bootstrap, creation,
+rollback and discovery scenarios remain the controls. Discovery fault injection
+now targets metadata inspection rather than the retired DirEntry predicate.
+Because one-owner-per-fact, discovery's stat/lstat distinction and publication's
+confirmation become one leaf storage owner, `path_inspection.py`; contextual
+publication diagnostics remain an adapter. Repository fallback cannot suppress
+its inspection errors. All v3 metadata inspection, including cleanup and lock
+ownership, uses that owner. Golden data, KB, tracker and slice 19 logic unchanged.
+All 824 focused storage, reader, writer, publication, mutation, lock and history
+tests pass; final bare-gate result is reported at handoff.
+
 Observed mutable envelope before-images (2026-12-14, ogy-obrp):
 **untested as an agent eval**. Question: can false envelope absence discard the
 locked reader's observation and silently change the constitution after rollback?

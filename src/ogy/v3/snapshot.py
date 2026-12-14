@@ -26,6 +26,7 @@ from ogy.v3.model import (
     text_matches,
     validate_entry,
 )
+from ogy.v3.path_inspection import InspectionError, inspect_path
 from ogy.v3.qualified_ids import part_address, part_keys
 from ogy.v3.reservations import removed_identities
 from ogy.v3.storage_lock import reading
@@ -205,7 +206,7 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
     if revision == ".":
         repository = working_repository(root, snapshot.repository)
         paths = working_paths(root, repository, bootstrap=bootstrap)
-        if base.exists():
+        if inspect_path(base) is not None:
             paths.add(base)
         for path in paths:
             require_contained(path, repository)
@@ -229,18 +230,23 @@ def discovery_error(error: OSError) -> None:
 def classify_root(root: Path, *, bootstrap: bool) -> bool:
     """Inspect once; only a genuinely absent bootstrap root can have no entries."""
     unavailable = "entry directory unavailable"
-    try:
-        mode = root.stat().st_mode
-    except FileNotFoundError as error:
-        if bootstrap:
-            try:
-                root.lstat()
-            except FileNotFoundError:
-                return False
-        raise ValueError(unavailable) from error
-    if not stat.S_ISDIR(mode):
+    inspected = inspect_path(root)
+    if inspected is None and bootstrap:
+        return False
+    if inspected is None or not stat.S_ISDIR(inspected.st_mode):
         raise ValueError(unavailable)
     return True
+
+
+def discovered_directory(path: Path, root: Path) -> bool:
+    inspected = inspect_path(path, follow_symlinks=False)
+    if inspected is None:
+        message = f"snapshot path disappeared during discovery: {path}"
+        raise ValueError(message)
+    if path.is_relative_to(root / "history") and stat.S_ISLNK(inspected.st_mode):
+        message = f"history path must not be a symlink: {path}"
+        raise ValueError(message)
+    return stat.S_ISDIR(inspected.st_mode)
 
 
 def working_paths(root: Path, repository: Path | None, *, bootstrap: bool = False) -> set[Path]:
@@ -259,11 +265,7 @@ def working_paths(root: Path, repository: Path | None, *, bootstrap: bool = Fals
             with os.scandir(directory) as entries:
                 for entry in entries:
                     path = directory / entry.name
-                    is_directory = entry.is_dir(follow_symlinks=False)
-                    if path.is_relative_to(root / "history") and entry.is_symlink():
-                        message = f"history path must not be a symlink: {path}"
-                        raise ValueError(message)
-                    if is_directory:
+                    if discovered_directory(path, root):
                         pending.append(path)
                     # Include YAML directories for the reader to refuse; follow no directory links.
                     if entry.name.endswith(".yml"):
@@ -271,9 +273,11 @@ def working_paths(root: Path, repository: Path | None, *, bootstrap: bool = Fals
         except OSError as error:
             discovery_error(error)
     for path in paths:
-        if ledger_path(path.relative_to(root)) and (path.is_symlink() or not path.is_file()):
-            message = f"snapshot ledger {path} is not a regular file"
-            raise ValueError(message)
+        if ledger_path(path.relative_to(root)):
+            inspected = inspect_path(path, follow_symlinks=False)
+            if inspected is None or not stat.S_ISREG(inspected.st_mode):
+                message = f"snapshot ledger {path} is not a regular file"
+                raise ValueError(message)
     return paths
 
 
@@ -287,6 +291,8 @@ def working_repository(root: Path, selected: Path | None) -> Path | None:
         return repository_root(selected).resolve()
     try:
         repository = repository_root(Path.cwd()).resolve()
+    except InspectionError:
+        raise
     except OSError, ValueError, GitError:
         return None
     # Standalone snapshots outside cwd's repository remain usable without --repo.

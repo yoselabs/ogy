@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import os
+import stat
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from git_porcelain import GitError, MissingRevision, NotRegularFile, RealRepo, Tree, blob_sha
+
+from ogy.v3.path_inspection import InspectionError, inspect_path
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -25,9 +28,11 @@ class NonRegularBlobError(ValueError):
 
 def repository_root(start: Path, *, inspected: bool = False) -> Path:
     """Discover a validated work tree from a directory, never from ambient Git overrides."""
-    if not inspected and not start.is_dir():
-        message = f"repository path is not a directory or does not exist: {start}"
-        raise ValueError(message)
+    if not inspected:
+        metadata = inspect_path(start)
+        if metadata is None or not stat.S_ISDIR(metadata.st_mode):
+            message = f"repository path is not a directory or does not exist: {start}"
+            raise ValueError(message)
     repository = RealRepo(start, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
     return Path(repository.run(start, "rev-parse", "--show-toplevel", pin=False).out.strip())
 
@@ -106,12 +111,9 @@ def containing_repository(root: Path) -> Path | None:
         except GitError as error:
             if "not a git repository" in str(error) + error.output:
                 return None
-            try:
-                start.lstat()
-            except FileNotFoundError:
-                if start != start.parent:
-                    start = start.parent
-                    continue
+            if inspect_path(start, follow_symlinks=False) is None and start != start.parent:
+                start = start.parent
+                continue
             raise
 
 
@@ -127,6 +129,8 @@ def head_event_files(root: Path, repository: Path | None) -> dict[Path, bytes]:
     storage = root.resolve()
     try:
         reader = RevisionReader.open("HEAD", targets=(storage,), start=repository)
+    except InspectionError:
+        raise
     except ValueError:
         repo = RealRepo(repository, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
         symbolic = repo.try_run(repository, "symbolic-ref", "-q", "HEAD")

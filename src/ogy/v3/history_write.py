@@ -8,6 +8,7 @@ from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history import History, extend_history, validate_history
 from ogy.v3.history_events import references
 from ogy.v3.model import Record, Value, literal_data, record_data, same_literal
+from ogy.v3.path_inspection import inspect_path
 lazy from ogy.v3.snapshot import Snapshot
 
 
@@ -33,7 +34,7 @@ def history_documents(root: Path, history: History) -> dict[Path, Value]:
     for group, records in (("events", history.events), ("content", history.content)):
         for key, record in records.items():
             path = root / "history" / group / f"{key}.yml"
-            if not path.exists():
+            if inspect_path(path) is None:
                 documents[path] = literal_data(record_data(record))
     return documents
 

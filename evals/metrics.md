@@ -1,5 +1,17 @@
 # OGY eval metrics: what each one told us
 
+Explicit storage classification (2026-12-14, ogy-o8rp): **untested as an agent eval**.
+Primary deterministic metric: regression failures. Four envelope failure cases
+and the predicate source guard failed before correction. Both layouts now refuse
+EIO/EACCES before publication with exact envelope bytes, mode and constitution.
+Sixteen classifier cases distinguish absence, link handling and failed initial,
+confirmation or non-following inspection. Existing bootstrap and genuinely absent
+envelope controls remain valid. Adoption requires zero regression failures and
+bare `just check` exit 0, reported at handoff. Lesson: discovery, preparation and
+cleanup must share explicit inspection; optional repository discovery must not
+turn inspection failure into a missing repository. No agent metric measured.
+All 824 focused regression and control cases pass; golden data is unchanged.
+
 Observed mutable envelope before-images (2026-12-14, ogy-obrp):
 **untested as an agent eval**. Primary deterministic metric: regression failures.
 Eight envelope cases failed before correction and now pass among 565 focused cases.

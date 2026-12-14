@@ -1,0 +1,32 @@
+"""Explicit storage classification, shared by discovery and publication."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from os import stat_result
+    from pathlib import Path
+
+
+class InspectionError(ValueError):
+    """Storage metadata could not establish presence or genuine absence."""
+
+
+def inspect_path(path: Path, *, follow_symlinks: bool = True) -> stat_result | None:
+    """Return metadata or confirmed absence; never conceal an inspection failure."""
+    try:
+        try:
+            return path.stat() if follow_symlinks else path.lstat()
+        except FileNotFoundError, NotADirectoryError:
+            if not follow_symlinks:
+                return None
+            try:
+                path.lstat()
+            except FileNotFoundError, NotADirectoryError:
+                return None
+    except OSError as error:
+        message = f"storage inspection failed for {path}: {error}"
+        raise InspectionError(message) from error
+    message = f"storage path cannot be inspected: {path}"
+    raise InspectionError(message)

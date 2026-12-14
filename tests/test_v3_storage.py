@@ -1,5 +1,8 @@
 """Inspected reservations and projected identity normalization (ogy-108i)."""
 
+import ast
+import errno
+import os
 from pathlib import Path
 from typing import cast
 
@@ -14,10 +17,58 @@ from ogy.v3.candidates import reviewed_history, same_projection
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import EffectiveAnswer, Record, Value, record_data
-from ogy.v3.snapshot import load
+from ogy.v3.snapshot import base_path, load
 from ogy.v3.storage import read_baseline
 from ogy.v3.transactions import preview_batch
 from ogy.v3.writer import save_batch
+
+
+def test_storage_has_no_error_swallowing_path_predicates():
+    """ogy-o8rp: all storage classification uses the explicit inspector."""
+    source = Path(__file__).parents[1] / "src/ogy/v3"
+    violations = []
+    for path in source.rglob("*.py"):
+        violations.extend(
+            (path.name, node.lineno)
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in {"exists", "is_dir", "is_file"}
+        )
+    assert not violations
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("failure", [errno.EIO, errno.EACCES])
+def test_locked_envelope_inspection_failure_preserves_constitution(tmp_path, monkeypatch, layout, failure):
+    """ogy-o8rp: an unreadable envelope is never an absent default envelope."""
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    envelope = base_path(root)
+    envelope.write_text("# Keep this envelope.\nformat: ogy-v3\nconstitution: area/work\n", encoding="utf-8")
+    envelope.chmod(0o640)
+    baseline = read_baseline(root)
+    assert not baseline.snapshot.errors
+    before = contents(tmp_path)
+    original_stat, original_acquire = os.stat, writer.acquire
+    active, injected = [], []
+
+    def acquire(*args):
+        active.append(True)
+        return original_acquire(*args)
+
+    def inspect(path, *args, **kwargs):
+        if active and path == envelope and not injected:
+            injected.append(True)
+            raise OSError(failure, "injected envelope inspection failure", str(path))
+        return original_stat(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(writer, "acquire", acquire)
+        patch.setattr(os, "stat", inspect)
+        result = save_batch(root, baseline, edit(baseline.snapshot, 3))
+    assert injected and not result.can_save
+    assert any(finding.check == "R1" for finding in result.findings)
+    assert contents(tmp_path) == before
+    assert load(root).context.constitution == "area/work"
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
