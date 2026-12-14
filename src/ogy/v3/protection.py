@@ -9,6 +9,7 @@ from ogy.v3.approvals import current_content, matches
 from ogy.v3.assignments import effective_answers, effective_snapshot, prescriptions
 from ogy.v3.candidates import candidate_answer, candidate_options
 from ogy.v3.identities import collision_key
+from ogy.v3.inspections import fingerprint
 from ogy.v3.links import Finding
 from ogy.v3.model import Record
 from ogy.v3.rules import Rule
@@ -86,4 +87,7 @@ def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot | N
         for answer in effective_answers(replace(projected, answers=None))
         if raw_before.get(answer.decision) != answer.option
     )
+    # A saved prescription must support later inspection, even when its meaning is unchanged.
+    for item in prescriptions(projected):
+        fingerprint(item.value)
     return (None, tuple(findings)) if findings else (projected, ())

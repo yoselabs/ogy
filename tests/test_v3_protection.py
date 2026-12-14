@@ -227,6 +227,34 @@ def test_nonfinite_approval_allows_unrelated_edit_and_refuses_replacement(litera
         rejected(snapshot, replacement, "R3.protected-meaning" if target == "parameter/hold" else "R3.protected-history")
 
 
+@pytest.mark.parametrize(
+    "field,literal",
+    [("says", '"\\uD800"'), ("value", "0x1" + "0" * 3572)],
+    ids=["lone-surrogate", "oversized-integer"],
+)
+@pytest.mark.parametrize("encoding", ["inline", "explicit"])
+def test_unfingerprintable_prescription_refuses_unrelated_edit(field, literal, encoding):
+    """ogy-uy2y round 2: Every surviving prescription must admit a fingerprint before saving."""
+    snapshot = shop()
+    snapshot.answers = None
+    decision = snapshot.entries[DECISION]
+    patch = cast("dict[str, Value]", load_plain(f"{field}: {literal}"))
+    option = record_data(decision.options()[1])
+    option["sets"] = {"parameter/hold": patch}
+    decision.write("options", [option])
+    decision.write("answer", {"chose": "long"})
+    snapshot.entries["parameter/hold"].write(field, patch[field])
+    if encoding == "explicit":
+        snapshot.answers = effective_answers(snapshot)
+        decision.drop("answer")
+    pain = "pain/abandoned-reservations"
+    batch: Value = {
+        "members": [{"address": pain, "patch": {"says": "Shoppers abandon reservations."}}],
+        "inspection": {"targets": [{"address": pain, "seen": fingerprint(record_data(snapshot.entries[pain]))}]},
+    }
+    rejected(snapshot, batch, "R1.batch-shape")
+
+
 @pytest.fixture
 def self_approving_candidate():
     snapshot = shop()

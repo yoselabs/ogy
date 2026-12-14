@@ -15,6 +15,16 @@ the regression also checks prescription identities and literal values survive
 projection. `check_history` retains replacement protection. Finite encodings and
 golden CLI data are unchanged. After loop removal, 285 focused cases pass;
 bare `just check` exits 0 with 2,791 Python cases and 38 shell scenarios passing.
+Round 2 (base `d9a08ae8`): Astra found the removed loop also checked
+fingerprintability. A lone surrogate prescribed through `says` and a hexadecimal
+integer beyond the decimal conversion limit both saved instead of receiving R1.
+Four YAML-input regressions (each input, inline and explicit answers) failed on
+that base. Keep one fingerprintability pass over surviving prescriptions in
+`protect_batch`, using the existing encoder and transaction R1 conversion;
+the comparison stays removed. Schema validation owns shapes, not fingerprint
+encoding limits, so it gets no second check. All 289 focused protection, model,
+inspection and CLI cases pass after the correction; golden data is unchanged.
+Adoption also requires bare `just check` exit 0.
 No model arms, blind scoring or agent metric claimed.
 
 Inline approval evidence (2026-12-14, ogy-leym): **untested as an agent eval**.

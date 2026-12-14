@@ -11,6 +11,12 @@ Signed-zero rewrites are checked in both encodings. Removing the redundant
 fingerprint loop leaves `same_literal` and `check_history` as the shared protection.
 Result after removal: 285 focused cases pass, frozen CLI comparisons pass without
 golden changes, and bare `just check` exits 0 (2,791 Python cases, 38 shell scenarios).
+Round 2 (`d9a08ae8`): four fingerprintability regressions failed before correction
+(lone-surrogate text and oversized hexadecimal integer, inline/explicit answers).
+One pass over surviving prescriptions restores R1 through the existing encoder;
+no prescription comparison or schema-level duplicate check is added. All 289
+focused cases pass, including round 1 and frozen CLI comparisons. Golden data
+is unchanged. Adoption still requires bare `just check` exit 0.
 No agent metric measured.
 
 Inline approval evidence (2026-12-14, ogy-leym): **untested as an agent eval**.
