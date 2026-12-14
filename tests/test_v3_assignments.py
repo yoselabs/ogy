@@ -69,6 +69,37 @@ def test_option_rewrite_cannot_hide_withdrawal_of_its_mirror(encoding, path, nes
     assert prescriptions(current) == reviewed_fields
 
 
+@pytest.mark.parametrize("encoding", ["inline", "explicit", "mirrored"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+@pytest.mark.parametrize("nested", [False, True])
+@pytest.mark.parametrize("replacement", ["units", "empty"])
+@pytest.mark.parametrize("rewrite", [False, True])
+def test_replacement_cannot_inherit_approval_from_deselected_rewrite(
+    encoding, path, nested, replacement, rewrite, *, self_approving_candidate
+):
+    """ogy-vm8j review A7: Selected unit-only or empty effects cannot borrow approval from the rewritten old option."""
+    snapshot, long, _ = self_approving_candidate
+    alternate: dict[str, Value] = {
+        "id": replacement,
+        "sets": {"parameter/hold": {"unit": "calendar days"}} if replacement == "units" else {},
+    }
+    snapshot.entries[DECISION].write("options", [long, alternate])
+    encoded_policy(snapshot, encoding)
+    history = snapshot.answers if snapshot.answers is not None else assignments.effective_answers(snapshot)
+    reviewed_fields = prescriptions(snapshot)
+    options: list[Value] = [{"id": "long", "sets": {"parameter/hold": {"value": 5}}} if rewrite else long, alternate]
+    selection: dict[str, Value] = {"answer": {"chose": replacement}}
+    if nested:
+        options.append({"id": "finish", "sets": {DECISION: selection}})
+    patch: dict[str, Value] = {"options": options, **({} if nested else selection)}
+    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: patch}}, path)
+    subject = f"{DECISION}#options/candidate/" + (f"{DECISION}#options/finish/" if nested else "") + "parameter/hold"
+    assert claim_findings(findings) == {("C10a.missing-approval", subject, "value")}
+    assert Readiness(current, "flow/launch", tuple(findings)).exit_code == 1
+    assert assignments.effective_answers(current) == history
+    assert prescriptions(current) == reviewed_fields
+
+
 def test_typed_decision_views_cannot_change_cached_approval():
     """ogy-kq1l: Given a cached answer, edits through typed readers cannot change its meaning."""
     snapshot = load(Path("tests/fixtures/v3/pet-shop"))

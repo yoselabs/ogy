@@ -183,7 +183,7 @@ def proposed_prescriptions(snapshot: Snapshot, *, include_withdrawn: bool = Fals
                 or not OptionProjection(answer.decision, selection).same_effect(OptionProjection(answer.decision, comparison_options[0]))
             )
         ):
-            comparison_options.append(selection)
+            comparison_options = [*comparison_options, selection] if include_withdrawn else [selection]
         proposed.extend(replace(answer, option=option) for option in comparison_options or [answer.option])
     fields = surviving_prescriptions(tuple(proposed), set(projection(snapshot).cycles))
     fields.extend(

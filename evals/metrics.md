@@ -1,5 +1,15 @@
 # OGY eval metrics: what each one told us
 
+Reviewed evidence baseline, round 4 (2026-12-14; ogy-vm8j): **untested as an
+agent eval**. Primary deterministic metric: A7 regression failures. Before the
+fix, 24 rewritten-option cases failed while 24 unchanged-option controls passed.
+After correction, all 521 focused cases pass, including the existing A5/A6 and
+cei8 cases. The selection replaces deselected comparison inputs for C10a while
+C9d retains both. Adoption requires zero failures, exact findings and readiness
+exits on direct/preview and simultaneous/nested paths, preserved reviewed history,
+unchanged golden data and bare `just check` exit 0. Final gate status is reported
+at handoff. No agent metric was measured.
+
 Reviewed evidence baseline, round 3 (2026-12-14; ogy-1vrk, ogy-vm8j):
 **untested as an agent eval**. Primary deterministic metric: combined-change
 regression failures. All 20 simultaneous/nested A5/A6 cases failed before the fix;
