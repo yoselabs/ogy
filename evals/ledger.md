@@ -27,6 +27,94 @@ inspection and CLI cases pass after the correction; golden data is unchanged.
 Adoption also requires bare `just check` exit 0.
 No model arms, blind scoring or agent metric claimed.
 
+Slice 15 round 7, explicit effect identities (2026-12-14, ogy-oweq): **untested
+as an agent eval**. The owner's two refusal decisions replace the round-6 sharing
+extension. Eight direct/filled-list refusal cases failed before the code change;
+explicit-target and reorder controls passed. Allocation and transaction suites:
+185 passing cases. Existing retirement, explicit-reservation, fill and sparse-patch
+guards remain. Seed provenance and propagation are removed; shared validation owns
+R1. Adopt at zero failures and bare `just check` exit 0; final gate at handoff.
+No KB or golden-data edits. See [round 7](T1-capture/revised/README.md#round-7-explicit-effect-identities).
+
+Slice 15 round 6, complete reservation pools (2026-12-14, ogy-oweq): **untested
+as an agent eval**. Primary metric: reservation and seed-identity failures across
+combined, reversed and split previews. Adopt at zero, unchanged round-4/5 guards
+and bare `just check` exit 0. Fourteen intended failures before the fix; initial
+combined/reversed seed controls pass. Explicit effect entry addresses reserve
+base-wide ids, including null targets. Detached generated seed provenance keeps
+anonymous hypothetical identities out of explicit reservation pools. Expanded
+focused suites pass 474 cases; final gate status is reported at handoff. No spec
+or proposed decision edits. See [round 6](T1-capture/revised/README.md#round-6-complete-reservation-pools).
+
+Slice 15 round 5, live parts versus hypothetical references (2026-12-14,
+ogy-oweq): **untested as an agent eval**. Primary metric: retirement/allocation
+regression failures; adoption requires zero and bare `just check` exit 0.
+Six retirement cases and two combined-batch cases failed before the fix; split
+and explicit-option controls passed. All ten now pass, plus a control that never-live
+references are not retired. Allocation and transaction suites: 153 cases green.
+No spec or proposed decision change. See [round 5](T1-capture/revised/README.md#round-5-live-identities-and-hypothetical-references).
+Bare `just check` passed: 2,756 Python tests and 38 shell scenarios; `ogy check` is clean.
+
+Slice 15 round 4, main behavior preservation (2026-12-14, ogy-oweq): **untested as an agent eval**.
+Because one-owner-per-fact, supplied field validation uses the full schema after
+id allocation, while authored patches retain their deletion semantics. Binding is
+once; direct fills retain main's acceptance and the known ogy-ul5v reload mismatch.
+One qualified registry replaces the global local-id pool, reserves retired local
+ids and fact/state keys, and preserves owner and batch independence. Canonical
+multiset seeds restore unconditional reorder stability; ambiguity remains R1.
+Allocation errors retain their member address and index. Spec changes that reversed
+main are reverted. The earlier fill-restoration and review-correction records below
+are superseded where they asserted blanket reloadability or recursive binding.
+Primary metric: contract/identity failures; adoption requires zero and bare `just check`.
+Nineteen valid initial regressions, one alternative-order companion and one raw-marker
+parser control were seen red; the expanded focused run passes 308 cases. The raw
+marker helper also retains main's behavior. No owner answer or model metric measured.
+See [round 4 and separate bug notes](T1-capture/revised/README.md#round-4-preserve-main).
+ogy-ul5v and shelf any-yaml U+0085 loss remain separate; no tracker write was made.
+
+Approved fill-boundary restoration (2026-12-14, ogy-oweq): **untested as an agent eval**.
+Because one-owner-per-fact, the ordinary entry validator owns the emitted-literal
+boundary; the blanket unbound-fill walk is deleted. Missing option-effect inputs
+retain their markers, including whole `sets` and nested fields. Projected values
+retain C6a. Markers outside effects refuse with R1, preserving the A1 fix. The spec
+restores its approved missing-input and unresolved-hole wording. Primary metric:
+fill-boundary regression failures; adopt at zero, unchanged allocation/R2/R3
+coverage and bare `just check` exit 0. Six explicit/anonymous CLI round-trip cases
+and one restored import case fail before the fix. All seven pass in the 153-case
+focused run. See [restoration](T1-capture/revised/README.md#approved-fill-boundary-restored).
+No new mechanism, owner answer, model arms or capture-quality measurement.
+
+Candidate allocation review correction (2026-12-14, ogy-oweq): **untested as an agent eval**.
+Because fix-the-class and one-owner-per-fact, the existing batch path binds complete
+content before allocation and rejects unresolved fills before output. Ordered content
+is retained; anonymous duplicates require explicit ids. The snapshot retains known
+ids across previews and allocation reads available removed-part reservations. Durable
+removal history remains slice 18. The existing list replacement semantics are pinned
+and defined in design §6; no list-by-id patch path is added. The ordinary entry validator
+checks emitted literals. Nonfinite allocation seeds are encoded exactly without changing
+protected-prescription fingerprinting (ogy-uy2y). Bootstrap refuses file ancestors.
+Primary deterministic metric: review acceptance failures; adoption requires zero and
+bare `just check` exit 0. Before fixes: 26 review cases red, two further class companions
+red, then four T1 mutation guards red. All pass in the 311-case focused run; the
+expanded allocation/replay suite has 42 passing cases, and fourteen schema sweeps
+round-trip every emitted entry through `read_entry`. T1 checks
+complete retained parameters, consumers and individual call obligations against frozen
+Sol, not just counts. See [review correction](T1-capture/revised/README.md#review-correction).
+No owner answers, model arms, blinding, scoring or capture-quality measurement.
+
+Candidate batches and identities (2026-12-14, ogy-oweq): **untested as an agent eval**.
+Because one-owner-per-fact, allocation feeds the existing batch preview and R1–R3
+checks; no second projection, writer, authority or receipt path is introduced.
+The eight initial acceptance cases were red before implementation. A ninth T1
+case was red before generating the revised capture. All nine now pass, with
+89 CLI/allocation cases and all 2,690 gate Python cases green. The approved fold reduces
+Sol's 54 entries and 20 parameters to 38 entries and four parameters, preserving
+all fourteen call handling/timing findings and the unknown owner deadline.
+Primary metric and adoption rule: zero deterministic acceptance failures and bare
+`just check` exit 0. This is a replay of frozen capture, not a new blind agent run;
+no capture-quality or over-asking measurement is claimed. Original arms unchanged.
+V1 put duplication is left for phase 5. See [revised T1](T1-capture/revised/README.md).
+
 Inline approval evidence (2026-12-14, ogy-leym): **untested as an agent eval**.
 Because one-owner-per-fact, pass pre-projection prescriptions into the existing
 approval checker while retaining its projected check. Question: can a candidate
@@ -1146,6 +1234,13 @@ Full outputs stay in the eval's own folder under `evals/`; probes are in `docs/p
 
 | Eval | Question | Arms (n) | What moved | Verdict | Left open | Folder |
 |---|---|---|---|---|---|---|
+| (untested) 2026-12-14 | Round 7: do effect parts require explicit ids while enclosing anonymous options and ordinary allocation remain supported? | none: deterministic regressions | Eight refusal cases red before change; direct and filled explicit controls green; 185 allocation/transaction cases pass | Untested as an agent eval; final gate at handoff; supersedes round-6 sharing | Durable removal history slice 18 | [Round 7](T1-capture/revised/README.md#round-7-explicit-effect-identities) |
+| (untested) 2026-12-14 | Round 6: are explicit entry targets reserved and anonymous seed identities stable across batch boundaries? | none: deterministic regressions | Fourteen intended failures red; combined/reversed/split, live-first and explicit-id controls green; 474 focused cases pass | Untested as an agent eval; final gate at handoff | Durable history slice 18 | [Round 6](T1-capture/revised/README.md#round-6-complete-reservation-pools) |
+| (untested) 2026-12-14 | Round 5: do effect references reserve names without keeping removed live parts alive? | none: deterministic regressions | Eight intended failures before fix; six identity classes, four submission shapes and never-live control green; 153 focused cases | Untested as an agent eval | Durable removal history in slice 18 | [Round 5](T1-capture/revised/README.md#round-5-live-identities-and-hypothetical-references) |
+| (untested) 2026-12-14 | Round 4: preserve main's fill/reorder contracts and enforce qualified permanent identities | none: deterministic regressions and frozen T1 | 19 valid initial regressions plus two companions red; 308 focused cases green | Untested as an agent eval; supersedes prior behavior-changing conclusions | ogy-ul5v owner decision; any-yaml U+0085 loss; durable removal history slice 18 | [Round 4](T1-capture/revised/README.md#round-4-preserve-main) |
+| (untested) 2026-12-14 | Restore approved unresolved option effects while refusing unloadable outside-effect markers | none: deterministic CLI/read-entry cases | Seven cases red before fix, all pass in 153 focused cases; every emitted entry round-trips; C6a retained | Untested as an agent eval; final gate reported at handoff | Durable history remains slice 18 | [Fill boundary](T1-capture/revised/README.md#approved-fill-boundary-restored) |
+| (untested) 2026-12-14 | Slice 15 review: bound identities, reload agreement, ambiguity, known-id exclusion, whole-list fills, nonfinite inputs, bootstrap and T1 guards | none: deterministic review repros and frozen capture | 26 review cases, two class companions and four T1 mutations red before fixes; 311 focused cases green; list replacement is a passing control | Untested as an agent eval | Durable removal history slice 18; protected nonfinite fingerprints ogy-uy2y; final gate reported at handoff | [Review correction](T1-capture/revised/README.md#review-correction) |
+| (untested) 2026-12-14 | Slice 15: bootstrap, stable identities, sparse patches and complete previews under the T1 parameter fold | none: deterministic acceptance and frozen Sol recapture | Eight initial failures, all nine acceptance cases now pass; 2,690 gate Python cases pass; revised capture has 38 entries, four parameters and fourteen call holes | Untested as an agent eval; no blind discovery or model comparison | Atomic writer slice 16; v1 put duplication phase 5; ogy-ul5v and ogy-uy2y remain separate | [Revised T1](T1-capture/revised/README.md) |
 | (untested) 2026-12-13 | v3 derived fact supply: nonempty reads require grounded inputs even with an actor source | none: deterministic CLI regressions only | Self-cycle and two-fact cycle reproduced red; independent writers ground both cycles; T1 retains fourteen spawn plus 32 C4/C6 findings | Untested as an agent eval; `tests/test_v3_checks.py::test_fact_derivation_cycle_needs_independent_supply` | No capture metric or model comparison measured | [T1 paper check](T1-capture/sol/check.md) |
 | (untested) 2026-12-13 | v3 readiness fix round (ogy-uirf): no default constitutional assent, schema reason chains, finite durations, delegation conditions and real explanation edges | none: deterministic regressions only | Regression scenarios cover each reported defect; displayed chain edges checked across all v3 fixtures and T1; fourteen spawn plus 32 C4/C6 findings unchanged | Untested as an agent eval; `tests/test_v3_checks.py` | No capture metric or model comparison measured | [T1 readiness](T1-capture/sol/v3-readiness.md) |
 | (untested) 2026-12-13 | v3 C4/C6 and readiness explanations (ogy-uirf): grounded reasons, exact parameters, fact supply and qualified dependency paths | none: deterministic CLI regressions only | Frozen T1 retains fourteen spawn findings and adds 32 C4/C6 findings matching the paper; exact-text explanation and grouped call obligations covered | Untested as an agent eval; `tests/test_v3_checks.py` | No capture metric measured; approval/history and evidence columns remain outside scope | [T1 readiness](T1-capture/sol/v3-readiness.md) |

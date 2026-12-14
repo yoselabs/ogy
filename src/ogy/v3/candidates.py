@@ -68,6 +68,7 @@ def same_projection(left: Snapshot, right: Snapshot) -> bool:
     """Compare exactly the state an option can change; caches and derived subject indexes are excluded."""
     return (
         left.reserved_ids == right.reserved_ids
+        and left.allocated_ids == right.allocated_ids
         and left.reserved_parts == right.reserved_parts
         and left.errors == right.errors
         and same_literal(

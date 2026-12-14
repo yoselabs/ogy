@@ -67,7 +67,7 @@ def run(argv: Sequence[str] | None = None) -> int:
         if args.repo is not None:
             repository = args.repo.resolve(strict=True)
             repository_root(repository)
-        snapshot = load(args.directory, revision=args.rev, repository=repository)
+        snapshot = load(args.directory, revision=args.rev, repository=repository, bootstrap=args.command == "put")
     except (OSError, ValueError, GitError, SnapshotUsageError) as error:
         usage = isinstance(error, SnapshotUsageError)
         sys.stdout.write(f"{error}\n" if usage else f"repository unavailable: {args.repo}: {error}\n")
@@ -136,6 +136,17 @@ def preview_command(snapshot: Snapshot, path: Path) -> int:
     if result.snapshot is None:
         return 3
     sys.stdout.write("preview valid; no files saved\n")
+    sys.stdout.write("# candidate\n")
+    sys.stdout.write(
+        any_yaml.dump(
+            literal_data(
+                {
+                    "base": {"format": result.snapshot.context.format, "constitution": result.snapshot.context.constitution},
+                    "entries": {address: record_data(entry) for address, entry in sorted(result.snapshot.entries.items())},
+                }
+            )
+        )
+    )
     return 0
 
 

@@ -249,9 +249,9 @@ def test_working_snapshot_refuses_external_symlinks(selected_repo, tmp_path, mon
     assert "outside repository" in capsys.readouterr().out
 
 
-def main_working_files(root, revision, snapshot):
+def main_working_files(root, revision, snapshot, *, bootstrap=False):
     """Frozen origin/main working-copy rules: rglob selection, then read every selected path."""
-    assert revision == "."
+    assert revision == "." and not bootstrap
     base = root.parent / "base.yml" if root.name == "entries" else root / "base.yml"
     paths = set(root.rglob("*.yml"))
     if base.exists():

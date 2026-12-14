@@ -19,6 +19,74 @@ focused cases pass, including round 1 and frozen CLI comparisons. Golden data
 is unchanged. Adoption still requires bare `just check` exit 0.
 No agent metric measured.
 
+Slice 15 round 7 (2026-12-14, ogy-oweq): **untested as an agent eval**.
+Primary metric: anonymous-effect refusal failures across steps, outcomes, options
+and flow entries, supplied directly or through fills. Eight cases red before the
+code change; all pass with explicit-target and reorder controls in 185 allocation
+and transaction cases. Adopt at zero with existing retirement/reservation guards
+and bare `just check` exit 0; final gate at handoff. The owner's refusal rule
+supersedes round-6 sharing; no agent comparison or capture-quality claim.
+
+Slice 15 round 6 (2026-12-14, ogy-oweq): **untested as an agent eval**.
+Primary metric: reservation/seed-identity failures across batching shapes. Fourteen
+intended failures red before the fix; all controls pass in 474 focused cases.
+Adopt only at zero with round-4/5 guards unchanged and bare `just check` exit 0;
+final gate status is reported at handoff. No model or capture-quality measurement.
+
+Slice 15 round 5 (2026-12-14, ogy-oweq): **untested as an agent eval**.
+Primary metric: live-versus-hypothetical identity regression failures. Eight
+intended failures before the fix; six retirement cases, four submission shapes
+and a never-live control now pass. The focused suites pass 153 cases. Adopt only
+at zero failures and bare `just check` exit 0; no model or capture-quality metric.
+That deterministic adoption rule passed: bare `just check`, 2,756 Python tests
+and 38 shell scenarios, exit 0.
+
+Slice 15 round 4, main behavior preservation (2026-12-14, ogy-oweq): **untested as an agent eval**.
+Primary deterministic metric: contract/identity regression failures. Nineteen valid
+initial cases, one alternative-order companion and one raw-marker-parser control
+fail before their fixes; the expanded focused run passes 308 cases. Full-schema validation, one-shot binding, explicit
+retired-id/key refusal, owner scoping, multiset reorder stability and member-attributed
+errors are guarded. Valid empty-record controls remain accepted. The earlier
+blanket-reloadability and recursive-binding conclusions below are superseded.
+Adoption requires zero and bare `just check` exit 0. No agent comparison or capture
+quality measured. The original ogy-ul5v repro and shelf U+0085 issue are recorded
+without fixes in [round 4 notes](T1-capture/revised/README.md#round-4-preserve-main).
+
+Approved fill-boundary restoration (2026-12-14, ogy-oweq): **untested as an agent eval**.
+Primary deterministic metric: fill-boundary regression failures. Six CLI cases
+(explicit/anonymous options, scalar/nested/whole effects) and one restored import
+case fail before the fix. All seven pass in the 153-case focused run.
+Acceptance requires zero, read-entry equality for every
+emitted record, projected C6a, continued A1 refusal outside effects and green bare
+`just check`. The earlier blanket fill refusal was incorrect; the spec and writer
+again preserve unresolved option-effect markers. No agent quality or model metric measured.
+See [restoration](T1-capture/revised/README.md#approved-fill-boundary-restored).
+
+Candidate allocation review correction (2026-12-14, ogy-oweq): **untested as an agent eval**.
+Primary deterministic metric: review regression failures. The original implementation
+fails 26 supplied/class review cases; two further content/binding cases and four T1
+mutation probes fail before their fixes. All are green in the 311-case focused run.
+The expanded allocation/replay suite passes 42 cases; fourteen schema sweeps now
+round-trip all emitted entries through `read_entry`.
+The list replacement control passes throughout. Reordering compares each meaning's id;
+T1 compares exact retained parameter records, consuming references and individual
+handling/timing obligations. Counts remain 38 entries, four parameters and fourteen
+call holes. Adoption requires zero failures and bare `just check` exit 0. No agent
+quality, blinded arms or scorer agreement measured. Durable removed-id recovery is
+slice 18; protected-prescription nonfinite hashing remains ogy-uy2y.
+See [review correction](T1-capture/revised/README.md#review-correction).
+
+Candidate batches and identities (2026-12-14, ogy-oweq): **untested as an agent eval**.
+Primary deterministic metric: acceptance failures; eight initial cases fail before
+implementation. The T1 replay case fails before its capture artifact exists.
+All nine acceptance cases now pass; 89 CLI/allocation cases and all 2,690 gate
+Python cases are green.
+The revised capture has 38 entries (54 frozen), four parameters (20 frozen),
+fourteen C5d/C5f findings (unchanged) and 23 C4/C6 findings (32 frozen).
+These counts measure application of the approved boundary, not capture quality.
+Adoption requires zero acceptance failures and green bare `just check`.
+No model arms, blinding, scorers or agreement measurement. See [revised T1](T1-capture/revised/README.md).
+
 Inline approval evidence (2026-12-14, ogy-leym): **untested as an agent eval**.
 Primary deterministic metric: protection regression failures; adoption requires
 zero and bare `just check` exit 0. The unchanged implementation failed the direct
@@ -893,6 +961,13 @@ no agent comparison ran and no capture metric changed. See docs/board-data.md.
 
 | Metric | Definition | Evals | What happened | Status | Lesson |
 |---|---|---|---|---|---|
+| Anonymous effect refusal failures | Missing-id R1 across four local identity classes, direct and filled, with explicit-target controls | [Slice 15 round 7](T1-capture/revised/README.md#round-7-explicit-effect-identities) | Eight cases red before change; 185 allocation/transaction cases green | deterministic guard; untested as an agent eval | Allocate outside effects and reuse shared patch validation inside them; explicit reservations remain necessary |
+| Reservation and anonymous-seed failures | Explicit entry targets and matching anonymous parts across combined, reversed and split previews | [Slice 15 round 6](T1-capture/revised/README.md#round-6-complete-reservation-pools) | Fourteen intended failures red; 474 focused cases pass, including prior identity guards | deterministic guard; untested as an agent eval | Reserve explicit targets before allocation and preserve generated origin separately from live identity history |
+| Live/effect identity failures | Retirement across six classes and allocation across four submission shapes | [Slice 15 round 5](T1-capture/revised/README.md#round-5-live-identities-and-hypothetical-references) | Eight intended failures before fix; eleven regression/control cases green; 153 focused cases pass | deterministic guard; untested as an agent eval | Effect references reserve allocation names but do not establish live identity history |
+| Main behavior preservation failures | fill-contract, scoped identity, reorder and error-attribution regressions | [Slice 15 round 4](T1-capture/revised/README.md#round-4-preserve-main) | 19 valid initial cases plus two companions red; 308 focused cases green | deterministic guard; untested as an agent eval | Preserve main, use full supplied-field schemas, and reserve identities within their qualified owner |
+| Approved fill-boundary failures | failed preservation, CLI exit, projected C6a, reload or outside-effect refusal cases | [Fill restoration](T1-capture/revised/README.md#approved-fill-boundary-restored) | Seven preservation/import cases red before correction, all pass in 153 focused cases; successful output equals its read-entry round trip | deterministic guard; untested as an agent eval | Validate emitted literals through the existing schema; keep approved unresolved option effects |
+| Candidate allocation review failures | failed bound-identity, ambiguity, reload, known-id, fill, bootstrap and T1 mutation scenarios | [Slice 15 review](T1-capture/revised/README.md#review-correction) | 26 + 2 + 4 cases red before fixes; all green in 311 focused cases; whole-list replacement stays a passing control | deterministic guard; untested as an agent eval | Bind before allocation, preserve ordered meaning, refuse ambiguity and compare semantic identity rather than counts |
+| Candidate identity acceptance failures | failures in bootstrap, reorder, same-batch resolution, sparse patch and complete preview scenarios | [Revised T1, slice 15](T1-capture/revised/README.md) | Eight initial cases red before code; T1 artifact case red before recapture; all nine now pass; 2,690 gate Python cases pass; 38 entries and four parameters retain fourteen call holes | deterministic guard; untested as an agent eval | Allocate before the existing transaction checks; config defaults do not become obligations |
 | Barrier and readiness regression failures | failures in deterministic slice 14 acceptance and existing P5/projection cases | [P3-readiness](P3-readiness/README.md), untested as an agent eval | New acceptance first red; frozen T1 plain 1→0, ready 1→1; counts remain 14 C5d/C5f and 32 C4/C6, plus 45 C1c and 5 C8a. Review: nine failing cases reproduced; expanded targeted suite 243 passing; final gate 0 with 2,434 Python cases and 38 shell scenarios, T1 probe unchanged | deterministic guard, no agent measurement | Handoff permits holes; projections check changed prescriptions even with ancestor ids; evidence uses the original obligation subject |
 | Computed work regression failures | failures in slice 13 deterministic acceptance and existing finding/readiness checks | slice 13 (ogy-1ebi), untested as an agent eval | review regressions 3 red → green, 23 computed-work cases pass; T1 statuses 46 hole, 18 to ask, 5 waiting, 0 parked, 0 settled; finding probe exactly 45 C1c, 14 C4a, 17 C4b, 12 C5d, 2 C5f, 1 C6a, 5 C8a | deterministic guard, no agent measurement | Same-id candidates own their holes; decision items inherit effective parking; status lines use `status:` |
 | Must-ask settled | of the key's must-ask holes (money, external party, permission, irreversible), how many the first N owner questions settle | E9 (post hoc), E10, E11 | E10: 3.4 vs 5.1 of 6, ranges 3-4 vs 4-6; E11: 3.5 vs 4.75 of 7 | **discriminating** | the best single signal for elicitation; ranges separate |
