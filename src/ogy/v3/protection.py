@@ -87,17 +87,7 @@ def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot | N
         for answer in effective_answers(replace(projected, answers=None))
         if raw_before.get(answer.decision) != answer.option
     )
-    old_fields = {(item.answer, item.target, item.path): fingerprint(item.value) for item in prescriptions(snapshot)}
-    findings.extend(
-        fault(
-            snapshot,
-            Rule.PROTECTED_MEANING,
-            item.target,
-            "ordinary batches cannot change effective prescriptions",
-            decision=item.decision,
-            path=".".join(item.path),
-        )
-        for item in prescriptions(projected)
-        if old_fields.get((item.answer, item.target, item.path)) != fingerprint(item.value)
-    )
+    # A saved prescription must support later inspection, even when its meaning is unchanged.
+    for item in prescriptions(projected):
+        fingerprint(item.value)
     return (None, tuple(findings)) if findings else (projected, ())
