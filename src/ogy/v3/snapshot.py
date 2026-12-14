@@ -244,21 +244,31 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
 
 
 def discovery_error(error: OSError) -> None:
-    message = f"snapshot enumeration failed: {error}"
+    message = f"snapshot discovery failed: {error}"
     raise ValueError(message) from error
 
 
 def working_paths(root: Path, repository: Path | None) -> set[Path]:
     paths = set()
-    for directory, children, files in root.walk(on_error=discovery_error):
-        require_contained(directory, repository)
-        for name in (*children, *files):
-            path = directory / name
-            if path.is_relative_to(root / "history") and path.is_symlink():
-                message = f"history path must not be a symlink: {path}"
-                raise ValueError(message)
-        # Match rglob("*.yml"), including directories, without following directory links.
-        paths.update(directory / name for name in (*children, *files) if name.endswith(".yml"))
+    pending = [root]
+    while pending:
+        directory = pending.pop()
+        try:
+            require_contained(directory, repository)
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    path = directory / entry.name
+                    is_directory = entry.is_dir(follow_symlinks=False)
+                    if path.is_relative_to(root / "history") and entry.is_symlink():
+                        message = f"history path must not be a symlink: {path}"
+                        raise ValueError(message)
+                    if is_directory:
+                        pending.append(path)
+                    # Include YAML directories for the reader to refuse; follow no directory links.
+                    if entry.name.endswith(".yml"):
+                        paths.add(path)
+        except OSError as error:
+            discovery_error(error)
     for path in paths:
         if ledger_path(path.relative_to(root)) and (path.is_symlink() or not path.is_file()):
             message = f"snapshot ledger {path} is not a regular file"

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import stat
 import tempfile
-from contextlib import ExitStack
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 lazy from pathlib import Path
@@ -33,16 +32,17 @@ class ReloadRefusedError(ValueError):
 class ImmutableFiles:
     """Keep a private hard link so rollback can prove ownership even after an interrupted create."""
 
-    stack: ExitStack
     planned: set[Path]
     witnesses: dict[Path, tuple[int, int]] = field(default_factory=dict)
     directories: dict[Path, Path] = field(default_factory=dict)
+    temporaries: list[tempfile.TemporaryDirectory[str]] = field(default_factory=list)
 
     def create(self, path: Path, value: Value) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         if path.parent not in self.directories:
-            temporary = self.stack.enter_context(tempfile.TemporaryDirectory(prefix=".ogy-v3-owned-", dir=path.parent))
-            self.directories[path.parent] = Path(temporary)
+            temporary = tempfile.TemporaryDirectory(prefix=".ogy-v3-owned-", dir=path.parent)
+            self.temporaries.append(temporary)
+            self.directories[path.parent] = Path(temporary.name)
         witness = self.directories[path.parent] / f"{len(self.witnesses)}.tmp"
         write_new_bytes(witness, any_yaml.dump(value).encode("utf-8"))
         prepared = witness.stat()
@@ -60,6 +60,27 @@ class ImmutableFiles:
 
     def preserves(self, directory: Path) -> bool:
         return any(path.is_relative_to(directory) and (path.exists() or path.is_symlink()) for path in self.planned)
+
+    def cleanup(self) -> None:
+        """Retain failed cleanup ownership for rollback, even after a finalizer detached."""
+        errors = []
+        for temporary in tuple(self.temporaries):
+            try:
+                try:
+                    Path(temporary.name).lstat()
+                except FileNotFoundError:
+                    self.temporaries.remove(temporary)
+                    continue
+                temporary.cleanup()
+                self.temporaries.remove(temporary)
+            except BaseException as error:
+                error.add_note(f"private witness cleanup failed: {temporary.name}")
+                errors.append(error)
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            message = "could not remove private witness directories"
+            raise BaseExceptionGroup(message, errors)
 
 
 def documents(root: Path, candidate: Snapshot) -> dict[Path, Value]:
@@ -160,7 +181,7 @@ def rollback(
             except BaseException as failure:
                 errors.append(failure)
         try:
-            immutable.stack.close()
+            immutable.cleanup()
         except BaseException as failure:
             errors.append(failure)
     for path, saved in before.items():
@@ -189,20 +210,19 @@ def publish(root: Path, changes: dict[Path, Value], removed: set[Path], verify: 
     before = {path: (path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) if path.exists() else None for path in paths - immutable}
     missing = {parent for path in paths for parent in path.parents if not parent.exists()}
     missing.update(parent for parent in (root, *root.parents) if not parent.exists())
-    with ExitStack() as stack:
-        created = ImmutableFiles(stack, immutable)
-        try:
-            root.mkdir(parents=True, exist_ok=True)
-            for path, value in changes.items():
-                if path in immutable:
-                    created.create(path, value)
-                else:
-                    any_yaml.replace(path, value)
-            for path in sorted(removed):
-                path.unlink()
-            reloaded = verify()
-            stack.close()
-        except BaseException as error:
-            rollback(before, missing, error, created)
-            raise
-        return reloaded
+    created = ImmutableFiles(immutable)
+    try:
+        root.mkdir(parents=True, exist_ok=True)
+        for path, value in changes.items():
+            if path in immutable:
+                created.create(path, value)
+            else:
+                any_yaml.replace(path, value)
+        for path in sorted(removed):
+            path.unlink()
+        reloaded = verify()
+        created.cleanup()
+    except BaseException as error:
+        rollback(before, missing, error, created)
+        raise
+    return reloaded

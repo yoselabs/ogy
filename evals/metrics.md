@@ -1,5 +1,16 @@
 # OGY eval metrics: what each one told us
 
+Slice 17 round 3 (ogy-vs8s): **untested as an agent eval**. Primary metric:
+review regression failures; adopt at zero plus bare `just check` exit 0. Initial
+result: 18 classification failures and eight cleanup failures. Discovery tests
+cover 42 combinations alongside the original enumeration controls. Transient
+cleanup faults require exact byte/mode/directory restoration; persistent faults
+require visible retry and preservation of original exceptions. No timing,
+capture-quality or stronger concurrency claim. Golden data and fixtures stay
+fixed. See [validation](P3-writer/README.md#slice-17-round-3-classification-and-retryable-cleanup);
+observed results are zero failures across 239 focused cases (52 discovery/cleanup
+controls), and across the 3,612-case full test step. Final bare gate at handoff.
+
 Slice 17 round 2 (ogy-vs8s): **untested as an agent eval**. Primary metric:
 review regression failures; adopt only at zero plus bare `just check` exit 0.
 Initial result: 13 failures and 20 passes. Disabling enumeration refusal yields

@@ -1,5 +1,20 @@
 # OGY eval ledger
 
+Slice 17 round 3, FIX FIRST (ogy-vs8s): **untested as an agent eval**. Primary
+metric: review regression failures; adopt at zero plus bare `just check` exit 0.
+All 18 classification and eight cleanup cases failed first. The one discovery
+function now explicitly classifies scandir entries and refuses failures; its
+42 directory/phase/layout cases include the earlier 24 enumeration controls.
+Witness cleanup retains pending objects for rollback to retry; transient faults
+restore the exact base, persistent faults report incomplete cleanup with the
+original exceptions. Earlier post-cleanup controls now require every original
+exception to survive aggregation. The out-of-lock inode-check/unlink race is
+documented without changing supported concurrency. Golden data, fixtures, KB
+and tracker unchanged. See [round 3](P3-writer/README.md#slice-17-round-3-classification-and-retryable-cleanup).
+Observed: 239 focused cases pass, including all 52 discovery/cleanup controls;
+the full test step passes 3,612 cases. Test-style corrections are applied. Final
+bare-gate results are reported at handoff.
+
 Slice 17 round 2, FIX FIRST (ogy-vs8s): **untested as an agent eval**. Primary
 metric: review regression failures; adopt at zero plus bare `just check` exit 0.
 The initial run reproduced 13 failures with 20 controls passing across S1,

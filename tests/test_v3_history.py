@@ -1,6 +1,7 @@
 """Durable records recover operations between commits (ogy-vs8s)."""
 
 import os
+from contextlib import contextmanager
 from copy import deepcopy
 from datetime import UTC, datetime
 from pathlib import Path
@@ -446,10 +447,31 @@ def test_publication_refuses_mutation_of_existing_history(tmp_path, operation):
     assert contents(tmp_path) == before
 
 
+class UnclassifiableEntry:
+    def __init__(self, entry):
+        self.entry = entry
+
+    def __getattr__(self, name):
+        return getattr(self.entry, name)
+
+    def is_dir(self, *, follow_symlinks=True):
+        raise PermissionError(13, "injected classification failure", self.entry.path)
+
+
+@contextmanager
+def classification_failure(scanned, target, active):
+    with scanned as entries:
+        yield (UnclassifiableEntry(entry) if active and Path(entry.path) == target else entry for entry in entries)
+
+
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 @pytest.mark.parametrize("phase", ["inspection", "locked-read", "staging"])
-@pytest.mark.parametrize("directory", [".", "history", "history/events", "history/content"])
-def test_enumeration_failure_refuses_before_publication_and_retains_baseline(tmp_path, monkeypatch, layout, phase, directory):
+@pytest.mark.parametrize(
+    ("failure", "directory"),
+    [("enumeration", path) for path in (".", "history", "history/events", "history/content")]
+    + [("classification", path) for path in ("history", "history/events", "history/content")],
+)
+def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_path, monkeypatch, layout, phase, *, failure, directory):
     root = tmp_path / layout
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     live_policy: dict[str, Value] = {
@@ -478,8 +500,11 @@ def test_enumeration_failure_refuses_before_publication_and_retains_baseline(tmp
             current = Path(path)
             if current == root:
                 scans += 1
-            if current == root / directory and scans >= (2 if phase == "staging" else 1):
+            active = scans >= (2 if phase == "staging" else 1)
+            if failure == "enumeration" and current == root / directory and active:
                 raise PermissionError(13, "injected enumeration failure", str(current))
+            if failure == "classification":
+                return classification_failure(original_scandir(path), root / directory, active)
         return original_scandir(path)
 
     def publish(*args, **kwargs):
@@ -494,7 +519,7 @@ def test_enumeration_failure_refuses_before_publication_and_retains_baseline(tmp
             assert baseline.snapshot.errors
         result = save_batch(root, baseline, batch)
         assert not result.can_save and not published
-        assert any("enumeration" in finding.text for finding in result.findings)
+        assert any("injected" in finding.text for finding in result.findings)
     assert contents(tmp_path) == before
     recovered = load(root)
     assert not recovered.errors and "approved" in recovered.history.events
@@ -640,16 +665,29 @@ def test_failure_after_witness_cleanup_still_rolls_back_publication(tmp_path, mo
     transition = event("put", {"parameter/duration": fingerprint(five)}, {"parameter/duration": fingerprint(three)})
     before = contents(tmp_path)
     original = publication.tempfile.TemporaryDirectory.cleanup
+    failures = []
 
     def cleanup(temporary):
         original(temporary)
         if Path(temporary.name).name.startswith(".ogy-v3-owned-"):
             message = "injected post-cleanup failure"
-            raise RuntimeError(message)
+            failure = RuntimeError(message)
+            failures.append(failure)
+            raise failure
 
     monkeypatch.setattr(publication.tempfile.TemporaryDirectory, "cleanup", cleanup)
-    with pytest.raises(RuntimeError, match="post-cleanup failure"):
+    # The number of cleanup failures may vary; require every original exception below.
+    with pytest.raises(Exception, match=r"post-cleanup failure|could not remove private witness directories") as caught:
         save_batch(root, baseline, edit(baseline.snapshot, 3), events={"changed": transition})
+    pending: list[BaseException] = [caught.value]
+    observed: list[BaseException] = []
+    while pending:
+        error = pending.pop()
+        if isinstance(error, BaseExceptionGroup):
+            pending.extend(error.exceptions)
+        else:
+            observed.append(error)
+    assert len(observed) == len(failures) and all(any(error is failure for error in observed) for failure in failures)
     assert contents(tmp_path) == before
 
 

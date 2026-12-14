@@ -126,6 +126,48 @@ findings. Final bare-gate results are reported at handoff. No new lock,
 publication entry point, fingerprint owner, dependency,
 HEAD-history check or effective-answer projection is added.
 
+## Slice 17 round 3 — classification and retryable cleanup
+
+Untested as an agent eval. Astra confirmed all seven original reproductions
+pass and retained the layout. Question: does a failed directory classification
+refuse before publication, and can rollback finish cleanup after a transient
+removal failure? Primary metric: review regression failures; adopt at zero plus
+bare `just check` exit 0. No golden, fixture, KB or tracker changes.
+
+S1: Python 3.15's walk suppresses `DirEntry.is_dir()` errors independently of
+its enumeration error callback. The single `working_paths` traversal now uses
+`os.scandir` directly, with explicit `is_dir(follow_symlinks=False)`. Enumeration
+and classification failures propagate as integrity refusals, including when
+staging unchanged files. Directory containment and history symlink checks remain
+in the same traversal. The existing 24 enumeration cases are joined by 18
+classification cases: history, events and content at inspection, locked read
+and staging, in both layouts. All 18 classification cases failed before the
+fix, including the live-only five-day baseline with no retained content copy.
+
+B1: cleanup ownership is held as actual temporary-directory objects rather than
+consumed ExitStack callbacks. Failed cleanup stays pending for rollback; missing
+directories are idempotently cleared using `lstat`, and successful cleanup clears
+its ownership. Cleanup attempts continue independently. Multiple failures retain
+their original exception objects in an exception group, with notes naming the
+private directories. The prior post-cleanup failure regression now verifies
+every injected original exception survives, as well as exact base restoration.
+
+Eight new cases inject real witness-file unlink failures, with existing/new
+history directories and both layouts. A transient error restores all original
+files, bytes, modes and directories and still surfaces the initial error. A
+persistent error is retried during rollback, reports incomplete cleanup and keeps
+the original failure visible. All eight failed before the fix.
+
+The existing concurrency boundary remains cooperative readers/writers under one
+lock. Inode comparison and unlink are separate filesystem operations: a producer
+ignoring that lock can replace a path between them. This round documents that
+limit and adds no stronger concurrency guarantee.
+
+Observed validation: 239 focused cases pass; all 52 discovery/cleanup controls
+pass after the test-style corrections. The full test step passes 3,612 cases.
+The final bare-gate result is reported at handoff. One discovery
+function, one publication/rollback path and the existing fingerprint owner remain.
+
 ## Slice 16 history
 
 Untested as an agent eval. This is deterministic implementation validation for
