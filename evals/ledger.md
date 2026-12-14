@@ -1,5 +1,22 @@
 # OGY eval ledger
 
+Publication cleanup and withdrawal before-images (2026-12-14, ogy-9vnv, ogy-br09):
+**untested as an agent eval**. Question: can staging recover transient cleanup
+failure without hiding the original exception, and can a known withdrawal target
+ever receive an absent before-image? Primary deterministic metric: regression
+failures; adopt at zero and bare `just check` exit 0. Twelve cases failed first:
+eight staging cases across both layouts, cleanup-first/verification-first and
+transient/persistent faults; four contradictory ENOENT/ENOTDIR cases that lost
+the withdrawn entry after final verification failed.
+Because one-owner-per-fact, publication factors slice 17's existing cleanup budget
+into a shared owner for witnesses and staging. At most two attempts remove a
+transient failure; persistent failure names the directory and retains the original
+exception. Removed paths are known from the locked snapshot and require a real
+before-image, refusing contradictory absence before any publication modification.
+All 379 focused publication, writer, mutation, storage, lock and history cases pass.
+Writer README updated; final bare-gate result is reported at handoff. No new lock,
+second cleanup path, projection changes, golden changes, KB or tracker writes.
+
 Inherited hypothetical fills rebuilt on slice 18 (2026-12-14, ogy-5x56):
 **untested as an agent eval**. Question: can inherited fills follow their full
 matching ancestry without changing stable identities? Primary deterministic

@@ -25,6 +25,121 @@ def exception_leaves(error):
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("persistent", [False, True])
+@pytest.mark.parametrize("first_failure", ["cleanup", "verification"])
+def test_staging_cleanup_retries_and_keeps_the_original_exception(tmp_path, monkeypatch, layout, persistent, *, first_failure):
+    """ogy-9vnv: private staging cleanup shares the bounded witness retry and reports retained paths."""
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    baseline = read_baseline(root)
+    before = contents(tmp_path)
+    original_cleanup = publication.tempfile.TemporaryDirectory.cleanup
+    original_read = publication.load_locked
+    directories, attempts, faults = {}, {}, []
+    verification_fault = RuntimeError("injected staging verification failure")
+
+    def cleanup(temporary):
+        if Path(temporary.name).name.startswith(".ogy-v3-candidate-"):
+            directories[temporary.name] = temporary
+            attempts[temporary.name] = attempts.get(temporary.name, 0) + 1
+            if persistent or not faults:
+                fault = OSError(errno.EIO, f"injected staging cleanup failure {len(faults)}")
+                faults.append(fault)
+                raise fault
+        return original_cleanup(temporary)
+
+    def verify(path, *args, **kwargs):
+        result = original_read(path, *args, **kwargs)
+        if path != root:
+            raise verification_fault
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(publication.tempfile.TemporaryDirectory, "cleanup", cleanup)
+        if first_failure == "verification":
+            patch.setattr(publication, "load_locked", verify)
+        with pytest.raises(Exception) as caught:
+            save_batch(root, baseline, edit(baseline.snapshot, 3))
+    try:
+        original = faults[0] if first_failure == "cleanup" else verification_fault
+        assert any(leaf is original for leaf in exception_leaves(caught.value))
+        assert directories and all(not Path(name).is_relative_to(root) for name in directories)
+        assert all(count == 2 for count in attempts.values())
+        assert contents(tmp_path) == before
+        if persistent:
+            assert isinstance(caught.value, BaseExceptionGroup)
+            assert all(name in str(caught.value) for name in directories)
+            notes = "\n".join(note for leaf in exception_leaves(caught.value) for note in getattr(leaf, "__notes__", []))
+            assert all(Path(name).exists() and name in notes for name in directories)
+        else:
+            assert caught.value is original
+            assert all(not Path(name).exists() for name in directories)
+    finally:
+        for temporary in directories.values():
+            original_cleanup(temporary)
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("missing_error", [FileNotFoundError, NotADirectoryError])
+def test_known_withdrawal_cannot_prepare_an_absent_before_image(tmp_path, monkeypatch, layout, missing_error):
+    """ogy-br09: contradictory absence refuses before writes, unlinks or final verification."""
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    target = root / "parameter/duration.yml"
+    target.chmod(0o640)
+    baseline = read_baseline(root)
+    before = contents(tmp_path)
+    original_stat, original_lstat = Path.stat, Path.lstat
+    original_publish, original_replace, original_unlink = writer.publish, publication.any_yaml.replace, Path.unlink
+    active, verified, modified = False, [], []
+
+    def inspect(original, path, *args, **kwargs):
+        if active and path == target:
+            raise missing_error(errno.ENOENT if missing_error is FileNotFoundError else errno.ENOTDIR, "injected false absence", str(path))
+        return original(path, *args, **kwargs)
+
+    def replace(path, value):
+        if active:
+            modified.append(path)
+        return original_replace(path, value)
+
+    def unlink(path, *args, **kwargs):
+        if active:
+            modified.append(path)
+        return original_unlink(path, *args, **kwargs)
+
+    def publishing(root, changes, removed, _verify):
+        nonlocal active
+        active = True
+
+        def fail_verification():
+            verified.append(True)
+            message = "injected final verification failure"
+            raise ValueError(message)
+
+        return original_publish(root, changes, removed, fail_verification)
+
+    batch: Value = {
+        "members": [{"address": "parameter/duration", "withdraw": {"reason": "Retire draft."}}],
+        "inspection": {
+            "targets": [
+                {"address": "parameter/duration", "seen": fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))}
+            ]
+        },
+    }
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "stat", lambda path, *args, **kwargs: inspect(original_stat, path, *args, **kwargs))
+        patch.setattr(Path, "lstat", lambda path, *args, **kwargs: inspect(original_lstat, path, *args, **kwargs))
+        patch.setattr(Path, "unlink", unlink)
+        patch.setattr(publication.any_yaml, "replace", replace)
+        patch.setattr(writer, "publish", publishing)
+        result = save_batch(root, baseline, batch)
+    assert contents(tmp_path) == before
+    assert not verified and not modified
+    assert result.snapshot is None and any(f.check == "R1" and str(target) in f.text for f in result.findings)
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
 @pytest.mark.parametrize("existing", [False, True])
 @pytest.mark.parametrize("persistent", [False, True])
 @pytest.mark.parametrize("first_failure", ["cleanup", "verification"])

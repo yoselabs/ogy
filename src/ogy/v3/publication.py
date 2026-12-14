@@ -29,39 +29,13 @@ class ReloadRefusedError(ValueError):
     """The real reader could not reconstruct the candidate that was validated."""
 
 
-@dataclass
-class ImmutableFiles:
-    """Keep a private hard link so rollback can prove ownership even after an interrupted create."""
+@dataclass(kw_only=True)
+class TemporaryDirectories:
+    """One bounded cleanup budget for private staging and immutable-file witnesses."""
 
-    planned: set[Path]
-    witnesses: dict[Path, tuple[int, int]] = field(default_factory=dict)
-    directories: dict[Path, Path] = field(default_factory=dict)
+    label: str = "private witness"
     temporaries: list[tempfile.TemporaryDirectory[str]] = field(default_factory=list)
     cleanup_attempts: dict[str, tuple[int, BaseException | None]] = field(default_factory=dict)
-
-    def create(self, path: Path, value: Value) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        if path.parent not in self.directories:
-            temporary = tempfile.TemporaryDirectory(prefix=".ogy-v3-owned-", dir=path.parent)
-            self.temporaries.append(temporary)
-            self.directories[path.parent] = Path(temporary.name)
-        witness = self.directories[path.parent] / f"{len(self.witnesses)}.tmp"
-        write_new_bytes(witness, any_yaml.dump(value).encode("utf-8"))
-        prepared = witness.stat()
-        self.witnesses[path] = (prepared.st_dev, prepared.st_ino)
-        path.hardlink_to(witness)
-        fsync_directory(path.parent)
-
-    def remove_owned(self, path: Path, expected: tuple[int, int]) -> None:
-        try:
-            actual = path.lstat()
-        except FileNotFoundError:
-            return
-        if (actual.st_dev, actual.st_ino) == expected:
-            path.unlink()
-
-    def preserves(self, directory: Path) -> bool:
-        return any(path.is_relative_to(directory) and (path.exists() or path.is_symlink()) for path in self.planned)
 
     def cleanup_directory(self, temporary: tempfile.TemporaryDirectory[str], limit: int) -> BaseException | None:
         count, failure = self.cleanup_attempts.get(temporary.name, (0, None))
@@ -92,7 +66,7 @@ class ImmutableFiles:
                 failure = None
                 break
         if failure is not None:
-            failure.add_note(f"private witness cleanup failed: {temporary.name}")
+            failure.add_note(f"{self.label} cleanup failed: {temporary.name}")
             self.cleanup_attempts[temporary.name] = (count, failure)
         else:
             self.cleanup_attempts.pop(temporary.name, None)
@@ -109,8 +83,41 @@ class ImmutableFiles:
         if len(errors) == 1:
             raise errors[0]
         if errors:
-            message = "could not remove private witness directories"
+            message = f"could not remove {self.label} directories"
             raise BaseExceptionGroup(message, errors)
+
+
+@dataclass
+class ImmutableFiles(TemporaryDirectories):
+    """Keep a private hard link so rollback can prove ownership even after an interrupted create."""
+
+    planned: set[Path]
+    witnesses: dict[Path, tuple[int, int]] = field(default_factory=dict)
+    directories: dict[Path, Path] = field(default_factory=dict)
+
+    def create(self, path: Path, value: Value) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.parent not in self.directories:
+            temporary = tempfile.TemporaryDirectory(prefix=".ogy-v3-owned-", dir=path.parent)
+            self.temporaries.append(temporary)
+            self.directories[path.parent] = Path(temporary.name)
+        witness = self.directories[path.parent] / f"{len(self.witnesses)}.tmp"
+        write_new_bytes(witness, any_yaml.dump(value).encode("utf-8"))
+        prepared = witness.stat()
+        self.witnesses[path] = (prepared.st_dev, prepared.st_ino)
+        path.hardlink_to(witness)
+        fsync_directory(path.parent)
+
+    def remove_owned(self, path: Path, expected: tuple[int, int]) -> None:
+        try:
+            actual = path.lstat()
+        except FileNotFoundError:
+            return
+        if (actual.st_dev, actual.st_ino) == expected:
+            path.unlink()
+
+    def preserves(self, directory: Path) -> bool:
+        return any(path.is_relative_to(directory) and (path.exists() or path.is_symlink()) for path in self.planned)
 
 
 def documents(root: Path, candidate: Snapshot) -> dict[Path, Value]:
@@ -168,8 +175,11 @@ def stage_candidate(root: Path, changes: dict[Path, Value], removed: set[Path], 
     if parent.is_relative_to(root):
         message = "candidate staging requires a directory outside the entry root"
         raise ReloadRefusedError(message)
-    with tempfile.TemporaryDirectory(prefix=".ogy-v3-candidate-", dir=parent) as temporary:
-        staging = Path(temporary)
+    cleanup = TemporaryDirectories(label="candidate staging")
+    temporary = tempfile.TemporaryDirectory(prefix=".ogy-v3-candidate-", dir=parent)
+    cleanup.temporaries.append(temporary)
+    try:
+        staging = Path(temporary.name)
         staged_root = staging / root.relative_to(owner)
         staged_root.mkdir(parents=True, exist_ok=True)
         # Retain ledgers and other reader-visible files; copy no non-YAML project files.
@@ -179,6 +189,14 @@ def stage_candidate(root: Path, changes: dict[Path, Value], removed: set[Path], 
         for path, value in changes.items():
             any_yaml.replace(staging / path.relative_to(owner), value)
         reload_candidate(staged_root, candidate, findings)
+        cleanup.cleanup()
+    except BaseException as error:
+        try:
+            cleanup.cleanup(retry=True)
+        except BaseException as failure:
+            message = f"staging failed and temporary directory cleanup is incomplete: {temporary.name}"
+            raise BaseExceptionGroup(message, [error, failure]) from error
+        raise
 
 
 def validate_destinations(paths: set[Path]) -> None:
@@ -207,9 +225,12 @@ def inspect_path(path: Path) -> stat_result | None:
     raise ReloadRefusedError(message)
 
 
-def before_image(path: Path) -> tuple[bytes, int] | None:
+def before_image(path: Path, *, required: bool = False) -> tuple[bytes, int] | None:
     inspected = inspect_path(path)
     if inspected is None:
+        if required:
+            message = f"known withdrawal target has no inspectable before-image: {path}"
+            raise ReloadRefusedError(message)
         return None
     try:
         return path.read_bytes(), stat.S_IMODE(inspected.st_mode)
@@ -266,7 +287,8 @@ def publish(root: Path, changes: dict[Path, Value], removed: set[Path], verify: 
         message = "history publication is create-only; an immutable destination already exists or was removed"
         raise ReloadRefusedError(message)
     validate_destinations(paths | {root / ".probe"})
-    before = {path: before_image(path) for path in paths - immutable}
+    # Removed paths come from the locked snapshot's existing entries.
+    before = {path: before_image(path, required=path in removed) for path in paths - immutable}
     parents = {parent for path in paths for parent in path.parents} | {root, *root.parents}
     missing = {parent for parent in parents if inspect_path(parent) is None}
     created = ImmutableFiles(immutable)
