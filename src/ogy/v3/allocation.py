@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.identities import collision_key
 from ogy.v3.inspections import fingerprint
-from ogy.v3.model import Record, ShapeError, Value, record_data, shape_error
+from ogy.v3.model import Record, ShapeError, Value, literal_data, record_data, shape_error
 from ogy.v3.part_ids import IdentityRegistry, PartKey, collection_items, identity_registry, owned_collections, part_keys
 from ogy.v3.schema import SHAPES
 from ogy.v3.values import typed_literal
@@ -55,7 +55,7 @@ def identity_content(value: Value) -> Value:
 
 
 def allocate_id(shape: str, data: Value, used: set[str], anonymous: set[str]) -> str:
-    stem = f"{shape.lower()}-{fingerprint(identity_content(data))[:16]}"
+    stem = f"{shape.lower()}-{fingerprint(identity_content(literal_data(data)))[:16]}"
     if stem in anonymous:
         shape_error("ambiguous anonymous records; supply explicit ids", "id")
     anonymous.add(stem)

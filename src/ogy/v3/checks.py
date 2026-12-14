@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+from typing import Literal
+
 from ogy.v3.approvals import check_approvals, check_proposed_claims
 from ogy.v3.assignments import check_assignments, duplicate_answer_ids, projection_sources
 from ogy.v3.choices import check_choices
@@ -10,11 +13,12 @@ from ogy.v3.flows import check_flow
 from ogy.v3.links import Finding, check_links, entry_findings
 from ogy.v3.reasons import check_reasons
 from ogy.v3.rules import Rule
+from ogy.v3.snapshot import LoadError, validate_context
 from ogy.v3.states import check_states
 lazy from ogy.v3.snapshot import Snapshot
 
 
-def plain_check(snapshot: Snapshot) -> list[Finding]:
+def plain_check(snapshot: Snapshot, *, stored: bool = False) -> list[Finding]:
     duplicates = duplicate_answer_ids(snapshot.answers or ())
     if duplicates:
         return [
@@ -27,7 +31,7 @@ def plain_check(snapshot: Snapshot) -> list[Finding]:
             )
             for identity in duplicates
         ]
-    findings = entry_findings(snapshot)
+    findings = entry_findings(snapshot, stored=stored)
     if any(error.subject_collision for error in snapshot.errors):
         return findings
     for flow in snapshot.flows():
@@ -41,8 +45,24 @@ def plain_check(snapshot: Snapshot) -> list[Finding]:
     return sorted(set(findings))
 
 
-def check(snapshot: Snapshot) -> list[Finding]:
-    findings = plain_check(snapshot)
+def check(snapshot: Snapshot, *, mode: Literal["candidate", "storage", "projection"] | None = None) -> list[Finding]:
+    """Check one view: typed hypotheses, direct candidates, or the history storage can reconstruct."""
+    mode = mode or ("projection" if snapshot.hypothetical else "candidate")
+    try:
+        validate_context({"format": snapshot.context.format, "constitution": snapshot.context.constitution})
+    except ValueError as error:
+        snapshot = replace(snapshot, errors=[*snapshot.errors, LoadError("base.yml", str(error))])
+    if mode == "storage":
+        snapshot = replace(
+            snapshot,
+            entries=dict(sorted(snapshot.entries.items())),
+            answers=None,
+            reviewed_answers=None,
+            selection_origins={},
+            allocated_ids=frozenset(),
+            hypothetical=False,
+        )
+    findings = plain_check(snapshot, stored=mode != "projection")
     if any(error.subject_collision for error in snapshot.errors) or duplicate_answer_ids(snapshot.answers or ()):
         return findings
     findings += check_links(snapshot, plain_check, projection_options=projection_sources)

@@ -73,11 +73,11 @@ def check_removed(snapshot: Snapshot, members: list[Value]) -> tuple[Finding, ..
     return tuple(findings)
 
 
-def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot | None, tuple[Finding, ...]]:
-    """Preserve approved baselines; ordinary batches cannot activate new answers."""
+def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot, tuple[Finding, ...]]:
+    """Preserve the candidate alongside history findings; transactions own integrity checks."""
     findings = check_history(snapshot, candidate)
     if findings:
-        return None, tuple(findings)
+        return candidate, tuple(findings)
     answers = reviewed_history(snapshot)
     projected = effective_snapshot(replace(candidate, answers=answers))
     findings.extend(check_history(snapshot, projected))
@@ -90,4 +90,4 @@ def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot | N
     # A saved prescription must support later inspection, even when its meaning is unchanged.
     for item in prescriptions(projected):
         fingerprint(item.value)
-    return (None, tuple(findings)) if findings else (projected, ())
+    return projected, tuple(findings)

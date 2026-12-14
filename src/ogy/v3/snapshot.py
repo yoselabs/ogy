@@ -61,6 +61,7 @@ class Snapshot:
     repository: Path | None = None
     reviewed_answers: tuple[EffectiveAnswer, ...] | None = None
     selection_origins: dict[str, Record | None] = field(default_factory=dict)
+    hypothetical: bool = False
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[EffectiveAnswer, ...] | None = field(default=None, init=False, repr=False, compare=False)
     inline_source: tuple[tuple[str, tuple[object, ...]], ...] = field(default=(), init=False, repr=False, compare=False)
@@ -195,6 +196,11 @@ def read_context(content: bytes | None, revision: str) -> Context:
     if content is None:
         return Context(revision=revision)
     value = cast("Value", any_yaml.load_plain(content.decode("utf-8")))
+    return validate_context(value, revision)
+
+
+def validate_context(value: Value, revision: str = ".") -> Context:
+    """Validate the base envelope shared by the reader and API candidate checks."""
     if not isinstance(value, dict) or not {"format", "constitution"} <= set(value) or set(value) - {"format", "constitution"}:
         message = "base.yml requires exactly format and constitution"
         raise ValueError(message)

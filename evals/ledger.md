@@ -1,5 +1,98 @@
 # OGY eval ledger
 
+Protected preview reload integrity, round 4 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Question: do prose lists retain literal meaning while semantic unknowns remain
+valid and allocate consistently? Primary deterministic metric: review regression
+failures; adopt at zero and bare `just check` exit 0. Six cases were red before
+correction: one schema case, four direct/effect cases across both layouts, and
+one anonymous-identity case. Literal prose saves and round-trips in both layouts,
+including the approval-claim/proposed-effect control. Typed prose lists now fail
+before staging; the writer test traps any attempt to stage them. Reason, reference
+and parameter-value lists retain unknowns. Explicit step ids remain a passing
+control for mixed spellings of indistinguishable siblings.
+Because one-owner-per-fact, `scalar_matches` uses the existing `admits_unknown`
+rule from the original form before reference aliases are resolved. No new rule
+or projection is added. The cheap allocation follow-up uses the existing literal
+encoder only for the seed; authored typed values remain intact for validation.
+Equivalent semantic unknowns now seed the same id and ambiguous siblings refuse.
+All 1,066 focused cases pass, including the earlier rounds. Final bare-gate result
+is reported at handoff. Golden data, writer/publication source, KB and tracker
+remain unchanged.
+
+Protected preview reload integrity, round 3 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Question: does storage validation add R1 without replacing the candidate's
+authoritative diagnostics or erasing typed input? Primary deterministic metric:
+review regression failures; adopt at zero and bare `just check` exit 0. Fourteen
+cases were red before correction: missing and legitimate approval through API
+and CLI, candidate-only R1 in both layouts, two invalid contexts in both layouts,
+and typed prose in create/patch members at entry and nested fields. Literal
+prose controls remain valid. Five additional controls cover marker binding,
+anonymous identity, admitted semantic unknowns and malformed marker names.
+The first preservation change
+exposed a typed-marker identity difference; normalizing only markers through the
+existing literal codec fixed it without rendering typed unknowns as prose.
+Two malformed typed-name cases then exposed a binding-parser bypass; typed
+and raw markers now both use the existing raw-marker grammar.
+Because one-owner-per-fact, protection now retains the candidate with its history
+findings, and transactions own the union: candidate diagnostics plus storage R1.
+Each view calls the same checker once and reuses the same projection; only the
+storage view reconstructs history, and the returned candidate keeps supplied
+history. The reader's context rule is extracted as `validate_context`, reused by
+checking. Batch binding preserves typed values until the existing schema checks.
+All 1,053 focused cases pass, including the model ownership guards and both
+earlier rounds. The round 2 gate did
+not establish diagnostic preservation: Astra's A1/B1 invalidated that claim.
+Final bare-gate result is reported at handoff. Golden data, writer/publication
+source, KB and tracker remain unchanged.
+The first round 3 gate passed 3,507 tests and caught marker classification outside
+its owner plus a test annotation error. Classification now belongs to `values.py`;
+the existing raw-marker parser keeps its contract, and binding reads both forms.
+
+Protected preview reload integrity, round 2 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Question: do storage checks use reconstructible history without changing detached
+previews or suppressing independent diagnostics? Primary deterministic metric:
+review regression failures; adopt at zero and bare `just check` exit 0. Twelve
+cases failed before correction: A1 in both storage layouts, B1 through API and
+CLI, B2 on three approved fields, B3 on scalar and nested option fills, and C1
+through direct check, detached preview and inspected preview. A1's supplied
+history starts R1-clean; its detached preview remains a passing control.
+Because one-owner-per-fact, `check` owns candidate, storage and hypothetical
+projection boundaries. Storage reconstructs answers from entries; protection
+retains supplied history. Option projections carry their hypothetical origin.
+Typed validation precedes literal validation, stored-shape errors retain reference
+traversal, and history refusals retain the checker's findings. Transactions now
+use one full checker call on successful batches; protection's duplicate reload
+check is removed. All 699 focused transaction, protection, allocation, writer,
+publication, readiness and projection cases pass, including round 1's regressions.
+The round 1 gate did not establish a universal reload guarantee: Astra's A1
+invalidated that broader claim. Final bare-gate result is reported at handoff.
+The first round 2 gate passed 3,490 cases and caught one duplicate diagnostic
+emission site; typed and stored validation now share one emission block.
+Golden data, writer/publication source, KB and tracker are unchanged.
+
+Protected preview reload integrity (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Question: does a saveable preview preserve the reader's R1 boundary? Primary
+deterministic metric: reload integrity regression failures; adopt at zero and
+bare `just check` exit 0. Two restored-ancestor cases (labelled and unlabelled,
+carrying an earlier undo-selection origin) returned `can_save=True` while their
+stored entries failed R1; both were observed red with the guard absent. Two
+fresh-source controls already refused. Four direct-fill cases, across preview
+and direct check, were observed red without stored-form validation. Protection
+now checks a reader-shaped candidate through the existing `check` and its shared
+projection; supplied answer history and supersession stay authoritative. Root
+entry validation uses the existing literal encoder and schema, while projected
+option effects retain unresolved fills. Allocation and writer tests follow the
+owner's `v3-direct-fill-markers/option-only` answer. The actual serialization
+round trip still belongs to publication; neither writer nor publication changes.
+Golden data, KB and tracker remain unchanged. Final gate result at handoff.
+The first gate exposed one diagnostic-retention regression (3,478 passed):
+refusal must preserve the full check result, including T1's fourteen C5d/C5f
+holes. The guard now retains that result; its existing acceptance passes.
+Eight property cases then exposed their old R1-only diagnostic assumption;
+the property now requires R1 without forbidding the retained findings.
+Final validation: 317 focused cases pass; bare `just check` exits 0 with 3,479
+Python tests and 38 shell scenarios passing. Adopt the deterministic fix.
+
 Slice 16 round 4 (2026-12-14, ogy-108i): **untested as an agent eval**.
 Primary deterministic metric: acceptance regression failures. Ten requested cases red before correction (plus one invalid nested-list
 fixture, corrected without changing the schema), with explicit-history and unrelated-entry controls green.

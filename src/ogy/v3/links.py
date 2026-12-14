@@ -15,7 +15,7 @@ from ogy.v3.candidates import (
     proposal_options,
 )
 from ogy.v3.identities import collision_key, validate_identity
-from ogy.v3.model import KINDS, Record, ShapeError, record_data, validate_entry
+from ogy.v3.model import KINDS, Record, ShapeError, literal_data, record_data, validate_entry
 from ogy.v3.records import thaw_value
 from ogy.v3.reference_walk import Link, references, walk
 from ogy.v3.rules import Category, Rule
@@ -129,7 +129,7 @@ def valid_link(snapshot: Snapshot, link: Link) -> bool:
     return not link.parent or base == link.parent
 
 
-def entry_findings(snapshot: Snapshot) -> list[Finding]:
+def entry_findings(snapshot: Snapshot, *, stored: bool = False) -> list[Finding]:
     findings = [
         Finding(Rule.SUBJECT_ID, error.subject, error.text, field_path=error.field_path, snapshot=snapshot.context)
         for error in snapshot.errors
@@ -146,12 +146,18 @@ def entry_findings(snapshot: Snapshot) -> list[Finding]:
             previous = identities.get(identity)
             identity_errors.append((owner, str(error), (previous,) if previous else ()))
         identities[identity] = owner
+        typed_valid = False
         try:
-            validate_entry(record_data(entry), owner)
+            data = record_data(entry)
+            validate_entry(data, owner)
+            typed_valid = True
+            if stored:
+                validate_entry(literal_data(data), owner)
         except ValueError as error:
             path = error.field_path if isinstance(error, ShapeError) else ""
             findings.append(Finding(Rule.ENTRY_SHAPE, owner, str(error), field_path=path, snapshot=snapshot.context))
-            continue
+            if not typed_valid:
+                continue
         active = decision_body(entry) if entry.text("kind") == "decision" else entry
         for subject, link in walk(active, entry.text("kind"), owner, owner):
             if not valid_link(snapshot, link):

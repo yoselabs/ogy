@@ -1,5 +1,67 @@
 # OGY eval metrics: what each one told us
 
+Protected preview reload integrity, round 4 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Primary deterministic metric: review regression failures. Six red cases before
+correction now pass: one schema, four layout/effect and one identity case.
+All 1,066 focused cases pass. Controls cover real literal-prose saves and reloads,
+approval claims, semantic reason/reference/value lists and explicit step ids.
+Adoption requires zero failures and bare `just check` exit 0, reported at handoff.
+Lesson: schema admission must use the original form, including reference metadata;
+canonicalizing an allocation seed must not render the authored input before its
+schema validation. Shared admission and encoding suffice; no new rule, checker
+or projection. No agent comparison or capture metric changed.
+
+Protected preview reload integrity, round 3 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Primary deterministic metric: review regression failures. Fourteen cases were
+red before correction: four approval-authority, two candidate-integrity, four
+context and four member-prose cases. All now pass among 1,053 focused cases.
+Five further controls preserve typed/literal marker binding and identities,
+admitted semantic unknowns and malformed-name refusal; one marker-identity
+failure and two malformed typed-name failures during the preservation change
+were caught and corrected through the existing parser/codec. Adoption requires
+zero failures
+and bare `just check` exit 0, reported at handoff. Lesson: candidate diagnostics
+are authoritative; reconstructed storage contributes only R1. One checker call
+per view, one projection, shared context validation and typed-preserving binding
+replace the earlier single-view substitution. No agent comparison or capture
+metric changed. Round 2's gate did not establish diagnostic preservation.
+The first gate passed 3,507 tests and caught one marker-ownership guard failure
+plus a test annotation error; marker classification was moved to `values.py`.
+
+Protected preview reload integrity, round 2 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Primary deterministic metric: review regression failures. Twelve requested cases
+were red before correction: two history/reload, two same-entry diagnostic,
+three protection/repair, two standalone projection and three typed-prose cases.
+All twelve and 687 existing focused cases now pass (699 total); detached
+supersession, option-effect holes and the original six regressions remain green.
+Adoption requires zero failures and bare `just check` exit 0, reported at handoff.
+Lesson: the checker owns the storage/history boundary and hypothetical origin;
+validate typed values before rendering, preserve independent diagnostics and
+reuse one checker result. Successful previews no longer run the full checker
+twice. Round 1's green gate did not establish the universal guarantee, as A1
+demonstrated. No agent comparison or capture metric changed.
+The first gate passed 3,490 cases and caught one duplicate shape-diagnostic
+emission site, corrected by sharing the validation/emission block.
+
+Protected preview reload integrity (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Primary deterministic metric: reload integrity regression failures. Two
+restored-ancestor cases returned a saveable preview before the guard, despite
+R1 on reload; two fresh-source controls already refused. Four direct-fill cases
+failed without stored-form validation, covering preview and direct check.
+Adoption requires zero regressions and bare `just check` exit 0. Because
+one-owner-per-fact, protection calls the same checker and projection after
+removing transient projection state; root shapes use the existing literal
+encoder and schema. Supplied history, supersession and option-effect holes
+remain covered by the existing scenarios. Writer refusal now agrees with
+preview before staging. No agent comparison or capture metric changed; final
+gate result at handoff.
+The first gate found one diagnostic-retention failure among 3,479 cases; keeping
+the full checker result preserves fourteen T1 C5d/C5f holes on R1 refusal.
+Eight R1-only property expectations were updated to permit those retained
+diagnostics while still requiring an integrity refusal.
+Final result: zero regression failures; 317 focused cases and the bare gate
+pass (3,479 Python tests, 38 shell scenarios). Deterministic fix adopted.
+
 Slice 16 round 4 (2026-12-14, ogy-108i): **untested as an agent eval**.
 Primary deterministic metric: acceptance regression failures. Ten requested cases red before correction (plus one invalid nested-list
 fixture, corrected without changing the schema), with explicit-history and unrelated-entry controls green.
