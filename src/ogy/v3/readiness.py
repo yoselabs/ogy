@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import duplicate_answer_ids, effective_answers, effective_content, prescriptions
+from ogy.v3.candidates import OptionProjection, selected_options
 from ogy.v3.graph import dependency_paths
-from ogy.v3.model import literal_data, record_data
+from ogy.v3.model import Record, literal_data, record_data
 from ogy.v3.work import computed_work
 
 if TYPE_CHECKING:
@@ -82,20 +83,50 @@ class Readiness:
             return "untrustworthy base"
         return "blocked" if any(blocking(f) and f.category == category for f in self.scoped) else "pass"
 
+    @property
+    def evidence(self) -> Snapshot:
+        """Retain the reviewed source captured before a hypothetical selection."""
+        answers = self.snapshot.reviewed_answers
+        return self.snapshot if answers is None else replace(self.snapshot, answers=answers)
+
+    def hypothetical_option(self, owner: str) -> Record | None:
+        """Derive whether projection changed the decision's original selected effect."""
+        if owner not in self.snapshot.selection_origins:
+            return None
+        entry = self.snapshot.entries.get(owner)
+        choices = selected_options(entry) if entry and entry.text("kind") == "decision" else []
+        if not choices:
+            return None
+        selected = OptionProjection(owner, choices[0])
+        original = self.snapshot.selection_origins[owner]
+        if original is not None and selected.same_effect(OptionProjection(owner, original)):
+            return None
+        return choices[0]
+
     def meaning(self, subject: str) -> list[str]:
         owner = subject.split("#", maxsplit=1)[0]
         target = subject if subject in self.snapshot.subjects else owner
+        entry = self.snapshot.entries.get(owner)
+        evidence = self.evidence
+        hypothetical = self.hypothetical_option(owner)
+        meaning_snapshot = evidence
+        applicable = [answer for answer in effective_answers(evidence) if answer.decision == owner]
+        if hypothetical is not None and len(applicable) == 1:
+            history = evidence.answers if evidence.answers is not None else effective_answers(evidence)
+            answers = tuple(replace(answer, option=hypothetical) if answer.id == applicable[0].id else answer for answer in history)
+            meaning_snapshot = replace(self.snapshot, answers=answers)
         lines = []
         if target in self.snapshot.subjects:
-            lines.append(f"meaning: {target} {exact(effective_content(self.snapshot, target))}")
-        entry = self.snapshot.entries.get(owner)
+            lines.append(f"meaning: {target} {exact(effective_content(meaning_snapshot, target))}")
+        if hypothetical is not None:
+            lines.append(f"hypothetical selection (not approval): {owner} {exact(record_data(hypothetical))}")
         if entry and entry.text("kind") == "decision":
             candidate: Value = {
                 **({"options": [record_data(option) for option in entry.options()]} if entry.has("options") else {}),
                 **({"proposal": entry.value("proposal")} if entry.has("proposal") else {}),
             }
             lines.append(f"candidate choices (not approval): {owner} {exact(candidate)}")
-        approved = [item for item in prescriptions(self.snapshot) if owner in (item.target, item.decision)]
+        approved = [item for item in prescriptions(evidence) if owner in (item.target, item.decision)]
         lines.append("approval: recorded in the base, not receipt-verified" if approved else "approval: no effective prescription recorded")
         lines.extend(
             f"  {item.decision} answer {item.answer} -> {item.target} {'.'.join(item.path) or '<entry>'}: {exact(item.value)}"
@@ -103,7 +134,7 @@ class Readiness:
         )
         lines.extend(
             f"recorded choice (not receipt-verified): {answer.decision} {exact(record_data(answer.option))}"
-            for answer in effective_answers(self.snapshot)
+            for answer in effective_answers(evidence)
             if answer.decision == owner or any(item.answer == answer.id for item in approved)
         )
         lines.extend(f"approval request: {claim.target} {claim.fields}" for claim in self.snapshot.approval_claims if claim.target == owner)

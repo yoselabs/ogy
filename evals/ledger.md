@@ -18,6 +18,48 @@ CLI comparisons pass without golden changes. Bare `just check` exits 0 with
 2,908 Python tests and 38 shell scenarios passing.
 No model comparison or capture-quality metric measured.
 
+Projected readiness meaning (2026-12-14, ogy-ukkg): **untested as an agent eval**.
+Because one-owner-per-fact, readiness reuses `effective_content` and its existing
+prescription projection for displayed decision meaning; approval and recorded
+choices keep the original evidence source. Question: does selecting three days
+over reviewed five display three without granting approval? Primary deterministic
+metric: readiness regression failures. Adoption requires zero, preserved snapshots
+and answer history, unchanged golden CLI data and bare `just check` exit 0.
+`tests/test_v3_readiness.py::test_projected_selection_displays_meaning_apart_from_reviewed_approval`
+starts with explicit five-day evidence and matching inline assent, projects a
+three-day selection and checks separate meaning and approval with cold and warm
+views. The original repro failed before the display change; it passes afterward.
+Round 2 withdrew the `answers=None` fallback after seven cases failed on
+`d634de0c`; it preserved supersessions but captured evidence too late and replaced
+every active answer when inline assent was absent. Round 3: eight cases failed
+on `84e32b10`, covering nested same-id rewrites, multiple effective answers in
+explicit-only and mirrored encodings, reverts and duplicate option ids.
+At the first `option_snapshot` boundary, capture original reviewed answers,
+including inline-derived and explicitly empty history, before any projected edit.
+The existing parser's answer reader remains shared by assignments and capture.
+Round 3 removed the stored selection pair and independent option lookup, but
+mistook an inline selection already different from reviewed evidence for a new
+hypothetical selection after an unrelated preview or an empty projection.
+Round 4: both regressions failed on `5cf96cf7` before correction. When projection
+first touches a decision, retain its original selected effect, including absence.
+Read the current option only through `Record.selected()` and compare with that
+original effect using `OptionProjection.same_effect`. Untouched decisions and
+unchanged selected effects cannot introduce a hypothetical label; reverting
+clears it. Store no copy of the current selection. Invalid duplicate ids select nothing.
+Only a unique applicable effective answer is replaced in the temporary display
+view inside `meaning`; ambiguous history survives and the hypothetical option is
+shown separately. Identities, supersessions, inactive and unrelated answers remain.
+Approval and recorded choices read original evidence; approval and protection
+cannot consume the local hypothetical view. The boundary keeps reviewed evidence
+and original effects separate: existing inline/reviewed differences are not
+projection effects. The inspected unrelated-edit and empty-projection scenarios
+preserve decision data, full history, inspection bindings, zero findings and
+readiness exit 0. Additional controls cover an unchanged decision touch and a
+selection change followed by a return to a pre-existing mismatched baseline.
+All 18 earlier readiness cases and frozen CLI comparisons remain green.
+Golden data is unchanged. Final gate results are
+reported at handoff. No model arms, blind scoring or agent metric claimed.
+
 Nonfinite approved literals (2026-12-14, ogy-uy2y; cleanup ogy-9c1q): **untested as an agent eval**.
 Because fix-the-class and one-owner-per-fact, encode nonfinite floats as typed
 `float.hex` tokens and retain the single `same_literal` comparison. Primary
