@@ -109,12 +109,6 @@ def decision_body(entry: Record) -> Record:
     return Record({key: value for key, value in entry.data.items() if key != "options"})
 
 
-def invalid_selections(entry: Record) -> Iterator[tuple[str, str]]:
-    for field in ("proposal", "answer"):
-        if entry.has(field) and not entry.selected(field):
-            yield field, (entry.answer() if field == "answer" else entry.child(field)).text("chose")
-
-
 def reviewed_history(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
     """Read the original history for either encoding, retaining explicit pending answers."""
     if snapshot.reviewed_answers is not None:

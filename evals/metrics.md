@@ -1,5 +1,14 @@
 # OGY eval metrics: what each one told us
 
+Baseline/cei8 merge validation (2026-12-14): **untested as an agent eval**.
+Primary deterministic metric: combined regression failures. The 345 focused cases
+pass, including all 38 cei8 selection and 40 baseline cases. Adoption requires
+zero failures, unchanged goldens and bare `just check` exit 0. One surviving
+reviewed-source reader supplies C1 and traversal; hypothetical choices cannot
+become reviewed membership obligations. The fixtures retain exact C1/readiness
+assertions and now provide the live independent decision they cite. No agent
+metric was measured; final gate results are reported at handoff.
+
 Reviewed evidence baseline, round 2 (2026-12-14; ogy-cky1, ogy-vm8j,
 ogy-1vrk, ogy-5rip, ogy-7mg4): **untested as an agent eval**.
 Primary deterministic metric: review regression failures. Adoption requires zero,
@@ -29,6 +38,45 @@ The full gate also guards structural traversal of newly selected hypothetical
 choices without promoting their effects to evidence. Bare `just check` exits 0:
 2,957 Python cases and 38 shell scenarios pass; frozen CLI comparisons pass with
 unchanged golden data. No agent metric was measured.
+
+Reviewed option membership (2026-12-14, ogy-cei8): **untested as an agent eval**.
+Primary deterministic metric: missing-option regression failures. Two of six
+cases fail before correction (explicit-only direct and preview); inline and
+mirrored cases already pass. All six now report exactly one `C1.answer-option`
+and block readiness. The focused protection, patch, assignment and readiness
+run passes 293 cases; all 12 frozen CLI comparisons pass with unchanged goldens.
+Assignment fixture builders now give reviewed options ids and retain them in
+current options; their supersession/reference assertions are unchanged.
+Adoption requires zero regression failures, unchanged frozen CLI
+data and bare `just check` exit 0. This passed with 2,908 Python tests and
+38 shell scenarios green.
+One selection validator consumes raw inline and effective history selections;
+no agent or capture-quality metric measured.
+
+Round 2 (base `d43652e2`, ogy-cei8): **untested as an agent eval**.
+Primary deterministic metric: reviewed-selection regression failures. Ten
+initial failures cover nested missing-selection identity, cleared inline
+assent, full supersession and coordinated renames. Two additional mirrored
+full-supersession cases fail before correction. All 28 selection cases and
+429 focused cases now pass, including 12 unchanged frozen CLI datasets.
+Selected ids distinguish finding occurrences; preserved reviewed evidence and
+the existing surviving projection-source filter determine required choices.
+Membership uses `Record.selected` against the projected selection. Adopt at
+zero failures with unchanged goldens and bare `just check` exit 0; final gate
+status is reported at handoff. No agent or capture-quality metric measured.
+
+Round 3 (base `5c27f1e4`, ogy-cei8): **untested as an agent eval**.
+Primary deterministic metric: independently surviving selection failures.
+Four failures before correction: a `new` mirror hiding the partially
+superseded old choice on both paths, and a value mirror hiding an independently
+reviewed unit's removed option on both paths. All four pass after narrowing
+rename ownership to the original mirror or an unambiguous sole selection.
+All 24 targeted cases pass, including full displacement, independent-option
+removals and a coordinated rename retaining the independent choice. The
+earlier focused suite passes 437 cases, including all 12 unchanged frozen CLI
+datasets. Adoption requires zero regressions, unchanged golden data and bare
+`just check` exit 0; final gate results are reported at handoff. No agent or
+capture-quality metric measured.
 
 Projected readiness meaning (2026-12-14, ogy-ukkg): **untested as an agent eval**.
 Primary deterministic metric: readiness regression failures; adoption requires

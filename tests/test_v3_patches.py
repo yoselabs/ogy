@@ -516,7 +516,7 @@ def test_label_edit_does_not_replay_a_superseded_creation(monkeypatch, capsys, r
     candidate = record_data(original)
     if label:
         candidate["label"] = "Keep the same policy."
-    snapshot.entries[owner].write("options", [candidate, {"id": "long"}])
+    snapshot.entries[owner].write("options", [candidate, {"id": "long"}, {"id": "remove", "sets": {"actor/extra": None}}])
     snapshot.add(Record({"kind": "term", "id": "extra", "area": "shop", "says": "Extra."}))
     snapshot.answers = (
         EffectiveAnswer("old", owner, original),

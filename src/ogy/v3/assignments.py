@@ -251,10 +251,15 @@ def projection_sources(snapshot: Snapshot) -> Iterator[OptionProjection]:
                 item = OptionProjection(owner, option)
                 parents = reviewed.get(item.choice, [])
                 yield OptionProjection(owner, option, reviewed=any(item.same_effect(parent) for parent in parents))
-    for answer, (owner, option) in zip(answers, prescribed_options(snapshot), strict=True):
+    yield from reviewed_sources(snapshot)
+    yield from changed_selections(snapshot)
+
+
+def reviewed_sources(snapshot: Snapshot) -> Iterator[OptionProjection]:
+    """Read surviving reviewed origins without mixing in hypothetical traversal sources."""
+    for answer, (owner, option) in zip(effective_answers(snapshot), prescribed_options(snapshot), strict=True):
         if option.sets() or not answer.option.sets():
             yield OptionProjection(owner, option, answer.id)
-    yield from changed_selections(snapshot)
 
 
 def live_decision_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Link]]:
@@ -297,9 +302,43 @@ def assignment_occurrence(left: Prescription, right: Prescription, path: tuple[s
     return "assignments", len(first), *first, len(second), *second, *path
 
 
+def check_selections(snapshot: Snapshot) -> list[Finding]:
+    reviewed = list(reviewed_sources(snapshot))
+    choices = {item.choice for item in reviewed}
+    displaced = {(answer.decision, answer.option.text("id")) for answer in effective_answers(snapshot)} - choices
+    selections = {
+        (address, entry.answer().text("chose"))
+        for address, entry in snapshot.entries.items()
+        if entry.text("kind") == "decision" and entry.has("answer")
+        if (address, entry.answer().text("chose")) not in displaced
+    }
+    for item in reviewed:
+        chose = snapshot.entries.get(item.owner, Record({})).answer().text("chose")
+        original = snapshot.selection_origins.get(item.owner)
+        before = selected_options(original) if original is not None else []
+        mirror = before[0].text("id") if before else chose
+        # A projected rename belongs to its original mirror, or the sole reviewed selection.
+        owns_mirror = item.option.text("id") == mirror or (
+            not before and len({selection for owner, selection in choices if owner == item.owner}) == 1
+        )
+        selections.add((item.owner, chose if owns_mirror and chose and (item.owner, chose) not in displaced else item.option.text("id")))
+    return [
+        Finding(
+            Rule.ANSWER_OPTION,
+            address,
+            f"answer picks missing option {chose}",
+            field_path="answer.chose",
+            occurrence=("answer", "chose", chose),
+            snapshot=snapshot.context,
+        )
+        for address, chose in sorted(selections)
+        if not snapshot.entries.get(address, Record({})).patched(Record({"answer": {"chose": chose}})).selected()
+    ]
+
+
 def check_assignments(snapshot: Snapshot) -> list[Finding]:
-    findings = []
     answers = effective_answers(snapshot)
+    findings = check_selections(snapshot)
     for cycle in sorted(projection(snapshot).cycles, key=sorted):
         decisions = tuple(sorted({answer.decision for answer in answers if answer.id in cycle}))
         findings.append(
