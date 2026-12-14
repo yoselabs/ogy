@@ -15,12 +15,24 @@ from ogy.v3.candidates import option_snapshot
 from ogy.v3.cli import check, run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.links import Finding
-from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, EffectiveAnswer, Record, Supersession, Value, literal_data, parse_fields
+from ogy.v3.model import (
+    COMMON,
+    KINDS,
+    REQUIRED,
+    SHAPES,
+    ApprovalClaim,
+    EffectiveAnswer,
+    Record,
+    Supersession,
+    Value,
+    literal_data,
+    parse_fields,
+)
 from ogy.v3.records import record_data
 from ogy.v3.rules import Rule
-from ogy.v3.snapshot import Context, Snapshot, load, read_entry
+from ogy.v3.snapshot import Context, Snapshot, base_path, load, read_entry
 from ogy.v3.transactions import preview_batch
-from ogy.v3.values import Unresolved
+from ogy.v3.values import FillValue, Unresolved
 
 
 @pytest.mark.parametrize("contract", [{}, {"runner": ""}, {"runner": " \t\n"}])
@@ -579,3 +591,157 @@ def test_unknown_typed_prose_is_not_erased_by_stored_validation(surface):
         findings = result.findings
     assert any(f.check == "R1" and f.subject == "term/t" and "says" in f.field_path for f in findings)
     assert source.entries["term/t"].value("says") is Unresolved.UNKNOWN
+
+
+@pytest.mark.parametrize("missing", [True, False])
+@pytest.mark.parametrize("surface", ["api", "cli"])
+def test_storage_gate_preserves_candidate_approval_diagnostics(tmp_path, monkeypatch, capsys, missing, surface):
+    """ogy-ul5v round 3 A1: Storage must neither grant missing approval nor revoke supplied approval."""
+    option = Record({"id": "five", "sets": {"parameter/p": {"value": 5}}})
+    source = Snapshot(
+        entries={
+            "parameter/p": Record({"kind": "parameter", "id": "p", "area": "work", "value": 5, "unit": "days"}),
+            "decision/policy": Record(
+                {
+                    "kind": "decision",
+                    "id": "policy",
+                    "area": "work",
+                    "options": [record_data(option)],
+                    **({"answer": {"chose": "five"}} if missing else {}),
+                }
+            ),
+        },
+        answers=() if missing else (EffectiveAnswer("reviewed", "decision/policy", option),),
+        approval_claims=(ApprovalClaim("parameter/p", (("value",),)),),
+    )
+    assert any(f.check == "C10a" for f in check(source)) is missing
+    members: list[Value] = [{"address": "term/new", "create": {"area": "work"}}]
+    detached = preview_batch(source, members)
+    assert detached.snapshot is not None
+    assert any(f.check == "C10a" for f in detached.findings) is missing
+    batch: Value = {"members": members, "inspection": {"absent": ["term/new"]}}
+    if surface == "api":
+        result = preview_batch(source, batch)
+        assert result.can_save and result.snapshot is not None
+        assert result.snapshot.answers == source.answers
+        assert any(f.check == "C10a" for f in result.findings) is missing
+        assert {f.identity for f in result.findings if f.check != "R1"} == {f.identity for f in check(result.snapshot) if f.check != "R1"}
+    else:
+        monkeypatch.setattr("ogy.v3.storage.load", lambda *args, **kwargs: source)
+        path = tmp_path / "batch.yml"
+        any_yaml.replace(path, batch)
+        assert run(["put", str(tmp_path / "entries"), "--preview", "--file", str(path)]) == 0
+        assert ("C10a " in capsys.readouterr().out) is missing
+
+
+@pytest.mark.parametrize("layout", ["entries", "direct"])
+def test_storage_gate_retains_candidate_integrity_findings(tmp_path, layout):
+    """ogy-ul5v round 3 B1: A clean reload cannot conceal the supplied history's invalid replay."""
+    option = Record({"id": "opt", "sets": {"term/extra": {"area": "work"}}})
+    source = Snapshot(
+        entries={"decision/d": Record({"kind": "decision", "id": "d", "area": "work", "options": [{"id": "opt"}]})},
+        answers=(EffectiveAnswer("reviewed", "decision/d", option),),
+    )
+    assert not [f for f in check(source) if f.check == "R1"]
+    members: list[Value] = [{"address": "term/new", "create": {"area": "work"}}]
+    detached = preview_batch(source, members)
+    assert detached.snapshot is None and any(f.check == "R1" for f in detached.findings)
+    result = preview_batch(source, {"members": members, "inspection": {"absent": ["term/new"]}})
+    if result.snapshot is not None:
+        root = tmp_path / layout
+        for address, entry in result.snapshot.entries.items():
+            any_yaml.replace(root / f"{address}.yml", literal_data(record_data(entry)))
+        assert not [f for f in check(load(root)) if f.check == "R1"]
+        assert any(f.check == "R1" for f in check(result.snapshot))
+    assert not result.can_save and result.snapshot is None
+    assert any(f.check == "R1" and "area cannot be written through sets" in f.text for f in result.findings)
+
+
+@pytest.mark.parametrize(
+    "context,message",
+    [(Context(format="other"), "unsupported format"), (Context(constitution="work"), "constitution must name an area/id")],
+)
+@pytest.mark.parametrize("layout", ["entries", "direct"])
+def test_preview_uses_reader_context_validation(tmp_path, capsys, context, message, layout):
+    """ogy-ul5v round 3 C1: An API context refused by the reader must refuse preview with that same rule."""
+    source = Snapshot(context=context)
+    root = tmp_path / layout
+    any_yaml.replace(base_path(root), {"format": context.format, "constitution": context.constitution})
+    any_yaml.replace(root / "term/new.yml", {"kind": "term", "id": "new", "area": "work"})
+    reloaded = load(root)
+    assert reloaded.errors and message in reloaded.errors[0].text
+    assert run(["check", str(root)]) == 3
+    assert message in capsys.readouterr().out
+    result = preview_batch(
+        source, {"members": [{"address": "term/new", "create": {"area": "work"}}], "inspection": {"absent": ["term/new"]}}
+    )
+    assert not result.can_save and result.snapshot is None
+    assert any(f.check == "R1" and message in f.text for f in result.findings)
+    assert source.context == context and not source.errors
+
+
+@pytest.mark.parametrize("operation", ["create", "patch"])
+@pytest.mark.parametrize("nested", [False, True])
+def test_batch_members_preserve_typed_unknown_prose_until_validation(operation, nested):
+    """ogy-ul5v round 3 C2: Neither entry prose nor nested prose may turn a typed unknown into text."""
+    address = "flow/f" if nested else "term/t"
+    content: dict[str, Value] = {"steps": [{"id": "start", "does": "Known."}]} if nested else {"says": "Known."}
+    before = Record({"kind": "flow" if nested else "term", "id": "f" if nested else "t", "area": "work", **content})
+    source = Snapshot(entries={address: before} if operation == "patch" else {})
+    for value in ("unknown", Unresolved.UNKNOWN):
+        patch: dict[str, Value] = {"steps": [{"id": "start", "does": value}]} if nested else {"says": value}
+        if operation == "create":
+            patch["area"] = "work"
+        inspection: dict[str, Value] = (
+            {"absent": [address]}
+            if operation == "create"
+            else {"targets": [{"address": address, "seen": fingerprint(record_data(before))}]}
+        )
+        result = preview_batch(source, {"members": [{"address": address, operation: patch}], "inspection": inspection})
+        if value == "unknown":
+            assert result.can_save and result.snapshot is not None
+            entry = result.snapshot.entries[address]
+            assert (entry.records("steps")[0].value("does") if nested else entry.value("says")) == "unknown"
+        else:
+            assert not result.can_save and result.snapshot is None
+            assert any(f.check == "R1" and "expected text" in f.text for f in result.findings)
+
+
+@pytest.mark.parametrize("supplied", [False, True])
+def test_typed_and_literal_fill_markers_keep_the_same_binding_and_anonymous_identity(supplied):
+    """ogy-ul5v round 3: Preserving typed unknowns must keep existing marker normalization."""
+    source = Snapshot(entries={"parameter/p": Record({"kind": "parameter", "id": "p", "area": "work", "value": 5, "unit": "days"})})
+    markers: tuple[Value, ...] = ({"fill": "amount"}, FillValue("amount"))
+    results = [
+        preview_batch(
+            source,
+            [
+                {
+                    "address": "decision/d",
+                    "create": {"area": "work", "options": [{"sets": {"parameter/p": {"value": marker}}}]},
+                    **({"fills": {"amount": 9}} if supplied else {}),
+                }
+            ],
+        )
+        for marker in markers
+    ]
+    for result in results:
+        assert result.snapshot is not None and not [f for f in result.findings if f.check == "R1"]
+    assert results[0].members == results[1].members
+    assert results[0].snapshot == results[1].snapshot
+
+
+def test_batch_typed_unknown_semantic_field_remains_a_hole():
+    """ogy-ul5v round 3: Typed unknowns remain valid where the schema admits them."""
+    result = preview_batch(Snapshot(), [{"address": "term/t", "create": {"area": "work", "because": Unresolved.UNKNOWN}}])
+    assert result.snapshot is not None and result.snapshot.entries["term/t"].value("because") is Unresolved.UNKNOWN
+    assert not [f for f in result.findings if f.check == "R1"]
+
+
+@pytest.mark.parametrize("name", ["", "bad name"])
+def test_typed_and_literal_binding_markers_share_name_validation(name):
+    """ogy-ul5v round 3: Typed markers must not bypass the existing authored-name grammar."""
+    markers: tuple[Value, ...] = ({"fill": name}, FillValue(name))
+    for marker in markers:
+        result = preview_batch(Snapshot(), [{"address": "term/t", "create": {"area": "work", "says": marker}, "fills": {name: "Known."}}])
+        assert result.snapshot is None and any(f.check == "R1" for f in result.findings)

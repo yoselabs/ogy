@@ -1,5 +1,22 @@
 # OGY eval metrics: what each one told us
 
+Protected preview reload integrity, round 3 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Primary deterministic metric: review regression failures. Fourteen cases were
+red before correction: four approval-authority, two candidate-integrity, four
+context and four member-prose cases. All now pass among 1,053 focused cases.
+Five further controls preserve typed/literal marker binding and identities,
+admitted semantic unknowns and malformed-name refusal; one marker-identity
+failure and two malformed typed-name failures during the preservation change
+were caught and corrected through the existing parser/codec. Adoption requires
+zero failures
+and bare `just check` exit 0, reported at handoff. Lesson: candidate diagnostics
+are authoritative; reconstructed storage contributes only R1. One checker call
+per view, one projection, shared context validation and typed-preserving binding
+replace the earlier single-view substitution. No agent comparison or capture
+metric changed. Round 2's gate did not establish diagnostic preservation.
+The first gate passed 3,507 tests and caught one marker-ownership guard failure
+plus a test annotation error; marker classification was moved to `values.py`.
+
 Protected preview reload integrity, round 2 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
 Primary deterministic metric: review regression failures. Twelve requested cases
 were red before correction: two history/reload, two same-entry diagnostic,

@@ -28,7 +28,7 @@ from ogy.v3.part_ids import normalize_allocations
 from ogy.v3.protection import check_removed, protect_batch
 from ogy.v3.rules import Rule
 from ogy.v3.schema import COMMON, SHAPES
-from ogy.v3.values import Value, fill_marker, same_literal
+from ogy.v3.values import Value, binding_marker, same_literal
 lazy from ogy.v3.snapshot import Snapshot
 
 
@@ -67,10 +67,11 @@ def bind_fills(
             shape_error(f"{path}.{key}: unknown field", f"{path}.{key}")
         form = fields[key]
         location = f"{path}.{key}"
-        if key in {"id", "kind", "area"} and fill_marker(value) is not None:
+        marker = binding_marker(value)
+        if key in {"id", "kind", "area"} and marker is not None:
             validate_field(value, form, location, identity=True)
-        marker = fill_marker(value)
         if marker is not None:
+            bound[key] = literal_data(marker)
             if marker.name in supplied:
                 used.add(marker.name)
                 bound[key] = deepcopy(supplied[marker.name])
@@ -125,11 +126,8 @@ def batch_member(value: Value) -> BatchMember:
     if not isinstance(supplied, dict):
         shape_error("fills must be a mapping", "fills")
     used: set[str] = set()
-    raw = literal_data(patch)
-    if not isinstance(raw, dict):
-        shape_error("expected patch mapping", operation)
     filled: list[FieldFill] = []
-    bound = bind_fills(raw, kind, supplied, used, filled)
+    bound = bind_fills(patch, kind, supplied, used, filled)
     if set(supplied) != used:
         shape_error("fills contain unused names", "fills")
     return BatchMember(address, operation, bound, tuple(filled))
@@ -212,13 +210,18 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
             apply_member(candidate, member, seen)
         candidate = replace(candidate)
         candidate, protected_findings = protect_batch(snapshot, candidate)
-        if candidate is None:
-            return BatchPreview(None, protected_findings)
         candidate = normalize_allocations(candidate)
         candidate.hypothetical = False
-        findings = tuple(check(candidate, mode="storage" if saving else "candidate"))
+        checked = [*protected_findings, *check(candidate, mode="candidate")]
+        if saving:
+            checked.extend(finding for finding in check(candidate, mode="storage") if finding.check == "R1")
+        findings = tuple(sorted(set(checked)))
         repairs = tuple(finding for finding in findings if finding.check == "R1")
-        return BatchPreview(None, findings) if repairs else BatchPreview(candidate, findings, preview_only, tuple(members), allocated)
+        return (
+            BatchPreview(None, findings)
+            if repairs or protected_findings
+            else BatchPreview(candidate, findings, preview_only, tuple(members), allocated)
+        )
     except (ValueError, TypeError) as error:
         path = error.field_path if isinstance(error, ShapeError) else ""
         if isinstance(error, MemberError):

@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 from ogy.v3.approvals import current_content, matches
 from ogy.v3.assignments import effective_snapshot, prescriptions
 from ogy.v3.candidates import candidate_answer, candidate_options, reviewed_history
-from ogy.v3.checks import check
 from ogy.v3.identities import collision_key
 from ogy.v3.inspections import fingerprint
 from ogy.v3.links import Finding
@@ -74,11 +73,11 @@ def check_removed(snapshot: Snapshot, members: list[Value]) -> tuple[Finding, ..
     return tuple(findings)
 
 
-def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot | None, tuple[Finding, ...]]:
-    """Preserve approved baselines; ordinary batches cannot activate new answers."""
+def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot, tuple[Finding, ...]]:
+    """Preserve the candidate alongside history findings; transactions own integrity checks."""
     findings = check_history(snapshot, candidate)
     if findings:
-        return None, (*findings, *check(candidate, mode="candidate"))
+        return candidate, tuple(findings)
     answers = reviewed_history(snapshot)
     projected = effective_snapshot(replace(candidate, answers=answers))
     findings.extend(check_history(snapshot, projected))
@@ -91,6 +90,4 @@ def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot | N
     # A saved prescription must support later inspection, even when its meaning is unchanged.
     for item in prescriptions(projected):
         fingerprint(item.value)
-    if findings:
-        return None, (*findings, *check(projected, mode="candidate"))
-    return projected, ()
+    return projected, tuple(findings)

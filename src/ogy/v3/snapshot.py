@@ -196,6 +196,11 @@ def read_context(content: bytes | None, revision: str) -> Context:
     if content is None:
         return Context(revision=revision)
     value = cast("Value", any_yaml.load_plain(content.decode("utf-8")))
+    return validate_context(value, revision)
+
+
+def validate_context(value: Value, revision: str = ".") -> Context:
+    """Validate the base envelope shared by the reader and API candidate checks."""
     if not isinstance(value, dict) or not {"format", "constitution"} <= set(value) or set(value) - {"format", "constitution"}:
         message = "base.yml requires exactly format and constitution"
         raise ValueError(message)

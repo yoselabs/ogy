@@ -13,6 +13,7 @@ from ogy.v3.flows import check_flow
 from ogy.v3.links import Finding, check_links, entry_findings
 from ogy.v3.reasons import check_reasons
 from ogy.v3.rules import Rule
+from ogy.v3.snapshot import LoadError, validate_context
 from ogy.v3.states import check_states
 lazy from ogy.v3.snapshot import Snapshot
 
@@ -47,6 +48,10 @@ def plain_check(snapshot: Snapshot, *, stored: bool = False) -> list[Finding]:
 def check(snapshot: Snapshot, *, mode: Literal["candidate", "storage", "projection"] | None = None) -> list[Finding]:
     """Check one view: typed hypotheses, direct candidates, or the history storage can reconstruct."""
     mode = mode or ("projection" if snapshot.hypothetical else "candidate")
+    try:
+        validate_context({"format": snapshot.context.format, "constitution": snapshot.context.constitution})
+    except ValueError as error:
+        snapshot = replace(snapshot, errors=[*snapshot.errors, LoadError("base.yml", str(error))])
     if mode == "storage":
         snapshot = replace(
             snapshot,

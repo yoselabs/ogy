@@ -1,5 +1,34 @@
 # OGY eval ledger
 
+Protected preview reload integrity, round 3 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Question: does storage validation add R1 without replacing the candidate's
+authoritative diagnostics or erasing typed input? Primary deterministic metric:
+review regression failures; adopt at zero and bare `just check` exit 0. Fourteen
+cases were red before correction: missing and legitimate approval through API
+and CLI, candidate-only R1 in both layouts, two invalid contexts in both layouts,
+and typed prose in create/patch members at entry and nested fields. Literal
+prose controls remain valid. Five additional controls cover marker binding,
+anonymous identity, admitted semantic unknowns and malformed marker names.
+The first preservation change
+exposed a typed-marker identity difference; normalizing only markers through the
+existing literal codec fixed it without rendering typed unknowns as prose.
+Two malformed typed-name cases then exposed a binding-parser bypass; typed
+and raw markers now both use the existing raw-marker grammar.
+Because one-owner-per-fact, protection now retains the candidate with its history
+findings, and transactions own the union: candidate diagnostics plus storage R1.
+Each view calls the same checker once and reuses the same projection; only the
+storage view reconstructs history, and the returned candidate keeps supplied
+history. The reader's context rule is extracted as `validate_context`, reused by
+checking. Batch binding preserves typed values until the existing schema checks.
+All 1,053 focused cases pass, including the model ownership guards and both
+earlier rounds. The round 2 gate did
+not establish diagnostic preservation: Astra's A1/B1 invalidated that claim.
+Final bare-gate result is reported at handoff. Golden data, writer/publication
+source, KB and tracker remain unchanged.
+The first round 3 gate passed 3,507 tests and caught marker classification outside
+its owner plus a test annotation error. Classification now belongs to `values.py`;
+the existing raw-marker parser keeps its contract, and binding reads both forms.
+
 Protected preview reload integrity, round 2 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
 Question: do storage checks use reconstructible history without changing detached
 previews or suppressing independent diagnostics? Primary deterministic metric:
