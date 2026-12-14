@@ -1,5 +1,16 @@
 # OGY eval metrics: what each one told us
 
+Publication cleanup and withdrawal before-images (2026-12-14, ogy-9vnv, ogy-br09):
+**untested as an agent eval**. Primary deterministic metric: regression failures.
+Twelve cases failed before correction and now pass among 379 focused cases.
+Eight staging cases prove a two-attempt budget, exact base preservation, original
+exception retention and explicit remaining-directory reporting. Four withdrawal
+cases prove that false ENOENT/ENOTDIR from both stat methods cannot discard a known
+before-image: no write, unlink or final verification occurs. Adoption requires
+zero failures and bare `just check` exit 0, reported at handoff. Lesson: share
+cleanup ownership across temporary uses, and retain snapshot knowledge when
+preparing rollback. No new lock, agent comparison or capture metric was introduced.
+
 Inherited hypothetical fills rebuilt on slice 18 (2026-12-14, ogy-5x56):
 **untested as an agent eval**. Primary deterministic metric: regression failures.
 Forty API/CLI cases failed before correction; all 102 reference-round cases and
