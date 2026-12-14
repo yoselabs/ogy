@@ -23,6 +23,28 @@ from ogy.v3.cli import run
 from ogy.v3.snapshot import load
 
 
+@pytest.mark.parametrize("name", ["ordinary", "not a git repository"])
+def test_missing_directory_names_do_not_hide_the_enclosing_repository(repo, name):
+    """ogy-o8rp: a path in a Git diagnostic is not an absence signal."""
+    assert git_reader.containing_repository(repo / name / "missing") == repo
+
+
+@pytest.mark.parametrize("reference", ["missing-git-directory", "invalid-format"])
+def test_malformed_repository_references_are_not_genuine_absence(repo, reference):
+    """ogy-o8rp: refuse broken gitfiles even when their paths contain the absence phrase."""
+    root = repo / "not a git repository"
+    root.mkdir()
+    content = f"gitdir: {repo / 'missing-metadata'}\n" if reference == "missing-git-directory" else "malformed reference\n"
+    (root / ".git").write_text(content, encoding="utf-8")
+    with pytest.raises(git_reader.GitError) as caught:
+        git_reader.containing_repository(root)
+    assert "fatal:" in caught.value.output
+
+
+def test_genuinely_unversioned_directory_has_no_repository(tmp_path):
+    assert git_reader.containing_repository(tmp_path) is None
+
+
 def batch_records(raw):
     records = []
     while raw:
