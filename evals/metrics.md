@@ -1,5 +1,16 @@
 # OGY eval metrics: what each one told us
 
+Snapshot-known mutable before-images (2026-12-14, ogy-9fk1):
+**untested as an agent eval**. Primary deterministic metric: regression failures.
+Eight cases failed before correction and now pass among 389 focused cases.
+Coverage crosses both layouts, false ENOENT/ENOTDIR and edited/unchanged targets;
+four withdrawal and two creation controls pass. Refusal precedes every publication
+write, unlink and final verification, with exact bytes and modes retained.
+Adoption requires zero failures and bare `just check` exit 0, reported at handoff.
+Lesson: the locked snapshot's knowledge must survive preparation for every mutable
+entry, not just withdrawals. The existing required-before-image rule suffices;
+no second mechanism, agent comparison or capture metric was introduced.
+
 Publication cleanup and withdrawal before-images (2026-12-14, ogy-9vnv, ogy-br09):
 **untested as an agent eval**. Primary deterministic metric: regression failures.
 Twelve cases failed before correction and now pass among 379 focused cases.
