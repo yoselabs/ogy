@@ -60,7 +60,10 @@ def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot, tu
     findings = check_history(snapshot, candidate)
     if findings:
         return candidate, tuple(findings)
-    projected = effective_snapshot(replace(candidate, answers=reviewed_history(snapshot)))
+    answers = reviewed_history(snapshot)
+    projected = replace(candidate, answers=answers)
+    if not snapshot.hypothetical:
+        projected = effective_snapshot(projected)
     findings.extend(check_history(snapshot, projected))
     for item in prescriptions(projected):
         fingerprint(item.value)

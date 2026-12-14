@@ -16,6 +16,7 @@ from ogy.v3.candidates import (
 )
 from ogy.v3.identities import collision_key, validate_identity
 from ogy.v3.model import KINDS, Record, ShapeError, literal_data, record_data, validate_entry
+from ogy.v3.qualified_ids import aligned_inheritance
 from ogy.v3.records import thaw_value
 from ogy.v3.reference_walk import Link, references, walk
 from ogy.v3.rules import Category, Rule
@@ -129,7 +130,7 @@ def valid_link(snapshot: Snapshot, link: Link) -> bool:
     return not link.parent or base == link.parent
 
 
-def entry_findings(snapshot: Snapshot, *, stored: bool = False) -> list[Finding]:
+def entry_findings(snapshot: Snapshot, *, stored: bool = False, inherited: Snapshot | None = None) -> list[Finding]:
     findings = [
         Finding(Rule.SUBJECT_ID, error.subject, error.text, field_path=error.field_path, snapshot=snapshot.context)
         for error in snapshot.errors
@@ -152,7 +153,12 @@ def entry_findings(snapshot: Snapshot, *, stored: bool = False) -> list[Finding]
             validate_entry(data, owner)
             typed_valid = True
             if stored:
-                validate_entry(literal_data(data), owner)
+                previous = (
+                    aligned_inheritance(data, record_data(inherited.entries[owner]), entry.text("kind"), owner)
+                    if inherited and owner in inherited.entries
+                    else {}
+                )
+                validate_entry(literal_data(data, inherited=previous), owner)
         except ValueError as error:
             path = error.field_path if isinstance(error, ShapeError) else ""
             findings.append(Finding(Rule.ENTRY_SHAPE, owner, str(error), field_path=path, snapshot=snapshot.context))

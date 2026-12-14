@@ -16,6 +16,43 @@ all other golden output and meaning stay fixed. Receipt authenticity and answer
 activation remain slices 21 and 23. See [slice 19](P3-writer/README.md#slice-19-effective-history-projection).
 Final gate results are reported at handoff.
 
+Publication cleanup and withdrawal before-images (2026-12-14, ogy-9vnv, ogy-br09):
+**untested as an agent eval**. Question: can staging recover transient cleanup
+failure without hiding the original exception, and can a known withdrawal target
+ever receive an absent before-image? Primary deterministic metric: regression
+failures; adopt at zero and bare `just check` exit 0. Twelve cases failed first:
+eight staging cases across both layouts, cleanup-first/verification-first and
+transient/persistent faults; four contradictory ENOENT/ENOTDIR cases that lost
+the withdrawn entry after final verification failed.
+Because one-owner-per-fact, publication factors slice 17's existing cleanup budget
+into a shared owner for witnesses and staging. At most two attempts remove a
+transient failure; persistent failure names the directory and retains the original
+exception. Removed paths are known from the locked snapshot and require a real
+before-image, refusing contradictory absence before any publication modification.
+All 379 focused publication, writer, mutation, storage, lock and history cases pass.
+Writer README updated; final bare-gate result is reported at handoff. No new lock,
+second cleanup path, projection changes, golden changes, KB or tracker writes.
+
+Inherited hypothetical fills rebuilt on slice 18 (2026-12-14, ogy-5x56):
+**untested as an agent eval**. Question: can inherited fills follow their full
+matching ancestry without changing stable identities? Primary deterministic
+metric: regression failures; adopt at zero and bare `just check` exit 0. All
+102 regressions and controls from the three reference rounds are ported; forty
+API/CLI cases failed on this baseline before correction. Thirteen new controls
+cover real API/CLI save-and-reload of acceptance and obligation reorders in both
+layouts, missing embedded reviewed ids without allocation, and pinned anonymous
+step/outcome ids. The reorder controls retain the exact durable key set, have no
+new reservations or history removals, and exclude matching positions and embedded
+reviewed ids from the registry.
+Because one-owner-per-fact, `qualified_ids.py` supplies both views through one
+schema traversal: `part_keys` keeps its stable defaults; inheritance alone requests
+positional and embedded ancestry. Duplicate matching keys refuse. The checker
+admits unchanged fills only from a hypothetical base. `protection.py` preserves
+already projected content when reviewed history overlaps; assignments and candidate
+projection code are untouched. Allocation and history code are unchanged.
+All 1,380 focused cases pass. The final bare-gate result is reported at handoff.
+Golden data, KB, tracker and the reference worktree are unchanged.
+
 Slice 18 round 4 (ogy-112p): **untested as an agent eval**. Primary metric:
 review regression failures; adopt at zero and bare `just check` exit 0. The
 80-case lane first had 60 collision failures and 20 distinct-ID controls passing;

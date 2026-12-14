@@ -370,6 +370,35 @@ pass after the test-style corrections. The full test step passes 3,612 cases.
 The final bare-gate result is reported at handoff. One discovery
 function, one publication/rollback path and the existing fingerprint owner remain.
 
+## Staging cleanup and known withdrawal before-images (ogy-9vnv, ogy-br09)
+
+Untested as an agent eval. Question: does staging share the witness cleanup budget,
+and can contradictory absence discard the before-image of a known withdrawal?
+Primary metric: regression failures; adopt at zero and bare `just check` exit 0.
+Twelve cases failed first. Eight inject failures immediately before staging cleanup,
+crossing both layouts, transient/persistent faults and cleanup/verification as the
+original failure. Four inject false ENOENT or ENOTDIR from both `stat` and `lstat`
+for a snapshot-known withdrawal target, then fail final verification; the old
+rollback loses the entry.
+
+`TemporaryDirectories` factors the existing slice-17 witness cleanup into one
+publication-owned mechanism. Witnesses and staging retain pending directory
+objects, an attempt count and the last failure. Successful cleanup clears pending
+ownership; absent directories are handled idempotently; each directory gets at most
+two cleanup attempts. A transient staging cleanup failure leaves the base exact
+and removes the directory while preserving the original exception. Persistent
+cleanup raises an exception group retaining the original failure and naming the
+remaining directory in its message and cleanup notes. Staging verification failures
+receive the same cleanup budget, without being replaced by a cleanup exception.
+
+Publication's removal set comes from the locked snapshot's existing entries.
+Before-image preparation therefore requires those targets to be inspectable;
+contradictory absence refuses before writes, unlinks or final verification. The
+existing publication and rollback path remains the only one; no new lock or
+filesystem concurrency guarantee is added. All 379 focused cases pass, including
+the witness cleanup controls and exact byte/mode/directory comparisons. Final
+bare-gate results are reported at handoff. Golden data, KB and tracker are unchanged.
+
 ## Slice 17 round 4 — root inspection and the complete cleanup budget
 
 Untested as an agent eval. Astra confirmed all earlier reproductions pass after

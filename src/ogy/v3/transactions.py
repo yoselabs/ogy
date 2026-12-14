@@ -163,7 +163,7 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
         protected_findings = (*base_findings, *protected_findings)
         candidate = normalize_allocations(reserve_losses(snapshot, candidate))
         candidate.hypothetical = snapshot.hypothetical
-        checked = [*protected_findings, *check(candidate, mode="candidate")]
+        checked = [*protected_findings, *check(candidate, mode="candidate", inherited=snapshot)]
         if saving:
             checked.extend(finding for finding in check(candidate, mode="storage") if finding.check == "R1")
         findings = tuple(sorted(set(checked)))
