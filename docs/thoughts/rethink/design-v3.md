@@ -14,9 +14,22 @@ All seven are always available. There are no packs. A pain creates no duty to in
 
 Keep a format version and a designated constitution area. Separate business policy and engineering by area without restricting link direction. Each entry has a permanent base-wide id, kind and area placement. Address it as `kind/id` regardless of file or placement. Append `#facts/key`, `#states/key`, `#steps/key` or `#outcomes/step/key` for a part. Fact and state map keys are stable. The tool allocates and retains local ids for options, steps, outcomes and entries. Reordering never changes identity. Reserve removed ids and keys forever.
 
+Store one YAML document per entry at `entries/<kind>/<id>.yml`. The path must match the stored
+identity. An area move changes placement only. Use the area’s bare id for placement, including on
+area entries. Keep nested ids and typed references as defined below. Refuse a mixed or alternative
+envelope, missing identity or placement, duplicate keys, path mismatch or repeated base-wide id with R1.
+A sibling of `entries/`, `base.yml`, contains only `format: ogy-v3` and `constitution: area/<id>`.
+If absent, use `ogy-v3` and `area/constitution`.
+
+The root mapping contains `id`, `kind`, `area` and the authored fields. It has no outer address key.
+For example, `entries/area/adoptions.yml` contains
+`{id: adoptions, kind: area, area: adoptions, says: Placing animals in suitable homes.}`
+(decision `software/storage/decision/v3-entry-envelope`).
+
 ### Field dictionary
 
 Brackets mean a list, braces a keyed map. A kind in a link column or reference type means a typed reference. A subject is an entry or part. A reason is a list of pain or decision references, or explicit `unknown`. A required semantic value may be missing or unknown in a draft. Report it wherever completeness depends on it. Identity and readable structure are mandatory at save. `null` is reserved for removal in a patch. No default expresses owner assent.
+A business value that is literally the word `unknown` cannot be written yet.
 
 | Kind | Field | Type | Required or default | Job and links |
 |---|---|---|---|---|
@@ -38,7 +51,7 @@ Brackets mean a list, braces a keyed map. A kind in a link column or reference t
 | decision | applies_to | [subject] | empty | Name what the policy governs, independently of what it changes. |
 | decision | uses | [parameter] | empty | Consume values outside guards. |
 | decision | verify | [Contract] | empty | Check selected policy behavior. |
-| parameter | says | text | required | Name the agreed quantity, setting default or closed set. |
+| parameter | says | text | required | Name the quantity, setting or closed set that defines a promise, entitlement, restriction or required response. |
 | parameter | because | reason | required | Explain why the value matters. |
 | parameter | src | [Source] | empty | Locate the observed value. |
 | parameter | value | exact number, text, boolean or ordered [scalar] | required or unknown | Hold the effective literal. Keep money exact. Exclude live measurements. |
@@ -52,6 +65,17 @@ Brackets mean a list, braces a keyed map. A kind in a link column or reference t
 | flow | src | [Source] | empty | Locate existing behavior and participants. |
 | flow | steps | ordered [Step] | empty draft | Describe actions and explicit continuations. |
 | flow | entries | [Entry] | empty | Describe starts and later encounters. A caller can supply a start. |
+
+Ask what would become wrong if the value changed while the same job still got done. Name the affected
+actor and the rule, input, outcome or deadline they rely on. If that depends on the exact value, use a
+parameter even if it occurs once or comes from configuration. Record an observed value with its source.
+Leave a missing value unknown. Neither establishes assent.
+
+Otherwise leave the literal in code or configuration. Keep relevant observed behavior and its source on
+the flow or decision. Keep any choice about permission, disclosure or cost explicit even when its
+implementation uses a replaceable model or provider list. Omit internal polling cycles from the flow
+when only the resulting behavior matters. Every modeled wait still owes timing under C5f.
+(decision `software/ontology/decision/v3-parameter-line`).
 
 ### Nested records
 
@@ -546,8 +570,9 @@ expiry or deadline values, missing or invalid answer selections and accepted lim
 Agent repairs change no meaning: shape and dangling-address fixes, source inspection,
 canonical wording and recovering reasons from existing material. F2 authorizes reason
 recovery, not invention of missing values. Doubt and remaining choices go to the owner.
-An agent may supply a missing value only under an effective grant. No grants exist in this
-slice; the default grant waits on T1 fold, decision 2 (`docs/thoughts/rethink/t1-fold.md`).
+An agent may supply a missing value only under effective authority. No grants exist in this
+slice; §5's default authority is settled by decision `software/ontology/decision/v3-cheap-detail-grant`
+but is not implemented here.
 The CLI renders loader R1 and invalid-readiness C1 diagnostics through the same structured
 Finding display, preserving their exit codes and printing metadata before explanation paths.
 
@@ -563,7 +588,26 @@ Validation: `tests/test_v3_findings.py`; untested as an agent eval, recorded in 
 
 ### Who answers a gap
 
-Send costly or unguessable gaps, including unknown expiry times and permissions, to the owner. Doubt goes there too. Within an explicit effective grant, an agent may decide a cheap, defensible detail such as report order. Record its own decision, reason, grant and answer. Show it for owner veto. Without authority, propose only. No self-grants, implicit subdelegation, expansion to future area members or agent replacement of an owner answer. Recheck grant scope and conditions at activation. A replay creates no authority.
+Only the owner decides silence duration (including indefinite waiting), expiry, permissions, disclosure,
+money, responsibility for results, acceptance of missing handling and other costly or unguessable choices.
+Doubt goes to the owner. No grant overrides these limits. Recover facts and existing reasons before
+asking. A lookup or a correction of a reference requires no policy answer.
+
+A cheap choice is easy to reverse without loss to anyone who relied on it. A defensible choice has a
+specific reason grounded in the task or existing practice. For each authorized choice, record the decision,
+alternatives, reason, agent identity, authority and answer. Show the choice and reason in read-back even
+after activation. The owner may veto through a reviewed switch, including rejection restoring the prior
+baseline. Append the event and preserve independent changes under the switch rules below.
+Otherwise propose only. Never self-grant, subdelegate, extend a grant to later area members, replace an
+owner answer or derive authority from replay. Recheck scope and conditions at activation.
+
+This section itself grants the agent authority for cheap, defensible details within the assignment.
+No separate grant event is needed. For example, put unanswered questions first in a report so the
+reader can act on them, provided nothing is hidden and no priority or execution order changes.
+Owner restrictions still bind. Display the exact decision and effects with the reason each test passes.
+Bind the applicable rule version and scope in the receipt. Refuse a missing basis or out-of-scope effect
+under R3. An agent choice cannot establish owner assent.
+(decision `software/ontology/decision/v3-cheap-detail-grant`).
 
 ### Review and activation
 
@@ -651,7 +695,7 @@ One append-only history travels with the base. Retain exact content behind refer
 | choice | decision and option references with bound fill-ins on answers | Preserve the actual selection, including a no. |
 | said | plain text required on answer | Keep a live paraphrase. No message archive or quotes. |
 | note | optional text | Preserve a hedge or qualification. |
-| delegated | grant event reference required for a delegated answer | Trace the authority used then. |
+| delegated | Grant event reference for explicit delegation, or the bound §5 rule version for default authority. Required for every agent answer. | Trace the authority used then. |
 | supersedes | list of event and field references, default empty | Displace only named prescriptions. |
 | reason | decision reference or text required for removal or conversion | Explain the loss or change. |
 | condition | effective or pending, effective for valid unconditional action | Separate recording from activation. |
@@ -662,7 +706,7 @@ One append-only history travels with the base. Retain exact content behind refer
 | meaning | One checkable binding over the displayed questions, options and proposal, readable snapshot and format context, and the other four members. Retain the display behind it. |
 | targets | Relevant target baseline fingerprints, including absence on creates. |
 | effects | Fingerprints of exact displayed changes, removals and reversals. |
-| authority | Owner path or effective grant fingerprints and reviewed scope. |
+| authority | Owner path, effective grant fingerprints and reviewed scope, or default rule version, reviewed scope and justification for eligibility. Retain the rule text with the display. |
 
 A caller recomputing hashes cannot establish display. Validate the tool-issued binding against retained content. Identity comes from the interaction boundary. Report weak local trust explicitly. A name typed into a CLI proves nothing about the speaker. Local records cannot defend against someone rewriting the entire base.
 
@@ -868,7 +912,11 @@ Validation: `tests/test_v3.py`; untested as an agent eval, recorded in `evals/le
 
 ## 8. Pet-shop example
 
-Seven entries in one area. The notation shows stable ids returned by the tool. Assume the short option has become effective for this illustration only. The timer and test refer to the value. A test should exercise the cutoff independently of the code calculating it.
+Seven entries in one area. This is a compact display of seven files. For each top-level `kind/id` key, save its body as a
+separate root mapping with `kind` and `id` from that key and `area: adoptions`. Leave nested keys
+such as option patch targets intact. The display itself is invalid as an entry file.
+(decision `software/storage/decision/v3-entry-envelope`).
+Assume the short option has become effective for this illustration only. The timer and test refer to the value. A test should exercise the cutoff independently of the code calculating it.
 
 ```yaml
 area/adoptions:

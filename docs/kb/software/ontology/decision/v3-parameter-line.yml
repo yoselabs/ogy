@@ -1,0 +1,26 @@
+because:
+- constitution/principle/earned-on-a-real-case
+- constitution/principle/intuitive-for-ai
+question: Which literal values does the v3 spec make parameters?
+context: In the T1 capture Sol wrote 20 of 54 entries as parameters, mostly model names and timeouts (evals/T1-capture/README.md:37; docs/thoughts/rethink/t1-fold.md:12). Bead ogy-8czu.
+options:
+  obligations:
+    label: Only values that define an obligation someone can demand of the product
+    decided: A v3 parameter is only a value that defines an obligation; observed config defaults are not parameters.
+    decided_of: 8cca1af6dd8a
+  config-too:
+    label: Obligation values and observed config defaults
+    decided: A v3 parameter is any obligation value or observed config default.
+    decided_of: 20a4061dffa8
+  keep:
+    label: Leave design-v3 section 2 as it is
+    decided: The v3 parameter line stays as design-v3 section 2 words it; each writer draws it.
+    decided_of: 83f50afdfb80
+proposal:
+  chose: obligations
+  why: A model upgrade no longer edits requirements; on paper Sol keeps 4 of 20 and Astra 8 of 15 (t1-fold.md:59-60).
+answers:
+- chose: obligations
+  said: 'Chose A: only values that define an obligation are v3 parameters'
+  at: '2026-12-14T01:27:29+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1

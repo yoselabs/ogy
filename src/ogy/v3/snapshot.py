@@ -322,6 +322,7 @@ def unique_identity(identity: str, identities: dict[str, Path]) -> None:
 
 def read_entry(data: Value, path: Path, root: Path) -> Record:
     entry = validate_entry(data)
+    # Built here: decision software/storage/decision/v3-entry-envelope
     if path.relative_to(root).as_posix() != f"{entry.address}.yml":
         message = f"path must match identity {entry.address}.yml"
         raise ValueError(message)

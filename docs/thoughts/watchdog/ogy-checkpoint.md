@@ -419,3 +419,4 @@ Triage 22:10: dc4o is owned by the program session ogy-reflection (not this loop
 22:31 sr30 fix 1 done (f4ecf558). Astra replay plus gate running.
 22:33 sr30 replay: A, B, C fixed. A cross-area refusal is intended (v3 global ids). One extra Git call with a ledger; a deeper removed.yml is parsed as an entry (false refusal). Sol fix 2 running. (Astra saw the checkpoint change mid-run: that was me.)
 22:38 sr30 fix 2 done (c56195ce): 12/13/13 calls, extra from tree depth. Remaining findings C/D only, so gate then merge.
+22:41 yoselabs/ogy#53 merged; ogy-sr30 closed. Every original agent bead is done or blocked (dc4o other session; pl65 no history adapter; fmjr no writer). Cron 3f238256 deleted; loop stopped. Not-lazy beads stay on the roadmap.
