@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 lazy from collections.abc import Callable, Iterator
 
 from ogy.v3.identities import collision_key
-from ogy.v3.model import Record, record_data, same_literal
+from ogy.v3.model import Record, read_answers, record_data, same_literal
 from ogy.v3.records import thaw_value
 lazy from ogy.v3.snapshot import LoadError, Snapshot
 
@@ -102,6 +102,7 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
     errors = []
     effects = thaw_value(option.sets())
     reserved = set(snapshot.reserved_ids)
+    selections = dict(snapshot.projected_selections)
     for target, patch in effects.items() if isinstance(effects, dict) else ():
         if patch is None:
             if target in entries:
@@ -117,7 +118,21 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
                 if target in entries or key != "area"
             )
             entries[target] = baseline.patched(Record(patch))
-    projected = replace(snapshot, entries={}, subjects={}, errors=errors, reserved_ids=frozenset(reserved))
+            before, after = baseline.answer().text("chose"), entries[target].answer().text("chose")
+            if kind == "decision" and before != after:
+                selections[target] = (selections.get(target, (before, after))[0], after)
+    evidence = snapshot.reviewed_answers
+    if selections and evidence is None:
+        evidence = snapshot.answers if snapshot.answers is not None else read_answers(snapshot.answers, snapshot.entries)
+    projected = replace(
+        snapshot,
+        entries={},
+        subjects={},
+        errors=errors,
+        reserved_ids=frozenset(reserved),
+        reviewed_answers=evidence,
+        projected_selections=selections,
+    )
     for address, entry in entries.items():
         projected.add(entry, address)
     return projected

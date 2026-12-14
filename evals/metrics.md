@@ -5,7 +5,14 @@ Primary deterministic metric: readiness regression failures; adoption requires
 zero and bare `just check` exit 0. The unmodified display failed the three-day
 meaning assertion. Cold and warm views must display three, retain reviewed
 five-day prescriptions and recorded choices, and preserve both snapshots and
-complete answer history. Frozen CLI comparisons pass with unchanged golden data.
+complete answer history. Round 2: seven added cases failed on `d634de0c` because
+the inline fallback resurrected superseded fields, overrode empty history and
+failed to distinguish hypothetical selections. Boundary metadata now preserves
+original evidence; the temporary display view changes only applicable options,
+retaining identities, supersessions and other answers through the existing
+projection. Readiness and frozen CLI comparisons pass all 142 cases, including
+unchanged mirrors, partial supersession, pending history, explicitly empty
+history and nested inline-only evidence. Golden data remains unchanged.
 Final gate results are reported at handoff. No capture, exploration or
 model-comparison metric measured.
 

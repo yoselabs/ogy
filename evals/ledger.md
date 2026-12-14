@@ -2,7 +2,7 @@
 
 Projected readiness meaning (2026-12-14, ogy-ukkg): **untested as an agent eval**.
 Because one-owner-per-fact, readiness reuses `effective_content` and its existing
-inline-selection projection for displayed decision meaning; approval and recorded
+prescription projection for displayed decision meaning; approval and recorded
 choices keep the original evidence source. Question: does selecting three days
 over reviewed five display three without granting approval? Primary deterministic
 metric: readiness regression failures. Adoption requires zero, preserved snapshots
@@ -11,7 +11,22 @@ and answer history, unchanged golden CLI data and bare `just check` exit 0.
 starts with explicit five-day evidence and matching inline assent, projects a
 three-day selection and checks separate meaning and approval with cold and warm
 views. The original repro failed before the display change; it passes afterward.
-Frozen CLI comparisons pass with unchanged golden data. Final gate results are
+Round 2 withdraws the `answers=None` fallback: Astra found it resurrected
+superseded fields and discarded explicit answer identities. Seven added cases
+failed on `d634de0c`. At `option_snapshot`, capture original reviewed answers
+(including inline-derived and explicitly empty history) and record actual
+selection changes. For display alone, replace applicable options in a temporary
+answer view, retaining identities, supersessions, pending and unrelated answers.
+Move the existing answer reader and duplicate-id guard to the existing parser,
+`ogy.v3.model`, taking the answer tuple and entries directly. Evidence capture
+and assignments share one reader without an import cycle or a new raw-read
+boundary. `candidates.py` changes only selection tracking and evidence capture;
+snapshot fields carry that display provenance through nested projections.
+Unchanged inline mirrors keep canonical meaning; hypothetical selections are
+labelled separately. Approval and recorded choices use captured evidence only.
+The readiness suite and frozen CLI comparisons pass all 142 cases, including
+cross-decision partial supersession, unchanged mirrors, empty history and nested
+inline-only evidence. Golden data is unchanged. Final gate results are
 reported at handoff. No model arms, blind scoring or agent metric claimed.
 
 Inline approval evidence (2026-12-14, ogy-leym): **untested as an agent eval**.

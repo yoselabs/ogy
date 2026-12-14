@@ -9,15 +9,112 @@ import any_yaml
 import pytest
 
 from ogy.v3 import cli, readiness
+from ogy.v3.assignments import effective_content
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.graph import dependency_paths
-from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Value
+from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Value
 from ogy.v3.readiness import Readiness
 from ogy.v3.snapshot import Snapshot, load
 from ogy.v3.transactions import preview_batch
 
 T1 = Path("evals/T1-capture/sol/entries")
 SHOP = Path("tests/fixtures/v3/pet-shop")
+
+
+@pytest.mark.parametrize("field", ["value", "unit"])
+@pytest.mark.parametrize("select", [False, True])
+def test_readiness_preserves_cross_decision_supersession(field, select):
+    """ogy-ukkg: Given a partly superseded five-day answer, mirrors and projections retain its surviving fields."""
+    decision = "decision/hold-policy"
+    snapshot = load(SHOP)
+    snapshot.entries[decision].write("answer", {"chose": "long"})
+    snapshot.entries["parameter/hold"].write("value", 5)
+    snapshot.entries["parameter/hold"].write(field, 7 if field == "value" else "hours")
+    override = Record({"id": "override", "sets": {"parameter/hold": {field: 7 if field == "value" else "hours"}}})
+    snapshot.add(
+        Record(
+            {
+                "kind": "decision",
+                "id": "override",
+                "area": "shop",
+                "says": "Override the hold field.",
+                "because": ["pain/abandoned-reservations"],
+                "options": [override.data],
+            }
+        )
+    )
+    surviving = "unit" if field == "value" else "value"
+    snapshot.answers = (
+        EffectiveAnswer("five", decision, snapshot.entries[decision].options()[1]),
+        EffectiveAnswer(
+            "later",
+            "decision/override",
+            override,
+            (Supersession("five", "parameter/hold", ((field,),)),),
+        ),
+        EffectiveAnswer(
+            "pending",
+            decision,
+            snapshot.entries[decision].options()[0],
+            (Supersession("five", "parameter/hold", ((surviving,),)),),
+            effective=False,
+        ),
+    )
+    before = deepcopy(snapshot)
+    snapshot = option_snapshot(snapshot, Record({"sets": {decision: {"answer": {"chose": "short" if select else "long"}}}}))
+    lines = Readiness(snapshot, decision, ()).meaning(decision)
+    assert f'"path": ["{field}"]' not in lines[0]
+    assert f'"path": ["{surviving}"]' in lines[0]
+    assert '"answer": "five"' in lines[0]
+    if select and field == "unit":
+        assert '"value": 3' in lines[0]
+    if not select:
+        assert lines[0] == f"meaning: {decision} {readiness.exact(effective_content(snapshot, decision))}"
+        assert not any(line.startswith("hypothetical selection") for line in lines)
+        result = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"says": "Shop hold duration."}}])
+        assert result.snapshot is not None
+        assert Readiness(result.snapshot, decision, ()).meaning(decision)[0] == lines[0]
+    else:
+        assert any(line.startswith("hypothetical selection (not approval):") for line in lines)
+        assert snapshot.answers == before.answers
+
+
+@pytest.mark.parametrize("project", [False, True])
+def test_readiness_keeps_explicit_empty_history_without_inline_approval(project):
+    """ogy-ukkg: Given empty reviewed history, inline assent and hypothetical choices confer no approval."""
+    decision = "decision/hold-policy"
+    snapshot = load(SHOP)
+    snapshot.answers = ()
+    snapshot.entries[decision].write("answer", {"chose": "long"})
+    if project:
+        snapshot = option_snapshot(snapshot, Record({"sets": {decision: {"answer": {"chose": "short"}}}}))
+    lines = Readiness(snapshot, decision, ()).meaning(decision)
+    assert '"effective": []' in lines[0]
+    assert "approval: no effective prescription recorded" in lines
+    assert not any(line.startswith("recorded choice") for line in lines)
+    assert any(line.startswith("hypothetical selection (not approval):") for line in lines) == project
+    assert snapshot.answers == ()
+
+
+@pytest.mark.parametrize("nested", [False, True])
+def test_projected_inline_history_remains_original_approval(nested):
+    """ogy-ukkg: Given inline five-day evidence, projecting three never records three as approval."""
+    decision = "decision/hold-policy"
+    snapshot = load(SHOP)
+    snapshot.entries[decision].write("answer", {"chose": "long"})
+    before = deepcopy(snapshot)
+    projected = option_snapshot(snapshot, Record({"sets": {decision: {"answer": {"chose": "short"}}}}))
+    if nested:
+        projected = option_snapshot(projected, Record({"sets": {"parameter/hold": {"says": "Shop hold duration."}}}))
+    lines = Readiness(projected, decision, ()).meaning(decision)
+    assert '"value": 3' in lines[0]
+    assert any(line.startswith("hypothetical selection (not approval):") for line in lines)
+    assert f"  {decision} answer {decision} -> parameter/hold value: 5" in lines
+    recorded = next(line for line in lines if line.startswith("recorded choice"))
+    assert '"id": "long"' in recorded and '"value": 5' in recorded
+    assert '"value": 3' not in recorded
+    assert snapshot == before
+    assert projected.answers is None
 
 
 @pytest.mark.parametrize("warm", [False, True])

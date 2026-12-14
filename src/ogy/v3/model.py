@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from copy import deepcopy
 from dataclasses import dataclass
 from typing import Never
@@ -85,6 +86,26 @@ class EffectiveView:
     cycles: frozenset[frozenset[str]]
     prescriptions: tuple[Prescription, ...]
     options: tuple[tuple[str, Record], ...]
+
+
+def read_answers(answers: tuple[EffectiveAnswer, ...] | None, entries: dict[str, Record]) -> tuple[EffectiveAnswer, ...]:
+    duplicates = duplicate_answer_ids(answers or ())
+    if duplicates:
+        message = f"duplicate answer id {', '.join(duplicates)}"
+        raise ValueError(message)
+    if answers is not None:
+        return tuple(answer for answer in answers if answer.effective)
+    return tuple(
+        EffectiveAnswer(address, address, option)
+        for address, entry in entries.items()
+        if entry.text("kind") == "decision" and entry.has("answer")
+        for option in entry.selected()
+    )
+
+
+def duplicate_answer_ids(answers: tuple[EffectiveAnswer, ...]) -> tuple[str, ...]:
+    counts = Counter(answer.id for answer in answers)
+    return tuple(sorted(identity for identity, count in counts.items() if count > 1))
 
 
 class ShapeError(ValueError):
