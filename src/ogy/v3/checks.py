@@ -18,6 +18,22 @@ from ogy.v3.states import check_states
 lazy from ogy.v3.snapshot import Snapshot
 
 
+def check_base(snapshot: Snapshot) -> tuple[Finding, ...]:
+    """Storage-bound edits require a real base; projections remain valid for exploration."""
+    if not snapshot.hypothetical:
+        return ()
+    return (
+        Finding(
+            Rule.INSPECTED_TARGET,
+            "batch",
+            "a hypothetical projection cannot authorize a save; inspect the stored base",
+            field_path="inspection",
+            occurrence=("inspection", "hypothetical-base"),
+            snapshot=snapshot.context,
+        ),
+    )
+
+
 def plain_check(snapshot: Snapshot, *, stored: bool = False) -> list[Finding]:
     duplicates = duplicate_answer_ids(snapshot.answers or ())
     if duplicates:

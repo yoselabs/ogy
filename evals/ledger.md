@@ -1,5 +1,19 @@
 # OGY eval ledger
 
+Hypothetical protected bases (2026-12-14, ogy-lmpg): **untested as an agent eval**.
+Question: can a projected base authorize an inspected edit or lose its provenance
+through detached exploration? Primary deterministic metric: regression failures;
+adopt at zero and bare `just check` exit 0. Twelve cases failed first: data-only
+and selection-round-trip protected edits, A15's differently scoped nested case,
+a nested selection round trip, and detached provenance through both batch forms.
+All now pass alongside inline, explicit and mirrored reviewed-base controls;
+599 focused inspection, protection, transaction and finding cases pass.
+Because one-owner-per-fact, the checker boundary uses the existing hypothetical
+distinction to refuse storage-bound bases. Detached edits preserve it, while
+ordinary candidate and storage diagnostics still run once per view. No new marker
+or projection. Final bare-gate result is reported at handoff. Golden data, KB,
+tracker and the slice 17 files remain unchanged.
+
 Protected preview reload integrity, round 4 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
 Question: do prose lists retain literal meaning while semantic unknowns remain
 valid and allocate consistently? Primary deterministic metric: review regression
