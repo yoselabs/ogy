@@ -4,7 +4,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from tests.v3_records import edit_options
+from tests.v3_records import edit_options, load_fixture
 
 from ogy.v3.checks import check
 from ogy.v3.cli import run
@@ -94,7 +94,7 @@ def test_changed_or_unknown_meaning_never_settles(value):
 
 
 def test_unknown_reasons_remain_agent_research_without_owner_questions():
-    snapshot = load(T1)
+    snapshot = load_fixture(T1)
     findings = check(snapshot)
     report = computed_work(snapshot, findings)
     reasons = [item for item in report.items if item.finding and item.finding.check in {"C4a", "C4b"}]
@@ -120,7 +120,7 @@ def test_check_prints_three_sections_without_changing_findings(capsys):
 
 def test_loaded_five_remains_snapshot_settled_while_three_waits(monkeypatch, capsys):
     """Plain loading trusts the pick provisionally; the display claims no verified assent."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     snapshot.entries["decision/hold-policy"].write("answer", {"chose": "long"})
     monkeypatch.setattr("ogy.v3.cli.load", lambda *args, **kwargs: snapshot)
@@ -219,7 +219,7 @@ def test_status_is_not_accepted_from_yaml(tmp_path):
 
 def test_unknown_candidate_under_approved_pick_keeps_five_settled():
     """An unknown candidate owns its projected holes even when it reuses the approved id."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     decision = snapshot.entries["decision/hold-policy"]
     approved = decision.options()[1]
@@ -243,7 +243,7 @@ def test_unknown_candidate_under_approved_pick_keeps_five_settled():
 
 
 def test_effective_decision_deferral_parks_waiting_proposal_and_its_holes():
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.answers = (EffectiveAnswer("later", "decision/defer", Record({"defers": ["decision/hold-policy"]})),)
     snapshot.entries["decision/hold-policy"].write("because", [])
     report = computed_work(snapshot, check(snapshot))

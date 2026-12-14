@@ -3,10 +3,11 @@
 from dataclasses import replace
 from itertools import pairwise, permutations
 from pathlib import Path
-from shutil import copytree
+from shutil import copyfile, copytree
 
 import any_yaml
 import pytest
+from tests.v3_records import load_fixture
 
 from ogy.v3 import reference_walk
 from ogy.v3.cli import check, run
@@ -438,6 +439,12 @@ def test_every_displayed_chain_edge_exists_in_closure_graph(directory, tmp_path,
         target.parent.mkdir(exist_ok=True)
         any_yaml.replace(target, data)
         directory = tmp_path
+    else:
+        source = directory
+        directory = tmp_path / source.name
+        copytree(source, directory)
+        if source.name == "entries":
+            copyfile(source.parent / "base.yml", tmp_path / "base.yml")
     snapshot = load(directory)
     assert not snapshot.errors
     edges = dependency_graph(snapshot)
@@ -453,7 +460,7 @@ def test_every_displayed_chain_edge_exists_in_closure_graph(directory, tmp_path,
 
 def test_frozen_t1_reason_and_data_findings_are_unchanged():
     """ogy-uirf: T1 keeps its fourteen spawn findings and the same 32 C4/C6 findings."""
-    findings = check(load(Path("evals/T1-capture/sol/entries")))
+    findings = check(load_fixture(Path("evals/T1-capture/sol/entries")))
     decisions = {
         f"decision/{identity}"
         for identity in (

@@ -7,7 +7,7 @@ from typing import cast
 
 import pytest
 from tests.v3_protection import DECISION, candidate_findings, claim_findings, encoded_policy
-from tests.v3_records import edit_options, patch_record
+from tests.v3_records import edit_options, load_fixture, patch_record
 
 from ogy.v3 import assignments
 from ogy.v3.approvals import check_approvals
@@ -19,7 +19,7 @@ from ogy.v3.graph import dependency_paths
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Unresolved, Value
 from ogy.v3.readiness import Readiness
 from ogy.v3.records import record_data
-from ogy.v3.snapshot import Snapshot, load
+from ogy.v3.snapshot import Snapshot
 
 
 @pytest.mark.parametrize("encoding", ["explicit", "active", "inactive"])
@@ -32,7 +32,7 @@ def test_withdrawn_mirror_reselected_in_nested_projection_is_a_fresh_selection(
     encoding, path, source, history_state, rename, *, replacement
 ):
     """ogy-maqz A1/B1: Withdrawing an inactive mirror ends its exemption even when an inner projection selects its ID again."""
-    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
     snapshot.entries["parameter/hold"].write("value", 5)
     decision = snapshot.entries[DECISION]
     long = record_data(decision.options()[1])
@@ -78,7 +78,7 @@ def test_withdrawn_mirror_reselected_in_nested_projection_is_a_fresh_selection(
 @pytest.mark.parametrize("history_state", ["absent", "pending", "superseded"])
 def test_projected_selection_colliding_with_history_keeps_membership_validation(encoding, path, source, projection, history_state):
     """ogy-gl5x A1/B1, ogy-maqz: Inactive history neither excuses a fresh dangling pick nor obstructs a coordinated rename."""
-    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
     snapshot.entries["parameter/hold"].write("value", 5)
     decision = snapshot.entries[DECISION]
     long = record_data(decision.options()[1])
@@ -203,7 +203,7 @@ def test_replacement_cannot_inherit_approval_from_deselected_rewrite(
 
 def test_typed_decision_views_cannot_change_cached_approval():
     """ogy-kq1l: Given a cached answer, edits through typed readers cannot change its meaning."""
-    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
     decision = snapshot.entries["decision/hold-policy"]
     snapshot.answers = (EffectiveAnswer("a", "decision/hold-policy", decision.options()[0]),)
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)

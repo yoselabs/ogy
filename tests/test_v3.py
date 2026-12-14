@@ -206,7 +206,7 @@ def test_module_entry_point_help(monkeypatch, capsys):
     with pytest.raises(SystemExit) as exited:
         runpy.run_module("ogy.v3", run_name="__main__")
     assert exited.value.code == 0
-    assert "Read-only v3" in capsys.readouterr().out
+    assert "candidate writer" in capsys.readouterr().out
 
 
 def test_missing_semantic_descriptions_remain_incomplete_drafts(tmp_path, capsys):

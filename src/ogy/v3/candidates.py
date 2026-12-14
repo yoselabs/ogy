@@ -122,7 +122,7 @@ def reviewed_history(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
 
 def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
     entries = dict(snapshot.entries)
-    errors = []
+    errors = list(snapshot.errors)
     effects = thaw_value(option.sets())
     reserved = set(snapshot.reserved_ids)
     origins = dict(snapshot.selection_origins)

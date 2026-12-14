@@ -115,3 +115,8 @@ def identity_registry(snapshot: Snapshot) -> IdentityRegistry:
     reserved.update(("entries", collision_key(identity)) for identity in snapshot.reserved_ids)
     known = set(snapshot.allocated_ids) | live | reserved
     return IdentityRegistry(known, frozenset((known - live) | reserved), frozenset(known | references))
+
+
+def normalize_allocations(snapshot: Snapshot) -> Snapshot:
+    snapshot.allocated_ids = frozenset(identity_registry(snapshot).known)
+    return snapshot

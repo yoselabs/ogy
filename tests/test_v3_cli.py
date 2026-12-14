@@ -117,9 +117,8 @@ def test_repository_selection_from_unrelated_cwd(selected_repo, tmp_path, monkey
 )
 def test_repository_selection_preserves_fixture_bytes(directory, tmp_path, monkeypatch, capsys):
     """Given every frozen fixture, explicit selection preserves check/readiness bytes and exits."""
-    if directory.is_file():
-        init_repo(tmp_path)
-        directory = copy_frozen_fixture(directory, tmp_path / "overlay")
+    init_repo(tmp_path)
+    directory = copy_frozen_fixture(directory, tmp_path / "fixture")
     snapshot = load(directory)
     selections = [[], *(["--ready", address] for address in sorted(snapshot.entries) if address.startswith("flow/"))]
     if len(selections) == 1:
@@ -200,9 +199,10 @@ def test_repository_flag_help_and_strict_parsing(command, capsys):
     assert "unrecognized arguments:" in capsys.readouterr().err
 
 
-def test_frozen_t1_counts_are_unchanged():
+def test_frozen_t1_counts_are_unchanged(tmp_path):
     """Given explicit repository selection, frozen T1 keeps all six built acceptance counts."""
-    counts = Counter(finding.check for finding in check(load(Path(), repository=T1)))
+    init_repo(tmp_path)
+    counts = Counter(finding.check for finding in check(load(Path(), repository=copy_frozen_fixture(T1, tmp_path / "fixture"))))
     assert {key: counts[key] for key in ("C4a", "C4b", "C5d", "C5f", "C6a", "C8a")} == {
         "C4a": 14,
         "C4b": 17,

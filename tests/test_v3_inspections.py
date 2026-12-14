@@ -8,13 +8,12 @@ from typing import cast
 
 import any_yaml
 import pytest
-from tests.v3_records import edit_options, patch_record
+from tests.v3_records import edit_options, load_fixture, patch_record
 
 from ogy.v3.cli import run
 from ogy.v3.inspections import binding_value, fingerprint
 from ogy.v3.model import EffectiveAnswer, Record, Supersession
 from ogy.v3.records import record_data
-from ogy.v3.snapshot import load
 from ogy.v3.transactions import preview_batch
 from ogy.v3.values import FillValue, Unresolved, Value
 
@@ -24,7 +23,7 @@ SHOP = Path("tests/fixtures/v3/pet-shop")
 @pytest.mark.parametrize("reverse", [False, True])
 def test_signed_zero_prescriptions_refuse_inspection_in_either_answer_order(reverse):
     """ogy-sr4b: Round-2 B1: signed-zero projections cannot select a binding by answer order."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     owner = "decision/hold-policy"
     snapshot.add(Record({"kind": "parameter", "id": "scale", "area": "shop", "value": 0.0, "unit": "degrees"}))
     options = [Record({"id": "short", "sets": {"parameter/scale": {"value": value}}}) for value in (0.0, -0.0)]
@@ -54,7 +53,7 @@ def test_signed_zero_prescriptions_refuse_inspection_in_either_answer_order(reve
 @pytest.mark.parametrize("edit", ["empty", "omitted", "base-value"])
 def test_empty_edited_candidate_invalidates_a_reviewed_projection_binding(edit):
     """ogy-sr4b: Round-2 B2: dropping effects projects the base value and must not retain old assent."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     owner = "decision/hold-policy"
     snapshot.entries["parameter/hold"].write("value", 5)
     snapshot.answers = (EffectiveAnswer("reviewed", owner, snapshot.entries[owner].options()[0]),)
@@ -86,7 +85,7 @@ def test_empty_edited_candidate_invalidates_a_reviewed_projection_binding(edit):
 @pytest.mark.parametrize("operation,address", [("patch", "parameter/hold"), ("create", "pain/new")])
 def test_save_requires_inspection_for_each_member(inspection, operation, address):
     """ogy-9ncx: An omitted read cannot authorize a stale patch or an unchecked create."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     batch: dict[str, Value] = {"members": [{"address": address, operation: {"area": "shop"}}]}
     if inspection is not None:
@@ -105,7 +104,7 @@ def test_save_requires_inspection_for_each_member(inspection, operation, address
     ],
 )
 def test_partial_inspection_cannot_save_two_targets(second):
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     batch: Value = {
         "members": [{"address": "parameter/hold", "patch": {"value": 5}}, second],
         "inspection": {"targets": [{"address": "parameter/hold", "seen": fingerprint(record_data(snapshot.entries["parameter/hold"]))}]},
@@ -117,14 +116,14 @@ def test_partial_inspection_cannot_save_two_targets(second):
 
 def test_uninspected_preview_is_explicitly_unsaveable():
     batch: Value = [{"address": "parameter/hold", "patch": {"value": 5}}]
-    preview = preview_batch(load(SHOP), batch)
+    preview = preview_batch(load_fixture(SHOP), batch)
     assert preview.snapshot is not None and preview.preview_only
     assert not preview.can_save
-    assert preview_batch(load(SHOP), batch, preview_only=False).findings[0].check == "R2"
+    assert preview_batch(load_fixture(SHOP), batch, preview_only=False).findings[0].check == "R2"
 
 
 def test_repeated_answer_with_empty_superseded_projection_keeps_binding():
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     decision = "decision/hold-policy"
     short = snapshot.entries[decision].options()[0]
     snapshot.answers = (EffectiveAnswer("first", decision, short),)
@@ -143,7 +142,7 @@ def test_repeated_answer_with_empty_superseded_projection_keeps_binding():
 
 def test_changed_shop_hold_rejects_entire_batch(tmp_path, capsys):
     """Given an inspected hold, changing it requires showing it again to the agent."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     batch: Value = {
         "members": [{"address": "parameter/hold", "patch": {"value": 7}}],
         "inspection": {"targets": [{"address": "parameter/hold", "seen": fingerprint(record_data(snapshot.entries["parameter/hold"]))}]},
@@ -176,7 +175,7 @@ def test_changed_shop_hold_rejects_entire_batch(tmp_path, capsys):
 
 @pytest.mark.parametrize("address", ["parameter/hold", "pain/HOLD", "term/HoLd"])
 def test_absence_assertion_detects_base_wide_create_collisions(address):
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     batch: Value = {
         "members": [{"address": address, "create": {"area": "shop"}}],
         "inspection": {"absent": [address]},
@@ -188,7 +187,7 @@ def test_absence_assertion_detects_base_wide_create_collisions(address):
 
 
 def test_absence_assertion_uses_unicode_normalizer_and_allows_own_create():
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     batch: Value = {
         "members": [{"address": "pain/café", "create": {"area": "shop"}}],
         "inspection": {"absent": ["pain/café"]},
@@ -202,7 +201,7 @@ def test_absence_assertion_uses_unicode_normalizer_and_allows_own_create():
 
 @pytest.mark.parametrize("patch,stale", [({"value": 5}, True), ({"says": "Another description."}, False)])
 def test_displayed_field_binding_ignores_unrelated_fields(patch, stale):
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     seen = fingerprint(binding_value(snapshot, "parameter/hold", ("value",)))
     batch: Value = {"members": [], "inspection": {"bindings": [{"address": "parameter/hold", "path": ["value"], "seen": seen}]}}
     changed = preview_batch(snapshot, [{"address": "parameter/hold", "patch": patch}]).snapshot
@@ -214,7 +213,7 @@ def test_displayed_field_binding_ignores_unrelated_fields(patch, stale):
 
 
 def test_unrelated_entry_passes_but_whole_target_includes_all_fields():
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     batch: Value = {
         "members": [],
         "inspection": {"targets": [{"address": "parameter/hold", "seen": fingerprint(record_data(snapshot.entries["parameter/hold"]))}]},
@@ -226,7 +225,7 @@ def test_unrelated_entry_passes_but_whole_target_includes_all_fields():
 
 
 def test_option_binding_uses_surviving_effective_view():
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     decision = "decision/hold-policy"
     option = snapshot.entries[decision].options()[0]
     snapshot.answers = (EffectiveAnswer("reviewed", decision, option),)
@@ -254,7 +253,7 @@ def test_option_binding_uses_surviving_effective_view():
 
 def test_option_binding_cannot_hide_a_changed_candidate_behind_its_reviewed_id():
     """ogy-sr4b: Sonnet D: bindings disclose the same distinct candidate effects checked for identity."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     owner = "decision/hold-policy"
     snapshot.answers = (EffectiveAnswer("reviewed", owner, snapshot.entries[owner].options()[0]),)
     patch_record(edit_options(snapshot.entries[owner])[0]).child("parameter/hold").write("value", 9)
@@ -262,7 +261,7 @@ def test_option_binding_cannot_hide_a_changed_candidate_behind_its_reviewed_id()
 
 
 def test_decision_binding_observes_effective_prescriptions_only():
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     address = "decision/hold-policy"
     short, long = snapshot.entries[address].options()
     snapshot.answers = (EffectiveAnswer("a", address, long),)
@@ -277,7 +276,7 @@ def test_decision_binding_observes_effective_prescriptions_only():
 
 
 def test_effective_binding_is_independent_of_prescription_mapping_order():
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     address = "decision/hold-policy"
     option = Record({"id": "short", "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}})
     snapshot.answers = (EffectiveAnswer("a", address, option),)
@@ -288,7 +287,7 @@ def test_effective_binding_is_independent_of_prescription_mapping_order():
 
 
 def test_effective_option_without_effects_still_displays_unchanged_target():
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     address = "decision/hold-policy"
     snapshot.answers = (EffectiveAnswer("keep", address, Record({"id": "short"})),)
     assert binding_value(snapshot, "parameter/hold", ("value",), address, "short") == 3
@@ -302,7 +301,7 @@ def test_effective_option_without_effects_still_displays_unchanged_target():
 
 
 def test_missing_targets_and_bindings_report_every_changed_card_without_mutation():
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     batch: Value = {
         "members": [{"address": "parameter/hold", "patch": {"value": 10}}],
         "inspection": {
@@ -323,7 +322,7 @@ def test_missing_targets_and_bindings_report_every_changed_card_without_mutation
 
 
 def test_reserved_absence_and_missing_projection_fail():
-    snapshot = replace(load(SHOP), reserved_ids=frozenset({"Gone"}))
+    snapshot = replace(load_fixture(SHOP), reserved_ids=frozenset({"Gone"}))
     batch: Value = {
         "members": [],
         "inspection": {
@@ -361,7 +360,7 @@ def test_fingerprints_ignore_mapping_order_and_yaml_formatting():
 
 @pytest.mark.parametrize("seen", [None, "", "altered"])
 def test_missing_or_altered_binding_fails_even_for_answer_path(seen):
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     batch: Value = {"members": [], "inspection": {"bindings": [{"address": "decision/hold-policy", "path": ["answer"], "seen": seen}]}}
     result = preview_batch(snapshot, batch)
     assert result.snapshot is None
@@ -379,5 +378,5 @@ def test_missing_or_altered_binding_fails_even_for_answer_path(seen):
     ],
 )
 def test_malformed_inspection_is_r1(inspection):
-    result = preview_batch(load(SHOP), {"members": [], "inspection": inspection})
+    result = preview_batch(load_fixture(SHOP), {"members": [], "inspection": inspection})
     assert result.snapshot is None and result.findings[0].check == "R1"

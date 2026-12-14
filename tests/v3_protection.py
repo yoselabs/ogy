@@ -4,13 +4,13 @@ from copy import deepcopy
 from pathlib import Path
 
 import pytest
+from tests.v3_records import load_fixture
 
 from ogy.v3.assignments import effective_answers
 from ogy.v3.candidates import reviewed_history
 from ogy.v3.checks import check
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Value
 from ogy.v3.records import record_data
-from ogy.v3.snapshot import load
 from ogy.v3.transactions import preview_batch
 
 DECISION = "decision/hold-policy"
@@ -36,7 +36,7 @@ def unrelated_edit_preserves_answers(snapshot):
 
 
 def shop():
-    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
     snapshot.entries["parameter/hold"].write("value", 5)
     snapshot.answers = (EffectiveAnswer("five", DECISION, snapshot.entries[DECISION].options()[1]),)
     return snapshot

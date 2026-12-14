@@ -260,6 +260,8 @@ builtins-allowed-modules = ["types"]
 runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
 [tool.ruff.lint.per-file-ignores]
+# Rollback aggregates all restoration failures before raising; no independent path is skipped.
+"src/ogy/v3/publication.py" = ["BLE001"]
 # The record codec shares its module with the representation it serializes; readers get typed accessors only.
 "src/ogy/v3/records.py" = ["SLF001"]
 # One relaxation list, shared with every consumer. A test asserts, uses magic numbers and fake tokens, binds a boolean

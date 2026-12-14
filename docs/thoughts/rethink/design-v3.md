@@ -359,6 +359,17 @@ No new approval, authority or receipt mechanism is introduced. Deterministic val
 and the old exit-code dependencies are recorded in `evals/P3-readiness/README.md`;
 untested as an agent eval. No KB decision is answered.
 
+### Working-copy reader lock (agreed, slice 16)
+
+A v3 working copy is used by one operating-system account. The reader and writer
+share that account's lock; working copies shared across accounts are unsupported
+(decision `software/ontology/decision/v3-working-copy-accounts`, option `one-account`).
+Within this boundary, a working-copy read sees a complete old or new base, or an
+explicit busy result. The writer holds the lock through publication and rollback;
+already-locked internal reads reuse the same reader without taking another lock
+(decision `software/ontology/decision/v3-reader-consistency`, option `reader-lock`).
+The per-account lock does not coordinate readers or writers in different accounts.
+
 ### Stale inspection (agreed, slice 11; decision software/ontology/decision/v3-proposed-sections)
 
 `preview_batch` also accepts `{members: [...], inspection: {...}}` through the existing
@@ -405,6 +416,25 @@ inspection. Choose whole named targets for `targets`, the narrow reading of §5'
 baseline fingerprints. An unrelated entry passes; an unrelated field of that same whole
 target invalidates it. Field-specific displayed bindings permit unrelated fields of the
 same entry to change. No implicit read set or automatic field inference is introduced.
+
+Slice 16 guarantees the freshness of reservations and inspected reviewed meaning
+within one save call, from its inspected baseline through locked validation and
+publication. Reservation loss across calls is a base-integrity fault for the
+reader to detect from durable removal records in slice 18 (decision
+`software/ontology/decision/v3-reservation-evidence`, option `integrity-fault`).
+Finding 12's replay belongs to slice 18's acceptance: missing global and qualified
+reservations must be detected even when loss precedes preview or occurs between
+CLI calls; unrelated additions remain valid.
+
+Across calls, reviewed-meaning freshness follows this stale-inspection rule:
+only named targets and explicitly carried bindings establish those comparisons.
+There is no implicit read set covering every reviewed prescription. Cross-call
+reviewed freshness is a follow-up through `inspection.bindings` of effective
+decision content, using the existing fingerprint owner. Without such a carried
+binding or named target, a later call uses the current reviewed meaning.
+These writer and inspection guarantees apply within the one-account working-copy
+boundary above (decision `software/ontology/decision/v3-working-copy-accounts`,
+option `one-account`).
 Because `one-owner-per-fact` and `deterministic-first`, resolution reuses the effective
 view and canonical digest rather than duplicating assignment or hash logic.
 Prior art opened: [RFC 9110 §§13.1.1–13.1.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1),

@@ -6,6 +6,7 @@ from shutil import copytree
 
 import any_yaml
 import pytest
+from tests.v3_records import load_fixture
 
 from ogy.v3.cli import check, run
 from ogy.v3.model import EffectiveAnswer, Record, Value, literal_data, parse_fields
@@ -150,7 +151,7 @@ def test_projected_response_hint_diffs_against_parent():
 
 def test_t1_adds_five_single_option_hints_without_changing_blockers():
     """Frozen T1 gains five hints and keeps the earlier spawn, reason/data and source holes."""
-    findings = check(load(T1))
+    findings = check(load_fixture(T1))
     hints = [f for f in findings if f.check == "C8a"]
     assert len(hints) == 5
     assert all(f.hint and "single option" in f.text for f in hints)

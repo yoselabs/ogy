@@ -10,13 +10,14 @@ from typing import cast
 import any_yaml
 import pytest
 from tests.test_removed import make
+from tests.v3_records import load_fixture
 
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.checks import check
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import Record, Value, literal_data, record_data, same_literal
-from ogy.v3.snapshot import Snapshot, load, read_entry
+from ogy.v3.snapshot import Snapshot, read_entry
 from ogy.v3.transactions import preview_batch
 from ogy.v3.values import Unresolved
 
@@ -162,7 +163,7 @@ def test_revised_t1_batch_preserves_handling_holes_and_parameter_boundary():
     assert result.snapshot.entries["parameter/follow-up-deadline"].value("value") is Unresolved.UNKNOWN
     assert sum(f.check in {"C5d", "C5f"} for f in result.findings) == 14
     assert not [f for f in result.findings if f.check in {"R1", "R2", "R3", "C1"}]
-    frozen = load(Path("evals/T1-capture/sol/entries"))
+    frozen = load_fixture(Path("evals/T1-capture/sol/entries"))
     retained = {address for address in result.snapshot.entries if address.startswith("parameter/")}
     for address in retained:
         assert result.snapshot.entries[address] == frozen.entries[address]
