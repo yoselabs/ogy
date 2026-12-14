@@ -9,12 +9,12 @@ from typing import TYPE_CHECKING
 from ogy.v3.approvals import current_content, matches
 from ogy.v3.assignments import duplicate_answer_ids, effective_answers, effective_snapshot, prescriptions
 from ogy.v3.candidates import proposal_options
-from ogy.v3.choices import effects
+from ogy.v3.records import thaw_value
 from ogy.v3.values import is_known, same_literal
 
 if TYPE_CHECKING:
     from ogy.v3.links import Finding
-    from ogy.v3.model import EffectiveAnswer, Record
+    from ogy.v3.model import EffectiveAnswer, Record, Value
     from ogy.v3.snapshot import Snapshot
 
 
@@ -90,6 +90,16 @@ def names_work(target: str, subject: str) -> bool:
 
 def unresolved(finding: Finding) -> bool:
     return not (finding.hint or finding.accepted_by) and finding.category in {"structure", "approval", "integrity"}
+
+
+def effects(option: Record) -> Value:
+    """Compare a proposal with its effective answer without inferring label meaning."""
+    return {
+        "sets": thaw_value(option.sets()),
+        "delegates": option.child("delegates").data,
+        "defers": option.value("defers") if "defers" in option.data else [],
+        "accepts": option.value("accepts") if "accepts" in option.data else [],
+    }
 
 
 def proposal_matches(entry: Record, answer: EffectiveAnswer) -> bool:

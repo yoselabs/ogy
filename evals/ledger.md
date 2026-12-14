@@ -1,5 +1,26 @@
 # OGY eval ledger
 
+Two v3 cut-downs, FIX-FIRST repair (2026-12-14, ogy-dqfo): **untested as an agent eval**.
+The initial cut missed fingerprint-sensitive prescription checks and fixed
+answer sources. The bare pre-fix gate reproduced five failures: signed-zero
+rewrites in both directions, an inline self-approving projection, and scalar
+and nested signed-zero comparisons. Canonical comparison and prescription
+fingerprints are restored; base answers are fixed before projection, including
+an explicit empty tuple. Removed the redundant fault identity map, unreachable
+answer-equality branch and duplicate removed-id scan. See the
+[review repair and comparison audit](P3-two-cuts/README.md#fix-first-review-repair).
+Regression coverage runs through bare `just check`; no agent metric measured.
+
+Two v3 cut-downs (2026-12-14, ogy-dqfo): **untested as an agent eval**.
+Removed the synthetic batch authority/grant/receipt model and duplicate-option
+hints. R3 baseline protection, typed fill markers and the single-option hint stay;
+`defers` stays because the work display depends on it. No readiness blocker is
+removed; the six-line not-checked list is unchanged. See the
+[acceptance record and slice-row before/after](P3-two-cuts/README.md).
+No agent metric measured or adoption claim made.
+Validation: `just install`, bare `just check` (2,627 Python tests and 38 shell
+scenarios) and `just ogy check` passed. The finding-registry guard stayed intact.
+
 Six v3 strikes, CLI readiness early-return disclosure (2026-12-14, ogy-ss29): **untested as an agent eval**.
 Loader integrity refusals and invalid readiness targets bypassed the fixed list.
 Three public-CLI regressions failed before repair on the absent six lines, with

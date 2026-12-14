@@ -62,16 +62,10 @@ def test_pain_needs_a_linked_response_or_effective_named_deferral(response):
         ([{"id": "a", "sets": {"parameter/hold": {"value": 3}}}, {"id": "b", "sets": {"parameter/hold": {"value": 5}}}], 0),
         ([{"id": "a", "defers": ["pain/delay"]}, {"id": "b"}], 0),
         ([{"id": "a", "sets": {"parameter/hold": None}}, {"id": "b"}], 0),
-        ([{"id": name, "sets": {"parameter/hold": {"value": 3}}} for name in ("a", "b", "c")], 3),
-        ([{"id": "a", "sets": {"parameter/hold": {"value": True}}}, {"id": "b", "sets": {"parameter/hold": {"value": 1}}}], 0),
-        ([{"id": "a", "sets": {"parameter/hold": {"value": 1}}}, {"id": "b", "sets": {"parameter/hold": {"value": 1.0}}}], 0),
-        ([{"id": "a", "sets": {"parameter/hold": {"value": [1, 2]}}}, {"id": "b", "sets": {"parameter/hold": {"value": [2, 1]}}}], 0),
-        ([{"id": "a", "sets": {"parameter/hold": None}}, {"id": "b", "sets": {"parameter/hold": None}}], 1),
-        ([{"id": "a", "defers": ["pain/delay"]}, {"id": "b", "defers": ["pain/delay"]}], 1),
     ],
 )
-def test_choices_compare_typed_effects_and_preserve_pair_identity(options, expected):
-    """Missing alternatives and equal effects hint; type or effect differences stay distinct."""
+def test_choices_hint_only_when_alternatives_are_missing(options, expected):
+    """Missing alternatives hint; two options need no comparison of their effects."""
     snapshot = Snapshot()
     add(snapshot, "decision", "policy", options=options)
     findings = [f for f in check(snapshot) if f.check == "C8a" and f.subject == "decision/policy"]
@@ -81,16 +75,16 @@ def test_choices_compare_typed_effects_and_preserve_pair_identity(options, expec
     assert {f.identity for f in findings} == {replace(f, text="Changed wording").identity for f in findings}
 
 
-@pytest.mark.parametrize("other,expected", [({}, 0), ({"fill": "other"}, 0), ({"fill": "changes"}, 1), (None, 0)])
-def test_whole_sets_fill_retains_typed_effect_and_single_option_exemption(other, expected):
-    """ogy-z5gn: A whole-sets fill differs from empty effects and permits one option."""
+@pytest.mark.parametrize("other", [{}, {"fill": "other"}, {"fill": "changes"}, None])
+def test_whole_sets_fill_retains_single_option_exemption(other):
+    """ogy-z5gn: A whole-sets fill permits one option."""
     options: list[Value] = [{"id": "specify", "sets": {"fill": "changes"}}]
     if other is not None:
         options.append({"id": "keep", "sets": other})
     snapshot = Snapshot()
     snapshot.add(Record(parse_fields({"kind": "decision", "id": "policy", "area": "shop", "options": options}, "decision", patch=True)))
     findings = [f for f in check(snapshot) if f.check == "C8a" and f.subject == "decision/policy"]
-    assert len(findings) == expected
+    assert not findings
 
 
 @pytest.mark.parametrize("value,exempt", [({"fill": "duration"}, True), ("unknown", False), ("fill", False)])
@@ -128,8 +122,8 @@ def test_hints_do_not_block_plain_check_or_scoped_readiness(tmp_path, capsys):
             assert "ready\n" in output
 
 
-def test_projected_hints_diff_against_parent_and_include_new_pairs():
-    """Removing a response and duplicating a choice are checked by full option projection."""
+def test_projected_response_hint_diffs_against_parent():
+    """Removing a response is checked by full option projection."""
     snapshot = Snapshot()
     add(snapshot, "pain", "delay")
     add(snapshot, "decision", "policy", because=["pain/delay"], options=[{"id": "keep"}])
@@ -143,15 +137,14 @@ def test_projected_hints_diff_against_parent_and_include_new_pairs():
                 "sets": {
                     "decision/policy": {
                         "because": None,
-                        "options": [{"id": name, "sets": {"parameter/hold": {"value": 3}}} for name in ("a", "b", "c")],
                     }
                 },
             }
         ],
     )
     findings = [f for f in check(snapshot) if f.check in {"C7a", "C8a"} and "#options/change/" in f.subject]
-    assert len(findings) == 4
-    assert len(set(findings)) == 4
+    assert len(findings) == 1
+    assert len(set(findings)) == 1
     assert all("decision/edit#options/change" in f.addresses for f in findings)
 
 
