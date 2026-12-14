@@ -187,14 +187,19 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
             subject = member.get("address", "batch") if isinstance(member, dict) else "batch"
             subject = subject if isinstance(subject, str) else "batch"
             prepared.append(batch_member(member))
-        members, allocated_ids = allocate_batch(snapshot, prepared)
+        members, allocated_ids, allocated_seeds = allocate_batch(snapshot, prepared)
         batch = [member.data() for member in members]
         removed = check_removed(snapshot, batch)
         stale = check_inspection(snapshot, inspection) + (() if preview_only else check_coverage(snapshot, batch, inspection))
         if stale:
             return BatchPreview(None, (*stale, *removed))
         candidate = replace(
-            snapshot, entries=deepcopy(snapshot.entries), subjects={}, errors=deepcopy(snapshot.errors), allocated_ids=allocated_ids
+            snapshot,
+            entries=deepcopy(snapshot.entries),
+            subjects={},
+            errors=deepcopy(snapshot.errors),
+            allocated_ids=allocated_ids,
+            allocated_seeds=allocated_seeds,
         )
         seen: set[str] = set()
         for index, member in enumerate(members):

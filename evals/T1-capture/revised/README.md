@@ -1,5 +1,32 @@
 # Slice 15 · T1 under the revised parameter boundary
 
+## Round 6: complete reservation pools
+
+Question: do explicit effect entry addresses reserve base-wide ids, while matching
+anonymous live and hypothetical seeds retain one identity across batch boundaries?
+Primary metric: failures across combined, reversed and split submissions, including
+null effects, cross-kind entry ids and opposite-priority outcomes. Adopt only at
+zero failures, unchanged round-4/5 regressions, and bare `just check` exit 0.
+Because `fix-the-class`, allocation retains the shared projection and validation
+path. No spec or decision changes. **Untested as an agent eval**: deterministic
+regressions only; no model comparison, blinding or capture-quality measurement.
+
+Fourteen intended assertions failed before the fix: twelve explicit-address
+cases (including null and cross-kind effects) and the two decision-first split
+cases. Four initial combined/reversed anonymous-seed controls passed. Additional
+live-first and identical-content explicit-id controls guard the boundary.
+The expanded allocation, transaction, patch, protection, snapshot and assignment
+suites pass 474 cases; final gate status is reported at handoff.
+
+The existing schema walk now reserves effect target entry addresses before root
+allocation. Detached snapshots retain generated local seed provenance, so an
+anonymous hypothetical id is not mistaken for an explicit reservation after a
+preview boundary. Actual live and removed identities retain their reservations;
+generated counterpart seeds share identity. Removing an effect frees its
+never-live entry reservation. Origin metadata is carried with the existing
+detached identity history, not written into entry fields. Durable history remains
+slice 18. The approved spec and proposed decision are unchanged.
+
 ## Round 5: live identities and hypothetical references
 
 Question: do pending effects reserve allocation names without keeping removed live

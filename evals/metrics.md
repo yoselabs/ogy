@@ -1,5 +1,11 @@
 # OGY eval metrics: what each one told us
 
+Slice 15 round 6 (2026-12-14, ogy-oweq): **untested as an agent eval**.
+Primary metric: reservation/seed-identity failures across batching shapes. Fourteen
+intended failures red before the fix; all controls pass in 474 focused cases.
+Adopt only at zero with round-4/5 guards unchanged and bare `just check` exit 0;
+final gate status is reported at handoff. No model or capture-quality measurement.
+
 Slice 15 round 5 (2026-12-14, ogy-oweq): **untested as an agent eval**.
 Primary metric: live-versus-hypothetical identity regression failures. Eight
 intended failures before the fix; six retirement cases, four submission shapes
@@ -910,6 +916,7 @@ no agent comparison ran and no capture metric changed. See docs/board-data.md.
 
 | Metric | Definition | Evals | What happened | Status | Lesson |
 |---|---|---|---|---|---|
+| Reservation and anonymous-seed failures | Explicit entry targets and matching anonymous parts across combined, reversed and split previews | [Slice 15 round 6](T1-capture/revised/README.md#round-6-complete-reservation-pools) | Fourteen intended failures red; 474 focused cases pass, including prior identity guards | deterministic guard; untested as an agent eval | Reserve explicit targets before allocation and preserve generated origin separately from live identity history |
 | Live/effect identity failures | Retirement across six classes and allocation across four submission shapes | [Slice 15 round 5](T1-capture/revised/README.md#round-5-live-identities-and-hypothetical-references) | Eight intended failures before fix; eleven regression/control cases green; 153 focused cases pass | deterministic guard; untested as an agent eval | Effect references reserve allocation names but do not establish live identity history |
 | Main behavior preservation failures | fill-contract, scoped identity, reorder and error-attribution regressions | [Slice 15 round 4](T1-capture/revised/README.md#round-4-preserve-main) | 19 valid initial cases plus two companions red; 308 focused cases green | deterministic guard; untested as an agent eval | Preserve main, use full supplied-field schemas, and reserve identities within their qualified owner |
 | Approved fill-boundary failures | failed preservation, CLI exit, projected C6a, reload or outside-effect refusal cases | [Fill restoration](T1-capture/revised/README.md#approved-fill-boundary-restored) | Seven preservation/import cases red before correction, all pass in 153 focused cases; successful output equals its read-entry round trip | deterministic guard; untested as an agent eval | Validate emitted literals through the existing schema; keep approved unresolved option effects |

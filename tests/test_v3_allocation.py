@@ -11,6 +11,7 @@ import any_yaml
 import pytest
 from tests.test_removed import make
 
+from ogy.v3.candidates import option_snapshot
 from ogy.v3.checks import check
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
@@ -625,7 +626,8 @@ def test_pending_effect_cannot_keep_a_removed_target_identity_alive(field, kind)
 
 
 @pytest.mark.parametrize("submission", ["together", "reversed", "split", "explicit-option"])
-def test_explicit_effect_target_reservations_survive_anonymous_options(submission):
+@pytest.mark.parametrize("effect_action", ["Other", "Go"])
+def test_explicit_effect_target_reservations_survive_anonymous_options(submission, effect_action):
     """Round 5 B2: All four submission shapes reserve the same explicit target id before allocation."""
     initial = preview_batch(Snapshot(), [{"address": "flow/f", "create": {"area": "work"}}])
     assert initial.snapshot is not None
@@ -633,7 +635,7 @@ def test_explicit_effect_target_reservations_survive_anonymous_options(submissio
     seed = inspected_patch(base, "flow/f", {"steps": [{"does": "Go"}]})
     assert seed.snapshot is not None
     identity = seed.snapshot.entries["flow/f"].records("steps")[0].text("id")
-    option: dict[str, Value] = {"label": "Keep alternative", "sets": {"flow/f": {"steps": [{"id": identity, "does": "Other"}]}}}
+    option: dict[str, Value] = {"label": "Keep alternative", "sets": {"flow/f": {"steps": [{"id": identity, "does": effect_action}]}}}
     if submission == "explicit-option":
         option["id"] = "keep"
     decision: Value = {"address": "decision/d", "create": {"area": "work", "options": [option]}}
@@ -681,3 +683,106 @@ def test_hypothetical_part_is_not_retired_when_its_option_disappears():
     assert second.snapshot is not None and second.can_save
     result = inspected_patch(second.snapshot, "flow/f", {"steps": [{"id": "future", "does": "Actual"}]})
     assert result.snapshot is not None and result.can_save
+
+
+def submit_reservation_pair(base, first, second, submission, absent=()):
+    def submit(snapshot, members):
+        return preview_batch(
+            snapshot,
+            {
+                "members": members,
+                "inspection": {
+                    "absent": [*absent, *(m["address"] for m in members if "create" in m and "/" in m["address"])],
+                    "targets": [
+                        {"address": m["address"], "seen": fingerprint(record_data(snapshot.entries[m["address"]]))}
+                        for m in members
+                        if "patch" in m
+                    ],
+                },
+            },
+        )
+
+    if submission in {"split", "live-first"}:
+        if submission == "live-first":
+            first, second = second, first
+        initial = submit(base, [first])
+        assert initial.snapshot is not None and initial.can_save
+        return submit(initial.snapshot, [second])
+    return submit(base, [second, first] if submission == "reversed" else [first, second])
+
+
+@pytest.mark.parametrize("submission", ["combined", "reversed", "split"])
+@pytest.mark.parametrize("target_kind", ["pain", "parameter"])
+@pytest.mark.parametrize("null", [False, True])
+def test_effect_entry_addresses_reserve_base_wide_ids(submission, target_kind, null):
+    """Round 6 B1: An explicit effect address, including a null, cannot collide with an anonymous create."""
+    creation: Value = {"address": "pain", "create": {"area": "work", "says": "Problem"}}
+    seed = preview_batch(Snapshot(), [creation])
+    assert seed.snapshot is not None
+    identity = next(iter(seed.snapshot.entries.values())).text("id")
+    decision = {
+        "address": "decision/d",
+        "create": {
+            "area": "work",
+            "options": [
+                {
+                    "label": "Future",
+                    "sets": {f"{target_kind}/{identity}": None if null else {"area": "work", "says": "Independent"}},
+                }
+            ],
+        },
+    }
+    result = submit_reservation_pair(Snapshot(), decision, creation, submission, [f"pain/{identity}", f"pain/{identity}-1"])
+    assert result.snapshot is not None and result.can_save
+    address = f"pain/{identity}-1"
+    assert result.snapshot.entries[address].text("says") == "Problem"
+    projected = option_snapshot(result.snapshot, result.snapshot.entries["decision/d"].options()[0])
+    assert address in projected.entries
+    cleared = inspected_patch(result.snapshot, "decision/d", {"options": []})
+    assert cleared.snapshot is not None and cleared.can_save
+    available = preview_batch(cleared.snapshot, [creation])
+    assert available.snapshot is not None and f"pain/{identity}" in available.snapshot.entries
+
+
+@pytest.mark.parametrize("submission", ["combined", "reversed", "split", "live-first"])
+@pytest.mark.parametrize("outcomes", [False, True])
+def test_anonymous_live_and_effect_seeds_share_identity_across_batches(submission, outcomes):
+    """Round 6 B2: The same owner and anonymous seed identify one part across live and projected records."""
+    initial = preview_batch(Snapshot(), [{"address": "flow/f", "create": {"area": "work"}}])
+    assert initial.snapshot is not None
+    step: dict[str, Value] = {"does": "Go"}
+    alternative = deepcopy(step)
+    if outcomes:
+        priorities: list[Value] = [
+            {"label": "Expedite", "when": {"text": "overdue"}},
+            {"label": "Inspect", "when": {"text": "inspection required"}},
+        ]
+        step["outcomes"] = priorities
+        alternative["outcomes"] = list(reversed(priorities))
+    decision = {
+        "address": "decision/d",
+        "create": {
+            "area": "work",
+            "options": [
+                {
+                    "label": "Keep alternative",
+                    "sets": {"flow/f": {"steps": [alternative]}},
+                }
+            ],
+        },
+    }
+    patch = {"address": "flow/f", "patch": {"steps": [step]}}
+    result = submit_reservation_pair(initial.snapshot, decision, patch, submission)
+    assert result.snapshot is not None and result.can_save
+    expected = inspected_patch(initial.snapshot, "flow/f", {"steps": [step]})
+    assert expected.snapshot is not None
+    identity = expected.snapshot.entries["flow/f"].records("steps")[0].text("id")
+    projected = option_snapshot(result.snapshot, result.snapshot.entries["decision/d"].options()[0])
+    assert result.snapshot.entries["flow/f"].records("steps")[0].text("id") == identity
+    assert projected.entries["flow/f"].records("steps")[0].text("id") == identity
+    if outcomes:
+        assert [o.text("label") for o in result.snapshot.entries["flow/f"].records("steps")[0].records("outcomes")] == [
+            "Expedite",
+            "Inspect",
+        ]
+        assert [o.text("label") for o in projected.entries["flow/f"].records("steps")[0].records("outcomes")] == ["Inspect", "Expedite"]

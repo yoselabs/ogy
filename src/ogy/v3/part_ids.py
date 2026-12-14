@@ -23,19 +23,23 @@ def collection_scope(owner: str, name: str) -> str:
     return f"{owner}{'/' if '#' in owner else '#'}{name}"
 
 
-def owned_collections(data: dict[str, Value], shape: str, owner: str, *, effects: bool = True) -> Iterator[tuple[str, str, Value]]:
+def owned_collections(
+    data: dict[str, Value], shape: str, owner: str, *, effects: bool = True, hypothetical: bool = False
+) -> Iterator[tuple[str, str, Value, bool]]:
     fields = {**COMMON, **SHAPES.get(shape, {})} if shape in KINDS else SHAPES.get(shape, {})
     for name, value in data.items():
         form = fields.get(name, "")
         if form.startswith(("list:", "map:")):
-            yield form, collection_scope(owner, name), value
+            yield form, collection_scope(owner, name), value, hypothetical
         elif form in SHAPES and isinstance(value, dict):
-            yield from owned_collections(value, form, collection_scope(owner, name), effects=effects)
+            yield from owned_collections(value, form, collection_scope(owner, name), effects=effects, hypothetical=hypothetical)
         elif effects and form == "patches" and isinstance(value, dict):
             for target, patch in value.items():
                 kind = target.partition("/")[0]
-                if kind in KINDS and isinstance(patch, dict):
-                    yield from owned_collections(patch, kind, target)
+                if kind in KINDS:
+                    yield "target", "entries", target.partition("/")[2], True
+                    if isinstance(patch, dict):
+                        yield from owned_collections(patch, kind, target, hypothetical=True)
 
 
 def collection_items(value: Value, form: str) -> Iterator[tuple[str, dict[str, Value]]]:
@@ -50,7 +54,11 @@ def collection_items(value: Value, form: str) -> Iterator[tuple[str, dict[str, V
 
 def part_keys(data: dict[str, Value], shape: str, owner: str, *, effects: bool = True) -> set[PartKey]:
     result: set[PartKey] = set()
-    for form, scope, value in owned_collections(data, shape, owner, effects=effects):
+    for form, scope, value, _ in owned_collections(data, shape, owner, effects=effects):
+        if form == "target":
+            if isinstance(value, str):
+                result.add((scope, collision_key(value)))
+            continue
         nested = form.partition(":")[2]
         identified = form.startswith("map:") or "id" in SHAPES[nested]
         for identity, item in collection_items(value, form):
@@ -86,10 +94,23 @@ class IdentityRegistry:
     known: set[PartKey]
     retired: frozenset[PartKey]
     baseline: frozenset[PartKey]
+    live: frozenset[PartKey]
+    seeds: dict[PartKey, str]
     declared: set[PartKey] = field(default_factory=set)
 
-    def used(self, scope: str) -> set[str]:
-        return {identity for owner, identity in self.baseline | self.declared if owner == scope}
+    def used(self, scope: str, *, seed: str = "", hypothetical: bool = False) -> set[str]:
+        used = set()
+        for key in self.baseline | self.declared:
+            owner, identity = key
+            if owner != scope:
+                continue
+            generated = key in self.seeds and key not in self.declared
+            reference_only = key not in self.known
+            same_live_seed = hypothetical and key in self.live and self.seeds.get(key) == seed
+            if generated and (reference_only or same_live_seed):
+                continue
+            used.add(identity)
+        return used
 
     def check_identity(self, scope: str, identity: str) -> None:
         if (scope, identity) in self.retired:
@@ -106,4 +127,5 @@ def identity_registry(snapshot: Snapshot) -> IdentityRegistry:
     reserved = removed_keys(snapshot)
     reserved.update(("entries", collision_key(identity)) for identity in snapshot.reserved_ids)
     known = set(snapshot.allocated_ids) | live | reserved
-    return IdentityRegistry(known, frozenset((known - live) | reserved), frozenset(known | references))
+    seeds = {(scope, identity): seed for scope, identity, seed in snapshot.allocated_seeds}
+    return IdentityRegistry(known, frozenset((known - live) | reserved), frozenset(known | references), frozenset(live), seeds)
