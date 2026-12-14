@@ -57,6 +57,16 @@ including the real pet-shop five-day/pending-three baseline. The intermediate
 full gate passed, but its changing tree produced no reusable check receipt;
 the final unchanged-tree gate remains the adoption boundary.
 
+Hypothetical protected bases (2026-12-14, ogy-lmpg): **untested as an agent eval**.
+Primary deterministic metric: regression failures. Twelve cases failed before
+correction and now pass: four protected-base cases and eight detached-provenance
+cases. Three reviewed-base encoding controls also pass, among 599 focused cases.
+Adoption requires zero failures and bare `just check` exit 0, reported at handoff.
+Lesson: a projection's provenance survives data-only effects, nested selection
+round trips and detached edits. Reuse that existing distinction at the checker
+boundary rather than inferring it from current selections or adding a marker.
+No agent comparison or capture metric changed.
+
 Protected preview reload integrity, round 4 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
 Primary deterministic metric: review regression failures. Six red cases before
 correction now pass: one schema, four layout/effect and one identity case.

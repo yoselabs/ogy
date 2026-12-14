@@ -8,16 +8,116 @@ from typing import cast
 
 import any_yaml
 import pytest
+from tests.v3_protection import DECISION, encoded_policy, shop
 from tests.v3_records import edit_options, load_fixture, patch_record
 
+from ogy.v3.candidates import option_snapshot, reviewed_history
 from ogy.v3.cli import run
 from ogy.v3.inspections import binding_value, fingerprint
-from ogy.v3.model import EffectiveAnswer, Record, Supersession
+from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession
 from ogy.v3.records import record_data
 from ogy.v3.transactions import preview_batch
 from ogy.v3.values import FillValue, Unresolved, Value
 
 SHOP = Path("tests/fixtures/v3/pet-shop")
+
+
+def hypothetical_base(case):
+    snapshot = shop()
+    if case in {"data-only", "round-trip"}:
+        snapshot = option_snapshot(snapshot, Record({"id": "draft", "sets": {"pain/draft-only": {"area": "shop", "says": "Draft."}}}))
+    if case == "data-only":
+        return snapshot
+    if case == "round-trip":
+        for choice in ("short", "long"):
+            snapshot = option_snapshot(snapshot, Record({"id": choice, "sets": {DECISION: {"answer": {"chose": choice}}}}))
+        return snapshot
+    remote, policy = "parameter/remote", "decision/remote-policy"
+    snapshot.answers = None
+    snapshot.entries[DECISION].write("answer", {"chose": "long"})
+    long = record_data(snapshot.entries[DECISION].options()[1])
+    snapshot.add(Record({"id": "remote", "kind": "parameter", "area": "shop", "because": [policy], "value": 5, "unit": "days"}))
+    snapshot.add(Record({"id": "remote-problem", "kind": "pain", "area": "shop", "says": "Remote holds need a duration."}))
+    approved: Value = {"id": "long", "sets": {remote: {"value": 5}}}
+    snapshot.add(
+        Record(
+            {
+                "id": "remote-policy",
+                "kind": "decision",
+                "area": "shop",
+                "because": ["pain/remote-problem"],
+                "uses": [remote],
+                "options": [approved],
+                "answer": {"chose": "long"},
+            }
+        )
+    )
+    snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)), ApprovalClaim(remote, (("value",),)))
+    outer = Record(
+        {
+            "id": "outer",
+            "sets": {
+                remote: {"value": 3},
+                policy: {"options": [{"id": "long", "sets": {remote: {"value": 3}}}]},
+                DECISION: {"options": [long, {"id": "inner", "sets": {remote: {"value": 4}}}]},
+            },
+        }
+    )
+    snapshot.entries[policy].write("options", [approved, record_data(outer)])
+    snapshot = option_snapshot(snapshot, outer)
+    if case == "nested-round-trip":
+        for choice in ("inner", "long"):
+            snapshot = option_snapshot(snapshot, Record({"id": choice, "sets": {DECISION: {"answer": {"chose": choice}}}}))
+    return snapshot
+
+
+def description_batch(snapshot) -> dict[str, Value]:
+    return {
+        "members": [{"address": "parameter/hold", "patch": {"says": "Shop hold duration."}}],
+        "inspection": {"targets": [{"address": "parameter/hold", "seen": fingerprint(record_data(snapshot.entries["parameter/hold"]))}]},
+    }
+
+
+@pytest.mark.parametrize("case", ["data-only", "round-trip", "nested-scopes", "nested-round-trip"])
+def test_hypothetical_bases_cannot_authorize_inspected_edits(case):
+    """ogy-lmpg A14/A15: provenance survives data-only effects and nested selection round trips."""
+    snapshot = hypothetical_base(case)
+    before = deepcopy(snapshot)
+    result = preview_batch(snapshot, description_batch(snapshot))
+    assert result.snapshot is None and not result.can_save, result.findings
+    assert any(f.check == "R2" for f in result.findings)
+    assert snapshot == before
+
+
+@pytest.mark.parametrize("case", ["data-only", "round-trip", "nested-scopes", "nested-round-trip"])
+@pytest.mark.parametrize("envelope", [False, True])
+def test_detached_edits_keep_hypothetical_provenance(case, envelope):
+    """ogy-lmpg: detached exploration works but cannot launder a projected base for storage."""
+    snapshot = hypothetical_base(case)
+    batch = description_batch(snapshot)
+    result = preview_batch(snapshot, batch if envelope else batch["members"], preview_only=True)
+    assert result.snapshot is not None and not result.can_save, result.findings
+    assert result.snapshot.entries.keys() == snapshot.entries.keys()
+    assert result.snapshot.answers == reviewed_history(snapshot)
+    assert result.snapshot.hypothetical
+    protected = preview_batch(result.snapshot, description_batch(result.snapshot))
+    assert protected.snapshot is None and not protected.can_save
+
+
+@pytest.mark.parametrize("encoding", ["inline", "explicit", "mirrored"])
+def test_reviewed_bases_still_authorize_inspected_edits(encoding):
+    """ogy-lmpg: genuine reviewed bases retain history and raw assent through unrelated edits."""
+    snapshot = shop()
+    snapshot.answers = None
+    snapshot.entries[DECISION].write("answer", {"chose": "long"})
+    encoded_policy(snapshot, encoding)
+    before = deepcopy(snapshot)
+    result = preview_batch(snapshot, description_batch(snapshot))
+    assert result.snapshot is not None and result.can_save, result.findings
+    assert not result.snapshot.hypothetical
+    assert result.snapshot.answers == reviewed_history(before)
+    assert record_data(result.snapshot.entries[DECISION]) == record_data(before.entries[DECISION])
+    assert snapshot == before
 
 
 @pytest.mark.parametrize("reverse", [False, True])
