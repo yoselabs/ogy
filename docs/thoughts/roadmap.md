@@ -13,7 +13,7 @@ There are no calendar dates: each phase is gated on an owner answer. Every phase
 |---|---|
 | v3 design | Settled, with the T1 fold applied 2026-12-14. |
 | v3 proof | T1 passed on both arms. |
-| Phase 3 | Slices 1–15 merged; 16 (atomic writer) passed review and is merging; 17–30 approved, in order, on 2026-12-14. |
+| Phase 3 | Slices 1–16 merged (16 as yoselabs/ogy#75); 17–30 approved, in order, on 2026-12-14. |
 | Spec review | Decision `software/ontology/decision/v3-proposed-sections` answered: six struck, two cut down in ogy-dqfo, nine agreed. |
 | v1 | Running. 34 decisions wait and 25 are held. The holding-rule builds are half done. |
 | Evals | Stopped by the owner on 2026-12-12 until cutting was done. Cutting is done; G2 allows T1 only, at most 2 hours. |
