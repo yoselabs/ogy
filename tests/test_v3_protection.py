@@ -2,13 +2,15 @@
 
 from copy import deepcopy
 from pathlib import Path
+from typing import cast
 
 import pytest
+from any_yaml import load_plain
 
-from ogy.v3.assignments import effective_answers
+from ogy.v3.assignments import effective_answers, prescriptions
 from ogy.v3.checks import check
 from ogy.v3.inspections import binding_value, fingerprint
-from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Value
+from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Value, same_literal
 from ogy.v3.readiness import Readiness
 from ogy.v3.records import record_data
 from ogy.v3.snapshot import load
@@ -158,7 +160,8 @@ def test_later_option_cannot_activate_dangling_raw_answer():
 
 
 @pytest.mark.parametrize("value,replacement", [(0.0, -0.0), (-0.0, 0.0)])
-def test_fingerprint_changing_chosen_option_is_refused(value, replacement):
+@pytest.mark.parametrize("encoding", ["inline", "explicit"])
+def test_fingerprint_changing_chosen_option_is_refused(value, replacement, encoding):
     """ogy-dqfo S: An inspected signed-zero rewrite cannot change approved meaning."""
     snapshot = shop()
     snapshot.answers = None
@@ -168,6 +171,9 @@ def test_fingerprint_changing_chosen_option_is_refused(value, replacement):
     decision.write("options", [option])
     decision.write("answer", {"chose": "long"})
     snapshot.entries["parameter/hold"].write("value", value)
+    if encoding == "explicit":
+        snapshot.answers = effective_answers(snapshot)
+        decision.drop("answer")
     changed: Value = {**option, "sets": {"parameter/hold": {"value": replacement, "unit": "calendar days"}}}
     before = fingerprint(binding_value(snapshot, DECISION))
     result = preview_batch(
@@ -180,6 +186,45 @@ def test_fingerprint_changing_chosen_option_is_refused(value, replacement):
     assert result.snapshot is None, (before, fingerprint(binding_value(result.snapshot, DECISION)))
     assert any(f.check == "R3" for f in result.findings)
     assert fingerprint(binding_value(snapshot, DECISION)) == before
+
+
+@pytest.mark.parametrize("literal", [".nan", ".inf", "-.inf", "[.nan, .inf, -.inf, -0.0]"])
+@pytest.mark.parametrize("encoding", ["inline", "explicit"])
+def test_nonfinite_approval_allows_unrelated_edit_and_refuses_replacement(literal, encoding):
+    """ogy-uy2y/ogy-9c1q: Inspected edits preserve frozen prescriptions in either encoding."""
+    snapshot = shop()
+    snapshot.answers = None
+    decision = snapshot.entries[DECISION]
+    option = record_data(decision.options()[1])
+    option["sets"] = {"parameter/hold": {"value": cast("Value", load_plain(literal)), "unit": "calendar days"}}
+    decision.write("options", [option])
+    decision.write("answer", {"chose": "long"})
+    snapshot.entries["parameter/hold"].write("value", cast("Value", load_plain(literal)))
+    if encoding == "explicit":
+        snapshot.answers = effective_answers(snapshot)
+        decision.drop("answer")
+    pain = "pain/abandoned-reservations"
+    batch: Value = {
+        "members": [{"address": pain, "patch": {"says": "Shoppers abandon reservations."}}],
+        "inspection": {"targets": [{"address": pain, "seen": fingerprint(record_data(snapshot.entries[pain]))}]},
+    }
+    result = preview_batch(snapshot, batch)
+    assert result.can_save, result.findings
+    assert result.snapshot is not None
+    assert result.snapshot.entries[pain].text("says") == "Shoppers abandon reservations."
+    before, after = prescriptions(snapshot), prescriptions(result.snapshot)
+    assert [(p.answer, p.target, p.path) for p in before] == [(p.answer, p.target, p.path) for p in after]
+    assert same_literal([p.value for p in before], [p.value for p in after])
+    replacements: tuple[tuple[str, dict[str, Value]], ...] = (
+        ("parameter/hold", {"value": 3}),
+        (DECISION, {"options": [{**option, "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}}]}),
+    )
+    for target, patch in replacements:
+        replacement: Value = {
+            "members": [{"address": target, "patch": patch}],
+            "inspection": {"targets": [{"address": target, "seen": fingerprint(record_data(snapshot.entries[target]))}]},
+        }
+        rejected(snapshot, replacement, "R3.protected-meaning" if target == "parameter/hold" else "R3.protected-history")
 
 
 @pytest.fixture

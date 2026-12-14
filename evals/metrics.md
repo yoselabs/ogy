@@ -1,5 +1,18 @@
 # OGY eval metrics: what each one told us
 
+Nonfinite approved literals (2026-12-14, ogy-uy2y; cleanup ogy-9c1q): **untested as an agent eval**.
+Primary deterministic metric: regression failures; adoption requires zero,
+unchanged frozen CLI data and bare `just check` exit 0. Before the encoding fix,
+eight inspected-edit scenarios and nine literal/fingerprint cases fail (17 total).
+The encoding fix alone makes all 147 protection/model cases pass. Inline and
+explicit answers preserve prescription identities and values through unrelated
+edits; scalar/nested NaN and infinities remain protected against replacement.
+Signed-zero rewrites are checked in both encodings. Removing the redundant
+fingerprint loop leaves `same_literal` and `check_history` as the shared protection.
+Result after removal: 285 focused cases pass, frozen CLI comparisons pass without
+golden changes, and bare `just check` exits 0 (2,791 Python cases, 38 shell scenarios).
+No agent metric measured.
+
 Inline approval evidence (2026-12-14, ogy-leym): **untested as an agent eval**.
 Primary deterministic metric: protection regression failures; adoption requires
 zero and bare `just check` exit 0. The unchanged implementation failed the direct

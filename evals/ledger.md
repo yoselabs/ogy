@@ -1,5 +1,22 @@
 # OGY eval ledger
 
+Nonfinite approved literals (2026-12-14, ogy-uy2y; cleanup ogy-9c1q): **untested as an agent eval**.
+Because fix-the-class and one-owner-per-fact, encode nonfinite floats as typed
+`float.hex` tokens and retain the single `same_literal` comparison. Primary
+deterministic metric: regression failures. Adoption requires inspected unrelated
+edits to pass for `.nan`, `.inf`, `-.inf` and a nested list in inline and explicit
+answer encodings; parameter and chosen-option replacements must still fail R3,
+including signed-zero rewrites. The eight scenarios in `tests/test_v3_protection.py`
+and nine added literal/fingerprint cases in `tests/test_v3_model.py` failed before
+the fix (17 failures). All 147 protection/model cases passed with the encoding
+fix before removing the redundant prescription fingerprint loop. That loop
+compares prescriptions derived solely from the same frozen answer source;
+the regression also checks prescription identities and literal values survive
+projection. `check_history` retains replacement protection. Finite encodings and
+golden CLI data are unchanged. After loop removal, 285 focused cases pass;
+bare `just check` exits 0 with 2,791 Python cases and 38 shell scenarios passing.
+No model arms, blind scoring or agent metric claimed.
+
 Inline approval evidence (2026-12-14, ogy-leym): **untested as an agent eval**.
 Because one-owner-per-fact, pass pre-projection prescriptions into the existing
 approval checker while retaining its projected check. Question: can a candidate

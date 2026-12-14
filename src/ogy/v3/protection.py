@@ -9,7 +9,6 @@ from ogy.v3.approvals import current_content, matches
 from ogy.v3.assignments import effective_answers, effective_snapshot, prescriptions
 from ogy.v3.candidates import candidate_answer, candidate_options
 from ogy.v3.identities import collision_key
-from ogy.v3.inspections import fingerprint
 from ogy.v3.links import Finding
 from ogy.v3.model import Record
 from ogy.v3.rules import Rule
@@ -86,18 +85,5 @@ def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot | N
         fault(snapshot, Rule.ASSENT, answer.decision, "projection cannot establish raw assent", path="answer")
         for answer in effective_answers(replace(projected, answers=None))
         if raw_before.get(answer.decision) != answer.option
-    )
-    old_fields = {(item.answer, item.target, item.path): fingerprint(item.value) for item in prescriptions(snapshot)}
-    findings.extend(
-        fault(
-            snapshot,
-            Rule.PROTECTED_MEANING,
-            item.target,
-            "ordinary batches cannot change effective prescriptions",
-            decision=item.decision,
-            path=".".join(item.path),
-        )
-        for item in prescriptions(projected)
-        if old_fields.get((item.answer, item.target, item.path)) != fingerprint(item.value)
     )
     return (None, tuple(findings)) if findings else (projected, ())
