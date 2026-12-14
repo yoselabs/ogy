@@ -58,6 +58,7 @@ class Snapshot:
     reserved_parts: tuple[tuple[str, Item], ...] = ()
     allocated_ids: frozenset[tuple[str, str]] = frozenset()
     repository: Path | None = None
+    from_preview: bool = False
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[EffectiveAnswer, ...] | None = field(default=None, init=False, repr=False, compare=False)
     inline_source: tuple[tuple[str, tuple[object, ...]], ...] = field(default=(), init=False, repr=False, compare=False)

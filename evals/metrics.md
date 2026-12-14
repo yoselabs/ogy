@@ -1,5 +1,18 @@
 # OGY eval metrics: what each one told us
 
+Slice 16, atomic candidate writer (2026-12-14, ogy-108i): **untested as an
+agent eval**. Primary deterministic metric: acceptance regression failures;
+adopt at zero plus bare `just check` exit 0. Tests cover contention, stale and
+invalid batches, preview provenance, exact rollback at every tested publication
+step, reader literal preservation and shelf-akdx refusal. Revised T1 preserves
+38 entry meanings and all 14 handling/timing finding identities. No model or
+capture-quality measurement. SIGKILL and power-loss recovery are untested;
+the exercised contract restores the base on catchable publication exceptions.
+Observed: zero failures in all 43 writer cases and the full 2,922-test run;
+38 shell scenarios pass. The preview-guard mutation produces four expected
+failures before restoration. Bare `just check` exits zero. See
+[validation and limits](P3-writer/README.md); final unchanged-tree gate at handoff.
+
 Slice 15 round 7 (2026-12-14, ogy-oweq): **untested as an agent eval**.
 Primary metric: anonymous-effect refusal failures across steps, outcomes, options
 and flow entries, supplied directly or through fills. Eight cases red before the

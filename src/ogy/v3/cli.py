@@ -18,6 +18,7 @@ from ogy.v3.rules import Rule
 from ogy.v3.snapshot import load, require_contained
 from ogy.v3.transactions import preview_batch
 from ogy.v3.work import computed_work
+from ogy.v3.writer import save_batch
 
 __all__ = ["check", "explanation", "plain_check", "run"]
 
@@ -35,7 +36,7 @@ def nonempty(value: str) -> str:
 
 
 def parser(*, repository: bool = False) -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(prog="ogy3", description="Read-only v3 requirements checker", allow_abbrev=False)
+    root = argparse.ArgumentParser(prog="ogy3", description="V3 requirements checker and candidate writer", allow_abbrev=False)
     root.add_argument("--repo", type=Path, help="discover from this directory (symlinks resolved); default: current directory")
     if repository:
         root.add_argument("--rev", default=".", help="read this repository revision; default: working copy (.)")
@@ -46,9 +47,9 @@ def parser(*, repository: bool = False) -> argparse.ArgumentParser:
     show = commands.add_parser("show", help="print one v3 entry", allow_abbrev=False)
     show.add_argument("address", metavar="kind/id")
     show.add_argument("directory", type=Path, nargs="?", default=Path())
-    put = commands.add_parser("put", help="validate an atomic candidate batch without saving", allow_abbrev=False)
+    put = commands.add_parser("put", help="validate and atomically save a candidate batch", allow_abbrev=False)
     put.add_argument("directory", type=Path)
-    put.add_argument("--preview", action="store_true", required=True, help="preview only; no storage writer exists")
+    put.add_argument("--preview", action="store_true", help="preview only; save no files")
     put.add_argument("--file", type=Path, required=True, help="YAML or JSON batch file")
     for command in (check, show, put):
         command.add_argument("--repo", type=Path, default=argparse.SUPPRESS, help="discover from this directory (symlinks resolved)")
@@ -84,7 +85,7 @@ def run(argv: Sequence[str] | None = None) -> int:
         return 3
     sys.stdout.write(snapshot.context.header())
     if args.command == "put":
-        return preview_command(snapshot, args.file)
+        return preview_command(snapshot, args.file, root=None if args.preview else args.directory)
     if args.command == "show":
         entry = snapshot.entries.get(args.address)
         if entry is None:
@@ -120,21 +121,24 @@ def check_command(snapshot: Snapshot, args: argparse.Namespace) -> int:
     return 0
 
 
-def preview_command(snapshot: Snapshot, path: Path) -> int:
+def preview_command(snapshot: Snapshot, path: Path, *, root: Path | None = None) -> int:
     try:
         if snapshot.repository is not None:
             require_contained(path, repository_root(snapshot.repository).resolve())
         # Plain values fit Value; the cast widens invariant mutable containers.
         batch = cast("Value", any_yaml.load_plain(path.read_text(encoding="utf-8")))
+        result = preview_batch(snapshot, batch) if root is None else save_batch(root, snapshot, batch)
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         finding = Finding(Rule.BATCH_SHAPE, "batch", str(error), occurrence=("input",), snapshot=snapshot.context)
         sys.stdout.write(finding.line() + finding.details() + "\n")
         return 3
-    result = preview_batch(snapshot, batch)
     for finding in result.findings:
         sys.stdout.write(finding.line() + finding.details() + "\n")
     if result.snapshot is None:
         return 3
+    if root is not None:
+        sys.stdout.write("candidate saved atomically\n")
+        return 0
     sys.stdout.write("preview valid; no files saved\n")
     sys.stdout.write("# candidate\n")
     sys.stdout.write(

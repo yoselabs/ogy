@@ -199,6 +199,7 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
             subjects={},
             errors=deepcopy(snapshot.errors),
             allocated_ids=allocated_ids,
+            from_preview=True,
         )
         seen: set[str] = set()
         for index, member in enumerate(members):

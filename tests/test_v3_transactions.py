@@ -264,7 +264,7 @@ def test_all_r1_findings_are_agent_repairs_even_in_answer_fields():
 
 
 def test_put_help_and_exact_flags_change_nothing(tmp_path, capsys):
-    for flags, code in [(["--help"], 0), (["--preview", "--fil", "missing"], 2), (["--file", "missing"], 2)]:
+    for flags, code in [(["--help"], 0), (["--preview", "--fil", "missing"], 2), ([], 2)]:
         with pytest.raises(SystemExit) as error:
             run(["put", str(tmp_path), *flags])
         assert error.value.code == code

@@ -118,7 +118,7 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
                 if target in entries or key != "area"
             )
             entries[target] = baseline.patched(Record(patch))
-    projected = replace(snapshot, entries={}, subjects={}, errors=errors, reserved_ids=frozenset(reserved))
+    projected = replace(snapshot, entries={}, subjects={}, errors=errors, reserved_ids=frozenset(reserved), from_preview=True)
     for address, entry in entries.items():
         projected.add(entry, address)
     return projected

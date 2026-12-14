@@ -1,5 +1,17 @@
 # OGY eval ledger
 
+Slice 16, atomic candidate writer (2026-12-14, ogy-108i): **untested as an
+agent eval**. Primary metric: acceptance regression failures; adopt only at zero
+and bare `just check` exit 0. The initial tests failed before the writer existed.
+Contention, stale inspection, R1/R3 refusal, preview provenance (ogy-fmjr),
+publication exceptions and exact rollback, literal round trips and U+0085
+refusal (shelf-akdx) are covered. Revised T1 reloads with 38 entries and the
+same 14 handling/timing findings. No golden or KB changes. Catchable exceptions
+are exercised, not SIGKILL or power loss. See [writer validation](P3-writer/README.md).
+All 43 writer cases pass in the full 2,922-test run; 38 shell scenarios pass.
+Removing the preview-baseline guard causes four expected failures, then it is
+restored. Bare `just check` exits zero; final unchanged-tree gate at handoff.
+
 Slice 15 round 7, explicit effect identities (2026-12-14, ogy-oweq): **untested
 as an agent eval**. The owner's two refusal decisions replace the round-6 sharing
 extension. Eight direct/filled-list refusal cases failed before the code change;
