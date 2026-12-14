@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum, auto
+from math import isfinite
+
+from content_digest import canonical_json
 
 
 class Unresolved(Enum):
@@ -59,8 +62,11 @@ def fill_marker(value: object) -> FillValue | None:
 
 
 def same_literal(left: Value, right: Value) -> bool:
+    """Preserve the canonical fingerprint's types, ordering and finite-float spelling."""
     if type(left) is not type(right):
         return False
+    if isinstance(left, float) and isinstance(right, float) and isfinite(left) and isfinite(right):
+        return canonical_json(left) == canonical_json(right)
     if isinstance(left, list) and isinstance(right, list):
         return len(left) == len(right) and all(same_literal(a, b) for a, b in zip(left, right, strict=True))
     if isinstance(left, dict) and isinstance(right, dict):
