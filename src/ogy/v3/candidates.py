@@ -25,7 +25,7 @@ class OptionProjection:
 
     owner: str
     option: Record
-    answer: str | None = None
+    answer: str | tuple[str, str] | None = None
     reviewed: bool = False
 
     @property
@@ -33,11 +33,24 @@ class OptionProjection:
         return self.owner, self.option.text("id")
 
     @property
-    def key(self) -> tuple[str, str, str | None]:
+    def key(self) -> tuple[str, str, str | tuple[str, str] | None]:
         return *self.choice, self.answer
 
     def same_effect(self, other: OptionProjection) -> bool:
         return self.choice == other.choice and same_literal(thaw_value(self.option.sets()), thaw_value(other.option.sets()))
+
+
+def hypothetical_selection(snapshot: Snapshot, owner: str) -> Record | None:
+    """Read a selection only when projection changed its original effect."""
+    if owner not in snapshot.selection_origins:
+        return None
+    entry = snapshot.entries.get(owner)
+    selected = selected_options(entry) if entry and entry.text("kind") == "decision" else []
+    original = snapshot.selection_origins[owner]
+    before = selected_options(original) if original else []
+    if not selected or (before and OptionProjection(owner, selected[0]).same_effect(OptionProjection(owner, before[0]))):
+        return None
+    return selected[0]
 
 
 def projection_steps(
@@ -120,8 +133,10 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
         kind, _, identity = target.partition("/")
         baseline = entries.get(target, Record({"id": identity, "kind": kind}))
         if kind == "decision" and target not in origins:
-            selected = selected_options(baseline)
-            origins[target] = selected[0] if selected else None
+            # Candidate provenance is separate from reviewed history, including pre-existing differences.
+            origins[target] = Record(
+                {key: value for key, value in record_data(baseline).items() if key in {"options", "answer"}}, readonly=True
+            )
         if patch is None:
             if target in entries:
                 entries.pop(target)

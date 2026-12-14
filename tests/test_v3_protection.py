@@ -287,6 +287,12 @@ def encoded_policy(snapshot, encoding):
 
 
 def candidate_findings(snapshot, option, path):
+    history = deepcopy(snapshot.answers if snapshot.answers is not None else effective_answers(snapshot))
+    raw_answers = {
+        address: ("answer" in record.data, record_data(record).get("answer"))
+        for address, record in snapshot.entries.items()
+        if record.text("kind") == "decision"
+    }
     entry = snapshot.entries[DECISION]
     options = [*[record_data(item) for item in entry.options()], option]
     if path == "direct":
@@ -294,7 +300,183 @@ def candidate_findings(snapshot, option, path):
         return snapshot, tuple(check(snapshot))
     result = preview_batch(snapshot, [{"address": DECISION, "patch": {"options": options}}])
     assert result.snapshot is not None, result.findings
+    assert result.snapshot.answers == history
+    assert {
+        address: ("answer" in record.data, record_data(record).get("answer"))
+        for address, record in result.snapshot.entries.items()
+        if record.text("kind") == "decision"
+    } == raw_answers
     return result.snapshot, result.findings
+
+
+def claim_findings(findings):
+    return {(f.variant.value, f.subject, f.field_path) for f in findings if f.check in {"R1", "C9d", "C10a"}}
+
+
+def independent_answers(snapshot, encoding, *, mirror="long"):
+    entry = snapshot.entries[DECISION]
+    long: dict[str, Value] = {"id": "long", "sets": {"parameter/hold": {"value": 5}}}
+    units: dict[str, Value] = {"id": "units", "sets": {"parameter/hold": {"unit": "calendar days"}}}
+    entry.write("options", [long, units, {"id": "three", "sets": {"parameter/hold": {"value": 3}}}])
+    entry.write("answer", {"chose": mirror})
+    snapshot.answers = (EffectiveAnswer("five", DECISION, Record(long)), EffectiveAnswer("units", DECISION, Record(units)))
+    if encoding == "explicit":
+        entry.drop("answer")
+    snapshot.approval_claims = ()
+    return long, units
+
+
+@pytest.mark.parametrize("encoding", ["inline", "explicit", "mirrored"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+def test_switching_reviewed_choice_traverses_reserved_identity(encoding, path, self_approving_candidate):
+    """ogy-cky1 review A1: A changed selection on an answered decision still checks structural effects."""
+    snapshot, _, _ = self_approving_candidate
+    snapshot.approval_claims = ()
+    snapshot.add(Record({"kind": "term", "id": "extra", "area": "shop", "says": "Extra."}))
+    snapshot.add(
+        Record(
+            {
+                "kind": "decision",
+                "id": "other",
+                "area": "shop",
+                "because": ["pain/abandoned-reservations"],
+                "options": [{"id": "keep"}, {"id": "edit", "sets": {"term/extra": {"says": "Edited."}}}],
+                "answer": {"chose": "keep"},
+            }
+        )
+    )
+    encoded_policy(snapshot, encoding)
+    option: dict[str, Value] = {"id": "candidate", "sets": {"term/extra": None, "decision/other": {"answer": {"chose": "edit"}}}}
+    if path == "direct":
+        current, findings = candidate_findings(snapshot, option, path)
+    else:
+        entry = snapshot.entries[DECISION]
+        result = preview_batch(
+            snapshot, [{"address": DECISION, "patch": {"options": [*[record_data(o) for o in entry.options()], option]}}]
+        )
+        assert result.snapshot is None, result.findings
+        current, findings = snapshot, result.findings
+    subject = f"{DECISION}#options/candidate/decision/other#options/edit/term/extra"
+    assert claim_findings(findings) == {("R1.entry-id", subject, "id"), ("R1.entry-shape", subject, "area")}
+    assert Readiness(current, "flow/launch", tuple(findings)).exit_code == 3
+
+
+@pytest.mark.parametrize("encoding", ["explicit", "mirrored"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+def test_fresh_choice_compares_all_active_reviewed_answers(encoding, path, self_approving_candidate):
+    """ogy-1vrk review A2: A fresh selection cannot disappear behind several active answers."""
+    snapshot, _, _ = self_approving_candidate
+    long, _ = independent_answers(snapshot, encoding)
+    assert snapshot.answers is not None
+    snapshot.answers += (EffectiveAnswer("other", "decision/other", Record(long)),)
+    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: {"answer": {"chose": "three"}}}}, path)
+    assert claim_findings(findings) == {("C9d.assignment-conflict", f"{DECISION}#options/candidate/parameter/hold", "value")}
+    assert Readiness(current, "flow/launch", tuple(findings)).exit_code == 1
+
+
+@pytest.mark.parametrize("encoding", ["explicit", "mirrored"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+@pytest.mark.parametrize("rewrite", [False, True])
+def test_clearing_one_mirror_preserves_independent_answer(encoding, path, rewrite, self_approving_candidate):
+    """ogy-1vrk review A3/C2: Clearing a unit mirror neither erases a value rewrite nor withdraws its independent approval."""
+    snapshot, _, _ = self_approving_candidate
+    long, units = independent_answers(snapshot, encoding, mirror="units")
+    patch: dict[str, Value] = {"answer": None}
+    expected = set()
+    if rewrite:
+        snapshot.add(
+            Record(
+                {
+                    "kind": "decision",
+                    "id": "other",
+                    "area": "shop",
+                    "because": ["pain/abandoned-reservations"],
+                    "options": [long],
+                    "answer": {"chose": "long"},
+                }
+            )
+        )
+        assert snapshot.answers is not None
+        snapshot.answers += (EffectiveAnswer("other", "decision/other", Record(long)),)
+        patch["options"] = [
+            {"id": "long", "sets": {"parameter/hold": {"value": 3}}},
+            units,
+            record_data(snapshot.entries[DECISION].options()[2]),
+        ]
+        expected = {("C9d.assignment-conflict", f"{DECISION}#options/candidate/parameter/hold", "value")}
+    else:
+        snapshot.entries[DECISION].write("options", [long, units])
+        snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)
+    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: patch}}, path)
+    assert claim_findings(findings) == expected
+    assert Readiness(current, "flow/launch", tuple(findings)).exit_code == int(rewrite)
+
+
+@pytest.mark.parametrize("encoding", ["inline", "explicit", "mirrored"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+def test_deselected_rewrite_remains_an_assignment_comparison(encoding, path, self_approving_candidate):
+    """ogy-1vrk review A3: Rewriting a mirrored option and clearing that mirror still compares the changed effect."""
+    snapshot, _, _ = self_approving_candidate
+    snapshot.approval_claims = ()
+    snapshot.add(snapshot.entries[DECISION].patched(Record({"id": "other"})))
+    encoded_policy(snapshot, encoding)
+    patch = {"answer": None, "options": [{"id": "long", "sets": {"parameter/hold": {"value": 3}}}]}
+    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: patch}}, path)
+    assert claim_findings(findings) == {("C9d.assignment-conflict", f"{DECISION}#options/candidate/parameter/hold", "value")}
+    assert Readiness(current, "flow/launch", tuple(findings)).exit_code == 1
+
+
+@pytest.mark.parametrize("encoding", ["explicit", "mirrored"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+@pytest.mark.parametrize("reviewed_id", ["decision/other", "three"])
+def test_hypothetical_origin_cannot_equal_reviewed_answer_identity(encoding, path, reviewed_id, self_approving_candidate):
+    """ogy-cky1 review A4: A decision address used as a reviewed id cannot hide another decision's hypothetical assignment."""
+    snapshot, long, _ = self_approving_candidate
+    snapshot.approval_claims = ()
+    snapshot.answers = (
+        EffectiveAnswer(reviewed_id, DECISION, Record(long), (Supersession("candidate:decision/other", "parameter/hold", (("value",),)),)),
+    )
+    if encoding == "explicit":
+        snapshot.entries[DECISION].drop("answer")
+    snapshot.add(
+        Record(
+            {
+                "kind": "decision",
+                "id": "other",
+                "area": "shop",
+                "because": ["pain/abandoned-reservations"],
+                "options": [{"id": "three", "sets": {"parameter/hold": {"value": 3}}}],
+            }
+        )
+    )
+    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {"decision/other": {"answer": {"chose": "three"}}}}, path)
+    assert claim_findings(findings) == {("C9d.assignment-conflict", f"{DECISION}#options/candidate/parameter/hold", "value")}
+    assert Readiness(current, "flow/launch", tuple(findings)).exit_code == 1
+
+
+@pytest.mark.parametrize("encoding", ["explicit", "mirrored"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+@pytest.mark.parametrize("difference", ["value", "unit"])
+def test_unrelated_projection_preserves_existing_candidate_difference(encoding, path, difference, self_approving_candidate):
+    """ogy-vm8j review C1: A pre-existing candidate/evidence mismatch cannot become a hypothetical rewrite after a description edit."""
+    snapshot, long, _ = self_approving_candidate
+    snapshot.answers = (EffectiveAnswer("five", DECISION, Record(long)),)
+    if difference == "value":
+        snapshot.approval_claims = ()
+        snapshot.answers += (
+            EffectiveAnswer("other", "decision/other", Record(long)),
+            EffectiveAnswer("pending", DECISION, Record({"id": "long", "sets": {"parameter/hold": {"value": 3}}}), effective=False),
+        )
+    snapshot.entries[DECISION].write(
+        "options", [{"id": "long", "sets": {"parameter/hold": {difference: 3 if difference == "value" else "calendar days"}}}]
+    )
+    if encoding == "explicit":
+        snapshot.entries[DECISION].drop("answer")
+    history = deepcopy(snapshot.answers)
+    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: {"says": "Hold duration policy."}}}, path)
+    assert claim_findings(findings) == set()
+    assert Readiness(current, "flow/launch", tuple(findings)).exit_code == 0
+    assert current.answers == history
 
 
 @pytest.mark.parametrize("encoding", ["inline", "explicit", "mirrored"])

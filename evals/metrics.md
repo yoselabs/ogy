@@ -1,5 +1,19 @@
 # OGY eval metrics: what each one told us
 
+Reviewed evidence baseline, round 2 (2026-12-14; ogy-cky1, ogy-vm8j,
+ogy-1vrk, ogy-5rip, ogy-7mg4): **untested as an agent eval**.
+Primary deterministic metric: review regression failures. Adoption requires zero,
+exact findings and readiness exits on direct/preview paths, preserved history,
+unchanged golden data and bare `just check` exit 0. Forty added cases cover
+Astra A1–A4 and C1–C2; each finding was observed red. Reintroducing whole-decision
+withdrawal makes four mirrored cases fail while four explicit controls pass.
+The focused suite passed 455 cases before six same-option deselection companions.
+Structural tuple origins and a separate
+hypothetical prescription type prevent identity collisions; original candidate
+effects prevent unrelated edits from inventing rewrites. The reviewed history
+remains the only approval source. Final gate status is reported at handoff.
+No agent metric was measured.
+
 Reviewed evidence baseline (2026-12-14, ogy-cky1, ogy-vm8j, ogy-1vrk,
 ogy-5rip, ogy-7mg4): **untested as an agent eval**.
 Primary deterministic metric: regression failures; adoption requires zero,

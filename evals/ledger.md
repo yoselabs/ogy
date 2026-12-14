@@ -1,5 +1,29 @@
 # OGY eval ledger
 
+Reviewed evidence baseline, round 2 (2026-12-14; ogy-cky1, ogy-vm8j,
+ogy-1vrk, ogy-5rip, ogy-7mg4): **untested as an agent eval**.
+Because fix-the-class and one-owner-per-fact, keep the single reviewed baseline
+and derive changed hypothetical choices from original candidate effects. The
+existing provenance map now retains original options and inline selection;
+it does not capture a second reviewed history. `hypothetical_selection` is the
+shared reader for traversal, comparison and readiness display. Hypothetical
+prescriptions have a distinct type and structural identity, so arbitrary reviewed
+answer ids cannot collide with them. Independent answers survive clearing another
+answer's inline mirror. Pre-existing candidate/evidence differences remain inert
+through unrelated edits. Fresh ambiguous selections are compared independently.
+Primary deterministic metric: review regression failures. Adoption requires zero,
+exact findings and readiness exits on both paths, retained history, unchanged
+golden data and bare `just check` exit 0.
+`tests/test_v3_protection.py` adds 40 cases for Astra A1–A4 and C1–C2, including
+the collision control whose reviewed id equals the hypothetical option id and
+six controls that rewrite and deselect the same option simultaneously.
+Every finding was observed red before correction. Restoring the whole-decision
+withdrawal reproduces four failures with four explicit-history controls passing.
+Before those six companions, the corrected focused run passed 455 cases across protection, readiness,
+assignments, approvals, inspections and patches. The existing five bead repros
+remain covered. Final gate results are reported at handoff. No agent comparison
+or capture-quality measurement was run.
+
 Reviewed evidence baseline (2026-12-14, ogy-cky1, ogy-vm8j, ogy-1vrk,
 ogy-5rip, ogy-7mg4): **untested as an agent eval**.
 Because fix-the-class and one-owner-per-fact, reuse ukkg's `reviewed_answers`
