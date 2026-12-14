@@ -1,5 +1,17 @@
 # OGY eval metrics: what each one told us
 
+Slice 19 round 2 (ogy-xipo): **untested as an agent eval**. Primary metric: merge
+regression failures; adopt at zero plus bare `just check` exit 0. Initial result:
+eight failures, eight controls passing. Migrating the one positive inline setup
+to reviewed events gives 16 passing cases without removing assertions or parameters.
+A guard mutation produces eight failures again. Coverage inventory: 57 removed or
+renamed functions, each classified and mapped; 81 history-backed replacement cases
+restore still-needed behavior. Test-count differences alone do not establish that
+coverage is redundant. No model arms, capture scores or golden changes are claimed.
+One restored case reproduced an invalid-history projection crash; delaying snapshot
+attachment until validation completes makes both API checking and CLI refusal pass.
+See the [inventory](P3-writer/slice19-coverage.md) and [round 2](P3-writer/README.md#slice-19-round-2-inherited-fills-and-coverage-audit).
+
 Slice 19 (ogy-xipo): **untested as an agent eval**. Primary metric: effective-history
 regression failures; adopt at zero plus bare `just check` exit 0. The initial
 six-case lane had four failures and two passing controls. All 16 final dedicated

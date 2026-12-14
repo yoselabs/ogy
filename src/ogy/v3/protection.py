@@ -62,6 +62,7 @@ def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot, tu
         return candidate, tuple(findings)
     answers = reviewed_history(snapshot)
     projected = replace(candidate, answers=answers)
+    # Reapplying policy would erase inherited hypothetical fills; saves reject those bases upstream.
     if not snapshot.hypothetical:
         projected = effective_snapshot(projected)
     findings.extend(check_history(snapshot, projected))

@@ -9,8 +9,9 @@ from typing import cast
 import any_yaml
 import pytest
 from tests.v3_protection import DECISION, encoded_policy, shop
-from tests.v3_records import edit_options, load_fixture, patch_record, record_answer
+from tests.v3_records import edit_options, load_fixture, patch_record, record_answer, write_answer
 
+from ogy.v3.assignments import effective_answers
 from ogy.v3.candidates import option_snapshot, reviewed_history
 from ogy.v3.cli import check, run
 from ogy.v3.inspections import binding_value, fingerprint
@@ -583,13 +584,15 @@ def test_detached_unrelated_edit_preserves_projected_fills(tmp_path, monkeypatch
                 "area": "work",
                 "because": ["unknown"],
                 "options": [{"id": "approved", "sets": {"parameter/p": {field: known}}}],
-                "answer": {"chose": "approved"},
             },
         )
+        write_answer(root, "decision/policy", "approved")
     source = load(root)
     effect: Value = {"value": FillValue("amount")} if field == "value" else {"verify": [{"runner": FillValue("adapter")}]}
     option = Record(parse_fields({"id": "specify", "sets": {"parameter/p": effect}}, "Option"))
     source = option_snapshot(source, option)
+    answers = deepcopy(effective_answers(source))
+    assert bool(answers) is reviewed
     assert not [f for f in check(source) if f.check == "R1"]
     before = deepcopy(source)
     members: list[Value] = [{"address": "parameter/p", "patch": {"says": "Duration of a hold."}}]
@@ -612,6 +615,7 @@ def test_detached_unrelated_edit_preserves_projected_fills(tmp_path, monkeypatch
         result = preview_batch(source, members)
     assert result.snapshot is not None and not result.can_save, result.findings
     assert result.snapshot.hypothetical
+    assert effective_answers(result.snapshot) == answers
     assert record_data(result.snapshot.entries["parameter/p"])[field] == record_data(source.entries["parameter/p"])[field]
     assert not [f for f in check(result.snapshot) if f.check == "R1"]
     assert source == before

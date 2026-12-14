@@ -1,5 +1,33 @@
 # Atomic candidate writer
 
+## Slice 19 round 2: inherited fills and coverage audit
+
+**Untested as an agent eval.** Primary metric: merge regression failures; adopt
+at zero plus bare `just check` exit 0. The supplied inherited-fill lane first had
+eight failures and eight passing controls. The failing setup still wrote inline
+assent, so the reader refused before exercising the merge guard. It now writes
+a reviewed history event. All original assertions and all 16 parameters remain;
+two additional checks verify presence and preservation of effective answers.
+No other 5x56 test changes. Main's conditional application of `effective_snapshot`
+is retained. Mutating it to unconditional projection again causes exactly eight
+overlap failures; restoring it passes all 16.
+
+The earlier coverage explanation was insufficient. The [complete inventory](slice19-coverage.md)
+lists all 57 removed/renamed functions per file, their changed contracts and exact
+replacement coverage, plus parameter/setup changes in the remaining files.
+Still-needed behavior returns in 81 history-backed cases. These assert actual
+approval findings and readiness, independent-answer conflicts, pending-history
+retention, numeric/fingerprint refusals, local proposal scope, recursion limits,
+creation/removal/restoration and historical membership—not just unchanged objects.
+The restored dangling-choice scenario found an additional defect: after recording
+an integrity error, the reader exposed invalid history to later projections, so
+`check` could raise instead of returning 3. It now attaches history and reservations
+only after history, reviewed answers and reservations all validate. The diagnostic
+remains and no invalid evidence is projected.
+Only inline activation/mirror behavior and redundant encoding permutations remain
+retired. Golden data, KB, tracker and identity owners are unchanged in this round.
+Final gate results are reported at handoff.
+
 ## Slice 19: effective history projection
 
 **Untested as an agent eval.** Question: do reviewed events keep their meaning

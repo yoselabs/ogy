@@ -168,11 +168,13 @@ def load_locked(root: Path, *, revision: str = ".", repository: Path | None = No
             subject = path.relative_to(root).with_suffix("").as_posix()
             snapshot.errors.append(LoadError(subject, f"{path}: {error}", field_path))
     try:
-        snapshot.history = decode_history(history_files, root)
-        validate_history(snapshot.history, snapshot.entries)
-        snapshot.history = snapshot.history.reviewed(snapshot.entries)
-        reviewed_answers(snapshot.history, snapshot.entries)
-        snapshot.reserved_ids, snapshot.reserved_parts = removed_identities(snapshot.history, snapshot.entries)
+        history = decode_history(history_files, root)
+        validate_history(history, snapshot.entries)
+        history = history.reviewed(snapshot.entries)
+        reviewed_answers(history, snapshot.entries)
+        reserved, parts = removed_identities(history, snapshot.entries)
+        snapshot.history = history
+        snapshot.reserved_ids, snapshot.reserved_parts = reserved, parts
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         snapshot.errors.append(LoadError("history", str(error)))
     return snapshot

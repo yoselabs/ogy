@@ -1,5 +1,21 @@
 # OGY eval ledger
 
+Slice 19 round 2 (ogy-xipo): **untested as an agent eval**. Primary metric:
+merge regression failures; adopt at zero plus bare `just check` exit 0. The
+inherited-fill matrix first reproduced eight failures and eight passing controls.
+Only its positive inline setup moved to history; no original assertions or parameters
+were removed. All 16 pass. A mutation unconditionally applying policy reproduces
+eight overlap failures, confirming the retained hypothetical guard is necessary.
+The [coverage audit](P3-writer/slice19-coverage.md) enumerates all 57 removed/renamed
+test functions and the remaining setup/parameter changes. The earlier explanation
+was too broad: 81 cases restore still-needed nested approval, independent answers,
+readiness evidence, numeric, identity and recursion behavior using history.
+The restored dangling-choice check reproduced a projection crash after a recorded
+integrity error. History is now attached to a snapshot only after validation;
+API checking and CLI `check` return an integrity refusal instead of raising.
+No golden changes this round. See [round 2](P3-writer/README.md#slice-19-round-2-inherited-fills-and-coverage-audit).
+Final bare-gate results are reported at handoff.
+
 Slice 19 (ogy-xipo, row 19 of ogy-pl65): **untested as an agent eval**.
 Primary metric: effective-history regression failures; adopt at zero and bare
 `just check` exit 0. The first six cases exposed four failures: event answers
