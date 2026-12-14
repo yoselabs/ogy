@@ -254,7 +254,7 @@ def test_literal_root_listing_retains_malformed_immediate_paths(repo, monkeypatc
     assert run(["check", str(root), "--rev", "HEAD", "--repo", str(repo)]) == 3
     output = capsys.readouterr().out
     assert output.startswith("R1 ")
-    assert f"git: malformed tree entry in {sha}" in output
+    assert f"git: malformed entry name in tree {sha}" in output
 
 
 def test_reads_authoritative_subtree_absent_from_recursive_listing(repo, monkeypatch):
@@ -361,7 +361,9 @@ def test_missing_blob_and_malformed_ancestor_keep_input_order(repo, monkeypatch,
     paths = ["first.yml", "bad/entry.yml"] if missing_first else ["bad/entry.yml", "first.yml"]
     with pytest.raises(GitUnavailable) as refused:
         reader.tree().read_many(paths)
-    assert str(refused.value) == (f"git cat-file: unavailable blob {blob}" if missing_first else f"git: malformed tree entry in {broken}")
+    assert str(refused.value) == (
+        f"git cat-file: unavailable blob {blob}" if missing_first else f"git: malformed entry name in tree {broken}"
+    )
 
 
 @pytest.mark.parametrize("damage", ["duplicate-empty", "noncanonical-mode"])
@@ -384,7 +386,8 @@ def test_malformed_ancestor_tree_keeps_main_integrity_refusal(repo, monkeypatch,
     assert run(["check", str(root), "--rev", commit_sha]) == 3
     output = capsys.readouterr().out
     assert output.startswith("R1 ")
-    assert f"git: malformed tree entry in {broken}" in output
+    diagnostic = "malformed entry name in tree" if damage == "duplicate-empty" else "malformed tree entry in"
+    assert f"git: {diagnostic} {broken}" in output
 
 
 @pytest.mark.parametrize("replacement", ["commit", "tree", "blob"])
