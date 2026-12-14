@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum, auto
+from math import isfinite
 
 
 class Unresolved(Enum):
@@ -36,6 +37,8 @@ def typed_literal(value: Value) -> Value:
         return ["mapping", {key: typed_literal(item) for key, item in value.items()}]
     if isinstance(value, list):
         return ["list", [typed_literal(item) for item in value]]
+    if isinstance(value, float) and not isfinite(value):
+        return ["float", float.hex(value)]
     return [type(value).__name__, value]
 
 
