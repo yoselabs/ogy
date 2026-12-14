@@ -1,5 +1,22 @@
 # OGY eval metrics: what each one told us
 
+Slice 17, durable event records (2026-12-14, ogy-vs8s): **untested as an agent
+eval**. Primary deterministic metric: acceptance regression failures. Adopt only
+at zero plus bare `just check` exit 0. Initial acceptance: 13 failures and 6
+passes; malformed import tables subsequently exercise the real import API.
+Coverage includes operation members, immutable snapshot recovery between commits,
+retained five-day meaning, pending accounts, precedence conflicts, literal
+fidelity and combined entry/history rollback in both layouts. Revised T1 and
+golden data remain unchanged. No model, capture-quality, authenticity or
+crash-recovery metric is claimed. See [validation](P3-writer/README.md#slice-17-durable-event-files);
+final focused and gate results at handoff.
+
+Slice 17 focused observation: zero failures across 67 history cases. Two cases
+exposed and then guarded event-wide precedence with unchanged shared targets,
+including the real pet-shop five-day/pending-three baseline. The intermediate
+full gate passed, but its changing tree produced no reusable check receipt;
+the final unchanged-tree gate remains the adoption boundary.
+
 Slice 16 round 4 (2026-12-14, ogy-108i): **untested as an agent eval**.
 Primary deterministic metric: acceptance regression failures. Ten requested cases red before correction (plus one invalid nested-list
 fixture, corrected without changing the schema), with explicit-history and unrelated-entry controls green.

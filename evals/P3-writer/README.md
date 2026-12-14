@@ -1,5 +1,69 @@
 # Atomic candidate writer
 
+## Slice 17 — durable event files
+
+Untested as an agent eval (ogy-vs8s, 2026-12-14). Question: can operation-specific
+records and their exact referenced content survive successive pre-commit saves
+without adding a lock, publication path, fingerprint algorithm or inline answers?
+Primary deterministic metric: acceptance regression failures. Adopt at zero
+failures plus bare `just check` exit 0. No model arms or capture-quality claim.
+
+Owner decision `software/ontology/decision/v3-history-layout` / `event-files`
+selects create-only event files and fingerprint-named content under the entry
+root's `history/`. The filename owns event identity, separate from content.
+The existing fingerprint function moves unchanged into an independent module;
+inspection keeps its existing import surface. any-yaml owns all serialization;
+the already-pinned atomic-io `write_new_bytes` owns create-only filesystem I/O.
+
+`writer.save_batch` accepts optional `events` and `content` import mappings beside
+its existing concrete batch. Imports are structurally checked storage records,
+not an answer transaction. `history_events.new_event` issues tool event identity
+and time; adapters supply attribution and the other operation members. Ordinary
+unreviewed puts remain unarchived, as §5 permits. When a later put changes live
+content referenced by a retained event, that save files the displaced snapshot.
+Missing imported content is refused, never reconstructed from a newer candidate.
+
+The reader handles history separately in both storage layouts. Before/after
+references resolve by address and existing fingerprint, including literal types,
+unknown markers, signed zeros and nonfinite values. Stored records return copies
+of their content. Filenames, operation-specific members, required answer
+paraphrases, delegated agent answers, choices, five receipt member shapes,
+reference closure, orphan files and supersession are checked. Choice decoding
+requires the retained decision and option. It does not verify a tool-issued
+display, authority, fill activation or effective approval: slices 19, 21, 23
+and 26 retain that work. No new code reads inline answers.
+
+Before→after chains and named supersession establish precedence. Same-target
+events without precedence fail, even if timestamps differ or their content is
+equal. Reversals that make chains ambiguous require explicit supersession.
+The writer retains inspected immutable history through its locked reread.
+Staging and final reload compare all events and retained content, independently
+of effective projection. New history files join the existing publication and
+rollback. Existing files are reused; replacing or deleting history through
+publication is refused. Injected failures after content creation, event creation
+and final reload restore the original directory tree, bytes and permissions.
+
+`tests/test_v3_history.py` exercises operation round trips, malformed imports,
+pre-commit recovery, the retained five-day policy, pending accounts, conflicting
+equal-content answers, content sharing, literal fidelity, immutable identities,
+rollback and revised T1. Initial acceptance run: 13 failing, 6 passing cases;
+the six malformed-file cases already failed loading before a history reader
+existed, so later shape tables exercise the import API as well. Revised T1 stays
+at 38 entries with ordinary drafts unarchived. All golden data stays unchanged.
+
+The first full gate exposed a fingerprint import cycle, including two spawned
+writer failures; extracting the existing owner removes that cycle. Final focused
+history validation: 67 cases pass. Two further cases first exposed a multi-target
+precedence defect: a chain on one target, or a field-specific supersession,
+orders the whole event even when a shared target is unchanged. Both now pass,
+including the real pet-shop fixture's retained five calendar days and pending
+three. Bare-gate results are reported at handoff. Slice 18 alone will derive
+removed-id reservations and compare retained events with HEAD. Crash/power-loss
+recovery and authenticity against arbitrary filesystem rewriting remain outside
+this slice.
+
+## Slice 16 history
+
 Untested as an agent eval. This is deterministic implementation validation for
 phase 3 slice 16, ogy-108i, including ogy-fmjr and shelf-akdx.
 

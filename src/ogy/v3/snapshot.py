@@ -13,6 +13,7 @@ from ogy.removed import FILE as REMOVED_FILE
 from ogy.removed import Item, find_reuse, is_part
 from ogy.removed import parse as parse_removed
 from ogy.v3.git_reader import GitError, RevisionReader, repository_root
+from ogy.v3.history import History, decode_history, validate_history
 from ogy.v3.identities import collision_key
 from ogy.v3.model import (
     KINDS,
@@ -61,6 +62,7 @@ class Snapshot:
     repository: Path | None = None
     reviewed_answers: tuple[EffectiveAnswer, ...] | None = None
     selection_origins: dict[str, Record | None] = field(default_factory=dict)
+    history: History = field(default_factory=History)
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[EffectiveAnswer, ...] | None = field(default=None, init=False, repr=False, compare=False)
     inline_source: tuple[tuple[str, tuple[object, ...]], ...] = field(default=(), init=False, repr=False, compare=False)
@@ -160,7 +162,10 @@ def load_locked(root: Path, *, revision: str = ".", repository: Path | None = No
         snapshot.errors.append(LoadError(str(root), str(error)))
         return snapshot
     identities: dict[str, Path] = {}
+    history_files = {path: content for path, content in files.items() if path.relative_to(root).parts[0] == "history"}
     for path, content in sorted(files.items()):
+        if path in history_files:
+            continue
         try:
             relative = path.relative_to(root)
             if ledger_path(relative):
@@ -188,6 +193,11 @@ def load_locked(root: Path, *, revision: str = ".", repository: Path | None = No
             field_path = error.field_path if isinstance(error, ShapeError) else ""
             subject = path.relative_to(root).with_suffix("").as_posix()
             snapshot.errors.append(LoadError(subject, f"{path}: {error}", field_path))
+    try:
+        snapshot.history = decode_history(history_files, root)
+        validate_history(snapshot.history, snapshot.entries)
+    except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
+        snapshot.errors.append(LoadError("history", str(error)))
     return snapshot
 
 
@@ -237,6 +247,11 @@ def working_paths(root: Path, repository: Path | None) -> set[Path]:
     paths = set()
     for directory, children, files in root.walk():
         require_contained(directory, repository)
+        for name in (*children, *files):
+            path = directory / name
+            if path.is_relative_to(root / "history") and path.is_symlink():
+                message = f"history path must not be a symlink: {path}"
+                raise ValueError(message)
         # Match rglob("*.yml"), including directories, without following directory links.
         paths.update(directory / name for name in (*children, *files) if name.endswith(".yml"))
     for path in paths:

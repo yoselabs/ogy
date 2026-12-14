@@ -1,5 +1,24 @@
 # OGY eval ledger
 
+Slice 17, durable event records (2026-12-14, ogy-vs8s): **untested as an agent
+eval**. Primary deterministic metric: acceptance regression failures; adopt at
+zero plus bare `just check` exit 0. Initial acceptance: 13 failing, 6 passing
+cases. The owner-selected create-only event/content layout retains operation
+members and referenced baselines, rejects malformed imports and unresolved
+history conflicts, and joins slice 16's staging/publication/rollback. The first
+full gate exposed an import cycle, corrected by moving the existing fingerprint
+owner unchanged. Golden data, KB and tracker remain unchanged. Slice 18
+reservation projection and HEAD evidence checks remain unbuilt. See
+[writer validation](P3-writer/README.md#slice-17-durable-event-files); final
+validation results at handoff.
+
+Slice 17 focused result: all 67 history cases pass. The multi-target ordering
+and real pet-shop cases failed before event-wide precedence replaced per-target
+ordering. The unchanged shared target cannot erase ordering established by a
+chain or explicit supersession elsewhere in the same operation. Final bare gate
+is reported at handoff; the intermediate passing gate did not record a receipt
+because the tree changed during its run.
+
 Slice 16 round 4 (2026-12-14, ogy-108i): **untested as an agent eval**.
 Primary deterministic metric: acceptance regression failures. Ten requested cases red before correction (plus one invalid nested-list
 fixture, corrected without changing the schema), with explicit-history and unrelated-entry controls green.

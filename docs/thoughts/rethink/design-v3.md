@@ -540,6 +540,42 @@ Regression coverage: `tests/test_v3_protection.py`; untested as an agent eval.
 
 One append-only history travels with the base. Retain exact content behind references, including successive answers before a commit. Retain events for answers, removals, semantic conversions and the baselines needed to recover them. Ordinary puts need only the inspected baseline and current candidate. Git may be the only record of earlier unreviewed text. Never compact away a needed baseline or removal. Derive current choice, agreements, removed-id reservations and read-back from events. No separate detail wrapper.
 
+**Layout (owner decision `software/ontology/decision/v3-history-layout`,
+`event-files`; slice 17).** Under the entry root, `history/events/<event-id>.yml`
+holds one create-only event. Its generated id is independent of content and is
+not repeated inside the file. `history/content/<fingerprint>.yml` holds one
+immutable entry snapshot, using the same typed fingerprint as inspection.
+`history/` is excluded from entry traversal in both supported storage layouts,
+including immutable-revision reads. History travels with the entries, under
+their existing reader/writer lock and publication/rollback boundary.
+
+`before` and `after` are mappings from entry addresses to fingerprints, or null
+for absence, with the same target keys on both sides. A reference resolves to
+the live entry with that address and fingerprint, or a retained content file.
+File a referenced snapshot only when it stops being live. Reuse existing content
+files; never replace them, including when old content becomes live again.
+Ordinary unreviewed puts do not acquire a permanent draft archive. Every retained
+event and content file is create-only; rollback unlinks newly published files.
+Occupied event identities with different content are conflicts, not updates.
+
+`choice` names `decision`, `option` and optional bound `fills`; its decision
+baseline is in `before`. `supersedes` is a list of records naming `event`,
+`target` and `fields` (entry-root paths; an empty list names the whole target).
+Its default is empty; `condition` defaults to effective. Precedence comes from
+explicit supersession and matching before→after chains. `at` is for display
+only. Incomparable events for one target, including equal-content rejections,
+are findings; ambiguous cycles are findings too. No timestamp chooses policy.
+
+The reader refuses malformed records, mismatched content filenames, dangling
+content or supersession references and orphan content files. Answer imports
+retain the selected option's decision baseline and all five receipt members;
+structural decoding establishes neither display authenticity nor assent.
+Receipt validation, effective history projection, answer activation and authority
+remain their later slices. Slice 18 derives removed-id reservations and checks
+that removal events present at HEAD have not disappeared. Slice 17 adds no
+HEAD comparison or reservation projection; the inline-answer path stays until
+slice 19 and no new history code uses it.
+
 | History member | Type and presence | Job |
 |---|---|---|
 | id | generated permanent event key | Identify this operation. |

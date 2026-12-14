@@ -8,10 +8,11 @@ from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
 import any_yaml
-from atomic_io import atomic_write_bytes
+from atomic_io import atomic_write_bytes, write_new_bytes
 
 from ogy.v3.assignments import effective_answers, prescriptions
 from ogy.v3.checks import check
+from ogy.v3.history_write import history_documents
 from ogy.v3.model import Value, literal_data, record_data, same_literal
 from ogy.v3.part_ids import identity_registry, normalize_allocations
 from ogy.v3.snapshot import Snapshot, base_path, entry_path, load_locked, working_paths
@@ -31,6 +32,7 @@ def documents(root: Path, candidate: Snapshot) -> dict[Path, Value]:
         entry_path(root, address): literal_data(record_data(entry)) for address, entry in candidate.entries.items()
     }
     result[base_path(root)] = {"format": candidate.context.format, "constitution": candidate.context.constitution}
+    result.update(history_documents(root, candidate.history))
     return result
 
 
@@ -39,6 +41,7 @@ def candidate_meaning(snapshot: Snapshot) -> Value:
     return {
         "format": snapshot.context.format,
         "constitution": snapshot.context.constitution,
+        "history": snapshot.history.data(),
         "entries": {address: record_data(entry) for address, entry in snapshot.entries.items()},
         "prescriptions": [
             {"answer": item.answer, "decision": item.decision, "target": item.target, "path": list(item.path), "value": item.value}
@@ -131,6 +134,10 @@ def rollback(before: dict[Path, tuple[bytes, int] | None], missing: set[Path], e
 
 def publish(root: Path, changes: dict[Path, Value], removed: set[Path], verify: Callable[[], Snapshot]) -> Snapshot:
     paths = set(changes) | removed
+    immutable = {path for path in paths if path.is_relative_to(root / "history")}
+    if immutable & removed or any(path.exists() or path.is_symlink() for path in immutable):
+        message = "history publication is create-only; an immutable destination already exists or was removed"
+        raise ReloadRefusedError(message)
     validate_destinations(paths | {root / ".probe"})
     before = {path: (path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) if path.exists() else None for path in paths}
     missing = {parent for path in paths for parent in path.parents if not parent.exists()}
@@ -138,7 +145,15 @@ def publish(root: Path, changes: dict[Path, Value], removed: set[Path], verify: 
     try:
         root.mkdir(parents=True, exist_ok=True)
         for path, value in changes.items():
-            any_yaml.replace(path, value)
+            if path in immutable:
+                try:
+                    write_new_bytes(path, any_yaml.dump(value).encode("utf-8"))
+                except FileExistsError:
+                    # A non-cooperating creator's file is not ours to roll back.
+                    before.pop(path)
+                    raise
+            else:
+                any_yaml.replace(path, value)
         for path in sorted(removed):
             path.unlink()
         return verify()
