@@ -1,5 +1,98 @@
 # OGY eval ledger
 
+Reviewed evidence baseline, round 4 (2026-12-14; ogy-vm8j): **untested as an
+agent eval**. Because fix-the-class, a replacement selection supplies the proposed
+approval comparison without borrowing fields from its deselected rewrite. The
+same reader still retains both inputs for assignment conflicts. Reviewed evidence,
+supersession, traversal and the single C1 validator remain unchanged.
+Primary deterministic metric: A7 regression failures. Adoption requires zero,
+exact C10a findings and readiness exit 1 on both paths, preserved reviewed history
+and prescriptions, unchanged golden data and bare `just check` exit 0.
+`tests/test_v3_assignments.py` adds 48 cases: unit-only and empty-effect
+replacements, with and without a rewrite, across three encodings, two paths and
+simultaneous/nested projections. All 24 rewrite cases failed before correction;
+all 24 unchanged-option controls already passed. After the one-line correction,
+the focused suite passes 521 cases, including all A5/A6 and cei8 scenarios.
+Final gate results are reported at handoff. No agent comparison or capture-quality
+measurement was run.
+
+Reviewed evidence baseline, round 3 (2026-12-14; ogy-1vrk, ogy-vm8j):
+**untested as an agent eval**. Because fix-the-class, combine rewrites, selection
+changes and withdrawals independently in the existing proposed-prescription
+reader. Assignment conflicts retain rewritten effects after withdrawal; proposed
+approval comparisons omit the withdrawn answer's support. This adds no reviewed
+baseline or C1 validator and changes no supersession or traversal owner.
+Primary deterministic metric: A5/A6 regression failures. Adoption requires zero,
+exact findings and readiness exits on direct and preview paths, preserved reviewed
+answers and prescriptions, unchanged golden data and bare `just check` exit 0.
+All 20 new cases in `tests/test_v3_assignments.py` failed before the correction:
+12 switch cases across inline/explicit/mirrored encodings and eight withdrawal
+cases across inline/mirrored encodings, each simultaneous and nested. The corrected
+focused run passes 473 cases, including round-2 A3 independent rewrites and all
+38 cei8 selection cases. Final gate results are reported at handoff. No agent
+comparison or capture-quality measurement was run.
+
+Baseline/cei8 merge validation (2026-12-14): **untested as an agent eval**.
+Because one-owner-per-fact, `reviewed_sources` supplies surviving reviewed
+origins to both traversal and the single C1 selection validator. Hypothetical
+origins remain separate, and C1 reads the original mirror through the same typed
+selection reader used by candidate provenance. The 38 cei8 selection cases and
+40 baseline cases remain in `tests/test_v3_protection.py`; shared setup moved to
+`tests/v3_protection.py` to keep the combined test file within its line cap.
+Two baseline fixtures now provide the decision their independent reviewed answer
+names; no C1 or readiness assertion was weakened. All 345 focused protection,
+assignment and readiness cases pass. Adoption requires zero failures, unchanged
+golden data and bare `just check` exit 0; final gate status is reported at handoff.
+
+Reviewed evidence baseline, round 2 (2026-12-14; ogy-cky1, ogy-vm8j,
+ogy-1vrk, ogy-5rip, ogy-7mg4): **untested as an agent eval**.
+Because fix-the-class and one-owner-per-fact, keep the single reviewed baseline
+and derive changed hypothetical choices from original candidate effects. The
+existing provenance map now retains original options and inline selection;
+it does not capture a second reviewed history. `hypothetical_selection` is the
+shared reader for traversal, comparison and readiness display. Hypothetical
+prescriptions have a distinct type and structural identity, so arbitrary reviewed
+answer ids cannot collide with them. Independent answers survive clearing another
+answer's inline mirror. Pre-existing candidate/evidence differences remain inert
+through unrelated edits. Fresh ambiguous selections are compared independently.
+Primary deterministic metric: review regression failures. Adoption requires zero,
+exact findings and readiness exits on both paths, retained history, unchanged
+golden data and bare `just check` exit 0.
+`tests/test_v3_protection.py` adds 40 cases for Astra A1–A4 and C1–C2, including
+the collision control whose reviewed id equals the hypothetical option id and
+six controls that rewrite and deselect the same option simultaneously.
+Every finding was observed red before correction. Restoring the whole-decision
+withdrawal reproduces four failures with four explicit-history controls passing.
+Before those six companions, the corrected focused run passed 455 cases across protection, readiness,
+assignments, approvals, inspections and patches. The existing five bead repros
+remain covered. Final gate results are reported at handoff. No agent comparison
+or capture-quality measurement was run.
+
+Reviewed evidence baseline (2026-12-14, ogy-cky1, ogy-vm8j, ogy-1vrk,
+ogy-5rip, ogy-7mg4): **untested as an agent eval**.
+Because fix-the-class and one-owner-per-fact, reuse ukkg's `reviewed_answers`
+through one history reader for inline and explicit encodings. Prescriptions,
+inspection bindings, approval and protection use that original history; proposed
+prescriptions are comparison inputs only. Readiness retains its local hypothetical
+display without changing approval. No second stored baseline is introduced.
+Primary deterministic metric: regression failures. Adoption requires zero,
+unchanged golden data and bare `just check` exit 0.
+The 33 added cases in `tests/test_v3_protection.py` cover direct and protected
+preview paths, inline/explicit/mirrored history, absent supersession ids, rewrites,
+removals, multiple active answers with and without an echo, inspection and a
+standalone projection. The first 30 cases reproduced 23 failures before the fix;
+the independent standalone regression also failed with the original evidence
+reader restored. The 343-case focused suite passed before adding that standalone
+guard. Existing nested approval checks remain independent so an outer failure
+cannot hide a scoped inner failure. The live-options scenario now constructs its
+reviewed input directly rather than resetting history on a hypothetical snapshot.
+The full gate caught an existing identity-reservation scenario: newly selected
+hypothetical choices must remain structural traversal origins without becoming
+reviewed evidence. The shared introduced-answer reader now supplies those origins
+and comparison inputs. Bare `just check` exits 0: 2,957 Python tests and 38 shell
+scenarios pass, including unchanged frozen CLI comparisons. Golden data is
+unchanged. No agent comparison or capture-quality measurement was run.
+
 Reviewed option membership (2026-12-14, ogy-cei8): **untested as an agent eval**.
 Because storage-is-a-projection and one-owner-per-fact, validate raw inline and
 effective history selections together in the assignment checker; remove the

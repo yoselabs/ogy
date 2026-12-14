@@ -25,6 +25,8 @@ lazy from ogy.model import Address
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
+pytest_plugins = ["tests.v3_protection"]
+
 REASON = "constitution/principle/reason"  # the principle a test decision cites in `because` (decision-names-its-reasons)
 SOURCE = "code:app.py#lend"  # the repository fixture's one Python file
 CODE = "def lend():\n    return True\n"

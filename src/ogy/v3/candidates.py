@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 lazy from collections.abc import Callable, Iterator
 
 from ogy.v3.identities import collision_key
-from ogy.v3.model import Record, read_answers, record_data, same_literal
+from ogy.v3.model import EffectiveAnswer, Record, read_answers, record_data, same_literal
 from ogy.v3.records import thaw_value
 lazy from ogy.v3.snapshot import LoadError, Snapshot
 
@@ -25,7 +25,7 @@ class OptionProjection:
 
     owner: str
     option: Record
-    answer: str | None = None
+    answer: str | tuple[str, str] | None = None
     reviewed: bool = False
 
     @property
@@ -33,11 +33,24 @@ class OptionProjection:
         return self.owner, self.option.text("id")
 
     @property
-    def key(self) -> tuple[str, str, str | None]:
+    def key(self) -> tuple[str, str, str | tuple[str, str] | None]:
         return *self.choice, self.answer
 
     def same_effect(self, other: OptionProjection) -> bool:
         return self.choice == other.choice and same_literal(thaw_value(self.option.sets()), thaw_value(other.option.sets()))
+
+
+def hypothetical_selection(snapshot: Snapshot, owner: str) -> Record | None:
+    """Read a selection only when projection changed its original effect."""
+    if owner not in snapshot.selection_origins:
+        return None
+    entry = snapshot.entries.get(owner)
+    selected = selected_options(entry) if entry and entry.text("kind") == "decision" else []
+    original = snapshot.selection_origins[owner]
+    before = selected_options(original) if original else []
+    if not selected or (before and OptionProjection(owner, selected[0]).same_effect(OptionProjection(owner, before[0]))):
+        return None
+    return selected[0]
 
 
 def projection_steps(
@@ -96,21 +109,28 @@ def decision_body(entry: Record) -> Record:
     return Record({key: value for key, value in entry.data.items() if key != "options"})
 
 
+def reviewed_history(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
+    """Read the original history for either encoding, retaining explicit pending answers."""
+    if snapshot.reviewed_answers is not None:
+        return snapshot.reviewed_answers
+    return snapshot.answers if snapshot.answers is not None else read_answers(None, snapshot.entries)
+
+
 def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
     entries = dict(snapshot.entries)
     errors = []
     effects = thaw_value(option.sets())
     reserved = set(snapshot.reserved_ids)
     origins = dict(snapshot.selection_origins)
-    evidence = snapshot.reviewed_answers
-    if evidence is None:
-        evidence = snapshot.answers if snapshot.answers is not None else read_answers(snapshot.answers, snapshot.entries)
+    evidence = reviewed_history(snapshot)
     for target, patch in effects.items() if isinstance(effects, dict) else ():
         kind, _, identity = target.partition("/")
         baseline = entries.get(target, Record({"id": identity, "kind": kind}))
         if kind == "decision" and target not in origins:
-            selected = selected_options(baseline)
-            origins[target] = selected[0] if selected else None
+            # Candidate provenance is separate from reviewed history, including pre-existing differences.
+            origins[target] = Record(
+                {key: value for key, value in record_data(baseline).items() if key in {"options", "answer"}}, readonly=True
+            )
         if patch is None:
             if target in entries:
                 entries.pop(target)
