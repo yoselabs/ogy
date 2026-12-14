@@ -1,5 +1,23 @@
 # OGY eval ledger
 
+Slice 18 round 2 (ogy-112p): **untested as an agent eval**. Primary metric:
+review regression failures; adopt at zero plus bare `just check` exit 0. Red
+evidence: 20 publication/move/preview/import cases, four historical resurrection
+cases and eight repository-selection guard cases, with four inner-repository
+controls. Publication refuses failed inspections before mutation; moves refuse
+semantic projection; prospective reservations make preview agree with save;
+history precedence prevents resurrection hidden by later removal. One qualified
+loss calculation serves generation, validation and reservation derivation.
+Both legacy ledgers and slice 17 put-loss events are documented Phase 4 conversion
+inputs; no converter is added. Golden data unchanged. See
+[round 2](P3-writer/README.md#slice-18-round-2-preservation-and-prospective-integrity).
+Final validation is reported at handoff.
+
+Round 2 continuation: two additional cases failed before the event writer retained
+projected losses outside submitted members. The same single loss calculation and
+writer now make these valid previews save with recoverable content. The corrected
+focused mutation/reservation/allocation/publication run passes 212 cases.
+
 Slice 18 (ogy-112p): **untested as an agent eval**. Primary metric: acceptance
 regression failures; adopt at zero plus bare `just check` exit 0. Initial operation
 run: 14 failures, four refusal controls passing. A further real Git replay exposed

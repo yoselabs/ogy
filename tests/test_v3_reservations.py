@@ -4,11 +4,14 @@ from copy import deepcopy
 
 import any_yaml
 import pytest
+from tests.test_v3_history import event as account
+from tests.test_v3_history import policy_content
 from tests.test_v3_mutations import inspected, seed
 from tests.test_v3_writer import contents
 from tests.v3_history import retain_loss
 
 from ogy.v3.cli import run
+from ogy.v3.inspections import fingerprint
 from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
@@ -32,6 +35,95 @@ PARTS = [
         {("flow/draft#steps/old/outcomes", "done")},
     ),
 ]
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("qualified", [False, True])
+def test_import_cannot_resurrect_a_retired_identity_then_remove_it_again(tmp_path, layout, qualified):
+    root = tmp_path / layout
+    seed(root)
+    address = "term/draft"
+    old: dict[str, Value] = {"kind": "term", "id": "draft", "area": "work", "facts": {"old": {"says": "Old."}}}
+    after: dict[str, Value] | None = {"kind": "term", "id": "draft", "area": "work"} if qualified else None
+    retain_loss(root, "retired", old, after)
+    if after:
+        any_yaml.replace(root / f"{address}.yml", after)
+    baseline = read_baseline(root)
+    assert not baseline.snapshot.errors
+    first, last = fingerprint(old), fingerprint(after) if after else None
+    common: dict[str, Value] = {"at": "2026-12-14T12:00:00+00:00", "where": "unknown", "by": "agent"}
+    imported: dict[str, Value] = {
+        "restore": {
+            **common,
+            "operation": "put",
+            "before": {address: last},
+            "after": {address: first},
+            "supersedes": [{"event": "retired", "target": address, "fields": []}],
+        },
+        "again": {
+            **common,
+            "operation": "remove",
+            "reason": "Retired again.",
+            "before": {address: first},
+            "after": {address: last},
+            "supersedes": [{"event": "restore", "target": address, "fields": []}],
+        },
+    }
+    original = contents(root)
+    result = save_batch(root, baseline, {"members": [], "inspection": {}}, events=imported)
+    assert not result.can_save and any("retired" in f.text for f in result.findings)
+    assert contents(root) == original
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("qualified", [False, True])
+def test_pending_accounts_can_reference_retired_content_without_restoring_it(tmp_path, layout, qualified):
+    root = tmp_path / layout
+    seed(root)
+    address = "term/draft"
+    old: dict[str, Value] = {"kind": "term", "id": "draft", "area": "work", "facts": {"old": {"says": "Old."}}}
+    after: dict[str, Value] | None = {"kind": "term", "id": "draft", "area": "work"} if qualified else None
+    retain_loss(root, "retired", old, after)
+    if after:
+        any_yaml.replace(root / f"{address}.yml", after)
+    pending = account(
+        "answer",
+        {address: fingerprint(after) if after else None},
+        {address: fingerprint(old)},
+        condition="pending",
+        supersedes=[{"event": "retired", "target": address, "fields": []}],
+    )
+    result = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events={"pending": pending}, content=policy_content())
+    assert result.can_save
+    loaded = load(root)
+    assert not loaded.errors
+    assert loaded.history.events["pending"].text("condition") == "pending"
+    assert ("draft" in loaded.reserved_ids) is not qualified
+    assert ("term/draft#facts", "old") in loaded.reserved_parts
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("operation", ["put", "remove"])
+def test_phase_four_qualified_loss_evidence_requires_an_explicit_loss_operation(tmp_path, layout, operation):
+    """Slice 17 put-loss inputs need conversion; correctly authored loss records retain all evidence."""
+    root = tmp_path / layout
+    seed(root)
+    old: dict[str, Value] = {"kind": "term", "id": "draft", "area": "work", "facts": {"old": {"says": "Old."}}}
+    after: dict[str, Value] = {"kind": "term", "id": "draft", "area": "work"}
+    any_yaml.replace(root / "term/draft.yml", after)
+    data = account(operation, {"term/draft": fingerprint(old)}, {"term/draft": fingerprint(after)})
+    original = contents(root)
+    result = save_batch(
+        root, read_baseline(root), {"members": [], "inspection": {}}, events={"loss": data}, content={fingerprint(old): old}
+    )
+    assert result.can_save is (operation == "remove")
+    if operation == "put":
+        assert contents(root) == original
+        assert any("put cannot disguise" in f.text for f in result.findings)
+    else:
+        loaded = load(root)
+        assert loaded.history.resolve("term/draft", fingerprint(old), loaded.entries) == old
+        assert ("term/draft#facts", "old") in loaded.reserved_parts
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])

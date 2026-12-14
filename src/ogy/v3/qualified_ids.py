@@ -69,3 +69,16 @@ def part_keys(data: dict[str, Value], shape: str, owner: str, *, effects: bool =
             child_owner = f"{scope}/{identity}" if identified and identity and scope else "" if identified else scope
             result.update(part_keys(item, nested, child_owner, effects=effects))
     return result
+
+
+def entry_keys(address: str, data: dict[str, Value] | None) -> set[PartKey]:
+    """Material identities only; ancestry may guide matching without changing these durable keys."""
+    if data is None:
+        return set()
+    kind, _, identity = address.partition("/")
+    return {("entries", collision_key(identity)), *part_keys(data, kind, address, effects=False)}
+
+
+def retired_keys(address: str, before: dict[str, Value] | None, after: dict[str, Value] | None) -> set[PartKey]:
+    """One loss calculation includes descendants and excludes hypothetical option effects."""
+    return entry_keys(address, before) - entry_keys(address, after)

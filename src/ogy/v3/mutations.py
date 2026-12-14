@@ -8,7 +8,7 @@ from ogy.v3.assignments import prescribed_fields
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import new_event, references
 from ogy.v3.model import record_data, same_literal, shape_error
-from ogy.v3.qualified_ids import part_keys
+from ogy.v3.qualified_ids import retired_keys
 
 if TYPE_CHECKING:
     from ogy.v3.allocation import BatchMember
@@ -36,22 +36,41 @@ def lost_keys(source: Snapshot, candidate: Snapshot, address: str) -> set[tuple[
     before, after = source.entries.get(address), candidate.entries.get(address)
     if before is None:
         return set()
-    keys = part_keys(record_data(before), before.text("kind"), address, effects=False)
-    return keys - (part_keys(record_data(after), after.text("kind"), address, effects=False) if after else set())
+    return retired_keys(address, record_data(before), record_data(after) if after else None)
+
+
+def reserve_losses(source: Snapshot, candidate: Snapshot) -> Snapshot:
+    keys = {key for address in source.entries for key in lost_keys(source, candidate, address)}
+    candidate.reserved_ids |= frozenset(identity for scope, identity in keys if scope == "entries")
+    candidate.reserved_parts |= frozenset(key for key in keys if key[0] != "entries")
+    return candidate
+
+
+def require_placement_only(authored: dict[str, Value], projected: Snapshot) -> None:
+    if not same_literal(authored, {address: record_data(entry) for address, entry in projected.entries.items()}):
+        shape_error("move cannot preserve placement-only changes while an outstanding projection changes stored meaning", "area")
+
+
+def retained_targets(source: Snapshot, candidate: Snapshot, members: tuple[BatchMember, ...]) -> dict[str, BatchMember | None]:
+    authored = {member.address: member for member in members}
+    targets: dict[str, BatchMember | None] = {}
+    for address in sorted(source.entries.keys() | authored.keys()):
+        member = authored.get(address)
+        if (member is not None and member.operation in {"withdraw", "convert"}) or lost_keys(source, candidate, address):
+            targets[address] = member
+    return targets
 
 
 def preview_losses(source: Snapshot, candidate: Snapshot, members: tuple[BatchMember, ...]) -> dict[str, Value]:
     """List the exact displaced values before a withdrawal or conversion is saved."""
     return {
-        member.address: {
-            "operation": member.operation,
-            "reason": member.reason or "unknown",
-            "before": record_data(source.entries[member.address]),
-            "after": record_data(candidate.entries[member.address]) if member.address in candidate.entries else None,
+        address: {
+            "operation": member.operation if member else "remove",
+            "reason": (member.reason if member else "") or "unknown",
+            "before": record_data(source.entries[address]),
+            "after": record_data(candidate.entries[address]) if address in candidate.entries else None,
         }
-        for member in members
-        if member.address in source.entries
-        and (member.operation in {"withdraw", "convert"} or lost_keys(source, candidate, member.address))
+        for address, member in retained_targets(source, candidate, members).items()
     }
 
 
@@ -70,11 +89,8 @@ def changed_fields(before: Value, after: Value) -> list[Value]:
 def operation_events(source: Snapshot, candidate: Snapshot, members: tuple[BatchMember, ...]) -> dict[str, Value]:
     """Ordinary draft edits need no archive; losses and conversions do."""
     events: dict[str, Value] = {}
-    for member in members:
-        address = member.address
-        operation = "convert" if member.operation == "convert" else "remove"
-        if member.operation not in {"withdraw", "convert"} and not lost_keys(source, candidate, address):
-            continue
+    for address, member in retained_targets(source, candidate, members).items():
+        operation = "convert" if member is not None and member.operation == "convert" else "remove"
         before, after = source.entries.get(address), candidate.entries.get(address)
         before_data, after_data = record_data(before) if before else None, record_data(after) if after else None
         if same_literal(before_data, after_data):
@@ -90,7 +106,7 @@ def operation_events(source: Snapshot, candidate: Snapshot, members: tuple[Batch
                 "operation": operation,
                 "where": "unknown",
                 "by": "agent",
-                "reason": member.reason or "unknown",
+                "reason": (member.reason if member else "") or "unknown",
                 "before": {address: fingerprint(before_data) if before else None},
                 "after": {address: fingerprint(after_data) if after else None},
                 "supersedes": supersedes,

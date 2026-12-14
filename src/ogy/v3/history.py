@@ -13,7 +13,7 @@ from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import content_key, read_event, references, require
 from ogy.v3.identities import collision_key
 from ogy.v3.model import Record, Value, record_data, same_literal, validate_entry
-from ogy.v3.qualified_ids import part_keys
+from ogy.v3.qualified_ids import entry_keys, part_address, retired_keys
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -146,9 +146,8 @@ def validate_history(history: History, entries: dict[str, Record]) -> None:
                 continue
             after = event.after[address]
             old = history.resolve(address, before, entries)
-            new = history.resolve(address, after, entries) if isinstance(after, str) else {}
-            kind = address.partition("/")[0]
-            losses |= after is None or bool(part_keys(old, kind, address, effects=False) - part_keys(new, kind, address, effects=False))
+            new = history.resolve(address, after, entries) if isinstance(after, str) else None
+            losses |= bool(retired_keys(address, old, new))
         operation = event.record.text("operation")
         require(operation != "remove" or losses, "remove must retain a removed target or part")
         require(operation != "put" or not losses, "put cannot disguise removed identities; use remove, answer or convert")
@@ -166,6 +165,30 @@ def validate_history(history: History, entries: dict[str, Record]) -> None:
                 right in closure[left] or left in closure[right],
                 f"history conflict: fork for {target}: {left} and {right} need explicit supersession",
             )
+    validate_retirements(history, entries, index, closure)
+
+
+def validate_retirements(history: History, entries: dict[str, Record], index: HistoryIndex, closure: dict[str, set[str]]) -> None:
+    losses: dict[str, set[tuple[str, str]]] = {}
+    present: dict[str, set[tuple[str, str]]] = {}
+    for key, event in index.events.items():
+        if event.record.text("condition") == "pending":
+            continue
+        losses[key], present[key] = set(), set()
+        for address, before in event.before.items():
+            after = event.after[address]
+            old = history.resolve(address, before, entries) if isinstance(before, str) else None
+            new = history.resolve(address, after, entries) if isinstance(after, str) else None
+            losses[key].update(retired_keys(address, old, new))
+            present[key].update(entry_keys(address, new))
+    for removed, keys in losses.items():
+        for event, live in present.items():
+            reused = keys & live
+            require(
+                not reused or (removed != event and removed in closure[event]),
+                f"history resurrects retired identities in {event} after {removed}: "
+                + ", ".join(part_address(scope, identity) for scope, identity in sorted(reused)),
+            )
 
 
 def validate_choice(history: History, event: Record, entries: dict[str, Record]) -> None:
@@ -181,8 +204,12 @@ def validate_choice(history: History, event: Record, entries: dict[str, Record])
         )
 
 
-def extend_history(history: History, events: dict[str, Value], content: dict[str, Value]) -> History:
+def require_import_mappings(events: object, content: object) -> None:
     require(isinstance(events, dict) and isinstance(content, dict), "history imports require event and content mappings")
+
+
+def extend_history(history: History, events: dict[str, Value], content: dict[str, Value]) -> History:
+    require_import_mappings(events, content)
     require(all(isinstance(key, str) for records in (events, content) for key in records), "history import keys must be text")
     merged_events, merged_content = dict(history.events), dict(history.content)
     for key, value in events.items():

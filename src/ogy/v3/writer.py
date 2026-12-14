@@ -10,6 +10,7 @@ from process_lock import LockHeldError
 
 from ogy.v3.candidates import reviewed_history
 from ogy.v3.git_reader import repository_root
+from ogy.v3.history import require_import_mappings
 from ogy.v3.history_write import prepare_history, retained_history
 from ogy.v3.links import Finding
 from ogy.v3.model import shape_error
@@ -103,6 +104,7 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
             ),
         )
     try:
+        require_import_mappings(events, content)
         generated = operation_events(current, candidate, result.members)
         if generated.keys() & events.keys():
             shape_error("generated event identity collides with import")

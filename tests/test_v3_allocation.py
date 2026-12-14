@@ -632,6 +632,10 @@ def test_pending_effect_cannot_keep_a_removed_target_identity_alive(field, kind)
     )
     assert first.snapshot is not None
     second = inspected_patch(first.snapshot, address, removed)
+    assert second.snapshot is None and any("decision/d#options/pending" in f.subject and f.check == "R1" for f in second.findings)
+    cleared = inspected_patch(first.snapshot, "decision/d", {"options": []})
+    assert cleared.snapshot is not None
+    second = inspected_patch(cleared.snapshot, address, removed)
     assert second.snapshot is not None and second.can_save
     result = inspected_patch(second.snapshot, address, before)
     assert result.snapshot is None and any(f.check == "R1" for f in result.findings)

@@ -1,5 +1,18 @@
 # OGY eval metrics: what each one told us
 
+Slice 18 round 2 (ogy-112p): **untested as an agent eval**. Primary metric:
+review regression failures; adopt only at zero and bare `just check` exit 0.
+Failure-first lanes expose 20 publication/move/preview/import failures, four
+resurrection failures and eight nested-repository guard failures, alongside four
+inner-repository controls. Both layouts, global and qualified evidence, pending
+accounts, unrelated parents and exact rollback remain covered. No model-quality
+or stronger uncommitted-evidence guarantee is claimed. Golden data fixed. See
+[round 2](P3-writer/README.md#slice-18-round-2-preservation-and-prospective-integrity).
+
+Two additional failure-first cases cover valid projected losses outside submitted
+members. After correcting event coverage, 212 focused mutation, reservation,
+allocation and publication cases pass; the final bare gate is reported at handoff.
+
 Slice 18 (ogy-112p): **untested as an agent eval**. Primary metric: acceptance
 regression failures; adopt only at zero with bare `just check` exit 0. Initial
 operation cases: 14 failures and four controls passing. Real HEAD replay added

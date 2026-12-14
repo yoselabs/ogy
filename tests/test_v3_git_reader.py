@@ -5,6 +5,7 @@ import os
 from dataclasses import replace
 from pathlib import Path
 from shutil import copytree
+from types import SimpleNamespace
 
 import any_yaml
 import pytest
@@ -15,7 +16,9 @@ from tests.test_hooks import _spawned
 from tests.test_v3_mutations import seed
 from tests.v3_history import retain_loss
 
+from ogy.v3 import cli as cli_module
 from ogy.v3 import git_reader
+from ogy.v3 import snapshot as snapshot_module
 from ogy.v3.cli import run
 from ogy.v3.snapshot import load
 
@@ -677,5 +680,43 @@ def test_head_removal_evidence_is_checked_before_preview_and_between_cli_calls(r
         path.unlink()
     assert run(["put", str(root), "--file", str(batch), "--preview", *options]) == 3
     assert run(["check", str(root), *options]) == 3
+    assert run(["put", str(root), "--file", str(batch), *options]) == 3
+    assert "HEAD" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("qualified", [False, True])
+@pytest.mark.parametrize("caller", ["inner", "outer", "explicit-outer"])
+def test_nested_base_uses_its_own_committed_removal_evidence(tmp_path, monkeypatch, capsys, *, layout, qualified, caller):
+    outer, inner = tmp_path, tmp_path / "inner"
+    root = inner / layout
+    seed(root)
+    old = {"kind": "term", "id": "draft", "area": "work", "facts": {"old": {"says": "Old."}}}
+    after = {"kind": "term", "id": "draft", "area": "work"} if qualified else None
+    retain_loss(root, "retired", old, after)
+    committed = {p.relative_to(inner).as_posix(): p.read_bytes() for p in root.glob("history/events/*.yml")}
+
+    def discover(start, **_kwargs):
+        return inner if Path(start).resolve().is_relative_to(inner) else outer
+
+    def revision(_revision, *, targets=(), start=None):
+        owner = discover(start)
+        blobs = committed if owner == inner else {}
+        tree = SimpleNamespace(files=dict.fromkeys(blobs, ("100644", "a" * 40)), read_many=lambda names: {n: blobs[n] for n in names})
+        return SimpleNamespace(root=owner, tree=lambda: tree)
+
+    monkeypatch.setattr(git_reader, "repository_root", discover)
+    monkeypatch.setattr(snapshot_module, "repository_root", discover)
+    monkeypatch.setattr(cli_module, "repository_root", discover)
+    monkeypatch.setattr(git_reader.RevisionReader, "open", revision)
+    monkeypatch.chdir(inner if caller == "inner" else outer)
+    options = ["--repo", str(outer)] if caller == "explicit-outer" else []
+    batch = tmp_path / "batch.yml"
+    any_yaml.replace(batch, {"members": [], "inspection": {}})
+    assert run(["check", str(root), *options]) == 0
+    for path in root.glob("history/*/*.yml"):
+        path.unlink()
+    assert run(["check", str(root), *options]) == 3
+    assert run(["put", str(root), "--file", str(batch), "--preview", *options]) == 3
     assert run(["put", str(root), "--file", str(batch), *options]) == 3
     assert "HEAD" in capsys.readouterr().out

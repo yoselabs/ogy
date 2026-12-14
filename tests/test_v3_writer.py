@@ -18,7 +18,6 @@ from ogy.v3.checks import check
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Value, record_data, same_literal
-from ogy.v3.publication import documents, publish
 from ogy.v3.snapshot import LoadError, Snapshot, base_path, load
 from ogy.v3.storage import StorageBaseline, read_baseline
 from ogy.v3.storage_lock import lock_path
@@ -342,11 +341,6 @@ def test_failure_after_publishing_an_existing_effective_removal_restores_the_bas
     before = contents(tmp_path)
     candidate = preview_batch(snapshot.snapshot, batch).snapshot
     assert candidate is not None
-    # Until durable reservation records exist, the complete writer refuses this loss.
-    assert not save_batch(root, snapshot, batch).can_save
-    assert contents(tmp_path) == before
-    changes = documents(root, candidate)
-    removed = {root / "parameter/duration.yml"}
     original = Path.unlink
 
     def fail(path, *args, **kwargs):
@@ -358,10 +352,14 @@ def test_failure_after_publishing_an_existing_effective_removal_restores_the_bas
     with monkeypatch.context() as patch:
         patch.setattr(Path, "unlink", fail)
         with pytest.raises(OSError, match="injected"):
-            publish(root, changes, removed, lambda: load(root))
+            save_batch(root, snapshot, batch)
     assert contents(tmp_path) == before and (not load(root).errors)
-    assert not publish(root, changes, removed, lambda: load(root)).errors
-    assert "parameter/duration" not in load(root).entries
+    assert save_batch(root, snapshot, batch).can_save
+    loaded = load(root)
+    assert not loaded.errors and "parameter/duration" not in loaded.entries
+    assert "duration" in loaded.reserved_ids
+    old = record_data(snapshot.snapshot.entries["parameter/duration"])
+    assert loaded.history.resolve("parameter/duration", fingerprint(old), loaded.entries) == old
 
 
 def test_preview_and_save_preserve_inspected_answers(tmp_path):

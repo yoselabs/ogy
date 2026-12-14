@@ -1,5 +1,56 @@
 # Atomic candidate writer
 
+## Slice 18 round 2: preservation and prospective integrity
+
+**Untested as an agent eval.** Primary metric: review regression failures;
+adopt only at zero and bare `just check` exit 0. The event-files design stands.
+Failure-first evidence covers 20 publication, move, preview and malformed-import
+cases, four historical resurrection cases and eight nested repository selection
+cases. The repository-selection guard was also restored to its old preference
+to confirm the eight failures with four inner-repository controls, then fixed again.
+
+Publication captures mutable before-images and missing directories through an
+explicit inspection that distinguishes genuine absence from inspection failure.
+EIO refuses before any publication or verification, retaining bytes, modes and
+directories. The existing rollback uses that same inspection. No second lock,
+writer or durable recovery mechanism is introduced.
+
+Moves compare authored content with the effective projection and refuse if that
+projection changes stored meaning. Prospective global and qualified reservations
+are present before final preview validation, including option checks. Six earlier
+allocation cases now require immediate refusal while the stale option remains;
+after removing that option, removal succeeds and later reuse still fails.
+Preview and unchanged save expose the same retired-identity diagnostic.
+Two further failure-first cases cover a valid projected loss outside submitted
+members. The same event writer and preview loss display now retain every actual
+loss in the validated candidate, so that case also saves and recovers its content.
+
+The HEAD anchor resolves the repository owning canonical storage, including
+nested repositories regardless of the caller or a containing explicit selector.
+Effective historical transitions cannot reintroduce retired identities and hide
+the reuse behind a later removal. Precedence, never display time or file order,
+establishes which retained states predate retirement. Pending accounts remain
+readable. Malformed event/content imports reach the existing mapping validator
+before any mapping method is used.
+
+`qualified_ids.py` owns material identity traversal and the single before/after
+loss calculation, including descendant retirement and exclusion of hypothetical
+effects. Durable keys contain no list positions. Inheritance matching may inspect
+more ancestry without changing these keys; no inheritance matcher is added here.
+
+Phase 4 has **two incompatible input classes** to convert: v1 `removed.yml`
+ledgers and slice 17 `put` history events that lost qualified identities. Both
+are refused with exit 3. Their original content and reservations must survive
+conversion to explicit loss evidence; nothing is silently discarded or rewritten
+in committed immutable history. Paired authored import cases show the refused
+put-loss shape and an accepted removal retaining the same old content and keys.
+No converter is added. Complete destruction of uncommitted evidence between
+separate calls remains outside the selected HEAD guarantee.
+
+Golden data, fixtures, KB and tracker remain unchanged. The corrected focused
+mutation/reservation/allocation/publication run passes 212 cases. Final counts and
+the bare gate result are reported at handoff.
+
 ## Slice 18: moves, withdrawals, conversions and reservations
 
 Question: can ordinary inspected batches retain losses and permanently reserve

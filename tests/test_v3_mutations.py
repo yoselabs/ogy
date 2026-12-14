@@ -14,6 +14,7 @@ from ogy.v3.inspections import fingerprint
 from ogy.v3.model import Value, record_data
 from ogy.v3.snapshot import Snapshot, load
 from ogy.v3.storage import read_baseline
+from ogy.v3.transactions import preview_batch
 from ogy.v3.writer import save_batch
 
 
@@ -27,6 +28,146 @@ def inspected(snapshot: Snapshot, address: str, operation: str, fields: Value, *
 def seed(root):
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     any_yaml.replace(root / "area/shop.yml", {"id": "shop", "kind": "area", "area": "shop", "says": "Shop."})
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("loss", [False, True])
+def test_move_refuses_outstanding_projection_without_changing_meaning_or_retiring_parts(tmp_path, layout, loss):
+    root = tmp_path / layout
+    seed(root)
+    target = "term/animal" if loss else "parameter/duration"
+    if loss:
+        any_yaml.replace(root / "term/animal.yml", {"kind": "term", "id": "animal", "area": "work", "facts": {"old": {"says": "Old."}}})
+    patch = {"facts": {"old": None}} if loss else {"value": 3}
+    any_yaml.replace(
+        root / "decision/policy.yml",
+        {
+            "kind": "decision",
+            "id": "policy",
+            "area": "work",
+            "options": [{"id": "selected", "sets": {target: patch}}],
+            "answer": {"chose": "selected"},
+        },
+    )
+    baseline = read_baseline(root)
+    original = contents(root)
+    batch = inspected(baseline.snapshot, target, "move", {"area": "shop"})
+    assert preview_batch(baseline.snapshot, batch).snapshot is None
+    result = save_batch(root, baseline, batch)
+    assert not result.can_save and any("move" in f.text and "projection" in f.text for f in result.findings)
+    assert contents(root) == original
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_preview_and_save_both_refuse_option_reuse_of_a_prospectively_retired_fact(tmp_path, layout):
+    root = tmp_path / layout
+    seed(root)
+    any_yaml.replace(root / "term/animal.yml", {"kind": "term", "id": "animal", "area": "work", "facts": {"old": {"says": "Old."}}})
+    any_yaml.replace(
+        root / "decision/policy.yml",
+        {
+            "kind": "decision",
+            "id": "policy",
+            "area": "work",
+            "options": [{"id": "restore", "sets": {"term/animal": {"facts": {"old": {"says": "Again."}}}}}],
+        },
+    )
+    baseline = read_baseline(root)
+    batch = inspected(baseline.snapshot, "term/animal", "patch", {"facts": {"old": None}})
+    original = contents(root)
+    preview = preview_batch(baseline.snapshot, batch)
+    saved = save_batch(root, baseline, batch)
+    assert preview.snapshot is None and saved.snapshot is None
+    assert preview.findings == saved.findings
+    assert any(
+        f.subject.startswith("decision/policy#options/restore") and "term/animal#facts/old" in f.subject and "removed" in f.text
+        for f in preview.findings
+    )
+    assert contents(root) == original
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_valid_projected_loss_outside_batch_members_has_recoverable_history_at_save(tmp_path, layout):
+    root = tmp_path / layout
+    seed(root)
+    old: dict[str, Value] = {"kind": "term", "id": "animal", "area": "work", "facts": {"old": {"says": "Old."}}}
+    any_yaml.replace(root / "term/animal.yml", old)
+    any_yaml.replace(
+        root / "decision/policy.yml",
+        {
+            "kind": "decision",
+            "id": "policy",
+            "area": "work",
+            "options": [{"id": "selected", "sets": {"term/animal": {"facts": {"old": None}}}}],
+            "answer": {"chose": "selected"},
+        },
+    )
+    baseline = read_baseline(root)
+    batch = inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated work."})
+    preview = preview_batch(baseline.snapshot, batch)
+    assert preview.can_save
+    result = save_batch(root, baseline, batch)
+    assert result.can_save, result.findings
+    loaded = load(root)
+    assert ("term/animal#facts", "old") in loaded.reserved_parts
+    assert loaded.history.resolve("term/animal", fingerprint(old), loaded.entries) == old
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("bad", [[], [{}], False, "bad"])
+def test_malformed_event_imports_are_structured_refusals(tmp_path, layout, bad):
+    root = tmp_path / layout
+    seed(root)
+    original = contents(root)
+    result = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events=bad)
+    assert not result.can_save and any("mappings" in f.text for f in result.findings)
+    assert contents(root) == original
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("location", ["entry", "ancestor", "new-destination"])
+def test_publication_inspection_failure_refuses_before_withdrawal_and_preserves_exact_base(tmp_path, monkeypatch, layout, location):
+    root = tmp_path / layout
+    seed(root)
+    target = root / "parameter/duration.yml"
+    target.chmod(0o640)
+    baseline = read_baseline(root)
+    original = contents(root)
+    stat, publish = Path.stat, writer.publish
+    active, failed, verifications = False, False, []
+
+    def inspect(path, *args, **kwargs):
+        nonlocal failed
+        matches = (
+            path == target
+            if location == "entry"
+            else path == root / "history"
+            if location == "ancestor"
+            else path.is_relative_to(root / "history/events")
+        )
+        if active and matches and not failed:
+            failed = True
+            raise OSError(5, "injected publication inspection failure")
+        return stat(path, *args, **kwargs)
+
+    def publishing(*args, **kwargs):
+        nonlocal active
+        active = True
+        return publish(*args, **kwargs)
+
+    def verify(*_args, **_kwargs):
+        verifications.append(True)
+        message = "injected final verification failure"
+        raise ValueError(message)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "stat", inspect)
+        patch.setattr(writer, "publish", publishing)
+        patch.setattr(writer, "reload_candidate", verify)
+        result = save_batch(root, baseline, inspected(baseline.snapshot, "parameter/duration", "withdraw", {"reason": "Retire draft."}))
+    assert failed and not result.can_save
+    assert not verifications
+    assert contents(root) == original
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])

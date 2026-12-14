@@ -589,6 +589,23 @@ Legacy removal ledgers require version-specific conversion; they supply no
 parallel reservations. The inline-answer path stays until slice 19 and no new
 history code uses it.
 
+Phase 4 must convert two incompatible input classes before adopting v3 on an
+existing base: v1 `removed.yml` ledgers, and slice 17 `put` events whose before
+and after snapshots lose a qualified identity. Slice 18 refuses both with exit 3.
+Conversion must preserve their original content and removal evidence, carrying
+losses as explicit loss operations and retaining all removed identities. It must
+not silently discard either input or rewrite committed immutable events in place.
+There is no converter in slice 18. HEAD anchors only committed evidence; complete
+loss of an uncommitted removal and its content between separate calls remains
+outside that guarantee.
+
+A move refuses when effective projection would change authored content beyond
+placement. Preview derives prospective reservations before checking options, so
+an option restoring a part retired by the batch is diagnosed before save. History
+validation checks effective transitions against earlier retirements through the
+same precedence graph; later removal cannot conceal an intervening resurrection.
+Pending accounts and references to retained historical content establish no reuse.
+
 | History member | Type and presence | Job |
 |---|---|---|
 | id | generated permanent event key | Identify this operation. |

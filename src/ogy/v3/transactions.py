@@ -24,7 +24,7 @@ from ogy.v3.model import (
     validate_field,
     validate_patch,
 )
-from ogy.v3.mutations import operation_patch
+from ogy.v3.mutations import operation_patch, require_placement_only, reserve_losses
 from ogy.v3.part_ids import normalize_allocations
 from ogy.v3.protection import check_removed, protect_batch
 from ogy.v3.rules import Rule
@@ -214,9 +214,12 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
             subject = member.address
             apply_member(candidate, member, seen)
         candidate = replace(candidate)
+        authored: dict[str, Value] = {address: record_data(entry) for address, entry in candidate.entries.items()}
         candidate, protected_findings = protect_batch(snapshot, candidate)
+        if any(member.operation == "move" for member in members):
+            require_placement_only(authored, candidate)
         protected_findings = (*base_findings, *protected_findings)
-        candidate = normalize_allocations(candidate)
+        candidate = normalize_allocations(reserve_losses(snapshot, candidate))
         candidate.hypothetical = snapshot.hypothetical
         checked = [*protected_findings, *check(candidate, mode="candidate")]
         if saving:

@@ -117,7 +117,11 @@ def containing_repository(root: Path) -> Path | None:
 
 def head_event_files(root: Path, repository: Path | None) -> dict[Path, bytes]:
     """HEAD is an integrity anchor, not a second reservation database."""
-    repository = repository or containing_repository(root)
+    owner = containing_repository(root.resolve())
+    if repository is not None and owner is None:
+        message = f"storage repository unavailable for {root}"
+        raise ValueError(message)
+    repository = owner
     if repository is None:
         return {}
     storage = root.resolve()
