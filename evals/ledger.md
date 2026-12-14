@@ -1,5 +1,24 @@
 # OGY eval ledger
 
+Observed mutable envelope before-images (2026-12-14, ogy-obrp):
+**untested as an agent eval**. Question: can false envelope absence discard the
+locked reader's observation and silently change the constitution after rollback?
+Primary deterministic metric: regression failures; adopt at zero and bare
+`just check` exit 0. Eight cases failed first across both layouts, ENOENT/ENOTDIR
+and present envelopes with default/nondefault constitutions. Refusal retains
+exact envelope bytes, comments, mode and constitution before any publication
+write, unlink or final verification. Four genuine-absence controls cover bootstrap
+and existing entry roots in both layouts; prior entry and creation controls pass.
+Because one-owner-per-fact, the reader retains observed file paths before extracting
+the envelope; the locked writer feeds these observations into the existing
+`required` before-image set. This read provenance is not serialized meaning.
+Output audit: publication documents comprise mutable entries and the envelope,
+plus immutable history. No other mutable base document is written. Private staging,
+witnesses and lock metadata retain their existing cleanup/ownership rules.
+All 565 focused reader, publication, writer, mutation, storage, lock and history
+cases pass. Final bare-gate result is reported at handoff. No new inspection,
+lock or rollback path; golden data, slice 19 files, KB and tracker are unchanged.
+
 Snapshot-known mutable before-images (2026-12-14, ogy-9fk1):
 **untested as an agent eval**. Question: can false absence discard the before-image
 of any snapshot-known mutable entry, including one merely serialized alongside an

@@ -289,7 +289,7 @@ def publish(
         message = "history publication is create-only; an immutable destination already exists or was removed"
         raise ReloadRefusedError(message)
     validate_destinations(paths | {root / ".probe"})
-    # Snapshot-known entries require recovery even when serialized without a change.
+    # Snapshot-observed documents require recovery even when serialized without a change.
     required = removed | (required or set())
     before = {path: before_image(path, required=path in required) for path in paths - immutable}
     parents = {parent for path in paths for parent in path.parents} | {root, *root.parents}
