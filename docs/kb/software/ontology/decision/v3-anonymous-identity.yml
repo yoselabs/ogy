@@ -18,3 +18,8 @@ options:
 proposal:
   chose: refuse
   why: It is the only option that keeps both line 15 and line 225 without making the agent invent ids for the common case; a real tie is rare and an R1 names the member.
+answers:
+- chose: refuse
+  said: Refuse identical id-less siblings with R1 and ask for explicit ids
+  at: '2026-12-14T09:36:57+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1

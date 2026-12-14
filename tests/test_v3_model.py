@@ -9,7 +9,13 @@ import pytest
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, Record, Unresolved, Value, literal_data, parse_fields, same_literal, validate
 from ogy.v3.records import record_data, thaw_value
-from ogy.v3.values import FillValue, is_known
+from ogy.v3.values import FillValue, fill_marker, is_known
+
+
+def test_raw_marker_parser_does_not_reinterpret_parsed_values():
+    """Round 4: Keep main's distinction between raw marker syntax and an already parsed FillValue."""
+    assert fill_marker({"fill": "days"}) == FillValue("days")
+    assert fill_marker(FillValue("days")) is None
 
 
 def test_only_effective_builder_and_parser_read_raw_decision_choices() -> None:
@@ -232,6 +238,15 @@ def test_schema_unresolved_fields_parse_marker(shape: str, key: str, value: Valu
         (1, 1.0, False),
         (False, 0.0, False),
         (0.0, -0.0, False),
+        (float("nan"), float("nan"), True),
+        (float("inf"), float("inf"), True),
+        (float("-inf"), float("-inf"), True),
+        (float("inf"), float("-inf"), False),
+        (float("nan"), "nan", False),
+        (float("inf"), "inf", False),
+        (float("-inf"), "-inf", False),
+        ({"value": [float("nan")]}, {"value": [float("nan")]}, True),
+        ({"value": [float("inf")]}, {"value": ["inf"]}, False),
         ({"value": [0.0]}, {"value": [-0.0]}, False),
         ([True], [1], False),
         ({"a": [{"b": 1}]}, {"a": [{"b": 1.0}]}, False),

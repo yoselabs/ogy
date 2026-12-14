@@ -1,0 +1,655 @@
+- address: actor/coordinator
+  create:
+    area: delegation
+    says: The calling agent session that requests work and owns Git coordination.
+    nature: ai
+- address: actor/delegated-worker
+  create:
+    area: delegation
+    says: The delegated AI performing a brief under a selected harness.
+    nature: ai
+- address: actor/desktop
+  create:
+    area: runtime
+    says: The macOS desktop notification facility, when available.
+    nature: program
+- address: actor/operator
+  create:
+    area: delegation
+    says: The person requesting work or using the shared live page or command line.
+    nature: human
+- address: actor/provider
+  create:
+    area: runtime
+    says: The external harness/provider supplying attempt results and transcript availability.
+    nature: program
+- address: actor/service
+  create:
+    area: runtime
+    says: The delegate MCP or CLI program accepting requests and maintaining session records.
+    nature: program
+- address: actor/supervisor
+  create:
+    area: runtime
+    says: The detached delegate process supervising attempts and persisting the eventual result.
+    nature: program
+- address: area/constitution
+  create:
+    area: constitution
+    says: Constitutional foundations; none are supplied for this captured tool.
+- address: area/delegation
+  create:
+    area: delegation
+    says: Requesting detached delegate work, inspecting it, stopping it and resuming it, including responsibility for eventual results.
+- address: area/runtime
+  create:
+    area: runtime
+    says: Provider selection, worker restrictions, durable observations, live access and installed-version updates.
+- address: decision/late-and-concurrent-results
+  create:
+    area: delegation
+    says: How should follow-up correlate concurrent runs and handle a result arriving after escalation or resume?
+    because: unknown
+    applies_to:
+    - flow/launch#steps/spawn
+    - flow/resume#steps/spawn
+    options:
+    - id: attach
+      label: Match the run id to its originating request and attach a late report while preserving the escalation and resume history.
+    - id: review
+      label: Match the run id and send a late report for coordinator review before changing a previously reported result.
+- address: decision/live-access
+  create:
+    area: runtime
+    says: Who may inspect or stop machine-wide runs?
+    because: unknown
+    src:
+    - location: input/delegate/src/delegate/web.py
+      revision: unknown
+    applies_to:
+    - flow/live-view
+    options:
+    - id: observed
+      label: Keep machine-wide id-based MCP and CLI access and the loopback capability URL with host and origin checks.
+    proposal:
+      chose: observed
+      why: This is the inspected behavior; owner assent and alternative policy are not supplied.
+- address: decision/refresh-policy
+  create:
+    area: runtime
+    says: How should an active server adopt installed updates?
+    because: unknown
+    src:
+    - location: input/delegate/src/delegate/upgrade.py
+      revision: unknown
+    applies_to:
+    - flow/refresh
+    options:
+    - id: observed
+      label: Refresh delegate modules at the next request, retain old code on import failure, announce tools/list_changed and replace an older page server.
+    proposal:
+      chose: observed
+      why: This is the inspected behavior; owner assent and alternative policy are not supplied.
+- address: decision/result-responsibility
+  create:
+    area: delegation
+    says: Who handles each delegated run's eventual report, failure or silence?
+    because: unknown
+    applies_to:
+    - flow/launch#steps/spawn
+    - flow/resume#steps/spawn
+    options:
+    - id: poll
+      label: The coordinator polls by run id, attaches the report to its originating request, reports failure and escalates silence.
+    - id: notify
+      label: Deliver reports and failures to the coordinator by run id; an independent watcher detects silence and escalates it.
+    - id: bounded-exception
+      label: Accept no follow-up only for an explicitly reviewed run or scope, disclosing lost report, failure and silence handling.
+- address: decision/result-timing
+  create:
+    area: delegation
+    says: What deadline and escalation timing apply to an outstanding delegated result?
+    because: unknown
+    applies_to:
+    - flow/launch#steps/spawn
+    - flow/resume#steps/spawn
+    uses:
+    - parameter/follow-up-deadline
+    options:
+    - id: bounded
+      label: Supply an exact duration and its start point, then specify the silence handler and escalation action.
+      sets:
+        parameter/follow-up-deadline:
+          value: unknown
+          unit: seconds
+    - id: unbounded
+      label: Explicitly approve an unbounded wait for a named call scope; handling obligations remain.
+    - id: exception
+      label: Explicitly accept missing timing as part of a bounded no-follow-up exception and disclose the consequence.
+- address: decision/resume-eligibility
+  create:
+    area: runtime
+    says: When may an existing vendor session be resumed?
+    because: unknown
+    src:
+    - location: input/delegate/src/delegate/server.py
+      revision: unknown
+    applies_to:
+    - flow/resume
+    options:
+    - id: observed
+      label: Resume only done, failed, stopped or interrupted runs with a vendor reference and no active or unknown prior resume.
+    proposal:
+      chose: observed
+      why: This is the inspected behavior; owner assent and alternative policy are not supplied.
+- address: decision/selection
+  create:
+    area: runtime
+    says: How should a delegated run select its provider and model?
+    because:
+    - pain/quota-failure
+    src:
+    - location: input/delegate/src/delegate/routing.py
+      revision: unknown
+    applies_to:
+    - flow/launch
+    options:
+    - id: observed
+      label: Use observed role routing with ready-provider quota fallback, or user-named explicit harness/model/effort; never choose a model in orchestration unless the user names one.
+    proposal:
+      chose: observed
+      why: This is the inspected behavior; owner assent and alternative policy are not supplied.
+- address: decision/worker-restrictions
+  create:
+    area: runtime
+    says: Which restrictions govern worker actions?
+    because:
+    - pain/unsafe-command-accidents
+    src:
+    - location: input/delegate/src/delegate/policy.py
+      revision: unknown
+    applies_to:
+    - flow/worker
+    options:
+    - id: observed
+      label: Keep coordinator-owned Git, no credential reads, no recursive delegation, report sandbox denial without circumvention, allow writes for implement only under role routing, and prevent workers stopping foreign processes.
+    proposal:
+      chose: observed
+      why: This is the inspected behavior; owner assent and alternative policy are not supplied.
+- address: flow/inspect
+  create:
+    area: delegation
+    says: Return current session observations and transcript availability without claiming completion from process absence alone.
+    because: unknown
+    src:
+    - location: input/delegate/src/delegate/registry.py
+      revision: unknown
+    - location: input/delegate/skills/delegate/SKILL.md
+      revision: unknown
+    entries:
+    - id: mcp
+      kind: start
+      source: actor/coordinator
+      to: flow/inspect#steps/inspect
+      via: 'MCP sessions: this by default, or all'
+    - id: cli
+      kind: start
+      source: actor/operator
+      to: flow/inspect#steps/inspect
+      via: CLI sessions --all/--parent/--json
+    steps:
+    - id: inspect
+      who: actor/service
+      does: List scoped or all sessions, reconcile process identity when no result exists, and report activity and transcript path or missing reason; the coordinator can read the full transcript.
+      mode: automatic
+      reads:
+      - term/session#facts/request
+      - term/session#facts/result
+      - term/session#facts/activity
+      - term/session#facts/process-observation
+      outcomes:
+      - id: snapshot
+        label: Snapshot returned
+        to:
+          complete: Progress, uncertainty, failures and missing transcripts are disclosed; no automatic follow-up is established.
+- address: flow/launch
+  create:
+    area: delegation
+    says: Retain a request and start detached work, returning its id and live view immediately.
+    because: unknown
+    src:
+    - location: input/delegate/src/delegate/server.py
+      revision: unknown
+    - location: input/delegate/skills/delegate/SKILL.md
+      revision: unknown
+    entries:
+    - id: request
+      kind: start
+      source: actor/coordinator
+      to: flow/launch#steps/prepare
+      via: 'MCP run: brief, role or explicit harness/model/effort, cwd and owner display title'
+    steps:
+    - id: prepare
+      who: actor/service
+      does: Validate the request, select ready candidates and retain a request before spawning.
+      mode: automatic
+      uses:
+      - parameter/roles
+      - parameter/web-start-wait
+      reads:
+      - term/session#facts/request
+      outcomes:
+      - id: refused
+        label: Preparation fails
+        when:
+          text: Argument validation, readiness or request retention fails.
+        to:
+          complete: Return preparation error without claiming that a request was stored.
+      - id: retained
+        label: Request retained
+        writes:
+        - term/session#facts/request
+        to:
+          step: flow/launch#steps/spawn
+    - id: spawn
+      who: actor/service
+      does: Spawn a detached supervisor for the retained request.
+      to: flow/worker
+      waits: false
+      mode: call
+      reads:
+      - term/session#facts/request
+      outcomes:
+      - id: ack
+        label: Detached launch acknowledged
+        to:
+          step: flow/launch#steps/show-link
+        writes:
+        - term/session#facts/id
+        - term/session#facts/live-link
+      - id: launch-error
+        label: Detached spawn fails
+        to:
+          complete: Return launch error; the retained request has no successful worker acknowledgement.
+    - id: show-link
+      who: actor/coordinator
+      does: Show the returned Live view URL as a link to the user.
+      reads:
+      - term/session#facts/live-link
+      mode: automatic
+      outcomes:
+      - id: shown
+        label: Link shown
+        to:
+          complete: Run id and live-view link returned; eventual worker result remains outstanding.
+- address: flow/live-view
+  create:
+    area: runtime
+    says: Offer one stable local live page to inspect activity and request stops across calling sessions.
+    because:
+    - pain/panel-cannot-call-tools
+    src:
+    - location: input/delegate/src/delegate/web.py
+      revision: unknown
+    - location: input/delegate/src/delegate/panel.html
+      revision: unknown
+    entries:
+    - id: request
+      kind: start
+      source: actor/operator
+      to: flow/live-view#steps/serve
+      via: 'Token-bearing loopback URL with optional #session-id; exact Host and Origin checks apply'
+    steps:
+    - id: serve
+      who: actor/service
+      does: Lazily start or reuse the detached loopback page, preserve access checks, group sessions by owner, refresh activity while open, offer identity-validated stop, and exit when unused without active workers.
+      mode: automatic
+      uses:
+      - parameter/web-start-wait
+      reads:
+      - term/session#facts/result
+      - term/session#facts/activity
+      writes:
+      - term/session#facts/live-link
+      outcomes:
+      - id: denied
+        label: Access denied
+        to:
+          complete: Reject invalid route, host or origin.
+        when:
+          text: Request fails the route, host or origin checks.
+      - id: error
+        label: Page unavailable
+        to:
+          complete: Report page or startup failure.
+        when:
+          text: Startup or page inspection fails.
+      - id: shown
+        label: Snapshot displayed
+        to:
+          complete: Display current activity, transcript availability and available stop control.
+- address: flow/refresh
+  create:
+    area: runtime
+    says: Adopt a newer installed delegate implementation on a later request, preserving service on import failure.
+    because:
+    - decision/refresh-policy
+    src:
+    - location: input/delegate/src/delegate/upgrade.py
+      revision: unknown
+    - location: input/delegate/README.md
+      revision: unknown
+    entries:
+    - id: request
+      kind: start
+      source: actor/coordinator
+      to: flow/refresh#steps/refresh
+      via: Next MCP request
+    steps:
+    - id: refresh
+      who: actor/service
+      does: Check newer installed versions; import modules fresh, replace older page server, and announce changed tools; the stdin JSON-RPC loop itself still requires reconnect.
+      mode: automatic
+      outcomes:
+      - id: updated
+        label: New code adopted
+        to:
+          complete: Handle the request with new modules and announce tools/list_changed.
+        when:
+          text: A newer installed version imports successfully.
+      - id: retained
+        label: Old code retained
+        to:
+          complete: Keep old code; on failed import log the failure to stderr.
+- address: flow/resume
+  create:
+    area: delegation
+    says: Start a new detached run using the retained vendor session context when eligibility is satisfied.
+    because:
+    - decision/resume-eligibility
+    src:
+    - location: input/delegate/src/delegate/server.py
+      revision: unknown
+    entries:
+    - id: request
+      kind: start
+      source: actor/coordinator
+      to: flow/resume#steps/validate
+      via: MCP resume(session, optional brief)
+    steps:
+    - id: validate
+      who: actor/service
+      does: Resolve the run, reject active or unknown state, missing vendor reference, or active/unknown previous resume; reuse the last selected harness, model and cwd. Retain the new request with the vendor reference and replacement brief, or report preparation failure.
+      mode: automatic
+      reads:
+      - term/session#facts/resume-context
+      - term/session#facts/process-observation
+      outcomes:
+      - id: refused
+        label: Resume ineligible
+        to:
+          complete: Explain why resume is refused.
+        when:
+          text: Eligibility checks or new request retention fail.
+      - id: eligible
+        label: Eligible to resume
+        to:
+          step: flow/resume#steps/spawn
+        writes:
+        - term/session#facts/request
+    - id: spawn
+      who: actor/service
+      does: Launch the retained request as a new run with the old vendor reference; disable role fallback and link the old run to the new id.
+      to: flow/worker
+      waits: false
+      mode: call
+      reads:
+      - term/session#facts/request
+      - term/session#facts/resume-context
+      outcomes:
+      - id: ack
+        label: Resume acknowledged
+        to:
+          step: flow/resume#steps/show-link
+        writes:
+        - term/session#facts/id
+        - term/session#facts/live-link
+      - id: error
+        label: Resume launch failed
+        to:
+          complete: Return launch error; disclose any retained request.
+    - id: show-link
+      who: actor/coordinator
+      does: Show the returned Live view URL as a link to the user.
+      reads:
+      - term/session#facts/live-link
+      mode: automatic
+      outcomes:
+      - id: shown
+        label: Link shown
+        to:
+          complete: Run id and live-view link returned; eventual worker result remains outstanding.
+- address: flow/stop
+  create:
+    area: delegation
+    says: Request identity-validated termination and report survivors and uncertainty without promising that stopping succeeded.
+    because:
+    - decision/worker-restrictions
+    - decision/live-access
+    src:
+    - location: input/delegate/src/delegate/worker.py
+      revision: unknown
+    entries:
+    - id: mcp
+      kind: start
+      source: actor/coordinator
+      to: flow/stop#steps/stop
+      via: MCP stop(session) from any parent
+    - id: cli
+      kind: start
+      source: actor/operator
+      to: flow/stop#steps/stop
+      via: CLI stop SESSION
+    - id: page
+      kind: start
+      source: actor/operator
+      to: flow/stop#steps/stop
+      via: Live-page Stop with capability URL and exact host/origin checks
+    steps:
+    - id: stop
+      who: actor/service
+      does: Resolve a unique machine-wide run id, mark stop requested, observe and stop only matching supervisor and worker processes.
+      mode: automatic
+      reads:
+      - term/session#facts/id
+      - term/session#facts/process-observation
+      outcomes:
+      - id: uncertain
+        label: Stop uncertain
+        to:
+          complete: Report uncertainty or survivors plainly.
+        when:
+          text: Process identity is unknown or survivors remain.
+      - id: reported
+        label: Stop request inspected
+        to:
+          complete: Return matching/gone/different observations and no known survivors; eventual result is separate.
+- address: flow/worker
+  create:
+    area: delegation
+    says: Perform the brief and persist a correlated eventual report independently of the calling session.
+    because:
+    - decision/worker-restrictions
+    - decision/selection
+    src:
+    - location: input/delegate/src/delegate/worker.py
+      revision: unknown
+    steps:
+    - id: execute
+      who: actor/supervisor
+      does: Run the selected worker under its restrictions; retain each attempt before quota fallback; persist report and transcript availability, and best-effort notify on macOS.
+      mode: automatic
+      uses:
+      - parameter/quota-fallback
+      reads:
+      - term/session#facts/request
+      - term/attempt#facts/outcome
+      writes:
+      - term/session#facts/result
+      - term/session#facts/activity
+      - term/session#facts/resume-context
+      outcomes:
+      - id: report
+        label: Work completed
+        to:
+          complete: Persisted successful report available for inspection.
+        when:
+          text: Final result is done.
+      - id: failed
+        label: Work failed
+        to:
+          complete: Persisted failure report available for inspection.
+        when:
+          text: Final result is failed.
+      - id: stopped
+        label: Worker stopped
+        to:
+          complete: Persisted stopped report available for inspection.
+        when:
+          text: Stop requested and no unsafe survivors were reported.
+      - id: uncertain
+        label: Completion is uncertain
+        to:
+          complete: Persisted unknown report available for inspection.
+- address: pain/panel-cannot-call-tools
+  create:
+    area: runtime
+    says: Claude Desktop panels cannot call tools, preventing the former MCP panel from controlling runs.
+    src:
+    - location: input/delegate/README.md
+      revision: unknown
+    wanted: A user can inspect and stop runs.
+- address: pain/quota-failure
+  create:
+    area: runtime
+    says: A selected provider can fail a delegated attempt because its rate limit or credit is exhausted.
+    src:
+    - location: input/delegate/src/delegate/routing.py
+      revision: unknown
+    wanted: Delegated work can continue on an available provider.
+- address: pain/unsafe-command-accidents
+  create:
+    area: runtime
+    says: Workers can accidentally touch credential paths or execute commands outside their assigned restrictions; text filters are not a security boundary.
+    src:
+    - location: input/delegate/src/delegate/matchers.py
+      revision: unknown
+    wanted: Worker actions remain within their assigned restrictions.
+- address: parameter/follow-up-deadline
+  create:
+    area: delegation
+    says: Deadline for an expected delegated result; no value is supplied by the material.
+    because: unknown
+    value: unknown
+    unit: seconds
+- address: parameter/quota-fallback
+  create:
+    area: runtime
+    says: Failure classes eligible for the next ready provider.
+    because:
+    - pain/quota-failure
+    value:
+    - rate_limited
+    - credit_exhausted
+    unit: one of
+    src:
+    - location: input/delegate/src/delegate/routing.py
+      revision: unknown
+- address: parameter/roles
+  create:
+    area: runtime
+    says: Supported role choices.
+    because:
+    - decision/selection
+    value:
+    - scout
+    - implement
+    - review
+    - design
+    unit: one of
+    src:
+    - location: input/delegate/src/delegate/routing.py
+      revision: unknown
+- address: parameter/web-start-wait
+  create:
+    area: runtime
+    says: Wait for the lazily launched page server to become reachable.
+    because: unknown
+    value: 5
+    unit: seconds
+    src:
+    - location: input/delegate/src/delegate/web.py
+      revision: unknown
+- address: term/attempt
+  create:
+    area: runtime
+    says: One selected harness execution within a run; quota fallback retains earlier attempt evidence.
+    src:
+    - location: input/delegate/src/delegate/worker.py
+      revision: unknown
+    facts:
+      outcome:
+        says: Harness response, classification and transcript availability for an attempt, including failure.
+        source: actor/provider
+- address: term/harness
+  create:
+    area: runtime
+    says: The local agent interface used to launch a provider session; readiness is probed before selection.
+    src:
+    - location: input/delegate/src/delegate/harnesses.py
+      revision: unknown
+- address: term/owner
+  create:
+    area: delegation
+    says: The calling session, not authenticated human authority; caller-provided owner text is only a display label.
+    src:
+    - location: input/delegate/README.md
+      revision: unknown
+- address: term/role
+  create:
+    area: runtime
+    says: A requested work category selecting a model, effort, sandbox and provider candidates.
+    src:
+    - location: input/delegate/src/delegate/routing.py
+      revision: unknown
+- address: term/session
+  create:
+    area: delegation
+    says: A durable delegated run identified separately from its calling session; a resume creates another run.
+    src:
+    - location: input/delegate/src/delegate/registry.py
+      revision: unknown
+    facts:
+      request:
+        says: The retained brief, working directory, role or explicit selection, and caller identity.
+        source: actor/coordinator
+      id:
+        says: The delegate run id returned on launch.
+      result:
+        says: The eventual persisted report, including outcome state, attempt records, transcript path or unavailability reason, and persistence trouble.
+      activity:
+        says: Observed worker activity, with truncation or persistence trouble disclosed.
+      resume-context:
+        says: The last harness, model, working directory and vendor reference, or an explicit absence of a resumable reference.
+      process-observation:
+        says: Current process identity observations and survivors, including inability to inspect.
+        source: actor/service
+      live-link:
+        says: The stable local live-view URL and optional selected run fragment.
+- address: term/transcript
+  create:
+    area: delegation
+    says: The harness full record, returned as an existing path or an explicit reason it is unavailable.
+    src:
+    - location: input/delegate/src/delegate/worker.py
+      revision: unknown

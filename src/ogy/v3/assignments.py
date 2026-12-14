@@ -60,7 +60,7 @@ def ordered_source(value: Value) -> tuple[object, ...]:
     if isinstance(value, list):
         return (list, tuple(ordered_source(child) for child in value))
     if isinstance(value, float):
-        # Match fingerprint distinctions (signed zero); nonfinite inputs stay stable but cannot bind evidence.
+        # Match literal identity, including signed zero and reflexive nonfinite values.
         return (float, float.hex(value))
     return (type(value), value)
 
