@@ -1,0 +1,165 @@
+"""Working-copy consistency and process-independent writer exclusion (ogy-108i)."""
+
+import os
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
+from multiprocessing import get_context
+from threading import Event
+
+import any_yaml
+import pytest
+from tests.test_v3_writer import creates, edit
+
+from ogy.v3 import publication, storage_lock, writer
+from ogy.v3.cli import run
+from ogy.v3.inspections import fingerprint
+from ogy.v3.snapshot import load
+from ogy.v3.storage import read_baseline
+from ogy.v3.storage_lock import lock_path
+from ogy.v3.writer import save_batch
+
+
+def writer_process(root, temporary, connection, *, pause):
+    os.environ["TMPDIR"] = str(temporary)
+    tempfile.tempdir = None
+    baseline = read_baseline(root)
+    connection.send("ready")
+    connection.recv()
+    original = writer.publish
+
+    def publish(*args):
+        if pause:
+            connection.send("publishing")
+            connection.recv()
+        return original(*args)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(writer, "publish", publish)
+        result = save_batch(root, baseline, edit(baseline.snapshot, 3 if pause else 4))
+        connection.send({"saved": result.can_save})
+    connection.close()
+
+
+def receive(connection):
+    assert connection.poll(20)
+    return connection.recv()
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_processes_with_different_temporary_directories_cannot_lose_an_edit(tmp_path, layout):
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    context = get_context("spawn")
+    workers, connections = [], []
+    try:
+        for index in range(2):
+            temporary = tmp_path / f"temporary-{index}"
+            temporary.mkdir()
+            parent, child = context.Pipe()
+            process = context.Process(target=writer_process, args=(root, temporary, child), kwargs={"pause": index == 0})
+            process.start()
+            child.close()
+            workers.append(process)
+            connections.append(parent)
+            assert receive(parent) == "ready"
+        first, second = connections
+        first.send("save")
+        assert receive(first) == "publishing"
+        second.send("save")
+        second_result = receive(second)
+        first.send("continue")
+        first_result = receive(first)
+        assert first_result["saved"] and not second_result["saved"]
+    finally:
+        for connection in connections:
+            with suppress(OSError):
+                connection.send("continue")
+            connection.close()
+        for process in workers:
+            process.join(5)
+            if process.is_alive():
+                process.terminate()
+                process.join(5)
+    assert load(root).entries["parameter/duration"].value("value") == 3
+
+
+def test_lock_location_ignores_process_temporary_directory(tmp_path, monkeypatch):
+    root = tmp_path / "entries"
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path / "one"))
+    first = lock_path(root)
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path / "two"))
+    assert lock_path(root) == first
+
+
+@pytest.mark.parametrize("symlink", [False, True])
+def test_shared_lock_namespace_refuses_unprotected_or_symlinked_directories(tmp_path, monkeypatch, *, symlink):
+    metadata = tmp_path / "metadata"
+    if symlink:
+        actual = tmp_path / "actual"
+        actual.mkdir()
+        metadata.symlink_to(actual, target_is_directory=True)
+    else:
+        metadata.mkdir()
+        metadata.chmod(0o777)
+    monkeypatch.setattr(storage_lock, "lock_path", lambda root: metadata / "base.lock")
+    with pytest.raises(OSError, match="owned and protected"):
+        storage_lock.acquire(tmp_path / "entries", "test")
+    assert not (metadata / "base.lock").exists()
+
+
+@pytest.mark.parametrize("rollback", [False, True])
+def test_working_reads_are_busy_during_publication_and_rollback(tmp_path, monkeypatch, capsys, *, rollback):
+    root = tmp_path / "entries"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    any_yaml.replace(root / "parameter/other.yml", {"kind": "parameter", "id": "other", "area": "work", "value": 5})
+    baseline = read_baseline(root)
+    batch = edit(baseline.snapshot, 3)
+    assert isinstance(batch, dict)
+    members, inspection = batch["members"], batch["inspection"]
+    assert isinstance(members, list) and isinstance(inspection, dict)
+    targets = inspection["targets"]
+    assert isinstance(targets, list)
+    members.append({"address": "parameter/other", "patch": {"value": 3}})
+    targets.append({"address": "parameter/other", "seen": fingerprint(baseline.snapshot.entries["parameter/other"].data)})
+    paused, resume = Event(), Event()
+    original_write = writer.any_yaml.replace
+    original_restore = publication.atomic_write_bytes
+
+    def replace(path, value):
+        original_write(path, value)
+        if path == root / "parameter/duration.yml" and not rollback:
+            paused.set()
+            assert resume.wait(10)
+        if rollback and path == root / "parameter/other.yml":
+            message = "injected publication failure"
+            raise OSError(message)
+
+    def restore(path, content):
+        original_restore(path, content)
+        if path.is_relative_to(root / "parameter") and not paused.is_set():
+            paused.set()
+            assert resume.wait(10)
+
+    monkeypatch.setattr(writer.any_yaml, "replace", replace)
+    monkeypatch.setattr(publication, "atomic_write_bytes", restore)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        saving = pool.submit(save_batch, root, baseline, batch)
+        try:
+            assert paused.wait(10)
+            with pytest.raises(OSError, match="busy"):
+                load(root)
+            with pytest.raises(OSError, match="busy"):
+                read_baseline(root)
+            assert run(["check", str(root)]) == 3
+            output = capsys.readouterr().out
+            assert "busy" in output and "Integrity corrupt" not in output
+        finally:
+            resume.set()
+        if rollback:
+            with pytest.raises(OSError, match="injected"):
+                saving.result(timeout=10)
+        else:
+            assert saving.result(timeout=10).can_save
+    assert load(root).entries["parameter/duration"].value("value") == (5 if rollback else 3)
+    assert load(root).entries["parameter/other"].value("value") == (5 if rollback else 3)

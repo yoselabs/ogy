@@ -25,6 +25,7 @@ from ogy.v3.model import (
     text_matches,
     validate_entry,
 )
+from ogy.v3.storage_lock import reading
 
 
 @dataclass(frozen=True)
@@ -135,7 +136,20 @@ def base_path(root: Path) -> Path:
     return root.parent / "base.yml" if root.name == "entries" else root / "base.yml"
 
 
+def entry_path(root: Path, address: str) -> Path:
+    return root / f"{address}.yml"
+
+
 def load(root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False) -> Snapshot:
+    if revision != ".":
+        return load_locked(root, revision=revision, repository=repository, bootstrap=bootstrap)
+    target = (repository / root) if repository is not None else root
+    with reading(target):
+        return load_locked(root, repository=repository, bootstrap=bootstrap)
+
+
+def load_locked(root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False) -> Snapshot:
+    """Internal reader: caller holds the working-copy lock or owns an isolated staging directory."""
     snapshot = Snapshot(context=Context(revision="." if revision == "." else None, requested_revision=revision), repository=repository)
     try:
         if repository is not None:
@@ -295,7 +309,7 @@ def unique_identity(identity: str, identities: dict[str, Path]) -> None:
 def read_entry(data: Value, path: Path, root: Path) -> Record:
     entry = validate_entry(data)
     # Built here: decision software/storage/decision/v3-entry-envelope
-    if path.relative_to(root).as_posix() != f"{entry.address}.yml":
+    if path != entry_path(root, entry.address):
         message = f"path must match identity {entry.address}.yml"
         raise ValueError(message)
     return entry

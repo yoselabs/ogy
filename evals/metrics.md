@@ -1,5 +1,17 @@
 # OGY eval metrics: what each one told us
 
+Slice 16 round 3 (2026-12-14, ogy-108i): **untested as an agent eval**.
+Primary deterministic metric: review regression failures. Fourteen cases red
+before correction; three controls green. Real spawned processes reproduce the
+temp-dependent lost update before the fix. An additional read-only-parent
+regression was observed red and corrected. The writer/storage/lock/publication
+suites pass 104 cases; the earlier expanded run passed 742. Adoption requires
+zero regressions and bare `just check` exit 0. Coverage includes publication and
+rollback read contention, destination obstruction and restoration failures,
+CLI identity stability, disappearing historical reservations and effective
+qualified identity normalization. No agent or capture-quality metric measured.
+See [round 3](P3-writer/README.md); final full-suite counts at handoff.
+
 Slice 16 round 2 (2026-12-14, ogy-108i): **untested as an agent eval**.
 Primary deterministic metric: review regression failures. Initial result: 36 of
 58 cases fail, including 14 added regressions and 22 strengthened filesystem
@@ -1109,3 +1121,8 @@ No capture or exploration metric changed; no model comparison was run.
 | Link items hit, of 51 (placing facts from the map and glossary alone) | naming v2 | `default` model: 47.5 to 50.8 across arms, at the ceiling; `small`: A 44.25, C0 44.5, C 45.0, B 47.0, ranges overlap; scorer disagreement 0.12 and 0.46 | a strong model sits at the ceiling even with 28 harder facts; only a small model separates arms, and 6 runs per arm resolve about 4 items, not less |
 | Misplacements, of 27 | naming v2 | 0.8 to 2.5 per arm on both models; fact [24] wrong in 45 of 48 runs on every arm | secondary; a fact every arm misses points at the key or the map, not at the names |
 | Old against new guesses (blinding) | naming v2 | 0 of 24 on the right side on both models; 18 and 24 "could not tell" | rewriting into one vocabulary hides the direction, not the grouping: article slips from the rewrite let scorers separate rewritten runs from the rest; fix the articles in the rewrite next time |
+
+Round 3 parallel validation also exposed contention between static fixture reads.
+Those tests now read private fixture copies through the real reader, retaining
+disposable repositories where repository selection is under test. Golden data
+and production locking semantics stay unchanged.

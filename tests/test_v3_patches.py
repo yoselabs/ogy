@@ -7,7 +7,7 @@ from pathlib import Path
 
 import any_yaml
 import pytest
-from tests.v3_records import edit_options, patch_record
+from tests.v3_records import edit_options, load_fixture, patch_record
 
 from ogy.v3 import cli
 from ogy.v3.assignments import prescribed_options, projection_sources
@@ -249,7 +249,7 @@ def test_option_runs_identity_and_call_checks(tmp_path, capsys, case, nested):
         patches = {"parameter/worker": {"area": "shop", "value": 4}}
         diagnostic = "identity worker"
     else:
-        launch = load(FIXTURES / "delegate-missing").entries["flow/launch"]
+        launch = load_fixture(FIXTURES / "delegate-missing").entries["flow/launch"]
         launch.records("steps")[0].records("outcomes")[0].write("covers", ["flow/launch#outcomes/spawn/ack"])
         patches = {"flow/launch": {"steps": record_data(launch)["steps"]}}
         diagnostic = "not this call's completion"
@@ -350,7 +350,7 @@ def test_projected_reference_errors_keep_distinct_field_paths(tmp_path, patch, p
 
 def partially_superseded_shop(*, reverse=False, variant="same", identity="extra", owner="hold-policy"):
     """Reviewed long retains only its term creation; short introduces a changed long."""
-    snapshot = load(FIXTURES / "pet-shop")
+    snapshot = load_fixture(FIXTURES / "pet-shop")
     creation: dict[str, Value] = {f"term/{identity}": {"area": "shop", "says": "Extra."}}
     reviewed = Record({"id": "long", "sets": {**creation, "flow/launch": {"src": [{"location": "old.py"}]}}})
     inner: dict[str, Value] = {"id": "fresh" if variant == "fresh" else "long", "sets": creation}
@@ -416,7 +416,7 @@ def test_changed_candidate_matching_survivor_is_projected(reverse):
 @pytest.mark.parametrize("answers", ["history", "inline"])
 def test_independent_edits_keep_siblings_at_root_with_linear_steps(count, answers):
     """ogy-sr4b: Given independent edited choices, only their own changed children are nested."""
-    snapshot = load(FIXTURES / "pet-shop")
+    snapshot = load_fixture(FIXTURES / "pet-shop")
     snapshot.entries.pop("decision/hold-policy")
     snapshot.answers = () if answers == "history" else None
     for index in range(count):
@@ -455,7 +455,7 @@ def test_independent_edits_keep_siblings_at_root_with_linear_steps(count, answer
 
 
 def nested_answer_shop(depth, answers, *, self_select=False, create=False):
-    snapshot = load(FIXTURES / "pet-shop")
+    snapshot = load_fixture(FIXTURES / "pet-shop")
     owner = "decision/hold-policy"
     effects: Value = {owner: {"answer": {"chose": "short"}}} if self_select else {"parameter/hold": {"value": 5}}
     if create:
@@ -510,7 +510,7 @@ def test_self_selecting_choice_keeps_the_projection_depth_boundary(monkeypatch, 
 @pytest.mark.parametrize("label", [False, True])
 def test_label_edit_does_not_replay_a_superseded_creation(monkeypatch, capsys, reverse, label):
     """ogy-sr4b: Sonnet C: a label edit cannot restore a superseded identity prescription."""
-    snapshot = load(FIXTURES / "pet-shop")
+    snapshot = load_fixture(FIXTURES / "pet-shop")
     owner = "decision/hold-policy"
     original = Record({"id": "short", "sets": {"actor/extra": {"area": "shop", "nature": "human"}, "parameter/hold": {"value": 3}}})
     candidate = record_data(original)

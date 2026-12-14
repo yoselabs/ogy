@@ -17,6 +17,7 @@ from ogy.v3.readiness import Readiness, explanation, unbuilt_checks
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import load, require_contained
 from ogy.v3.storage import read_baseline
+from ogy.v3.storage_lock import BusyError
 from ogy.v3.transactions import preview_batch
 from ogy.v3.work import computed_work
 from ogy.v3.writer import save_batch
@@ -76,7 +77,7 @@ def run(argv: Sequence[str] | None = None) -> int:
         snapshot = baseline.snapshot if baseline is not None else load(args.directory, revision=args.rev, repository=repository)
     except (OSError, ValueError, GitError, SnapshotUsageError) as error:
         usage = isinstance(error, SnapshotUsageError)
-        sys.stdout.write(f"{error}\n" if usage else f"repository unavailable: {args.repo}: {error}\n")
+        sys.stdout.write(f"{error}\n" if usage or isinstance(error, BusyError) else f"repository unavailable: {args.repo}: {error}\n")
         if args.command == "check" and args.ready:
             sys.stdout.write(unbuilt_checks())
         return 2 if usage else 3

@@ -1,5 +1,20 @@
 # OGY eval ledger
 
+Slice 16 round 3 (2026-12-14, ogy-108i): **untested as an agent eval**.
+Primary metric: review regression failures; adopt only at zero and bare
+`just check` exit 0. Fourteen requested cases failed before correction, including
+real process contention across differing temp configurations in both layouts;
+three controls passed. A read-only-parent control also failed before its fix.
+Working-copy readers and writers now share one fixed, protected lock namespace
+under the owner's `v3-reader-consistency/reader-lock` decision. Already-locked
+reads reuse the same reader. Destination preflight, exhaustive rollback,
+explicit save-input identities, lost-reservation refusal and shared allocation
+normalization cover findings 10, 11, 6, 12 and 13. Publication has one module;
+both base and entry placement have one owner. Focused writer/storage/lock/
+publication suites: 104 passing cases. Earlier expanded suites: 742 passing.
+No golden, KB or tracker edits and no Git operations. See
+[round 3](P3-writer/README.md); final bare gate at handoff.
+
 Slice 16 round 2, FIX-FIRST review (2026-12-14, ogy-108i): **untested as an
 agent eval**. Primary metric: review regression failures; adopt only at zero and
 bare `just check` exit 0. Initially 36 of 58 cases failed (14 new regressions,
@@ -1529,3 +1544,8 @@ Full outputs stay in the eval's own folder under `evals/`; probes are in `docs/p
 | (untested) 2026-12-09 | note-facts-and-record-facts answered record-or-note: a date typed after answered, agreed, chose or said is refused only in a sentence that names (by address, or by a glossary term of two words or more) an entry holding an answer or an agreement, and the refusal prints the recorded day; a round id is refused in every sentence, with its own message; any other date is text. The number check (`number in text`) reads only title, says, label, decided line and question, never a context or a `why` (`ogy.typedfacts`, `ogy.textwork`, `ogy.proposalwork`, `ogy.prose.noted_fields`). `ogy show` and the review card print the option in force and its day beside each decision a context names (`ogy.namedforce`) | none: tests only | - | not run; proved by `tests/test_typedfacts.py` and `tests/test_textwork.py`, seen red first (the old tests of a typed date with no entry named and of a number in a context pinned the old rule and were rewritten) | whether a sentence naming an entry with a different day than the typed one should pass; a glossary word of one word never names an entry; the two rules stay unbuilt until stamped | - |
 | (untested) 2026-12-10 | set-edited-with-no-answer answered refused-by-effect: `ogy check --base` compares the effect of a chosen option's `sets`; a `null` added for an entry neither side holds, that another option of the decision gives fields, is no difference (the writer's `uneven-options`); a dropped `null` and a base `null` that became another entry are refused (`ogy.setsedit`) | none: tests only | - | not run; proved by `tests/test_sets_edited.py` |
 | (untested) 2026-12-10 | prevention-built-first answered ranked, rule-decision-runs-its-check answered built-before-asked, new-field-declared-and-linted answered declared-on-option: a decision with no answer is held out of review rounds only while a rule its own proposal sets, that constrains a decision, a review round or an entry, has no matching built line (`ogy.held`; a starter card and a decision asked again are never held; the review footer names each held decision with its rule; the card prints the rule's proofs and built line); the do-now line names the build of an unbuilt rule an answered decision set to hold decisions ahead of all work but a finding (`ogy.donow`); an option's `declares` adds a field to a kind in memory and the put is refused when the kind lint finds a new problem (`ogy.kindtrial`) | none: tests only | - | not run; proved by `tests/test_held.py` and `tests/test_kind_trial.py` | whether agents write `declares` rather than prose for a new field; whether a proposed check rule that is never built keeps its decision from the owner too long | - |
+
+Round 3 parallel validation also exposed contention between static fixture reads.
+Those tests now read private fixture copies through the real reader, retaining
+disposable repositories where repository selection is under test. Golden data
+and production locking semantics stay unchanged.

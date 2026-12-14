@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-from tests.v3_records import edit_options, patch_record
+from tests.v3_records import edit_options, load_fixture, patch_record
 
 from ogy.v3 import assignments
 from ogy.v3.approvals import check_approvals
@@ -17,12 +17,12 @@ from ogy.v3.data import active_links
 from ogy.v3.graph import dependency_paths
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Unresolved, Value
 from ogy.v3.records import record_data
-from ogy.v3.snapshot import Snapshot, load
+from ogy.v3.snapshot import Snapshot
 
 
 def test_typed_decision_views_cannot_change_cached_approval():
     """ogy-kq1l: Given a cached answer, edits through typed readers cannot change its meaning."""
-    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
     decision = snapshot.entries["decision/hold-policy"]
     snapshot.answers = (EffectiveAnswer("a", "decision/hold-policy", decision.options()[0]),)
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)

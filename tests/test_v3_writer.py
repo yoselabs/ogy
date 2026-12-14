@@ -11,17 +11,19 @@ import any_yaml
 import pytest
 from process_lock import ProcessLock
 
-from ogy.v3 import writer
+from ogy.v3 import publication, writer
 from ogy.v3.assignments import prescriptions
 from ogy.v3.candidates import option_snapshot, same_projection
 from ogy.v3.checks import check
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Value, record_data, same_literal
+from ogy.v3.publication import documents, publish
 from ogy.v3.snapshot import LoadError, Snapshot, base_path, load
 from ogy.v3.storage import StorageBaseline, read_baseline
-from ogy.v3.transactions import preview_batch
-from ogy.v3.writer import documents, lock_path, publish, save_batch
+from ogy.v3.storage_lock import lock_path
+from ogy.v3.transactions import BatchPreview, preview_batch
+from ogy.v3.writer import save_batch
 
 
 def creates() -> Value:
@@ -39,6 +41,11 @@ def edit(snapshot: Snapshot, value: Value) -> Value:
         "members": [{"address": "parameter/duration", "patch": {"value": value}}],
         "inspection": {"targets": [{"address": "parameter/duration", "seen": fingerprint(snapshot.entries["parameter/duration"].data)}]},
     }
+
+
+def carry_ids(batch: Value, preview: BatchPreview) -> Value:
+    assert isinstance(batch, dict)
+    return {**batch, "members": [member.data() for member in preview.members]}
 
 
 def contents(root: Path) -> dict[str, tuple[bytes | None, int]]:
@@ -370,7 +377,9 @@ def test_serialized_direct_fill_refuses_without_publishing(tmp_path, *, explicit
     source = read_baseline(root)
     step: Value = {"does": {"fill": "job"}, **({"id": "work"} if explicit else {})}
     batch: Value = {"members": [{"address": "flow/f", "create": {"area": "work", "steps": [step]}}], "inspection": {"absent": ["flow/f"]}}
-    assert preview_batch(source.snapshot, batch).can_save
+    preview = preview_batch(source.snapshot, batch)
+    assert preview.can_save
+    batch = carry_ids(batch, preview)
     before = contents(tmp_path)
     result = save_batch(root, source, batch)
     assert result.snapshot is None and any(f.check == "R1" for f in result.findings)
@@ -384,7 +393,7 @@ def test_final_reload_failure_is_inside_rollback(tmp_path, monkeypatch, failure)
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     source = read_baseline(root)
     before = contents(tmp_path)
-    original = writer.load
+    original = writer.load_locked
     calls = 0
 
     def failing_reload(path, **kwargs):
@@ -403,7 +412,8 @@ def test_final_reload_failure_is_inside_rollback(tmp_path, monkeypatch, failure)
         return loaded
 
     with monkeypatch.context() as patch:
-        patch.setattr(writer, "load", failing_reload)
+        patch.setattr(writer, "load_locked", failing_reload)
+        patch.setattr(publication, "load_locked", failing_reload)
         try:
             result = save_batch(root, source, edit(source.snapshot, 2))
         except OSError:
@@ -464,6 +474,8 @@ def test_allocation_changes_refuse_but_unrelated_edits_pass(tmp_path, change):
     preview = preview_batch(source.snapshot, batch)
     assert preview.snapshot is not None
     identity = preview.snapshot.entries["flow/f"].records("steps")[0].text("id")
+    if change != "collision":
+        batch = carry_ids(batch, preview)
     if change == "collision":
         any_yaml.replace(
             root / "decision/reservation.yml",
@@ -617,6 +629,7 @@ def test_saveable_candidates_round_trip_through_the_real_reader(tmp_path, layout
         batch = {"members": members, "inspection": {"absent": [member["address"] for member in members if isinstance(member, dict)]}}
     expected = preview_batch(baseline.snapshot, batch)
     assert expected.can_save and expected.snapshot is not None
+    batch = carry_ids(batch, expected)
     result = save_batch(root, baseline, batch)
     assert result.can_save and result.snapshot is not None
     decoded = read_baseline(root).snapshot

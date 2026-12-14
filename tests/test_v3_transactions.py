@@ -8,6 +8,7 @@ lazy from collections.abc import Iterator
 
 import any_yaml
 import pytest
+from tests.v3_records import load_fixture
 
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.cli import check, run
@@ -23,7 +24,7 @@ from ogy.v3.transactions import preview_batch
 @pytest.mark.parametrize("surface", ["load", "projection", "preview"])
 def test_blank_or_missing_contract_runner_is_r1(tmp_path, contract, surface):
     """ogy-ss29 D1: Runner declarations retain shape validation on every entry surface."""
-    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
     patch: dict[str, Value] = {"verify": [contract]}
     if surface == "load":
         path = tmp_path / "parameter/hold.yml"
@@ -74,7 +75,7 @@ def test_bad_shop_member_rejects_whole_preview_without_changing_store(tmp_path, 
 
 def test_incomplete_t1_is_saveable_and_keeps_its_obligations():
     """Given T1's partial launch, preview accepts holes and preserves the full check."""
-    snapshot = load(T1)
+    snapshot = load_fixture(T1)
     result = preview_batch(snapshot, [{"address": "flow/launch", "patch": {"because": "unknown"}}])
     assert result.snapshot is not None
     assert not [f for f in result.findings if f.check == "R1"]
@@ -104,7 +105,7 @@ def test_incomplete_t1_is_saveable_and_keeps_its_obligations():
     ],
 )
 def test_reserved_identity_and_malformed_batch_are_agent_repairs(batch):
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     before = deepcopy(snapshot)
     result = preview_batch(snapshot, batch)
     assert result.snapshot is None
@@ -130,7 +131,7 @@ def test_creates_resolve_against_whole_batch_and_are_detached():
 
 @pytest.mark.parametrize("value", [3, "unknown", {"fill": "duration"}])
 def test_patch_fill_values_inherit_schema_and_remain_holes(value: Value):
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     patch: dict[str, Value] = {"options": [{"id": "specify", "sets": {"parameter/hold": {"value": value}}}]}
     result = preview_batch(snapshot, [{"address": "decision/hold-policy", "patch": patch}])
     assert result.snapshot is not None
@@ -145,7 +146,7 @@ def test_bound_fill_uses_schema_instead_of_current_value(supplied: Value, accept
         "options": [{"id": "specify", "sets": {"term/animal": {"states": {"available": {"initial": {"fill": "flag"}}}}}}]
     }
     batch: list[Value] = [{"address": "decision/hold-policy", "patch": patch, "fills": {"flag": supplied}}]
-    result = preview_batch(load(SHOP), batch)
+    result = preview_batch(load_fixture(SHOP), batch)
     assert (result.snapshot is not None) is accepted
     if not accepted:
         assert result.findings[0].check == "R1"
@@ -153,13 +154,13 @@ def test_bound_fill_uses_schema_instead_of_current_value(supplied: Value, accept
 
 
 def test_unresolved_reference_is_saveable_and_reported():
-    result = preview_batch(load(SHOP), [{"address": "flow/launch", "patch": {"because": ["pain/not-found"]}}])
+    result = preview_batch(load_fixture(SHOP), [{"address": "flow/launch", "patch": {"because": ["pain/not-found"]}}])
     assert result.snapshot is not None
     assert any(f.check == "C1" and "pain/not-found" in f.addresses for f in result.findings)
 
 
 def test_reserved_removed_identity_cannot_be_recreated_under_another_kind():
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.reserved_ids = frozenset({"Former"})
     result = preview_batch(snapshot, [{"address": "pain/former", "create": {"area": "shop"}}])
     assert result.snapshot is None
@@ -215,7 +216,7 @@ def test_unbound_option_effect_previews_and_reloads_through_cli(tmp_path, capsys
 
 
 def test_schema_allows_parameter_type_change_and_typed_values_stay_distinct():
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write_fields(value=True)
     result = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"value": 1}}])
     assert result.snapshot is not None
@@ -226,7 +227,7 @@ def test_schema_allows_parameter_type_change_and_typed_values_stay_distinct():
 @pytest.mark.parametrize("value", [{"fill": ""}, {"fill": 3}, {"fill": "flag", "extra": True}])
 def test_malformed_fill_marker_is_refused(value: Value):
     patch: dict[str, Value] = {"options": [{"id": "specify", "sets": {"parameter/hold": {"value": value}}}]}
-    result = preview_batch(load(SHOP), [{"address": "decision/hold-policy", "patch": patch}])
+    result = preview_batch(load_fixture(SHOP), [{"address": "decision/hold-policy", "patch": patch}])
     assert result.snapshot is None
     assert result.findings[0].check == "R1"
 
@@ -249,7 +250,7 @@ def test_rejected_option_effect_rejects_entire_batch():
         {"address": "parameter/hold", "patch": {"value": 3}},
         {"address": "decision/hold-policy", "patch": {"options": [{"id": "bad", "sets": {"parameter/hold": {"area": None}}}]}},
     ]
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     before = deepcopy(snapshot)
     result = preview_batch(snapshot, batch)
     assert result.snapshot is None
@@ -274,7 +275,7 @@ def test_put_help_and_exact_flags_change_nothing(tmp_path, capsys):
 
 @pytest.mark.parametrize("target", ["pain/former", "pain/HOLD", "pain/STRASSE", "pain/café"])
 def test_projected_creates_obey_direct_identity_reservations(target):
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.reserved_ids = frozenset({"Former", "Straße", "cafe\u0301"})
     direct = preview_batch(snapshot, [{"address": target, "create": {"area": "shop"}}])
     projected = preview_batch(
@@ -290,7 +291,7 @@ def test_projected_creates_obey_direct_identity_reservations(target):
 @pytest.mark.parametrize("state", ["superseded", "effective", "unanswered"])
 def test_projected_identity_checks_follow_effective_prescriptions(restriction, state):
     """ogy-xjmg: Superseded creates pass; effective and unanswered reserved/colliding creates fail R1."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     if restriction == "reservation":
         snapshot.reserved_ids = frozenset({"former"})
     else:
@@ -344,7 +345,7 @@ def test_loader_and_preview_share_area_schema(tmp_path, area: Value, accepted):
     ],
 )
 def test_unbound_record_fills_remain_saveable(address, patch):
-    result = preview_batch(load(SHOP), [{"address": address, "patch": patch}])
+    result = preview_batch(load_fixture(SHOP), [{"address": address, "patch": patch}])
     assert result.snapshot is not None
     assert not [f for f in result.findings if f.check == "R1"]
 

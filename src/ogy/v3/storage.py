@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 lazy from pathlib import Path
 
-from ogy.v3.part_ids import identity_registry
+from ogy.v3.part_ids import normalize_allocations
 from ogy.v3.snapshot import Snapshot, load
 
 
@@ -23,8 +23,7 @@ class StorageBaseline:
 
 def read_baseline(root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False) -> StorageBaseline:
     baseline = object.__new__(StorageBaseline)
-    snapshot = load(root, revision=revision, repository=repository, bootstrap=bootstrap)
-    snapshot.allocated_ids = frozenset(identity_registry(snapshot).known)
+    snapshot = normalize_allocations(load(root, revision=revision, repository=repository, bootstrap=bootstrap))
     object.__setattr__(baseline, "root", ((repository / root) if repository is not None else root).resolve())
     object.__setattr__(baseline, "snapshot", snapshot)
     return baseline

@@ -7,6 +7,7 @@ from shutil import copytree
 
 import any_yaml
 import pytest
+from tests.v3_records import load_fixture
 
 from ogy.v3 import cli, readiness
 from ogy.v3.assignments import effective_content
@@ -27,7 +28,7 @@ def test_unrelated_projection_preserves_preexisting_selection_mismatch(projectio
     """ogy-ukkg: Given inline short beside reviewed five, unrelated projections preserve meaning without a hypothetical label."""
     decision = "decision/hold-policy"
     pain = "pain/abandoned-reservations"
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     snapshot.entries[decision].write("answer", {"chose": "short"})
     snapshot.answers = (
@@ -76,7 +77,7 @@ def test_unrelated_projection_preserves_preexisting_selection_mismatch(projectio
 def test_nested_same_id_rewrite_keeps_original_readiness_evidence(explicit):
     """ogy-ukkg: Given reviewed long at five, rewriting it before selecting short never rewrites evidence."""
     decision = "decision/hold-policy"
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries[decision].write("answer", {"chose": "long"})
     original = snapshot.entries[decision].options()[1]
     if explicit:
@@ -111,7 +112,7 @@ def test_nested_same_id_rewrite_keeps_original_readiness_evidence(explicit):
 def test_multiple_effective_answers_keep_surviving_readiness_meaning(mirrored):
     """ogy-ukkg: Given independent value and unit answers, ambiguous selections preserve both and show the option separately."""
     decision = "decision/hold-policy"
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     snapshot.entries["parameter/hold"].write("unit", "hours")
     entry = snapshot.entries[decision]
@@ -138,7 +139,7 @@ def test_multiple_effective_answers_keep_surviving_readiness_meaning(mirrored):
 def test_selection_revert_drops_hypothetical_readiness(explicit):
     """ogy-ukkg: Given a projected short selection, returning to long restores baseline meaning without a hypothetical label."""
     decision = "decision/hold-policy"
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries[decision].write("answer", {"chose": "long"})
     if explicit:
         snapshot.answers = (EffectiveAnswer("five", decision, snapshot.entries[decision].options()[1]),)
@@ -154,7 +155,7 @@ def test_selection_revert_drops_hypothetical_readiness(explicit):
 def test_duplicate_option_ids_cannot_choose_hypothetical_readiness(reverse):
     """ogy-ukkg: Given duplicate short ids, readiness follows the canonical refusal to select either occurrence."""
     decision = "decision/hold-policy"
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries[decision].write("answer", {"chose": "long"})
     snapshot.answers = (EffectiveAnswer("five", decision, snapshot.entries[decision].options()[1]),)
     duplicates: list[Value] = [{"id": "short", "sets": {"parameter/hold": {"value": value}}} for value in (3, 9)]
@@ -185,7 +186,7 @@ def test_duplicate_option_ids_cannot_choose_hypothetical_readiness(reverse):
 def test_readiness_preserves_cross_decision_supersession(field, select):
     """ogy-ukkg: Given a partly superseded five-day answer, mirrors and projections retain its surviving fields."""
     decision = "decision/hold-policy"
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries[decision].write("answer", {"chose": "long"})
     snapshot.entries["parameter/hold"].write("value", 5)
     snapshot.entries["parameter/hold"].write(field, 7 if field == "value" else "hours")
@@ -242,7 +243,7 @@ def test_readiness_preserves_cross_decision_supersession(field, select):
 def test_readiness_keeps_explicit_empty_history_without_inline_approval(project):
     """ogy-ukkg: Given empty reviewed history, inline assent and hypothetical choices confer no approval."""
     decision = "decision/hold-policy"
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.answers = ()
     snapshot.entries[decision].write("answer", {"chose": "long"})
     if project:
@@ -259,7 +260,7 @@ def test_readiness_keeps_explicit_empty_history_without_inline_approval(project)
 def test_projected_inline_history_remains_original_approval(nested):
     """ogy-ukkg: Given inline five-day evidence, projecting three never records three as approval."""
     decision = "decision/hold-policy"
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries[decision].write("answer", {"chose": "long"})
     before = deepcopy(snapshot)
     projected = option_snapshot(snapshot, Record({"sets": {decision: {"answer": {"chose": "short"}}}}))
@@ -280,7 +281,7 @@ def test_projected_inline_history_remains_original_approval(nested):
 def test_projected_selection_displays_meaning_apart_from_reviewed_approval(warm):
     """ogy-ukkg: Given reviewed five and inline assent, selecting three changes meaning, never approval."""
     decision = "decision/hold-policy"
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     snapshot.entries[decision].write("answer", {"chose": "long"})
     snapshot.answers = (EffectiveAnswer("five", decision, snapshot.entries[decision].options()[1]),)
@@ -308,7 +309,7 @@ def test_projected_selection_displays_meaning_apart_from_reviewed_approval(warm)
 @pytest.mark.parametrize("assignment", ["rewrite", "repeat", "remove", "fill"])
 def test_nested_identity_prescriptions_refuse_all_barriers(monkeypatch, capsys, *, depth, same_id, field, value, assignment):
     """ogy-f1eo: Nested identity rewrites fail save, handoff and readiness, even with ancestor ids."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     if assignment == "repeat":
         value = snapshot.entries["parameter/hold"].value(field)
     elif assignment == "remove":
@@ -330,7 +331,7 @@ def test_nested_identity_prescriptions_refuse_all_barriers(monkeypatch, capsys, 
 
 def test_projected_verification_names_unbuilt_checks(monkeypatch, capsys):
     """ogy-ss29: Given a projected policy with verify, readiness names the unbuilt checks."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("verify", [{"runner": "expiry-boundary"}])
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
@@ -339,7 +340,7 @@ def test_projected_verification_names_unbuilt_checks(monkeypatch, capsys):
 
 def test_reordered_inline_patch_names_unbuilt_checks():
     """ogy-ss29: Given reordered policy fields, cached and uncached claims disclose unbuilt verification."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     decision = snapshot.entries["decision/hold-policy"]
     decision.write("answer", {"chose": "short"})
     decision.write("options", [{"id": i, "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}} for i in ("short", "long")])
@@ -362,7 +363,7 @@ def test_reordered_inline_patch_names_unbuilt_checks():
 
 def test_partial_capture_can_save_and_hand_over_but_cannot_claim_ready(capsys):
     """Given T1's holes, preview and handoff succeed; readiness retains the blockers."""
-    candidate = preview_batch(load(T1), {"members": [], "inspection": {}})
+    candidate = preview_batch(load_fixture(T1), {"members": [], "inspection": {}})
     assert candidate.can_save
     assert cli.run(["check", str(T1)]) == 0
     output = capsys.readouterr().out
@@ -384,7 +385,7 @@ def test_save_refusal_keeps_other_applicable_diagnostics():
             "patch": {"options": [{"id": "collide", "sets": {"term/worker": {"area": "delegation"}}}]},
         }
     ]
-    result = preview_batch(load(T1), batch)
+    result = preview_batch(load_fixture(T1), batch)
     assert result.snapshot is None and not result.can_save
     assert any(f.check == "R1" for f in result.findings)
     assert sum(f.check in {"C5d", "C5f"} for f in result.findings) == 14
@@ -392,7 +393,7 @@ def test_save_refusal_keeps_other_applicable_diagnostics():
 
 def test_shop_separates_approval_from_unbuilt_verification(monkeypatch, capsys):
     """ogy-ss29: Given unapproved meaning and declared verification, C10a still blocks."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
@@ -406,7 +407,7 @@ def test_shop_separates_approval_from_unbuilt_verification(monkeypatch, capsys):
 
 def test_source_declaration_names_unbuilt_observation(monkeypatch, capsys):
     """ogy-ss29: Given an unknown source revision, readiness discloses the missing inspection."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries["flow/launch"].write("src", [{"location": "missing.py", "revision": "unknown"}])
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
@@ -417,7 +418,7 @@ def test_source_declaration_names_unbuilt_observation(monkeypatch, capsys):
 
 def test_loaded_choice_is_never_presented_as_receipt_verified(monkeypatch, capsys):
     """Given a plain YAML choice, readiness names its actual trust boundary."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     snapshot.entries["decision/hold-policy"].write("answer", {"chose": "long"})
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)
@@ -440,7 +441,7 @@ def test_integrity_outside_closure_still_refuses_claim(tmp_path, capsys):
 
 def test_outside_work_is_visible_without_vetoing_shop(monkeypatch, capsys):
     """Given unrelated unfinished work, readiness explains its exclusion and still passes."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.add(Record({"kind": "flow", "id": "outside", "area": "shop"}))
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
@@ -471,7 +472,7 @@ def test_removed_claim_flags_are_refused(flags):
 
 def test_declared_execution_names_unbuilt_checks(monkeypatch, capsys):
     """ogy-ss29: Given a declared runner, readiness cannot claim it was executed."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
     output = capsys.readouterr().out
@@ -481,7 +482,7 @@ def test_declared_execution_names_unbuilt_checks(monkeypatch, capsys):
 
 def test_verification_declaration_cannot_certify_success(monkeypatch, capsys):
     """ogy-ss29: With result claims removed, even a fixed policy discloses unbuilt success checking."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     snapshot.entries["decision/hold-policy"].write("options", [])
     snapshot.entries["decision/hold-policy"].drop("proposal")
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
@@ -661,7 +662,7 @@ def assert_unbuilt_checks(output):
 @pytest.mark.parametrize("corrupt", [False, True])
 def test_every_readiness_claim_names_the_same_unbuilt_checks(subject, corrupt):
     """ogy-ss29: The six disclosures are unconditional, including claims with no source or contract and corrupt bases."""
-    snapshot = load(SHOP)
+    snapshot = load_fixture(SHOP)
     for entry in snapshot.entries.values():
         entry.drop("src")
         entry.drop("verify")
