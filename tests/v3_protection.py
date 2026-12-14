@@ -7,6 +7,7 @@ import pytest
 from tests.v3_records import load_fixture
 
 from ogy.v3.assignments import effective_answers
+from ogy.v3.candidates import reviewed_history
 from ogy.v3.checks import check
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Value
 from ogy.v3.records import record_data
@@ -86,7 +87,7 @@ def encoded_policy(snapshot, encoding):
 
 
 def candidate_findings(snapshot, option, path):
-    history = deepcopy(snapshot.answers if snapshot.answers is not None else effective_answers(snapshot))
+    history = deepcopy(reviewed_history(snapshot))
     raw_answers = {
         address: ("answer" in record.data, record_data(record).get("answer"))
         for address, record in snapshot.entries.items()
@@ -123,3 +124,23 @@ def independent_answers(snapshot, encoding, *, mirror="long"):
         entry.drop("answer")
     snapshot.approval_claims = ()
     return long, units
+
+
+def pending_selection_has_no_missing_option_obligation(encoding, path, source, effective, clear_answer):
+    """ogy-gl5x: Removing a pending choice's option creates no C1 obligation, including its inline mirror."""
+    snapshot = shop()
+    decision = snapshot.entries[DECISION]
+    decision.write("answer", {"chose": "long"})
+    history = (EffectiveAnswer("five", DECISION, decision.options()[1], effective=effective),)
+    snapshot.answers = None
+    setattr(snapshot, source, history)
+    if encoding == "explicit":
+        decision.drop("answer")
+    other: Value = {"id": "other"}
+    patch: dict[str, Value] = {"options": [other], "proposal": {"chose": "other"}}
+    if clear_answer:
+        patch["answer"] = None
+    snapshot, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: patch}}, path)
+    missing = [(f.variant.value, f.subject, f.field_path) for f in findings if f.variant.value == "C1.answer-option"]
+    assert missing == ([("C1.answer-option", f"{DECISION}#options/candidate/{DECISION}", "answer.chose")] if effective else [])
+    assert getattr(snapshot, source) == history
