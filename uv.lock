@@ -1090,7 +1090,6 @@ dependencies = [
     { name = "ast-grep-py" },
     { name = "async-scope" },
     { name = "atomic-io" },
-    { name = "child-env" },
     { name = "content-digest" },
     { name = "fastmcp" },
     { name = "git-porcelain" },
@@ -1099,7 +1098,6 @@ dependencies = [
     { name = "process-lock" },
     { name = "pydantic" },
     { name = "settings-base" },
-    { name = "stream-proc" },
     { name = "verb-cli" },
 ]
 
@@ -1136,7 +1134,6 @@ requires-dist = [
     { name = "ast-grep-py", specifier = "==0.51.3" },
     { name = "async-scope", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fasync-scope&tag=blueprint-v0.43.0" },
     { name = "atomic-io", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fatomic-io&tag=blueprint-v0.43.0" },
-    { name = "child-env", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fchild-env&tag=blueprint-v0.43.0" },
     { name = "content-digest", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fcontent-digest&tag=blueprint-v0.43.0" },
     { name = "fastmcp", specifier = ">=3.4,<4" },
     { name = "git-porcelain", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fgit-porcelain&tag=git-porcelain-v0.35.0" },
@@ -1145,7 +1142,6 @@ requires-dist = [
     { name = "process-lock", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fprocess-lock&tag=process-lock-v0.7.0" },
     { name = "pydantic", specifier = "==2.14.3" },
     { name = "settings-base", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fsettings-base&tag=blueprint-v0.43.0" },
-    { name = "stream-proc", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fstream-proc&tag=blueprint-v0.43.0" },
     { name = "verb-cli", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fverb-cli&tag=blueprint-v0.43.0" },
 ]
 

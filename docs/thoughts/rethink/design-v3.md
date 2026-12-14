@@ -130,72 +130,6 @@ Each row defines one member. A reference to a fact, state, step or outcome names
 | Contract | runner | text | required | Name a trusted test or adapter configured in the repository. No shell from entries. |
 | Contract | inputs | [subject] | empty | Identify additional inputs. Always include the host implicitly. |
 
-**Evidence claims (proposed, slice 6).** Until durable result storage exists, an explicit
-in-memory `EvidenceClaim` selects a host address and zero-based `verify` index, with an optional
-`RecordedEvidence`. Declaring a contract alone makes no evidence claim. A recorded result holds
-`bindings` (`host`, `inputs`, `runner`, `code`) and `result` (pass, fail, not-run or unavailable).
-V1a checks freshness, including a fresh failure; V1b will check success and execute selected trusted
-adapters. Slice 6 adds no execution or persistence.
-
-The host binding copies its entry, including its declared contracts. For a decision, it replaces
-candidate options, proposal and inline answer with surviving effective prescriptions from
-`assignments.py`, including answer identity, target and field path. Inputs use that same view and bind the
-ordered declared addresses and their resolved subject content through shelf's `content-digest`
-(full SHA-256); every declared input must resolve with known content, including a parameter's value.
-Missing or unknown input content is not hashed as evidence. An omitted input list
-means no additional inputs. Runner identity is the exact declared string. Code is the full commit
-SHA supplied by the slice 1 revision reader, which disables replacement objects; a working-copy
-context, unavailable revision or symbolic revision cannot provide it. A blank host, runner or code
-binding is an R1 shape finding. Compare each binding through
-the shared type-sensitive comparator exposed by `links.py`. Any missing, unknown or changed binding
-requires a rerun by the agent. Evidence findings retain full `verify[index].evidence` occurrence paths
-and enter the ordinary full check, including parent-diffed option projections and readiness filtering.
-
-Rival readings were embedding results in Contract, reusing explicit snapshot claims, or postponing
-freshness until execution. Reuse is the narrowest independent test of row 6 because
-deterministic-first keeps freshness computable without running code. The close second, embedding,
-would prematurely add a persistence contract. Prior art opened:
-[SLSA provenance](https://slsa.dev/spec/v1.2/provenance), which relates results to source and production
-inputs; existing approval claims and shelf canonical hashing supply the local precedent.
-
-### Selected execution (proposed, slice 7)
-
-`check DIRECTORY --rev COMMIT --run HOST#verify/INDEX` explicitly selects one declared
-contract by zero-based occurrence. Since slice 14, `--ready` can accompany an explicit
-`--run`; readiness without `--run`, plain check, option projections and help never launch an adapter. V1b is the plain
-check over explicit success requests and V1a records, including freshness and projected differences.
-
-The evaluated revision's `base.yml` may add `trusted_runners`, a mapping from runner
-name to `{path: tools/expiry-boundary, timeout: 30}`. Path names one executable regular
-file relative to the repository root; timeout is finite, positive seconds. No entry can
-grant trust. Untrusted selection yields `not-run` and an owner finding. Missing immutable
-tree, incomplete bindings, missing executable or timeout yields `unavailable`. Exit zero
-is `pass`; other completed exits are `fail`. All four results retain the slice 6
-`RecordedEvidence(bindings, result)` shape. CLI shows the evidence claim as JSON with a
-diagnostic reason; it saves no record. A fresh failure satisfies V1a but fails V1b.
-
-Shelf `stream-proc.capture` executes the trusted file directly, without shell command
-construction, with a process-group timeout. Shelf `child-env.allow` passes only a temporary HOME,
-TMPDIR and fixed locale, with no inherited environment. The working directory is a
-temporary materialization of the immutable revision tree; links, submodules, escaping
-paths and credential locations are refused before blob reads. This isolates working
-files and environment; it is not an OS filesystem or network sandbox. The configured
-runner and its code are trusted. Working-copy execution is unavailable.
-The declared runner is the trust boundary: ogy kills the process group it started;
-processes detached by a trusted runner are outside its containment, and evidence reports only the run's own exit.
-
-Rival readings were constitution-hosted trust, shell commands from entries, and reusing
-V1a claims without an explicit success request. Config-hosted executable paths and a
-separate request are the narrow reading because deterministic-first keeps selection,
-trust and checking computable, while one-owner-per-fact reuses the existing evidence.
-The close second, constitution-hosted trust, would add entry schema before a real need.
-Prior art opened: [GitHub secure use](https://docs.github.com/en/actions/reference/security/secure-use)
-for trust and secrets, and shelf's any-proc, child-env, any-contract, any-shell-policy
-and stream-proc contracts. `any-proc.call` times out only the direct child; capture stops
-the process group on timeout. Shell-policy explicitly is not a security boundary.
-Validation: `tests/test_v3_execution.py`; untested as an agent eval. Durable persistence
-and authority history remain later rows.
-
 **Destination** takes exactly one tag. `step` names a local next action, `flow` transfers the job, `actor` delivers it, `complete` gives a domain result in text, and `decision` links a policy governing what happens next. The sixth variant is `unknown`. Delivery alone leaves handling owed. A decision link alone cannot excuse missing work.
 
 Automatic branches run in order by first match with exactly one final unconditional fallback. Choices are offered together subject to their guards. Timers may accompany either. Calls match eventual results through `covers`. A detached call also declares its immediate continuation. An interaction cannot restart a flow. List order never supplies an implicit next step.
@@ -209,7 +143,7 @@ Evaluate the fact that creates the obligation even if its answer is absent. A re
 | Id | Trigger | Hole caught | Blocks |
 |---|---|---|---|
 | C1a | Any typed link, local pick, patch target or binding | Missing, removed, wrong-kind or wrong-parent target, including crossed state owners and another call’s result. Resolve creates against the whole proposed batch. | Structure |
-| C1c | A Source is supplied | Unknown or unavailable revision, missing location or anchor at that revision. Report what could be inspected without inferring intent. | Observation only |
+| C1c | A Source is supplied | Unknown or unavailable revision, missing location or anchor at that revision. Report what could be inspected without inferring intent. | Observation only; not built (decision software/ontology/decision/v3-proposed-sections) |
 | C4a | Nonfoundational decision, parameter or flow | Missing reason. Explicit unknown records the gap but cannot establish completeness. | Structure |
 | C4b | A reason chain exists | No path to pain or a settled constitutional root. Unknown ends the search as unresolved. A cycle with an outside root can pass. | Structure |
 | C4c | A term owns facts or states | No reason through the term or consuming behavior. A plain definition owes none. | Structure |
@@ -223,11 +157,11 @@ Evaluate the fact that creates the obligation even if its answer is absent. A re
 | C6c | A fact is consumed | No step or outcome writer, known outside provider or grounded derivation. A derivation cycle alone supplies nothing. | Structure |
 | C9d | Effective assignments overlap | Incompatible prescriptions without explicit supersession of the affected fields. No prose comparison. | Approval |
 | C10a | Claiming a candidate or current meaning as approved | Meaning differs from the effective answer snapshot. A pending replacement leaves the old approval intact. | Approval |
-| V1a | Evidence is claimed for a selected contract | Missing, unavailable or stale result for the exact policy, inputs, runner and code snapshot. | Verification |
-| V1b | A contract result is requested | The selected test failed or has no passing run. Execute only on explicit request. | Verification |
-| C2b | Definitions or facts appear to compete | Possible duplicate owners. Never auto-merge meanings. | Hint |
-| C3a | Text uses an avoided word | Suggest the canonical term in context. | Hint |
-| C5h | A human acts or a route is declared | Missing route, mismatched participant or unclear access restrictions. | Hint |
+| V1a | Evidence is claimed for a selected contract | Missing, unavailable or stale result for the exact policy, inputs, runner and code snapshot. | Verification; not built (decision software/ontology/decision/v3-proposed-sections) |
+| V1b | A contract result is requested | The selected test failed or has no passing run. Execute only on explicit request. | Verification; not built (decision software/ontology/decision/v3-proposed-sections) |
+| C2b | Definitions or facts appear to compete | Possible duplicate owners. Never auto-merge meanings. | Hint; not built (decision software/ontology/decision/v3-proposed-sections) |
+| C3a | Text uses an avoided word | Suggest the canonical term in context. | Hint; not built (decision software/ontology/decision/v3-proposed-sections) |
+| C5h | A human acts or a route is declared | Missing route, mismatched participant or unclear access restrictions. | Hint; not built (decision software/ontology/decision/v3-proposed-sections) |
 | C6b | A parameter exists | No declared consumer. | Hint |
 | C7a | A pain exists | No linked response, proposal or deferral. | Hint |
 | C8a | A decision offers choices | Missing alternatives, a single option without a fill-in or apparently duplicate answers. | Hint |
@@ -288,44 +222,9 @@ C7a finding. The T1 fold's decision 2 may change who answers these hints later;
 slice 9 does not implement grants. Eval: `tests/test_v3_choices.py`, ledger slice 9;
 untested as an agent eval.
 
-### Definition and route hints (proposed, slice 8)
-
-C2b compares nonblank `term.says` definitions with other terms and `Fact.says`
-definitions with other facts. Equality after NFC normalization, case folding and trimming
-suggests competing owners; it never merges them. Different sentences are not judged
-semantically equivalent. C3a matches each term's literal `avoid` phrases against
-schema-declared prose with Unicode word boundaries and the same normalization.
-Quoted and code spans are included: the spec grants no exemption. Allowed words
-absent from `avoid` produce no substitution hint. Declarations of avoided words,
-identities, references, local picks, source locations and runner names are not prose.
-Typed unknown is not text; literal prose spelling unknown remains text.
-
-Both checks read parsed effective content through `effective_content`; candidate patches
-are checked by the existing full-check projection and parent difference, without reading
-raw choices. C5h requires a nonblank route with the same participant for a human
-action. A declared route needs a known source; start and interaction sources are actors.
-Participant matching applies to human performers, since an actor may enter an automated
-action. An explicit access predicate needs nonblank text; absence of `when` imposes no
-invented access policy. Only a start defaults its destination to the first step.
-Every hint's nonblocking severity lives in the `rules.py` registry, covering C2b, C3a,
-C5h and the existing C6b. Hints affect neither exit status nor readiness and introduce
-no save refusal; slice 8 adds no writer.
-
-Rival readings were exact matching, semantic similarity, or adding no detector.
-Exact matching is the narrowest computable reading because deterministic-first avoids
-invented semantic judgements; semantic similarity is the close second but has no
-specified threshold. Existing route checks and the schema parser are the local precedent.
-Prior art opened: [Vale substitutions](https://docs.vale.sh/checks/substitution)
-use preferred forms, word boundaries and optional case-insensitivity;
-[Python Unicode normalization](https://docs.python.org/3/library/unicodedata.html#unicodedata.normalize)
-distinguishes canonical NFC from broader compatibility folding. Neither establishes
-duplicate business meaning. No new ontology field, term or owner answer is introduced.
-Validation: `tests/test_v3_definitions.py`; untested as an agent eval, recorded in
-`evals/ledger.md` and `evals/metrics.md`.
-
 **P2 · agreed (round 6, owner 2026-12-12)** — extend C5d to require a known result description. An outside actor with no declared completion list would leave success coverage incomplete even after failure and silence have handlers.
 
-### Transaction previews (proposed, slice 10)
+### Transaction previews (agreed, slice 10; decision software/ontology/decision/v3-proposed-sections)
 
 `put DIRECTORY --preview --file BATCH [--rev REV]` validates a YAML or JSON list;
 preview is mandatory. No storage writer, history event, answer activation or R2/R3
@@ -341,12 +240,10 @@ Creates supply their fields, with id and kind derived from the address; patches
 require an existing address. Omitted fields stay untouched, mapping members merge,
 ordered lists replace whole and null removes a field. Identity cannot change.
 Duplicate addresses, existing creates and base-wide id collisions are R1, including
-case folding and canonical Unicode equivalents. The slice 7 collision normalizer
+case folding and canonical Unicode equivalents. The shared collision normalizer
 owns this comparison. `Snapshot.reserved_ids` supplies explicit in-memory removed-id
 reservations; durable reservations remain a history adapter's job in later slices.
-Area placement (proposed, slice 10): the shared `id?` schema admits an explicit
-`unknown` sentinel in both loading and preview; placement must be present, but may
-remain unresolved because drafts preserve unknowns. Identity fills remain refused.
+Area placement requires a known id in both loading and preview. Identity fills remain refused.
 Projected creates use the same reservation and collision check as direct creates.
 
 Optional member `fills: {name: value}` binds named patch-field markers once before
@@ -388,7 +285,7 @@ Reject the whole transaction and retain the previous base. Never report malforme
 
 Use table order for a compact headline. Show all applicable labels, with settled exclusive. Print waiting, owner questions and agent repairs separately. Counts overlap. A pending answer and a test result are separate facts.
 
-#### Computed work display (proposed, slice 13)
+#### Computed work display (agreed, slice 13; decision software/ontology/decision/v3-proposed-sections)
 
 Count work items, not unique entries: each structured finding is one obligation;
 each decision has a separate pending proposal/answer or unanswered question item,
@@ -396,9 +293,6 @@ and surviving effective answers have their own meaning items. This lets effectiv
 five days be settled while proposed three days waits. A proposal matching the
 effective pick and effects creates no new waiting item; changed effects under the
 same option id still wait. No status is stored or accepted as YAML.
-Every work display line starts with `status:` (proposed, slice 13), including
-headlines and section headings. Finding lines keep their leading check code;
-the snapshot header keeps its `# snapshot:` prefix.
 Projected findings under a waiting option also carry waiting. Deferral matches only
 the named work and its qualified parts; it never clears a finding or changes its party.
 The decision's own proposal, pending answer or question also carries parked when
@@ -408,11 +302,11 @@ Unknown reasons stay hole / agent research, using the finding's existing routing
 Only effective, known prescriptions that match current content can be settled, with
 no applicable unresolved structural, integrity or approval finding. Unchosen option
 holes, including a changed candidate reusing the approved option id, do not
-unsettle the effective meaning. Observation and verification keep
-their findings separately: neither a test result nor its absence answers a proposal.
+unsettle the effective meaning. A contract is a declaration; its checks are deferred
+(decisions `software/ontology/decision/v3-proposed-sections` and `software/ontology/decision/v3-ready-unbuilt-checks`). No declared contract or missing result answers a proposal.
 The display says **settled on this snapshot**, under a proposed display header;
 plain-loaded picks still have no receipt-validated claim of owner assent (rows 19/21).
-This does not change check findings, readiness closure, execution or exit codes.
+This does not change check findings, readiness closure or exit codes.
 
 Rival readings: one label per entry, overlapping labels on one entry, or separate
 work items for findings and decision facts. The third preserves the shop example
@@ -428,28 +322,40 @@ Untested as an agent eval; deterministic scenarios live in `tests/test_v3_work.p
 
 1. **Save.** Only R1–R3 refuse. Save partial facts, unknowns, missing outcomes and hedged answers. Return all applicable diagnostics.
 2. **Hand over.** Plain `check` fails only for integrity faults. If structure, identity or approval history is corrupt, hand over the diagnosis and affected scope without claiming a trustworthy base. Otherwise show unfinished work, who can resolve it, accepted limitations and hints. An agent can hand off an incomplete design.
-3. **Claim readiness.** Name a subject, snapshot and claim. Fail on integrity faults or any applicable blocker in the corresponding table rows. Report structural completeness, current approval, checked observations when requested and selected verification independently. Outside work and hints stay visible without vetoing this claim. Never interpret exit zero as universal correctness.
+3. **Claim readiness.** Name a subject, snapshot and claim. Fail on integrity faults or applicable blockers from built checks. Report structural completeness and current approval independently. Unconditionally name all six agreed but unbuilt checks on every readiness claim, for example `not checked: V1a evidence freshness (not built)`. Unbuilt checks do not change the exit code: a claim covering built checks can exit 0. Outside work and hints stay visible without vetoing this claim. Never interpret exit zero as universal correctness (decision `software/ontology/decision/v3-ready-unbuilt-checks`).
 
 **P4 · agreed (round 6, owner 2026-12-12)** — follow dependencies from the named flow across areas, explain each inclusion and group findings by obligation. One missing timeout could carry hole, to ask and waiting together. Changing a remote worker’s completions would reopen the caller’s coverage even without an edit to the launch.
 
-### Barrier display (proposed, slice 14)
+### Barrier display (agreed, slice 14; decision software/ontology/decision/v3-proposed-sections)
 
-Plain `check` now exits zero for ordinary C-findings, observation holes, unanswered
+Plain `check` now exits zero for ordinary C-findings and unanswered
 work, waiting, accepted limitations and hints. Integrity findings still exit 3;
-usage is 2, an unavailable entry is 4, and a blocked named claim is 1. A requested
-`--run` is a selected verification claim and can exit 1. Integrity corruption is
-global, even outside a readiness closure, and prevents execution and any trustworthy
-base claim. The existing batch preview alone determines save eligibility; no writer
+usage is 2, an unavailable entry is 4, and a blocked named claim is 1. Integrity corruption is global, even outside a readiness closure, and prevents any
+trustworthy base claim. The existing batch preview alone determines save eligibility; no writer
 or second validation path is introduced. Refused candidate checks retain all diagnostics.
 
-Readiness reuses the full check, its effective-reference fixpoint closure and the
-existing explicit C10a/V1a/V1b selections. It introduces no blanket approval request:
-unselected approval or verification prints `not requested`. `--observations` requires
-`--ready` and adds C1c to that claim's blockers. Findings remain visible when that
-dimension is not selected. Only `--run` permits execution, with or without readiness;
-invalid readiness targets never execute. Separate result sections name structure,
-approval, observations and verification. Exact current meaning, recorded prescriptions,
-choices and evidence accompany each obligation, including satisfied entries. Work
+Readiness reuses the full built check, its effective-reference fixpoint closure and
+explicit C10a selections. It introduces no blanket approval request: unselected
+approval prints `not requested`. A claim covers built checks only. Every readiness
+claim unconditionally prints this fixed list once, in this order, regardless of
+its declarations, scope, effective answers, projections or integrity findings:
+
+```text
+not checked: C1c source inspection (not built)
+not checked: V1a evidence freshness (not built)
+not checked: V1b selected execution (not built)
+not checked: C2b definition hints (not built)
+not checked: C3a avoided words (not built)
+not checked: C5h route hints (not built)
+```
+
+Readiness never runs these six checks; disclosure requires no applicability
+analysis and does not change the exit code (decision
+`software/ontology/decision/v3-ready-unbuilt-checks`). Source and contract fields
+remain declarations; inspection, evidence claims, execution and the three hints
+are not built. Separate result sections
+name structure and approval. Exact current meaning, recorded prescriptions and
+choices accompany each obligation, including satisfied entries. Work
 labels overlap within an obligation. Every inclusion has a dependency path; outside
 work remains visible without vetoing the scoped claim, except global integrity.
 Scoped option differences retain their applicable blockers: a proposed three-day
@@ -460,17 +366,17 @@ Loaded choices and synthetic effective answers are labelled not receipt-verified
 Exit zero explicitly covers only the printed scope and requested claims.
 
 Rival readings: silently claim approval for every field, retain explicit requests,
-or postpone the display. Explicit requests are narrowest because `one-owner-per-fact`
+or postpone the display. Explicit approval requests are narrowest because `one-owner-per-fact`
 and `deterministic-first` preserve the existing check's selection contract. Blanket
 approval would change C10a's trigger; postponement would omit this slice's acceptance.
 Prior art opened: [SLSA provenance](https://slsa.dev/spec/v1.2/provenance) distinguishes
 verifiable production information from an unsupported claim; the local explicit
-approval requests, evidence bindings and computed work supply the implementation.
+approval requests and computed work supply the implementation.
 No new approval, authority or receipt mechanism is introduced. Deterministic validation
 and the old exit-code dependencies are recorded in `evals/P3-readiness/README.md`;
 untested as an agent eval. No KB decision is answered.
 
-### Stale inspection (proposed, slice 11)
+### Stale inspection (agreed, slice 11; decision software/ontology/decision/v3-proposed-sections)
 
 `preview_batch` also accepts `{members: [...], inspection: {...}}` through the existing
 preview-only CLI. A plain member list retains slice 10 behavior and returns
@@ -523,34 +429,7 @@ conditional target comparison and absence assertions. This is freshness support 
 it supplies no approval authority. Validation: `tests/test_v3_inspections.py`, ledger and
 metrics; untested as an agent eval. No KB decision is answered.
 
-### Source inspection (proposed, slice 3)
-
-C1c inspects each supplied Source separately. Missing or unknown revisions, unavailable
-commits, missing locations and missing anchors block observation alone. Plain check prints
-these findings; `--ready` still claims structure and displays the same closure-filtered
-findings without letting observation holes veto structure. No new claim command is added.
-
-The narrow reading of immutable revision is a 7–40 lowercase hexadecimal commit id,
-resolved through shelf `git-porcelain` before reading the tree at the resolved commit.
-Mutable names, including `HEAD` and `.`, cannot establish observations. Locations are
-repository-relative regular or executable blobs, never symlinks or submodules. Repository
-discovery starts at the command's cwd; source paths never select a repository or touch the
-checkout. Unsafe and credential paths are refused before any blob read.
-
-Anchors use shelf `any-markdown`: GitHub heading anchors and its `lines:` ranges. No
-language-specific symbol lookup or execution is implied. Absence of `src` creates no
-observation obligation. Option-produced snapshots run the same inspection and retain only
-findings new against their parent, with structured `src[index].field` identities.
-
-Rival readings: accept mutable names, require immutable commit ids, or add no inspection.
-The second follows the Source revision type and `error-first`; named snapshots prevent a
-checkout replacement from certifying an observation. Existing shelf readers supply the
-mechanism (`one-owner-per-fact`). Prior art opened: [Git revisions](https://git-scm.com/docs/gitrevisions),
-`git-porcelain`'s commit/tree and path contracts, and `any-markdown`'s section reader.
-Heading and line anchors reuse those contracts; code symbols and new claim interfaces wait
-outside slice 3. Agent eval: untested; deterministic scenarios and the T1 probe only.
-
-### Structured finding metadata (proposed, slice 2)
+### Structured finding metadata (agreed, slice 2; decision software/ontology/decision/v3-proposed-sections)
 
 Each finding carries the snapshot Context (format, constitution selector and resolved revision),
 its category, responsible party and next action. Option projections inherit that Context;
@@ -716,7 +595,7 @@ A caller recomputing hashes cannot establish display. Validate the tool-issued b
 
 All six have read-only generated help and reject unknown flags. Reads default to the working copy, accept an explicit snapshot and print the snapshot and format. An unavailable revision is an error. Never silently substitute another.
 
-**Snapshot reader syntax (proposed, slice 1).** `check <directory>` and
+**Snapshot reader syntax (agreed, slice 1; decision software/ontology/decision/v3-proposed-sections).** `check <directory>` and
 `show <address> [directory]` accept `--rev <revision>`; `.` means the working copy.
 A revision must name a commit and resolves once to its immutable Git tree through
 shelf's reader. Repository discovery starts from the process's current directory;
@@ -743,7 +622,7 @@ Prior art opened: [Git revisions](https://git-scm.com/docs/git-rev-parse) and
 | review | Select questions and changed meanings, compare options and consequences against current policy and issue the receipt. Display alone creates no stored round or assent. |
 | show | Open with constitution, glossary and work counts. Inspect entries, areas, generated schemas, current and proposed meaning, history, snapshot differences, reverse impact, work or read-back. Separate reasons from impact. |
 | find | Search by words or stable ids across live and removed entries and answers. Distinguish current, superseded, rejected and removed hits. |
-| check | Diagnose integrity and work or test named claims. Plain mode reads recorded evidence only. Explicit execution selects trusted declared contracts and reports pass, fail, not run or unavailable with exact inputs and freshness. |
+| check | Diagnose integrity and work or test named claims against built checks. Unconditionally disclose all six agreed but unbuilt checks; source inspection and verification are not built. |
 
 For conversion, use a version-specific reader to map old addresses and keys to stable identities. Preview the ordinary batch with old content recoverable, lost values listed and evidence for preserved agreements. Preserve placement-only changes. Return changed meaning, including semantic merges and dropped values, for batch review. Never guess an unreadable format. No generic migration language or separate writer.
 
@@ -773,7 +652,7 @@ For conversion, use a version-specific reader to map old addresses and keys to s
 
 Inspect two simultaneous launches and a late result. An inbox alone cannot identify which request to close. Linked actions establish responsibility. They cannot prove delivery, correct correlation or handling on every runtime path.
 
-**Ready?** Ask about `flow/launch` on snapshot S. Check the declared continuations, worker results, receiving actions, deadline and effective policy. Report structure, approval and selected evidence separately. A complete proposal can still be waiting. A pending exception, deferral or recipient alone covers nothing. An agreed unbounded wait settles timing only.
+**Ready?** Ask about `flow/launch` on snapshot S. Check the declared continuations, worker results, receiving actions, deadline and effective policy. Report structure and approval separately, unconditionally naming all six unbuilt checks. A complete proposal can still be waiting. A pending exception, deferral or recipient alone covers nothing. An agreed unbounded wait settles timing only.
 
 If the owner instead accepts no follow-up, keep the limitation next to the result. Example display for a single run with timing explicitly included in the answer:
 
@@ -784,12 +663,12 @@ Approval    decision/no-follow-up · effective owner answer
 Absent      report attachment, failure notice, silence escalation
 Timing      no deadline for this run, explicitly accepted
 Consequence the requester may never learn that the work failed
-Evidence    no contract selected
+Contract    declaration only; checks deferred (decisions software/ontology/decision/v3-proposed-sections and software/ontology/decision/v3-ready-unbuilt-checks)
 ```
 
 **P5 · agreed (round 6, owner 2026-12-12)** — match exceptions against the reviewed call and individual obligations. Excuse timing only if named. A new completion outside that match would block again. The owner’s right to a visible bounded exception is already agreed.
 
-### Effective assignment comparison (proposed, slice 4)
+### Effective assignment comparison (agreed, slice 4; decision software/ontology/decision/v3-proposed-sections)
 
 C9d compares prescriptions after effective answers and their explicit supersessions are projected.
 An unanswered proposal prescribes nothing, including while its option is tried for structural findings.
@@ -821,7 +700,7 @@ which discards order. Both add meaning absent from sparse patches. This clarific
 `rigid-where-checked` and `one-owner-per-fact`; deterministic acceptance is recorded in the eval ledger,
 untested as an agent eval.
 
-### Approved meaning requests (proposed, slice 5)
+### Approved meaning requests (agreed, slice 5; decision software/ontology/decision/v3-proposed-sections)
 
 C10a consumes `Snapshot.approval_claims`: trusted in-memory `ApprovalClaim(target, fields)`
 requests over the current content of an entry's named mapping paths. Paths start at the entry
@@ -849,7 +728,7 @@ explains sparse mapping patches and literal lists, but establishes no approval a
 Validation: `tests/test_v3_approvals.py`; untested as an agent eval. Durable history, trusted
 receipt validation and authority remain later work; no KB decision is answered here.
 
-### Accepted-gap snapshot syntax (proposed, slice 2)
+### Accepted-gap snapshot syntax (agreed, slice 2; decision software/ontology/decision/v3-proposed-sections)
 
 The read-only prototype consumes a projected effective answer as `decision.answer: {chose: <option id>}`.
 This is supplied snapshot data, not proof of owner authority. It neither records answers nor implements receipts,
@@ -1018,7 +897,7 @@ The shop still needs a cutoff rule, including time zone and collection exactly a
 | entity | Merged | term with optional owned facts/states. |
 | enum | Merged | parameter with list value and `one of` unit. |
 | goal | Merged | pain.wanted. Distinct remedy results may be policy decisions. |
-| handler | Cut | Code owns implementation. Optional verify supplies selected executable bridge. |
+| handler | Cut | Code owns implementation. Optional `verify` declares a contract; its check is deferred (decisions `software/ontology/decision/v3-proposed-sections` and `software/ontology/decision/v3-ready-unbuilt-checks`). |
 | input | Merged | Entry route plus fact writes. Business absence rules → decision. |
 | interface | Merged | Flow entries for starts and interactions. Detailed screen composition → design/code. |
 | option | Merged | decision.options. |
@@ -1043,7 +922,7 @@ The shop still needs a cutoff rule, including time zone and collection exactly a
 | agent-hook | Cut as a verb | Reminder adapter calling show/check. |
 | anchors | Cut from ogy | Shared Markdown utility. No requirements command. |
 | answer | Kept | answer, single/batch choice and fill-in. |
-| check | Kept | check, explicit snapshot and optional contract execution. |
+| check | Kept | check, explicit snapshot and built-check readiness with unbuilt checks disclosed. |
 | diagram | Derived | Renderer over flows/states. |
 | diff | Derived | show between snapshots for meaning. Ordinary repository tools for textual diffs. |
 | dropped | Derived | show disclosure/read-back of delegated answers, notes and removals. |
@@ -1063,7 +942,7 @@ The shop still needs a cutoff rule, including time zone and collection exactly a
 | review | Kept | review, exact content and effects before approval. |
 | serve | Cut as a verb | Local service/board transport with the same authority checks. |
 | show | Kept | show, opening context and focused computed views. |
-| stamp | Cut | No universal build ledger. Check verification mode for declared contracts. |
+| stamp | Cut | No universal build ledger. Contracts are declarations; checks are deferred (decisions `software/ontology/decision/v3-proposed-sections` and `software/ontology/decision/v3-ready-unbuilt-checks`). |
 | status | Derived | show overview from work model. |
 | work | Derived | check findings and show work. No universal implementation-status claims. |
 
@@ -1076,8 +955,8 @@ Count declarations, including defaults. Expand shared fields once per host kind,
 | Kinds | 31 | 7 | 7 |
 | Authored fields | 110 | 91 | 78 |
 | Nested record types | — | 14 | 12 |
-| Check codes or obligations excluding separate hints | 69 | 33 | 17 |
-| Separate hints | — | — | 6 |
+| Check codes or obligations excluding separate hints | 69 | 33 | 17 (14 built) |
+| Separate hints | — | — | 6 (3 built) |
 | Refusal classes | 14 | 3 | 3 |
 | Computed work statuses | 44 | 5 | 5 |
 | Command verbs | 26 | 6 | 6 |
@@ -1090,9 +969,11 @@ A dash means no separate inventory. Today’s two maps enumerate the kinds and c
 | Nested | Source 2, Fact 3, State 3, Option 4, Proposal 3, Grant 2, Step 9, Outcome 8, Condition 3, Move 2, Entry 5, Contract 2 | 46 |
 | Authored | 32 + 46 | 78 |
 | Claim checks in seven families | C1 2, C4 3, C5 6, C6 2, C9 1, C10 1, V1 2 | 17 |
-| Checks including hints | 12 structure + 1 observation + 2 approval + 2 verification + 6 hints | 23 |
+| Checks including hints | 12 structure + 1 observation + 2 approval + 2 verification + 6 hints | 23 (17 built) |
 | Tool metadata | 15 history + 5 receipt + 4 local ids | 24 |
 | Authored plus audited metadata | 78 + 24 | 102 |
+
+Three claim checks and three hints are not built under decision `software/ontology/decision/v3-proposed-sections`. Their agreed rows remain; cut-sheet answer 9 is deferred, not reversed. Contract fields, including `verify`, remain declarations.
 
 The four local ids moved from authored fields in v2. The 24 excludes entry identity, placement, map keys, format, constitution selector and adapter formats. Counts measure neither effort nor correctness.
 
@@ -1113,4 +994,4 @@ Eight items were open. The owner accepted the five round 6 changes (P1–P5) on 
 
 **First trial under decision 12.** Wait for explicit authorization to resume evaluation. Start from the real delegate skill description, with no hand-written flow or hint that supplies the call. See whether the agent discovers the detached boundary, records the call and exposes missing report, failure and silence handling before the builder is prompted. Ask the builder who acts if nothing arrives. A prose-only launch or mistaken transfer that looks complete is a capture failure.
 
-Carry that same capture through partial save, review, stale-answer rejection, valid answer and builder handoff. Compare notification against a bounded exception. Test concurrent runs, a late report and a new completion. Record which proposed displays or checks would change the outcome. Use shop expiry as a second boundary check within the trial. Change five days to three, confirm the pending proposal leaves five effective, then check that old evidence cannot certify the changed cutoff. No replacement or behavioral evaluation has been performed.
+Carry that same capture through partial save, review, stale-answer rejection, valid answer and builder handoff. Compare notification against a bounded exception. Test concurrent runs, a late report and a new completion. Record which proposed displays or checks would change the outcome. Use shop expiry as a second boundary check within the trial. Change five days to three, confirm the pending proposal leaves five effective, then verify that readiness names evidence freshness and selected execution as not built. Contract execution remains deferred under cut-sheet answer 9. No replacement or behavioral evaluation has been performed.

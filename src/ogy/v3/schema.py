@@ -42,7 +42,7 @@ class Reference(str):
 COMMON = {
     "id": "id",
     "kind": "text",
-    "area": Reference("id?", role="area"),
+    "area": Reference("id", role="area"),
     "says": "text",
     "because": Reference("reason", role="reason"),
     "src": "list:Source",

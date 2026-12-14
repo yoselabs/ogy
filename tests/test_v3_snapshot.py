@@ -245,7 +245,7 @@ def test_unresolved_fields_and_literal_prose_round_trip(tmp_path):
             {
                 "kind": "flow",
                 "id": identity,
-                "area": "unknown",
+                "area": "shop",
                 "says": 'Say "unknown"; keep this prose.',
                 "because": ["unknown"],
                 "steps": [
@@ -262,10 +262,10 @@ def test_unresolved_fields_and_literal_prose_round_trip(tmp_path):
     snapshot = load(tmp_path)
     assert not snapshot.errors
     entry = snapshot.entries["flow/one"]
-    assert entry.value("area") is Unresolved.UNKNOWN
+    assert entry.value("area") == "shop"
     assert entry.value("missing") is Unresolved.MISSING
     assert entry.records("steps")[0].value("who") is Unresolved.UNKNOWN
-    assert dependencies(snapshot, "flow/one") == {"flow/one", "flow/one#steps/work", "flow/one#outcomes/work/done"}
+    assert dependencies(snapshot, "flow/one") == {"area/shop", "flow/one", "flow/one#steps/work", "flow/one#outcomes/work/done"}
     assert all(not targets for targets in step_graph(snapshot).values())
     path = tmp_path / "flow/one.yml"
     any_yaml.replace(path, literal_data(record_data(entry)))

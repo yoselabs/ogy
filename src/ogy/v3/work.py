@@ -81,7 +81,7 @@ class WorkReport:
             lines.extend(f"  {item.line()}" for item in items)
             if not items:
                 lines.append("  none")
-        return "\n".join(f"status: {line}" for line in lines) + "\n"
+        return "\n".join(lines) + "\n"
 
 
 def names_work(target: str, subject: str) -> bool:

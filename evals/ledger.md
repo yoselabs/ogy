@@ -1,5 +1,111 @@
 # OGY eval ledger
 
+Six v3 strikes, CLI readiness early-return disclosure (2026-12-14, ogy-ss29): **untested as an agent eval**.
+Loader integrity refusals and invalid readiness targets bypassed the fixed list.
+Three public-CLI regressions failed before repair on the absent six lines, with
+exit codes already correct (3, 1, 1). One shared function now renders the list for
+the normal display and early returns, including repository/load exceptions.
+Tests compare the exact ordered list, so omissions and duplicates fail. Primary
+metric: acceptance failures; adoption requires zero and both gates green.
+Final bare `just check`: 2,681 Python tests and 38 shell scenarios pass;
+`just ogy check` exits 0. All three CLI cases were seen red and now pass.
+Acceptance failures: zero. The existing invalid-target metadata test passes
+unchanged; lint, types, dependencies, architecture and caps pass.
+See [CLI acceptance](P3-six-strikes/README.md#cli-readiness-early-return-disclosure).
+A1 remains in ogy-sr4b. No model comparison or agent metric measured.
+
+Six v3 strikes, unconditional disclosure (2026-12-14, ogy-ss29): **untested as an agent eval**.
+The owner replaced applicability detection with a fixed list of all six unbuilt
+checks on every readiness claim. Shared traversal is restored to HEAD; unbuilt.py
+and applicability tests are deleted. Six acceptance cases assert the fixed list;
+C10a still blocks independently. D1 guards and D2 spec fixes remain. Round-5 A1
+also fails on exported HEAD in both answer orders (exit 0 rather than 3).
+Primary metric: acceptance failures; adoption requires zero and both gates green.
+Final bare `just check`: 2,678 Python tests pass; only the two A1 answer-order
+cases fail. Lint, types, dependencies, architecture and caps pass; shell scenarios
+are not reached. `just ogy check` exits 0; required three-file diff is empty.
+Acceptance failures: two; adoption criterion not met. The structural repair awaits
+scope clarification because HEAD also fails. This supersedes earlier scoped
+applicability conclusions. See [acceptance](P3-six-strikes/README.md#unconditional-disclosure-and-round-5-structural-repro).
+No model comparison or agent metric measured.
+
+Six v3 strikes, fourth replay repair (2026-12-14, ogy-ss29): **untested as an agent eval**.
+Multiple parent records sharing a decision and option id previously caused
+unchanged independent siblings to nest. The shared traversal now compares every
+corresponding parent record, retaining genuine nested changes. Four regressions
+were seen red: outside-scope disclosure, partial-supersession answer order,
+independent sibling nesting, and 324 steps instead of eight for four choices.
+A genuine-change control remains covered. Primary metric: acceptance failures;
+adoption requires zero and both gates green. See
+[fourth replay acceptance](P3-six-strikes/README.md#fourth-replay-corrections-b1-b2).
+Final validation: bare `just check` exits 0 with 2,711 Python tests and 38 shell
+scenarios; `just ogy check` exits 0. All four required regressions were seen red
+and now pass; the genuine-change control passes. Expanded acceptance failures
+are zero, superseding earlier incomplete conclusions. No model comparison or
+agent metric measured.
+
+Six v3 strikes, third replay repair (2026-12-14, ogy-ss29): **untested as an agent eval**.
+Paired regressions expose id-dependent waiting-effect disclosure and wording
+scope changing at answer activation. Changed candidate effects now project even
+under reviewed ids; unchanged superseded historical effects stay excluded.
+Matched prose supplies C3a scope across projection qualification and activation.
+Tests pair reused/fresh ids in plain, deferred, superseded and nested edits,
+pair outside/inside prose before/after activation, and exclude historical effects.
+Both paired regression functions were seen red before repair. Primary metric:
+acceptance failures; adoption requires zero and both gates green. See
+[third replay acceptance](P3-six-strikes/README.md#third-replay-corrections-a-b).
+Final validation: bare `just check` exits 0 with 2,706 Python cases and 38 shell
+scenarios; `just ogy check` exits 0. Both paired regressions were seen red before
+repair; expanded acceptance failures are zero. Previous incomplete conclusions
+are superseded. No model comparison or agent metric measured.
+
+
+Six v3 strikes, replay repair (2026-12-14, ogy-ss29): **untested as an agent eval**.
+The previous expanded acceptance set missed surviving effective declarations,
+unchanged outside inputs imported through candidate patches, and inapplicable
+C3a substitutions. Seven replay cases failed before repair. Disclosure now shares
+`Projection.difference` and recursive traversal with the checker, begins with the
+effective snapshot and applies the same readiness scope filter to actual inputs.
+C3a requires a non-blank normalized whole-word match in typed scoped prose;
+no struck findings are restored. Question: truthful scoped disclosure. Primary
+metric: acceptance failures; adoption requires zero plus both gates green.
+See [replay acceptance](P3-six-strikes/README.md#replay-corrections-a-b1-b2).
+Final replay validation: bare `just check` exits 0 with 2,699 Python cases and
+38 shell scenarios; `just ogy check` exits 0. All seven replay repros were seen
+red before repair; expanded acceptance failures are zero. This supersedes the
+two earlier incomplete conclusions. No model comparison or agent metric measured.
+
+
+Six v3 strikes, FIX-FIRST repair (2026-12-14, ogy-ss29): **untested as an agent eval**.
+Astra's A1/A2 disclosure repros extend the earlier incomplete acceptance set:
+recursive scoped option declarations and a snapshot-wide glossary substitution
+used by scoped prose. D1 restores independent raw-choice, real replacement-object
+and contract-runner shape guards; D2 removes obsolete verification-mode prose.
+Primary deterministic metric: acceptance failures; adoption requires zero and
+both gates green. Frozen pet-shop/T1 fixtures remain unchanged. No agent arms,
+scorers, question budget or agent metric. See [acceptance record](P3-six-strikes/README.md#fix-first-review-corrections-a1-a2-d1-d2).
+Validation: bare `just check` exits 0 with 2,684 Python cases and 38 shell
+scenarios; `just ogy check` exits 0. All seven new disclosure regressions were
+seen red before repair. Expanded acceptance failures: zero; this supersedes
+the earlier incomplete zero-failure conclusion. No agent metric measured.
+
+
+Six v3 strikes (2026-12-14, ogy-ss29): **untested as an agent eval**.
+Acceptance record and exact slice-row changes: [P3-six-strikes](P3-six-strikes/README.md).
+Decisions `software/ontology/decision/v3-proposed-sections` and `software/ontology/decision/v3-ready-unbuilt-checks` govern the removal. Question: can the six pure strikes
+remove their implementations while readiness truthfully names agreed but unbuilt checks?
+Primary deterministic metric: acceptance failures; adoption requires zero plus
+`just check` and `just ogy check` exit 0. No agent arms, runs, scorers, question budget
+or capture-quality measurement. Frozen scenarios: T1 and pet-shop, unchanged.
+Six readiness scenarios in `tests/test_v3_readiness.py` replace the removed blockers
+with explicit not-built disclosure; C10a still blocks independent unapproved meaning.
+Source/contract declarations, collision and reservation checks, waiting, deferrals
+and approval/authority work remain. The two cut-downs stay in ogy-dqfo.
+Validation: `just install`, `just ogy check` and bare `just check` exit 0;
+2,663 Python cases pass. Deterministic acceptance failures: zero. The six new
+readiness cases failed before implementation. No agent metric measured.
+
+
 Durable v3 id reservations (2026-12-13, ogy-sr30): **untested as an agent eval**.
 Because deterministic-first, v3 reads removed ledgers from the checked snapshot,
 using the shared `ogy.removed.parse` reader and `collision_key` for global ids.

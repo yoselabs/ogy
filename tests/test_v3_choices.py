@@ -163,7 +163,6 @@ def test_t1_adds_five_single_option_hints_without_changing_blockers():
     assert all(f.hint and "single option" in f.text for f in hints)
     assert sum(f.check in {"C5d", "C5f"} and not f.hint for f in findings) == 14
     assert sum(f.check.startswith(("C4", "C6")) and not f.hint for f in findings) == 32
-    assert sum(f.check == "C1c" for f in findings) == 45
 
 
 def test_effective_deferral_survives_candidate_edits():

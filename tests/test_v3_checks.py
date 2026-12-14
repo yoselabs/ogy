@@ -477,4 +477,4 @@ def test_frozen_t1_reason_and_data_findings_are_unchanged():
     assert {(f.check, f.subject) for f in findings if f.check.startswith(("C4", "C6"))} == {
         (check_id, subject) for check_id, subjects in expected.items() for subject in subjects
     }
-    assert len(findings) == 96
+    assert len(findings) == 51

@@ -11,6 +11,30 @@ from ogy.v3.records import record_data, thaw_value
 from ogy.v3.values import FillValue, is_known
 
 
+def test_only_effective_builder_and_parser_read_raw_decision_choices() -> None:
+    """ogy-ss29 D1: Consumers use the effective view; candidate inspection has one boundary."""
+    violations = []
+    for path in Path("src/ogy/v3").rglob("*.py"):
+        if path.name in {"assignments.py", "model.py", "records.py", "candidates.py"}:
+            continue
+        for node in ast.walk(ast.parse(path.read_text())):
+            raw = False
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+                raw = node.func.attr == "selected" or (
+                    node.func.attr in {"get", "value", "text", "child", "records", "mapping", "strings"}
+                    and bool(node.args)
+                    and isinstance(node.args[0], ast.Constant)
+                    and node.args[0].value in {"options", "answer"}
+                )
+            elif isinstance(node, ast.Subscript):
+                raw = isinstance(node.slice, ast.Constant) and node.slice.value in {"options", "answer"}
+            elif isinstance(node, ast.Compare):
+                raw = isinstance(node.left, ast.Constant) and node.left.value in {"options", "answer"}
+            if raw:
+                violations.append(f"{path}:{getattr(node, 'lineno', '?')}")
+    assert not violations, violations
+
+
 @pytest.mark.parametrize("key", ["options", "answer", "sets"])
 def test_generic_readers_cannot_expose_decision_fields_even_with_variable_keys(key):
     """ogy-kq1l: Given a key held in a variable, only typed accessors expose decision content."""
@@ -117,12 +141,6 @@ def test_only_values_classifies_known_values() -> None:
                     continue
                 markers = {part.id for part in ast.walk(node) if isinstance(part, ast.Name)} & {"Unresolved", "FillValue"}
                 if not markers:
-                    continue
-                if (
-                    (path.name, function.name) == ("evidence.py", "input_binding")
-                    and isinstance(node, ast.Compare)
-                    and any(isinstance(part, ast.Attribute) and part.attr == "MISSING" for part in ast.walk(node))
-                ):  # Missing input selection has a declared empty default.
                     continue
                 violations.append(f"{path}:{node.lineno}")
     assert not violations, violations

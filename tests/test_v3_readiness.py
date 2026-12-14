@@ -3,16 +3,16 @@
 from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
+from shutil import copytree
 
 import any_yaml
 import pytest
 
 from ogy.v3 import cli, readiness
-from ogy.v3.evidence import bindings
 from ogy.v3.graph import dependency_paths
-from ogy.v3.model import ApprovalClaim, EvidenceClaim, Record, RecordedEvidence, Value
+from ogy.v3.model import ApprovalClaim, Record, Value
 from ogy.v3.readiness import Readiness
-from ogy.v3.snapshot import Snapshot, TrustedRunner, load
+from ogy.v3.snapshot import Snapshot, load
 from ogy.v3.transactions import preview_batch
 
 T1 = Path("evals/T1-capture/sol/entries")
@@ -44,47 +44,36 @@ def test_nested_identity_prescriptions_refuse_all_barriers(monkeypatch, capsys, 
     assert any(f.check == "R1" for f in candidate.findings)
 
 
-def test_projected_verification_displays_evidence_for_its_parameter(monkeypatch, capsys):
-    """ogy-f1eo: Fresh three-day evidence is shown with the stale five-day projection's obligation."""
+def test_projected_verification_names_unbuilt_checks(monkeypatch, capsys):
+    """ogy-ss29: Given a projected policy with verify, readiness names the unbuilt checks."""
     snapshot = load(SHOP)
-    snapshot.context = replace(snapshot.context, revision="a" * 40)
-    host = "parameter/hold"
-    snapshot.entries[host].write("verify", [{"runner": "expiry-boundary"}])
-    snapshot.evidence_claims = (EvidenceClaim(host, 0, RecordedEvidence(bindings(snapshot, host, 0), "pass")),)
+    snapshot.entries["parameter/hold"].write("verify", [{"runner": "expiry-boundary"}])
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
-    assert cli.run(["check", ".", "--ready", "flow/launch"]) == 1
-    output = capsys.readouterr().out
-    projected = output.split("obligation: decision/hold-policy#options/long/parameter/hold |", 1)[1].split("\nobligation:", 1)[0]
-    assert "V1a " in projected
-    assert "evidence: recorded results; no implicit execution" in projected
-    assert "parameter/hold#verify/0:" in projected and '"result": "pass"' in projected
-    assert "none selected for this obligation" not in projected
+    assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
+    assert_unbuilt_checks(capsys.readouterr().out)
 
 
-def test_reordered_inline_patch_invalidates_cached_readiness():
-    """ogy-kq1l: Reordering an answered patch stales evidence equally with and without a cache."""
+def test_reordered_inline_patch_names_unbuilt_checks():
+    """ogy-ss29: Given reordered policy fields, cached and uncached claims disclose unbuilt verification."""
     snapshot = load(SHOP)
-    snapshot.context = replace(snapshot.context, revision="a" * 40)
-    host = "decision/hold-policy"
-    decision = snapshot.entries[host]
+    decision = snapshot.entries["decision/hold-policy"]
     decision.write("answer", {"chose": "short"})
-    decision.write(
-        "options", [{"id": identity, "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}} for identity in ("short", "long")]
-    )
+    decision.write("options", [{"id": i, "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}} for i in ("short", "long")])
     decision.child("proposal").write("chose", "long")
-    snapshot.evidence_claims = (EvidenceClaim(host, 0, RecordedEvidence(bindings(snapshot, host, 0), "pass")),)
-    assert Readiness(snapshot, "flow/launch", tuple(cli.check(snapshot))).exit_code == 0
-    options: Value = [
-        {"id": "short", "sets": {"parameter/hold": {"unit": "calendar days", "value": 3}}},
-        {"id": "long", "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}},
-    ]
-    decision.write("options", options)
+    Readiness(snapshot, "flow/launch", tuple(cli.check(snapshot))).render()
+    decision.write(
+        "options",
+        [
+            {"id": "short", "sets": {"parameter/hold": {"unit": "calendar days", "value": 3}}},
+            {"id": "long", "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}},
+        ],
+    )
     cached = Readiness(snapshot, "flow/launch", tuple(cli.check(snapshot)))
     fresh = replace(snapshot)
     uncached = Readiness(fresh, "flow/launch", tuple(cli.check(fresh)))
-    assert cached.findings == uncached.findings
-    assert cached.exit_code == uncached.exit_code == 1
-    assert any(f.check == "V1a" for f in cached.scoped)
+    assert cached.render() == uncached.render()
+    assert cached.exit_code == uncached.exit_code == 0
+    assert_unbuilt_checks(cached.render())
 
 
 def test_partial_capture_can_save_and_hand_over_but_cannot_claim_ready(capsys):
@@ -117,34 +106,29 @@ def test_save_refusal_keeps_other_applicable_diagnostics():
     assert sum(f.check in {"C5d", "C5f"} for f in result.findings) == 14
 
 
-def test_shop_separates_claims_and_displays_exact_meaning(monkeypatch, capsys):
-    """Given a selected unapproved hold and missing evidence, each result fails independently."""
+def test_shop_separates_approval_from_unbuilt_verification(monkeypatch, capsys):
+    """ogy-ss29: Given unapproved meaning and declared verification, C10a still blocks."""
     snapshot = load(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)
-    snapshot.evidence_claims = (EvidenceClaim("decision/hold-policy", 0),)
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
-    assert cli.run(["check", "."]) == 0
-    capsys.readouterr()
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 1
     output = capsys.readouterr().out
-    assert "structural completeness: pass" in output
-    assert "current approval: blocked" in output
-    assert "selected verification: blocked" in output
+    assert "current approval: blocked" in output and "C10a " in output
     assert '"value": 5' in output
-    assert "approval:" in output and "evidence:" in output
-    assert "checked observations: not requested" in output
+    assert "ready" not in output.splitlines()
+    assert_unbuilt_checks(output)
 
 
-def test_observation_blocks_only_when_requested(monkeypatch, capsys):
-    """Given an unknown source revision, structure passes; an observation claim fails."""
+def test_source_declaration_names_unbuilt_observation(monkeypatch, capsys):
+    """ogy-ss29: Given an unknown source revision, readiness discloses the missing inspection."""
     snapshot = load(SHOP)
     snapshot.entries["flow/launch"].write("src", [{"location": "missing.py", "revision": "unknown"}])
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
-    capsys.readouterr()
-    assert cli.run(["check", ".", "--ready", "flow/launch", "--observations"]) == 1
-    assert "checked observations: blocked" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "not checked: C1c source inspection (not built)" in output
+    assert_unbuilt_checks(output)
 
 
 def test_loaded_choice_is_never_presented_as_receipt_verified(monkeypatch, capsys):
@@ -194,60 +178,33 @@ def test_outside_parameter_finding_displays_registered_context(capsys):
     )
 
 
-@pytest.mark.parametrize("flags", [["--observations"], ["--ready", "flow/launch", "--observ"]])
-def test_observation_flags_are_exact_and_scoped(flags):
+@pytest.mark.parametrize("flags", [["--observations"], ["--ready", "flow/launch", "--observ"], ["--run", "decision/hold-policy#verify/0"]])
+def test_removed_claim_flags_are_refused(flags):
     with pytest.raises(SystemExit) as result:
         cli.run(["check", str(SHOP), *flags])
     assert result.value.code == 2
 
 
-def test_readiness_can_explicitly_request_execution(monkeypatch, capsys):
-    """Given readiness and explicit run, execute once and include its verification findings."""
+def test_declared_execution_names_unbuilt_checks(monkeypatch, capsys):
+    """ogy-ss29: Given a declared runner, readiness cannot claim it was executed."""
     snapshot = load(SHOP)
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
-    calls = []
-
-    def requested(base, selection):
-        calls.append(selection)
-        return replace(base, requested_contracts=(("decision/hold-policy", 0),))
-
-    monkeypatch.setattr(cli, "requested_execution", requested)
-    assert cli.run(["check", ".", "--ready", "flow/launch", "--run", "decision/hold-policy#verify/0"]) == 1
-    assert calls == ["decision/hold-policy#verify/0"]
-    assert "selected verification: blocked" in capsys.readouterr().out
-
-
-def test_corrupt_outside_identity_prevents_explicit_execution(monkeypatch, capsys):
-    """Given an unrelated identity collision, even --run cannot use a corrupt base."""
-    snapshot = load(SHOP)
-    snapshot.add(Record({"kind": "term", "id": "hold", "area": "shop"}))
-    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
-    monkeypatch.setattr(cli, "execute", lambda *a, **kw: pytest.fail("corrupt base executed"))
-    assert cli.run(["check", ".", "--ready", "flow/launch", "--run", "decision/hold-policy#verify/0"]) == 3
-    output = capsys.readouterr().out
-    assert "R1" in output and "no trustworthy base" in output
-
-
-def test_fresh_failed_evidence_does_not_certify_requested_success(monkeypatch, capsys):
-    """Given fresh failing evidence, V1a freshness passes but selected V1b success fails."""
-    snapshot = load(SHOP)
-    snapshot.context = replace(snapshot.context, revision="a" * 40, trusted_runners=(TrustedRunner("expiry-boundary", "tools/expiry", 30),))
-    host = "decision/hold-policy"
-    # This scenario selects fixed evidence; alternative policy changes have their own freshness regressions.
-    snapshot.entries[host].write("options", [])
-    snapshot.entries[host].drop("proposal")
-    snapshot.evidence_claims = (EvidenceClaim(host, 0, RecordedEvidence(bindings(snapshot, host, 0), "fail")),)
-    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
-    monkeypatch.setattr(cli, "execute", lambda *a, **kw: pytest.fail("readiness ran a contract"))
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
     output = capsys.readouterr().out
-    assert "selected verification: pass" in output
-    assert '"result": "fail"' in output
-    assert '"code": "' + "a" * 40 + '"' in output
-    snapshot.requested_contracts = ((host, 0),)
-    assert cli.run(["check", ".", "--ready", "flow/launch"]) == 1
+    assert_unbuilt_checks(output)
+    assert "selected verification: pass" not in output
+
+
+def test_verification_declaration_cannot_certify_success(monkeypatch, capsys):
+    """ogy-ss29: With result claims removed, even a fixed policy discloses unbuilt success checking."""
+    snapshot = load(SHOP)
+    snapshot.entries["decision/hold-policy"].write("options", [])
+    snapshot.entries["decision/hold-policy"].drop("proposal")
+    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
+    assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
     output = capsys.readouterr().out
-    assert "selected verification: blocked" in output and "V1b" in output
+    assert_unbuilt_checks(output)
+    assert "selected verification: pass" not in output
 
 
 def generated_entries(depth, variant, defect):
@@ -402,3 +359,54 @@ def test_independent_oracle_detects_broken_readiness(monkeypatch, mutation):
         claim = replace(claim, findings=())
     with pytest.raises(AssertionError):
         assert_generated_readiness(entries, claim)
+
+
+def assert_unbuilt_checks(output):
+    assert [line for line in output.splitlines() if line.startswith("not checked:")] == [
+        "not checked: C1c source inspection (not built)",
+        "not checked: V1a evidence freshness (not built)",
+        "not checked: V1b selected execution (not built)",
+        "not checked: C2b definition hints (not built)",
+        "not checked: C3a avoided words (not built)",
+        "not checked: C5h route hints (not built)",
+    ]
+    assert "built checks only" in output
+
+
+@pytest.mark.parametrize("subject", ["flow/launch", "actor/clerk"])
+@pytest.mark.parametrize("corrupt", [False, True])
+def test_every_readiness_claim_names_the_same_unbuilt_checks(subject, corrupt):
+    """ogy-ss29: The six disclosures are unconditional, including claims with no source or contract and corrupt bases."""
+    snapshot = load(SHOP)
+    for entry in snapshot.entries.values():
+        entry.drop("src")
+        entry.drop("verify")
+        entry.drop("avoid")
+    if corrupt:
+        snapshot.entries["actor/clerk"].write("id", "wrong")
+    claim = Readiness(snapshot, subject, tuple(cli.check(snapshot)))
+    assert claim.exit_code == (3 if corrupt else 0)
+    assert_unbuilt_checks(claim.render())
+
+
+@pytest.mark.parametrize(
+    ("target", "malformed", "exit_code"),
+    [("flow/launch", True, 3), ("flow/missing", False, 1), ("actor/clerk", False, 1)],
+)
+def test_cli_early_readiness_refusals_disclose_all_unbuilt_checks(tmp_path, capsys, target, malformed, exit_code):
+    """ogy-ss29: Loader integrity and invalid readiness targets still disclose the fixed six checks exactly once."""
+    directory = tmp_path / "shop"
+    copytree(SHOP, directory)
+    if malformed:
+        (directory / "actor/broken.yml").write_text("kind: actor\nid: broken\narea: shop\nsays: []\n")
+    assert cli.run(["check", str(directory), "--ready", target]) == exit_code
+    output = capsys.readouterr().out
+    assert ("R1 " if malformed else "readiness claim must name a live flow") in output
+    assert [line for line in output.splitlines() if line.startswith("not checked:")] == [
+        "not checked: C1c source inspection (not built)",
+        "not checked: V1a evidence freshness (not built)",
+        "not checked: V1b selected execution (not built)",
+        "not checked: C2b definition hints (not built)",
+        "not checked: C3a avoided words (not built)",
+        "not checked: C5h route hints (not built)",
+    ]

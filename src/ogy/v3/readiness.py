@@ -18,6 +18,18 @@ if TYPE_CHECKING:
     from ogy.v3.values import Value
 
 
+def unbuilt_checks() -> str:
+    """Disclose every agreed but unbuilt check, independently of claim validity."""
+    return (
+        "not checked: C1c source inspection (not built)\n"
+        "not checked: V1a evidence freshness (not built)\n"
+        "not checked: V1b selected execution (not built)\n"
+        "not checked: C2b definition hints (not built)\n"
+        "not checked: C3a avoided words (not built)\n"
+        "not checked: C5h route hints (not built)\n"
+    )
+
+
 def explanation(finding: Finding, paths: dict[str, tuple[str, ...]]) -> str:
     target = next((address for address in (finding.result, finding.subject, *finding.addresses) if address in paths), None)
     if target is None:
@@ -43,7 +55,6 @@ class Readiness:
     snapshot: Snapshot
     subject: str
     findings: tuple[Finding, ...]
-    observations: bool = False
 
     @property
     def paths(self) -> dict[str, tuple[str, ...]]:
@@ -56,7 +67,7 @@ class Readiness:
 
     @property
     def categories(self) -> set[str]:
-        return {"structure", "approval", "verification", "integrity"} | ({"observation"} if self.observations else set())
+        return {"structure", "approval", "integrity"}
 
     @property
     def exit_code(self) -> int:
@@ -96,12 +107,6 @@ class Readiness:
             if answer.decision == owner or any(item.answer == answer.id for item in approved)
         )
         lines.extend(f"approval request: {claim.target} {claim.fields}" for claim in self.snapshot.approval_claims if claim.target == owner)
-        claims = [claim for claim in self.snapshot.evidence_claims if claim.host == owner]
-        lines.append("evidence: none selected for this obligation" if not claims else "evidence: recorded results; no implicit execution")
-        for claim in claims:
-            record = claim.recorded
-            content: Value = {"bindings": record.bindings.data, "result": record.result} if record else None
-            lines.append(f"  {claim.host}#verify/{claim.contract}: {exact(content)}")
         return lines
 
     def obligations(self) -> list[str]:
@@ -116,7 +121,7 @@ class Readiness:
             lines.append(f"status: {' / '.join(statuses) or 'separate claim'}")
             lines.extend(self.meaning(findings[0].obligation_subject))
             lines.extend(explanation(finding, self.paths) for finding in sorted(findings))
-        # Satisfied entries still disclose their exact meaning, approval and evidence.
+        # Satisfied entries still disclose their exact meaning and approval.
         grouped = {finding.obligation_subject.split("#")[0] for findings in groups.values() for finding in findings}
         for address in sorted(self.paths):
             if "#" not in address and address in self.snapshot.entries and address not in grouped:
@@ -127,9 +132,6 @@ class Readiness:
     def render(self) -> str:
         paths = self.paths
         approval = any(claim.target in paths for claim in self.snapshot.approval_claims)
-        verification = any(claim.host in paths for claim in self.snapshot.evidence_claims) or any(
-            host in paths for host, _ in self.snapshot.requested_contracts
-        )
         lines = [
             f"claim: {self.subject} | snapshot: {self.snapshot.context.revision}",
             f"structural completeness: {self.result('structure')}",
@@ -137,10 +139,7 @@ class Readiness:
             f"current approval: {self.result('approval', requested=approval or any(f.category == 'approval' for f in self.scoped))}",
             "C10a compares explicit requested fields, including option projections; recorded choices are not receipt-verified.",
             "",
-            f"checked observations: {self.result('observation', requested=self.observations)}",
-            "",
-            f"selected verification: {self.result('verification', requested=verification)}",
-            "Only selected V1a records and V1b requests checked; contracts run only with --run.",
+            *unbuilt_checks().splitlines(),
             "",
             "scope inclusions:",
         ]
@@ -155,7 +154,7 @@ class Readiness:
         )
         if any(f.category == "integrity" for f in self.findings):
             lines.append("Integrity corrupt; no trustworthy base. Affected scope follows the integrity diagnostics.")
-        lines.append("Checked only the named scope and requested claims; not universal correctness.")
+        lines.append("Readiness covers built checks only in the named scope and requested claims; not universal correctness.")
         if self.exit_code == 0:
             lines.append("ready")
         return "\n".join(lines) + "\n"

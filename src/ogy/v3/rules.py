@@ -12,9 +12,6 @@ class Rule(StrEnum):
 
     MEANING_PRESERVATION = "C10a.meaning-preservation"
     MISSING_APPROVAL = "C10a.missing-approval"
-    CONTRACT_EVIDENCE = "V1a.contract-evidence"
-    CONTRACT_SUCCESS = "V1b.contract-success"
-    CONTRACT_TRUST = "V1b.contract-trust"
 
     ANSWER_OPTION = "C1.answer-option"
     COVER_CALL = "C1.cover-call"
@@ -24,9 +21,6 @@ class Rule(StrEnum):
     OPTION_LINK = "C1.option-link"
     PROPOSAL_OPTION = "C1.proposal-option"
     READINESS_TARGET = "C1.readiness-target"
-    SOURCE_INSPECTION = "C1c.source-inspection"
-    DUPLICATE_DEFINITION = "C2b.duplicate-definition"
-    AVOIDED_WORD = "C3a.avoided-word"
     KNOWN_REASON = "C4a.known-reason"
     ROOTED_REASON = "C4b.rooted-reason"
     DATA_REASON = "C4c.data-reason"
@@ -55,9 +49,6 @@ class Rule(StrEnum):
     STATE_DESCRIPTION = "C5g.state-description"
     STATE_REACHABILITY = "C5g.state-reachability"
     TERMINAL_MOVE = "C5g.terminal-move"
-    HUMAN_ROUTE = "C5h.human-route"
-    ROUTE_PARTICIPANT = "C5h.route-participant"
-    ROUTE_ACCESS = "C5h.route-access"
     PARAMETER_VALUE = "C6a.parameter-value"
     PARAMETER_CONSUMER = "C6b.parameter-consumer"
     FACT_SUPPLY = "C6c.fact-supply"
@@ -70,7 +61,6 @@ class Rule(StrEnum):
     BATCH_SHAPE = "R1.batch-shape"
     ENTRY_ID = "R1.entry-id"
     ENTRY_SHAPE = "R1.entry-shape"
-    EVIDENCE_SHAPE = "R1.evidence-shape"
     LOAD_ERROR = "R1.load-error"
     OPTION_DEPTH = "R1.option-depth"
     PATCH_TARGET = "R1.patch-target"
@@ -116,9 +106,6 @@ POLICIES = {
     "R3": DiagnosticPolicy("integrity", "owner", "Preserve approved meaning and obtain valid authority."),
     "C1": DiagnosticPolicy("structure", "agent", "Repair the typed reference or local selection."),
     "C1a": DiagnosticPolicy("structure", "agent", "Repair the typed reference or local selection."),
-    "C1c": DiagnosticPolicy("observation", "agent", "Supply an inspectable source location and revision."),
-    "C2b": DiagnosticPolicy("hint", "agent", "Compare the competing definitions."),
-    "C3a": DiagnosticPolicy("hint", "agent", "Use the canonical term in context."),
     "C4a": DiagnosticPolicy("structure", "agent", "Recover the reason; propose any remaining choice."),
     "C4b": DiagnosticPolicy("structure", "agent", "Trace the reason to a pain or settled constitution decision."),
     "C4c": DiagnosticPolicy("structure", "agent", "Justify the modeled data through its consuming behavior."),
@@ -128,7 +115,6 @@ POLICIES = {
     "C5d": DiagnosticPolicy("structure", "owner", "Declare result descriptions and handling for each call obligation."),
     "C5f": DiagnosticPolicy("structure", "owner", "Recover timing; propose any unknown duration for owner review."),
     "C5g": DiagnosticPolicy("structure", "owner", "Repair the state lifecycle and its reachable moves."),
-    "C5h": DiagnosticPolicy("hint", "owner", "Describe the route and its participants."),
     "C6a": DiagnosticPolicy("structure", "owner", "Supply the exact parameter value and unit."),
     "C6b": DiagnosticPolicy("hint", "owner", "Identify the parameter's consumer."),
     "C6c": DiagnosticPolicy("structure", "owner", "Identify a writer, provider or grounded derivation."),
@@ -136,6 +122,4 @@ POLICIES = {
     "C8a": DiagnosticPolicy("hint", "owner", "Provide distinct alternatives or a typed fill-in."),
     "C9d": DiagnosticPolicy("approval", "owner", "Resolve overlapping assignments with explicit supersession."),
     "C10a": DiagnosticPolicy("approval", "owner", "Compare the claimed meaning with the effective answer."),
-    "V1a": DiagnosticPolicy("verification", "agent", "Rerun the selected contract with current host, inputs, runner and code snapshot."),
-    "V1b": DiagnosticPolicy("verification", "owner", "Request a passing run of the selected contract."),
 }

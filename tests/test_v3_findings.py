@@ -25,6 +25,15 @@ from ogy.v3.transactions import preview_batch
 SOL = Path("evals/T1-capture/sol/entries")
 
 
+def test_hint_registry_governs_every_built_variant():
+    """Every remaining hint variant is nonblocking without an emit-site severity argument."""
+    families = {"C6b", "C7a", "C8a"}
+    for rule in Rule:
+        finding = Finding(rule, "flow/launch", "Arbitrary text.", snapshot=Context())
+        assert finding.hint == (rule.check in families)
+        assert rule.blocking != finding.hint
+
+
 def test_diagnostic_requires_context_at_construction():
     """ogy-a0md: Given an emitter without a snapshot, construction fails immediately."""
     construct = cast("Callable[..., Finding]", Finding)
@@ -358,11 +367,8 @@ def test_emit_sites_use_registered_variants_without_ambiguous_reuse():
         ("C1", False, "structure"),
         ("C4a", False, "structure"),
         ("C5d", False, "structure"),
-        ("C1c", False, "observation"),
         ("C9d", False, "approval"),
         ("C10a", False, "approval"),
-        ("V1a", False, "verification"),
-        ("V1b", False, "verification"),
         ("C6b", True, "hint"),
         ("R1", False, "integrity"),
     ],
@@ -387,12 +393,11 @@ def test_t1_findings_carry_context_without_changing_identities_or_edges():
     snapshot.context = Context(constitution="area/foundation", revision="a" * 40)
     findings = check(snapshot)
     assert {f.identity for f in findings} == {f.identity for f in baseline}
-    assert len(findings) == 96
+    assert len(findings) == 51
     assert sum(f.check in {"C5d", "C5f"} for f in findings) == 14
     assert sum(f.check.startswith(("C4", "C6")) for f in findings) == 32
-    assert sum(f.check == "C1c" for f in findings) == 45
     assert all(f.snapshot == snapshot.context for f in [*findings, *plain_check(snapshot)])
-    assert all(f.category == ("hint" if f.hint else "observation" if f.check == "C1c" else "structure") and f.next_action for f in findings)
+    assert all(f.category == ("hint" if f.hint else "structure") and f.next_action for f in findings)
     paths = dependency_paths(snapshot, "flow/launch")
     edges = dependency_graph(snapshot)
     for finding in findings:
@@ -429,7 +434,7 @@ def test_cli_displays_metadata_beside_existing_explanations(capsys):
     assert all(" | category: " in line and " | snapshot: . | responsible: " in line and " | next: " in line for line in lines)
     for line in lines:
         diagnostic = line.removeprefix("outside: ")
-        category = "hint" if diagnostic.startswith("C8a ") else "observation" if diagnostic.startswith("C1c ") else "structure"
+        category = "hint" if diagnostic.startswith("C8a ") else "structure"
         assert f" | category: {category} |" in line
         assert (" | affected: " if line.startswith("outside: ") else " | via: ") in line
 

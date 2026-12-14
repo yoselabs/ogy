@@ -7,12 +7,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from git_porcelain import GitError, MissingRevision, NotRegularFile, RealRepo, Tree, blob_sha, unsafe_repo_path
+from git_porcelain import GitError, MissingRevision, NotRegularFile, RealRepo, Tree, blob_sha
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-__all__ = ["GitError", "NonRegularBlobError", "RevisionReader", "SnapshotUsageError", "Tree", "blob_sha", "inspectable_path"]
+__all__ = ["GitError", "NonRegularBlobError", "RevisionReader", "SnapshotUsageError", "Tree", "blob_sha"]
 
 
 class SnapshotUsageError(Exception):
@@ -30,15 +30,6 @@ def repository_root(start: Path) -> Path:
         raise ValueError(message)
     repository = RealRepo(start, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
     return Path(repository.run(start, "rev-parse", "--show-toplevel", pin=False).out.strip())
-
-
-def inspectable_path(path: str) -> bool:
-    """Repository inspection excludes metadata aliases and ogy's credential paths."""
-    return not unsafe_repo_path(path) and not any(
-        part in {".ssh", ".aws", "tokens", ".tokens", "keychain", "keychains"}
-        or (part.startswith(".env") and part not in {".env.example", ".env.sample"})
-        for part in Path(path).parts
-    )
 
 
 @dataclass(frozen=True)

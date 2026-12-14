@@ -12,8 +12,6 @@ from tests.conftest import commit, init_repo
 
 from ogy.v3 import snapshot as snapshot_module
 from ogy.v3.cli import check, run
-from ogy.v3.model import Record
-from ogy.v3.observations import check_observations
 from ogy.v3.snapshot import load, read_context, working_paths
 
 PROJECT = Path(__file__).parents[1]
@@ -118,20 +116,6 @@ def test_selected_revision_ignores_checkout_symlink_target(selected_repo, tmp_pa
     assert "snapshot directory entries is not a tree (mode 120000)" in capsys.readouterr().out
 
 
-def test_observations_use_selected_repository(selected_repo, tmp_path, monkeypatch):
-    """Given unrelated cwd, source observations inspect only the explicitly selected repository."""
-    repo, sha = selected_repo
-    elsewhere = tmp_path / "elsewhere"
-    elsewhere.mkdir()
-    monkeypatch.chdir(elsewhere)
-    snapshot = load(Path("entries"), repository=repo, revision="HEAD")
-    snapshot.entries["area/constitution"].write("src", [{"revision": sha, "location": "entries/area/constitution.yml"}])
-    assert not check_observations(snapshot)
-    foreign = Record({"kind": "area", "id": "foreign", "area": "foreign", "src": [{"revision": "a" * 40, "location": "guide.md"}]})
-    snapshot.add(foreign)
-    assert "unavailable revision" in check_observations(snapshot)[0].text
-
-
 @pytest.mark.parametrize("kind", ["missing", "file", "non-repository"])
 def test_invalid_repository_is_refused(tmp_path, monkeypatch, capsys, kind):
     """Given a missing path, file or non-repository, refuse clearly with the integrity exit."""
@@ -160,10 +144,9 @@ def test_repository_flag_help_and_strict_parsing(command, capsys):
 
 
 def test_frozen_t1_counts_are_unchanged():
-    """Given explicit repository selection, frozen T1 keeps all seven acceptance counts."""
+    """Given explicit repository selection, frozen T1 keeps all six built acceptance counts."""
     counts = Counter(finding.check for finding in check(load(Path(), repository=T1)))
-    assert {key: counts[key] for key in ("C1c", "C4a", "C4b", "C5d", "C5f", "C6a", "C8a")} == {
-        "C1c": 45,
+    assert {key: counts[key] for key in ("C4a", "C4b", "C5d", "C5f", "C6a", "C8a")} == {
         "C4a": 14,
         "C4b": 17,
         "C5d": 12,

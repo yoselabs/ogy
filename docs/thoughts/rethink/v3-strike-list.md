@@ -1,3 +1,5 @@
+Outcome: decision `software/ontology/decision/v3-proposed-sections`, answered `merged` on 2026-12-14: strike six, cut two down in ogy-dqfo, keep nine agreed.
+
 # v3: the 17 proposed sections, one line each (strike list, 2026-12-14)
 
 These sections of `design-v3.md` are marked "(proposed, slice N)". Astra wrote them while the owner was away, and slices 1–14 are built on them. Strike any you do not want. The rest become agreed. A struck section is taken out of the spec, and its slice's code is listed for removal.

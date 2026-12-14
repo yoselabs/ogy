@@ -66,8 +66,8 @@ def test_only_effective_deferral_parks_named_work(effective):
     assert report.counts[Status.PARKED] == int(effective)
 
 
-def test_five_day_meaning_stays_settled_beside_waiting_three_and_failed_test():
-    """Given approved five and pending three, neither the proposal nor a test rewrites five."""
+def test_five_day_meaning_stays_settled_beside_waiting_three():
+    """Given approved five and pending three, the proposal does not rewrite five."""
     snapshot = Snapshot()
     policy(snapshot)
     snapshot.add(Record({"kind": "parameter", "id": "hold", "area": "shop", "value": 5}))
@@ -75,12 +75,10 @@ def test_five_day_meaning_stays_settled_beside_waiting_three_and_failed_test():
         EffectiveAnswer("five", "decision/policy", Record({"id": "five", "sets": {"parameter/hold": {"value": 5}}})),
         EffectiveAnswer("three", "decision/policy", Record({"id": "three", "sets": {"parameter/hold": {"value": 3}}}), effective=False),
     )
-    evidence = Finding(Rule.CONTRACT_SUCCESS, "decision/policy", "failed", field_path="verify[0]", snapshot=Context())
-    report = computed_work(snapshot, [evidence])
+    report = computed_work(snapshot, [])
     assert report.counts[Status.WAITING] == 1
     assert report.counts[Status.SETTLED] == 1
     assert any(item.subject == "decision/policy#effective/five" and item.labels == (Status.SETTLED,) for item in report.items)
-    assert any(item.finding == evidence and not item.labels for item in report.items)
     assert "settled on this snapshot" in report.render()
     assert "owner-verified" not in report.render()
     assert "waiting" in report.render() and "three" in report.render()
@@ -148,8 +146,8 @@ def test_projected_waiting_hole_has_all_applicable_labels_in_order():
     assert all(item.labels == (Status.SETTLED,) for item in report.items if Status.SETTLED in item.labels)
 
 
-@pytest.mark.parametrize("variant", [Rule.KNOWN_REASON, Rule.MISSING_APPROVAL, Rule.CONTRACT_SUCCESS, Rule.SOURCE_INSPECTION])
-def test_approval_observation_and_evidence_keep_their_own_findings(variant):
+@pytest.mark.parametrize("variant", [Rule.KNOWN_REASON, Rule.MISSING_APPROVAL])
+def test_structure_and_approval_keep_their_own_findings(variant):
     finding = Finding(variant, "parameter/hold", "unresolved", field_path="because", snapshot=Context())
     (item,) = computed_work(Snapshot(), [finding]).items
     assert item.finding is finding
@@ -258,8 +256,9 @@ def test_effective_decision_deferral_parks_waiting_proposal_and_its_holes():
 def test_plain_check_distinguishes_status_lines_from_finding_codes(capsys):
     assert run(["check", str(T1)]) == 0
     lines = capsys.readouterr().out.splitlines()
-    codes = {finding.check for finding in check(load(T1))}
     assert lines[0].startswith("# snapshot:")
-    assert all(line.startswith("status:") or line.split()[0] in codes for line in lines[1:])
+    assert "computed work (proposed; counts overlap)" in lines
+    assert "waiting:" in lines and "owner questions (to ask):" in lines
+    assert not any(line.startswith("status:") for line in lines)
     assert sum(line.startswith("C4a ") for line in lines) == 14
     assert sum(line.startswith("C4b ") for line in lines) == 17
