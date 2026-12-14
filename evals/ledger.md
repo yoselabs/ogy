@@ -1,5 +1,44 @@
 # OGY eval ledger
 
+Superseded selection continuity, round 2 (2026-12-14; ogy-maqz): **untested
+as an agent eval**. Because fix-the-class, the existing projection provenance
+remembers when a step withdraws or replaces its original inline mirror. That
+mirror cannot regain an exemption when an inner step selects its ID again.
+The original answer remains available for assignment comparisons; the existing
+C1 validator reads continuity for membership and coordinated renames. Projection
+deduplication includes continuity, so equivalent entry contents cannot erase it.
+No second validator, reviewed-history reader or rule is added.
+Primary deterministic metric: selection regression failures. Adoption requires
+zero failures, exact C1 occurrences and readiness exits across encodings, both
+paths and history sources, preserved history and prescriptions, retained-mirror
+controls and gl5x/cei8/baseline cases green, unchanged golden data and bare
+`just check` exit 0. `tests/test_v3_assignments.py` adds 96 cases: an outer
+withdrawal or replacement followed by a nested dangling selection or coordinated
+rename, with superseded/pending history and explicit/active/inactive mirrors.
+Before correction, 32 inactive-mirror cases failed (Astra's 8 A1 and 8 B1 cases,
+plus their pending-history counterparts); all 64 explicit and active controls
+passed. After correction, all 594 focused protection, assignment and patch
+cases pass. No agent comparison, blinding or capture metric was run; final gate
+validation is reported at handoff.
+
+Superseded selection collisions (2026-12-14; ogy-maqz): **untested as an agent
+eval**. Because fix-the-class and storage-is-a-projection, non-surviving history
+exempts only its unchanged original inline mirror. The existing C1 validator
+uses gl5x's `selection_origins` provenance for fully superseded choices as well
+as pending ones; an effective-history flag cannot exempt a newly projected pick.
+No validator, history reader or rule is added. Primary deterministic metric:
+selection regression failures. Adoption requires zero failures, exact C1
+occurrences and readiness exits on direct/preview and nested paths, unchanged
+history and prescriptions, gl5x/cei8/baseline cases green, unchanged golden data
+and bare `just check` exit 0.
+`tests/test_v3_assignments.py` extends the existing collision matrix with 40
+fully superseded-history cases across explicit/mirrored encodings, both history
+sources, simultaneous changes, both nested orders for dangling picks and a
+nested coordinated rename. All 40 new cases failed before correction; all 80
+pending-history and no-history controls passed. After correction, all 498 focused
+protection, assignment and patch cases pass. No agent comparison, blinding
+or capture metric was run; final validation is reported at handoff.
+
 Pending mirrored selection, round 2 (2026-12-14; ogy-gl5x): **untested as an
 agent eval**. Because fix-the-class, pending history exempts only an unchanged
 original inline mirror, identified through existing `selection_origins`.

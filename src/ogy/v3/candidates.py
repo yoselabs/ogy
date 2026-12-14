@@ -87,6 +87,10 @@ def same_projection(left: Snapshot, right: Snapshot) -> bool:
         left.reserved_ids == right.reserved_ids
         and left.allocated_ids == right.allocated_ids
         and left.reserved_parts == right.reserved_parts
+        and (
+            {owner for owner, origin in left.selection_origins.items() if origin and origin.flag("mirror_withdrawn")}
+            == {owner for owner, origin in right.selection_origins.items() if origin and origin.flag("mirror_withdrawn")}
+        )
         and left.errors == right.errors
         and same_literal(
             {address: record_data(entry) for address, entry in left.entries.items()},
@@ -143,6 +147,10 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
                 if target in entries or key != "area"
             )
             entries[target] = baseline.patched(Record(patch))
+        if kind == "decision" and (origin := origins.get(target)) is not None and origin.answer().text("chose"):
+            after = entries.get(target, Record({}))
+            if baseline.answer().text("chose") != after.answer().text("chose"):
+                origins[target] = Record({**record_data(origin), "mirror_withdrawn": True}, readonly=True)
     projected = replace(
         snapshot,
         entries={},
