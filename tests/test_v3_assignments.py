@@ -12,7 +12,7 @@ from tests.v3_records import edit_options, load_fixture, patch_record
 from ogy.v3 import assignments
 from ogy.v3.approvals import check_approvals
 from ogy.v3.assignments import prescriptions
-from ogy.v3.candidates import option_snapshot
+from ogy.v3.candidates import option_snapshot, same_projection
 from ogy.v3.cli import check, plain_check, run
 from ogy.v3.data import active_links
 from ogy.v3.graph import dependency_paths
@@ -20,6 +20,28 @@ from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, U
 from ogy.v3.readiness import Readiness
 from ogy.v3.records import record_data
 from ogy.v3.snapshot import Snapshot
+
+
+def test_identical_entries_keep_distinct_mirror_withdrawal_histories():
+    """ogy-6sep: a continuously retained inactive mirror is not a withdrawn and reintroduced selection."""
+    source = load_fixture(Path("tests/fixtures/v3/pet-shop"))
+    source.entries["parameter/hold"].write("value", 5)
+    entry = source.entries[DECISION]
+    long = record_data(entry.options()[1])
+    entry.write("options", [long])
+    entry.write("proposal", {"chose": "long"})
+    entry.write("answer", {"chose": "short"})
+    source.answers = (EffectiveAnswer("pending", DECISION, Record({"id": "short"}), effective=False),)
+    retained = option_snapshot(source, Record({"id": "keep", "sets": {DECISION: {"answer": {"chose": "short"}}}}))
+    withdrawn = option_snapshot(source, Record({"id": "withdraw", "sets": {DECISION: {"answer": None}}}))
+    restored = option_snapshot(withdrawn, Record({"id": "restore", "sets": {DECISION: {"answer": {"chose": "short"}}}}))
+    assert {address: record_data(record) for address, record in retained.entries.items()} == {
+        address: record_data(record) for address, record in restored.entries.items()
+    }
+    assert not [f for f in check(retained) if f.check == "C1"]
+    missing = [f for f in check(restored) if f.check == "C1"]
+    assert [(f.variant.value, f.subject, f.field_path) for f in missing] == [("C1.answer-option", DECISION, "answer.chose")]
+    assert not same_projection(retained, restored)
 
 
 @pytest.mark.parametrize("encoding", ["explicit", "active", "inactive"])
