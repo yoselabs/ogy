@@ -10,7 +10,7 @@ lazy from pathlib import Path
 
 import any_yaml
 
-from ogy.v3.git_reader import GitError, RevisionReader, head_event_files, repository_root
+from ogy.v3.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_root
 from ogy.v3.history import History, decode_history, validate_history
 from ogy.v3.identities import collision_key
 from ogy.v3.model import (
@@ -26,7 +26,7 @@ from ogy.v3.model import (
     text_matches,
     validate_entry,
 )
-from ogy.v3.path_inspection import InspectionError, inspect_path
+from ogy.v3.path_inspection import inspect_path
 from ogy.v3.qualified_ids import part_address, part_keys
 from ogy.v3.reservations import removed_identities
 from ogy.v3.storage_lock import reading
@@ -289,14 +289,9 @@ def ledger_path(relative: Path) -> bool:
 def working_repository(root: Path, selected: Path | None) -> Path | None:
     if selected is not None:
         return repository_root(selected).resolve()
-    try:
-        repository = repository_root(Path.cwd()).resolve()
-    except InspectionError:
-        raise
-    except OSError, ValueError, GitError:
-        return None
+    repository = containing_repository(Path.cwd())
     # Standalone snapshots outside cwd's repository remain usable without --repo.
-    return repository if root.is_relative_to(repository) else None
+    return repository if repository is not None and root.is_relative_to(repository) else None
 
 
 def require_contained(path: Path, repository: Path | None) -> None:

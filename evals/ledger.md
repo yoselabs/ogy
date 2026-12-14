@@ -1,5 +1,22 @@
 # OGY eval ledger
 
+Explicit storage classification, round 2 (2026-12-15, ogy-o8rp):
+**untested as an agent eval**. Question: can failed comparison reads or optional
+repository discovery still discard storage evidence? Primary deterministic metric:
+regression failures; adopt at zero and bare `just check` exit 0, reported at
+handoff. Nineteen of 29 new cases failed first: four persistent final-verification
+read failures left changed bytes, eight repository errors were silently accepted,
+and seven predicate spellings escaped the guard. Ten controls already passed:
+four persistent locked-read failures, two genuine repository absences, and four
+previously detected predicate spellings. Both layouts and EIO/EACCES preserve
+exact bytes, comments and permissions after refusal; rollback no longer requires
+a successful comparison read to restore its saved bytes. Repository discovery
+reuses the Git adapter's existing absence handling, refusing I/O, permission,
+validation and other Git errors. The guard covers `os.path.isfile`, `isdir` and
+direct imports, including aliases. Because one-owner-per-fact, no new classifier,
+repository absence matcher or publication path is added. All 853 focused storage
+tests pass. Golden data, KB and tracker unchanged; no agent metric measured.
+
 Explicit storage classification (2026-12-14, ogy-o8rp): **untested as an agent eval**.
 Question: can a failed metadata inspection still be mistaken for absence and
 publish a default constitution? Primary deterministic metric: regression failures;

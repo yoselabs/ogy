@@ -241,7 +241,12 @@ def restore_path(path: Path, saved: tuple[bytes, int] | None) -> None:
             path.unlink()
     else:
         content, mode = saved
-        if inspect_path(path) is None or path.read_bytes() != content:
+        try:
+            unchanged = path.read_bytes() == content
+        except OSError:
+            # A failed comparison cannot invalidate the recoverable before-image.
+            unchanged = False
+        if not unchanged:
             atomic_write_bytes(path, content)
         path.chmod(mode)
 

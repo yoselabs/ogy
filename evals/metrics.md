@@ -1,5 +1,17 @@
 # OGY eval metrics: what each one told us
 
+Explicit storage classification, round 2 (2026-12-15, ogy-o8rp):
+**untested as an agent eval**. Primary deterministic metric: regression failures.
+Nineteen new cases failed before correction: four persistent verification-read
+failures, eight swallowed repository-discovery failures and seven undetected
+predicate spellings. Ten controls already passed. All 853 focused tests pass;
+adoption also requires bare `just check` exit 0, reported at handoff. Both layouts
+retain exact bytes and permissions during persistent locked-read and verification
+failures. Genuine repository absence remains usable; other discovery failures
+refuse. Lesson: a saved before-image must remain usable when the destination
+cannot be compared, and an optional repository is not permission to ignore
+discovery errors. Golden data unchanged; no agent comparison measured.
+
 Explicit storage classification (2026-12-14, ogy-o8rp): **untested as an agent eval**.
 Primary deterministic metric: regression failures. Four envelope failure cases
 and the predicate source guard failed before correction. Both layouts now refuse
