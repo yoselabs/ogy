@@ -11,7 +11,7 @@ import any_yaml
 from ogy.v3.directed_graph import cyclic_components, reachable
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import content_key, read_event, references, require
-from ogy.v3.identities import collision_key
+from ogy.v3.identities import collision_key, validate_identity
 from ogy.v3.model import Record, Value, record_data, same_literal, validate_entry
 from ogy.v3.qualified_ids import entry_keys, part_address, retired_keys
 
@@ -136,9 +136,14 @@ def validate_history(history: History, entries: dict[str, Record]) -> None:
     index = index_history(history)
     for event in index.events.values():
         for side in (event.before, event.after):
+            identities: dict[str, str] = {}
             for address, ref in side.items():
                 if isinstance(ref, str):
-                    history.resolve(address, ref, entries)
+                    identity = Record(history.resolve(address, ref, entries)).text("id")
+                    key = collision_key(identity)
+                    previous = identities.get(key)
+                    validate_identity(identity, () if previous is None else (previous,))
+                    identities[key] = identity
                     used.add(ref)
         losses = False
         for address, before in event.before.items():

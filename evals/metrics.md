@@ -1,5 +1,16 @@
 # OGY eval metrics: what each one told us
 
+Slice 18 round 4 (ogy-112p): **untested as an agent eval**. Primary metric:
+review regression failures; adopt at zero plus bare `just check` exit 0. Initial
+result: 60 failures and 20 passing controls across 80 cases; corrected: all 80 pass.
+The matrix covers three collision classes and a distinct-ID control, five
+operation/image combinations, two layouts and working-copy/immutable checks.
+Import and stored-check outcomes are asserted together, with exact preservation
+on refused publication. Identity uniqueness resets per image and ignores null
+absences. The existing identity owner supplies normalization and validation;
+there is no new rule, registry or storage path. Golden data fixed. See
+[round 4](P3-writer/README.md#slice-18-round-4-historical-image-identity-collisions).
+
 Slice 18 round 3 (ogy-112p): **untested as an agent eval**. Primary metric:
 review regression failures; adopt at zero plus bare `just check` exit 0. Initial
 result: 29 failures and six controls passing; corrected result: all 35 pass.

@@ -1,5 +1,17 @@
 # OGY eval ledger
 
+Slice 18 round 4 (ogy-112p): **untested as an agent eval**. Primary metric:
+review regression failures; adopt at zero and bare `just check` exit 0. The
+80-case lane first had 60 collision failures and 20 distinct-ID controls passing;
+all 80 pass after correction. Each event's before-image and after-image now
+independently use the existing base-wide identity validator and collision key.
+An indexed lookup limits that validator to the matching prior identity, keeping
+image validation linear in material targets. Cross-kind, case-fold and canonical
+Unicode collisions are refused on import and diagnosed by check in both layouts
+and both working-copy and immutable read paths. Golden data unchanged. See
+[round 4](P3-writer/README.md#slice-18-round-4-historical-image-identity-collisions).
+Final gate results are reported at handoff.
+
 Slice 18 round 3 (ogy-112p): **untested as an agent eval**. Primary metric:
 review regression failures; adopt at zero and bare `just check` exit 0. The
 failure-first lane recorded 29 failures and six passing controls across 35 cases:

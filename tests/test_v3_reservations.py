@@ -2,6 +2,7 @@
 
 import sys
 from copy import deepcopy
+from dataclasses import replace
 lazy from collections.abc import Callable
 lazy from types import FrameType
 
@@ -14,9 +15,12 @@ from tests.test_v3_writer import contents
 from tests.v3_history import retain_loss
 
 from ogy.v3 import history as history_module
+from ogy.v3 import snapshot as snapshot_module
+from ogy.v3.checks import check
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
-from ogy.v3.snapshot import load
+from ogy.v3.model import Record
+from ogy.v3.snapshot import Snapshot, base_path, load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
 lazy from ogy.v3.model import Value
@@ -41,6 +45,63 @@ PARTS = [
         {("flow/draft#steps/old/outcomes", "done")},
     ),
 ]
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("revision", [".", "saved"])
+@pytest.mark.parametrize(
+    "operation,side", [("remove", "before"), ("convert", "before"), ("convert", "after"), ("put", "before"), ("put", "after")]
+)
+@pytest.mark.parametrize(
+    "left,right,collides",
+    [
+        ("term/former", "pain/former", True),
+        ("term/former", "term/FORMER", True),
+        ("term/K", "pain/\u212a", True),
+        ("term/former", "pain/different", False),
+    ],
+)
+def test_each_historical_image_has_the_same_global_identity_rule_as_live_check(
+    tmp_path, monkeypatch, capsys, *, layout, revision, operation, side, left, right, collides
+):
+    root = tmp_path / layout
+    seed(root)
+    bodies: dict[str, dict[str, Value]] = {
+        address: {"kind": address.partition("/")[0], "id": address.partition("/")[2], "area": "work", "says": "Archived."}
+        for address in (left, right)
+    }
+    live = Snapshot(entries={address: Record(body) for address, body in bodies.items()})
+    assert any(f.check == "R1" for f in check(live)) is collides
+    refs: dict[str, Value] = {address: fingerprint(body) for address, body in bodies.items()}
+    absent: dict[str, Value] = dict.fromkeys(bodies)
+    before = refs if side == "before" else absent
+    after = refs if side == "after" or operation == "put" else absent
+    event = account(operation, before, after)
+    content: dict[str, Value] = {fingerprint(body): body for body in bodies.values()}
+    original = contents(root)
+    result = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events={"image": event}, content=content)
+    imported = contents(root)
+    for key, body in content.items():
+        any_yaml.replace(root / f"history/content/{key}.yml", body)
+    any_yaml.replace(root / "history/events/image.yml", event)
+    frozen = {path: path.read_bytes() for path in root.rglob("*.yml")}
+    base = base_path(root)
+    frozen[base] = base.read_bytes()
+
+    def immutable_files(_root, _base, _revision, snapshot):
+        snapshot.context = replace(snapshot.context, revision="b" * 40)
+        return frozen.copy()
+
+    monkeypatch.setattr(snapshot_module, "revision_files", immutable_files)
+    status = run(["check", str(root), "--rev", revision])
+    output = capsys.readouterr().out
+    assert (result.can_save, status) == (not collides, 3 if collides else 0)
+    if collides:
+        assert any("identity" in f.text and "already used" in f.text for f in result.findings)
+        assert imported == original
+        assert "identity" in output and "already used" in output
+    if revision != ".":
+        assert "b" * 40 in output
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])

@@ -1,5 +1,28 @@
 # Atomic candidate writer
 
+## Slice 18 round 4: historical image identity collisions
+
+**Untested as an agent eval.** Primary metric: review regression failures;
+adopt at zero and bare `just check` exit 0. Initial result: 60 failures and 20
+passing controls across 80 cases. All 80 pass after correction.
+
+Historical images now apply the same base-wide identity rule as live entries.
+Each before-image and after-image independently indexes material identities with
+`identities.collision_key` and passes matching identities to the existing
+`validate_identity`. Cross-kind, case-fold and canonical Unicode collisions
+therefore refuse before publication and become reader integrity faults. Null
+references occupy no identity, and repeated references across separate images
+remain valid. No retirement, identity traversal, serialization or publication
+mechanism is added. Lookup work is linear in each image's material target count.
+
+The regression matrix compares the live rule with import and persisted-check
+outcomes for removals, conversions and puts in both layouts. It covers working
+copies and immutable reads; the latter use frozen bytes at the existing revision
+file boundary, retaining the actual decoder and history validator. Exact bytes,
+modes and directories are checked after refused imports. A distinct-ID control
+remains accepted. Golden data, fixtures, KB and tracker are unchanged. Final
+focused and bare gate results are reported at handoff.
+
 ## Slice 18 round 3: consumed identities and indexed retirements
 
 **Untested as an agent eval.** Primary metric: review regression failures;
