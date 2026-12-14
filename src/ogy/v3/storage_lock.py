@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import pwd
 import stat
 from contextlib import contextmanager
 from pathlib import Path
@@ -20,21 +21,33 @@ class BusyError(OSError):
 
 
 def lock_path(root: Path) -> Path:
-    """POSIX system metadata, independent of TMPDIR/TEMP/TMP and retained until OS cleanup.
+    """Stable per-account cache metadata, independent of process environment settings.
 
-    ProcessLock is POSIX-only. Never unlink a released inode that a contender may have opened.
-    A failed bootstrap creates no metadata or speculative directories in the base's tree.
+    Use the OS account home so differing HOME, XDG and temporary-directory settings cannot
+    split contenders. Never unlink a released inode that another contender may have opened.
+    Failed bootstraps leave no metadata or speculative directories in the base's tree.
     """
-    return Path("/tmp/ogy-v3-locks") / f"{digest(root.resolve().as_posix(), length=64)}.lock"
+    home = Path(pwd.getpwuid(os.getuid()).pw_dir)
+    return home / ".cache" / "ogy" / "v3-locks" / f"{digest(root.resolve().as_posix(), length=64)}.lock"
 
 
 def acquire(root: Path, label: str) -> ProcessLock:
     path = lock_path(root)
-    path.parent.mkdir(mode=0o700, exist_ok=True)
-    metadata = path.parent.lstat()
-    if not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != os.getuid() or stat.S_IMODE(metadata.st_mode) & 0o022:
-        message = f"lock metadata directory is not owned and protected: {path.parent}"
-        raise OSError(message)
+    home = Path(pwd.getpwuid(os.getuid()).pw_dir)
+    directories = [path.parent]
+    if path.parent.is_relative_to(home):
+        directories = [
+            home,
+            *(parent for parent in reversed(path.parent.parents) if parent.is_relative_to(home) and parent != home),
+            path.parent,
+        ]
+    for directory in directories:
+        directory.mkdir(mode=0o700, exist_ok=True)
+        metadata = directory.lstat()
+        mask = 0o077 if directory == path.parent else 0o022
+        if not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != os.getuid() or stat.S_IMODE(metadata.st_mode) & mask:
+            message = f"lock metadata directory is not owned and protected: {directory}"
+            raise OSError(message)
     return ProcessLock.acquire_exclusive(path, label=label, create_parent=False)
 
 

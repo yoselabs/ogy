@@ -133,16 +133,41 @@ def test_reader_literals_survive_save_and_reload(tmp_path, literal):
 
 
 @pytest.mark.parametrize("value", ["x\x85y", ["x\x85y"]])
-def test_writer_refuses_lossy_next_line_values(tmp_path, value):
-    """shelf-akdx: any-yaml drops U+0085; refuse before publishing any member."""
+def test_writer_preserves_next_line_values(tmp_path, value):
+    """shelf-akdx: any-yaml 0.2.1 preserves U+0085 through the real reader."""
     batch = creates()
     assert isinstance(batch, dict) and isinstance(batch["members"], list)
-    batch["members"].append({"address": "parameter/lossy", "create": {"area": "work", "value": value}})
+    batch["members"].append({"address": "parameter/preserved", "create": {"area": "work", "value": value}})
     assert isinstance(batch["inspection"], dict)
-    batch["inspection"]["absent"] = ["area/work", "parameter/duration", "parameter/lossy"]
-    result = save_batch(tmp_path / "entries", read_baseline(tmp_path / "entries", bootstrap=True), batch)
-    assert result.snapshot is None and any("U+0085" in f.text for f in result.findings)
-    assert not (tmp_path / "entries").exists()
+    batch["inspection"]["absent"] = ["area/work", "parameter/duration", "parameter/preserved"]
+    root = tmp_path / "entries"
+    result = save_batch(root, read_baseline(root, bootstrap=True), batch)
+    assert result.can_save
+    assert load(root).entries["parameter/preserved"].value("value") == value
+
+
+def test_writer_preserves_next_line_in_nested_option_list(tmp_path):
+    """shelf-akdx: preserve a list nested inside an option's prescription."""
+    batch = creates()
+    assert isinstance(batch, dict) and isinstance(batch["members"], list) and isinstance(batch["inspection"], dict)
+    options: Value = [{"id": "keep", "sets": {"parameter/duration": {"value": ["a\x85b"]}}}]
+    batch["members"].append({"address": "decision/policy", "create": {"area": "work", "options": options}})
+    batch["inspection"]["absent"] = ["area/work", "parameter/duration", "decision/policy"]
+    root = tmp_path / "entries"
+    result = save_batch(root, read_baseline(root, bootstrap=True), batch)
+    assert result.can_save
+    assert record_data(load(root).entries["decision/policy"])["options"] == options
+
+
+def test_unrelated_edit_preserves_existing_next_line_value(tmp_path):
+    """shelf-akdx: an existing U+0085 value does not make unrelated edits unsaveable."""
+    root = tmp_path / "entries"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    any_yaml.replace(root / "parameter/preserved.yml", {"kind": "parameter", "id": "preserved", "area": "work", "value": "a\x85b"})
+    baseline = read_baseline(root)
+    result = save_batch(root, baseline, edit(baseline.snapshot, 3))
+    assert result.can_save
+    assert load(root).entries["parameter/preserved"].text("value") == "a\x85b"
 
 
 def test_revised_t1_saves_and_reloads_with_the_same_handling_holes(tmp_path):

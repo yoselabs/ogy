@@ -1,11 +1,13 @@
 """Working-copy consistency and process-independent writer exclusion (ogy-108i)."""
 
 import os
+import pwd
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from multiprocessing import get_context
 from threading import Event
+from types import SimpleNamespace
 
 import any_yaml
 import pytest
@@ -163,3 +165,30 @@ def test_working_reads_are_busy_during_publication_and_rollback(tmp_path, monkey
             assert saving.result(timeout=10).can_save
     assert load(root).entries["parameter/duration"].value("value") == (5 if rollback else 3)
     assert load(root).entries["parameter/other"].value("value") == (5 if rollback else 3)
+
+
+def test_users_have_independent_private_namespaces(tmp_path, monkeypatch):
+    """ogy-108i finding 15: independently owned homes never share lock metadata."""
+    root = tmp_path / "entries"
+    paths = []
+    for name in ("first", "second"):
+        home = tmp_path / name
+        home.mkdir(mode=0o700)
+        monkeypatch.setattr(pwd, "getpwuid", lambda uid, home=home: SimpleNamespace(pw_dir=str(home)))
+        monkeypatch.setenv("HOME", str(tmp_path / "ignored-home"))
+        monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path / "ignored-runtime"))
+        path = lock_path(root)
+        assert path.is_relative_to(home)
+        with storage_lock.acquire(root, "independent user"):
+            assert path.parent.stat().st_mode & 0o777 == 0o700
+        paths.append(path)
+    assert paths[0] != paths[1]
+
+
+def test_lock_namespace_refuses_readable_metadata(tmp_path, monkeypatch):
+    """ogy-108i: existing lock directories must retain private 0700 permissions."""
+    directory = tmp_path / "metadata"
+    directory.mkdir(mode=0o755)
+    monkeypatch.setattr(storage_lock, "lock_path", lambda root: directory / "base.lock")
+    with pytest.raises(OSError, match="owned and protected"):
+        storage_lock.acquire(tmp_path / "entries", "test")

@@ -30,7 +30,7 @@ validation. An explicit empty inspection envelope remains supported.
 
 Literal round trips cover NaN, positive and negative infinity, both signed zeros
 and quoted strings resembling numbers. Serialization and publication use
-any-yaml. U+0085 is refused before publication because of shelf-akdx. Rollback
+any-yaml 0.2.1, including U+0085 after shelf-akdx was fixed. Rollback
 uses atomic-io to restore the original bytes without parsing or reserializing.
 The direct-fill/read-entry mismatch ogy-ul5v remains in the reader; the writer now
 refuses its unreadable serialization before touching the base.
@@ -47,9 +47,9 @@ No alternate entry schema, graph validator or option projection is added.
 
 Rollback restores mode bits as well as exact bytes, including removed files.
 Tests capture all files and directories with their modes, without a YAML-only
-filter. Reader and writer lock metadata lives in the fixed POSIX namespace
-`/tmp/ogy-v3-locks/<content-digest-of-canonical-root>.lock`, independent of
-`TMPDIR`, `TEMP`, `TMP` or Python's cached temporary directory. It remains until OS cleanup;
+filter. Reader and writer lock metadata lives under the OS account home, in
+`.cache/ogy/v3-locks/<content-digest-of-canonical-root>.lock`, independent of
+process HOME, XDG and temporary-directory settings. Metadata remains until explicit account-cache cleanup;
 the kernel lock is released at operation end. Unlinking a released lock could
 split contenders between different inodes. The base's directory tree receives no
 lock files or speculative parent directories. `snapshot.base_path` owns placement
@@ -100,8 +100,8 @@ read; writers hold it through staging, publication, final reload and rollback.
 it contains the existing reader implementation. Immutable-revision reads retain
 their existing path. Contended reads raise `BusyError`; CLI reads report busy
 without claiming storage is corrupt. The protected lock directory is owned by
-the operating-system user, never a symlink or writable by other users. A scoped
-S108 exception documents this fixed system namespace. A scoped BLE001 exception
+the operating-system user, never a symlink or writable by other users. Round 4
+moves the former shared namespace into the account cache and removes S108. A scoped BLE001 exception
 allows rollback to aggregate failures and continue restoring independent paths.
 
 `publication` owns serialization and transactional filesystem I/O. Every
@@ -141,3 +141,72 @@ Round 3 parallel validation also exposed contention between static fixture reads
 Those tests now read private fixture copies through the real reader, retaining
 disposable repositories where repository selection is under test. Golden data
 and production locking semantics stay unchanged.
+
+
+## Round 4: dependency preservation and inspected history
+
+Untested as an agent eval. Primary metric remains acceptance regression failures;
+full adoption still waits on finding 12's owner contract decision. The initial
+bare gate reproduced ten requested failures and one invalid nested-list fixture:
+two private-lock cases, two valid U+0085 cases,
+four inline baseline changes across API/CLI and both layouts, and two internal
+reviewed-state cases. Explicit-history and unrelated-entry controls passed. The invalid fixture was
+corrected to the existing scalar-list parameter contract, and nested-list coverage
+uses a legal option/prescription structure; the reader schema is unchanged.
+
+The account database, not environment HOME or XDG, supplies the stable home.
+Reader and writer use the same cache path. Ownership, directory type and unsafe
+write permissions are checked from the home through each cache component;
+the final metadata directory requires private 0700 access. Existing symlinked
+components are refused. There is no S108 exception. Lock release and inode
+retention are unchanged, and unsuccessful bootstrap leaves the base tree clean.
+Independent account locations are simulated in the regression; no privileged
+cross-user execution or adversarial clearance is claimed.
+
+The shelf-akdx workaround is deleted entirely: no recursive U+0085 prohibition
+remains. Scalar, nested-list and unrelated-edit tests round-trip through the
+actual serializer and reader. The existing candidate/reload comparison remains.
+
+The writer freezes inspected history through candidates.reviewed_history.
+Its locked reread uses protection.check_history before projection, then retains
+that same history for the shared projection and real-reader comparison. Ordinary
+edits to unrelated live entries remain accepted. Caller-supplied reviewed_answers
+is refused explicitly: it is internal projection state, never storage evidence.
+BatchPreview.can_save describes the concrete members returned by preview; it
+does not promise that the original anonymous input can be sent unchanged to save.
+
+### Finding 12: owner decision required, no new contract implemented
+
+Measured replay in both layouts: CLI preview returns 0; removal ledger deleted;
+a separate CLI save returns 0 and loses the inspected reservation. An assertion
+requiring exit 3 failed in each layout. The API retained-baseline guard remains
+covered. No expected-failure test is substituted for the missing contract.
+
+The existing contract in design-v3 section 6 fingerprints whole entry Records
+or displayed effective bindings. Removed-ledger state is neither a live subject
+nor a displayed binding. Extending a fingerprint to include it silently would
+change approved meaning and invalidate existing batch evidence. A read of ogy
+find for reservation and inspected baseline found no additional matching entry.
+No KB, CLI schema, golden output or inspection format is changed for this finding.
+
+Proposals only; the owner must select the external contract. Both preserve the
+existing allowance for unrelated live-entry edits and newly added reservations.
+
+| Option | Cost and modules | Guarantee and tradeoff |
+|---|---|---|
+| **Smallest: reservation subjects for existing bindings/seen** | Small; inspections binding resolution, CLI preview/show display, tests and contract docs; reuse part_ids' registry | Preview exposes one fingerprinted subject per normalized retired identity. The carried bindings fail when an inspected identity disappears; additions and unrelated live edits pass. Adds a virtual-subject contract, despite adding no field. Input grows with the inspected reservations. |
+| Explicit inspected reservation evidence | Medium; inspection_records, inspections parsing/checks, CLI display, tests and contract docs; reuse part_ids' registry | A dedicated inspection field carries the inspected normalized global and qualified identities, with seen evidence. Save requires every inspected identity still exist. Same loss protection and allowance for additions, with a clearer dedicated schema but more parser and public-contract work. |
+
+A single whole-ledger fingerprint would be shorter, but comparing only that
+digest also rejects reservation additions caused by unrelated removals. It does
+not preserve the current subset guarantee and is not recommended as a replacement.
+
+Prior art opened: [RFC 9110 section 13.1.1](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1)
+uses a carried strong validator to reject a changed representation;
+[git-update-ref](https://git-scm.com/docs/git-update-ref) verifies a carried old
+value before updating. These support the comparison pattern, not a choice of
+ogy input fields or reserved subjects. Keeping the present contract adds no
+mechanism but leaves finding 12 unresolved; no silent narrowing is adopted.
+
+Final bare-gate results are reported in the handoff. Golden data, KB and tracker
+state remain unchanged. No Git operations are performed in round 4.

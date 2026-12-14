@@ -8,9 +8,11 @@ lazy from pathlib import Path
 import any_yaml
 from process_lock import LockHeldError
 
+from ogy.v3.candidates import reviewed_history
 from ogy.v3.git_reader import repository_root
 from ogy.v3.links import Finding
 from ogy.v3.part_ids import identity_registry
+from ogy.v3.protection import check_history
 from ogy.v3.publication import ReloadRefusedError, documents, publish, reload_candidate, stage_candidate
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Snapshot, entry_path, load_locked, require_contained
@@ -43,10 +45,11 @@ def prepare_save(source: Snapshot, batch: Value) -> BatchPreview:
 
 
 def save_batch(root: Path, baseline: StorageBaseline, batch: Value) -> BatchPreview:
-    """Validate against an inspected storage baseline and reloaded bytes; roll back publication failures."""
-    if not isinstance(baseline, StorageBaseline):
-        return refused(Snapshot(), "preview or reconstructed snapshots are not reader-issued storage baselines (ogy-fmjr)")
+    """Save concrete preview members against inspected storage; reviewed_answers is internal projection state."""
+    if not isinstance(baseline, StorageBaseline) or baseline.snapshot.reviewed_answers is not None:
+        return refused(Snapshot(), "preview, reconstructed snapshots and internal reviewed_answers are not storage baselines (ogy-fmjr)")
     source = baseline.snapshot
+    source = replace(source, reviewed_answers=reviewed_history(source))
     if source.context.requested_revision != "." or source.context.revision != ".":
         return refused(source, "only the working copy can be written")
     if source.repository is not None:
@@ -70,6 +73,10 @@ def save_batch(root: Path, baseline: StorageBaseline, batch: Value) -> BatchPrev
 def save_locked(root: Path, source: Snapshot, batch: Value) -> BatchPreview:
     current = load_locked(root, repository=source.repository, bootstrap=True)
     current = replace(current, answers=source.answers, approval_claims=source.approval_claims)
+    stale = check_history(source, current)
+    if stale:
+        return BatchPreview(None, tuple(stale))
+    current = replace(current, reviewed_answers=reviewed_history(source))
     result = prepare_save(current, batch)
     if not result.can_save or result.snapshot is None:
         return result

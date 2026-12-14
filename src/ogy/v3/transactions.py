@@ -42,6 +42,7 @@ class BatchPreview:
 
     @property
     def can_save(self) -> bool:
+        """Concrete members may be saved; anonymous original input still requires those allocated ids."""
         return self.snapshot is not None and not self.preview_only
 
 

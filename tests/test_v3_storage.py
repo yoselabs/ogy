@@ -8,10 +8,11 @@ from tests.test_removed import make, ok
 from tests.test_v3_writer import contents, creates, edit
 
 from ogy import removed
-from ogy.v3.candidates import same_projection
+from ogy.v3 import writer
+from ogy.v3.candidates import reviewed_history, same_projection
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
-from ogy.v3.model import Record, Value
+from ogy.v3.model import EffectiveAnswer, Record, Value
 from ogy.v3.storage import read_baseline
 from ogy.v3.transactions import preview_batch
 from ogy.v3.writer import save_batch
@@ -105,3 +106,70 @@ def test_separate_cli_calls_require_the_previewed_ids(tmp_path, capsys, layout, 
     else:
         assert "R2" in output
         assert not read_baseline(root).snapshot.entries["flow/f"].records("steps")
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("surface", ["api-inline", "api-explicit", "cli-inline"])
+@pytest.mark.parametrize("changed", [False, True])
+def test_locked_read_preserves_inspected_reviewed_meaning(tmp_path, monkeypatch, capsys, layout, surface, *, changed):
+    """ogy-108i finding 16: lock acquisition cannot replace an inspected prescription."""
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    policy = {
+        "kind": "decision",
+        "id": "policy",
+        "area": "work",
+        "options": [{"id": "keep", "sets": {"parameter/duration": {"value": 5}}}],
+        "answer": {"chose": "keep"},
+    }
+    any_yaml.replace(root / "decision/policy.yml", policy)
+    any_yaml.replace(root / "parameter/other.yml", {"kind": "parameter", "id": "other", "area": "work", "value": 5})
+    baseline = read_baseline(root)
+    if surface == "api-explicit":
+        baseline.snapshot.answers = reviewed_history(baseline.snapshot)
+    batch: Value = {
+        "members": [{"address": "area/work", "patch": {"says": "Updated."}}],
+        "inspection": {"targets": [{"address": "area/work", "seen": fingerprint(baseline.snapshot.entries["area/work"].data)}]},
+    }
+    assert preview_batch(baseline.snapshot, batch).can_save
+    original = writer.acquire
+    state = []
+
+    def acquire(*args):
+        if changed:
+            any_yaml.replace(
+                root / "decision/policy.yml", {**policy, "options": [{"id": "keep", "sets": {"parameter/duration": {"value": 2}}}]}
+            )
+        else:
+            any_yaml.replace(root / "parameter/other.yml", {"kind": "parameter", "id": "other", "area": "work", "value": 7})
+        state.append(contents(root))
+        return original(*args)
+
+    monkeypatch.setattr(writer, "acquire", acquire)
+    if surface.startswith("api"):
+        assert save_batch(root, baseline, batch).can_save is not changed
+    else:
+        path = tmp_path / "batch.yml"
+        any_yaml.replace(path, batch)
+        assert run(["put", str(root), "--file", str(path)]) == (3 if changed else 0)
+        capsys.readouterr()
+    if changed:
+        assert contents(root) == state[0]
+    else:
+        assert read_baseline(root).snapshot.entries["parameter/other"].value("value") == 7
+    assert read_baseline(root).snapshot.entries["parameter/duration"].value("value") == 5
+
+
+@pytest.mark.parametrize("pending", [False, True])
+def test_writer_refuses_internal_reviewed_projection_state(tmp_path, *, pending):
+    """ogy-108i finding 16: reviewed_answers is internal projection state, not storage evidence."""
+    root = tmp_path / "entries"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    baseline = read_baseline(root)
+    baseline.snapshot.reviewed_answers = (
+        () if not pending else (EffectiveAnswer("pending", "decision/policy", Record({"id": "keep", "sets": {}}), effective=False),)
+    )
+    before = contents(root)
+    result = save_batch(root, baseline, edit(baseline.snapshot, 3))
+    assert not result.can_save and any("reviewed_answers" in finding.text for finding in result.findings)
+    assert contents(root) == before

@@ -26,24 +26,11 @@ class ReloadRefusedError(ValueError):
     """The real reader could not reconstruct the candidate that was validated."""
 
 
-def contains_next_line(value: Value) -> bool:
-    if isinstance(value, str):
-        return "\u0085" in value
-    if isinstance(value, dict):
-        return any(contains_next_line(key) or contains_next_line(child) for key, child in value.items())
-    if isinstance(value, list):
-        return any(contains_next_line(child) for child in value)
-    return False
-
-
 def documents(root: Path, candidate: Snapshot) -> dict[Path, Value]:
     result: dict[Path, Value] = {
         entry_path(root, address): literal_data(record_data(entry)) for address, entry in candidate.entries.items()
     }
     result[base_path(root)] = {"format": candidate.context.format, "constitution": candidate.context.constitution}
-    if any(contains_next_line(value) for value in result.values()):
-        message = "U+0085 cannot be saved without loss (shelf-akdx)"
-        raise ReloadRefusedError(message)
     return result
 
 

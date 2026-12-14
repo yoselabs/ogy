@@ -1,5 +1,19 @@
 # OGY eval ledger
 
+Slice 16 round 4 (2026-12-14, ogy-108i): **untested as an agent eval**.
+Primary deterministic metric: acceptance regression failures. Ten requested cases red before correction (plus one invalid nested-list
+fixture, corrected without changing the schema), with explicit-history and unrelated-entry controls green.
+Findings 14, 15 and 16 have regressions for U+0085 preservation, per-account
+private lock metadata and inspected reviewed history. The existing shared
+reader, projection, history and protection owners are retained; S108 and the
+obsolete shelf-akdx refusal are removed. Finding 12 remains held for an owner
+contract decision: both separate-CLI replays return 0 after the ledger disappears
+and lose the inspected reservation. No new input field, subject or receipt is
+implemented. Full adoption remains held even if the implementation gate is green.
+See [round 4 and owner options](P3-writer/README.md#round-4-dependency-preservation-and-inspected-history);
+final bare-gate result at handoff. Golden data, KB and tracker remain unchanged.
+
+
 Slice 16 round 3 (2026-12-14, ogy-108i): **untested as an agent eval**.
 Primary metric: review regression failures; adopt only at zero and bare
 `just check` exit 0. Fourteen requested cases failed before correction, including
