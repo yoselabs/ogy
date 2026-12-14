@@ -1,5 +1,17 @@
 # OGY eval metrics: what each one told us
 
+Explicit storage classification, round 3 (2026-12-15, ogy-o8rp):
+**untested as an agent eval**. Primary deterministic metric: regression failures.
+Three real-Git cases failed before correction: one misleading missing-directory
+name and two malformed gitfiles. Two Git controls retain enclosing-repository
+discovery and genuine absence. Eight new persistent envelope-read cases already
+pass across both layouts, both read phases and EIO/EACCES, retaining exact bytes,
+comments, mode and nondefault constitution. Adoption requires zero regression
+failures and bare `just check` exit 0, reported at handoff. Lesson: classify the
+anchored Git diagnostic, never an arbitrary phrase that may occur inside a path.
+No agent metric measured; golden data unchanged.
+All 866 focused regression and control cases pass.
+
 Explicit storage classification, round 2 (2026-12-15, ogy-o8rp):
 **untested as an agent eval**. Primary deterministic metric: regression failures.
 Nineteen new cases failed before correction: four persistent verification-read

@@ -1,5 +1,24 @@
 # OGY eval ledger
 
+Explicit storage classification, round 3 (2026-12-15, ogy-o8rp):
+**untested as an agent eval**. Question: can path text or a malformed repository
+reference impersonate genuine repository absence? Primary deterministic metric:
+regression failures; adopt at zero and bare `just check` exit 0, reported at
+handoff. Three real-Git cases failed first: a missing directory whose name is
+the absence phrase, a gitfile naming missing metadata, and an invalid gitfile
+whose path contains the phrase. An ordinary missing path still finds its enclosing
+checkout, and a genuinely unversioned directory still returns no repository.
+Because one-owner-per-fact, the existing Git adapter now matches the genuine
+absence diagnostic at the start of shelf's error output, including the mount
+boundary form, instead of searching display text and diagnostics for a substring.
+Shelf's exception exposes output but no exit-code field. The prior absence mock
+now supplies the real diagnostic output. Eight added envelope cases already
+passed: persistent EIO/EACCES during locked reading or final verification in both
+layouts retain comments, exact bytes, mode and a nondefault constitution. No new
+classifier or rollback path; golden data, KB and tracker unchanged.
+All 866 focused storage, reader, publication, writer, mutation, lock and history
+tests pass; final bare-gate result is reported at handoff.
+
 Explicit storage classification, round 2 (2026-12-15, ogy-o8rp):
 **untested as an agent eval**. Question: can failed comparison reads or optional
 repository discovery still discard storage evidence? Primary deterministic metric:

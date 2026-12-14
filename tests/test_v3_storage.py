@@ -121,7 +121,10 @@ def test_repository_discovery_only_tolerates_genuine_absence(tmp_path, monkeypat
         "permission": PermissionError(errno.EACCES, "injected repository permission failure"),
         "invalid": ValueError("injected invalid repository"),
         "git": git_reader.GitError("injected repository discovery failure"),
-        "absent": git_reader.GitError("not a git repository"),
+        "absent": git_reader.GitError(
+            "git rev-parse exited 128",
+            output="fatal: not a git repository (or any of the parent directories): .git\n",
+        ),
     }
     original, original_acquire = git_reader.repository_root, writer.acquire
     active, injected = [], []

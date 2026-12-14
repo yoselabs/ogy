@@ -109,7 +109,12 @@ def containing_repository(root: Path) -> Path | None:
         try:
             return repository_root(start, inspected=True)
         except GitError as error:
-            if "not a git repository" in str(error) + error.output:
+            if error.output.startswith(
+                (
+                    "fatal: not a git repository (or any of the parent directories): .git",
+                    "fatal: not a git repository (or any parent up to mount point ",
+                )
+            ):
                 return None
             if inspect_path(start, follow_symlinks=False) is None and start != start.parent:
                 start = start.parent

@@ -28,11 +28,15 @@ def exception_leaves(error):
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 @pytest.mark.parametrize("phase", ["locked-read", "verification"])
 @pytest.mark.parametrize("failure", [errno.EIO, errno.EACCES])
-def test_persistent_read_failure_preserves_exact_base(tmp_path, monkeypatch, *, layout, phase, failure):
+@pytest.mark.parametrize("document", ["entry", "envelope"])
+def test_persistent_read_failure_preserves_exact_base(tmp_path, monkeypatch, *, layout, phase, failure, document):
     root = tmp_path / layout
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
-    target = root / "parameter/duration.yml"
-    target.write_bytes(b"# Original formatting.\n" + target.read_bytes())
+    target = root / "parameter/duration.yml" if document == "entry" else base_path(root)
+    if document == "envelope":
+        target.write_text("# Original envelope.\nformat: ogy-v3\nconstitution: area/work\n", encoding="utf-8")
+    else:
+        target.write_bytes(b"# Original formatting.\n" + target.read_bytes())
     target.chmod(0o640)
     baseline = read_baseline(root)
     before = contents(tmp_path)
@@ -68,6 +72,7 @@ def test_persistent_read_failure_preserves_exact_base(tmp_path, monkeypatch, *, 
     assert not exceptions
     assert result is not None and not result.can_save
     assert any(finding.check == "R1" for finding in result.findings)
+    assert load(root).context.constitution == baseline.snapshot.context.constitution
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
