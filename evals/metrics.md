@@ -24,6 +24,29 @@ deterministic regression evidence, with no model arms or capture-quality claim.
 Golden changes remove two inline answer displays; exception meaning stays fixed.
 See [slice 19](P3-writer/README.md#slice-19-effective-history-projection).
 
+Observed mutable envelope before-images (2026-12-14, ogy-obrp):
+**untested as an agent eval**. Primary deterministic metric: regression failures.
+Eight envelope cases failed before correction and now pass among 565 focused cases.
+Coverage crosses both layouts, false ENOENT/ENOTDIR and default/nondefault
+constitutions; exact bytes, comments and modes survive refusal. Four controls
+allow genuinely absent envelopes for both bootstrap and existing roots. Adoption
+requires zero failures and bare `just check` exit 0, reported at handoff.
+Lesson: default context values do not prove envelope absence. Retain reader
+observations and reuse the required-before-image rule for all observed mutable
+publication files. The output audit found no further mutable base document beyond
+entries and the envelope. No agent comparison or capture metric changed.
+
+Snapshot-known mutable before-images (2026-12-14, ogy-9fk1):
+**untested as an agent eval**. Primary deterministic metric: regression failures.
+Eight cases failed before correction and now pass among 389 focused cases.
+Coverage crosses both layouts, false ENOENT/ENOTDIR and edited/unchanged targets;
+four withdrawal and two creation controls pass. Refusal precedes every publication
+write, unlink and final verification, with exact bytes and modes retained.
+Adoption requires zero failures and bare `just check` exit 0, reported at handoff.
+Lesson: the locked snapshot's knowledge must survive preparation for every mutable
+entry, not just withdrawals. The existing required-before-image rule suffices;
+no second mechanism, agent comparison or capture metric was introduced.
+
 Publication cleanup and withdrawal before-images (2026-12-14, ogy-9vnv, ogy-br09):
 **untested as an agent eval**. Primary deterministic metric: regression failures.
 Twelve cases failed before correction and now pass among 379 focused cases.

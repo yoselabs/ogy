@@ -30,11 +30,11 @@ def writer_process(root, temporary, connection, *, pause):
     connection.recv()
     original = writer.publish
 
-    def publish(*args):
+    def publish(*args, **kwargs):
         if pause:
             connection.send("publishing")
             connection.recv()
-        return original(*args)
+        return original(*args, **kwargs)
 
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(writer, "publish", publish)

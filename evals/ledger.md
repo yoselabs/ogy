@@ -32,6 +32,40 @@ all other golden output and meaning stay fixed. Receipt authenticity and answer
 activation remain slices 21 and 23. See [slice 19](P3-writer/README.md#slice-19-effective-history-projection).
 Final gate results are reported at handoff.
 
+Observed mutable envelope before-images (2026-12-14, ogy-obrp):
+**untested as an agent eval**. Question: can false envelope absence discard the
+locked reader's observation and silently change the constitution after rollback?
+Primary deterministic metric: regression failures; adopt at zero and bare
+`just check` exit 0. Eight cases failed first across both layouts, ENOENT/ENOTDIR
+and present envelopes with default/nondefault constitutions. Refusal retains
+exact envelope bytes, comments, mode and constitution before any publication
+write, unlink or final verification. Four genuine-absence controls cover bootstrap
+and existing entry roots in both layouts; prior entry and creation controls pass.
+Because one-owner-per-fact, the reader retains observed file paths before extracting
+the envelope; the locked writer feeds these observations into the existing
+`required` before-image set. This read provenance is not serialized meaning.
+Output audit: publication documents comprise mutable entries and the envelope,
+plus immutable history. No other mutable base document is written. Private staging,
+witnesses and lock metadata retain their existing cleanup/ownership rules.
+All 565 focused reader, publication, writer, mutation, storage, lock and history
+cases pass. Final bare-gate result is reported at handoff. No new inspection,
+lock or rollback path; golden data, slice 19 files, KB and tracker are unchanged.
+
+Snapshot-known mutable before-images (2026-12-14, ogy-9fk1):
+**untested as an agent eval**. Question: can false absence discard the before-image
+of any snapshot-known mutable entry, including one merely serialized alongside an
+edit? Primary deterministic metric: regression failures; adopt at zero and bare
+`just check` exit 0. Eight edited/unchanged cases failed first across ENOENT/ENOTDIR
+and both layouts. The fault affects preparation only, so failing final verification
+demonstrates the old rollback unlinking the known entry. Four withdrawal controls
+and two genuine-creation controls remain green.
+Because one-owner-per-fact, the locked writer supplies existing entry paths to
+publication's existing `required` before-image rule. Contradictory absence refuses
+before writes, unlinks or final verification, preserving exact bytes and modes.
+No new inspection, lock or rollback mechanism. All 389 focused publication, writer,
+mutation, storage, lock and history cases pass. Final bare-gate result is reported
+at handoff. Golden data, slice 19 files, KB and tracker remain unchanged.
+
 Publication cleanup and withdrawal before-images (2026-12-14, ogy-9vnv, ogy-br09):
 **untested as an agent eval**. Question: can staging recover transient cleanup
 failure without hiding the original exception, and can a known withdrawal target

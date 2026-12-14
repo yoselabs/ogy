@@ -4,6 +4,7 @@ import errno
 import os
 from pathlib import Path
 
+import any_yaml
 import pytest
 from tests.test_v3_history import event
 from tests.test_v3_writer import contents, creates, edit
@@ -12,7 +13,7 @@ from ogy.v3 import publication, writer
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import record_data
 from ogy.v3.publication import publish
-from ogy.v3.snapshot import load
+from ogy.v3.snapshot import base_path, load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
 lazy from ogy.v3.model import Value
@@ -81,11 +82,28 @@ def test_staging_cleanup_retries_and_keeps_the_original_exception(tmp_path, monk
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 @pytest.mark.parametrize("missing_error", [FileNotFoundError, NotADirectoryError])
-def test_known_withdrawal_cannot_prepare_an_absent_before_image(tmp_path, monkeypatch, layout, missing_error):
-    """ogy-br09: contradictory absence refuses before writes, unlinks or final verification."""
+@pytest.mark.parametrize(
+    "operation,constitution",
+    [
+        ("withdraw", "area/constitution"),
+        ("edit", "area/constitution"),
+        ("unchanged", "area/constitution"),
+        ("envelope", "area/work"),
+        ("envelope", "area/constitution"),
+    ],
+)
+def test_snapshot_known_file_cannot_prepare_an_absent_before_image(
+    tmp_path, monkeypatch, layout, missing_error, *, operation, constitution
+):
+    """ogy-br09, ogy-9fk1, ogy-obrp: reader knowledge protects entries and the mutable envelope."""
     root = tmp_path / layout
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
-    target = root / "parameter/duration.yml"
+    target = root / ("area/work.yml" if operation == "unchanged" else "parameter/duration.yml")
+    if operation == "envelope":
+        target = base_path(root)
+        target.write_text(
+            "# Keep the exact envelope bytes.\n" + any_yaml.dump({"format": "ogy-v3", "constitution": constitution}), encoding="utf-8"
+        )
     target.chmod(0o640)
     baseline = read_baseline(root)
     before = contents(tmp_path)
@@ -94,7 +112,7 @@ def test_known_withdrawal_cannot_prepare_an_absent_before_image(tmp_path, monkey
     active, verified, modified = False, [], []
 
     def inspect(original, path, *args, **kwargs):
-        if active and path == target:
+        if active and not modified and path == target:
             raise missing_error(errno.ENOENT if missing_error is FileNotFoundError else errno.ENOTDIR, "injected false absence", str(path))
         return original(path, *args, **kwargs)
 
@@ -108,7 +126,7 @@ def test_known_withdrawal_cannot_prepare_an_absent_before_image(tmp_path, monkey
             modified.append(path)
         return original_unlink(path, *args, **kwargs)
 
-    def publishing(root, changes, removed, _verify):
+    def publishing(root, changes, removed, _verify, **kwargs):
         nonlocal active
         active = True
 
@@ -117,7 +135,7 @@ def test_known_withdrawal_cannot_prepare_an_absent_before_image(tmp_path, monkey
             message = "injected final verification failure"
             raise ValueError(message)
 
-        return original_publish(root, changes, removed, fail_verification)
+        return original_publish(root, changes, removed, fail_verification, **kwargs)
 
     batch: Value = {
         "members": [{"address": "parameter/duration", "withdraw": {"reason": "Retire draft."}}],
@@ -127,6 +145,8 @@ def test_known_withdrawal_cannot_prepare_an_absent_before_image(tmp_path, monkey
             ]
         },
     }
+    if operation != "withdraw":
+        batch = edit(baseline.snapshot, 3)
     with monkeypatch.context() as patch:
         patch.setattr(Path, "stat", lambda path, *args, **kwargs: inspect(original_stat, path, *args, **kwargs))
         patch.setattr(Path, "lstat", lambda path, *args, **kwargs: inspect(original_lstat, path, *args, **kwargs))
@@ -135,8 +155,44 @@ def test_known_withdrawal_cannot_prepare_an_absent_before_image(tmp_path, monkey
         patch.setattr(writer, "publish", publishing)
         result = save_batch(root, baseline, batch)
     assert contents(tmp_path) == before
+    assert load(root).context.constitution == baseline.snapshot.context.constitution
     assert not verified and not modified
     assert result.snapshot is None and any(f.check == "R1" and str(target) in f.text for f in result.findings)
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_snapshot_required_before_images_still_allow_genuine_creation(tmp_path, layout):
+    """ogy-9fk1: absent new entries remain creatable alongside known mutable entries."""
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    baseline = read_baseline(root)
+    batch: Value = {
+        "members": [{"address": "term/new", "create": {"area": "work", "says": "Fresh."}}],
+        "inspection": {"absent": ["term/new"]},
+    }
+    result = save_batch(root, baseline, batch)
+    assert result.can_save, result.findings
+    loaded = load(root)
+    assert loaded.entries["term/new"].text("says") == "Fresh."
+    assert loaded.entries["parameter/duration"].value("value") == 5
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("existing", [False, True])
+def test_genuinely_absent_envelope_is_created(tmp_path, layout, existing):
+    """ogy-obrp: a default context does not imply that an envelope was observed."""
+    root = tmp_path / layout
+    if existing:
+        assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+        base_path(root).unlink()
+    baseline = read_baseline(root, bootstrap=not existing)
+    assert not base_path(root).exists()
+    result = save_batch(root, baseline, edit(baseline.snapshot, 3) if existing else creates())
+    assert result.can_save, result.findings
+    assert base_path(root).is_file()
+    loaded = load(root)
+    assert loaded.context.constitution == "area/constitution"
+    assert loaded.entries["parameter/duration"].value("value") == (3 if existing else 5)
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
