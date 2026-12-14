@@ -11,6 +11,22 @@ Primary metric: acceptance regression failures. Adopt only at zero failures and
 bare `just check` exit 0. No model arms, blinding, scorers, agreement measurement
 or capture-quality claims. The original T1 capture and all golden data stay fixed.
 
+The supported working copy belongs to one operating-system account. Readers and
+writers share that account's lock; sharing a working copy across accounts is
+unsupported (decision `software/ontology/decision/v3-working-copy-accounts`,
+option `one-account`). Within this boundary, readers see old, new or busy during
+publication and rollback. No lock guarantee extends across accounts.
+
+Reservation and inspected reviewed-meaning freshness are guaranteed within one
+save call. Reservation loss across calls belongs to the reader's base-integrity
+checks from durable removal records in slice 18 (decision
+`software/ontology/decision/v3-reservation-evidence`, option `integrity-fault`).
+For reviewed meaning across calls, [design-v3's stale-inspection rule](../../docs/thoughts/rethink/design-v3.md#stale-inspection-agreed-slice-11-decision-softwareontologydecisionv3-proposed-sections)
+compares named targets and explicitly carried bindings only, without an implicit
+read set. The follow-up uses `inspection.bindings` of effective decision content;
+without a relevant binding or named target, the later call uses current reviewed
+meaning. No new fingerprint algorithm or reservation-evidence input is introduced.
+
 `tests/test_v3_writer.py` exercises the real writer and CLI. The initial run was
 red because the writer did not exist. The tests cover bootstrap, R1/R2/R3
 refusal, concurrent contenders, and exceptions before and after each file
@@ -22,8 +38,8 @@ Round 2 replaces the mutable preview marker with `StorageBaseline`, issued by
 `storage.read_baseline` only. Its constructor and dataclass reconstruction are
 refused. Copies of reader-issued baselines retain their identity; copies and
 reconstructions of ordinary snapshots cannot be writer inputs (ogy-fmjr).
-Saving re-reads under the writer lock, retaining the inspected answers, approval
-claims and identity reservations. The existing batch validator owns R1–R3.
+Within one save call, saving re-reads under the account's writer lock, retaining
+the inspected answers, approval claims and identity reservations. The existing batch validator owns R1–R3.
 Saves carry concrete identities from preview; unrelated edits still pass.
 Bare lists stay unsaveable previews, including an empty list with explicit save
 validation. An explicit empty inspection envelope remains supported.
@@ -121,7 +137,7 @@ batch. No new receipt or persistent preview store exists. The former
 `allocation_changes` comparison is removed: explicit input owns id stability,
 existing R1 identity checks and R2 target/absence checks own collisions and stale
 targets, and a separate comparison of the existing registry's `retired` sets
-refuses lost inspected historical reservations without rejecting unrelated live
+refuses reservations lost during a save call without rejecting unrelated live
 entry additions, edits or removals. `part_ids.normalize_allocations` uses that
 same registry after projection, baseline loading and reload; inline answers
 introducing qualified identities now preserve exact preview/save identity state.
@@ -145,8 +161,9 @@ and production locking semantics stay unchanged.
 
 ## Round 4: dependency preservation and inspected history
 
-Untested as an agent eval. Primary metric remains acceptance regression failures;
-full adoption still waits on finding 12's owner contract decision. The initial
+Untested as an agent eval. Primary metric remains acceptance regression failures
+within the one-account, single-save-call boundary above. The owner has assigned
+finding 12 to slice 18 through `v3-reservation-evidence` / `integrity-fault`. The initial
 bare gate reproduced ten requested failures and one invalid nested-list fixture:
 two private-lock cases, two valid U+0085 cases,
 four inline baseline changes across API/CLI and both layouts, and two internal
@@ -155,58 +172,51 @@ corrected to the existing scalar-list parameter contract, and nested-list covera
 uses a legal option/prescription structure; the reader schema is unchanged.
 
 The account database, not environment HOME or XDG, supplies the stable home.
-Reader and writer use the same cache path. Ownership, directory type and unsafe
+Reader and writer in that account use the same cache path. Ownership, directory type and unsafe
 write permissions are checked from the home through each cache component;
 the final metadata directory requires private 0700 access. Existing symlinked
 components are refused. There is no S108 exception. Lock release and inode
 retention are unchanged, and unsuccessful bootstrap leaves the base tree clean.
-Independent account locations are simulated in the regression; no privileged
-cross-user execution or adversarial clearance is claimed.
+The account-location regression checks namespace separation only; it does not
+test or support different accounts sharing a working copy (decision
+`software/ontology/decision/v3-working-copy-accounts`, option `one-account`).
 
 The shelf-akdx workaround is deleted entirely: no recursive U+0085 prohibition
 remains. Scalar, nested-list and unrelated-edit tests round-trip through the
 actual serializer and reader. The existing candidate/reload comparison remains.
 
-The writer freezes inspected history through candidates.reviewed_history.
-Its locked reread uses protection.check_history before projection, then retains
-that same history for the shared projection and real-reader comparison. Ordinary
+Within one save call, the writer freezes inspected history through
+candidates.reviewed_history. Its locked reread uses protection.check_history
+before projection, then retains that same history for the shared projection and
+real-reader comparison. This is not an implicit cross-call freshness guarantee;
+that follows design-v3's named-target and binding rules described above. Ordinary
 edits to unrelated live entries remain accepted. Caller-supplied reviewed_answers
 is refused explicitly: it is internal projection state, never storage evidence.
 BatchPreview.can_save describes the concrete members returned by preview; it
 does not promise that the original anonymous input can be sent unchanged to save.
 
-### Finding 12: owner decision required, no new contract implemented
+### Finding 12: slice 18 acceptance
 
-Measured replay in both layouts: CLI preview returns 0; removal ledger deleted;
-a separate CLI save returns 0 and loses the inspected reservation. An assertion
-requiring exit 3 failed in each layout. The API retained-baseline guard remains
-covered. No expected-failure test is substituted for the missing contract.
+Measured replay in both layouts: CLI preview returns 0; the removal ledger is
+deleted; a separate CLI save returns 0 and loses the inspected reservation.
+The retained-baseline guard within a save call remains covered. The owner assigned
+the cross-call case to slice 18: reservation loss is a base-integrity fault the
+reader finds from durable removal records (decision
+`software/ontology/decision/v3-reservation-evidence`, option `integrity-fault`).
+It is not a pending slice-16 input-contract decision.
 
-The existing contract in design-v3 section 6 fingerprints whole entry Records
-or displayed effective bindings. Removed-ledger state is neither a live subject
-nor a displayed binding. Extending a fingerprint to include it silently would
-change approved meaning and invalidate existing batch evidence. A read of ogy
-find for reservation and inspected baseline found no additional matching entry.
-No KB, CLI schema, golden output or inspection format is changed for this finding.
+Carry finding 12's replay into slice 18 acceptance: missing global and qualified
+reservations are detected even when loss happens before preview or between CLI
+calls, and unrelated additions remain valid. No reservation subject, inspection
+field or whole-ledger fingerprint is added in slice 16.
 
-Proposals only; the owner must select the external contract. Both preserve the
-existing allowance for unrelated live-entry edits and newly added reservations.
-
-| Option | Cost and modules | Guarantee and tradeoff |
-|---|---|---|
-| **Smallest: reservation subjects for existing bindings/seen** | Small; inspections binding resolution, CLI preview/show display, tests and contract docs; reuse part_ids' registry | Preview exposes one fingerprinted subject per normalized retired identity. The carried bindings fail when an inspected identity disappears; additions and unrelated live edits pass. Adds a virtual-subject contract, despite adding no field. Input grows with the inspected reservations. |
-| Explicit inspected reservation evidence | Medium; inspection_records, inspections parsing/checks, CLI display, tests and contract docs; reuse part_ids' registry | A dedicated inspection field carries the inspected normalized global and qualified identities, with seen evidence. Save requires every inspected identity still exist. Same loss protection and allowance for additions, with a clearer dedicated schema but more parser and public-contract work. |
-
-A single whole-ledger fingerprint would be shorter, but comparing only that
-digest also rejects reservation additions caused by unrelated removals. It does
-not preserve the current subset guarantee and is not recommended as a replacement.
-
-Prior art opened: [RFC 9110 section 13.1.1](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1)
-uses a carried strong validator to reject a changed representation;
-[git-update-ref](https://git-scm.com/docs/git-update-ref) verifies a carried old
-value before updating. These support the comparison pattern, not a choice of
-ogy input fields or reserved subjects. Keeping the present contract adds no
-mechanism but leaves finding 12 unresolved; no silent narrowing is adopted.
+Cross-call reviewed freshness is a separate follow-up through existing
+`inspection.bindings` with fingerprints of effective decision content, under
+[design-v3's stale-inspection rule](../../docs/thoughts/rethink/design-v3.md#stale-inspection-agreed-slice-11-decision-softwareontologydecisionv3-proposed-sections).
+A carried binding should refuse changed prescriptions with R2 while unrelated
+changes pass. With no relevant carried binding or named target, current reviewed
+meaning governs the later call. There is no implicit read set or expansion of
+every entry's `seen` fingerprint.
 
 Final bare-gate results are reported in the handoff. Golden data, KB and tracker
 state remain unchanged. No Git operations are performed in round 4.
