@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 
 from ogy.v3.allocation import BatchMember, FieldFill, MemberError, allocate_batch
 from ogy.v3.assignments import duplicate_answer_ids
-from ogy.v3.checks import check
+from ogy.v3.checks import check, check_base
 from ogy.v3.identities import validate_identity
 from ogy.v3.inspections import check_coverage, check_inspection, unpack_batch
 from ogy.v3.links import Finding
@@ -176,9 +176,11 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
         return BatchPreview(None, tuple(check(snapshot)))
     subject = "batch"
     removed: tuple[Finding, ...] = ()
+    base_findings: tuple[Finding, ...] = ()
     occurrence: tuple[str | int, ...] = ("batch",)
     try:
         saving = preview_only is False or (preview_only is None and isinstance(batch, dict))
+        base_findings = check_base(snapshot) if saving else ()
         preview_only = not saving or not isinstance(batch, dict)
         batch, inspection = unpack_batch(batch)
         if not isinstance(batch, list):
@@ -195,7 +197,7 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
         removed = check_removed(snapshot, batch)
         stale = check_inspection(snapshot, inspection) + (check_coverage(snapshot, batch, inspection) if saving else ())
         if stale:
-            return BatchPreview(None, (*stale, *removed))
+            return BatchPreview(None, (*stale, *removed, *base_findings))
         candidate = replace(
             snapshot,
             entries=deepcopy(snapshot.entries),
@@ -210,8 +212,9 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
             apply_member(candidate, member, seen)
         candidate = replace(candidate)
         candidate, protected_findings = protect_batch(snapshot, candidate)
+        protected_findings = (*base_findings, *protected_findings)
         candidate = normalize_allocations(candidate)
-        candidate.hypothetical = False
+        candidate.hypothetical = snapshot.hypothetical
         checked = [*protected_findings, *check(candidate, mode="candidate")]
         if saving:
             checked.extend(finding for finding in check(candidate, mode="storage") if finding.check == "R1")
@@ -234,4 +237,4 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
             occurrence=(*occurrence, path),
             snapshot=snapshot.context,
         )
-        return BatchPreview(None, (finding, *removed))
+        return BatchPreview(None, (finding, *removed, *base_findings))
