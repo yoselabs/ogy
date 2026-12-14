@@ -215,7 +215,8 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
         if candidate is None:
             return BatchPreview(None, protected_findings)
         candidate = normalize_allocations(candidate)
-        findings = tuple(check(candidate))
+        candidate.hypothetical = False
+        findings = tuple(check(candidate, mode="storage" if saving else "candidate"))
         repairs = tuple(finding for finding in findings if finding.check == "R1")
         return BatchPreview(None, findings) if repairs else BatchPreview(candidate, findings, preview_only, tuple(members), allocated)
     except (ValueError, TypeError) as error:

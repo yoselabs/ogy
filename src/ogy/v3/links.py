@@ -146,13 +146,18 @@ def entry_findings(snapshot: Snapshot, *, stored: bool = False) -> list[Finding]
             previous = identities.get(identity)
             identity_errors.append((owner, str(error), (previous,) if previous else ()))
         identities[identity] = owner
+        typed_valid = False
         try:
             data = record_data(entry)
-            validate_entry(literal_data(data) if stored else data, owner)
+            validate_entry(data, owner)
+            typed_valid = True
+            if stored:
+                validate_entry(literal_data(data), owner)
         except ValueError as error:
             path = error.field_path if isinstance(error, ShapeError) else ""
             findings.append(Finding(Rule.ENTRY_SHAPE, owner, str(error), field_path=path, snapshot=snapshot.context))
-            continue
+            if not typed_valid:
+                continue
         active = decision_body(entry) if entry.text("kind") == "decision" else entry
         for subject, link in walk(active, entry.text("kind"), owner, owner):
             if not valid_link(snapshot, link):

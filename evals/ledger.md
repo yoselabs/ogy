@@ -1,5 +1,27 @@
 # OGY eval ledger
 
+Protected preview reload integrity, round 2 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Question: do storage checks use reconstructible history without changing detached
+previews or suppressing independent diagnostics? Primary deterministic metric:
+review regression failures; adopt at zero and bare `just check` exit 0. Twelve
+cases failed before correction: A1 in both storage layouts, B1 through API and
+CLI, B2 on three approved fields, B3 on scalar and nested option fills, and C1
+through direct check, detached preview and inspected preview. A1's supplied
+history starts R1-clean; its detached preview remains a passing control.
+Because one-owner-per-fact, `check` owns candidate, storage and hypothetical
+projection boundaries. Storage reconstructs answers from entries; protection
+retains supplied history. Option projections carry their hypothetical origin.
+Typed validation precedes literal validation, stored-shape errors retain reference
+traversal, and history refusals retain the checker's findings. Transactions now
+use one full checker call on successful batches; protection's duplicate reload
+check is removed. All 699 focused transaction, protection, allocation, writer,
+publication, readiness and projection cases pass, including round 1's regressions.
+The round 1 gate did not establish a universal reload guarantee: Astra's A1
+invalidated that broader claim. Final bare-gate result is reported at handoff.
+The first round 2 gate passed 3,490 cases and caught one duplicate diagnostic
+emission site; typed and stored validation now share one emission block.
+Golden data, writer/publication source, KB and tracker are unchanged.
+
 Protected preview reload integrity (2026-12-14, ogy-ul5v): **untested as an agent eval**.
 Question: does a saveable preview preserve the reader's R1 boundary? Primary
 deterministic metric: reload integrity regression failures; adopt at zero and

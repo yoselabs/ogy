@@ -78,22 +78,10 @@ def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot | N
     """Preserve approved baselines; ordinary batches cannot activate new answers."""
     findings = check_history(snapshot, candidate)
     if findings:
-        return None, tuple(findings)
+        return None, (*findings, *check(candidate, mode="candidate"))
     answers = reviewed_history(snapshot)
     projected = effective_snapshot(replace(candidate, answers=answers))
     findings.extend(check_history(snapshot, projected))
-    # Preserve supplied history; rebuild transient projection state as the reader does.
-    reloaded = replace(
-        projected,
-        entries=dict(sorted(projected.entries.items())),
-        answers=snapshot.answers,
-        reviewed_answers=None,
-        selection_origins={},
-        allocated_ids=frozenset(),
-    )
-    reloaded_findings = check(reloaded)
-    if any(finding.check == "R1" for finding in reloaded_findings):
-        findings.extend(reloaded_findings)
     raw_before = {answer.decision: answer.option for answer in read_answers(None, snapshot.entries)}
     findings.extend(
         fault(snapshot, Rule.ASSENT, answer.decision, "projection cannot establish raw assent", path="answer")
@@ -103,4 +91,6 @@ def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot | N
     # A saved prescription must support later inspection, even when its meaning is unchanged.
     for item in prescriptions(projected):
         fingerprint(item.value)
-    return (None, tuple(findings)) if findings else (projected, ())
+    if findings:
+        return None, (*findings, *check(projected, mode="candidate"))
+    return projected, ()

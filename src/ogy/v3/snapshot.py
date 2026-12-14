@@ -61,6 +61,7 @@ class Snapshot:
     repository: Path | None = None
     reviewed_answers: tuple[EffectiveAnswer, ...] | None = None
     selection_origins: dict[str, Record | None] = field(default_factory=dict)
+    hypothetical: bool = False
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[EffectiveAnswer, ...] | None = field(default=None, init=False, repr=False, compare=False)
     inline_source: tuple[tuple[str, tuple[object, ...]], ...] = field(default=(), init=False, repr=False, compare=False)

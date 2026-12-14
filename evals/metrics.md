@@ -1,5 +1,20 @@
 # OGY eval metrics: what each one told us
 
+Protected preview reload integrity, round 2 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Primary deterministic metric: review regression failures. Twelve requested cases
+were red before correction: two history/reload, two same-entry diagnostic,
+three protection/repair, two standalone projection and three typed-prose cases.
+All twelve and 687 existing focused cases now pass (699 total); detached
+supersession, option-effect holes and the original six regressions remain green.
+Adoption requires zero failures and bare `just check` exit 0, reported at handoff.
+Lesson: the checker owns the storage/history boundary and hypothetical origin;
+validate typed values before rendering, preserve independent diagnostics and
+reuse one checker result. Successful previews no longer run the full checker
+twice. Round 1's green gate did not establish the universal guarantee, as A1
+demonstrated. No agent comparison or capture metric changed.
+The first gate passed 3,490 cases and caught one duplicate shape-diagnostic
+emission site, corrected by sharing the validation/emission block.
+
 Protected preview reload integrity (2026-12-14, ogy-ul5v): **untested as an agent eval**.
 Primary deterministic metric: reload integrity regression failures. Two
 restored-ancestor cases returned a saveable preview before the guard, despite
