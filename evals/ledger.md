@@ -69,6 +69,27 @@ Primary metric and adoption rule: zero deterministic acceptance failures and bar
 no capture-quality or over-asking measurement is claimed. Original arms unchanged.
 V1 put duplication is left for phase 5. See [revised T1](T1-capture/revised/README.md).
 
+Historical reads and frozen CLI output (2026-12-14, ogy-8uky): **untested as an agent eval**.
+Because one-owner-per-fact, restore the reader byte for byte from `origin/main`
+(02df732b) and return optimisation-only snapshot fixtures to main's interface.
+Remove ogy's second tree resolver, prefetch and cache; shelf alone owns literal
+path resolution, ancestor and blob validation, retries and refusal ordering.
+The lower-call optimisation is withdrawn under the bead's written-reason exception:
+the pinned `Repo.read_regular_many` cannot reuse validated tree metadata. Lower
+counts belong in a batched validated-tree read in git-porcelain; the owner will
+file the shelf bead. No shelf change is made here.
+Assert main's actual 12/13/13/13 calls for zero/one/two/48 ledgers, one blob batch
+and all ledger ids, plus four calls for missing directories. Keep independent
+competing-refusal, missing-blob, authoritative-tree and removed-ledger regressions;
+remove only optimisation-specific cache and seven-call expectations. Round-4
+refusal-order, lazy-read and recovery repros failed under the withdrawn resolver.
+The normal pytest test `tests/test_v3_cli.py::test_frozen_cli_output` retains 285
+exact exit/stdout/stderr comparisons from 12 unchanged files under `tests/golden/v3`.
+No baseline revision, second source copy or standalone comparison command is needed.
+Adoption requires unchanged output, main-compatible regressions and bare `just check`.
+See [evaluation](P3-historical-reads/README.md). No speedup, timing benchmark,
+model arms, scoring or agent metric claimed.
+
 Unified literal comparison merge (2026-12-14, ogy-sr4b and ogy-dqfo): **untested as an agent eval**.
 Because one-owner-per-fact, one recursive `same_literal` uses `float.hex` for every
 float: signed zero stays distinct and NaN is reflexive. The duplicate finite-only

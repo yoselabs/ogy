@@ -1,9 +1,10 @@
 """Explicit repository selection at the v3 command surface (ogy-ciho)."""
 
+import json
 import os
 from collections import Counter
 from pathlib import Path
-from shutil import copytree
+from shutil import copyfile, copytree
 
 import any_yaml
 import pytest
@@ -17,6 +18,69 @@ from ogy.v3.snapshot import load, read_context, working_paths
 PROJECT = Path(__file__).parents[1]
 FIXTURES = sorted((PROJECT / "tests/fixtures/v3").iterdir())
 T1 = PROJECT / "evals/T1-capture/sol/entries"
+GOLDENS = PROJECT / "tests/golden/v3"
+FROZEN = [
+    *(path.name for path in FIXTURES),
+    "t1",
+    *(f"overlay/{path.stem}" for path in sorted((PROJECT / "tests/fixtures/v3/gap-decisions").glob("*.yml"))),
+]
+
+
+def copy_frozen_fixture(source: Path, destination: Path) -> Path:
+    if source.is_file():
+        copytree(PROJECT / "tests/fixtures/v3/delegate-missing", destination)
+        data = any_yaml.load_plain(source.read_text(encoding="utf-8"))
+        assert isinstance(data, dict)
+        target = destination / f"{data['kind']}/{data['id']}.yml"
+        target.parent.mkdir(exist_ok=True)
+        copyfile(source, target)
+        return destination
+    root = destination / "entries" if source == T1 else destination
+    copytree(source, root)
+    if source == T1:
+        copyfile(source.parent / "base.yml", destination / "base.yml")
+    return root
+
+
+def frozen_cli_commands(root: Path) -> list[list[str]]:
+    identities = set()
+    for path in sorted(root.rglob("*.yml")):
+        data = any_yaml.load_plain(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and isinstance(data.get("kind"), str) and isinstance(data.get("id"), str):
+            identities.add(f"{data['kind']}/{data['id']}")
+    return [
+        ["check"],
+        *(["check", "--ready", address] for address in sorted(identities) if address.startswith("flow/")),
+        *(["show", address] for address in sorted(identities)),
+    ]
+
+
+@pytest.mark.parametrize("fixture", FROZEN)
+def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
+    """ogy-8uky: One golden per command fixes check/readiness/show bytes at working copy and a fixture commit."""
+    source = T1 if fixture == "t1" else PROJECT / "tests/fixtures/v3" / fixture
+    overlay = fixture.startswith("overlay/")
+    if overlay:
+        source = PROJECT / "tests/fixtures/v3/gap-decisions" / f"{Path(fixture).name}.yml"
+    root = copy_frozen_fixture(source, repo / "fixture")
+    sha = commit(repo, "frozen v3 CLI fixture")
+    monkeypatch.chdir(repo)
+    cases = json.loads((GOLDENS / fixture).with_suffix(".json").read_text(encoding="utf-8"))
+    assert [case["args"] for case in cases] == frozen_cli_commands(root)
+    for revision in (".",) if overlay else (".", "HEAD"):
+        for case in cases:
+            argv = [*case["args"], str(root), "--rev", revision]
+            code = run(argv)
+            captured = capsys.readouterr()
+            expected = "".join(case["stdout"])
+            for marker, value in (
+                ("@FIXTURE@", str(root)),
+                ("@REPO@", str(repo)),
+                ("@REV@", sha if revision == "HEAD" else "."),
+                ("@REQUESTED@", " | requested revision: HEAD" if revision == "HEAD" else ""),
+            ):
+                expected = expected.replace(marker, value)
+            assert (code, captured.out, captured.err) == (case["exit"], expected, case["stderr"]), argv
 
 
 @pytest.fixture
@@ -55,14 +119,7 @@ def test_repository_selection_preserves_fixture_bytes(directory, tmp_path, monke
     """Given every frozen fixture, explicit selection preserves check/readiness bytes and exits."""
     if directory.is_file():
         init_repo(tmp_path)
-        root = tmp_path / "overlay"
-        copytree(PROJECT / "tests/fixtures/v3/delegate-missing", root)
-        data = any_yaml.load(directory.read_text())
-        assert isinstance(data, dict)
-        target = root / f"{data['kind']}/{data['id']}.yml"
-        target.parent.mkdir(exist_ok=True)
-        any_yaml.replace(target, data)
-        directory = root
+        directory = copy_frozen_fixture(directory, tmp_path / "overlay")
     snapshot = load(directory)
     selections = [[], *(["--ready", address] for address in sorted(snapshot.entries) if address.startswith("flow/"))]
     if len(selections) == 1:

@@ -54,6 +54,24 @@ These counts measure application of the approved boundary, not capture quality.
 Adoption requires zero acceptance failures and green bare `just check`.
 No model arms, blinding, scorers or agreement measurement. See [revised T1](T1-capture/revised/README.md).
 
+Historical reads and frozen CLI output (2026-12-14, ogy-8uky): **untested as an agent eval**.
+Retained main call counts: 12/13/13/13 for zero/one/two/48 ledgers; four for a
+missing directory. Tests assert the command sequence, one actual blob batch,
+every ledger id and observable reservation refusals. The former seven-call
+optimisation is withdrawn, along with its cache assertions and duplicate resolver.
+Main's reader delegates all validated reads to shelf. Its pinned regular-read API
+cannot consume previously validated metadata; reducing calls within ogy duplicates
+tree resolution. The acceptance exception is this written reason; a batched
+validated-tree read belongs in git-porcelain, with a shelf bead filed by the owner.
+Independent refusal, missing-blob, raw-entry, retry and removed-ledger tests remain.
+Round-4 regressions fail with the withdrawn resolver and cover unsafe-name refusal
+precedence, lazy literal reads, transient object recovery and missing directories.
+Output metric: 285 exact exit/stdout/stderr comparisons from 12 unchanged golden
+files through ordinary pytest's `test_frozen_cli_output`. Only explicit temporary
+path and revision placeholders are substituted; no baseline or second source exists.
+Adoption requires main-compatible regressions, zero golden mismatches and bare
+`just check` passing. No speedup, timing, large-ledger throughput or agent metric measured.
+
 Unified literal comparison merge (2026-12-14, ogy-sr4b and ogy-dqfo): **untested as an agent eval**.
 Primary deterministic metric: comparison/protection/traversal regression failures,
 zero in the 194-case focused run. One comparison keeps signed-zero rewrites refused
