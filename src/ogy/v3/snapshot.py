@@ -56,6 +56,7 @@ class Snapshot:
     approval_claims: tuple[ApprovalClaim, ...] = ()
     reserved_ids: frozenset[str] = frozenset()
     reserved_parts: tuple[tuple[str, Item], ...] = ()
+    allocated_ids: frozenset[tuple[str, str]] = frozenset()
     repository: Path | None = None
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[EffectiveAnswer, ...] | None = field(default=None, init=False, repr=False, compare=False)
@@ -128,13 +129,13 @@ class Snapshot:
         return [entry for entry in self.entries.values() if entry.text("kind") == "flow"]
 
 
-def load(root: Path, *, revision: str = ".", repository: Path | None = None) -> Snapshot:
+def load(root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False) -> Snapshot:
     snapshot = Snapshot(context=Context(revision="." if revision == "." else None, requested_revision=revision), repository=repository)
     try:
         if repository is not None:
             root = repository / root
         root = Path(os.path.normpath(root.absolute()))
-        files = snapshot_files(root, revision, snapshot)
+        files = snapshot_files(root, revision, snapshot, bootstrap=bootstrap)
     except (OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError) as error:
         snapshot.errors.append(LoadError(str(root), str(error)))
         return snapshot
@@ -187,15 +188,20 @@ def read_context(content: bytes | None, revision: str) -> Context:
     return Context(constitution=constitution, revision=revision)
 
 
-def snapshot_files(root: Path, revision: str, snapshot: Snapshot) -> dict[Path, bytes]:
+def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: bool = False) -> dict[Path, bytes]:
     base = root.parent / "base.yml" if root.name == "entries" else root / "base.yml"
     if revision == ".":
         repository = working_repository(root, snapshot.repository)
         require_contained(root, repository)
-        if not root.is_dir():
+        if not root.is_dir() and not (bootstrap and not root.exists() and not root.is_symlink()):
             message = "entry directory unavailable"
             raise ValueError(message)
-        paths = working_paths(root, repository)
+        if bootstrap and not root.is_dir():
+            ancestor = next(parent for parent in root.parents if parent.exists() or parent.is_symlink())
+            if not ancestor.is_dir():
+                message = "entry directory has a non-directory ancestor"
+                raise ValueError(message)
+        paths = working_paths(root, repository) if root.is_dir() else set()
         if base.exists():
             paths.add(base)
         for path in paths:

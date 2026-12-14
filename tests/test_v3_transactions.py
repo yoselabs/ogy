@@ -3,6 +3,7 @@
 from copy import deepcopy
 from pathlib import Path
 from shutil import copytree
+from typing import cast
 lazy from collections.abc import Iterator
 
 import any_yaml
@@ -14,7 +15,7 @@ from ogy.v3.links import Finding
 from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, EffectiveAnswer, Record, Supersession, Value, literal_data
 from ogy.v3.records import record_data
 from ogy.v3.rules import Rule
-from ogy.v3.snapshot import Context, Snapshot, load
+from ogy.v3.snapshot import Context, Snapshot, load, read_entry
 from ogy.v3.transactions import preview_batch
 
 
@@ -176,6 +177,41 @@ def test_imported_whole_sets_fill_remains_saveable(tmp_path):
     result = preview_batch(snapshot, [])
     assert result.snapshot is not None
     assert not [f for f in result.findings if f.check == "C8a" and f.subject == "decision/hold-policy"]
+
+
+@pytest.mark.parametrize("anonymous", [False, True])
+@pytest.mark.parametrize("effect", ["value", "nested", "whole"])
+def test_unbound_option_effect_previews_and_reloads_through_cli(tmp_path, capsys, anonymous, effect):
+    """Approved fill boundary: unresolved option effects remain holes in complete, reloadable candidate output."""
+    marker: Value = {"fill": "days"}
+    effects: Value = {"parameter/hold": {"value": marker}}
+    if effect == "nested":
+        effects = {"parameter/hold": {"verify": [{"runner": marker}]}}
+    elif effect == "whole":
+        effects = marker
+    option: dict[str, Value] = {"label": "Specify the value", "sets": effects}
+    if not anonymous:
+        option["id"] = "specify"
+    batch: list[Value] = [
+        {"address": "area/work", "create": {"area": "work"}},
+        {"address": "parameter/hold", "create": {"area": "work", "value": 5, "unit": "days", "because": "unknown"}},
+        {"address": "decision/policy", "create": {"area": "work", "because": "unknown", "options": [option]}},
+    ]
+    result = preview_batch(Snapshot(), batch)
+    assert result.snapshot is not None
+    assert not [f for f in result.findings if f.check == "R1"]
+    if effect == "value":
+        assert any(f.check == "C6a" and "#options/" in f.subject for f in result.findings)
+    path = tmp_path / "batch.yml"
+    any_yaml.replace(path, batch)
+    assert run(["put", str(tmp_path / "entries"), "--preview", "--file", str(path)]) == 0
+    rendered = any_yaml.load_plain(capsys.readouterr().out.split("# candidate\n")[1])
+    assert isinstance(rendered, dict) and isinstance(rendered["entries"], dict)
+    for address, data in rendered["entries"].items():
+        emitted = read_entry(cast("Value", data), Path(address + ".yml"), Path())
+        assert emitted == result.snapshot.entries[address]
+    saved = literal_data(record_data(result.snapshot.entries["decision/policy"].options()[0]))
+    assert isinstance(saved, dict) and saved["sets"] == effects
 
 
 def test_schema_allows_parameter_type_change_and_typed_values_stay_distinct():
