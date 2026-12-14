@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from itertools import combinations
 from typing import TYPE_CHECKING
 
@@ -204,24 +205,37 @@ def incompatible(left: Prescription, right: Prescription) -> bool:
     return child.path[: len(parent.path)] == parent.path and not isinstance(parent.value, dict) and child.value is not None
 
 
-def check_assignments(snapshot: Snapshot) -> list[Finding]:
-    answers = effective_answers(snapshot)
+def check_selections(snapshot: Snapshot) -> list[Finding]:
+    evidence = replace(snapshot, answers=snapshot.reviewed_answers) if snapshot.reviewed_answers is not None else snapshot
+    reviewed = [item for item in projection_sources(evidence) if item.answer is not None]
+    displaced = {(answer.decision, answer.option.text("id")) for answer in effective_answers(evidence)} - {item.choice for item in reviewed}
     selections = {
         (address, entry.answer().text("chose"))
         for address, entry in snapshot.entries.items()
         if entry.text("kind") == "decision" and entry.has("answer")
-    } | {(answer.decision, answer.option.text("id")) for answer in answers}
-    findings = [
+        if (address, entry.answer().text("chose")) not in displaced
+    }
+    for item in reviewed:
+        # Membership follows the projected selection; this does not establish approval.
+        chose = snapshot.entries.get(item.owner, Record({})).answer().text("chose")
+        selections.add((item.owner, chose if chose and (item.owner, chose) not in displaced else item.option.text("id")))
+    return [
         Finding(
             Rule.ANSWER_OPTION,
             address,
             f"answer picks missing option {chose}",
             field_path="answer.chose",
+            occurrence=("answer", "chose", chose),
             snapshot=snapshot.context,
         )
         for address, chose in sorted(selections)
-        if len([option for option in snapshot.entries.get(address, Record({})).options() if option.text("id") == chose]) != 1
+        if not snapshot.entries.get(address, Record({})).patched(Record({"answer": {"chose": chose}})).selected()
     ]
+
+
+def check_assignments(snapshot: Snapshot) -> list[Finding]:
+    answers = effective_answers(snapshot)
+    findings = check_selections(snapshot)
     for cycle in sorted(projection(snapshot).cycles, key=sorted):
         decisions = tuple(sorted({answer.decision for answer in answers if answer.id in cycle}))
         findings.append(

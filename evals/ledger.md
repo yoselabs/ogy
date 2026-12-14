@@ -18,6 +18,23 @@ CLI comparisons pass without golden changes. Bare `just check` exits 0 with
 2,908 Python tests and 38 shell scenarios passing.
 No model comparison or capture-quality metric measured.
 
+Round 2 (base `d43652e2`, ogy-cei8): **untested as an agent eval**.
+Primary deterministic metric: reviewed-selection regression failures; adopt at
+zero with the original six cases, unchanged golden data and bare `just check`
+exit 0. Ten cases fail before correction: nested alpha/beta masking on both
+paths, cleared inline assent on direct readiness, full supersession on both
+paths and coordinated renames on five of six encoding/path combinations.
+Two further full-supersession cases with the old answer mirrored inline fail
+before their correction. All 28 selection cases now pass, with partial
+supersession and genuinely empty choices retained as controls. C1 reads the
+existing preserved reviewed answers, reuses `projection_sources` to exclude
+fully displaced choices and `Record.selected` for unique membership, follows
+projected selections and includes each selected id in its finding occurrence.
+The focused protection, assignment, patch, readiness and CLI run passes 429
+cases, including all 12 frozen datasets without golden changes. Final gate
+status is reported at handoff. No changes to candidates, prescriptions or
+approval checking; pending answers mirrored inline remain out of scope.
+
 Projected readiness meaning (2026-12-14, ogy-ukkg): **untested as an agent eval**.
 Because one-owner-per-fact, readiness reuses `effective_content` and its existing
 prescription projection for displayed decision meaning; approval and recorded

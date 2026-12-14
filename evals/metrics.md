@@ -14,6 +14,18 @@ data and bare `just check` exit 0. This passed with 2,908 Python tests and
 One selection validator consumes raw inline and effective history selections;
 no agent or capture-quality metric measured.
 
+Round 2 (base `d43652e2`, ogy-cei8): **untested as an agent eval**.
+Primary deterministic metric: reviewed-selection regression failures. Ten
+initial failures cover nested missing-selection identity, cleared inline
+assent, full supersession and coordinated renames. Two additional mirrored
+full-supersession cases fail before correction. All 28 selection cases and
+429 focused cases now pass, including 12 unchanged frozen CLI datasets.
+Selected ids distinguish finding occurrences; preserved reviewed evidence and
+the existing surviving projection-source filter determine required choices.
+Membership uses `Record.selected` against the projected selection. Adopt at
+zero failures with unchanged goldens and bare `just check` exit 0; final gate
+status is reported at handoff. No agent or capture-quality metric measured.
+
 Projected readiness meaning (2026-12-14, ogy-ukkg): **untested as an agent eval**.
 Primary deterministic metric: readiness regression failures; adoption requires
 zero and bare `just check` exit 0. The unmodified display failed the three-day
