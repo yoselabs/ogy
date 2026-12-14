@@ -94,23 +94,10 @@ class IdentityRegistry:
     known: set[PartKey]
     retired: frozenset[PartKey]
     baseline: frozenset[PartKey]
-    live: frozenset[PartKey]
-    seeds: dict[PartKey, str]
     declared: set[PartKey] = field(default_factory=set)
 
-    def used(self, scope: str, *, seed: str = "", hypothetical: bool = False) -> set[str]:
-        used = set()
-        for key in self.baseline | self.declared:
-            owner, identity = key
-            if owner != scope:
-                continue
-            generated = key in self.seeds and key not in self.declared
-            reference_only = key not in self.known
-            same_live_seed = hypothetical and key in self.live and self.seeds.get(key) == seed
-            if generated and (reference_only or same_live_seed):
-                continue
-            used.add(identity)
-        return used
+    def used(self, scope: str) -> set[str]:
+        return {identity for owner, identity in self.baseline | self.declared if owner == scope}
 
     def check_identity(self, scope: str, identity: str) -> None:
         if (scope, identity) in self.retired:
@@ -127,5 +114,4 @@ def identity_registry(snapshot: Snapshot) -> IdentityRegistry:
     reserved = removed_keys(snapshot)
     reserved.update(("entries", collision_key(identity)) for identity in snapshot.reserved_ids)
     known = set(snapshot.allocated_ids) | live | reserved
-    seeds = {(scope, identity): seed for scope, identity, seed in snapshot.allocated_seeds}
-    return IdentityRegistry(known, frozenset((known - live) | reserved), frozenset(known | references), frozenset(live), seeds)
+    return IdentityRegistry(known, frozenset((known - live) | reserved), frozenset(known | references))

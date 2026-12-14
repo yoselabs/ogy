@@ -1,5 +1,13 @@
 # OGY eval metrics: what each one told us
 
+Slice 15 round 7 (2026-12-14, ogy-oweq): **untested as an agent eval**.
+Primary metric: anonymous-effect refusal failures across steps, outcomes, options
+and flow entries, supplied directly or through fills. Eight cases red before the
+code change; all pass with explicit-target and reorder controls in 185 allocation
+and transaction cases. Adopt at zero with existing retirement/reservation guards
+and bare `just check` exit 0; final gate at handoff. The owner's refusal rule
+supersedes round-6 sharing; no agent comparison or capture-quality claim.
+
 Slice 15 round 6 (2026-12-14, ogy-oweq): **untested as an agent eval**.
 Primary metric: reservation/seed-identity failures across batching shapes. Fourteen
 intended failures red before the fix; all controls pass in 474 focused cases.
@@ -934,6 +942,7 @@ no agent comparison ran and no capture metric changed. See docs/board-data.md.
 
 | Metric | Definition | Evals | What happened | Status | Lesson |
 |---|---|---|---|---|---|
+| Anonymous effect refusal failures | Missing-id R1 across four local identity classes, direct and filled, with explicit-target controls | [Slice 15 round 7](T1-capture/revised/README.md#round-7-explicit-effect-identities) | Eight cases red before change; 185 allocation/transaction cases green | deterministic guard; untested as an agent eval | Allocate outside effects and reuse shared patch validation inside them; explicit reservations remain necessary |
 | Reservation and anonymous-seed failures | Explicit entry targets and matching anonymous parts across combined, reversed and split previews | [Slice 15 round 6](T1-capture/revised/README.md#round-6-complete-reservation-pools) | Fourteen intended failures red; 474 focused cases pass, including prior identity guards | deterministic guard; untested as an agent eval | Reserve explicit targets before allocation and preserve generated origin separately from live identity history |
 | Live/effect identity failures | Retirement across six classes and allocation across four submission shapes | [Slice 15 round 5](T1-capture/revised/README.md#round-5-live-identities-and-hypothetical-references) | Eight intended failures before fix; eleven regression/control cases green; 153 focused cases pass | deterministic guard; untested as an agent eval | Effect references reserve allocation names but do not establish live identity history |
 | Main behavior preservation failures | fill-contract, scoped identity, reorder and error-attribution regressions | [Slice 15 round 4](T1-capture/revised/README.md#round-4-preserve-main) | 19 valid initial cases plus two companions red; 308 focused cases green | deterministic guard; untested as an agent eval | Preserve main, use full supplied-field schemas, and reserve identities within their qualified owner |

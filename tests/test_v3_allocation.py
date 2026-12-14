@@ -572,8 +572,10 @@ def test_spec_keeps_main_reordering_and_once_binding_contracts():
 
 
 def test_reordering_alternatives_cannot_change_their_target_part_ids():
-    """Scoped allocation pools are fixed for the batch, including several options editing one owner."""
-    options: list[Value] = [{"label": label, "sets": {"flow/f": {"area": "work", "steps": [{"does": "Go"}]}}} for label in ("A", "B")]
+    """Anonymous enclosing options keep explicit effect targets stable when alternatives reorder."""
+    options: list[Value] = [
+        {"label": label, "sets": {"flow/f": {"area": "work", "steps": [{"id": f"work-{label}", "does": "Go"}]}}} for label in ("A", "B")
+    ]
     meanings = []
     for ordered in (options, list(reversed(options))):
         result = preview_batch(Snapshot(), [{"address": "decision/d", "create": {"area": "work", "options": ordered}}])
@@ -744,45 +746,38 @@ def test_effect_entry_addresses_reserve_base_wide_ids(submission, target_kind, n
     assert available.snapshot is not None and f"pain/{identity}" in available.snapshot.entries
 
 
-@pytest.mark.parametrize("submission", ["combined", "reversed", "split", "live-first"])
-@pytest.mark.parametrize("outcomes", [False, True])
-def test_anonymous_live_and_effect_seeds_share_identity_across_batches(submission, outcomes):
-    """Round 6 B2: The same owner and anonymous seed identify one part across live and projected records."""
-    initial = preview_batch(Snapshot(), [{"address": "flow/f", "create": {"area": "work"}}])
-    assert initial.snapshot is not None
-    step: dict[str, Value] = {"does": "Go"}
-    alternative = deepcopy(step)
-    if outcomes:
-        priorities: list[Value] = [
-            {"label": "Expedite", "when": {"text": "overdue"}},
-            {"label": "Inspect", "when": {"text": "inspection required"}},
-        ]
-        step["outcomes"] = priorities
-        alternative["outcomes"] = list(reversed(priorities))
-    decision = {
+@pytest.mark.parametrize("field", ["steps", "outcomes", "options", "entries"])
+@pytest.mark.parametrize("explicit", [False, True])
+@pytest.mark.parametrize("filled", [False, True])
+def test_effect_parts_require_explicit_ids_but_the_enclosing_option_can_be_anonymous(field, explicit, filled):
+    """Round 7: Shared patch validation refuses anonymous effect parts, including whole-list inputs."""
+    item: dict[str, Value] = {"id": "named"} if explicit else {}
+    if field == "entries":
+        item.update({"kind": "start", "source": "unknown"})
+    values: Value = {"fill": "items"} if filled else [item]
+    patch: dict[str, Value] = {"area": "work", field: values}
+    if field == "outcomes":
+        patch = {"area": "work", "steps": [{"id": "parent", "outcomes": values}]}
+    target = "decision/target" if field == "options" else "flow/target"
+    member: Value = {
         "address": "decision/d",
-        "create": {
-            "area": "work",
-            "options": [
-                {
-                    "label": "Keep alternative",
-                    "sets": {"flow/f": {"steps": [alternative]}},
-                }
-            ],
-        },
+        "create": {"area": "work", "options": [{"label": "Future", "sets": {target: patch}}]},
+        "fills": {"items": [item]} if filled else {},
     }
-    patch = {"address": "flow/f", "patch": {"steps": [step]}}
-    result = submit_reservation_pair(initial.snapshot, decision, patch, submission)
-    assert result.snapshot is not None and result.can_save
-    expected = inspected_patch(initial.snapshot, "flow/f", {"steps": [step]})
-    assert expected.snapshot is not None
-    identity = expected.snapshot.entries["flow/f"].records("steps")[0].text("id")
-    projected = option_snapshot(result.snapshot, result.snapshot.entries["decision/d"].options()[0])
-    assert result.snapshot.entries["flow/f"].records("steps")[0].text("id") == identity
-    assert projected.entries["flow/f"].records("steps")[0].text("id") == identity
-    if outcomes:
-        assert [o.text("label") for o in result.snapshot.entries["flow/f"].records("steps")[0].records("outcomes")] == [
-            "Expedite",
-            "Inspect",
-        ]
-        assert [o.text("label") for o in projected.entries["flow/f"].records("steps")[0].records("outcomes")] == ["Inspect", "Expedite"]
+    result = preview_batch(Snapshot(), [member])
+    if not explicit:
+        assert result.snapshot is None and any(f.check == "R1" and "id" in f.text for f in result.findings)
+        return
+    assert result.snapshot is not None
+    option = result.snapshot.entries["decision/d"].options()[0]
+    assert option.text("id")
+    projected = option_snapshot(result.snapshot, option)
+    entry = projected.entries[target]
+    parts = (
+        entry.records("steps")[0].records("outcomes")
+        if field == "outcomes"
+        else entry.options()
+        if field == "options"
+        else entry.records(field)
+    )
+    assert parts[0].text("id") == "named"

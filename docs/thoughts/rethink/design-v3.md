@@ -573,8 +573,10 @@ Prior art opened: [Git revisions](https://git-scm.com/docs/git-rev-parse) and
 | find | Search by words or stable ids across live and removed entries and answers. Distinguish current, superseded, rejected and removed hits. |
 | check | Diagnose integrity and work or test named claims against built checks. Unconditionally disclose all six agreed but unbuilt checks; source inspection and verification are not built. |
 
-Proposed, awaiting the owner (`software/ontology/decision/v3-anonymous-identity`): indistinguishable anonymous
-siblings, seeded from content with child order ignored, are R1 and need explicit ids; callers carry returned ids forward.
+Identical anonymous siblings are R1 and require explicit ids; initial ids are seeded from content with child order ignored,
+and callers carry returned ids forward (`software/ontology/decision/v3-anonymous-identity`).
+Anonymous steps, outcomes, options and flow entries inside option effects are R1; effects must name explicit ids for the
+parts they add (`software/ontology/decision/v3-anonymous-in-effects`).
 
 For conversion, use a version-specific reader to map old addresses and keys to stable identities. Preview the ordinary batch with old content recoverable, lost values listed and evidence for preserved agreements. Preserve placement-only changes. Return changed meaning, including semantic merges and dropped values, for batch review. Never guess an unreadable format. No generic migration language or separate writer.
 

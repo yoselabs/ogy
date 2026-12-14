@@ -1,5 +1,25 @@
 # Slice 15 · T1 under the revised parameter boundary
 
+## Round 7: explicit effect identities
+
+The owner selected refusal for anonymous parts inside effects and for identical
+anonymous siblings. Primary deterministic metric: R1 refusals for anonymous
+steps, outcomes, options and flow entries inside effects, with direct and filled
+lists and positive explicit-target controls. Adopt at zero failures, preserved
+retirement/reservation/fill/ordinary-allocation guards and bare `just check` exit 0.
+Because `one-owner-per-fact`, the existing shared patch validator owns the
+refusals; seed provenance and cross-preview sharing are removed. **Untested as an
+agent eval**: deterministic tests only, without model arms or capture scoring.
+
+All eight refusal cases failed before the code change; the explicit-target and
+reorder controls passed. The allocation and transaction suites now pass 185 cases.
+The round-6 anonymous-sharing expectations below are superseded by the owner's
+answered refusal rule. Their detached seed field, registry sharing state and
+propagation are removed; both explicit reservation passes and live-only retirement
+remain. Ordinary allocation, fills, markers and sparse patches remain covered.
+Golden fixtures and expected outputs are unchanged. Final bare gate status is
+reported at handoff.
+
 ## Round 6: complete reservation pools
 
 Question: do explicit effect entry addresses reserve base-wide ids, while matching

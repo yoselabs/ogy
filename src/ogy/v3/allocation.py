@@ -54,12 +54,8 @@ def identity_content(value: Value) -> Value:
     return typed_literal(value)
 
 
-def identity_seed(shape: str, data: Value) -> str:
-    return f"{shape.lower()}-{fingerprint(identity_content(data))[:16]}"
-
-
 def allocate_id(shape: str, data: Value, used: set[str], anonymous: set[str]) -> str:
-    stem = identity_seed(shape, data)
+    stem = f"{shape.lower()}-{fingerprint(identity_content(data))[:16]}"
     if stem in anonymous:
         shape_error("ambiguous anonymous records; supply explicit ids", "id")
     anonymous.add(stem)
@@ -83,20 +79,16 @@ def allocate_fields(data: dict[str, Value], shape: str, owner: str, registry: Id
         for existing_identity, item in items:
             identity = existing_identity
             explicit = bool(identity)
-            if identified and not identity and "id" not in item:
-                seed = identity_seed(nested, item)
-                used = registry.used(scope, seed=seed, hypothetical=projected) | explicit_ids
+            if identified and not identity and "id" not in item and not projected:
+                used = registry.used(scope) | explicit_ids
                 identity = allocate_id(nested, item, used, anonymous)
-                registry.seeds[scope, identity] = seed
                 item["id"] = identity
             if identified and explicit:
                 registry.check_identity(scope, identity)
             allocate_fields(item, nested, f"{scope}/{identity}" if identified else scope, registry, hypothetical=projected)
 
 
-def allocate_batch(
-    snapshot: Snapshot, members: list[BatchMember]
-) -> tuple[list[BatchMember], frozenset[PartKey], frozenset[tuple[str, str, str]]]:
+def allocate_batch(snapshot: Snapshot, members: list[BatchMember]) -> tuple[list[BatchMember], frozenset[PartKey]]:
     """Kind-only creates request an id; explicit entry and local ids are always retained."""
     batch = deepcopy(members)
     registry = identity_registry(snapshot)
@@ -119,14 +111,11 @@ def allocate_batch(
                 batch[index] = member
         for member in batch:
             registry.declared.update(part_keys(member.patch, member.address.partition("/")[0], member.address))
-        for key in registry.declared:
-            registry.seeds.pop(key, None)
         for current_index, member in enumerate(batch):
             index = current_index
             allocate_fields(member.patch, member.address.partition("/")[0], member.address, registry)
             remembered.add(("entries", collision_key(member.address.partition("/")[2])))
             remembered.update(part_keys(member.patch, member.address.partition("/")[0], member.address, effects=False))
-        seeds = frozenset((scope, identity, seed) for (scope, identity), seed in registry.seeds.items())
-        return batch, frozenset(remembered), seeds
+        return batch, frozenset(remembered)
     except ShapeError as error:
         raise MemberError(error, member, index) from error

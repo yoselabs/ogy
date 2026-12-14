@@ -1,5 +1,14 @@
 # OGY eval ledger
 
+Slice 15 round 7, explicit effect identities (2026-12-14, ogy-oweq): **untested
+as an agent eval**. The owner's two refusal decisions replace the round-6 sharing
+extension. Eight direct/filled-list refusal cases failed before the code change;
+explicit-target and reorder controls passed. Allocation and transaction suites:
+185 passing cases. Existing retirement, explicit-reservation, fill and sparse-patch
+guards remain. Seed provenance and propagation are removed; shared validation owns
+R1. Adopt at zero failures and bare `just check` exit 0; final gate at handoff.
+No KB or golden-data edits. See [round 7](T1-capture/revised/README.md#round-7-explicit-effect-identities).
+
 Slice 15 round 6, complete reservation pools (2026-12-14, ogy-oweq): **untested
 as an agent eval**. Primary metric: reservation and seed-identity failures across
 combined, reversed and split previews. Adopt at zero, unchanged round-4/5 guards
@@ -1198,6 +1207,7 @@ Full outputs stay in the eval's own folder under `evals/`; probes are in `docs/p
 
 | Eval | Question | Arms (n) | What moved | Verdict | Left open | Folder |
 |---|---|---|---|---|---|---|
+| (untested) 2026-12-14 | Round 7: do effect parts require explicit ids while enclosing anonymous options and ordinary allocation remain supported? | none: deterministic regressions | Eight refusal cases red before change; direct and filled explicit controls green; 185 allocation/transaction cases pass | Untested as an agent eval; final gate at handoff; supersedes round-6 sharing | Durable removal history slice 18 | [Round 7](T1-capture/revised/README.md#round-7-explicit-effect-identities) |
 | (untested) 2026-12-14 | Round 6: are explicit entry targets reserved and anonymous seed identities stable across batch boundaries? | none: deterministic regressions | Fourteen intended failures red; combined/reversed/split, live-first and explicit-id controls green; 474 focused cases pass | Untested as an agent eval; final gate at handoff | Durable history slice 18 | [Round 6](T1-capture/revised/README.md#round-6-complete-reservation-pools) |
 | (untested) 2026-12-14 | Round 5: do effect references reserve names without keeping removed live parts alive? | none: deterministic regressions | Eight intended failures before fix; six identity classes, four submission shapes and never-live control green; 153 focused cases | Untested as an agent eval | Durable removal history in slice 18 | [Round 5](T1-capture/revised/README.md#round-5-live-identities-and-hypothetical-references) |
 | (untested) 2026-12-14 | Round 4: preserve main's fill/reorder contracts and enforce qualified permanent identities | none: deterministic regressions and frozen T1 | 19 valid initial regressions plus two companions red; 308 focused cases green | Untested as an agent eval; supersedes prior behavior-changing conclusions | ogy-ul5v owner decision; any-yaml U+0085 loss; durable removal history slice 18 | [Round 4](T1-capture/revised/README.md#round-4-preserve-main) |
