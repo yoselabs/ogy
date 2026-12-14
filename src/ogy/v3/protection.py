@@ -79,7 +79,9 @@ def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot, tu
     if findings:
         return candidate, tuple(findings)
     answers = reviewed_history(snapshot)
-    projected = effective_snapshot(replace(candidate, answers=answers))
+    projected = replace(candidate, answers=answers)
+    if not snapshot.hypothetical:
+        projected = effective_snapshot(projected)
     findings.extend(check_history(snapshot, projected))
     raw_before = {answer.decision: answer.option for answer in read_answers(None, snapshot.entries)}
     findings.extend(

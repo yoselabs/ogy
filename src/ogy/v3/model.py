@@ -12,19 +12,23 @@ from ogy.v3.schema import COMMON, KINDS, REQUIRED, SHAPES, Reference
 from ogy.v3.values import FillValue, Unresolved, Value, fill_marker, is_known, same_literal
 
 
-def literal_data(value: Value) -> Value:
-    """Render unresolved markers while preserving prose and deletion null."""
+def literal_data(value: Value, *, inherited: Value = Unresolved.MISSING) -> Value:
+    """Render markers; validation supplies inherited values aligned by the qualified identity owner."""
     if isinstance(value, FillValue):
-        return {"fill": value.name}
+        return value if same_literal(value, inherited) else {"fill": value.name}
     if value is Unresolved.UNKNOWN:
         return "unknown"
     if value is Unresolved.MISSING:
         message = "absence has no literal representation; omit the field"
         raise ValueError(message)
     if isinstance(value, dict):
-        return {key: literal_data(item) for key, item in value.items()}
+        previous = inherited if isinstance(inherited, dict) else {}
+        return {key: literal_data(item, inherited=previous.get(key, Unresolved.MISSING)) for key, item in value.items()}
     if isinstance(value, list):
-        return [literal_data(item) for item in value]
+        prior = inherited if isinstance(inherited, list) else []
+        return [
+            literal_data(item, inherited=prior[index] if index < len(prior) else Unresolved.MISSING) for index, item in enumerate(value)
+        ]
     return value
 
 

@@ -1,5 +1,17 @@
 # OGY eval metrics: what each one told us
 
+Inherited hypothetical fills rebuilt on slice 18 (2026-12-14, ogy-5x56):
+**untested as an agent eval**. Primary deterministic metric: regression failures.
+Forty API/CLI cases failed before correction; all 102 reference-round cases and
+13 new stable-identity controls now pass among 1,380 focused cases. Adoption
+requires zero failures and bare `just check` exit 0, reported at handoff.
+Real acceptance and obligation reorders save/reload in both layouts without
+retired identities or removal events; missing reviewed ids refuse without
+allocation, and the existing anonymous ids remain pinned. Lesson: matching
+ancestry includes positions and embedded ids, while durable identity does not.
+One schema traversal supplies both views without changing allocation or history.
+No agent comparison or capture metric changed; no second matcher or marker was added.
+
 Slice 18 round 4 (ogy-112p): **untested as an agent eval**. Primary metric:
 review regression failures; adopt at zero plus bare `just check` exit 0. Initial
 result: 60 failures and 20 passing controls across 80 cases; corrected: all 80 pass.
