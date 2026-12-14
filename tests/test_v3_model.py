@@ -6,6 +6,7 @@ from types import MappingProxyType
 
 import pytest
 
+from ogy.v3.inspections import fingerprint
 from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, Record, Unresolved, Value, literal_data, parse_fields, same_literal, validate
 from ogy.v3.records import record_data, thaw_value
 from ogy.v3.values import FillValue, is_known
@@ -230,6 +231,8 @@ def test_schema_unresolved_fields_parse_marker(shape: str, key: str, value: Valu
         (True, 1, False),
         (1, 1.0, False),
         (False, 0.0, False),
+        (0.0, -0.0, False),
+        ({"value": [0.0]}, {"value": [-0.0]}, False),
         ([True], [1], False),
         ({"a": [{"b": 1}]}, {"a": [{"b": 1.0}]}, False),
         ({"a": 1, "b": [True, None]}, {"b": [True, None], "a": 1}, True),
@@ -244,6 +247,7 @@ def test_literal_comparison_preserves_types(left: Value, right: Value, equal: bo
     assert same_literal(left, right) is equal
     assert same_literal(right, left) is equal
     assert (Record({"value": left}) == Record({"value": right})) is equal
+    assert (fingerprint(left) == fingerprint(right)) is equal
 
 
 def test_missing_and_unknown_are_not_strings_or_null() -> None:

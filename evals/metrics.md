@@ -1,5 +1,15 @@
 # OGY eval metrics: what each one told us
 
+Unified literal comparison merge (2026-12-14, ogy-sr4b and ogy-dqfo): **untested as an agent eval**.
+Primary deterministic metric: comparison/protection/traversal regression failures,
+zero in the 194-case focused run. One comparison keeps signed-zero rewrites refused
+in both directions, NaN reflexive, and the traversal depth cases passing. Both
+branches' metric records remain. Adoption also requires bare `just check` exit 0.
+The ogy-uy2y probe remains blocked in all four NaN/infinity and inline/explicit
+combinations: R1 from nonfinite prescription fingerprinting. It requires more than
+the merged comparison and is left untouched. No agent comparison or capture metric
+measured; full gate results are reported at handoff.
+
 Projected state identity (2026-12-14, ogy-sr4b round-2 correction): **untested as an agent eval**.
 Primary deterministic metric: replay acceptance failures, six before and zero after
 repair; three controls already pass. All 1,366 v3 tests pass, retaining earlier
@@ -44,6 +54,24 @@ See [acceptance](P3-readiness/README.md#candidate-and-prescription-origins).
 No agent arms, blinding, scorers or capture-quality metric measured.
 Validation: bare `just check` exits 0 (2,692 Python tests, 38 shell scenarios);
 `just install` and `just ogy check` exit 0. Acceptance failures: zero.
+
+Two v3 cut-downs, FIX-FIRST repair (2026-12-14, ogy-dqfo): **untested as an agent eval**.
+The bare pre-fix gate reproduced five failures among 2,634 tests, including both
+Astra repros and nested signed-zero comparison. The repair restores canonical
+comparison, prescription fingerprints and fixed base answers; removes redundant
+fault dispatch and projected scans; and keeps the authority model removed.
+Regression coverage runs through bare `just check`; no agent metric measured.
+See the [review repair and comparison audit](P3-two-cuts/README.md#fix-first-review-repair).
+
+Two v3 cut-downs (2026-12-14, ogy-dqfo): **untested as an agent eval**.
+Removed the synthetic batch authority/grant/receipt model and duplicate-option
+hints. R3 baseline protection, typed fill markers and the single-option hint stay;
+`defers` stays because the work display depends on it. No readiness blocker is
+removed; the six-line not-checked list is unchanged. See the
+[acceptance record and slice-row before/after](P3-two-cuts/README.md).
+No agent metric measured or adoption claim made.
+Validation: `just install`, bare `just check` (2,627 Python tests and 38 shell
+scenarios) and `just ogy check` passed. The finding-registry guard stayed intact.
 
 Six v3 strikes, CLI readiness early-return disclosure (2026-12-14, ogy-ss29): **untested as an agent eval**.
 Loader integrity refusals and invalid readiness targets bypassed the fixed list.

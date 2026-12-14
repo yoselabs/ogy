@@ -164,30 +164,21 @@ Evaluate the fact that creates the obligation even if its answer is absent. A re
 | C5h | A human acts or a route is declared | Missing route, mismatched participant or unclear access restrictions. | Hint; not built (decision software/ontology/decision/v3-proposed-sections) |
 | C6b | A parameter exists | No declared consumer. | Hint |
 | C7a | A pain exists | No linked response, proposal or deferral. | Hint |
-| C8a | A decision offers choices | Missing alternatives, a single option without a fill-in or apparently duplicate answers. | Hint |
+| C8a | A decision offers choices | Missing alternatives or a single option without a fill-in. | Hint |
 
-### Coverage and choice hints (proposed, slice 9)
+### Coverage and choice hints (agreed, slice 9; decision software/ontology/decision/v3-proposed-sections)
 
-C6b retains its existing typed consumer detection. C7a treats a direct `because`
-link from another entry, or a decision's `applies_to`, as a linked response.
-An effective reviewed option's `defers` explicitly names deferred work; an unchosen
-or pending deferral and prose mentioning a pain do not. Deferral leaves the other
-checks intact. Responses read parsed `effective_content`; candidate choices are
-read only through `candidate_options`. No grant or computed work status is added.
+C6b retains its existing typed consumer detection. C7a retains linked responses
+and effective named deferrals. The work display depends on `defers`: deferral
+matches only the named work and leaves structural and approval blockers intact.
+Unchosen or pending deferrals do not park work.
 
-C8a reports no options, or one option without an explicit fill-in. Two options
-with nonempty declared effects are apparently duplicate when their `sets`,
-`delegates`, `defers` and `accepts` compare equal with `same_literal`. Missing empty
-effect collections have their declared empty defaults. Identity and label are
-not effects. Different scalar types, list order, null removal and absent fields
-remain distinct. Pairs without declared effects cannot be compared from prose;
-different labels alone are not judged equivalent. Every duplicate pair carries
-both option addresses and IDs; missing alternatives carry the decision identity,
-and unanswered pains carry the pain identity. Severity lives only in `rules.py`.
-The full plain check and parent difference also evaluate projected options.
+C8a reports no options, or one option without an explicit fill-in. It does not
+compare options for duplicate effects. The full plain check and parent difference
+also evaluate projected options. Severity lives only in `rules.py`.
 
-The spec has no fill-in spelling. The minimal proposed marker is `{fill: name}`
-at a schema-declared patch field; it inherits that field's type, has a nonempty
+The fill-in marker is `{fill: name}` at a schema-declared patch field;
+it inherits that field's type, has a nonempty
 identifier and parses as an unbound `FillValue`. It has the same unresolved
 status as unknown; null retains its deletion meaning.
 Every declared field in a `sets` target admits a fill except `id`, `kind` and
@@ -206,19 +197,11 @@ still has C5c in plain and scoped checks. Matching unbound prescriptions or
 recorded bindings cannot satisfy C10a or V1a. Binding, supplied-value type
 validation and activation remain later slices. A fill-in is not a reference.
 
-Rival readings were literal assigned effects, comparing prose labels, and no
-duplicate detector. Literal effects are the narrowest deterministic reading
-because deterministic-first forbids invented semantic equivalence. Comparing labels
-is the close second but misses identical assignments under different labels.
-The existing typed comparator, effective view and candidate parser are the local
-precedent. For fill-ins, treating unknown as a fill-in would conflate an unresolved
-answer with an explicit input; adding an answer transaction belongs to later slices.
-Prior art opened: [JSON Schema value constraints](https://json-schema.org/understanding-json-schema/reference/generic)
-distinguish enumerated and constant values; [Python comparisons](https://docs.python.org/3/library/stdtypes.html#comparisons)
-allow cross-type numeric equality, requiring our stricter existing comparator.
-These sources support the comparison distinction, not the proposed marker spelling.
-T1 adds five single-option hints, preserves all 91 blocking findings and has no
-C7a finding. The T1 fold's decision 2 may change who answers these hints later;
+Treating unknown as a fill-in would conflate an unresolved answer with an explicit
+input; adding an answer transaction belongs to later slices. The existing typed
+comparator, effective view and candidate parser remain their sole owners.
+T1 retains five single-option hints, its built call, reason and data blockers,
+and no C7a finding. The T1 fold's decision 2 may change who answers these hints later;
 slice 9 does not implement grants. Eval: `tests/test_v3_choices.py`, ledger slice 9;
 untested as an agent eval.
 
@@ -499,65 +482,31 @@ under R3. An agent choice cannot establish owner assent.
 
 ### Durable tool records
 
-#### Protected batch interface (proposed, slice 12)
+#### Protected batch interface (agreed, slice 12; decision software/ontology/decision/v3-proposed-sections)
 
-`preview_batch(snapshot, ProtectedBatch(members, answers, claims, receipt))` accepts typed
-in-memory records before durable history exists. `members` retains slice 11's list or
-inspection envelope. Bare lists remain explicitly unsaveable previews. R3 applies to
-previews too. No writer, receipt issuer, authentication adapter or history store is added.
+R3 refuses direct replacement of approved meaning in `preview_batch(snapshot, batch)`.
+The batch retains slice 11's list or inspection envelope; bare lists remain
+unsaveable previews. A proposed or pending three-day shop hold cannot replace the
+agreed five-day hold. Proposals, new options and unrelated fields remain saveable.
+Typed values, null removals and the full surviving prescription view are compared
+through their existing owners.
 
-R3 covers the batch path only. Plain loading continues to trust a raw `answer.chose`
-from YAML. Until reviewed history exists (row 19) and tool-bound receipts exist (row 21),
-a committed answer in YAML is trusted as committed by Git. This slice adds no loading
-trust rule and no receipt field to entry YAML.
+Ordinary batches cannot establish assent by editing raw answers, rewriting chosen
+options or activating a previously dangling answer. Those guards preserve R3's
+baseline; they do not implement an answer transaction. Removed identities remain
+reserved. Plain loading still treats raw YAML answers as recorded in the base,
+not receipt-verified; this cut adds no loading trust rule.
 
-The narrow trust boundary is `Snapshot.authority`: its owner, authenticated speaker,
-retained receipts and grants come from the constitution/config at the evaluated revision,
-supplied by a trusted adapter. Loading ordinary YAML supplies none of them; candidate
-entries cannot supply or change them. Like slice 7's trusted runners, these are trusted
-snapshot inputs, never fields the batch may set about itself. Python callers holding the
-whole snapshot are inside that boundary; this interface does not authenticate a person.
-
-`review_binding` computes the five receipt members, never proof of display. Owner approval
-requires exact equality with a receipt retained by the snapshot and the current binding.
-Cards preserve order. Meaning binds the displayed decision content, format, revision,
-constitution selector and the other members. Targets reuse effective bindings and slice
-11 inspections, including a missing-value fingerprint for absent entries. Effects bind
-the exact member batch, bound option, condition, supersession and approval field paths.
-Authority binds the snapshot's owner, speaker and exact grants. Recomputed hashes alone
-cannot issue a receipt. A retained receipt's `by` is the snapshot's owner; delegated
-speakers remain separate from this owner attribution. Owner approval requires the snapshot's owner as speaker; a
-delegated answer records its agent as speaker and cites a snapshot-held owner grant.
-
-`AnswerEvent` carries an `EffectiveAnswer`, `by`, optional grant reference and an explicit
-effective/pending condition. Pending events append without applying effects. Validation
-compares the before and after effective views through the full shared prescription projection.
-Every newly effective answer or prescription, and changed effective content, must match
-an event covering the final content, with an owner receipt or an in-scope snapshot grant.
-Selected effects use the typed `sets` accessor and `is_known`; a whole-map fill or sentinel
-cannot activate or supersede. Earlier event ids cannot recur. Raw answer fields cannot create assent.
-The selected option must already exist in the inspected snapshot and survive the batch
-unchanged; creating an option and answering it together waits for the later answer transaction.
-Chosen option edits and direct writes over approved prescriptions fail R3; new options,
-proposals and unrelated fields remain saveable. Snapshot-held historical answer content
-stays effective until a valid answer, including explicit sparse supersession, replaces it.
-
-Grants enumerate existing decision addresses; area selectors and future members are
-excluded. Only direct owner grants are recognised. A delegated answer cannot issue a
-subgrant or replace an existing effective answer or another decision's protected meaning.
-Because historical `EffectiveAnswer` has no authenticated author yet, any previous effective
-answer is conservatively protected from delegated replacement. This narrower reading
-waits for durable attribution in later slices. The existing typed comparator, `is_known`,
-content-digest fingerprint and effective prescription view remain their sole owners.
-An effective removal reserves its normalised bare id in the returned snapshot across
-all kinds. Durable reservation persistence remains with `ogy-sr30`.
-
-Prior art opened: [OWASP Transaction Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html),
-especially displayed significant data, server-side validation and tamper protection.
-Rival readings: trust caller-computed hashes; validate typed records against snapshot
-trust (chosen, because `error-first` and `deterministic-first`); defer R3 until storage
-(rejected for this slice because it leaves the specified protected writes unchecked).
-Regression eval: `tests/test_v3_protection.py`; untested as an agent eval.
+Ordinary batch input accepts no answer events, approval claims, grants, authority
+or receipts. `Snapshot.answers` and `Snapshot.approval_claims` remain supported
+inputs for checking reviewed meaning. Inline answers are fixed from the base
+before projection; an explicit empty answer tuple stays empty. Protected
+comparisons retain every fingerprint distinction, including signed zero.
+Real receipts, answer transactions and authority belong to slices 21, 23 and 26,
+respectively, against §5 Review and activation and Who answers a gap. They must
+bind real displayed content and trusted identity rather than extend a synthetic
+receipt model. Durable history and removal reservation remain later slice work.
+Regression coverage: `tests/test_v3_protection.py`; untested as an agent eval.
 
 One append-only history travels with the base. Retain exact content behind references, including successive answers before a commit. Retain events for answers, removals, semantic conversions and the baselines needed to recover them. Ordinary puts need only the inspected baseline and current candidate. Git may be the only record of earlier unreviewed text. Never compact away a needed baseline or removal. Derive current choice, agreements, removed-id reservations and read-back from events. No separate detail wrapper.
 

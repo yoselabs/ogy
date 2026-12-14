@@ -1,5 +1,19 @@
 # OGY eval ledger
 
+Unified literal comparison merge (2026-12-14, ogy-sr4b and ogy-dqfo): **untested as an agent eval**.
+Because one-owner-per-fact, one recursive `same_literal` uses `float.hex` for every
+float: signed zero stays distinct and NaN is reflexive. The duplicate finite-only
+canonical-JSON branch and its unused imports are removed. Both branches' eval
+records are retained. Primary deterministic metric: comparison/protection/traversal
+regression failures; adoption requires zero and bare `just check` exit 0.
+Focused validation: 194 cases pass, including dqfo's signed-zero rewrites in both
+directions and sr4b's NaN and depth regressions. The ogy-uy2y probe still refuses
+unrelated inspected edits for NaN/infinity with inline/explicit answers: all four
+report R1 because protection fingerprints nonfinite prescriptions through canonical
+JSON. Fixing that requires a change beyond literal comparison and is left untouched.
+No new passing regression is claimed for ogy-uy2y; no agent metric measured.
+Full gate results are reported at handoff.
+
 Projected state identity (2026-12-14, ogy-sr4b round-2 correction): **untested as an agent eval**.
 Because fix-the-class and error-first, deduplication compares the actual resulting
 entries, errors and identity reservations with the immediately preceding projected
@@ -60,6 +74,27 @@ No model comparison or agent metric measured.
 Validation: bare `just check` exits 0 with 2,692 Python tests and 38 shell
 scenarios green; `just install` and `just ogy check` exit 0. Caps and the exact
 six-line readiness disclosure pass unchanged.
+
+Two v3 cut-downs, FIX-FIRST repair (2026-12-14, ogy-dqfo): **untested as an agent eval**.
+The initial cut missed fingerprint-sensitive prescription checks and fixed
+answer sources. The bare pre-fix gate reproduced five failures: signed-zero
+rewrites in both directions, an inline self-approving projection, and scalar
+and nested signed-zero comparisons. Canonical comparison and prescription
+fingerprints are restored; base answers are fixed before projection, including
+an explicit empty tuple. Removed the redundant fault identity map, unreachable
+answer-equality branch and duplicate removed-id scan. See the
+[review repair and comparison audit](P3-two-cuts/README.md#fix-first-review-repair).
+Regression coverage runs through bare `just check`; no agent metric measured.
+
+Two v3 cut-downs (2026-12-14, ogy-dqfo): **untested as an agent eval**.
+Removed the synthetic batch authority/grant/receipt model and duplicate-option
+hints. R3 baseline protection, typed fill markers and the single-option hint stay;
+`defers` stays because the work display depends on it. No readiness blocker is
+removed; the six-line not-checked list is unchanged. See the
+[acceptance record and slice-row before/after](P3-two-cuts/README.md).
+No agent metric measured or adoption claim made.
+Validation: `just install`, bare `just check` (2,627 Python tests and 38 shell
+scenarios) and `just ogy check` passed. The finding-registry guard stayed intact.
 
 Six v3 strikes, CLI readiness early-return disclosure (2026-12-14, ogy-ss29): **untested as an agent eval**.
 Loader integrity refusals and invalid readiness targets bypassed the fixed list.

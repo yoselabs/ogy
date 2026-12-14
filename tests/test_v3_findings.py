@@ -348,9 +348,19 @@ def test_emit_sites_use_registered_variants_without_ambiguous_reuse():
                 variant = call.args[0]
                 variants = [variant]
                 if isinstance(variant, ast.Name):
-                    selection = bindings[variant.id]
-                    assert isinstance(selection, ast.Subscript) and isinstance(selection.value, ast.Dict)
-                    variants = selection.value.values
+                    if variant.id in bindings:
+                        selection = bindings[variant.id]
+                        assert isinstance(selection, ast.Subscript) and isinstance(selection.value, ast.Dict)
+                        variants = selection.value.values
+                    else:
+                        parameter = [arg.arg for arg in function.args.args].index(variant.id)
+                        callers = [
+                            node
+                            for node in ast.walk(tree)
+                            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == function.name
+                        ]
+                        assert callers, (path, function.name)
+                        variants = list({ast.dump(node.args[parameter]): node.args[parameter] for node in callers}.values())
                 occurrence = next((ast.dump(kw.value) for kw in call.keywords if kw.arg == "occurrence"), "")
                 for item in variants:
                     assert isinstance(item, ast.Attribute) and isinstance(item.value, ast.Name) and item.value.id == "Rule"
