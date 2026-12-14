@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import stat
 from dataclasses import dataclass, field, replace
 from typing import cast
 lazy from pathlib import Path
@@ -228,16 +229,7 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
     base = base_path(root)
     if revision == ".":
         repository = working_repository(root, snapshot.repository)
-        require_contained(root, repository)
-        if not root.is_dir() and not (bootstrap and not root.exists() and not root.is_symlink()):
-            message = "entry directory unavailable"
-            raise ValueError(message)
-        if bootstrap and not root.is_dir():
-            ancestor = next(parent for parent in root.parents if parent.exists() or parent.is_symlink())
-            if not ancestor.is_dir():
-                message = "entry directory has a non-directory ancestor"
-                raise ValueError(message)
-        paths = working_paths(root, repository) if root.is_dir() else set()
+        paths = working_paths(root, repository, bootstrap=bootstrap)
         if base.exists():
             paths.add(base)
         for path in paths:
@@ -254,8 +246,31 @@ def discovery_error(error: OSError) -> None:
     raise ValueError(message) from error
 
 
-def working_paths(root: Path, repository: Path | None) -> set[Path]:
+def classify_root(root: Path, *, bootstrap: bool) -> bool:
+    """Inspect once; only a genuinely absent bootstrap root can have no entries."""
+    unavailable = "entry directory unavailable"
+    try:
+        mode = root.stat().st_mode
+    except FileNotFoundError as error:
+        if bootstrap:
+            try:
+                root.lstat()
+            except FileNotFoundError:
+                return False
+        raise ValueError(unavailable) from error
+    if not stat.S_ISDIR(mode):
+        raise ValueError(unavailable)
+    return True
+
+
+def working_paths(root: Path, repository: Path | None, *, bootstrap: bool = False) -> set[Path]:
     paths = set()
+    try:
+        require_contained(root, repository)
+        if not classify_root(root, bootstrap=bootstrap):
+            return paths
+    except OSError as error:
+        discovery_error(error)
     pending = [root]
     while pending:
         directory = pending.pop()

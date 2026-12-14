@@ -1,5 +1,17 @@
 # OGY eval metrics: what each one told us
 
+Slice 17 round 4 (ogy-vs8s): **untested as an agent eval**. Primary metric:
+review regression failures; adopt at zero plus bare `just check` exit 0. Initial
+selected result: 22 failures and 14 controls passing. Discovery expands from 42
+to 48 cases with root classification, plus single-inspection and bootstrap
+controls. Hypothetical saves cover three write modes, both layouts and ordinary
+baseline controls. The 16-case cleanup matrix covers both initial failure paths,
+bounded retry and persistent failure reporting. No model-quality or stronger
+concurrency claim. Golden data and fixtures fixed. See
+[validation](P3-writer/README.md#slice-17-round-4-root-inspection-and-the-complete-cleanup-budget);
+observed: zero failures across 295 focused cases and the 3,696-case full test
+step. The final bare gate after the complexity refactor is reported at handoff.
+
 Slice 17 round 3 (ogy-vs8s): **untested as an agent eval**. Primary metric:
 review regression failures; adopt at zero plus bare `just check` exit 0. Initial
 result: 18 classification failures and eight cleanup failures. Discovery tests

@@ -49,8 +49,8 @@ def save_batch(
     root: Path, baseline: StorageBaseline, batch: Value, *, events: dict[str, Value] | None = None, content: dict[str, Value] | None = None
 ) -> BatchPreview:
     """Publish concrete members and structurally checked history imports; imports establish no authority or activation."""
-    if not isinstance(baseline, StorageBaseline) or baseline.snapshot.reviewed_answers is not None:
-        return refused(Snapshot(), "preview, reconstructed snapshots and internal reviewed_answers are not storage baselines (ogy-fmjr)")
+    if not isinstance(baseline, StorageBaseline) or baseline.snapshot.reviewed_answers is not None or baseline.snapshot.hypothetical:
+        return refused(Snapshot(), "preview, hypothetical or reviewed_answers projections are not storage baselines (ogy-fmjr)")
     source = baseline.snapshot
     source = replace(source, reviewed_answers=reviewed_history(source))
     if source.context.requested_revision != "." or source.context.revision != ".":

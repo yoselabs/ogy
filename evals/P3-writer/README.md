@@ -168,6 +168,49 @@ pass after the test-style corrections. The full test step passes 3,612 cases.
 The final bare-gate result is reported at handoff. One discovery
 function, one publication/rollback path and the existing fingerprint owner remain.
 
+## Slice 17 round 4 — root inspection and the complete cleanup budget
+
+Untested as an agent eval. Astra confirmed all earlier reproductions pass after
+the main merge, including `Snapshot.hypothetical`. Question: can a failed root
+inspection still look like an empty base, can hypothetical reader baselines
+publish, and does witness cleanup get its bounded retry when verification fails
+first? Primary metric: review regression failures; adopt at zero plus bare
+`just check` exit 0. Golden files, fixtures, KB and tracker stay unchanged.
+
+A1: `working_paths` now owns explicit root classification as well as traversal.
+It uses one `stat` result, accepts genuine absence only for bootstrap, and
+refuses other inspection errors, non-directories and dangling root links. The
+reader and staging call this same discovery function; neither has an `is_dir`
+fallback that can silently return empty paths. Six root-classification cases
+join the prior 42 discovery cases. Two additional controls ensure a complete
+read inspects its root once, even if a second inspection would fail; bootstrap
+controls distinguish absence from a file or dangling link in both layouts.
+
+B1: the existing storage-baseline boundary rejects `hypothetical=True` beside
+its internal `reviewed_answers` guard. No new marker or preview semantics are
+introduced. Events-only, combined patch/history and patch-only saves are tested
+in both layouts, with ordinary reader baselines as controls. Hypothetical
+historical-content resolution remains slice 19's projection work.
+
+B2: each pending witness directory tracks its attempt count and last failure.
+Normal publication gets one cleanup attempt; rollback allows a second attempt
+in total, including when its first cleanup happens after verification failed.
+A recovered transient cleanup error leaves the original publication exception
+visible and restores the exact base. Persistent cleanup remains explicit, with
+the original publication exception preserved. Each failing directory is tried
+twice at most; directories that clean successfully need no retry. The existing
+cleanup matrix is doubled to cover cleanup-first and verification-first failures,
+both transient and persistent, in new/existing history directories and layouts.
+Earlier post-cleanup failure and immutable ownership controls remain in force.
+
+The initial selected run reproduced 22 failures across all three findings, with
+14 controls passing. All 295 focused cases pass. The full test step passes
+3,696 cases. Root classification and per-directory cleanup are factored within
+their existing owners to keep each function within the complexity limits.
+The final bare-gate result is reported at handoff.
+One discovery function, reader/writer lock, publication path and fingerprint
+owner remain. There is no new history layout or reservation projection.
+
 ## Slice 16 history
 
 Untested as an agent eval. This is deterministic implementation validation for

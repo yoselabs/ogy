@@ -27,7 +27,10 @@ def exception_leaves(error):
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 @pytest.mark.parametrize("existing", [False, True])
 @pytest.mark.parametrize("persistent", [False, True])
-def test_witness_cleanup_retries_owned_directories_and_preserves_original_failure(tmp_path, monkeypatch, layout, existing, persistent):
+@pytest.mark.parametrize("first_failure", ["cleanup", "verification"])
+def test_witness_cleanup_retries_owned_directories_and_preserves_original_failure(
+    tmp_path, monkeypatch, layout, existing, persistent, *, first_failure
+):
     root = tmp_path / layout
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     if existing:
@@ -42,6 +45,25 @@ def test_witness_cleanup_retries_owned_directories_and_preserves_original_failur
     before = contents(tmp_path)
     original, failures = os.unlink, []
     fault = OSError(errno.EIO, "injected witness removal failure")
+    verification_fault = RuntimeError("injected final verification failure")
+    original_read, original_cleanup = publication.load_locked, publication.tempfile.TemporaryDirectory.cleanup
+    attempts = {}
+    failed_directories = set()
+
+    def cleanup(temporary):
+        if Path(temporary.name).name.startswith(".ogy-v3-owned-"):
+            attempts[temporary.name] = attempts.get(temporary.name, 0) + 1
+        try:
+            return original_cleanup(temporary)
+        except OSError:
+            failed_directories.add(temporary.name)
+            raise
+
+    def verify(path, *args, **kwargs):
+        snapshot = original_read(path, *args, **kwargs)
+        if path == root:
+            raise verification_fault
+        return snapshot
 
     def unlink(path, *args, **kwargs):
         if Path(path).name == "0.tmp" and (persistent or not failures):
@@ -51,14 +73,21 @@ def test_witness_cleanup_retries_owned_directories_and_preserves_original_failur
 
     with monkeypatch.context() as patch:
         patch.setattr(os, "unlink", unlink)
+        patch.setattr(publication.tempfile.TemporaryDirectory, "cleanup", cleanup)
+        if first_failure == "verification":
+            patch.setattr(publication, "load_locked", verify)
         # Match the contract without fixing the topology of independently failing cleanups.
-        with pytest.raises(Exception, match=r"injected witness removal failure|publication failed|could not remove private") as caught:
+        with pytest.raises(Exception, match=r"injected .*failure|publication failed|could not remove private") as caught:
             save_batch(root, baseline, edit(baseline.snapshot, 3), events={"changed": transition})
-    assert any(leaf is fault for leaf in exception_leaves(caught.value))
+    original_fault = fault if first_failure == "cleanup" else verification_fault
+    assert any(leaf is original_fault for leaf in exception_leaves(caught.value))
     if persistent:
         assert isinstance(caught.value, BaseExceptionGroup) and len(failures) >= 2
+        assert failed_directories and all(attempts[name] == 2 for name in failed_directories)
+        assert all(count <= 2 for count in attempts.values())
     else:
         assert contents(tmp_path) == before
+        assert caught.value is original_fault and max(attempts.values()) == 2
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])

@@ -469,7 +469,8 @@ def classification_failure(scanned, target, active):
 @pytest.mark.parametrize(
     ("failure", "directory"),
     [("enumeration", path) for path in (".", "history", "history/events", "history/content")]
-    + [("classification", path) for path in ("history", "history/events", "history/content")],
+    + [("classification", path) for path in ("history", "history/events", "history/content")]
+    + [("root-classification", ".")],
 )
 def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_path, monkeypatch, layout, phase, *, failure, directory):
     root = tmp_path / layout
@@ -492,7 +493,17 @@ def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_p
     batch = edit(baseline.snapshot, 3)
     before = contents(tmp_path)
     original_scandir, original_publish = os.scandir, writer.publish
+    original_stat = Path.stat
     scans, published = 0, []
+    root_checks = 0
+
+    def classify_root(path, *args, **kwargs):
+        nonlocal root_checks
+        if path == root and failure == "root-classification":
+            root_checks += 1
+            if root_checks >= (2 if phase == "staging" else 1):
+                raise OSError(5, "injected root classification failure", str(path))
+        return original_stat(path, *args, **kwargs)
 
     def enumerate_directory(path):
         nonlocal scans
@@ -513,6 +524,7 @@ def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_p
 
     with monkeypatch.context() as patch:
         patch.setattr(os, "scandir", enumerate_directory)
+        patch.setattr(Path, "stat", classify_root)
         patch.setattr(writer, "publish", publish)
         if phase == "inspection":
             baseline = read_baseline(root)

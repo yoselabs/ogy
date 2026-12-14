@@ -1,5 +1,19 @@
 # OGY eval ledger
 
+Slice 17 round 4, FIX FIRST (ogy-vs8s): **untested as an agent eval**. Primary
+metric: review regression failures; adopt at zero plus bare `just check` exit 0.
+The initial selected run has 22 failures and 14 passing controls: root inspection
+is not silently empty, hypothetical reader baselines cannot publish, and cleanup
+first reached during rollback gets the same two-attempt budget. Discovery now
+owns one explicit root classification, including bootstrap absence handling;
+staging has no silent fallback. The existing baseline guard owns the hypothetical
+refusal. Cleanup attempt state belongs to the existing immutable-file owner.
+Golden data, fixtures, KB and tracker unchanged. See
+[round 4](P3-writer/README.md#slice-17-round-4-root-inspection-and-the-complete-cleanup-budget).
+Observed: all 295 focused cases pass, and the full test step passes 3,696 cases.
+Root classification and per-directory cleanup are factored within their existing
+owners for complexity limits. The final bare-gate result is reported at handoff.
+
 Slice 17 round 3, FIX FIRST (ogy-vs8s): **untested as an agent eval**. Primary
 metric: review regression failures; adopt at zero plus bare `just check` exit 0.
 All 18 classification and eight cleanup cases failed first. The one discovery

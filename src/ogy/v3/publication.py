@@ -36,6 +36,7 @@ class ImmutableFiles:
     witnesses: dict[Path, tuple[int, int]] = field(default_factory=dict)
     directories: dict[Path, Path] = field(default_factory=dict)
     temporaries: list[tempfile.TemporaryDirectory[str]] = field(default_factory=list)
+    cleanup_attempts: dict[str, tuple[int, BaseException | None]] = field(default_factory=dict)
 
     def create(self, path: Path, value: Value) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -61,21 +62,49 @@ class ImmutableFiles:
     def preserves(self, directory: Path) -> bool:
         return any(path.is_relative_to(directory) and (path.exists() or path.is_symlink()) for path in self.planned)
 
-    def cleanup(self) -> None:
-        """Retain failed cleanup ownership for rollback, even after a finalizer detached."""
-        errors = []
-        for temporary in tuple(self.temporaries):
+    def cleanup_directory(self, temporary: tempfile.TemporaryDirectory[str], limit: int) -> BaseException | None:
+        count, failure = self.cleanup_attempts.get(temporary.name, (0, None))
+        while True:
             try:
-                try:
-                    Path(temporary.name).lstat()
-                except FileNotFoundError:
-                    self.temporaries.remove(temporary)
-                    continue
-                temporary.cleanup()
+                Path(temporary.name).lstat()
+            except FileNotFoundError:
                 self.temporaries.remove(temporary)
+                failure = None
+                break
             except BaseException as error:
-                error.add_note(f"private witness cleanup failed: {temporary.name}")
-                errors.append(error)
+                failure = error
+                count += 1
+                if count >= limit:
+                    break
+                continue
+            if count >= limit:
+                break
+            count += 1
+            try:
+                temporary.cleanup()
+            except BaseException as error:
+                failure = error
+                if count >= limit:
+                    break
+            else:
+                self.temporaries.remove(temporary)
+                failure = None
+                break
+        if failure is not None:
+            failure.add_note(f"private witness cleanup failed: {temporary.name}")
+            self.cleanup_attempts[temporary.name] = (count, failure)
+        else:
+            self.cleanup_attempts.pop(temporary.name, None)
+        return failure
+
+    def cleanup(self, *, retry: bool = False) -> None:
+        """Allow at most two attempts per owned directory, including a first attempt in rollback."""
+        errors = []
+        limit = 2 if retry else 1
+        for temporary in tuple(self.temporaries):
+            failure = self.cleanup_directory(temporary, limit)
+            if failure is not None:
+                errors.append(failure)
         if len(errors) == 1:
             raise errors[0]
         if errors:
@@ -143,7 +172,7 @@ def stage_candidate(root: Path, changes: dict[Path, Value], removed: set[Path], 
         staged_root = staging / root.relative_to(owner)
         staged_root.mkdir(parents=True, exist_ok=True)
         # Retain ledgers and other reader-visible files; copy no non-YAML project files.
-        unchanged = working_paths(root, None) - changes.keys() - removed if root.is_dir() else set()
+        unchanged = working_paths(root, None, bootstrap=True) - changes.keys() - removed
         for path in unchanged:
             atomic_write_bytes(staging / path.relative_to(owner), path.read_bytes())
         for path, value in changes.items():
@@ -181,7 +210,7 @@ def rollback(
             except BaseException as failure:
                 errors.append(failure)
         try:
-            immutable.cleanup()
+            immutable.cleanup(retry=True)
         except BaseException as failure:
             errors.append(failure)
     for path, saved in before.items():
