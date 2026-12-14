@@ -1,0 +1,16 @@
+because:
+- software/ontology/decision/v3-proposed-sections
+question: 'May a direct patch (not inside an option) save an unbound fill marker such as {fill: x} into an entry?'
+context: 'design-v3 says a fill marker sits at a patch field and that raw markers outside patches are refused. A direct patch is a patch, so preview accepts it today (tests/test_v3_transactions.py test_unbound_record_fills_remain_saveable: decision/hold-policy proposal {fill: x}, flow/launch outcome to {fill: x}). Once written, the entry holds a raw marker outside any patch, and loading it again is R1. So preview says can save and reload refuses: two versions of one rule (bead ogy-ul5v). Unknown already says a value is not known yet in a direct entry.'
+options:
+  option-only:
+    label: 'No: a fill marker is admitted only inside an option effect; a direct patch carrying one is R1, so preview and load agree'
+    decided: Fill markers live only inside option effects; a direct patch with an unbound fill marker is refused with R1.
+    decided_of: 07802d57ff32
+  stored:
+    label: 'Yes: an entry may keep an unbound fill marker, and load reads it as unresolved like unknown'
+    decided: A direct patch may save an unbound fill marker; load accepts it as an unresolved value, like unknown.
+    decided_of: 00815f070452
+proposal:
+  chose: option-only
+  why: One rule for preview and load, no new stored state; unknown already covers a value not known yet in a direct entry, and a fill is a question an option asks.
