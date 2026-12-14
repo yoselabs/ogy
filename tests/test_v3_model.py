@@ -4,12 +4,31 @@ import ast
 from pathlib import Path
 from types import MappingProxyType
 
+import any_yaml
 import pytest
 
+from ogy.v3.checks import check
 from ogy.v3.inspections import fingerprint
-from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, Record, Unresolved, Value, literal_data, parse_fields, same_literal, validate
+from ogy.v3.model import (
+    COMMON,
+    KINDS,
+    REQUIRED,
+    SHAPES,
+    ApprovalClaim,
+    Record,
+    Unresolved,
+    Value,
+    literal_data,
+    parse_fields,
+    same_literal,
+    validate,
+)
 from ogy.v3.records import record_data, thaw_value
+from ogy.v3.snapshot import Snapshot, base_path, load
+from ogy.v3.storage import read_baseline
+from ogy.v3.transactions import preview_batch
 from ogy.v3.values import FillValue, fill_marker, is_known
+from ogy.v3.writer import save_batch
 
 
 def test_raw_marker_parser_does_not_reinterpret_parsed_values():
@@ -290,3 +309,64 @@ def test_known_pick_requires_one_option(count: int) -> None:
     """Given a known pick, only one matching option can activate its effects."""
     record = Record({"answer": {"chose": "one"}, "options": [{"id": "one"}] * count})
     assert len(record.selected()) == (1 if count == 1 else 0)
+
+
+@pytest.mark.parametrize("shape,field", [("term", "avoid"), ("parameter", "because"), ("decision", "uses"), ("parameter", "value")])
+@pytest.mark.parametrize("typed", [False, True])
+def test_list_schema_distinguishes_prose_from_semantic_unknowns(shape, field, typed):
+    """ogy-ul5v round 4: A typed unknown is valid only in an unknown-admitting list."""
+    data: dict[str, Value] = {"kind": shape, "id": "t", "area": "work", field: [Unresolved.UNKNOWN] if typed else ["unknown"]}
+    if shape == "term" and typed:
+        with pytest.raises(ValueError, match="expected texts"):
+            validate(data, shape)
+        assert any(f.check == "R1" for f in check(Snapshot(entries={"term/t": Record(data)})))
+    else:
+        validate(data, shape)
+        parsed = Record(parse_fields(data, shape))
+        assert parsed.value(field) == (["unknown"] if shape == "term" else [Unresolved.UNKNOWN])
+
+
+@pytest.mark.parametrize("layout", ["entries", "direct"])
+@pytest.mark.parametrize("effect", [False, True])
+def test_prose_list_unknowns_refuse_before_staging_and_literal_prose_round_trips(tmp_path, monkeypatch, layout, effect):
+    """ogy-ul5v round 4 B1: Prose lists cannot lose typed meaning or change approval findings on reload."""
+    values: tuple[Value, ...] = (["unknown"], [Unresolved.UNKNOWN])
+    for index, avoid in enumerate(values):
+        root = tmp_path / str(index) / layout
+        any_yaml.replace(base_path(root), {"format": "ogy-v3", "constitution": "area/constitution"})
+        any_yaml.replace(root / "term/t.yml", {"kind": "term", "id": "t", "area": "work", "avoid": ["unknown"]})
+        any_yaml.replace(
+            root / "decision/approval.yml",
+            {
+                "kind": "decision",
+                "id": "approval",
+                "area": "work",
+                "options": [{"id": "keep", "sets": {"term/t": {"avoid": ["unknown"]}}}],
+                "answer": {"chose": "keep"},
+            },
+        )
+        source = read_baseline(root)
+        source.snapshot.approval_claims = (ApprovalClaim("term/t", (("avoid",),)),)
+        address = "decision/proposed" if effect else "term/new"
+        content: dict[str, Value] = {"area": "work", "avoid": avoid}
+        if effect:
+            content = {"area": "work", "options": [{"id": "edit", "sets": {"term/t": {"avoid": avoid}}}], "proposal": {"chose": "edit"}}
+        batch: Value = {"members": [{"address": address, "create": content}], "inspection": {"absent": [address]}}
+        result = preview_batch(source.snapshot, batch)
+        if index == 0:
+            assert result.can_save and result.snapshot is not None
+            saved = save_batch(root, source, batch)
+            assert saved.can_save and saved.snapshot is not None
+            assert saved.snapshot.entries == result.snapshot.entries
+            assert not [f for f in result.findings if f.check in {"R1", "C10a"}]
+            assert not [f for f in check(load(root)) if f.check == "R1"]
+        else:
+            assert result.snapshot is None and any(f.check == "R1" for f in result.findings)
+
+            def no_staging(*_args: object, **_kwargs: object) -> None:
+                pytest.fail("invalid typed prose reached staging")
+
+            with monkeypatch.context() as blocked:
+                blocked.setattr("ogy.v3.writer.stage_candidate", no_staging)
+                refused = save_batch(root, source, batch)
+            assert refused.snapshot is None and any(f.check == "R1" for f in refused.findings)

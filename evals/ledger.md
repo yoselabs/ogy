@@ -1,5 +1,24 @@
 # OGY eval ledger
 
+Protected preview reload integrity, round 4 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Question: do prose lists retain literal meaning while semantic unknowns remain
+valid and allocate consistently? Primary deterministic metric: review regression
+failures; adopt at zero and bare `just check` exit 0. Six cases were red before
+correction: one schema case, four direct/effect cases across both layouts, and
+one anonymous-identity case. Literal prose saves and round-trips in both layouts,
+including the approval-claim/proposed-effect control. Typed prose lists now fail
+before staging; the writer test traps any attempt to stage them. Reason, reference
+and parameter-value lists retain unknowns. Explicit step ids remain a passing
+control for mixed spellings of indistinguishable siblings.
+Because one-owner-per-fact, `scalar_matches` uses the existing `admits_unknown`
+rule from the original form before reference aliases are resolved. No new rule
+or projection is added. The cheap allocation follow-up uses the existing literal
+encoder only for the seed; authored typed values remain intact for validation.
+Equivalent semantic unknowns now seed the same id and ambiguous siblings refuse.
+All 1,066 focused cases pass, including the earlier rounds. Final bare-gate result
+is reported at handoff. Golden data, writer/publication source, KB and tracker
+remain unchanged.
+
 Protected preview reload integrity, round 3 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
 Question: does storage validation add R1 without replacing the candidate's
 authoritative diagnostics or erasing typed input? Primary deterministic metric:

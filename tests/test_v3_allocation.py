@@ -22,6 +22,20 @@ from ogy.v3.transactions import preview_batch
 from ogy.v3.values import Unresolved
 
 
+def test_equivalent_semantic_unknowns_seed_one_anonymous_identity():
+    """ogy-ul5v round 4: Mixed spellings of identical anonymous steps require explicit ids."""
+    steps: list[Value] = [{"does": "Work.", "who": value} for value in ("unknown", Unresolved.UNKNOWN)]
+    first, second = [preview_batch(Snapshot(), [{"address": "flow/f", "create": {"area": "work", "steps": [step]}}]) for step in steps]
+    assert first.snapshot is not None and second.snapshot is not None
+    assert first.snapshot.entries == second.snapshot.entries
+    pair = preview_batch(Snapshot(), [{"address": "flow/f", "create": {"area": "work", "steps": steps}}])
+    assert pair.snapshot is None and any(f.check == "R1" and "explicit ids" in f.text for f in pair.findings)
+    for index, step in enumerate(steps):
+        assert isinstance(step, dict)
+        step["id"] = f"step-{index}"
+    assert preview_batch(Snapshot(), [{"address": "flow/f", "create": {"area": "work", "steps": steps}}]).snapshot is not None
+
+
 def bootstrap():
     return [
         {"address": "area/constitution", "create": {"area": "constitution", "says": "Principles."}},

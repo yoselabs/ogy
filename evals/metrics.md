@@ -1,5 +1,16 @@
 # OGY eval metrics: what each one told us
 
+Protected preview reload integrity, round 4 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
+Primary deterministic metric: review regression failures. Six red cases before
+correction now pass: one schema, four layout/effect and one identity case.
+All 1,066 focused cases pass. Controls cover real literal-prose saves and reloads,
+approval claims, semantic reason/reference/value lists and explicit step ids.
+Adoption requires zero failures and bare `just check` exit 0, reported at handoff.
+Lesson: schema admission must use the original form, including reference metadata;
+canonicalizing an allocation seed must not render the authored input before its
+schema validation. Shared admission and encoding suffice; no new rule, checker
+or projection. No agent comparison or capture metric changed.
+
 Protected preview reload integrity, round 3 (2026-12-14, ogy-ul5v): **untested as an agent eval**.
 Primary deterministic metric: review regression failures. Fourteen cases were
 red before correction: four approval-authority, two candidate-integrity, four
