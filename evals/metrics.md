@@ -1,5 +1,16 @@
 # OGY eval metrics: what each one told us
 
+Reviewed evidence baseline, round 3 (2026-12-14; ogy-1vrk, ogy-vm8j):
+**untested as an agent eval**. Primary deterministic metric: combined-change
+regression failures. All 20 simultaneous/nested A5/A6 cases failed before the fix;
+473 focused cases now pass. Adoption requires zero failures, exact C9d/C10a
+findings and readiness exits on both paths, preserved reviewed history and
+prescriptions, unchanged golden data and bare `just check` exit 0. One reader
+combines independent comparison inputs: withdrawal removes approval support
+without concealing rewrites from assignment comparison. Earlier baseline and
+cei8 cases remain green. Final gate status is reported at handoff. No agent
+metric was measured.
+
 Baseline/cei8 merge validation (2026-12-14): **untested as an agent eval**.
 Primary deterministic metric: combined regression failures. The 345 focused cases
 pass, including all 38 cei8 selection and 40 baseline cases. Adoption requires

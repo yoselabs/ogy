@@ -143,8 +143,8 @@ def changed_selections(snapshot: Snapshot) -> Iterator[OptionProjection]:
                 yield item
 
 
-def proposed_prescriptions(snapshot: Snapshot) -> list[Prescription]:
-    """Compare projected choices without promoting them into reviewed evidence."""
+def proposed_prescriptions(snapshot: Snapshot, *, include_withdrawn: bool = False) -> list[Prescription]:
+    """Combine edits and selections; optionally retain withdrawn effects for conflict checks."""
     answers = effective_answers(snapshot)
     if not snapshot.selection_origins:
         return prescriptions(snapshot)
@@ -171,12 +171,20 @@ def proposed_prescriptions(snapshot: Snapshot) -> list[Prescription]:
             and applicable_answer(snapshot, answer.decision, siblings) == answer.id
             and OptionProjection(answer.decision, mirror[0]).same_effect(OptionProjection(answer.decision, answer.option))
         )
-        if rewritten:
-            proposed.append(replace(answer, option=options[0]))
-        elif answer.decision in selections and applicable_answer(snapshot, answer.decision, siblings) == answer.id:
-            proposed.append(replace(answer, option=selections[answer.decision]))
-        elif not withdrawn:
-            proposed.append(answer)
+        if withdrawn and not include_withdrawn:
+            continue
+        comparison_options = [options[0]] if rewritten else []
+        selection = selections.get(answer.decision)
+        if (
+            selection is not None
+            and applicable_answer(snapshot, answer.decision, siblings) == answer.id
+            and (
+                not comparison_options
+                or not OptionProjection(answer.decision, selection).same_effect(OptionProjection(answer.decision, comparison_options[0]))
+            )
+        ):
+            comparison_options.append(selection)
+        proposed.extend(replace(answer, option=option) for option in comparison_options or [answer.option])
     fields = surviving_prescriptions(tuple(proposed), set(projection(snapshot).cycles))
     fields.extend(
         HypotheticalPrescription(option.text("id"), owner, target, path, value)
@@ -354,7 +362,7 @@ def check_assignments(snapshot: Snapshot) -> list[Finding]:
             )
         )
     fields = prescriptions(snapshot)
-    for item in proposed_prescriptions(snapshot) if snapshot.selection_origins else ():
+    for item in proposed_prescriptions(snapshot, include_withdrawn=True) if snapshot.selection_origins else ():
         if not any(
             (assignment_origin(item), item.target, item.path) == (assignment_origin(old), old.target, old.path)
             and same_literal(item.value, old.value)

@@ -1,5 +1,21 @@
 # OGY eval ledger
 
+Reviewed evidence baseline, round 3 (2026-12-14; ogy-1vrk, ogy-vm8j):
+**untested as an agent eval**. Because fix-the-class, combine rewrites, selection
+changes and withdrawals independently in the existing proposed-prescription
+reader. Assignment conflicts retain rewritten effects after withdrawal; proposed
+approval comparisons omit the withdrawn answer's support. This adds no reviewed
+baseline or C1 validator and changes no supersession or traversal owner.
+Primary deterministic metric: A5/A6 regression failures. Adoption requires zero,
+exact findings and readiness exits on direct and preview paths, preserved reviewed
+answers and prescriptions, unchanged golden data and bare `just check` exit 0.
+All 20 new cases in `tests/test_v3_assignments.py` failed before the correction:
+12 switch cases across inline/explicit/mirrored encodings and eight withdrawal
+cases across inline/mirrored encodings, each simultaneous and nested. The corrected
+focused run passes 473 cases, including round-2 A3 independent rewrites and all
+38 cei8 selection cases. Final gate results are reported at handoff. No agent
+comparison or capture-quality measurement was run.
+
 Baseline/cei8 merge validation (2026-12-14): **untested as an agent eval**.
 Because one-owner-per-fact, `reviewed_sources` supplies surviving reviewed
 origins to both traversal and the single C1 selection validator. Hypothetical
