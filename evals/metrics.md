@@ -1,5 +1,23 @@
 # OGY eval metrics: what each one told us
 
+Inline approval evidence (2026-12-14, ogy-leym): **untested as an agent eval**.
+Primary deterministic metric: protection regression failures; adoption requires
+zero and bare `just check` exit 0. The unchanged implementation failed the direct
+self-approval regression. Both paths must report `C10a.meaning-preservation` on
+`decision/hold-policy#options/short/parameter/hold`, field `value`. Controls retain
+C10a for a newly claimed field and cleared inline answer, C9d for a conflicting
+selection, and R3 after pending history. Full history (including pending answers
+and supersession) and inline presence/content must survive unrelated edits in
+each encoding. Result: zero regression failures; bare `just check` passes and
+frozen CLI comparisons pass with unchanged golden data. No capture, exploration
+or model-comparison metric measured.
+A15 extends this same regression metric: nested direct readiness must exit 1,
+retaining the out-of-scope outer and in-scope inner C10a findings independently.
+Before correction, the nested repro exits 0 on `5250329a`. Equivalent inline,
+explicit and mirrored inputs must return equal complete histories. Evidence
+sources are compared independently before deduplication using the existing
+approval checker and traversal; no answer representation or history changes.
+
 Historical reads and frozen CLI output (2026-12-14, ogy-8uky): **untested as an agent eval**.
 Retained main call counts: 12/13/13/13 for zero/one/two/48 ledgers; four for a
 missing directory. Tests assert the command sequence, one actual blob batch,

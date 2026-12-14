@@ -11,7 +11,7 @@ from ogy.v3.rules import Rule
 from ogy.v3.values import is_known
 
 if TYPE_CHECKING:
-    from ogy.v3.model import Value
+    from ogy.v3.model import Prescription, Value
     from ogy.v3.snapshot import Snapshot
 
 
@@ -35,8 +35,8 @@ def matches(content: tuple[bool, Value], approved: Value) -> bool:
     return present and (isinstance(current, dict) if isinstance(approved, dict) else same_literal(current, approved))
 
 
-def check_approvals(snapshot: Snapshot) -> list[Finding]:
-    effective = prescriptions(snapshot)
+def check_approvals(snapshot: Snapshot, *, evidence: tuple[Prescription, ...] | None = None) -> list[Finding]:
+    effective = prescriptions(snapshot) if evidence is None else evidence
     findings = []
     for claim in snapshot.approval_claims:
         target = [item for item in effective if item.target == claim.target]
