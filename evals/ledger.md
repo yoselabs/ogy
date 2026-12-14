@@ -45,6 +45,61 @@ all other golden output and meaning stay fixed. Receipt authenticity and answer
 activation remain slices 21 and 23. See [slice 19](P3-writer/README.md#slice-19-effective-history-projection).
 Final gate results are reported at handoff.
 
+Explicit storage classification, round 3 (2026-12-15, ogy-o8rp):
+**untested as an agent eval**. Question: can path text or a malformed repository
+reference impersonate genuine repository absence? Primary deterministic metric:
+regression failures; adopt at zero and bare `just check` exit 0, reported at
+handoff. Three real-Git cases failed first: a missing directory whose name is
+the absence phrase, a gitfile naming missing metadata, and an invalid gitfile
+whose path contains the phrase. An ordinary missing path still finds its enclosing
+checkout, and a genuinely unversioned directory still returns no repository.
+Because one-owner-per-fact, the existing Git adapter now matches the genuine
+absence diagnostic at the start of shelf's error output, including the mount
+boundary form, instead of searching display text and diagnostics for a substring.
+Shelf's exception exposes output but no exit-code field. The prior absence mock
+now supplies the real diagnostic output. Eight added envelope cases already
+passed: persistent EIO/EACCES during locked reading or final verification in both
+layouts retain comments, exact bytes, mode and a nondefault constitution. No new
+classifier or rollback path; golden data, KB and tracker unchanged.
+All 866 focused storage, reader, publication, writer, mutation, lock and history
+tests pass; final bare-gate result is reported at handoff.
+
+Explicit storage classification, round 2 (2026-12-15, ogy-o8rp):
+**untested as an agent eval**. Question: can failed comparison reads or optional
+repository discovery still discard storage evidence? Primary deterministic metric:
+regression failures; adopt at zero and bare `just check` exit 0, reported at
+handoff. Nineteen of 29 new cases failed first: four persistent final-verification
+read failures left changed bytes, eight repository errors were silently accepted,
+and seven predicate spellings escaped the guard. Ten controls already passed:
+four persistent locked-read failures, two genuine repository absences, and four
+previously detected predicate spellings. Both layouts and EIO/EACCES preserve
+exact bytes, comments and permissions after refusal; rollback no longer requires
+a successful comparison read to restore its saved bytes. Repository discovery
+reuses the Git adapter's existing absence handling, refusing I/O, permission,
+validation and other Git errors. The guard covers `os.path.isfile`, `isdir` and
+direct imports, including aliases. Because one-owner-per-fact, no new classifier,
+repository absence matcher or publication path is added. All 853 focused storage
+tests pass. Golden data, KB and tracker unchanged; no agent metric measured.
+
+Explicit storage classification (2026-12-14, ogy-o8rp): **untested as an agent eval**.
+Question: can a failed metadata inspection still be mistaken for absence and
+publish a default constitution? Primary deterministic metric: regression failures;
+adopt at zero and bare `just check` exit 0, reported at handoff. All four new
+locked-envelope scenarios failed first (EIO/EACCES, both layouts), as did the
+source guard against error-swallowing path predicates. Refusal preserves exact
+bytes, comments, modes and the nondefault constitution. Sixteen classifier cases
+cover real absence, regular files, directories, links, and failures during the
+initial, confirmation and non-following probes. Existing bootstrap, creation,
+rollback and discovery scenarios remain the controls. Discovery fault injection
+now targets metadata inspection rather than the retired DirEntry predicate.
+Because one-owner-per-fact, discovery's stat/lstat distinction and publication's
+confirmation become one leaf storage owner, `path_inspection.py`; contextual
+publication diagnostics remain an adapter. Repository fallback cannot suppress
+its inspection errors. All v3 metadata inspection, including cleanup and lock
+ownership, uses that owner. Golden data, KB, tracker and slice 19 logic unchanged.
+All 824 focused storage, reader, writer, publication, mutation, lock and history
+tests pass; final bare-gate result is reported at handoff.
+
 Observed mutable envelope before-images (2026-12-14, ogy-obrp):
 **untested as an agent eval**. Question: can false envelope absence discard the
 locked reader's observation and silently change the constitution after rollback?

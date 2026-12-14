@@ -1,5 +1,8 @@
 """Inspected reservations and projected identity normalization (ogy-108i)."""
 
+import ast
+import errno
+import os
 from pathlib import Path
 from typing import cast
 
@@ -10,15 +13,143 @@ from tests.test_v3_writer import contents, creates, edit
 from tests.v3_history import retain_loss
 from tests.v3_records import write_answer
 
-from ogy.v3 import writer
+from ogy.v3 import git_reader, writer
+from ogy.v3 import snapshot as snapshot_module
 from ogy.v3.candidates import reviewed_history, same_projection
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import EffectiveAnswer, Record, Value, record_data
-from ogy.v3.snapshot import load
+from ogy.v3.snapshot import base_path, load
 from ogy.v3.storage import read_baseline
 from ogy.v3.transactions import preview_batch
 from ogy.v3.writer import save_batch
+
+
+def path_predicate_calls(source):
+    tree = ast.parse(source)
+    predicates = {"exists", "is_dir", "is_file", "isdir", "isfile"}
+    imported = {
+        alias.asname or alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module == "os.path"
+        for alias in node.names
+        if alias.name in predicates
+    }
+    return [
+        node.lineno
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and (
+            (isinstance(node.func, ast.Attribute) and node.func.attr in predicates)
+            or (isinstance(node.func, ast.Name) and node.func.id in imported)
+        )
+    ]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "path.exists()",
+        "path.is_dir()",
+        "path.is_file()",
+        "os.path.exists(p)",
+        "os.path.isfile(p)",
+        "os.path.isdir(p)",
+        "import os.path as paths; paths.isfile(p)",
+        "from os.path import exists; exists(p)",
+        "from os.path import isfile; isfile(p)",
+        "from os.path import isdir as directory; directory(p)",
+        "from os.path import exists as present; present(p)",
+    ],
+)
+def test_storage_predicate_guard_detects_alternative_spellings(source):
+    assert path_predicate_calls(source)
+
+
+def test_storage_has_no_error_swallowing_path_predicates():
+    """ogy-o8rp: all storage classification uses the explicit inspector."""
+    source = Path(__file__).parents[1] / "src/ogy/v3"
+    violations = []
+    for path in source.rglob("*.py"):
+        violations.extend((path.name, line) for line in path_predicate_calls(path.read_text(encoding="utf-8")))
+    assert not violations
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("failure", [errno.EIO, errno.EACCES])
+def test_locked_envelope_inspection_failure_preserves_constitution(tmp_path, monkeypatch, layout, failure):
+    """ogy-o8rp: an unreadable envelope is never an absent default envelope."""
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    envelope = base_path(root)
+    envelope.write_text("# Keep this envelope.\nformat: ogy-v3\nconstitution: area/work\n", encoding="utf-8")
+    envelope.chmod(0o640)
+    baseline = read_baseline(root)
+    assert not baseline.snapshot.errors
+    before = contents(tmp_path)
+    original_stat, original_acquire = os.stat, writer.acquire
+    active, injected = [], []
+
+    def acquire(*args):
+        active.append(True)
+        return original_acquire(*args)
+
+    def inspect(path, *args, **kwargs):
+        if active and path == envelope and not injected:
+            injected.append(True)
+            raise OSError(failure, "injected envelope inspection failure", str(path))
+        return original_stat(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(writer, "acquire", acquire)
+        patch.setattr(os, "stat", inspect)
+        result = save_batch(root, baseline, edit(baseline.snapshot, 3))
+    assert injected and not result.can_save
+    assert any(finding.check == "R1" for finding in result.findings)
+    assert contents(tmp_path) == before
+    assert load(root).context.constitution == "area/work"
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("failure", ["io", "permission", "invalid", "git", "absent"])
+def test_repository_discovery_only_tolerates_genuine_absence(tmp_path, monkeypatch, layout, failure):
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    baseline = read_baseline(root)
+    before = contents(tmp_path)
+    causes = {
+        "io": OSError(errno.EIO, "injected repository I/O failure"),
+        "permission": PermissionError(errno.EACCES, "injected repository permission failure"),
+        "invalid": ValueError("injected invalid repository"),
+        "git": git_reader.GitError("injected repository discovery failure"),
+        "absent": git_reader.GitError(
+            "git rev-parse exited 128",
+            output="fatal: not a git repository (or any of the parent directories): .git\n",
+        ),
+    }
+    original, original_acquire = git_reader.repository_root, writer.acquire
+    active, injected = [], []
+
+    def acquire(*args):
+        active.append(True)
+        return original_acquire(*args)
+
+    def discover(path, **kwargs):
+        if active and path == Path.cwd() and not injected:
+            injected.append(True)
+            raise causes[failure]
+        return original(path, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(writer, "acquire", acquire)
+        patch.setattr(git_reader, "repository_root", discover)
+        patch.setattr(snapshot_module, "repository_root", discover)
+        result = save_batch(root, baseline, edit(baseline.snapshot, 3))
+    assert injected
+    assert result.can_save is (failure == "absent")
+    if failure != "absent":
+        assert any(finding.check == "R1" for finding in result.findings)
+        assert contents(tmp_path) == before
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])

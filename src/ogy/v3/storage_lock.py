@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING
 from content_digest import digest
 from process_lock import LockHeldError, ProcessLock
 
+from ogy.v3.path_inspection import inspect_path
+
 if TYPE_CHECKING:
     from collections.abc import Generator
 
@@ -43,9 +45,14 @@ def acquire(root: Path, label: str) -> ProcessLock:
         ]
     for directory in directories:
         directory.mkdir(mode=0o700, exist_ok=True)
-        metadata = directory.lstat()
+        metadata = inspect_path(directory, follow_symlinks=False)
         mask = 0o077 if directory == path.parent else 0o022
-        if not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != os.getuid() or stat.S_IMODE(metadata.st_mode) & mask:
+        if (
+            metadata is None
+            or not stat.S_ISDIR(metadata.st_mode)
+            or metadata.st_uid != os.getuid()
+            or stat.S_IMODE(metadata.st_mode) & mask
+        ):
             message = f"lock metadata directory is not owned and protected: {directory}"
             raise OSError(message)
     return ProcessLock.acquire_exclusive(path, label=label, create_parent=False)

@@ -1,7 +1,6 @@
 """Durable records recover operations between commits (ogy-vs8s)."""
 
 import os
-from contextlib import contextmanager
 from copy import deepcopy
 from datetime import UTC, datetime
 from pathlib import Path
@@ -450,23 +449,6 @@ def test_publication_refuses_mutation_of_existing_history(tmp_path, operation):
     assert contents(tmp_path) == before
 
 
-class UnclassifiableEntry:
-    def __init__(self, entry):
-        self.entry = entry
-
-    def __getattr__(self, name):
-        return getattr(self.entry, name)
-
-    def is_dir(self, *, follow_symlinks=True):
-        raise PermissionError(13, "injected classification failure", self.entry.path)
-
-
-@contextmanager
-def classification_failure(scanned, target, active):
-    with scanned as entries:
-        yield (UnclassifiableEntry(entry) if active and Path(entry.path) == target else entry for entry in entries)
-
-
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 @pytest.mark.parametrize("phase", ["inspection", "locked-read", "staging"])
 @pytest.mark.parametrize(
@@ -499,7 +481,7 @@ def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_p
     }
     before = contents(tmp_path)
     original_scandir, original_publish = os.scandir, writer.publish
-    original_stat = Path.stat
+    original_stat, original_lstat = Path.stat, Path.lstat
     scans, published = 0, []
     root_checks = 0
 
@@ -511,6 +493,12 @@ def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_p
                 raise OSError(5, "injected root classification failure", str(path))
         return original_stat(path, *args, **kwargs)
 
+    def classify_entry(path, *args, **kwargs):
+        active = scans >= (2 if phase == "staging" else 1)
+        if failure == "classification" and path == root / directory and active:
+            raise PermissionError(13, "injected classification failure", str(path))
+        return original_lstat(path, *args, **kwargs)
+
     def enumerate_directory(path):
         nonlocal scans
         if not isinstance(path, int):
@@ -520,8 +508,6 @@ def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_p
             active = scans >= (2 if phase == "staging" else 1)
             if failure == "enumeration" and current == root / directory and active:
                 raise PermissionError(13, "injected enumeration failure", str(current))
-            if failure == "classification":
-                return classification_failure(original_scandir(path), root / directory, active)
         return original_scandir(path)
 
     def publish(*args, **kwargs):
@@ -531,6 +517,7 @@ def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_p
     with monkeypatch.context() as patch:
         patch.setattr(os, "scandir", enumerate_directory)
         patch.setattr(Path, "stat", classify_root)
+        patch.setattr(Path, "lstat", classify_entry)
         patch.setattr(writer, "publish", publish)
         if phase == "inspection":
             baseline = read_baseline(root)

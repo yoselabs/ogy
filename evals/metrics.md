@@ -37,6 +37,42 @@ deterministic regression evidence, with no model arms or capture-quality claim.
 Golden changes remove two inline answer displays; exception meaning stays fixed.
 See [slice 19](P3-writer/README.md#slice-19-effective-history-projection).
 
+Explicit storage classification, round 3 (2026-12-15, ogy-o8rp):
+**untested as an agent eval**. Primary deterministic metric: regression failures.
+Three real-Git cases failed before correction: one misleading missing-directory
+name and two malformed gitfiles. Two Git controls retain enclosing-repository
+discovery and genuine absence. Eight new persistent envelope-read cases already
+pass across both layouts, both read phases and EIO/EACCES, retaining exact bytes,
+comments, mode and nondefault constitution. Adoption requires zero regression
+failures and bare `just check` exit 0, reported at handoff. Lesson: classify the
+anchored Git diagnostic, never an arbitrary phrase that may occur inside a path.
+No agent metric measured; golden data unchanged.
+All 866 focused regression and control cases pass.
+
+Explicit storage classification, round 2 (2026-12-15, ogy-o8rp):
+**untested as an agent eval**. Primary deterministic metric: regression failures.
+Nineteen new cases failed before correction: four persistent verification-read
+failures, eight swallowed repository-discovery failures and seven undetected
+predicate spellings. Ten controls already passed. All 853 focused tests pass;
+adoption also requires bare `just check` exit 0, reported at handoff. Both layouts
+retain exact bytes and permissions during persistent locked-read and verification
+failures. Genuine repository absence remains usable; other discovery failures
+refuse. Lesson: a saved before-image must remain usable when the destination
+cannot be compared, and an optional repository is not permission to ignore
+discovery errors. Golden data unchanged; no agent comparison measured.
+
+Explicit storage classification (2026-12-14, ogy-o8rp): **untested as an agent eval**.
+Primary deterministic metric: regression failures. Four envelope failure cases
+and the predicate source guard failed before correction. Both layouts now refuse
+EIO/EACCES before publication with exact envelope bytes, mode and constitution.
+Sixteen classifier cases distinguish absence, link handling and failed initial,
+confirmation or non-following inspection. Existing bootstrap and genuinely absent
+envelope controls remain valid. Adoption requires zero regression failures and
+bare `just check` exit 0, reported at handoff. Lesson: discovery, preparation and
+cleanup must share explicit inspection; optional repository discovery must not
+turn inspection failure into a missing repository. No agent metric measured.
+All 824 focused regression and control cases pass; golden data is unchanged.
+
 Observed mutable envelope before-images (2026-12-14, ogy-obrp):
 **untested as an agent eval**. Primary deterministic metric: regression failures.
 Eight envelope cases failed before correction and now pass among 565 focused cases.

@@ -18,6 +18,7 @@ from ogy.v3.checks import check
 from ogy.v3.history_write import history_documents
 from ogy.v3.model import Value, literal_data, record_data, same_literal
 from ogy.v3.part_ids import identity_registry, normalize_allocations
+from ogy.v3.path_inspection import inspect_path as inspect_storage_path
 from ogy.v3.snapshot import Snapshot, base_path, entry_path, load_locked, working_paths
 from ogy.v3.storage_lock import lock_path
 lazy from ogy.v3.links import Finding
@@ -42,11 +43,10 @@ class TemporaryDirectories:
         count, failure = self.cleanup_attempts.get(temporary.name, (0, None))
         while True:
             try:
-                Path(temporary.name).lstat()
-            except FileNotFoundError:
-                self.temporaries.remove(temporary)
-                failure = None
-                break
+                if inspect_storage_path(Path(temporary.name), follow_symlinks=False) is None:
+                    self.temporaries.remove(temporary)
+                    failure = None
+                    break
             except BaseException as error:
                 failure = error
                 count += 1
@@ -104,21 +104,25 @@ class ImmutableFiles(TemporaryDirectories):
             self.directories[path.parent] = Path(temporary.name)
         witness = self.directories[path.parent] / f"{len(self.witnesses)}.tmp"
         write_new_bytes(witness, any_yaml.dump(value).encode("utf-8"))
-        prepared = witness.stat()
+        prepared = inspect_path(witness)
+        if prepared is None:
+            message = f"private witness disappeared before publication: {witness}"
+            raise ReloadRefusedError(message)
         self.witnesses[path] = (prepared.st_dev, prepared.st_ino)
         path.hardlink_to(witness)
         fsync_directory(path.parent)
 
     def remove_owned(self, path: Path, expected: tuple[int, int]) -> None:
-        try:
-            actual = path.lstat()
-        except FileNotFoundError:
+        actual = inspect_storage_path(path, follow_symlinks=False)
+        if actual is None:
             return
         if (actual.st_dev, actual.st_ino) == expected:
             path.unlink()
 
     def preserves(self, directory: Path) -> bool:
-        return any(path.is_relative_to(directory) and (path.exists() or path.is_symlink()) for path in self.planned)
+        return any(
+            path.is_relative_to(directory) and inspect_storage_path(path, follow_symlinks=False) is not None for path in self.planned
+        )
 
 
 def documents(root: Path, candidate: Snapshot) -> dict[Path, Value]:
@@ -215,18 +219,10 @@ def validate_destinations(paths: set[Path]) -> None:
 def inspect_path(path: Path) -> stat_result | None:
     """Only genuine absence can discard a before-image or mark a directory as new."""
     try:
-        try:
-            return path.stat()
-        except FileNotFoundError, NotADirectoryError:
-            try:
-                path.lstat()
-            except FileNotFoundError, NotADirectoryError:
-                return None
-    except OSError as error:
+        return inspect_storage_path(path)
+    except ValueError as error:
         message = f"publication inspection failed for {path}: {error}"
         raise ReloadRefusedError(message) from error
-    message = f"publication path cannot be inspected: {path}"
-    raise ReloadRefusedError(message)
 
 
 def before_image(path: Path, *, required: bool = False) -> tuple[bytes, int] | None:
@@ -249,7 +245,12 @@ def restore_path(path: Path, saved: tuple[bytes, int] | None) -> None:
             path.unlink()
     else:
         content, mode = saved
-        if inspect_path(path) is None or path.read_bytes() != content:
+        try:
+            unchanged = path.read_bytes() == content
+        except OSError:
+            # A failed comparison cannot invalidate the recoverable before-image.
+            unchanged = False
+        if not unchanged:
             atomic_write_bytes(path, content)
         path.chmod(mode)
 
@@ -275,7 +276,8 @@ def rollback(
             errors.append(failure)
     for directory in sorted(missing, key=lambda path: len(path.parts), reverse=True):
         try:
-            if directory.is_dir() and not (immutable is not None and immutable.preserves(directory)):
+            inspected = inspect_path(directory)
+            if inspected is not None and stat.S_ISDIR(inspected.st_mode) and not (immutable is not None and immutable.preserves(directory)):
                 directory.rmdir()
         except BaseException as failure:
             errors.append(failure)

@@ -26,6 +26,56 @@ def exception_leaves(error):
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("phase", ["locked-read", "verification"])
+@pytest.mark.parametrize("failure", [errno.EIO, errno.EACCES])
+@pytest.mark.parametrize("document", ["entry", "envelope"])
+def test_persistent_read_failure_preserves_exact_base(tmp_path, monkeypatch, *, layout, phase, failure, document):
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    target = root / "parameter/duration.yml" if document == "entry" else base_path(root)
+    if document == "envelope":
+        target.write_text("# Original envelope.\nformat: ogy-v3\nconstitution: area/work\n", encoding="utf-8")
+    else:
+        target.write_bytes(b"# Original formatting.\n" + target.read_bytes())
+    target.chmod(0o640)
+    baseline = read_baseline(root)
+    before = contents(tmp_path)
+    original_read, original_acquire, original_verify = Path.read_bytes, writer.acquire, writer.reload_candidate
+    active, failures, exceptions = [], [], []
+    result = None
+
+    def acquire(*args):
+        if phase == "locked-read":
+            active.append(True)
+        return original_acquire(*args)
+
+    def verify(*args, **kwargs):
+        active.append(True)
+        return original_verify(*args, **kwargs)
+
+    def read(path):
+        if active and path == target:
+            failures.append(True)
+            raise OSError(failure, "injected persistent destination read failure", str(path))
+        return original_read(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(writer, "acquire", acquire)
+        patch.setattr(writer, "reload_candidate", verify)
+        patch.setattr(Path, "read_bytes", read)
+        try:
+            result = save_batch(root, baseline, edit(baseline.snapshot, 3))
+        except BaseExceptionGroup as error:
+            exceptions.append(error)
+    assert contents(tmp_path) == before
+    assert len(failures) >= (2 if phase == "verification" else 1)
+    assert not exceptions
+    assert result is not None and not result.can_save
+    assert any(finding.check == "R1" for finding in result.findings)
+    assert load(root).context.constitution == baseline.snapshot.context.constitution
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
 @pytest.mark.parametrize("persistent", [False, True])
 @pytest.mark.parametrize("first_failure", ["cleanup", "verification"])
 def test_staging_cleanup_retries_and_keeps_the_original_exception(tmp_path, monkeypatch, layout, persistent, *, first_failure):
