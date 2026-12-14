@@ -2,14 +2,23 @@
 
 from __future__ import annotations
 
-from collections import Counter
 from itertools import combinations
 from typing import TYPE_CHECKING
 
 from ogy.v3.candidates import OptionProjection, candidate_options, decision_body, option_snapshot
 from ogy.v3.directed_graph import cyclic_components
 from ogy.v3.links import Finding, walk
-from ogy.v3.model import EffectiveAnswer, EffectiveView, Prescription, Record, Unresolved, Value, same_literal
+from ogy.v3.model import (
+    EffectiveAnswer,
+    EffectiveView,
+    Prescription,
+    Record,
+    Unresolved,
+    Value,
+    duplicate_answer_ids,
+    read_answers,
+    same_literal,
+)
 from ogy.v3.records import record_data, thaw_value
 from ogy.v3.rules import Rule
 
@@ -22,7 +31,7 @@ if TYPE_CHECKING:
 
 def build_effective_view(snapshot: Snapshot) -> EffectiveView:
     """Own answer selection, supersession and surviving option reconstruction."""
-    answers = read_answers(snapshot)
+    answers = read_answers(snapshot.answers, snapshot.entries)
     cycles = supersession_cycles(answers)
     fields = surviving_prescriptions(answers, cycles)
     return EffectiveView(answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)))
@@ -75,26 +84,6 @@ def effective_content(snapshot: Snapshot, address: str) -> Value:
 
 def effective_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
     return projection(snapshot).answers
-
-
-def read_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
-    duplicates = duplicate_answer_ids(snapshot.answers or ())
-    if duplicates:
-        message = f"duplicate answer id {', '.join(duplicates)}"
-        raise ValueError(message)
-    if snapshot.answers is not None:
-        return tuple(answer for answer in snapshot.answers if answer.effective)
-    return tuple(
-        EffectiveAnswer(address, address, option)
-        for address, entry in snapshot.entries.items()
-        if entry.text("kind") == "decision" and entry.has("answer")
-        for option in entry.selected()
-    )
-
-
-def duplicate_answer_ids(answers: tuple[EffectiveAnswer, ...]) -> tuple[str, ...]:
-    counts = Counter(answer.id for answer in answers)
-    return tuple(sorted(identity for identity, count in counts.items() if count > 1))
 
 
 def prescribed_fields(value: Value, path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Value]]:

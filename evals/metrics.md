@@ -26,6 +26,32 @@ Observed: zero failures in all 43 writer cases and the full 2,922-test run;
 failures before restoration. Bare `just check` exits zero. See
 [validation and limits](P3-writer/README.md); final unchanged-tree gate at handoff.
 
+Projected readiness meaning (2026-12-14, ogy-ukkg): **untested as an agent eval**.
+Primary deterministic metric: readiness regression failures; adoption requires
+zero and bare `just check` exit 0. The unmodified display failed the three-day
+meaning assertion. Cold and warm views must display three, retain reviewed
+five-day prescriptions and recorded choices, and preserve both snapshots and
+complete answer history. Round 2: seven added cases failed on `d634de0c` because
+the inline fallback resurrected superseded fields, overrode empty history and
+failed to distinguish hypothetical selections. Round 3: eight cases failed on
+`84e32b10` for late evidence capture, multiple effective answers, reverts and
+duplicate option ids. Round 4: two regressions failed on `5cf96cf7`: an inspected
+unrelated edit and an empty projection mistook a pre-existing inline/evidence
+difference for a hypothetical selection. The first boundary still captures
+reviewed evidence; the first touch of a decision also retains its original
+selected effect. `Record.selected()` owns current selection, and the existing
+effect comparison recognises actual changes and returns to that original effect.
+There is no stored copy of the current selection. Only a unique
+applicable answer is replaced for display. Ambiguous surviving history remains,
+with the hypothetical option shown separately. Identities, supersessions and
+other answers survive; approval reads original evidence. Both new repros pass,
+retaining bindings, decision/history data, zero findings and readiness exit 0.
+Unchanged decision touches and reverts to a mismatched baseline also pass.
+All 18 earlier readiness regressions and frozen CLI comparisons remain green.
+Golden data remains unchanged.
+Final gate results are reported at handoff. No capture, exploration or
+model-comparison metric measured.
+
 Nonfinite approved literals (2026-12-14, ogy-uy2y; cleanup ogy-9c1q): **untested as an agent eval**.
 Primary deterministic metric: regression failures; adoption requires zero,
 unchanged frozen CLI data and bare `just check` exit 0. Before the encoding fix,
