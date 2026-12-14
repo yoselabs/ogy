@@ -313,11 +313,12 @@ def assignment_occurrence(left: Prescription, right: Prescription, path: tuple[s
 def check_selections(snapshot: Snapshot) -> list[Finding]:
     reviewed = list(reviewed_sources(snapshot))
     choices = {item.choice for item in reviewed}
-    # Non-surviving history exempts only its unchanged original mirror, never a projected selection.
+    # Only a continuously retained original mirror is exempt from non-surviving history.
     displaced = {
         (answer.decision, answer.option.text("id"))
         for answer in reviewed_history(snapshot)
         if (original := snapshot.selection_origins.get(answer.decision, snapshot.entries.get(answer.decision))) is not None
+        and not original.flag("mirror_withdrawn")
         and original.answer().text("chose") == answer.option.text("id")
         and snapshot.entries.get(answer.decision, Record({})).answer().text("chose") == answer.option.text("id")
     } - choices
@@ -331,6 +332,9 @@ def check_selections(snapshot: Snapshot) -> list[Finding]:
         chose = snapshot.entries.get(item.owner, Record({})).answer().text("chose")
         original = snapshot.selection_origins.get(item.owner)
         before = selected_options(original) if original is not None else []
+        # A withdrawn inactive mirror no longer owns a later rename.
+        if original and original.flag("mirror_withdrawn") and (item.owner, original.answer().text("chose")) not in choices:
+            before.clear()
         mirror = before[0].text("id") if before else chose
         # A projected rename belongs to its original mirror, or the sole reviewed selection.
         owns_mirror = item.option.text("id") == mirror or (
