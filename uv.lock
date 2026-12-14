@@ -77,8 +77,8 @@ dependencies = [
 
 [[package]]
 name = "any-yaml"
-version = "0.2.0"
-source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fany-yaml&tag=any-yaml-v0.2.0#c284ccf34eb832c18e3b0375d044177a1f575e6a" }
+version = "0.2.1"
+source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fany-yaml&tag=any-yaml-v0.2.1#f3252b604ea99e4c00236fd91ffc00427c377434" }
 dependencies = [
     { name = "atomic-io" },
     { name = "ruamel-yaml" },
@@ -1129,7 +1129,7 @@ dev = [
 requires-dist = [
     { name = "any-file", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fany-file&tag=any-file-v0.4.0" },
     { name = "any-markdown", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fany-markdown&tag=blueprint-v0.43.0" },
-    { name = "any-yaml", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fany-yaml&tag=any-yaml-v0.2.0" },
+    { name = "any-yaml", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fany-yaml&tag=any-yaml-v0.2.1" },
     { name = "argparse-mcp", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fargparse-mcp&tag=argparse-mcp-v0.1.0" },
     { name = "ast-grep-py", specifier = "==0.51.3" },
     { name = "async-scope", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fasync-scope&tag=blueprint-v0.43.0" },
@@ -2019,7 +2019,7 @@ wheels = [
 [[package]]
 name = "yaml-merge"
 version = "0.3.0"
-source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fyaml-merge&tag=any-yaml-v0.2.0#c284ccf34eb832c18e3b0375d044177a1f575e6a" }
+source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fyaml-merge&tag=any-yaml-v0.2.1#f3252b604ea99e4c00236fd91ffc00427c377434" }
 dependencies = [
     { name = "ruamel-yaml" },
 ]
