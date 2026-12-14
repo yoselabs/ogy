@@ -12,7 +12,8 @@ lazy from pathlib import Path
 import any_yaml
 from atomic_io import atomic_write_bytes, fsync_directory, write_new_bytes
 
-from ogy.v3.assignments import effective_answers, prescriptions
+from ogy.v3.assignments import prescriptions
+from ogy.v3.candidates import reviewed_history
 from ogy.v3.checks import check
 from ogy.v3.history_write import history_documents
 from ogy.v3.model import Value, literal_data, record_data, same_literal
@@ -151,7 +152,7 @@ def reload_candidate(root: Path, candidate: Snapshot, findings: tuple[Finding, .
         message = "serialized candidate cannot rebuild entry meanings, reviewed prescriptions or allocated identities"
         raise ReloadRefusedError(message)
     if candidate.answers is not None and sorted(candidate.answers, key=lambda answer: answer.id) != sorted(
-        effective_answers(reloaded), key=lambda answer: answer.id
+        reviewed_history(reloaded), key=lambda answer: answer.id
     ):
         message = "serialized candidate cannot rebuild reviewed answer history"
         raise ReloadRefusedError(message)

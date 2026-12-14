@@ -226,8 +226,6 @@
       "kind: decision\n",
       "area: shop\n",
       "says: Accept no follow-up for this launch call.\n",
-      "answer:\n",
-      "  chose: accept\n",
       "options:\n",
       "- id: accept\n",
       "  label: No result handling or deadline for this call.\n",

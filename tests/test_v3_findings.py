@@ -12,7 +12,7 @@ lazy from collections.abc import Callable
 
 import any_yaml
 import pytest
-from tests.v3_records import load_fixture
+from tests.v3_records import load_fixture, write_answer
 
 from ogy.v3.assignments import effective_answers, projection_sources, supersession_cycles
 from ogy.v3.candidates import OptionProjection, option_snapshot
@@ -137,13 +137,13 @@ def test_reviewed_outcome_keeps_option_path(tmp_path, capsys, ready):
             "applies_to": ["flow/work"],
             "because": ["pain/need"],
             "options": [{"id": "keep"}, {"id": "add", "sets": {"decision/d": {"options": [option, {**option, "id": "b"}]}}}],
-            "answer": {"chose": "keep"},
         },
     ]
     for entry in entries:
         path = tmp_path / f"{entry['kind']}/{entry['id']}.yml"
         path.parent.mkdir(exist_ok=True)
         any_yaml.replace(path, entry)
+    write_answer(tmp_path, "decision/policy", "keep")
     assert run(["check", str(tmp_path), *(["--ready", "flow/work"] if ready else [])]) == int(ready)
     output = capsys.readouterr().out
     assert "decision/policy#options/add/decision/d" in output
@@ -157,7 +157,7 @@ def test_reviewed_outcome_keeps_option_path(tmp_path, capsys, ready):
 @pytest.mark.parametrize("projected", [False, True])
 def test_duplicate_selected_options_report_integrity(tmp_path, capsys, projected):
     """ogy-nmch: Loaded and option-produced duplicate chosen ids report R1 without crashing."""
-    target = {"kind": "decision", "id": "target", "area": "shop", "options": [{"id": "x"}, {"id": "x"}], "answer": {"chose": "x"}}
+    target = {"kind": "decision", "id": "target", "area": "shop", "options": [{"id": "x"}, {"id": "x"}]}
     entry = (
         {"kind": "decision", "id": "policy", "area": "shop", "options": [{"id": "add", "sets": {"decision/target": target}}]}
         if projected
@@ -479,7 +479,7 @@ def test_unknown_policy_value_requires_owner_answer(tmp_path, identity):
     assert replace(finding, text="Different wording").next_action == finding.next_action
 
 
-@pytest.mark.parametrize("answer,code", [({}, "R1"), ({"chose": "missing"}, "C1"), ({"chose": 3}, "R1")])
+@pytest.mark.parametrize("answer,code", [({}, "R1"), ({"chose": "missing"}, "R1"), ({"chose": 3}, "R1")])
 def test_answer_shape_is_agent_repair_and_missing_choice_requires_owner(tmp_path, capsys, answer, code):
     """ogy-xjmg: R1 repairs structure; a valid but missing choice still needs the owner."""
     (tmp_path / "decision").mkdir()

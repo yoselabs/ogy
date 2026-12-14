@@ -13,6 +13,7 @@ from tests.test_v3_history import policy_content
 from tests.test_v3_mutations import inspected, seed
 from tests.test_v3_writer import contents
 from tests.v3_history import retain_loss
+from tests.v3_records import write_answer
 
 from ogy.v3 import history as history_module
 from ogy.v3 import snapshot as snapshot_module
@@ -359,14 +360,9 @@ def test_conversion_supersedes_only_changed_fields_and_preserves_approved_value(
     ).can_save
     any_yaml.replace(
         root / "decision/policy.yml",
-        {
-            "kind": "decision",
-            "id": "policy",
-            "area": "work",
-            "options": [{"id": "four", "sets": {"parameter/duration": {"value": 4}}}],
-            "answer": {"chose": "four"},
-        },
+        {"kind": "decision", "id": "policy", "area": "work", "options": [{"id": "four", "sets": {"parameter/duration": {"value": 4}}}]},
     )
+    write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "four")
     baseline = read_baseline(root)
     first = set(baseline.snapshot.history.events)
     result = save_batch(

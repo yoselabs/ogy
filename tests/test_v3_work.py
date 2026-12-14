@@ -4,7 +4,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from tests.v3_records import edit_options, load_fixture
+from tests.v3_records import edit_options, load_fixture, record_answer
 
 from ogy.v3.checks import check
 from ogy.v3.cli import run
@@ -122,7 +122,7 @@ def test_loaded_five_remains_snapshot_settled_while_three_waits(monkeypatch, cap
     """Plain loading trusts the pick provisionally; the display claims no verified assent."""
     snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
-    snapshot.entries["decision/hold-policy"].write("answer", {"chose": "long"})
+    record_answer(snapshot, "decision/hold-policy", "long")
     monkeypatch.setattr("ogy.v3.cli.load", lambda *args, **kwargs: snapshot)
     assert run(["check", str(SHOP)]) == 0
     output = capsys.readouterr().out

@@ -10,6 +10,7 @@ from typing import cast
 import any_yaml
 import pytest
 from process_lock import ProcessLock
+from tests.v3_records import write_answer
 
 from ogy.v3 import publication, writer
 from ogy.v3.assignments import prescriptions
@@ -77,14 +78,9 @@ def test_validation_refusal_leaves_original_bytes(tmp_path, bad):
     if bad == "protected":
         any_yaml.replace(
             root / "decision/policy.yml",
-            {
-                "kind": "decision",
-                "id": "policy",
-                "area": "work",
-                "options": [{"id": "keep", "sets": {"parameter/duration": {"value": 5}}}],
-                "answer": {"chose": "keep"},
-            },
+            {"kind": "decision", "id": "policy", "area": "work", "options": [{"id": "keep", "sets": {"parameter/duration": {"value": 5}}}]},
         )
+        write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "keep")
     snapshot = read_baseline(root)
     batch = edit(snapshot.snapshot, 2)
     if bad == "shape":
@@ -324,14 +320,9 @@ def test_failure_after_publishing_an_existing_effective_removal_restores_the_bas
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     any_yaml.replace(
         root / "decision/policy.yml",
-        {
-            "kind": "decision",
-            "id": "policy",
-            "area": "work",
-            "options": [{"id": "remove", "sets": {"parameter/duration": None}}],
-            "answer": {"chose": "remove"},
-        },
+        {"kind": "decision", "id": "policy", "area": "work", "options": [{"id": "remove", "sets": {"parameter/duration": None}}]},
     )
+    write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "remove")
     snapshot = read_baseline(root)
     batch: Value = {
         "members": [{"address": "area/work", "patch": {"says": "Updated work."}}],
@@ -462,14 +453,9 @@ def test_locked_reread_keeps_integrity_errors_with_effective_answers(tmp_path):
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     any_yaml.replace(
         root / "decision/policy.yml",
-        {
-            "kind": "decision",
-            "id": "policy",
-            "area": "work",
-            "options": [{"id": "keep", "sets": {"parameter/duration": {"value": 5}}}],
-            "answer": {"chose": "keep"},
-        },
+        {"kind": "decision", "id": "policy", "area": "work", "options": [{"id": "keep", "sets": {"parameter/duration": {"value": 5}}}]},
     )
+    write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "keep")
     source = read_baseline(root)
     any_yaml.replace(root / "term/broken.yml", "not an entry")
     batch: Value = {
@@ -615,9 +601,9 @@ def test_saveable_candidates_round_trip_through_the_real_reader(tmp_path, layout
                 "id": "policy",
                 "area": "work",
                 "options": [{"id": "keep", "sets": {"parameter/duration": {"value": value}}}],
-                "answer": {"chose": "keep"},
             },
         )
+        write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "keep")
     baseline = read_baseline(root, bootstrap=True)
     batch: Value = creates()
     if scenario == "empty":

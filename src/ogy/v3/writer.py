@@ -9,6 +9,7 @@ import any_yaml
 from process_lock import LockHeldError
 
 from ogy.v3.candidates import reviewed_history
+from ogy.v3.checks import check
 from ogy.v3.git_reader import repository_root
 from ogy.v3.history import require_import_mappings
 from ogy.v3.history_write import prepare_history, retained_history
@@ -52,7 +53,7 @@ def prepare_save(source: Snapshot, batch: Value) -> BatchPreview:
 def save_batch(
     root: Path, baseline: StorageBaseline, batch: Value, *, events: dict[str, Value] | None = None, content: dict[str, Value] | None = None
 ) -> BatchPreview:
-    """Publish concrete members and structurally checked history imports; imports establish no authority or activation."""
+    """Publish candidates and declared history; imports verify neither displayed review nor authority."""
     if not isinstance(baseline, StorageBaseline) or baseline.snapshot.reviewed_answers is not None or baseline.snapshot.hypothetical:
         return refused(Snapshot(), "preview, hypothetical or reviewed_answers projections are not storage baselines (ogy-fmjr)")
     source = baseline.snapshot
@@ -109,6 +110,10 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         if generated.keys() & events.keys():
             shape_error("generated event identity collides with import")
         candidate.history = prepare_history(current, candidate, {**events, **generated}, content)
+        candidate = replace(candidate, reviewed_answers=None, answers=None) if events else replace(candidate, reviewed_answers=None)
+        findings = tuple(check(candidate, mode="storage")) if events else result.findings
+        if any(finding.check == "R1" for finding in findings):
+            shape_error("history projection introduces an integrity finding: " + "; ".join(f.text for f in findings if f.check == "R1"))
         reserved, parts = removed_identities(candidate.history, candidate.entries)
         candidate.reserved_ids |= reserved
         candidate.reserved_parts |= parts
@@ -118,8 +123,8 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         for path in changes:
             require_contained(path, repository)
         removed = {entry_path(root, address) for address in current.entries.keys() - candidate.entries.keys()}
-        stage_candidate(root, changes, removed, candidate, result.findings)
-        reloaded = publish(root, changes, removed, lambda: reload_candidate(root, candidate, result.findings, repository=source.repository))
+        stage_candidate(root, changes, removed, candidate, findings)
+        reloaded = publish(root, changes, removed, lambda: reload_candidate(root, candidate, findings, repository=source.repository))
     except (ValueError, any_yaml.YAMLError) as error:
         return refused(current, str(error))
-    return BatchPreview(reloaded, result.findings, preview_only=False)
+    return BatchPreview(reloaded, findings, preview_only=False)

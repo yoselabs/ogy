@@ -1,5 +1,50 @@
 # Atomic candidate writer
 
+## Slice 19: effective history projection
+
+**Untested as an agent eval.** Question: do reviewed events keep their meaning
+when candidate choices change, including during hypothetical projection? Primary
+metric: regression failures; adopt at zero plus bare `just check` exit 0.
+The first six cases had four failures. All 16 dedicated cases now pass; the
+migrated v3 suite also passes. There are no model arms or blinded capture scores.
+
+The history adapter resolves each answer's choice from its immutable before-image,
+binds its fills through the existing typed binder and supplies the existing
+assignment projection. The original binder and its `FieldFill` value type now
+live together in `field_fills.py`, so history and batches share one implementation
+without introducing an import cycle. Effective prescriptions, choices, deferrals and accepted
+gaps use that view. Pending answers neither prescribe nor supersede. Explicit
+decision-field supersession bounds choice metadata, while target-field
+supersession continues to bound prescriptions. A wholly superseded choice with
+no surviving prescriptions leaves the effective answer view, including when its
+only meaning was a deferral or exception. That regression was observed failing
+before correction. Timestamps select nothing.
+
+Frozen read baselines retain references to original live content for hypothetical
+views; they are not content files and never enter publication. Both storage layouts
+recover the original five-day fingerprint after a three-day projection without
+writing events or content. Reader and writer still share the existing lock,
+publication, discovery and fingerprint owners. `qualified_ids.py` and `part_ids.py`
+are unchanged.
+
+The inline answer schema, selector, cache and mirror bookkeeping are removed.
+Candidate options can change without changing reviewed answers. Explicit
+`Snapshot.answers` inputs remain available for isolated checker comparisons;
+serialization must reconstruct them from history or refuse, including pending
+records. They confer no receipt authenticity. Slice 19 completes only row 19 of
+ogy-pl65: tool-bound receipt verification remains slice 21, answer activation
+slice 23, and authority slice 26. Constitution selection already travels in
+versioned `base.yml` and is tested through working-copy and revision reads.
+
+Fixture migration moves the two gap selections and dynamically constructed
+positive inline-answer scenarios to history records. Prototype mirror-selection
+tests are replaced by history invariance, approval protection and inline refusal
+tests. Golden changes are exactly the removal of `answer:` and `chose: accept`
+from the decision `show` cases in `overlay/accepted.json` and `overlay/second.json`;
+all remaining golden bytes and accepted obligations are unchanged. Existing v3
+inline-answer bases now need Phase 4 conversion to reviewed events; no converter
+or synthesized proof of display is added here. KB and tracker are unchanged.
+
 ## Slice 18 round 4: historical image identity collisions
 
 **Untested as an agent eval.** Primary metric: review regression failures;

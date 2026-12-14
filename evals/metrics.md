@@ -1,5 +1,17 @@
 # OGY eval metrics: what each one told us
 
+Slice 19 (ogy-xipo): **untested as an agent eval**. Primary metric: effective-history
+regression failures; adopt at zero plus bare `just check` exit 0. The initial
+six-case lane had four failures and two passing controls. All 16 final dedicated
+cases pass, including a further failure-first case for a wholly superseded
+metadata-only choice. These cover both layouts, frozen option meaning, deferrals, explicit
+supersession, pending answers, typed fills, live-only baseline recovery without
+publication, and T1's reviewed call and individual result bounds. The migrated
+v3 suite passed 2,087 cases before the final additional T1 cases. This is
+deterministic regression evidence, with no model arms or capture-quality claim.
+Golden changes remove two inline answer displays; exception meaning stays fixed.
+See [slice 19](P3-writer/README.md#slice-19-effective-history-projection).
+
 Slice 18 round 4 (ogy-112p): **untested as an agent eval**. Primary metric:
 review regression failures; adopt at zero plus bare `just check` exit 0. Initial
 result: 60 failures and 20 passing controls across 80 cases; corrected: all 80 pass.

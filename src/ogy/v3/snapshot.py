@@ -12,6 +12,7 @@ import any_yaml
 
 from ogy.v3.git_reader import GitError, RevisionReader, head_event_files, repository_root
 from ogy.v3.history import History, decode_history, validate_history
+from ogy.v3.history_answers import reviewed_answers
 from ogy.v3.identities import collision_key
 from ogy.v3.model import (
     KINDS,
@@ -68,7 +69,6 @@ class Snapshot:
     hypothetical: bool = False
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[EffectiveAnswer, ...] | None = field(default=None, init=False, repr=False, compare=False)
-    inline_source: tuple[tuple[str, tuple[object, ...]], ...] = field(default=(), init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         entries = self.entries
@@ -170,6 +170,8 @@ def load_locked(root: Path, *, revision: str = ".", repository: Path | None = No
     try:
         snapshot.history = decode_history(history_files, root)
         validate_history(snapshot.history, snapshot.entries)
+        snapshot.history = snapshot.history.reviewed(snapshot.entries)
+        reviewed_answers(snapshot.history, snapshot.entries)
         snapshot.reserved_ids, snapshot.reserved_parts = removed_identities(snapshot.history, snapshot.entries)
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         snapshot.errors.append(LoadError("history", str(error)))

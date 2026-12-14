@@ -7,301 +7,17 @@ from shutil import copytree
 
 import any_yaml
 import pytest
-from tests.v3_records import load_fixture
+from tests.v3_records import load_fixture, record_answer, write_answer
 
 from ogy.v3 import cli, readiness
-from ogy.v3.assignments import effective_content
-from ogy.v3.candidates import option_snapshot
 from ogy.v3.graph import dependency_paths
-from ogy.v3.inspections import binding_value, fingerprint
-from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Value, record_data
+from ogy.v3.model import ApprovalClaim, Record, Value
 from ogy.v3.readiness import Readiness
 from ogy.v3.snapshot import Snapshot, load
 from ogy.v3.transactions import preview_batch
 
 T1 = Path("evals/T1-capture/sol/entries")
 SHOP = Path("tests/fixtures/v3/pet-shop")
-
-
-@pytest.mark.parametrize("projection", ["inspected-edit", "empty", "unchanged-decision", "reverted-selection"])
-def test_unrelated_projection_preserves_preexisting_selection_mismatch(projection):
-    """ogy-ukkg: Given inline short beside reviewed five, unrelated projections preserve meaning without a hypothetical label."""
-    decision = "decision/hold-policy"
-    pain = "pain/abandoned-reservations"
-    snapshot = load_fixture(SHOP)
-    snapshot.entries["parameter/hold"].write("value", 5)
-    snapshot.entries[decision].write("answer", {"chose": "short"})
-    snapshot.answers = (
-        EffectiveAnswer("five", decision, snapshot.entries[decision].options()[1]),
-        EffectiveAnswer("pending", decision, snapshot.entries[decision].options()[0], effective=False),
-    )
-    assert cli.check(snapshot) == []
-    original = Readiness(snapshot, decision, ()).meaning(decision)
-    assert '"value": 5' in original[0]
-    assert not any(line.startswith("hypothetical selection") for line in original)
-    before = deepcopy(snapshot)
-    binding = binding_value(snapshot, decision)
-    if projection == "inspected-edit":
-        result = preview_batch(
-            snapshot,
-            {
-                "members": [{"address": pain, "patch": {"says": "Unclaimed animals occupy the shop."}}],
-                "inspection": {"targets": [{"address": pain, "seen": fingerprint(record_data(snapshot.entries[pain]))}]},
-            },
-        )
-        assert result.can_save and result.snapshot is not None, result.findings
-        assert result.findings == ()
-        projected = result.snapshot
-    elif projection == "empty":
-        projected = option_snapshot(snapshot, Record({"sets": {}}))
-        assert projected.entries == snapshot.entries
-    elif projection == "unchanged-decision":
-        projected = option_snapshot(snapshot, Record({"sets": {decision: {"answer": {"chose": "short"}}}}))
-        assert projected.entries == snapshot.entries
-    else:
-        projected = option_snapshot(snapshot, Record({"sets": {decision: {"answer": {"chose": "long"}}}}))
-        assert any(line.startswith("hypothetical selection") for line in Readiness(projected, decision, ()).meaning(decision))
-        projected = option_snapshot(projected, Record({"sets": {decision: {"answer": {"chose": "short"}}}}))
-    assert projected.answers == snapshot.answers
-    assert projected.entries[decision] == snapshot.entries[decision]
-    assert binding_value(projected, decision) == binding
-    findings = tuple(cli.check(projected))
-    assert not findings
-    readiness_after = Readiness(projected, decision, findings)
-    assert readiness_after.exit_code == 0
-    assert readiness_after.meaning(decision) == original
-    assert snapshot == before
-
-
-@pytest.mark.parametrize("explicit", [False, True])
-def test_nested_same_id_rewrite_keeps_original_readiness_evidence(explicit):
-    """ogy-ukkg: Given reviewed long at five, rewriting it before selecting short never rewrites evidence."""
-    decision = "decision/hold-policy"
-    snapshot = load_fixture(SHOP)
-    snapshot.entries[decision].write("answer", {"chose": "long"})
-    original = snapshot.entries[decision].options()[1]
-    if explicit:
-        snapshot.answers = (EffectiveAnswer("five", decision, original),)
-    rewritten = option_snapshot(
-        snapshot,
-        Record(
-            {
-                "sets": {
-                    decision: {
-                        "options": [
-                            record_data(snapshot.entries[decision].options()[0]),
-                            {"id": "long", "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}},
-                        ]
-                    }
-                }
-            }
-        ),
-    )
-    selected = option_snapshot(rewritten, Record({"sets": {decision: {"answer": {"chose": "short"}}}}))
-    for projected in (rewritten, selected):
-        lines = Readiness(projected, decision, ()).meaning(decision)
-        answer_id = "five" if explicit else decision
-        assert f"  {decision} answer {answer_id} -> parameter/hold value: 5" in lines
-        assert f"  {decision} answer {answer_id} -> parameter/hold value: 3" not in lines
-        recorded = next(line for line in lines if line.startswith("recorded choice"))
-        assert readiness.exact(record_data(original)) in recorded
-        assert '"value": 3' in lines[0]
-
-
-@pytest.mark.parametrize("mirrored", [False, True])
-def test_multiple_effective_answers_keep_surviving_readiness_meaning(mirrored):
-    """ogy-ukkg: Given independent value and unit answers, ambiguous selections preserve both and show the option separately."""
-    decision = "decision/hold-policy"
-    snapshot = load_fixture(SHOP)
-    snapshot.entries["parameter/hold"].write("value", 5)
-    snapshot.entries["parameter/hold"].write("unit", "hours")
-    entry = snapshot.entries[decision]
-    if mirrored:
-        entry.write("answer", {"chose": "long"})
-    units = Record({"id": "units", "sets": {"parameter/hold": {"unit": "hours"}}})
-    entry.write("options", [*[record_data(option) for option in entry.options()], record_data(units)])
-    snapshot.answers = (
-        EffectiveAnswer("five", decision, entry.options()[1]),
-        EffectiveAnswer("units", decision, units, (Supersession("five", "parameter/hold", (("unit",),)),)),
-    )
-    before = deepcopy(snapshot)
-    projected = option_snapshot(snapshot, Record({"sets": {decision: {"answer": {"chose": "short"}}}}))
-    lines = Readiness(projected, decision, ()).meaning(decision)
-    assert lines[0] == f"meaning: {decision} {readiness.exact(effective_content(snapshot, decision))}"
-    hypothetical = next(line for line in lines if line.startswith("hypothetical selection (not approval):"))
-    assert readiness.exact(record_data(entry.options()[0])) in hypothetical
-    assert f'  {decision} answer units -> parameter/hold unit: "hours"' in lines
-    assert projected.answers == snapshot.answers
-    assert snapshot == before
-
-
-@pytest.mark.parametrize("explicit", [False, True])
-def test_selection_revert_drops_hypothetical_readiness(explicit):
-    """ogy-ukkg: Given a projected short selection, returning to long restores baseline meaning without a hypothetical label."""
-    decision = "decision/hold-policy"
-    snapshot = load_fixture(SHOP)
-    snapshot.entries[decision].write("answer", {"chose": "long"})
-    if explicit:
-        snapshot.answers = (EffectiveAnswer("five", decision, snapshot.entries[decision].options()[1]),)
-    projected = snapshot
-    for choice in ("short", "long"):
-        projected = option_snapshot(projected, Record({"sets": {decision: {"answer": {"chose": choice}}}}))
-    lines = Readiness(projected, decision, ()).meaning(decision)
-    assert lines[0] == f"meaning: {decision} {readiness.exact(effective_content(snapshot, decision))}"
-    assert not any(line.startswith("hypothetical selection") for line in lines)
-
-
-@pytest.mark.parametrize("reverse", [False, True])
-def test_duplicate_option_ids_cannot_choose_hypothetical_readiness(reverse):
-    """ogy-ukkg: Given duplicate short ids, readiness follows the canonical refusal to select either occurrence."""
-    decision = "decision/hold-policy"
-    snapshot = load_fixture(SHOP)
-    snapshot.entries[decision].write("answer", {"chose": "long"})
-    snapshot.answers = (EffectiveAnswer("five", decision, snapshot.entries[decision].options()[1]),)
-    duplicates: list[Value] = [{"id": "short", "sets": {"parameter/hold": {"value": value}}} for value in (3, 9)]
-    projected = option_snapshot(
-        snapshot,
-        Record(
-            {
-                "sets": {
-                    decision: {
-                        "answer": {"chose": "short"},
-                        "options": [
-                            *(reversed(duplicates) if reverse else duplicates),
-                            record_data(snapshot.entries[decision].options()[1]),
-                        ],
-                    }
-                }
-            }
-        ),
-    )
-    assert projected.entries[decision].selected() == []
-    lines = Readiness(projected, decision, ()).meaning(decision)
-    assert lines[0] == f"meaning: {decision} {readiness.exact(effective_content(snapshot, decision))}"
-    assert not any(line.startswith("hypothetical selection") for line in lines)
-
-
-@pytest.mark.parametrize("field", ["value", "unit"])
-@pytest.mark.parametrize("select", [False, True])
-def test_readiness_preserves_cross_decision_supersession(field, select):
-    """ogy-ukkg: Given a partly superseded five-day answer, mirrors and projections retain its surviving fields."""
-    decision = "decision/hold-policy"
-    snapshot = load_fixture(SHOP)
-    snapshot.entries[decision].write("answer", {"chose": "long"})
-    snapshot.entries["parameter/hold"].write("value", 5)
-    snapshot.entries["parameter/hold"].write(field, 7 if field == "value" else "hours")
-    override = Record({"id": "override", "sets": {"parameter/hold": {field: 7 if field == "value" else "hours"}}})
-    snapshot.add(
-        Record(
-            {
-                "kind": "decision",
-                "id": "override",
-                "area": "shop",
-                "says": "Override the hold field.",
-                "because": ["pain/abandoned-reservations"],
-                "options": [override.data],
-            }
-        )
-    )
-    surviving = "unit" if field == "value" else "value"
-    snapshot.answers = (
-        EffectiveAnswer("five", decision, snapshot.entries[decision].options()[1]),
-        EffectiveAnswer(
-            "later",
-            "decision/override",
-            override,
-            (Supersession("five", "parameter/hold", ((field,),)),),
-        ),
-        EffectiveAnswer(
-            "pending",
-            decision,
-            snapshot.entries[decision].options()[0],
-            (Supersession("five", "parameter/hold", ((surviving,),)),),
-            effective=False,
-        ),
-    )
-    before = deepcopy(snapshot)
-    snapshot = option_snapshot(snapshot, Record({"sets": {decision: {"answer": {"chose": "short" if select else "long"}}}}))
-    lines = Readiness(snapshot, decision, ()).meaning(decision)
-    assert f'"path": ["{field}"]' not in lines[0]
-    assert f'"path": ["{surviving}"]' in lines[0]
-    assert '"answer": "five"' in lines[0]
-    if select and field == "unit":
-        assert '"value": 3' in lines[0]
-    if not select:
-        assert lines[0] == f"meaning: {decision} {readiness.exact(effective_content(snapshot, decision))}"
-        assert not any(line.startswith("hypothetical selection") for line in lines)
-        result = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"says": "Shop hold duration."}}])
-        assert result.snapshot is not None
-        assert Readiness(result.snapshot, decision, ()).meaning(decision)[0] == lines[0]
-    else:
-        assert any(line.startswith("hypothetical selection (not approval):") for line in lines)
-        assert snapshot.answers == before.answers
-
-
-@pytest.mark.parametrize("project", [False, True])
-def test_readiness_keeps_explicit_empty_history_without_inline_approval(project):
-    """ogy-ukkg: Given empty reviewed history, inline assent and hypothetical choices confer no approval."""
-    decision = "decision/hold-policy"
-    snapshot = load_fixture(SHOP)
-    snapshot.answers = ()
-    snapshot.entries[decision].write("answer", {"chose": "long"})
-    if project:
-        snapshot = option_snapshot(snapshot, Record({"sets": {decision: {"answer": {"chose": "short"}}}}))
-    lines = Readiness(snapshot, decision, ()).meaning(decision)
-    assert '"effective": []' in lines[0]
-    assert "approval: no effective prescription recorded" in lines
-    assert not any(line.startswith("recorded choice") for line in lines)
-    assert any(line.startswith("hypothetical selection (not approval):") for line in lines) == project
-    assert snapshot.answers == ()
-
-
-@pytest.mark.parametrize("nested", [False, True])
-def test_projected_inline_history_remains_original_approval(nested):
-    """ogy-ukkg: Given inline five-day evidence, projecting three never records three as approval."""
-    decision = "decision/hold-policy"
-    snapshot = load_fixture(SHOP)
-    snapshot.entries[decision].write("answer", {"chose": "long"})
-    before = deepcopy(snapshot)
-    projected = option_snapshot(snapshot, Record({"sets": {decision: {"answer": {"chose": "short"}}}}))
-    if nested:
-        projected = option_snapshot(projected, Record({"sets": {"parameter/hold": {"says": "Shop hold duration."}}}))
-    lines = Readiness(projected, decision, ()).meaning(decision)
-    assert '"value": 3' in lines[0]
-    assert any(line.startswith("hypothetical selection (not approval):") for line in lines)
-    assert f"  {decision} answer {decision} -> parameter/hold value: 5" in lines
-    recorded = next(line for line in lines if line.startswith("recorded choice"))
-    assert '"id": "long"' in recorded and '"value": 5' in recorded
-    assert '"value": 3' not in recorded
-    assert snapshot == before
-    assert projected.answers is None
-
-
-@pytest.mark.parametrize("warm", [False, True])
-def test_projected_selection_displays_meaning_apart_from_reviewed_approval(warm):
-    """ogy-ukkg: Given reviewed five and inline assent, selecting three changes meaning, never approval."""
-    decision = "decision/hold-policy"
-    snapshot = load_fixture(SHOP)
-    snapshot.entries["parameter/hold"].write("value", 5)
-    snapshot.entries[decision].write("answer", {"chose": "long"})
-    snapshot.answers = (EffectiveAnswer("five", decision, snapshot.entries[decision].options()[1]),)
-    if warm:
-        assert '"value": 5' in Readiness(snapshot, decision, ()).meaning(decision)[0]
-    before = deepcopy(snapshot)
-    projected = option_snapshot(snapshot, Record({"sets": {decision: {"answer": {"chose": "short"}}}}))
-    projected_before = deepcopy(projected)
-    lines = Readiness(projected, decision, ()).meaning(decision)
-    meaning = next(line for line in lines if line.startswith("meaning:"))
-    assert '"value": 3' in meaning
-    assert '"value": 5' not in meaning
-    assert "approval: recorded in the base, not receipt-verified" in lines
-    assert f"  {decision} answer five -> parameter/hold value: 5" in lines
-    assert f"  {decision} answer five -> parameter/hold value: 3" not in lines
-    recorded = next(line for line in lines if line.startswith("recorded choice"))
-    assert '"id": "long"' in recorded and '"value": 5' in recorded
-    assert '"value": 3' not in recorded
-    assert projected == projected_before
-    assert snapshot == before
 
 
 @pytest.mark.parametrize("depth,same_id", [(0, False), (1, False), (2, False), (1, True), (2, True)])
@@ -342,9 +58,9 @@ def test_reordered_inline_patch_names_unbuilt_checks():
     """ogy-ss29: Given reordered policy fields, cached and uncached claims disclose unbuilt verification."""
     snapshot = load_fixture(SHOP)
     decision = snapshot.entries["decision/hold-policy"]
-    decision.write("answer", {"chose": "short"})
     decision.write("options", [{"id": i, "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}} for i in ("short", "long")])
     decision.child("proposal").write("chose", "long")
+    record_answer(snapshot, "decision/hold-policy", "short")
     Readiness(snapshot, "flow/launch", tuple(cli.check(snapshot))).render()
     decision.write(
         "options",
@@ -420,7 +136,7 @@ def test_loaded_choice_is_never_presented_as_receipt_verified(monkeypatch, capsy
     """Given a plain YAML choice, readiness names its actual trust boundary."""
     snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
-    snapshot.entries["decision/hold-policy"].write("answer", {"chose": "long"})
+    record_answer(snapshot, "decision/hold-policy", "long")
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
     # The full check also compares the proposed three-day projection to the recorded five.
@@ -528,7 +244,7 @@ def generated_entries(depth, variant, defect):
             grant: dict[str, Value] = {"id": "grant", "defers": [f"flow/{name}"]}
             if index < depth:
                 grant["delegates"] = {"targets": [f"decision/grant-{index + 1}"]}
-            choice = {} if variant == "unanswered" else {"answer": {"chose": "skip" if variant == "rejected" else "grant"}}
+            choice = {} if variant == "unanswered" else {"reviewed_choice": {"chose": "skip" if variant == "rejected" else "grant"}}
             add("decision", f"grant-{index}", area, because=reason, applies_to=[f"flow/{name}"], options=[grant, {"id": "skip"}], **choice)
     # Every snapshot has outside defects, even when the subject is ready. Same area never joins it.
     entries[f"flow/node-{depth + 1}"]["says"] = ""
@@ -552,7 +268,7 @@ def oracle_relations(owner, value, relations, areas):
                 targets = content if isinstance(content, list) else [content]
                 relations.update((owner, target.split("#")[0]) for target in targets if isinstance(target, str) and "/" in target)
                 oracle_relations(owner, content, relations, areas)
-            elif field not in {"options", "answer"}:
+            elif field not in {"options", "reviewed_choice"}:
                 oracle_relations(owner, content, relations, areas)
     elif isinstance(value, list):
         for item in value:
@@ -567,7 +283,7 @@ def entry_closure(entries, subject):
     for address, entry in entries.items():
         oracle_relations(address, entry, relations, areas)
         if entry["kind"] == "decision":
-            chosen = entry.get("answer", {}).get("chose")
+            chosen = entry.get("reviewed_choice", {}).get("chose")
             for option in entry["options"]:
                 if chosen is None or option["id"] == chosen:
                     oracle_relations(address, option, relations, areas)
@@ -611,7 +327,10 @@ def test_generated_readiness_matches_independent_entry_oracle(tmp_path, capsys, 
     for address, data in entries.items():
         path = tmp_path / f"{address}.yml"
         path.parent.mkdir(exist_ok=True)
-        any_yaml.replace(path, data)
+        any_yaml.replace(path, {key: value for key, value in data.items() if key != "reviewed_choice"})
+    for address, data in entries.items():
+        if "reviewed_choice" in data:
+            write_answer(tmp_path, address, data["reviewed_choice"]["chose"], identity=address.split("/")[1])
     snapshot = load(tmp_path)
     claim = Readiness(snapshot, "flow/node-0", tuple(cli.check(snapshot)))
     assert_generated_readiness(entries, claim)
@@ -629,7 +348,10 @@ def test_independent_oracle_detects_broken_readiness(monkeypatch, mutation):
     entries = generated_entries(2, "accepted", "value")
     snapshot = Snapshot()
     for data in entries.values():
-        snapshot.add(Record(data))
+        snapshot.add(Record({key: value for key, value in data.items() if key != "reviewed_choice"}))
+    for address, data in entries.items():
+        if "reviewed_choice" in data:
+            record_answer(snapshot, address, data["reviewed_choice"]["chose"], identity=address.split("/")[1])
     claim = Readiness(snapshot, "flow/node-0", tuple(cli.check(snapshot)))
     assert_generated_readiness(entries, claim)
     if mutation == "drop-edge":
@@ -638,7 +360,10 @@ def test_independent_oracle_detects_broken_readiness(monkeypatch, mutation):
         broken_entries["decision/grant-1"]["options"][0].pop("delegates")
         broken = Snapshot()
         for data in broken_entries.values():
-            broken.add(Record(data))
+            broken.add(Record({key: value for key, value in data.items() if key != "reviewed_choice"}))
+        for address, data in broken_entries.items():
+            if "reviewed_choice" in data:
+                record_answer(broken, address, data["reviewed_choice"]["chose"], identity=address.split("/")[1])
         monkeypatch.setattr(readiness, "dependency_paths", lambda base, subject: dependency_paths(broken, subject))
     else:
         claim = replace(claim, findings=())

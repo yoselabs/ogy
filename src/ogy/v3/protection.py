@@ -7,13 +7,12 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.approvals import current_content, matches
 from ogy.v3.assignments import effective_snapshot, prescriptions
-from ogy.v3.candidates import candidate_answer, candidate_options, reviewed_history
+from ogy.v3.candidates import reviewed_history
 from ogy.v3.identities import collision_key
 from ogy.v3.inspections import fingerprint
 from ogy.v3.links import Finding
-from ogy.v3.model import Record, read_answers
 from ogy.v3.rules import Rule
-from ogy.v3.values import is_known, same_literal
+from ogy.v3.values import same_literal
 
 if TYPE_CHECKING:
     from ogy.v3.snapshot import Snapshot
@@ -28,23 +27,6 @@ def fault(snapshot: Snapshot, variant: Rule, subject: str, text: str, *, decisio
 
 def check_history(snapshot: Snapshot, candidate: Snapshot) -> list[Finding]:
     findings = []
-    for address, entry in candidate.entries.items():
-        before = snapshot.entries.get(address, Record({}))
-        selected = candidate_answer(entry)
-        if selected.text("chose") and is_known(selected.data) and not same_literal(selected.data, candidate_answer(before).data):
-            findings.append(fault(snapshot, Rule.ASSENT, address, "raw answer fields cannot establish assent", path="answer"))
-    for answer in reviewed_history(snapshot):
-        before = snapshot.entries.get(answer.decision, Record({}))
-        after = candidate.entries.get(answer.decision, Record({}))
-        if not same_literal(candidate_answer(before).data, candidate_answer(after).data):
-            findings.append(fault(snapshot, Rule.PROTECTED_HISTORY, answer.decision, "earlier answers cannot be edited", path="answer"))
-        identity = answer.option.text("id")
-        old = [option for option in candidate_options(before) if option.text("id") == identity]
-        new = [option for option in candidate_options(after) if option.text("id") == identity]
-        if (old and old != new) or (not old and new and new != [answer.option]):
-            findings.append(
-                fault(snapshot, Rule.PROTECTED_HISTORY, answer.decision, "reviewed options cannot be rewritten", path=f"options/{identity}")
-            )
     for item in prescriptions(snapshot):
         before = current_content(snapshot, item.target, item.path)
         after = current_content(candidate, item.target, item.path)
@@ -74,20 +56,12 @@ def check_removed(snapshot: Snapshot, members: list[Value]) -> tuple[Finding, ..
 
 
 def protect_batch(snapshot: Snapshot, candidate: Snapshot) -> tuple[Snapshot, tuple[Finding, ...]]:
-    """Preserve the candidate alongside history findings; transactions own integrity checks."""
+    """Keep reviewed meaning while ordinary batches edit candidate text."""
     findings = check_history(snapshot, candidate)
     if findings:
         return candidate, tuple(findings)
-    answers = reviewed_history(snapshot)
-    projected = effective_snapshot(replace(candidate, answers=answers))
+    projected = effective_snapshot(replace(candidate, answers=reviewed_history(snapshot)))
     findings.extend(check_history(snapshot, projected))
-    raw_before = {answer.decision: answer.option for answer in read_answers(None, snapshot.entries)}
-    findings.extend(
-        fault(snapshot, Rule.ASSENT, answer.decision, "projection cannot establish raw assent", path="answer")
-        for answer in read_answers(None, projected.entries)
-        if raw_before.get(answer.decision) != answer.option
-    )
-    # A saved prescription must support later inspection, even when its meaning is unchanged.
     for item in prescriptions(projected):
         fingerprint(item.value)
     return projected, tuple(findings)

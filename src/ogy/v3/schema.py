@@ -56,7 +56,6 @@ SHAPES: dict[str, dict[str, str]] = {
     "decision": {
         "options": "list:Option",
         "proposal": "Proposal",
-        "answer": "Answer",
         "applies_to": Reference("links"),
         "uses": Reference("links:parameter"),
         "verify": "list:Contract",
@@ -73,7 +72,6 @@ SHAPES: dict[str, dict[str, str]] = {
         "defers": Reference("links"),
         "accepts": "list:Acceptance",
     },
-    "Answer": {"chose": "text?"},
     "Acceptance": {"call": Reference("link:flow:steps"), "reviewed": "Step", "obligations": "list:Obligation"},
     "Obligation": {
         "kind": "enum:handling,description,timing",

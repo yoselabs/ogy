@@ -10,6 +10,7 @@ import any_yaml
 import pytest
 from git_porcelain import run_git
 from tests.conftest import commit, init_repo
+from tests.v3_records import write_answer
 
 from ogy.v3 import snapshot as snapshot_module
 from ogy.v3.cli import check, run
@@ -34,6 +35,8 @@ def copy_frozen_fixture(source: Path, destination: Path) -> Path:
         target = destination / f"{data['kind']}/{data['id']}.yml"
         target.parent.mkdir(exist_ok=True)
         copyfile(source, target)
+        if source.stem in {"accepted", "second"}:
+            write_answer(destination, f"decision/{data['id']}", "accept", identity=f"fixture-{source.stem}")
         return destination
     root = destination / "entries" if source == T1 else destination
     copytree(source, root)

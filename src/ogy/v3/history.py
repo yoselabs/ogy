@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import combinations
 from typing import TYPE_CHECKING, cast
 
@@ -23,14 +23,26 @@ if TYPE_CHECKING:
 class History:
     events: dict[str, Record] = field(default_factory=dict)
     content: dict[str, Record] = field(default_factory=dict)
+    baseline: dict[str, Record] = field(default_factory=dict, repr=False, compare=False)
+
+    def reviewed(self, entries: dict[str, Record]) -> History:
+        """Freeze live references for read-only projections without retaining new files."""
+        baseline = dict(self.baseline)
+        for event in self.events.values():
+            for side in ("before", "after"):
+                for address, ref in references(event.value(side)).items():
+                    live = entries.get(address)
+                    if isinstance(ref, str) and ref not in baseline and live is not None and fingerprint(record_data(live)) == ref:
+                        baseline[ref] = Record(record_data(live), readonly=True)
+        return replace(self, baseline=baseline)
 
     def resolve(self, address: str, ref: str, entries: dict[str, Record]) -> dict[str, Value]:
+        saved = self.content.get(ref) or self.baseline.get(ref)
+        if saved is not None and saved.address == address:
+            return record_data(saved)
         live = entries.get(address)
         if live is not None and fingerprint(record_data(live)) == ref:
             return record_data(live)
-        saved = self.content.get(ref)
-        if saved is not None and saved.address == address:
-            return record_data(saved)
         message = f"dangling history reference {address} at {ref}"
         raise ValueError(message)
 

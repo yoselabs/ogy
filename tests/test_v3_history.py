@@ -28,7 +28,7 @@ def policy() -> dict[str, Value]:
         "kind": "decision",
         "id": "policy",
         "area": "shop",
-        "options": [{"id": "five", "label": "Keep five days.", "sets": {"parameter/hold": {"value": 5}}}],
+        "options": [{"id": "five", "label": "Keep five days."}],
     }
 
 
@@ -490,7 +490,10 @@ def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_p
     assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"approved": account}).can_save
     (root / "history/content").mkdir(exist_ok=True)
     baseline = read_baseline(root)
-    batch = edit(baseline.snapshot, 3)
+    batch: Value = {
+        "members": [{"address": "area/work", "patch": {"says": "Independent edit."}}],
+        "inspection": {"targets": [{"address": "area/work", "seen": fingerprint(record_data(baseline.snapshot.entries["area/work"]))}]},
+    }
     before = contents(tmp_path)
     original_scandir, original_publish = os.scandir, writer.publish
     original_stat = Path.stat

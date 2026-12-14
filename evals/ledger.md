@@ -1,5 +1,21 @@
 # OGY eval ledger
 
+Slice 19 (ogy-xipo, row 19 of ogy-pl65): **untested as an agent eval**.
+Primary metric: effective-history regression failures; adopt at zero and bare
+`just check` exit 0. The first six cases exposed four failures: event answers
+were ignored and both layouts lost live-only references during hypothetical
+projection. The dedicated lane now has 16 passing cases, including supersession,
+pending answers, bound fills and the T1 call/result boundary. A further regression
+first reproduced a wholly superseded metadata-only choice remaining effective;
+the shared projection now omits it. Existing checking,
+writer and immutable-revision scenarios now use event-backed fixture answers.
+Prototype inline-selection and mirror-withdrawal scenarios have been replaced
+by history invariance and inline-field refusal scenarios because that API has
+been removed. Two golden decision displays lose only their inline answer lines;
+all other golden output and meaning stay fixed. Receipt authenticity and answer
+activation remain slices 21 and 23. See [slice 19](P3-writer/README.md#slice-19-effective-history-projection).
+Final gate results are reported at handoff.
+
 Slice 18 round 4 (ogy-112p): **untested as an agent eval**. Primary metric:
 review regression failures; adopt at zero and bare `just check` exit 0. The
 80-case lane first had 60 collision failures and 20 distinct-ID controls passing;

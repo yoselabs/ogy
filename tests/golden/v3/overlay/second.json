@@ -276,8 +276,6 @@
       "says: Accept the second call's gaps.\n",
       "uses:\n",
       "- parameter/missing\n",
-      "answer:\n",
-      "  chose: accept\n",
       "options:\n",
       "- id: accept\n",
       "  accepts:\n",

@@ -9,7 +9,7 @@ from typing import cast
 import any_yaml
 import pytest
 from tests.v3_protection import DECISION, encoded_policy, shop
-from tests.v3_records import edit_options, load_fixture, patch_record
+from tests.v3_records import edit_options, load_fixture, patch_record, record_answer
 
 from ogy.v3.candidates import option_snapshot, reviewed_history
 from ogy.v3.cli import run
@@ -30,11 +30,10 @@ def hypothetical_base(case):
         return snapshot
     if case == "round-trip":
         for choice in ("short", "long"):
-            snapshot = option_snapshot(snapshot, Record({"id": choice, "sets": {DECISION: {"answer": {"chose": choice}}}}))
+            snapshot = option_snapshot(snapshot, Record({"id": choice, "sets": {DECISION: {"proposal": {"chose": choice}}}}))
         return snapshot
     remote, policy = "parameter/remote", "decision/remote-policy"
     snapshot.answers = None
-    snapshot.entries[DECISION].write("answer", {"chose": "long"})
     long = record_data(snapshot.entries[DECISION].options()[1])
     snapshot.add(Record({"id": "remote", "kind": "parameter", "area": "shop", "because": [policy], "value": 5, "unit": "days"}))
     snapshot.add(Record({"id": "remote-problem", "kind": "pain", "area": "shop", "says": "Remote holds need a duration."}))
@@ -48,11 +47,11 @@ def hypothetical_base(case):
                 "because": ["pain/remote-problem"],
                 "uses": [remote],
                 "options": [approved],
-                "answer": {"chose": "long"},
             }
         )
     )
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)), ApprovalClaim(remote, (("value",),)))
+    record_answer(snapshot, policy, "long", identity="remote")
     outer = Record(
         {
             "id": "outer",
@@ -67,7 +66,7 @@ def hypothetical_base(case):
     snapshot = option_snapshot(snapshot, outer)
     if case == "nested-round-trip":
         for choice in ("inner", "long"):
-            snapshot = option_snapshot(snapshot, Record({"id": choice, "sets": {DECISION: {"answer": {"chose": choice}}}}))
+            snapshot = option_snapshot(snapshot, Record({"id": choice, "sets": {DECISION: {"proposal": {"chose": choice}}}}))
     return snapshot
 
 
@@ -109,7 +108,6 @@ def test_reviewed_bases_still_authorize_inspected_edits(encoding):
     """ogy-lmpg: genuine reviewed bases retain history and raw assent through unrelated edits."""
     snapshot = shop()
     snapshot.answers = None
-    snapshot.entries[DECISION].write("answer", {"chose": "long"})
     encoded_policy(snapshot, encoding)
     before = deepcopy(snapshot)
     result = preview_batch(snapshot, description_batch(snapshot))
