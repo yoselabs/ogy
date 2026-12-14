@@ -35,6 +35,24 @@ cases, including all 12 frozen datasets without golden changes. Final gate
 status is reported at handoff. No changes to candidates, prescriptions or
 approval checking; pending answers mirrored inline remain out of scope.
 
+Round 3 (base `5c27f1e4`, ogy-cei8): **untested as an agent eval**.
+Because fix-the-class and one-owner-per-fact, restrict projected rename
+substitution to the original mirrored selection; without an original mirror,
+only a sole reviewed selection is unambiguous. Keep deduplication by
+`(decision, selection)` and preserve every independently surviving choice.
+Primary metric: selection regression failures; adoption requires zero,
+unchanged frozen CLI data and bare `just check` exit 0. Mirroring `new` in the
+partial-supersession scenario fails on direct and preview paths before the fix.
+The independent value/unit reproduction likewise fails on both paths when
+the unit option is removed while the value is mirrored. All four now pass.
+The expanded mirror/supersession matrix and independent-choice scenario retain
+full displacement and removal controls; renaming the mirrored value while
+keeping the independent unit remains ready. All 24 targeted cases pass.
+The earlier focused run passes 437 protection, assignment, patch, readiness
+and CLI cases, including 12 frozen datasets without golden changes. Final
+gate results are reported at handoff. No new evidence source or changes to
+candidate projection, prescriptions or approvals; no agent metric measured.
+
 Projected readiness meaning (2026-12-14, ogy-ukkg): **untested as an agent eval**.
 Because one-owner-per-fact, readiness reuses `effective_content` and its existing
 prescription projection for displayed decision meaning; approval and recorded

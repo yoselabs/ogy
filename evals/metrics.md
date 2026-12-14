@@ -26,6 +26,19 @@ Membership uses `Record.selected` against the projected selection. Adopt at
 zero failures with unchanged goldens and bare `just check` exit 0; final gate
 status is reported at handoff. No agent or capture-quality metric measured.
 
+Round 3 (base `5c27f1e4`, ogy-cei8): **untested as an agent eval**.
+Primary deterministic metric: independently surviving selection failures.
+Four failures before correction: a `new` mirror hiding the partially
+superseded old choice on both paths, and a value mirror hiding an independently
+reviewed unit's removed option on both paths. All four pass after narrowing
+rename ownership to the original mirror or an unambiguous sole selection.
+All 24 targeted cases pass, including full displacement, independent-option
+removals and a coordinated rename retaining the independent choice. The
+earlier focused suite passes 437 cases, including all 12 unchanged frozen CLI
+datasets. Adoption requires zero regressions, unchanged golden data and bare
+`just check` exit 0; final gate results are reported at handoff. No agent or
+capture-quality metric measured.
+
 Projected readiness meaning (2026-12-14, ogy-ukkg): **untested as an agent eval**.
 Primary deterministic metric: readiness regression failures; adoption requires
 zero and bare `just check` exit 0. The unmodified display failed the three-day

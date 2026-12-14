@@ -208,7 +208,8 @@ def incompatible(left: Prescription, right: Prescription) -> bool:
 def check_selections(snapshot: Snapshot) -> list[Finding]:
     evidence = replace(snapshot, answers=snapshot.reviewed_answers) if snapshot.reviewed_answers is not None else snapshot
     reviewed = [item for item in projection_sources(evidence) if item.answer is not None]
-    displaced = {(answer.decision, answer.option.text("id")) for answer in effective_answers(evidence)} - {item.choice for item in reviewed}
+    choices = {item.choice for item in reviewed}
+    displaced = {(answer.decision, answer.option.text("id")) for answer in effective_answers(evidence)} - choices
     selections = {
         (address, entry.answer().text("chose"))
         for address, entry in snapshot.entries.items()
@@ -216,9 +217,14 @@ def check_selections(snapshot: Snapshot) -> list[Finding]:
         if (address, entry.answer().text("chose")) not in displaced
     }
     for item in reviewed:
-        # Membership follows the projected selection; this does not establish approval.
         chose = snapshot.entries.get(item.owner, Record({})).answer().text("chose")
-        selections.add((item.owner, chose if chose and (item.owner, chose) not in displaced else item.option.text("id")))
+        original = snapshot.selection_origins.get(item.owner)
+        mirror = original.text("id") if original is not None else chose
+        # A projected rename belongs to its original mirror, or the sole reviewed selection.
+        owns_mirror = item.option.text("id") == mirror or (
+            original is None and len({selection for owner, selection in choices if owner == item.owner}) == 1
+        )
+        selections.add((item.owner, chose if owns_mirror and chose and (item.owner, chose) not in displaced else item.option.text("id")))
     return [
         Finding(
             Rule.ANSWER_OPTION,

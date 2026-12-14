@@ -92,8 +92,8 @@ def test_coordinated_projected_option_rename_keeps_readiness(encoding, path):
 
 @pytest.mark.parametrize("path", ["direct", "preview"])
 @pytest.mark.parametrize("displaced", [False, True])
-@pytest.mark.parametrize("mirrored", [False, True])
-def test_only_surviving_reviewed_options_must_remain(path, displaced, mirrored):
+@pytest.mark.parametrize("mirror", [None, "long", "new"])
+def test_only_surviving_reviewed_options_must_remain(path, displaced, mirror):
     """ogy-cei8 C1: Full supersession releases an old option; partial supersession keeps it required."""
     snapshot = shop()
     assert snapshot.answers is not None
@@ -103,8 +103,8 @@ def test_only_surviving_reviewed_options_must_remain(path, displaced, mirrored):
         EffectiveAnswer("new", DECISION, replacement, (Supersession(old.id, "parameter/hold", ((),) if displaced else (("value",),)),)),
     )
     decision = snapshot.entries[DECISION]
-    if mirrored:
-        decision.write("answer", {"chose": "long"})
+    if mirror is not None:
+        decision.write("answer", {"chose": mirror})
     decision.write(
         "options",
         [
@@ -123,6 +123,48 @@ def test_only_surviving_reviewed_options_must_remain(path, displaced, mirrored):
     assert bool(missing) == (not displaced), missing
     readiness = Readiness(snapshot, "flow/launch", findings)
     assert readiness.exit_code == int(not displaced), readiness.render()
+
+
+@pytest.mark.parametrize("path", ["direct", "preview"])
+@pytest.mark.parametrize("removed", ["long", "units", None])
+def test_mirrored_selection_keeps_independent_reviewed_options_required(path, removed):
+    """ogy-cei8 A3: Mirroring a reviewed value cannot hide a separately reviewed unit's removed option."""
+    snapshot = shop()
+    long: dict[str, Value] = {"id": "long", "sets": {"parameter/hold": {"value": 5}}}
+    units: dict[str, Value] = {"id": "units", "sets": {"parameter/hold": {"unit": "calendar days"}}}
+    snapshot.answers = (
+        EffectiveAnswer("five", DECISION, Record(long)),
+        EffectiveAnswer("days", DECISION, Record(units)),
+    )
+    if removed is None:
+        patch: dict[str, Value] = {
+            "options": [{**long, "id": "renamed"}, units],
+            "answer": {"chose": "renamed"},
+            "proposal": {"chose": "renamed"},
+        }
+    else:
+        patch = {"options": [units if removed == "long" else long], "proposal": {"chose": "units" if removed == "long" else "long"}}
+    snapshot.entries[DECISION].write("answer", {"chose": "long"})
+    snapshot.entries[DECISION].write(
+        "options",
+        [
+            {"id": "short", "sets": {DECISION: patch}},
+            long,
+            units,
+        ],
+    )
+    if path == "direct":
+        findings = tuple(check(snapshot))
+    else:
+        result = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"says": "Shop hold duration."}}])
+        assert result.snapshot is not None, result.findings
+        snapshot, findings = result.snapshot, result.findings
+    missing = [f for f in findings if f.variant.value == "C1.answer-option"]
+    assert [(f.subject, f.occurrence) for f in missing] == (
+        [(f"{DECISION}#options/short/{DECISION}", ("answer", "chose", removed))] if removed is not None else []
+    )
+    readiness = Readiness(snapshot, "flow/launch", findings)
+    assert readiness.exit_code == int(removed is not None), readiness.render()
 
 
 @pytest.mark.parametrize("path", ["direct", "preview"])
