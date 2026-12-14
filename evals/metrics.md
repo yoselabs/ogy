@@ -52,6 +52,33 @@ Observed: zero failures in all 43 writer cases and the full 2,922-test run;
 failures before restoration. Bare `just check` exits zero. See
 [validation and limits](P3-writer/README.md); final unchanged-tree gate at handoff.
 
+Superseded selection continuity, round 2 (2026-12-14; ogy-maqz): **untested
+as an agent eval**. Primary deterministic metric: selection regression failures.
+Before correction, 32 of 96 cases failed: the original inactive mirror was
+withdrawn or replaced before an inner step selected the same ID. Both superseded
+and pending history reproduced dangling-selection suppression and false rename
+findings; all 64 explicit-history and active-mirror controls passed. After
+correction, all 594 focused protection, assignment and patch cases pass. Adoption
+requires zero failures, exact C1/readiness assertions, preserved history and
+prescriptions, genuinely retained mirrors and gl5x/cei8/baseline cases green,
+unchanged golden data and bare `just check` exit 0. Lesson: matching original
+and final IDs does not prove a mirror stayed selected throughout projection.
+Continuity belongs to the existing provenance and to projection equality.
+No agent metric was measured; final gate validation is reported at handoff.
+
+Superseded selection collisions (2026-12-14; ogy-maqz): **untested as an agent
+eval**. Primary deterministic metric: selection regression failures. All 40
+new superseded-history cases failed before correction; the existing 80 pending
+and no-history controls passed. After correction, all 498 focused protection,
+assignment and patch cases pass. The same matrix covers fresh dangling picks
+and coordinated renames on direct/preview paths, both history sources and mirror
+states, including nested projections. Adoption requires zero failures, exact
+C1/readiness assertions, preserved history and prescriptions, gl5x/cei8/baseline
+cases green, unchanged golden data and bare `just check` exit 0. Lesson: whether
+history was pending or superseded cannot exempt a newly projected selection;
+only an unchanged original mirror is exempt. No agent metric was measured;
+final validation is reported at handoff.
+
 Pending mirrored selection, round 2 (2026-12-14; ogy-gl5x): **untested as an
 agent eval**. Primary deterministic metric: selection regression failures.
 Before correction, 40 cases with pending history failed and 40 otherwise equal

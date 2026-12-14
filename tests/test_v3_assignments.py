@@ -22,13 +22,62 @@ from ogy.v3.records import record_data
 from ogy.v3.snapshot import Snapshot
 
 
+@pytest.mark.parametrize("encoding", ["explicit", "active", "inactive"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+@pytest.mark.parametrize("source", ["answers", "reviewed_answers"])
+@pytest.mark.parametrize("history_state", ["pending", "superseded"])
+@pytest.mark.parametrize("rename", [False, True])
+@pytest.mark.parametrize("replacement", [None, "long"])
+def test_withdrawn_mirror_reselected_in_nested_projection_is_a_fresh_selection(
+    encoding, path, source, history_state, rename, *, replacement
+):
+    """ogy-maqz A1/B1: Withdrawing an inactive mirror ends its exemption even when an inner projection selects its ID again."""
+    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
+    snapshot.entries["parameter/hold"].write("value", 5)
+    decision = snapshot.entries[DECISION]
+    long = record_data(decision.options()[1])
+    chosen = "renamed" if rename else "short"
+    alternate: dict[str, Value] = {**long, "id": chosen}
+    decision.write("options", [long, alternate])
+    decision.write("proposal", {"chose": "long"})
+    if encoding != "explicit":
+        decision.write("answer", {"chose": chosen if encoding == "inactive" else "long"})
+    else:
+        decision.drop("answer")
+    supersedes = (Supersession("previous", "parameter/hold", ((),)),) if history_state == "superseded" else ()
+    history = (
+        EffectiveAnswer("five", DECISION, Record(long), supersedes),
+        EffectiveAnswer("previous", DECISION, Record(alternate), effective=history_state == "superseded"),
+    )
+    snapshot.answers = None
+    setattr(snapshot, source, history)
+    fields = prescriptions(snapshot)
+    assert Readiness(snapshot, "flow/launch", tuple(check(snapshot))).exit_code == 0
+    inner: dict[str, Value] = {"answer": {"chose": chosen}}
+    if rename:
+        inner.update({"options": [alternate], "proposal": {"chose": chosen}})
+    outer: dict[str, Value] = {
+        "options": [long, {"id": "finish", "sets": {DECISION: inner}}],
+        "answer": None if replacement is None else {"chose": replacement},
+    }
+    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: outer}}, path)
+    subject = f"{DECISION}#options/candidate/{DECISION}#options/finish/{DECISION}"
+    missing = {(f.subject, f.field_path, f.occurrence) for f in findings if f.variant.value == "C1.answer-option"}
+    assert missing == (set() if rename else {(subject, "answer.chose", ("answer", "chose", chosen))})
+    readiness = Readiness(current, "flow/launch", tuple(findings))
+    assert readiness.exit_code == int(not rename), readiness.render()
+    assert assignments.effective_answers(current) == tuple(answer for answer in history if answer.effective)
+    assert prescriptions(current) == fields
+    assert getattr(current, source) == history
+
+
 @pytest.mark.parametrize("encoding", ["explicit", "mirrored"])
 @pytest.mark.parametrize("path", ["direct", "preview"])
 @pytest.mark.parametrize("source", ["answers", "reviewed_answers"])
 @pytest.mark.parametrize("projection", ["dangling", "selection-first", "removal-first", "rename", "nested-rename"])
-@pytest.mark.parametrize("pending", [False, True])
-def test_projected_selection_colliding_with_pending_history_keeps_membership_validation(encoding, path, source, projection, pending):
-    """ogy-gl5x A1/B1: Pending history neither excuses a fresh dangling pick nor obstructs a coordinated rename."""
+@pytest.mark.parametrize("history_state", ["absent", "pending", "superseded"])
+def test_projected_selection_colliding_with_history_keeps_membership_validation(encoding, path, source, projection, history_state):
+    """ogy-gl5x A1/B1, ogy-maqz: Inactive history neither excuses a fresh dangling pick nor obstructs a coordinated rename."""
     snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
     snapshot.entries["parameter/hold"].write("value", 5)
     decision = snapshot.entries[DECISION]
@@ -41,9 +90,10 @@ def test_projected_selection_colliding_with_pending_history_keeps_membership_val
     decision.write("answer", {"chose": "long"})
     if encoding == "explicit":
         decision.drop("answer")
-    history = (EffectiveAnswer("five", DECISION, Record(long)),)
-    if pending:
-        history += (EffectiveAnswer("pending", DECISION, Record(alternate), effective=False),)
+    supersedes = (Supersession("previous", "parameter/hold", ((),)),) if history_state == "superseded" else ()
+    history = (EffectiveAnswer("five", DECISION, Record(long), supersedes),)
+    if history_state != "absent":
+        history += (EffectiveAnswer("previous", DECISION, Record(alternate), effective=history_state == "superseded"),)
     snapshot.answers = None
     setattr(snapshot, source, history)
     fields = prescriptions(snapshot)
@@ -68,7 +118,7 @@ def test_projected_selection_colliding_with_pending_history_keeps_membership_val
     assert missing == (set() if rename else {(subject, "answer.chose", ("answer", "chose", chosen))})
     readiness = Readiness(current, "flow/launch", tuple(findings))
     assert readiness.exit_code == int(not rename), readiness.render()
-    assert assignments.effective_answers(current) == history[:1]
+    assert assignments.effective_answers(current) == tuple(answer for answer in history if answer.effective)
     assert prescriptions(current) == fields
     assert getattr(current, source) == history
 
