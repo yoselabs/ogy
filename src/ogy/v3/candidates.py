@@ -6,13 +6,17 @@ from dataclasses import dataclass, replace
 lazy from collections.abc import Callable, Iterator
 
 from ogy.v3.identities import collision_key
-from ogy.v3.model import Record, record_data, same_literal
+from ogy.v3.model import Record, read_answers, record_data, same_literal
 from ogy.v3.records import thaw_value
 lazy from ogy.v3.snapshot import LoadError, Snapshot
 
 
 def candidate_options(entry: Record) -> list[Record]:
     return list(entry.options())
+
+
+def selected_options(entry: Record) -> list[Record]:
+    return entry.selected()
 
 
 @dataclass(frozen=True)
@@ -103,14 +107,21 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
     errors = []
     effects = thaw_value(option.sets())
     reserved = set(snapshot.reserved_ids)
+    origins = dict(snapshot.selection_origins)
+    evidence = snapshot.reviewed_answers
+    if evidence is None:
+        evidence = snapshot.answers if snapshot.answers is not None else read_answers(snapshot.answers, snapshot.entries)
     for target, patch in effects.items() if isinstance(effects, dict) else ():
+        kind, _, identity = target.partition("/")
+        baseline = entries.get(target, Record({"id": identity, "kind": kind}))
+        if kind == "decision" and target not in origins:
+            selected = selected_options(baseline)
+            origins[target] = selected[0] if selected else None
         if patch is None:
             if target in entries:
                 entries.pop(target)
                 reserved.add(collision_key(target.partition("/")[2]))
         elif isinstance(patch, dict):
-            kind, _, identity = target.partition("/")
-            baseline = entries.get(target, Record({"id": identity, "kind": kind}))
             # Creates need placement; existing identities are never assigned by an option.
             errors.extend(
                 LoadError(target, f"{key} cannot be written through sets", key)
@@ -118,7 +129,15 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
                 if target in entries or key != "area"
             )
             entries[target] = baseline.patched(Record(patch))
-    projected = replace(snapshot, entries={}, subjects={}, errors=errors, reserved_ids=frozenset(reserved))
+    projected = replace(
+        snapshot,
+        entries={},
+        subjects={},
+        errors=errors,
+        reserved_ids=frozenset(reserved),
+        reviewed_answers=evidence,
+        selection_origins=origins,
+    )
     for address, entry in entries.items():
         projected.add(entry, address)
     return projected
