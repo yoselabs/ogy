@@ -7,12 +7,16 @@ meaning assertion. Cold and warm views must display three, retain reviewed
 five-day prescriptions and recorded choices, and preserve both snapshots and
 complete answer history. Round 2: seven added cases failed on `d634de0c` because
 the inline fallback resurrected superseded fields, overrode empty history and
-failed to distinguish hypothetical selections. Boundary metadata now preserves
-original evidence; the temporary display view changes only applicable options,
-retaining identities, supersessions and other answers through the existing
-projection. Readiness and frozen CLI comparisons pass all 142 cases, including
-unchanged mirrors, partial supersession, pending history, explicitly empty
-history and nested inline-only evidence. Golden data remains unchanged.
+failed to distinguish hypothetical selections. Round 3: eight cases failed on
+`84e32b10` for late evidence capture, multiple effective answers, reverts and
+duplicate option ids. Only original evidence is now stored at the first boundary;
+`Record.selected()` owns current selection, and the existing effect comparison
+recognises the baseline without duplicated selection metadata. Only a unique
+applicable answer is replaced for display. Ambiguous surviving history remains,
+with the hypothetical option shown separately. Identities, supersessions and
+other answers survive; approval reads original evidence. Readiness and frozen
+CLI comparisons pass all 150 cases, including every earlier regression.
+Golden data remains unchanged.
 Final gate results are reported at handoff. No capture, exploration or
 model-comparison metric measured.
 

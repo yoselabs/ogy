@@ -12,13 +12,121 @@ from ogy.v3 import cli, readiness
 from ogy.v3.assignments import effective_content
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.graph import dependency_paths
-from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Value
+from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Value, record_data
 from ogy.v3.readiness import Readiness
 from ogy.v3.snapshot import Snapshot, load
 from ogy.v3.transactions import preview_batch
 
 T1 = Path("evals/T1-capture/sol/entries")
 SHOP = Path("tests/fixtures/v3/pet-shop")
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+def test_nested_same_id_rewrite_keeps_original_readiness_evidence(explicit):
+    """ogy-ukkg: Given reviewed long at five, rewriting it before selecting short never rewrites evidence."""
+    decision = "decision/hold-policy"
+    snapshot = load(SHOP)
+    snapshot.entries[decision].write("answer", {"chose": "long"})
+    original = snapshot.entries[decision].options()[1]
+    if explicit:
+        snapshot.answers = (EffectiveAnswer("five", decision, original),)
+    rewritten = option_snapshot(
+        snapshot,
+        Record(
+            {
+                "sets": {
+                    decision: {
+                        "options": [
+                            record_data(snapshot.entries[decision].options()[0]),
+                            {"id": "long", "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}},
+                        ]
+                    }
+                }
+            }
+        ),
+    )
+    selected = option_snapshot(rewritten, Record({"sets": {decision: {"answer": {"chose": "short"}}}}))
+    for projected in (rewritten, selected):
+        lines = Readiness(projected, decision, ()).meaning(decision)
+        answer_id = "five" if explicit else decision
+        assert f"  {decision} answer {answer_id} -> parameter/hold value: 5" in lines
+        assert f"  {decision} answer {answer_id} -> parameter/hold value: 3" not in lines
+        recorded = next(line for line in lines if line.startswith("recorded choice"))
+        assert readiness.exact(record_data(original)) in recorded
+        assert '"value": 3' in lines[0]
+
+
+@pytest.mark.parametrize("mirrored", [False, True])
+def test_multiple_effective_answers_keep_surviving_readiness_meaning(mirrored):
+    """ogy-ukkg: Given independent value and unit answers, ambiguous selections preserve both and show the option separately."""
+    decision = "decision/hold-policy"
+    snapshot = load(SHOP)
+    snapshot.entries["parameter/hold"].write("value", 5)
+    snapshot.entries["parameter/hold"].write("unit", "hours")
+    entry = snapshot.entries[decision]
+    if mirrored:
+        entry.write("answer", {"chose": "long"})
+    units = Record({"id": "units", "sets": {"parameter/hold": {"unit": "hours"}}})
+    entry.write("options", [*[record_data(option) for option in entry.options()], record_data(units)])
+    snapshot.answers = (
+        EffectiveAnswer("five", decision, entry.options()[1]),
+        EffectiveAnswer("units", decision, units, (Supersession("five", "parameter/hold", (("unit",),)),)),
+    )
+    before = deepcopy(snapshot)
+    projected = option_snapshot(snapshot, Record({"sets": {decision: {"answer": {"chose": "short"}}}}))
+    lines = Readiness(projected, decision, ()).meaning(decision)
+    assert lines[0] == f"meaning: {decision} {readiness.exact(effective_content(snapshot, decision))}"
+    hypothetical = next(line for line in lines if line.startswith("hypothetical selection (not approval):"))
+    assert readiness.exact(record_data(entry.options()[0])) in hypothetical
+    assert f'  {decision} answer units -> parameter/hold unit: "hours"' in lines
+    assert projected.answers == snapshot.answers
+    assert snapshot == before
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+def test_selection_revert_drops_hypothetical_readiness(explicit):
+    """ogy-ukkg: Given a projected short selection, returning to long restores baseline meaning without a hypothetical label."""
+    decision = "decision/hold-policy"
+    snapshot = load(SHOP)
+    snapshot.entries[decision].write("answer", {"chose": "long"})
+    if explicit:
+        snapshot.answers = (EffectiveAnswer("five", decision, snapshot.entries[decision].options()[1]),)
+    projected = snapshot
+    for choice in ("short", "long"):
+        projected = option_snapshot(projected, Record({"sets": {decision: {"answer": {"chose": choice}}}}))
+    lines = Readiness(projected, decision, ()).meaning(decision)
+    assert lines[0] == f"meaning: {decision} {readiness.exact(effective_content(snapshot, decision))}"
+    assert not any(line.startswith("hypothetical selection") for line in lines)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_duplicate_option_ids_cannot_choose_hypothetical_readiness(reverse):
+    """ogy-ukkg: Given duplicate short ids, readiness follows the canonical refusal to select either occurrence."""
+    decision = "decision/hold-policy"
+    snapshot = load(SHOP)
+    snapshot.entries[decision].write("answer", {"chose": "long"})
+    snapshot.answers = (EffectiveAnswer("five", decision, snapshot.entries[decision].options()[1]),)
+    duplicates: list[Value] = [{"id": "short", "sets": {"parameter/hold": {"value": value}}} for value in (3, 9)]
+    projected = option_snapshot(
+        snapshot,
+        Record(
+            {
+                "sets": {
+                    decision: {
+                        "answer": {"chose": "short"},
+                        "options": [
+                            *(reversed(duplicates) if reverse else duplicates),
+                            record_data(snapshot.entries[decision].options()[1]),
+                        ],
+                    }
+                }
+            }
+        ),
+    )
+    assert projected.entries[decision].selected() == []
+    lines = Readiness(projected, decision, ()).meaning(decision)
+    assert lines[0] == f"meaning: {decision} {readiness.exact(effective_content(snapshot, decision))}"
+    assert not any(line.startswith("hypothetical selection") for line in lines)
 
 
 @pytest.mark.parametrize("field", ["value", "unit"])

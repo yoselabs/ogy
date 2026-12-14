@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import duplicate_answer_ids, effective_answers, effective_content, prescriptions
+from ogy.v3.candidates import OptionProjection, selected_options
 from ogy.v3.graph import dependency_paths
 from ogy.v3.model import Record, literal_data, record_data
 from ogy.v3.work import computed_work
@@ -88,33 +89,36 @@ class Readiness:
         answers = self.snapshot.reviewed_answers
         return self.snapshot if answers is None else replace(self.snapshot, answers=answers)
 
-    def meaning_snapshot(self, evidence: Snapshot) -> Snapshot:
-        """Change applicable options for display, preserving history identities and supersessions."""
-        if not self.snapshot.projected_selections:
-            return evidence
-        history = evidence.answers if evidence.answers is not None else effective_answers(evidence)
-        answers = []
-        for answer in history:
-            selection = self.snapshot.projected_selections.get(answer.decision)
-            if selection and answer.effective and (not selection[0] or answer.option.text("id") == selection[0]):
-                entry = self.snapshot.entries.get(answer.decision, Record({}))
-                option = next((option for option in entry.options() if option.text("id") == selection[1]), Record({}))
-                answers.append(replace(answer, option=option))
-            else:
-                answers.append(answer)
-        return replace(self.snapshot, answers=tuple(answers))
+    def hypothetical_option(self, evidence: Snapshot, owner: str) -> Record | None:
+        """Derive the current choice from the entry, comparing its effect with original evidence."""
+        if self.snapshot.reviewed_answers is None:
+            return None
+        entry = self.snapshot.entries.get(owner)
+        choices = selected_options(entry) if entry and entry.text("kind") == "decision" else []
+        if not choices:
+            return None
+        selected = OptionProjection(owner, choices[0])
+        if any(selected.same_effect(OptionProjection(answer.decision, answer.option)) for answer in effective_answers(evidence)):
+            return None
+        return choices[0]
 
     def meaning(self, subject: str) -> list[str]:
         owner = subject.split("#", maxsplit=1)[0]
         target = subject if subject in self.snapshot.subjects else owner
         entry = self.snapshot.entries.get(owner)
         evidence = self.evidence
-        meaning_snapshot = self.meaning_snapshot(evidence)
+        hypothetical = self.hypothetical_option(evidence, owner)
+        meaning_snapshot = evidence
+        applicable = [answer for answer in effective_answers(evidence) if answer.decision == owner]
+        if hypothetical is not None and len(applicable) == 1:
+            history = evidence.answers if evidence.answers is not None else effective_answers(evidence)
+            answers = tuple(replace(answer, option=hypothetical) if answer.id == applicable[0].id else answer for answer in history)
+            meaning_snapshot = replace(self.snapshot, answers=answers)
         lines = []
         if target in self.snapshot.subjects:
             lines.append(f"meaning: {target} {exact(effective_content(meaning_snapshot, target))}")
-        if owner in self.snapshot.projected_selections:
-            lines.append(f"hypothetical selection (not approval): {owner} {self.snapshot.projected_selections[owner][1] or '<none>'}")
+        if hypothetical is not None:
+            lines.append(f"hypothetical selection (not approval): {owner} {exact(record_data(hypothetical))}")
         if entry and entry.text("kind") == "decision":
             candidate: Value = {
                 **({"options": [record_data(option) for option in entry.options()]} if entry.has("options") else {}),

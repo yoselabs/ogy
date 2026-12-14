@@ -11,22 +11,26 @@ and answer history, unchanged golden CLI data and bare `just check` exit 0.
 starts with explicit five-day evidence and matching inline assent, projects a
 three-day selection and checks separate meaning and approval with cold and warm
 views. The original repro failed before the display change; it passes afterward.
-Round 2 withdraws the `answers=None` fallback: Astra found it resurrected
-superseded fields and discarded explicit answer identities. Seven added cases
-failed on `d634de0c`. At `option_snapshot`, capture original reviewed answers
-(including inline-derived and explicitly empty history) and record actual
-selection changes. For display alone, replace applicable options in a temporary
-answer view, retaining identities, supersessions, pending and unrelated answers.
-Move the existing answer reader and duplicate-id guard to the existing parser,
-`ogy.v3.model`, taking the answer tuple and entries directly. Evidence capture
-and assignments share one reader without an import cycle or a new raw-read
-boundary. `candidates.py` changes only selection tracking and evidence capture;
-snapshot fields carry that display provenance through nested projections.
-Unchanged inline mirrors keep canonical meaning; hypothetical selections are
-labelled separately. Approval and recorded choices use captured evidence only.
-The readiness suite and frozen CLI comparisons pass all 142 cases, including
-cross-decision partial supersession, unchanged mirrors, empty history and nested
-inline-only evidence. Golden data is unchanged. Final gate results are
+Round 2 withdrew the `answers=None` fallback after seven cases failed on
+`d634de0c`; it preserved supersessions but captured evidence too late and replaced
+every active answer when inline assent was absent. Round 3: eight cases failed
+on `84e32b10`, covering nested same-id rewrites, multiple effective answers in
+explicit-only and mirrored encodings, reverts and duplicate option ids.
+At the first `option_snapshot` boundary, capture original reviewed answers,
+including inline-derived and explicitly empty history, before any projected edit.
+The existing parser's answer reader remains shared by assignments and capture.
+Remove the stored selection pair and independent option lookup. Read the current
+option through `Record.selected()` and compare with evidence using the existing
+`OptionProjection.same_effect`; reverting to the baseline drops the hypothetical
+label without stored selection provenance. Invalid duplicate ids select nothing.
+Only a unique applicable effective answer is replaced in the temporary display
+view inside `meaning`; ambiguous history survives and the hypothetical option is
+shown separately. Identities, supersessions, inactive and unrelated answers remain.
+Approval and recorded choices read original evidence; approval and protection
+cannot consume the local hypothetical view. Snapshot loses one field and the
+projection boundary retains only evidence capture.
+The readiness suite and frozen CLI comparisons pass all 150 cases, including
+all earlier regressions. Golden data is unchanged. Final gate results are
 reported at handoff. No model arms, blind scoring or agent metric claimed.
 
 Inline approval evidence (2026-12-14, ogy-leym): **untested as an agent eval**.

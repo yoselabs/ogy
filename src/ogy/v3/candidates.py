@@ -15,6 +15,10 @@ def candidate_options(entry: Record) -> list[Record]:
     return list(entry.options())
 
 
+def selected_options(entry: Record) -> list[Record]:
+    return entry.selected()
+
+
 @dataclass(frozen=True)
 class OptionProjection:
     """A candidate, or one answer's surviving prescription, with a stable traversal key."""
@@ -102,7 +106,9 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
     errors = []
     effects = thaw_value(option.sets())
     reserved = set(snapshot.reserved_ids)
-    selections = dict(snapshot.projected_selections)
+    evidence = snapshot.reviewed_answers
+    if evidence is None:
+        evidence = snapshot.answers if snapshot.answers is not None else read_answers(snapshot.answers, snapshot.entries)
     for target, patch in effects.items() if isinstance(effects, dict) else ():
         if patch is None:
             if target in entries:
@@ -118,12 +124,6 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
                 if target in entries or key != "area"
             )
             entries[target] = baseline.patched(Record(patch))
-            before, after = baseline.answer().text("chose"), entries[target].answer().text("chose")
-            if kind == "decision" and before != after:
-                selections[target] = (selections.get(target, (before, after))[0], after)
-    evidence = snapshot.reviewed_answers
-    if selections and evidence is None:
-        evidence = snapshot.answers if snapshot.answers is not None else read_answers(snapshot.answers, snapshot.entries)
     projected = replace(
         snapshot,
         entries={},
@@ -131,7 +131,6 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
         errors=errors,
         reserved_ids=frozenset(reserved),
         reviewed_answers=evidence,
-        projected_selections=selections,
     )
     for address, entry in entries.items():
         projected.add(entry, address)
