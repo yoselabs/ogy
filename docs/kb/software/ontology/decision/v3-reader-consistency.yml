@@ -22,3 +22,8 @@ options:
 proposal:
   chose: reader-lock
   why: Smallest change, reuses the one lock writers already take, no new storage layout, and covers rollback too; only one mechanism to keep.
+answers:
+- chose: reader-lock
+  said: "Readers take the writer's lock: a whole old or new base, or busy"
+  at: '2026-12-14T13:51:11+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
