@@ -13,7 +13,7 @@ selects create-only event files and fingerprint-named content under the entry
 root's `history/`. The filename owns event identity, separate from content.
 The existing fingerprint function moves unchanged into an independent module;
 inspection keeps its existing import surface. any-yaml owns all serialization;
-the already-pinned atomic-io `write_new_bytes` owns create-only filesystem I/O.
+the pinned atomic-io prepares immutable files and syncs their directories.
 
 `writer.save_batch` accepts optional `events` and `content` import mappings beside
 its existing concrete batch. Imports are structurally checked storage records,
@@ -61,6 +61,70 @@ three. Bare-gate results are reported at handoff. Slice 18 alone will derive
 removed-id reservations and compare retained events with HEAD. Crash/power-loss
 recovery and authenticity against arbitrary filesystem rewriting remain outside
 this slice.
+
+## Slice 17 round 2 — discovery, forks and rollback ownership
+
+Untested as an agent eval. Astra's review keeps the owner-selected layout.
+Question: do discovery errors refuse before publication, do content coincidences
+remain insufficient to order a fork, and does rollback remove only files this
+publication created? Primary metric: review regression failures; adopt only at
+zero plus bare `just check` exit 0. Golden files, KB and tracker stay unchanged.
+
+S1: the one working-copy traversal supplies an error handler that raises an
+integrity refusal. Inspection, locked rereads and staging unchanged files all
+use it. Locked-read errors are reported before stale-history comparison. The
+fixture keeps the five-day baseline live, with no historical copy, so skipping
+the event directory can genuinely lose its last copy. Each of the entry root,
+`history/`, `events/` and `content/` is tested in both layouts at all three
+discovery phases. Each refusal occurs before publication and enumeration
+restoration recovers the original base's exact bytes, modes and directories.
+Removing the enumeration handler makes all 24 cases fail; it is restored.
+
+A1/A2: decoding builds one target index and changed-fingerprint producer/consumer
+index. Unchanged events establish no content-chain edges. A matching changed
+output/input supplies an edge only when both occurrences are unique. Reusing a
+baseline in a reversal therefore cannot order an independent branch. Named
+supersession still establishes event-wide precedence, and a unique chain on a
+changed target still orders unchanged shared targets. Incomparable events and
+ambiguous cycles are reported as fork findings; timestamps never choose policy.
+Tests cover mixed changed/unchanged accounts, the three-event reversal/fork,
+explicit disambiguation, the two-event reversal control and the prior
+multi-target/pet-shop cases.
+
+B1: a put cannot carry a null whole-entry result. The import must name remove,
+answer or convert, with their existing required members. Reviewed answer
+removals, explained conversions and removal records remain accepted. This does
+not activate answers or implement slice 18's removal operations/reservations.
+
+B2: publication retains a private hard-link witness for each prepared immutable
+inode. atomic-io creates the prepared file; publication links that inode into
+the destination and syncs the directory, within the existing lock and rollback
+boundary. Witnesses live in private temporary directories beside destinations,
+on the same filesystem, and have no entry-YAML names. They survive a successful
+link whose caller receives an exception. Rollback compares inode identity before
+unlinking, then removes the witnesses. Planned future destinations are not owned.
+Independent files, including identical-byte replacements and the directories
+they require, survive. Existing byte/mode restoration remains unchanged for
+mutable entry files. Tests inject at the actual filesystem link boundary.
+Two further regressions exposed cleanup outside the exception boundary. Cleanup
+now runs inside it; prepared device/inode identities survive deletion of the
+witnesses, so a failure after cleanup still restores the exact original base.
+
+C1 reuses the entry identity collision normalizer for event ids, covering raw
+files and same-call/later imports. C2 decodes references once and indexes
+participants by target instead of comparing every independent event pair. The
+40-independent-event regression observed 3,240 reference reads before the fix;
+it now requires at most eight per event. No latency threshold or benchmark-based
+adoption claim is introduced.
+
+Initial review regression run: 13 failing and 20 passing cases, including each
+of S1, A1, A2, B1, B2, C1 and C2. Strengthened fixtures and ownership controls
+cover the sibling paths above. All 213 focused history/writer/publication/lock
+cases pass, including 113 history cases. The earlier full test step passes 3,584 cases;
+test annotations/import order were then corrected for the remaining static
+findings. Final bare-gate results are reported at handoff. No new lock,
+publication entry point, fingerprint owner, dependency,
+HEAD-history check or effective-answer projection is added.
 
 ## Slice 16 history
 

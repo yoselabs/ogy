@@ -243,9 +243,14 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
     return files
 
 
+def discovery_error(error: OSError) -> None:
+    message = f"snapshot enumeration failed: {error}"
+    raise ValueError(message) from error
+
+
 def working_paths(root: Path, repository: Path | None) -> set[Path]:
     paths = set()
-    for directory, children, files in root.walk():
+    for directory, children, files in root.walk(on_error=discovery_error):
         require_contained(directory, repository)
         for name in (*children, *files):
             path = directory / name

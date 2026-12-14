@@ -1,5 +1,22 @@
 # OGY eval metrics: what each one told us
 
+Slice 17 round 2 (ogy-vs8s): **untested as an agent eval**. Primary metric:
+review regression failures; adopt only at zero plus bare `just check` exit 0.
+Initial result: 13 failures and 20 passes. Disabling enumeration refusal yields
+24 failures across four directories, three phases and both layouts. Ordering
+regressions cover unchanged accounts and reused baselines, retaining explicit
+and multi-target controls. Ownership tests distinguish identical bytes from the
+same inode and preserve independently created future destinations. The C2
+deterministic complexity guard replaces 3,240 reference reads for 40 independent
+events with a bound of eight per event; no wall-clock latency claim. Final
+focused and gate results are reported at handoff. No model-quality measurement.
+See [review fixes](P3-writer/README.md#slice-17-round-2-discovery-forks-and-rollback-ownership).
+
+Round 2 observed: zero failures in 213 focused cases, including 113 history
+cases; zero failures in the 3,584-case full test step. The final bare gate, after
+test annotation/import corrections and two additional cleanup regressions,
+remains the adoption boundary.
+
 Slice 17, durable event records (2026-12-14, ogy-vs8s): **untested as an agent
 eval**. Primary deterministic metric: acceptance regression failures. Adopt only
 at zero plus bare `just check` exit 0. Initial acceptance: 13 failures and 6

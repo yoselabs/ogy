@@ -1,5 +1,23 @@
 # OGY eval ledger
 
+Slice 17 round 2, FIX FIRST (ogy-vs8s): **untested as an agent eval**. Primary
+metric: review regression failures; adopt at zero plus bare `just check` exit 0.
+The initial run reproduced 13 failures with 20 controls passing across S1,
+A1/A2, B1/B2 and C1/C2. Discovery errors now refuse through the existing reader
+and staging path; deleting the enumeration handler makes all 24 strengthened
+phase/layout/directory cases fail. Changed, unique content occurrences and
+explicit supersession own ordering. Puts refuse whole-entry removals; immutable
+rollback uses inode witnesses. Event ids use the existing collision normalizer;
+independent histories are indexed once. Golden files, KB and tracker unchanged.
+See [round 2](P3-writer/README.md#slice-17-round-2-discovery-forks-and-rollback-ownership).
+Final focused and bare-gate results are reported at handoff.
+
+Round 2 observed validation: 213 focused cases pass (113 history cases), and
+the first full test step passes 3,584 cases. Remaining test annotations/import
+ordering were corrected; adoption awaits the final bare gate reported at handoff.
+Two additional failures after witness cleanup were reproduced and corrected:
+cleanup shares the exception boundary and prepared inode identities survive it.
+
 Slice 17, durable event records (2026-12-14, ogy-vs8s): **untested as an agent
 eval**. Primary deterministic metric: acceptance regression failures; adopt at
 zero plus bare `just check` exit 0. Initial acceptance: 13 failing, 6 passing

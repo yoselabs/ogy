@@ -11,6 +11,7 @@ import any_yaml
 from ogy.v3.directed_graph import cyclic_components, reachable
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import content_key, read_event, references, require
+from ogy.v3.identities import collision_key
 from ogy.v3.model import Record, Value, record_data, same_literal, validate_entry
 
 if TYPE_CHECKING:
@@ -60,64 +61,97 @@ def decode_history(files: dict[Path, bytes], root: Path) -> History:
     return History(events, content)
 
 
-def explicit_edges(history: History) -> dict[str, set[str]]:
-    edges: dict[str, set[str]] = {key: set() for key in history.events}
+@dataclass(frozen=True)
+class IndexedEvent:
+    record: Record
+    before: dict[str, Value]
+    after: dict[str, Value]
+    supersedes: tuple[Record, ...]
+
+
+@dataclass(frozen=True)
+class HistoryIndex:
+    events: dict[str, IndexedEvent] = field(default_factory=dict)
+    participants: dict[str, set[str]] = field(default_factory=dict)
+    producers: dict[tuple[str, str], set[str]] = field(default_factory=dict)
+    consumers: dict[tuple[str, str], set[str]] = field(default_factory=dict)
+
+
+def index_history(history: History) -> HistoryIndex:
+    index = HistoryIndex()
+    identities: set[str] = set()
+    for key, event in history.events.items():
+        identity = collision_key(key)
+        require(identity not in identities, f"event file identity collision: {key}")
+        identities.add(identity)
+        data = record_data(event)
+        read_event(key, data)
+        before, after = references(data["before"]), references(data["after"])
+        raw = data.get("supersedes", [])
+        supersedes = tuple(Record(item) for item in raw if isinstance(item, dict)) if isinstance(raw, list) else ()
+        index.events[key] = IndexedEvent(event, before, after, supersedes)
+        for target in before:
+            index.participants.setdefault(target, set()).add(key)
+            a, b = before[target], after[target]
+            if a == b:
+                continue
+            if isinstance(a, str):
+                index.consumers.setdefault((target, a), set()).add(key)
+            if isinstance(b, str):
+                index.producers.setdefault((target, b), set()).add(key)
+    return index
+
+
+def explicit_edges(index: HistoryIndex) -> dict[str, set[str]]:
+    edges: dict[str, set[str]] = {key: set() for key in index.events}
     for key in edges:
-        for item in history.events[key].records("supersedes"):
+        for item in index.events[key].supersedes:
             prior, target = item.text("event"), item.text("target")
             require(prior in edges, f"dangling supersedes reference {prior} for {target}")
-            require(target in references(history.events[prior].value("before")), "superseded target is outside the earlier event")
+            require(target in index.events[prior].before, "superseded target is outside the earlier event")
+            require(target in index.events[key].before, "supersedes target is outside this event")
             edges[prior].add(key)
     return edges
 
 
-def precedence(history: History) -> dict[str, set[str]]:
-    edges = explicit_edges(history)
+def precedence(index: HistoryIndex) -> dict[str, set[str]]:
+    edges = explicit_edges(index)
     require(not cyclic_components(edges), "history precedence cycle")
     explicit = {key: reachable({key}, edges) for key in edges}
-    for left, right in combinations(edges, 2):
+    for match in index.producers.keys() & index.consumers.keys():
+        producers, consumers = index.producers[match], index.consumers[match]
+        # A fingerprint names content, not its occurrence. A repeated baseline cannot order a fork.
+        if len(producers) != 1 or len(consumers) != 1:
+            continue
+        left, right = next(iter(producers)), next(iter(consumers))
         if right in explicit[left] or left in explicit[right]:
             continue
-        a, b = history.events[left], history.events[right]
-        for target in references(a.value("before")).keys() & references(b.value("before")).keys():
-            ab, aa = references(a.value("before"))[target], references(a.value("after"))[target]
-            bb, ba = references(b.value("before"))[target], references(b.value("after"))[target]
-            # Equal no-op accounts cannot establish order; neither can absence on both sides.
-            if aa is not None and aa == bb and (ab != aa or bb != ba):
-                edges[left].add(right)
-            if ba is not None and ba == ab and (bb != ba or ab != aa):
-                edges[right].add(left)
+        edges[left].add(right)
     return edges
 
 
 def validate_history(history: History, entries: dict[str, Record]) -> None:
     used = set()
-    targets = set()
-    for key, event in history.events.items():
-        read_event(key, record_data(event))
-        for side in ("before", "after"):
-            for address, ref in references(event.value(side)).items():
-                targets.add(address)
+    index = index_history(history)
+    for event in index.events.values():
+        for side in (event.before, event.after):
+            for address, ref in side.items():
                 if isinstance(ref, str):
                     history.resolve(address, ref, entries)
                     used.add(ref)
-        if event.text("operation") == "answer":
-            validate_choice(history, event, entries)
-        for item in event.records("supersedes"):
-            require(item.text("event") in history.events, f"dangling supersedes reference {item.text('event')}")
-            require(item.text("target") in references(event.value("before")), "supersedes target is outside this event")
+        if event.record.text("operation") == "answer":
+            validate_choice(history, event.record, entries)
     for key, entry in history.content.items():
         read_content(key, record_data(entry))
     require(history.content.keys() <= used, "orphan history content file")
-    edges = precedence(history)
-    require(not cyclic_components(edges), "history conflict: ambiguous before/after cycle")
+    edges = precedence(index)
+    require(not cyclic_components(edges), "history conflict: ambiguous before/after fork cycle")
     closure = {key: reachable({key}, edges) for key in edges}
-    for target in sorted(targets):
-        participants = [key for key, event in history.events.items() if target in references(event.value("before"))]
-        for left, right in combinations(participants, 2):
+    for target, participants in sorted(index.participants.items()):
+        for left, right in combinations(sorted(participants), 2):
             require(
                 right in closure[left] or left in closure[right],
-                f"history conflict for {target}: {left} and {right} need explicit supersession",
+                f"history conflict: fork for {target}: {left} and {right} need explicit supersession",
             )
 
 

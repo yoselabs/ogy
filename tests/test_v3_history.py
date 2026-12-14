@@ -1,5 +1,6 @@
 """Durable records recover operations between commits (ogy-vs8s)."""
 
+import os
 from copy import deepcopy
 from datetime import UTC, datetime
 from pathlib import Path
@@ -11,7 +12,8 @@ import any_yaml
 import pytest
 from tests.test_v3_writer import contents, creates, edit
 
-from ogy.v3 import history_events, publication
+from ogy.v3 import history as history_module
+from ogy.v3 import history_events, publication, writer
 from ogy.v3.history_events import new_event
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import Value, record_data, same_literal
@@ -191,10 +193,11 @@ def test_history_and_entries_rollback_together(tmp_path, monkeypatch, layout, wh
     three = {**five, "value": 3}
     transition = event("put", {"parameter/duration": fingerprint(five)}, {"parameter/duration": fingerprint(three)})
     before = contents(tmp_path)
-    original_write, original_reload = publication.write_new_bytes, publication.load_locked
+    original_link, original_reload = os.link, publication.load_locked
 
-    def write(path, raw):
-        original_write(path, raw)
+    def link(source, destination, *args, **kwargs):
+        original_link(source, destination, *args, **kwargs)
+        path = Path(destination)
         if path.is_relative_to(root) and path.parent.name == ("content" if when == "content" else "events") and when != "verify":
             message = "injected history publication failure"
             raise RuntimeError(message)
@@ -206,7 +209,7 @@ def test_history_and_entries_rollback_together(tmp_path, monkeypatch, layout, wh
             raise RuntimeError(message)
         return result
 
-    monkeypatch.setattr(publication, "write_new_bytes", write)
+    monkeypatch.setattr(os, "link", link)
     monkeypatch.setattr(publication, "load_locked", verify)
     with pytest.raises(RuntimeError, match="injected history"):
         save_batch(root, baseline, edit(baseline.snapshot, 3), events={"transition": transition})
@@ -441,3 +444,257 @@ def test_publication_refuses_mutation_of_existing_history(tmp_path, operation):
     with pytest.raises(publication.ReloadRefusedError, match="create-only"):
         publication.publish(root, changes, removed, lambda: load(root))
     assert contents(tmp_path) == before
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("phase", ["inspection", "locked-read", "staging"])
+@pytest.mark.parametrize("directory", [".", "history", "history/events", "history/content"])
+def test_enumeration_failure_refuses_before_publication_and_retains_baseline(tmp_path, monkeypatch, layout, phase, directory):
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    live_policy: dict[str, Value] = {
+        "kind": "decision",
+        "id": "policy",
+        "area": "work",
+        "options": [{"id": "five", "sets": {"parameter/duration": {"value": 5}}}],
+    }
+    any_yaml.replace(root / "decision/policy.yml", live_policy)
+    baseline = read_baseline(root)
+    ref = fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))
+    account = event("answer", {"parameter/duration": ref}, {"parameter/duration": ref})
+    account["before"] = {"parameter/duration": ref, "decision/policy": fingerprint(live_policy)}
+    account["after"] = {"parameter/duration": ref, "decision/policy": fingerprint(live_policy)}
+    assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"approved": account}).can_save
+    (root / "history/content").mkdir(exist_ok=True)
+    baseline = read_baseline(root)
+    batch = edit(baseline.snapshot, 3)
+    before = contents(tmp_path)
+    original_scandir, original_publish = os.scandir, writer.publish
+    scans, published = 0, []
+
+    def enumerate_directory(path):
+        nonlocal scans
+        if not isinstance(path, int):
+            current = Path(path)
+            if current == root:
+                scans += 1
+            if current == root / directory and scans >= (2 if phase == "staging" else 1):
+                raise PermissionError(13, "injected enumeration failure", str(current))
+        return original_scandir(path)
+
+    def publish(*args, **kwargs):
+        published.append(True)
+        return original_publish(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "scandir", enumerate_directory)
+        patch.setattr(writer, "publish", publish)
+        if phase == "inspection":
+            baseline = read_baseline(root)
+            assert baseline.snapshot.errors
+        result = save_batch(root, baseline, batch)
+        assert not result.can_save and not published
+        assert any("enumeration" in finding.text for finding in result.findings)
+    assert contents(tmp_path) == before
+    recovered = load(root)
+    assert not recovered.errors and "approved" in recovered.history.events
+    assert recovered.entries["parameter/duration"].value("value") == 5
+
+
+@pytest.mark.parametrize("transitions", [[(5, 5), (5, 3)], [(5, 3), (5, 5)], [(5, 3), (3, 3)]])
+def test_unchanged_account_cannot_order_a_competing_change(tmp_path, transitions):
+    root = tmp_path / "entries"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    baseline = read_baseline(root)
+    five = record_data(baseline.snapshot.entries["parameter/duration"])
+    versions = {value: {**five, "value": value} for pair in transitions for value in pair}
+    events: dict[str, Value] = {
+        f"event-{index}": event("put", {"parameter/duration": fingerprint(versions[a])}, {"parameter/duration": fingerprint(versions[b])})
+        for index, (a, b) in enumerate(transitions)
+    }
+    result = save_batch(
+        root, baseline, {"members": [], "inspection": {}}, events=events, content={fingerprint(value): value for value in versions.values()}
+    )
+    assert not result.can_save and any("fork" in f.text or "conflict" in f.text for f in result.findings)
+
+
+def test_reversal_cannot_hide_a_shared_baseline_fork(tmp_path):
+    root = tmp_path / "entries"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    baseline = read_baseline(root)
+    five = record_data(baseline.snapshot.entries["parameter/duration"])
+    versions = {value: {**five, "value": value} for value in (5, 3, 2)}
+    events: dict[str, Value] = {
+        key: event("put", {"parameter/duration": fingerprint(versions[a])}, {"parameter/duration": fingerprint(versions[b])})
+        for key, a, b in (("a", 5, 3), ("b", 3, 5), ("c", 5, 2))
+    }
+    second = events["b"]
+    assert isinstance(second, dict)
+    second["supersedes"] = [{"event": "a", "target": "parameter/duration", "fields": []}]
+    supplied: dict[str, Value] = {fingerprint(value): value for value in versions.values()}
+    result = save_batch(root, baseline, {"members": [], "inspection": {}}, events=events, content=supplied)
+    assert not result.can_save and any("fork" in f.text for f in result.findings)
+    third = events["c"]
+    assert isinstance(third, dict)
+    third["supersedes"] = [{"event": "b", "target": "parameter/duration", "fields": []}]
+    assert save_batch(root, baseline, {"members": [], "inspection": {}}, events=events, content=supplied).can_save
+
+
+def test_put_cannot_disguise_an_unexplained_removal(tmp_path):
+    root = tmp_path / "entries"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    baseline = read_baseline(root)
+    ref = fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))
+    data = event("put", {"parameter/duration": ref}, {"parameter/duration": None})
+    result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"loss": data})
+    assert not result.can_save and any("put" in f.text and "remov" in f.text for f in result.findings)
+
+
+@pytest.mark.parametrize("operation", ["answer", "convert", "remove"])
+def test_explained_and_reviewed_removal_records_remain_importable(tmp_path, operation):
+    root = tmp_path / "entries"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    baseline = read_baseline(root)
+    five = record_data(baseline.snapshot.entries["parameter/duration"])
+    ref = fingerprint(five)
+    data = event(operation, {"parameter/duration": ref}, {"parameter/duration": None})
+    supplied = policy_content() if operation == "answer" else {}
+    assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"loss": data}, content=supplied).can_save
+    loaded = load(root)
+    assert loaded.history.resolve("parameter/duration", ref, loaded.entries) == five
+    assert loaded.history.events["loss"].value("after") == data["after"]
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+def test_two_event_reversal_requires_explicit_order(tmp_path, explicit):
+    root = tmp_path / "entries"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    baseline = read_baseline(root)
+    five = record_data(baseline.snapshot.entries["parameter/duration"])
+    three = {**five, "value": 3}
+    a, b = fingerprint(five), fingerprint(three)
+    first = event("put", {"parameter/duration": a}, {"parameter/duration": b})
+    second = event("put", {"parameter/duration": b}, {"parameter/duration": a})
+    if explicit:
+        second["supersedes"] = [{"event": "a", "target": "parameter/duration", "fields": []}]
+    result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"a": first, "b": second}, content={b: three})
+    assert result.can_save == explicit
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("existing_directory", [False, True])
+def test_rollback_preserves_an_independently_created_future_immutable_destination(tmp_path, monkeypatch, layout, existing_directory):
+    root = tmp_path / layout
+    paths = [root / "history/events" / f"{key}.yml" for key in ("a", "b")]
+    if existing_directory:
+        paths[0].parent.mkdir(parents=True)
+    original = os.link
+
+    def create(source, destination, *args, **kwargs):
+        original(source, destination, *args, **kwargs)
+        if Path(destination) == paths[0]:
+            paths[1].write_bytes(b"independently created")
+            message = "injected failure before second creation"
+            raise RuntimeError(message)
+
+    monkeypatch.setattr(os, "link", create)
+    changes: dict[Path, Value] = {path: {"account": path.stem} for path in paths}
+    with pytest.raises(RuntimeError, match="before second creation"):
+        publication.publish(root, changes, set(), lambda: load(root))
+    assert not paths[0].exists()
+    assert paths[1].read_bytes() == b"independently created"
+
+
+@pytest.mark.parametrize("boundary", ["before-create", "after-create"])
+def test_rollback_preserves_foreign_immutable_files_even_with_identical_bytes(tmp_path, monkeypatch, boundary):
+    root = tmp_path / "facts"
+    path = root / "history/events/one.yml"
+    payload: Value = {"account": "one"}
+    expected = any_yaml.dump(payload).encode("utf-8")
+    original = os.link
+
+    def link(source, destination, *args, **kwargs):
+        if Path(destination) != path:
+            return original(source, destination, *args, **kwargs)
+        if boundary == "after-create":
+            original(source, destination, *args, **kwargs)
+            path.unlink()
+        path.write_bytes(expected)
+        message = "injected independent producer"
+        raise RuntimeError(message)
+
+    monkeypatch.setattr(os, "link", link)
+    with pytest.raises(RuntimeError, match="independent producer"):
+        publication.publish(root, {path: payload}, set(), lambda: load(root))
+    assert path.read_bytes() == expected
+    assert {p for p in root.rglob("*") if p.is_file()} == {path}
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_failure_after_witness_cleanup_still_rolls_back_publication(tmp_path, monkeypatch, layout):
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    baseline = read_baseline(root)
+    five = record_data(baseline.snapshot.entries["parameter/duration"])
+    three = {**five, "value": 3}
+    transition = event("put", {"parameter/duration": fingerprint(five)}, {"parameter/duration": fingerprint(three)})
+    before = contents(tmp_path)
+    original = publication.tempfile.TemporaryDirectory.cleanup
+
+    def cleanup(temporary):
+        original(temporary)
+        if Path(temporary.name).name.startswith(".ogy-v3-owned-"):
+            message = "injected post-cleanup failure"
+            raise RuntimeError(message)
+
+    monkeypatch.setattr(publication.tempfile.TemporaryDirectory, "cleanup", cleanup)
+    with pytest.raises(RuntimeError, match="post-cleanup failure"):
+        save_batch(root, baseline, edit(baseline.snapshot, 3), events={"changed": transition})
+    assert contents(tmp_path) == before
+
+
+@pytest.mark.parametrize("source", ["import", "files", "later-import"])
+def test_event_imports_refuse_filesystem_identity_collisions(tmp_path, source):
+    root = tmp_path / "entries"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    baseline = read_baseline(root)
+    events: dict[str, Value] = {
+        key: event(
+            "put",
+            {address: fingerprint(record_data(baseline.snapshot.entries[address]))},
+            {address: fingerprint(record_data(baseline.snapshot.entries[address]))},
+        )
+        for key, address in (("one", "parameter/duration"), ("One", "area/work"))
+    }
+    if source == "files":
+        for key, value in events.items():
+            any_yaml.replace(root / "history/events" / f"{key}.yml", value)
+        assert any("collision" in error.text for error in load(root).errors)
+    else:
+        if source == "later-import":
+            assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"one": events.pop("one")}).can_save
+            baseline = read_baseline(root)
+        assert not save_batch(root, baseline, {"members": [], "inspection": {}}, events=events).can_save
+
+
+def test_independent_events_are_indexed_without_pairwise_reference_scans(monkeypatch):
+    entries = {
+        f"parameter/p{index}": history_module.Record({"kind": "parameter", "id": f"p{index}", "area": "work", "value": index})
+        for index in range(40)
+    }
+    events = {
+        f"event-{index}": history_events.read_event(
+            f"event-{index}", event("put", {address: None}, {address: fingerprint(record_data(value))})
+        )
+        for index, (address, value) in enumerate(entries.items())
+    }
+    history = history_module.History(events, {})
+    original, calls = history_module.references, []
+
+    def reference(value):
+        calls.append(True)
+        return original(value)
+
+    monkeypatch.setattr(history_module, "references", reference)
+    history_module.validate_history(history, entries)
+    assert len(calls) <= 8 * len(events)

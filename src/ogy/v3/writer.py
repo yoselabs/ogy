@@ -76,7 +76,7 @@ def save_batch(
 def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Value], content: dict[str, Value]) -> BatchPreview:
     current = load_locked(root, repository=source.repository, bootstrap=True)
     current = replace(current, answers=source.answers, approval_claims=source.approval_claims)
-    stale = check_history(source, current)
+    stale = prepare_save(current, batch).findings if current.errors else check_history(source, current)
     if stale:
         return BatchPreview(None, tuple(stale))
     if not retained_history(source.history, current.history):

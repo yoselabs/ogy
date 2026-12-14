@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import stat
 import tempfile
+from contextlib import ExitStack
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
 import any_yaml
-from atomic_io import atomic_write_bytes, write_new_bytes
+from atomic_io import atomic_write_bytes, fsync_directory, write_new_bytes
 
 from ogy.v3.assignments import effective_answers, prescriptions
 from ogy.v3.checks import check
@@ -25,6 +27,39 @@ if TYPE_CHECKING:
 
 class ReloadRefusedError(ValueError):
     """The real reader could not reconstruct the candidate that was validated."""
+
+
+@dataclass
+class ImmutableFiles:
+    """Keep a private hard link so rollback can prove ownership even after an interrupted create."""
+
+    stack: ExitStack
+    planned: set[Path]
+    witnesses: dict[Path, tuple[int, int]] = field(default_factory=dict)
+    directories: dict[Path, Path] = field(default_factory=dict)
+
+    def create(self, path: Path, value: Value) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.parent not in self.directories:
+            temporary = self.stack.enter_context(tempfile.TemporaryDirectory(prefix=".ogy-v3-owned-", dir=path.parent))
+            self.directories[path.parent] = Path(temporary)
+        witness = self.directories[path.parent] / f"{len(self.witnesses)}.tmp"
+        write_new_bytes(witness, any_yaml.dump(value).encode("utf-8"))
+        prepared = witness.stat()
+        self.witnesses[path] = (prepared.st_dev, prepared.st_ino)
+        path.hardlink_to(witness)
+        fsync_directory(path.parent)
+
+    def remove_owned(self, path: Path, expected: tuple[int, int]) -> None:
+        try:
+            actual = path.lstat()
+        except FileNotFoundError:
+            return
+        if (actual.st_dev, actual.st_ino) == expected:
+            path.unlink()
+
+    def preserves(self, directory: Path) -> bool:
+        return any(path.is_relative_to(directory) and (path.exists() or path.is_symlink()) for path in self.planned)
 
 
 def documents(root: Path, candidate: Snapshot) -> dict[Path, Value]:
@@ -114,8 +149,20 @@ def restore_path(path: Path, saved: tuple[bytes, int] | None) -> None:
         path.chmod(mode)
 
 
-def rollback(before: dict[Path, tuple[bytes, int] | None], missing: set[Path], error: BaseException) -> None:
+def rollback(
+    before: dict[Path, tuple[bytes, int] | None], missing: set[Path], error: BaseException, immutable: ImmutableFiles | None = None
+) -> None:
     errors = []
+    if immutable is not None:
+        for path, witness in immutable.witnesses.items():
+            try:
+                immutable.remove_owned(path, witness)
+            except BaseException as failure:
+                errors.append(failure)
+        try:
+            immutable.stack.close()
+        except BaseException as failure:
+            errors.append(failure)
     for path, saved in before.items():
         try:
             restore_path(path, saved)
@@ -123,7 +170,7 @@ def rollback(before: dict[Path, tuple[bytes, int] | None], missing: set[Path], e
             errors.append(failure)
     for directory in sorted(missing, key=lambda path: len(path.parts), reverse=True):
         try:
-            if directory.is_dir():
+            if directory.is_dir() and not (immutable is not None and immutable.preserves(directory)):
                 directory.rmdir()
         except BaseException as failure:
             errors.append(failure)
@@ -139,24 +186,23 @@ def publish(root: Path, changes: dict[Path, Value], removed: set[Path], verify: 
         message = "history publication is create-only; an immutable destination already exists or was removed"
         raise ReloadRefusedError(message)
     validate_destinations(paths | {root / ".probe"})
-    before = {path: (path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) if path.exists() else None for path in paths}
+    before = {path: (path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) if path.exists() else None for path in paths - immutable}
     missing = {parent for path in paths for parent in path.parents if not parent.exists()}
     missing.update(parent for parent in (root, *root.parents) if not parent.exists())
-    try:
-        root.mkdir(parents=True, exist_ok=True)
-        for path, value in changes.items():
-            if path in immutable:
-                try:
-                    write_new_bytes(path, any_yaml.dump(value).encode("utf-8"))
-                except FileExistsError:
-                    # A non-cooperating creator's file is not ours to roll back.
-                    before.pop(path)
-                    raise
-            else:
-                any_yaml.replace(path, value)
-        for path in sorted(removed):
-            path.unlink()
-        return verify()
-    except BaseException as error:
-        rollback(before, missing, error)
-        raise
+    with ExitStack() as stack:
+        created = ImmutableFiles(stack, immutable)
+        try:
+            root.mkdir(parents=True, exist_ok=True)
+            for path, value in changes.items():
+                if path in immutable:
+                    created.create(path, value)
+                else:
+                    any_yaml.replace(path, value)
+            for path in sorted(removed):
+                path.unlink()
+            reloaded = verify()
+            stack.close()
+        except BaseException as error:
+            rollback(before, missing, error, created)
+            raise
+        return reloaded
