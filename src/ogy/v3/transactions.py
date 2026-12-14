@@ -24,6 +24,7 @@ from ogy.v3.model import (
     validate_field,
     validate_patch,
 )
+from ogy.v3.part_ids import normalize_allocations
 from ogy.v3.protection import check_removed, protect_batch
 from ogy.v3.rules import Rule
 from ogy.v3.schema import COMMON, SHAPES
@@ -36,9 +37,12 @@ class BatchPreview:
     snapshot: Snapshot | None
     findings: tuple[Finding, ...]
     preview_only: bool = True
+    members: tuple[BatchMember, ...] = ()
+    allocated: bool = False
 
     @property
     def can_save(self) -> bool:
+        """Concrete members may be saved; anonymous original input still requires those allocated ids."""
         return self.snapshot is not None and not self.preview_only
 
 
@@ -170,14 +174,14 @@ def apply_member(snapshot: Snapshot, member: BatchMember, seen: set[str]) -> Non
 
 def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None = None) -> BatchPreview:
     """Return a detached complete candidate or R1/R2/R3 repairs; never mutate either input."""
-    if any(error.subject_collision for error in snapshot.errors) or duplicate_answer_ids(snapshot.answers or ()):
+    if snapshot.errors or duplicate_answer_ids(snapshot.answers or ()):
         return BatchPreview(None, tuple(check(snapshot)))
     subject = "batch"
     removed: tuple[Finding, ...] = ()
     occurrence: tuple[str | int, ...] = ("batch",)
     try:
-        if preview_only is None:
-            preview_only = not isinstance(batch, dict)
+        saving = preview_only is False or (preview_only is None and isinstance(batch, dict))
+        preview_only = not saving or not isinstance(batch, dict)
         batch, inspection = unpack_batch(batch)
         if not isinstance(batch, list):
             shape_error("expected a list of batch members", "batch")
@@ -188,9 +192,10 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
             subject = subject if isinstance(subject, str) else "batch"
             prepared.append(batch_member(member))
         members, allocated_ids = allocate_batch(snapshot, prepared)
+        allocated = any(not same_literal(before.data(), after.data()) for before, after in zip(prepared, members, strict=True))
         batch = [member.data() for member in members]
         removed = check_removed(snapshot, batch)
-        stale = check_inspection(snapshot, inspection) + (() if preview_only else check_coverage(snapshot, batch, inspection))
+        stale = check_inspection(snapshot, inspection) + (check_coverage(snapshot, batch, inspection) if saving else ())
         if stale:
             return BatchPreview(None, (*stale, *removed))
         candidate = replace(
@@ -209,9 +214,10 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
         candidate, protected_findings = protect_batch(snapshot, candidate)
         if candidate is None:
             return BatchPreview(None, protected_findings)
+        candidate = normalize_allocations(candidate)
         findings = tuple(check(candidate))
         repairs = tuple(finding for finding in findings if finding.check == "R1")
-        return BatchPreview(None, findings) if repairs else BatchPreview(candidate, findings, preview_only)
+        return BatchPreview(None, findings) if repairs else BatchPreview(candidate, findings, preview_only, tuple(members), allocated)
     except (ValueError, TypeError) as error:
         path = error.field_path if isinstance(error, ShapeError) else ""
         if isinstance(error, MemberError):

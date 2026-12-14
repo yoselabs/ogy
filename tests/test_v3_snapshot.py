@@ -521,15 +521,16 @@ def test_revision_nonregular_directories_name_obstruction(repo, monkeypatch, cap
     assert "requested revision: HEAD" in output and f"snapshot: {sha}" in output
 
 
-def test_t1_base_context_preserves_findings(capsys):
-    snapshot = load(SOL / "entries")
+def test_t1_base_context_preserves_findings(tmp_path, capsys):
+    copytree(SOL, tmp_path, dirs_exist_ok=True)
+    snapshot = load(tmp_path / "entries")
     assert not snapshot.errors
     assert snapshot.context.format == "ogy-v3"
     assert snapshot.context.constitution == "area/constitution"
     findings = check(snapshot)
     assert len([f for f in findings if f.check in {"C5d", "C5f"}]) == 14
     assert len([f for f in findings if f.check.startswith(("C4", "C6"))]) == 32
-    assert run(["show", "flow/launch", str(SOL / "entries")]) == 0
+    assert run(["show", "flow/launch", str(tmp_path / "entries")]) == 0
     assert capsys.readouterr().out.startswith("# snapshot: . | format: ogy-v3\n")
 
 

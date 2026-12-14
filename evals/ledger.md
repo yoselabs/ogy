@@ -1,5 +1,63 @@
 # OGY eval ledger
 
+Slice 16 round 4 (2026-12-14, ogy-108i): **untested as an agent eval**.
+Primary deterministic metric: acceptance regression failures. Ten requested cases red before correction (plus one invalid nested-list
+fixture, corrected without changing the schema), with explicit-history and unrelated-entry controls green.
+Findings 14, 15 and 16 have regressions for U+0085 preservation, per-account
+private lock metadata and inspected reviewed history. The existing shared
+reader, projection, history and protection owners are retained; S108 and the
+obsolete shelf-akdx refusal are removed. Finding 12 remains held for an owner
+contract decision: both separate-CLI replays return 0 after the ledger disappears
+and lose the inspected reservation. No new input field, subject or receipt is
+implemented. Full adoption remains held even if the implementation gate is green.
+See [round 4 and owner options](P3-writer/README.md#round-4-dependency-preservation-and-inspected-history);
+final bare-gate result at handoff. Golden data, KB and tracker remain unchanged.
+
+
+Slice 16 round 3 (2026-12-14, ogy-108i): **untested as an agent eval**.
+Primary metric: review regression failures; adopt only at zero and bare
+`just check` exit 0. Fourteen requested cases failed before correction, including
+real process contention across differing temp configurations in both layouts;
+three controls passed. A read-only-parent control also failed before its fix.
+Working-copy readers and writers now share one fixed, protected lock namespace
+under the owner's `v3-reader-consistency/reader-lock` decision. Already-locked
+reads reuse the same reader. Destination preflight, exhaustive rollback,
+explicit save-input identities, lost-reservation refusal and shared allocation
+normalization cover findings 10, 11, 6, 12 and 13. Publication has one module;
+both base and entry placement have one owner. Focused writer/storage/lock/
+publication suites: 104 passing cases. Earlier expanded suites: 742 passing.
+No golden, KB or tracker edits and no Git operations. See
+[round 3](P3-writer/README.md); final bare gate at handoff.
+
+Slice 16 round 2, FIX-FIRST review (2026-12-14, ogy-108i): **untested as an
+agent eval**. Primary metric: review regression failures; adopt only at zero and
+bare `just check` exit 0. Initially 36 of 58 cases failed (14 new regressions,
+22 strengthened filesystem cases); a pending-answer regression also failed
+before its fix. Reader-issued baselines replace mutable provenance. Locked
+validation preserves reviewed inputs; real-reader preflight and final reload
+inside rollback enforce equivalent meanings, prescriptions, identity reservations
+and findings. A retired-id loss regression also failed before its correction;
+saves with unrebuildable reservations now refuse until durable records exist.
+Allocation changes refuse, unrelated edits pass; bare lists cannot save, modes
+are restored and lock metadata stays outside the base. Both layouts share one
+base-file placement rule. Shared invariant includes revised T1 and approved
+nonfinite literals. Reader consistency (3A) remains unimplemented, with three
+owner alternatives and the smallest marked in [round 2](P3-writer/README.md).
+No golden, KB or tracker changes. The expanded writer suite passes 82 cases;
+final bare gate and full-suite counts at handoff.
+
+Slice 16, atomic candidate writer (2026-12-14, ogy-108i): **untested as an
+agent eval**. Primary metric: acceptance regression failures; adopt only at zero
+and bare `just check` exit 0. The initial tests failed before the writer existed.
+Contention, stale inspection, R1/R3 refusal, preview provenance (ogy-fmjr),
+publication exceptions and exact rollback, literal round trips and U+0085
+refusal (shelf-akdx) are covered. Revised T1 reloads with 38 entries and the
+same 14 handling/timing findings. No golden or KB changes. Catchable exceptions
+are exercised, not SIGKILL or power loss. See [writer validation](P3-writer/README.md).
+All 43 writer cases pass in the full 2,922-test run; 38 shell scenarios pass.
+Removing the preview-baseline guard causes four expected failures, then it is
+restored. Bare `just check` exits zero; final unchanged-tree gate at handoff.
+
 Superseded selection continuity, round 2 (2026-12-14; ogy-maqz): **untested
 as an agent eval**. Because fix-the-class, the existing projection provenance
 remembers when a step withdraws or replaces its original inline mirror. That
@@ -1666,3 +1724,8 @@ Full outputs stay in the eval's own folder under `evals/`; probes are in `docs/p
 | (untested) 2026-12-09 | note-facts-and-record-facts answered record-or-note: a date typed after answered, agreed, chose or said is refused only in a sentence that names (by address, or by a glossary term of two words or more) an entry holding an answer or an agreement, and the refusal prints the recorded day; a round id is refused in every sentence, with its own message; any other date is text. The number check (`number in text`) reads only title, says, label, decided line and question, never a context or a `why` (`ogy.typedfacts`, `ogy.textwork`, `ogy.proposalwork`, `ogy.prose.noted_fields`). `ogy show` and the review card print the option in force and its day beside each decision a context names (`ogy.namedforce`) | none: tests only | - | not run; proved by `tests/test_typedfacts.py` and `tests/test_textwork.py`, seen red first (the old tests of a typed date with no entry named and of a number in a context pinned the old rule and were rewritten) | whether a sentence naming an entry with a different day than the typed one should pass; a glossary word of one word never names an entry; the two rules stay unbuilt until stamped | - |
 | (untested) 2026-12-10 | set-edited-with-no-answer answered refused-by-effect: `ogy check --base` compares the effect of a chosen option's `sets`; a `null` added for an entry neither side holds, that another option of the decision gives fields, is no difference (the writer's `uneven-options`); a dropped `null` and a base `null` that became another entry are refused (`ogy.setsedit`) | none: tests only | - | not run; proved by `tests/test_sets_edited.py` |
 | (untested) 2026-12-10 | prevention-built-first answered ranked, rule-decision-runs-its-check answered built-before-asked, new-field-declared-and-linted answered declared-on-option: a decision with no answer is held out of review rounds only while a rule its own proposal sets, that constrains a decision, a review round or an entry, has no matching built line (`ogy.held`; a starter card and a decision asked again are never held; the review footer names each held decision with its rule; the card prints the rule's proofs and built line); the do-now line names the build of an unbuilt rule an answered decision set to hold decisions ahead of all work but a finding (`ogy.donow`); an option's `declares` adds a field to a kind in memory and the put is refused when the kind lint finds a new problem (`ogy.kindtrial`) | none: tests only | - | not run; proved by `tests/test_held.py` and `tests/test_kind_trial.py` | whether agents write `declares` rather than prose for a new field; whether a proposed check rule that is never built keeps its decision from the owner too long | - |
+
+Round 3 parallel validation also exposed contention between static fixture reads.
+Those tests now read private fixture copies through the real reader, retaining
+disposable repositories where repository selection is under test. Golden data
+and production locking semantics stay unchanged.

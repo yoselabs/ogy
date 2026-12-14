@@ -17,6 +17,7 @@ from tests.v3_protection import (
     shop,
     unrelated_edit_preserves_answers,
 )
+from tests.v3_records import load_fixture
 
 from ogy.v3.assignments import effective_answers, prescriptions
 from ogy.v3.candidates import option_snapshot
@@ -25,7 +26,6 @@ from ogy.v3.inspections import binding_value, fingerprint
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Value, same_literal
 from ogy.v3.readiness import Readiness
 from ogy.v3.records import record_data
-from ogy.v3.snapshot import load
 from ogy.v3.transactions import preview_batch
 
 
@@ -34,7 +34,7 @@ from ogy.v3.transactions import preview_batch
 @pytest.mark.parametrize("clear_answer", [False, True])
 def test_projected_removal_of_reviewed_option_blocks_readiness(encoding, path, clear_answer):
     """ogy-cei8: Every answer encoding reports C1 when a projection removes its reviewed option."""
-    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
     snapshot.entries["parameter/hold"].write("value", 5)
     decision = snapshot.entries[DECISION]
     decision.write("answer", {"chose": "long"})
@@ -73,7 +73,7 @@ def test_pending_selection_has_no_missing_option_obligation(encoding, path, sour
 @pytest.mark.parametrize("path", ["direct", "preview"])
 def test_coordinated_projected_option_rename_keeps_readiness(encoding, path):
     """ogy-cei8 C2: A consistent projected selection rename is not a missing option."""
-    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
     snapshot.entries["parameter/hold"].write("value", 5)
     decision = snapshot.entries[DECISION]
     decision.write("answer", {"chose": "long"})
@@ -181,7 +181,7 @@ def test_mirrored_selection_keeps_independent_reviewed_options_required(path, re
 @pytest.mark.parametrize("path", ["direct", "preview"])
 def test_nested_missing_selection_remains_visible_after_another_is_missing(path):
     """ogy-cei8 A1: An outer out-of-scope alpha hole cannot mask an inner in-scope beta hole."""
-    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
     remote = "decision/remote"
     alpha: Value = {"id": "alpha"}
     beta: Value = {"id": "beta"}
