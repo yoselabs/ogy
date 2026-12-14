@@ -96,12 +96,6 @@ def decision_body(entry: Record) -> Record:
     return Record({key: value for key, value in entry.data.items() if key != "options"})
 
 
-def invalid_selections(entry: Record) -> Iterator[tuple[str, str]]:
-    for field in ("proposal", "answer"):
-        if entry.has(field) and not entry.selected(field):
-            yield field, (entry.answer() if field == "answer" else entry.child(field)).text("chose")
-
-
 def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
     entries = dict(snapshot.entries)
     errors = list(snapshot.errors)

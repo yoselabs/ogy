@@ -26,6 +26,45 @@ Observed: zero failures in all 43 writer cases and the full 2,922-test run;
 failures before restoration. Bare `just check` exits zero. See
 [validation and limits](P3-writer/README.md); final unchanged-tree gate at handoff.
 
+Reviewed option membership (2026-12-14, ogy-cei8): **untested as an agent eval**.
+Primary deterministic metric: missing-option regression failures. Two of six
+cases fail before correction (explicit-only direct and preview); inline and
+mirrored cases already pass. All six now report exactly one `C1.answer-option`
+and block readiness. The focused protection, patch, assignment and readiness
+run passes 293 cases; all 12 frozen CLI comparisons pass with unchanged goldens.
+Assignment fixture builders now give reviewed options ids and retain them in
+current options; their supersession/reference assertions are unchanged.
+Adoption requires zero regression failures, unchanged frozen CLI
+data and bare `just check` exit 0. This passed with 2,908 Python tests and
+38 shell scenarios green.
+One selection validator consumes raw inline and effective history selections;
+no agent or capture-quality metric measured.
+
+Round 2 (base `d43652e2`, ogy-cei8): **untested as an agent eval**.
+Primary deterministic metric: reviewed-selection regression failures. Ten
+initial failures cover nested missing-selection identity, cleared inline
+assent, full supersession and coordinated renames. Two additional mirrored
+full-supersession cases fail before correction. All 28 selection cases and
+429 focused cases now pass, including 12 unchanged frozen CLI datasets.
+Selected ids distinguish finding occurrences; preserved reviewed evidence and
+the existing surviving projection-source filter determine required choices.
+Membership uses `Record.selected` against the projected selection. Adopt at
+zero failures with unchanged goldens and bare `just check` exit 0; final gate
+status is reported at handoff. No agent or capture-quality metric measured.
+
+Round 3 (base `5c27f1e4`, ogy-cei8): **untested as an agent eval**.
+Primary deterministic metric: independently surviving selection failures.
+Four failures before correction: a `new` mirror hiding the partially
+superseded old choice on both paths, and a value mirror hiding an independently
+reviewed unit's removed option on both paths. All four pass after narrowing
+rename ownership to the original mirror or an unambiguous sole selection.
+All 24 targeted cases pass, including full displacement, independent-option
+removals and a coordinated rename retaining the independent choice. The
+earlier focused suite passes 437 cases, including all 12 unchanged frozen CLI
+datasets. Adoption requires zero regressions, unchanged golden data and bare
+`just check` exit 0; final gate results are reported at handoff. No agent or
+capture-quality metric measured.
+
 Projected readiness meaning (2026-12-14, ogy-ukkg): **untested as an agent eval**.
 Primary deterministic metric: readiness regression failures; adoption requires
 zero and bare `just check` exit 0. The unmodified display failed the three-day

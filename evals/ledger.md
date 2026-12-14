@@ -29,6 +29,59 @@ All 43 writer cases pass in the full 2,922-test run; 38 shell scenarios pass.
 Removing the preview-baseline guard causes four expected failures, then it is
 restored. Bare `just check` exits zero; final unchanged-tree gate at handoff.
 
+Reviewed option membership (2026-12-14, ogy-cei8): **untested as an agent eval**.
+Because storage-is-a-projection and one-owner-per-fact, validate raw inline and
+effective history selections together in the assignment checker; remove the
+inline-only answer check. Primary deterministic metric: regression failures.
+Adopt only when inline, explicit and mirrored encodings each report exactly one
+`C1.answer-option` for a projected removal on direct and preview paths, frozen
+CLI data stays unchanged and bare `just check` exits 0. The six-case scenario in
+`tests/test_v3_protection.py` initially fails both explicit-only paths; the other
+four cases are passing controls. All six pass after the fix. The superseded
+creation control now includes the option its explicit answer names, retaining
+its identity/replay assertions. Two assignment fixture builders likewise now
+give reviewed options ids and retain those ids in current options, preserving
+their supersession, reference and single-projection assertions. The focused
+protection, patch, assignment and readiness run passes 293 cases. All 12 frozen
+CLI comparisons pass without golden changes. Bare `just check` exits 0 with
+2,908 Python tests and 38 shell scenarios passing.
+No model comparison or capture-quality metric measured.
+
+Round 2 (base `d43652e2`, ogy-cei8): **untested as an agent eval**.
+Primary deterministic metric: reviewed-selection regression failures; adopt at
+zero with the original six cases, unchanged golden data and bare `just check`
+exit 0. Ten cases fail before correction: nested alpha/beta masking on both
+paths, cleared inline assent on direct readiness, full supersession on both
+paths and coordinated renames on five of six encoding/path combinations.
+Two further full-supersession cases with the old answer mirrored inline fail
+before their correction. All 28 selection cases now pass, with partial
+supersession and genuinely empty choices retained as controls. C1 reads the
+existing preserved reviewed answers, reuses `projection_sources` to exclude
+fully displaced choices and `Record.selected` for unique membership, follows
+projected selections and includes each selected id in its finding occurrence.
+The focused protection, assignment, patch, readiness and CLI run passes 429
+cases, including all 12 frozen datasets without golden changes. Final gate
+status is reported at handoff. No changes to candidates, prescriptions or
+approval checking; pending answers mirrored inline remain out of scope.
+
+Round 3 (base `5c27f1e4`, ogy-cei8): **untested as an agent eval**.
+Because fix-the-class and one-owner-per-fact, restrict projected rename
+substitution to the original mirrored selection; without an original mirror,
+only a sole reviewed selection is unambiguous. Keep deduplication by
+`(decision, selection)` and preserve every independently surviving choice.
+Primary metric: selection regression failures; adoption requires zero,
+unchanged frozen CLI data and bare `just check` exit 0. Mirroring `new` in the
+partial-supersession scenario fails on direct and preview paths before the fix.
+The independent value/unit reproduction likewise fails on both paths when
+the unit option is removed while the value is mirrored. All four now pass.
+The expanded mirror/supersession matrix and independent-choice scenario retain
+full displacement and removal controls; renaming the mirrored value while
+keeping the independent unit remains ready. All 24 targeted cases pass.
+The earlier focused run passes 437 protection, assignment, patch, readiness
+and CLI cases, including 12 frozen datasets without golden changes. Final
+gate results are reported at handoff. No new evidence source or changes to
+candidate projection, prescriptions or approvals; no agent metric measured.
+
 Projected readiness meaning (2026-12-14, ogy-ukkg): **untested as an agent eval**.
 Because one-owner-per-fact, readiness reuses `effective_content` and its existing
 prescription projection for displayed decision meaning; approval and recorded
