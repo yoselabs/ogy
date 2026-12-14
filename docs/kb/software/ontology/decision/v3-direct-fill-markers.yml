@@ -14,3 +14,8 @@ options:
 proposal:
   chose: option-only
   why: One rule for preview and load, no new stored state; unknown already covers a value not known yet in a direct entry, and a fill is a question an option asks.
+answers:
+- chose: option-only
+  said: Fill markers only inside option effects; a direct patch with one is R1
+  at: '2026-12-14T10:01:28+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
