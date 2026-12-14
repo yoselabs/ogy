@@ -12,6 +12,33 @@ All 43 writer cases pass in the full 2,922-test run; 38 shell scenarios pass.
 Removing the preview-baseline guard causes four expected failures, then it is
 restored. Bare `just check` exits zero; final unchanged-tree gate at handoff.
 
+Nonfinite approved literals (2026-12-14, ogy-uy2y; cleanup ogy-9c1q): **untested as an agent eval**.
+Because fix-the-class and one-owner-per-fact, encode nonfinite floats as typed
+`float.hex` tokens and retain the single `same_literal` comparison. Primary
+deterministic metric: regression failures. Adoption requires inspected unrelated
+edits to pass for `.nan`, `.inf`, `-.inf` and a nested list in inline and explicit
+answer encodings; parameter and chosen-option replacements must still fail R3,
+including signed-zero rewrites. The eight scenarios in `tests/test_v3_protection.py`
+and nine added literal/fingerprint cases in `tests/test_v3_model.py` failed before
+the fix (17 failures). All 147 protection/model cases passed with the encoding
+fix before removing the redundant prescription fingerprint loop. That loop
+compares prescriptions derived solely from the same frozen answer source;
+the regression also checks prescription identities and literal values survive
+projection. `check_history` retains replacement protection. Finite encodings and
+golden CLI data are unchanged. After loop removal, 285 focused cases pass;
+bare `just check` exits 0 with 2,791 Python cases and 38 shell scenarios passing.
+Round 2 (base `d9a08ae8`): Astra found the removed loop also checked
+fingerprintability. A lone surrogate prescribed through `says` and a hexadecimal
+integer beyond the decimal conversion limit both saved instead of receiving R1.
+Four YAML-input regressions (each input, inline and explicit answers) failed on
+that base. Keep one fingerprintability pass over surviving prescriptions in
+`protect_batch`, using the existing encoder and transaction R1 conversion;
+the comparison stays removed. Schema validation owns shapes, not fingerprint
+encoding limits, so it gets no second check. All 289 focused protection, model,
+inspection and CLI cases pass after the correction; golden data is unchanged.
+Adoption also requires bare `just check` exit 0.
+No model arms, blind scoring or agent metric claimed.
+
 Slice 15 round 7, explicit effect identities (2026-12-14, ogy-oweq): **untested
 as an agent eval**. The owner's two refusal decisions replace the round-6 sharing
 extension. Eight direct/filled-list refusal cases failed before the code change;
