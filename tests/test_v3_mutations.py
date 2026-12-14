@@ -31,6 +31,66 @@ def seed(root):
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("reason", [None, "", "   ", "\t\n", "  A supplied reason.  "])
+def test_optional_loss_reason_has_identical_preview_and_save_rules(tmp_path, layout, reason):
+    root = tmp_path / layout
+    seed(root)
+    any_yaml.replace(root / "term/animal.yml", {"kind": "term", "id": "animal", "area": "work", "facts": {"old": {"says": "Old."}}})
+    baseline = read_baseline(root)
+    batch = inspected(
+        baseline.snapshot, "term/animal", "patch", {"facts": {"old": None}}, **({"reason": reason} if reason is not None else {})
+    )
+    preview = preview_batch(baseline.snapshot, batch)
+    assert preview.can_save
+    saved = save_batch(root, baseline, batch)
+    assert saved.can_save, saved.findings
+    event = next(iter(load(root).history.events.values()))
+    assert event.text("reason") == (reason.strip() if reason and reason.strip() else "unknown")
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_mixed_batch_move_refusal_names_the_responsible_member(tmp_path, layout, reverse):
+    root = tmp_path / layout
+    seed(root)
+    any_yaml.replace(root / "term/t.yml", {"kind": "term", "id": "t", "area": "work"})
+    any_yaml.replace(
+        root / "decision/policy.yml",
+        {
+            "kind": "decision",
+            "id": "policy",
+            "area": "work",
+            "options": [{"id": "three", "sets": {"parameter/duration": {"value": 3}}}],
+            "answer": {"chose": "three"},
+        },
+    )
+    baseline = read_baseline(root)
+    members: list[Value] = [
+        {"address": "parameter/duration", "move": {"area": "shop"}},
+        {"address": "term/t", "withdraw": {"reason": "Retire unrelated draft."}},
+    ]
+    if reverse:
+        members.reverse()
+    batch: Value = {
+        "members": members,
+        "inspection": {
+            "targets": [
+                {"address": address, "seen": fingerprint(record_data(baseline.snapshot.entries[address]))}
+                for address in ("parameter/duration", "term/t")
+            ]
+        },
+    }
+    original = contents(root)
+    preview = preview_batch(baseline.snapshot, batch)
+    saved = save_batch(root, baseline, batch)
+    assert not preview.can_save and preview.findings == saved.findings
+    finding = next(f for f in preview.findings if "move" in f.text and "projection" in f.text)
+    assert finding.subject == "parameter/duration"
+    assert finding.occurrence == ("batch", 1 if reverse else 0, "area")
+    assert contents(root) == original
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
 @pytest.mark.parametrize("loss", [False, True])
 def test_move_refuses_outstanding_projection_without_changing_meaning_or_retiring_parts(tmp_path, layout, loss):
     root = tmp_path / layout

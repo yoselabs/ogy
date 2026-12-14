@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ogy.v3.allocation import MemberError
 from ogy.v3.assignments import prescribed_fields
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import new_event, references
-from ogy.v3.model import record_data, same_literal, shape_error
+from ogy.v3.model import ShapeError, record_data, same_literal, shape_error
 from ogy.v3.qualified_ids import retired_keys
 
 if TYPE_CHECKING:
@@ -21,7 +22,10 @@ def operation_patch(operation: str, value: dict[str, Value]) -> tuple[dict[str, 
     if not isinstance(patch, dict):
         shape_error("operation fields must be a mapping", operation)
     reason = patch.get("reason") if operation == "withdraw" else value.get("reason", "")
-    if not isinstance(reason, str) or (operation in {"withdraw", "convert"} and not reason.strip()):
+    if not isinstance(reason, str):
+        shape_error("reason must be text", "reason")
+    reason = reason.strip()
+    if operation in {"withdraw", "convert"} and not reason:
         shape_error("withdrawal or conversion requires a nonempty reason", "reason")
     if operation == "withdraw":
         if set(patch) != {"reason"} or "reason" in value or "fills" in value:
@@ -46,9 +50,15 @@ def reserve_losses(source: Snapshot, candidate: Snapshot) -> Snapshot:
     return candidate
 
 
-def require_placement_only(authored: dict[str, Value], projected: Snapshot) -> None:
-    if not same_literal(authored, {address: record_data(entry) for address, entry in projected.entries.items()}):
-        shape_error("move cannot preserve placement-only changes while an outstanding projection changes stored meaning", "area")
+def require_placement_only(authored: dict[str, Value], projected: Snapshot, members: list[BatchMember]) -> None:
+    after: dict[str, Value] = {address: record_data(entry) for address, entry in projected.entries.items()}
+    if same_literal(authored, after):
+        return
+    changed = {address for address in authored.keys() | after.keys() if not same_literal(authored.get(address), after.get(address))}
+    moves = [(index, member) for index, member in enumerate(members) if member.operation == "move"]
+    index, member = min(moves, key=lambda pair: (pair[1].address not in changed, pair[1].address))
+    error = ShapeError("move cannot preserve placement-only changes while an outstanding projection changes stored meaning", "area")
+    raise MemberError(error, member, index)
 
 
 def retained_targets(source: Snapshot, candidate: Snapshot, members: tuple[BatchMember, ...]) -> dict[str, BatchMember | None]:

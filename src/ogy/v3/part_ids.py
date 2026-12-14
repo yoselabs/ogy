@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.identities import collision_key
 from ogy.v3.model import record_data, shape_error
-from ogy.v3.qualified_ids import PartKey, part_keys
+from ogy.v3.qualified_ids import PartKey, entry_keys, part_keys
 
 if TYPE_CHECKING:
     from ogy.v3.snapshot import Snapshot
@@ -44,3 +44,9 @@ def identity_registry(snapshot: Snapshot) -> IdentityRegistry:
 def normalize_allocations(snapshot: Snapshot) -> Snapshot:
     snapshot.allocated_ids = frozenset(identity_registry(snapshot).known)
     return snapshot
+
+
+def reuses_retired(snapshot: Snapshot) -> bool:
+    """A batch cannot conceal corrupt material presence by retiring the identity again."""
+    retired = identity_registry(snapshot).retired
+    return any(entry_keys(address, record_data(entry)) & retired for address, entry in snapshot.entries.items())

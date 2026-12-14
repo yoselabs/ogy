@@ -1,6 +1,9 @@
 """Durable global and qualified reservations, independent of placement (ogy-112p)."""
 
+import sys
 from copy import deepcopy
+lazy from collections.abc import Callable
+lazy from types import FrameType
 
 import any_yaml
 import pytest
@@ -10,12 +13,15 @@ from tests.test_v3_mutations import inspected, seed
 from tests.test_v3_writer import contents
 from tests.v3_history import retain_loss
 
+from ogy.v3 import history as history_module
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
 lazy from ogy.v3.model import Value
+
+type Trace = Callable[[FrameType, str, object], Trace | None]
 
 PARTS = [
     ("term", {"facts": {"old": {"says": "Old."}}}, {"facts": {"old": None}}, {("term/draft#facts", "old")}),
@@ -35,6 +41,102 @@ PARTS = [
         {("flow/draft#steps/old/outcomes", "done")},
     ),
 ]
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("qualified", [False, True])
+@pytest.mark.parametrize("operation", ["remove", "convert"])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_later_effective_before_image_cannot_consume_a_retired_identity(tmp_path, *, layout, qualified, operation, reverse):
+    root = tmp_path / layout
+    seed(root)
+    address = "term/former"
+    first: dict[str, Value] = {"kind": "term", "id": "former", "area": "work", "facts": {"old": {"says": "A."}}}
+    second: dict[str, Value] = {**first, "says": "Unrecorded changed draft B."}
+    after: dict[str, Value] | None = {"kind": "term", "id": "former", "area": "work"} if qualified else None
+    if after:
+        any_yaml.replace(root / f"{address}.yml", after)
+    last = fingerprint(after) if after else None
+    records: dict[str, Value] = {
+        "retired": account("remove", {address: fingerprint(first)}, {address: last}),
+        "again": account(
+            operation, {address: fingerprint(second)}, {address: last}, supersedes=[{"event": "retired", "target": address, "fields": []}]
+        ),
+    }
+    if reverse:
+        records = dict(reversed(records.items()))
+    content: dict[str, Value] = {fingerprint(first): first, fingerprint(second): second}
+    original = contents(root)
+    result = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events=records, content=content)
+    assert not result.can_save and any("retired" in f.text for f in result.findings)
+    assert contents(root) == original
+    for key, body in records.items():
+        any_yaml.replace(root / f"history/events/{key}.yml", body)
+    for key, body in content.items():
+        any_yaml.replace(root / f"history/content/{key}.yml", body)
+    assert run(["check", str(root)]) == 3
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("qualified", [False, True])
+def test_cli_cannot_hide_reintroduced_content_by_retiring_it_again(tmp_path, capsys, layout, qualified):
+    root = tmp_path / layout
+    seed(root)
+    address = "term/former"
+    old: dict[str, Value] = {"kind": "term", "id": "former", "area": "work", "facts": {"old": {"says": "A."}}}
+    any_yaml.replace(root / f"{address}.yml", old)
+    baseline = read_baseline(root)
+    operation = "patch" if qualified else "withdraw"
+    fields: Value = {"facts": {"old": None}} if qualified else {"reason": "Retire it."}
+    batch = inspected(baseline.snapshot, address, operation, fields)
+    assert save_batch(root, baseline, batch).can_save
+    if qualified:
+        baseline = read_baseline(root)
+        assert save_batch(root, baseline, inspected(baseline.snapshot, address, "move", {"area": "shop"})).can_save
+    any_yaml.replace(root / f"{address}.yml", {**old, "area": "shop", "says": "Reintroduced B."})
+    assert run(["check", str(root)]) == 3
+    baseline = read_baseline(root)
+    file = tmp_path / "batch.yml"
+    any_yaml.replace(file, inspected(baseline.snapshot, address, operation, fields))
+    original = contents(root)
+    assert run(["put", str(root), "--file", str(file), "--preview"]) == 3
+    assert run(["put", str(root), "--file", str(file)]) == 3
+    assert contents(root) == original
+
+
+def test_independent_history_validation_scales_with_material_not_event_pairs():
+    """Count executed validator lines, avoiding clock thresholds or private loop structure."""
+
+    def measure(size: int) -> int:
+        events: dict[str, Value] = {}
+        content: dict[str, Value] = {}
+        for i in range(size):
+            address = f"term/item-{i}"
+            before: dict[str, Value] = {"kind": "term", "id": f"item-{i}", "area": "work", "says": "Before."}
+            after: dict[str, Value] = {**before, "says": "After."}
+            events[f"event-{i}"] = account("put", {address: fingerprint(before)}, {address: fingerprint(after)})
+            content.update({fingerprint(before): before, fingerprint(after): after})
+        history = history_module.extend_history(history_module.History(), events, content)
+        count = 0
+
+        def trace(frame: FrameType, event: str, _arg: object) -> Trace | None:
+            nonlocal count
+            if frame.f_code.co_filename != history_module.__file__:
+                return None
+            if event == "line":
+                count += 1
+            return trace
+
+        previous = sys.gettrace()
+        try:
+            sys.settrace(trace)
+            history_module.validate_history(history, {})
+        finally:
+            sys.settrace(previous)
+        return count
+
+    small, medium, large = (measure(n) for n in (40, 160, 640))
+    assert medium < 6 * small and large < 6 * medium, (small, medium, large)
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])

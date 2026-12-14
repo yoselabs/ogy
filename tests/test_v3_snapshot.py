@@ -264,7 +264,7 @@ def test_removed_entry_identity_stays_reserved_across_areas(repo, monkeypatch):
         assert any(f.check == "R1" and f.subject == "term/former" and "reserved" in f.text for f in check(snapshot))
         preview = preview_batch(snapshot, [{"address": "term/former", "create": {"area": "shop"}}])
         assert preview.snapshot is None
-        assert any(f.check == "R3" and "removed" in f.text for f in preview.findings)
+        assert any(f.check == "R1" and f.subject == "term/former" and "reserved" in f.text for f in preview.findings)
 
 
 @pytest.mark.parametrize("projected", [False, True])

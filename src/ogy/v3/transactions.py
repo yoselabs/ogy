@@ -25,7 +25,7 @@ from ogy.v3.model import (
     validate_patch,
 )
 from ogy.v3.mutations import operation_patch, require_placement_only, reserve_losses
-from ogy.v3.part_ids import normalize_allocations
+from ogy.v3.part_ids import normalize_allocations, reuses_retired
 from ogy.v3.protection import check_removed, protect_batch
 from ogy.v3.rules import Rule
 from ogy.v3.schema import COMMON, SHAPES
@@ -175,7 +175,7 @@ def apply_member(snapshot: Snapshot, member: BatchMember, seen: set[str]) -> Non
 
 def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None = None) -> BatchPreview:
     """Return a detached complete candidate or R1/R2/R3 repairs; never mutate either input."""
-    if snapshot.errors or duplicate_answer_ids(snapshot.answers or ()):
+    if snapshot.errors or duplicate_answer_ids(snapshot.answers or ()) or reuses_retired(snapshot):
         return BatchPreview(None, tuple(check(snapshot)))
     subject = "batch"
     removed: tuple[Finding, ...] = ()
@@ -217,7 +217,7 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
         authored: dict[str, Value] = {address: record_data(entry) for address, entry in candidate.entries.items()}
         candidate, protected_findings = protect_batch(snapshot, candidate)
         if any(member.operation == "move" for member in members):
-            require_placement_only(authored, candidate)
+            require_placement_only(authored, candidate, members)
         protected_findings = (*base_findings, *protected_findings)
         candidate = normalize_allocations(reserve_losses(snapshot, candidate))
         candidate.hypothetical = snapshot.hypothetical

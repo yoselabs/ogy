@@ -1,5 +1,16 @@
 # OGY eval metrics: what each one told us
 
+Slice 18 round 3 (ogy-112p): **untested as an agent eval**. Primary metric:
+review regression failures; adopt at zero plus bare `just check` exit 0. Initial
+result: 29 failures and six controls passing; corrected result: all 35 pass.
+The independent-history lane measures executed validator lines rather than wall
+time or private loop layout. For 40 / 160 / 640 independent events, counts changed
+from 18,626 / 247,226 / 3,753,626 to 4,306 / 17,146 / 68,506. The indexed retirement
+join performs no pairwise retirement checks for histories with no retirements.
+Both layouts and before-image import orders are covered; pending accounts and
+earlier states remain covered by the existing suites. Golden data fixed. See
+[round 3](P3-writer/README.md#slice-18-round-3-consumed-identities-and-indexed-retirements).
+
 Slice 18 round 2 (ogy-112p): **untested as an agent eval**. Primary metric:
 review regression failures; adopt only at zero and bare `just check` exit 0.
 Failure-first lanes expose 20 publication/move/preview/import failures, four

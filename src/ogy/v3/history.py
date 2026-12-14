@@ -169,26 +169,28 @@ def validate_history(history: History, entries: dict[str, Record]) -> None:
 
 
 def validate_retirements(history: History, entries: dict[str, Record], index: HistoryIndex, closure: dict[str, set[str]]) -> None:
-    losses: dict[str, set[tuple[str, str]]] = {}
-    present: dict[str, set[tuple[str, str]]] = {}
+    retirements: dict[tuple[str, str], set[str]] = {}
+    presence: dict[tuple[str, str], set[tuple[str, bool]]] = {}
     for key, event in index.events.items():
         if event.record.text("condition") == "pending":
             continue
-        losses[key], present[key] = set(), set()
         for address, before in event.before.items():
             after = event.after[address]
             old = history.resolve(address, before, entries) if isinstance(before, str) else None
             new = history.resolve(address, after, entries) if isinstance(after, str) else None
-            losses[key].update(retired_keys(address, old, new))
-            present[key].update(entry_keys(address, new))
-    for removed, keys in losses.items():
-        for event, live in present.items():
-            reused = keys & live
-            require(
-                not reused or (removed != event and removed in closure[event]),
-                f"history resurrects retired identities in {event} after {removed}: "
-                + ", ".join(part_address(scope, identity) for scope, identity in sorted(reused)),
-            )
+            for identity in retired_keys(address, old, new):
+                retirements.setdefault(identity, set()).add(key)
+            for identity in entry_keys(address, old):
+                presence.setdefault(identity, set()).add((key, False))
+            for identity in entry_keys(address, new):
+                presence.setdefault(identity, set()).add((key, True))
+    for identity, retired in sorted(retirements.items()):
+        for event, in_after in sorted(presence[identity]):
+            for removed in sorted(retired):
+                require(
+                    (event == removed and not in_after) or (event != removed and removed in closure[event]),
+                    f"history resurrects retired identity {part_address(*identity)} in {event} after {removed}",
+                )
 
 
 def validate_choice(history: History, event: Record, entries: dict[str, Record]) -> None:

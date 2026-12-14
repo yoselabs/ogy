@@ -1,5 +1,18 @@
 # OGY eval ledger
 
+Slice 18 round 3 (ogy-112p): **untested as an agent eval**. Primary metric:
+review regression failures; adopt at zero and bare `just check` exit 0. The
+failure-first lane recorded 29 failures and six passing controls across 35 cases:
+effective before-images, both import orders, CLI reintroduction, reason normalization,
+mixed-batch attribution and independent-history scaling. All 35 now pass.
+Retirement validation indexes consumed and resulting material identities by key;
+only keys with actual retirements are compared through precedence. A corrupt live
+retired identity is refused before applying a batch. Optional reasons normalize
+once in member parsing, and projection errors carry the responsible move's address
+and index. Golden data unchanged. See
+[round 3](P3-writer/README.md#slice-18-round-3-consumed-identities-and-indexed-retirements).
+Final validation is reported at handoff.
+
 Slice 18 round 2 (ogy-112p): **untested as an agent eval**. Primary metric:
 review regression failures; adopt at zero plus bare `just check` exit 0. Red
 evidence: 20 publication/move/preview/import cases, four historical resurrection

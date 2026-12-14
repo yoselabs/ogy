@@ -1,5 +1,38 @@
 # Atomic candidate writer
 
+## Slice 18 round 3: consumed identities and indexed retirements
+
+**Untested as an agent eval.** Primary metric: review regression failures;
+adopt at zero and bare `just check` exit 0. The initial 35-case lane had 29 failures
+and six passing controls. All 35 pass after correction.
+
+Effective before-images now participate in retirement validation along with
+after-images. A retirement may consume its own identity; other effective presence
+must provably precede that retirement. A later removal or conversion cannot conceal
+resurrection, including different retained content and either import order. Pending
+accounts remain excluded from effective presence, and genuine earlier content
+remains recoverable. Batch validation also refuses material reuse already present
+in its storage baseline, so another withdrawal cannot clear the integrity fault.
+
+Actual retirements and before/after presence are indexed by permanent identity.
+Independent histories with no losses require no pairwise retirement comparisons.
+A deterministic executed-line budget exercises the public history validator at
+40, 160 and 640 independent events. Counts improve from 18,626 / 247,226 / 3,753,626
+to 4,306 / 17,146 / 68,506. This is an algorithm-scaling check, not a clock benchmark
+or a test-selection mechanism.
+
+Member parsing strips reason whitespace once. Optional empty or blank reasons
+use the documented unknown reason; withdrawal and conversion still require a
+nonempty reason. Both preview and event generation consume that parsed member.
+Placement errors carry a move's actual address and input index, preferring the
+affected moved target and selecting consistently across member orders.
+
+One identity traversal, fingerprint owner, event history, writer lock and publication
+path remain. Golden data, fixtures, KB and tracker are unchanged. The contradictory
+filesystem-observation case and Phase 4 conversion remain the separate follow-ups
+identified by Astra; this round adds neither a converter nor a recovery mechanism.
+Final gate results are reported at handoff.
+
 ## Slice 18 round 2: preservation and prospective integrity
 
 **Untested as an agent eval.** Primary metric: review regression failures;
