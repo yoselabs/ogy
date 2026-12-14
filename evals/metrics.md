@@ -1,5 +1,60 @@
 # OGY eval metrics: what each one told us
 
+Unified literal comparison merge (2026-12-14, ogy-sr4b and ogy-dqfo): **untested as an agent eval**.
+Primary deterministic metric: comparison/protection/traversal regression failures,
+zero in the 194-case focused run. One comparison keeps signed-zero rewrites refused
+in both directions, NaN reflexive, and the traversal depth cases passing. Both
+branches' metric records remain. Adoption also requires bare `just check` exit 0.
+The ogy-uy2y probe remains blocked in all four NaN/infinity and inline/explicit
+combinations: R1 from nonfinite prescription fingerprinting. It requires more than
+the merged comparison and is left untouched. No agent comparison or capture metric
+measured; full gate results are reported at handoff.
+
+Projected state identity (2026-12-14, ogy-sr4b round-2 correction): **untested as an agent eval**.
+Primary deterministic metric: replay acceptance failures, six before and zero after
+repair; three controls already pass. All 1,366 v3 tests pass, retaining earlier
+collision, linearity, sibling, 32/33-depth and exact readiness-list cases.
+The restored ancestor now reports reserved identity reuse and exits 3 in both CLI
+modes. A NaN inline choice is projected once instead of branching to the depth limit;
+both infinities remain single projections. Signed-zero prescriptions produce an
+unresolved binding and R2 in either answer order. Empty or omitted candidate effects
+reject stale inspection exactly as an explicit assignment of the base value does.
+Self-selecting creations at depths 1/32 also pass in unanswered, inline and history
+modes: two companion cases exposed replay against the post-creation state on an
+intermediate implementation and now pass against the preceding step's input/output.
+One traversal and one structural state comparison replace the two check passes,
+ancestor effect matching and inspection-only empty filtering. Adoption requires zero
+failures and green bare repository and KB gates. See [acceptance](P3-readiness/README.md#projected-state-identity).
+No model comparison, agent arms, blinding or capture-quality metric measured.
+
+Equivalent projections across answer origins (2026-12-14, ogy-sr4b review correction): **untested as an agent eval**.
+Primary deterministic metric: review acceptance failures, 14 before and zero
+after repair; eleven selected controls already passed. The focused suite passes
+106 cases. Inline chain depths 2/4/8/10 shrink from 3/15/255/1,023 projections to
+2/4/8/10; history chains also take exactly one projection per level. Self-selection
+at depth 32 changes from a false exit 3 to exit 0; ordinary depth 33 stays exit 3.
+Independent sibling bounds at 1/2/4 choices cover inline and explicit history.
+Sonnet C is real: a label-only edit replays a superseded creation and falsely
+reports R1, in either history order; both cases now pass. Inspection bindings use
+the checker's projection selection and refuse ambiguous candidate/reviewed effects.
+Adoption requires zero failures, those bounds and the fixed six-line disclosure,
+plus green bare repository and KB gates. See [acceptance](P3-readiness/README.md#equivalent-projections-across-answer-origins).
+No model comparison, agent arms, blinding or capture-quality metric measured.
+
+Nested candidate identity collision (2026-12-14, ogy-sr4b): **untested as an agent eval**.
+Primary deterministic metric: acceptance failures, nine with the old traversal,
+zero after repair; two fresh-id controls already passed. Adoption requires zero,
+unchanged fixture exits and six-line readiness disclosure, and green repository
+and KB gates. Eleven cases cover both answer orders, labels, fresh ids, a changed
+candidate exactly matching a surviving prescription, and independent siblings.
+For 1/2/4 independent edited choices the bound is 9/17/33 checker observations,
+counting each projected snapshot twice plus the root: linear projection steps.
+All sixteen plain/readiness exits across six frozen fixture roots are unchanged.
+See [acceptance](P3-readiness/README.md#candidate-and-prescription-origins).
+No agent arms, blinding, scorers or capture-quality metric measured.
+Validation: bare `just check` exits 0 (2,692 Python tests, 38 shell scenarios);
+`just install` and `just ogy check` exit 0. Acceptance failures: zero.
+
 Two v3 cut-downs, FIX-FIRST repair (2026-12-14, ogy-dqfo): **untested as an agent eval**.
 The bare pre-fix gate reproduced five failures among 2,634 tests, including both
 Astra repros and nested signed-zero comparison. The repair restores canonical

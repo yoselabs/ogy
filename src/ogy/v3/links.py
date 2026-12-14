@@ -6,7 +6,14 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Literal
 
-from ogy.v3.candidates import candidate_options, candidate_projections, decision_body, invalid_selections, option_snapshot
+from ogy.v3.candidates import (
+    OptionProjection,
+    candidate_options,
+    decision_body,
+    invalid_selections,
+    option_snapshot,
+    projection_steps,
+)
 from ogy.v3.identities import collision_key, validate_identity
 from ogy.v3.model import KINDS, Record, ShapeError, record_data, validate_entry
 from ogy.v3.records import thaw_value
@@ -207,22 +214,19 @@ def option_findings(snapshot: Snapshot, owner: str, option: Record) -> list[Find
 def check_links(
     snapshot: Snapshot,
     plain_check: Callable[[Snapshot], list[Finding]],
-    path: tuple[tuple[str, Record], ...] = (),
+    path: tuple[OptionProjection, ...] = (),
     parent: Snapshot | None = None,
     *,
-    projection_options: Callable[[Snapshot], Iterator[tuple[str, Record]]] = candidate_projections,
+    projection_options: Callable[[Snapshot], Iterator[OptionProjection]],
 ) -> list[Finding]:
     """Diff changed option contents against their parent, with a bounded projection depth."""
     findings = []
     baseline = {finding.identity for finding in plain_check(snapshot)}
-    previous = {(owner, option.text("id")): option for owner, option in projection_options(parent)} if parent else {}
-    for owner, option in projection_options(snapshot):
-        key = (owner, option.text("id"))
-        repeated = any(address == owner and earlier == option for address, earlier in path)
-        if repeated or not option.sets() or (parent is not None and previous.get(key) == option):
+    for item, projected in projection_steps(snapshot, projection_options, parent=parent, applied=path[-1] if path else None):
+        if projected is snapshot:
             continue
-        applied = (*path, (owner, option))
-        subjects = tuple(f"{address}#options/{earlier.text('id')}" for address, earlier in applied)
+        applied = (*path, item)
+        subjects = tuple(f"{earlier.owner}#options/{earlier.option.text('id')}" for earlier in applied)
         subject = "/".join(subjects)
         if len(path) >= 32:
             findings.append(
@@ -235,7 +239,6 @@ def check_links(
                 )
             )
             continue
-        projected = option_snapshot(snapshot, option)
         findings.extend(
             replace(finding, subject=f"{subject}/{finding.subject}", addresses=(*finding.addresses, *subjects))
             for finding in plain_check(projected)

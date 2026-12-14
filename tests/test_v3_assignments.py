@@ -11,10 +11,10 @@ from tests.v3_records import edit_options, patch_record
 from ogy.v3 import assignments
 from ogy.v3.approvals import check_approvals
 from ogy.v3.assignments import prescriptions
+from ogy.v3.candidates import option_snapshot
 from ogy.v3.cli import check, plain_check, run
 from ogy.v3.data import active_links
 from ogy.v3.graph import dependency_paths
-from ogy.v3.links import option_snapshot
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Unresolved, Value
 from ogy.v3.records import record_data
 from ogy.v3.snapshot import Snapshot, load

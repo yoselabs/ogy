@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
-lazy from collections.abc import Iterator
+from dataclasses import dataclass, replace
+lazy from collections.abc import Callable, Iterator
 
 from ogy.v3.identities import collision_key
-from ogy.v3.model import Record
+from ogy.v3.model import Record, record_data, same_literal
 from ogy.v3.records import thaw_value
 lazy from ogy.v3.snapshot import LoadError, Snapshot
 
@@ -15,11 +15,66 @@ def candidate_options(entry: Record) -> list[Record]:
     return list(entry.options())
 
 
-def candidate_projections(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:
-    for owner, entry in snapshot.entries.items():
-        if entry.text("kind") == "decision":
-            for option in candidate_options(entry):
-                yield owner, option
+@dataclass(frozen=True)
+class OptionProjection:
+    """A candidate, or one answer's surviving prescription, with a stable traversal key."""
+
+    owner: str
+    option: Record
+    answer: str | None = None
+    reviewed: bool = False
+
+    @property
+    def choice(self) -> tuple[str, str]:
+        return self.owner, self.option.text("id")
+
+    @property
+    def key(self) -> tuple[str, str, str | None]:
+        return *self.choice, self.answer
+
+    def same_effect(self, other: OptionProjection) -> bool:
+        return self.choice == other.choice and same_literal(thaw_value(self.option.sets()), thaw_value(other.option.sets()))
+
+
+def projection_steps(
+    snapshot: Snapshot,
+    sources: Callable[[Snapshot], Iterator[OptionProjection]],
+    *,
+    parent: Snapshot | None = None,
+    applied: OptionProjection | None = None,
+) -> Iterator[tuple[OptionProjection, Snapshot]]:
+    """Project changed origins once per distinct resulting state, including identity reservations."""
+    previous = {item.key: item for item in sources(parent)} if parent else {}
+    emitted: dict[tuple[str, str], list[Snapshot]] = {}
+    for item in sources(snapshot):
+        earlier = previous.get(item.key)
+        unchanged = item.reviewed if parent is None else earlier is not None and item.same_effect(earlier)
+        if unchanged:
+            continue
+        before = parent if parent is not None and applied is not None and applied.choice == item.choice else snapshot
+        projected = option_snapshot(before, item.option)
+        if before is not snapshot and not same_projection(snapshot, projected):
+            projected = option_snapshot(snapshot, item.option)
+        if same_projection(snapshot, projected):
+            projected = snapshot
+        peers = emitted.setdefault(item.choice, [])
+        if any(same_projection(projected, peer) for peer in peers):
+            continue
+        peers.append(projected)
+        yield item, projected
+
+
+def same_projection(left: Snapshot, right: Snapshot) -> bool:
+    """Compare exactly the state an option can change; caches and derived subject indexes are excluded."""
+    return (
+        left.reserved_ids == right.reserved_ids
+        and left.reserved_parts == right.reserved_parts
+        and left.errors == right.errors
+        and same_literal(
+            {address: record_data(entry) for address, entry in left.entries.items()},
+            {address: record_data(entry) for address, entry in right.entries.items()},
+        )
+    )
 
 
 def candidate_answer(entry: Record) -> Record:

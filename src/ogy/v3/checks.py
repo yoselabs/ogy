@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from ogy.v3.approvals import check_approvals
-from ogy.v3.assignments import check_assignments, duplicate_answer_ids, projection_options
+from ogy.v3.assignments import check_assignments, duplicate_answer_ids, projection_sources
 from ogy.v3.choices import check_choices
 from ogy.v3.data import check_data
 from ogy.v3.flows import check_flow
@@ -45,10 +45,5 @@ def check(snapshot: Snapshot) -> list[Finding]:
     findings = plain_check(snapshot)
     if any(error.subject_collision for error in snapshot.errors) or duplicate_answer_ids(snapshot.answers or ()):
         return findings
-    findings += check_links(snapshot, lambda current: [finding for finding in plain_check(current) if finding.variant != Rule.ENTRY_ID])
-    findings += check_links(
-        snapshot,
-        lambda current: [finding for finding in entry_findings(current) if finding.variant == Rule.ENTRY_ID],
-        projection_options=projection_options,
-    )
+    findings += check_links(snapshot, plain_check, projection_options=projection_sources)
     return sorted(set(findings))

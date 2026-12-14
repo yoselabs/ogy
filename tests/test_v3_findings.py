@@ -12,10 +12,11 @@ lazy from collections.abc import Callable
 import any_yaml
 import pytest
 
-from ogy.v3.assignments import effective_answers, supersession_cycles
+from ogy.v3.assignments import effective_answers, projection_sources, supersession_cycles
+from ogy.v3.candidates import OptionProjection, option_snapshot
 from ogy.v3.cli import check, explanation, plain_check, run
 from ogy.v3.graph import dependency_graph, dependency_paths
-from ogy.v3.links import Finding, check_links, option_snapshot, walk
+from ogy.v3.links import Finding, check_links, walk
 from ogy.v3.model import EffectiveAnswer, Record
 from ogy.v3.records import record_data
 from ogy.v3.rules import POLICIES, DiagnosticPolicy, Rule
@@ -94,8 +95,8 @@ def test_recursion_failure_renders_bound_context():
     snapshot = Snapshot(context=Context(revision="b" * 40))
     option = Record({"id": "add", "sets": {"area/shop": {"area": "shop"}}})
     snapshot.add(Record({"kind": "decision", "id": "policy", "options": [record_data(option)]}))
-    path = tuple((f"decision/ancestor{index}", option) for index in range(32))
-    (finding,) = check_links(snapshot, lambda current: [], path)
+    path = tuple(OptionProjection(f"decision/ancestor{index}", option) for index in range(32))
+    (finding,) = check_links(snapshot, lambda current: [], path, projection_options=projection_sources)
     assert finding.variant == Rule.OPTION_DEPTH
     assert " | category: integrity | snapshot: " + "b" * 40 + " | responsible: agent | next: " in finding.details()
 
@@ -327,7 +328,7 @@ def test_rewording_creates_no_delta_or_duplicate():
     def checker(current):
         return [reworded if "flow/work" in current.entries else finding]
 
-    assert not check_links(snapshot, checker)
+    assert not check_links(snapshot, checker, projection_options=projection_sources)
 
 
 def test_emit_sites_use_registered_variants_without_ambiguous_reuse():
