@@ -10,9 +10,9 @@ from ogy.v3.candidates import (
     OptionProjection,
     candidate_options,
     decision_body,
-    invalid_selections,
     option_snapshot,
     projection_steps,
+    proposal_options,
 )
 from ogy.v3.identities import collision_key, validate_identity
 from ogy.v3.model import KINDS, Record, ShapeError, record_data, validate_entry
@@ -167,10 +167,16 @@ def entry_findings(snapshot: Snapshot) -> list[Finding]:
                     )
                 )
         if entry.text("kind") == "decision":
-            for field, chose in invalid_selections(entry):
-                variant = {"proposal": Rule.PROPOSAL_OPTION, "answer": Rule.ANSWER_OPTION}[field]
+            if entry.has("proposal") and not proposal_options(entry):
+                chose = entry.child("proposal").text("chose")
                 findings.append(
-                    Finding(variant, owner, f"{field} picks missing option {chose}", field_path=f"{field}.chose", snapshot=snapshot.context)
+                    Finding(
+                        Rule.PROPOSAL_OPTION,
+                        owner,
+                        f"proposal picks missing option {chose}",
+                        field_path="proposal.chose",
+                        snapshot=snapshot.context,
+                    )
                 )
             for option in candidate_options(entry):
                 findings.extend(option_findings(snapshot, owner, option))

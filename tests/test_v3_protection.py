@@ -19,6 +19,188 @@ from ogy.v3.transactions import preview_batch
 DECISION = "decision/hold-policy"
 
 
+@pytest.mark.parametrize("encoding", ["inline", "explicit", "mirrored"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+@pytest.mark.parametrize("clear_answer", [False, True])
+def test_projected_removal_of_reviewed_option_blocks_readiness(encoding, path, clear_answer):
+    """ogy-cei8: Every answer encoding reports C1 when a projection removes its reviewed option."""
+    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    snapshot.entries["parameter/hold"].write("value", 5)
+    decision = snapshot.entries[DECISION]
+    decision.write("answer", {"chose": "long"})
+    if encoding != "inline":
+        snapshot.answers = effective_answers(snapshot)
+    if encoding == "explicit":
+        decision.drop("answer")
+    long = record_data(decision.options()[1])
+    other: Value = {"id": "other"}
+    decision.write("proposal", {"chose": "short"})
+    decision.write(
+        "options",
+        [
+            {
+                "id": "short",
+                "sets": {DECISION: {"options": [other], "proposal": {"chose": "other"}, **({"answer": None} if clear_answer else {})}},
+            },
+            long,
+        ],
+    )
+    if path == "direct":
+        findings = tuple(check(snapshot))
+    else:
+        result = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"says": "Shop hold duration."}}])
+        assert result.snapshot is not None, result.findings
+        snapshot, findings = result.snapshot, result.findings
+    readiness = Readiness(snapshot, "flow/launch", findings)
+    assert readiness.exit_code == 1, readiness.render()
+    assert [(f.variant.value, f.subject, f.field_path) for f in findings if f.variant.value == "C1.answer-option"] == [
+        ("C1.answer-option", f"{DECISION}#options/short/{DECISION}", "answer.chose")
+    ]
+
+
+@pytest.mark.parametrize("encoding", ["inline", "explicit", "mirrored"])
+@pytest.mark.parametrize("path", ["direct", "preview"])
+def test_coordinated_projected_option_rename_keeps_readiness(encoding, path):
+    """ogy-cei8 C2: A consistent projected selection rename is not a missing option."""
+    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    snapshot.entries["parameter/hold"].write("value", 5)
+    decision = snapshot.entries[DECISION]
+    decision.write("answer", {"chose": "long"})
+    if encoding != "inline":
+        snapshot.answers = effective_answers(snapshot)
+    if encoding == "explicit":
+        decision.drop("answer")
+    long = record_data(decision.options()[1])
+    renamed: Value = {**long, "id": "renamed"}
+    decision.write(
+        "options",
+        [
+            {"id": "short", "sets": {DECISION: {"options": [renamed], "answer": {"chose": "renamed"}, "proposal": {"chose": "renamed"}}}},
+            long,
+        ],
+    )
+    if path == "direct":
+        findings = tuple(check(snapshot))
+    else:
+        result = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"says": "Shop hold duration."}}])
+        assert result.snapshot is not None, result.findings
+        snapshot, findings = result.snapshot, result.findings
+    assert not [f for f in findings if f.variant.value == "C1.answer-option"]
+    readiness = Readiness(snapshot, "flow/launch", findings)
+    assert readiness.exit_code == 0, readiness.render()
+
+
+@pytest.mark.parametrize("path", ["direct", "preview"])
+@pytest.mark.parametrize("displaced", [False, True])
+@pytest.mark.parametrize("mirror", [None, "long", "new"])
+def test_only_surviving_reviewed_options_must_remain(path, displaced, mirror):
+    """ogy-cei8 C1: Full supersession releases an old option; partial supersession keeps it required."""
+    snapshot = shop()
+    assert snapshot.answers is not None
+    old = snapshot.answers[0]
+    replacement = Record({"id": "new", "sets": {"parameter/hold": {"value": 5, "unit": "calendar days"}}})
+    snapshot.answers += (
+        EffectiveAnswer("new", DECISION, replacement, (Supersession(old.id, "parameter/hold", ((),) if displaced else (("value",),)),)),
+    )
+    decision = snapshot.entries[DECISION]
+    if mirror is not None:
+        decision.write("answer", {"chose": mirror})
+    decision.write(
+        "options",
+        [
+            {"id": "short", "sets": {DECISION: {"options": [record_data(replacement)], "proposal": {"chose": "new"}}}},
+            record_data(old.option),
+            record_data(replacement),
+        ],
+    )
+    if path == "direct":
+        findings = tuple(check(snapshot))
+    else:
+        result = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"says": "Shop hold duration."}}])
+        assert result.snapshot is not None, result.findings
+        snapshot, findings = result.snapshot, result.findings
+    missing = [f for f in findings if f.variant.value == "C1.answer-option"]
+    assert bool(missing) == (not displaced), missing
+    readiness = Readiness(snapshot, "flow/launch", findings)
+    assert readiness.exit_code == int(not displaced), readiness.render()
+
+
+@pytest.mark.parametrize("path", ["direct", "preview"])
+@pytest.mark.parametrize("removed", ["long", "units", None])
+def test_mirrored_selection_keeps_independent_reviewed_options_required(path, removed):
+    """ogy-cei8 A3: Mirroring a reviewed value cannot hide a separately reviewed unit's removed option."""
+    snapshot = shop()
+    long: dict[str, Value] = {"id": "long", "sets": {"parameter/hold": {"value": 5}}}
+    units: dict[str, Value] = {"id": "units", "sets": {"parameter/hold": {"unit": "calendar days"}}}
+    snapshot.answers = (
+        EffectiveAnswer("five", DECISION, Record(long)),
+        EffectiveAnswer("days", DECISION, Record(units)),
+    )
+    if removed is None:
+        patch: dict[str, Value] = {
+            "options": [{**long, "id": "renamed"}, units],
+            "answer": {"chose": "renamed"},
+            "proposal": {"chose": "renamed"},
+        }
+    else:
+        patch = {"options": [units if removed == "long" else long], "proposal": {"chose": "units" if removed == "long" else "long"}}
+    snapshot.entries[DECISION].write("answer", {"chose": "long"})
+    snapshot.entries[DECISION].write(
+        "options",
+        [
+            {"id": "short", "sets": {DECISION: patch}},
+            long,
+            units,
+        ],
+    )
+    if path == "direct":
+        findings = tuple(check(snapshot))
+    else:
+        result = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"says": "Shop hold duration."}}])
+        assert result.snapshot is not None, result.findings
+        snapshot, findings = result.snapshot, result.findings
+    missing = [f for f in findings if f.variant.value == "C1.answer-option"]
+    assert [(f.subject, f.occurrence) for f in missing] == (
+        [(f"{DECISION}#options/short/{DECISION}", ("answer", "chose", removed))] if removed is not None else []
+    )
+    readiness = Readiness(snapshot, "flow/launch", findings)
+    assert readiness.exit_code == int(removed is not None), readiness.render()
+
+
+@pytest.mark.parametrize("path", ["direct", "preview"])
+def test_nested_missing_selection_remains_visible_after_another_is_missing(path):
+    """ogy-cei8 A1: An outer out-of-scope alpha hole cannot mask an inner in-scope beta hole."""
+    snapshot = load(Path("tests/fixtures/v3/pet-shop"))
+    remote = "decision/remote"
+    alpha: Value = {"id": "alpha"}
+    beta: Value = {"id": "beta"}
+    other: Value = {"id": "other"}
+    inner: Value = {"id": "inner", "sets": {remote: {"options": [other], "proposal": {"chose": "other"}}}}
+    outer: Value = {
+        "id": "outer",
+        "sets": {
+            remote: {"options": [beta], "proposal": {"chose": "beta"}},
+            DECISION: {"options": [inner], "proposal": {"chose": "inner"}},
+        },
+    }
+    snapshot.add(Record({"kind": "decision", "id": "remote", "area": "shop", "options": [alpha, beta, outer]}))
+    snapshot.answers = (
+        EffectiveAnswer("alpha", remote, Record({"id": "alpha"})),
+        EffectiveAnswer("beta", remote, Record({"id": "beta"})),
+    )
+    if path == "direct":
+        findings = tuple(check(snapshot))
+    else:
+        result = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"says": "Shop hold duration."}}])
+        assert result.snapshot is not None, result.findings
+        snapshot, findings = result.snapshot, result.findings
+    missing = [f for f in findings if f.variant.value == "C1.answer-option"]
+    readiness = Readiness(snapshot, "flow/launch", findings)
+    assert readiness.exit_code == 1, readiness.render()
+    assert any("beta" in f.text for f in readiness.scoped)
+    assert {f.occurrence for f in missing} == {("answer", "chose", "alpha"), ("answer", "chose", "beta")}
+
+
 def unrelated_edit_preserves_answers(snapshot):
     """ogy-leym: Compare history content and raw assent within each encoding."""
     history = deepcopy(snapshot.answers if snapshot.answers is not None else effective_answers(snapshot))
