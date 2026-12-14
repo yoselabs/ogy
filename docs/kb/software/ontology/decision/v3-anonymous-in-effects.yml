@@ -18,3 +18,8 @@ options:
 proposal:
   chose: refuse
   why: It removes the seam where every recent finding sat, costs an agent one id per added part in an option, and keeps the live allocation rule untouched; no real case yet needs anonymous parts in an option.
+answers:
+- chose: refuse
+  said: 'Refuse: an option names explicit ids for anything it adds'
+  at: '2026-12-14T09:36:36+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
