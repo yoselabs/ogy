@@ -1,0 +1,30 @@
+because:
+- software/ontology/decision/v3-reservation-evidence
+question: How does a v3 base store its durable event history on disk?
+context: 'Slice 17 (ogy-vs8s) adds durable event records (design-v3 section 5): append-only events with immutable before and after content. The spec gives no layout. Several people work in separate Git clones and merge branches; slice 18 derives reserved removed ids from these records and refuses a base that lost a removal. Fable reviewed the options.'
+options:
+  event-files:
+    label: One file per event plus content files named by fingerprint
+    decided: History is create-only event and fingerprint-named content files; decisions hold no answers; event ids are independent of content and conflicts are reported.
+    decided_of: 535908ad7486
+  history-plus-content:
+    label: One history file plus immutable content files
+    decided: History is one append-only YAML file listing events, with immutable content files named by fingerprint.
+    decided_of: ce552164a02f
+  single-file:
+    label: One YAML file holding events and content
+    decided: History is one append-only YAML file holding every event and its before and after content.
+    decided_of: b65661abca79
+  decision-embedded:
+    label: 'No history store: each decision keeps its own answer trail, each area a reserved-id list'
+    decided: Each decision file keeps its answer trail and each area a reserved-id list; there is no separate history store.
+    decided_of: efc4ae689728
+proposal:
+  chose: event-files
+  why: 'Fable and Astra both pick the designed history over an answer trail inside decisions: receipts span several decisions and states never committed must be recoverable (slices 18, 25, 29), which Git cannot do. Trimmed: decision files hold no answer field (slice 19 removes the inline path), event identity is separate from content identity, and forked answers after a merge are reported, not ordered by time.'
+  heard: Ask Fable and Astra; I would not mind continuing with the initial design
+answers:
+- chose: event-files
+  said: 'Go with the initial design, trimmed: one event file per answer, decisions hold no answers.'
+  at: '2026-12-14T19:12:43+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
