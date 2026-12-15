@@ -793,7 +793,14 @@ Prior art opened: [Git revisions](https://git-scm.com/docs/git-rev-parse) and
 tables for one kind or all, with nested shapes), `impact` (reasons that explain the entry, kept apart from the entries that
 cite it as a reason or reference it) and `diff` (entries added, removed or changed from `--against <revision>` to the selected
 snapshot). Each is read-only and prints the snapshot header, except the bare `schema`, which reads no snapshot; an explicit
-`--repo` or `--rev` (even `--rev .`) makes it load and validate one first. History, read-back, areas and proposed meaning are slice 28b.
+`--repo` or `--rev` (even `--rev .`) makes it load and validate one first. Areas, history views and proposed meaning are the rest of slice 28b, after the switch.
+
+**Read-back (agreed, slice 28b first part; bead ogy-13eh).** `show --view readback <directory> [--where <session>]` lists every answer
+event in history, oldest first: when, who gave it (owner or agent), the decision, the option as it was when chosen, its state
+(`effective`, `pending` or `not effective`), the live paraphrase (`said`), where it was said, the delegation basis for an
+agent answer, and any note, under a first line `Recorded: N answers, M with a note, K by the agent`. `--where` keeps one session's
+answers (the `where` text exactly). It reads only sealed answer events, no verb and no stored "already shown" position, so a
+repeat after resumption prints the same. Removals and conversions are not read back yet.
 
 **Find (agreed, slice 29a; bead ogy-4ndm).** `find <directory> <word>...` prints one line per hit: `current` (a live entry),
 `removed` (an entry any effective event retired as a whole, by the same loss calculation that reserves its identity, with its recovered text, reason, operation and event) or

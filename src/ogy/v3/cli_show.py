@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import any_yaml
 
-from ogy.v3 import show_views
+from ogy.v3 import show_readback, show_views
 from ogy.v3.git_reader import GitError, SnapshotUsageError
 from ogy.v3.model import KINDS, literal_data, record_data
 from ogy.v3.snapshot import load
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 NAME = "show"
 BASELINE = False
 HELP = "print one v3 entry, or a builder view of the snapshot"
-VIEWS = ("entry", "context", "schema", "impact", "diff")
+VIEWS = ("entry", "context", "schema", "impact", "diff", "readback")
 
 
 def configure(parser: argparse.ArgumentParser) -> None:
@@ -34,8 +34,10 @@ def configure(parser: argparse.ArgumentParser) -> None:
         default="entry",
         help="entry: print one entry; context: constitution, glossary and work counts (target: directory); "
         "schema: generated schema of one kind or `all`; impact: reasons and reverse impact of an entry; "
-        "diff: entries added, removed or changed since --against (target: directory)",
+        "diff: entries added, removed or changed since --against (target: directory); "
+        "readback: every recorded answer with its paraphrase, speaker, delegation and note (target: directory)",
     )
+    parser.add_argument("--where", metavar="session", help="with --view readback: only answers recorded in this session text")
     parser.add_argument("--against", metavar="revision", help="with --view diff: the earlier revision to compare with")
 
 
@@ -45,14 +47,23 @@ def static(args: argparse.Namespace) -> str | None:
     return show_views.schema_view(args.address) if args.view == "schema" and not explicit else None
 
 
+def option_usage(args: argparse.Namespace) -> str | None:
+    """`--against` belongs to diff and `--where` to readback; each needs a non-empty value."""
+    if (args.view == "diff") != (args.against is not None) or args.against == "":
+        return "--against belongs to --view diff, which needs a revision"
+    if args.where is not None and (args.view != "readback" or args.where == ""):
+        return "--where belongs to --view readback and needs a session text"
+    return None
+
+
 def normalize(args: argparse.Namespace) -> str | None:
     """Usage errors for the view's arguments; a directory-only view takes it in the first position."""
     view = args.view
-    if (view == "diff") != (args.against is not None) or args.against == "":
-        return "--against belongs to --view diff, which needs a revision"
+    if usage := option_usage(args):
+        return usage
     if args.address == "" and view in {"entry", "impact", "schema"}:
         return f"--view {view} needs a non-empty selection"
-    if view in {"context", "diff"}:
+    if view in {"context", "diff", "readback"}:
         if args.address is not None and args.directory is not None:
             return f"--view {view} takes a directory only"
         args.directory, args.address = Path(args.address) if args.address is not None else args.directory, None
@@ -86,6 +97,8 @@ def render(snapshot: Snapshot, args: argparse.Namespace) -> str | None:
             return show_views.context_view(snapshot)
         case "impact":
             return show_views.impact_view(snapshot, args.address)
+        case "readback":
+            return show_readback.readback_view(snapshot, args.where)
         case "schema":
             return show_views.schema_view(args.address)
     entry = snapshot.entries.get(args.address)
