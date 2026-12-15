@@ -25,26 +25,38 @@ USAGE = 2
 _CALL_LOCK = threading.RLock()
 
 
-def _same_positionals(actions: Sequence[Action], normalize: Callable[[Namespace], str | None], values: dict[str, object]) -> bool:
-    """A gap is harmless only when the CLI normalizes the named and shifted scalar slots identically."""
+def _read(
+    actions: Sequence[Action], normalize: Callable[[Namespace], str | None], values: dict[str, object]
+) -> tuple[Namespace, str | None]:
+    """The CLI's own reading of these tool values: the namespace its `normalize` leaves, and the usage error it names."""
+    args = Namespace(**{action.dest: action.default for action in actions})
+    args.__dict__.update({name: value for name, value in values.items() if value is not None})
+    for action in actions:
+        value = getattr(args, action.dest, None)
+        if not action.option_strings and value is not None and callable(action.type):
+            setattr(args, action.dest, action.type(str(value)))
+    return args, normalize(args)
+
+
+def _gap_error(actions: Sequence[Action], normalize: Callable[[Namespace], str | None], values: dict[str, object]) -> str | None:
+    """Why a supplied positional after an omitted one cannot be sent: the gap, with the CLI's own usage error for the call as named.
+    A gap is harmless only when the CLI normalizes the named and the shifted scalar slots identically."""
     positional = [action for action in actions if not action.option_strings]
+    supplied = [action for action in positional if values.get(action.dest) is not None]
+    omitted = next((action for action in positional if values.get(action.dest) is None), None)
+    if omitted is None or not any(positional.index(action) > positional.index(omitted) for action in supplied):
+        return None
+    expected, error = _read(actions, normalize, values)
+    gap = f"usage error: omitted positional '{omitted.dest}' before supplied positional '{supplied[-1].dest}'"
+    if error is not None:
+        return f"{gap}; {error}"
     if any(action.nargs not in (None, "?") for action in positional):
-        return False
-    defaults = {action.dest: action.default for action in actions}
-    given = {**defaults, **{name: value for name, value in values.items() if value is not None}}
-    shifted = {**given, **{action.dest: action.default for action in positional}}
-    supplied = [values[action.dest] for action in positional if values.get(action.dest) is not None]
-    for action, value in zip(positional, supplied, strict=False):
-        shifted[action.dest] = value
-    expected, actual = Namespace(**given), Namespace(**shifted)
-    for args in (expected, actual):
-        for action in positional:
-            value = getattr(args, action.dest)
-            if value is not None and callable(action.type):
-                setattr(args, action.dest, action.type(str(value)))
-    if normalize(expected) is not None or normalize(actual) is not None:
-        return False
-    return all(str(getattr(expected, action.dest)) == str(getattr(actual, action.dest)) for action in positional)
+        return gap
+    shifted = {**values, **{action.dest: None for action in positional}}
+    shifted.update({action.dest: values[supplied_action.dest] for action, supplied_action in zip(positional, supplied, strict=False)})
+    actual, shifted_error = _read(actions, normalize, shifted)
+    same = all(str(getattr(expected, action.dest)) == str(getattr(actual, action.dest)) for action in positional)
+    return None if shifted_error is None and same else gap
 
 
 def _argv(parser: ArgumentParser, values: dict[str, object]) -> list[str]:
@@ -91,18 +103,17 @@ def _guarded(
             names = ", ".join(sorted(forbidden))
             message = f"HTTP tools are pinned; {names} are forbidden"
             raise ToolError(message)
-        if parser is not None and normalize is not None:
-            omitted = None
-            for action in (action for action in parser._actions if not action.option_strings):
-                if values.get(action.dest) is None:
-                    omitted = omitted or action.dest
-                elif omitted is not None:
-                    if _same_positionals(parser._actions, normalize, values):
-                        break
-                    message = f"usage error: omitted positional '{omitted}' before supplied positional '{action.dest}'"
-                    raise ToolError(message)
+        caller = dict(values)
         if pinned and rewrite is not None:
             rewrite(values)
+        if parser is not None and normalize is not None:
+            if caller.get("directory") is None and _gap_error(parser._actions, normalize, values):
+                values["directory"] = None  # pinning never fills an address slot; the CLI names what is missing
+            if error := _gap_error(parser._actions, normalize, values):
+                raise ToolError(error)
+            if pinned and (error := _read(parser._actions, normalize, values)[1]) and _read(parser._actions, normalize, caller)[1] is None:
+                message = f"usage error: {error}; HTTP supplies directory, so pass directory instead of address"
+                raise ToolError(message)
         # CLI calls redirect process streams; serialize across server instances.
         with _CALL_LOCK:
             if parser is not None and run is not None:
@@ -174,14 +185,7 @@ def _pinned_run_v3(repo: Path, argv: Sequence[str]) -> Result:
     if any(arg.split("=", 1)[0] in {"--repo", "--rev"} for arg in options):
         message = "HTTP tools are pinned; repo and rev are forbidden"
         raise ToolError(message)
-    try:
-        return _run_v3([argv[0], f"--repo={repo}", "--rev=.", *argv[1:]])
-    except ToolError as error:
-        # The CLI owns which views take one directory; pinning supplies a second positional.
-        if match := re.search(r"--view (\S+) takes a directory only$", str(error)):
-            message = f"usage error: view {match[1]} takes a directory, not an address; pass directory"
-            raise ToolError(message) from error
-        raise
+    return _run_v3([argv[0], f"--repo={repo}", "--rev=.", *argv[1:]])
 
 
 def build_v3(repo: Path | None = None) -> FastMCP:
