@@ -10,6 +10,7 @@ import time
 from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from tests.v3_records import load_fixture
@@ -20,6 +21,9 @@ from ogy.v3.checks import check
 from ogy.v3.model import Record
 from ogy.v3.records import record_data
 from ogy.v3.snapshot import Snapshot
+
+if TYPE_CHECKING:
+    from ogy.v3.values import Value
 
 SHOP = Path("tests/fixtures/v3/pet-shop")
 PAIRS = 60
@@ -96,9 +100,9 @@ def test_check_sees_a_reference_broken_by_editing_a_record_in_place():
     """Records are mutable: an option that defers to a fact the term has since dropped is found, as when every option was rebuilt."""
     snapshot = load_fixture(SHOP)
     snapshot.add(Record({"id": "item", "kind": "term", "area": "shop", "says": "An item.", "facts": {"old": {"says": "Its old fact."}}}))
-    options = record_data(snapshot.entries["decision/hold-policy"])["options"]
+    options = listed(snapshot.entries["decision/hold-policy"], "options")
     options[0]["defers"] = ["term/item#facts/old"]
-    snapshot.entries["decision/hold-policy"].write("options", options)
+    store(snapshot.entries["decision/hold-policy"], "options", options)
     snapshot.entries["term/item"].drop("facts")
     assert any(
         finding.check == "C1" and finding.subject == "decision/hold-policy#options/short" and "term/item#facts/old" in finding.addresses
@@ -106,20 +110,30 @@ def test_check_sees_a_reference_broken_by_editing_a_record_in_place():
     )
 
 
+def listed(entry: Record, key: str) -> list[dict[str, Value]]:
+    """A list field of the entry as plain data, to edit and write back."""
+    return cast("dict[str, list[dict[str, Value]]]", record_data(entry))[key]
+
+
+def store(entry: Record, key: str, items: list[dict[str, Value]]) -> None:
+    """Write the edited list field back."""
+    entry.write(key, cast("list[Value]", items))
+
+
 def edit_steps(snapshot: Snapshot, second: str) -> None:
     """Rename the launch flow's second step: to a name its first step has, the flow has two subjects with one identity."""
     flow = snapshot.entries["flow/launch"]
-    steps = record_data(flow)["steps"]
+    steps = listed(flow, "steps")
     steps[1]["id"] = second
-    flow.write("steps", steps)
+    store(flow, "steps", steps)
 
 
 def test_check_leaves_its_snapshot_whole_when_an_edit_gives_two_subjects_one_name():
     """Rebuilding the index inside the check must not drop the flow from the caller's snapshot or keep an error after the repair."""
     snapshot = load_fixture(SHOP)
-    original = record_data(snapshot.entries["flow/launch"])["steps"][1]["id"]
+    original = str(listed(snapshot.entries["flow/launch"], "steps")[1]["id"])
     entries, errors = dict(snapshot.entries), list(snapshot.errors)
-    edit_steps(snapshot, record_data(snapshot.entries["flow/launch"])["steps"][0]["id"])
+    edit_steps(snapshot, str(listed(snapshot.entries["flow/launch"], "steps")[0]["id"]))
     assert check(snapshot)
     assert snapshot.entries == entries and snapshot.errors == errors
     edit_steps(snapshot, original)
@@ -130,7 +144,7 @@ def test_check_leaves_its_snapshot_whole_when_an_edit_gives_two_subjects_one_nam
 def test_projecting_from_the_index_finds_what_rebuilding_every_option_finds(monkeypatch, case):
     """Only the entries an option touches are added; the findings are those of a snapshot rebuilt in full for every option."""
     snapshot = grown_shop(5) if case == "grown" else load_fixture(SHOP)
-    options = record_data(snapshot.entries["decision/hold-policy"])["options"]
+    options = listed(snapshot.entries["decision/hold-policy"], "options")
     if case == "empty target":
         options[0]["sets"] = {"": {"says": "New detail"}}
     elif case == "shared subjects":
@@ -144,7 +158,7 @@ def test_projecting_from_the_index_finds_what_rebuilding_every_option_finds(monk
     elif case == "fact dropped":
         options[0]["defers"] = ["term/animal#facts/contact"]
         snapshot.entries["term/animal"].drop("facts")
-    snapshot.entries["decision/hold-policy"].write("options", options)
+    store(snapshot.entries["decision/hold-policy"], "options", options)
     incremental = [finding.identity for finding in check(snapshot)]
     monkeypatch.setattr(
         Snapshot, "derive", lambda self, entries, touched, **changes: replace(self, entries=entries, subjects={}, **changes)
