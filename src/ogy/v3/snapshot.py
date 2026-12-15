@@ -55,6 +55,10 @@ class Trust:
 
     valid: bool = True
 
+    def __deepcopy__(self, memo: dict[int, object]) -> Trust:
+        """A deep copy is a snapshot kept apart from the check that vouched for its index: it is never trusted."""
+        return Trust(valid=False)
+
 
 @dataclass
 class LoadError:
@@ -123,7 +127,8 @@ class Snapshot:
         """This snapshot with `entries` and `changes` in place of its own, as `replace` would build it, but adding only the `touched`
         entries (the only ones that differ from this snapshot's) instead of every entry again (ogy-e9kc). A snapshot outside
         `trusted_index` is rebuilt in full, since its entries may have changed under its index; so is an entry under an empty address,
-        which `add` files under its own."""
+        which `add` files under its own; so is a patch whose entries share a subject, since which of them `add` keeps depends on the
+        order they come in."""
         touched = list(touched)
         if self.index_trust is None or not self.index_trust.valid or not all(touched):
             return replace(self, entries=entries, subjects={}, **changes)
@@ -139,7 +144,7 @@ class Snapshot:
                     derived.subjects.pop(subject, None)
         for address in touched:
             if (new := entries.get(address)) is not None and not derived.add(new, address):
-                del entries[address]
+                return replace(self, entries=entries, subjects={}, **changes)
         return derived
 
     def add(self, entry: Record, address: str = "") -> bool:

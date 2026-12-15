@@ -7,6 +7,7 @@ bound is about four times the measured time.
 """
 
 import time
+from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
 
@@ -125,13 +126,19 @@ def test_check_leaves_its_snapshot_whole_when_an_edit_gives_two_subjects_one_nam
     assert not check(snapshot)
 
 
-@pytest.mark.parametrize("case", ["grown", "empty target", "removal", "fact dropped"])
+@pytest.mark.parametrize("case", ["grown", "empty target", "removal", "fact dropped", "shared subjects"])
 def test_projecting_from_the_index_finds_what_rebuilding_every_option_finds(monkeypatch, case):
     """Only the entries an option touches are added; the findings are those of a snapshot rebuilt in full for every option."""
     snapshot = grown_shop(5) if case == "grown" else load_fixture(SHOP)
     options = record_data(snapshot.entries["decision/hold-policy"])["options"]
     if case == "empty target":
         options[0]["sets"] = {"": {"says": "New detail"}}
+    elif case == "shared subjects":
+        options[0]["sets"] = {
+            "term/animal#facts/a": {},
+            "term/animal": {"facts": {"a": {}, "b": {}}},
+            "term/animal#facts/b": {},
+        }
     elif case == "removal":
         options[0]["sets"] = {"parameter/hold": None}
     elif case == "fact dropped":
@@ -152,4 +159,14 @@ def test_a_projection_kept_after_the_check_is_no_longer_trusted():
     with snapshot.trusted_index() as indexed:
         kept = option_snapshot(indexed, option)
     snapshot.entries["term/animal"].drop("facts")
+    assert "term/animal#facts/contact" not in option_snapshot(kept, option).subjects
+
+
+def test_a_deep_copy_of_a_projection_is_not_trusted():
+    """A copy kept apart from the check that vouched for the index is rebuilt from its entries when projected again."""
+    snapshot = load_fixture(SHOP)
+    option = snapshot.entries["decision/hold-policy"].options()[0]
+    with snapshot.trusted_index() as indexed:
+        kept = deepcopy(option_snapshot(indexed, option))
+    kept.entries["term/animal"].drop("facts")
     assert "term/animal#facts/contact" not in option_snapshot(kept, option).subjects
