@@ -1,8 +1,12 @@
 """Byte ownership, strict journals and retryable recovery (ogy-d5grl)."""
 
 import asyncio
+import errno
+import os
+from contextlib import contextmanager
 from copy import deepcopy
 from pathlib import Path
+from shutil import copy2
 from typing import cast
 
 import any_yaml
@@ -10,10 +14,12 @@ import atomic_io
 import pytest
 from content_digest import digest_bytes
 from fastmcp.exceptions import ToolError
+from tests.test_v3_capture import displayed_fingerprint
 from tests.test_v3_history import event
+from tests.test_v3_publication import copy_base
 from tests.test_v3_writer import creates, edit
 
-from ogy.v3 import publication
+from ogy.v3 import publication, writer
 from ogy.v3 import publication_journal as journal
 from ogy.v3 import publication_recovery as recovery
 from ogy.v3.cli import run
@@ -354,3 +360,211 @@ def test_before_image_keeps_independent_permissions_and_metadata(tmp_path, monke
     assert not load(root).errors
     restored = target.stat()
     assert (restored.st_ino, restored.st_mtime_ns, restored.st_mode) == (observed.st_ino, observed.st_mtime_ns, observed.st_mode)
+
+
+def answer_hold(root, option, capsys):
+    assert run(["review", str(root), "--cards", "decision/hold-policy"]) == 0
+    seen = displayed_fingerprint(capsys.readouterr().out)
+    return [
+        "answer",
+        str(root),
+        "decision/hold-policy",
+        option,
+        "--seen",
+        seen,
+        "--by",
+        "owner",
+        "--said",
+        "Choose the hold period.",
+        "--where",
+        "test:recovery",
+    ]
+
+
+def merged_answer_fixture(tmp_path, layout, capsys):
+    root, other = tmp_path / "a" / layout, tmp_path / "b" / layout
+    batch = tmp_path / "batch.yml"
+    members = [
+        {"address": "area/work", "create": {"area": "work", "says": "Work."}},
+        {"address": "parameter/hold", "create": {"area": "work", "value": 5}},
+        {
+            "address": "decision/hold-policy",
+            "create": {
+                "area": "work",
+                "options": [
+                    {"id": name, "sets": {"parameter/hold": {"value": value}}} for name, value in [("long", 5), ("short", 3), ("middle", 7)]
+                ],
+            },
+        },
+    ]
+    any_yaml.replace(batch, {"members": members, "inspection": {"absent": [m["address"] for m in members]}})
+    assert run(["put", str(root), "--file", str(batch)]) == 0
+    capsys.readouterr()
+    assert run(answer_hold(root, "long", capsys)) == 0
+    original = load(root)
+    ref = fingerprint(record_data(original.entries["parameter/hold"]))
+    copy_base(root, other)
+    before = {path.name for path in (other / "history/events").iterdir()}
+
+    def merge():
+        assert run(answer_hold(other, "middle", capsys)) == 0
+        events = {path.name for path in (other / "history/events").iterdir()} - before
+        for path in other.rglob("*.yml"):
+            target = root / path.relative_to(other)
+            if (path.parent.name == "content" and not target.exists()) or path.name in events or path == other / "parameter/hold.yml":
+                target.parent.mkdir(parents=True, exist_ok=True)
+                copy2(path, target)
+
+    return root, ref, merge
+
+
+def history_fault(patch, root, fault, probe):
+    active, failures = [], []
+    retained, scandir, read = recovery.retained_content, os.scandir, Path.read_bytes
+
+    def fail(path):
+        failures.append(path)
+        raise OSError(fault, "injected history inspection failure", str(path))
+
+    def inspect(root, path):
+        active.append(True)
+        try:
+            return retained(root, path)
+        finally:
+            active.pop()
+
+    def scan(path):
+        if active and Path(path) == root / "history/events" and not failures and probe in {"open", "advance"}:
+            if probe == "open":
+                fail(path)
+            return partial(path)
+        return scandir(path)
+
+    @contextmanager
+    def partial(path):
+        with scandir(path) as entries:
+
+            def advance():
+                yield next(entries)
+                fail(path)
+
+            yield advance()
+
+    def unreadable(path):
+        target = path.parent == root / "history/events" if probe == "event-read" else path == root / "parameter/hold.yml"
+        if active and target and not failures and probe in {"event-read", "live-read"}:
+            fail(path)
+        return read(path)
+
+    patch.setattr(recovery, "retained_content", inspect)
+    patch.setattr(os, "scandir", scan)
+    patch.setattr(Path, "read_bytes", unreadable)
+    return failures
+
+
+@pytest.mark.parametrize("layout", ["facts", "entries"])
+@pytest.mark.parametrize("fault", [errno.EIO, errno.EACCES])
+@pytest.mark.parametrize("probe", ["open", "advance", "event-read", "live-read"])
+@pytest.mark.parametrize("recovering", [False, True])
+def test_history_enumeration_failure_preserves_merged_answer(tmp_path, monkeypatch, capsys, *, layout, fault, probe, recovering):
+    """ogy-d5grl: a failed cleanup read preserves shared content and undo until retry."""
+    root, ref, merge = merged_answer_fixture(tmp_path, layout, capsys)
+    command = answer_hold(root, "short", capsys)
+
+    def stop(*args):
+        raise SystemExit(73)
+
+    verify = writer.reload_candidate
+
+    def merged_verify(path, *args, **kwargs):
+        result = verify(path, *args, **kwargs)
+        if path == root:
+            merge()
+            failure()
+        return result
+
+    with monkeypatch.context() as patch:
+        failures = history_fault(patch, root, fault, probe)
+        if recovering:
+            with monkeypatch.context() as interrupt:
+                interrupt.setattr(publication, "forget_undo", stop)
+                with pytest.raises(SystemExit):
+                    run(command)
+            merge()
+            assert run(["show", "parameter/hold", str(root)]) == 3
+            output = capsys.readouterr().out
+        else:
+            patch.setattr(writer, "reload_candidate", merged_verify)
+            with pytest.RaisesGroup(RuntimeError, journal.ReloadRefusedError) as caught:
+                run(command)
+            output = str(caught.value)
+    assert (root / "history/content" / f"{ref}.yml").exists()
+    pending = journal.journal_path(root)
+    assert pending.exists()
+    assert failures and str(failures[0]) in output
+    assert not journal.decode(pending.read_bytes(), pending).mutable
+    assert run(["show", "parameter/hold", str(root)]) == 0
+    reopened = load(root)
+    assert not reopened.errors and reopened.entries["parameter/hold"].value("value") == 7
+    assert ref in reopened.history.content and not pending.exists()
+    batch = tmp_path / "unrelated.yml"
+    any_yaml.replace(
+        batch,
+        {
+            "members": [{"address": "term/side", "create": {"area": "work", "says": "Independent."}}],
+            "inspection": {"absent": ["term/side"]},
+        },
+    )
+    assert run(["put", str(root), "--file", str(batch)]) == 0
+
+
+@pytest.mark.parametrize("fault", [errno.EIO, errno.EACCES, errno.ENOTDIR])
+@pytest.mark.parametrize("probe", ["journal-read", "journal-stat", "witness-stat", "preflight-stat", "private-cleanup"])
+def test_recovery_inspection_failure_preserves_pending_work(tmp_path, monkeypatch, fault, probe):
+    """ogy-d5grl: journal and inode inspection failures refuse by path, then retry."""
+    root = tmp_path / "facts"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    historical: dict[str, Value] = {"kind": "parameter", "id": "old", "area": "work", "value": 417}
+    ref = fingerprint(historical)
+    data = event("put", {"parameter/old": ref}, {"parameter/old": ref})
+    changes = history_documents(root, History({"owned": Record(data)}, {ref: Record(historical)}))
+    interrupted(root, changes, set(), failure, monkeypatch)
+    pending = journal.journal_path(root)
+    owned = root / "history/content" / f"{ref}.yml"
+    directories = journal.decode(pending.read_bytes(), pending).directories
+    target = min(directories) if probe == "private-cleanup" else owned if probe in {"witness-stat", "preflight-stat"} else pending
+    operation = "read_bytes" if probe == "journal-read" else "lstat" if probe in {"witness-stat", "preflight-stat"} else "stat"
+    original = getattr(Path, operation)
+    failures, removing = [], []
+    remove = recovery.ImmutableFiles.remove_owned
+    cleanup = recovery.rmtree
+
+    def unavailable_cleanup(path):
+        if path == target and probe == "private-cleanup":
+            failures.append(path)
+            raise OSError(fault, "injected cleanup enumeration failure", str(path))
+        return cleanup(path)
+
+    def remove_owned(self, path, expected):
+        removing.append(True)
+        try:
+            return remove(self, path, expected)
+        finally:
+            removing.pop()
+
+    def unreadable(path, *args, **kwargs):
+        if path == target and not failures and probe != "private-cleanup" and (probe != "witness-stat" or removing):
+            failures.append(path)
+            raise OSError(fault, "injected recovery inspection failure", str(path))
+        return original(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(recovery.ImmutableFiles, "remove_owned", remove_owned)
+        patch.setattr(recovery, "rmtree", unavailable_cleanup)
+        patch.setattr(Path, operation, unreadable)
+        with pytest.raises(journal.ReloadRefusedError) as caught:
+            recovery.recover_publication(root)
+    assert failures and str(target) in str(caught.value)
+    assert owned.exists() and pending.exists()
+    assert recovery.recover_publication(root) == ()
+    assert not pending.exists() and not load(root).errors

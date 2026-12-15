@@ -549,7 +549,8 @@ def test_rollback_does_not_unlink_a_destination_that_could_not_exist(tmp_path, m
         return original(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "unlink", observe)
-    publication_recovery.restore_path(root / "term/new.yml", publication_recovery.UndoImage(None, "0" * 64))
+    with pytest.raises(publication.ReloadRefusedError, match=r"term/new\.yml"):
+        publication_recovery.restore_path(root / "term/new.yml", publication_recovery.UndoImage(None, "0" * 64))
     assert calls == []
 
 

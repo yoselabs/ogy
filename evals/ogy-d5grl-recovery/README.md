@@ -88,3 +88,74 @@ the coordinator's full gate and integration.
 KB handoff: no answers recorded in this session; ogy check is clean, 32 decisions
 wait on the owner, and ogy dropped lists 126 existing disclosures: 26 plain-word
 removals, 68 noted answers, 29 delegated answers and 3 statements clearing proofs.
+
+## Directory/read fault fix round
+
+Astra found a data-loss counterexample to Stage 2: Python 3.15 `Path.glob`
+suppresses directory-enumeration errors. Recovery interpreted an unreadable event
+directory as empty, deleted owned content referenced by an independently merged
+event, then retired its journal. Stage 2's green tests did not establish this case.
+
+Question: does every deletion/restoration decision distinguish confirmed absence
+from failed inspection? Primary metric: shared-content and journal preservation
+through one transient fault, followed by successful recovery and an unrelated put.
+Adopt only if all eight original cases pass, the broader fault scenarios pass,
+and restoring glob makes the original cases fail. Deterministic code comparison;
+no model arms, blind scoring or model-performance claim.
+
+Frozen scenario: `[1]` Put hold=5 and a decision with long=5, short=3, middle=7.
+`[2]` Review and answer long as owner, then copy base A to B. `[3]` In A answer
+short; interrupt after live publication immediately before journal retirement,
+or fail verification to enter live rollback. `[4]` B answers middle; copy its
+changed entry and independent event into A, keeping identical existing content.
+`[5]` Inject one EIO/EACCES in recovery's event enumeration. Failed recovery
+must preserve hold=5 content and pending evidence. `[6]` Retry: B's hold=7 and
+all history references survive, the journal retires and an unrelated put succeeds.
+Both layouts use the real dispatcher. The live failure retains the existing
+exception-group contract; read recovery raises a path-naming ReloadRefusedError.
+Neither notice transport nor the separately filed diagnostic work is changed.
+
+The initial eight scenarios all failed at
+`assert (root / "history/content" / f"{ref}.yml").exists()` with `False`.
+With the fix, the original eight passed. Putting glob back caused eight failures
+again: four missing-content assertions in interrupted recovery and four missing
+rollback-error-group assertions in live rollback. The mutation was restored.
+Expanded coverage includes partial iteration, event bytes, live-reference bytes,
+journal bytes/stat, ownership lstat, boundary preflight and private cleanup faults.
+
+Audit (all names below are in `src/ogy/v3/`):
+
+| Site | Before | After |
+|---|---|---|
+| `publication_recovery.retained_content` enumeration | `Path.glob("*.yml")` silently swallowed OSError | One `listing` helper materializes `os.scandir` under its context; only FileNotFoundError opening the directory returns None. Iteration failures propagate, including FileNotFoundError after opening. |
+| Surviving event read | `read_text` propagated raw OSError | Shared `read_bytes` helper raises ReloadRefusedError naming the event; no content deletion follows the failed inspection. |
+| `before_image`, including `restore_path` and `live_reference` | Wrapped `read_bytes` locally | Same read helper; missing stat and unreadable bytes remain distinct. |
+| Pending journal read | Raw `journal.read_bytes` | Same read helper; unreadable evidence cannot be retired. |
+| `path_inspection.inspect_path` stat/lstat | FileNotFoundError and NotADirectoryError could return None | Only FileNotFoundError can confirm absence; NotADirectoryError, EIO and EACCES propagate as named InspectionError. Broken links still refuse. |
+| `ImmutableFiles.create`, `remove_owned`, `preserves` | Mixed publication and storage inspection wrappers | All use publication `inspect_path`, preserving the lstat/no-follow ownership rule and converting inspection failures to ReloadRefusedError. |
+| `TemporaryDirectories.cleanup_directory` | Storage lstat wrapper | Publication wrapper; failed inspection consumes the bounded retry budget and cannot establish completed cleanup. |
+| `validate_destinations` | Storage lstat wrapper for every parent | Publication wrapper; failed metadata inspection stops restoration/deletion. Lexical and resolved containment checks remain. |
+| `rollback` mutable restoration and missing-directory removal | Strict before-image read, stat, rmdir; errors collected before forget | Strict shared reads/inspection; failures keep the pending journal. Resolved mutable paths are still durably retired before the next path. |
+| `recover_publication` preflight and private-directory removal | Boundary enumeration and `rmtree` propagated raw I/O/inspection failures | Recovery also wraps those failures in path-naming ReloadRefusedError. `rmtree` remains strict; only confirmed missing private directories are skipped. |
+| `publication.publish` presence, before-images and witness checks | Existing inspection and before-image helpers | Inherits strict shared behavior; no second publication or rollback implementation added. |
+| `publication.stage_candidate` | Discovery and staging `read_bytes`; owned temporary cleanup | Unchanged: discovery/read failures propagate before live publication or journal creation; cleanup deletes only owned staging. |
+| `publication_journal` | Strict decode; atomic journal write; unlink/fsync retirement | Unchanged: no directory enumeration or absence helper; read owned by recovery, write/unlink/fsync failures propagate. |
+
+Validation and final counts are in the companion
+`../records/ledger/2026-12-15-ogy-d5grl-fault-safe-recovery.md` and metrics record.
+Final broad selection: 4541 passed in 379.35 seconds with `-n 4`. Final
+simultaneous publication runs: 208 passed each in 61.61/61.15 seconds, separate
+private TMPDIRs. Both seeded mutation classes were detected: glob suppression
+(eight failures; repeated on the final fixture) and NotADirectoryError-as-absence
+(one failure). All mutations are restored or confined to completed processes.
+just lint, typecheck, arch (eight contracts) and ogy check pass. The 47 added
+fault scenarios meet the adoption rule. All touched files/functions meet caps.
+The source remains one implementation and one journal format. Git and `just check`
+remain the coordinator's; no credentials or `~/.cache/ogy` were accessed.
+
+WHAT ELSE: mutable ownership and journal reconciliation remain `ogy-31086` and
+`ogy-sqlcp`. Notice transport and truncated-journal diagnostics remain excluded.
+The local shelf catalog has atomic writes but no strict directory-inspection
+contract; this round keeps the publication error policy here. A reusable strict
+filesystem inspection contract is a shelf promotion candidate; promotion would
+require the Git/release work explicitly excluded from this round.

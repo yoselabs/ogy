@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import errno
+import os
 import stat
 import tempfile
 from dataclasses import dataclass, field
@@ -18,6 +19,7 @@ from content_digest import digest_bytes
 
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.model import record_data, validate_entry
+from ogy.v3.path_inspection import InspectionError
 from ogy.v3.path_inspection import inspect_path as inspect_storage_path
 from ogy.v3.publication_journal import ReloadRefusedError, UndoImage, UndoRecord, decode, forget_undo, journal_path, retain_undo
 from ogy.v3.storage_lock import base_path, working_root
@@ -39,7 +41,7 @@ class TemporaryDirectories:
         count, failure = self.cleanup_attempts.get(temporary.name, (0, None))
         while True:
             try:
-                if inspect_storage_path(Path(temporary.name), follow_symlinks=False) is None:
+                if inspect_path(Path(temporary.name), follow_symlinks=False) is None:
                     self.temporaries.remove(temporary)
                     failure = None
                     break
@@ -114,24 +116,45 @@ class ImmutableFiles(TemporaryDirectories):
         fsync_directory(path.parent)
 
     def remove_owned(self, path: Path, expected: tuple[int, int]) -> None:
-        actual = inspect_storage_path(path, follow_symlinks=False)
+        actual = inspect_path(path, follow_symlinks=False)
         if actual is None:
             return
         if (actual.st_dev, actual.st_ino) == expected:
             path.unlink()
 
     def preserves(self, directory: Path) -> bool:
-        return any(
-            path.is_relative_to(directory) and inspect_storage_path(path, follow_symlinks=False) is not None for path in self.planned
-        )
+        return any(path.is_relative_to(directory) and inspect_path(path, follow_symlinks=False) is not None for path in self.planned)
 
 
-def inspect_path(path: Path) -> stat_result | None:
+def inspect_path(path: Path, *, follow_symlinks: bool = True) -> stat_result | None:
     """Only genuine absence can discard a before-image or mark a directory as new."""
     try:
-        return inspect_storage_path(path)
+        return inspect_storage_path(path, follow_symlinks=follow_symlinks)
     except ValueError as error:
         message = f"publication inspection failed for {path}: {error}"
+        raise ReloadRefusedError(message) from error
+
+
+def listing(directory: Path) -> tuple[Path, ...] | None:
+    """Only confirmed absence can stand in for an empty recovery directory."""
+    try:
+        try:
+            entries = os.scandir(directory)
+        except FileNotFoundError:
+            return None
+        with entries as found:
+            return tuple(directory / entry.name for entry in found)
+    except OSError as error:
+        message = f"publication directory unavailable for {directory}: {error}"
+        raise ReloadRefusedError(message) from error
+
+
+def read_bytes(path: Path) -> bytes:
+    """A failed recovery read names its path and never supplies absence or empty bytes."""
+    try:
+        return path.read_bytes()
+    except OSError as error:
+        message = f"publication content unavailable for {path}: {error}"
         raise ReloadRefusedError(message) from error
 
 
@@ -142,11 +165,7 @@ def before_image(path: Path, *, required: bool = False) -> tuple[bytes, int] | N
             message = f"known publication target has no inspectable before-image: {path}"
             raise ReloadRefusedError(message)
         return None
-    try:
-        return path.read_bytes(), stat.S_IMODE(inspected.st_mode)
-    except OSError as error:
-        message = f"publication before-image unavailable for {path}: {error}"
-        raise ReloadRefusedError(message) from error
+    return read_bytes(path), stat.S_IMODE(inspected.st_mode)
 
 
 def validate_destinations(root: Path, paths: set[Path]) -> None:
@@ -158,7 +177,7 @@ def validate_destinations(root: Path, paths: set[Path]) -> None:
             message = f"destination outside canonical base: {path}"
             raise ReloadRefusedError(message)
         for parent in (path, *path.parents):
-            inspected = inspect_storage_path(parent, follow_symlinks=False)
+            inspected = inspect_path(parent, follow_symlinks=False)
             if inspected is not None and stat.S_ISLNK(inspected.st_mode):
                 message = f"destination must not traverse a symlink: {parent}"
                 raise ReloadRefusedError(message)
@@ -252,8 +271,10 @@ def retained_content(root: Path, path: Path) -> bool:
     """An independently retained event keeps its referenced content, even an owned inode."""
     if path.parent != root / "history/content":
         return False
-    for event in sorted((root / "history/events").glob("*.yml")):
-        value = any_yaml.load_plain(event.read_text(encoding="utf-8"))
+    for event in sorted(listing(root / "history/events") or ()):
+        if event.suffix != ".yml":
+            continue
+        value = any_yaml.load_plain(read_bytes(event).decode("utf-8"))
         if not isinstance(value, dict):
             message = f"cannot inspect surviving history event: {event}"
             raise ReloadRefusedError(message)
@@ -283,14 +304,14 @@ def live_reference(root: Path, address: str, ref: str) -> bool:
 
 def recover_publication(root: Path) -> tuple[str, ...]:
     """Retry unreadable work, retire resolved paths and preserve readable independent values."""
-    root = working_root(root)
-    journal = journal_path(root)
-    if inspect_path(journal) is None:
-        return ()
-    record = decode(journal.read_bytes(), journal)
-    validate_destinations(root, record.paths())
-    created = ImmutableFiles(record.planned, witnesses=record.witnesses)
     try:
+        root = working_root(root)
+        journal = journal_path(root)
+        if inspect_path(journal) is None:
+            return ()
+        record = decode(read_bytes(journal), journal)
+        validate_destinations(root, record.paths())
+        created = ImmutableFiles(record.planned, witnesses=record.witnesses)
         for name in sorted(record.directories):
             if inspect_path(name) is not None:
                 rmtree(name)
@@ -299,3 +320,6 @@ def recover_publication(root: Path) -> tuple[str, ...]:
         return rollback(root, record.mutable, record.missing, ReloadRefusedError("interrupted publication"), created)
     except BaseExceptionGroup as error:
         raise ReloadRefusedError(str(error)) from error
+    except (OSError, InspectionError) as error:
+        message = f"publication recovery unavailable for {root}: {error}"
+        raise ReloadRefusedError(message) from error
