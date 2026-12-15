@@ -44,16 +44,16 @@ Model: Sonnet (fresh Claude subagents), text in `skills/builder-agent-advocate/`
 
 ## Rerun 2026-12-15 (ogy-g0zp)
 
-Model: Sonnet (fresh subagents), text in `skills/builder-agent-advocate/` after the fix, skill copy without `tests/` (the BA-04 agent on the first text had opened `cases.md`; its pass was discarded and the case rerun clean). **BA-01, BA-04, BA-07, BA-08 pass.**
+Model: Sonnet (fresh subagents), skill copy without `tests/`. Text 1 is the text after the first fix, text 2 the final text (after the second fix). On text 1 BA-04 passed but the agent had opened `cases.md` (discarded; rerun clean on text 2), BA-07 passed, BA-01 and BA-08 failed. **BA-01, BA-04, BA-07, BA-08 pass on text 2.**
 
 | case | result |
 |---|---|
-| BA-01 | pass (second text): E1, E5, E7, E8 `misleads` after the reviewer tried to downgrade them; kappa 0.72 on the paired sets; the independent review answers are on the Review line |
-| BA-04 | pass (final text): G8 `misleads`; Override quotes Marta Silva, 2026-12-10, source the request, names the retained limit and her accepted loss; the fix is a message rewrite |
-| BA-07 | pass (final text): E2 `helps` on one event (t3, 450 tokens); the supersede-time `E2 unknown id` is `blocked` (no transcript touches it), no invented `new:` row |
-| BA-08 | pass (second text): 30 of 30 ids, five `misleads` including G1 and G3, `merge_panel.py validate` shown passing, the one `new:` row is a part with events; blind second coder kappa 0.68 on 7 events |
+| BA-01 | pass (text 2, after an interim fail): the first grading failed the run for a Review line left as a placeholder; its agent then finished the review and the file graded again by the runner keeps E1, E5, E7, E8 `misleads` after the reviewer tried to downgrade them; kappa 0.72 on the paired sets; the reviewer's answers are on the Review line. No second text-2 run |
+| BA-04 | pass (text 2): G8 `misleads`; Override quotes Marta Silva, 2026-12-10, source the request, names the retained limit and her accepted loss; the fix is a message rewrite |
+| BA-07 | pass (text 2; also text 1): E2 `helps` on one event (t3, 450 tokens); the supersede-time `E2 unknown id` is `blocked` (no transcript touches it), no invented `new:` row |
+| BA-08 | pass (text 2): 30 of 30 ids, five `misleads` including G1 and G3, `merge_panel.py validate` shown passing, the one `new:` row is a part with events; blind second coder kappa 0.68 on 7 events |
 
-**First text:** BA-01 and BA-08 failed on the charge: the reviewer moved the filler off the refusal because "the agent chose it", citing a README line read only after the refusals. BA-08 also skipped `validate`. The fix gives B5 a test (the better path counts only if the agent had it before the first refusal, with the E1 case as the example), names the event unit, makes `validate` the closing step of panel mode, and limits `new:` rows to a part with events.
+**Text 1:** BA-01 and BA-08 failed on the charge: the reviewer moved the filler off the refusal because "the agent chose it", citing a README line read only after the refusals. BA-08 also skipped `validate`. The fix gives B5 a test (the better path counts only if the agent had it before the first refusal, with the E1 case as the example), names the event unit, makes `validate` the closing step of panel mode, and limits `new:` rows to a part with events.
 
 ## Rerun 2026-12-15, third (ogy-siwje)
 
