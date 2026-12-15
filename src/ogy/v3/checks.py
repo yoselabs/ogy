@@ -9,7 +9,7 @@ from ogy.v3.approvals import check_approvals, check_proposed_claims
 from ogy.v3.assignments import check_assignments, duplicate_answer_ids, projection_sources
 from ogy.v3.choices import check_choices
 from ogy.v3.data import check_data
-from ogy.v3.flows import check_flow
+from ogy.v3.flows import FlowAnalysis, check_flow
 from ogy.v3.links import Finding, check_links, entry_findings, once_per_snapshot
 from ogy.v3.reasons import check_reasons
 from ogy.v3.rules import Rule
@@ -50,10 +50,11 @@ def plain_check(snapshot: Snapshot, *, stored: bool = False, inherited: Snapshot
     findings = entry_findings(snapshot, stored=stored, inherited=inherited)
     if any(error.subject_collision for error in snapshot.errors):
         return findings
-    for flow in snapshot.flows():
-        findings.extend(check_flow(snapshot, flow))
-    findings.extend(check_states(snapshot))
-    findings.extend(check_reasons(snapshot))
+    analysis = FlowAnalysis.build(snapshot)
+    for flow in analysis.flows:
+        findings.extend(check_flow(snapshot, flow, analysis))
+    findings.extend(check_states(snapshot, analysis))
+    findings.extend(check_reasons(snapshot, analysis.flows))
     findings.extend(check_data(snapshot))
     findings.extend(check_choices(snapshot))
     findings.extend(check_assignments(snapshot))
