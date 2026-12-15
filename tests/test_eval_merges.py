@@ -95,7 +95,7 @@ def test_the_record_files_are_present() -> None:
 @pytest.mark.parametrize("path", _record_files(), ids=lambda p: f"{p.parent.name}/{p.name}")
 def test_each_record_file_holds_one_valid_record_named_after_it(path: Path) -> None:
     text = path.read_text(encoding="utf-8")
-    assert text.count("### ") == 1, f"{path}: one record per file"
+    assert len(re.findall(r"(?m)^### ", text)) == 1, f"{path}: one record per file"
     assert valid_new_records(text), f"{path}: needs a ### heading and a matching last `Record:` line"
     heading = re.fullmatch(r"### (ogy-[\w-]+)(?:, ogy-[\w-]+)* .+ \((\d{4}-\d{2}-\d{2})\)", text.splitlines()[0])
     assert heading
