@@ -2,8 +2,10 @@
 that set the entry and the reasons above it, or names its own gap; an empty how is left out; and each task has a done condition that
 agrees with whether the task is owed."""
 
+import fcntl
 import json
 from collections.abc import Callable, Mapping
+from dataclasses import asdict
 from pathlib import Path
 
 import pytest
@@ -23,6 +25,46 @@ type Make = Callable[[Mapping[str, str | None] | None], Kb]
 ROOT = Path(__file__).resolve().parents[1]
 HEADINGS = {f"{head}:" for _, head in TASK_HEADS}
 ACTOR = "product/app/actor/member"
+
+
+def shared(factory: pytest.TempPathFactory, name: str, make: Callable[[], object]) -> object:
+    """The JSON `make()` returns, computed by the first worker to ask and read from a file by every other: the real knowledge base is
+    read once per run, not once per worker (xdist workers are separate processes; the folder above a worker's temp folder is shared)."""
+    path = factory.getbasetemp().parent / f"real-kb-{name}.json"
+    with path.with_suffix(".lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not path.exists():
+            path.write_text(json.dumps(make()))
+    return json.loads(path.read_text())
+
+
+@pytest.fixture(scope="session")
+def real_tracker_json(tmp_path_factory: pytest.TempPathFactory) -> dict[str, list[dict[str, object]]]:
+    """`ogy work --tracker` over the real knowledge base: the document the tracker runner reads, which is `run_tracker`'s items as JSON."""
+
+    def make() -> object:
+        code, lines = cli.run(["--repo", str(ROOT), "work", "--tracker"])
+        assert code in (cli.OK, cli.FINDINGS)
+        return json.loads("\n".join(lines))
+
+    got = shared(tmp_path_factory, "tracker", make)
+    assert isinstance(got, dict)
+    return got
+
+
+@pytest.fixture(scope="session")
+def real_tracker(real_tracker_json: dict[str, list[dict[str, object]]]) -> tracker.Wanted:
+    rows = real_tracker_json["items"]
+    return tracker.Wanted(str(real_tracker_json["label"]), [Item(**{**row, "labels": tuple(row["labels"])}) for row in rows])  # type: ignore[arg-type]
+
+
+@pytest.fixture(scope="session")
+def real_work(tmp_path_factory: pytest.TempPathFactory) -> list[Work]:
+    got = shared(tmp_path_factory, "work", lambda: [asdict(row) for row in ops.run_work(Target(ROOT)).value])
+    assert isinstance(got, list)
+    return [Work(**row) for row in got]
+
+
 ANSWERED = "answers: [{chose: a, said: Yes, at: '2026-11-12T10:05:00+01:00', where: 'ai:claude/1'}]\n"
 
 
@@ -38,8 +80,8 @@ def head_of(made: Kb, text: str) -> list[str]:
     return render_task(story(now, brief(now, address, [], {}, read=None, old_text=None)), [])
 
 
-def test_no_task_of_the_real_knowledge_base_prints_nothing_or_an_empty_section() -> None:
-    wanted = ops.run_tracker(Target(ROOT)).value
+def test_no_task_of_the_real_knowledge_base_prints_nothing_or_an_empty_section(real_tracker: tracker.Wanted) -> None:
+    wanted = real_tracker
     assert wanted.items
     for item in wanted.items:
         lines = item.body.splitlines()
@@ -78,14 +120,15 @@ def test_an_entry_with_no_reason_says_so_exactly_and_has_no_how_section(kb: Make
     assert "nothing" not in "\n".join(head)
 
 
-def test_every_item_of_the_real_knowledge_base_is_owed_exactly_when_its_acceptance_is_open() -> None:
+def test_every_item_of_the_real_knowledge_base_is_owed_exactly_when_its_acceptance_is_open(
+    real_tracker: tracker.Wanted, real_work: list[Work]
+) -> None:
     """An owed task never says a met condition and a done one lists no open row: both read the same rows."""
-    target = Target(ROOT)
-    wanted = ops.run_tracker(target).value.items
+    wanted = real_tracker.items
     said = {item.key: item.acceptance for item in wanted}
     assert wanted
     rows: dict[str, list[Work]] = {}
-    for row in ops.run_work(target).value:
+    for row in real_work:
         if str(row.status) not in tracker.TEXT_CHECKS and row.status != Status.RECHECK:
             rows.setdefault(row.address, []).append(row)
     assert all(item.key in rows for item in wanted if item.owed and "/" in item.key and not item.key.startswith(tracker.DECISION_KEY))
@@ -157,13 +200,13 @@ def test_an_unknown_key_reads_as_done_not_as_an_open_condition(repo: Path, key: 
     assert tracker.acceptance(snapshot_of(repo), key, [], {}).startswith("Done: ")
 
 
-def test_the_tracker_json_carries_an_acceptance_that_any_tracker_accepts_for_the_whole_real_knowledge_base() -> None:
+def test_the_tracker_json_carries_an_acceptance_that_any_tracker_accepts_for_the_whole_real_knowledge_base(
+    real_tracker_json: dict[str, list[dict[str, object]]],
+) -> None:
     """`tools/ogy_beads.py` builds an any_tracker Item from each JSON item, which raises for a titled item with no acceptance."""
-    code, lines = cli.run(["--repo", str(ROOT), "work", "--tracker"])
-    assert code in (cli.OK, cli.FINDINGS)
-    raw = json.loads("\n".join(lines))["items"]
+    raw = real_tracker_json["items"]
     assert raw
-    built_items = [Item(i["key"], i["title"], i["body"], tuple(i["labels"]), i["owed"], i["acceptance"]) for i in raw]
+    built_items = [Item(i["key"], i["title"], i["body"], tuple(i["labels"]), i["owed"], i["acceptance"]) for i in raw]  # type: ignore[arg-type]
     assert all(item.acceptance.strip() for item in built_items)
 
 
@@ -183,9 +226,9 @@ def test_a_check_lists_at_most_twenty_rows_and_counts_the_rest(repo: Path) -> No
     assert said == tracker.acceptance(now, "check:number in text", list(reversed(rows)), {})
 
 
-def test_a_decision_cited_in_code_is_not_owed_on_the_real_knowledge_base() -> None:
+def test_a_decision_cited_in_code_is_not_owed_on_the_real_knowledge_base(real_tracker: tracker.Wanted) -> None:
     """`owed` reads the set the `uncited` row reads (`ogy.citations.cited`), code citations included."""
-    found = {item.key: item for item in ops.run_tracker(Target(ROOT)).value.items}
+    found = {item.key: item for item in real_tracker.items}
     for name in ("software/cli/decision/answered-uncited-is-work", "product/language/decision/avoid-is-a-phrase"):
         item = found.get(f"decision:{name}")
         if item is None:

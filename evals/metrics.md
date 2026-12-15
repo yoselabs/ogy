@@ -1498,6 +1498,7 @@ No capture or exploration metric changed; no model comparison was run.
 
 | Metric | Evals | What happened | Lesson |
 |---|---|---|---|
+| Gate test time, same 4,155 tests, `pytest -n 8` (user CPU; wall in brackets) | ogy-ls25 (2026-12-15) | 25m01s [5m05s] to 17m33s [3m37s], -30% [-29%], host load 12 to 13 | wall time of `just check` is dominated by the one test slot other lanes hold (439 s waited, 169 s of tests in one run): measure CPU, not wall, and read the gate log's `got a test slot after` line |
 | Row form vs prose for reading | P1 | no reading advantage for rows (one run, weak reader) | rows must be justified by diff, currency and checks, not by reading |
 | False suspects on hash change | P6 | 16% of changed rows (4% without one column-adding commit) | content hashes are usable as change signals |
 | Reader confusion between workflow forms | P11 | one run per form | single-run probe; treat as a hypothesis |
