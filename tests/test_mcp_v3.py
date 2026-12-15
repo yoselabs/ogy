@@ -358,4 +358,5 @@ def test_a_pinned_tool_does_not_describe_repo_or_rev(tmp_path: Path) -> None:
     assert pinned.keys() == stdio.keys()
     for name, description in pinned.items():
         assert "--repo" not in description and "--rev" not in description, name
-        assert "--repo" in stdio[name] and description.startswith("usage: ogy3 " + name), name  # stdio still names them
+        assert "[--repo REPO]" in stdio[name] and "[--rev REV]" in stdio[name], name  # stdio still names both
+        assert description == stdio[name].replace(" [--repo REPO]", "").replace(" [--rev REV]", ""), name  # and nothing else is lost
