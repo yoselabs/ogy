@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Never
 
 from ogy.v3.records import Record, record_data
-from ogy.v3.schema import COMMON, IDENTITY, KINDS, REQUIRED, SHAPES, Reference
+from ogy.v3.schema import IDENTITY, KINDS, REQUIRED, SHAPES, Reference, fields_of
 from ogy.v3.values import FillValue, Unresolved, Value, fill_marker, is_known, same_literal
 
 
@@ -142,7 +142,7 @@ def admits_unknown(form: str) -> bool:
 
 def parse_fields(data: dict[str, Value], shape: str, *, patch: bool = False) -> dict[str, Value]:
     """Keep prose and deletion null literal; parse unresolved semantic fields at load."""
-    fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
+    fields = fields_of(shape)
     parsed = dict(data)
     for key, value in data.items():
         form = fields.get(key, "")
@@ -178,7 +178,7 @@ def validate(value: Value, shape: str, path: str = "entry") -> None:
     if not isinstance(value, dict):
         shape_error(f"{path}: expected {shape} mapping", path)
         return
-    fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
+    fields = fields_of(shape)
     required = IDENTITY if shape in KINDS else REQUIRED.get(shape, set())
     for key in sorted(required - value.keys()):
         shape_error(f"{path}.{key}: missing required field", f"{path}.{key}")
@@ -302,7 +302,7 @@ def validate_patches(value: Value, path: str) -> None:
 
 def validate_patch(patch: dict[str, Value], shape: str, path: str = "entry") -> None:
     """Validate sparse mappings against their schema, preserving deletion and field fills."""
-    fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
+    fields = fields_of(shape)
     parsed = parse_fields(patch, shape, patch=True)
     for key, value in parsed.items():
         location = f"{path}.{key}"

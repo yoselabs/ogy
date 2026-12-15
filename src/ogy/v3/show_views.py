@@ -8,9 +8,9 @@ from ogy.v3.assignments import answer_links, effective_answers, pending_answers,
 from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.graph import live_references
-from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, record_data
+from ogy.v3.model import KINDS, REQUIRED, SHAPES, record_data
 from ogy.v3.reasons import constitutional
-from ogy.v3.schema import IDENTITY
+from ogy.v3.schema import IDENTITY, fields_of
 from ogy.v3.values import Value, is_known, same_literal
 from ogy.v3.work import computed_work
 
@@ -73,7 +73,7 @@ def schema_view(kind: str) -> str:
     pending: list[str | None] = []
     shown: set[str] = set()
     for name in KINDS if kind == "all" else (kind,):
-        fields = {**COMMON, **SHAPES[name]}
+        fields = fields_of(name)
         blocks.append(shape_block(f"kind {name}", fields, IDENTITY))
         pending.extend(nested(form) for form in fields.values())
         while pending:

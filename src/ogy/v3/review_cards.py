@@ -20,7 +20,7 @@ from ogy.v3.review_dependencies import question_targets
 from ogy.v3.review_display import ReviewCard, ReviewDisplay
 from ogy.v3.review_history import recorded_choices, review_changes, reviewed_inputs
 from ogy.v3.review_metadata import metadata_lines
-from ogy.v3.schema import COMMON, KINDS, SHAPES
+from ogy.v3.schema import fields_of
 from ogy.v3.transitions import answer_transition
 from ogy.v3.values import Unresolved, Value, binding_marker, is_missing, same_literal
 
@@ -57,7 +57,7 @@ def patch_fields(value: Value, shape: str, path: tuple[str, ...] = ()) -> Iterat
     if not isinstance(value, dict) or not value or binding_marker(value):
         yield path, value, shape
         return
-    fields = {**COMMON, **SHAPES.get(shape, {})} if shape in KINDS else SHAPES.get(shape, {})
+    fields = fields_of(shape, strict=False)
     for key, item in sorted(value.items()):
         form = fields.get(key, "value")
         if isinstance(item, dict) and item and form.startswith("map:") and not binding_marker(item):
@@ -97,7 +97,7 @@ def fill_hints(value: Value, form: str) -> Iterator[str]:
         for child in value:
             yield from fill_hints(child, form[5:])
     elif isinstance(value, dict):
-        fields = {**COMMON, **SHAPES.get(form, {})} if form in KINDS else SHAPES.get(form, {})
+        fields = fields_of(form, strict=False)
         for key, child in sorted(value.items()):
             nested = key.partition("/")[0] if form == "patches" else form[4:] if form.startswith("map:") else fields.get(key, "value")
             yield from fill_hints(child, nested)

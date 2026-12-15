@@ -8,12 +8,11 @@ from typing import cast
 
 import any_yaml
 import pytest
-from tests.v3_schema import fields_of
 
 from ogy.v3.checks import check
 from ogy.v3.model import validate_entry
 from ogy.v3.records import record_data
-from ogy.v3.schema import SHAPES, Reference
+from ogy.v3.schema import SHAPES, Reference, fields_of
 from ogy.v3.snapshot import load
 from ogy.v3.storage_lock import marked_root
 from ogy.v3.values import FillValue, Unresolved, Value
