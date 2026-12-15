@@ -8,6 +8,7 @@ from pathlib import Path
 lazy from collections.abc import Iterator
 
 import pytest
+from tools.v1_importers import markdown_heading
 
 from ogy.commandnames import COMMANDS
 from ogy.model import Problem
@@ -55,11 +56,28 @@ def unfenced_text(text: str) -> str:
     return "\n".join(lines)
 
 
+def table_cells(line: str) -> list[str]:
+    """Split a complete table row at unescaped pipes, preserving escape pairs."""
+    if not line.startswith("|") or not line.rstrip().endswith("|"):
+        return []
+    cells: list[str] = []
+    cell = ""
+    escaped = False
+    for char in line.rstrip()[1:]:
+        if char == "|" and not escaped:
+            cells.append(cell.strip())
+            cell = ""
+        else:
+            cell += char
+        escaped = char == "\\" and not escaped
+    return cells if not cell else []
+
+
 def table_first_columns(text: str) -> Iterator[str]:
     previous: list[str] = []
     width = 0
     for line in text.splitlines():
-        cells = [cell.strip() for cell in line.rstrip().split("|")[1:-1]] if line.startswith("|") and line.rstrip().endswith("|") else []
+        cells = table_cells(line)
         if cells and len(cells) == len(previous) and all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
             width = len(cells)
         elif width and len(cells) == width:
@@ -72,15 +90,24 @@ def table_first_columns(text: str) -> Iterator[str]:
 def missing_names(text: str, names: set[str], group: str = "modules") -> list[str]:
     """Read complete comma-separated names from the designated inventory table."""
     heading = {
-        "commands": r"## 1\. Commands\b",
-        "kinds": r"## 2\. Kinds\b",
-        "Problem values": r"## 3\. Checks\b",
-        "Status values": r"### Work labels\b",
-        "modules": r"## 9\. Every top-level v1 module\b",
+        "commands": (2, "1. Commands"),
+        "kinds": (2, "2. Kinds"),
+        "Problem values": (2, "3. Checks"),
+        "Status values": (3, "Work labels"),
+        "modules": (2, "9. Every top-level v1 module"),
     }[group]
-    section = re.search(rf"^ {{0,3}}{heading}[^\n]*\n(.*?)(?=^ {{0,3}}#{{1,6}}[ \t]|\Z)", unfenced_text(text), re.MULTILINE | re.DOTALL)
+    section: list[str] = []
+    selected = False
+    for line in unfenced_text(text).splitlines():
+        parsed = markdown_heading(line)
+        if parsed:
+            if selected:
+                break
+            selected = parsed[0] == heading[0] and (parsed[1] == heading[1] or parsed[1].startswith(heading[1] + " "))
+        elif selected:
+            section.append(line)
     found: set[str] = set()
-    for first_column in table_first_columns(section[1]) if section else []:
+    for first_column in table_first_columns("\n".join(section)):
         column = first_column.split(":", 1)[1] if group == "modules" and ":" in first_column else first_column
         found.update(name.strip().removeprefix("`").removesuffix("`") for name in column.split(","))
     return sorted(names - found)
@@ -164,11 +191,30 @@ def test_only_complete_rows_inside_unfenced_tables_count(text: str) -> None:
 
 
 @pytest.mark.parametrize("fence", ["```markdown", "~~~markdown"])
-def test_moving_module_row_into_fenced_example_exposes_omission(fence: str) -> None:
-    text = DOCUMENT.read_text(encoding="utf-8")
-    row = next(line for line in text.splitlines() if line.startswith("| `brief.py`, `briefchange.py` |"))
+@pytest.mark.parametrize("prefix", ["", "Briefs: "])
+def test_moving_module_row_into_fenced_example_exposes_omission(fence: str, prefix: str) -> None:
+    row = f"| {prefix}`brief.py`, `briefchange.py` | job |"
+    text = "## 9. Every top-level v1 module\n" + TABLE_HEADER + row + "\n"
+    assert missing_names(text, {"brief.py", "briefchange.py"}) == []
     text = text.replace(row, f"{fence}\n{row}\n{fence[:3]}")
     assert missing_names(text, {"brief.py", "briefchange.py"}) == ["brief.py", "briefchange.py"]
+
+
+@pytest.mark.parametrize("pipes", [r"\|", r"\\\|"])
+def test_escaped_pipes_do_not_split_table_cells(pipes: str) -> None:
+    text = "## 9. Every top-level v1 module\n" + TABLE_HEADER + f"| Briefs: `brief.py` | keep {pipes} explain |\n"
+    assert missing_names(text, {"brief.py"}) == []
+
+
+@pytest.mark.parametrize("pipes", ["|", r"\\|", r"\\\\|"])
+def test_unescaped_pipes_still_split_table_cells(pipes: str) -> None:
+    text = "## 9. Every top-level v1 module\n" + TABLE_HEADER + f"| `brief.py` | job {pipes} extra |\n"
+    assert missing_names(text, {"brief.py"}) == ["brief.py"]
+
+
+@pytest.mark.parametrize("heading", ["##  1. Commands", "##\t1.\tCommands", "  ## 1.   Commands"])
+def test_heading_internal_whitespace_is_normalised(heading: str) -> None:
+    assert missing_names(heading + "\n" + TABLE_HEADER + "| read | job |\n", {"read"}, "commands") == []
 
 
 @pytest.mark.parametrize(

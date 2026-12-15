@@ -74,6 +74,8 @@ def test_parent_relative_imports_resolve_from_the_package(
 
 
 def test_step_uses_only_its_documented_targets(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    write(tmp_path, "src/ogy/model.py", "")
+    write(tmp_path, "src/ogy/receipts.py", "")
     write(
         tmp_path,
         "docs/thoughts/v1-retirement.md",
@@ -237,10 +239,77 @@ def test_symlinks_are_not_source(tmp_path: Path, capsys: pytest.CaptureFixture[s
     assert capsys.readouterr().out.splitlines() == ["src/ogy/consumer.py"]
 
 
-def test_real_repository_scan_finds_known_importers(capsys: pytest.CaptureFixture[str]) -> None:
+@pytest.mark.parametrize("retired", [False, True])
+def test_real_repository_scan_remains_structurally_valid_after_retirement(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, retired: bool
+) -> None:
     root = Path(__file__).resolve().parents[1]
+    read_text = Path.read_text
+
+    def after_retirement(path: Path, encoding: str | None = None, errors: str | None = None) -> str:
+        if retired and path in {root / "src/ogy/entry.py", root / "src/ogy/mcp_server.py"}:
+            return ""
+        return read_text(path, encoding=encoding, errors=errors)
+
+    monkeypatch.setattr(Path, "read_text", after_retirement)
     assert main(["ogy.cli", "--root", str(root), "--none-ok"]) in {0, 1}
-    assert {"src/ogy/entry.py", "src/ogy/mcp_server.py"} <= set(capsys.readouterr().out.splitlines())
+    paths = capsys.readouterr().out.splitlines()
+    assert paths == sorted(set(paths))
+    write(tmp_path, "src/ogy/fresh.py", "")
+    write(tmp_path, "src/ogy/consumer.py", "import ogy.fresh")
+    assert main(["ogy.fresh", "--root", str(tmp_path), "--none-ok"]) == 1
+    assert capsys.readouterr().out.splitlines() == ["src/ogy/consumer.py"]
+
+
+@pytest.mark.parametrize("indent", [" ", "  ", "   ", "\t"])
+def test_indented_duplicate_steps_are_refused(tmp_path: Path, indent: str) -> None:
+    write(tmp_path, "src/ogy/entry.py", "")
+    write(tmp_path, "src/ogy/__main__.py", "")
+    write(tmp_path, "src/ogy/consumer.py", "import ogy.entry")
+    write(
+        tmp_path,
+        "docs/thoughts/v1-retirement.md",
+        f"## Order\n{indent}1. First.\n{indent}   Importer targets: `ogy.entry`.\n1. Duplicate.\n   Importer targets: `ogy.__main__`.\n",
+    )
+    with pytest.raises(SystemExit) as refused:
+        main(["1", "--root", str(tmp_path), "--none-ok"])
+    assert refused.value.code == 2
+
+
+@pytest.mark.parametrize("next_step", ["  2.", "\t2.", "2)", "-", "1)"])
+def test_step_boundaries_and_unknown_shapes_fail_closed(tmp_path: Path, next_step: str) -> None:
+    write(
+        tmp_path,
+        "docs/thoughts/v1-retirement.md",
+        f"## Order\n1. First without targets.\n{next_step} Other.\n   Importer targets: `ogy.cli`.\n",
+    )
+    with pytest.raises(SystemExit) as refused:
+        main(["1", "--root", str(tmp_path), "--none-ok"])
+    assert refused.value.code == 2
+
+
+@pytest.mark.parametrize("target", ["ogy.entyr", "ogy.missing", "ogy.class"])
+def test_step_targets_require_existing_modules(tmp_path: Path, target: str) -> None:
+    write(tmp_path, "docs/thoughts/v1-retirement.md", f"## Order\n1. First.\n   Importer targets: `ogy.cli`, `{target}`.\n")
+    with pytest.raises(SystemExit) as refused:
+        main(["1", "--root", str(tmp_path), "--none-ok"])
+    assert refused.value.code == 2
+
+
+@pytest.mark.parametrize("indent", [" ", "  ", "   ", "\t"])
+def test_indented_steps_keep_their_own_targets(tmp_path: Path, capsys: pytest.CaptureFixture[str], indent: str) -> None:
+    write(tmp_path, "src/ogy/model/__init__.py", "")
+    write(tmp_path, "src/ogy/consumer.py", "import ogy.cli")
+    write(
+        tmp_path,
+        "docs/thoughts/v1-retirement.md",
+        f"## Order\n{indent}1. First.\n{indent}   Importer targets: `ogy.cli`.\n"
+        f"{indent}2. Second.\n{indent}   Importer targets: `ogy.model`.\n",
+    )
+    assert main(["1", "--root", str(tmp_path), "--none-ok"]) == 1
+    assert capsys.readouterr().out.splitlines() == ["src/ogy/consumer.py"]
+    assert main(["2", "--root", str(tmp_path), "--none-ok"]) == 0
+    assert capsys.readouterr().out == ""
 
 
 def test_explicit_package_init_target_finds_package_imports(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

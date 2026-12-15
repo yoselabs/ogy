@@ -13,30 +13,73 @@ from pathlib import Path
 lazy from collections.abc import Iterator
 
 
+def markdown_heading(line: str) -> tuple[int, str] | None:
+    """Recognise an ATX heading and normalise its title whitespace."""
+    stripped = line.lstrip(" ")
+    if len(line) - len(stripped) > 3:
+        return None
+    marker, separator, title = stripped.replace("\t", " ").partition(" ")
+    if separator and 1 <= len(marker) <= 6 and set(marker) == {"#"}:
+        return len(marker), " ".join(title.split())
+    return None
+
+
+def order_steps(lines: list[str]) -> dict[str, list[str]]:
+    """Split numbered list items, refusing duplicate numbers and unsupported list markers."""
+    steps: dict[str, list[str]] = {}
+    current: list[str] | None = None
+    for line in lines:
+        words = line.split()
+        marker = words[0] if words else ""
+        if marker.endswith(".") and marker[:-1].isdecimal():
+            number = str(int(marker[:-1]))
+            if number in steps or len(words) < 2:
+                message = f"Duplicate or empty Order step: {marker}"
+                raise ValueError(message)
+            current = []
+            steps[number] = current
+        elif marker in {"-", "+", "*"} or (marker and marker[0].isdecimal()) or markdown_heading(line):
+            message = f"Unknown Order step shape: {line.strip()}"
+            raise ValueError(message)
+        if current is not None:
+            current.append(line)
+    return steps
+
+
 def step_targets(root: Path, step: str) -> set[str]:
     """Read the explicit Importer targets line of a numbered Order step."""
     text = (root / "docs/thoughts/v1-retirement.md").read_text(encoding="utf-8")
-    headings = list(re.finditer(r"^[^\S\n]*##[^\S\n]+[^\n]*(?:\n|\Z)", text, re.MULTILINE))
-    orders = [
-        (heading, text[heading.end() : headings[index + 1].start() if index + 1 < len(headings) else len(text)])
-        for index, heading in enumerate(headings)
-        if re.match(r"## order\b", " ".join(heading[0].split()).casefold())
-    ]
+    lines = text.splitlines()
+    orders: list[list[str]] = []
+    current: list[str] | None = None
+    for line in lines:
+        heading = markdown_heading(line)
+        if heading and heading[0] <= 2:
+            current = None
+            if heading[0] == 2 and heading[1].partition(" ")[0].casefold() == "order":
+                current = []
+                orders.append(current)
+        elif current is not None:
+            current.append(line)
     message = f"Order step {step} has no valid Importer targets declaration: expected one step and one complete backticked list on one line"
-    if len(orders) != 1 or not re.match(r"^## Order\b", orders[0][0][0]):
+    if len(orders) != 1:
         raise ValueError(message)
-    blocks = re.findall(rf"^{re.escape(step)}\. (.*?)(?=^\d+\. |\Z)", orders[0][1], re.MULTILINE | re.DOTALL)
-    if len(blocks) != 1:
-        raise ValueError(message)
-    candidates = [line for line in blocks[0].splitlines() if re.match(r"importer targets *:", " ".join(line.split()).casefold())]
-    declarations = re.findall(r"^[ \t]*Importer targets:([^\n]*)", blocks[0], re.MULTILINE)
+    try:
+        block = "\n".join(order_steps(orders[0])[step])
+    except (KeyError, ValueError) as error:
+        raise ValueError(message) from error
+    candidates = [line for line in block.splitlines() if re.match(r"importer targets *:", " ".join(line.split()).casefold())]
+    declarations = re.findall(r"^[ \t]*Importer targets:([^\n]*)", block, re.MULTILINE)
     module = r"`ogy(?:\.[A-Za-z_]\w*)+`"
     if len(candidates) != 1 or len(declarations) != 1 or not re.fullmatch(rf" {module}(?:, {module})*\.[ \t]*", declarations[0]):
         raise ValueError(message)
-    tail = blocks[0].split("Importer targets:", 1)[1]
+    tail = block.split("Importer targets:", 1)[1]
     if tail.strip() != declarations[0].strip():
         raise ValueError(message)
-    return {name.strip("`") for name in declarations[0].strip().removesuffix(".").split(", ")}
+    targets = {name.strip("`") for name in declarations[0].strip().removesuffix(".").split(", ")}
+    for target in sorted(targets):
+        direct_target(root, target)
+    return targets
 
 
 def imported_names(tree: ast.AST, package: tuple[str, ...]) -> set[str]:

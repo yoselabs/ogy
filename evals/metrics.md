@@ -1,5 +1,21 @@
 # OGY eval metrics: what each one told us
 
+V1 retirement inventory, fifth review (ogy-51ln, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: Markdown parsing and retirement regression failures;
+adopt at zero, with clean lint/types and successful real-checkout scans. First run:
+20 failures, 122 passes. Final run: **149 focused cases pass**, 27 more than the
+fourth review, including seven additional passing controls. Failures demonstrate
+indented duplicate steps and boundaries, unsupported list markers, absent/invalid
+step targets, simulated importer retirement, escaped table pipes, prefixed fixture
+rows and heading whitespace. Line/list parsing replaces step-block regex matching;
+heading whitespace is normalised and cell delimiters honour escape parity.
+Declared targets share direct module/package validation. Real-checkout assertions
+remain structural after retirement; fabricated trees retain exact importer checks.
+Fence tests own their documents. Ruff lint/format pass; pyrefly reports zero errors
+and three v3 CLI warnings. Real isolated-python `ogy.cli` and numbered step 1 scans
+exit 0; the latter prints `src/ogy/__main__.py`. No model arms or performance claims.
+The full gate remains coordinator-owned under the explicit no-Git instruction.
+
 Final projected retention (ogy-rh55): **untested as an agent eval**.
 Primary metric: import/explicit-edit retention equivalence failures; adopt at
 zero plus bare `just check` exit 0. Six cases across both layouts first produced
