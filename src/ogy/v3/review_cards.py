@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from ogy.v3.assignments import effective_answers, effective_snapshot, pending_answers, prescribed_options
+from ogy.v3.assignments import effective_answers, effective_snapshot, pending_answers, surviving_answers
 from ogy.v3.authority import authority
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.field_fills import bind_options
@@ -105,8 +105,7 @@ def fill_hints(value: Value, form: str) -> Iterator[str]:
 
 def answer_lines(snapshot: Snapshot, address: str) -> list[str]:
     lines = ["  Current effective answers:"]
-    surviving = list(prescribed_options(snapshot))
-    paired = sorted(zip(effective_answers(snapshot), surviving, strict=True), key=lambda pair: pair[0].id)
+    paired = sorted(surviving_answers(snapshot), key=lambda pair: pair[0].id)
     for answer, (_, option) in paired:
         if answer.decision == address:
             data = {**record_data(answer.option), "sets": thaw_value(option.sets())}
