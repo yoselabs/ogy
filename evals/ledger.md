@@ -58,6 +58,33 @@ answer participation for reviewed field supersession, with revocation-to-put and
 supersedes-removal counterexamples and legitimate put-ordering controls; it does
 not introduce another integrity mechanism or claim complete replacement protection.
 
+Round 3 (ogy-hvy7): **untested as an agent eval**; the engineering adoption
+rule above applies. Direct imports of typed pending fills failed publication in
+all four value/layout cases, while four writer controls passed. `read_event` now
+returns the durable representation through the existing `literal_data` converter;
+all eight pass, without another normalization or binding rule. Diagnostic assertions
+first exposed two wrong-validator fixtures: dangling content changed the target
+set, and an unreviewed choice lacked its decision baseline. Preserving those
+prerequisites makes all 15 malformed-import/receipt cases pass at their intended
+checks. Fill, supersession, receipt import and grant-edit refusals now pin their
+diagnostics. The schema-enumeration test drops its structurally invalid decoder
+assertion and keeps the fingerprint comparison and future-member guard.
+
+Process-local proofs: 74/74 targeted mutations fail the repaired tests: six
+malformed-import validator omissions, nine receipt validator omissions, eight
+receipt reseal omissions, four receipt-import validator/reseal omissions, ten
+invalid-fill reseal omissions, twenty live-transition validator omissions, eight
+supersession reseal omissions, four grant-binding omissions, four additional
+receipt validator/reseal omissions and one future-member binding omission.
+Excluding each of thirteen declared members or the future member from the single
+binding rule fails another 14/14 cases. Structural extra-member rejection needs
+no seal; unchanged fresh/replay events need no second reseal, so those no-op
+mutations are excluded. Reports: `/tmp/v3_round3_mutations.json` and
+`/tmp/v3_round3_schema_mutations.json`; reproducible retention is ready bead
+ogy-yq5i. All 2,943 v3 tests pass with four workers; lint, typecheck and KB check
+pass. Tests remain within 800 lines, functions within 80. No assignments, frozen
+fixtures or goldens changed; no Git operations or full gate ran.
+
 Rejected: per-field patches or an effect-field allowlist; putting write-time
 condition into pre-answer review meaning; interpreting retained display text;
 and accepting unsealed legacy events. This is C15/C16 integrity, not speaker

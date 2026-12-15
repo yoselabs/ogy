@@ -194,11 +194,26 @@ def test_historical_receipt_tampering_is_refused(change):
         map_at(receipt, "effects")["decision/policy#three"] = fingerprint(record_data(snapshot.entries["decision/policy"].options()[1]))
     elif change == "choice":
         map_at(event, "choice")["decision"] = "decision/not-reviewed"
+        unseen = {**record_data(snapshot.entries["decision/policy"]), "id": "not-reviewed"}
+        snapshot.add(Record(unseen))
+        for side in ("before", "after"):
+            map_at(event, side)["decision/not-reviewed"] = fingerprint(unseen)
     else:
         receipt["unexpected"] = "no"
     if change not in {"meaning", "line", "baseline", "extra-member"}:
         receipt["meaning"] = receipt_meaning(receipt)
-    with pytest.raises(ValueError) as refused:
+    expected = {
+        "meaning": "receipt meaning mismatch",
+        "line": "receipt meaning mismatch",
+        "cards": "receipt cards differ from retained display order",
+        "display-order": "receipt cards differ from retained display order",
+        "missing-target": "receipt missing set target: parameter/hold",
+        "baseline": "receipt meaning mismatch",
+        "effect": "receipt effect differs from reviewed option",
+        "choice": "answer decision is outside reviewed cards",
+        "extra-member": "receipt requires five members and display",
+    }
+    with pytest.raises(ValueError, match=expected[change]) as refused:
         validate_history(with_event(snapshot, event), snapshot.entries)
     if change == "line":
         assert "decision/policy" in str(refused.value)
@@ -220,7 +235,7 @@ def test_effect_hash_is_cross_checked_against_reviewed_option_even_if_meaning_is
     receipt = map_at(event, "receipt")
     map_at(receipt, "effects")["decision/policy#three"] = fingerprint({})
     receipt["meaning"] = receipt_meaning(receipt)
-    with pytest.raises(ValueError, match="effect"):
+    with pytest.raises(ValueError, match="receipt effect differs from reviewed option"):
         validate_history(with_event(snapshot, event), snapshot.entries)
 
 
@@ -313,7 +328,7 @@ def test_create_requires_absence_even_when_receipt_meaning_is_recomputed():
     assert map_at(receipt, "targets")["parameter/new"] is None
     map_at(receipt, "targets")["parameter/new"] = fingerprint({})
     receipt["meaning"] = receipt_meaning(receipt)
-    with pytest.raises(ValueError, match="absence"):
+    with pytest.raises(ValueError, match="receipt absence differs from before"):
         validate_history(with_event(snapshot, event), snapshot.entries)
 
 
@@ -325,7 +340,9 @@ def test_missing_target_and_reordered_display_fail_even_when_resealed():
         else:
             list_at(event, "receipt", "display", "cards").reverse()
         map_at(event, "receipt")["meaning"] = receipt_meaning(map_at(event, "receipt"))
-        with pytest.raises(ValueError, match=r"target|order"):
+        with pytest.raises(
+            ValueError, match="receipt missing set target" if change == "target" else "receipt cards differ from retained display order"
+        ):
             validate_history(with_event(snapshot, event), snapshot.entries)
 
 
@@ -336,7 +353,7 @@ def test_historical_agent_basis_is_bound_to_its_retained_authority():
     snapshot.history = with_event(snapshot, event)
     validate_history(snapshot.history, snapshot.entries)
     event["delegated"] = "not-reviewed"
-    with pytest.raises(ValueError, match="authority"):
+    with pytest.raises(ValueError, match="missing displayed authority basis"):
         validate_history(with_event(snapshot, event), snapshot.entries)
 
 
@@ -376,9 +393,9 @@ def test_invalid_historical_receipt_is_an_integrity_error_on_load_and_import(tmp
     baseline = read_baseline(root)
     content: dict[str, Value] = {ref: record_data(entry) for ref, entry in snapshot.history.content.items()}
     imported = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"bad": event}, content=content)
-    assert not imported.can_save and any(f.check == "R1" for f in imported.findings)
+    assert not imported.can_save and any("receipt meaning mismatch" in f.text for f in imported.findings)
     any_yaml.replace(root / "history/events/bad.yml", event)
-    assert any(error.subject == "history" and "receipt" in error.text for error in load(root).errors)
+    assert any("receipt meaning mismatch" in error.text for error in load(root).errors)
 
 
 @pytest.mark.parametrize("target,expected", [("decision/policy", True), ("area/shop", True), ("area/other", False)])
@@ -653,9 +670,9 @@ def test_answer_event_edits_cannot_change_grant_effects(tmp_path, layout, edit):
     events[identity] = event
     content: dict[str, Value] = {key: record_data(value) for key, value in snapshot.history.content.items()}
     imported = save_batch(fresh, read_baseline(fresh), {"members": [], "inspection": {}}, events=events, content=content)
-    assert not imported.can_save and any(f.check == "R1" for f in imported.findings), imported.findings
+    assert not imported.can_save and any("answer binding mismatch" in f.text for f in imported.findings), imported.findings
     any_yaml.replace(root / "history/events" / f"{identity}.yml", event)
-    assert any(error.subject == "history" for error in load(root).errors)
+    assert any("answer binding mismatch" in error.text for error in load(root).errors)
 
 
 @pytest.mark.parametrize("member", sorted((history_events.COMMON | history_events.SPECIFIC["answer"]) - {"binding"}))
@@ -667,8 +684,6 @@ def test_answer_binding_covers_every_declared_event_member(member):
     # Enumerate the decoder's schema, not a second list of projection fields.
     event[member] = {"edited": True}
     assert answer_binding("reviewed", event) != sealed, member
-    with pytest.raises(ValueError):
-        read_event("edited", event)
 
 
 def test_future_answer_members_are_bound_without_changing_the_binding_rule(monkeypatch):
@@ -750,7 +765,8 @@ def test_swapped_answer_filenames_cannot_redirect_grant_supersession(tmp_path, l
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 @pytest.mark.parametrize("supplied", [Unresolved.UNKNOWN, FillValue("b")])
-def test_typed_pending_answer_fills_roundtrip_durable_binding(tmp_path, layout, supplied):
+@pytest.mark.parametrize("source", ["writer", "direct"])
+def test_typed_pending_answer_fills_roundtrip_durable_binding(tmp_path, layout, supplied, source):
     snapshot = shop()
     policy = snapshot.entries["decision/policy"]
     policy.write("options", [{"id": "choose", "sets": {"parameter/hold": {"value": {"fill": "duration"}}}}])
@@ -761,8 +777,14 @@ def test_typed_pending_answer_fills_roundtrip_durable_binding(tmp_path, layout, 
     event = record_data(record_answer(snapshot, "decision/policy", "choose", pending=True))
     map_at(event, "choice")["fills"] = {"duration": supplied}
     event["receipt"] = build_receipt(review_cards(snapshot, ["decision/policy"], fills={"decision/policy": {"duration": supplied}}))
-    identity, written = new_event(event)
-    imported = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events={identity: record_data(written)})
+    if source == "writer":
+        identity, written = new_event(event)
+        event = record_data(written)
+    else:
+        identity = "direct"
+        event["binding"] = answer_binding(identity, event)
+        assert map_at(event, "choice", "fills")["duration"] == supplied
+    imported = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events={identity: event})
     assert imported.can_save, imported.findings
     loaded = load(root)
     assert not loaded.errors

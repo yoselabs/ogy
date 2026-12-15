@@ -32,6 +32,21 @@ changes retain committed-history protection. Investigation ogy-fa9s carries the
 single-projection-rule candidate and its counterexamples. No extra mechanism,
 assignments edit, Git operation, full gate or agent-quality claim.
 
+Round 3 (ogy-hvy7): **untested as an agent eval**. Engineering adoption remains
+zero accepted integrity regressions, with typed imports publishing successfully.
+Four direct typed pending-fill imports failed first; returning decoded durable
+values makes all eight writer/import controls pass. Two diagnostic assertions
+failed first at prerequisite validators; corrected fixtures pass all 15 cases.
+Specific messages now distinguish receipt/fill/live-transition validators from
+stale bindings. The vacuous schema decoder assertion was removed; fingerprint
+enumeration and the future-member guard remain. All 74 targeted process-local
+validator/reseal omissions and all 14 declared/future-member binding exclusions
+fail their tests; no source mutation persists. No-op reseals on unchanged events
+and the structural extra-member case are excluded from the mutation denominator.
+All 2,943 v3 tests pass (`-n 4`); lint, typecheck and KB check pass. Ready follow-up
+ogy-yq5i retains reproducible mutation execution. No agent-performance metric,
+assignments edit, golden change, Git operation or full gate.
+
 Gate hygiene (ogy-asg6, ogy-p0lx, 2026-12-15): **untested as an agent eval**.
 Engineering regression metric: nine checker cases red against a stub, then
 17/17 targeted cases green; three altered-help assertions red; one literal

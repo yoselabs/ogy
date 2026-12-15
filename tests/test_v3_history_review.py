@@ -172,14 +172,22 @@ def test_unresolved_or_invalid_history_fills_cannot_grant_gaps(tmp_path, layout,
         event["receipt"] = build_receipt(review_cards(snapshot, ["decision/policy"], fills={"decision/policy": {"duration": 5}}))
     valid = fill == "valid" or (pending and fill == "missing")
     event = seal_answer("reviewed", event)
+    expected = (
+        "effective answer requires a fully resolved reviewed option"
+        if fill == "missing"
+        else "entry.sets/parameter/duration.value: expected value"
+    )
     before = contents(root)
     imported = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events={"reviewed": event})
     assert imported.can_save is valid, imported.findings
     if not valid:
+        assert any(expected in f.text for f in imported.findings), imported.findings
         assert contents(root) == before
         any_yaml.replace(root / "history/events/reviewed.yml", event)
     loaded = load(root)
     assert bool(loaded.errors) is not valid
+    if not valid:
+        assert any(expected in error.text for error in loaded.errors), loaded.errors
     answers = effective_answers(loaded)
     assert bool(answers) is (valid and not pending)
     gaps = [f for f in check(loaded) if f.subject == "flow/launch#steps/spawn" and f.check in {"C5d", "C5f"}]
@@ -188,7 +196,7 @@ def test_unresolved_or_invalid_history_fills_cannot_grant_gaps(tmp_path, layout,
     if not valid:
         broken = contents(root)
         saved = save_batch(root, read_baseline(root), {"members": [], "inspection": {}})
-        assert not saved.can_save and any(f.check == "R1" for f in saved.findings)
+        assert not saved.can_save and any(expected in f.text for f in saved.findings)
         assert contents(root) == broken
 
 
@@ -587,7 +595,10 @@ def test_unchanged_import_cannot_discard_different_live_content(tmp_path, monkey
     saved = save_batch(root, baseline, batch, events={key: incoming}, content={ref: retained})
     assert saved.can_save is aligned, saved.findings
     if not aligned:
-        assert any(f.check == "R1" for f in saved.findings)
+        assert any(
+            "imported answer would replace live content outside its recorded transition: parameter/duration" in f.text
+            for f in saved.findings
+        )
         assert contents(tmp_path) == before[-1]
     else:
         assert record_data(load(root).entries["parameter/duration"]) == retained

@@ -142,4 +142,4 @@ def read_event(identity: str, value: Value) -> Record:
         require(all(ref is not None for ref in after.values()), "put cannot encode a whole-entry removal; use remove, answer or convert")
     if operation == "remove":
         require(any(before[key] is not None and before[key] != after[key] for key in before), "remove must retain a removed target or part")
-    return Record({**DEFAULTS, **value}, readonly=True)
+    return Record(cast("dict[str, Value]", literal_data({**DEFAULTS, **value})), readonly=True)

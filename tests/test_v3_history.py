@@ -126,7 +126,9 @@ def test_malformed_import_refuses_the_entire_save(tmp_path, fault):
         any_yaml.replace(history / "content" / f"{fingerprint(orphan)}.yml", orphan)
     else:
         if fault == "dangling":
-            imported["before"] = {"parameter/missing": "0" * 64}
+            before_refs = imported["before"]
+            assert isinstance(before_refs, dict)
+            before_refs["parameter/duration"] = "0" * 64
         elif fault == "unknown-member":
             imported["extra"] = True
         elif fault == "missing-said":
@@ -136,7 +138,15 @@ def test_malformed_import_refuses_the_entire_save(tmp_path, fault):
         any_yaml.replace(history / "content" / f"{fingerprint(policy())}.yml", policy())
         any_yaml.replace(history / "events" / "bad.yml", seal_answer("bad", imported))
     baseline = read_baseline(root)
-    assert baseline.snapshot.errors
+    expected = {
+        "fingerprint": "content filename does not match fingerprint",
+        "dangling": "dangling history reference parameter/duration",
+        "orphan": "orphan history content file",
+        "unknown-member": "unknown or inapplicable event member",
+        "missing-said": "answer requires a live paraphrase in said",
+        "bad-operation": "event operation must be put, answer, remove or convert",
+    }
+    assert any(expected[fault] in error.text for error in baseline.snapshot.errors), baseline.snapshot.errors
     before = contents(tmp_path)
     assert not save_batch(root, baseline, {"members": [], "inspection": {}}).can_save
     assert contents(tmp_path) == before
