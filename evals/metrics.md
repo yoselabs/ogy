@@ -1,5 +1,29 @@
 # OGY eval metrics: what each one told us
 
+V1 retirement inventory, fifth review (ogy-51ln, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: Markdown parsing and retirement regression failures;
+adopt at zero, with clean lint/types and successful real-checkout scans. First run:
+20 failures, 122 passes. Final run: **149 focused cases pass**, 27 more than the
+fourth review, including seven additional passing controls. Failures demonstrate
+indented duplicate steps and boundaries, unsupported list markers, absent/invalid
+step targets, simulated importer retirement, escaped table pipes, prefixed fixture
+rows and heading whitespace. Line/list parsing replaces step-block regex matching;
+heading whitespace is normalised and cell delimiters honour escape parity.
+Declared targets share direct module/package validation. Real-checkout assertions
+remain structural after retirement; fabricated trees retain exact importer checks.
+Fence tests own their documents. Ruff lint/format pass; pyrefly reports zero errors
+and three v3 CLI warnings. Real isolated-python `ogy.cli` and numbered step 1 scans
+exit 0; the latter prints `src/ogy/__main__.py`. No model arms or performance claims.
+The full gate remains coordinator-owned under the explicit no-Git instruction.
+
+| Metric | Eval | Adoption rule | Evidence and limits |
+|---|---|---|---|
+| Receipt freshness/member regression failures | Slice 21 round 4 (ogy-c0oh, S9/A4, 2026-12-15) | Zero failures; bare `just check` exit 0 | All 14 new cases pass in both layouts: six stale consequence reviews, six discovery-order checks and two empty selections. Ten reproduced the old behavior; four corrected acceptance cases also kill omission of the consequence projection. Setup errors excluded. All 257 affected cases pass. The first gate passed 4,115 cases and found two S9 CLI golden mismatches; only eight decision-meaning lines change in overlay/accepted.json and overlay/second.json. Review goldens unchanged. Untested as an agent eval; final gate results at handoff. |
+| Receipt freshness/member regression failures | Slice 21 round 3 (ogy-c0oh, C16, 2026-12-15) | Zero failures; bare `just check` exit 0 | Four S5 discovery-order cases failed first; sorting effective prescriptions at their source gives identical lines and lock-time acceptance in both layouts. Two changed-delegation cases failed after decoder removal and now refuse through whole bound-option fingerprints. The 241-case affected run passes; two nested fill-hint order controls pass. C16 replaces round 2's decoder/resealed-history boundary; no agent eval. Final gate results at handoff. |
+| Receipt integrity regression failures | Slice 21 round 2 (ogy-c0oh, 2026-12-15) | Zero failures; bare `just check` exit 0 | First run: 24 failures, 38 controls. All 485 affected cases pass after checking resealed targets, alternatives, whole selected options and displayed eligibility. Both layouts cover valid `sets`/`options` grant ids, pending-create absence and later revocation. Eight shop switches reload at three days in both event orders without C9d. Untested as an agent eval; final gate results at handoff. |
+| Receipt integrity regression failures | Slice 21 tool-bound receipts (ogy-c0oh, 2026-12-15) | Zero failures; bare `just check` and `just ogy check` exit 0 | Invalid-snapshot guard reproduced red with 33 controls green. Receipt eligibility now rejects integrity errors and checking-only inputs, including a forged answer. C15 cases cover retained display/order, targets, effects, authority and freshness. Final totals and gate results are reported at handoff. Untested as an agent eval; no comprehension or agent-quality claim. |
+| Hypothetical inspection provenance failures | Slice 21 fixture follow-up (ogy-c0oh, 2026-12-15) | Zero failures; bare `just check` exit 0 | Six fixture failures and six controls reproduced first; all 12 cases pass after recording the durable answer before adding checking-only claims. Original hypothetical-base refusal and detached-preview assertions remain. Receipt guard and answer helper unchanged. Untested as an agent eval. |
+
 Final projected retention (ogy-rh55): **untested as an agent eval**.
 Primary metric: import/explicit-edit retention equivalence failures; adopt at
 zero plus bare `just check` exit 0. Six cases across both layouts first produced
@@ -1632,3 +1656,48 @@ excluded. This supports regression coverage, not an agent-quality claim.
 Scope, no-binding behavior and fingerprint ownership are recorded in the
 [ledger](ledger.md) under Slice 20 (ogy-njo7). Final gate result is reported at
 handoff.
+
+V1 retirement inventory (ogy-51ln, 2026-12-15) is **untested as an agent eval**.
+Primary engineering metric: a name removed from the document causes an inventory-test failure.
+Adopt when the scratch mutation fails, restoration passes, and importer tests, lint and types are clean.
+Observed: the original brief-row mutation failed naming `brief.py` and `briefchange.py`.
+Review regressions then produced 18 failures: cross-section/prose/partial-name coverage,
+invalid scan roots and incomplete target declarations. The stricter section-scoped inventory
+exposed the missing explicit `trial.py` module; its disposition is now documented separately
+from kind-field declaration validation. A second review added 17 cases: 15 failed before
+the fixes (nine fenced/non-table/incomplete-row omissions, three ambiguous declarations
+and three incomplete directory scans); two controls document parse-only Python validation.
+The second review passed 69 focused cases, but its enumeration-error claim was incomplete:
+Python 3.15 `os.walk` can suppress `DirEntry.is_dir()` errors without calling `onerror`.
+The third review observed 25 regression failures before fixes: seven hidden/indented-table
+mutations, two discovery errors, five empty inventories, one entry-classification error,
+four ambiguous Order/declaration cases and six invalid or absent direct module targets.
+There are now 102 passing focused cases (33 more than the second review), including
+independent parent-relative cases and two additional lazy-import controls. All 17 isolated
+import-form mutants made their regression cases fail. Direct recursive `os.scandir`
+enumeration propagates entry-classification and enumeration errors; discovery requires
+non-empty inventories. Only column-0 tables with a header and separator count, outside
+HTML comments, indented code and fences. Order sections, steps and declarations must be
+unique; malformed declaration-like lines are refused even before a valid declaration.
+Direct targets must be Python module names backed by modules or packages under `src/`.
+Ruff lint and formatting pass; pyrefly reports zero errors (three warnings in v3 CLI tests).
+The optionpairs disposition now distinguishes its independent duplicate-effect refusal
+from scratch trials and from v3 preview's R1 refusal of anonymous steps inside effects.
+The unsupported removalcost backlink-disclosure obligation now awaits owner confirmation.
+Fabricated-tree tests exercise ordinary, relative and Python 3.15 lazy imports, numbered steps,
+malformed/duplicate target lists and steps, missing/empty/non-directory roots, enumeration
+errors, parse-only Python validation, help, unknown flags and removal-gate
+exit codes through `main()` in process. No agent metric was measured.
+
+Fourth review (ogy-51ln, 2026-12-15): 20 additional cases, 16 observed failures
+before fixes and four passing controls; now 122 focused cases pass. Failures cover
+three symlink shapes and the real checkout, four ordinary/lazy `src.ogy` import forms,
+two whitespace-disguised declarations, two disguised duplicate Order headings,
+one explicit package `.__init__` target and three indented Markdown section endings.
+The controls retain refusal of two other duplicate heading spellings and separation
+of `tests`/`tools` relative imports. Symlinks are not source and are explicitly
+skipped; enumeration and classification errors still propagate. Isolated-python
+real-checkout scans for `ogy.cli` and step 1 exit 0 and print known importers;
+the corresponding `just ... --none-ok` gates exit 1 because importers remain.
+Ruff lint/format pass; pyrefly reports zero errors and three v3 CLI test warnings.
+This is deterministic regression validation, **untested as an agent eval**.

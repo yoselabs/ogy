@@ -1,5 +1,121 @@
 # OGY eval ledger
 
+V1 retirement inventory, fifth review (ogy-51ln, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: Markdown parsing and retirement regression failures;
+adopt at zero, with clean lint/types and successful real-checkout scans.
+The first run produced 20 failures and 122 passing cases: indented duplicate
+steps and boundaries, unsupported list markers, absent/invalid declared modules,
+simulated retirement of current importers, escaped pipes, prefixed fixture rows
+and heading whitespace. After fixes and seven additional passing controls,
+**149 focused cases pass** (27 more than the fourth review). Headings and ordered
+items are parsed line by line; table cells split only at unescaped pipes.
+Every selected step target uses the direct module/package validator. Real-checkout
+coverage checks exit codes and sorted unique paths, with known-importer assertions
+on fabricated trees; fence coverage owns its entire document. Valid indented steps,
+package targets and even-backslash pipe delimiters remain covered. Ruff lint/format
+pass; pyrefly reports zero errors and three v3 CLI test warnings. Isolated-python
+`ogy.cli` and step 1 scans exit 0; step 1 prints `src/ogy/__main__.py`.
+No agent-performance claim; the full `just check` gate remains coordinator-owned
+under the explicit no-Git instruction.
+
+Slice 21 round 4 (ogy-c0oh, S9/A4, 2026-12-15): **untested as an agent eval**.
+Question: does a newly effective consequence of an explicitly displayed decision
+invalidate review, and can an empty answer selection reach receipt publication?
+Primary metric: receipt freshness/member regression failures; adopt at zero plus
+bare `just check` exit 0. Tests cover both layouts without processes or recomputing
+the submitted fingerprint. The deferral reproduction imports `decision/schedule`'s
+answer, confirms `decision/policy` changes from waiting to waiting/parked, and
+requires R2 for the original three-day review. `accepts` and `delegates` cases
+exercise the same omission; grants target another area so authority changes cannot
+mask the baseline check. Six cases verify deterministic consequence order, and
+two refuse empty selections before yielding. Fresh review fingerprints remain usable.
+
+Ten cases failed at the intended old behavior before the fixes. After correcting
+the acceptance fixture, removing the new consequence projection reproduced its four
+failures too; the fix was restored. Early work-subject and acceptance-shape setup
+errors are excluded. All 14 new cases and the 257-case receipt/review/inspection
+run pass. Surviving consequences join prescriptions in the existing sorted
+effective baseline; `locked_review` refuses empty selections before locking.
+The first bare gate found only two CLI golden mismatches (4,115 tests passed).
+S9 requires eight decision-meaning lines to include effective acceptances:
+`tests/golden/v3/overlay/accepted.json` changes two and `overlay/second.json`
+changes six. Regeneration checks that every other line and exit code is unchanged;
+the frozen review goldens do not change.
+S10 pending activation and grant displacement remain outside this change. No model
+arms or agent-quality measurement ran. Final bare-gate results are at handoff.
+
+Slice 21 round 3 (ogy-c0oh, C16, 2026-12-15): **untested as an agent eval**.
+Question: can unchanged reviewed meaning survive either discovery order, while
+the receipt binds the whole selected option without parsing retained text?
+Primary metric: receipt freshness/member regression failures; adopt at zero plus
+bare `just check` exit 0. S5 first failed all four explicit discovery-order cases
+across both layouts. Effective prescriptions now sort at their source; the
+fingerprint-only sorting workaround is removed. Tests compare exact card lines
+and fingerprints and exercise acceptance through `locked_review`.
+
+C16 removes the retained-display decoder and the eight decoder-only resealed
+cases. Its former jobs reduce to the agreed member checks: retained-content
+fingerprints, card order, selected targets and absence, whole bound-option effects
+and delegated basis. Two changed-delegation cases reproduced acceptance after
+removing the decoder and before binding the whole option; both now refuse through
+the effect comparison. Positive checksum assertions also failed before that change.
+The existing resealed effect, create-absence, missing-target and card-order guards
+remain. The 241-case receipt/inspection/review run passes; nested fill-hint mapping
+order adds two passing controls. Rendered authored lists retain their order;
+computed sets/maps, answer/grant output and pending answers have deterministic
+ordering. Reviewed-option lines and golden files are unchanged. S6/S7/S8 and A3
+are outside this change, per C16; no model arms or agent-quality claims. The
+design now states the acceptance boundary and final gate results are at handoff.
+
+Slice 21 round 2 (ogy-c0oh, 2026-12-15): **untested as an agent eval**.
+Its resealed-history boundary and retained-text decoder are superseded by C16 above.
+Question: do resealed receipts remain consistent with their retained displays,
+including effective baselines, alternatives and delegation? Primary metric:
+receipt integrity regression failures; adopt at zero and bare `just check` exit 0.
+The first run reproduced 24 failures with 38 passing controls across both layouts.
+S1/S2/A2 exercise false and extra baselines, missing alternative effects, fabricated
+eligibility and an undisplayed delegation inserted into the retained decision.
+Mismatch cases reseal meaning so the generic fingerprint check cannot mask them.
+S3 covers grant event ids `sets` and `options`, including the live authority check.
+S4 records pending creates with absence on both sides and verifies no activation.
+A1 now explicitly supersedes the old target prescription and previous choice;
+eight shop cases retain the effective five-day baseline over literal five or three,
+then reload with only the three-day choice effective, in either discovery order,
+without C9d. Later revocation remains valid in both layouts. All 485 affected
+receipt/review/history cases pass. Golden displays retain full bound option lines;
+historical validation decodes retained content without invoking the renderer.
+No model arms, comprehension or agent-quality measurements ran. Final gate results
+are reported at handoff.
+
+Slice 21 tool-bound receipts (ogy-c0oh, 2026-12-15): **untested as an agent eval**.
+Question: do retained receipts bind the displayed review to its answer without
+trusting checking-only evidence or current renderers? Primary engineering metric:
+receipt integrity regression failures; adopt at zero plus bare `just check` and
+`just ogy check` exit 0. No model arms or agent-quality measurements ran.
+
+The C15 scenarios in `tests/test_v3_receipts.py` cover forged meaning, edited lines
+with card diagnostics, reordered identities/displays, missing targets, create
+absence, forged effects, stale proposal/target/authority/revision, missing or
+unimplemented delegation bases, historical revocation, load/import refusal and
+position-free card fingerprints. Shop retains the five-day baseline and the
+three-day effect. Historical validation uses retained content without rendering;
+the live path and migrated answer fixtures use `review_display.build_receipt`.
+
+The invalid-snapshot regression first failed (33 controls passed); receipt
+eligibility now also requires no integrity errors. Checking-only inputs are
+refused for empty and forged answers, hypothetical views and approval claims.
+Gate results and focused regression totals are reported at handoff. These checks
+measure deterministic integrity, not owner comprehension or agent performance.
+
+Slice 21 fixture follow-up (ogy-c0oh, 2026-12-15): **untested as an agent eval**.
+The hypothetical inspection lane first reproduced six fixture failures with six
+passing controls. The nested fixture now records its remote answer through durable
+history before introducing checking-only approval claims and hypothetical choices.
+The receipt guard and `record_answer` remain unchanged. All 12 provenance cases
+pass with the original refusal, detached-preview and immutability assertions.
+Primary metric remains receipt integrity regression failures; adoption requires
+zero failures and bare `just check` exit 0. Final gate result is reported at handoff.
+
 Final projected retention (ogy-rh55): **untested as an agent eval**.
 Primary metric: import/explicit-edit retention equivalence failures; adopt at
 zero plus bare `just check` exit 0. Six cases across both layouts first produced
@@ -2265,3 +2381,4 @@ reported at handoff.
 | (untested) 2026-12-15 | lane C seam: `ogy.v3.cli` is a dispatcher over `cli_check`, `cli_show`, `cli_put` (one module and one test file per verb); behaviour, output, exit codes and `--help` unchanged, so no eval applies; the existing CLI goldens and parse-exit tests are the check. |
 
 | (untested) 2026-12-15 | slice 28a builder show views (context, schema, impact, diff): deterministic read-only displays over the existing snapshot; no model behaviour changes, so no eval applies; tests/test_v3_show_views.py is the check. The history and read-back displays (28b) carry the T1 disclosure eval. |
+| (untested) 2026-12-15 | ogy-51ln: keep the v1 retirement inventory complete and expose remaining importers before removal | none: deterministic inventory and fabricated-tree AST tests, no agent comparison | Original brief-row mutation failed; first review produced 18 failures and exposed missing trial.py. Second review added 17 cases, with 15 failures before fixes and 69 passing afterward. Third review observed 25 failures before fixes for hidden/indented tables, discovery errors, empty inventories, suppressed entry-classification errors, ambiguous Order/declaration cases and invalid/absent modules. Third review: 102 focused cases passed; 17 isolated import-form mutants all failed their regression cases. Fourth review added 20 cases: 16 failed first (four symlink/real-checkout scans, four src.ogy import forms, four disguised duplicate headings/declarations, one explicit package init target, three indented section endings), four controls passed. Now 122 focused cases pass. Real isolated-python ogy.cli and step 1 scans exit 0; both just removal gates exit 1 with importers, never 2. Ruff lint/format pass; pyrefly has zero errors (three warnings). Corrected optionpairs disposition against optionput.gaps and design-v3 §6 | Untested as an agent eval; engineering adoption rule: missing-name mutation fails, restored inventory and importer tests pass, real-checkout scans succeed, lint and type checks clean | Symlinks are not source and are skipped explicitly. Importer step targets are explicit boundaries, not a transitive closure; dynamic imports and compilation validation are outside the AST scan; no agent-performance claim. Full just check remains with coordinator under the no-Git constraint | - |

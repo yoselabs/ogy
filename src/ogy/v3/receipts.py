@@ -1,0 +1,58 @@
+"""One pure receipt builder and lock-held live review validation (C8/C15)."""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from typing import TYPE_CHECKING
+
+from ogy.v3.model import Record, Value
+from ogy.v3.receipt_records import validate_authority
+from ogy.v3.review_display import build_receipt
+from ogy.v3.storage_lock import acquire
+lazy from ogy.v3.review_cards import review_cards
+lazy from ogy.v3.snapshot import load_locked
+
+if TYPE_CHECKING:
+    from collections.abc import Generator, Sequence
+    from pathlib import Path
+
+
+class ReceiptError(ValueError):
+    def __init__(self, code: str, message: str, card_fingerprints: dict[str, str]) -> None:
+        self.code = code
+        self.card_fingerprints = card_fingerprints
+        super().__init__(f"{code}: {message}; fresh card fingerprints: {card_fingerprints}")
+
+
+@contextmanager
+def locked_review(
+    root: Path,
+    addresses: Sequence[str],
+    meaning: str,
+    *,
+    by: str = "owner",
+    delegated: str | None = None,
+    fills: dict[str, dict[str, Value]] | None = None,
+) -> Generator[dict[str, Value]]:
+    """Keep the writer lock through receipt validation and the caller's answer publication."""
+    if not addresses:
+        code, message = "R3", "answer selection must not be empty"
+        raise ReceiptError(code, message, {})
+    with acquire(root, "ogy v3 answer review"):
+        snapshot = load_locked(root)
+        if snapshot.errors:
+            code = "R3"
+            raise ReceiptError(code, "history-backed working copy required: " + "; ".join(error.text for error in snapshot.errors), {})
+        display = review_cards(snapshot, addresses, fills=fills)
+        receipt = build_receipt(display)
+        fresh = display.card_fingerprints
+        if receipt["meaning"] != meaning:
+            code, message = "R2", "review changed; display it again"
+            raise ReceiptError(code, message, fresh)
+        try:
+            for address in addresses:
+                validate_authority(Record(receipt), address, by, delegated)
+        except ValueError as error:
+            code = "R3"
+            raise ReceiptError(code, str(error), fresh) from error
+        yield receipt

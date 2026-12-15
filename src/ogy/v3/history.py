@@ -10,11 +10,13 @@ from typing import TYPE_CHECKING, cast
 import any_yaml
 
 from ogy.v3.directed_graph import cyclic_components, reachable
+from ogy.v3.field_fills import bind_supplied
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import content_key, read_event, references, require
 from ogy.v3.identities import collision_key, validate_identity
-from ogy.v3.model import Record, Value, record_data, same_literal, validate_entry
+from ogy.v3.model import Record, Value, parse_fields, record_data, same_literal, validate, validate_entry
 from ogy.v3.qualified_ids import entry_keys, part_address, retired_keys
+from ogy.v3.receipt_records import validate_receipt
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -63,6 +65,23 @@ class History:
             "events": {key: record_data(event) for key, event in self.events.items()},
             "content": {key: record_data(entry) for key, entry in self.content.items()},
         }
+
+    def reviewed_option(self, event: Record, entries: dict[str, Record]) -> Record:
+        """Resolve and bind the selected option from its immutable before-image."""
+        choice = event.child("choice")
+        decision = choice.text("decision")
+        ref = references(event.value("before")).get(decision)
+        require(isinstance(ref, str), "answer choice requires its retained decision baseline")
+        if not isinstance(ref, str):
+            return Record({})
+        baseline = Record(self.resolve(decision, ref, entries))
+        options = [option for option in baseline.options() if option.text("id") == choice.text("option")]
+        require(len(options) == 1, "dangling answer choice option")
+        fills = choice.value("fills")
+        supplied: dict[str, Value] = fills if isinstance(fills, dict) else {}
+        option = bind_supplied([record_data(options[0])], "Option", supplied)[0].data
+        validate(option, "Option")
+        return Record(parse_fields(option, "Option"))
 
 
 def read_content(key: str, value: Value) -> Record:
@@ -181,7 +200,7 @@ def validate_history(history: History, entries: dict[str, Record]) -> None:
         require(operation != "remove" or losses, "remove must retain a removed target or part")
         require(operation != "put" or not losses, "put cannot disguise removed identities; use remove, answer or convert")
         if event.record.text("operation") == "answer":
-            validate_choice(history, event.record, entries)
+            validate_receipt(event.record, history.reviewed_option(event.record, entries))
     for key, entry in history.content.items():
         read_content(key, record_data(entry))
     require(history.content.keys() <= used, "orphan history content file")
@@ -220,19 +239,6 @@ def validate_retirements(history: History, entries: dict[str, Record], index: Hi
                     (event == removed and not in_after) or (event != removed and removed in closure[event]),
                     f"history resurrects retired identity {part_address(*identity)} in {event} after {removed}",
                 )
-
-
-def validate_choice(history: History, event: Record, entries: dict[str, Record]) -> None:
-    choice = event.child("choice")
-    decision = choice.text("decision")
-    ref = references(event.value("before")).get(decision)
-    require(isinstance(ref, str), "answer choice requires its retained decision baseline")
-    if isinstance(ref, str):
-        baseline = Record(history.resolve(decision, ref, entries))
-        require(
-            sum(option.text("id") == choice.text("option") for option in baseline.options()) == 1,
-            "dangling answer choice option",
-        )
 
 
 def require_import_mappings(events: object, content: object) -> None:
