@@ -1,0 +1,616 @@
+# Owner answers
+
+## emitted as a v3 answer event: 92
+
+- product/capture/decision/dont-know-answer (answer 1)
+- product/capture/decision/intake-of-inputs (answer 1)
+- product/capture/decision/measured-outcome (answer 1)
+- product/capture/decision/plan-ranks-areas (answer 1)
+- product/capture/decision/supplied-requirements (answer 1)
+- product/inspection/decision/agent-points-owner (answer 1)
+- product/inspection/decision/agent-session-view (answer 1)
+- product/inspection/decision/baseline-first (answer 1)
+- product/inspection/decision/because-as-evidence (answer 1)
+- product/inspection/decision/do-now-layer (answer 1)
+- product/inspection/decision/kind-example (answer 1)
+- product/inspection/decision/next-on-write (answer 1)
+- product/inspection/decision/plain-task-do-now (answer 1)
+- product/inspection/decision/quick-look-one-band-deeper (answer 1)
+- product/inspection/decision/show-what-does-not-exist-yet (answer 1)
+- product/inspection/decision/starter-card (answer 1)
+- product/inspection/decision/stop-exceptions-computed (answer 1)
+- product/inspection/decision/tech-change-sets (answer 1)
+- product/inspection/decision/two-layouts-hats-and-lenses (answer 1)
+- product/inspection/decision/why-stops (answer 1)
+- product/inspection/decision/work-classes (answer 1)
+- product/language/decision/avoid-is-a-phrase (answer 1)
+- product/language/decision/unknown-words (answer 1)
+- product/review/decision/confirm-hedged-answers (answer 1)
+- product/review/decision/delegation-is-checked (answer 1)
+- software/checks/decision/outdated-decided (answer 1)
+- software/checks/decision/shared-used-by-one (answer 1)
+- software/cli/decision/cli-is-kept (answer 1)
+- software/cli/decision/history-prints-turns (answer 1)
+- software/cli/decision/proposal-sets-nothing (answer 1)
+- software/cli/decision/teach-word-limits (answer 1)
+- software/cli/decision/trace-print (answer 1)
+- software/cli/decision/work-cause-reads-because (answer 1)
+- software/ontology/decision/agents-text-from-kinds (answer 1)
+- software/ontology/decision/answer-where-ui (answer 1)
+- software/ontology/decision/area-projection (answer 1)
+- software/ontology/decision/attribute-nothing-reads (answer 1)
+- software/ontology/decision/capability-realized-by-workflow (answer 1)
+- software/ontology/decision/case-built-record (answer 1)
+- software/ontology/decision/close-loan-fixture (answer 1)
+- software/ontology/decision/decision-reads-plain (answer 1)
+- software/ontology/decision/delegated-reason (answer 1)
+- software/ontology/decision/delivery-record (answer 1)
+- software/ontology/decision/dependency-actor-word (answer 1)
+- software/ontology/decision/design-reference (answer 1)
+- software/ontology/decision/effect-value (answer 1)
+- software/ontology/decision/empty-input-adds-nothing (answer 1)
+- software/ontology/decision/entry-name (answer 1)
+- software/ontology/decision/exits-on-rows (answer 1)
+- software/ontology/decision/first-lines-are-baseline (answer 1)
+- software/ontology/decision/goal-status-word (answer 1)
+- software/ontology/decision/guard-is-a-case (answer 1)
+- software/ontology/decision/infrastructure-view (answer 1)
+- software/ontology/decision/interface-area (answer 1)
+- software/ontology/decision/kind-groups (answer 1)
+- software/ontology/decision/kind-line-names-its-option (answer 1)
+- software/ontology/decision/kind-reasons (answer 1)
+- software/ontology/decision/later-answer-changes-an-earlier-set (answer 1)
+- software/ontology/decision/lifecycle-grouping (answer 1)
+- software/ontology/decision/links-read-unless-reasoned (answer 1)
+- software/ontology/decision/outside-contracts (answer 1)
+- software/ontology/decision/own-part-contracts (answer 1)
+- software/ontology/decision/pain-owes-a-follower (answer 1)
+- software/ontology/decision/principle-check-before-adding (answer 1)
+- software/ontology/decision/program-actor-direction (answer 1)
+- software/ontology/decision/proportion-home (answer 1)
+- software/ontology/decision/readers-are-rechecked (answer 1)
+- software/ontology/decision/reason-changed-is-work (answer 1)
+- software/ontology/decision/reason-one-home (answer 1)
+- software/ontology/decision/removal-waits-for-the-answer (answer 1)
+- software/ontology/decision/rule-proof-reach (answer 1)
+- software/ontology/decision/satisfier-reaches-its-rule (answer 1)
+- software/ontology/decision/sets-and-parts (answer 1)
+- software/ontology/decision/unused-values (answer 1)
+- software/ontology/decision/v3-anonymous-identity (answer 1)
+- software/ontology/decision/v3-anonymous-in-effects (answer 1)
+- software/ontology/decision/v3-direct-fill-markers (answer 1)
+- software/ontology/decision/v3-reader-consistency (answer 1)
+- software/ontology/decision/value-names-its-place (answer 1)
+- software/ontology/decision/workflow-owes-capability (answer 1)
+- software/ontology/decision/workflow-realizes-many (answer 1)
+- software/storage/decision/lists-copied-from-shipped-files (answer 1)
+- software/storage/decision/plan-verdicts-home (answer 1)
+- software/viewing/decision/board-follows-agent-calls (answer 1)
+- software/writes/decision/avoided-words-everywhere (answer 1)
+- software/writes/decision/every-option-would-land (answer 1)
+- software/writes/decision/glossary-word-count (answer 1)
+- software/writes/decision/lists-in-text-link (answer 1)
+- software/writes/decision/note-follow-up (answer 1)
+- software/writes/decision/word-limits-on-write (answer 1)
+- software/writes/decision/write-prints-all-owed (answer 1)
+- software/writes/decision/write-refuses-any-new-finding (answer 1)
+
+## 2 answers: a chain of switches needs the replay of each step: 156
+
+- product/capture/decision/prevention-built-first (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/capture/decision/prevention-built-first (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/capture/decision/write-plan (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/capture/decision/write-plan (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/card-readings (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/card-readings (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/later-sentence (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/later-sentence (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/task-identity (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/task-identity (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/view-command-contract (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/view-command-contract (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/view-delivery (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/view-delivery (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/language/decision/area-word (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/language/decision/area-word (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/language/decision/because-term (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/language/decision/because-term (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/language/decision/term-shape (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/language/decision/term-shape (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/language/decision/terms-are-types (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/language/decision/terms-are-types (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/removal/decision/what-a-removal-records (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/removal/decision/what-a-removal-records (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/accept-all-skips-new-ai-entries (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/accept-all-skips-new-ai-entries (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/ai-sentence-yes (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/ai-sentence-yes (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/judgement-delegation (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/judgement-delegation (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/no-n-keeps-the-sentence-built (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/no-n-keeps-the-sentence-built (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/re-ask-card-shows-drops (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/re-ask-card-shows-drops (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/removal-cost-on-card (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/removal-cost-on-card (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/review-delegation (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/review-delegation (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/second-model-reads (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/second-model-reads (answer 2): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/structural-delegation (answer 1): 2 answers: a chain of switches needs the replay of each step
+- product/review/decision/structural-delegation (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/checks/decision/check-every-commit (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/checks/decision/check-every-commit (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/checks/decision/glossary-keeps-only-distinctions (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/checks/decision/glossary-keeps-only-distinctions (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/checks/decision/numbers-in-any-text (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/checks/decision/numbers-in-any-text (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/area-intro (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/area-intro (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/citations-outside-python (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/citations-outside-python (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/decision-items-close (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/decision-items-close (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/fable-decides-citations (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/fable-decides-citations (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/message-and-answer-are-public (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/message-and-answer-are-public (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/product-map-command (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/product-map-command (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/serve-includes-mcp (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/serve-includes-mcp (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/view-frontend-build (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/view-frontend-build (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/view-lock-model (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/view-lock-model (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/view-server-substrate (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/view-server-substrate (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/work-to-tracker (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/work-to-tracker (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/work-types (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/cli/decision/work-types (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/mcp/decision/mcp-is-a-subcommand (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/mcp/decision/mcp-is-a-subcommand (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/actor-program (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/actor-program (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/area-unlike-links (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/area-unlike-links (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/by-on-every-kind (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/by-on-every-kind (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/capability-realizes-goal (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/capability-realizes-goal (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/context-form (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/context-form (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/context-names-entries (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/context-names-entries (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/contexts-above-areas (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/contexts-above-areas (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/decision-raised-by-pain (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/decision-raised-by-pain (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/decision-stands-alone (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/decision-stands-alone (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/dependency-choice-is-a-decision (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/dependency-choice-is-a-decision (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/done-is-rolled-up (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/done-is-rolled-up (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/graph-rules-declared (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/graph-rules-declared (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/guide-kind (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/guide-kind (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/handler-performs-rows-without-effect (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/handler-performs-rows-without-effect (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/harm-names (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/harm-names (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/missing-is-computed (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/missing-is-computed (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/readiness-computed (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/readiness-computed (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/reference-cases (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/reference-cases (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/repository-kinds (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/repository-kinds (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/rule-constrains (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/rule-constrains (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/rule-triage-delegation (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/rule-triage-delegation (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/rules-need-a-check (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/rules-need-a-check (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/skill-is-an-interface (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/skill-is-an-interface (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/smaller-next-step (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/smaller-next-step (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/stamping-across-languages (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/stamping-across-languages (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/term-names (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/term-names (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/unused-is-work (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/unused-is-work (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/v3-answer-speaker (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/v3-answer-speaker (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/wording-standard (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/wording-standard (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/packaging/decision/one-package-now (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/packaging/decision/one-package-now (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/setup/decision/init-hook-owner (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/setup/decision/init-hook-owner (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/storage/decision/no-axis-above-area (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/storage/decision/no-axis-above-area (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/storage/decision/permanent-ids (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/storage/decision/permanent-ids (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/storage/decision/questions-live-in-decisions (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/storage/decision/questions-live-in-decisions (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/viewing/decision/frontend-vendored-libraries (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/viewing/decision/frontend-vendored-libraries (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/writes/decision/answer-needs-decided (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/writes/decision/answer-needs-decided (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/writes/decision/capture-judgement (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/writes/decision/capture-judgement (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/writes/decision/every-reply-is-a-message (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/writes/decision/every-reply-is-a-message (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/writes/decision/new-field-declared-and-linted (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/writes/decision/new-field-declared-and-linted (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/writes/decision/question-asked-before (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/writes/decision/question-asked-before (answer 2): 2 answers: a chain of switches needs the replay of each step
+- software/writes/decision/set-edited-with-no-answer (answer 1): 2 answers: a chain of switches needs the replay of each step
+- software/writes/decision/set-edited-with-no-answer (answer 2): 2 answers: a chain of switches needs the replay of each step
+
+## the question or an option was edited after the answer: the options the owner saw are not the converted ones: 84
+
+- product/capture/decision/pain-kind (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/checks/decision/one-check-workflow (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/checks/decision/pre-commit-realizes (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/board-at-zero (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/board-is-product (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/board-read-model-home (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/capture-before-why (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/card-area (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/contextual-view-structure (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/decision-statement (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/derived-relations-declared (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/design-waits-in-do-now (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/detail-sentence (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/do-now (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/every-band-shows-names (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/guided-agent (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/hover-lights-click-dims (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/inspect-without-workflow (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/inspection-outcome (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/pain-with-goal (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/reason-of-a-product-entry (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/relayed-reason-wait (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/relayed-why (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/viewer-is-an-interface (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/inspection/decision/zoom-bands (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/language/decision/word-senses (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/mcp/decision/mcp-door-home (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/mcp/decision/mcp-starts-the-board (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/review/decision/card-says-what-it-rests-on (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/review/decision/hand-over-home (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/review/decision/named-delegation (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/review/decision/one-card-per-parent (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- product/review/decision/why-own-letter (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/checks/decision/inbox-empties (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/cli/decision/answer-that-builds-nothing (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/cli/decision/answered-uncited-is-work (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/cli/decision/reply-names-a-card (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/cli/decision/where-a-code-answer-lands (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/a-layer-commits-alone (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/answer-agrees-shown (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/ask-an-answered-decision-again (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/attribute-types (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/because-narrowed (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/create-on-a-lifecycle (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/create-writes-attributes (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/duplicate-decisions (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/effect-do-words (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/fable-decides-minds (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/finding-names (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/five-effects (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/input-carries-fact (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/inputs-that-are-no-fact (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/instructions-one-home (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/interface-form (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/interface-includes (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/interface-shows-accepts (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/judged-as-new (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/language-agnostic (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/ogy-only-exceptions (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/one-word-each (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/one-word-each-terms (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/principle-own-card (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/product-layer-name (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/proposal-is-written (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/re-ask-conditions (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/reason-is-owed (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/software-workflow-start (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/split-the-ontology-area (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/sweep-findings-rewritten (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/unused-actor-entity-handler (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/what-a-new-kb-starts-with (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/zero-base-when (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/setup/decision/init-adapts (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/storage/decision/code-constants (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/structure/decision/slice-border-held (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/structure/decision/slice-folder-holds (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/structure/decision/slice-is-an-area (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/structure/decision/vertical-slices (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/viewing/decision/arrows-attach-to-parts (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/viewing/decision/band-thresholds (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/viewing/decision/card-keeps-one-rectangle (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/viewing/decision/text-scales-inside-a-band (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/writes/decision/goal-reason-in-option (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/writes/decision/named-entries-are-links (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+
+## the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created: 77
+
+- product/capture/decision/code-is-an-entry (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- product/capture/decision/recommendation-judges-the-end-state (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- product/inspection/decision/answer-drawer (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- product/inspection/decision/board-answers-in-v1 (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- product/inspection/decision/click-is-an-answer (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- product/inspection/decision/human-decision-mode (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- product/inspection/decision/inspection-steps-are-modelled (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- product/inspection/decision/map-layers (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- product/inspection/decision/map-modes (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- product/inspection/decision/next-step-after-entry (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- product/inspection/decision/text-rows-grouped (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- product/review/decision/challenged-ground-asked-first (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- product/review/decision/decision-entity (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- product/review/decision/language-rule-triage-delegation (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- product/review/decision/review-round-says-once (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- product/work-flow/decision/change-scatter (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/cli/decision/agent-view-projection (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/cli/decision/board-replaces-list (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/cli/decision/review-all-fills-the-round (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/cli/decision/view-topology (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/cli/decision/work-by-cause (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/archive-instead-of-remove (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/attribute-of-actor (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/checks-fault-landing-work (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/command-inputs-are-accepted (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/dependency-realizes-actor (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/derive-justification (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/earned-entry-evidence (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/engine-names-in-yaml (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/file-shape (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/flexibility-needs-evidence (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/heard-is-a-field (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/interface-allows (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/interface-kind (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/interface-layer (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/kind-guidance (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/kind-likeness (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/layer-direction (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/layer-placement-rule (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/mainstream-field-names (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/mainstream-kind-names (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/never-written (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/note-facts-and-record-facts (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/pain-owes-rival-answers (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/path-scheme (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/planning-choice-shows (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/proposal-history (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/rows-are-a-family (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/shows-unreserved (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/starter-card-reason (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/style-book-home (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/system-word (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/taskloop-fit-fixture (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/trigger-computed (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/unserved-step-is-work (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/v3-cheap-detail-grant (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/v3-convert-agent-changes (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/v3-convert-review-grain (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/v3-convert-v1-answers (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/v3-history-layout (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/v3-layers-principle (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/v3-parameter-line (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/v3-proposed-sections (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/v3-ready-unbuilt-checks (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/v3-reservation-evidence (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/v3-retire-sync-board (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/v3-switch-slices (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/v3-working-copy-accounts (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/view-contract (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/view-hint-fields (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/who-answered-computed (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/ontology/decision/work-status-unserved (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/storage/decision/v3-entry-envelope (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/viewing/decision/staged-changes-home (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/viewing/decision/view-state-store (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/writes/decision/answer-that-removes-used-entries (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+- software/writes/decision/put-tries-changed-options (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
+
+## 3 answers: a chain of switches needs the replay of each step: 51
+
+- product/capture/decision/from-pain-to-built (answer 1): 3 answers: a chain of switches needs the replay of each step
+- product/capture/decision/from-pain-to-built (answer 2): 3 answers: a chain of switches needs the replay of each step
+- product/capture/decision/from-pain-to-built (answer 3): 3 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/product-map (answer 1): 3 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/product-map (answer 2): 3 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/product-map (answer 3): 3 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/why-chain-on-board (answer 1): 3 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/why-chain-on-board (answer 2): 3 answers: a chain of switches needs the replay of each step
+- product/inspection/decision/why-chain-on-board (answer 3): 3 answers: a chain of switches needs the replay of each step
+- product/review/decision/code-facts-are-read-by-area (answer 1): 3 answers: a chain of switches needs the replay of each step
+- product/review/decision/code-facts-are-read-by-area (answer 2): 3 answers: a chain of switches needs the replay of each step
+- product/review/decision/code-facts-are-read-by-area (answer 3): 3 answers: a chain of switches needs the replay of each step
+- software/cli/decision/no-views (answer 1): 3 answers: a chain of switches needs the replay of each step
+- software/cli/decision/no-views (answer 2): 3 answers: a chain of switches needs the replay of each step
+- software/cli/decision/no-views (answer 3): 3 answers: a chain of switches needs the replay of each step
+- software/cli/decision/work-brief (answer 1): 3 answers: a chain of switches needs the replay of each step
+- software/cli/decision/work-brief (answer 2): 3 answers: a chain of switches needs the replay of each step
+- software/cli/decision/work-brief (answer 3): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/area-entry (answer 1): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/area-entry (answer 2): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/area-entry (answer 3): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/built-line-writer (answer 1): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/built-line-writer (answer 2): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/built-line-writer (answer 3): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/goal-realized-by-capability (answer 1): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/goal-realized-by-capability (answer 2): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/goal-realized-by-capability (answer 3): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/list-attr-of (answer 1): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/list-attr-of (answer 2): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/list-attr-of (answer 3): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/new-decision-meets-its-neighbours (answer 1): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/new-decision-meets-its-neighbours (answer 2): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/new-decision-meets-its-neighbours (answer 3): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/ontology-by-reference (answer 1): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/ontology-by-reference (answer 2): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/ontology-by-reference (answer 3): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/preventive-detection (answer 1): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/preventive-detection (answer 2): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/preventive-detection (answer 3): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/proposal-sets (answer 1): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/proposal-sets (answer 2): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/proposal-sets (answer 3): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/status-quo-names-what-holds (answer 1): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/status-quo-names-what-holds (answer 2): 3 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/status-quo-names-what-holds (answer 3): 3 answers: a chain of switches needs the replay of each step
+- software/writes/decision/addresses-in-text-resolve (answer 1): 3 answers: a chain of switches needs the replay of each step
+- software/writes/decision/addresses-in-text-resolve (answer 2): 3 answers: a chain of switches needs the replay of each step
+- software/writes/decision/addresses-in-text-resolve (answer 3): 3 answers: a chain of switches needs the replay of each step
+- software/writes/decision/rule-decision-runs-its-check (answer 1): 3 answers: a chain of switches needs the replay of each step
+- software/writes/decision/rule-decision-runs-its-check (answer 2): 3 answers: a chain of switches needs the replay of each step
+- software/writes/decision/rule-decision-runs-its-check (answer 3): 3 answers: a chain of switches needs the replay of each step
+
+## the effect on is a deletion, a part or has no v3 entry (a listed loss): 26
+
+- product/capture/decision/hand-off-carries-sources (answer 1): the effect on product/capture/rule/hand-off-carries-sources is a deletion, a part or has no v3 entry (a listed loss)
+- product/capture/decision/no-quote-marks (answer 1): the effect on product/capture/rule/no-quote-marks is a deletion, a part or has no v3 entry (a listed loss)
+- product/capture/decision/owner-words-logged-first (answer 1): the effect on product/capture/rule/owner-words-logged-first is a deletion, a part or has no v3 entry (a listed loss)
+- product/capture/decision/plan-reads-per-session (answer 1): the effect on product/capture/rule/session-read-record is a deletion, a part or has no v3 entry (a listed loss)
+- product/capture/decision/put-dry-run (answer 1): the effect on product/capture/interface/put is a deletion, a part or has no v3 entry (a listed loss)
+- product/language/decision/audiences (answer 1): the effect on product/shared/actor/analyst is a deletion, a part or has no v3 entry (a listed loss)
+- product/ontology/decision/target-products (answer 1): the effect on product/ontology/goal/describes-its-target-products is a deletion, a part or has no v3 entry (a listed loss)
+- product/removal/decision/removal-end-line (answer 1): the effect on product/removal/workflow/remove-entry/end/removed is a deletion, a part or has no v3 entry (a listed loss)
+- product/review/decision/a-reading-needs-its-own-yes (answer 1): the effect on product/review/workflow/review-and-reply/step/reply is a deletion, a part or has no v3 entry (a listed loss)
+- product/review/decision/card-prints-delegates (answer 1): the effect on product/review/rule/card-prints-delegates is a deletion, a part or has no v3 entry (a listed loss)
+- product/review/decision/question-waiting-line (answer 1): the effect on product/review/entity/decision/state/question-waiting is a deletion, a part or has no v3 entry (a listed loss)
+- product/review/decision/re-ask-card-names-its-cause (answer 1): the effect on product/review/rule/re-ask-card-names-its-cause is a deletion, a part or has no v3 entry (a listed loss)
+- product/review/decision/related-cards-side-by-side (answer 1): the effect on product/review/rule/related-cards-side-by-side is a deletion, a part or has no v3 entry (a listed loss)
+- product/review/decision/set-frozen-while-fixed (answer 1): the effect on product/review/rule/set-frozen-while-fixed is a deletion, a part or has no v3 entry (a listed loss)
+- software/checks/decision/moved-citation-found (answer 1): the effect on software/checks/rule/moved-citation-found is a deletion, a part or has no v3 entry (a listed loss)
+- software/mcp/decision/init-over-mcp (answer 1): the effect on software/mcp/rule/init-is-a-tool is a deletion, a part or has no v3 entry (a listed loss)
+- software/ontology/decision/code-citation-pattern (answer 1): the effect on software/ontology/rule/code-citation-pattern is a deletion, a part or has no v3 entry (a listed loss)
+- software/ontology/decision/decision-names-its-reasons (answer 1): the effect on software/ontology/rule/decision-names-its-reasons is a deletion, a part or has no v3 entry (a listed loss)
+- software/ontology/decision/read-alike (answer 1): the effect on constitution/principle/read-alike is a deletion, a part or has no v3 entry (a listed loss)
+- software/ontology/decision/technical-refusal (answer 1): the effect on product/setup/workflow/init-repository/step/write/case/unreadable is a deletion, a part or has no v3 entry (a listed loss)
+- software/structure/decision/slice-word (answer 1): the effect on software/structure/term/slice is a deletion, a part or has no v3 entry (a listed loss)
+- software/writes/decision/option-effects-declared (answer 1): the effect on software/writes/rule/option-effects-declared is a deletion, a part or has no v3 entry (a listed loss)
+- software/writes/decision/option-names-no-sibling (answer 1): the effect on software/writes/rule/option-names-no-sibling is a deletion, a part or has no v3 entry (a listed loss)
+- software/writes/decision/options-set-different-values (answer 1): the effect on software/writes/rule/options-set-different-values is a deletion, a part or has no v3 entry (a listed loss)
+- software/writes/decision/owner-words-cite-a-record (answer 1): the effect on software/writes/rule/owner-words-cite-a-record is a deletion, a part or has no v3 entry (a listed loss)
+- software/writes/decision/re-ask-cites-a-later-answer (answer 1): the effect on software/writes/rule/re-ask-cites-a-later-answer is a deletion, a part or has no v3 entry (a listed loss)
+
+## Git history is incomplete here: a revision of the answer or its parent could not be read: 21
+
+- product/capture/decision/live-answer-is-in-force (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- product/language/decision/term-sources (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- product/ontology/decision/software-ontology-name (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- product/removal/decision/remove-needs-a-reason (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/checks/decision/glossary-agreed-by-page (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/checks/decision/no-plugin-system (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/checks/decision/old-names-hang-on-a-term (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/checks/decision/proposed-word-blocks-its-change (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/cli/decision/area-map (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/cli/decision/no-why-command (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/ontology/decision/ontology-shipped-with-ogy (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/packaging/decision/technical-code-in-shelf (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/storage/decision/area-in-address (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/storage/decision/receipts-in-built (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/storage/decision/removed-ledger-content (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/storage/decision/removed-ledger-store (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/writes/decision/edits-only-through-ogy (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/writes/decision/no-restore-command (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/writes/decision/null-means-no (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/writes/decision/one-write-path (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+- software/writes/decision/who-may-say-yes (answer 1): Git history is incomplete here: a revision of the answer or its parent could not be read
+
+## 5 answers: a chain of switches needs the replay of each step: 20
+
+- product/language/decision/glossary-is-in-the-ontology (answer 1): 5 answers: a chain of switches needs the replay of each step
+- product/language/decision/glossary-is-in-the-ontology (answer 2): 5 answers: a chain of switches needs the replay of each step
+- product/language/decision/glossary-is-in-the-ontology (answer 3): 5 answers: a chain of switches needs the replay of each step
+- product/language/decision/glossary-is-in-the-ontology (answer 4): 5 answers: a chain of switches needs the replay of each step
+- product/language/decision/glossary-is-in-the-ontology (answer 5): 5 answers: a chain of switches needs the replay of each step
+- product/language/decision/glossary-per-layer (answer 1): 5 answers: a chain of switches needs the replay of each step
+- product/language/decision/glossary-per-layer (answer 2): 5 answers: a chain of switches needs the replay of each step
+- product/language/decision/glossary-per-layer (answer 3): 5 answers: a chain of switches needs the replay of each step
+- product/language/decision/glossary-per-layer (answer 4): 5 answers: a chain of switches needs the replay of each step
+- product/language/decision/glossary-per-layer (answer 5): 5 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/rule-linked-by-follower (answer 1): 5 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/rule-linked-by-follower (answer 2): 5 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/rule-linked-by-follower (answer 3): 5 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/rule-linked-by-follower (answer 4): 5 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/rule-linked-by-follower (answer 5): 5 answers: a chain of switches needs the replay of each step
+- software/storage/decision/glossary-yaml-only (answer 1): 5 answers: a chain of switches needs the replay of each step
+- software/storage/decision/glossary-yaml-only (answer 2): 5 answers: a chain of switches needs the replay of each step
+- software/storage/decision/glossary-yaml-only (answer 3): 5 answers: a chain of switches needs the replay of each step
+- software/storage/decision/glossary-yaml-only (answer 4): 5 answers: a chain of switches needs the replay of each step
+- software/storage/decision/glossary-yaml-only (answer 5): 5 answers: a chain of switches needs the replay of each step
+
+## existed before the answer or was not created by it: its independent content needs the next step: 16
+
+- product/capture/decision/agent-hooks (answer 1): product/capture/rule/agent-hooks-print-what-is-owed existed before the answer or was not created by it: its independent content needs the next step
+- product/capture/decision/capabilities-realize-goals (answer 1): product/capture/capability/store-words existed before the answer or was not created by it: its independent content needs the next step
+- product/inspection/decision/recheck-is-a-task (answer 1): product/inspection/rule/recheck-in-the-tracker existed before the answer or was not created by it: its independent content needs the next step
+- product/inspection/decision/sync-log (answer 1): product/inspection/rule/sync-logs-its-changes existed before the answer or was not created by it: its independent content needs the next step
+- product/inspection/decision/task-and-work-disagree (answer 1): product/inspection/rule/task-follows-its-work existed before the answer or was not created by it: its independent content needs the next step
+- product/inspection/decision/task-body (answer 1): product/inspection/rule/task-text-carries-the-work existed before the answer or was not created by it: its independent content needs the next step
+- product/inspection/decision/task-labelled (answer 1): product/inspection/enum/task-label existed before the answer or was not created by it: its independent content needs the next step
+- product/inspection/decision/tracker-written-from (answer 1): product/inspection/rule/tracker-written-from-main existed before the answer or was not created by it: its independent content needs the next step
+- product/language/decision/card-senses (answer 1): product/shared/term/review-round-card existed before the answer or was not created by it: its independent content needs the next step
+- product/language/decision/hat-and-lens (answer 1): product/inspection/term/hat existed before the answer or was not created by it: its independent content needs the next step
+- product/review/decision/bulk-reply-one-table (answer 1): product/review/rule/bulk-reply-levels existed before the answer or was not created by it: its independent content needs the next step
+- product/review/decision/signal-cards-asked-alone (answer 1): product/review/rule/signal-card-needs-its-own-yes existed before the answer or was not created by it: its independent content needs the next step
+- software/cli/decision/output-for-agent-readers (answer 1): software/cli/rule/output-is-condensed-for-agents existed before the answer or was not created by it: its independent content needs the next step
+- software/mcp/decision/service-owner (answer 1): software/mcp/quantity/service-idle-stop existed before the answer or was not created by it: its independent content needs the next step
+- software/ontology/decision/changed-by-is-shown (answer 1): software/ontology/rule/changed-decision-says-so existed before the answer or was not created by it: its independent content needs the next step
+- software/ontology/decision/claims-name-what-was-shown (answer 1): software/ontology/rule/claim-names-what-was-shown existed before the answer or was not created by it: its independent content needs the next step
+
+## 4 answers: a chain of switches needs the replay of each step: 16
+
+- software/ontology/decision/actor-layers (answer 1): 4 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/actor-layers (answer 2): 4 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/actor-layers (answer 3): 4 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/actor-layers (answer 4): 4 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/constitution-home (answer 1): 4 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/constitution-home (answer 2): 4 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/constitution-home (answer 3): 4 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/constitution-home (answer 4): 4 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/which-kinds-need-proof (answer 1): 4 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/which-kinds-need-proof (answer 2): 4 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/which-kinds-need-proof (answer 3): 4 answers: a chain of switches needs the replay of each step
+- software/ontology/decision/which-kinds-need-proof (answer 4): 4 answers: a chain of switches needs the replay of each step
+- software/storage/decision/moving-entries (answer 1): 4 answers: a chain of switches needs the replay of each step
+- software/storage/decision/moving-entries (answer 2): 4 answers: a chain of switches needs the replay of each step
+- software/storage/decision/moving-entries (answer 3): 4 answers: a chain of switches needs the replay of each step
+- software/storage/decision/moving-entries (answer 4): 4 answers: a chain of switches needs the replay of each step
+
+## the decision has no converted entry: 14
+
+- product/inspection/decision/overlap-read (answer 1): the decision has no converted entry
+- product/inspection/decision/preview-a-new-requirement (answer 1): the decision has no converted entry
+- product/inspection/decision/stage-views (answer 1): the decision has no converted entry
+- software/ontology/decision/constitution-budget (answer 1): the decision has no converted entry
+- software/ontology/decision/deterministic-first (answer 1): the decision has no converted entry
+- software/ontology/decision/error-first (answer 1): the decision has no converted entry
+- software/ontology/decision/made-for-minds (answer 1): the decision has no converted entry
+- software/ontology/decision/made-for-minds (answer 2): the decision has no converted entry
+- software/ontology/decision/no-answer-path (answer 1): the decision has no converted entry
+- software/ontology/decision/no-answer-path (answer 2): the decision has no converted entry
+- software/ontology/decision/rigid-where-checked (answer 1): the decision has no converted entry
+- software/ontology/decision/rigid-where-checked (answer 2): the decision has no converted entry
+- software/ontology/decision/rigid-where-checked (answer 3): the decision has no converted entry
+- software/ontology/decision/words-from-known-tools (answer 1): the decision has no converted entry
+
+## 6 answers: a chain of switches needs the replay of each step: 6
+
+- product/language/decision/shared-entries-home (answer 1): 6 answers: a chain of switches needs the replay of each step
+- product/language/decision/shared-entries-home (answer 2): 6 answers: a chain of switches needs the replay of each step
+- product/language/decision/shared-entries-home (answer 3): 6 answers: a chain of switches needs the replay of each step
+- product/language/decision/shared-entries-home (answer 4): 6 answers: a chain of switches needs the replay of each step
+- product/language/decision/shared-entries-home (answer 5): 6 answers: a chain of switches needs the replay of each step
+- product/language/decision/shared-entries-home (answer 6): 6 answers: a chain of switches needs the replay of each step

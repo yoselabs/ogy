@@ -1985,6 +1985,9 @@
 | software/ontology/decision/who-answered-computed/option/computed | decision/who-answered-computed#options/computed | converted | options |  |
 | software/ontology/decision/who-answered-computed/option/keep | decision/who-answered-computed#options/keep | converted | options |  |
 | software/ontology/decision/who-is-an-actor | decision/who-is-an-actor | removed | removed |  |
+| software/ontology/decision/withdraw-keeps-empty-mapping | decision/withdraw-keeps-empty-mapping | converted |  |  |
+| software/ontology/decision/withdraw-keeps-empty-mapping/option/keep | decision/withdraw-keeps-empty-mapping#options/keep | converted | options |  |
+| software/ontology/decision/withdraw-keeps-empty-mapping/option/remove | decision/withdraw-keeps-empty-mapping#options/remove | converted | options |  |
 | software/ontology/decision/wording-standard | decision/wording-standard | converted |  |  |
 | software/ontology/decision/wording-standard/option/every-reader | decision/wording-standard#options/every-reader | converted | options |  |
 | software/ontology/decision/wording-standard/option/new | decision/wording-standard#options/new | converted | options |  |

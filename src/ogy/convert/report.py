@@ -18,9 +18,11 @@ def table(rows: Sequence[tuple[str, ...]], head: tuple[str, ...]) -> list[str]:
 
 def render_summary(conversion: Conversion, findings: dict[str, int] | None = None) -> str:
     counts, fields = conversion.counts(), conversion.field_counts()
+    emitted = sum(row.emitted for row in conversion.answers)
     lines = [
         f"v3 entries built: {len(conversion.entries)} (invalid: {len(conversion.invalid)})",
         f"history events built: {len(conversion.events)}; retained content: {len(conversion.content)}",
+        f"owner answers: {emitted} emitted as answer events, {len(conversion.answers) - emitted} listed (history cannot establish them)",
         f"rule and decision pairs merged: {conversion.merged_pairs}",
         f"id clashes refused: {len(conversion.refusals)}",
         "identity rows by status: " + ", ".join(f"{key} {counts[key]}" for key in sorted(counts)),
@@ -39,6 +41,26 @@ def render_summary(conversion: Conversion, findings: dict[str, int] | None = Non
             + ")"
         )
     return "\n".join(lines) + "\n"
+
+
+def render_answers(conversion: Conversion) -> str:
+    """Every v1 answer by its outcome: the emitted ones, and the listed ones grouped by the reason (explicit migration handling)."""
+    groups: dict[str, list[str]] = defaultdict(list)
+    for row in conversion.answers:
+        groups["emitted as a v3 answer event" if row.emitted else words_of(row.reason)].append(
+            f"{row.v1} (answer {row.position + 1})" + ("" if row.emitted else f": {row.reason}")
+        )
+    lines = ["# Owner answers\n"]
+    for reason, rows in sorted(groups.items(), key=lambda item: (item[0] != "emitted as a v3 answer event", -len(item[1]))):
+        lines.append(f"## {reason}: {len(rows)}\n")
+        lines.extend(f"- {row}" for row in sorted(rows))
+        lines.append("")
+    return "\n".join(lines)
+
+
+def words_of(reason: str) -> str:
+    """A reason with its entry addresses taken out, so the same cause groups together."""
+    return " ".join(word for word in reason.split() if "/" not in word)
 
 
 def whole_entry_losses(losses: list[Loss]) -> list[str]:

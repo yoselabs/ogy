@@ -20,12 +20,12 @@ it is clean; the fixture needs an `ogy.yml` naming its evidence suffixes, as its
 
 | Run | v3 entries | invalid | events | pairs merged | clashes refused | fields: converted / lost / refused / awaiting 4b |
 |---|---:|---:|---:|---:|---:|---|
-| `own-kb` (docs/kb, v1) | 660 | 0 | 77 | 41 | 14 | 1938 converted / 347 partial / 1113 lost / 145 refused / 596 awaiting |
+| `own-kb` (docs/kb, v1) | 661 | 0 | 169 | 41 | 14 | 2034 converted / 347 partial / 1114 lost / 145 refused / 504 awaiting |
 | `tool-library` (fixture) | 25 | 0 | 1 | 0 | 4 | 71 converted / 15 partial / 53 lost / 37 refused / 6 awaiting |
 
 Files per run: `loss-report.md` (summary by §9 row), `loss-detail.md` (every loss, one row each, with address, field path
 and what was lost), `identity-map.md` (v1 address to v3 identity, parts and options included; one v1 address may map to
-several rows), `events.yml` (the loss events and retained content the removed ledgers become). The fixture run also ran the v3
+several rows), `events.yml` (the loss events and the owner-answer events with their retained content; `answers.md` lists every v1 answer as emitted or listed with its reason). The fixture run also ran the v3
 check over the converted entries: 47 findings (v3 classes 28 as owner work and 19 as agent work): missing reasons and
 alternatives, no `area/constitution` entry, flows whose start entity was refused in a clash. The same check on the 657 entries of `own-kb` takes about 12 s now and gives 1018 findings; `docs/thoughts/phase4-rehearsal.md` reads them.
 
