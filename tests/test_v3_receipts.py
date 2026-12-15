@@ -406,6 +406,7 @@ def test_invalid_historical_receipt_is_an_integrity_error_on_load_and_import(tmp
 @pytest.mark.parametrize("target,expected", [("decision/policy", True), ("area/shop", True), ("area/other", False)])
 def test_display_lists_effective_grants_for_the_decision_or_its_area(target, expected):
     snapshot = shop()
+    snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop"}))
     when: dict[str, Value] = {"text": "Only if the owner is away.\nRetain this condition."}
     snapshot.add(
         Record(

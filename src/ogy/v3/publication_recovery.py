@@ -16,7 +16,7 @@ from atomic_io import atomic_write_bytes, fsync_directory, write_new_bytes
 
 from ogy.v3.model import Record, Value
 from ogy.v3.path_inspection import inspect_path as inspect_storage_path
-from ogy.v3.storage_lock import lock_path
+from ogy.v3.storage_lock import base_path, lock_path, working_root
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -96,7 +96,7 @@ class ImmutableFiles(TemporaryDirectories):
         """Allocate same-filesystem witnesses before retaining undo or touching live files."""
         for parent in sorted({path.parent for path in self.planned}):
             parent.mkdir(parents=True, exist_ok=True)
-            temporary = tempfile.TemporaryDirectory(prefix=".ogy-v3-owned-", dir=parent)
+            temporary = tempfile.TemporaryDirectory(prefix=".ogy-v3-owned-", dir=parent, delete=False)
             self.temporaries.append(temporary)
             self.directories[parent] = Path(temporary.name)
 
@@ -148,6 +148,29 @@ def before_image(path: Path, *, required: bool = False) -> tuple[bytes, int] | N
         raise ReloadRefusedError(message) from error
 
 
+def validate_destinations(root: Path, paths: set[Path]) -> None:
+    """Refuse escapes and linked directory components below the canonical base before any mutation."""
+    root = working_root(root)
+    base = base_path(root).parent
+    for path in sorted(paths):
+        if not path.is_relative_to(base) or ".." in path.relative_to(base).parts:
+            message = f"destination outside canonical base: {path}"
+            raise ReloadRefusedError(message)
+        for parent in (path, *path.parents):
+            inspected = inspect_storage_path(parent, follow_symlinks=False)
+            if inspected is not None and stat.S_ISLNK(inspected.st_mode):
+                message = f"destination must not traverse a symlink: {parent}"
+                raise ReloadRefusedError(message)
+            if (parent != path or parent == base) and inspected is not None and not stat.S_ISDIR(inspected.st_mode):
+                message = f"destination ancestor is not a directory: {parent}"
+                raise ReloadRefusedError(message)
+            if parent == base:
+                break
+        if not path.resolve().is_relative_to(base):
+            message = f"destination outside canonical base: {path}"
+            raise ReloadRefusedError(message)
+
+
 def restore_path(path: Path, saved: tuple[bytes, int] | None) -> None:
     if saved is None:
         if inspect_path(path) is not None:
@@ -174,28 +197,31 @@ def remove_empty_directory(directory: Path) -> None:
 
 
 def rollback(
-    before: dict[Path, tuple[bytes, int] | None], missing: set[Path], error: BaseException, immutable: ImmutableFiles | None = None
+    root: Path, before: dict[Path, tuple[bytes, int] | None], missing: set[Path], error: BaseException, immutable: ImmutableFiles
 ) -> None:
     errors = []
-    if immutable is not None:
-        for path, witness in immutable.witnesses.items():
-            try:
-                immutable.remove_owned(path, witness)
-            except BaseException as failure:
-                errors.append(failure)
+    for path, witness in immutable.witnesses.items():
         try:
-            immutable.cleanup(retry=True)
+            validate_destinations(root, {path})
+            immutable.remove_owned(path, witness)
         except BaseException as failure:
             errors.append(failure)
+    try:
+        validate_destinations(root, {Path(temporary.name) for temporary in immutable.temporaries})
+        immutable.cleanup(retry=True)
+    except BaseException as failure:
+        errors.append(failure)
     for path, saved in before.items():
         try:
+            validate_destinations(root, {path})
             restore_path(path, saved)
         except BaseException as failure:
             errors.append(failure)
     for directory in sorted(missing, key=lambda path: (len(path.parts), str(path)), reverse=True):
         try:
+            validate_destinations(root, {directory})
             inspected = inspect_path(directory)
-            if inspected is not None and stat.S_ISDIR(inspected.st_mode) and not (immutable is not None and immutable.preserves(directory)):
+            if inspected is not None and stat.S_ISDIR(inspected.st_mode) and not immutable.preserves(directory):
                 remove_empty_directory(directory)
         except BaseException as failure:
             errors.append(failure)
@@ -208,7 +234,8 @@ def journal_path(root: Path) -> Path:
     return lock_path(root).with_suffix(".undo")
 
 
-def retain_undo(journal: Path, before: dict[Path, tuple[bytes, int] | None], missing: set[Path], created: ImmutableFiles) -> None:
+def retain_undo(root: Path, before: dict[Path, tuple[bytes, int] | None], missing: set[Path], created: ImmutableFiles) -> None:
+    validate_destinations(root, set(before) | missing | created.planned | set(created.directories.values()))
     value: Value = {
         "before": {str(path): None if saved is None else {"bytes": saved[0].hex(), "mode": saved[1]} for path, saved in before.items()},
         "missing": [str(path) for path in sorted(missing)],
@@ -216,7 +243,7 @@ def retain_undo(journal: Path, before: dict[Path, tuple[bytes, int] | None], mis
         "witnesses": {str(path): {"dev": dev, "ino": ino} for path, (dev, ino) in created.witnesses.items()},
         "directories": [str(path) for path in created.directories.values()],
     }
-    atomic_write_bytes(journal, any_yaml.dump(value).encode("utf-8"))
+    atomic_write_bytes(journal_path(root), any_yaml.dump(value).encode("utf-8"))
 
 
 def forget_undo(journal: Path) -> None:
@@ -230,6 +257,7 @@ def recover_publication(root: Path) -> None:
     The undo file is installed before live writes and removed only after verification.
     Keep it until every restoration succeeds, so recovery itself can be interrupted.
     """
+    root = working_root(root)
     journal = journal_path(root)
     if inspect_path(journal) is None:
         return
@@ -256,9 +284,12 @@ def recover_publication(root: Path) -> None:
             message = "publication undo record has no ownership witness"
             raise ReloadRefusedError(message)
         created.witnesses[Path(name)] = (dev, ino)
+    missing = {Path(name) for name in saved.strings("missing")}
+    directories = {Path(name) for name in saved.strings("directories")}
+    validate_destinations(root, set(before) | created.planned | created.witnesses.keys() | missing | directories)
     # Witness directories must go before the missing publication directories can be removed.
-    for name in saved.strings("directories"):
-        if inspect_path(Path(name)) is not None:
+    for name in sorted(directories):
+        if inspect_path(name) is not None:
             rmtree(name)
-    rollback(before, {Path(name) for name in saved.strings("missing")}, ReloadRefusedError("interrupted publication"), created)
+    rollback(root, before, missing, ReloadRefusedError("interrupted publication"), created)
     forget_undo(journal)

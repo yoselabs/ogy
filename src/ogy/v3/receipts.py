@@ -9,6 +9,7 @@ from ogy.v3.assignments import effective_answers
 from ogy.v3.model import Record, Value
 from ogy.v3.receipt_records import validate_authority
 from ogy.v3.review_display import build_receipt
+from ogy.v3.review_history import reviewed_inputs
 from ogy.v3.storage_lock import acquire
 lazy from ogy.v3.review_cards import review_cards
 lazy from ogy.v3.snapshot import load_locked, working_copy_root
@@ -40,7 +41,7 @@ def locked_review(
     if not addresses:
         code, message = "R3", "answer selection must not be empty"
         raise ReceiptError(code, message, {})
-    root = working_copy_root(root)
+    root = working_copy_root(root, repository)
     with acquire(root, "ogy v3 answer review"):
         snapshot = load_locked(root, repository=repository) if repository is not None else load_locked(root)
         if snapshot.errors:
@@ -64,6 +65,7 @@ def locked_review(
                     answers=effective_answers(snapshot),
                     events=snapshot.history.events,
                     entries=snapshot.entries,
+                    unchanged_inputs=reviewed_inputs(snapshot),
                 )
         except ValueError as error:
             code = "R3"

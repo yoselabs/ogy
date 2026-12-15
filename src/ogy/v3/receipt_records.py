@@ -11,7 +11,7 @@ from ogy.v3.records import thaw_value
 lazy from ogy.v3.authority import authority
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
 
 
 def card_fingerprint(header: str, identity: str, lines: Value) -> str:
@@ -105,12 +105,22 @@ def validate_authority(
     event: Record | None = None,
     events: Mapping[str, Record] | None = None,
     entries: Mapping[str, Record] | None = None,
+    unchanged_inputs: Callable[[EffectiveAnswer], bool] | None = None,
 ) -> None:
     block = receipt.child("authority").child(decision)
     require(bool(block.data), f"missing authority for {decision}")
     account = event or Record({"by": by, **({"delegated": delegated} if delegated is not None else {})})
     authority(
-        decision, area=area, live=live, answers=answers, event=account, option=option, displayed=block, events=events, entries=entries
+        decision,
+        area=area,
+        live=live,
+        answers=answers,
+        event=account,
+        option=option,
+        displayed=block,
+        events=events,
+        entries=entries,
+        unchanged_inputs=unchanged_inputs,
     )
 
 

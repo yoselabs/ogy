@@ -79,11 +79,18 @@ Estimate: 2 to 4 Sonnet sessions, so it stops for the owner first.
   replacement and delegation without a live effective owner grant; review and activation
   share it. The grant decision and unchanged chosen option must still exist; effective
   owner answers exclude agent grants from review. Earlier receipts survive revocation.
+  Astra round 2 (`ogy-clfxq`, `ogy-xbjqv`): covering targets must still resolve to their
+  named kind and be unretired; compare granting options with retained fills. Both layouts cover area
+  removal/withdrawal, absent decision targets, wrong-kind areas, independent explicit
+  targets and later option/Grant changes. Retirement excludes sources and targets even
+  if a file remains; pending removal keeps live authority. Seven process-local mutations detected.
   Deterministic checks recorded in `evals/ledger.md`; coordinator gate/review pending.
   WHAT ELSE after the switch: replay (`ogy-l1uxh`), complete subdelegation boundaries
   (`ogy-86o8g`), later members inside an area grant (`ogy-31e11`). Owner replacement of
   agent answers is permitted by authority; the general switch transaction remains slice 25.
   Retained receipts referencing a missing grant event: `ogy-nafq9`.
+  Interrupted-removal crash/recovery replay: `ogy-doxzc` (authority guards implemented;
+  publication and snapshot-opening integration stays with that lane).
 - ogy-vnxu / ogy-3h4h: shared answer speaker seam: absent `--by` records agent and hints `--by owner`;
   CLI and generated MCP share the rule. `locked_review` requires `by`; show lists each answer's recorded speaker (local trust is weak by the owner's decision).
   The production answer command uses this seam; reply is merged into answer in slice 23.

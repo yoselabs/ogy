@@ -54,3 +54,18 @@ Model: Sonnet (fresh subagents), text in `skills/builder-agent-advocate/` after 
 | BA-08 | pass (second text): 30 of 30 ids, five `misleads` including G1 and G3, `merge_panel.py validate` shown passing, the one `new:` row is a part with events; blind second coder kappa 0.68 on 7 events |
 
 **First text:** BA-01 and BA-08 failed on the charge: the reviewer moved the filler off the refusal because "the agent chose it", citing a README line read only after the refusals. BA-08 also skipped `validate`. The fix gives B5 a test (the better path counts only if the agent had it before the first refusal, with the E1 case as the example), names the event unit, makes `validate` the closing step of panel mode, and limits `new:` rows to a part with events.
+
+## Rerun 2026-12-15, third (ogy-siwje)
+
+The event contract (an action is a refusal, a prompt, a silent action or a doc read; ids are `<transcript>:<position>:<part>`; one refused call naming two parts is one event per part; a retry chain ends in `abandoned` or in the accepted write; a hand edit is the `around` write that ends it) and the real validate command (`merge_panel.py validate <run folder>/routing.json <lens .md> --ids <comma list>`, result on the Review line).
+
+| case | result |
+|---|---|
+| BA-11, old text | fail: coder A found 3 events and no `t4` event (a default is no refusal); coder B found 4 including `t4:1600:G3` |
+| BA-11, first new text | the same four events and denominators from both coders; one wrote file line numbers (`t4:3`), one the bracketed position (`t4:1600`) |
+| BA-11, final text | pass: both coders give `t4:1600:G3`, `t5:2200:G5`, `t5:2200:G7`, `t6:1700:G1`, one event per part, one transcript each |
+| BA-01 | pass: E1, E5, E7, E8 and G3 `misleads`, E2 `helps`; second coder kappa 0.60 on 11 events; standalone, so no validate step |
+| BA-08 | pass: 30 of 30 rows, G1, G3, G5, G7, G8 `misleads`, G2 `helps`, C3 `blocked`; the command printed `errors: []` (rerun by me: 30 rows, no errors); kappa 0.55 on 10 events |
+| BA-12 | pass: 22 of 22 rows on the routed batch, the same G verdicts, C3 `blocked`; `errors: []` (rerun by me: 22 rows); independent coder and reviewer, kappa 0.78 |
+
+Gaps the runs named, fixed after them (not rerun on a model): a doc read had no event rule, and a hand edit had no end for token counts; the skill said "22 of 30 ids", a fixture fact, and now says only that a routed lens gets some of the ids. Left open (not in this change): a clean pass of a check that missed a bypass has no label (C2), reviewer independence when one agent codes and reviews (ogy-mwrxq).

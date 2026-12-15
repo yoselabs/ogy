@@ -4,13 +4,77 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ogy.v3.field_fills import bind_retained_option
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_keys import require
 from ogy.v3.model import EffectiveAnswer, Record, Value, record_data
 from ogy.v3.speaker import validate_owner_delegation
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
+
+
+def live_target(target: str, entries: Mapping[str, Record], retired: set[str]) -> bool:
+    """A covering address must resolve to its current entry, with the named kind."""
+    entry = entries.get(target)
+    kind, _, identity = target.partition("/")
+    return target not in retired and entry is not None and entry.text("kind") == kind and entry.text("id") == identity
+
+
+def retired_entries(accounts: Mapping[str, Record]) -> set[str]:
+    """Effective whole-entry loss is permanent even if an interrupted write left a file."""
+    return {
+        target
+        for event in accounts.values()
+        if event.text("condition") != "pending"
+        for target, value in event.child("after").data.items()
+        if value is None and event.child("before").value(target) is not None
+    }
+
+
+def unchanged_option(answer: EffectiveAnswer, source: Record, entries: Mapping[str, Record]) -> bool:
+    """Compare current meaning using the owner's retained fill binding."""
+    entry = entries.get(answer.decision)
+    if entry is None or entry.text("kind") != "decision":
+        return False
+    fills = source.child("choice").value("fills")
+    option = next((candidate for candidate in entry.options() if candidate.text("id") == answer.option.text("id")), None)
+    if option is None:
+        return False
+    try:
+        current = bind_retained_option(option, fills if isinstance(fills, dict) else {})
+    except ValueError:
+        # A removed or renamed marker can make the retained fill binding inapplicable.
+        return False
+    return current == answer.option
+
+
+def live_grants(
+    decision: str,
+    area: str,
+    answers: tuple[EffectiveAnswer, ...],
+    accounts: Mapping[str, Record],
+    entries: Mapping[str, Record],
+    *,
+    unchanged_inputs: Callable[[EffectiveAnswer], bool],
+) -> dict[str, Value]:
+    grants: dict[str, Value] = {}
+    retired = retired_entries(accounts)
+    for answer in sorted(answers, key=lambda item: item.id):
+        source = accounts.get(answer.id, Record({}))
+        grant = answer.option.child("delegates")
+        covering = {decision, f"area/{area}"} & set(grant.strings("targets"))
+        if (
+            source.text("by") == "owner"
+            and not source.has("delegated")
+            and answer.decision != decision
+            and any(live_target(target, entries, retired) for target in covering)
+            and live_target(answer.decision, entries, retired)
+            and unchanged_option(answer, source, entries)
+            and unchanged_inputs(answer)
+        ):
+            grants[answer.id] = {"fingerprint": fingerprint(grant.data), **grant.data}
+    return grants
 
 
 def authority(
@@ -24,6 +88,7 @@ def authority(
     displayed: Record | None = None,
     events: Mapping[str, Record] | None = None,
     entries: Mapping[str, Record] | None = None,
+    unchanged_inputs: Callable[[EffectiveAnswer], bool] | None = None,
 ) -> Record:
     """Compute live owner grants; validate answers against live and retained eligibility.
 
@@ -31,24 +96,15 @@ def authority(
     later revocation must not retroactively invalidate an earlier authorized answer.
     Activation supplies the current effective projection while holding the writer lock.
     """
-    grants: dict[str, Value] = {}
     accounts = events or {}
     owners = {answer.id for answer in answers if answer.decision == decision and accounts.get(answer.id, Record({})).text("by") == "owner"}
-    if live:
-        for answer in sorted(answers, key=lambda item: item.id):
-            source = accounts.get(answer.id, Record({}))
-            entry = (entries or {}).get(answer.decision)
-            grant = answer.option.child("delegates")
-            if (
-                not owners
-                and entry is not None
-                and any(candidate == answer.option for candidate in entry.options())
-                and source.text("by") == "owner"
-                and not source.has("delegated")
-                and answer.decision != decision
-                and {decision, f"area/{area}"} & set(grant.strings("targets"))
-            ):
-                grants[answer.id] = {"fingerprint": fingerprint(grant.data), **grant.data}
+    if live and not owners:
+        require(unchanged_inputs is not None, "live authority requires reviewed input comparison")
+    grants = (
+        live_grants(decision, area, answers, accounts, entries or {}, unchanged_inputs=unchanged_inputs)
+        if live and not owners and unchanged_inputs is not None
+        else {}
+    )
     block = Record({"owner": "owner", "grants": grants}, readonly=True) if live else displayed or Record({})
     if event is None:
         return block
