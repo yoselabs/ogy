@@ -10,10 +10,12 @@ layouts and a refused-whole batch when a switch shares a target with another eff
 The oracle failed first on the bead's repro (an answer adds a field to a fact, an inspected put removes its
 other field, the answer is withdrawn: the fact was lost and its identity reserved); the first random
 generator did not reach that shape (96 seeds green), so scripted families were added and the random runs
-count their reconstructions. The reconstruction is now one three-way step (`carried`): start from the
-first chain event's before-image, carry every change between chain events and up to the live content;
+count their reconstructions. The reconstruction is now one three-way fold (`carried`) over the target's retained
+events in history order (`History.timelines`): start from the first chain event's before-image, carry every change
+between retained images, every event outside the chain (pending, removal, other decisions) and the live content;
 absent, an empty mapping and a value are distinct states. The leaf walk (`flattened`, `rebuilt`,
 `restored_leaves`) and its oracle test, which shared the production representation, are deleted. The older
 leaf, presence and gap tests pass unchanged. `answer_batch` refuses a switch that shares a target with
-another effective answer before sealing any event. The v3 run passes 4,179 cases. Astra reviewed the plan before the build.
+another effective answer before sealing any event. The v3 run passes 4,188 cases. Astra reviewed the plan before the build; round 1 found a net-change fold over the chain alone lost independent
+edits that cancel inside a stretch (an emptied fact, a whole entry across a pending answer), both now scripted cases.
 Record: ogy-zl2fy, ogy-xeuj6.

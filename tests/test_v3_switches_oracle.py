@@ -13,8 +13,10 @@ from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot
 from tests.test_v3_switches import LAYOUTS, choose
 
+from ogy.v3.answers import answer_batch
 from ogy.v3.model import Record, Value, record_data
 from ogy.v3.records import thaw_value
+from ogy.v3.review_cards import review_cards
 from ogy.v3.snapshot import Snapshot, load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
@@ -86,9 +88,14 @@ def random_patch(rng: random.Random) -> Tree:
     return patch
 
 
-def merged(tree: Tree, patch: Tree) -> Tree:
-    result = copy.deepcopy(tree)
+def merged(tree: Tree | None, patch: Tree | None) -> Tree | None:
+    """Apply a patch; None as a patch removes the whole entry, `area` places the entry and is not content."""
+    if patch is None:
+        return None
+    result = copy.deepcopy(tree) if tree is not None else {}
     for key, value in patch.items():
+        if key == "area":
+            continue
         if value is None:
             result.pop(key, None)
         elif isinstance(value, dict):
@@ -99,9 +106,13 @@ def merged(tree: Tree, patch: Tree) -> Tree:
     return result
 
 
-def nodes(tree: Tree, path: tuple[str, ...] = ()) -> dict[tuple[str, ...], tuple[str, Value]]:
+def nodes(tree: Tree | None, path: tuple[str, ...] = ()) -> dict[tuple[str, ...], tuple[str, Value]]:
     """Every node with its state: a present mapping or a value; an absent node has no entry."""
     found: dict[tuple[str, ...], tuple[str, Value]] = {}
+    if tree is None:
+        return found
+    if not path:
+        found[()] = ("map", None)
     for key, value in tree.items():
         if isinstance(value, dict):
             found[(*path, key)] = ("map", None)
@@ -111,7 +122,7 @@ def nodes(tree: Tree, path: tuple[str, ...] = ()) -> dict[tuple[str, ...], tuple
     return found
 
 
-def change(before: Tree, after: Tree) -> Diff:
+def change(before: Tree | None, after: Tree | None) -> Diff:
     """What one independent edit did: each node whose state differs, None meaning it became absent."""
     old, new = nodes(before), nodes(after)
     return {path: new.get(path) for path in old.keys() | new.keys() if old.get(path) != new.get(path)}
@@ -126,46 +137,65 @@ def holder(tree: Tree, path: tuple[str, ...]) -> Tree:
     return tree
 
 
-def realize(tree: Tree, diff: Diff) -> None:
+def realize(tree: Tree | None, diff: Diff) -> Tree | None:
     """Make one recorded change happen on a different base: ancestors are created, deletions drop the subtree."""
-    for path in sorted(diff, key=len):
+    if diff.get(()) is None and () in diff:
+        return None
+    result: Tree = {} if tree is None else tree
+    for path in sorted((path for path in diff if path), key=len):
         state = diff[path]
         if state is None:
             if any(path[:cut] in diff and diff[path[:cut]] is None for cut in range(1, len(path))):
                 continue
-            holder(tree, path).pop(path[-1], None)
+            holder(result, path).pop(path[-1], None)
         elif state[0] == "map":
-            parent = holder(tree, path)
+            parent = holder(result, path)
             if not isinstance(parent.get(path[-1]), dict):
                 parent[path[-1]] = {}
         else:
-            holder(tree, path)[path[-1]] = copy.deepcopy(state[1])
+            holder(result, path)[path[-1]] = copy.deepcopy(state[1])
+    return result
 
 
-def content(root) -> Tree:
-    value = dict(thaw_value(record_data(load(root).entries[TARGET])))  # type: ignore[arg-type]
+def content(root) -> Tree | None:
+    entry = load(root).entries.get(TARGET)
+    if entry is None:
+        return None
+    value = dict(thaw_value(record_data(entry)))  # type: ignore[arg-type]
     return {key: item for key, item in value.items() if key not in {"id", "kind", "area"}}
 
 
-def world(rng: random.Random):
-    start = merged({}, random_patch(rng))
-    patches = {f"o{index}": random_patch(rng) for index in range(4)}
+def world(rng: random.Random) -> tuple[Tree, dict[str, Tree | None]]:
+    start = merged(None, random_patch(rng))
+    assert start is not None
+    patches: dict[str, Tree | None] = {f"o{index}": random_patch(rng) for index in range(4)}
     return start, patches | {"omit": {}}
 
 
-def run_ops(root, start: Tree, patches: dict[str, Tree], ops: list[tuple[str, str | Tree]], *, strict: bool = False) -> list[str]:
+def ask(root, option: str, *, pending: bool):
+    if not pending:
+        return choose(root, option)
+    display = review_cards(load(root), ["decision/policy"])
+    choice: Value = [{"decision": "decision/policy", "option": option, "condition": "pending"}]
+    return answer_batch(root, choice, display.fingerprint, said="Not yet.", by="owner")
+
+
+def run_ops(
+    root, start: Tree | None, patches: dict[str, Tree | None], ops: list[tuple[str, str | Tree]], *, strict: bool = False
+) -> list[str]:
     """Play puts and answers through ogy and check each answer against the replay oracle."""
     snapshot = Snapshot()
     snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop", "says": "Shop."}))
-    snapshot.add(Record({"kind": "term", "id": "animal", "area": "shop", **start}))
+    if start is not None:
+        snapshot.add(Record({"kind": "term", "id": "animal", "area": "shop", **start}))
     options = [{"id": name, "sets": {TARGET: patch}} for name, patch in patches.items() if name != "omit"]
     choices: Value = [*options, {"id": "omit"}]  # pyrefly: ignore[bad-assignment]
     snapshot.add(Record({"kind": "decision", "id": "policy", "area": "shop", "options": choices}))
     persist_snapshot(root, snapshot)
-    state = merged({}, start)
+    state = merged(None, start) if start is not None else None
     assert content(root) == state
     log: list[str] = []
-    first: Tree | None = None  # the state before the first answer
+    first: list[Tree | None] = []  # the state before the first answer
     independent: list[Diff] = []
     for step, (kind, argument) in enumerate(ops):
         if kind == "put":
@@ -178,22 +208,28 @@ def run_ops(root, start: Tree, patches: dict[str, Tree], ops: list[tuple[str, st
                 continue
             after = content(root)
             log.append(f"{step} put {argument}")
-            if first is not None and after != state:
+            if first and after != state:
                 independent.append(change(state, after))
             state = after
             continue
         assert isinstance(argument, str)
-        result = choose(root, argument)
+        pending = kind == "pending"
+        result = ask(root, argument, pending=pending)
         assert result.can_save or not strict, (log, argument, [finding.text for finding in result.findings])
         if not result.can_save:
             log.append(f"{step} refused answer {argument}: {[finding.text for finding in result.findings][:1]}")
             continue
-        if first is None:
-            first, expected = copy.deepcopy(state), merged(state, patches[argument])
+        if pending:
+            log.append(f"{step} pending {argument}")
+            assert content(root) == state, (log, "a pending answer changed the target")
+            continue
+        if not first:
+            first.append(copy.deepcopy(state))
+            expected = merged(state, patches[argument])
         else:
-            replayed = copy.deepcopy(first)
+            replayed = copy.deepcopy(first[0])
             for diff in independent:
-                realize(replayed, diff)
+                replayed = realize(replayed, diff)
             expected = merged(replayed, patches[argument])
         log.append(f"{step} answer {argument}")
         assert content(root) == expected, (log, "expected", expected, "got", content(root))
@@ -201,7 +237,7 @@ def run_ops(root, start: Tree, patches: dict[str, Tree], ops: list[tuple[str, st
     return log
 
 
-def random_ops(rng: random.Random, patches: dict[str, Tree], steps: int) -> list[tuple[str, str | Tree]]:
+def random_ops(rng: random.Random, patches: dict[str, Tree | None], steps: int) -> list[tuple[str, str | Tree]]:
     ops: list[tuple[str, str | Tree]] = []
     current = None
     for _ in range(steps):
@@ -219,7 +255,7 @@ def run_case(root, seed: int, steps: int) -> list[str]:
     return run_ops(root, start, patches, random_ops(rng, patches, steps))
 
 
-SCRIPTS: dict[str, tuple[Tree, dict[str, Tree], list[tuple[str, str | Tree]]]] = {
+SCRIPTS: dict[str, tuple[Tree | None, dict[str, Tree | None], list[tuple[str, str | Tree]]]] = {
     # An answer adds a field to a fact; an independent edit removes its other field; the answer is withdrawn.
     "fact-emptied-independently": (
         {"facts": {"f1": {"says": "a"}}},
@@ -242,6 +278,29 @@ SCRIPTS: dict[str, tuple[Tree, dict[str, Tree], list[tuple[str, str | Tree]]]] =
         {"facts": {"f1": {"says": "a"}, "f2": {"says": "b"}}},
         {"o0": {"facts": {"f1": {"reads": []}}}},
         [("answer", "o0"), ("put", {"facts": {"f2": None}}), ("answer", "omit")],
+    ),
+    # Retained events that are not the answer's (a removal) still show what was edited independently.
+    "independent-removal-event-keeps-emptied-fact": (
+        {"facts": {"f2": {"says": "b"}}},
+        {"o0": {"facts": {"f1": {"reads": []}}}},
+        [
+            ("answer", "o0"),
+            ("put", {"facts": {"f1": {"says": "a"}}}),
+            ("put", {"facts": {"f1": {"says": None}, "f2": None}}),
+            ("answer", "omit"),
+        ],
+    ),
+    # A pending answer shows the target between independent edits; it never applies.
+    "pending-answer-keeps-independent-entry": (
+        None,
+        {"o0": {"area": "shop", "facts": {"f1": {"reads": []}}}, "hold": None},
+        [
+            ("answer", "o0"),
+            ("put", {"facts": {"f1": {"says": "a"}}}),
+            ("pending", "hold"),
+            ("put", {"facts": {"f1": {"says": None}}}),
+            ("answer", "omit"),
+        ],
     ),
     "independent-fact-emptied-then-switch-away": (
         {},

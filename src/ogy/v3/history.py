@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from functools import cached_property
 from itertools import combinations
 from types import MappingProxyType
 from typing import TYPE_CHECKING, cast
@@ -34,6 +35,11 @@ class History:
             object.__setattr__(
                 self, name, MappingProxyType({key: Record(record_data(value), readonly=True) for key, value in records.items()})
             )
+
+    @cached_property
+    def timelines(self) -> Mapping[str, tuple[str, ...]]:
+        """Per target, the events that name it in history order; validated history makes every pair comparable."""
+        return target_timelines(self)
 
     def __deepcopy__(self, memo: dict[int, object]) -> History:
         """All mappings and their records are immutable; detached snapshots can share them."""
@@ -170,6 +176,19 @@ def precedence(index: HistoryIndex) -> dict[str, set[str]]:
             continue
         edges[left].add(right)
     return edges
+
+
+def target_timelines(history: History) -> dict[str, tuple[str, ...]]:
+    index = index_history(history)
+    edges = precedence(index)
+    require(not cyclic_components(edges), "history conflict: ambiguous before/after fork cycle")
+    closure = {key: reachable({key}, edges) for key in edges}
+    timelines = {}
+    for target, participants in index.participants.items():
+        for left, right in combinations(sorted(participants), 2):
+            require(right in closure[left] or left in closure[right], f"history conflict: fork for {target}: {left} and {right}")
+        timelines[target] = tuple(sorted(participants, key=lambda key: sum(key in closure[other] for other in participants)))
+    return timelines
 
 
 def validate_history(history: History, entries: dict[str, Record]) -> None:

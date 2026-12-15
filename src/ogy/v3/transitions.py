@@ -78,37 +78,49 @@ def carried(base: Value, old: Value, new: Value) -> Value:
     return result
 
 
-def restored_value(snapshot: Snapshot, event_id: str, target: str) -> Value:
-    """The target as if the predecessor chain never happened: its first before-image plus every edit made outside the chain."""
-    chain = []
-    visited = set()
-    while event_id not in visited:
-        visited.add(event_id)
+def image(snapshot: Snapshot, event: Record, side: str, target: str) -> Value:
+    ref = event.child(side).value(target)
+    return snapshot.history.resolve(target, ref, snapshot.entries) if isinstance(ref, str) else Unresolved.MISSING
+
+
+def predecessor_chain(snapshot: Snapshot, event_id: str, target: str) -> list[str]:
+    """The effective answers one switch displaces for a target, newest first."""
+    chain: list[str] = []
+    while event_id not in chain:
         require(event_id in snapshot.history.events, f"missing effective predecessor: {event_id}")
+        chain.append(event_id)
         event = snapshot.history.events[event_id]
-        images = []
-        for side in ("before", "after"):
-            ref = event.child(side).value(target)
-            images.append(snapshot.history.resolve(target, ref, snapshot.entries) if isinstance(ref, str) else Unresolved.MISSING)
-        chain.append((images[0], images[1]))
-        previous = []
-        for edge in event.records("supersedes"):
-            if edge.text("target") != target:
-                continue
-            older = snapshot.history.events[edge.text("event")]
-            if older.text("condition") != "pending" and older.child("choice").text("decision") == event.child("choice").text("decision"):
-                previous.append(edge.text("event"))
+        previous = [
+            edge.text("event")
+            for edge in event.records("supersedes")
+            if edge.text("target") == target
+            and snapshot.history.events[edge.text("event")].text("condition") != "pending"
+            and snapshot.history.events[edge.text("event")].child("choice").text("decision") == event.child("choice").text("decision")
+        ]
         require(len(previous) <= 1, f"ambiguous effective predecessor for {target}")
         if not previous:
-            break
+            return chain
         event_id = previous[0]
-    else:
-        message = "ambiguous effective predecessor: cycle"
-        raise ValueError(message)
-    restored, seen = chain[-1][0], chain[-1][0]
-    for before, after in reversed(chain):
-        # Whatever happened between two chain events was not the answer's doing: carry it over.
+    message = "ambiguous effective predecessor: cycle"
+    raise ValueError(message)
+
+
+def restored_value(snapshot: Snapshot, event_id: str, target: str) -> Value:
+    """The target as if the predecessor chain never happened: its first before-image plus every edit made outside the chain.
+
+    Walk the target's retained events from the chain's first one: each stretch between two retained images was edited
+    independently, and each event outside the chain (a pending answer, a removal, another decision) changed it too.
+    """
+    chain = predecessor_chain(snapshot, event_id, target)
+    timeline = snapshot.history.timelines.get(target, ())
+    require(chain[-1] in timeline, f"effective predecessor is outside the target history: {target}")
+    events = snapshot.history.events
+    restored = seen = image(snapshot, events[chain[-1]], "before", target)
+    for key in timeline[timeline.index(chain[-1]) :]:
+        before, after = image(snapshot, events[key], "before", target), image(snapshot, events[key], "after", target)
         restored = carried(restored, seen, before)
+        if key not in chain:
+            restored = carried(restored, before, after)
         seen = after
     return carried(restored, seen, content(snapshot, target))
 

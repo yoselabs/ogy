@@ -5,7 +5,7 @@ answer, and are contradictory batches refused? Primary engineering metric: oracl
 required, both layouts. **Deterministic regression only; untested as an agent eval.**
 
 Failing first: the scripted repro (1 scenario, 2 layouts) against the leaf walk. After the single
-reconstruction: 6 scripted scenarios x 2 layouts, 64 random seeds x 2 layouts (each block must complete at
+reconstruction: 8 scripted scenarios x 2 layouts, 64 random seeds x 2 layouts (each block must complete at
 least 4 switches after an independent edit), 8 shared-target batch cases, and the 130 earlier spec cases pass.
-Full v3 run: 4,179 passed. No agent-effectiveness claim.
+Full v3 run: 4,188 passed. No agent-effectiveness claim.
 Record: ogy-zl2fy, ogy-xeuj6.
