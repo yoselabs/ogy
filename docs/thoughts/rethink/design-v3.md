@@ -926,6 +926,9 @@ repeat after resumption prints the same. Removals and conversions are not read b
 `answer` (a recorded answer, found by its paraphrase, labelled effective, pending or not effective, with the decision, option, who recorded it and the event). Every word must occur,
 ignoring case, in an entry's text, id or address, or in the answer; no hits print `no hits` and exit 0. Superseded and rejected
 hits and the six help contracts are slice 29b.
+Two more hit kinds are not 29b's (bead ogy-qm5g): `removed part` (a live entry found by a part an effective event retired from it, naming the
+retired part addresses) and `earlier` (a live entry found by wording an effective event replaced). Both come from the same transition
+calculation as `removed` (`reservations.transitions`), carry the event, and appear only when the live entry no longer matches the words.
 
 Identical anonymous siblings are R1 and require explicit ids; initial ids are seeded from content with child order ignored,
 and callers carry returned ids forward (`software/ontology/decision/v3-anonymous-identity`).
