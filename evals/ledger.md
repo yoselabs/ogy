@@ -350,6 +350,7 @@ and `just ogy check` pass (lint needed one formatting correction). No model comp
 WHAT ELSE: coordinator full `just check` and delivery remain; concurrent edits to
 historical records remain unsafe under union and must be new correction records.
 Record: ogy-v18c4.
+Frozen history: new records are one file each under `evals/records/ledger/` (see [README](README.md)). Nothing is added here.
 
 Slice 26 Astra round 2 (`ogy-clfxq`, `ogy-xbjqv`, 2026-12-15): **untested as an agent eval**.
 Question: do live grants require a surviving covering target and compare filled
@@ -3626,43 +3627,4 @@ in `tests/test_convert_exact.py`; see `evals/convert/README.md` ("Round 8").
 
 | (untested) 2026-12-15 | ogy-wm93, ogy-1boa, ogy-vwxo: share option construction, qualified-part scans and projection sources in the existing check scope; remove candidate_options | none: deterministic counting, mutation and frozen-input timing; no agent comparison | At 651 entries, CPU samples before 5.79 / 5.64 / 5.44 seconds, after 4.02 / 3.40 / 3.95; minima 5.44 → 3.40 (37.5% lower). All 1,005 sorted finding lines, details and identities compare byte-identical with sp/before651.txt (cmp exit 0). The counting tests in tests/test_v3_check_speedups.py fail when old repeated-work behavior is restored: 58 option builds instead of one, serialization with no reservations, 11–13 serializations per unchanged entry with reservations, 12 source enumerations per snapshot and 12 source builds per unchanged decision. Derived order and shared alias edits are covered too. | Adopt if findings stay identical, unchanged entries build once per operation per check and minimum CPU falls; met. Untested as an agent eval. | Constructor and mutation callers were searched in src/ogy/v3 and tests/test_v3*: edit_options/patch_record share mutable aliases, so options use the check scope rather than a persistent Record cache. No existing tests or KB changed; full gate, Git and bead closure remain with the coordinator. | Scratchpad sp/speedups-after651.txt; mutation plugin /tmp/speedups_mutations.py. |
 
-### ogy-31e11 Freeze area grants at owner answer time (2026-12-15)
-
-Question: can an area grant grow without a new owner answer? Primary engineering
-metric: unauthorized later members (adopt at zero), with original-member and
-explicit-target answers preserved. Untested as an agent eval; deterministic
-scenarios only, in `tests/test_v3_authority.py`, entries and facts.
-
-The initial focused run was red (18 failures, including fixture setup errors
-corrected before green). The T1 same-area arrival failed directly on old behavior.
-Tests cover new and moved-in decisions, moved-out and removed members, retained
-membership integrity, legacy denial, exact R2/R3 refusals, unchanged files after
-refusal, and initially a reviewed historical renewal. After the slice 25 merge,
-ogy-31e11-cli-renewal replaces the fabricated successor with a real reviewed CLI
-switch followed by a delegated CLI answer.
-The first broad run passed 3,813 cases and found five failures: two removal-test
-calls already corrected during that run, and three unchanged goldens detecting
-empty membership on ordinary answers. The writer now stores membership only for
-area-target options; goldens were not edited.
-
-Twelve process-local mutations were caught: removing the frozen boundary (8 failures),
-ignoring current area membership (2), dropping explicit targets (4), omitting
-capture (8), excluding membership from the seal (2), skipping known-identity
-validation (2), skipping list-shape validation (2), omitting the newcomer from
-renewal (2), ignoring removed decision liveness (2), and computing membership
-twice (2), bypassing live activation validation (4), and suppressing the specific
-membership diagnostic (6). Positive controls passed in the current-area and explicit-target runs.
-Mutation harness: `/tmp/area_freeze_mutations.py`; source files were never mutated.
-
-WHAT ELSE: coordinator full gate and replay. CLI renewal is covered by
-ogy-31e11-cli-renewal through slice 25's reviewed switch.
-Legacy membership renewal is recorded on P3 `ogy-q9yzy`; no upgrade path added.
-Final validation: `just lint`, `just typecheck`, `just arch` and `just ogy check`
-pass. The requested `pytest tests/test_v3*.py tests/test_mcp_v3.py
-tests/test_v1_deletion_waves.py -n 4` run passes all 3,818 cases in 253.59 seconds.
-The 274-case focused CLI/review/authority/retirement run also passes, with unchanged
-goldens. Source/function/test caps and both new eval record boundaries pass.
-No Git operations, `just check`, v1 edits, publication or snapshot-opening changes.
-
-Record: ogy-31e11.
 

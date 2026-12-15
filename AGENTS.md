@@ -5,8 +5,8 @@
   hashes, Markdown anchors, test reach and MCP tools through shelf too. the banned-api table in `pyproject.toml` bans the raw libraries.
 - Caps: 400 source lines per source file, 80 per function, 800 per test file. Tests are pytest functions or classes.
 - Ontology, skill and checker changes: read [README](README.md) "What goes where". Every change names its eval in
-  [evals/ledger.md](evals/ledger.md) or says it is untested. Every eval follows [evals/README.md](evals/README.md) and
-  updates the ledger and [metrics](evals/metrics.md).
+  [evals/records/ledger/](evals/records/ledger) or says it is untested. Every eval follows [evals/README.md](evals/README.md) and
+  adds its ledger and metrics record files (one file per record, evals/README.md).
 - A kind file change keeps `tests/test_tool_library.py` green: the tool library fixture (`tests/fixtures/tool-library`, written
   through ogy) holds every kind and fills every field, with its findings and work written down; a new kind or field goes into
   it, or into `UNEXERCISED` with why. A rename or a drop is declared in the kind file for `ogy migrate` (README, "Kind changes").
