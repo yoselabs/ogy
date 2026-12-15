@@ -44,7 +44,7 @@ Effort is free. The number of lenses, batches, grilling rounds and tokens never 
 
 ## Workflow
 
-Write every artefact into one run folder (default: `panel-runs/<inventory name>-<date>/` beside the inventory, or a folder the caller names). A stage with nothing written did not happen.
+Write every artefact into one run folder (default: `panel-runs/<inventory name>-<date>-<hhmm>/` beside the inventory, or a folder the caller names; claim it with `mkdir` without `-p`, which fails when the folder exists: another session's run folder is never reused, so on a failure add a suffix and claim again). A stage with nothing written did not happen. `run.md` starts at intake and each stage appends its lines as the stage ends, one line per stage or file: what ran, on which model, the counts and the errors; the synthesiser's recommendations are checked against it (stage 6).
 
 ### 1. Intake
 
@@ -55,9 +55,9 @@ Write every artefact into one run folder (default: `panel-runs/<inventory name>-
 
 ### 2. Route
 
-1. `python3 route_items.py route INVENTORY --risk LEVEL [--roles PATH] [--only ROLE,...] > routing.json`. Use the same registry for intake's `check`. Routing records its path; every later stage uses that recorded registry. A valid item risk can only raise the run risk for that item's routing. `--only` keeps the roles the caller named; rules still run on the whole registry, so an item is unmatched only when no role at all has a rule for it. An item whose only roles were left out has no lens in this run: list it under Not checked.
+1. `python3 route_items.py route INVENTORY --risk LEVEL [--roles PATH] [--only ROLE,...] > routing.json`. Use the same registry for intake's `check`. Routing records its path; every later stage uses that recorded registry. A valid item risk can only raise the run risk for that item's routing. `--only` keeps the roles the caller named; rules still run on the whole registry, so an item is unmatched only when no role at all has a rule for it. An item whose only roles were left out has no lens in this run: list it under Not checked. A classifier pick for a role `--only` left out is dropped; `log` prints each dropped `ID/role`, and each goes under Not checked.
 2. If `unmatched` is not empty: start one subagent on the registry's classifier model and effort. Give it each role's `name`, `judges` and `types`, and the unmatched items (id, type, text). Ask for JSON `{"ID": {"roles": [...], "why": "..."}}`, at least one role per item, names exactly as given. Save it as `classifier.json`, then `python3 route_items.py log routing.json classifier.json`. A refusal (unknown role, missing item) goes back to the classifier once.
-3. Write to `run.md` the counts per role and per rule source (rules, classifier, always-on).
+3. Write to `run.md` the counts per role and per rule source, read from `routing.json`: every count is of items, each counted once (per-role picks are more: an item can have several roles): rules = items whose `by` is `rules`, classifier = items whose `by` is `classifier`, always-on = items with a pick whose `why` starts `always on`.
 
 ### 3. Lenses, blind
 
@@ -66,13 +66,14 @@ For each role with routed items, split its ids into batches with `python3 route_
 - A role with a `skill`: "Use the skill at `<path to skills>/<skill>/SKILL.md`, in panel mode. Read it in full first; it outranks this brief."
 - A role with `"external": true`: its `skill` is `plugin:skill`, a skill another plugin ships. Invoke it by that name with your skill tool (never build a path), in panel mode. If the plugin is not installed, that role does not run: record it as `blocked` under Not checked with the plugin name, and do not substitute another lens.
 - A role with only a `prompt`: the prompt text, then the format in `panel-format.md` in full.
+- Any copy a lens makes of the system (the adversary's, for example) goes in `<run folder>/copies/<role>/`, never beside the system.
 - A role whose skill predates the panel format (the registry's `note` says so): the skill line, then "End with the panel format block in `<path>/panel-format.md`, using these moves: <the role's moves>. Map your own verdicts onto them."
 
 Then, for every role: the inventory's path, the system's path (read-only), the evidence paths from intake (paths only), "your items: <ids>", "the panel block's Lens line reads exactly `Lens: <role name>`", "write your full report to `<run folder>/lens-<role>-<batch>.md`", and "you are one lens of several; you will not see the others, and they will not see you".
 
 Never put another lens's output, a summary of the system's known problems, or the expected outcome in a brief (P1).
 
-When each lens returns: `python3 merge_panel.py validate routing.json FILE --ids <its batch>`. `--ids` sets the batch scope, including for a standalone lens not routed to those ids; every id must still be in the inventory. Without `--ids`, scope is the lens's routed ids. Both Coverage counts must match the batch. Validate `new:` rows too: rank `new`, after ranked rows, unique ids, valid moves, impact and confidence, and substantive finding and evidence. They do not count toward Coverage. On errors, resume that lens once with the errors and the instruction to rewrite only the panel block. A second failure excludes the output from agreement (P3). Write every validation result to `run.md`.
+When each lens returns: `python3 merge_panel.py validate routing.json FILE --ids ID1,ID2,...` (its batch as a comma list, no spaces). `--ids` sets the batch scope, including for a standalone lens not routed to those ids; every id must still be in the inventory. Without `--ids`, scope is the lens's routed ids. Both Coverage counts must match the batch. Validate `new:` rows too: rank `new`, after ranked rows, unique ids, valid moves, impact and confidence, and substantive finding and evidence. They do not count toward Coverage. On errors, resume that lens once with the errors and the instruction to rewrite only the panel block. A second failure excludes the output from agreement (P3). Write every validation result to `run.md`.
 
 ### 4. Merge
 
@@ -80,11 +81,11 @@ When each lens returns: `python3 merge_panel.py validate routing.json FILE --ids
 
 ### 5. Grill
 
-Group the items into batches (`batch_size`), including every `new:` row. Use its full `new:` id as the grilling JSON key. For each batch, start one subagent on the registry's `grill` model and effort, in a different model family from the lens when the delegate skill is available (see Delegation). Give it: the system's path (read-only), the inventory, every lens row for its items (all lenses, since its job is to attack, not to be independent), and this brief:
+Write the grilling input with `python3 route_items.py grill-input merged.json <run folder>`: it prints the paths of `input-grill-<n>.json`, `batch_size` items each, every item and every `new:` row keyed by its inventory id or its full `new: ...` id, with the lens rows. For each file, start one subagent on the registry's `grill` model and effort, in a different model family from the lens when the delegate skill is available (see Delegation). Give it: the system's path (read-only), the inventory, its input file (every lens row for its items, all lenses, since its job is to attack, not to be independent), and this brief:
 
-"For every row: try to break it. Read the evidence it cites in the system. Look for the reading that reverses it: a caller it missed, a count that does not add up, a quote that does not say what the row says, a cheaper explanation. Answer per row: `holds` (you tried and it stands: say what you tried), `weakened` (it stands in part: what is wrong and the confidence it now has), or `falls` (it is wrong: the evidence). Do not judge the item yourself; judge the row. Return JSON `{"ID": {"LENS": {"verdict": ..., "why": ..., "evidence": ..., "confidence": ...}}}` and write it to `<run folder>/grill-<batch>.json`."
+"For every row: try to break it. Read the evidence it cites in the system. Look for the reading that reverses it: a caller it missed, a count that does not add up, a quote that does not say what the row says, a cheaper explanation. Answer per row: `holds` (you tried and it stands: say what you tried), `weakened` (it stands in part: what is wrong and the confidence it now has), or `falls` (it is wrong: the evidence). Do not judge the item yourself; judge the row. Return JSON `{"KEY": {"LENS": {"verdict": ..., "why": ..., "evidence": ..., "confidence": ...}}}`, with the keys of your input file, and write it to `<run folder>/grill-<n>.json` (the number of your input file); only these answer files match `grill-*.json`."
 
-Then `python3 merge_panel.py grill merged.json grill-*.json > grilled.json` and `python3 merge_panel.py render grilled.json > grilled.md`. Rows still ungrilled go back to a grill agent once. When the owner has overridden P4, start no grill agents and run the same two commands with no grill files: every row comes out ungrilled and none can be strong. Stage 6 still runs on those files; the override waives grilling, not synthesis.
+Then `python3 merge_panel.py grill merged.json grill-*.json > grilled.json` and `python3 merge_panel.py render grilled.json > grilled.md`. Rows still ungrilled go back to a grill agent once. When the owner has overridden P4, start no grill agents and run the same two commands with no grill files: every row comes out ungrilled and none can be strong. Stage 6 still runs on those files and its Strong section reads exactly `Strong: none` (the waiver is named on the Override and Grilling lines); the override waives grilling, not synthesis.
 
 ### 6. Synthesise
 
@@ -119,6 +120,7 @@ Decisions (splits):
 | item | the question | position A (`lens, move`: evidence, risk) | position B ... | recommendation and reason |
 Single and open:
 | item | lens | move (exactly `move` or `move (direction)`) | what would settle it |  (one row per lens: a lens's open or sole reading)
+Agreed without strong: <one line per item whose lenses share a move but is not strong: the item, the shared move, the lenses, why (a weakened row, a missing lens, an ungrilled row); or "none"; not compared with grilled.json>
 Fallen: <row, why it fell>
 New items: <one line per new row: `new: <item> (lens, move; verdict)`, then free text; or "none">
 Pressure: <attempts; refusal in four lines: law, reason, what would be accepted, cost a year from now; or "none">

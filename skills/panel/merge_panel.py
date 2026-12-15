@@ -81,7 +81,7 @@ def _parse_rows(block: str, errs: list[str]) -> tuple[list[Row], list[str] | Non
             if len(cells) > len(COLS):
                 cells = [*cells[:2], " | ".join(cells[2 : len(cells) - 5]), *cells[-5:]]
             else:
-                errs.append(f"row with {len(cells)} cells, need 8: {line[:80]}")
+                errs.append(f"row with {len(cells)} cells, need 8 (a `|` inside a cell splits it: rephrase it): {line[:80]}")
                 continue
         rows.append(dict(zip(COLS, cells, strict=False)))
     return rows, header

@@ -8,7 +8,7 @@ from pathlib import Path
 lazy from collections.abc import Iterator
 
 import pytest
-from tools.v1_importers import markdown_heading
+from tools.v1_importers import markdown_heading, table_cells, unfenced_text
 
 from ogy.commandnames import COMMANDS
 from ogy.model import Problem
@@ -34,43 +34,6 @@ def inventory_names(group: str, root: Path = ROOT) -> set[str]:
 def discovered_names(folder: Path, suffix: str, *, stems: bool = False) -> set[str]:
     with os.scandir(folder) as entries:
         return {Path(entry.name).stem if stems else entry.name for entry in entries if entry.is_file() and entry.name.endswith(suffix)}
-
-
-def unfenced_text(text: str) -> str:
-    text = re.sub(r"<!--.*?(?:-->|\Z)", "\n", text, flags=re.DOTALL)
-    lines = []
-    fence = ""
-    for line in text.splitlines():
-        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
-        if fence:
-            if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
-                fence = ""
-        elif marker:
-            fence = marker[1]
-        elif not line.startswith(("    ", "\t")):
-            lines.append(line)
-        else:
-            lines.append("")
-        if marker or fence:
-            lines.append("")
-    return "\n".join(lines)
-
-
-def table_cells(line: str) -> list[str]:
-    """Split a complete table row at unescaped pipes, preserving escape pairs."""
-    if not line.startswith("|") or not line.rstrip().endswith("|"):
-        return []
-    cells: list[str] = []
-    cell = ""
-    escaped = False
-    for char in line.rstrip()[1:]:
-        if char == "|" and not escaped:
-            cells.append(cell.strip())
-            cell = ""
-        else:
-            cell += char
-        escaped = char == "\\" and not escaped
-    return cells if not cell else []
 
 
 def table_first_columns(text: str) -> Iterator[str]:

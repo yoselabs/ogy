@@ -24,6 +24,43 @@ def markdown_heading(line: str) -> tuple[int, str] | None:
     return None
 
 
+def unfenced_text(text: str) -> str:
+    text = re.sub(r"<!--.*?(?:-->|\Z)", "\n", text, flags=re.DOTALL)
+    lines = []
+    fence = ""
+    for line in text.splitlines():
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if fence:
+            if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
+                fence = ""
+        elif marker:
+            fence = marker[1]
+        elif not line.startswith(("    ", "\t")):
+            lines.append(line)
+        else:
+            lines.append("")
+        if marker or fence:
+            lines.append("")
+    return "\n".join(lines)
+
+
+def table_cells(line: str) -> list[str]:
+    """Split a complete table row at unescaped pipes, preserving escape pairs."""
+    if not line.startswith("|") or not line.rstrip().endswith("|"):
+        return []
+    cells: list[str] = []
+    cell = ""
+    escaped = False
+    for char in line.rstrip()[1:]:
+        if char == "|" and not escaped:
+            cells.append(cell.strip())
+            cell = ""
+        else:
+            cell += char
+        escaped = char == "\\" and not escaped
+    return cells if not cell else []
+
+
 def order_steps(lines: list[str]) -> dict[str, list[str]]:
     """Split numbered list items, refusing duplicate numbers and unsupported list markers."""
     steps: dict[str, list[str]] = {}
