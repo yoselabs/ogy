@@ -10,7 +10,7 @@ import any_yaml
 import pytest
 from tests.v3_records import edit_options, patch_record, write_answer
 
-from ogy.v3 import cli
+from ogy.v3 import cli_check
 from ogy.v3.cli import check, run
 from ogy.v3.model import SHAPES, Record
 from ogy.v3.records import record_data
@@ -731,7 +731,7 @@ def test_readiness_uses_structured_addresses_when_diagnostics_change(tmp_path, c
     assert all(finding.subject in finding.addresses for finding in renamed)
     assert any("flow/worker#outcomes/work/report" in finding.addresses for finding in renamed)
     renamed.append(replace(renamed[0], subject="flow/outside", addresses=("flow/worker",), accepted_by=""))
-    monkeypatch.setattr(cli, "check", lambda snapshot: renamed)
+    monkeypatch.setattr(cli_check, "check", lambda snapshot: renamed)
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
     assert len(diagnostic_lines(capsys.readouterr().out)) == len(renamed)
 

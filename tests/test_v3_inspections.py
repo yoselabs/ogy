@@ -655,7 +655,7 @@ def test_detached_unrelated_edit_preserves_projected_fills(tmp_path, monkeypatch
             observed.append(result)
             return result
 
-        monkeypatch.setattr("ogy.v3.cli.preview_batch", capture)
+        monkeypatch.setattr("ogy.v3.cli_put.preview_batch", capture)
         monkeypatch.setattr("ogy.v3.storage.load", lambda *args, **kwargs: deepcopy(source))
         batch_file = tmp_path / "batch.yml"
         any_yaml.replace(batch_file, members)
