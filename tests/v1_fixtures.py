@@ -306,3 +306,12 @@ def line_for(snapshot: Snapshot, address: Address | str, repo: Path | None = Non
         return file.read_text() if file is not None and file.is_file() else None
 
     return stamping.line_of(snapshot, read, found)
+
+
+@pytest.fixture
+def selected_repo(repo):
+    entry = repo / "entries/area/constitution.yml"
+    entry.parent.mkdir(parents=True)
+    entry.write_text("kind: area\nid: constitution\narea: constitution\n")
+    sha = commit(repo, "v3 repository selection")
+    return repo, sha
