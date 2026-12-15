@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
+from ogy.v3.readiness import exact
 from ogy.v3.receipt_records import card_fingerprint, receipt_meaning
 
 if TYPE_CHECKING:
@@ -20,6 +21,10 @@ class ReviewCard:
     targets: tuple[tuple[str, str | None], ...]
     effects: tuple[tuple[str, str], ...]
     authority: Record
+
+    def __post_init__(self) -> None:
+        """Escape authored line separators at the one boundary shared by every display field."""
+        object.__setattr__(self, "lines", tuple(exact(line, line=True) for line in self.lines))
 
 
 @dataclass(frozen=True)
@@ -54,7 +59,7 @@ def build_receipt(display: ReviewDisplay) -> dict[str, Value]:
     identities: list[Value] = []
     for card in display.cards:
         identities.append(card.identity)
-        cards.append({"id": card.identity, "lines": list(card.lines)})
+        cards.append({"id": card.identity, "lines": list(card.lines), "targets": [target for target, _ in card.targets]})
         for target, ref in card.targets:
             if target in targets and targets[target] != ref:
                 message = f"inconsistent displayed baseline: {target}"
