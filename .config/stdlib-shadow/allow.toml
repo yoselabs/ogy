@@ -1,0 +1,2 @@
+[allow]
+"src/ogy/inspect.py" = { reason = "v1 module; removed in phase 5 per docs/thoughts/v1-retirement.md", until = 2027-03-31 }
