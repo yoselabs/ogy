@@ -1767,9 +1767,26 @@ Fifth-review correction (2026-12-15, ogy-fslp): **untested as an agent eval**.
 The fixture guard compares entry types, regular-file bytes and symlink targets
 as well as paths; empty directories and dangling symlinks are covered. A private
 cold-reader fixture removes shared-lock contention. Explicit worker-report IDs
-replace group-suffix parsing for controller crashes after a report, including
+replaced group-suffix parsing for controller crashes after a report, including
 groups `db@east` and `worker[1]`. Earlier fourth-review file-only coverage and
 suffix-removal wording above describe the superseded implementation.
+
+Setup-crash correction (2026-12-15, ogy-4cbh): **untested as an agent eval**.
+Primary engineering metric: a worker crash followed by a passing retry must
+produce a nonzero test exit and a non-GREEN original proof in real JUnit XML.
+Adopt only when both setup and teardown cases satisfy this. Corrected failure-first
+run: **1 failed, 1 passed**; setup produced a false GREEN, teardown was already
+protected. An initial harness internal error from unsupported `mark_test_pending`
+is excluded; loadgroup automatically reschedules the crash item. Collection IDs
+now explicitly frame the original ID by length, so controllers map exact identities
+before scheduling, without reading group-label contents or waiting for reports.
+Report-property transport is removed, and crash status remains failed after retry
+hooks. All **12 bridge cases pass**; requested three-file eight-worker validation:
+**157 passed**, 8.32s pytest wall; plugin 8.364s wall, 30.790s user / 3.740s system
+CPU. These measure correctness, with no speed or agent-quality inference.
+Lint passes; typecheck reports zero errors and three existing CLI test warnings.
+Bracketed/`@` group affinity and timing/docs issues are unchanged; coordinator
+bare `just check` and eventual upstream bridge removal remain owed.
 
 | Guarded frozen T1 loop (single run; historical baseline, no contemporary control) | Shell user CPU | Wall |
 |---|---:|---:|

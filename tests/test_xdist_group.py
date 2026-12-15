@@ -8,6 +8,41 @@ from ogy import junit
 pytest_plugins = ["pytester"]
 
 
+@pytest.mark.parametrize("phase", ["setup", "teardown"])
+def test_grouped_crash_retry_cannot_prove_green(pytester: pytest.Pytester, phase: str) -> None:
+    """ogy-4cbh: Given a first-attempt crash, a passing retry still fails the proof."""
+    pytester.makeconftest('pytest_plugins = ["tests.xdist_groups"]')
+    pytester.makepyfile(
+        test_grouped=f"""
+        import os
+        from pathlib import Path
+        import pytest
+
+        @pytest.fixture
+        def crashes():
+            marker = Path({str(pytester.path / "attempted")!r})
+            first = not marker.exists()
+            marker.touch()
+            if {phase == "setup"!r} and first:
+                os._exit(1)
+            yield
+            if {phase == "teardown"!r} and first:
+                os._exit(1)
+
+        @pytest.mark.xdist_group("shared0")
+        def test_case0(crashes):
+            pass
+        """
+    )
+    report = pytester.path / "report.xml"
+    result = pytester.runpytest_inprocess("-n", "2", "--dist=loadgroup", "-p", "no:randomly", "-q", f"--junitxml={report}")
+    result.assert_outcomes(failed=1, passed=1 if phase == "setup" else 2)
+    assert result.ret == pytest.ExitCode.TESTS_FAILED
+    parsed = junit.parse(report.read_text())
+    assert any(case.name == "test_case0" and case.outcome == junit.Outcome.GREEN for case in parsed.cases)
+    assert junit.outcome("test_grouped.py::test_case0", parsed)[0] != junit.Outcome.GREEN
+
+
 def test_marker_group_executes_on_one_worker(pytester: pytest.Pytester) -> None:
     assert "tests.xdist_groups" in conftest.pytest_plugins
     pytester.makeconftest('pytest_plugins = ["tests.xdist_groups"]')

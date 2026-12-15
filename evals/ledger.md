@@ -2485,11 +2485,34 @@ separate work. No agent-quality eval or whole-gate result is claimed.
 
 Fifth-review correction (2026-12-15, ogy-fslp), **untested as an agent eval**,
 because fix-the-class: controller crash identities no longer parse group suffixes.
-Workers attach the grouped ID to reports bearing the original ID; each controller
-keeps that explicit mapping for a later crash. Real teardown-crash regressions
+Workers attached the grouped ID to reports bearing the original ID; each controller
+kept that explicit mapping for a later crash. Real teardown-crash regressions
 cover plain and parameterized proofs with `db@east`, `worker[1]`, ordinary groups
-and ungrouped controls. A crash before any report has no mapping, but also no
-green proof to override; the existing upstream bridge-removal task remains owed.
+and ungrouped controls. The earlier claim that a crash before any report has no
+green proof to override was false: loadgroup reschedules that item, and its
+passing retry can leave the original proof GREEN.
+
+Setup-crash correction (2026-12-15, ogy-4cbh), **untested as an agent eval**,
+because error-first and fix-the-class. Engineering adoption rule: a first-attempt
+setup or teardown crash followed by a passing retry must exit with test failure
+and make the original proof non-GREEN through real pytest JUnit XML. Before the
+bridge change, the two retry cases gave **1 failed, 1 passed**: setup reproduced
+the false GREEN; teardown was already protected. The initial harness attempt used
+unsupported `mark_test_pending` and raised an internal error; that run is not
+regression evidence. The corrected harness uses loadgroup's automatic rescheduling.
+Every loadgroup collection ID now carries the original ID's length before the
+legacy ID. The controller reads the exact original prefix at collection finish,
+before scheduling, without parsing group labels. This replaces report properties
+and the report-time mapping; an outer crash hook preserves failed status even
+when another hook requests a retry. All **12 bridge cases pass**. The requested
+eight-worker run across `test_xdist_group.py`, `test_gate_times.py` and
+`test_v3_cli.py` passes **157 tests**, 8.32s pytest wall (plugin scope: 8.364s wall,
+30.790s user CPU, 3.740s system). No speed comparison or agent-quality claim.
+`just lint` passes; `just typecheck` reports zero errors and three existing CLI
+test warnings. `ogy check` is `ok`; 25 questions await the owner and `ogy dropped`
+lists 124 notices. Recorded today: zero answers, zero with a note.
+Group-label affinity, timing/docs issues and upstream bridge removal remain
+separate work; no production v3 or golden edits. Full coordinator gate remains owed.
 
 The frozen working-copy guard now compares relative paths, entry types from
 `lstat`, regular-file bytes and symlink targets, including dangling links and
