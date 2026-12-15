@@ -119,6 +119,9 @@ pythonpath = ["."]  # tools/ (the bd runner) is imported by its tests
 norecursedirs = [".*", "*.egg", "build", "dist", "venv", "fixtures"]
 addopts = "--import-mode=importlib -p no:cacheprovider --strict-markers"
 timeout = 900  # a hung test must not hang the gate
+# a run keeps no temporary folders (only a failed test keeps its own): /tmp is a RAM disk with a fixed inode count that every lane shares (ogy-oeuvl)
+tmp_path_retention_count = 0
+tmp_path_retention_policy = "failed"
 # A warning is an error, except one third-party import warning on Python 3.15: fastmcp's key_value package (checked by beartype's import
 # hook) uses isinstance() on a Protocol it did not mark @runtime_checkable. Nothing here can fix it; drop both lines when key_value does.
 filterwarnings = [
