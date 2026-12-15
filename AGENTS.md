@@ -5,8 +5,8 @@
   hashes, Markdown anchors, test reach and MCP tools through shelf too. the banned-api table in `pyproject.toml` bans the raw libraries.
 - Caps: 400 source lines per source file, 80 per function, 800 per test file. Tests are pytest functions or classes.
 - Ontology, skill and checker changes: read [README](README.md) "What goes where". Every change names its eval in
-  [evals/records/ledger/](evals/records/ledger) or says it is untested. Every eval follows [evals/README.md](evals/README.md) and
-  adds its ledger and metrics record files (one file per record, evals/README.md).
+  [evals/records/ledger/](evals/records/ledger) or says it is untested. Every eval follows [evals/README.md](evals/README.md),
+  records included.
 - Kind/field changes keep `tests/test_tool_library.py` (v1) and `tests/test_v3_fixture_coverage.py` (v3) green: their fixtures,
   written through ogy, exercise every kind and field, with findings and work written down, or list gaps in `UNEXERCISED` with why.
   A v1 rename or drop is declared in the kind file for `ogy migrate` (README, "Kind changes").
@@ -246,8 +246,6 @@ The blueprint renders `docs/agents/` whole from the any-knowledge templates; the
 - Layers (import-linter, `[tool.importlinter]` in `pyproject.toml`, `just arch`): entry (`ogy.__main__`, `ogy.entry`) -> adapter
   (`ogy.mcp_server` and `ogy.v3.mcp_server`, the only modules importing fastmcp, mcp, argparse_mcp) -> CLI (`ogy.cli`) -> commands (`ogy.commands`) ->
   operations and the other `ogy.*` modules (acyclic siblings). A new module is placed in the map on purpose; the v3 MCP contract is `tests/contracts/test_v3_tool_list.py`.
-- Every command answers `--help` with its usage and changes nothing, and refuses an unknown flag (ADR 0025): `parse_args`, never
-  `parse_known_args`; keep `add_help`. Each console script has a test running it with `--help`.
 - bd in a git worktree resolves the main checkout's `.beads`, not the worktree's, unless `BEADS_DIR` is set
   (`BEADS_DIR=<worktree>/.beads bd ...`); check with `bd where` before the first write. `bd config set` edits the tracked
   `.beads/config.yaml`; a `git checkout` silently reverts it. Every bead still to be started needs acceptance criteria
