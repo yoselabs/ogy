@@ -1,0 +1,8 @@
+{
+  "id": "REQ-1",
+  "kind": "requirement",
+  "says": "Points should not normally expire.",
+  "rationale": "customer retention",
+  "status": "approved",
+  "refs": ["DEC-1"]
+}

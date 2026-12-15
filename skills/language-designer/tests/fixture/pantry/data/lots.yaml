@@ -1,0 +1,13 @@
+# 12 of 1,830 lots, the most recent per item plus the ones named in README and notes
+- {kind: lot, id: L-0391, item: Feta Cheese, qty: 12, unit: pcs, unit_price: 3.40, total_value: 40.80, received: 2026-04-10, best_before: 2026-05-02, supplier: Dodoni, discarded: true, status: open}
+- {kind: lot, id: L-0412, item: Hummus, qty: 20, unit: pcs, unit_price: 2.10, total_value: 42.00, received: 2026-03-09, best_before: 2026-03-30, supplier: Dodoni, status: discarded, discarded: true}
+- {kind: restock, id: L-0388, item: Hummus, qty: 15, unit: pcs, unit_price: 2.10, total_value: 31.50, received: 2026-03-02, best_before: 2026-03-23, supplier: Dodoni, status: sold-out}
+- {kind: lot, id: L-0101, item: Sourdough Loaf, qty: 30, unit: pcs, unit_price: 1.20, total_value: 38.00, received: 2025-12-01, best_before: 2025-12-04, supplier: Bread & Co, status: sold-out}
+- {kind: restock, id: L-0102, item: Sourdough Loaf, qty: 30, unit: pcs, unit_price: 1.20, total_value: 36.00, received: 2025-12-03, best_before: 2025-12-06, supplier: Bread & Co, status: sold-out}
+- {kind: lot, id: L-0233, item: Kalamata Olives, qty: 4.5, unit: kg, unit_price: 9.00, total_value: 41.50, received: 2026-01-12, best_before: 2026-06-30, supplier: Kalamata Imports, status: sold-out}
+- {kind: restock, id: L-1702, item: Oat Milk, qty: 24, unit: l, unit_price: 1.10, total_value: 26.40, received: 2026-11-20, best_before: 2027-02-01, supplier: Oat Farm, status: open}
+- {kind: lot, id: L-1755, item: Rye Flour, qty: 10, unit: kg, unit_price: 0.90, total_value: 9.00, received: 2026-11-22, best_before: 2027-05-01, supplier: Greenline, status: open}
+- {kind: restock, id: L-1790, item: Feta Cheese, qty: 12, unit: pcs, unit_price: 3.40, total_value: 40.80, received: 2026-11-28, best_before: 2026-12-20, supplier: Dodoni, status: open}
+- {kind: lot, id: L-1791, item: Feta cheese, qty: 6, unit: pcs, unit_price: 3.40, total_value: 20.40, received: 2026-11-28, best_before: 2026-12-20, supplier: Dodoni, status: open}
+- {kind: restock, id: L-1810, item: Hummus, qty: 20, unit: pcs, unit_price: 2.15, total_value: 43.00, received: 2026-11-29, best_before: 2026-12-19, supplier: Dodoni, status: open}
+- {kind: restock, id: L-1822, item: Sourdough Loaf, qty: 30, unit: pcs, unit_price: 1.25, total_value: 37.50, received: 2026-11-30, best_before: 2026-12-03, supplier: Bread & Co, status: open}

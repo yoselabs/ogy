@@ -1,6 +1,6 @@
 {
   "name": "ogy",
-  "description": "Capture requirements into a checked ontology: few owner questions, every answer's origin kept, hazards asked.",
+  "description": "Capture requirements into a checked ontology: few owner questions, every answer's origin kept, hazards asked. Also a panel skill and six expert-role skills (adversary, builder-agent-advocate, experimental-scientist, intent-engineer, language-designer, minimalist-architect) that review a system, each blind to the others.",
   "version": "0.1.0",
   "author": {"name": "iorlas"}
 }
