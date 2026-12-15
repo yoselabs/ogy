@@ -1,5 +1,31 @@
 # OGY eval ledger
 
+V3 answer speaker (ogy-vnxu / ogy-3h4h, 2026-12-15): **untested as an agent eval**.
+Question: can an omitted speaker silently credit the owner through a v3 answer adapter?
+Primary engineering metric: silent owner defaults accepted; adopt only at zero, with
+both test-only answer/reply verbs, generated MCP choices and omission hints passing.
+The owner supplied the explicit-owner decision; no answer was recorded on their behalf.
+`speaker.py` owns resolution, choices, omission hint and owner/delegation exclusion;
+`cli_answers.py`, the dispatcher and MCP share that contract. `locked_review` requires
+`by`; every existing caller was checked. No production answer/reply verb or v1 patch.
+
+Red then green: six CLI cases (answer/reply × absent/agent/owner), six generated MCP
+cases with the same matrix, one required-speaker signature case.
+The first MCP attempt lacked an async runner; excluded
+from behavioral evidence, then corrected and all six failed for missing `by` before
+implementation. MCP's optional enum is inside `anyOf`; its assertion now reads the
+generated shape. Show needs no change: main's history block prints each answer's `by`. The existing
+owner/delegation history refusal, plus a null-member control, both fail when the
+single shared check is disabled process-locally: 2/2 detected, no source mutation.
+
+Restored `uv run pytest tests/test_v3*.py tests/test_mcp_v3.py -n 4 -q`: 2,981 passed.
+After the final hint-policy extraction, 40 speaker/malformed-history cases passed.
+Lint, typecheck, architecture and KB check pass; `just check` remains the coordinator's.
+The [audit](../docs/thoughts/answer-speaker-audit.md) records 25 paths: 10 FIXED-HERE
+(including verified exclusions), 13 FILED, 2 RETIRES-WITH-v1. Fifteen v1 retirement
+beads and independent ritual-row eval ogy-zaqw have acceptance criteria. No model runs,
+golden changes, or speaker-authentication claims.
+
 Slice 22 sealed-answer integration (ogy-m8j4, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: sealed-fixture integration failures; adopt at zero and
 bare `just check` exit 0. The failing-first run has 13 failures and eight controls
@@ -2950,4 +2976,8 @@ sentinels are listed (never coerced), non-`doc:`/`code:` sources are kept verbat
 and the inventory has one exactness rule (exact path, exact identity, exact removal event) with Astra's reproductions as damage controls
 in `tests/test_convert_exact.py`; see `evals/convert/README.md` ("Round 8").
 | (untested) 2026-12-15 | gate queue: `GATE_SLOTS` defaults to 1 in the justfile (gate-runner's own flock queue, default 5 gates at once); no second lock built | none: configuration | `just --command` shows GATE_SLOTS 1, and 3 when overridden; no before/after gate timing taken, the box was loaded. |
+| (untested) 2026-12-15 | ogy-f51g, v3 slice 23: one answer transaction for single and ordered batch choices, live paraphrases and bound fills; reply is merged into answer per design §6 | none: deterministic writer and CLI scenarios in both layouts; no agent comparison | First run failed because the answer module was absent. The new scenarios cover reload/import, notification plus deadline, whole-batch stale/invalid/conflicting refusals, repeated answers, malformed replies, binding edits, rollback and finalization before sealing. Existing receipt/review scenarios pass. Speaker integration is left to lane G at cli_answer.invoke. Gate result at handoff. |
+| (untested) 2026-12-15 | ogy-f51g Astra round 1: ogy-bk04, ogy-yijj and ogy-pwb9 | none: deterministic regressions in both layouts, no agent comparison | Observed eight failures for whole-entry removal and unchosen-branch fills, plus a failing production-builder fixture guard. Retirement now follows effective projection and ordinary loss events exclude answer effects; history binds the full decision through the same binder as review and answer. Ordinary effective fixtures use the production answer builder and event writer; synthetic history is explicit. Publication ordering and rollback remain ogy-qalc, outside this change. Gate result at handoff. |
+
 | (untested) 2026-12-15 | ogy-13eh (28b read-back part): `show --view readback [--where session]` lists every answer event with who, state, paraphrase, where, delegation and note, from history alone | none: deterministic | No eval ran; four tests cover agent and owner answers, the session filter, repeat output and usage errors. |
+| (untested) 2026-12-15 | ogy-f51g integration with PR #122: the production answer verb uses the one speaker module | none: deterministic CLI and generated MCP scenarios in both layouts | Replaced the test-only answer/reply verbs with real writer scenarios: 16 failed first, then the focused suite passed 63 cases. Kept cli_answer.py; removed cli_answers.py. Its flag declaration moved to cli_answer.configure_speaker, its hint to speaker.hint in the dispatcher, and attribution to speaker.resolve in invoke. Owner delegation refusals use the existing speaker rule. Gate result at handoff. |

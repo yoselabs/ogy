@@ -58,7 +58,7 @@ def test_display_binds_exact_selection_without_saving(tmp_path, capsys, layout, 
     assert display.render() in output
     assert f"Display fingerprint: {display.fingerprint}" in output
     assert files(tmp_path) == before
-    with locked_review(root, ["decision/policy"], display.fingerprint) as receipt:
+    with locked_review(root, ["decision/policy"], display.fingerprint, by="owner") as receipt:
         assert receipt["cards"] == ["decision/policy"]
     assert not load(root).history.events
 
@@ -139,7 +139,7 @@ def test_t1_review_binds_only_displayed_questions(tmp_path, capsys, layout):
     display = review_cards(load(root), selection)
     assert display.render() in output
     assert f"Display fingerprint: {display.fingerprint}" in output
-    with locked_review(root, selection, display.fingerprint) as receipt:
+    with locked_review(root, selection, display.fingerprint, by="owner") as receipt:
         assert receipt["cards"] == selection
     assert files(tmp_path) == before
 
@@ -247,12 +247,12 @@ def test_reopened_historical_call_keeps_binding_further_result_changes(tmp_path,
     report.write("label", "Revised 2")
     persist_snapshot(root, snapshot)
     second, fresh_cards, fresh = command_review(root, capsys, verb=verb)
-    with pytest.raises(ReceiptError, match="R2"), locked_review(root, cards, meaning):
+    with pytest.raises(ReceiptError, match="R2"), locked_review(root, cards, meaning, by="owner"):
         pytest.fail("accepted a further unseen result change")
     assert "Revised 1" in first and "Revised 2" in second
     assert "Revised 1" not in second and fresh != meaning
     assert fresh_cards == cards
-    with locked_review(root, fresh_cards, fresh) as receipt:
+    with locked_review(root, fresh_cards, fresh, by="owner") as receipt:
         assert value_at(receipt, "targets", "flow/worker#outcomes/work/report") is not None
 
 
@@ -277,7 +277,7 @@ def test_added_completion_reopens_the_accepted_question(tmp_path, capsys, layout
     text, fresh_cards, meaning = command_review(root, capsys, verb=verb)
     assert "Reopened:" in text and "A new late completion" in text
     assert fresh_cards == cards and meaning != before
-    with pytest.raises(ReceiptError, match="R2"), locked_review(root, cards, before):
+    with pytest.raises(ReceiptError, match="R2"), locked_review(root, cards, before, by="owner"):
         pytest.fail("accepted review before the new completion")
 
 
@@ -303,7 +303,7 @@ def test_authored_line_separators_cannot_add_displayed_questions(tmp_path, capsy
     assert shown_cards == cards == ["decision/policy"]
     assert shown == reviewed and shown_meaning == meaning
     assert not any(character in shown for character in "\x85\u2028\u2029")
-    with locked_review(root, shown_cards, shown_meaning) as receipt:
+    with locked_review(root, shown_cards, shown_meaning, by="owner") as receipt:
         assert receipt["cards"] == shown_cards
 
 
@@ -346,7 +346,7 @@ def test_batch_receipts_keep_dependencies_with_their_own_question(tmp_path, caps
     assert re.findall(r"^\d+\. (decision/[^:\n]+):", text, re.MULTILINE) == ["decision/cost-policy"]
     duration, cards, meaning = command_review(root, capsys, address="decision/policy")
     assert "Reopened:" not in duration and "parameter/cost" not in duration
-    with locked_review(root, cards, meaning) as receipt:
+    with locked_review(root, cards, meaning, by="owner") as receipt:
         assert set(cast("dict[str, Value]", receipt["targets"])) == {"parameter/hold"}
 
 
@@ -388,7 +388,7 @@ def test_unchanged_answered_fill_does_not_reopen(tmp_path, capsys, layout, repre
     assert "No questions awaiting review." in capsys.readouterr().out
     shown, cards, meaning = command_review(root, capsys, address="decision/policy", verb="show")
     assert "Reopened:" not in shown
-    with locked_review(root, cards, meaning) as receipt:
+    with locked_review(root, cards, meaning, by="owner") as receipt:
         assert receipt["cards"] == ["decision/policy"]
 
 
@@ -402,7 +402,7 @@ def test_call_or_transfer_is_asked_beside_both_consequences(tmp_path, capsys, la
     assert "Call or transfer?" in text
     assert "Call or transfer? call" not in text and "Call or transfer? transfer" not in text
     assert "Immediate:" in text and "Eventual:" in text
-    with locked_review(root, cards, meaning) as receipt:
+    with locked_review(root, cards, meaning, by="owner") as receipt:
         assert receipt["cards"] == cards
 
 
@@ -417,13 +417,13 @@ def test_retained_call_binds_current_timer_closure(tmp_path, capsys, layout, ver
     root = tmp_path / layout
     persist_snapshot(root, snapshot)
     _, cards, meaning = command_review(root, capsys, verb=verb)
-    with locked_review(root, cards, meaning) as receipt:
+    with locked_review(root, cards, meaning, by="owner") as receipt:
         targets = cast("dict[str, Value]", receipt["targets"])
         assert "parameter/deadline" in targets
         assert "flow/launch#steps/handle-silence" in targets
     snapshot.entries["parameter/deadline"].write("value", 9)
     persist_snapshot(root, snapshot)
-    with pytest.raises(ReceiptError), locked_review(root, cards, meaning):
+    with pytest.raises(ReceiptError), locked_review(root, cards, meaning, by="owner"):
         pytest.fail("accepted a stale timer review")
     text, _, fresh = command_review(root, capsys, verb=verb)
     assert fresh != meaning and '"value": 9' in text
@@ -497,7 +497,7 @@ def test_every_rendered_authored_field_preserves_question_boundaries(tmp_path, c
             for verb in ("review", "show"):
                 text, cards, meaning = command_review(root, capsys, verb=verb)
                 assert re.findall(r"^\d+\. decision/", "\n".join(text.splitlines()), re.MULTILINE) == ["1. decision/"], (address, path)
-                with locked_review(root, cards, meaning) as receipt:
+                with locked_review(root, cards, meaning, by="owner") as receipt:
                     assert receipt["cards"] == ["decision/follow-up"]
             cases += 1
     assert cases > 40

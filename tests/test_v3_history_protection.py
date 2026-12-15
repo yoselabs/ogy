@@ -28,7 +28,7 @@ from ogy.v3.writer import save_batch
 
 def review(snapshot, decision, option, *, identity, pending=False):
     previous = dict(snapshot.history.events)
-    event = record_answer(snapshot, decision, option, identity=identity, pending=pending)
+    event = record_answer(snapshot, decision, option, identity=identity, pending=pending, synthetic=True)
     data = record_data(event)
     data["supersedes"] = [
         {"event": key, "target": decision, "fields": [["says"]]}
@@ -213,7 +213,7 @@ def test_signed_zero_candidate_edit_preserves_binding_but_target_edit_is_refused
     snapshot = shop()
     snapshot.entries["parameter/hold"].write("value", value)
     snapshot.entries[DECISION].write("options", [{"id": "long", "sets": {"parameter/hold": {"value": value}}}])
-    record_answer(snapshot, DECISION, "long", identity="five")
+    record_answer(snapshot, DECISION, "long", identity="five", synthetic=True)
     before = fingerprint(binding_value(snapshot, DECISION))
     preview = preview_batch(
         snapshot, [{"address": DECISION, "patch": {"options": [{"id": "long", "sets": {"parameter/hold": {"value": replacement}}}]}}]
@@ -256,7 +256,7 @@ def test_nonfinite_reviewed_choice_projects_once(value):
     snapshot = shop()
     snapshot.entries["parameter/hold"].write("value", value)
     snapshot.entries[DECISION].write("options", [{"id": "short", "sets": {"parameter/hold": {"value": value}}}])
-    record_answer(snapshot, DECISION, "short", identity="five")
+    record_answer(snapshot, DECISION, "short", identity="five", synthetic=True)
     observed = []
 
     def observe(current):

@@ -30,16 +30,17 @@ def locked_review(
     addresses: Sequence[str],
     meaning: str,
     *,
-    by: str = "owner",
+    by: str,
     delegated: str | None = None,
     fills: dict[str, dict[str, Value]] | None = None,
+    repository: Path | None = None,
 ) -> Generator[dict[str, Value]]:
     """Keep the writer lock through receipt validation and the caller's answer publication."""
     if not addresses:
         code, message = "R3", "answer selection must not be empty"
         raise ReceiptError(code, message, {})
     with acquire(root, "ogy v3 answer review"):
-        snapshot = load_locked(root)
+        snapshot = load_locked(root, repository=repository) if repository is not None else load_locked(root)
         if snapshot.errors:
             code = "R3"
             raise ReceiptError(code, "history-backed working copy required: " + "; ".join(error.text for error in snapshot.errors), {})
