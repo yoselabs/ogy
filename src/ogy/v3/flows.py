@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ogy.v3.calls import check_call, check_timers, known_duration
-from ogy.v3.directed_graph import reachable
+from ogy.v3.directed_graph import reachable, reversed_edges
 from ogy.v3.graph import starts, step_graph
 from ogy.v3.links import Finding
 from ogy.v3.model import Unresolved
@@ -25,11 +25,7 @@ def escaping(snapshot: Snapshot, edges: dict[str, set[str]]) -> set[str]:
         if "#steps/" in subject
         and any("complete" in outcome.child("to").data or known_duration(snapshot, outcome) for outcome in record.records("outcomes"))
     }
-    reverse: dict[str, set[str]] = {}
-    for subject, targets in edges.items():
-        for target in targets:
-            reverse.setdefault(target, set()).add(subject)
-    return reachable(exits, reverse)
+    return reachable(exits, reversed_edges(edges))
 
 
 @dataclass(frozen=True)

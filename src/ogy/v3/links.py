@@ -257,6 +257,9 @@ def entry_findings(snapshot: Snapshot, *, stored: bool = False, inherited: Snaps
 def option_resolution(snapshot: Snapshot, option: Record, links: list[tuple[str, Link]], effects: Value) -> tuple[bool, ...]:
     """Resolve only when patched entry identities or relevant subject membership change within this check."""
 
+    if not links:
+        return ()
+
     def compute() -> tuple[bool, ...]:
         projected = option_snapshot(snapshot, option)
         return tuple(valid_link(projected, link) for _, link in links)
@@ -265,19 +268,23 @@ def option_resolution(snapshot: Snapshot, option: Record, links: list[tuple[str,
         return compute()
     deps = tuple((target, id(snapshot.entries.get(target))) for target in effects)
 
-    def touched() -> tuple[tuple[str, ...], tuple[Record, ...]]:
+    def touched() -> tuple[tuple[str, ...], frozenset[str], tuple[str, ...], tuple[Record, ...]]:
         names = {link.target for _, link in links}
+        old: set[str] = set()
+        new: list[str] = []
         retained = []
         for target, baseline, produced in patched_entries(snapshot, effects):
             # Retain baselines as well as names so their identity cannot be recycled within the scope.
             retained.append(baseline)
             if target in snapshot.entries:
-                names.update(subject for subject, _ in subject_items(target, baseline))
+                old.update(subject for subject, _ in subject_items(target, baseline))
             if produced is not None:
-                names.update(subject for subject, _ in subject_items(target, produced))
-        return tuple(sorted(names)), tuple(retained)
+                new.extend(subject for subject, _ in subject_items(target, produced))
+        return tuple(sorted(names | old | set(new))), frozenset(old), tuple(new), tuple(retained)
 
-    names, _ = per_record(snapshot, option, ("touched", deps), touched)
+    names, old, new, _ = per_record(snapshot, option, ("touched", deps), touched)
+    if len(new) != len(set(new)) or any(name in snapshot.subjects and name not in old for name in new):
+        return compute()  # a produced subject is taken: which entry `derive` keeps depends on their order, which no signature holds
     signature = deps, tuple(name in snapshot.subjects for name in names)
     return per_record(snapshot, option, ("resolve", signature), compute)
 

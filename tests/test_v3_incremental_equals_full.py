@@ -7,7 +7,9 @@ from tests.test_v3_check_scaling import grown_shop, listed, store
 
 from ogy.v3 import checks, links
 from ogy.v3.checks import check
+from ogy.v3.graph import by_flow
 from ogy.v3.model import Record, Value
+from ogy.v3.reference_walk import Link
 from ogy.v3.snapshot import Snapshot
 
 
@@ -103,3 +105,37 @@ def test_unchanged_options_are_not_projected_in_every_state(monkeypatch):
     options = sum(len(entry.options()) for entry in snapshot.entries.values())
     assert len(states) > 20
     assert len(calls) < options * len(states) // 4
+
+
+def resolution_builds(effects, monkeypatch):
+    """How many projections two resolutions of one option build within one check scope."""
+    snapshot = grown_shop(1)
+    option = snapshot.entries["decision/hold-policy"].options()[0]
+    target = Link("term/animal#facts/new", ("term",), "facts")
+    built = []
+    project = links.option_snapshot
+    monkeypatch.setattr(links, "option_snapshot", lambda *args: (built.append(1), project(*args))[1])
+    with snapshot.trusted_index() as indexed:
+        for _ in range(2):
+            links.option_resolution(indexed, option, [("x", target)], effects)
+    return len(built)
+
+
+def test_a_resolution_is_reused_when_nothing_it_depends_on_changed(monkeypatch):
+    """Given an effect that produces a free subject, then the second resolution in a scope builds no second projection."""
+    assert resolution_builds({"term/animal": {"facts": {"new": {"says": "New."}}}}, monkeypatch) == 1
+
+
+def test_a_resolution_is_rebuilt_when_effects_produce_a_taken_subject(monkeypatch):
+    """Given two effects that produce one subject, then which entry survives depends on order, so nothing is reused."""
+    effects = {"term/animal": {"facts": {"new": {"says": "New."}}}, "term/animal#facts/new": {}}
+    assert resolution_builds(effects, monkeypatch) == 2
+    assert resolution_builds(dict(reversed(list(effects.items()))), monkeypatch) == 2
+
+
+def test_a_flow_owns_every_reachable_step_whose_subject_starts_with_its_address():
+    """Given a flow whose id looks like a step of another, then both own the step under it, as when each flow was traced alone."""
+    outer, inner = Record({"id": "b", "kind": "flow"}), Record({"id": "b#steps/x", "kind": "flow"})
+    owned = by_flow({"flow/b#steps/x#steps/b", "flow/b#steps/x"}, [outer, inner])
+    assert owned["flow/b"] == {"flow/b#steps/x#steps/b", "flow/b#steps/x"}
+    assert owned["flow/b#steps/x"] == {"flow/b#steps/x#steps/b"}

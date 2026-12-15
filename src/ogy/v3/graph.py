@@ -65,11 +65,18 @@ def starts(snapshot: Snapshot, flows: list[Record], continuations: dict[str, set
         interactions = {entry.text("to") for entry in caller.records("entries") if entry.text("kind") == "interaction" and entry.text("to")}
         for step in caller.records("steps"):
             edges[f"{caller.address}#steps/{step.text('id')}"].update(interactions)
+    return by_flow(reachable(roots, edges), flows)
+
+
+def by_flow(subjects: set[str], flows: list[Record]) -> dict[str, set[str]]:
+    """Each flow's own steps among `subjects`: a flow owns every step whose subject starts with its address and `#steps/`."""
     result: dict[str, set[str]] = {flow.address: set() for flow in flows}
-    for subject in reachable(roots, edges):
-        owner, separator, _ = subject.partition("#steps/")
-        if separator and owner in result:
-            result[owner].add(subject)
+    for subject in subjects:
+        cut = subject.find("#steps/")
+        while cut != -1:
+            if subject[:cut] in result:
+                result[subject[:cut]].add(subject)
+            cut = subject.find("#steps/", cut + 1)
     return result
 
 

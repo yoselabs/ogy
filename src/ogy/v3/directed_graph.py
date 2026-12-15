@@ -45,12 +45,18 @@ def path_witnesses(roots: Iterable[str], edges: Edges, *, key: Order = lambda no
     return paths
 
 
-def strongly_connected_components(edges: Edges) -> set[frozenset[str]]:
-    """Partition all vertices with two iterative passes, including isolated nodes."""
+def reversed_edges(edges: Edges) -> dict[str, set[str]]:
+    """Every vertex of `edges`, with the sources that point at it."""
     reverse: dict[str, set[str]] = {node: set() for node in edges}
     for source, targets in edges.items():
         for target in targets:
             reverse.setdefault(target, set()).add(source)
+    return reverse
+
+
+def strongly_connected_components(edges: Edges) -> set[frozenset[str]]:
+    """Partition all vertices with two iterative passes, including isolated nodes."""
+    reverse = reversed_edges(edges)
     seen: set[str] = set()
     finished = []
     for root in reverse:

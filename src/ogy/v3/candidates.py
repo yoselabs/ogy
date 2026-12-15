@@ -86,7 +86,7 @@ def proposal_options(entry: Record) -> list[Record]:
 
 
 def decision_body(entry: Record) -> Record:
-    return Record({key: value for key, value in entry.data.items() if key != "options"})
+    return Record(entry.data)  # `data` already leaves out the options
 
 
 def reviewed_history(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
