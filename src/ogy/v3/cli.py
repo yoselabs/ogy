@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from ogy.v3 import cli_answer, cli_check, cli_find, cli_put, cli_review, cli_show, speaker
+from ogy.v3 import cli_answer, cli_check, cli_find, cli_locks, cli_put, cli_review, cli_show, speaker
 from ogy.v3.cli_check import check, explanation, plain_check
 from ogy.v3.git_reader import GitError, SnapshotUsageError, repository_root
 from ogy.v3.links import Finding
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
 
-MODULES = {module.NAME: module for module in (cli_check, cli_show, cli_put, cli_review, cli_find, cli_answer)}
+MODULES = {module.NAME: module for module in (cli_check, cli_show, cli_put, cli_review, cli_find, cli_answer, cli_locks)}
 
 
 def parser(*, repository: bool = False) -> argparse.ArgumentParser:
@@ -57,14 +57,16 @@ def run(argv: Sequence[str] | None = None) -> int:
     options = argv[: argv.index("--")] if "--" in argv else argv
     root = parser(repository=any(arg == "--repo" or arg.startswith("--repo=") for arg in options))
     args = root.parse_args(argv)
+    args.explicit_snapshot = any(arg in {"--repo", "--rev"} or arg.startswith(("--repo=", "--rev=")) for arg in options)
     hint = speaker.hint(args.by) if getattr(MODULES[args.command], "RECORDS_ANSWERS", False) else ""
     if usage := MODULES[args.command].normalize(args):
         args.verb_parser.error(usage)
-    args.explicit_snapshot = any(arg in {"--repo", "--rev"} or arg.startswith(("--repo=", "--rev=")) for arg in options)
     if (text := MODULES[args.command].static(args)) is not None:
         sys.stdout.write(text)
         return 0
     try:
+        if args.command == cli_locks.NAME:
+            return cli_locks.invoke(None, args)
         repository = None
         if args.repo is not None:
             repository = args.repo.resolve(strict=True)

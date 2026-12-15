@@ -1,0 +1,11 @@
+usage: ogy3 locks [-h] [--older-than SECONDS] [--dry-run] [--repo REPO] [--rev REV] {prune}
+
+positional arguments:
+  {prune}
+
+options:
+  -h, --help            show this help message and exit
+  --older-than SECONDS  minimum file age; default: 86400 seconds
+  --dry-run             report eligible files without unlinking; lock probes refresh mtime
+  --repo REPO           discover from this directory (symlinks resolved)
+  --rev REV             read this repository revision; default: working copy (.)

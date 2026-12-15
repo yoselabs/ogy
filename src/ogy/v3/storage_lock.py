@@ -4,14 +4,18 @@ from __future__ import annotations
 
 import os
 import pwd
+import re
+import secrets
 import stat
 from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass
 from pathlib import Path
+from time import monotonic, time
 from typing import TYPE_CHECKING
 
 import any_yaml
 from content_digest import digest
-from process_lock import LockHeldError, ProcessLock
+from process_lock import LockHeldError, ProcessLock, holder
 
 from ogy.v3.path_inspection import base_path, inspect_path
 
@@ -25,6 +29,31 @@ class BusyError(OSError):
 
 READER_SLOTS = 32
 GATE_TIMEOUT = 1.0
+IDENTITY_ATTEMPTS = 8
+
+
+def verified_lock(path: Path, label: str, *, timeout: float | None = 0.0) -> ProcessLock:
+    """Keep ownership only when the pathname still names the inode we locked.
+
+    Every contender must use this handshake before entering protected work. A pruner
+    may unlink while holding a verified lock; pre-opened contenders then retry rather
+    than entering on the orphaned inode. Old binaries must exit before pruning starts.
+    """
+    began = monotonic()
+    for _ in range(IDENTITY_ATTEMPTS):
+        nonce = secrets.token_hex(32)
+        remaining = None if timeout is None else max(0.0, timeout - (monotonic() - began))
+        lock = ProcessLock.acquire_exclusive(path, label=label, meta={"nonce": nonce}, timeout=remaining, create_parent=False)
+        try:
+            record = holder(path)
+            if record is not None and record.pid == os.getpid() and record.meta.get("nonce") == nonce:
+                return lock
+        except BaseException:
+            lock.release()
+            raise
+        lock.release()
+    message = f"base busy: lock identity kept changing at {path}; retry after pruning finishes"
+    raise BusyError(message)
 
 
 def marked_root(directory: Path) -> Path | None:
@@ -99,7 +128,8 @@ def lock_path(root: Path) -> Path:
     """Stable per-account cache metadata, unless an explicit lock namespace is selected.
 
     Use the OS account home so differing HOME, XDG and temporary-directory settings cannot
-    split contenders. Never unlink a released inode that another contender may have opened.
+    split contenders. Only a verified holder may unlink; every acquirer verifies its nonce
+    at the pathname before entering protected work (including pre-opened contenders).
     Failed bootstraps leave no metadata or speculative directories in the base's tree.
     """
     return lock_home() / f"{digest(working_root(root).as_posix(), length=64)}.lock"
@@ -114,13 +144,13 @@ def base_locks(root: Path, path: Path, label: str, *, shared: bool) -> ExitStack
     """Reserve one reader slot or exclude every reader while retaining the writer lock."""
     with ExitStack() as locks:
         if not shared:
-            locks.enter_context(ProcessLock.acquire_exclusive(path, label=label, create_parent=False))
+            locks.enter_context(verified_lock(path, label))
         with (
-            ProcessLock.acquire_exclusive(path.with_suffix(".gate"), label=label, timeout=GATE_TIMEOUT, create_parent=False),
+            verified_lock(path.with_suffix(".gate"), label, timeout=GATE_TIMEOUT),
             ExitStack() as probe,
         ):
             if shared:
-                probe.enter_context(ProcessLock.acquire_exclusive(path, label=label, create_parent=False))
+                probe.enter_context(verified_lock(path, label))
                 # Check under the gate and writer probe: a dead writer may have left undo
                 # since discovery. Recovery is a mutation and must retain exclusive ownership.
                 shared = not registration_needed(root, path)
@@ -129,7 +159,7 @@ def base_locks(root: Path, path: Path, label: str, *, shared: bool) -> ExitStack
             with ExitStack() as slots:
                 for index in range(READER_SLOTS):
                     try:
-                        slot = ProcessLock.acquire_exclusive(path.with_suffix(f".read-{index}"), label=label, create_parent=False)
+                        slot = verified_lock(path.with_suffix(f".read-{index}"), label)
                     except LockHeldError:
                         if shared:
                             continue
@@ -145,22 +175,20 @@ def base_locks(root: Path, path: Path, label: str, *, shared: bool) -> ExitStack
         return locks.pop_all()
 
 
-def acquire(root: Path, label: str, *, shared: bool = False) -> ExitStack:
-    lock_home()  # Refuse unstable metadata identity before inspecting the base.
-    root = working_root(root)
-    path = lock_path(root)
+def prepare_home(path: Path) -> None:
+    """Create and validate the private metadata directory and its account-owned parents."""
     home = Path(pwd.getpwuid(os.getuid()).pw_dir)
-    directories = [path.parent]
-    if path.parent.is_relative_to(home):
+    directories = [path]
+    if path.is_relative_to(home):
         directories = [
             home,
-            *(parent for parent in reversed(path.parent.parents) if parent.is_relative_to(home) and parent != home),
-            path.parent,
+            *(parent for parent in reversed(path.parents) if parent.is_relative_to(home) and parent != home),
+            path,
         ]
     for directory in directories:
         directory.mkdir(mode=0o700, exist_ok=True)
         metadata = inspect_path(directory, follow_symlinks=False)
-        mask = 0o077 if directory == path.parent else 0o022
+        mask = 0o077 if directory == path else 0o022
         if (
             metadata is None
             or not stat.S_ISDIR(metadata.st_mode)
@@ -169,6 +197,13 @@ def acquire(root: Path, label: str, *, shared: bool = False) -> ExitStack:
         ):
             message = f"lock metadata directory is not owned and protected: {directory}"
             raise OSError(message)
+
+
+def acquire(root: Path, label: str, *, shared: bool = False) -> ExitStack:
+    lock_home()  # Refuse unstable metadata identity before inspecting the base.
+    root = working_root(root)
+    path = lock_path(root)
+    prepare_home(path.parent)
     with ExitStack() as locks:
         try:
             locks.enter_context(base_locks(root, path, label, shared=shared))
@@ -177,14 +212,7 @@ def acquire(root: Path, label: str, *, shared: bool = False) -> ExitStack:
             raise LockHeldError(path, error.pid, error.holder) from error
         # First-save recovery can remove an already-published marker; reserve its boundary too.
         if registration_needed(root, path):
-            locks.enter_context(
-                ProcessLock.acquire_exclusive(
-                    path.with_name("registration.lock"),
-                    label=label,
-                    timeout=None,
-                    create_parent=False,
-                )
-            )
+            locks.enter_context(verified_lock(path.with_name("registration.lock"), label, timeout=None))
         # A contender may have registered a containing base since our first boundary scan.
         working_root(root)
         return locks.pop_all()
@@ -199,3 +227,56 @@ def reading(root: Path) -> Generator[None]:
         raise BusyError(message) from error
     with lock:
         yield
+
+
+@dataclass
+class PruneResult:
+    """Counts of recognized files inspected and their outcomes (eligible includes dry runs)."""
+
+    scanned: int = 0
+    eligible: int = 0
+    removed: int = 0
+    fresh: int = 0
+    busy: int = 0
+    changed: int = 0
+
+
+def prune(*, min_age_seconds: float = 86400, dry_run: bool = False) -> PruneResult:
+    """Reclaim old unheld lock metadata, streaming the namespace and retaining undo.
+
+    Age is sampled before acquisition, which itself refreshes the holder record's
+    mtime (also in dry runs). A replaced candidate is skipped. No active holder is
+    broken; a pre-opened contender must pass verified_lock before it enters work.
+    """
+    if not 0 <= min_age_seconds < float("inf"):
+        message = "minimum lock age must be finite and nonnegative"
+        raise ValueError(message)
+    directory = lock_home()
+    prepare_home(directory)
+    cutoff = time() - min_age_seconds
+    result = PruneResult()
+    with os.scandir(directory) as entries:
+        for entry in entries:
+            if not re.fullmatch(r"(?:registration\.lock|[0-9a-f]{64}\.(?:lock|gate|read-(?:[0-9]|[12][0-9]|3[01])))", entry.name):
+                continue
+            path = directory / entry.name
+            before = inspect_path(path, follow_symlinks=False)
+            if before is None or not stat.S_ISREG(before.st_mode):
+                continue
+            result.scanned += 1
+            if before.st_mtime > cutoff:
+                result.fresh += 1
+                continue
+            try:
+                with verified_lock(path, "ogy v3 locks prune"):
+                    after = inspect_path(path, follow_symlinks=False)
+                    if after is None or (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
+                        result.changed += 1
+                        continue
+                    result.eligible += 1
+                    if not dry_run:
+                        path.unlink()
+                        result.removed += 1
+            except LockHeldError, BusyError:
+                result.busy += 1
+    return result

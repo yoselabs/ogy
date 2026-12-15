@@ -45,11 +45,11 @@ def _guarded(
     return call
 
 
-V3_WRITES = {"put"}
+V3_WRITES = {"put", "locks"}
 
 
 def v3_annotations(name: str) -> ToolAnnotations:
-    """`put` and verbs declaring RECORDS_ANSWERS write; other v3 tools read."""
+    """Lock maintenance, `put` and verbs declaring RECORDS_ANSWERS write; other tools read."""
     writes = name in V3_WRITES or getattr(v3_cli.MODULES.get(name), "RECORDS_ANSWERS", False)
     return ToolAnnotations(readOnlyHint=not writes, destructiveHint=writes, idempotentHint=not writes, openWorldHint=False)
 
@@ -121,6 +121,8 @@ def build_v3(repo: Path | None = None) -> FastMCP:
         return _run_v3(argv) if repo is None else _pinned_run_v3(repo, argv)
 
     for tool in tools_from_parser(top, run, usage=USAGE):
+        if repo is not None and tool.name == "locks":
+            continue  # Account maintenance is outside a repository-pinned server's scope.
         if isinstance(tool, FunctionTool):
             tool.fn = _guarded(
                 tool.fn,

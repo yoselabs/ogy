@@ -403,11 +403,25 @@ gate, reader slots, registration lock and undo paths derive from that root. The 
 ownership, private-mode and symlink protection checks; all contenders for a base
 must use the same directory. Pytest gives each session
 and xdist worker a private directory inherited by spawned children, removes its
-retained lock files at teardown and checks for leftovers. Production retains
-released inodes: unlinking can split exclusion from a contender that opened the
-old inode before release. Age and an unlocked probe alone do not prove safe
-reclamation. Production cleanup awaits the quiescence protocol in `ogy-jaewa`;
-never remove metadata while contenders may still use it.
+retained lock files at teardown and checks for leftovers. Every acquisition (writer,
+gate, reader slot and registration) now uses one identity-verified helper: a fresh
+random nonce goes in the public ProcessLock metadata; after acquisition, the public
+holder record at the pathname must match our pid and nonce. Missing or different
+identity releases the handle and retries, at most eight times, then reports busy;
+a pre-opened orphan inode never admits protected work. Normal release retains
+metadata to avoid churning the writer, gate and 32 slots on each operation.
+`ogy3 locks prune [--older-than SECONDS] [--dry-run]` streams recognized lock files,
+samples mtime against a default one-day cutoff, acquires nonblocking through that
+same helper, skips held or replaced candidates, and unlinks while holding verified
+ownership. Undo siblings and unknown files are never pruned. Counts report scanned,
+eligible, removed, busy, fresh and changed files. Dry runs acquire without unlinking;
+the holder-record write refreshes candidate mtime, so immediate later pruning may
+need `--older-than 0`. Age is an eligibility sample before acquisition, not proof of
+safety. Stop all older ogy binaries before the first prune: every concurrent contender
+must perform identity verification. Then prune may run beside current readers,
+writers and other pruners; a killed holder needs no stale-lock breaking. The account
+maintenance verb is also a destructive stdio MCP tool; repository-pinned HTTP servers
+omit it because it exceeds their scope (`ogy-jaewa`).
 
 Unmarked working copies and bases with retained undo also take the account's
 registration lock, after their base lock, and retain both through first publication,
