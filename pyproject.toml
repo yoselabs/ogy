@@ -440,7 +440,7 @@ layers = ["ogy.__main__", "ogy.entry", "ogy.web", "ogy.mcp_server", "ogy.v3.mcp_
 [[tool.importlinter.contracts]]
 name = "The v3 MCP adapter sits above the dispatcher and its independent verb modules"
 type = "layers"
-layers = ["ogy.v3.mcp_server", "ogy.v3.cli", "ogy.v3.cli_answer | ogy.v3.cli_check | ogy.v3.cli_find | ogy.v3.cli_put | ogy.v3.cli_review | ogy.v3.cli_show", "ogy.v3.speaker"]
+layers = ["ogy.v3.mcp_server", "ogy.v3.cli", "ogy.v3.cli_answer | ogy.v3.cli_check | ogy.v3.cli_find | ogy.v3.cli_locks | ogy.v3.cli_put | ogy.v3.cli_review | ogy.v3.cli_show", "ogy.v3.speaker"]
 
 [[tool.importlinter.contracts]]
 name = "No import cycles between the modules of ogy"

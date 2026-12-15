@@ -8,11 +8,9 @@ from contextlib import ExitStack, suppress
 from multiprocessing import get_context
 from pathlib import Path
 from threading import Event
-from time import monotonic, sleep
 from types import SimpleNamespace
 
 import any_yaml
-import process_lock
 import pytest
 from tests.test_v3_writer import creates, edit
 
@@ -27,15 +25,8 @@ lazy from ogy.v3.model import Value
 
 
 def hold_registration(path: Path, **kwargs):
-    """The account-wide registration lock is shared with every ogy process on the machine, so wait for a passing holder (ogy-5188b)."""
-    deadline = monotonic() + 60
-    while True:
-        try:
-            return storage_lock.ProcessLock.acquire_exclusive(path, **kwargs)
-        except process_lock.LockHeldError:
-            if monotonic() > deadline:
-                raise
-            sleep(0.05)
+    """Reserve registration through the primitive's bounded wait (ogy-5188b)."""
+    return storage_lock.ProcessLock.acquire_exclusive(path, timeout=60, **kwargs)
 
 
 def writer_process(root, temporary, connection, *, pause):

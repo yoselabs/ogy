@@ -117,7 +117,7 @@ V3_WRITES = {"put"}
 
 
 def v3_annotations(name: str) -> ToolAnnotations:
-    """`put` and verbs declaring RECORDS_ANSWERS write; other v3 tools read."""
+    """`put` and verbs declaring RECORDS_ANSWERS write; other tools read."""
     writes = name in V3_WRITES or getattr(v3_cli.MODULES.get(name), "RECORDS_ANSWERS", False)
     return ToolAnnotations(readOnlyHint=not writes, destructiveHint=writes, idempotentHint=not writes, openWorldHint=False)
 
@@ -178,11 +178,13 @@ def _pinned_run_v3(repo: Path, argv: Sequence[str]) -> Result:
 
 
 def build_v3(repo: Path | None = None) -> FastMCP:
-    """The v3 server: one tool per verb of the v3 parser (`argparse-mcp`), each running `ogy.v3.cli.run` in
-    this process, so a verb added to the v3 parser appears here without an edit (bead ogy-4kq5: move to shelf verbs when the shelf
-    blockers close). Over stdio a tool names its own repository (`repo`, `rev`), as the v3 CLI does; with a `repo` (HTTP) the
-    server is pinned to it, as the v1 server is: `repo` and `rev` leave every tool and are refused, `directory` and `--file` stay inside."""
-    top = v3_cli.parser()
+    """Generate knowledge-base tools from the CLI command table, which excludes maintenance verbs.
+
+    Calls run `ogy.v3.cli.run` in this process (ogy-4kq5: move to shelf verbs when blockers close).
+    Stdio tools name their own repository and revision. HTTP tools are pinned to `repo`:
+    repo/rev arguments are removed and refused; directory and batch files stay inside.
+    """
+    top = v3_cli.parser(mcp=True)
     commands = next(action for action in top._actions if action.dest == "command")
     parsers = cast("dict[str, ArgumentParser]", commands.choices)
     repo = repo.resolve() if repo is not None else None  # once, so a later change of the working directory moves nothing
