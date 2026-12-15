@@ -16,7 +16,7 @@ from any_tracker.plan import key_of as step_key
 from beads_client import Bd, NewBead
 from beads_client.runner import subprocess_runner
 from git_porcelain import RealRepo
-from tests.conftest import SOURCE, commit
+from tests.conftest import SOURCE, commit, isolate_git
 from tools import ogy_beads
 from tools.ogy_beads import main, plan, refusal
 
@@ -101,8 +101,11 @@ def bd_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
     if shutil.which("bd") is None:
         pytest.fail("bd is not installed: the round trips need a real database (run `mise install`)")
     home = tmp_path_factory.mktemp("bd-template")
-    clean = {name: value for name, value in os.environ.items() if name not in HOOK_ENV}
-    started = subprocess_runner(["bd", "init", "--quiet", "--prefix", "t"], str(home), env=clean)
+    with pytest.MonkeyPatch.context() as sandbox:  # the same Git sandbox every test runs in (tests/conftest.py)
+        isolate_git(sandbox, home.parent)
+        for name in HOOK_ENV:
+            sandbox.delenv(name, raising=False)
+        started = subprocess_runner(["bd", "init", "--quiet", "--prefix", "t"], str(home), env=dict(os.environ))
     assert started.code == 0, started.err
     return home
 

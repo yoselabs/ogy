@@ -4,6 +4,7 @@ agrees with whether the task is owed."""
 
 import fcntl
 import json
+import os
 from collections.abc import Callable, Mapping
 from dataclasses import asdict
 from pathlib import Path
@@ -30,11 +31,16 @@ ACTOR = "product/app/actor/member"
 def shared(factory: pytest.TempPathFactory, name: str, make: Callable[[], object]) -> object:
     """The JSON `make()` returns, computed by the first worker to ask and read from a file by every other: the real knowledge base is
     read once per run, not once per worker (xdist workers are separate processes; the folder above a worker's temp folder is shared)."""
-    path = factory.getbasetemp().parent / f"real-kb-{name}.json"
+    base = factory.getbasetemp()
+    if os.environ.get("PYTEST_XDIST_WORKER"):
+        base = base.parent  # the controller's folder of this run; without xdist the base folder is already this run's alone
+    path = base / f"real-kb-{name}.json"
     with path.with_suffix(".lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if not path.exists():
-            path.write_text(json.dumps(make()))
+            partial = path.with_suffix(".part")
+            partial.write_text(json.dumps(make()))
+            partial.replace(path)  # published whole or not at all
     return json.loads(path.read_text())
 
 

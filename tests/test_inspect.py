@@ -117,6 +117,7 @@ def test_same_content_has_byte_identical_inspection(root):
     second = build(packaged(), dict(reversed(list(files.items()))))
     second.entries = dict(reversed(list(second.entries.items())))
     second.ontology.kinds = dict(reversed(list(second.ontology.kinds.items())))
+    vars(second.ontology).pop("_parts", None)  # the kept parts_of answers carry the old order
     assert (
         json.dumps(inspect(first), ensure_ascii=False, allow_nan=False).encode()
         == json.dumps(
