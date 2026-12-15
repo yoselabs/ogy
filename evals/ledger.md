@@ -1,5 +1,44 @@
 # OGY eval ledger
 
+Bounded v3 authority, slice 26 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
+Question: can an agent manufacture authority, displace owner assent, or activate using
+a grant that ceased to be effective? Primary engineering metric: authority refusal/control
+failures; adopt at zero, with every removed validator detected and coordinator gate/replay
+still required. The owner limited this slice through `v3-switch-slices/start-after-answer`.
+No model runs or owner answers were recorded.
+
+Changed implementation: new `src/ogy/v3/authority.py`; callers in `review_cards.py`,
+`receipt_records.py`, `receipts.py`, `answers.py`, and retained supersession validation
+in `history.py`. Scenarios: `tests/test_v3_authority.py` and `tests/test_v3_cli_answer.py`.
+The projection is supplied to the pure authority rule by its callers, keeping imports
+acyclic. Display and activation use the same effective owner grant predicate. Historical
+receipts retain past eligibility; activation rechecks the current projection under lock.
+No publication, snapshot-opening, assignments or v1 changes.
+
+Initial red: ten cases in both layouts, eighteen controls green. Unsafe grant display
+(four), stale live grant (two), CLI self-grant (two) and specific owner replacement (two)
+all became green. T1 adds an outside-target decision after an area grant and keeps an
+inside-target control; exclusion already worked. Explicit supersession guards decision
+choice and prescribed fields; a same-batch grant attempt leaves files unchanged. Owner
+grant then delegated agent choice runs through the real CLI; owner authority over an
+agent answer is accepted (general switching remains slice 25).
+
+Mutation probes change only process memory: bypass the named `require` or compile one
+removed eligibility predicate, then run its exact pytest scenario. All nine detected:
+self-grant 2/2; owner replacement 2/2; explicit supersession 4/4; effective grant 2/2;
+displayed grant 2/2; owner source 2/2; delegated source 2/2; target coverage 2/2;
+own-choice exclusion 2/2. The other four source-filter controls remain green.
+An intermediate extraction hid valid event IDs `sets` and `options`; the existing four
+regressions caught it and pass after restoring complete record access.
+
+Final validation: `just lint`, `just typecheck` (zero errors), `just arch` (8/8 contracts)
+and `just ogy check` pass. Restored full v3/MCP pytest run with four workers: 3,215 passed
+in 104.14 seconds. `just check` and Astra replay remain the coordinator's; the bead stays
+in progress for those gates. KB unchanged: zero findings, 25 open questions, 125 dropped
+items (existing removals, notes, delegated answers and unchecked clearances).
+WHAT ELSE filed with acceptance criteria: replay `ogy-l1uxh`,
+subdelegation `ogy-86o8g`, later area members `ogy-31e11`; none implemented here.
+
 V3 answer speaker (ogy-vnxu / ogy-3h4h, 2026-12-15): **untested as an agent eval**.
 Question: can an omitted speaker silently credit the owner through a v3 answer adapter?
 Primary engineering metric: silent owner defaults accepted; adopt only at zero, with

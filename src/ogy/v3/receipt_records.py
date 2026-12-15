@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_keys import address_key, content_key, event_key, require
-from ogy.v3.model import Record, Value, record_data, validate
+from ogy.v3.model import EffectiveAnswer, Record, Value, record_data, validate
 from ogy.v3.records import thaw_value
-from ogy.v3.speaker import validate_owner_delegation
+lazy from ogy.v3.authority import authority
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 
 def card_fingerprint(header: str, identity: str, lines: Value) -> str:
@@ -89,18 +92,26 @@ def read_authority(blocks: Record) -> None:
                 require(fingerprint(content) == grant["fingerprint"], "grant content differs from fingerprint")
 
 
-def validate_authority(receipt: Record, decision: str, by: str, delegated: str | None) -> None:
-    require(by in {"owner", "agent"}, "unknown answer identity")
+def validate_authority(
+    receipt: Record,
+    decision: str,
+    by: str,
+    delegated: str | None,
+    *,
+    area: str = "",
+    live: bool = False,
+    answers: tuple[EffectiveAnswer, ...] = (),
+    option: Record | None = None,
+    event: Record | None = None,
+    events: Mapping[str, Record] | None = None,
+) -> None:
     block = receipt.child("authority").child(decision)
     require(bool(block.data), f"missing authority for {decision}")
-    validate_owner_delegation(by, delegated)
-    if by == "agent":
-        require(
-            delegated is not None and delegated in record_data(block.child("grants")), f"missing displayed authority basis for {decision}"
-        )
+    account = event or Record({"by": by, **({"delegated": delegated} if delegated is not None else {})})
+    authority(decision, area=area, live=live, answers=answers, event=account, option=option, displayed=block, events=events)
 
 
-def validate_receipt(event: Record, option: Record) -> None:
+def validate_receipt(event: Record, option: Record, *, events: Mapping[str, Record] | None = None) -> None:
     receipt = read_receipt(event.value("receipt"))
     display = receipt.child("display")
     identities = [card.text("id") for card in display.records("cards")]
@@ -130,4 +141,4 @@ def validate_receipt(event: Record, option: Record) -> None:
                 "invalid pending absence",
             )
     delegated = event.text("delegated") if event.has("delegated") else None
-    validate_authority(receipt, decision, event.text("by"), delegated)
+    validate_authority(receipt, decision, event.text("by"), delegated, option=option, event=event, events=events)

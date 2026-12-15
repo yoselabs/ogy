@@ -75,6 +75,12 @@ Estimate: 2 to 4 Sonnet sessions, so it stops for the owner first.
 - The three barriers: save, hand over, readiness claim.
 - `put`, `answer`, `review`, `find`.
 - Authority: the review receipt, the gap rule (decision 2), delegation, and the 24 history members.
+- Bounded slice 26 (`ogy-vdhc`): one `authority` function rejects agent grants, owner-answer
+  replacement and delegation without a live effective owner grant; review and activation
+  share it. Deterministic checks recorded in `evals/ledger.md`; coordinator gate/review pending.
+  WHAT ELSE after the switch: replay (`ogy-l1uxh`), complete subdelegation boundaries
+  (`ogy-86o8g`), later members inside an area grant (`ogy-31e11`). Owner replacement of
+  agent answers is permitted by authority; the general switch transaction remains slice 25.
 - ogy-vnxu / ogy-3h4h: shared answer speaker seam: absent `--by` records agent and hints `--by owner`;
   CLI and generated MCP share the rule. `locked_review` requires `by`; show lists each answer's recorded speaker (local trust is weak by the owner's decision).
   Answer/reply verbs still belong to slices 23/24; their test-only modules exercise the seam now.

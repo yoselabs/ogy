@@ -5,6 +5,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
+from ogy.v3.assignments import effective_answers
 from ogy.v3.model import Record, Value
 from ogy.v3.receipt_records import validate_authority
 from ogy.v3.review_display import build_receipt
@@ -52,7 +53,16 @@ def locked_review(
             raise ReceiptError(code, message, fresh)
         try:
             for address in addresses:
-                validate_authority(Record(receipt), address, by, delegated)
+                validate_authority(
+                    Record(receipt),
+                    address,
+                    by,
+                    delegated,
+                    area=snapshot.entries[address].text("area"),
+                    live=True,
+                    answers=effective_answers(snapshot),
+                    events=snapshot.history.events,
+                )
         except ValueError as error:
             code = "R3"
             raise ReceiptError(code, str(error), fresh) from error

@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING
 
 from process_lock import LockHeldError
 
+from ogy.v3.assignments import effective_answers
+from ogy.v3.authority import authority
 from ogy.v3.candidates import option_snapshot, reviewed_history
 from ogy.v3.field_fills import bind_options
 from ogy.v3.fingerprints import fingerprint
@@ -55,6 +57,15 @@ def answer_data(
     selected = [option for option in options if option.text("id") == choice.text("option")]
     require(len(selected) == 1, f"unknown option for {address}: {choice.text('option')}")
     option = selected[0]
+    authority(
+        address,
+        area=entry.text("area"),
+        live=True,
+        events=snapshot.history.events,
+        answers=effective_answers(snapshot),
+        event=Record({"by": by, **({"delegated": delegated} if delegated is not None else {})}),
+        option=option,
+    )
     require(option.known(), "effective answer requires a fully resolved reviewed option")
     effects = thaw_value(option.sets())
     require(isinstance(effects, dict), "effective answer requires resolved target effects")

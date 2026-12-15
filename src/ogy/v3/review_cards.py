@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import effective_answers, effective_snapshot, pending_answers, prescribed_options
+from ogy.v3.authority import authority
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.field_fills import bind_options
 from ogy.v3.fingerprints import fingerprint
@@ -153,13 +154,14 @@ def metadata(option: Record) -> dict[str, Value]:
     return {key: value for key, value in record_data(option).items() if key not in {"id", "label", "sets"}}
 
 
-def card_authority(snapshot: Snapshot, identity: str, entry: Record) -> Record:
-    grants: dict[str, Value] = {}
-    for answer in sorted(effective_answers(snapshot), key=lambda item: item.id):
-        grant = answer.option.child("delegates")
-        if answer.decision != identity and {identity, f"area/{entry.text('area')}"} & set(grant.strings("targets")):
-            grants[answer.id] = {"fingerprint": fingerprint(grant.data), **grant.data}
-    return Record({"owner": "owner", "grants": grants}, readonly=True)
+def card_authority(snapshot: Snapshot, identity: str) -> Record:
+    return authority(
+        identity,
+        area=snapshot.entries[identity].text("area"),
+        live=True,
+        answers=effective_answers(snapshot),
+        events=snapshot.history.events,
+    )
 
 
 def option_lines(active: Snapshot, options: tuple[Record, ...], targets: set[str], calls: tuple[str, ...], proposal: Value) -> list[str]:
@@ -238,7 +240,7 @@ def review_cards(
         lines.extend(option_lines(active, options, targets, calls, entry.value("proposal")))
         lines.append(f"  Question details: {exact(details)}")
         lines.extend(answer_lines(snapshot, address))
-        authority = card_authority(snapshot, address, entry)
+        authority = card_authority(snapshot, address)
         lines.append(f"  Authority: {exact(authority.data)}")
         lines.extend(baseline_lines(active, targets))
         baselines = []

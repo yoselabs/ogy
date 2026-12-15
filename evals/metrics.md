@@ -1,5 +1,21 @@
 # OGY eval metrics: what each one told us
 
+Bounded authority, slice 26 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: refusal/control failures; adopt at zero plus detection of
+each disabled validator, followed by the coordinator's full gate and replay. Initial
+ten behavioral failures became green in both layouts. Nine process-local mutations
+were detected: self-grant, owner replacement, explicit supersession, effective grant,
+displayed grant, owner provenance, nondelegated provenance, scope and own-choice
+exclusion (20 intended failing cases total; additional filter controls remain green).
+T1's outside-target added decision remains excluded; later same-area members are
+explicitly deferred. No agent capture metric, frozen finding counts or model comparison
+changed. See the corresponding [ledger entry](ledger.md).
+
+Observed final result: 3,215 v3/MCP cases pass with four workers in 104.14 seconds;
+lint, types, architecture and KB check pass. All nine mutations detected (20 intended
+failures). Full coordinator gate and Astra replay remain pending; no claim of adoption
+or agent-quality improvement is made.
+
 V3 answer speaker (ogy-vnxu / ogy-3h4h, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: silent owner attribution after omitted `by`; adoption
 requires zero across test-only answer/reply CLI verbs and generated MCP tools.
