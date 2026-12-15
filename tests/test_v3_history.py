@@ -17,8 +17,10 @@ from ogy.v3 import history_events, publication, writer
 from ogy.v3.assignments import effective_answers, prescriptions
 from ogy.v3.history_events import new_event
 from ogy.v3.inspections import fingerprint
-from ogy.v3.model import Value, record_data, same_literal
-from ogy.v3.snapshot import load
+from ogy.v3.model import Record, Value, record_data, same_literal
+from ogy.v3.review_cards import review_cards
+from ogy.v3.review_display import build_receipt
+from ogy.v3.snapshot import Snapshot, load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
 
@@ -50,7 +52,7 @@ def event(operation, before, after, **extra):
         before["decision/policy"] = fingerprint(policy())
         after["decision/policy"] = fingerprint(policy())
         data.update(
-            receipt={"cards": [], "meaning": "a" * 64, "targets": {}, "effects": {}, "authority": {}},
+            receipt=build_receipt(review_cards(Snapshot(entries={"decision/policy": Record(policy())}), ["decision/policy"])),
             choice={"decision": "decision/policy", "option": "five", "fills": {}},
             said="Keep the five-day hold.",
         )
@@ -363,6 +365,7 @@ def test_pet_shop_pending_three_days_retains_the_five_day_baseline(tmp_path):
     refs: dict[str, Value] = {"parameter/hold": fingerprint(five), "decision/hold-policy": fingerprint(decision)}
     approved = event("answer", {}, {})
     approved.update(before=refs, after=refs, choice={"decision": "decision/hold-policy", "option": "long", "fills": {}})
+    approved["receipt"] = build_receipt(review_cards(baseline.snapshot, ["decision/hold-policy"]))
     pending = deepcopy(approved)
     pending.update(
         condition="pending",
@@ -423,7 +426,7 @@ def test_loss_records_without_a_reason_are_refused(tmp_path, operation):
 
 
 @pytest.mark.parametrize("delegated", [None, "rule/default-v1"])
-def test_agent_answer_requires_authority_reference_but_does_not_activate(tmp_path, delegated):
+def test_agent_answer_refuses_missing_and_unimplemented_rule_bases(tmp_path, delegated):
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     baseline = read_baseline(root)
@@ -432,7 +435,7 @@ def test_agent_answer_requires_authority_reference_but_does_not_activate(tmp_pat
     if delegated:
         data["delegated"] = delegated
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"account": data}, content=policy_content())
-    assert result.can_save == bool(delegated)
+    assert not result.can_save
     assert not effective_answers(load(root)) and not prescriptions(load(root))
 
 
@@ -472,6 +475,7 @@ def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_p
     account = event("answer", {"parameter/duration": ref}, {"parameter/duration": ref})
     account["before"] = {"parameter/duration": ref, "decision/policy": fingerprint(live_policy)}
     account["after"] = {"parameter/duration": ref, "decision/policy": fingerprint(live_policy)}
+    account["receipt"] = build_receipt(review_cards(baseline.snapshot, ["decision/policy"]))
     assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"approved": account}).can_save
     (root / "history/content").mkdir(exist_ok=True)
     baseline = read_baseline(root)

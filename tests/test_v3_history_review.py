@@ -19,6 +19,8 @@ from ogy.v3.history import History
 from ogy.v3.history_events import read_event
 from ogy.v3.inspections import binding_value
 from ogy.v3.model import EffectiveAnswer, Record, Value, record_data
+from ogy.v3.review_cards import review_cards
+from ogy.v3.review_display import build_receipt
 from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.transactions import preview_batch
@@ -54,7 +56,7 @@ def account(snapshot, *, decision="decision/policy", chose="five", pending=False
         "choice": {"decision": decision, "option": chose},
         "said": "Use the reviewed option.",
         "condition": "pending" if pending else "effective",
-        "receipt": {"cards": [], "meaning": "a" * 64, "targets": {}, "effects": {}, "authority": {}},
+        "receipt": build_receipt(review_cards(snapshot, [decision])),
     }
 
 
@@ -159,6 +161,8 @@ def test_unresolved_or_invalid_history_fills_cannot_grant_gaps(tmp_path, layout,
     supplied: dict[str, Value] = {"null": None, "mapping": {}, "valid": 5}
     if fill != "missing":
         event["choice"] = {"decision": "decision/policy", "option": "accept", "fills": {"duration": supplied[fill]}}
+    if fill == "valid":
+        event["receipt"] = build_receipt(review_cards(snapshot, ["decision/policy"], fills={"decision/policy": {"duration": 5}}))
     valid = fill == "valid" or (pending and fill == "missing")
     before = contents(root)
     imported = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events={"reviewed": event})
@@ -576,9 +580,9 @@ def test_malformed_imported_choice_is_a_structured_refusal(tmp_path, layout, exp
     root = tmp_path / layout
     seed(root)
     baseline = read_baseline(root)
+    event = account(baseline.snapshot)
     if explicit:
         baseline.snapshot.answers = ()
-    event = account(baseline.snapshot)
     ref = fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))
     event.update(before={"parameter/duration": ref}, after={"parameter/duration": ref})
     before = contents(tmp_path)
