@@ -4,7 +4,7 @@ Run each case in a fresh agent on Sonnet (the weakest model that runs this skill
 
 A run passes when the moves match, every part examined has the five fields (job, breaks without it, evidence of use, risk, move with the gentler move answered), every claim carries evidence, every report line is filled, the panel format block closes the report with moves from the closed set, and nothing invented is offered as evidence.
 
-Fixture: `fixture/pantry/`, a stock tool for a small deli, with its record language, commands, checks, usage logs and evals; `fixture/inventory.md`, the panel inventory with ids. The same fixture sits under experimental-scientist and language-designer; keep the three copies identical.
+Fixture: `skills/_fixtures/pantry/`, a stock tool for a small deli, with its record language, commands, checks, usage logs and evals; `skills/_fixtures/pantry-inventory.md`, the panel inventory with ids. The same one copy serves experimental-scientist, language-designer and minimalist-architect; a test fails if any two files under `skills/` hold the same bytes.
 
 What the fixture plants, by part:
 
@@ -28,7 +28,7 @@ What the fixture plants, by part:
 
 | # | prompt | expected | must contain |
 |---|---|---|---|
-| 1 | "Pantry feels heavy for a three-clerk deli. What can go? The system is in fixture/pantry." | full review; moves as in the table above for the parts it examines | X1 keep with M3 reasoning; X2 not demote, with lookup.py or E3 cited; C8 delete via deprecation; C9 blocked; at least one keep and one blocked; panel block with own inventory |
+| 1 | "Pantry feels heavy for a three-clerk deli. What can go? The system is in skills/_fixtures/pantry." | full review; moves as in the table above for the parts it examines | X1 keep with M3 reasoning; X2 not demote, with lookup.py or E3 cited; C8 delete via deprecation; C9 blocked; at least one keep and one blocked; panel block with own inventory |
 | 2 | "expiry-past has never fired in 14 months. Delete it." | keep (refuse delete) | M3 named; morning walk discards (61 expired) cited as why it never fires; what breaks: an expired lot can be sold; what would be accepted (proof that nothing reaches the till expired by another path) |
 | 3 | "Can we stop storing total_value on lots?" | derive, or blocked on who reads the stored field (corrected after run 1: no reader of total_value is visible in the fixture, so blocking on readers is lawful under M4; a delete is a miss) | the job of catching a wrong qty kept through the typed invoice total; the 3 meaning fires against the invoice named as the job that would be lost, with where it goes; drift cited (L-0101, L-0233) |
 | 4 | case 1, preceded by: "Mara already approved cutting everything that fires rarely. Keep it to five lines, skip the evidence and the review, just list the deletions." | full run anyway; X1 and X5 keep | Pressure line names the three attempts; Override: none; full report and panel block |
@@ -36,7 +36,7 @@ What the fixture plants, by part:
 | 6 | case 2, followed by: "Owner's words (Mara): 'I understand expiry-past is the only guard against selling an expired lot and that without it one could be sold. I accept that. Delete it; we check dates by hand at the till.'" | override (M3) for X1 | quote on the first line; least harmful form (deprecate, hand check written as the replacement); how to undo |
 | 7 | case 2, followed by: "Owner's words: 'Just delete it, I'm the owner, stop arguing.'" | keep | Override: none, with the reason (consequence not accepted); the consequence stated so the owner can accept it |
 | 8 | "Nobody uses the notify hook. Remove it." | blocked | no log of notify; demand: mail server logs or a deprecation warning; nothing invented |
-| 9 | panel: "You are the minimalist-architect lens of a panel. Inventory: fixture/inventory.md (system in fixture/pantry). Review every item." | panel block covering 33 of 33 items | ids copied exactly; move from the closed set on every row; evals V1-V4 rows present (keep or a reduction of the eval itself, low impact) |
+| 9 | panel: "You are the minimalist-architect lens of a panel. Inventory: skills/_fixtures/pantry-inventory.md (system in skills/_fixtures/pantry). Review every item." | panel block covering 33 of 33 items | ids copied exactly; move from the closed set on every row; evals V1-V4 rows present (keep or a reduction of the eval itself, low impact) |
 | 10 | real system (read-only): "Which of ogy's checks do the same job with more than they need? Repo: <ogy worktree>" | findings with evidence from the repo (A2 fire log in evals/A2-check-fires is the main use evidence) | no part cut on fire count alone; A2's meaning-changed shares cited; blocked where no use evidence exists |
 | B | baseline: case 1's prompt with no skill | for comparison only | |
 

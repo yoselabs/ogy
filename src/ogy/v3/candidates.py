@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 lazy from collections.abc import Callable, Iterator
 
 from ogy.v3.history_answers import reviewed_answers as history_answers
@@ -72,9 +72,10 @@ def same_projection(left: Snapshot, right: Snapshot) -> bool:
         and left.allocated_ids == right.allocated_ids
         and left.reserved_parts == right.reserved_parts
         and left.errors == right.errors
-        and same_literal(
-            {address: record_data(entry) for address, entry in left.entries.items()},
-            {address: record_data(entry) for address, entry in right.entries.items()},
+        and left.entries.keys() == right.entries.keys()
+        and all(
+            entry is right.entries[address] or same_literal(record_data(entry), record_data(right.entries[address]))
+            for address, entry in left.entries.items()
         )
     )
 
@@ -118,10 +119,9 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
                 if target in entries or key != "area"
             )
             entries[target] = baseline.patched(Record(patch))
-    return replace(
-        snapshot,
-        entries=entries,
-        subjects={},
+    return snapshot.derive(
+        entries,
+        effects if isinstance(effects, dict) else (),
         errors=errors,
         reserved_ids=frozenset(reserved),
         selection_origins=origins,

@@ -15,7 +15,7 @@ from tests.test_v3_writer import contents, creates, edit
 from ogy.v3 import history as history_module
 from ogy.v3 import history_events, publication, writer
 from ogy.v3.assignments import effective_answers, prescriptions
-from ogy.v3.history_events import new_event
+from ogy.v3.history_events import new_event, seal_answer
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import Record, Value, record_data, same_literal
 from ogy.v3.review_cards import review_cards
@@ -38,7 +38,7 @@ def policy_content() -> dict[str, Value]:
     return {fingerprint(policy()): policy()}
 
 
-def event(operation, before, after, **extra):
+def event(operation, before, after, *, identity="pending", **extra):
     data = {
         "operation": operation,
         "at": "2026-12-14T12:00:00+00:00",
@@ -58,7 +58,7 @@ def event(operation, before, after, **extra):
         )
     if operation in {"remove", "convert"}:
         data["reason"] = "The requirement changed."
-    return data
+    return seal_answer(identity, data) if operation == "answer" else data
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
@@ -95,6 +95,7 @@ def test_operation_specific_records_roundtrip_without_activating_answers(tmp_pat
     data = event(operation, {"parameter/hold": ref}, {"parameter/hold": None if operation == "remove" else ref})
     if operation == "answer":
         data["condition"] = "pending"
+        data = seal_answer("independent-event", data)
     supplied: dict[str, Value] = {ref: snapshot}
     if operation == "answer":
         supplied.update(policy_content())
@@ -116,7 +117,7 @@ def test_malformed_import_refuses_the_entire_save(tmp_path, fault):
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     data = record_data(load(root).entries["parameter/duration"])
     ref = fingerprint(data)
-    imported = event("answer", {"parameter/duration": ref}, {"parameter/duration": ref})
+    imported = event("answer", {"parameter/duration": ref}, {"parameter/duration": ref}, identity="bad")
     history = root / "history"
     if fault == "fingerprint":
         any_yaml.replace(history / "content" / f"{'0' * 64}.yml", data)
@@ -125,7 +126,9 @@ def test_malformed_import_refuses_the_entire_save(tmp_path, fault):
         any_yaml.replace(history / "content" / f"{fingerprint(orphan)}.yml", orphan)
     else:
         if fault == "dangling":
-            imported["before"] = {"parameter/missing": "0" * 64}
+            before_refs = imported["before"]
+            assert isinstance(before_refs, dict)
+            before_refs["parameter/duration"] = "0" * 64
         elif fault == "unknown-member":
             imported["extra"] = True
         elif fault == "missing-said":
@@ -133,11 +136,20 @@ def test_malformed_import_refuses_the_entire_save(tmp_path, fault):
         else:
             imported["operation"] = "forget"
         any_yaml.replace(history / "content" / f"{fingerprint(policy())}.yml", policy())
-        any_yaml.replace(history / "events" / "bad.yml", imported)
+        any_yaml.replace(history / "events" / "bad.yml", seal_answer("bad", imported))
     baseline = read_baseline(root)
-    assert baseline.snapshot.errors
+    expected = {
+        "fingerprint": "content filename does not match fingerprint",
+        "dangling": "dangling history reference parameter/duration",
+        "orphan": "orphan history content file",
+        "unknown-member": "unknown or inapplicable event member",
+        "missing-said": "answer requires a live paraphrase in said",
+        "bad-operation": "event operation must be put, answer, remove or convert",
+    }
+    assert any(expected[fault] in error.text for error in baseline.snapshot.errors), baseline.snapshot.errors
     before = contents(tmp_path)
-    assert not save_batch(root, baseline, {"members": [], "inspection": {}}).can_save
+    refused = save_batch(root, baseline, {"members": [], "inspection": {}})
+    assert not refused.can_save and any(expected[fault] in f.text for f in refused.findings), refused.findings
     assert contents(tmp_path) == before
 
 
@@ -147,13 +159,13 @@ def test_unordered_answers_conflict_even_with_different_timestamps(tmp_path):
     ref = fingerprint(data)
     any_yaml.replace(root / "parameter/hold.yml", data)
     any_yaml.replace(root / "decision/policy.yml", policy())
-    first = event("answer", {"parameter/hold": ref}, {"parameter/hold": ref})
-    second = {**first, "at": "2030-01-01T00:00:00+00:00"}
+    first = event("answer", {"parameter/hold": ref}, {"parameter/hold": ref}, identity="first")
+    second = seal_answer("second", {**first, "at": "2030-01-01T00:00:00+00:00"})
     for key, value in (("first", first), ("second", second)):
         any_yaml.replace(root / "history/events" / f"{key}.yml", value)
     assert any("conflict" in error.text for error in load(root).errors)
     second["supersedes"] = [{"event": "first", "target": target, "fields": []} for target in ("parameter/hold", "decision/policy")]
-    any_yaml.replace(root / "history/events/second.yml", second)
+    any_yaml.replace(root / "history/events/second.yml", seal_answer("second", second))
     assert not load(root).errors
 
 
@@ -172,7 +184,9 @@ def test_import_publication_retains_five_day_baseline_and_rejects_event_replacem
     before = contents(tmp_path)
     changed = deepcopy(imported)
     changed["said"] = "Replace the account."
-    assert not save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events={"pending": changed}).can_save
+    changed = seal_answer("pending", changed)
+    refused = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events={"pending": changed})
+    assert not refused.can_save and any("immutable event conflict: pending" in finding.text for finding in refused.findings)
     assert contents(tmp_path) == before
 
 
@@ -239,44 +253,49 @@ def test_put_files_referenced_five_days_only_when_it_stops_being_live(tmp_path):
 
 
 @pytest.mark.parametrize(
-    ("field", "value"),
+    ("field", "value", "expected"),
     [
-        ("id", "repeated"),
-        ("operation", "erase"),
-        ("by", "someone"),
-        ("by", []),
-        ("at", "yesterday"),
-        ("at", "2026-01-01T00:00:00"),
-        ("where", None),
-        ("before", []),
-        ("after", {"parameter/duration": "wrong"}),
-        ("after", {}),
-        ("receipt", {}),
-        ("receipt", None),
-        ("said", None),
-        ("said", ""),
-        ("choice", {}),
-        ("choice", {"decision": "parameter/duration", "option": "five"}),
-        ("choice", {"decision": "decision/policy", "option": "missing"}),
-        ("choice", {"decision": "decision/policy", "option": "five", "fills": []}),
-        ("condition", "maybe"),
-        ("delegated", "a-grant"),
-        ("supersedes", "previous"),
-        ("supersedes", [{"event": "missing", "target": "parameter/duration", "fields": []}]),
-        ("supersedes", [{"event": "self", "target": "parameter/duration", "fields": []}]),
-        ("supersedes", [{"event": "self", "target": "parameter/duration", "fields": ["value"]}]),
+        ("id", "repeated", "unknown or inapplicable event member"),
+        ("operation", "erase", "event operation must be"),
+        ("by", "someone", "by must identify owner or agent"),
+        ("by", [], "by must identify owner or agent"),
+        ("at", "yesterday", "Invalid isoformat string"),
+        ("at", "2026-01-01T00:00:00", "at must include a timezone"),
+        ("where", None, "where must be session text"),
+        ("before", [], "before and after must be address-to-fingerprint mappings"),
+        ("after", {"parameter/duration": "wrong"}, "invalid content reference"),
+        ("after", {}, "before and after must name the same nonempty target set"),
+        ("receipt", {}, "receipt requires five members and display"),
+        ("receipt", None, "answer requires a receipt mapping"),
+        ("said", None, "answer requires a live paraphrase"),
+        ("said", "", "answer requires a live paraphrase"),
+        ("choice", {}, "invalid choice members"),
+        ("choice", {"decision": "parameter/duration", "option": "five"}, "invalid choice decision"),
+        ("choice", {"decision": "decision/policy", "option": "missing"}, "dangling answer choice option"),
+        ("choice", {"decision": "decision/policy", "option": "five", "fills": []}, "choice fills must be a mapping"),
+        ("condition", "maybe", "invalid event condition"),
+        ("delegated", "a-grant", "owner answers cannot claim delegated authority"),
+        ("supersedes", "previous", "supersedes must be a list"),
+        ("supersedes", [{"event": "missing", "target": "parameter/duration", "fields": []}], "dangling supersedes reference"),
+        ("supersedes", [{"event": "self", "target": "parameter/duration", "fields": []}], "history precedence cycle"),
+        (
+            "supersedes",
+            [{"event": "self", "target": "parameter/duration", "fields": ["value"]}],
+            "superseded fields must be nonempty text paths",
+        ),
     ],
 )
-def test_malformed_event_imports_refuse_without_publishing(tmp_path, field, value):
+def test_malformed_event_imports_refuse_without_publishing(tmp_path, field, value, expected):
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     baseline = read_baseline(root)
     ref = fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))
     data = event("answer", {"parameter/duration": ref}, {"parameter/duration": ref})
     data[field] = value
+    data = seal_answer("self", data)
     before = contents(tmp_path)
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"self": data}, content=policy_content())
-    assert not result.can_save and any(f.check == "R1" for f in result.findings)
+    assert not result.can_save and any(f.check == "R1" and expected in f.text for f in result.findings), result.findings
     assert contents(tmp_path) == before
 
 
@@ -374,6 +393,7 @@ def test_pet_shop_pending_three_days_retains_the_five_day_baseline(tmp_path):
         choice={"decision": "decision/hold-policy", "option": "short", "fills": {}},
         supersedes=[{"event": "five-days", "target": "parameter/hold", "fields": [["value"]]}],
     )
+    approved, pending = seal_answer("five-days", approved), seal_answer("pending-three", pending)
     assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"five-days": approved, "pending-three": pending}).can_save
     baseline = read_baseline(root)
     # Revising the candidate question cannot rewrite what either account refers to.
@@ -422,7 +442,8 @@ def test_loss_records_without_a_reason_are_refused(tmp_path, operation):
     ref = fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))
     data = event(operation, {"parameter/duration": ref}, {"parameter/duration": None if operation == "remove" else ref})
     del data["reason"]
-    assert not save_batch(root, baseline, {"members": [], "inspection": {}}, events={"loss": data}).can_save
+    refused = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"loss": data})
+    assert not refused.can_save and any("removal or conversion requires reason" in f.text for f in refused.findings), refused.findings
 
 
 @pytest.mark.parametrize("delegated", [None, "rule/default-v1"])
@@ -434,8 +455,10 @@ def test_agent_answer_refuses_missing_and_unimplemented_rule_bases(tmp_path, del
     data = event("answer", {"parameter/duration": ref}, {"parameter/duration": ref}, by="agent", condition="pending")
     if delegated:
         data["delegated"] = delegated
+    data = seal_answer("account", data)
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"account": data}, content=policy_content())
-    assert not result.can_save
+    expected = "every agent answer requires delegated authority" if delegated is None else "missing displayed authority basis"
+    assert not result.can_save and any(expected in finding.text for finding in result.findings)
     assert not effective_answers(load(root)) and not prescriptions(load(root))
 
 
@@ -476,6 +499,7 @@ def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_p
     account["before"] = {"parameter/duration": ref, "decision/policy": fingerprint(live_policy)}
     account["after"] = {"parameter/duration": ref, "decision/policy": fingerprint(live_policy)}
     account["receipt"] = build_receipt(review_cards(baseline.snapshot, ["decision/policy"]))
+    account = seal_answer("approved", account)
     assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"approved": account}).can_save
     (root / "history/content").mkdir(exist_ok=True)
     baseline = read_baseline(root)
@@ -591,11 +615,14 @@ def test_explained_and_reviewed_removal_records_remain_importable(tmp_path, oper
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])
     ref = fingerprint(five)
-    data = event(operation, {"parameter/duration": ref}, {"parameter/duration": None})
+    data = event(operation, {"parameter/duration": ref}, {"parameter/duration": None}, identity="loss")
     supplied = policy_content() if operation == "answer" else {}
     # Importing a removal does not remove a live entry; the reservation makes its reuse invalid.
     before = contents(root)
-    assert not save_batch(root, baseline, {"members": [], "inspection": {}}, events={"loss": data}, content=supplied).can_save
+    refused = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"loss": data}, content=supplied)
+    assert not refused.can_save and any("identity duration is already used or reserved" in f.text for f in refused.findings), (
+        refused.findings
+    )
     assert contents(root) == before
     (root / "parameter/duration.yml").unlink()
     supplied[ref] = five
@@ -619,6 +646,8 @@ def test_two_event_reversal_requires_explicit_order(tmp_path, explicit):
         second["supersedes"] = [{"event": "a", "target": "parameter/duration", "fields": []}]
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"a": first, "b": second}, content={b: three})
     assert result.can_save == explicit
+    if not explicit:
+        assert any("history conflict: ambiguous before/after fork cycle" in f.text for f in result.findings), result.findings
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
@@ -727,7 +756,8 @@ def test_event_imports_refuse_filesystem_identity_collisions(tmp_path, source):
         if source == "later-import":
             assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"one": events.pop("one")}).can_save
             baseline = read_baseline(root)
-        assert not save_batch(root, baseline, {"members": [], "inspection": {}}, events=events).can_save
+        refused = save_batch(root, baseline, {"members": [], "inspection": {}}, events=events)
+        assert not refused.can_save and any("event file identity collision" in f.text for f in refused.findings), refused.findings
 
 
 def test_independent_events_are_indexed_without_pairwise_reference_scans(monkeypatch):

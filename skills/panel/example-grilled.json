@@ -1,0 +1,197 @@
+{
+ "items": [
+  {
+   "id": "F4",
+   "agreement": "agree-stay",
+   "strong": true,
+   "rows": [
+    {
+     "lens": "intent-engineer",
+     "move": "neutral",
+     "direction": "stay",
+     "grill": {
+      "verdict": "holds"
+     }
+    },
+    {
+     "lens": "builder-agent-advocate",
+     "move": "neutral",
+     "direction": "stay",
+     "grill": {
+      "verdict": "holds"
+     }
+    }
+   ]
+  },
+  {
+   "id": "F7",
+   "agreement": "agree-stay",
+   "strong": true,
+   "rows": [
+    {
+     "lens": "intent-engineer",
+     "move": "neutral",
+     "direction": "stay",
+     "grill": {
+      "verdict": "holds"
+     }
+    },
+    {
+     "lens": "builder-agent-advocate",
+     "move": "helps",
+     "direction": "stay",
+     "grill": {
+      "verdict": "holds"
+     }
+    }
+   ]
+  },
+  {
+   "id": "F2",
+   "agreement": "agree-change, moves differ",
+   "strong": true,
+   "rows": [
+    {
+     "lens": "intent-engineer",
+     "move": "widens",
+     "direction": "change",
+     "grill": {
+      "verdict": "holds"
+     }
+    },
+    {
+     "lens": "builder-agent-advocate",
+     "move": "misleads",
+     "direction": "change",
+     "grill": {
+      "verdict": "holds"
+     }
+    }
+   ]
+  },
+  {
+   "id": "G3",
+   "agreement": "agree-change, moves differ",
+   "strong": true,
+   "rows": [
+    {
+     "lens": "intent-engineer",
+     "move": "widens",
+     "direction": "change",
+     "grill": {
+      "verdict": "holds"
+     }
+    },
+    {
+     "lens": "builder-agent-advocate",
+     "move": "misleads",
+     "direction": "change",
+     "grill": {
+      "verdict": "holds"
+     }
+    },
+    {
+     "lens": "adversary",
+     "move": "ritual",
+     "direction": "change",
+     "grill": {
+      "verdict": "holds"
+     }
+    }
+   ]
+  },
+  {
+   "id": "F3",
+   "agreement": "split",
+   "rows": [
+    {
+     "lens": "intent-engineer",
+     "move": "neutral",
+     "direction": "stay",
+     "grill": {
+      "verdict": "holds"
+     }
+    },
+    {
+     "lens": "builder-agent-advocate",
+     "move": "costs",
+     "direction": "change",
+     "grill": {
+      "verdict": "weakened"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C4",
+   "agreement": "split",
+   "rows": [
+    {
+     "lens": "adversary",
+     "move": "partly stops",
+     "direction": "change",
+     "grill": {
+      "verdict": "holds"
+     }
+    },
+    {
+     "lens": "intent-engineer",
+     "move": "neutral",
+     "direction": "stay",
+     "grill": {
+      "verdict": "weakened"
+     }
+    }
+   ]
+  },
+  {
+   "id": "I1",
+   "agreement": "single",
+   "rows": [
+    {
+     "lens": "intent-engineer",
+     "move": "lost",
+     "direction": "change",
+     "grill": {
+      "verdict": "holds"
+     }
+    }
+   ]
+  },
+  {
+   "id": "H1",
+   "agreement": "open",
+   "rows": [
+    {
+     "lens": "intent-engineer",
+     "move": "blocked",
+     "direction": "open",
+     "grill": {
+      "verdict": "holds"
+     }
+    }
+   ]
+  },
+  {
+   "id": "_new",
+   "new": [
+    {
+     "item": "new: REQ-1",
+     "lens": "intent-engineer",
+     "move": "widens",
+     "grill": {
+      "verdict": "holds"
+     }
+    },
+    {
+     "item": "new: no legitimate path to record an owner reopening",
+     "lens": "builder-agent-advocate",
+     "move": "misleads",
+     "grill": {
+      "verdict": "weakened"
+     }
+    }
+   ]
+  }
+ ]
+}

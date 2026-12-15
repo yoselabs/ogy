@@ -15,8 +15,14 @@ merge_panel.py grill MERGED_JSON GRILL_FILE... > grilled.json
     "confidence": "high|medium|low"}}}. A fallen row leaves the agreement and
     is kept under `fallen` with the reason.
 merge_panel.py render MERGED_JSON > merged.md
+merge_panel.py check-report GRILLED_JSON PANEL_REPORT_MD
+    The synthesis check as code, a parse-and-compare: the report is parsed into rows, cells and (lens, move) positions, the expected
+    structure is derived from grilled.json, and every difference is an error (a split not in Decisions, a lens with another move than
+    its own, a new row without its own verdict, a count not stated or not equal, a row or cell that does not parse). Free prose is
+    not parsed and not judged. Exit 1 with the errors.
 """
 
+import importlib.util
 import json
 import os
 import pathlib
@@ -346,6 +352,16 @@ def cmd_render(merged_path: str) -> None:
         _out(f"\nNot grilled: {len(m['ungrilled'])} rows: " + ", ".join(m["ungrilled"][:30]))
 
 
+def _check_report(grilled_path: str, report_path: str) -> None:
+    """The synthesis check as code (check_report.py, beside this file): exits 1 when the report skipped or failed a check."""
+    spec = importlib.util.spec_from_file_location("check_report", pathlib.Path(__file__).with_name("check_report.py"))
+    if spec is None or spec.loader is None:
+        sys.exit("check_report.py is missing beside merge_panel.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.run(grilled_path, report_path)
+
+
 def main() -> None:
     a = sys.argv[1:]
     if not a:
@@ -365,6 +381,8 @@ def main() -> None:
         return cmd_grill(a[1], a[2:])
     if a[0] == "render":
         return cmd_render(a[1])
+    if a[0] == "check-report":
+        return _check_report(a[1], a[2])
     sys.exit(__doc__)
 
 
