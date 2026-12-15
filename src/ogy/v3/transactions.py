@@ -6,7 +6,7 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 
 from ogy.v3.allocation import BatchMember, MemberError, allocate_batch
-from ogy.v3.assignments import duplicate_answer_ids, effective_snapshot
+from ogy.v3.assignments import duplicate_answer_ids
 from ogy.v3.candidates import creations
 from ogy.v3.checks import check, check_base
 from ogy.v3.field_fills import bind_supplied, validate_fills
@@ -30,6 +30,7 @@ from ogy.v3.part_ids import normalize_allocations, reuses_retired
 from ogy.v3.protection import check_removed, protect_batch, validate_import_application
 from ogy.v3.reservations import removed_identities
 from ogy.v3.rules import Rule
+from ogy.v3.transitions import transition_projection
 from ogy.v3.values import Value, same_literal
 lazy from ogy.v3.history import History
 lazy from ogy.v3.inspection_records import Inspection
@@ -120,7 +121,7 @@ def import_authority(
     validate_import_application(snapshot, candidate, authority, incoming)
     if saving and imported:
         # Policy losses are reserved by projection; other imported retirements constrain this batch now.
-        projected = effective_snapshot(authority)
+        projected = transition_projection(snapshot, authority)
         deferred = {key for address in authority.entries for key in lost_keys(authority, projected, address)}
         reserved, parts = removed_identities(authority.history, candidate.entries)
         authority = replace(

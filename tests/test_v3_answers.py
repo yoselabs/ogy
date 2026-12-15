@@ -112,7 +112,6 @@ def test_single_answer_publishes_once_and_imports(tmp_path, layout):
     )
     assert imported.can_save, imported.findings
     assert not load(fresh).errors
-    before = files(root)
     again = answer_batch(
         root,
         [{"decision": "decision/policy", "option": "five"}],
@@ -120,9 +119,9 @@ def test_single_answer_publishes_once_and_imports(tmp_path, layout):
         said="Use five days.",
         by="owner",
     )
-    assert not again.can_save
-    assert any("already answered" in finding.text for finding in again.findings)
-    assert files(root) == before
+    assert again.can_save, again.findings
+    assert load(root).entries["parameter/hold"].value("value") == 5
+    assert len(effective_answers(load(root))) == 1
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
