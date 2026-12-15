@@ -13,7 +13,7 @@ from ogy.v3.readiness import Readiness, explanation, unbuilt_checks
 from ogy.v3.rules import Rule
 from ogy.v3.work import computed_work
 
-__all__ = ["BASELINE", "HELP", "NAME", "check", "configure", "explanation", "invoke", "normalize", "plain_check"]
+__all__ = ["BASELINE", "HELP", "NAME", "check", "configure", "explanation", "invoke", "normalize", "plain_check", "reads"]
 
 if TYPE_CHECKING:
     from ogy.v3.snapshot import Snapshot
@@ -35,6 +35,11 @@ HELP = "check a directory of v3 entries"
 def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("directory", type=Path)
     parser.add_argument("--ready", type=nonempty, metavar="flow/id", help="claim readiness of this flow and its dependencies")
+
+
+def reads(args: argparse.Namespace) -> bool:
+    del args
+    return True
 
 
 def normalize(args: argparse.Namespace) -> str | None:

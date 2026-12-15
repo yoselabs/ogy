@@ -22,8 +22,8 @@ def test_context_opens_with_constitution_glossary_and_work_counts(shop):
     """The opening context names the constitution, lists glossary terms and counts work."""
     text = show_views.context_view(load(shop))
     assert text.startswith("constitution: area/constitution")
-    assert "glossary:\n  term/animal: An animal awaiting placement." in text
-    assert "work: " in text
+    assert "glossary:\n  term/animal: An animal awaiting placement. (avoid: stock)" in text
+    assert "work (counts overlap): hole: 0, to ask: 0, waiting: 1" in text
 
 
 def test_schema_lists_a_kinds_fields_and_nested_shapes():
@@ -40,11 +40,6 @@ def test_schema_all_lists_every_kind():
     """`all` covers every kind."""
     text = show_views.schema_view("all")
     assert all(f"kind {kind}" in text for kind in ("pain", "decision", "flow", "parameter"))
-
-
-def test_schema_refuses_unknown_kind():
-    """An unknown kind is a usage error, not an empty schema."""
-    assert show_views.schema_view("nonsense") is None
 
 
 def test_impact_separates_reasons_from_dependents(shop):
@@ -147,8 +142,8 @@ def test_context_lists_constitutional_decisions(shop):
 
 def test_diff_against_invalid_revision_is_a_usage_error(shop, capsys):
     """A revision naming a tree is exit 2 with a message, never a traceback."""
-    assert run(["show", "--view", "diff", "--against", "HEAD^{tree}", str(shop)]) in {2, 3}
-    assert "Traceback" not in capsys.readouterr().err
+    assert run(["show", "--view", "diff", "--against", "HEAD^{tree}", str(shop)]) == 2
+    assert capsys.readouterr().out
 
 
 @pytest.mark.parametrize(
@@ -172,3 +167,37 @@ def test_views_refuse_wrong_arguments(argv, capsys):
         run(argv)
     assert exited.value.code == 2
     capsys.readouterr()
+
+
+def test_schema_reads_no_snapshot(tmp_path, capsys):
+    """The schema view works where the base is corrupt or absent."""
+    (tmp_path / "pain").mkdir()
+    (tmp_path / "pain/broken.yml").write_text("not: valid")
+    assert run(["show", "--view", "schema", "pain", str(tmp_path)]) == 0
+    assert "kind pain" in capsys.readouterr().out
+
+
+def test_impact_of_missing_entry_exits_4(shop, capsys):
+    """Impact of an address the snapshot lacks is not found (exit 4)."""
+    assert run(["show", "--view", "impact", "pain/nothing", str(shop)]) == 4
+    assert "not found: pain/nothing" in capsys.readouterr().out
+
+
+def test_impact_keeps_unknown_in_a_mixed_reason_list(shop):
+    """An unknown listed beside a resolved reason still shows."""
+    parameter = shop / "parameter/hold.yml"
+    parameter.write_text(parameter.read_text().replace("- decision/hold-policy", "- decision/hold-policy\n- unknown"))
+    assert "  unknown" in show_views.impact_view(load(shop), "parameter/hold")
+
+
+def test_views_leave_the_tree_unchanged(shop, capsys):
+    """Show is read-only: no file changes under any view."""
+    before = {path: path.read_bytes() for path in shop.rglob("*") if path.is_file()}
+    for argv in (
+        ["--view", "context", str(shop)],
+        ["--view", "impact", "decision/hold-policy", str(shop)],
+        ["decision/hold-policy", str(shop)],
+    ):
+        assert run(["show", *argv]) == 0
+    capsys.readouterr()
+    assert before == {path: path.read_bytes() for path in shop.rglob("*") if path.is_file()}

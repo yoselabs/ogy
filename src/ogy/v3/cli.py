@@ -49,6 +49,8 @@ def run(argv: Sequence[str] | None = None) -> int:
     args = root.parse_args(argv)
     if usage := MODULES[args.command].normalize(args):
         root.error(usage)
+    if not MODULES[args.command].reads(args):
+        return MODULES[args.command].invoke(None, args, None)
     try:
         repository = None
         if args.repo is not None:

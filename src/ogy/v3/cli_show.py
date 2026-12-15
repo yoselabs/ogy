@@ -39,6 +39,11 @@ def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--against", metavar="revision", help="with --view diff: the earlier revision to compare with")
 
 
+def reads(args: argparse.Namespace) -> bool:
+    """The schema is generated from the tables, so it needs no readable snapshot."""
+    return args.view != "schema"
+
+
 def normalize(args: argparse.Namespace) -> str | None:
     """Usage errors for the view's arguments; a directory-only view takes it in the first position."""
     view = args.view
@@ -78,16 +83,17 @@ def render(snapshot: Snapshot, args: argparse.Namespace) -> str | None:
     match args.view:
         case "context":
             return show_views.context_view(snapshot)
-        case "schema":
-            return show_views.schema_view(args.address)
         case "impact":
             return show_views.impact_view(snapshot, args.address)
     entry = snapshot.entries.get(args.address)
     return any_yaml.dump(literal_data(record_data(entry))) if entry else None
 
 
-def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
+def invoke(snapshot: Snapshot | None, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
     del baseline
+    if snapshot is None:
+        sys.stdout.write(show_views.schema_view(args.address))
+        return 0
     if args.view == "diff":
         return diff_command(snapshot, args)
     text = render(snapshot, args)

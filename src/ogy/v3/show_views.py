@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ogy.v3.assignments import effective_answers
+from ogy.v3.assignments import effective_answers, pending_answers
 from ogy.v3.checks import check
 from ogy.v3.graph import live_references
 from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, record_data
@@ -23,10 +23,15 @@ def context_view(snapshot: Snapshot) -> str:
     """The constitution, the glossary and the work counts: what a builder needs before reading anything else."""
     address = snapshot.context.constitution
     entry = snapshot.entries.get(address)
-    terms = [f"{name}: {entry.text('says')}" for name, entry in sorted(snapshot.entries.items()) if entry.text("kind") == "term"]
+    terms = [
+        f"{name}: {entry.text('says')}" + (f" (avoid: {', '.join(entry.strings('avoid'))})" if entry.strings("avoid") else "")
+        for name, entry in sorted(snapshot.entries.items())
+        if entry.text("kind") == "term"
+    ]
     answered = {answer.decision: answer.option.text("label") for answer in effective_answers(snapshot)}
+    pending = {answer.decision: f"pending: {answer.option.text('label')}" for answer in pending_answers(snapshot)}
     principles = [
-        f"{name}: {entry.text('says')} ({answered.get(name, 'unanswered')})"
+        f"{name}: {entry.text('says')} ({answered.get(name) or pending.get(name, 'unanswered')})"
         for name, entry in sorted(snapshot.entries.items())
         if entry.text("kind") == "decision" and f"area/{entry.text('area')}" == address
     ]
@@ -35,7 +40,7 @@ def context_view(snapshot: Snapshot) -> str:
         f"constitution: {address}\n  {entry.text('says') if entry else 'not present'}\n"
         + section("principles", principles)
         + section("glossary", terms)
-        + "work: "
+        + "work (counts overlap): "
         + ", ".join(f"{status}: {count}" for status, count in counts.items())
         + "\n"
     )
@@ -47,16 +52,12 @@ def nested(form: object) -> str | None:
 
 
 def shape_block(title: str, fields: dict[str, object], required: set[str]) -> str:
-    lines = [f"{key}: {form}" for key, form in fields.items()]
-    if required:
-        lines.append("required: " + ", ".join(sorted(required)))
-    return section(title, lines)
+    suffix = f" (required: {', '.join(sorted(required))})" if required else ""
+    return section(title + suffix, [f"{key}: {form}" for key, form in fields.items()])
 
 
-def schema_view(kind: str) -> str | None:
-    """Generated from the schema tables, never typed twice; `all` for every kind, None for an unknown one."""
-    if kind != "all" and kind not in KINDS:
-        return None
+def schema_view(kind: str) -> str:
+    """Generated from the schema tables, never typed twice; `all` for every kind. The caller validates the kind."""
     blocks, pending, shown = [], [], set()
     for name in KINDS if kind == "all" else (kind,):
         fields = {**COMMON, **SHAPES[name]}
@@ -76,7 +77,10 @@ def impact_view(snapshot: Snapshot, address: str) -> str | None:
     entry = snapshot.entries.get(address)
     if entry is None:
         return None
-    reasons = ["unknown"] if entry.data.get("because") is Unresolved.UNKNOWN else sorted(entry.strings("because"))
+    raw = entry.data.get("because")
+    reasons = sorted(entry.strings("because")) + (
+        ["unknown"] if raw is Unresolved.UNKNOWN or (isinstance(raw, list) and Unresolved.UNKNOWN in raw) else []
+    )
     grounds, referenced = set(), set()
     for _, subject, link in live_references(snapshot):
         if link.target.partition("#")[0] != address:
@@ -105,7 +109,7 @@ def diff_view(before: Snapshot, after: Snapshot) -> str:
     ]
     added, removed = sorted(new.keys() - old.keys()), sorted(old.keys() - new.keys())
     if not (added or removed or changed):
-        return "no differences\n"
+        return "no differences in entries (answers and history are not compared)\n"
     return section("added", added) + section("removed", removed) + section("changed", changed)
 
 
