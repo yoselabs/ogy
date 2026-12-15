@@ -8,6 +8,7 @@ import any_yaml
 import pytest
 from tests.test_v3_receipts import persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
+from tests.v3_records import record_answer
 
 from ogy.v3 import answers, writer
 from ogy.v3.answers import answer_batch
@@ -22,6 +23,23 @@ from ogy.v3.writer import save_batch
 
 def files(root):
     return {str(path.relative_to(root)): path.read_bytes() for path in root.rglob("*") if path.is_file()}
+
+
+def test_effective_fixture_uses_the_production_answer_builder(monkeypatch):
+    """ogy-pwb9: ordinary fixtures exercise the same transition builder as live answers."""
+    built = []
+    original = answers.answer_data
+
+    def build(*args, **kwargs):
+        data, content = original(*args, **kwargs)
+        built.append(data)
+        return data, content
+
+    monkeypatch.setattr(answers, "answer_data", build)
+    event = record_answer(shop(), "decision/policy", "three")
+    assert len(built) == 1
+    assert event.value("before") == built[0]["before"]
+    assert event.value("after") == built[0]["after"]
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
@@ -42,7 +60,7 @@ def test_single_answer_publishes_once_and_imports(tmp_path, layout):
         assert event.value("binding") == answer_binding(identity, record_data(event))
         assert event.text("said") == "Use three days."
     fresh = tmp_path / "import" / layout
-    persist_snapshot(fresh, loaded)
+    persist_snapshot(fresh, loaded, history=False)
     imported = save_batch(
         fresh,
         read_baseline(fresh),
@@ -136,7 +154,7 @@ def test_batch_is_published_whole_or_not_at_all(tmp_path, layout, second):
     assert len(effective_answers(loaded)) == 2
     assert {event.child("receipt").text("meaning") for event in loaded.history.events.values()} == {display.fingerprint}
     fresh = tmp_path / "import" / layout
-    persist_snapshot(fresh, loaded)
+    persist_snapshot(fresh, loaded, history=False)
     imported = save_batch(
         fresh,
         read_baseline(fresh),
@@ -272,3 +290,93 @@ def test_fresh_t1_notification_and_bound_deadline_answer_batch(tmp_path, layout)
         (cards[0], "notify"),
         (cards[1], "bounded"),
     }
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("target", ["parameter/hold", "parameter/other"])
+@pytest.mark.parametrize("recreate", [False, True])
+def test_reviewed_removal_retains_content_and_reserves_identity_once(tmp_path, layout, target, recreate):
+    """ogy-bk04: new retirements take effect after their reviewed removal is projected."""
+    root = tmp_path / layout
+    snapshot = shop()
+    if target == "parameter/other":
+        snapshot.add(Record({"kind": "parameter", "id": "other", "area": "shop", "value": 7}))
+    original = record_data(snapshot.entries[target])
+    snapshot.entries["decision/policy"].write("options", [{"id": "remove", "sets": {target: None}}])
+    persist_snapshot(root, snapshot)
+    display = review_cards(load(root), ["decision/policy"])
+    result = answer_batch(
+        root, [{"decision": "decision/policy", "option": "remove"}], display.fingerprint, said="Remove the parameter.", by="owner"
+    )
+    assert result.can_save, result.findings
+    loaded = load(root)
+    assert not loaded.errors
+    assert target not in loaded.entries
+    assert len(loaded.history.events) == 1
+    identity = target.partition("/")[2]
+    assert loaded.reserved_ids == frozenset({identity})
+    event = next(iter(loaded.history.events.values()))
+    assert event.child("after").value(target) is None
+    before = event.child("before").text(target)
+    assert record_data(loaded.history.content[before]) == original
+    fresh = tmp_path / "import" / layout
+    persist_snapshot(fresh, loaded, history=False)
+    batch: Value = (
+        {"members": [{"address": target, "create": original}], "inspection": {"absent": [target]}}
+        if recreate
+        else {"members": [], "inspection": {}}
+    )
+    imported = save_batch(
+        fresh,
+        read_baseline(fresh),
+        batch,
+        events={key: record_data(value) for key, value in loaded.history.events.items()},
+        content={key: record_data(value) for key, value in loaded.history.content.items()},
+    )
+    if recreate:
+        assert not imported.can_save
+        assert not load(fresh).history.events
+        return
+    assert imported.can_save, imported.findings
+    assert load(fresh).reserved_ids == frozenset({identity})
+    repeated = save_batch(root, read_baseline(root), {"members": [], "inspection": {}})
+    assert repeated.can_save, repeated.findings
+    assert load(root).reserved_ids == frozenset({identity})
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("option", ["bounded", "unbounded", "exception"])
+def test_every_t1_timing_option_uses_the_same_displayed_fills(tmp_path, layout, option):
+    """ogy-yijj: fills belong to the whole displayed decision, even for an unchosen branch."""
+    root = copytree(Path("evals/T1-capture/sol/entries"), tmp_path / layout)
+    copy2(Path("evals/T1-capture/sol/base.yml"), base_path(root))
+    snapshot = load(root)
+    timing = snapshot.entries["decision/result-timing"]
+    options = [record_data(item) for item in timing.options()]
+    options[0]["sets"] = {"parameter/follow-up-deadline": {"value": {"fill": "duration"}, "unit": "seconds"}}
+    timing.write("options", cast("Value", options))
+    persist_snapshot(root, snapshot)
+    fills: dict[str, Value] = {"duration": 600}
+    display = review_cards(load(root), [timing.address], fills={timing.address: fills})
+    result = answer_batch(
+        root,
+        [{"decision": timing.address, "option": option, "fills": fills}],
+        display.fingerprint,
+        said="Use the selected timing policy.",
+        by="owner",
+    )
+    assert result.can_save, result.findings
+    loaded = load(root)
+    assert not loaded.errors
+    assert effective_answers(loaded)[0].option.text("id") == option
+    fresh = tmp_path / "import" / layout
+    persist_snapshot(fresh, loaded, history=False)
+    imported = save_batch(
+        fresh,
+        read_baseline(fresh),
+        {"members": [], "inspection": {}},
+        events={key: record_data(value) for key, value in loaded.history.events.items()},
+        content={key: record_data(value) for key, value in loaded.history.content.items()},
+    )
+    assert imported.can_save, imported.findings
+    assert not load(fresh).errors

@@ -2008,3 +2008,18 @@ and write hint, the input-path inventory and structured finding emission. The
 MCP write-hint test was observed red before marking answer as a write; the
 existing parser adapter automatically exposes the sixth verb. CLI single and
 file-batch publication tests substitute only the future speaker boundary.
+
+ogy-f51g Astra round 1 (2026-12-15): **untested as an agent eval**.
+Engineering metric: reviewed removal and whole-decision fill parity across answer,
+reload and import in both layouts; ordinary fixtures reaching the production builder.
+Adoption rule: all regressions and the bare gate pass, with one removal event and
+one derived identity reservation per reviewed removal. The failing-first run had
+eight intended failures and two passing bounded-fill controls; the fixture-builder
+guard also failed before ordinary fixtures used production. Removing early retirement
+alone exposed duplicate loss events, fixed by generating ordinary operations against
+effective authority. Synthetic pending, repeated and malformed accounts stay explicit.
+No agent-performance claim or publication crash-safety claim is made.
+The focused regression run passes 288 cases. Fresh import targets contain only
+entries before importing the real writer's events and retained content. Two
+CLI goldens were regenerated: five display fragments move only the generated
+`at` field to its production position, with identical values and bindings.
