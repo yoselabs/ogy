@@ -1640,3 +1640,14 @@ excluded. This supports regression coverage, not an agent-quality claim.
 Scope, no-binding behavior and fingerprint ownership are recorded in the
 [ledger](ledger.md) under Slice 20 (ogy-njo7). Final gate result is reported at
 handoff.
+
+ogy-pl65 snapshot authority/context (2026-12-15): **untested as an agent eval**.
+Primary engineering metric: deterministic snapshot authority/context regression
+failures. Adoption rule: zero failures, both mutations killed in both layouts,
+and bare `just check` exit 0. Observed: 25/25 effective-history cases pass;
+accepting inline answer fields produces 2/2 intended refusal failures, and
+discarding revision constitution settings produces 2/2 intended context failures.
+Missing and changed receipt controls refuse with R1 and count no answer; intact
+history retains the reviewed choice. Initial diagnostic-assertion errors are
+excluded. No capture, comprehension, identity-authentication or agent-quality
+claim follows. See the ogy-pl65 entry in [ledger](ledger.md); gate result at handoff.

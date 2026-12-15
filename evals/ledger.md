@@ -2361,3 +2361,29 @@ ends with its process and changes no source files. An initial fixture error used
 setup failures are excluded from the regression result. Final gate result is
 reported at handoff.
 | (untested) 2026-12-15 | lane C seam: `ogy.v3.cli` is a dispatcher over `cli_check`, `cli_show`, `cli_put` (one module and one test file per verb); behaviour, output, exit codes and `--help` unchanged, so no eval applies; the existing CLI goldens and parse-exit tests are the check. |
+
+ogy-pl65 (2026-12-15): **untested as an agent eval**. Question: do plain
+snapshots derive answers only from receipt-backed history and read constitution
+configuration from the requested revision? Primary engineering metric: snapshot
+authority/context regression failures; adopt at zero, both regression mutations
+killed in both layouts, and bare `just check` exit 0. No model arms or scoring ran.
+
+Slice 19 already removed the inline answer path; slice 21 validates retained
+receipts on load. `snapshot.snapshot_files` already reads `base.yml` from the
+same immutable tree as the entries. No production change or compatibility path
+is needed. Raw `answer.chose` is refused as R1, rather than silently ignored:
+design-v3 §5 Protected batch interface excludes entry answers, and §4 requires
+malformed input to fail. C8/C15/C16 bind retained review evidence to the answer
+event; they do not establish trusted speaker identity against wholesale local
+history rewriting.
+
+`tests/test_v3_effective_history.py` now covers a history-free raw pick, intact,
+missing and altered receipts, and two constitution revisions in both entries
+and direct facts layouts. The revision scenario also checks foundation grounding,
+projection context, reopening the first revision and independence from a third
+working-copy selector. All 25 cases in the file pass. Two process-local mutations
+(accepting an inline answer field; discarding versioned constitution settings)
+each produce two intended failures, one per layout. No source mutation persists.
+An initial assertion expected an unknown field's path instead of its diagnostic;
+its two failures are fixture-assertion errors, excluded from the mutation results.
+Goldens changed: none. Final gate result is reported at handoff.
