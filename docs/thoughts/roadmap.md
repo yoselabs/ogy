@@ -89,9 +89,14 @@ Estimate: 2 to 4 Sonnet sessions, so it stops for the owner first.
   targets and later option/Grant changes. Retirement excludes sources and targets even
   if a file remains; pending removal keeps live authority. Seven process-local mutations detected.
   Deterministic checks recorded in `evals/ledger.md`; coordinator gate/review pending.
+  Area freeze (`ogy-31e11`): sealed answer-time `area_members` bounds each area grant;
+  current membership and liveness can narrow it. Later creations and moves into the
+  area require renewed owner approval; explicit decision targets are unchanged.
+  Both layouts and T1 cover exclusion, renewal, moves, legacy denial and seal/history
+  damage. CLI renewal uses slice 25's reviewed switch between options granting the same area.
   WHAT ELSE after the switch: replay (`ogy-l1uxh`), complete subdelegation boundaries
-  (`ogy-86o8g`), later members inside an area grant (`ogy-31e11`). Owner replacement of
-  agent answers is permitted by authority; the general switch transaction remains slice 25.
+  (`ogy-86o8g`), legacy area membership renewal diagnostics (`ogy-q9yzy`). Owner replacement of
+  agent answers is permitted by authority and exposed through slice 25's reviewed switch transaction.
   Retained receipts referencing a missing grant event: `ogy-nafq9`.
   Interrupted-removal crash/recovery replay: `ogy-doxzc` (authority guards implemented;
   publication and snapshot-opening integration stays with that lane).

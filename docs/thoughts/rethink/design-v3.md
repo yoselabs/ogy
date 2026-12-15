@@ -536,7 +536,20 @@ agent self-grants, replacement of owner answers (including explicit supersession
 and delegation without a currently effective owner grant. Historical receipt decoding
 keeps its retained eligibility; later revocation does not rewrite past assent.
 Live eligibility requires an unretired source and covering target of their named kinds in current entries and an unchanged granting option compared with its retained fill binding, including its Grant fingerprint.
-Replay, subdelegation and later area members remain deferred.
+Replay and subdelegation remain deferred.
+
+Area grants (`ogy-31e11`) retain `area_members` on the answer event: each chosen
+area target maps to its sorted decision identities from the lock-held reviewed
+snapshot, computed once by the answer builder and covered by the existing answer
+binding. The one authority rule intersects that event's retained membership with
+current area membership and target liveness; explicit decision targets are unchanged.
+History decoding checks mapping/list shape and canonical identities, and validation
+requires exactly the reviewed area targets and decisions known in current or retained
+entry content (so later removal remains valid history). Legacy events without this
+member load but grant no area coverage, with an explicit refusal diagnostic. Only a
+new reviewed owner answer captures a wider membership. Slice 25 exposes renewal
+through a reviewed CLI switch to a different option granting the same area;
+re-answering the same option is refused.
 
 1. `put` edits the candidate. Builders see effective policy by default. Show a pending replacement alongside it. A proposal recommends, an answer selects, and only effective answers activate effects.
 2. `review` or a focused `show` displays current meaning, ordered cards, options, proposal, consequences, targets and authority, and prints the display fingerprint. Nothing is stored between `review` and `answer` (coordinator decision C8, 2026-12-15). A batch yes covers precisely those cards. A bare yes cannot select a changing queue. Clarify ambiguous replies.
