@@ -41,7 +41,7 @@ LABELS = ("splits", "strong", "new rows")
 CLAIM = re.compile(r"(splits|strong|new rows) (\d+) of (\d+)(?: [A-Za-z].*)?")
 MOVED = re.compile(r"moves changed (\d+)(?: [A-Za-z].*)?")
 QUOTE = re.compile(r'(?: "[^"]*")?')  # what may stand between a new row's item and its tuple
-NEW_TUPLE = re.compile(r"\(([^(),;]+),\s*([^(),;]+);\s*([a-z]+)\)")
+NEW_TUPLE = re.compile(r"\(([^(),;]+),\s*([^(),;]+);\s*([a-z]+)\s*\)")
 
 
 def parse(text: str, errors: list[str]) -> tuple[list[str], dict[str, list[str]]]:
@@ -50,7 +50,7 @@ def parse(text: str, errors: list[str]) -> tuple[list[str], dict[str, list[str]]
     found: dict[str, list[str]] = {}
     current = ""
     for raw in text.splitlines():
-        line = raw.strip()
+        line = " ".join(raw.split())
         head = next((h for h in HEADS if line.lstrip("# ").startswith(h + ":")), "")
         if line.startswith("Synthesis:"):
             synthesis.append(line)
@@ -64,7 +64,7 @@ def parse(text: str, errors: list[str]) -> tuple[list[str], dict[str, list[str]]
             current = ""
         elif current:
             found[current].append(line)
-        elif line.startswith("|") or re.match(r"[-*]? *new:", line):
+        elif line.startswith("|") or re.match(r"\W*new:", line):
             errors.append(f"a table row or new row stands outside its section: `{line[:50]}`")
     return synthesis, found
 
@@ -87,7 +87,7 @@ def table(name: str, lines: list[str], errors: list[str]) -> Rows:
                 errors.append(f"{name}: the header row needs a divider row under it")
         elif len(cells) != WIDTH[name] or not all(cells):
             errors.append(f"{name}: row `{line[:50]}` needs {WIDTH[name]} filled cells")
-        elif "(strong)" in cells[0].split() and name != "differ":
+        elif "(strong)" in cells[0] and name != "differ":
             errors.append(f"{name}: row `{line[:50]}` carries a (strong) marker, which belongs only in Agreements, moves differ")
         else:
             rows.append((cells[0].split()[0], cells))
@@ -195,7 +195,7 @@ def _differ(rows: Rows, items: dict[str, Json], voc: Vocab, errors: list[str]) -
         it = items.get(item)
         if it is None or "moves differ" not in it["agreement"]:
             errors.append(f"moves-differ table lists {item}, which grilled.json does not give as agreeing with different moves")
-        elif ("(strong)" in cells[0].split()) != bool(it.get("strong")):
+        elif ("(strong)" in cells[0]) != bool(it.get("strong")):
             errors.append(f"moves-differ row {item}: the (strong) marker and grilled.json's strong flag disagree")
         elif not voc.reads(judged(it), cells[1]):
             errors.append(f"moves-differ row {item} does not give each lens its own move: a position was changed")
@@ -252,7 +252,7 @@ def _new(lines: list[str], new: list[Json], errors: list[str]) -> int:
     left, graded = list(new), 0
     for line in pool:
         tuples = list(NEW_TUPLE.finditer(line))
-        label = line[: tuples[0].start()].strip() if len(tuples) == 1 else ""
+        label = line[: tuples[0].start()].strip() if len(tuples) == 1 and line.count("new:") == 1 else ""
         row = next((r for r in left if label.startswith(r["item"]) and QUOTE.fullmatch(label[len(r["item"]) :])), None)
         if row is None:
             errors.append(f"New items has a line no grilled.json new row accounts for, or with not exactly one tuple: {line[:60]}")
@@ -289,10 +289,10 @@ def _malformed(grilled: Json) -> list[str]:
 
 def _stated(line: str, labels: tuple[str, ...], *, after: bool) -> dict[str, int | None]:
     """Each label's count on a summary line: `label N` (Plain) or `N label` (Grilling); None when it is missing, repeated or malformed."""
-    end = r"(?!\w|[.,]\d)"
+    end = r"(?!\w|[\s.,]\d)"
     out: dict[str, int | None] = {}
     for label in labels:
-        pattern = rf"(?<![\w.,-]){label}\s+(\d+){end}" if after else rf"(?<![\w.,-])(\d+)\s+{label}(?![\w-])"
+        pattern = rf"(?<![\w.,-]){label}\s+(\d+){end}" if after else rf"(?<![\w.,-])(?<!\d[\s.,])(\d+)\s+{label}(?![\w-])"
         found = re.findall(pattern, line)
         loose = re.findall(rf"{label}\s*\d|\d\s*{label}", line)
         out[label] = int(found[0]) if len(found) == 1 and len(loose) == 1 else None
@@ -315,14 +315,14 @@ def summaries(grilled: Json, text: str, errors: list[str]) -> None:
     }
     grilling = {"held": verdicts["holds"], "weakened": verdicts["weakened"], "fell": verdicts["falls"], "ungrilled": verdicts["ungrilled"]}
     for head, want, after in (("Plain:", plain, True), ("Grilling:", grilling, False)):
-        lines = [ln.strip() for ln in text.splitlines() if ln.strip().startswith(head)]
+        lines = [" ".join(ln.split()) for ln in text.splitlines() if ln.strip().startswith(head)]
         if len(lines) != 1:
             errors.append(f"report needs one {head} line, has {len(lines)}")
             continue
         for label, got in _stated(lines[0], tuple(want), after=after).items():
             if got != want[label]:
                 errors.append(f"{head} line says {label} {got}; grilled.json gives {want[label]}")
-    lines = [ln for ln in text.splitlines() if ln.strip().startswith("Grilling:")]
+    lines = [" ".join(ln.split()) for ln in text.splitlines() if ln.strip().startswith("Grilling:")]
     if len(lines) == 1 and re.findall(r"including (\d+) new rows?", lines[0]) != [str(len(new))]:
         errors.append(f"Grilling line must say `including {len(new)} new rows`")
 

@@ -20,6 +20,7 @@ ARCH = "minimalist-architect"
 LANG = "language-designer"
 
 
+NNBSP = chr(0x202F)  # a narrow no-break space, as in `4 000`
 Json = dict[str, Any]  # pyrefly: ignore[explicit-any]
 
 
@@ -760,6 +761,24 @@ def test_a_structured_field_that_differs_from_grilled_json_fails(old: str, new: 
     ],
 )
 def test_a_wrong_summary_count_fails(old: str, new: str):
+    checker, grilled, report = _example()
+    assert old in report, old
+    assert checker.check(grilled, report.replace(old, new, 1))["errors"]
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("Plain: strong 4", "Plain: strong 4" + NNBSP + "000"),
+        ("0 fell", "1" + NNBSP + "000 fell"),
+        ("moves changed 0", "moves changed 0, moves  changed 7"),
+        ("including 2 new rows", "including 2 new rows, including  9 new rows"),
+        ("| F3 status |", "| F3 status (strong). |"),
+        ("Pressure: none", "Pressure: none\n+ new: REQ-1 (adversary, ritual; falls)"),
+        ("widens; holds)", "widens; holds), new: REQ-1 (adversary, ritual; falls )"),
+    ],
+)
+def test_odd_spacing_and_punctuation_do_not_hide_a_conflicting_field(old: str, new: str):
     checker, grilled, report = _example()
     assert old in report, old
     assert checker.check(grilled, report.replace(old, new, 1))["errors"]
