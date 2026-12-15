@@ -13,7 +13,7 @@ from ogy.v3.readiness import Readiness, explanation, unbuilt_checks
 from ogy.v3.rules import Rule
 from ogy.v3.work import computed_work
 
-__all__ = ["BASELINE", "HELP", "NAME", "check", "configure", "explanation", "plain_check", "run"]
+__all__ = ["BASELINE", "HELP", "NAME", "check", "configure", "explanation", "invoke", "plain_check"]
 
 if TYPE_CHECKING:
     from ogy.v3.snapshot import Snapshot
@@ -37,7 +37,7 @@ def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--ready", type=nonempty, metavar="flow/id", help="claim readiness of this flow and its dependencies")
 
 
-def run(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
+def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
     del baseline
     findings = check(snapshot)
     if args.ready:

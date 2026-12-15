@@ -72,7 +72,7 @@ def run(argv: Sequence[str] | None = None) -> int:
             sys.stdout.write(unbuilt_checks())
         return 3
     sys.stdout.write(snapshot.context.header())
-    return MODULES[args.command].run(snapshot, args, baseline)
+    return MODULES[args.command].invoke(snapshot, args, baseline)
 
 
 def main() -> None:

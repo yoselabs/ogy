@@ -35,7 +35,7 @@ def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--file", type=Path, required=True, help="YAML or JSON batch file")
 
 
-def run(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
+def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
     return preview_command(snapshot, args.file, root=None if args.preview else args.directory, baseline=baseline)
 
 
