@@ -3,13 +3,13 @@
 import any_yaml
 import pytest
 from tests.publication_process import PublicationZygote
-from tests.test_v3_answers import files
 from tests.test_v3_mutations import inspected
 from tests.test_v3_publication import copy_base, publication_fixture
 from tests.test_v3_receipts import shop
-from tests.test_v3_switches import LAYOUTS, choose
+from tests.test_v3_switches import choose
 from tests.test_v3_switches_chain import patch, seed
 from tests.test_v3_switches_oracle import TARGET, ask, seeded
+from tests.v3_records import LAYOUTS, files
 
 from ogy.v3 import writer
 from ogy.v3.history_chain import head

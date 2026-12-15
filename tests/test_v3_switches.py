@@ -6,11 +6,10 @@ from shutil import copytree
 
 import pytest
 from tests.test_v3_answer_creation import CREATED, FRESH, resealed, saved_creation
-from tests.test_v3_answers import files
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import granted_shop, persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
-from tests.v3_records import record_answer
+from tests.v3_records import LAYOUTS, files, record_answer
 
 from ogy.v3 import answers
 from ogy.v3.answers import answer_batch
@@ -24,8 +23,6 @@ from ogy.v3.review_cards import review_cards
 from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
-
-LAYOUTS = pytest.mark.parametrize("layout", ["entries", "facts"])
 
 
 def edit(root, address, field, value, *, corrupt=False):

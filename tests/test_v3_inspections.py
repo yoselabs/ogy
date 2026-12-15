@@ -9,7 +9,7 @@ from typing import cast
 import any_yaml
 import pytest
 from tests.v3_protection import DECISION, encoded_policy, shop
-from tests.v3_records import edit_options, load_fixture, patch_record, record_answer, write_answer
+from tests.v3_records import LAYOUTS, edit_options, load_fixture, patch_record, record_answer, write_answer
 
 from ogy.v3.assignments import effective_answers
 from ogy.v3.candidates import option_snapshot, reviewed_history
@@ -25,7 +25,7 @@ from ogy.v3.values import FillValue, Unresolved, Value
 SHOP = Path("tests/fixtures/v3/pet-shop")
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("binding", [False, True])
 @pytest.mark.parametrize("change", ["reviewed", "candidate", "unrelated"])
 def test_cross_call_save_checks_only_carried_reviewed_meaning(tmp_path, capsys, layout, binding, change):

@@ -3,10 +3,9 @@
 import json
 
 import pytest
-from tests.test_v3_answers import files
 from tests.test_v3_receipts import granted_shop, persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
-from tests.v3_records import record_answer
+from tests.v3_records import LAYOUTS, files, record_answer
 
 from ogy.v3.assignments import effective_answers
 from ogy.v3.cli import run
@@ -17,7 +16,7 @@ from ogy.v3.snapshot import load
 lazy from ogy.v3.model import Value
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("refusal", ["self-grant", "owner-replacement"])
 def test_agent_authority_refusals_are_specific_and_read_only(tmp_path, capsys, layout, refusal):
     """Given an owner grant, an agent cannot mint grants or replace the owner's policy."""
@@ -57,7 +56,7 @@ def test_agent_authority_refusals_are_specific_and_read_only(tmp_path, capsys, l
     assert files(root) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_owner_grant_then_agent_choice_uses_real_answer_command(tmp_path, capsys, layout):
     root = tmp_path / layout
     snapshot = granted_shop()
@@ -110,7 +109,7 @@ def test_owner_grant_then_agent_choice_uses_real_answer_command(tmp_path, capsys
     assert event.text("delegated") == permission
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_answer_defaults_to_agent_and_cannot_impersonate_owner(tmp_path, capsys, layout):
     root = tmp_path / layout
     persist_snapshot(root, shop())
@@ -121,7 +120,7 @@ def test_answer_defaults_to_agent_and_cannot_impersonate_owner(tmp_path, capsys,
     assert files(root) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("arguments", [["--help"], ["--unknown"], ["decision/policy", "--seen", "x", "--said", "Yes."]])
 def test_answer_help_and_usage_are_read_only(tmp_path, capsys, layout, arguments):
     root = tmp_path / layout
@@ -134,7 +133,7 @@ def test_answer_help_and_usage_are_read_only(tmp_path, capsys, layout, arguments
     assert files(root) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_review_binds_supplied_fills_for_answer(tmp_path, capsys, layout):
     root = tmp_path / layout
     persist_snapshot(root, delegate())
@@ -147,7 +146,7 @@ def test_review_binds_supplied_fills_for_answer(tmp_path, capsys, layout):
     assert files(root) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("batch", [False, True])
 def test_answer_command_publishes_and_reads_back_at_owner_boundary(tmp_path, capsys, layout, batch):
     """Explicit owner attribution reaches the same real writer for single and batch choices."""
