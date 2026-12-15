@@ -105,6 +105,11 @@ kb:
         "${ogy[@]}" hook gate
     fi
 
+# Write the text the lens skills share (the panel format, the authority sentence) from its one source; a test fails when a copy is stale.
+[group('gate')]
+lens-text:
+    uv run python -I tools/lens_text.py
+
 # The gate's one extension point (see .config/blueprint/base.just).
 [private]
 check-extra: shfmt shell-test kb

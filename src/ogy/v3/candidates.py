@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 lazy from collections.abc import Callable, Iterator
 
+from ogy.v3.check_scope import per_snapshot
 from ogy.v3.forks import implicated
 from ogy.v3.history_answers import reviewed_answers as history_answers
 from ogy.v3.history_events import references
@@ -94,7 +95,7 @@ def reviewed_history(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
     """One checking-input boundary; storage and returned saves derive only from history."""
     if snapshot.answers is not None:
         return snapshot.answers
-    return history_answers(snapshot.history, snapshot.entries)
+    return per_snapshot(snapshot, ("reviewed-history",), lambda: history_answers(snapshot.history, snapshot.entries))
 
 
 class CreationConflictError(ValueError):

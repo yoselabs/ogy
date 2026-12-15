@@ -6,6 +6,7 @@ from pathlib import Path
 from tests.v3_records import load_fixture, record_answer
 
 from ogy.v3.assignments import effective_answers
+from ogy.v3.model import ApprovalClaim, Record, Value, record_data
 from ogy.v3.transactions import preview_batch
 
 DECISION = "decision/hold-policy"
@@ -38,3 +39,36 @@ def rejected(snapshot, batch, variant):
 def encoded_policy(snapshot, encoding):
     if encoding == "explicit":
         snapshot.answers = effective_answers(snapshot)
+
+
+def remote_policy(snapshot, *, pain="Remote holds need a duration."):
+    remote, policy = "parameter/remote", "decision/remote-policy"
+    snapshot.add(Record({"id": "remote", "kind": "parameter", "area": "shop", "because": [policy], "value": 5, "unit": "days"}))
+    snapshot.add(Record({"id": "remote-problem", "kind": "pain", "area": "shop", "says": pain}))
+    approved: dict[str, Value] = {"id": "long", "sets": {remote: {"value": 5}}}
+    snapshot.add(
+        Record(
+            {
+                "id": "remote-policy",
+                "kind": "decision",
+                "area": "shop",
+                "because": ["pain/remote-problem"],
+                "uses": [remote],
+                "options": [approved],
+            }
+        )
+    )
+    long = record_data(next(option for option in snapshot.entries[DECISION].options() if option.text("id") == "long"))
+    outer: dict[str, Value] = {
+        "id": "outer",
+        "sets": {
+            remote: {"value": 3},
+            policy: {"options": [{"id": "long", "sets": {remote: {"value": 3}}}]},
+            DECISION: {"options": [long, {"id": "inner", "sets": {remote: {"value": 4}}}]},
+        },
+    }
+    return approved, outer
+
+
+def remote_approval_claims():
+    return (ApprovalClaim("parameter/hold", (("value",),)), ApprovalClaim("parameter/remote", (("value",),)))

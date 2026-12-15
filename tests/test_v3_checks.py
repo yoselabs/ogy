@@ -3,11 +3,10 @@
 from dataclasses import replace
 from itertools import pairwise, permutations
 from pathlib import Path
-from shutil import copyfile, copytree
 
 import any_yaml
 import pytest
-from tests.v3_records import load_fixture, write_answer
+from tests.v3_records import copy_frozen_fixture, load_fixture, write_answer
 
 from ogy.v3 import reference_walk
 from ogy.v3.cli import check, run
@@ -431,20 +430,8 @@ def test_sibling_fact_explanations_do_not_invent_edges(tmp_path, capsys):
 )
 def test_every_displayed_chain_edge_exists_in_closure_graph(directory, tmp_path, capsys):
     """ogy-uirf: Every fixture's displayed readiness chain follows actual closure edges."""
-    if directory.is_file():
-        copytree(directory.parent.parent / "delegate-missing", tmp_path, dirs_exist_ok=True)
-        data = any_yaml.load(directory.read_text())
-        assert isinstance(data, dict)
-        target = tmp_path / f"{data['kind']}/{data['id']}.yml"
-        target.parent.mkdir(exist_ok=True)
-        any_yaml.replace(target, data)
-        directory = tmp_path
-    else:
-        source = directory
-        directory = tmp_path / source.name
-        copytree(source, directory)
-        if source.name == "entries":
-            copyfile(source.parent / "base.yml", tmp_path / "base.yml")
+    destination = tmp_path if directory.is_file() or directory.name == "entries" else tmp_path / directory.name
+    directory = copy_frozen_fixture(directory, destination, reviewed=False, dirs_exist_ok=directory.is_file())
     snapshot = load(directory)
     assert not snapshot.errors
     edges = dependency_graph(snapshot)

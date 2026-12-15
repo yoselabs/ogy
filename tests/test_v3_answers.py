@@ -7,11 +7,11 @@ from typing import cast
 import any_yaml
 import pytest
 from tests.snapshot_templates import copy_template
-from tests.test_v3_authority import area_grant, command_answer, command_put
+from tests.test_v3_authority import area_grant, command_put
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
-from tests.v3_records import LAYOUTS, files, record_answer
+from tests.v3_records import LAYOUTS, command_answer, files, record_answer
 
 from ogy.v3 import answers, writer
 from ogy.v3.answers import answer_batch

@@ -7,7 +7,7 @@ from tests.test_v3_check_scaling import grown_shop, listed, store
 from tests.v3_records import edit_options, patch_record
 lazy import pytest
 
-from ogy.v3 import assignments, qualified_ids
+from ogy.v3 import assignments, candidates, qualified_ids
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.checks import check
 from ogy.v3.model import EffectiveAnswer, Record
@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
 
     from ogy.v3.candidates import OptionProjection
+    from ogy.v3.history import History
     from ogy.v3.model import Value
 
 
@@ -169,3 +170,19 @@ def test_sources_refresh_reviewed_flags_when_answers_change() -> None:
         other = EffectiveAnswer("reviewed", decision.address, option.patched(Record({"sets": {"parameter/hold-0": {"value": 9}}})))
         changed = reviewed.derive(dict(reviewed.entries), [], answers=(other,))
         assert not next(item for item in assignments.projection_sources(changed) if item.key == matched.key).reviewed
+
+
+def test_reviewed_history_decodes_once_per_snapshot_per_check(monkeypatch: pytest.MonkeyPatch) -> None:
+    snapshot = grown_shop(5)
+    snapshot.answers = None
+    decoded: Counter[int] = Counter()
+    decode = candidates.history_answers
+
+    def counted(history: History, entries: dict[str, Record]) -> tuple[EffectiveAnswer, ...]:
+        decoded[id(entries)] += 1
+        return decode(history, entries)
+
+    monkeypatch.setattr(candidates, "history_answers", counted)
+    check(snapshot)
+    assert decoded
+    assert set(decoded.values()) == {1}

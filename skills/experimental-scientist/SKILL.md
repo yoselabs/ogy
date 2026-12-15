@@ -223,7 +223,8 @@ The closed set for the `move` column: `supported`, `not established`, `refuted`,
 
 ## Panel format
 
-The block every run ends with, standalone or in a panel, so that a synthesiser can merge this lens with others item by item. Every lens skill in the panel registry (`../panel/roles.json`) shares it word for word; keep them identical.
+<!-- generated from skills/panel/panel-format.md by `just lens-text`; edit it there -->
+The block every run ends with, standalone or in a panel, so that a synthesiser can merge this lens with others item by item.
 
 ```
 Lens: <skill name>
