@@ -146,11 +146,12 @@ overlap. Groups:
 | unread, unused term | C6b covers only parameters; unused facts and unused glossary terms have no successor: dropped. |
 | unused | Split by kind: quantity and enum become parameters and keep C6b; the rest go with their kinds. |
 | unserved | Human-interaction coverage partly survives as C5h (not built). |
-| no-answer-path, no-capability, no-workflow, unrealized | Go with their kinds (capability, workflow, interface): C5a to C5c where the flow keeps the obligation. |
+| no-answer-path | Failure and silence handling of a call: C5d and C5f. The repeat-safety rule in `case.yml` has no v3 successor: dropped. **(not in §9)** |
+| no-capability, no-workflow, unrealized | Go with their kinds (capability, workflow, interface): C5a to C5c where the flow keeps the obligation. |
 | avoided word, bare word, dangling address, label names an unset entry, list in text, named bare, names a sibling option, number in text, typed fact, unknown command | Text checks (`textwork.py`, `textrefs.py`, `typedfacts.py`): dropped (see the prose rows above), except avoided word (C3a hint). |
-| inbox-left, same effect, reason outside option, sets nothing, unscoped, unused term | Dropped with the inbox, option pairs and v1 scoping; unused term is the C6b-style hint, **(not in §9)**. |
+| inbox-left, same effect, reason outside option, sets nothing, unscoped | Dropped with the inbox, option pairs and v1 scoping. |
 
-### Refusals (v1 has 14 mechanisms; v3 has R1 to R3)
+### Refusals (v1 has 14 mechanisms, plus `optionput`'s own two; v3 has R1 to R3)
 
 | v1 refusal | Where the job goes |
 |---|---|
@@ -216,6 +217,7 @@ stdio exposes 21 tools (the verbs of section 1 minus mcp, init, hook, agent-hook
 | `docs/kb/` (v1 YAML) | Converted by the v3 converter into one previewed `put` batch; the owner reviews the changed-meaning batch (phase 4). Roadmap C10 and C11 (42 rule/decision id pairs merge, removed ledgers become loss events, built lines are listed losses) and the pending owner choices O2 to O5 and O7 are part of it. |
 | `tests/fixtures/tool-library`, `example-tool-library`, `example-ogy-kb`, `toy-ontology`, `before-interface`, `examples/pet-shop`, `examples/task-loop`, and the packaged symlink `src/ogy/reference/tool-library` with `kindexample.py` | v1 fixtures and examples: converted or dropped with the v1 tests that read them (removing the fixture also removes the `kinds` examples that installs show). `tests/fixtures/v3` stays. `tests/test_tool_library.py` and the AGENTS.md rule about it go with the v1 kinds. |
 | `README.md`, `docs/guidance.md`, `examples/README.md` | Live v1 instructions (commands, kinds, stamping): rewritten for v3 in phase 5, or dropped with the example they describe. |
+| `.config/blueprint.toml` (the `[agents]` template settings: v1 commands, glossary paths, CLI references) | Rewritten with the generated docs, in the same PR, so regenerating `AGENTS.md` and `docs/agents` cannot bring the v1 instructions back. |
 | `ogy.yml`, generated AGENTS.md knowledge-base block and its template (`agents.md`), `docs/agents` | `ogy.yml` keys and generated integration settings are rewritten for v3; the AGENTS.md paragraphs on `ogy reply`, `ogy put` and removals name v1 commands. |
 | `evals/` | Kept as record (it holds executable scripts such as `evals/blind.py` and `evals/T1-capture/revised/capture.py`; historical retention rule to be stated). `docs/thoughts/*` kept. |
 
@@ -244,7 +246,7 @@ Each group dies with the verb, kind or mechanism it serves. Where a job survives
 | Answers and review: `reply.py`, `review.py`, `rounds.py`, `optioncard.py`, `optionpairs.py`, `optionreach.py`, `settle.py`, `asked.py`, `delegation.py`, `held.py`, `decidedstamp.py`, `levels.py`, `meaning.py`, `pages.py`, `related.py` | `ogy.v3.review_cards`, `approvals`, `choices`; saved rounds and the build-dependent review hold (`held.py`) are retired (`review` stores nothing between commands). |
 | Checks and work: `check.py`, `flowcheck.py`, `reasons.py`, `done.py`, `donow.py`, `nextwork.py`, `workcause.py`, `proposalwork.py`, `owing.py`, `movedwork.py`, `textwork.py`, `textrefs.py` | `ogy.v3.checks`, `flows`, `reasons`, `work`; text checks dropped. |
 | Views: `show.py`, `view.py`, `viewpage.py`, `render.py`, `overview.py`, `status.py`, `brief*.py`, `graph.py`, `diagram.py`, `semdiff.py`, `inspect.py`, `since.py`, `find.py`, `history.py`, `oldtext.py` | `show`/`find` over `ogy.v3.inspections`, `graph`, `cli_show`; `diagram`, semantic diff and impact are design items not built. |
-| Reach, readers and change detection: `reach.py`, `marks.py`, `affected.py`, `changed.py`, `changeslater.py`, `cause.py`, `near.py`, `hops.py`, `readers.py`, `kindtracked.py` | Mixed, by file: `affected.py` selects files for hooks (hook adapter), `changeslater.py` is decision chronology (R3), `cause.py` explains renewed questions (C10a), `near.py` suggests names (dropped), `hops.py` defines link traversal (`v3/graph.py`), `readers.py` implements `kinds --readers` (dropped), `reach.py`/`marks.py`/`kindtracked.py` decide rechecks (dropped with the ledger). |
+| Reach, readers and change detection: `reach.py`, `marks.py`, `affected.py`, `changed.py`, `changeslater.py`, `cause.py`, `near.py`, `hops.py`, `readers.py`, `kindtracked.py` | Mixed, by file: `affected.py` selects files for hooks (hook adapter), `changeslater.py` is timestamp ordering (dropped: explicit supersession replaces it), `cause.py` explains renewed questions (C10a), `near.py` suggests names (dropped), `hops.py` defines link traversal (`v3/graph.py`), `readers.py` implements `kinds --readers` (dropped), `reach.py`/`marks.py`/`kindtracked.py` decide rechecks (dropped with the ledger). |
 | Capture helpers: `capture.py`, `inbox.py`, `followup.py`, `confirm.py`, `confirmed.py`, `constitution.py`, `terms.py`, `termuse.py`, `namedforce.py`, `ownerwords.py` | Constitution and terms become entries; `inbox.py` is removed (design-v3 §1); `followup.py` promised follow-ups, `ownerwords.py` attribution hints and `confirm*.py` citation confirmation each need their own decision. **(not in §9)** |
 | Build ledger family: `astgrep.py`, `astoday.py`, `built.py`, `buildparts.py`, `builtmigrate.py`, `citations.py`, `evidence.py`, `evidencecheck.py`, `junit.py`, `proofreceipt.py`, `restamp.py`, `statement.py`, `moved.py`, `captured.py`, `stamping.py`, `stampsrc.py`, `stampverb.py`, `receipts.py`, `tracker.py` | Cut (section 5). |
 | Hooks and agents: `agenthooks.py`, `hookedit.py`, `hookowed.py`, `hooks.py`, `prek.py` | Adapters over v3 `check` (section 5). |
@@ -256,14 +258,15 @@ Each step is one PR in which a dependency and its consumers go together, so `jus
 everything, so they come last (`entry.py` imports the CLI, MCP server and board; `commands.py` and `ops.py` import the tracker,
 stamping and evidence; `snapshot.py` imports `built.Parts`; `web/cache.py` and `web/sketch.py` import v1 core).
 
-1. Phase 4: `ogy` points at v3 and the converter converts ogy's own KB; v1 is then read only through the converter. The same PR
+1. Phase 4: `ogy` points at v3 (the tests that still read v1 data, `tests/test_astgrep.py` and `tests/test_task_head.py`, move to the converted KB or go in this PR) and the converter converts ogy's own KB; v1 is then read only through the converter. The same PR
    moves the adapters that call the retired `hook` verb (`justfile` `kb` recipe, `.config/pre-commit-config.yaml`) onto v3 `check`.
 2. Phase 5: (a) skills rewritten; (b) MCP adapter on six verbs beside the v1 adapter; (c) the owner's decision on the board and the
    HTML export, then one PR that removes `entry.py`'s board import, the board, the `ops.py` HTML export and their core imports;
    (d) tracker runner with its tests and the `ops`/`commands` imports; (e) build ledger family with every consumer in the same PR
    (`snapshot.py`, `cli.py`, `commands.py`, `ops.py`, `check.py`, `lints.py`, `held.py`, `show.py`, `history.py`, `capture.py`,
    `workcause.py` import it); (f) v1 kinds, fixtures and the AGENTS.md rules; (g) v1 commands, `ogy.cli`, `entry.py`, the console
-   script in `pyproject.toml` and the import-linter contracts.
+   script in `pyproject.toml`). Each PR also updates the import-linter contracts and `[project.scripts]` for the modules it removes, and
+   rewires the other consumers it finds (`tests/conftest.py`, `review.py`, `optionput.py` import ledger code).
 3. In each PR, delete the matching `COMMANDS` names, kind files, fixtures, test files and AGENTS.md lines, so no step leaves two
    versions of one thing.
 
