@@ -180,20 +180,23 @@ def competing_shop(*, delegated=False, side=False):
 
 
 @LAYOUTS
-def test_competing_survivor_cannot_contradict_reviewed_omission(tmp_path, layout):
+def test_compatible_survivor_is_included_in_reviewed_omission(tmp_path, layout):
     root = tmp_path / layout
     seed(root, competing_shop())
     assert choose(root, "three").can_save
     assert choose(root, "keep", decision="decision/other").can_save
-    before = files(root)
+    display = review_cards(load(root), ["decision/policy"])
+    assert "parameter/hold.value: 3 -> 5" not in display.render().split("  Option omit:")[1]
     result = choose(root, "omit")
-    assert not result.can_save
-    assert any("switch effective result differs from reviewed after-image" in f.text for f in result.findings)
-    assert files(root) == before
+    assert result.can_save, result.findings
+    snapshot = load(root)
+    assert snapshot.entries["parameter/hold"].value("value") == 3
+    answer = next(a for a in effective_answers(snapshot) if a.decision == "decision/policy")
+    assert snapshot.history.events[answer.id].child("receipt").text("meaning") == display.fingerprint
 
 
 @LAYOUTS
-def test_delegated_survivor_cannot_change_owner_reviewed_weeks(tmp_path, layout):
+def test_delegated_compatible_survivor_is_included_in_owner_reviewed_weeks(tmp_path, layout):
     root = tmp_path / layout
     seed(root, competing_shop(delegated=True))
     assert choose(root, "allow", decision="decision/grant").can_save
@@ -204,11 +207,14 @@ def test_delegated_survivor_cannot_change_owner_reviewed_weeks(tmp_path, layout)
         root, [{"decision": "decision/other", "option": "keep"}], display.fingerprint, said="Keep three.", by="agent", delegated=permission
     )
     assert result.can_save, result.findings
-    before = files(root)
+    display = review_cards(load(root), ["decision/policy"])
     result = choose(root, "weeks")
-    assert not result.can_save
-    assert any("switch effective result differs from reviewed after-image" in f.text for f in result.findings)
-    assert files(root) == before
+    assert result.can_save, result.findings
+    snapshot = load(root)
+    assert snapshot.entries["parameter/hold"].value("value") == 3
+    assert snapshot.entries["parameter/hold"].value("unit") == "weeks"
+    answer = next(a for a in effective_answers(snapshot) if a.decision == "decision/policy")
+    assert snapshot.history.events[answer.id].child("receipt").text("meaning") == display.fingerprint
 
 
 @LAYOUTS

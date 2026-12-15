@@ -11,6 +11,7 @@ from tests.test_v3_writer import contents
 
 from ogy.v3 import links, protection
 from ogy.v3.assignments import effective_snapshot
+from ogy.v3.bases import event_bases
 from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history import extend_history
@@ -56,7 +57,7 @@ def creation(snapshot, *, pending=False, decision="decision/policy", entry=CREAT
     if choice:
         event["choice"] = {**cast("dict[str, Value]", event["choice"]), **choice}
         event["receipt"] = build_receipt(review_cards(snapshot, [decision], fills={decision: choice.get("fills", {})}))
-    return event
+    return event_bases(snapshot, event, initializes=frozenset() if pending else frozenset({FRESH}))
 
 
 def create_member(entry=CREATED) -> Value:
@@ -327,6 +328,7 @@ def test_new_answer_can_add_an_unprescribed_field_without_replacing_created_mean
     ref = fingerprint(after)
     event["before"] = {**cast("dict[str, Value]", event["before"]), FRESH: fingerprint(before)}
     event["after"] = {**cast("dict[str, Value]", event["after"]), FRESH: ref}
+    event = event_bases(baseline.snapshot, event)
     result = save(root, baseline, {"members": [], "inspection": {}}, events={"description": event}, content={ref: after})
     assert result.can_save, result.findings
     assert record_data(load(root).entries[FRESH]) == after

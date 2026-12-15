@@ -6,7 +6,9 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.allocation import MemberError
 from ogy.v3.assignments import prescribed_fields
+from ogy.v3.bases import operation_base
 from ogy.v3.fingerprints import fingerprint
+from ogy.v3.history_chain import head
 from ogy.v3.history_events import new_event, references
 from ogy.v3.model import ShapeError, record_data, same_literal, shape_error
 from ogy.v3.qualified_ids import retired_keys
@@ -97,10 +99,16 @@ def changed_fields(before: Value, after: Value) -> list[Value]:
 
 
 def operation_events(source: Snapshot, candidate: Snapshot, members: tuple[BatchMember, ...]) -> dict[str, Value]:
-    """Ordinary draft edits need no archive; losses and conversions do."""
+    """Retain losses, conversions and every independent change to a based target."""
     events: dict[str, Value] = {}
-    for address, member in retained_targets(source, candidate, members).items():
-        operation = "convert" if member is not None and member.operation == "convert" else "remove"
+    targets = retained_targets(source, candidate, members)
+    for member in members:
+        if head(source.history.events, member.address) is not None:
+            targets.setdefault(member.address, member)
+    for address, member in targets.items():
+        operation = "remove" if lost_keys(source, candidate, address) else "put"
+        if member is not None and member.operation == "convert":
+            operation = "convert"
         before, after = source.entries.get(address), candidate.entries.get(address)
         before_data, after_data = record_data(before) if before else None, record_data(after) if after else None
         if same_literal(before_data, after_data):
@@ -112,15 +120,20 @@ def operation_events(source: Snapshot, candidate: Snapshot, members: tuple[Batch
             if address in references(event.value("after"))
         ]
         key, event = new_event(
-            {
-                "operation": operation,
-                "where": "unknown",
-                "by": "agent",
-                "reason": (member.reason if member else "") or "unknown",
-                "before": {address: fingerprint(before_data) if before else None},
-                "after": {address: fingerprint(after_data) if after else None},
-                "supersedes": supersedes,
-            }
+            operation_base(
+                source,
+                candidate,
+                address,
+                {
+                    "operation": operation,
+                    "where": "unknown",
+                    "by": "agent",
+                    "before": {address: fingerprint(before_data) if before else None},
+                    "after": {address: fingerprint(after_data) if after else None},
+                    "supersedes": supersedes if operation != "put" else [],
+                    **({} if operation == "put" else {"reason": (member.reason if member else "") or "unknown"}),
+                },
+            )
         )
         events[key] = record_data(event)
     return events

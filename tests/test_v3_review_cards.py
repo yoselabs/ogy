@@ -70,7 +70,8 @@ Local trust: history does not authenticate the speaker.
     reviewed: {"id": "five", "label": "Five days", "sets": {"parameter/hold": {"value": 5}}}
       Recorded interaction:
         at: "2026-12-14T12:00:00+00:00"
-        binding: "d9a9a41c835d878ab948f4c67355703645ec75f5668f5aaaf800370251eeb4ba"
+        base: {"parameter/hold": {"area": "shop", "id": "hold", "kind": "parameter", "unit": "days", "value": 5}}
+        binding: "e3110be88aa031060c5e680d03c42f0bc7dfb4d25e27cbbcbde716d5329ce65e"
         by: "owner"
         choice: {"decision": "decision/hold", "option": "five"}
         condition: "effective"

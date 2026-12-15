@@ -192,7 +192,7 @@ def shop(left, right, *, answered=True, target="parameter/hold"):
     snapshot.add(policy("second", right, answered=answered, target=target))
     record_answer(snapshot, "decision/first", "keep", identity="first")
     if answered:
-        record_answer(snapshot, "decision/second", "keep", identity="second")
+        record_answer(snapshot, "decision/second", "keep", identity="second", synthetic=True)
     return snapshot
 
 

@@ -9,6 +9,7 @@ from unittest.mock import patch as mock_patch
 import any_yaml
 
 from ogy.v3 import answers, history_events
+from ogy.v3.bases import event_bases
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history import History
 from ogy.v3.model import Record, Value, literal_data
@@ -78,23 +79,27 @@ def synthetic_answer(snapshot, address, chose, *, identity, pending):
             after[target] = result_ref
             retained[result_ref] = Record(record_data(result), readonly=True)
     event = fixture_event(
-        {
-            "operation": "answer",
-            "where": "unknown",
-            "by": "owner",
-            "before": before,
-            "after": after,
-            "supersedes": [
-                {"event": key, "target": target, "fields": [["says"]]}
-                for key, previous in snapshot.history.events.items()
-                if key != identity
-                for target in before.keys() & previous.child("after").data.keys()
-            ],
-            "choice": {"decision": address, "option": chose},
-            "said": "Use the selected option.",
-            "condition": "pending" if pending else "effective",
-            "receipt": build_receipt(review_cards(snapshot, [address])),
-        },
+        event_bases(
+            snapshot,
+            {
+                "operation": "answer",
+                "where": "unknown",
+                "by": "owner",
+                "before": before,
+                "after": after,
+                "supersedes": [
+                    {"event": key, "target": target, "fields": [["says"]]}
+                    for key, previous in snapshot.history.events.items()
+                    if key != identity
+                    for target in before.keys() & previous.child("after").data.keys()
+                ],
+                "choice": {"decision": address, "option": chose},
+                "said": "Use the selected option.",
+                "condition": "pending" if pending else "effective",
+                "receipt": build_receipt(review_cards(snapshot, [address])),
+            },
+            initializes=frozenset(effects) if not pending and isinstance(effects, dict) else frozenset(),
+        ),
         identity,
     )
     snapshot.history = History({**snapshot.history.events, identity: event}, retained)

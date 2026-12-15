@@ -11,6 +11,7 @@ from tests.test_v3_mutations import inspected
 from tests.test_v3_preview_agrees import inputs
 from tests.test_v3_writer import contents
 
+from ogy.v3.bases import event_bases
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history import extend_history
 from ogy.v3.model import Value, record_data
@@ -28,7 +29,7 @@ def transition(
     after = {**before, "value": value}
     event["before"] = {**cast("dict[str, Value]", event["before"]), target: fingerprint(before)}
     event["after"] = {**cast("dict[str, Value]", event["after"]), target: fingerprint(after)}
-    return event, {fingerprint(after): after}
+    return event_bases(snapshot, event), {fingerprint(after): after}
 
 
 def conflicting(root: Path, reverse: bool) -> tuple[StorageBaseline, Value, dict[str, Value], dict[str, Value]]:

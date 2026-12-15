@@ -8,6 +8,7 @@ from tests.test_v3_answer_creation import CREATED, FRESH, LAYOUTS, create_member
 from tests.test_v3_history_review import account
 from tests.test_v3_mutations import inspected
 
+from ogy.v3.bases import event_bases
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history import extend_history
 from ogy.v3.inspections import binding_value
@@ -59,7 +60,7 @@ def inputs(root, case):
         after = {**before, "says": "An added description."}
         event["before"] = {**cast("dict[str, Value]", event["before"]), FRESH: fingerprint(before)}
         event["after"] = {**cast("dict[str, Value]", event["after"]), FRESH: fingerprint(after)}
-        events = {"second": event}
+        events = {"second": event_bases(snapshot, event)}
         content = {fingerprint(after): after}
         batch = inspected(baseline.snapshot, FRESH, "patch", {"says": after["says"]})
     return baseline, batch, events, content

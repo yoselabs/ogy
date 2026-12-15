@@ -323,7 +323,9 @@ def test_changed_reviewed_grant_input_revokes_display_and_activation(
     current = load(root)
     assert not current.errors
     assert f"parameter/duration changed since {permission}" in review_changes(current, "decision/grant")
-    assert sum(event.text("by") == "agent" for event in current.history.events.values()) == int(prior_answer)
+    assert sum(event.text("by") == "agent" and event.text("operation") == "answer" for event in current.history.events.values()) == int(
+        prior_answer
+    )
     fresh = review_cards(current, ["decision/policy"])
     before = files(root)
     capsys.readouterr()

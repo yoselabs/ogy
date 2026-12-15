@@ -147,7 +147,11 @@ def realize(tree: Tree | None, diff: Diff) -> Tree | None:
         if state is None:
             if any(path[:cut] in diff and diff[path[:cut]] is None for cut in range(1, len(path))):
                 continue
-            holder(result, path).pop(path[-1], None)
+            parent: Value = result
+            for key in path[:-1]:
+                parent = parent.get(key) if isinstance(parent, dict) else None
+            if isinstance(parent, dict):
+                parent.pop(path[-1], None)
         elif state[0] == "map":
             parent = holder(result, path)
             if not isinstance(parent.get(path[-1]), dict):
@@ -172,31 +176,63 @@ def world(rng: random.Random) -> tuple[Tree, dict[str, Tree | None]]:
     return start, patches | {"omit": {}}
 
 
-def ask(root, option: str, *, pending: bool):
+DEFAULT = "policy"
+
+
+def split(name: str) -> tuple[str, str]:
+    """`option` is on the default decision; `decision:option` names another one."""
+    decision, _, option = name.rpartition(":")
+    return decision or DEFAULT, option
+
+
+def ask(root, name: str, *, pending: bool):
+    decision, option = split(name)
     if not pending:
-        return choose(root, option)
-    display = review_cards(load(root), ["decision/policy"])
-    choice: Value = [{"decision": "decision/policy", "option": option, "condition": "pending"}]
+        return choose(root, option, decision=f"decision/{decision}")
+    display = review_cards(load(root), [f"decision/{decision}"])
+    choice: Value = [{"decision": f"decision/{decision}", "option": option, "condition": "pending"}]
     return answer_batch(root, choice, display.fingerprint, said="Not yet.", by="owner")
+
+
+def seeded(root, start: Tree | None, patches: dict[str, Tree | None]) -> None:
+    snapshot = Snapshot()
+    snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop", "says": "Shop."}))
+    if start is not None:
+        snapshot.add(Record({"kind": "term", "id": "animal", "area": "shop", **start}))
+    options: dict[str, list[Value]] = {}
+    for name, patch in patches.items():
+        decision, option = split(name)
+        if option != "omit":
+            options.setdefault(decision, [{"id": "omit"}]).append({"id": option, "sets": {TARGET: patch}})
+    for decision, choices in options.items():
+        snapshot.add(Record({"kind": "decision", "id": decision, "area": "shop", "options": choices}))
+    persist_snapshot(root, snapshot)
+
+
+def replayed(start: Tree | None, entries: list[tuple], current: dict[str, int], patches: dict[str, Tree | None]) -> Tree | None:
+    """The target had the displaced answers never happened: the start, every independent edit as the change it made,
+    and each decision's latest answer in the order the answers were given."""
+    state = merged(None, start) if start is not None else None
+    for index, entry in enumerate(entries):
+        if entry[0] == "put":
+            state = realize(state, entry[1])
+        elif current[entry[1]] == index:
+            state = merged(state, patches[entry[2]])
+    return state
 
 
 def run_ops(
     root, start: Tree | None, patches: dict[str, Tree | None], ops: list[tuple[str, str | Tree]], *, strict: bool = False
 ) -> list[str]:
-    """Play puts and answers through ogy and check each answer against the replay oracle."""
-    snapshot = Snapshot()
-    snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop", "says": "Shop."}))
-    if start is not None:
-        snapshot.add(Record({"kind": "term", "id": "animal", "area": "shop", **start}))
-    options = [{"id": name, "sets": {TARGET: patch}} for name, patch in patches.items() if name != "omit"]
-    choices: Value = [*options, {"id": "omit"}]  # pyrefly: ignore[bad-assignment]
-    snapshot.add(Record({"kind": "decision", "id": "policy", "area": "shop", "options": choices}))
-    persist_snapshot(root, snapshot)
-    state = merged(None, start) if start is not None else None
-    assert content(root) == state
+    """Play puts and answers through ogy; every expectation comes from the operations alone, never from ogy's output."""
+    seeded(root, start, patches)
+    patches = {f"{split(name)[0]}:{split(name)[1]}": patch for name, patch in patches.items()}
+    patches |= {f"{decision}:omit": {} for decision in {name.rpartition(":")[0] for name in patches}}
+    actual = merged(None, start) if start is not None else None
+    assert content(root) == actual
     log: list[str] = []
-    first: list[Tree | None] = []  # the state before the first answer
-    independent: list[Diff] = []
+    entries: list[tuple] = []  # ("put", diff) or ("answer", decision, qualified option)
+    current: dict[str, int] = {}
     for step, (kind, argument) in enumerate(ops):
         if kind == "put":
             assert isinstance(argument, dict)
@@ -206,13 +242,14 @@ def run_ops(
             if not result.can_save:
                 log.append(f"{step} refused put {argument}")
                 continue
-            after = content(root)
+            after = merged(actual, argument)
+            assert content(root) == after, (log, "put", argument, "expected", after, "got", content(root))
+            entries.append(("put", change(actual, after)))
+            actual = after
             log.append(f"{step} put {argument}")
-            if first and after != state:
-                independent.append(change(state, after))
-            state = after
             continue
         assert isinstance(argument, str)
+        decision, option = split(argument)
         pending = kind == "pending"
         result = ask(root, argument, pending=pending)
         assert result.can_save or not strict, (log, argument, [finding.text for finding in result.findings])
@@ -221,19 +258,14 @@ def run_ops(
             continue
         if pending:
             log.append(f"{step} pending {argument}")
-            assert content(root) == state, (log, "a pending answer changed the target")
+            assert content(root) == actual, (log, "a pending answer changed the target")
             continue
-        if not first:
-            first.append(copy.deepcopy(state))
-            expected = merged(state, patches[argument])
-        else:
-            replayed = copy.deepcopy(first[0])
-            for diff in independent:
-                replayed = realize(replayed, diff)
-            expected = merged(replayed, patches[argument])
+        entries.append(("answer", decision, f"{decision}:{option}"))
+        current[decision] = len(entries) - 1
+        expected = replayed(start, entries, current, patches)
         log.append(f"{step} answer {argument}")
         assert content(root) == expected, (log, "expected", expected, "got", content(root))
-        state = expected
+        actual = expected
     return log
 
 
@@ -313,6 +345,33 @@ SCRIPTS: dict[str, tuple[Tree | None, dict[str, Tree | None], list[tuple[str, st
             ("put", {"facts": {"f1": {"says": None}}}),
             ("answer", "omit"),
         ],
+    ),
+    # Two independent edits that undo each other leave no event of their own; the entry must still survive.
+    "put-and-revert-keeps-independent-entry": (
+        None,
+        {"o0": {"area": "shop", "facts": {"f1": {"reads": []}}}},
+        [
+            ("answer", "o0"),
+            ("put", {"facts": {"f1": {"says": "a"}}}),
+            ("put", {"facts": {"f1": {"says": None}}}),
+            ("answer", "omit"),
+        ],
+    ),
+    # Two decisions on one term; the facts mapping is deleted independently between their answers.
+    "two-decisions-independent-delete-a-first": (
+        {"facts": {"f2": {"says": "x"}}},
+        {"a:o0": {"facts": {"f1": {"says": "a"}}}, "b:o0": {"facts": {"f1": {"reads": []}}}},
+        [("answer", "a:o0"), ("answer", "b:o0"), ("put", {"facts": {"f2": None}}), ("answer", "a:omit"), ("answer", "b:omit")],
+    ),
+    "two-decisions-independent-delete-early": (
+        {"facts": {"f2": {"says": "x"}}},
+        {"a:o0": {"facts": {"f1": {"says": "a"}}}, "b:o0": {"facts": {"f1": {"reads": []}}}},
+        [("answer", "a:o0"), ("put", {"facts": {"f2": None}}), ("answer", "b:o0"), ("answer", "a:omit"), ("answer", "b:omit")],
+    ),
+    "two-decisions-independent-delete-b-first": (
+        {"facts": {"f2": {"says": "x"}}},
+        {"a:o0": {"facts": {"f1": {"says": "a"}}}, "b:o0": {"facts": {"f1": {"reads": []}}}},
+        [("answer", "a:o0"), ("answer", "b:o0"), ("put", {"facts": {"f2": None}}), ("answer", "b:omit"), ("answer", "a:omit")],
     ),
     "independent-fact-emptied-then-switch-away": (
         {},
