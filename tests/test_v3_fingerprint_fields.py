@@ -20,7 +20,7 @@ def fields_of(shape: str) -> dict[str, str]:
     return {**COMMON, **SHAPES[shape]} if shape in KINDS else dict(SHAPES[shape])
 
 
-SCALARS: dict[str, Value] = {"id": "alpha", "text": "alpha", "text?": "alpha", "texts": ["alpha"], "bool": True, "value": 5}
+SCALARS: dict[str, Value] = {"id": "alpha", "text": "alpha", "text?": "alpha", "texts": ["alpha"], "bool": True, "value": [5, 6]}
 
 
 def reference_sample(form: Reference) -> Value:
@@ -150,6 +150,14 @@ def stored_fingerprint(data: Value) -> str:
 @pytest.mark.parametrize("kind", KINDS)
 def test_every_field_and_link_changes_the_fingerprint(kind, tag):
     data = entry_data(kind, set(), tag)
+    assert insensitive(stored_fingerprint, data) == []
+    assert collisions(stored_fingerprint, data) == []
+
+
+@pytest.mark.parametrize("value", [5, "five", True])
+def test_a_scalar_parameter_value_changes_the_fingerprint(value):
+    data = entry_data("parameter", set())
+    data["value"] = value
     assert insensitive(stored_fingerprint, data) == []
     assert collisions(stored_fingerprint, data) == []
 
