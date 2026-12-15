@@ -8,10 +8,12 @@ from ogy.v3.assignments import effective_answers, pending_answers
 from ogy.v3.checks import check
 from ogy.v3.graph import live_references
 from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, record_data
-from ogy.v3.values import Unresolved, same_literal
+from ogy.v3.values import Value, is_known, same_literal
 from ogy.v3.work import computed_work
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from ogy.v3.snapshot import Snapshot
 
 
@@ -51,14 +53,16 @@ def nested(form: object) -> str | None:
     return name if name in SHAPES and not name.islower() else None
 
 
-def shape_block(title: str, fields: dict[str, object], required: set[str]) -> str:
+def shape_block(title: str, fields: Mapping[str, object], required: set[str]) -> str:
     suffix = f" (required: {', '.join(sorted(required))})" if required else ""
     return section(title + suffix, [f"{key}: {form}" for key, form in fields.items()])
 
 
 def schema_view(kind: str) -> str:
     """Generated from the schema tables, never typed twice; `all` for every kind. The caller validates the kind."""
-    blocks, pending, shown = [], [], set()
+    blocks: list[str] = []
+    pending: list[str | None] = []
+    shown: set[str] = set()
     for name in KINDS if kind == "all" else (kind,):
         fields = {**COMMON, **SHAPES[name]}
         blocks.append(shape_block(f"kind {name}", fields, {"id", "kind", "area"}))
@@ -78,10 +82,9 @@ def impact_view(snapshot: Snapshot, address: str) -> str | None:
     if entry is None:
         return None
     raw = entry.data.get("because")
-    reasons = sorted(entry.strings("because")) + (
-        ["unknown"] if raw is Unresolved.UNKNOWN or (isinstance(raw, list) and Unresolved.UNKNOWN in raw) else []
-    )
-    grounds, referenced = set(), set()
+    reasons = sorted(entry.strings("because")) + (["unknown"] if raw is not None and not is_known(raw) else [])
+    grounds: set[str] = set()
+    referenced: set[str] = set()
     for _, subject, link in live_references(snapshot):
         if link.target.partition("#")[0] != address:
             continue
@@ -113,5 +116,5 @@ def diff_view(before: Snapshot, after: Snapshot) -> str:
     return section("added", added) + section("removed", removed) + section("changed", changed)
 
 
-def same_field(left: dict, right: dict, key: str) -> bool:
+def same_field(left: dict[str, Value], right: dict[str, Value], key: str) -> bool:
     return (key in left) == (key in right) and same_literal(left.get(key), right.get(key))

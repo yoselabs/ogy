@@ -35,9 +35,9 @@ def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--file", type=Path, required=True, help="YAML or JSON batch file")
 
 
-def reads(args: argparse.Namespace) -> bool:
+def static(args: argparse.Namespace) -> str | None:
     del args
-    return True
+    return None
 
 
 def normalize(args: argparse.Namespace) -> str | None:

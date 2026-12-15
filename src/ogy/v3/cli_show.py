@@ -39,9 +39,9 @@ def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--against", metavar="revision", help="with --view diff: the earlier revision to compare with")
 
 
-def reads(args: argparse.Namespace) -> bool:
-    """The schema is generated from the tables, so it needs no readable snapshot."""
-    return args.view != "schema"
+def static(args: argparse.Namespace) -> str | None:
+    """The schema is generated from the tables, so it is printed without reading a snapshot."""
+    return show_views.schema_view(args.address) if args.view == "schema" else None
 
 
 def normalize(args: argparse.Namespace) -> str | None:
@@ -89,11 +89,8 @@ def render(snapshot: Snapshot, args: argparse.Namespace) -> str | None:
     return any_yaml.dump(literal_data(record_data(entry))) if entry else None
 
 
-def invoke(snapshot: Snapshot | None, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
+def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
     del baseline
-    if snapshot is None:
-        sys.stdout.write(show_views.schema_view(args.address))
-        return 0
     if args.view == "diff":
         return diff_command(snapshot, args)
     text = render(snapshot, args)

@@ -18,6 +18,12 @@ def shop(tmp_path):
     return copytree(POND, tmp_path / "shop")
 
 
+def impact_text(snapshot, address):
+    text = show_views.impact_view(snapshot, address)
+    assert text is not None
+    return text
+
+
 def test_context_opens_with_constitution_glossary_and_work_counts(shop):
     """The opening context names the constitution, lists glossary terms and counts work."""
     text = show_views.context_view(load(shop))
@@ -44,7 +50,7 @@ def test_schema_all_lists_every_kind():
 
 def test_impact_separates_reasons_from_dependents(shop):
     """Reasons say why an entry exists; impact says what depends on it."""
-    text = show_views.impact_view(load(shop), "decision/hold-policy")
+    text = impact_text(load(shop), "decision/hold-policy")
     reasons, _, impact = text.partition("impact:")
     assert "reasons:\n  pain/abandoned-reservations" in reasons
     assert "parameter/hold" in impact
@@ -53,7 +59,7 @@ def test_impact_separates_reasons_from_dependents(shop):
 
 def test_impact_of_a_pain_lists_what_it_grounds(shop):
     """A root pain has no reasons and its dependents under impact."""
-    text = show_views.impact_view(load(shop), "pain/abandoned-reservations")
+    text = impact_text(load(shop), "pain/abandoned-reservations")
     assert "reasons:\n  none" in text
     assert "decision/hold-policy" in text.partition("impact:")[2]
 
@@ -112,13 +118,13 @@ def test_impact_follows_option_effects(shop):
         .replace("uses:\n- parameter/hold\n", "")
         .replace("verify:\n- runner: expiry-boundary\n  inputs:\n  - parameter/hold\n", "")
     )
-    text = show_views.impact_view(load(shop), "parameter/hold")
+    text = impact_text(load(shop), "parameter/hold")
     assert "decision/hold-policy" in text.partition("referenced by:")[2]
 
 
 def test_impact_keeps_unknown_reasons_apart_from_none(tmp_path):
     """An explicit unknown reason is not the same as no reason."""
-    text = show_views.impact_view(load(copytree(T1, tmp_path / "t1")), "decision/result-timing")
+    text = impact_text(load(copytree(T1, tmp_path / "t1")), "decision/result-timing")
     assert text.startswith("reasons:\n  unknown")
 
 
@@ -187,7 +193,7 @@ def test_impact_keeps_unknown_in_a_mixed_reason_list(shop):
     """An unknown listed beside a resolved reason still shows."""
     parameter = shop / "parameter/hold.yml"
     parameter.write_text(parameter.read_text().replace("- decision/hold-policy", "- decision/hold-policy\n- unknown"))
-    assert "  unknown" in show_views.impact_view(load(shop), "parameter/hold")
+    assert "  unknown" in impact_text(load(shop), "parameter/hold")
 
 
 def test_views_leave_the_tree_unchanged(shop, capsys):
