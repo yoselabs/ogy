@@ -20,12 +20,9 @@ Built here: decision software/cli/decision/agent-view-projection.
 
 import contextlib
 import io
-import re
-import threading
-from functools import partial, wraps
-from pathlib import Path
 from typing import Literal, Protocol
-lazy from collections.abc import Callable, Sequence
+lazy from collections.abc import Sequence
+lazy from pathlib import Path
 
 from argparse_mcp import tools_from_parser
 from fastmcp import FastMCP
@@ -36,7 +33,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ogy import cli
 from ogy.target import Target
-from ogy.v3 import cli as v3_cli
+from ogy.v3.mcp_server import _guarded
 from ogy.verdict import RefusalError
 from ogy.writes import reading
 lazy from ogy.jsondoc import Json, Record
@@ -48,31 +45,7 @@ NO_TOOL = ("mcp", "init", "hook", "agent-hook", "serve")  # server starters, set
 # built lines. Every tool works on one local repository.
 WRITES_ADDING = {"review", "answer", "reply"}
 WRITES_OVERWRITING = {"put", "remove", "move", "migrate", "stamp"}
-_CALL_LOCK = threading.RLock()
 HTTP_FORBIDDEN = frozenset({"repo", "rev", "ontology", "file"})
-
-
-def _guarded(
-    fn: Callable[..., object],
-    *,
-    pinned: bool,
-    forbidden: frozenset[str] = HTTP_FORBIDDEN,
-    rewrite: Callable[[dict[str, object]], None] | None = None,
-) -> Callable[..., object]:
-    # object: argparse-mcp owns the generated callable's signature and result model.
-    @wraps(fn)
-    def call(**values: object) -> object:
-        if pinned and any(values.get(field) is not None for field in forbidden):
-            names = ", ".join(sorted(forbidden))
-            message = f"HTTP tools are pinned; {names} are forbidden"
-            raise ToolError(message)
-        if pinned and rewrite is not None:
-            rewrite(values)
-        # argparse-mcp also redirects stderr: serialize the complete dependency call, across server instances.
-        with _CALL_LOCK:
-            return fn(**values)
-
-    return call
 
 
 def annotations(name: str) -> ToolAnnotations:
@@ -210,7 +183,7 @@ def build(repo: Path | None = None, *, ontology: str | None = None, spotlight: S
             tool.parameters["required"] = [*tool.parameters.get("required", []), "round"]
         if tool.name not in NO_TOOL:
             if isinstance(tool, FunctionTool):
-                tool.fn = _guarded(tool.fn, pinned=repo is not None)
+                tool.fn = _guarded(tool.fn, pinned=repo is not None, forbidden=HTTP_FORBIDDEN)
             if repo is not None:
                 for field in HTTP_FORBIDDEN:
                     tool.parameters["properties"].pop(field, None)
@@ -224,101 +197,9 @@ def build(repo: Path | None = None, *, ontology: str | None = None, spotlight: S
     return server
 
 
-V3_WRITES = {"put"}
-
-
-def v3_annotations(name: str) -> ToolAnnotations:
-    """`put` and verbs declaring RECORDS_ANSWERS write; other v3 tools read."""
-    writes = name in V3_WRITES or getattr(v3_cli.MODULES.get(name), "RECORDS_ANSWERS", False)
-    return ToolAnnotations(readOnlyHint=not writes, destructiveHint=writes, idempotentHint=not writes, openWorldHint=False)
-
-
-def _batch_inside(argv: Sequence[str]) -> list[str]:
-    """The argv with a batch file made absolute and held inside the repository (`--repo`, else the directory), symlinks resolved,
-    as the v1 tools do: a relative name is read against that folder, not the server's working directory; the v3 CLI checks
-    containment only when it finds a Git repository."""
-    args = v3_cli.parser().parse_args(list(argv))
-    batch = getattr(args, "file", None)
-    if batch is None:
-        return list(argv)
-    home = Path(args.repo or args.directory).resolve()
-    target = (home / batch).resolve()
-    if not target.is_relative_to(home):
-        message = "file must stay inside the repository (including symlink targets)"
-        raise ToolError(message)
-    at = list(argv).index("--file") + 1
-    return [*argv[:at], str(target), *argv[at + 1 :]]
-
-
-def _run_v3(argv: Sequence[str]) -> cli.Result:
-    """The v3 CLI's result: it prints its answer, so the output is caught here; usage, unavailable-repository and not-found
-    exits (2 to 4) are tool errors, as in `_run`."""
-    out, err = io.StringIO(), io.StringIO()
-    try:
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = v3_cli.run(_batch_inside(argv))
-    except SystemExit as stop:  # argparse rejected the input
-        raise ToolError(err.getvalue().strip() or f"usage error ({stop.code})") from stop
-    lines = out.getvalue().splitlines()
-    if code >= cli.USAGE:
-        raise ToolError("\n".join(lines))
-    return code, lines
-
-
-V3_PINNED_FORBIDDEN = frozenset({"repo", "rev"})
-
-
-def _pin_directory(home: Path, values: dict[str, object]) -> None:
-    """The `directory` of a call over HTTP: read against the repository (the repository itself when absent), and held inside it,
-    symlinks resolved. Done on the tool's own values, before argparse-mcp builds the argv."""
-    given = values.get("directory")
-    directory = (home / str(given)).resolve() if given is not None else home
-    if not directory.is_relative_to(home):
-        message = "directory must stay inside the repository (including symlink targets)"
-        raise ToolError(message)
-    values["directory"] = str(directory)
-
-
-def _pinned_run_v3(repo: Path, argv: Sequence[str]) -> cli.Result:
-    """A call over HTTP: the repository and the working copy are the server's (`directory` and a batch file are held inside it)."""
-    if any(arg.split("=", 1)[0] in {"--repo", "--rev"} for arg in argv):
-        message = "HTTP tools are pinned; repo and rev are forbidden"
-        raise ToolError(message)
-    return _run_v3([argv[0], "--repo", str(repo), "--rev", ".", *argv[1:]])
-
-
-def build_v3(repo: Path | None = None) -> FastMCP:
-    """The phase 5 server, beside `build`: one tool per verb of the v3 parser (`argparse-mcp`), each running `ogy.v3.cli.run` in
-    this process, so a verb added to the v3 parser appears here without an edit (bead ogy-4kq5: move to shelf verbs when the shelf
-    blockers close). Over stdio a tool names its own repository (`repo`, `rev`), as the v3 CLI does; with a `repo` (HTTP) the
-    server is pinned to it, as `build` is: `repo` and `rev` leave every tool and are refused, `directory` and `--file` stay inside."""
-    top = v3_cli.parser()
-    repo = repo.resolve() if repo is not None else None  # once, so a later change of the working directory moves nothing
-    server = FastMCP("ogy3", instructions=top.description, strict_input_validation=repo is not None)
-
-    def run(argv: Sequence[str]) -> cli.Result:
-        return _run_v3(argv) if repo is None else _pinned_run_v3(repo, argv)
-
-    for tool in tools_from_parser(top, run, usage=cli.USAGE):
-        if isinstance(tool, FunctionTool):
-            tool.fn = _guarded(
-                tool.fn,
-                pinned=repo is not None,
-                forbidden=V3_PINNED_FORBIDDEN,
-                rewrite=partial(_pin_directory, repo) if repo is not None else None,
-            )
-        if repo is not None:
-            for field in V3_PINNED_FORBIDDEN:
-                tool.parameters["properties"].pop(field, None)
-            tool.description = re.sub(r" ?\[--(?:repo|rev) [A-Z]+\]", "", tool.description or "")  # the usage line names them too
-        tool.annotations = v3_annotations(tool.name)
-        server.add_tool(tool)
-    return server
-
-
 def main() -> None:
     build().run("stdio")
 
 
-if __name__ == "__main__":  # `python -m ogy.mcp_server`: the v3 server, until `ogy` points at v3 (roadmap phase 4)
-    build_v3().run("stdio")
+if __name__ == "__main__":
+    main()
