@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from ogy.v3.assignments import effective_answers, effective_snapshot, pending_answers, prescribed_fields, prescriptions
 from ogy.v3.candidates import option_snapshot, reviewed_history
@@ -18,9 +18,6 @@ if TYPE_CHECKING:
 
     from ogy.v3.history import History
     from ogy.v3.snapshot import Snapshot
-
-
-PRESENCE = object()
 
 
 @dataclass(frozen=True)
@@ -63,54 +60,56 @@ def content(snapshot: Snapshot, target: str) -> Value:
     return record_data(entry) if entry is not None else Unresolved.MISSING
 
 
-def independent_edits(
-    baseline: Value, recorded: Value, live: Value, independent: set[tuple[object, ...]], path: tuple[str, ...] = ()
-) -> Value:
-    """Undo each recorded leaf without reclaiming independent edits or absences."""
-    if path in independent:
-        return live
-    sides = (baseline, recorded, live)
-    mappings = [value for value in sides if isinstance(value, dict)]
-    if mappings and all(isinstance(value, dict) or is_missing(value) for value in sides):
-        before, after, current = (value if isinstance(value, dict) else {} for value in sides)
-        result = {}
-        for key in before.keys() | after.keys() | current.keys():
-            value = independent_edits(
-                before.get(key, Unresolved.MISSING),
-                after.get(key, Unresolved.MISSING),
-                current.get(key, Unresolved.MISSING),
-                independent,
-                (*path, key),
-            )
-            if not is_missing(value):
-                result[key] = value
-        pb, pr, pl = (isinstance(value, dict) for value in sides)
-        marker = (*path, PRESENCE)
-        present = pl
-        if marker not in independent:
-            if pr == pb:
-                if pl != pb:
-                    independent.add(marker)
-            elif pl == pr:
-                present = pb
-            else:
-                independent.add(marker)
-        return result if result or present else Unresolved.MISSING
-    if same_literal(recorded, baseline):
-        if not same_literal(live, baseline):
-            independent.add(path)
-        return live
-    if same_literal(live, recorded):
-        return baseline
-    independent.add(path)
-    return live
+def flattened(value: Value, path: tuple[str, ...] = ()) -> dict[tuple[str, ...], Value]:
+    """Nonempty mappings contribute children; {} is the literal EMPTY sentinel."""
+    if is_missing(value):
+        return {}
+    if isinstance(value, dict) and value:
+        return {leaf: item for key, child in value.items() for leaf, item in flattened(child, (*path, key)).items()}
+    return {path: value}
+
+
+def rebuilt(leaves: dict[tuple[str, ...], Value]) -> Value:
+    """Children win over EMPTY; no surviving path means an absent target."""
+    result: Value = Unresolved.MISSING
+    # Validation elsewhere refuses mixed scalar/mapping types at one path.
+    for path, value in sorted(leaves.items()):
+        if is_missing(value):
+            continue
+        if not path:
+            result = {} if isinstance(value, dict) else value
+            continue
+        if is_missing(result):
+            result = {}
+        parent = cast("dict[str, Value]", result)
+        for key in path[:-1]:
+            child = parent.setdefault(key, {})
+            parent = cast("dict[str, Value]", child)
+        parent[path[-1]] = {} if isinstance(value, dict) else value
+    return result
+
+
+def restored_leaves(
+    live: dict[tuple[str, ...], Value], chain: list[tuple[dict[tuple[str, ...], Value], dict[tuple[str, ...], Value]]]
+) -> dict[tuple[str, ...], Value]:
+    """Undo each leaf timeline only as far as its first gap."""
+    paths = set(live).union(*(set(side) for pair in chain for side in pair))
+    result: dict[tuple[str, ...], Value] = {}
+    for path in paths:
+        current = live.get(path, Unresolved.MISSING)
+        for before, after in chain:
+            if not same_literal(current, after.get(path, Unresolved.MISSING)):
+                break
+            current = before.get(path, Unresolved.MISSING)
+        result[path] = current
+    return result
 
 
 def restored_value(snapshot: Snapshot, event_id: str, target: str) -> Value:
     """Unwind one predecessor chain, preserving edits between each pair of events."""
-    value = content(snapshot, target)
+    live = flattened(content(snapshot, target))
+    chain = []
     visited = set()
-    independent: set[tuple[object, ...]] = set()
     while event_id not in visited:
         visited.add(event_id)
         require(event_id in snapshot.history.events, f"missing effective predecessor: {event_id}")
@@ -118,8 +117,9 @@ def restored_value(snapshot: Snapshot, event_id: str, target: str) -> Value:
         images = []
         for side in ("before", "after"):
             ref = event.child(side).value(target)
-            images.append(snapshot.history.resolve(target, ref, snapshot.entries) if isinstance(ref, str) else Unresolved.MISSING)
-        value = independent_edits(images[0], images[1], value, independent)
+            image = snapshot.history.resolve(target, ref, snapshot.entries) if isinstance(ref, str) else Unresolved.MISSING
+            images.append(flattened(image))
+        chain.append((images[0], images[1]))
         previous = []
         for edge in event.records("supersedes"):
             if edge.text("target") != target:
@@ -129,10 +129,12 @@ def restored_value(snapshot: Snapshot, event_id: str, target: str) -> Value:
                 previous.append(edge.text("event"))
         require(len(previous) <= 1, f"ambiguous effective predecessor for {target}")
         if not previous:
-            return value
+            break
         event_id = previous[0]
-    message = "ambiguous effective predecessor: cycle"
-    raise ValueError(message)
+    else:
+        message = "ambiguous effective predecessor: cycle"
+        raise ValueError(message)
+    return rebuilt(restored_leaves(live, chain))
 
 
 def restored_entries(snapshot: Snapshot, predecessor: str) -> dict[str, Record]:
