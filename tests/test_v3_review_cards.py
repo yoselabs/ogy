@@ -72,7 +72,7 @@ Local trust: history does not authenticate the speaker.
         said: "Use the selected option."
         supersedes: []
         where: "unknown"
-      Receipt fingerprint: ca5e40f153e42f163a0e1379f7a71beba58537281d54ee7f9f271786d4be3047
+      Receipt fingerprint: 8c55d2e808245e6e632c62e43b4cab7c0f859254ef001ce64da2efc1c7ba8447
   Pending answers: none
   Authority: {"grants": {}, "owner": "owner"}
   Baselines (effective; omitted fields stay unchanged):

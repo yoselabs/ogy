@@ -9,11 +9,11 @@ from ogy.v3.candidates import option_snapshot
 from ogy.v3.flows import mode
 from ogy.v3.graph import destination
 from ogy.v3.history_keys import address_key
-from ogy.v3.model import Record
 from ogy.v3.records import thaw_value
 from ogy.v3.values import binding_marker
 
 if TYPE_CHECKING:
+    from ogy.v3.model import Record
     from ogy.v3.snapshot import Snapshot
 
 
@@ -53,32 +53,13 @@ def call_targets(snapshot: Snapshot, targets: set[str]) -> set[str]:
     return reached
 
 
-def option_targets(snapshot: Snapshot, entry: Record, options: tuple[Record, ...]) -> set[str]:
-    targets = relevant_targets(snapshot, entry, options)
-    related = call_targets(snapshot, targets)
-    for option in options:
-        related.update(call_targets(option_snapshot(snapshot, option), targets))
-    return targets | related
-
-
-def retained_targets(snapshot: Snapshot, event: Record, entry: Record, option: Record) -> set[str]:
-    """Scope a batch receipt's union to this question's own references and call results."""
-    options = (*entry.options(), option)
-    scope = option_targets(snapshot, entry, options)
-    callees = set()
-    for alternative in options:
-        for acceptance in alternative.records("accepts"):
-            callee = acceptance.child("reviewed").text("to")
-            if callee:
-                callees.add(callee)
-    for flow in snapshot.flows():
-        for step in flow.records("steps"):
-            if flow.address in scope or f"{flow.address}#steps/{step.text('id')}" in scope:
-                callees.add(step.text("to"))
+def retained_targets(event: Record, address: str) -> set[str]:
+    """Use the exact per-question membership issued by the answered display."""
     return {
         target
-        for target in event.child("receipt").child("targets").data
-        if target in scope or any(target.startswith(f"{callee}#outcomes/") for callee in callees if callee)
+        for card in event.child("receipt").child("display").records("cards")
+        if card.text("id") == address
+        for target in card.strings("targets")
     }
 
 
@@ -86,11 +67,13 @@ def question_targets(snapshot: Snapshot, entry: Record, options: tuple[Record, .
     """Retain surviving and pending choices even after candidate alternatives lose their references."""
     historical = tuple(option for owner, option in prescribed_options(snapshot) if owner == entry.address)
     historical += tuple(answer.option for answer in pending_answers(snapshot) if answer.decision == entry.address)
-    targets = option_targets(snapshot, entry, (*(entry.options() if options is None else options), *historical))
+    alternatives = (*(entry.options() if options is None else options), *historical)
+    targets = relevant_targets(snapshot, entry, alternatives)
     for answer in (*effective_answers(snapshot), *pending_answers(snapshot)):
         event = snapshot.history.events.get(answer.id)
         if answer.decision == entry.address and event is not None:
-            ref = event.child("before").text(entry.address)
-            before = Record(snapshot.history.resolve(entry.address, ref, snapshot.entries))
-            targets.update(retained_targets(snapshot, event, before, answer.option))
-    return targets
+            targets.update(retained_targets(event, entry.address))
+    related = call_targets(snapshot, targets)
+    for option in alternatives:
+        related.update(call_targets(option_snapshot(snapshot, option), targets))
+    return related

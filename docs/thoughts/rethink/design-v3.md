@@ -605,7 +605,8 @@ refused as a missing basis under R3.
 
 A card fingerprint derives from `{header, identity, lines}` without its position.
 The display fingerprint derives from `{header, cards, targets, effects, authority}`,
-where `cards` is the ordered list of identities and derived card fingerprints.
+where `cards` is the ordered list of identities, derived card fingerprints and
+each card's exact target membership.
 `answer` submits the ordered selection and one display fingerprint. A refusal reports
 fresh per-card fingerprints so the caller can identify what changed.
 
@@ -619,7 +620,14 @@ the working-copy header. Empty answer selections are refused before taking the l
 Display alone still stores nothing (C8).
 
 The answer event retains `receipt` inline: the five members below plus
-`display: {header, cards: [{id, lines}]}`. The display is retained content, not a sixth
+`display: {header, cards: [{id, lines, targets}]}`. Each card retains its issued target
+identities; their union must equal receipt `targets`. Reopening reads that historical
+membership without reconstructing it from the current graph or parsing display text.
+Every retained reference receives the same current dependency closure as a new one.
+Every completed card line passes through `exact` once at the immutable card boundary
+to escape line separators before hashing, so authored references cannot add questions.
+An answered fill changed from five to six reopens because its proposed value changed.
+The display is retained content, not a sixth
 member counted in §10, and does not go in the entry-only `history/content` store.
 `validate_history` validates receipts on load and import without re-rendering:
 recompute card fingerprints and meaning from retained content; check card order and

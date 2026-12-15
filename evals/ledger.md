@@ -1,5 +1,22 @@
 # OGY eval ledger
 
+Slice 22 round 3 (ogy-m8j4, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: review/show regression failures; adopt at zero plus
+bare `just check` exit 0. Corrected failing-first scenarios reproduce omitted
+current timers in four cases and lost alternative completions in both layouts.
+A recursive authored-string sweep reproduces LF and U+2028 reference injection
+in both layouts. Fixture locking and invalid enum/result mutations are excluded
+from that evidence. Two five-to-six fill controls pass: changed values should reopen.
+The sole receipt builder now retains each card's exact target membership, bound
+into receipt meaning; reopening uses that membership and expands retained roots
+through the existing current closure. No display decoder or parallel builder.
+`exact` escapes all completed lines at the immutable card boundary shared by show
+and review. All 282 focused cases pass, including 12 new cases. Goldens change
+only receipt hashes: the inline shop in `tests/test_v3_review_cards.py` and five
+show records in `tests/golden/v3/overlay/accepted.json` (three) and `second.json`
+(two). Both review text goldens and all check/readiness/exits/stderr remain
+unchanged. Final bare-gate results are reported at handoff.
+
 Slice 22 merge integration with slices 28a and 29a (ogy-m8j4, 2026-12-15):
 **untested as an agent eval**. Primary engineering metric: CLI integration
 regression failures; adopt at zero and bare `just check` exit 0. Preserve focused

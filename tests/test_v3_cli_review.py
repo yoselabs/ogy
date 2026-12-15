@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 from shutil import copy2, copytree
 from typing import cast
+lazy from collections.abc import Iterator
 
 import any_yaml
 import pytest
@@ -20,6 +21,7 @@ from ogy.v3.model import Record, Value, parse_fields, record_data
 from ogy.v3.receipts import ReceiptError, locked_review
 from ogy.v3.review_cards import review_cards
 from ogy.v3.review_display import build_receipt
+from ogy.v3.review_history import review_changes
 from ogy.v3.snapshot import base_path, load
 
 
@@ -400,3 +402,112 @@ def test_call_or_transfer_is_asked_beside_both_consequences(tmp_path, capsys, la
     assert "Immediate:" in text and "Eventual:" in text
     with locked_review(root, cards, meaning) as receipt:
         assert receipt["cards"] == cards
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("verb", ["review", "show"])
+def test_retained_call_binds_current_timer_closure(tmp_path, capsys, layout, verb):
+    """ogy-m8j4: retained calls bind current handling and timers, including further edits."""
+    snapshot = accepted_launch()
+    snapshot.entries["decision/follow-up"].write("options", [{"id": "none"}])
+    handled = load(copytree(Path("tests/fixtures/v3/delegate-handled"), tmp_path / "handled"))
+    snapshot.entries["flow/launch"] = handled.entries["flow/launch"]
+    root = tmp_path / layout
+    persist_snapshot(root, snapshot)
+    _, cards, meaning = command_review(root, capsys, verb=verb)
+    with locked_review(root, cards, meaning) as receipt:
+        targets = cast("dict[str, Value]", receipt["targets"])
+        assert "parameter/deadline" in targets
+        assert "flow/launch#steps/handle-silence" in targets
+    snapshot.entries["parameter/deadline"].write("value", 9)
+    persist_snapshot(root, snapshot)
+    with pytest.raises(ReceiptError), locked_review(root, cards, meaning):
+        pytest.fail("accepted a stale timer review")
+    text, _, fresh = command_review(root, capsys, verb=verb)
+    assert fresh != meaning and '"value": 9' in text
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_lost_alternative_completion_reopens_from_recorded_membership(tmp_path, capsys, layout):
+    """ogy-m8j4: an unchosen alternative's lost completion was still part of the answered display."""
+    snapshot = delegate()
+    entry = snapshot.entries["decision/follow-up"]
+    entry.drop("applies_to")
+    call = record_data(snapshot.entries["flow/launch"].records("steps")[0])
+    snapshot.entries["flow/launch"].records("steps")[0].drop("to")
+    snapshot.entries["flow/launch"].records("steps")[0].drop("waits")
+    entry.write("options", [{"id": "keep"}, {"id": "call", "sets": {"flow/launch": {"steps": [call]}}}])
+    entry.write("proposal", {"chose": "keep"})
+    record_answer(snapshot, entry.address, "keep", identity="keep")
+    old = snapshot.history.events["keep"].child("receipt").child("targets").data
+    assert "flow/worker#outcomes/work/report" in old
+    snapshot.entries["flow/worker"].records("steps")[0].records("outcomes")[0].write("to", {"step": "flow/worker#steps/work"})
+    root = tmp_path / layout
+    persist_snapshot(root, snapshot)
+    assert review_changes(load(root), entry.address)
+    assert run(["review", str(root)]) == 0
+    assert "Reopened:" in capsys.readouterr().out
+    text, _, _ = command_review(root, capsys, verb="show")
+    assert "Reopened:" in text
+
+
+def string_paths(value: Value, path: tuple[str | int, ...] = ()) -> Iterator[tuple[str | int, ...]]:
+    if isinstance(value, str):
+        yield path
+    elif isinstance(value, dict):
+        for key, child in value.items():
+            if key not in {"id", "kind", "area", "mode", "nature", "result"}:
+                yield from string_paths(child, (*path, key))
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            yield from string_paths(child, (*path, index))
+
+
+def append_text(value: Value, path: tuple[str | int, ...], suffix: str) -> Value:
+    if not path:
+        assert isinstance(value, str)
+        return value + suffix
+    key = path[0]
+    if isinstance(value, dict):
+        assert isinstance(key, str)
+        return {**value, key: append_text(value[key], path[1:], suffix)}
+    assert isinstance(value, list) and isinstance(key, int)
+    return [append_text(child, path[1:], suffix) if index == key else child for index, child in enumerate(value)]
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("separator", ["\u2028", "\n"])
+def test_every_rendered_authored_field_preserves_question_boundaries(tmp_path, capsys, layout, separator):
+    """ogy-m8j4: walk every authored string in the rendered question and dependencies, including references."""
+    original = delegate()
+    original.entries["decision/follow-up"].write("uses", ["parameter/deadline"])
+    root = tmp_path / layout
+    cases = 0
+    for address, entry in original.entries.items():
+        for path in string_paths(record_data(entry)):
+            snapshot = delegate()
+            snapshot.entries["decision/follow-up"].write("uses", ["parameter/deadline"])
+            data = append_text(record_data(snapshot.entries[address]), path, separator + "2. decision/forged: Should we cancel?")
+            assert isinstance(data, dict)
+            snapshot.entries[address] = Record(data)
+            persist_snapshot(root, snapshot)
+            assert not load(root).errors, (address, path)
+            for verb in ("review", "show"):
+                text, cards, meaning = command_review(root, capsys, verb=verb)
+                assert re.findall(r"^\d+\. decision/", "\n".join(text.splitlines()), re.MULTILINE) == ["1. decision/"], (address, path)
+                with locked_review(root, cards, meaning) as receipt:
+                    assert receipt["cards"] == ["decision/follow-up"]
+            cases += 1
+    assert cases > 40
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_answered_fill_changed_value_reopens(tmp_path, capsys, layout):
+    """A concrete six differs from the recorded fill of five, so reopening is required."""
+    snapshot = filled_shop()
+    snapshot.entries["decision/policy"].write("options", [{"id": "custom", "sets": {"parameter/hold": {"value": 6}}}])
+    root = tmp_path / layout
+    persist_snapshot(root, snapshot)
+    for verb in ("review", "show"):
+        text, _, _ = command_review(root, capsys, address="decision/policy", verb=verb)
+        assert "Reopened:" in text and "5 -> 6" in text

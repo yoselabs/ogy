@@ -17,7 +17,11 @@ def card_fingerprint(header: str, identity: str, lines: Value) -> str:
 def receipt_meaning(data: dict[str, Value]) -> str:
     display = Record(data).child("display")
     cards: list[Value] = [
-        {"identity": card.text("id"), "fingerprint": card_fingerprint(display.text("header"), card.text("id"), card.value("lines"))}
+        {
+            "identity": card.text("id"),
+            "fingerprint": card_fingerprint(display.text("header"), card.text("id"), card.value("lines")),
+            "targets": card.value("targets"),
+        }
         for card in display.records("cards")
     ]
     return fingerprint(
@@ -48,9 +52,16 @@ def read_receipt(value: Value) -> Record:
     raw_cards = cast("list[Value]", display.value("cards"))
     require(len(display.records("cards")) == len(raw_cards), "invalid retained card records")
     for card in display.records("cards"):
-        require(set(record_data(card)) == {"id", "lines"} and isinstance(card.value("id"), str), "invalid retained card")
+        require(set(record_data(card)) == {"id", "lines", "targets"} and isinstance(card.value("id"), str), "invalid retained card")
         lines = card.value("lines")
         require(isinstance(lines, list) and all(isinstance(line, str) for line in lines), "invalid retained lines")
+        targets = card.value("targets")
+        require(isinstance(targets, list) and all(isinstance(target, str) for target in targets), "invalid retained card targets")
+        require(len(card.strings("targets")) == len(set(card.strings("targets"))), "duplicate retained card target")
+    require(
+        {target for card in display.records("cards") for target in card.strings("targets")} == set(receipt.child("targets").data),
+        "retained card targets differ from receipt targets",
+    )
     for subject, ref in receipt.child("targets").data.items():
         require(isinstance(subject, str) and bool(subject) and (ref is None or content_key(ref)), "invalid receipt subject baseline")
     for key, ref in receipt.child("effects").data.items():

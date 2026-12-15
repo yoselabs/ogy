@@ -63,7 +63,7 @@ def answer_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAnswer
     new_options: list[Value] = [record_data(option) for option in options]
     if not same_literal(old, new) or not same_literal(old_options, new_options):
         reasons.add(f"question meaning differs from {answer.id}")
-    previous = retained_targets(active, event, before, reviewed)
+    previous = retained_targets(event, address)
     current_targets = question_targets(active, entry)
     if current_targets != previous:
         old_members: list[Value] = [*sorted(previous)]
@@ -114,9 +114,7 @@ def related_decisions(snapshot: Snapshot, address: str) -> tuple[str, ...]:
         if event.text("operation") != "answer":
             continue
         decision = event.child("choice").text("decision")
-        before = Record(snapshot.history.resolve(decision, event.child("before").text(decision), snapshot.entries))
-        option = snapshot.history.reviewed_option(event, snapshot.entries)
-        targets = retained_targets(active, event, before, option)
+        targets = retained_targets(event, decision)
         if any(target.partition("#")[0] == address for target in targets):
             related.add(decision)
     return tuple(sorted(identity for identity in related if identity in snapshot.entries))

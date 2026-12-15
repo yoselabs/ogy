@@ -47,7 +47,11 @@ def blocking(finding: Finding) -> bool:
     return not (finding.hint or finding.accepted_by)
 
 
-def exact(value: Value) -> str:
+def exact(value: Value, *, line: bool = False) -> str:
+    if line and isinstance(value, str):
+        return "".join(
+            json.dumps(character)[1:-1] if character in "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029" else character for character in value
+        )
     if is_missing(value):
         return "absent"
     rendered = json.dumps(literal_data(value), ensure_ascii=False, sort_keys=True)
