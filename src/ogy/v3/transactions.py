@@ -28,6 +28,7 @@ from ogy.v3.part_ids import normalize_allocations, reuses_retired
 from ogy.v3.protection import check_removed, protect_batch
 from ogy.v3.rules import Rule
 from ogy.v3.values import Value, same_literal
+lazy from ogy.v3.history import History
 lazy from ogy.v3.snapshot import Snapshot
 
 
@@ -93,7 +94,9 @@ def apply_member(snapshot: Snapshot, member: BatchMember, seen: set[str]) -> Non
     snapshot.entries[address] = validate_entry(record_data(baseline.patched(parsed)), address)
 
 
-def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None = None) -> BatchPreview:
+def preview_batch(
+    snapshot: Snapshot, batch: Value, *, preview_only: bool | None = None, creation_history: History | None = None
+) -> BatchPreview:
     """Return a detached complete candidate or R1/R2/R3 repairs; never mutate either input."""
     if snapshot.errors or duplicate_answer_ids(snapshot.answers or ()) or reuses_retired(snapshot):
         return BatchPreview(None, tuple(check(snapshot)))
@@ -141,7 +144,7 @@ def preview_batch(snapshot: Snapshot, batch: Value, *, preview_only: bool | None
         protected_findings = (*base_findings, *protected_findings)
         candidate = normalize_allocations(reserve_losses(snapshot, candidate))
         candidate.hypothetical = snapshot.hypothetical
-        checked = [*protected_findings, *check(candidate, mode="candidate", inherited=snapshot)]
+        checked = [*protected_findings, *check(candidate, mode="candidate", inherited=snapshot, creation_history=creation_history)]
         if saving:
             checked.extend(finding for finding in check(candidate, mode="storage") if finding.check == "R1")
         findings = tuple(sorted(set(checked)))

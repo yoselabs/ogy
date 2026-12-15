@@ -91,7 +91,9 @@ def prepare_locked(
     authority = current
     if events or content:
         # Keep authored content intact until import validation; existing policy must not repair it first.
-        literal = preview_batch(option_snapshot(current, Record({"sets": {}})), unpack_batch(batch)[0], preview_only=True)
+        literal = preview_batch(
+            option_snapshot(current, Record({"sets": {}})), unpack_batch(batch)[0], preview_only=True, creation_history=combined
+        )
         if literal.snapshot is None:
             return current, literal
         history = resolve_history(current, literal.snapshot, combined)

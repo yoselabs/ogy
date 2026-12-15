@@ -21,6 +21,7 @@ from ogy.v3.records import thaw_value
 from ogy.v3.reference_walk import Link, references, walk
 from ogy.v3.rules import Category, Rule
 from ogy.v3.snapshot import Context
+lazy from ogy.v3.history import History
 lazy from ogy.v3.snapshot import Snapshot
 
 if TYPE_CHECKING:
@@ -211,7 +212,7 @@ def entry_findings(snapshot: Snapshot, *, stored: bool = False, inherited: Snaps
 def option_findings(snapshot: Snapshot, owner: str, option: Record) -> list[Finding]:
     findings = []
     subject = f"{owner}#options/{option.text('id')}"
-    projected = option_snapshot(snapshot, option)
+    projected = option_snapshot(snapshot, option, owner)
     active = Record({key: value for key, value in option.data.items() if key != "sets"})
     for local, link in walk(
         active, "Option", owner, subject, path=f"options/{option.text('id')}.", occurrence=("options", option.text("id"))
@@ -245,11 +246,14 @@ def check_links(
     parent: Snapshot | None = None,
     *,
     projection_options: Callable[[Snapshot], Iterator[OptionProjection]],
+    creation_history: History | None = None,
 ) -> list[Finding]:
     """Diff changed option contents against their parent, with a bounded projection depth."""
     findings = []
     baseline = {finding.identity for finding in plain_check(snapshot)}
-    for item, projected in projection_steps(snapshot, projection_options, parent=parent, applied=path[-1] if path else None):
+    for item, projected in projection_steps(
+        snapshot, projection_options, parent=parent, applied=path[-1] if path else None, creation_history=creation_history
+    ):
         if projected is snapshot:
             continue
         applied = (*path, item)
@@ -271,5 +275,7 @@ def check_links(
             for finding in plain_check(projected)
             if finding.identity not in baseline
         )
-        findings.extend(check_links(projected, plain_check, applied, snapshot, projection_options=projection_options))
+        findings.extend(
+            check_links(projected, plain_check, applied, snapshot, projection_options=projection_options, creation_history=creation_history)
+        )
     return findings

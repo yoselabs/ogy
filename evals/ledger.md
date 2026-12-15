@@ -1,5 +1,31 @@
 # OGY eval ledger
 
+Answer-created placement (ogy-6eq0, C19, 2026-12-15): **untested as an agent eval**;
+deterministic regression only. Built to coordinator decision C19, superseding the
+dropped wide and narrow attempts. Primary engineering metric: creation/replay
+regression failures; adopt at zero with the existing transaction and readiness
+tests unchanged and bare `just check` exit 0. Failure first: 16 red cases on main,
+one passing Snapshot-field control. Creation is derived once from effective
+answer history's recorded null-to-content transitions; replay drops only the
+creating answer's area prescription, and candidate projection ignores area only
+for the creating decision. An absent target's initial placement is reconstructed
+from the creating event's retained result; live placement is preserved. Import
+preview receives incoming history explicitly,
+without module state or a new Snapshot field. Stored sets retain area; duplicate
+creation is refused with the target's name. The supplied creation fixture needed
+a unit and consumer, pending absent-target references, and a receipt built with
+its supplied fill; every assertion remains. All 17 creation cases and the
+unedited transaction/readiness suites pass (254 cases). A full run found four
+absent-target reconstruction failures in the existing readiness scenarios, with
+4,392 cases passing. Recovering recorded initial placement fixes all four;
+all 417 combined existing readiness and required regression cases pass unedited
+apart from the supplied creation fixture. All 2,819 v3 cases now pass on the
+final implementation. The single bare `just check` passed all 4,396 tests but
+exited 1 on lint/type findings. Reported import ordering, helper signature,
+loop-variable and fixture annotation errors were corrected after those steps;
+the gate was not repeated under the coordinator's one-run limit. A green gate
+remains to be verified. No agent-quality claim.
+
 Entry fingerprint covers every field and link (ogy-2aeb), 2026-12-15: **untested as an
 agent eval**. Engineering rule, carried from v1 bug ogy-xdtq (a link-only put left the
 fingerprint unchanged): for every v3 kind, a sample entry fills every field of the kind and of

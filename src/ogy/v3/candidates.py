@@ -6,9 +6,11 @@ from dataclasses import dataclass, replace
 lazy from collections.abc import Callable, Iterator
 
 from ogy.v3.history_answers import reviewed_answers as history_answers
+from ogy.v3.history_events import references
 from ogy.v3.identities import collision_key
-from ogy.v3.model import EffectiveAnswer, Record, record_data, same_literal
+from ogy.v3.model import EffectiveAnswer, Record, Value, record_data, same_literal
 from ogy.v3.records import thaw_value
+lazy from ogy.v3.history import History
 lazy from ogy.v3.snapshot import LoadError, Snapshot
 
 
@@ -43,6 +45,7 @@ def projection_steps(
     *,
     parent: Snapshot | None = None,
     applied: OptionProjection | None = None,
+    creation_history: History | None = None,
 ) -> Iterator[tuple[OptionProjection, Snapshot]]:
     """Project changed origins once per distinct resulting state, including identity reservations."""
     previous = {item.key: item for item in sources(parent)} if parent else {}
@@ -53,9 +56,9 @@ def projection_steps(
         if unchanged:
             continue
         before = parent if parent is not None and applied is not None and applied.choice == item.choice else snapshot
-        projected = option_snapshot(before, item.option)
+        projected = option_snapshot(before, item.option, item.owner, creation_history=creation_history)
         if before is not snapshot and not same_projection(snapshot, projected):
-            projected = option_snapshot(snapshot, item.option)
+            projected = option_snapshot(snapshot, item.option, item.owner, creation_history=creation_history)
         if same_projection(snapshot, projected):
             projected = snapshot
         peers = emitted.setdefault(item.choice, [])
@@ -95,7 +98,40 @@ def reviewed_history(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
     return history_answers(snapshot.history, snapshot.entries)
 
 
-def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
+def creations(history: History) -> dict[str, tuple[str, str]]:
+    """Map each created target to its effective creating answer event and decision."""
+    found: dict[str, tuple[str, str]] = {}
+    for key, event in history.events.items():
+        if event.text("operation") != "answer" or event.text("condition") == "pending":
+            continue
+        before, after = references(event.value("before")), references(event.value("after"))
+        for target, ref in before.items():
+            if ref is None and after.get(target) is not None:
+                if target in found:
+                    message = f"two answers record the creation of {target}"
+                    raise ValueError(message)
+                found[target] = (key, event.child("choice").text("decision"))
+    return found
+
+
+def replay_patch(
+    snapshot: Snapshot, history: History, target: str, patch: dict[str, Value], creation: tuple[str, str] | None, *, owner: str
+) -> dict[str, Value]:
+    """Recover initial placement only when absent; existing placement belongs to move."""
+    if creation is None or creation[1] != owner:
+        return patch
+    if target in snapshot.entries:
+        return {key: value for key, value in patch.items() if key != "area"}
+    if "area" in patch:
+        return patch
+    ref = history.events[creation[0]].child("after").text(target)
+    recorded = Record(history.resolve(target, ref, snapshot.entries))
+    return {"area": recorded.value("area"), **patch}
+
+
+def option_snapshot(snapshot: Snapshot, option: Record, owner: str = "", *, creation_history: History | None = None) -> Snapshot:
+    placement_history = creation_history if creation_history is not None else snapshot.history
+    created = creations(placement_history) if owner else {}
     entries = dict(snapshot.entries)
     errors = list(snapshot.errors)
     effects = thaw_value(option.sets())
@@ -112,12 +148,13 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
                 entries.pop(target)
                 reserved.add(collision_key(target.partition("/")[2]))
         elif isinstance(patch, dict):
+            projected_patch = replay_patch(snapshot, placement_history, target, patch, created.get(target), owner=owner)
             errors.extend(
                 LoadError(target, f"{key} cannot be written through sets", key)
-                for key in {"id", "kind", "area"} & patch.keys()
+                for key in {"id", "kind", "area"} & projected_patch.keys()
                 if target in entries or key != "area"
             )
-            entries[target] = baseline.patched(Record(patch))
+            entries[target] = baseline.patched(Record(projected_patch))
     return replace(
         snapshot,
         entries=entries,

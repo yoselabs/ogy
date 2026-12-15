@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from ogy.v3.candidates import (
     OptionProjection,
     candidate_options,
+    creations,
     decision_body,
     option_snapshot,
     reviewed_history,
@@ -42,7 +43,7 @@ def build_effective_view(snapshot: Snapshot) -> EffectiveView:
     reviewed = reviewed_history(snapshot)
     answers = read_answers(reviewed)
     cycles = supersession_cycles(answers)
-    fields = surviving_prescriptions(answers, cycles)
+    fields = surviving_prescriptions(answers, cycles, placed(snapshot))
     answers = surviving_choices(answers, cycles, fields)
     pending = tuple(sorted((answer for answer in reviewed if not answer.effective), key=lambda answer: answer.id))
     return EffectiveView(answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)), pending)
@@ -149,10 +150,12 @@ def proposed_prescriptions(snapshot: Snapshot) -> list[Prescription]:
         after = [option for option in candidate_options(current) if option.text("id") == answer.option.text("id")] if current else []
         rewritten = len(before) == len(after) == 1 and before[0] != after[0]
         proposed.append(replace(answer, option=after[0]) if rewritten else answer)
-    return surviving_prescriptions(tuple(proposed), set(projection(snapshot).cycles))
+    return surviving_prescriptions(tuple(proposed), set(projection(snapshot).cycles), placed(snapshot))
 
 
-def surviving_prescriptions(answers: tuple[EffectiveAnswer, ...], cycles: set[frozenset[str]]) -> list[Prescription]:
+def surviving_prescriptions(
+    answers: tuple[EffectiveAnswer, ...], cycles: set[frozenset[str]], placed: frozenset[tuple[str, str]] = frozenset()
+) -> list[Prescription]:
     displaced = [
         (supersession.answer, supersession.target, path)
         for answer in answers
@@ -167,14 +170,19 @@ def surviving_prescriptions(answers: tuple[EffectiveAnswer, ...], cycles: set[fr
         if isinstance(effects, dict)
         for target, patch in effects.items()
         for path, value in prescribed_fields(patch)
+        if not (path == ("area",) and (answer.id, target) in placed)
         if not any(old == answer.id and address == target and path[: len(field)] == field for old, address, field in displaced)
     ]
 
 
+def placed(snapshot: Snapshot) -> frozenset[tuple[str, str]]:
+    return frozenset((event, target) for target, (event, _) in creations(snapshot.history).items())
+
+
 def effective_snapshot(snapshot: Snapshot) -> Snapshot:
     """Apply the full surviving prescription view through the shared option projection."""
-    for _, option in prescribed_options(snapshot):
-        snapshot = option_snapshot(snapshot, option)
+    for owner, option in prescribed_options(snapshot):
+        snapshot = option_snapshot(snapshot, option, owner)
     return snapshot
 
 
