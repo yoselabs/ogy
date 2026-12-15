@@ -6,12 +6,12 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ogy.v3.directed_graph import reachable
-from ogy.v3.graph import starts, step_graph
 from ogy.v3.links import Finding
 from ogy.v3.rules import Rule
 from ogy.v3.values import is_known
 
 if TYPE_CHECKING:
+    from ogy.v3.flows import FlowAnalysis
     from ogy.v3.model import Record
     from ogy.v3.snapshot import Snapshot
 
@@ -24,10 +24,10 @@ class Movement:
     occurrence: tuple[str | int, ...] = ()
 
 
-def movements(snapshot: Snapshot) -> list[Movement]:
+def movements(analysis: FlowAnalysis) -> list[Movement]:
     result = []
-    for flow in snapshot.flows():
-        reached = reachable(starts(snapshot, flow), step_graph(snapshot))
+    for flow in analysis.flows:
+        reached = analysis.starts[flow.address]
         for step in flow.records("steps"):
             for outcome in step.records("outcomes"):
                 result.extend(
@@ -104,8 +104,8 @@ def check_term(snapshot: Snapshot, term: Record, edges: dict[str, set[str]]) -> 
     return findings, reached
 
 
-def check_states(snapshot: Snapshot) -> list[Finding]:
-    moves = movements(snapshot)
+def check_states(snapshot: Snapshot, analysis: FlowAnalysis) -> list[Finding]:
+    moves = movements(analysis)
     edges: dict[str, set[str]] = {}
     for movement in moves:
         if movement.reachable and movement.move.text("to"):
