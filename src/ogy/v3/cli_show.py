@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -15,8 +16,6 @@ from ogy.v3.review_output import show_review
 from ogy.v3.snapshot import load
 
 if TYPE_CHECKING:
-    import argparse
-
     from ogy.v3.snapshot import Snapshot
     from ogy.v3.storage import StorageBaseline
 
@@ -26,6 +25,17 @@ HELP = "print one v3 entry, or a builder view of the snapshot"
 VIEWS = ("entry", "context", "schema", "impact", "diff", "readback")
 
 
+class Once(argparse.Action):
+    """A store option that may be given once: a repeat is a usage error of this verb (exit 2), never a silent last-wins."""
+
+    def __call__(self, parser, namespace, values, option_string=None):  # noqa: ANN001, ANN204
+        given = namespace.__dict__.setdefault("given_once", set())
+        if self.dest in given:
+            parser.error(f"{option_string} was given twice")
+        given.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("address", metavar="address|kind|directory", nargs="?", help="entry, impact and schema target; see --view")
     parser.add_argument("directory", type=Path, nargs="?")
@@ -33,13 +43,14 @@ def configure(parser: argparse.ArgumentParser) -> None:
         "--view",
         choices=VIEWS,
         default="entry",
+        action=Once,
         help="entry: print one entry; context: constitution, glossary and work counts (target: directory); "
         "schema: generated schema of one kind or `all`; impact: reasons and reverse impact of an entry; "
         "diff: entries added, removed or changed since --against (target: directory); "
         "readback: every recorded answer with its paraphrase, speaker, delegation and note (target: directory)",
     )
-    parser.add_argument("--where", metavar="session", help="with --view readback: only answers recorded in this session text")
-    parser.add_argument("--against", metavar="revision", help="with --view diff: the earlier revision to compare with")
+    parser.add_argument("--where", action=Once, metavar="session", help="with --view readback: only answers recorded in this session text")
+    parser.add_argument("--against", action=Once, metavar="revision", help="with --view diff: the earlier revision to compare with")
 
 
 def static(args: argparse.Namespace) -> str | None:
