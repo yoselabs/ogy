@@ -2260,3 +2260,5 @@ ends with its process and changes no source files. An initial fixture error used
 setup failures are excluded from the regression result. Final gate result is
 reported at handoff.
 | (untested) 2026-12-15 | lane C seam: `ogy.v3.cli` is a dispatcher over `cli_check`, `cli_show`, `cli_put` (one module and one test file per verb); behaviour, output, exit codes and `--help` unchanged, so no eval applies; the existing CLI goldens and parse-exit tests are the check. |
+
+| (untested) 2026-12-15 | slice 28a builder show views (context, schema, impact, diff): deterministic read-only displays over the existing snapshot; no model behaviour changes, so no eval applies; tests/test_v3_show_views.py is the check. The history and read-back displays (28b) carry the T1 disclosure eval. |
