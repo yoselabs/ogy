@@ -21,6 +21,7 @@ from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.storage_lock import lock_path
 from ogy.v3.writer import save_batch
+lazy from ogy.v3.model import Value
 
 
 def writer_process(root, temporary, connection, *, pause):
@@ -78,6 +79,40 @@ def nested_publication(root, batch, connection, concurrent):
     connection.send(("finished", code, locks))
 
 
+def validated_nested_mutation(root, phase, connection):
+    """Run an independent session, paused after the destination validation returns."""
+    module = publication if phase == "publish" else publication_recovery
+    target = root / "base.yml"
+    validate = module.validate_destinations
+    paused = False
+
+    def validating(base, paths):
+        nonlocal paused
+        validate(base, paths)
+        if base == root and paths == {target} and not paused:
+            paused = True
+            connection.send("validated")
+            connection.recv()
+
+    try:
+        with pytest.MonkeyPatch.context() as patch, storage_lock.reading(root):
+            patch.setattr(module, "validate_destinations", validating)
+            if phase == "publish":
+                publication.publish(
+                    root,
+                    {target: {"format": "ogy-v3", "constitution": "area/constitution"}},
+                    set(),
+                    lambda: publication.load_locked(root, recover=False),
+                )
+            elif phase == "rollback":
+                publication_recovery.rollback(root, {target: None}, set(), ValueError("failed"), publication_recovery.ImmutableFiles(set()))
+            else:
+                publication_recovery.recover_publication(root)
+        connection.send("finished")
+    finally:
+        connection.close()
+
+
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 @pytest.mark.parametrize("directory", ["parameter", "notes/deeper"])
 @pytest.mark.parametrize("concurrent", [False, True])
@@ -105,11 +140,12 @@ def test_nested_publication_cannot_recover_or_roll_back_an_acknowledged_entry(tm
         any_yaml.replace(
             batch, {"members": [{"address": address, "create": {"area": "work", "value": 417}}], "inspection": {"absent": [address]}}
         )
+        if outcome[0] == "retained" and concurrent:
+            parent.send("rollback")
+            assert receive(parent)[0] == "finished"
+            process.join(20)
         assert run(["put", str(root), "--file", str(batch)]) == 0
         if outcome[0] == "retained":
-            if concurrent:
-                parent.send("rollback")
-                receive(parent)
             process.join(20)
             run(["check", str(nested)])
         assert load(root).entries[address].value("value") == 417
@@ -118,7 +154,7 @@ def test_nested_publication_cannot_recover_or_roll_back_an_acknowledged_entry(tm
             assert not journal.exists()
         else:
             assert outcome[0] == "retained"
-            assert journal.exists()
+            assert journal.exists() == (not concurrent)
         assert run(["check", str(nested)]) == 3
     finally:
         if process.is_alive():
@@ -359,3 +395,226 @@ def test_symlink_parent_spelling_reads_the_base_it_locks_during_publication(tmp_
             resume.set()
         assert saving.result(timeout=20).can_save
     assert load(lexical).entries["parameter/duration"].value("value") == 3
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("phase", ["publish", "rollback", "recovery"])
+def test_overlapping_first_save_and_recovery_exclude_containing_registration(tmp_path, monkeypatch, layout, phase):
+    """ogy-5188b: a validated nested destination stays reserved through its mutation."""
+    root = tmp_path / "project" / layout
+    nested = root / "parameter"
+    nested.mkdir(parents=True)
+    target = nested / "base.yml"
+    waiting = Event()
+    observe_registration(monkeypatch, waiting)
+    journal = publication_recovery.journal_path(nested)
+    before = read_baseline(root, bootstrap=True)
+    batch: Value = {
+        "members": [{"address": "parameter/base", "create": {"area": "work", "value": 417}}],
+        "inspection": {"absent": ["parameter/base"]},
+    }
+    publication_recovery.retain_undo(nested, {target: None}, set(), publication_recovery.ImmutableFiles(set()))
+    context = get_context("spawn")
+    parent, child = context.Pipe()
+    process = context.Process(target=validated_nested_mutation, args=(nested, phase, child))
+    try:
+        process.start()
+        child.close()
+        assert parent.recv() == "validated"
+        waiting.clear()
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            pending = pool.submit(save_batch, root, before, batch)
+            pending.add_done_callback(lambda future: waiting.set())
+            try:
+                waiting.wait()
+                assert not pending.done()
+            finally:
+                parent.send("continue")
+            assert parent.recv() == "finished"
+            result = pending.result()
+    finally:
+        with suppress(OSError):
+            parent.send("continue")
+        process.join()
+        parent.close()
+        child.close()
+    assert process.exitcode == 0
+    if phase == "publish":
+        assert not result.can_save
+        target.unlink()
+        assert save_batch(root, read_baseline(root, bootstrap=True), batch).can_save
+    else:
+        assert result.can_save
+        assert load(root).entries["parameter/base"].value("value") == 417
+    assert run(["check", str(nested)]) == 3
+    assert load(root).entries["parameter/base"].value("value") == 417
+    journal.unlink(missing_ok=True)
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_containing_publication_excludes_nested_recovery_before_replacement(tmp_path, monkeypatch, layout):
+    """ogy-5188b: the containing save owns its validated destination until acknowledgement."""
+    root = tmp_path / "project" / layout
+    nested = root / "parameter"
+    nested.mkdir(parents=True)
+    target = nested / "base.yml"
+    waiting = Event()
+    observe_registration(monkeypatch, waiting)
+    journal = publication_recovery.journal_path(nested)
+    publication_recovery.retain_undo(nested, {target: None}, set(), publication_recovery.ImmutableFiles(set()))
+    baseline = read_baseline(root, bootstrap=True)
+    batch: Value = {
+        "members": [{"address": "parameter/base", "create": {"area": "work", "value": 417}}],
+        "inspection": {"absent": ["parameter/base"]},
+    }
+    paused, resume = Event(), Event()
+    validate = publication.validate_destinations
+
+    def validating(base, paths):
+        validate(base, paths)
+        if base == root and paths == {target} and not paused.is_set():
+            paused.set()
+            resume.wait()
+
+    monkeypatch.setattr(publication, "validate_destinations", validating)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        pending = pool.submit(save_batch, root, baseline, batch)
+        pending.add_done_callback(lambda future: paused.set())
+        try:
+            paused.wait()
+            waiting.clear()
+            recovering = pool.submit(load, nested)
+            recovering.add_done_callback(lambda future: waiting.set())
+            waiting.wait()
+            assert not recovering.done()
+        finally:
+            resume.set()
+        assert pending.result().can_save
+        with pytest.raises(ValueError, match="nested base"):
+            recovering.result()
+    assert run(["check", str(nested)]) == 3
+    assert load(root).entries["parameter/base"].value("value") == 417
+    journal.unlink()
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_registration_does_not_exclude_unrelated_marked_bases(tmp_path, monkeypatch, layout):
+    """ogy-5188b: established bases retain concurrency and same-base busy results."""
+    root, other = tmp_path / "one" / layout, tmp_path / "two" / layout
+    assert save_batch(other, read_baseline(other, bootstrap=True), creates()).can_save
+    baseline = read_baseline(other)
+    original = storage_lock.ProcessLock.acquire_exclusive
+
+    def acquire(path, **kwargs):
+        if path.name == "registration.lock" and kwargs.get("label") == "ogy v3 put":
+            pytest.fail("an established unrelated base must run while registration is held")
+        return original(path, **kwargs)
+
+    monkeypatch.setattr(storage_lock.ProcessLock, "acquire_exclusive", acquire)
+    with storage_lock.acquire(root, "first save"):
+        assert save_batch(other, baseline, edit(baseline.snapshot, 417)).can_save
+        with pytest.raises(storage_lock.BusyError, match="busy"):
+            load(root, bootstrap=True)
+    assert load(other).entries["parameter/duration"].value("value") == 417
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_registration_rechecks_boundary_and_releases_locks_on_refusal(tmp_path, monkeypatch, layout):
+    """ogy-5188b: a registration between discovery and acquisition cannot leave a stale scope."""
+    root = tmp_path / "project" / layout
+    nested = root / "parameter"
+    original = storage_lock.ProcessLock.acquire_exclusive
+    inserted = False
+
+    def acquire(path, **kwargs):
+        nonlocal inserted
+        if path.name == "registration.lock" and not inserted:
+            inserted = True
+            assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+        return original(path, **kwargs)
+
+    monkeypatch.setattr(storage_lock.ProcessLock, "acquire_exclusive", acquire)
+    with pytest.raises(ValueError, match="nested base"), storage_lock.acquire(nested, "stale boundary"):
+        pass
+    with storage_lock.acquire(tmp_path / "other" / layout, "released registration"):
+        assert load(root).entries["parameter/duration"].value("value") == 5
+
+
+@pytest.mark.parametrize("metadata", [None, "unrelated", "same"])
+def test_unrelated_or_unrecorded_registration_queues_without_false_busy(tmp_path, monkeypatch, metadata):
+    """ogy-5188b: registration queues without trusting an informational holder record."""
+    root = tmp_path / "facts"
+    # Establish the protected metadata directory before taking the primitive directly.
+    with storage_lock.acquire(root, "setup"):
+        pass
+    registration = lock_path(root).with_name("registration.lock")
+    waiting = Event()
+    scope = root if metadata == "same" else tmp_path / "other"
+    holder = storage_lock.ProcessLock.acquire_exclusive(registration, meta={} if metadata is None else {"scope": str(scope)})
+    observe_registration(monkeypatch, waiting)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(storage_lock.acquire, root, "queued first save")
+        pending.add_done_callback(lambda future: waiting.set())
+        try:
+            waiting.wait()
+            assert not pending.done()
+        finally:
+            holder.release()
+        with pending.result():
+            pass
+
+
+def test_registration_uses_the_physical_envelope_for_aliases(tmp_path, monkeypatch):
+    """ogy-5188b: marker classification uses the physical identity, including an alias's layout."""
+    actual, alias = tmp_path / "actual", tmp_path / "alias"
+    assert save_batch(actual / "entries", read_baseline(actual / "entries", bootstrap=True), creates()).can_save
+    alias.symlink_to(actual / "entries", target_is_directory=True)
+    assert lock_path(alias) == lock_path(actual / "entries")
+    original = storage_lock.ProcessLock.acquire_exclusive
+
+    def acquire(path, **kwargs):
+        if path.name == "registration.lock" and kwargs.get("label") == "aliased established base":
+            pytest.fail("an alias of a marked base must retain its established layout")
+        return original(path, **kwargs)
+
+    monkeypatch.setattr(storage_lock.ProcessLock, "acquire_exclusive", acquire)
+    with storage_lock.acquire(tmp_path / "unmarked", "first save"), storage_lock.acquire(alias, "aliased established base"):
+        pass
+
+
+def observe_registration(monkeypatch, waiting):
+    """Observe a blocked acquisition at the primitive's handshake, without polling or timeouts."""
+    original = storage_lock.ProcessLock.acquire_exclusive
+
+    def acquire(path, **kwargs):
+        if path.name == "registration.lock":
+            kwargs["on_wait"] = lambda state: waiting.set()
+        return original(path, **kwargs)
+
+    monkeypatch.setattr(storage_lock.ProcessLock, "acquire_exclusive", acquire)
+
+
+def test_marked_interrupted_first_save_takes_registration_before_recovery(tmp_path, monkeypatch):
+    """ogy-5188b: retained undo can remove a published marker, so it still reserves registration."""
+    root = tmp_path / "facts"
+    with storage_lock.acquire(root, "setup"):
+        pass
+    root.mkdir()
+    marker = root / "base.yml"
+    any_yaml.replace(marker, {"format": "ogy-v3", "constitution": "area/constitution"})
+    journal = publication_recovery.journal_path(root)
+    publication_recovery.retain_undo(root, {marker: None}, set(), publication_recovery.ImmutableFiles(set()))
+    held = storage_lock.ProcessLock.acquire_exclusive(lock_path(root).with_name("registration.lock"))
+    waiting = Event()
+    observe_registration(monkeypatch, waiting)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(load, root)
+        pending.add_done_callback(lambda future: waiting.set())
+        try:
+            waiting.wait()
+            assert not pending.done()
+            assert marker.exists() and journal.exists()
+        finally:
+            held.release()
+        assert not pending.result().errors
+    assert not marker.exists() and not journal.exists()
