@@ -6,6 +6,8 @@ import re
 import threading
 from functools import partial, wraps
 from pathlib import Path
+from typing import cast
+lazy from argparse import ArgumentParser
 lazy from collections.abc import Callable, Sequence
 
 from argparse_mcp import tools_from_parser
@@ -27,6 +29,7 @@ def _guarded(
     *,
     pinned: bool,
     forbidden: frozenset[str],
+    positionals: tuple[str, ...] = (),
     rewrite: Callable[[dict[str, object]], None] | None = None,
 ) -> Callable[..., object]:
     # object: argparse-mcp owns the generated callable's signature and result model.
@@ -38,6 +41,13 @@ def _guarded(
             raise ToolError(message)
         if pinned and rewrite is not None:
             rewrite(values)
+        omitted = None
+        for name in positionals:
+            if values.get(name) is None:
+                omitted = omitted or name
+            elif omitted is not None:
+                message = f"usage error: omitted positional '{omitted}' before supplied positional '{name}'"
+                raise ToolError(message)
         # argparse-mcp also redirects stderr: serialize the complete dependency call, across server instances.
         with _CALL_LOCK:
             return fn(**values)
@@ -114,6 +124,8 @@ def build_v3(repo: Path | None = None) -> FastMCP:
     blockers close). Over stdio a tool names its own repository (`repo`, `rev`), as the v3 CLI does; with a `repo` (HTTP) the
     server is pinned to it, as the v1 server is: `repo` and `rev` leave every tool and are refused, `directory` and `--file` stay inside."""
     top = v3_cli.parser()
+    commands = next(action for action in top._actions if action.dest == "command")
+    parsers = cast("dict[str, ArgumentParser]", commands.choices)
     repo = repo.resolve() if repo is not None else None  # once, so a later change of the working directory moves nothing
     server = FastMCP("ogy3", instructions=top.description, strict_input_validation=repo is not None)
 
@@ -126,6 +138,7 @@ def build_v3(repo: Path | None = None) -> FastMCP:
                 tool.fn,
                 pinned=repo is not None,
                 forbidden=V3_PINNED_FORBIDDEN,
+                positionals=tuple(action.dest for action in parsers[tool.name]._actions if not action.option_strings),
                 rewrite=partial(_pin_directory, repo) if repo is not None else None,
             )
         if repo is not None:

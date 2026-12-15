@@ -18,6 +18,7 @@ from ogy.v3.mcp_server import build_v3
 
 PET_SHOP = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
 VERBS = {"check", "show", "put", "review", "find", "answer"}
+pytest_plugins = ("tests.test_v3_show_views",)
 
 
 def tool_schemas() -> dict[str, dict]:
@@ -68,6 +69,118 @@ def test_show_views_are_reachable_as_tool_arguments() -> None:
     answered = call("show", {"view": "schema", "address": "pain"})
     assert answered["exit_code"] == 0
     assert "kind pain" in str(answered["output"])
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+@pytest.mark.parametrize("view", ["entry", "context"])
+def test_show_refuses_directory_without_address(tmp_path: Path, pinned: bool, view: str) -> None:
+    """ogy-a1co: named positionals must not slide into an omitted earlier slot."""
+    home = pinned_repo(tmp_path)
+
+    async def scenario() -> None:
+        async with Client(build_v3(home if pinned else None)) as client:
+            with pytest.raises(ToolError, match=r"usage.*address.*directory"):
+                await client.call_tool("show", {"directory": str(home / "kb"), "view": view})
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+def test_show_trailing_directory_omission_is_valid(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pinned: bool) -> None:
+    home = init_repo(tmp_path)
+    copytree(PET_SHOP, home, dirs_exist_ok=True)
+    monkeypatch.chdir(home)
+    answered = asyncio.run(build_v3(home if pinned else None).call_tool("show", {"address": "term/animal"})).structured_content
+    assert answered is not None and answered["exit_code"] == 0
+    assert "An animal awaiting placement." in str(answered["output"])
+
+
+@pytest.mark.parametrize(("verb", "pinned"), [("show", False), ("review", False), ("review", True)])
+def test_optional_positionals_can_all_be_omitted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verb: str, pinned: bool) -> None:
+    root = copytree(PET_SHOP, tmp_path / "shop")
+    init_repo(root)
+    monkeypatch.chdir(tmp_path if pinned else root)
+    arguments: dict[str, object] = {"view": "context"} if verb == "show" else {}
+    answered = asyncio.run(build_v3(root if pinned else None).call_tool(verb, arguments)).structured_content
+    assert answered is not None and answered["exit_code"] == 0
+
+
+@pytest.mark.parametrize("verb", sorted(v3_verbs()))
+@pytest.mark.parametrize("pinned", [False, True])
+def test_parser_positionals_keep_their_slots(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verb: str, pinned: bool) -> None:
+    """Every verb forwards complete calls and optional prefixes, and refuses interior gaps (ogy-a1co)."""
+    parser = v3_cli.parser()
+    choices = next(action.choices for action in parser._actions if action.dest == "command")
+    assert isinstance(choices, dict)
+    sub = choices[verb]
+    positionals = [action for action in sub._actions if not action.option_strings]
+    arguments: dict[str, object] = {
+        action.dest: [action.dest] if action.nargs in ("+", "*") else action.dest
+        for action in sub._actions
+        if action.required or not action.option_strings
+    }
+    arguments["directory"] = str(tmp_path)
+    captured: list[list[str]] = []
+
+    def run(argv) -> tuple[int, list[str]]:
+        captured.append(list(argv))
+        return 0, ["forwarded"]
+
+    monkeypatch.setattr("ogy.v3.mcp_server._run_v3", run)
+
+    async def scenario() -> None:
+        async with Client(build_v3(tmp_path if pinned else None)) as client:
+            complete = await client.call_tool(verb, arguments)
+            assert complete.structured_content == {"exit_code": 0, "output": "forwarded"}
+            parsed = parser.parse_args(captured[-1])
+            for action in positionals:
+                assert str(getattr(parsed, action.dest)) == str(arguments[action.dest])
+            for index, action in enumerate(positionals):
+                if index + 1 < len(positionals):
+                    given = {key: value for key, value in arguments.items() if key != action.dest}
+                    with pytest.raises(ToolError) as error:
+                        await client.call_tool(verb, given)
+                    assert action.dest in str(error.value)
+                    if not action.required:
+                        assert f"supplied positional '{positionals[index + 1].dest}'" in str(error.value)
+                if all(later.nargs in ("?", "*") for later in positionals[index:]):
+                    given = {key: value for key, value in arguments.items() if key not in {a.dest for a in positionals[index:]}}
+                    if pinned and any(a.dest == "directory" for a in positionals[index + 1 :]):
+                        with pytest.raises(ToolError, match=r"usage.*address.*directory"):
+                            await client.call_tool(verb, given)
+                    else:
+                        assert (await client.call_tool(verb, given)).structured_content == {"exit_code": 0, "output": "forwarded"}
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("verb", ["show", "check"])
+def test_nested_option_attribution_matches_cli(nested_effect_shop: Path, capsys: pytest.CaptureFixture[str], verb: str) -> None:
+    arguments: dict[str, object] = {"directory": str(nested_effect_shop)}
+    argv = [verb]
+    if verb == "show":
+        arguments.update(address="actor/clerk", view="impact")
+        argv += ["actor/clerk", "--view", "impact"]
+    code = v3_cli.run([*argv, str(nested_effect_shop)])
+    output = capsys.readouterr().out.rstrip("\n")
+    assert call(verb, arguments) == {"exit_code": code, "output": output}
+    if verb == "show":
+        references = output.partition("referenced by:")[2]
+        assert "decision/hold-policy (options/short.sets.term/animal.facts/contact.source)" in references
+        assert "term/animal (" not in references
+
+
+@pytest.mark.parametrize("verb", ["show", "check"])
+def test_effective_and_pending_principle_matches_cli(
+    effective_pending_principle_shop: Path, capsys: pytest.CaptureFixture[str], verb: str
+) -> None:
+    root = effective_pending_principle_shop
+    arguments: dict[str, object] = {"directory": str(root)} if verb == "check" else {"address": str(root), "view": "context"}
+    code = v3_cli.run([verb, str(root), *(["--view", "context"] if verb == "show" else [])])
+    output = capsys.readouterr().out.rstrip("\n")
+    assert call(verb, arguments) == {"exit_code": code, "output": output}
+    if verb == "show":
+        assert "decision/be-kind: Be kind? (Yes.; pending: No.)" in output
 
 
 def test_not_found_and_usage_are_tool_errors_and_the_server_goes_on(tmp_path: Path) -> None:
@@ -201,6 +314,8 @@ def test_the_module_serves_v3_over_a_real_stdio_transport(tmp_path: Path) -> Non
     async def session() -> tuple[set[str], object]:
         async with Client(StdioTransport(sys.executable, ["-m", "ogy.v3.mcp_server"])) as client:
             names = {tool.name for tool in await client.list_tools()}
+            with pytest.raises(ToolError, match=r"usage.*address.*directory"):
+                await client.call_tool("show", {"directory": str(root), "view": "context"})
             with pytest.raises(ToolError, match="not found"):
                 await client.call_tool("show", {"address": "flow/no-such-flow", "directory": str(root)})
             return names, (await client.call_tool("check", {"directory": str(root)})).structured_content
