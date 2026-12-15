@@ -1,0 +1,29 @@
+because:
+- software/ontology/decision/v3-proposed-sections
+question: How do your v1 answers enter v3, when v3 refuses answers that no review showed you?
+context: Roadmap O2. v3 binds every answer to the review display it answered (C8); the converter cannot invent those receipts.
+options:
+  review-again:
+    label: The converter opens a real v3 review of the agreements it carried unchanged; your yes records real answer events
+    decided: v1 answers enter v3 through one real v3 review of the unchanged agreements; the owner's yes records the answer events.
+    decided_of: 4e95f955599f
+  import-as-history:
+    label: Import v1 answers as history marked 'converted, not re-reviewed', with no new review
+    decided: v1 answers enter v3 as history marked converted and not re-reviewed; no new review.
+    decided_of: cd4d7115e9be
+  start-fresh:
+    label: Leave v1 answers behind; every decision comes back unanswered
+    decided: v1 answers stay behind; every converted decision comes back to the owner unanswered.
+    decided_of: 4a5335cd7b39
+  fable-reviews:
+    label: Fable re-reviews the converted answers on your behalf and carries them over; only an answer the new knowledge base shows needs revising comes back to you
+    decided: Fable re-reviews converted v1 answers for the owner; only answers v3 shows need revising return to the owner.
+    decided_of: d372befdbf1b
+proposal:
+  chose: review-again
+  why: Keeps v3's rule that every answer saw what it answered, and costs one or two sittings, not a re-capture.
+answers:
+- chose: fable-reviews
+  said: Fable re-reviews converted answers and carries them as it suggests; only a dire reason found in the new knowledge base comes back to me
+  at: '2026-12-15T07:27:31+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
