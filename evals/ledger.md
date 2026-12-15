@@ -32,6 +32,44 @@ WHAT ELSE already tracked: `ogy-31e11` freezes same-area membership at grant tim
 `ogy-doxzc` still needs publication/snapshot crash-recovery replay; its pure authority
 guard now rejects retired sources and targets even if their entry remains present.
 
+Combined imported-history protection (ogy-curj8, ogy-dhch2, ogy-pbsm9,
+ogy-bt3nx, 2026-12-15): **untested as an agent eval**; deterministic regression only.
+Primary engineering metric: wrong protection verdicts or preview/save disagreements;
+adopt at zero failures across both layouts and both conflict import orders, with
+the existing creation, history, transaction and readiness tests unedited and
+the single bare `just check` green. Corrected failure-first baseline: 10 failures,
+14 passes (four conflict-order cases, two superseding patches, two withdrawal
+diagnostics, two retained-answer diagnostics). Fixture construction errors and an
+incorrect expectation for the earlier second-answer input were corrected before
+that measurement. The second-answer input retains its R1 area-through-sets refusal.
+One call to `protection.protect_batch` in `transactions.preview_batch` owns
+the verdict: inspected-to-locked drift, retained prescriptions against authored
+changes, combined prescriptions against the final projection, and retained replay
+protection. This placement serves preview and locked save because publication
+already delegates to preview; no writer-only protection verdict survives.
+Deleted both `writer.prepare_locked` calls to `check_history` and its import.
+Deleted the save-only classification of every retained event as incoming; only
+new event ids undergo import application validation. Retained no-transition
+answers retain their existing live-content diagnostic through replay protection,
+without revalidation as imports. Imported retirements now constrain live identity
+before the candidate can conceal it with a matching withdrawal, preserving the
+identity-reserved refusal and preventing duplicate generated removals.
+The new parametrized agreement test compares verdict, finding variants and texts,
+and refusal nonpublication for all four inputs and the seven earlier creation
+inputs (24 cases). A first combined run found eight unchanged replay diagnostic
+regressions; corrected in shared replay protection, with all 250 new/history-review
+cases passing afterwards. No new Snapshot field or module state. Ruff and pyrefly
+pass. Full v3: 3,680 passed with four workers in 174.96 seconds. KB check passes.
+Source lines / largest function: protection 140/40, transactions 220/77,
+writer 153/57; the new test file has 138 lines. The single bare `just check`
+exits 0: 5,621 Python tests and all 38 shell checks pass. No gate rerun;
+only these eval result records changed afterwards. No Git operations or bead
+status changes. All four items meet their deterministic acceptance criteria.
+WHAT ELSE: coordinator replay and delivery;
+acceptance is the four reported scenarios and earlier creation controls agreeing
+in both layouts, with R3 for conflicts and retained approved edits, the original
+identity-reserved withdrawal text, and a green gate. No additional defect identified.
+
 Answer-created placement (ogy-6eq0, C19, 2026-12-15): **untested as an agent eval**; deterministic regression only.
 Merge integration with slice 23 and faster checking: kept creation-event replay and
 `patched_entries`, record validation/traversal caches, and one shared import

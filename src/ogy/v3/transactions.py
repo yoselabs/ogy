@@ -105,7 +105,7 @@ def import_authority(
     imported = history is not None
     history = snapshot.history if history is None else history
     incoming: dict[str, Value] = {
-        key: record_data(event) for key, event in history.events.items() if imported and (saving or key not in snapshot.history.events)
+        key: record_data(event) for key, event in history.events.items() if imported and key not in snapshot.history.events
     }
     created = creations(history)
     if saving and imported:
@@ -128,6 +128,8 @@ def import_authority(
             reserved_ids=snapshot.reserved_ids | (reserved - {identity for scope, identity in deferred if scope == "entries"}),
             reserved_parts=snapshot.reserved_parts | (parts - deferred),
         )
+        for entry in snapshot.entries.values():
+            validate_identity(entry.text("id"), (), authority.reserved_ids)
     stale = check_inspection(authority, inspection) if saving and imported else ()
     return authority, stale
 
@@ -195,9 +197,7 @@ def preview_batch(
         candidate = replace(
             candidate, history=authority.history, reserved_ids=authority.reserved_ids, reserved_parts=authority.reserved_parts
         )
-        candidate, protected_findings = protect_batch(
-            authority, candidate, members, replay_base=replay_base if replay_base is not None else snapshot
-        )
+        candidate, protected_findings = protect_batch(authority, candidate, members, replay_base=snapshot, inspected_base=replay_base)
         if any(member.operation == "move" for member in members):
             require_placement_only(authored, candidate, members)
         protected_findings = (*base_findings, *protected_findings)

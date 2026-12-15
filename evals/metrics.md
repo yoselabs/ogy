@@ -16,6 +16,19 @@ performance measured; same-area membership and missing retained grant events rem
 `ogy-31e11` and `ogy-nafq9`; interrupted-removal crash/recovery replay remains
 `ogy-doxzc`. See the corresponding [ledger entry](ledger.md).
 
+Combined imported-history protection (`ogy-curj8`, 2026-12-15): **untested as an
+agent eval**. Primary engineering metric: incorrect protection verdicts or
+preview/save disagreements; adoption requires zero and the single bare gate green.
+Corrected failure-first baseline: 10 failures / 24 cases; repaired agreement and
+unchanged history-review run: 250 passes. Both layouts and both conflicting import
+orders are covered. Removed two writer-only protection calls and the save-only
+retained-event-as-import classification; one shared protection entry point owns
+the combined-history verdict. Eight replay diagnostic regressions were caught and
+fixed without editing existing tests. Ruff and types pass; full v3: 3,680 passed
+with four workers in 174.96 seconds. KB check passes; the single bare `just check`
+exits 0 (5,621 Python tests, 38 shell checks). Final agreement failures: 0 / 24.
+No agent-performance metric or model comparison measured. See [ledger](ledger.md).
+
 Slice 26 Astra round 1 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: accepted revoked-source grants, with adoption requiring
 zero and readable historical delegated receipts. Ten behavioral failures became green;
