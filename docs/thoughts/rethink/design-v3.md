@@ -519,6 +519,7 @@ or its area, excluding the grant's own decision. Under the writer lock it refuse
 agent self-grants, replacement of owner answers (including explicit supersession),
 and delegation without a currently effective owner grant. Historical receipt decoding
 keeps its retained eligibility; later revocation does not rewrite past assent.
+Live eligibility requires an unretired source and covering target of their named kinds in current entries and an unchanged granting option compared with its retained fill binding, including its Grant fingerprint.
 Replay, subdelegation and later area members remain deferred.
 
 1. `put` edits the candidate. Builders see effective policy by default. Show a pending replacement alongside it. A proposal recommends, an answer selects, and only effective answers activate effects.

@@ -20,6 +20,9 @@ if TYPE_CHECKING:
 def relevant_targets(snapshot: Snapshot, entry: Record, options: tuple[Record, ...]) -> set[str]:
     targets = set(entry.strings("applies_to")) | set(entry.strings("uses"))
     for option in options:
+        condition = option.child("delegates").child("when")
+        targets.update(condition.strings("uses"))
+        targets.update(condition.strings("reads"))
         effects = thaw_value(option.sets())
         if isinstance(effects, dict) and not binding_marker(effects):
             targets.update(effects)
