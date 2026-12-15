@@ -20,6 +20,9 @@ if TYPE_CHECKING:
     from ogy.v3.snapshot import Snapshot
 
 
+PRESENCE = object()
+
+
 @dataclass(frozen=True)
 class TransitionEffect:
     target: str
@@ -61,7 +64,7 @@ def content(snapshot: Snapshot, target: str) -> Value:
 
 
 def independent_edits(
-    baseline: Value, recorded: Value, live: Value, independent: set[tuple[str, ...]], path: tuple[str, ...] = ()
+    baseline: Value, recorded: Value, live: Value, independent: set[tuple[object, ...]], path: tuple[str, ...] = ()
 ) -> Value:
     """Undo each recorded leaf without reclaiming independent edits or absences."""
     if path in independent:
@@ -81,8 +84,17 @@ def independent_edits(
             )
             if not is_missing(value):
                 result[key] = value
-        # Mapping presence follows the same three-way rule when no leaf survives.
-        present = isinstance(baseline, dict) and (isinstance(live, dict) or is_missing(recorded))
+        pb, pr, pl = (isinstance(value, dict) for value in sides)
+        marker = (*path, PRESENCE)
+        present = pl
+        if marker not in independent:
+            if pr == pb:
+                if pl != pb:
+                    independent.add(marker)
+            elif pl == pr:
+                present = pb
+            else:
+                independent.add(marker)
         return result if result or present else Unresolved.MISSING
     if same_literal(recorded, baseline):
         if not same_literal(live, baseline):
@@ -98,7 +110,7 @@ def restored_value(snapshot: Snapshot, event_id: str, target: str) -> Value:
     """Unwind one predecessor chain, preserving edits between each pair of events."""
     value = content(snapshot, target)
     visited = set()
-    independent: set[tuple[str, ...]] = set()
+    independent: set[tuple[object, ...]] = set()
     while event_id not in visited:
         visited.add(event_id)
         require(event_id in snapshot.history.events, f"missing effective predecessor: {event_id}")
