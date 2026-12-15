@@ -6,7 +6,7 @@ import math
 import sys
 from typing import TYPE_CHECKING
 
-from ogy.v3.storage_lock import prune
+from ogy.v3.storage_lock import DEFAULT_PRUNE_AGE_SECONDS, prune
 
 if TYPE_CHECKING:
     import argparse
@@ -25,9 +25,9 @@ def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--older-than",
         type=float,
-        default=86400,
+        default=DEFAULT_PRUNE_AGE_SECONDS,
         metavar="SECONDS",
-        help="minimum file age; default: 86400 seconds; 0 includes freshly used files",
+        help=f"minimum file age; default: {DEFAULT_PRUNE_AGE_SECONDS:g} seconds; 0 includes freshly used files",
     )
     parser.add_argument(
         "--dry-run",
