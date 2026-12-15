@@ -60,16 +60,26 @@ def content(snapshot: Snapshot, target: str) -> Value:
     return record_data(entry) if entry is not None else Unresolved.MISSING
 
 
-def independent_edits(baseline: Value, recorded: Value, live: Value) -> Value:
-    """Undo a recorded change per path, carrying independently edited descendants."""
-    if same_literal(recorded, live):
+def independent_edits(
+    baseline: Value, recorded: Value, live: Value, independent: set[tuple[str, ...]], path: tuple[str, ...] = ()
+) -> Value:
+    """Undo a recorded change without reclaiming paths already identified as independent."""
+    if path in independent:
+        return live
+    descendants = any(p[: len(path)] == path for p in independent)
+    if same_literal(recorded, live) and not descendants:
         return baseline
     if not isinstance(recorded, dict) or not isinstance(live, dict):
+        independent.add(path)
         return live
     result = dict(baseline) if isinstance(baseline, dict) else {}
     for key in recorded.keys() | live.keys():
         value = independent_edits(
-            result.get(key, Unresolved.MISSING), recorded.get(key, Unresolved.MISSING), live.get(key, Unresolved.MISSING)
+            result.get(key, Unresolved.MISSING),
+            recorded.get(key, Unresolved.MISSING),
+            live.get(key, Unresolved.MISSING),
+            independent,
+            (*path, key),
         )
         if is_missing(value):
             result.pop(key, None)
@@ -82,6 +92,7 @@ def restored_value(snapshot: Snapshot, event_id: str, target: str) -> Value:
     """Unwind one predecessor chain, preserving edits between each pair of events."""
     value = content(snapshot, target)
     visited = set()
+    independent: set[tuple[str, ...]] = set()
     while event_id not in visited:
         visited.add(event_id)
         require(event_id in snapshot.history.events, f"missing effective predecessor: {event_id}")
@@ -90,7 +101,7 @@ def restored_value(snapshot: Snapshot, event_id: str, target: str) -> Value:
         for side in ("before", "after"):
             ref = event.child(side).value(target)
             images.append(snapshot.history.resolve(target, ref, snapshot.entries) if isinstance(ref, str) else Unresolved.MISSING)
-        value = independent_edits(images[0], images[1], value)
+        value = independent_edits(images[0], images[1], value, independent)
         previous = []
         for edge in event.records("supersedes"):
             if edge.text("target") != target:

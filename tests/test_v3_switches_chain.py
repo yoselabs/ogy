@@ -1,5 +1,6 @@
 """Reviewed switch chains preserve their promised result (ogy-qma3 Astra replay)."""
 
+import pytest
 from tests.test_v3_answers import files
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot, shop
@@ -7,7 +8,8 @@ from tests.test_v3_switches import LAYOUTS, choose
 
 from ogy.v3.answers import answer_batch
 from ogy.v3.assignments import effective_answers, prescriptions
-from ogy.v3.model import Record
+from ogy.v3.cli import run
+from ogy.v3.model import Record, Value
 from ogy.v3.review_cards import review_cards
 from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
@@ -24,6 +26,99 @@ def seed(root, snapshot):
     for area in ("shop", "work"):
         snapshot.add(Record({"kind": "area", "id": area, "area": area, "says": area}))
     persist_snapshot(root, snapshot)
+
+
+def answer_choice(root, option, surface):
+    if surface == "batch":
+        result = choose(root, option)
+        assert result.can_save, result.findings
+    else:
+        display = review_cards(load(root), ["decision/policy"])
+        assert (
+            run(
+                [
+                    "answer",
+                    str(root),
+                    "decision/policy",
+                    option,
+                    "--seen",
+                    display.fingerprint,
+                    "--said",
+                    "Use the selected policy.",
+                    "--by",
+                    "owner",
+                ]
+            )
+            == 0
+        )
+
+
+@LAYOUTS
+@pytest.mark.parametrize("surface", ["batch", "cli"])
+def test_independent_value_matching_older_answer_survives_omission(tmp_path, layout, surface):
+    root = tmp_path / layout
+    snapshot = shop()
+    snapshot.entries["decision/policy"].write(
+        "options",
+        [
+            {"id": "three", "sets": {"parameter/hold": {"value": 3}}},
+            {"id": "weeks", "sets": {"parameter/hold": {"unit": "weeks"}}},
+            {"id": "omit"},
+        ],
+    )
+    seed(root, snapshot)
+    for option in ("three", "weeks"):
+        answer_choice(root, option, surface)
+    patch(root, "parameter/hold", {"value": 3})
+    display = review_cards(load(root), ["decision/policy"]).render()
+    branch = display.split("  Option omit:")[1].split("  Question details:")[0]
+    assert "reverted: parameter/hold.value: 3 -> 5" not in branch
+    answer_choice(root, "omit", surface)
+    snapshot = load(root)
+    assert snapshot.entries["parameter/hold"].value("value") == 3
+    assert snapshot.entries["parameter/hold"].text("unit") == "days"
+    assert not snapshot.errors
+
+
+@LAYOUTS
+@pytest.mark.parametrize("surface", ["batch", "cli"])
+def test_independently_repopulated_creation_survives_older_answer(tmp_path, layout, surface):
+    root = tmp_path / layout
+    snapshot = shop()
+    options: list[Value] = [
+        {"id": "create", "sets": {"parameter/fresh": {"area": "shop", "value": 3}}},
+        {"id": "omit"},
+    ]
+    snapshot.entries["decision/policy"].write("options", options)
+    seed(root, snapshot)
+    answer_choice(root, "create", surface)
+    patch(root, "decision/policy", {"options": [*options, {"id": "weeks", "sets": {"parameter/fresh": {"unit": "weeks"}}}]})
+    answer_choice(root, "weeks", surface)
+    assert not load(root).entries["parameter/fresh"].has("value")
+    patch(root, "parameter/fresh", {"value": 3})
+    answer_choice(root, "omit", surface)
+    snapshot = load(root)
+    assert "parameter/fresh" in snapshot.entries
+    assert snapshot.entries["parameter/fresh"].value("value") == 3
+    assert snapshot.entries["parameter/fresh"].text("area") == "shop"
+    assert not snapshot.entries["parameter/fresh"].has("unit")
+    assert "fresh" not in snapshot.reserved_ids
+    assert not snapshot.errors
+
+
+@LAYOUTS
+@pytest.mark.parametrize("surface", ["batch", "cli"])
+def test_independent_nested_value_matching_older_answer_survives_clear(tmp_path, layout, surface):
+    root = tmp_path / layout
+    seed(root, nested_shop())
+    for option in ("set", "omit"):
+        answer_choice(root, option, surface)
+    patch(root, "decision/policy", {"proposal": {"why": "Chosen."}})
+    for option in ("clear", "omit"):
+        answer_choice(root, option, surface)
+    snapshot = load(root)
+    assert snapshot.entries["decision/policy"].value("proposal") == {"chose": "set", "why": "Chosen."}
+    assert not snapshot.errors
 
 
 def nested_shop():

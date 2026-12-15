@@ -24,6 +24,20 @@ afterwards. Coordinator replay and an unchanged-tree gate receipt remain.
 No agent-performance metric measured.
 See the [ledger](ledger.md) for changed goldens, refusals and follow-up acceptance.
 
+Same eval, Astra round-2 blocker: **12 failures / 12 new cases** before the
+fix, then **86 passes / 86 switch cases** (44.62 seconds). Three exact sequences
+cover scalar, created-entry and nested independent edits matching older answer
+images, across both layouts and both answer_batch and CLI answer dispatch.
+The primary metric and adoption rule above are unchanged. Independent paths
+stay protected throughout the single predecessor-chain reconstruction; no
+Snapshot member, module state or second reconstruction. Source lines 206 → 217,
+largest source function 42; scenario file 250 → 345, largest function 41.
+Ruff check/format and pyrefly pass. `uv run pytest tests -q -n 4 -k v3`:
+**3,888 passed**, four workers, 284.12 seconds. The bare gate and coordinator
+replay remain owed; round-2 findings 2–4 remain deferred
+beads. No existing tests/goldens changed. Untested as an agent eval; no
+agent-performance claim. See the [ledger](ledger.md) for scope and acceptance.
+
 Same eval, Astra repair: **18 failures / 18 new cases** before source changes,
 then **74 passes / 74 switch cases** (18 new, 56 existing; 10.50 seconds).
 The initial fixture-defect run is excluded from the baseline. The primary metric

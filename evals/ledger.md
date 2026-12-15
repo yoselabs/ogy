@@ -8,6 +8,35 @@ displacement? Primary engineering metric: wrong activation or protection verdict
 adopt at zero across both layouts, the full v3 suite and the single bare gate green,
 followed by coordinator Astra replay. No model comparison or capture-quality claim.
 
+Astra round-2 blocker repair (same question and adoption rule, 2026-12-15):
+**12 failures / 12 new cases** before source changes; **86 passes / 86 switch
+cases** afterwards (12 new, 74 existing; 44.62 seconds). Each of the three
+reported sequences runs through both answer_batch and CLI answer dispatch in
+both layouts, with inspected put batches for independent changes. The scalar
+case retains three days and forbids the erroneous card reversion; the independently
+repopulated creation survives without reserving its identity; the nested case
+retains `proposal.why: Chosen.` across clear/omit and the older set/omit chain.
+Because `fix-the-class` requires preservation throughout the predecessor chain,
+`restored_value` now owns one local set of independent paths passed through
+`independent_edits`. Once identified, those paths cannot be reclaimed by older
+equal after-images; equal mappings with independent descendants still recurse.
+The existing reconstruction remains the only version: no Snapshot field,
+module state or second projection. Only transitions.py changes in production.
+Source lines: 206 → 217; largest source function 42 lines. The chain scenario
+file grows 250 → 345 lines; largest test/helper function 41 lines. Existing
+scenarios and goldens are unchanged. Ruff check/format and pyrefly pass; the
+initial type run found a fixture list annotation error, corrected before the
+successful type run. `uv run pytest tests -q -n 4 -k v3`: **3,888 passed**
+in 284.12 seconds, four workers. KB check: ok; status reports 25 open questions
+and 126 historical dropped items. Zero answers recorded today.
+WHAT ELSE: coordinator owns the bare gate and Astra replay, with acceptance
+requiring the three sequences above to retain their independent content and
+disclose the same result they publish in both layouts. Round-2 findings 2–4
+remain deferred beads: third sparse sibling placement, inspection's differing
+projection, and explicit ancestor-deletion classification. They are outside
+this blocker repair. No Git operations, bead status updates or owner answers.
+Untested as an agent eval; no agent-performance metric measured.
+
 Astra repair (same question and adoption rule, 2026-12-15): the corrected
 failure-first baseline is **18 failures / 18 new cases**, nine exact ordinary
 command sequences in both layouts in `tests/test_v3_switches_chain.py`. An initial
