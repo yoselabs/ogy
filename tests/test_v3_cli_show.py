@@ -1,6 +1,7 @@
 """The v3 show verb lives in its own module behind the dispatcher (lane C seam)."""
 
 from pathlib import Path
+from shutil import copytree
 
 import pytest
 
@@ -13,13 +14,13 @@ POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
 def test_show_verb_is_registered_by_its_module():
     """The dispatcher builds the show parser from cli_show, not inline."""
     assert cli.MODULES["show"] is cli_show
+    assert cli_show.NAME == "show"
     assert cli_show.HELP
-    assert cli.VERBS["show"] is cli_show.show_command
 
 
-def test_show_missing_address_exits_4(capsys):
+def test_show_missing_address_exits_4(tmp_path, capsys):
     """An address not in the snapshot prints not found and exits 4."""
-    assert run(["show", "flow/nothing-here", str(POND)]) == 4
+    assert run(["show", "flow/nothing-here", str(copytree(POND, tmp_path / "shop"))]) == 4
     assert "not found: flow/nothing-here" in capsys.readouterr().out
 
 

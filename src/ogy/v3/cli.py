@@ -20,18 +20,10 @@ from ogy.v3.storage_lock import BusyError
 __all__ = ["check", "explanation", "plain_check", "run"]
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Sequence
 
-    from ogy.v3.snapshot import Snapshot
-    from ogy.v3.storage import StorageBaseline
 
-MODULES = {"check": cli_check, "show": cli_show, "put": cli_put}
-VERBS: dict[str, Callable[[Snapshot, argparse.Namespace, StorageBaseline | None], int]] = {
-    "check": cli_check.check_command,
-    "show": cli_show.show_command,
-    "put": cli_put.put_command,
-}
-BASELINE_VERBS = frozenset({"put"})
+MODULES = {module.NAME: module for module in (cli_check, cli_show, cli_put)}
 
 
 def parser(*, repository: bool = False) -> argparse.ArgumentParser:
@@ -61,7 +53,7 @@ def run(argv: Sequence[str] | None = None) -> int:
             repository_root(repository)
         baseline = (
             read_baseline(args.directory, revision=args.rev, repository=repository, bootstrap=True)
-            if args.command in BASELINE_VERBS
+            if MODULES[args.command].BASELINE
             else None
         )
         snapshot = baseline.snapshot if baseline is not None else load(args.directory, revision=args.rev, repository=repository)
@@ -80,7 +72,7 @@ def run(argv: Sequence[str] | None = None) -> int:
             sys.stdout.write(unbuilt_checks())
         return 3
     sys.stdout.write(snapshot.context.header())
-    return VERBS[args.command](snapshot, args, baseline)
+    return MODULES[args.command].run(snapshot, args, baseline)
 
 
 def main() -> None:

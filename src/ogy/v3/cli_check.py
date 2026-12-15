@@ -13,7 +13,7 @@ from ogy.v3.readiness import Readiness, explanation, unbuilt_checks
 from ogy.v3.rules import Rule
 from ogy.v3.work import computed_work
 
-__all__ = ["HELP", "check", "check_command", "configure", "explanation", "plain_check"]
+__all__ = ["BASELINE", "HELP", "NAME", "check", "configure", "explanation", "plain_check", "run"]
 
 if TYPE_CHECKING:
     from ogy.v3.snapshot import Snapshot
@@ -27,6 +27,8 @@ def nonempty(value: str) -> str:
     return value
 
 
+NAME = "check"
+BASELINE = False
 HELP = "check a directory of v3 entries"
 
 
@@ -35,20 +37,16 @@ def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--ready", type=nonempty, metavar="flow/id", help="claim readiness of this flow and its dependencies")
 
 
-def check_command(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
+def run(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
     del baseline
     findings = check(snapshot)
-    corrupt = any(finding.category == "integrity" for finding in findings)
-    if args.ready and corrupt:
-        claim = Readiness(snapshot, args.ready, tuple(findings))
-        sys.stdout.write(claim.render())
-        return claim.exit_code
-    if args.ready and (args.ready not in snapshot.entries or not args.ready.startswith("flow/")):
-        finding = Finding(Rule.READINESS_TARGET, args.ready, "readiness claim must name a live flow", snapshot=snapshot.context)
-        sys.stdout.write(unbuilt_checks())
-        sys.stdout.write(finding.line() + finding.details() + "\n")
-        return 1
     if args.ready:
+        corrupt = any(finding.category == "integrity" for finding in findings)
+        if not corrupt and (args.ready not in snapshot.entries or not args.ready.startswith("flow/")):
+            finding = Finding(Rule.READINESS_TARGET, args.ready, "readiness claim must name a live flow", snapshot=snapshot.context)
+            sys.stdout.write(unbuilt_checks())
+            sys.stdout.write(finding.line() + finding.details() + "\n")
+            return 1
         claim = Readiness(snapshot, args.ready, tuple(findings))
         sys.stdout.write(claim.render())
         return claim.exit_code

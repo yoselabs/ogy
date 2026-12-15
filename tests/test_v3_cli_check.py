@@ -1,6 +1,7 @@
 """The v3 check verb lives in its own module behind the dispatcher (lane C seam)."""
 
 from pathlib import Path
+from shutil import copytree
 
 import pytest
 
@@ -13,14 +14,14 @@ POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
 def test_check_verb_is_registered_by_its_module():
     """The dispatcher builds the check parser from cli_check, not inline."""
     assert cli.MODULES["check"] is cli_check
+    assert cli_check.NAME == "check"
     assert cli_check.HELP
-    assert cli.VERBS["check"] is cli_check.check_command
 
 
-def test_check_ready_rejects_empty_selection(capsys):
+def test_check_ready_rejects_empty_selection(tmp_path, capsys):
     """An empty --ready value is refused at parse time with exit 2."""
     with pytest.raises(SystemExit) as exited:
-        run(["check", str(POND), "--ready", " "])
+        run(["check", str(copytree(POND, tmp_path / "shop")), "--ready", " "])
     assert exited.value.code == 2
     assert "non-empty" in capsys.readouterr().err
 

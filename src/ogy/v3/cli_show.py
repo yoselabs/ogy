@@ -17,6 +17,8 @@ if TYPE_CHECKING:
     from ogy.v3.storage import StorageBaseline
 
 
+NAME = "show"
+BASELINE = False
 HELP = "print one v3 entry"
 
 
@@ -25,7 +27,7 @@ def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("directory", type=Path, nargs="?", default=Path())
 
 
-def show_command(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
+def run(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
     del baseline
     entry = snapshot.entries.get(args.address)
     if entry is None:
