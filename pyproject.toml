@@ -275,6 +275,8 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 # viewpage.py is the page `ogy view` fills: CSS and script read best one rule to a line (E501).
 "src/ogy/viewpage.py" = ["E501"]
 "src/ogy/astgrep.py" = ["TID251"]  # the one module that reads ast-grep
+# The v1 retirement scanner explicitly inspects Python import syntax, including 3.15 lazy imports, using stdlib ast.
+"tools/v1_importers.py" = ["TID251"]
 "evals/blind.py" = ["INP001", "S311"]
 "evals/naming/v2/blind.py" = ["INP001", "S311"]
 "evals/naming/v2/check-neutral.py" = ["INP001"]

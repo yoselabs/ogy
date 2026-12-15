@@ -55,6 +55,11 @@ stamp *args:
 tasks *args:
     uv run --frozen --no-sync python -I tools/ogy_beads.py "$@"
 
+# List importers of a v1 module or a numbered retirement Order step; --none-ok gates removal.
+[positional-arguments]
+v1-importers target *args:
+    uv run --frozen --no-sync python -I tools/v1_importers.py "$@"
+
 # Shell formatting: shfmt -d over every tracked script (style in .editorconfig); a diff and exit 1 when unformatted.
 [group('gate')]
 [script]
