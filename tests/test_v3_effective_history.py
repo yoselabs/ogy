@@ -14,6 +14,7 @@ from ogy.v3.assignments import effective_answers, prescriptions
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
+from ogy.v3.history_events import seal_answer
 from ogy.v3.model import Record, Value, record_data, validate_entry
 from ogy.v3.review_cards import review_cards
 from ogy.v3.review_display import build_receipt
@@ -28,8 +29,8 @@ def reviewed_shop(root, *, pending=False):
         "options": [{"id": "five", "sets": {"parameter/hold": {"value": 5}}, "defers": ["pain/delay"]}],
     }
     hold: dict[str, Value] = {"kind": "parameter", "id": "hold", "area": "shop", "value": 5}
-    before = {"decision/policy": fingerprint(policy), "parameter/hold": fingerprint(hold)}
-    event = {
+    before: dict[str, Value] = {"decision/policy": fingerprint(policy), "parameter/hold": fingerprint(hold)}
+    event: dict[str, Value] = {
         "operation": "answer",
         "at": "2026-12-14T12:00:00+00:00",
         "where": "unknown",
@@ -45,7 +46,7 @@ def reviewed_shop(root, *, pending=False):
     }
     for address, data in (("decision/policy", policy), ("parameter/hold", hold)):
         any_yaml.replace(root / f"{address}.yml", data)
-    any_yaml.replace(root / "history/events/approved.yml", event)
+    any_yaml.replace(root / "history/events/approved.yml", seal_answer("approved", event))
     return policy, hold
 
 
@@ -109,13 +110,15 @@ def test_plain_load_counts_only_receipt_backed_history(tmp_path, layout, receipt
         retained = event["receipt"]
         assert isinstance(retained, dict)
         retained["meaning"] = "0" * 64
-    any_yaml.replace(event_path, event)
+    any_yaml.replace(event_path, seal_answer("approved", event))
     snapshot = load(root)
     if receipt == "valid":
         assert not snapshot.errors
         assert [answer.id for answer in effective_answers(snapshot)] == ["approved"]
     else:
         assert snapshot.errors
+        expected = "answer requires a receipt mapping" if receipt == "missing" else "receipt meaning mismatch"
+        assert any(expected in error.text for error in snapshot.errors)
         assert effective_answers(snapshot) == ()
         assert any(finding.check == "R1" for finding in check(snapshot))
 
@@ -175,13 +178,13 @@ def test_wholly_superseded_metadata_only_choice_is_no_longer_effective(tmp_path)
     first["receipt"] = build_receipt(
         review_cards(Snapshot(entries={"decision/policy": Record(policy), "parameter/hold": Record(hold)}), ["decision/policy"])
     )
-    any_yaml.replace(root / "history/events/approved.yml", first)
-    second = {
+    any_yaml.replace(root / "history/events/approved.yml", seal_answer("approved", first))
+    second: dict[str, Value] = {
         **first,
         "choice": {"decision": "decision/policy", "option": "reject"},
         "supersedes": [{"event": "approved", "target": target, "fields": []} for target in before],
     }
-    any_yaml.replace(root / "history/events/rejected.yml", second)
+    any_yaml.replace(root / "history/events/rejected.yml", seal_answer("rejected", second))
     snapshot = load(root)
     assert not snapshot.errors
     assert [answer.option.text("id") for answer in effective_answers(snapshot)] == ["reject"]
@@ -203,9 +206,9 @@ def test_supersession_preserves_only_surviving_reviewed_meaning(tmp_path, layout
     first["receipt"] = build_receipt(
         review_cards(Snapshot(entries={"decision/policy": Record(policy), "parameter/hold": Record(hold)}), ["decision/policy"])
     )
-    any_yaml.replace(root / "history/events/approved.yml", first)
+    any_yaml.replace(root / "history/events/approved.yml", seal_answer("approved", first))
     three = {**hold, "value": 3}
-    second = {
+    second: dict[str, Value] = {
         **first,
         "choice": {"decision": "decision/policy", "option": "three"},
         "condition": "pending" if pending else "effective",
@@ -216,7 +219,7 @@ def test_supersession_preserves_only_surviving_reviewed_meaning(tmp_path, layout
         "after": {**after, "parameter/hold": fingerprint(hold if pending else three)},
         "receipt": build_receipt(review_cards(load(root), ["decision/policy"])),
     }
-    any_yaml.replace(root / "history/events/replaced.yml", second)
+    any_yaml.replace(root / "history/events/replaced.yml", seal_answer("replaced", second))
     if not pending:
         any_yaml.replace(root / "history/content" / f"{fingerprint(hold)}.yml", hold)
         any_yaml.replace(root / "parameter/hold.yml", three)
@@ -245,7 +248,7 @@ def test_bound_history_fill_uses_reviewed_template_instead_of_live_option(tmp_pa
             fills={"decision/policy": {"duration": 5}},
         )
     )
-    any_yaml.replace(root / "history/events/approved.yml", first)
+    any_yaml.replace(root / "history/events/approved.yml", seal_answer("approved", first))
     any_yaml.replace(root / "history/content" / f"{reviewed_ref}.yml", policy)
     policy["options"] = [{"id": "five", "sets": {"parameter/hold": {"value": 3}}}]
     any_yaml.replace(root / "decision/policy.yml", policy)

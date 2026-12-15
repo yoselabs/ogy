@@ -181,6 +181,7 @@ line here (owner, 2026-12-13). The watchdog loop works through them with Codex w
 - ogy-ciho: `--repo` flag for v3.
 - ogy-fwke: git-porcelain regular-file accessor for historical trees.
 - ogy-pl65: versioned constitution config and history-backed answers. It may wait on the phase 3 fold decisions.
+- ogy-yq5i: retain reproducible, process-local receipt validator and binding mutation proofs from round 3.
 - ogy-dc4o: research journal into a2kay.
 - ogy-yxi0: shelf process-lock opt-out of parent creation, after a stray `/tmp/.git` on 2026-12-13.
 - ogy-t6it: shelf `unsafe_repo_path` caps the whole path at 255 bytes; Git allows longer.

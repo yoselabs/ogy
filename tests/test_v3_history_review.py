@@ -16,7 +16,7 @@ from ogy.v3.candidates import reviewed_history
 from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history import History
-from ogy.v3.history_events import read_event
+from ogy.v3.history_events import read_event, seal_answer
 from ogy.v3.inspections import binding_value
 from ogy.v3.model import EffectiveAnswer, Record, Value, record_data
 from ogy.v3.review_cards import review_cards
@@ -43,21 +43,26 @@ def seed(root, *, options=None):
     any_yaml.replace(root / "decision/policy.yml", policy)
 
 
-def account(snapshot, *, decision="decision/policy", chose="five", pending=False, include_duration=True) -> dict[str, Value]:
+def account(
+    snapshot, *, identity="approved", decision="decision/policy", chose="five", pending=False, include_duration=True
+) -> dict[str, Value]:
     targets = [decision, *(["parameter/duration"] if include_duration else [])]
     before: dict[str, Value] = {target: fingerprint(record_data(snapshot.entries[target])) for target in targets}
-    return {
-        "operation": "answer",
-        "at": "2026-12-14T12:00:00+00:00",
-        "where": "unknown",
-        "by": "owner",
-        "before": before,
-        "after": dict(before),
-        "choice": {"decision": decision, "option": chose},
-        "said": "Use the reviewed option.",
-        "condition": "pending" if pending else "effective",
-        "receipt": build_receipt(review_cards(snapshot, [decision])),
-    }
+    return seal_answer(
+        identity,
+        {
+            "operation": "answer",
+            "at": "2026-12-14T12:00:00+00:00",
+            "where": "unknown",
+            "by": "owner",
+            "before": before,
+            "after": dict(before),
+            "choice": {"decision": decision, "option": chose},
+            "said": "Use the reviewed option.",
+            "condition": "pending" if pending else "effective",
+            "receipt": build_receipt(review_cards(snapshot, [decision])),
+        },
+    )
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
@@ -85,7 +90,9 @@ def test_imports_never_authorize_changes_against_locked_approved_meaning(tmp_pat
         }
     before = contents(root)
     result = save_batch(root, baseline, edit(baseline.snapshot, 3), events=events)
-    assert not result.can_save, result.findings
+    assert not result.can_save and any(f.check == "R3" and "direct replacement of approved meaning" in f.text for f in result.findings), (
+        result.findings
+    )
     assert contents(root) == before
     assert load(root).entries["parameter/duration"].value("value") == 5
 
@@ -98,11 +105,12 @@ def test_inconsistent_effective_answer_results_are_refused(tmp_path, layout, pen
     seed(root, options=[{"id": "choose", "sets": {"parameter/duration": {"value": effect}}}])
     any_yaml.replace(root / "parameter/duration.yml", {"kind": "parameter", "id": "duration", "area": "work", "value": recorded})
     baseline = read_baseline(root)
-    event = account(baseline.snapshot, chose="choose", pending=pending)
+    event = account(baseline.snapshot, identity="imported", chose="choose", pending=pending)
     before = contents(root)
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"imported": event})
     assert result.can_save is pending
     if not pending:
+        assert any("answer effect contradicts recorded result: parameter/duration" in f.text for f in result.findings), result.findings
         assert contents(root) == before
     else:
         assert not effective_answers(load(root))
@@ -120,6 +128,7 @@ def test_consistent_effective_answer_transition_round_trips(tmp_path, value):
     assert isinstance(after, dict)
     result_entry = {**record_data(baseline.snapshot.entries["parameter/duration"]), "value": value}
     after["parameter/duration"] = fingerprint(result_entry)
+    event = seal_answer("accepted", event)
     result = save_batch(root, baseline, edit(baseline.snapshot, value), events={"accepted": event})
     assert result.can_save, result.findings
     loaded = load(root)
@@ -131,9 +140,10 @@ def test_effect_target_must_be_part_of_recorded_transition(tmp_path):
     root = tmp_path / "entries"
     seed(root)
     baseline = read_baseline(root)
-    event = account(baseline.snapshot, include_duration=False)
+    event = account(baseline.snapshot, identity="incomplete", include_duration=False)
     before = contents(root)
-    assert not save_batch(root, baseline, {"members": [], "inspection": {}}, events={"incomplete": event}).can_save
+    result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"incomplete": event})
+    assert not result.can_save and any("receipt missing set target: parameter/duration" in f.text for f in result.findings)
     assert contents(root) == before
 
 
@@ -164,14 +174,23 @@ def test_unresolved_or_invalid_history_fills_cannot_grant_gaps(tmp_path, layout,
     if fill == "valid":
         event["receipt"] = build_receipt(review_cards(snapshot, ["decision/policy"], fills={"decision/policy": {"duration": 5}}))
     valid = fill == "valid" or (pending and fill == "missing")
+    event = seal_answer("reviewed", event)
+    expected = (
+        "effective answer requires a fully resolved reviewed option"
+        if fill == "missing"
+        else "entry.sets/parameter/duration.value: expected value"
+    )
     before = contents(root)
     imported = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events={"reviewed": event})
     assert imported.can_save is valid, imported.findings
     if not valid:
+        assert any(expected in f.text for f in imported.findings), imported.findings
         assert contents(root) == before
         any_yaml.replace(root / "history/events/reviewed.yml", event)
     loaded = load(root)
     assert bool(loaded.errors) is not valid
+    if not valid:
+        assert any(expected in error.text for error in loaded.errors), loaded.errors
     answers = effective_answers(loaded)
     assert bool(answers) is (valid and not pending)
     gaps = [f for f in check(loaded) if f.subject == "flow/launch#steps/spawn" and f.check in {"C5d", "C5f"}]
@@ -180,7 +199,7 @@ def test_unresolved_or_invalid_history_fills_cannot_grant_gaps(tmp_path, layout,
     if not valid:
         broken = contents(root)
         saved = save_batch(root, read_baseline(root), {"members": [], "inspection": {}})
-        assert not saved.can_save and any(f.check == "R1" for f in saved.findings)
+        assert not saved.can_save and any(expected in f.text for f in saved.findings)
         assert contents(root) == broken
 
 
@@ -197,7 +216,7 @@ def test_pending_work_agrees_after_load_preview_save_and_reopen(tmp_path, layout
         pending["supersedes"] = [
             {"event": "approved", "target": target, "fields": []} for target in ("decision/policy", "parameter/duration")
         ]
-    any_yaml.replace(root / "history/events/pending.yml", pending)
+    any_yaml.replace(root / "history/events/pending.yml", seal_answer("pending", pending))
     baseline = read_baseline(root)
     preview = preview_batch(baseline.snapshot, [])
     assert preview.snapshot is not None
@@ -215,7 +234,7 @@ def test_warm_projection_observes_history_replacement_without_following_candidat
     root = tmp_path / "facts"
     seed(root)
     snapshot = load(root)
-    first = account(snapshot)
+    first = account(snapshot, identity="first")
     any_yaml.replace(root / "history/events/first.yml", first)
     snapshot = load(root)
     original = projection(snapshot)
@@ -227,7 +246,11 @@ def test_warm_projection_observes_history_replacement_without_following_candidat
     retained = {**snapshot.history.content, **snapshot.history.baseline, fingerprint(result_entry): Record(result_entry, readonly=True)}
     snapshot.entries["decision/policy"].write("options", [])
     assert projection(snapshot) is original
-    snapshot.history = History() if replacement == "empty" else History({"replacement": read_event("replacement", changed)}, retained)
+    snapshot.history = (
+        History()
+        if replacement == "empty"
+        else History({"replacement": read_event("replacement", seal_answer("replacement", changed))}, retained)
+    )
     assert bool(effective_answers(snapshot)) is (replacement == "different")
     if replacement == "different":
         assert {p.value for p in prescriptions(snapshot) if p.path == ("value",)} == {3}
@@ -245,7 +268,7 @@ def test_all_independent_exception_evidence_survives_enumeration_and_save(tmp_pa
     for name in ("a", "b", "c"):
         any_yaml.replace(
             root / f"history/events/event-{name}.yml",
-            account(snapshot, decision=f"decision/{name}", chose="accept", include_duration=False),
+            account(snapshot, identity=f"event-{name}", decision=f"decision/{name}", chose="accept", include_duration=False),
         )
     loaded = load(root)
     assert not loaded.errors
@@ -307,7 +330,7 @@ def test_writes_require_explicit_checking_inputs_to_match_durable_answers(tmp_pa
     accepted = explicit == "matching" and not stale
     assert result.can_save is accepted, result.findings
     if not accepted:
-        assert any(f.check == "R1" for f in result.findings)
+        assert any(f.check == "R1" and "durable history cannot rebuild reviewed prescriptions" in f.text for f in result.findings)
         assert contents(tmp_path) == before
     else:
         assert result.snapshot is not None and result.snapshot.answers is None
@@ -344,10 +367,10 @@ def test_carried_bindings_use_locked_history_even_with_imports(tmp_path, monkeyp
         monkeypatch.setattr(writer, "acquire", acquire)
     else:
         approve()
-        assert any(f.check == "R2" for f in preview_batch(load(root), batch).findings)
+        assert any(f.check == "R2" and "displayed binding is missing or stale" in f.text for f in preview_batch(load(root), batch).findings)
     events: dict[str, Value] = {"approved": event} if imported == "replay" else replay_or_unrelated(baseline.snapshot, imported)
     saved = save_batch(root, baseline, batch, events=events)
-    assert not saved.can_save and any(f.check == "R2" for f in saved.findings), saved.findings
+    assert not saved.can_save and any(f.check == "R2" and "displayed binding is missing or stale" in f.text for f in saved.findings)
     assert contents(tmp_path) == before[-1]
 
 
@@ -383,9 +406,11 @@ def test_non_text_imported_fill_keys_refuse_integrity(tmp_path, layout, key):
     baseline = read_baseline(root)
     event = account(baseline.snapshot, chose="fill", include_duration=False)
     event["choice"] = {"decision": "decision/policy", "option": "fill", "fills": {"effects": {key: {}}}}
+    with pytest.raises(ValueError, match="answer binding requires canonical event content"):
+        seal_answer("malformed", event)
     before = contents(tmp_path)
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"malformed": event})
-    assert not result.can_save and any(f.check == "R1" for f in result.findings)
+    assert not result.can_save and any("answer binding requires canonical event content" in f.text for f in result.findings)
     assert contents(tmp_path) == before
 
 
@@ -402,7 +427,9 @@ def test_unrecorded_withdrawal_never_reaches_publication(tmp_path, layout, impor
     baseline.snapshot.answers = (EffectiveAnswer("fake", "decision/policy", baseline.snapshot.entries["decision/policy"].options()[0]),)
     before = contents(tmp_path)
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events=replay_or_unrelated(baseline.snapshot, imported))
-    assert not result.can_save and any(f.check == "R1" for f in result.findings)
+    assert not result.can_save and any(
+        f.check == "R1" and "durable history cannot rebuild reviewed prescriptions" in f.text for f in result.findings
+    )
     assert contents(tmp_path) == before
 
 
@@ -415,7 +442,10 @@ def test_reconstructible_empty_and_pending_checking_inputs_save_as_history(tmp_p
     baseline = read_baseline(root)
     if pending:
         assert save_batch(
-            root, baseline, {"members": [], "inspection": {}}, events={"pending": account(baseline.snapshot, pending=True)}
+            root,
+            baseline,
+            {"members": [], "inspection": {}},
+            events={"pending": account(baseline.snapshot, identity="pending", pending=True)},
         ).can_save
         baseline = read_baseline(root)
     baseline.snapshot.answers = reviewed_history(baseline.snapshot)
@@ -445,7 +475,7 @@ def test_new_imports_participate_in_carried_binding_validation(tmp_path, layout,
     result = save_batch(root, baseline, batch, events={"approved": account(baseline.snapshot)})
     assert result.can_save is not binding, result.findings
     if binding:
-        assert any(f.check == "R2" for f in result.findings)
+        assert any(f.check == "R2" and "displayed binding is missing or stale" in f.text for f in result.findings)
         assert contents(tmp_path) == before
 
 
@@ -462,6 +492,7 @@ def test_explicit_assertion_can_match_a_complete_imported_account(tmp_path, layo
     after = event["after"]
     assert isinstance(after, dict)
     after["parameter/duration"] = ref
+    event = seal_answer("accepted", event)
     baseline.snapshot.answers = (EffectiveAnswer("accepted", "decision/policy", baseline.snapshot.entries["decision/policy"].options()[1]),)
     saved = save_batch(
         root, baseline, edit(baseline.snapshot, 3), events={"accepted": event}, content={ref: result_entry} if supplied else {}
@@ -511,7 +542,7 @@ def test_inspected_durable_prescriptions_detect_conflicts_before_locked_projecti
     result = save_batch(root, baseline, batch, events=replay_or_unrelated(baseline.snapshot, imported))
     assert result.can_save is (change != "protected"), result.findings
     if change == "protected":
-        assert any(f.check == "R3" for f in result.findings)
+        assert any(f.check == "R3" and "direct replacement of approved meaning" in f.text for f in result.findings)
         assert contents(tmp_path) == concurrent[-1]
     else:
         assert load(root).entries["parameter/duration"].value("value") == 5
@@ -533,6 +564,7 @@ def test_unchanged_import_cannot_discard_different_live_content(tmp_path, monkey
     ref = fingerprint(retained)
     for side in ("before", "after"):
         event[side] = {"decision/policy": fingerprint(record_data(baseline.snapshot.entries["decision/policy"])), "parameter/duration": ref}
+    event = seal_answer("strip", event)
 
     def install():
         any_yaml.replace(root / "history/events/strip.yml", event)
@@ -558,6 +590,7 @@ def test_unchanged_import_cannot_discard_different_live_content(tmp_path, monkey
         incoming["supersedes"] = [
             {"event": "strip", "target": target, "fields": []} for target in ("decision/policy", "parameter/duration")
         ]
+    incoming = seal_answer(key, incoming)
     path: Value = ["value"] if aligned else ["unit"]
     value: Value = 5 if aligned else "days"
     batch: Value = {
@@ -567,7 +600,10 @@ def test_unchanged_import_cannot_discard_different_live_content(tmp_path, monkey
     saved = save_batch(root, baseline, batch, events={key: incoming}, content={ref: retained})
     assert saved.can_save is aligned, saved.findings
     if not aligned:
-        assert any(f.check == "R1" for f in saved.findings)
+        assert any(
+            "imported answer would replace live content outside its recorded transition: parameter/duration" in f.text
+            for f in saved.findings
+        )
         assert contents(tmp_path) == before[-1]
     else:
         assert record_data(load(root).entries["parameter/duration"]) == retained
@@ -585,9 +621,10 @@ def test_malformed_imported_choice_is_a_structured_refusal(tmp_path, layout, exp
         baseline.snapshot.answers = ()
     ref = fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))
     event.update(before={"parameter/duration": ref}, after={"parameter/duration": ref})
+    event = seal_answer("bad", event)
     before = contents(tmp_path)
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"bad": event})
-    assert not result.can_save and any(f.check == "R1" for f in result.findings)
+    assert not result.can_save and any("answer choice requires its retained decision baseline" in f.text for f in result.findings)
     assert contents(tmp_path) == before
 
 
@@ -620,7 +657,7 @@ def test_imported_reservations_precede_carried_absence_validation(tmp_path, layo
     saved = save_batch(root, baseline, batch, events={"removed": removed}, content={ref: old})
     assert saved.can_save is not absence, saved.findings
     if absence:
-        assert any(f.check == "R2" for f in saved.findings)
+        assert any(f.check == "R2" and "asserted absence now collides" in f.text for f in saved.findings)
         assert contents(tmp_path) == before
     else:
         assert "old" in load(root).reserved_ids
@@ -716,6 +753,7 @@ def test_final_projection_retains_the_same_files_as_an_explicit_edit(tmp_path, m
         transition["after"] = {**cast("dict[str, Value]", transition["after"]), "parameter/duration": ref}
         if retention != "new":
             transition["supersedes"] = [{"event": "kept", "target": "parameter/duration", "fields": [["says"]]}]
+        transition = seal_answer("accepted", transition)
         batch: Value = edit(baseline.snapshot, 3) if authored else {"members": [], "inspection": {}}
         saved = save_batch(root, baseline, batch, events={"accepted": transition}, content={ref: three})
         assert saved.can_save, saved.findings
