@@ -1746,6 +1746,16 @@ Those tests now read private fixture copies through the real reader, retaining
 disposable repositories where repository selection is under test. Golden data
 and production locking semantics stay unchanged.
 
+v1 to v3 converter dry run, phase 4a (2026-12-15, ogy-0hdb): **untested as an agent eval**. Primary deterministic metric:
+accounting, the share of v1 top-level fields with one status (converted, partial, lost, refused or awaiting 4b). Result: 100
+percent on the fixture (182 of 182) and on `docs/kb` (4092 of 4092), of which 15 and 347 are `partial`; 0 converted entries
+invalid under `validate_entry`; both histories pass `validate_history`; the dry run leaves the tree digest unchanged. The v3
+check over the fixture's converted entries: 47 findings (28 owner, 19 agent), down from 67 before review fixed
+unqualified flow links. Adoption requires bare `just check` exit 0, reported at handoff. Lesson: a status per field is a claim,
+not proof: the first version counted a read as a conversion, and review found fields counted converted whose content was dropped;
+count what has no home before converting, and test partial losses on synthetic cases. 41 rule/decision pairs merged, not the 42
+the coordinator expected, because one is a three-way clash. No agent metric measured.
+
 Slice 20 review consequences (ogy-ksru, 2026-12-15) is **untested as an agent eval**.
 The primary engineering metric is review-display regression failures (adopt at zero
 and bare `just check` exit 0). Coverage includes full shop and frozen T1 golden
@@ -1776,6 +1786,7 @@ Scope, no-binding behavior and fingerprint ownership are recorded in the
 [ledger](ledger.md) under Slice 20 (ogy-njo7). Final gate result is reported at
 handoff.
 
+Converter C18 gate (ogy-0hdb, 2026-12-15): **untested as an agent eval**. v1 `check` first, exit 3 on any finding; own base 651 entries, 76 events (82 before), 34 of 117 removed snapshots listed whole, unaccounted 0, unread 0; fixture 25 entries, 1 event, unaccounted 0. Deterministic; no agent eval.
 Gate CPU lane (ogy-bl3m, ogy-pmla, ogy-osfw, ogy-wkke), 2026-12-15:
 **untested as an agent eval**. Primary engineering metric: shell `time` user CPU,
 including all eight workers. Frozen golden bytes are unchanged; assertions and
@@ -1990,3 +2001,11 @@ real-checkout scans for `ogy.cli` and step 1 exit 0 and print known importers;
 the corresponding `just ... --none-ok` gates exit 1 because importers remain.
 Ruff lint/format pass; pyrefly reports zero errors and three v3 CLI test warnings.
 This is deterministic regression validation, **untested as an agent eval**.
+
+Converter round 5 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 29 snapshots listed whole, unaccounted 0, unread 0; fixture 25 entries, 1 event. Deterministic; no agent eval.
+
+Converter round 6 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 2298 loss rows (6 parent.position), unaccounted 0, unread 0. Deterministic.
+
+Converter round 7 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 2298 loss rows, 1831 readings, unaccounted 0, unread 0, generic inventory gaps 0. Deterministic.
+
+Converter round 8 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Sentinel collisions listed, sources kept verbatim, one exactness rule in the inventory; own base 651 entries, 77 events, 2298 loss rows, 1831 readings, unaccounted 0, unread 0, inventory gaps 0. Deterministic.

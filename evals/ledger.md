@@ -2616,6 +2616,15 @@ Those tests now read private fixture copies through the real reader, retaining
 disposable repositories where repository selection is under test. Golden data
 and production locking semantics stay unchanged.
 
+v1 to v3 converter dry run, phase 4a (2026-12-15, ogy-0hdb, ogy-h4zr): **untested as an agent eval**; deterministic
+only. Evidence in `evals/convert/` (loss report, identity map and built events for `docs/kb` and the tool-library fixture;
+protocol in that README). Proved by `tests/test_convert.py` and `tests/test_convert_review.py`: the dry run writes nothing, every top-level v1 field has one
+status, owner answers wait for phase 4b, a rule and a decision of one id merge, any other clash is refused with no id invented,
+removed ledgers become valid loss events rebuilt from their snapshots (removed states, steps with outcomes, cases), part removals
+chain by UTC instant, malformed ledger items are listed, a merged rule's option effect is a listed loss, not a deleted
+decision, flow links are qualified and typed, no local id is invented, a removed id reused by a live entry is refused. Next: phase 4b needs the owner's
+answers on entity/term and principle/decision clashes and on how v1 answers enter v3.
+
 Slice 20 (ogy-ksru, 2026-12-15): **untested as an agent eval**. Deterministic
 review-consequence regression coverage only; no capture or owner-comprehension
 measurement. Adoption requires zero review-display regressions and bare `just check`
@@ -2689,6 +2698,30 @@ ends with its process and changes no source files. An initial fixture error used
 setup failures are excluded from the regression result. Final gate result is
 reported at handoff.
 | (untested) 2026-12-15 | lane C seam: `ogy.v3.cli` is a dispatcher over `cli_check`, `cli_show`, `cli_put` (one module and one test file per verb); behaviour, output, exit codes and `--help` unchanged, so no eval applies; the existing CLI goldens and parse-exit tests are the check. |
+
+v1 to v3 converter, C18 gate (2026-12-15, ogy-0hdb): **untested as an agent eval**; deterministic only. The converter refuses to run
+(exit 3, nothing built) unless v1's own `check` is clean; removed snapshots reach the mappers only when v1's field check accepts them,
+and the rest are listed whole. Proved by `tests/test_convert_gate.py` (one mutation table of 25 malformed bases, each exit 3; the
+fixture and `docs/kb` pass; blocker tests for the principle `because`/`why`, a fallback case `order`, removal homes, `title`/`said`
+and non-conforming snapshots; a transition only counts as performed by a built workflow) and `tests/test_convert_inputs.py` (the
+inventory is built from v1's loader and ledger ids; four negative controls). Evidence regenerated in `evals/convert/`; protocol and
+counts in its README ("Gate: v1's own check first").
+| (untested) 2026-12-15 | panel and six role skills (adversary, builder-agent-advocate, experimental-scientist, intent-engineer, language-designer, minimalist-architect) moved into `skills/` from iorlas-wip, owner's decision: a copy, text unchanged except home paths and the owner's first name redacted in review notes; ontology-designer stays in iorlas-wip as the one copy: roles.json names it as external (`iorlas-wip:ontology-designer`) and `route_items.py check` reports it; only the three scripts and their test were typed, formatted and made in-process to pass the gate, behaviour unchanged. Their own eval cases and scorecards (`skills/*/tests/`) travel with them; no new run. |
+| (untested) 2026-12-15 | ogy-51ln: keep the v1 retirement inventory complete and expose remaining importers before removal | none: deterministic inventory and fabricated-tree AST tests, no agent comparison | Original brief-row mutation failed; first review produced 18 failures and exposed missing trial.py. Second review added 17 cases, with 15 failures before fixes and 69 passing afterward. Third review observed 25 failures before fixes for hidden/indented tables, discovery errors, empty inventories, suppressed entry-classification errors, ambiguous Order/declaration cases and invalid/absent modules. Third review: 102 focused cases passed; 17 isolated import-form mutants all failed their regression cases. Fourth review added 20 cases: 16 failed first (four symlink/real-checkout scans, four src.ogy import forms, four disguised duplicate headings/declarations, one explicit package init target, three indented section endings), four controls passed. Now 122 focused cases pass. Real isolated-python ogy.cli and step 1 scans exit 0; both just removal gates exit 1 with importers, never 2. Ruff lint/format pass; pyrefly has zero errors (three warnings). Corrected optionpairs disposition against optionput.gaps and design-v3 §6 | Untested as an agent eval; engineering adoption rule: missing-name mutation fails, restored inventory and importer tests pass, real-checkout scans succeed, lint and type checks clean | Symlinks are not source and are skipped explicitly. Importer step targets are explicit boundaries, not a transitive closure; dynamic imports and compilation validation are outside the AST scan; no agent-performance claim. Full just check remains with coordinator under the no-Git constraint | - |
+
+v1 to v3 converter, round 5 (2026-12-15, ogy-0hdb): **untested as an agent eval**; deterministic only. The gate is v1's CLI path
+(`cli.target_of` plus `ops.run_check`), snapshots are checked strictly, every envelope string is kept or listed, historical ownership is
+decided by the resolved ontology, and the inventory verifies built output. Proved by `tests/test_convert_gate.py` and
+`tests/test_convert_inputs.py`; counts in `evals/convert/README.md` ("Round 5").
+
+v1 to v3 converter, round 6 (2026-12-15, ogy-0hdb): **untested as an agent eval**; deterministic only. Removal positions listed, v1 names
+required for removed addresses, snapshot holding shapes checked before items, symlinks named unread, inventory checks each end's own text
+and the retained content's fingerprint. Proved by `tests/test_convert_gate.py` and `tests/test_convert_inputs.py`; see
+`evals/convert/README.md` ("Round 6").
+
+v1 to v3 converter, round 7 (2026-12-15, ogy-0hdb, ogy-jzvw): **untested as an agent eval**; deterministic only. Integer priorities,
+explicit null parts, and one generic accounting rule in place of the per-shape inventory walks. Proved by `tests/test_convert_gate.py`,
+`tests/test_convert_review.py` and `tests/test_convert_inputs.py` (17 damage controls); see `evals/convert/README.md` ("Round 7").
 | (untested) 2026-12-15 | Gate CPU and timing lane, second review (ogy-bl3m, ogy-pmla, ogy-osfw, ogy-wkke): correct hidden CLI regressions, JUnit identities, foreign summaries and Compact-dependent timing | none: engineering timings, `uv run --frozen --no-sync pytest -n 8 -p no:randomly -q`; one no-cache control and two safe cached t1 runs, same frozen command/byte comparisons; no statistical confidence claim | User CPU: unsafe optimized before fixes 9.060s; contemporaneous no-cache control 19.621s; safe cached 10.639s, repeat 9.733s (45.8–50.4% saved against control, 7.4–17.4% cost against unsafe). Pytest wall: 1.72s unsafe, 12.50s control, 2.48s/2.14s safe. Historical 22.718s → 10.782s CLI claim is superseded because it hid regressions; historical bl3m 101.864s → 56.948s is unchanged and not remeasured | Untested as an agent eval. Golden bytes unchanged; assertions and input isolation strengthened, not unchanged coverage. Every CLI command receives a fresh cold copy; checker and dependency paths use full-content keys, including equality-excluded fields and history. Distinct inputs run the real checker. Cold-show and flow-only readiness mutants are rejected. Group restoration precedes execution/reporting; real JUnit XML names plain and parameterized failures correctly and ogy matches RED. Summary ownership is validated on both paths. Atomic JSON timing includes controller/reaped CPU; only outermost controllers write, with serial/xdist warning/failure cases through Compact and nested inline/worker exclusions. Logs are ignored; stale, future, malformed and unverified records produce tests time unknown. Final focused validation follows below | CPU under-half target is not reliably established, though wall time is under half. Further copying/serialization/render/startup savings must keep cold commands and distinct-input checking. Installed runner has no per-test-step timestamps: helper honestly reports unknown until upstream supplies them; live queued gate and coordinator bare just check remain owed. No src/ogy/v3 or golden changes; temporary measurement plugin removed | - |
 
 Second-review final validation: **123 passed**, 24.898s shell user CPU (including
@@ -2909,5 +2942,10 @@ unchanged. Bare gate result is reported at handoff.
 | (untested) 2026-12-15 | ogy-4cbh: no xdist worker raises on a bad group name (plain `-n --dist=load` hit an xdist INTERNALERROR); the distributed tests assert the usage-error exit and the test id | none: deterministic pytester tests | Plain-load test red with the worker check applied everywhere, green with it off workers. A bad name beside another marker is reported as the joined label (low, left). |
 | (untested) 2026-12-15 | ogy-asg6 follow-up: the three help tests set NO_COLOR and PYTHON_COLORS=0, since a forced colour put escapes inside the help line | none: deterministic | Failed 3 of 8 under FORCE_COLOR=1 before, 8 of 8 pass after. |
 | (untested) 2026-12-15 | ogy-p0lx follow-up: `--worktree ""` is refused (exit 2); a clean compact run leaves an empty `gate-runner-python` (still root:test); a wrong-log test name is derived from the worktree | none: deterministic | Two tests added; the empty-name one fails with the check removed. |
+
+v1 to v3 converter, round 8 (2026-12-15, ogy-0hdb, ogy-jzvw): **untested as an agent eval**; deterministic only. Literals that read as v3
+sentinels are listed (never coerced), non-`doc:`/`code:` sources are kept verbatim, a removed case names its losses from the whole entry,
+and the inventory has one exactness rule (exact path, exact identity, exact removal event) with Astra's reproductions as damage controls
+in `tests/test_convert_exact.py`; see `evals/convert/README.md` ("Round 8").
 | (untested) 2026-12-15 | gate queue: `GATE_SLOTS` defaults to 1 in the justfile (gate-runner's own flock queue, default 5 gates at once); no second lock built | none: configuration | `just --command` shows GATE_SLOTS 1, and 3 when overridden; no before/after gate timing taken, the box was loaded. |
 | (untested) 2026-12-15 | ogy-13eh (28b read-back part): `show --view readback [--where session]` lists every answer event with who, state, paraphrase, where, delegation and note, from history alone | none: deterministic | No eval ran; four tests cover agent and owner answers, the session filter, repeat output and usage errors. |
