@@ -136,8 +136,8 @@ def test_negative_number_options_do_not_change_delimited_data(
     original = v3_cli.parser
     home = pinned_repo(tmp_path)
 
-    def parser(*, repository=False):
-        top = original(repository=repository)
+    def parser(**options):
+        top = original(**options)
         choices = next(action.choices for action in top._actions if action.dest == "command")
         assert isinstance(choices, dict)
         choices["find"].add_argument("-1", dest="negative_one", action="store_true")

@@ -104,8 +104,8 @@ def test_append_options_repeat_attached_literal_values(tmp_path: Path, monkeypat
     home = pinned_repo(tmp_path)
     original = cli.parser
 
-    def parser(*, repository=False):
-        top = original(repository=repository)
+    def parser(**options):
+        top = original(**options)
         choices = next(action.choices for action in top._actions if action.dest == "command")
         assert isinstance(choices, dict)
         choices["review"].add_argument("--label", action="append")
