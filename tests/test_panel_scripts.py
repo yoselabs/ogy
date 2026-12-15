@@ -664,3 +664,57 @@ def test_every_move_in_the_example_report_is_compared_with_grilled_json(move: st
         mutated = lines.copy()
         mutated[n] = re.sub(rf"(?<![\w-]){move}(?![\w-])", other, lines[n])
         assert checker.check(grilled, "\n".join(mutated) + "\n")["errors"], (move, lines[n])
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("| a keep |", "| a drop: previously a keep |"),
+        ("| a keep | b remove |", "| a keep, b remove | b |"),
+        ("moves changed 0", "moves changed 0 and moves changed 2"),
+        ("| x:1 |", "| x:1 || "),
+        ("Decisions (splits):", "Notes:\n| S1 | dup | a keep | b remove | keep |\nDecisions (splits):"),
+        ("| G1 | merge | a, b | x:1 |", "| G1 | merge | a, b | x:1 |\n| item | remove | a | x |"),
+    ],
+)
+def test_structured_text_is_never_dropped_silently(old: str, new: str):
+    checker = _load("check_report")
+    assert old in REPORT, old
+    assert checker.check(GRILLED, REPORT.replace(old, new))["errors"]
+
+
+def test_a_position_cell_may_not_hide_a_second_lens_in_its_prose():
+    checker, grilled, report = _example()
+    old = "intent-engineer widens:"
+    assert old in report
+    assert any("F2" in e for e in checker.check(grilled, report.replace(old, "intent-engineer widens and adversary stops:", 1))["errors"])
+
+
+def test_a_non_strong_agreement_with_differing_moves_cannot_vanish():
+    checker, grilled, report = _example()
+    f2 = next(it for it in grilled["items"] if it["id"] == "F2")
+    f2["strong"] = False
+    kept = "\n".join(ln for ln in report.splitlines() if not ln.startswith("| F2 ")) + "\n"
+    errors = checker.check(grilled, kept.replace("strong 4 of 4", "strong 3 of 3"))["errors"]
+    assert any("F2" in e for e in errors)
+
+
+def test_the_strong_marker_must_agree_with_the_flag_wherever_it_stands():
+    checker, grilled, report = _example()
+    f2 = next(it for it in grilled["items"] if it["id"] == "F2")
+    f2["strong"] = False
+    assert any("F2" in e for e in checker.check(grilled, report.replace("strong 4 of 4", "strong 3 of 3"))["errors"])
+
+
+def test_an_open_row_that_is_not_called_blocked_cannot_vanish():
+    checker, grilled, report = _example()
+    h1 = next(it for it in grilled["items"] if it["id"] == "H1")
+    h1["rows"][0].update(lens="adversary", move="untested")
+    kept = "\n".join(ln for ln in report.splitlines() if not ln.startswith("| H1 ")) + "\n"
+    assert any("H1" in e for e in checker.check(grilled, kept)["errors"])
+
+
+@pytest.mark.parametrize("suffix", ["; blocked", "; holds"])
+def test_a_single_row_move_cell_holds_the_move_and_its_direction_only(suffix: str):
+    checker, grilled, report = _example()
+    assert any("I1" in e for e in checker.check(grilled, report.replace("lost (change)", "lost (change)" + suffix))["errors"])

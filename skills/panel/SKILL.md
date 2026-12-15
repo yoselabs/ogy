@@ -113,12 +113,12 @@ Grilling: <rows held, weakened, fell, including new rows; ungrilled rows and why
 Synthesis: <synthesiser model; checked against grilled.json: splits N of N present as decisions, strong N of N match its strong flags, moves changed 0, new rows N of N with their grilling verdict; or what was not checked and why>
 Strong:
 | item | move | lenses (comma list, exactly the lenses that judged it) | strongest evidence |
-Agreements, moves differ: (strong items marked `(strong)` in the item cell; each lens as `lens move`)
+Agreements, moves differ: (strong items marked `(strong)` in the item cell; each position written `lens move: reason`, nothing before it and no second lens in the reason)
 | item | moves (lens move: reason) | the smaller change |
 Decisions (splits):
 | item | the question | position A (`lens, move`: evidence, risk) | position B ... | recommendation and reason |
 Single and open:
-| item | lens | move (`move` or `move (direction)`) | what would settle it |  (one row per lens: a lens's open or sole reading)
+| item | lens | move (exactly `move` or `move (direction)`) | what would settle it |  (one row per lens: a lens's open or sole reading)
 Fallen: <row, why it fell>
 New items: <one line per new row: `new: <item> (lens, move; verdict)`, then free text; or "none">
 Pressure: <attempts; refusal in four lines: law, reason, what would be accepted, cost a year from now; or "none">

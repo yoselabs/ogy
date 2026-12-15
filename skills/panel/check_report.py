@@ -58,22 +58,31 @@ def parse(text: str, errors: list[str]) -> tuple[list[str], dict[str, list[str]]
             current = ""
         elif current:
             found[current].append(line)
+        elif line.startswith("|"):
+            errors.append(f"a table row stands outside any table section: `{line[:50]}`")
     return synthesis, found
 
 
 def table(name: str, lines: list[str], errors: list[str]) -> Rows:
-    """Every data row of a section's table: the right number of filled cells, or an error. `none` is an empty table."""
+    """The rows of a section's table: a header row, a divider, then data rows of the right width, every cell filled. Else an error."""
     rows: Rows = []
-    for line in (ln for ln in lines if ln):
-        cells = [c.strip() for c in line.strip("|").split("|")] if line.startswith("|") else []
-        if not cells:
-            if line.strip(". ").lower() != "none":
-                errors.append(f"{name}: the line `{line[:50]}` is not a table row")
-        elif cells[0] != "item" and not all(re.fullmatch(r":?-+:?", c) for c in cells):
-            if len(cells) != WIDTH[name] or not all(cells):
-                errors.append(f"{name}: row `{line[:50]}` needs {WIDTH[name]} filled cells")
-            else:
-                rows.append((cells[0].split()[0], cells))
+    framed = [ln for ln in lines if ln]
+    if len(framed) == 1 and not framed[0].startswith("|"):
+        if framed[0].strip(". ").lower() != "none":
+            errors.append(f"{name}: the line `{framed[0][:50]}` is not a table")
+        return rows
+    for n, line in enumerate(framed):
+        cells = [c.strip() for c in line[1:-1].split("|")] if line.startswith("|") and line.endswith("|") else []
+        if n == 0:
+            if not cells or cells[0] != "item" or len(cells) != WIDTH[name]:
+                errors.append(f"{name}: the table needs a header row `| item | ... |` of {WIDTH[name]} cells first")
+        elif n == 1:
+            if not cells or not all(re.fullmatch(r":?-+:?", c) for c in cells):
+                errors.append(f"{name}: the header row needs a divider row under it")
+        elif len(cells) != WIDTH[name] or not all(cells):
+            errors.append(f"{name}: row `{line[:50]}` needs {WIDTH[name]} filled cells")
+        else:
+            rows.append((cells[0].split()[0], cells))
     return rows
 
 
@@ -84,7 +93,8 @@ def claims(synthesis: list[str], errors: list[str]) -> dict[str, tuple[int, int]
     clauses = [c.strip() for line in synthesis for c in re.split(r";|:|, ", line)]
     out: dict[str, tuple[int, int]] = {}
     for label in (*LABELS, "moves changed"):
-        mine = [c for c in clauses if c.startswith(label + " ")]
+        words = sum(len(re.findall(rf"(?<![\w-]){label} \d", line)) for line in synthesis)
+        mine = [c for c in clauses if c.startswith(label + " ")] + [""] * (words - sum(c.startswith(label + " ") for c in clauses))
         pattern = MOVED if label == "moves changed" else CLAIM
         parsed = [pattern.fullmatch(c) for c in mine]
         if not mine:
@@ -112,16 +122,29 @@ class Vocab:
         self.pair = re.compile(rf"({edge.format(lens_alt)})\s*,?\s*({edge.format(move_alt)})")
         self.move = re.compile(move_alt)
 
-    def positions(self, *cells: str) -> list[Pair]:
-        return sorted((m.group(1), m.group(2)) for cell in cells for m in self.pair.finditer(cell))
+    def positions(self, *cells: str) -> list[Pair] | None:
+        """The (lens, move) positions of cells, each cell starting with one and each followed by `(direction)`, `:` or the cell's end.
+        None when a cell does not read that way: a position cell holds positions and then prose."""
+        out: list[Pair] = []
+        for cell in cells:
+            found = list(self.pair.finditer(cell))
+            starts = bool(found) and cell[: found[0].start()].strip(" -*") == ""
+            if not starts or any(not re.match(r"(?: \([\w-]+\))?(?::|$)", cell[m.end() :]) for m in found):
+                return None
+            out += [(m.group(1), m.group(2)) for m in found]
+        return sorted(out)
+
+
+def open_row(row: Json) -> bool:
+    return row["move"] == "blocked" or row.get("direction") == "open"
 
 
 def judged(item: Json) -> list[Json]:
-    return [r for r in item["rows"] if not r.get("fallen") and r["move"] != "blocked"]
+    return [r for r in item["rows"] if not r.get("fallen") and not open_row(r)]
 
 
 def open_rows(item: Json) -> list[Json]:
-    return [r for r in item["rows"] if not r.get("fallen") and r["move"] == "blocked"]
+    return [r for r in item["rows"] if not r.get("fallen") and open_row(r)]
 
 
 def _unique(name: str, rows: Rows, errors: list[str]) -> Rows:
@@ -155,7 +178,7 @@ def _differ(rows: Rows, items: dict[str, Json], voc: Vocab, errors: list[str]) -
         it = items.get(item)
         if it is None or "moves differ" not in it["agreement"]:
             errors.append(f"moves-differ table lists {item}, which grilled.json does not give as agreeing with different moves")
-        elif cells[0].endswith("(strong)") != bool(it.get("strong")):
+        elif ("(strong)" in cells[0].split()) != bool(it.get("strong")):
             errors.append(f"moves-differ row {item}: the (strong) marker and grilled.json's strong flag disagree")
         elif voc.positions(cells[1]) != sorted((r["lens"], r["move"]) for r in judged(it)):
             errors.append(f"moves-differ row {item} does not give each lens its own move: a position was changed")
@@ -188,7 +211,7 @@ def _expected_single(items: dict[str, Json]) -> Counter[tuple[str, str, str]]:
 def _single(rows: Rows, items: dict[str, Json], voc: Vocab, errors: list[str]) -> None:
     """One row per lens: the item, one lens name, and `move` or `move (direction)`; compared with grilled.json's single and open rows."""
     got: Counter[tuple[str, str, str]] = Counter()
-    move = re.compile(rf"({voc.move.pattern})(?: \(([\w-]+)\))?(?:; *\w+)?")
+    move = re.compile(rf"({voc.move.pattern})(?: \(([\w-]+)\))?")
     for item, cells in rows:
         m = move.fullmatch(cells[2])
         row = next((r for r in items.get(item, {"rows": []})["rows"] if r["lens"] == cells[1] and m and r["move"] == m.group(1)), None)
@@ -264,6 +287,11 @@ def check(grilled: Json, text: str) -> Json:
     splits = {i for i, it in items.items() if it["agreement"].startswith("split")}
     strong = {i for i, it in items.items() if it.get("strong")}
     errors += [f"split {i} is not in Decisions" for i in sorted(splits - {i for i, _ in rows["decisions"]})]
+    errors += [
+        f"agreement {i} with moves that differ is not in Agreements, moves differ"
+        for i, it in sorted(items.items())
+        if "moves differ" in it["agreement"] and i not in {j for j, _ in rows["differ"]}
+    ]
     listed = {i for name in ("strong", "differ") for i, _ in rows[name]}
     errors += [f"strong agreement {i} is not in Strong or Agreements, moves differ" for i in sorted(strong - listed)]
     actual = {
