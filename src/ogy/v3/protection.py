@@ -55,12 +55,15 @@ def check_history(snapshot: Snapshot, candidate: Snapshot, *, replaying: bool = 
             replaying and event is not None and not initial and (not isinstance(item.value, dict) or not matches(before, item.value))
         )
         if not same_literal([before[0], before[1]], [after[0], after[1]]) and (restores_live or not matches(after, item.value)):
+            unchanged = event is not None and event.child("before").value(item.target) == event.child("after").value(item.target)
             findings.append(
                 fault(
                     snapshot,
                     Rule.PROTECTED_MEANING,
                     item.target,
-                    "direct replacement of approved meaning",
+                    f"imported answer would replace live content outside its recorded transition: {item.target}"
+                    if restores_live and unchanged
+                    else "direct replacement of approved meaning",
                     decision=item.decision,
                     path=".".join(item.path),
                 )
@@ -91,17 +94,29 @@ def check_placement(snapshot: Snapshot, candidate: Snapshot, members: list[Batch
 
 
 def protect_batch(
-    snapshot: Snapshot, candidate: Snapshot, members: list[BatchMember], *, replay_base: Snapshot | None = None
+    snapshot: Snapshot,
+    candidate: Snapshot,
+    members: list[BatchMember],
+    *,
+    replay_base: Snapshot | None = None,
+    inspected_base: Snapshot | None = None,
 ) -> tuple[Snapshot, tuple[Finding, ...]]:
     """Keep reviewed meaning while ordinary batches edit candidate text."""
-    findings = check_history(snapshot, candidate) + check_placement(snapshot, candidate, members)
+    retained = replay_base if replay_base is not None else snapshot
+    inspected = replace(inspected_base, answers=None) if inspected_base is not None else retained
+    findings = (
+        check_history(inspected, retained)
+        + check_history(retained, candidate)
+        + check_history(snapshot, candidate)
+        + check_placement(snapshot, candidate, members)
+    )
     if findings:
         return candidate, tuple(findings)
     projected = replace(candidate, history=snapshot.history.reviewed(snapshot.entries))
     # Reapplying policy would erase inherited hypothetical fills; saves reject those bases upstream.
     if not snapshot.hypothetical:
         projected = effective_snapshot(projected)
-    retained = replay_base if replay_base is not None else snapshot
+    findings.extend(check_history(replace(snapshot, entries=candidate.entries), projected))
     retained = replace(retained, entries=candidate.entries, history=retained.history.reviewed(retained.entries))
     findings.extend(check_history(retained, projected, replaying=True))
     for item in prescriptions(projected):

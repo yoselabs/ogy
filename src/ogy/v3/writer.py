@@ -18,7 +18,6 @@ from ogy.v3.links import Finding
 from ogy.v3.model import shape_error
 from ogy.v3.mutations import operation_events
 from ogy.v3.part_ids import identity_registry, normalize_allocations
-from ogy.v3.protection import check_history
 from ogy.v3.publication import documents, publish, reload_candidate, stage_candidate
 from ogy.v3.reservations import removed_identities
 from ogy.v3.rules import Rule
@@ -83,9 +82,7 @@ def prepare_locked(
 ) -> tuple[Snapshot, BatchPreview]:
     """Reconstruct all writing evidence from the locked history and declared imports."""
     combined = extend_history(current.history, events, content)
-    if protected := check_history(replace(source, answers=None), current):
-        return current, BatchPreview(None, tuple(protected))
-    result = prepare_save(current, batch, replay_base=current, creation_history=combined if events or content else None)
+    result = prepare_save(current, batch, replay_base=source, creation_history=combined if events or content else None)
     authority = replace(current, history=result.snapshot.history) if result.snapshot is not None else current
     if source.answers is not None and sorted(source.answers, key=lambda answer: answer.id) != sorted(
         reviewed_history(authority), key=lambda answer: answer.id
@@ -94,8 +91,6 @@ def prepare_locked(
             current,
             "durable history cannot rebuild reviewed prescriptions or complete reviewed answer history from explicit checking inputs",
         )
-    if result.snapshot is not None and (protected := check_history(current, result.snapshot)):
-        result = BatchPreview(None, tuple(protected))
     return authority, result
 
 
