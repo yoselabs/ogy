@@ -1,8 +1,8 @@
 """The card names an explicit ancestor deletion as the cause of the removals under it (ogy-3qnkq)."""
 
 import pytest
-from tests.test_v3_switches import LAYOUTS
 from tests.test_v3_switches_chain import answer_choice, nested_shop, patch, seed
+from tests.v3_records import LAYOUTS
 
 from ogy.v3.review_cards import review_cards
 from ogy.v3.snapshot import load

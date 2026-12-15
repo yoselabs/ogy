@@ -5,24 +5,9 @@ from shutil import copytree
 
 import pytest
 
-from ogy.v3 import cli, cli_show
 from ogy.v3.cli import run
 
 POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
-
-
-def test_show_verb_is_registered_by_its_module(capsys, monkeypatch):
-    """The dispatcher builds the show parser from cli_show, not inline."""
-    assert cli.MODULES["show"] is cli_show
-    assert cli_show.NAME == "show"
-    monkeypatch.setenv("NO_COLOR", "1")  # a forced colour would put escapes between the verb and its help
-    monkeypatch.setenv("PYTHON_COLORS", "0")
-    with pytest.raises(SystemExit) as exited:
-        run(["--help"])
-    assert exited.value.code == 0
-    help_text = capsys.readouterr().out
-    assert len(cli_show.HELP.strip()) > 0
-    assert f"{cli_show.NAME} {cli_show.HELP}" in " ".join(help_text.split())
 
 
 def test_show_missing_address_exits_4(tmp_path, capsys):

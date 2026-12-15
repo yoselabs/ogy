@@ -6,8 +6,8 @@ from inspect import signature
 import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
-from tests.test_v3_answers import files
 from tests.test_v3_receipts import granted_shop, persist_snapshot
+from tests.v3_records import files
 
 from ogy.v3 import cli, speaker
 from ogy.v3.mcp_server import build_v3

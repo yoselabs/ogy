@@ -10,7 +10,7 @@ import any_yaml
 import pytest
 from tests.test_v3_receipts import list_at, persist_snapshot, shop, value_at
 from tests.test_v3_review_cards import delegate
-from tests.v3_records import record_answer
+from tests.v3_records import LAYOUTS, files, record_answer
 
 from ogy.v3.checks import check
 from ogy.v3.cli import run
@@ -25,10 +25,6 @@ from ogy.v3.review_history import review_changes
 from ogy.v3.snapshot import base_path, load
 
 
-def files(root):
-    return {str(path.relative_to(root)): path.read_bytes() for path in root.rglob("*") if path.is_file()}
-
-
 def decoded(output: str) -> dict[str, Value]:
     value = any_yaml.load_plain(output)
     assert isinstance(value, dict)
@@ -41,7 +37,7 @@ def review_text(data: dict[str, Value]) -> str:
     return "\n".join(cast("list[str]", lines)) + "\n"
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
 def test_display_binds_exact_selection_without_saving(tmp_path, capsys, layout, verb):
     """Given a question, both displays issue the same binding and create no assent or round."""
@@ -63,7 +59,7 @@ def test_display_binds_exact_selection_without_saving(tmp_path, capsys, layout, 
     assert not load(root).history.events
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
 @pytest.mark.parametrize("flag", ["--help", "--unknown", "--car"])
 def test_help_and_bad_flags_never_load_or_write(tmp_path, monkeypatch, layout, verb, flag):
@@ -81,7 +77,7 @@ def test_help_and_bad_flags_never_load_or_write(tmp_path, monkeypatch, layout, v
     assert not root.exists()
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
 def test_reopened_choice_discloses_history_and_preserves_effective_meaning(tmp_path, capsys, layout, verb):
     """An edited selected option reopens review while its recorded five-day choice stays visible."""
@@ -107,7 +103,7 @@ def test_reopened_choice_discloses_history_and_preserves_effective_meaning(tmp_p
     assert files(tmp_path) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_show_recovers_the_four_accepted_obligations_from_history(tmp_path, capsys, layout):
     """Accepted overlay choices survive removal of inline answers and candidate edits."""
     snapshot = delegate()
@@ -128,7 +124,7 @@ def test_show_recovers_the_four_accepted_obligations_from_history(tmp_path, caps
     ]
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_t1_review_binds_only_displayed_questions(tmp_path, capsys, layout):
     root = copytree(Path("evals/T1-capture/sol/entries"), tmp_path / layout)
     copy2(Path("evals/T1-capture/sol/base.yml"), base_path(root))
@@ -155,7 +151,7 @@ def test_owner_card_orders_options_before_baselines_and_marks_proposal():
     assert "Targets (" not in rendered and "Calls now:" not in rendered
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_settled_question_is_available_explicitly_and_through_its_target(tmp_path, capsys, layout):
     snapshot = shop()
     snapshot.entries["decision/policy"].write("proposal", {"chose": "five"})
@@ -172,7 +168,7 @@ def test_settled_question_is_available_explicitly_and_through_its_target(tmp_pat
     assert "decision/policy:" in review_text(shown)
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("selection", [["decision/absent"], ["parameter/hold"], ["decision/policy", "decision/policy"]])
 def test_invalid_review_selection_is_a_read_only_refusal(tmp_path, capsys, layout, selection):
     root = tmp_path / layout
@@ -183,7 +179,7 @@ def test_invalid_review_selection_is_a_read_only_refusal(tmp_path, capsys, layou
     assert files(tmp_path) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
 def test_changed_callee_reopens_review_without_a_caller_edit(tmp_path, capsys, layout, verb):
     """A changed eventual result reopens the recorded acceptance at either surface."""
@@ -232,7 +228,7 @@ def accepted_launch():
     return snapshot
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
 def test_reopened_historical_call_keeps_binding_further_result_changes(tmp_path, capsys, layout, verb):
     """ogy-m8j4 B1: an already reopened card must reject another unseen change."""
@@ -256,7 +252,7 @@ def test_reopened_historical_call_keeps_binding_further_result_changes(tmp_path,
         assert value_at(receipt, "targets", "flow/worker#outcomes/work/report") is not None
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
 def test_added_completion_reopens_the_accepted_question(tmp_path, capsys, layout, verb):
     """ogy-m8j4 B2: membership changes reopen review without a caller edit."""
@@ -281,7 +277,7 @@ def test_added_completion_reopens_the_accepted_question(tmp_path, capsys, layout
         pytest.fail("accepted review before the new completion")
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("separator", ["\n", "\r", "\r\n", "\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"])
 @pytest.mark.parametrize("field", ["says", "label", "proposal"])
 def test_authored_line_separators_cannot_add_displayed_questions(tmp_path, capsys, layout, separator, field):
@@ -330,7 +326,7 @@ def batch_reviewed_shop():
     return snapshot
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("surface", ["selection", "focus"])
 def test_batch_receipts_keep_dependencies_with_their_own_question(tmp_path, capsys, layout, surface):
     """ogy-m8j4 B4: changing cost must not reopen or focus the unrelated duration question."""
@@ -374,7 +370,7 @@ def filled_shop():
     return snapshot
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("representation", ["marker", "bound"])
 def test_unchanged_answered_fill_does_not_reopen(tmp_path, capsys, layout, representation):
     """ogy-m8j4 B5: compare the authored marker through its recorded binding."""
@@ -392,7 +388,7 @@ def test_unchanged_answered_fill_does_not_reopen(tmp_path, capsys, layout, repre
         assert receipt["cards"] == ["decision/policy"]
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
 def test_call_or_transfer_is_asked_beside_both_consequences(tmp_path, capsys, layout, verb):
     """ogy-m8j4 B6: P1 asks the owner about the boundary rather than silently deciding it."""
@@ -406,7 +402,7 @@ def test_call_or_transfer_is_asked_beside_both_consequences(tmp_path, capsys, la
         assert receipt["cards"] == cards
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
 def test_retained_call_binds_current_timer_closure(tmp_path, capsys, layout, verb):
     """ogy-m8j4: retained calls bind current handling and timers, including further edits."""
@@ -429,7 +425,7 @@ def test_retained_call_binds_current_timer_closure(tmp_path, capsys, layout, ver
     assert fresh != meaning and '"value": 9' in text
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_lost_alternative_completion_reopens_from_recorded_membership(tmp_path, capsys, layout):
     """ogy-m8j4: an unchosen alternative's lost completion was still part of the answered display."""
     snapshot = delegate()
@@ -477,7 +473,7 @@ def append_text(value: Value, path: tuple[str | int, ...], suffix: str) -> Value
     return [append_text(child, path[1:], suffix) if index == key else child for index, child in enumerate(value)]
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("separator", ["\u2028", "\n"])
 def test_every_rendered_authored_field_preserves_question_boundaries(tmp_path, capsys, layout, separator):
     """ogy-m8j4: walk every authored string in the rendered question and dependencies, including references."""
@@ -504,7 +500,7 @@ def test_every_rendered_authored_field_preserves_question_boundaries(tmp_path, c
     assert cases > 40
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_answered_fill_changed_value_reopens(tmp_path, capsys, layout):
     """A concrete six differs from the recorded fill of five, so reopening is required."""
     snapshot = filled_shop()

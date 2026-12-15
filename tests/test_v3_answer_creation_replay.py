@@ -1,14 +1,15 @@
 """C19 review: replay preserves live content and preview agrees with publication."""
 
 from typing import cast
+lazy from pathlib import Path
 
 import any_yaml
 import pytest
-from tests.test_v3_answer_creation import CREATED, FRESH, LAYOUTS, create_member, creation, resealed, save, saved_creation, shop
+from tests.test_v3_answer_creation import CREATED, FRESH, create_member, creation, resealed, save, saved_creation, shop
 from tests.test_v3_history_review import account, seed
 from tests.test_v3_mutations import inspected
 from tests.test_v3_writer import contents
-from tests.v3_records import write_answer
+from tests.v3_records import LAYOUTS, write_answer
 
 from ogy.v3.bases import event_bases
 from ogy.v3.checks import check
@@ -19,6 +20,22 @@ from ogy.v3.model import Value, record_data
 from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.transactions import preview_batch
+
+
+def duplicate_creation(root: Path) -> None:
+    loaded = saved_creation(root)
+    first = record_data(loaded.history.events["accepted"])
+    second = resealed(
+        {
+            "second": {
+                **first,
+                "at": "2026-12-14T13:00:00+00:00",
+                "follows": [{"event": "accepted", "target": FRESH}],
+                "supersedes": [{"event": "accepted", "target": FRESH, "fields": [["value"]]}],
+            }
+        }
+    )["second"]
+    any_yaml.replace(root / "history/events/second.yml", second)
 
 
 @LAYOUTS
@@ -176,19 +193,7 @@ def test_preview_refuses_incoming_creation_over_authored_value_like_writer(tmp_p
 @pytest.mark.parametrize("surface", ["check", "cli"])
 def test_superseding_duplicate_creation_reports_integrity_finding(tmp_path, capsys, layout, surface):
     root = tmp_path / layout
-    loaded = saved_creation(root)
-    first = record_data(loaded.history.events["accepted"])
-    second = resealed(
-        {
-            "second": {
-                **first,
-                "at": "2026-12-14T13:00:00+00:00",
-                "follows": [{"event": "accepted", "target": FRESH}],
-                "supersedes": [{"event": "accepted", "target": FRESH, "fields": [["value"]]}],
-            }
-        }
-    )["second"]
-    any_yaml.replace(root / "history/events/second.yml", second)
+    duplicate_creation(root)
     snapshot = load(root)
     assert not snapshot.errors
     if surface == "check":
@@ -274,19 +279,7 @@ def test_imported_creation_cannot_replace_existing_live_entry_in_preview(tmp_pat
 @LAYOUTS
 def test_readiness_reports_duplicate_creation_without_raising(tmp_path, capsys, layout):
     root = tmp_path / layout
-    loaded = saved_creation(root)
-    first = record_data(loaded.history.events["accepted"])
-    second = resealed(
-        {
-            "second": {
-                **first,
-                "at": "2026-12-14T13:00:00+00:00",
-                "follows": [{"event": "accepted", "target": FRESH}],
-                "supersedes": [{"event": "accepted", "target": FRESH, "fields": [["value"]]}],
-            }
-        }
-    )["second"]
-    any_yaml.replace(root / "history/events/second.yml", second)
+    duplicate_creation(root)
     assert run(["check", str(root), "--ready", "flow/order"]) == 3
     output = capsys.readouterr().out
     assert "R1" in output and FRESH in output and "two answers" in output

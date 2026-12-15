@@ -4,10 +4,10 @@ from dataclasses import fields, replace
 from typing import cast
 
 import any_yaml
-import pytest
 from tests.test_v3_history_review import account, seed
 from tests.test_v3_mutations import inspected
 from tests.test_v3_writer import contents
+from tests.v3_records import LAYOUTS
 
 from ogy.v3 import links, protection
 from ogy.v3.assignments import effective_snapshot
@@ -27,7 +27,6 @@ from ogy.v3.writer import save_batch
 
 CREATED: dict[str, Value] = {"area": "work", "value": 7, "unit": "days", "because": ["pain/need"]}
 FRESH = "parameter/fresh"
-LAYOUTS = pytest.mark.parametrize("layout", ["entries", "facts"])
 
 
 def resealed(events):

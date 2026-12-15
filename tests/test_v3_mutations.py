@@ -7,7 +7,7 @@ import any_yaml
 import pytest
 from tests.snapshot_templates import copy_template
 from tests.test_v3_writer import contents, creates
-from tests.v3_records import write_answer
+from tests.v3_records import LAYOUTS, write_answer
 
 from ogy.v3 import snapshot as reader
 from ogy.v3 import writer
@@ -36,7 +36,7 @@ def build_seed(root: Path, _variant: str) -> None:
     any_yaml.replace(root / "area/shop.yml", {"id": "shop", "kind": "area", "area": "shop", "says": "Shop."})
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("reason", [None, "", "   ", "\t\n", "  A supplied reason.  "])
 def test_optional_loss_reason_has_identical_preview_and_save_rules(tmp_path, layout, reason):
     root = tmp_path / layout
@@ -54,7 +54,7 @@ def test_optional_loss_reason_has_identical_preview_and_save_rules(tmp_path, lay
     assert event.text("reason") == (reason.strip() if reason and reason.strip() else "unknown")
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("reverse", [False, True])
 def test_mixed_batch_move_refusal_names_the_responsible_member(tmp_path, layout, reverse):
     root = tmp_path / layout
@@ -91,7 +91,7 @@ def test_mixed_batch_move_refusal_names_the_responsible_member(tmp_path, layout,
     assert contents(root) == original
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("loss", [False, True])
 def test_move_refuses_outstanding_projection_without_changing_meaning_or_retiring_parts(tmp_path, layout, loss):
     root = tmp_path / layout
@@ -118,7 +118,7 @@ def test_move_refuses_outstanding_projection_without_changing_meaning_or_retirin
     assert contents(root) == original
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_preview_and_save_both_refuse_option_reuse_of_a_prospectively_retired_fact(tmp_path, layout):
     root = tmp_path / layout
     seed(root)
@@ -146,7 +146,7 @@ def test_preview_and_save_both_refuse_option_reuse_of_a_prospectively_retired_fa
     assert contents(root) == original
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_reviewed_loss_outside_batch_members_stays_recoverable_on_unrelated_save(tmp_path, layout):
     root = tmp_path / layout
     seed(root)
@@ -174,7 +174,7 @@ def test_reviewed_loss_outside_batch_members_stays_recoverable_on_unrelated_save
     assert loaded.history.resolve("term/animal", fingerprint(old), loaded.entries) == old
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("bad", [[], [{}], False, "bad"])
 def test_malformed_event_imports_are_structured_refusals(tmp_path, layout, bad):
     root = tmp_path / layout
@@ -185,7 +185,7 @@ def test_malformed_event_imports_are_structured_refusals(tmp_path, layout, bad):
     assert contents(root) == original
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("location", ["entry", "ancestor", "new-destination"])
 def test_publication_inspection_failure_refuses_before_withdrawal_and_preserves_exact_base(tmp_path, monkeypatch, layout, location):
     root = tmp_path / layout
@@ -231,7 +231,7 @@ def test_publication_inspection_failure_refuses_before_withdrawal_and_preserves_
     assert contents(root) == original
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_move_changes_only_placement_and_preserves_inspected_identity(tmp_path, layout):
     root = tmp_path / layout
     seed(root)
@@ -243,7 +243,7 @@ def test_move_changes_only_placement_and_preserves_inspected_identity(tmp_path, 
     assert not list(root.glob("history/events/*.yml"))
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("reason", [None, "", "The draft is no longer needed."])
 def test_withdraw_requires_reason_and_retains_recoverable_content(tmp_path, layout, reason):
     root = tmp_path / layout
@@ -270,7 +270,7 @@ def test_withdraw_requires_reason_and_retains_recoverable_content(tmp_path, layo
     assert not save_batch(root, read_baseline(root), recreate).can_save
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_qualified_losses_reserve_keys_after_reload_and_keep_other_parents_valid(tmp_path, layout):
     root = tmp_path / layout
     seed(root)
@@ -290,7 +290,7 @@ def test_qualified_losses_reserve_keys_after_reload_and_keep_other_parents_valid
     assert save_batch(root, read_baseline(root), other).can_save
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("qualified", [False, True])
 @pytest.mark.parametrize("loss", ["before-preview", "between-calls"])
 def test_missing_committed_removal_is_an_integrity_fault_across_cli_calls(tmp_path, monkeypatch, capsys, *, layout, qualified, loss):
@@ -326,7 +326,7 @@ def test_missing_committed_removal_is_an_integrity_fault_across_cli_calls(tmp_pa
     assert "HEAD" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_unrelated_additions_do_not_invalidate_committed_reservations(tmp_path, monkeypatch, layout):
 
     root = tmp_path / layout
@@ -341,7 +341,7 @@ def test_unrelated_additions_do_not_invalidate_committed_reservations(tmp_path, 
     assert result.can_save and result.snapshot is not None and "duration" in result.snapshot.reserved_ids
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("operation,fields", [("withdraw", {"reason": "Retired."}), ("convert", {"value": 3})])
 def test_approved_content_cannot_be_withdrawn_or_changed_by_conversion(tmp_path, layout, operation, fields):
     root = tmp_path / layout
@@ -359,7 +359,7 @@ def test_approved_content_cannot_be_withdrawn_or_changed_by_conversion(tmp_path,
     assert contents(root) == original
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_t1_draft_withdrawal_retains_exact_content_without_changing_the_capture(tmp_path, layout):
     root = tmp_path / layout
     members = cast("Value", any_yaml.load_plain(Path("evals/T1-capture/revised/batch.yml").read_text(encoding="utf-8")))
@@ -379,7 +379,7 @@ def test_t1_draft_withdrawal_retains_exact_content_without_changing_the_capture(
     assert loaded.history.resolve(address, fingerprint(before), loaded.entries) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_loss_preview_displays_reason_and_exact_displaced_values(tmp_path, capsys, layout):
     root = tmp_path / layout
     seed(root)
@@ -394,7 +394,7 @@ def test_loss_preview_displays_reason_and_exact_displaced_values(tmp_path, capsy
     assert contents(root) == original
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("existing_history", [False, True])
 @pytest.mark.parametrize("operation", ["withdraw", "convert"])
 def test_failed_loss_publication_restores_exact_entries_events_content_and_directories(
