@@ -687,7 +687,7 @@ events:
     where: unknown
     by: agent
     before:
-      flow/capture-entries: 01181f80e71a26cba03ab8a225798ba257caae1eaae39acac3512e38d2f250a5
+      flow/capture-entries: 219904ced19a51028ff329be98bed1d43e5177ccb04f2de02819c66e724a0d8c
     after:
       flow/capture-entries: 35e4cc17a9ff299bc4a9c696c1aeebc55f9c205409ede6a00fa8379dc2942dd0
     reason: software/ontology/decision/technical-refusal
@@ -1425,7 +1425,7 @@ content:
     kind: decision
     area: storage
     says: A question and its answers live only in a decision entry; a tracker item may mirror them and is never the source.
-  01181f80e71a26cba03ab8a225798ba257caae1eaae39acac3512e38d2f250a5:
+  219904ced19a51028ff329be98bed1d43e5177ccb04f2de02819c66e724a0d8c:
     id: capture-entries
     kind: flow
     area: capture
@@ -1465,18 +1465,18 @@ content:
       who: unknown
       does: ogy checks the batch together and writes it under the write lock.
       outcomes:
-      - id: refused
-        label: refused
-        to:
-          complete: Nothing is written; the refusal names each record at fault.
-        when:
-          text: a record adds an error to the files or entries it touches
       - id: locked
         label: locked
         to:
           complete: Nothing is written; the refusal names each record at fault.
         when:
           text: another ogy write holds the write lock
+      - id: refused
+        label: refused
+        to:
+          complete: Nothing is written; the refusal names each record at fault.
+        when:
+          text: a record adds an error to the files or entries it touches
       - id: otherwise
         label: otherwise
         to:

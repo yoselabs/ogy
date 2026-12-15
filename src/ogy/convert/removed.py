@@ -9,7 +9,7 @@ from content_digest import digest
 from ogy.convert.coerce import mapping, value
 from ogy.convert.model import LOST, REFUSED, REMOVED, Conversion, IdentityRow, Loss
 from ogy.convert.plan import HOSTS
-from ogy.convert.restore import restore, whole_content
+from ogy.convert.restore import adopt, restore, whole_content
 from ogy.convert.rows import OLD_NAMES, cut_row
 from ogy.convert.tracker import Tracker, show
 from ogy.v3.fingerprints import fingerprint
@@ -60,7 +60,7 @@ def event_of(item: dict[str, Value], before: dict[str, Value], after: dict[str, 
         "by": "agent",
         "before": before,
         "after": after,
-        "reason": str(item.get("why") or "").strip() or "no reason recorded in v1",
+        "reason": str(item["why"]).strip(),
         "note": NOTE + (f"; v1 replaced_by {item['replaced_by']}" if item.get("replaced_by") else ""),
     }
 
@@ -136,7 +136,7 @@ class Ledger:
             kind = kind_of(item)
             scope = PARTS[kind][0]
             try:
-                restored = restore(states[-1], item, self.ctx, scope=scope, key=key_of(item), step=step_of_part(item))
+                restored, inner = restore(states[-1], item, self.ctx, scope=scope, key=key_of(item), step=step_of_part(item))
                 if restored is not None:
                     validate_entry(restored)
             except (ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
@@ -145,6 +145,7 @@ class Ledger:
             if restored is None:
                 self.refuse(item, "the removed key is reused by a live part of its owner")
                 continue
+            adopt(self.ctx, inner, skip=str(item["id"]))
             carry(item, self.ctx, kind)
             states.append(restored)
             kept.append(item)
@@ -192,15 +193,20 @@ def workflow_of(parent: str, kind: str) -> str:
 
 
 def sound(item: dict[str, Value]) -> str | None:
-    """Why a ledger item cannot be read at all, or None when it has an id, a kind and a moment."""
+    """Why a ledger item cannot be read, or None when it has a full address, a kind, a reason, a snapshot and a moment."""
     ident = item.get("id")
-    if not isinstance(ident, str) or len(ident.split("/")) < 3 or not isinstance(item.get("kind"), str):
-        return "the item has no full address or no kind"
-    if item.get("snapshot") is not None and not isinstance(item.get("snapshot"), dict):
-        return "the item's snapshot is not a mapping"
+    if not isinstance(ident, str) or not isinstance(item.get("kind"), str):
+        return "the item has no id or no kind"
+    parts = ident.split("/")
+    if len(parts) < (3 if parts[0] == "constitution" else 4) or not all(parts):
+        return "the item's id is not a full v1 address"
+    if not isinstance(item.get("snapshot"), dict):
+        return "the item has no snapshot"
+    if not str(item.get("why") or "").strip():
+        return "the item records no reason"
     try:
         instant(item.get("at"))
-    except ValueError, TypeError:
+    except ValueError, TypeError, OverflowError:
         return "the item has no readable removal time"
     return None
 

@@ -453,3 +453,83 @@ def test_check_survives_an_invalid_conversion(tmp_path: Path) -> None:
     root = small(tmp_path / "in", {"product/shop/decision/q.yml": decision})
     assert main([str(root), "--out", str(tmp_path / "out"), "--check"]) == 0
     assert (tmp_path / "out" / "loss-detail.md").exists()
+
+
+def test_removed_decision_options_are_named_by_the_removed_decision(tmp_path: Path) -> None:
+    snapshot = {"question": "Which?", "options": {"a": {"label": "A"}, "b": {"label": "B"}}}
+    item = removal("product/shop/decision/old", "decision", "2026-11-18T10:00:00+00:00", snapshot=snapshot)
+    conversion = convert_kb(small(tmp_path, {"product/shop/removed.yml": {"format": 1, "items": [item]}}))
+    v3 = {row.v3 for row in conversion.identity_map}
+    assert {"decision/old#options/a", "decision/old#options/b"} <= v3
+    assert not [row for row in conversion.identity_map if "None" in str(row.v3)]
+
+
+def test_a_restored_case_lands_by_its_order_among_the_live_cases(tmp_path: Path) -> None:
+    cases = {"two": {"order": 2, "when": {"text": "b"}, "then": "done"}, "otherwise": {"then": "done"}}
+    live = workflow(pay={"says": "Pay.", "cases": cases})
+    parent = {"address": "product/shop/workflow/checkout/step/pay", "key": "cases", "position": 0}
+    case = removal(
+        "product/shop/workflow/checkout/step/pay/case/one",
+        "case",
+        "2026-11-20T10:00:00+00:00",
+        parent=parent,
+        snapshot={"order": 1, "when": {"text": "a"}, "then": "done"},
+    )
+    conversion = convert_kb(
+        small(tmp_path, {"product/shop/workflow/checkout.yml": live, "product/shop/removed.yml": {"format": 1, "items": [case]}})
+    )
+    before = next(c for c in conversion.content.values() if c["id"] == "checkout")
+    assert [at(o, "id") for o in sequence(at(before, "steps", 0, "outcomes"))] == ["one", "two", "otherwise"]
+
+
+def test_an_end_and_a_step_of_one_name_are_not_confused(tmp_path: Path) -> None:
+    flow = {
+        "says": "Loop.",
+        "start": "done",
+        "steps": {"done": {"says": "Work.", "cases": {"otherwise": {"then": "product/shop/workflow/loop/end/done"}}}},
+        "ends": {"done": {"says": "Finished."}},
+    }
+    conversion = convert_kb(small(tmp_path, {"product/shop/workflow/loop.yml": flow}))
+    assert at(conversion.entries["flow/loop"], "steps", 0, "outcomes", 0, "to") == {"complete": "Finished."}
+
+
+def test_every_malformed_ledger_item_is_refused_and_none_makes_an_event(tmp_path: Path) -> None:
+    items = [
+        removal("product/shop/rule", "rule", "2026-11-18T10:00:00+00:00"),
+        {**removal("product/shop/rule/blank", "rule", "2026-11-18T10:00:00+00:00"), "why": "  "},
+        {**removal("product/shop/rule/nosnap", "rule", "2026-11-18T10:00:00+00:00"), "snapshot": None},
+        removal("product/shop/rule/early", "rule", "0001-01-01T00:00:00+01:00"),
+    ]
+    conversion = convert_kb(small(tmp_path, {"product/shop/removed.yml": {"format": 1, "items": items}}))
+    assert conversion.events == {} and conversion.content == {}
+    assert len([row for row in conversion.identity_map if row.status == "refused"]) == 4
+
+
+def test_a_refused_part_reserves_nothing(tmp_path: Path) -> None:
+    live = workflow(pay={"says": "Pay.", "cases": {"otherwise": {"then": "done"}}})
+    parent = {"address": "product/shop/workflow/checkout", "key": "steps", "position": 1}
+    step = removal(
+        "product/shop/workflow/checkout/step/bad",
+        "step",
+        "2026-11-20T10:00:00+00:00",
+        parent=parent,
+        snapshot={"says": 42, "choices": {"go": {"label": "Go", "then": "pay"}}},
+    )
+    conversion = convert_kb(
+        small(tmp_path, {"product/shop/workflow/checkout.yml": live, "product/shop/removed.yml": {"format": 1, "items": [step]}})
+    )
+    assert conversion.events == {}
+    assert not [row for row in conversion.identity_map if row.status == "removed"]
+
+
+def test_a_creation_only_transition_is_lost_and_its_field_partial(tmp_path: Path) -> None:
+    entity = {"says": "A pet.", "states": {"young": {"says": "Y."}}, "transitions": {"born": {"to": "young"}}}
+    cases = {"otherwise": {"then": "done", "effects": [{"do": "move", "on": "product/shop/entity/pet/transition/born"}]}}
+    files: dict[str, object] = {
+        "product/shop/entity/pet.yml": entity,
+        "product/shop/workflow/checkout.yml": workflow(pay={"says": "Pay.", "cases": cases}),
+    }
+    conversion = convert_kb(small(tmp_path, files))
+    row = next(r for r in conversion.identity_map if r.v1.endswith("transition/born"))
+    assert row.status == "lost"
+    assert next(f for f in conversion.fields if f.v1.endswith("entity/pet") and f.name == "transitions").status == "partial"

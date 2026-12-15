@@ -22,6 +22,8 @@ class Context:
     rows: list[IdentityRow] = field(default_factory=list)
     performed: set[str] = field(default_factory=set)
     ends: dict[str, dict[str, str]] = field(default_factory=dict)
+    orders: dict[str, float] = field(default_factory=dict)
+    created: set[str] = field(default_factory=set)
 
     def ref(self, address: str) -> str | None:
         """A v3 reference for a v1 address, or None when the target is cut, refused or a part with no qualified key."""

@@ -20,7 +20,7 @@ def build(entry: V1Entry, ctx: Context, host: str, rules: dict[str, V1Entry]) ->
     elif entry.kind == "decision":
         rule = rules.get(entry.ident)
         rule_tr = Tracker(rule.data, rule.address, "rule", ctx.sink) if rule else None
-        data = convert_decision(tr, ctx, rule, rule_tr)
+        data = convert_decision(tr, ctx, host, rule, rule_tr)
         if rule_tr is not None:
             rule_tr.finish(top=True)
     elif entry.kind == "rule":

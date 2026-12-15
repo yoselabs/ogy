@@ -89,13 +89,13 @@ def sets_of(tr: Tracker, ctx: Context, option: str, raw: Value) -> dict[str, Val
     return sets
 
 
-def options_of(tr: Tracker, ctx: Context) -> list[dict[str, Value]]:
+def options_of(tr: Tracker, ctx: Context, host: str) -> list[dict[str, Value]]:
     found: list[dict[str, Value]] = []
     raw = tr.take("options")
     for key, body in mapping(raw).items():
         sub = Tracker(mapping(body), tr.address, "option", ctx.sink, f"options.{key}.")
         option: dict[str, Value] = {"id": key}
-        ctx.rows.append(IdentityRow(f"{tr.address}/option/{key}", f"{ctx.plan.v3(tr.address)}#options/{key}", CONVERTED, part="options"))
+        ctx.rows.append(IdentityRow(f"{tr.address}/option/{key}", f"{host}#options/{key}", CONVERTED, part="options"))
         if sub.has("label"):
             option["label"] = sub.take("label")
         if sub.has("sets"):
@@ -130,7 +130,7 @@ def constrained(tr: Tracker, ctx: Context) -> tuple[list[str], list[str]]:
     return kept, dropped
 
 
-def convert_decision(tr: Tracker, ctx: Context, rule: V1Entry | None = None, rule_tr: Tracker | None = None) -> dict[str, Value]:
+def convert_decision(tr: Tracker, ctx: Context, host: str, rule: V1Entry | None = None, rule_tr: Tracker | None = None) -> dict[str, Value]:
     """The decision of a v1 decision entry; a rule of the same id lends its applies_to, sources and reasons."""
     tr.wait("agreed", "answers")
     data: dict[str, Value] = {}
@@ -150,7 +150,7 @@ def convert_decision(tr: Tracker, ctx: Context, rule: V1Entry | None = None, rul
         data["because"] = value(list(dict.fromkeys(because)))
     if src:
         data["src"] = value(src)
-    options = options_of(tr, ctx)
+    options = options_of(tr, ctx, host)
     if options:
         data["options"] = value(options)
     proposal = proposal_of(tr)

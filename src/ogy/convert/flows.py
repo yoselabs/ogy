@@ -74,10 +74,11 @@ def moves_of(tr: Tracker, ctx: Context, effects: Value) -> list[dict[str, Value]
         on = str(effect.get("on", ""))
         if effect.get("do") == "move" and on in ctx.transitions:
             origin, target = ctx.transitions[on]
-            ctx.performed.add(on)
             if origin:
+                ctx.performed.add(on)
                 moves.append({"from": value(origin), "to": target})
             else:
+                ctx.created.add(on)
                 why = "A creation: v3 checks every Move against a prior state, and creation has none; the entity's initial state stays."
                 ctx.sink.losses.append(Loss(tr.address, f"{tr.path}effects.{index}", cut_row("effect", "", why), show(effect)))
         else:
@@ -86,22 +87,29 @@ def moves_of(tr: Tracker, ctx: Context, effects: Value) -> list[dict[str, Value]
     return moves
 
 
-def local(raw: Value, address: str) -> Value:
-    """A step or end named by its full v1 address of this workflow, read as the local key."""
+def local(raw: Value, address: str) -> tuple[str, Value]:
+    """A step or end named by its full v1 address of this workflow, as (`step` or `end`, local key); else ("", raw)."""
     if isinstance(raw, str):
-        for marker in ("/step/", "/end/"):
-            if raw.startswith(address + marker):
-                return raw[len(address + marker) :]
-    return raw
+        for marker in ("step", "end"):
+            prefix = f"{address}/{marker}/"
+            if raw.startswith(prefix):
+                return marker, raw[len(prefix) :]
+    return "", raw
 
 
 def place(sub: Tracker, ctx: Context, host: str, steps: set[str], ends: dict[str, str]) -> Value:
     """Where an outcome leads; a `then` with no v3 destination is a listed loss and the outcome leads `unknown`."""
-    then = local(sub.take("then"), sub.address)
-    found = destination(ctx, then, host, steps, ends)
+    marker, then = local(sub.take("then"), sub.address)
+    found: dict[str, Value] | None
+    if marker == "end":
+        found = {"complete": ends[then]} if isinstance(then, str) and then in ends else None
+    elif marker == "step":
+        found = {"step": f"{host}#steps/{then}"} if isinstance(then, str) and then in steps else None
+    else:
+        found = destination(ctx, then, host, steps, ends)
     if found is None:
         sub.lose("then", "The destination is no step or end of this flow and no converted flow; v3 names it `unknown`.")
-    return found if found is not None else "unknown"
+    return value(found) if found is not None else "unknown"
 
 
 def outcome(
@@ -202,6 +210,9 @@ def step_of(flow: Tracker, ctx: Context, key: str, body: Value, *, steps: set[st
     for group, kind in ((sorted(cases.items(), key=priority), "case"), (list(choices.items()), "choice")):
         for name, item in group:
             outcomes.append(outcome(sub, ctx, name, item, kind=kind, steps=steps, ends=ends, host=host))
+            order = mapping(item).get("order")
+            if isinstance(order, int | float) and not isinstance(order, bool):
+                ctx.orders[f"{host}#outcomes/{key}/{name}"] = float(order)
             seen.add(name)
             ctx.rows.append(
                 IdentityRow(f"{flow.address}/step/{key}/{kind}/{name}", f"{host}#outcomes/{key}/{name}", CONVERTED, part="outcomes")
@@ -250,8 +261,8 @@ def convert_workflow(tr: Tracker, ctx: Context, host: str) -> dict[str, Value]:
     raw = mapping(tr.take("steps"))
     names = set(raw)
     built = {key: step_of(tr, ctx, key, body, steps=names, ends=ends, host=host) for key, body in raw.items()}
-    start = local(tr.take("start"), tr.address)
-    declared = start if isinstance(start, str) and start in names else None
+    marker, start = local(tr.take("start"), tr.address)
+    declared = start if isinstance(start, str) and start in names and marker != "end" else None
     order = ([declared] if declared else []) + [key for key in built if key != declared]
     data["steps"] = value([built[key] for key in order])
     entries = entry_of(tr, ctx, host, declared, built[declared].get("who") if declared else None)

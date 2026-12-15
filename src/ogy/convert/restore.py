@@ -23,7 +23,7 @@ def scratch(ctx: Context) -> Context:
     return Context(ctx.plan, Sink(), ctx.goal_pain, dict(ctx.transitions))
 
 
-def adopt(ctx: Context, inner: Context) -> None:
+def adopt(ctx: Context, inner: Context, *, skip: str = "") -> None:
     """Move what the scratch run learned into the real sink: losses and nested notes; rows become removed identities."""
     ctx.sink.losses.extend(inner.sink.losses)
     for address in sorted(inner.transitions.keys() - ctx.transitions.keys()):
@@ -33,7 +33,7 @@ def adopt(ctx: Context, inner: Context) -> None:
     ctx.sink.notes.extend(
         Note(row.v1, "awaiting phase 4b (owner decision)", row.name) for row in inner.sink.fields if row.status == AWAITING
     )
-    for row in inner.rows:
+    for row in (r for r in inner.rows if r.v1 != skip):
         ctx.rows.append(IdentityRow(row.v1, row.v3, REMOVED, "part of a removed entry; its key stays reserved", row.part))
 
 
@@ -53,7 +53,7 @@ def whole_content(item: dict[str, Value], kind: str, host: str, area: str, ctx: 
             Loss(str(item["id"]), "snapshot", cut_row(kind, "", f"The snapshot does not restate as a v3 entry ({error})."), show(snapshot))
         )
         return {}
-    adopt(ctx, inner)
+    adopt(ctx, inner, skip=str(item["id"]))
     return content
 
 
@@ -90,27 +90,41 @@ def part_body(item: dict[str, Value], owner: dict[str, Value], ctx: Context, *, 
     return outcome(step, inner, key, body, kind=kind, steps=names, ends=ctx.ends.get(host, {}), host=host), inner
 
 
+def case_position(members: list[dict[str, Value]], order: Value, ctx: Context, prefix: str) -> int:
+    """Before the first live case with a later `order`, else before the unconditional fallback."""
+    for index, member in enumerate(members):
+        later = ctx.orders.get(f"{prefix}/{member.get('id')}")
+        if isinstance(order, int | float) and later is not None and later > order:
+            return index
+        if "when" not in member and "after" not in member:
+            return index
+    return len(members)
+
+
 def restore(
     owner: dict[str, Value], item: dict[str, Value], ctx: Context, *, scope: str, key: str, step: str | None
-) -> dict[str, Value] | None:
-    """The owner as it was before the part left, or None when a live part already holds the key."""
+) -> tuple[dict[str, Value] | None, Context]:
+    """The owner as it was before the part left, or None when a live part already holds the key. The caller adopts the
+    scratch context only once the restored owner validates, so a refused part reserves nothing."""
     result = deepcopy(owner)
     body, inner = part_body(item, owner, ctx, scope=scope, key=key)
     position = int((item.get("parent") or {}).get("position", 0))  # type: ignore[union-attr, arg-type]
     if scope in {"facts", "states"}:
         group = result.setdefault(scope, {})
         if key in group:  # type: ignore[operator]
-            return None
+            return None, inner
         group[key] = body  # type: ignore[index]
     else:
         members = result.setdefault(scope, []) if scope != "outcomes" else _step(result, step)
         if members is None or any(member.get("id") == key for member in members):  # type: ignore[union-attr]
-            return None
+            return None, inner
         if scope == "outcomes" and item.get("kind") == "case":
-            position = next((i for i, m in enumerate(members) if "when" not in m and "after" not in m), len(members))  # type: ignore[union-attr, operator]
+            snapshot = item.get("snapshot")
+            order = snapshot.get("order") if isinstance(snapshot, dict) else None
+            prefix = f"{owner['kind']}/{owner['id']}#outcomes/{step}"
+            position = case_position(members, order, ctx, prefix)  # type: ignore[arg-type]
         members.insert(min(position, len(members)), body)  # type: ignore[union-attr, arg-type]
-    adopt(ctx, inner)
-    return result
+    return result, inner
 
 
 def _step(owner: dict[str, Value], step: str | None) -> list[dict[str, Value]] | None:

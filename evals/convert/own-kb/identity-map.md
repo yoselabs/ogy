@@ -161,8 +161,8 @@
 | product/checks/decision/pre-commit-realizes/option/apart | decision/pre-commit-realizes#options/apart | converted | options |  |
 | product/checks/decision/pre-commit-realizes/option/link | decision/pre-commit-realizes#options/link | converted | options |  |
 | product/checks/decision/why-kb-checked-in-git | decision/why-kb-checked-in-git | removed | removed |  |
-| product/checks/decision/why-kb-checked-in-git/option/drop | None#options/drop | removed | options | part of a removed entry; its key stays reserved |
-| product/checks/decision/why-kb-checked-in-git/option/this-pain | None#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
+| product/checks/decision/why-kb-checked-in-git/option/drop | decision/why-kb-checked-in-git#options/drop | removed | options | part of a removed entry; its key stays reserved |
+| product/checks/decision/why-kb-checked-in-git/option/this-pain | decision/why-kb-checked-in-git#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
 | product/checks/goal/built-is-proven | pain/built-is-unknown | converted | wanted | pain.wanted |
 | product/checks/goal/kb-checked-in-git | pain/kb-drifts-from-code | converted | wanted | pain.wanted |
 | product/checks/interface/check | flow/check-and-land#entries/check | merged | entries | interaction entry on flow/check-and-land#steps/run |
@@ -207,8 +207,8 @@
 | product/evals/area/evals | area/evals | converted |  |  |
 | product/evals/capability/eval-suite | flow/eval-suite | converted |  |  |
 | product/evals/decision/why-changes-are-measured | decision/why-changes-are-measured | removed | removed |  |
-| product/evals/decision/why-changes-are-measured/option/drop | None#options/drop | removed | options | part of a removed entry; its key stays reserved |
-| product/evals/decision/why-changes-are-measured/option/this-pain | None#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
+| product/evals/decision/why-changes-are-measured/option/drop | decision/why-changes-are-measured#options/drop | removed | options | part of a removed entry; its key stays reserved |
+| product/evals/decision/why-changes-are-measured/option/this-pain | decision/why-changes-are-measured#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
 | product/evals/goal/changes-are-measured | pain/changes-made-on-feel | converted | wanted | pain.wanted |
 | product/evals/pain/changes-made-on-feel | pain/changes-made-on-feel | converted |  |  |
 | product/evals/quantity/runs-per-arm | parameter/runs-per-arm | converted |  |  |
@@ -545,9 +545,9 @@
 | product/inspection/workflow/walk-product/step/walk/choice/walk | flow/walk-product#outcomes/walk/walk | converted | outcomes |  |
 | product/language/area/language | area/language | converted |  |  |
 | product/language/decision/address-wording | decision/address-wording | removed | removed |  |
-| product/language/decision/address-wording/option/area-first | None#options/area-first | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/address-wording/option/fable-wording | None#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/address-wording/option/with-layer | None#options/with-layer | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/address-wording/option/area-first | decision/address-wording#options/area-first | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/address-wording/option/fable-wording | decision/address-wording#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/address-wording/option/with-layer | decision/address-wording#options/with-layer | removed | options | part of a removed entry; its key stays reserved |
 | product/language/decision/area-first-wording | decision/area-first-wording | converted |  |  |
 | product/language/decision/area-first-wording/option/area-first | decision/area-first-wording#options/area-first | converted | options |  |
 | product/language/decision/area-first-wording/option/layer-first | decision/area-first-wording#options/layer-first | converted | options |  |
@@ -556,9 +556,9 @@
 | product/language/decision/area-word/option/no-rule | decision/area-word#options/no-rule | converted | options |  |
 | product/language/decision/area-word/option/other | decision/area-word#options/other | converted | options |  |
 | product/language/decision/area-wording | decision/area-wording | removed | removed |  |
-| product/language/decision/area-wording/option/fable-wording | None#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/area-wording/option/keep | None#options/keep | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/area-wording/option/topic-folder | None#options/topic-folder | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/area-wording/option/fable-wording | decision/area-wording#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/area-wording/option/keep | decision/area-wording#options/keep | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/area-wording/option/topic-folder | decision/area-wording#options/topic-folder | removed | options | part of a removed entry; its key stays reserved |
 | product/language/decision/audiences | decision/audiences | converted |  |  |
 | product/language/decision/audiences/option/four-actors | decision/audiences#options/four-actors | converted | options |  |
 | product/language/decision/audiences/option/not-now | decision/audiences#options/not-now | converted | options |  |
@@ -573,9 +573,9 @@
 | product/language/decision/card-senses/option/nothing | decision/card-senses#options/nothing | converted | options |  |
 | product/language/decision/card-senses/option/split | decision/card-senses#options/split | converted | options |  |
 | product/language/decision/entry-wording | decision/entry-wording | removed | removed |  |
-| product/language/decision/entry-wording/option/fable-wording | None#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/entry-wording/option/keep | None#options/keep | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/entry-wording/option/with-layer | None#options/with-layer | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/entry-wording/option/fable-wording | decision/entry-wording#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/entry-wording/option/keep | decision/entry-wording#options/keep | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/entry-wording/option/with-layer | decision/entry-wording#options/with-layer | removed | options | part of a removed entry; its key stays reserved |
 | product/language/decision/glossary-is-in-the-ontology | decision/glossary-is-in-the-ontology | converted |  |  |
 | product/language/decision/glossary-is-in-the-ontology/option/document | decision/glossary-is-in-the-ontology#options/document | converted | options |  |
 | product/language/decision/glossary-is-in-the-ontology/option/kind | decision/glossary-is-in-the-ontology#options/kind | converted | options |  |
@@ -593,12 +593,12 @@
 | product/language/decision/hat-and-lens/option/none | decision/hat-and-lens#options/none | converted | options |  |
 | product/language/decision/hat-and-lens/option/terms | decision/hat-and-lens#options/terms | converted | options |  |
 | product/language/decision/layer-wording | decision/layer-wording | removed | removed |  |
-| product/language/decision/layer-wording/option/fable-wording | None#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/layer-wording/option/folders | None#options/folders | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/layer-wording/option/who-decides | None#options/who-decides | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/layer-wording/option/fable-wording | decision/layer-wording#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/layer-wording/option/folders | decision/layer-wording#options/folders | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/layer-wording/option/who-decides | decision/layer-wording#options/who-decides | removed | options | part of a removed entry; its key stays reserved |
 | product/language/decision/part-wording | decision/part-wording | removed | removed |  |
-| product/language/decision/part-wording/option/keep | None#options/keep | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/part-wording/option/with-layer | None#options/with-layer | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/part-wording/option/keep | decision/part-wording#options/keep | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/part-wording/option/with-layer | decision/part-wording#options/with-layer | removed | options | part of a removed entry; its key stays reserved |
 | product/language/decision/shared-entries-home | decision/shared-entries-home | converted |  |  |
 | product/language/decision/shared-entries-home/option/a | decision/shared-entries-home#options/a | converted | options |  |
 | product/language/decision/shared-entries-home/option/b | decision/shared-entries-home#options/b | converted | options |  |
@@ -687,8 +687,8 @@
 | product/removal/decision/what-a-removal-records/option/landed-or-seen | decision/what-a-removal-records#options/landed-or-seen | converted | options |  |
 | product/removal/decision/what-a-removal-records/option/seen-and-said-so | decision/what-a-removal-records#options/seen-and-said-so | converted | options |  |
 | product/removal/decision/why-nothing-silently-dropped | decision/why-nothing-silently-dropped | removed | removed |  |
-| product/removal/decision/why-nothing-silently-dropped/option/drop | None#options/drop | removed | options | part of a removed entry; its key stays reserved |
-| product/removal/decision/why-nothing-silently-dropped/option/this-pain | None#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
+| product/removal/decision/why-nothing-silently-dropped/option/drop | decision/why-nothing-silently-dropped#options/drop | removed | options | part of a removed entry; its key stays reserved |
+| product/removal/decision/why-nothing-silently-dropped/option/this-pain | decision/why-nothing-silently-dropped#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
 | product/removal/entity/removed-item | term/removed-item | converted |  |  |
 | product/removal/entity/removed-item/attr/at | term/removed-item#facts/at | removed | removed | part key stays reserved |
 | product/removal/entity/removed-item/attr/hash | term/removed-item#facts/hash | removed | removed | part key stays reserved |
@@ -845,14 +845,14 @@
 | product/review/decision/structural-delegation/option/fable-decides | decision/structural-delegation#options/fable-decides | converted | options |  |
 | product/review/decision/structural-delegation/option/owner-decides | decision/structural-delegation#options/owner-decides | converted | options |  |
 | product/review/decision/why-fewest-questions | decision/why-fewest-questions | removed | removed |  |
-| product/review/decision/why-fewest-questions/option/drop | None#options/drop | removed | options | part of a removed entry; its key stays reserved |
-| product/review/decision/why-fewest-questions/option/this-pain | None#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
+| product/review/decision/why-fewest-questions/option/drop | decision/why-fewest-questions#options/drop | removed | options | part of a removed entry; its key stays reserved |
+| product/review/decision/why-fewest-questions/option/this-pain | decision/why-fewest-questions#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
 | product/review/decision/why-own-letter | decision/why-own-letter | converted |  |  |
 | product/review/decision/why-own-letter/option/own-letter | decision/why-own-letter#options/own-letter | converted | options |  |
 | product/review/decision/why-own-letter/option/yes-all-ok | decision/why-own-letter#options/yes-all-ok | converted | options |  |
 | product/review/decision/why-requirements-agreed | decision/why-requirements-agreed | removed | removed |  |
-| product/review/decision/why-requirements-agreed/option/drop | None#options/drop | removed | options | part of a removed entry; its key stays reserved |
-| product/review/decision/why-requirements-agreed/option/this-pain | None#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
+| product/review/decision/why-requirements-agreed/option/drop | decision/why-requirements-agreed#options/drop | removed | options | part of a removed entry; its key stays reserved |
+| product/review/decision/why-requirements-agreed/option/this-pain | decision/why-requirements-agreed#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
 | product/review/entity/decision | - | refused |  | one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others |
 | product/review/entity/decision/attr/answers | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
 | product/review/entity/decision/attr/question | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
@@ -1647,9 +1647,9 @@
 | software/ontology/decision/ogy-only-exceptions/option/no | decision/ogy-only-exceptions#options/no | converted | options |  |
 | software/ontology/decision/ogy-only-exceptions/option/principle | decision/ogy-only-exceptions#options/principle | converted | options |  |
 | software/ontology/decision/one-actor-kind | decision/one-actor-kind | removed | removed |  |
-| software/ontology/decision/one-actor-kind/option/actor | None#options/actor | removed | options | part of a removed entry; its key stays reserved |
-| software/ontology/decision/one-actor-kind/option/actor-three-natures | None#options/actor-three-natures | removed | options | part of a removed entry; its key stays reserved |
-| software/ontology/decision/one-actor-kind/option/keep | None#options/keep | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/one-actor-kind/option/actor | decision/one-actor-kind#options/actor | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/one-actor-kind/option/actor-three-natures | decision/one-actor-kind#options/actor-three-natures | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/one-actor-kind/option/keep | decision/one-actor-kind#options/keep | removed | options | part of a removed entry; its key stays reserved |
 | software/ontology/decision/one-word-each | decision/one-word-each | converted |  |  |
 | software/ontology/decision/one-word-each-terms | decision/one-word-each-terms | converted |  |  |
 | software/ontology/decision/one-word-each-terms/option/add | decision/one-word-each-terms#options/add | converted | options |  |
@@ -1772,8 +1772,8 @@
 | software/ontology/decision/repository-kinds/option/own-folder | decision/repository-kinds#options/own-folder | converted | options |  |
 | software/ontology/decision/repository-kinds/option/repo-kinds | decision/repository-kinds#options/repo-kinds | converted | options |  |
 | software/ontology/decision/review-triage | decision/review-triage | removed | removed |  |
-| software/ontology/decision/review-triage/option/regroup-first | None#options/regroup-first | removed | options | part of a removed entry; its key stays reserved |
-| software/ontology/decision/review-triage/option/triage-and-build | None#options/triage-and-build | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/review-triage/option/regroup-first | decision/review-triage#options/regroup-first | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/review-triage/option/triage-and-build | decision/review-triage#options/triage-and-build | removed | options | part of a removed entry; its key stays reserved |
 | software/ontology/decision/rigid-where-checked | - | refused |  | one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others |
 | software/ontology/decision/rows-are-a-family | decision/rows-are-a-family | converted |  |  |
 | software/ontology/decision/rows-are-a-family/option/family | decision/rows-are-a-family#options/family | converted | options |  |
@@ -1950,11 +1950,11 @@
 | software/ontology/decision/value-names-its-place/option/place-in-proof | decision/value-names-its-place#options/place-in-proof | converted | options |  |
 | software/ontology/decision/value-names-its-place/option/src-is-the-place | decision/value-names-its-place#options/src-is-the-place | converted | options |  |
 | software/ontology/decision/variation-fields | decision/variation-fields | removed | removed |  |
-| software/ontology/decision/variation-fields/option/all-four | None#options/all-four | removed | options | part of a removed entry; its key stays reserved |
-| software/ontology/decision/variation-fields/option/fewer | None#options/fewer | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/variation-fields/option/all-four | decision/variation-fields#options/all-four | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/variation-fields/option/fewer | decision/variation-fields#options/fewer | removed | options | part of a removed entry; its key stays reserved |
 | software/ontology/decision/variation-test | decision/variation-test | removed | removed |  |
-| software/ontology/decision/variation-test/option/actor-per-name | None#options/actor-per-name | removed | options | part of a removed entry; its key stays reserved |
-| software/ontology/decision/variation-test/option/by-what-differs | None#options/by-what-differs | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/variation-test/option/actor-per-name | decision/variation-test#options/actor-per-name | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/variation-test/option/by-what-differs | decision/variation-test#options/by-what-differs | removed | options | part of a removed entry; its key stays reserved |
 | software/ontology/decision/view-contract | decision/view-contract | converted |  |  |
 | software/ontology/decision/view-contract/option/rendering-language | decision/view-contract#options/rendering-language | converted | options |  |
 | software/ontology/decision/view-contract/option/shared-hints | decision/view-contract#options/shared-hints | converted | options |  |
@@ -1980,8 +1980,8 @@
 | software/ontology/decision/who-answered-computed/option/computed | decision/who-answered-computed#options/computed | converted | options |  |
 | software/ontology/decision/who-answered-computed/option/keep | decision/who-answered-computed#options/keep | converted | options |  |
 | software/ontology/decision/who-is-an-actor | decision/who-is-an-actor | removed | removed |  |
-| software/ontology/decision/who-is-an-actor/option/operates | None#options/operates | removed | options | part of a removed entry; its key stays reserved |
-| software/ontology/decision/who-is-an-actor/option/users-only | None#options/users-only | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/who-is-an-actor/option/operates | decision/who-is-an-actor#options/operates | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/who-is-an-actor/option/users-only | decision/who-is-an-actor#options/users-only | removed | options | part of a removed entry; its key stays reserved |
 | software/ontology/decision/wording-standard | decision/wording-standard | converted |  |  |
 | software/ontology/decision/wording-standard/option/every-reader | decision/wording-standard#options/every-reader | converted | options |  |
 | software/ontology/decision/wording-standard/option/new | decision/wording-standard#options/new | converted | options |  |
@@ -2068,7 +2068,6 @@
 | software/setup/workflow/init-reads-its-files/step/read/case/otherwise | flow/init-reads-its-files#outcomes/read/otherwise | converted | outcomes |  |
 | software/setup/workflow/init-reads-its-files/step/read/case/unreadable | flow/init-reads-its-files#outcomes/read/unreadable | converted | outcomes |  |
 | software/setup/workflow/init-reads-its-files/step/run | flow/init-reads-its-files#steps/run | removed | removed | part key stays reserved |
-| software/setup/workflow/init-reads-its-files/step/run | flow/init-reads-its-files#steps/run | removed | steps | part of a removed entry; its key stays reserved |
 | software/setup/workflow/init-reads-its-files/step/run/choice/init | flow/init-reads-its-files#outcomes/run/init | removed | outcomes | part of a removed entry; its key stays reserved |
 | software/shared/area/shared | area/shared | folded |  | area of the same name in the other layer |
 | software/shared/term/built-record | term/built-record | converted |  |  |
@@ -2123,10 +2122,10 @@
 | software/storage/decision/removed-ledger-store/option/marked | decision/removed-ledger-store#options/marked | converted | options |  |
 | software/storage/decision/removed-ledger-store/option/none | decision/removed-ledger-store#options/none | converted | options |  |
 | software/storage/decision/topic-areas | decision/topic-areas | removed | removed |  |
-| software/storage/decision/topic-areas/option/by-kind-of-work | None#options/by-kind-of-work | removed | options | part of a removed entry; its key stays reserved |
-| software/storage/decision/topic-areas/option/by-topic | None#options/by-topic | removed | options | part of a removed entry; its key stays reserved |
-| software/storage/decision/topic-areas/option/by-topic-extended | None#options/by-topic-extended | removed | options | part of a removed entry; its key stays reserved |
-| software/storage/decision/topic-areas/option/folders-are-the-list | None#options/folders-are-the-list | removed | options | part of a removed entry; its key stays reserved |
+| software/storage/decision/topic-areas/option/by-kind-of-work | decision/topic-areas#options/by-kind-of-work | removed | options | part of a removed entry; its key stays reserved |
+| software/storage/decision/topic-areas/option/by-topic | decision/topic-areas#options/by-topic | removed | options | part of a removed entry; its key stays reserved |
+| software/storage/decision/topic-areas/option/by-topic-extended | decision/topic-areas#options/by-topic-extended | removed | options | part of a removed entry; its key stays reserved |
+| software/storage/decision/topic-areas/option/folders-are-the-list | decision/topic-areas#options/folders-are-the-list | removed | options | part of a removed entry; its key stays reserved |
 | software/storage/decision/v3-entry-envelope | decision/v3-entry-envelope | converted |  |  |
 | software/storage/decision/v3-entry-envelope/option/both | decision/v3-entry-envelope#options/both | converted | options |  |
 | software/storage/decision/v3-entry-envelope/option/fields | decision/v3-entry-envelope#options/fields | converted | options |  |
@@ -2433,5 +2432,4 @@
 | software/writes/workflow/write-under-the-lock/step/lock/case/locked | flow/write-under-the-lock#outcomes/lock/locked | converted | outcomes |  |
 | software/writes/workflow/write-under-the-lock/step/lock/case/otherwise | flow/write-under-the-lock#outcomes/lock/otherwise | converted | outcomes |  |
 | software/writes/workflow/write-under-the-lock/step/put | flow/write-under-the-lock#steps/put | removed | removed | part key stays reserved |
-| software/writes/workflow/write-under-the-lock/step/put | flow/write-under-the-lock#steps/put | removed | steps | part of a removed entry; its key stays reserved |
 | software/writes/workflow/write-under-the-lock/step/put/choice/put | flow/write-under-the-lock#outcomes/put/put | removed | outcomes | part of a removed entry; its key stays reserved |

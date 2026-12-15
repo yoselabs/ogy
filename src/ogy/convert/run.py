@@ -119,14 +119,23 @@ def convert_kb(root: Path) -> Conversion:
 
 def finish(out: Conversion, ctx: Context, removed: list[tuple[str, dict[str, Value]]]) -> None:
     for address, (_, target) in ctx.transitions.items():
-        status = MERGED if address in ctx.performed else LOST
+        performed = address in ctx.performed
+        status = MERGED if performed else LOST
         out.identity_map.append(
-            IdentityRow(address, target if status == "merged" else None, status, "moves on the outcomes that perform it", "transitions")
+            IdentityRow(address, target if performed else None, status, "moves on the outcomes that perform it", "transitions")
         )
-        if status == LOST:
-            ctx.sink.losses.append(
-                Loss(address, "", cut_row("transition", "", "No converted outcome performs it, so no Move names it."), show(target))
+        if not performed:
+            why = (
+                "Only a creation performs it, and a v3 Move needs a prior state; the initial state stays."
+                if address in ctx.created
+                else "No converted outcome performs it, so no Move names it."
             )
+            ctx.sink.losses.append(Loss(address, "", cut_row("transition", "", why), show(target)))
+            owner = address.split("/transition/")[0]
+            ctx.sink.fields[:] = [
+                FieldRow(row.v1, row.name, "partial") if (row.v1, row.name, row.status) == (owner, "transitions", "converted") else row
+                for row in ctx.sink.fields
+            ]
     convert_ledgers(out, ctx, removed)
     out.identity_map.extend(ctx.rows)
     out.losses.extend(ctx.sink.losses)

@@ -46,7 +46,7 @@ it is not part of the evidence (a follow-up bead).
 - Flows: references are qualified (`flow/x#steps/s`); the declared start step is placed first (v3 enters the first stored
   step); a start entry takes the start step's actor as source, a `schedule` or `event` trigger becomes a schedule or event
   entry; a choice step gets mode `choice`, a case step `automatic` with cases in `order` and the fallback last, a call step `call`;
-  a creation transition is a Move with no `from`; guard parameters go to `uses`, facts and states to `reads`.
+  a creation transition is a listed loss; guard parameters go to `uses`, facts and states to `reads`.
 - Deferred, each a listed loss and a follow-up: `write` effects, `covers_ends` (callee completions to `covers`), a creation
   transition (v3 checks every Move against a prior state; the initial state stays), parts of an entry that was itself removed
   later, the slice 17 qualified-loss events. The v3 check over the 651 own-kb entries is not run (too slow).
@@ -54,9 +54,9 @@ it is not part of the evidence (a follow-up bead).
 
 ## Owner questions this run raises (none answered here)
 
-1. Entity and term of one id (`entry`, `decision`, `review-round`, `loan`, `member`): the same refusal as other clashes, or merge like rule and decision?
+1. Entity and term of one id (`entry`, `decision`, `review-round`, `loan`; `member` is an actor and a term): the same refusal as other clashes, or merge like rule and decision?
 2. Principle and decision of one id (5 groups): refuse both, or keep the decision and make the principle a settled option?
 3. A layer is not carried: one area name in two layers folds into one v3 area (4 cases; the product and software `ontology` areas are refused with the term `ontology`); the layers principle is open.
 4. Attribution of converted removals (`by: agent`).
 5. A dependency with no pin read as an outside actor, a pinned one cut; a setting is cut. The §9 row says "merged / cut" without a test.
-6. A rule with no decision of its id becomes a decision whose `says` is the rule sentence, with no options (59 cases).
+6. A rule with no decision of its id becomes a decision whose `says` is the rule sentence, with no options (59 live rules; 79 counting the 20 removed ones).

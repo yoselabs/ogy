@@ -8,7 +8,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 - history events built: 75; retained content: 75
 - rule and decision pairs merged: 41
 - id clashes refused: 14
-- identity rows by status: converted 2081, folded 4, lost 46, merged 125, refused 48, removed 129
+- identity rows by status: converted 2081, folded 4, lost 46, merged 125, refused 48, removed 127
 - top-level fields (partial: read, part of it has no home) by status: awaiting-4b 589, converted 1906, lost 1105, partial 347, refused 145
 - loss rows: 2232; reviewed readings: 1825
 - built files not carried: 147 (299 lines)
