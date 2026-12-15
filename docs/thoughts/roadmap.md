@@ -86,21 +86,59 @@ Estimate: several sessions, so it stops for the owner first, with a slice list.
 
 The target: `ogy` runs on v3, ogy's own KB is converted, and v1 is retired (the owner's "only 1 version of everything").
 
-| Stage | What is left | Estimate | Owner needed |
-|---|---|---|---|
 | Stage | Status | Left | Owner needed |
 |---|---|---|---|
-| Phase 3, storage | **Done.** Slices 17 (#80) and 18 (#82), within about 4 hours of slice 16 | none | |
-| Phase 3, storage hardening | **Done.** #78, #79, #81, #83–#87: one path classifier, before-images for every mutable file, rollback that restores bytes | ogy-rh55, ogy-h4zr, ogy-9fk1's siblings as found | |
-| Phase 3, history and review | Slice 19 (effective history) in round 4 of 4; 20–22 (review consequences, receipts, review and show) | 1–2 days | |
-| Phase 3, answers and authority | Slices 23–27 (answer transaction, pending answers, switches, delegation, default grant) | 2–3 days | Likely one or two decisions on authority |
-| Phase 3, read side and proof | Slices 28–30 (builder show and read-back, find across history, end-to-end T1 and pet shop) | 1 day | Reads the T1 result |
-| Phase 4 | Convert ogy's own KB to v3; `ogy` points at v3 | 2–3 days | Reviews the changed-meaning batch, one or two sittings |
-| Phase 5 | Capture skill on v3, MCP on the 6 commands, retire v1 commands, kinds and skill sections | 2–3 days | Agrees the retirement list |
+| Phase 3, storage | **Done.** Slices 17 (#80) and 18 (#82) | none | |
+| Phase 3, storage hardening | **Done.** #78, #79, #81, #83–#87: one path classifier, a before-image for every mutable file, rollback that restores bytes | ogy-rh55 | |
+| Phase 3, history and review | Slice 19 in a narrow last fix; 20 being built; 21–22 next | 1–2 days | |
+| Phase 3, answers and authority | Slices 23–27 | 2–3 days | Decisions O2–O6 below, before 26b |
+| Phase 3, read side and proof | Slices 28–30 | 1 day | Reads the T1 result |
+| Phase 4 | 4a dry run now; 4b agreements; 4c switch-over | 2–3 days | O2–O5 before 4b; the changed-meaning batch |
+| Phase 5 | Retirement list, MCP on the 6 commands, capture skill, deletion | 2–3 days | O7: agrees the retirement list |
 
-Total: about 8–12 working days of loop time, down from 15–19 on 2026-12-14, if no owner decision stalls a slice.
+Total: about 8–12 working days of loop time, if no owner decision stalls a lane. The critical path stays serial (19 → 20 → 21 → 23 → 24 → 25 → 30). The lanes below take everything else off it. Review and gate time limit the pace, not building: write-path slices have needed 4 review rounds each.
 
-Pace so far: slices 9–14 took under an hour each. Slices 17 and 18 took a few hours each, with 4 review rounds; slice 19, the first to move answers into history, is the largest so far (4 rounds, about 3,900 tests after it). Slices 15 and 16, the first to write files, took about a day each, with 5–7 review rounds on concurrency and identity edge cases. The estimates above assume write-path slices (17, 18, 21, 23–26) run near that day, and read-side slices near half a day. Slices mostly depend on each other in order; the side lane runs the follow-up beads (ogy-ul5v, ogy-lmpg, ogy-njo7, ogy-6sep, the ogy-9c1q redundancy sweep) beside them.
+### Lanes (Fable's plan, 2026-12-15; the owner asked for full parallel work)
+
+Each lane works in its own worktree and branch, cut from `origin/main`. Only the coordinator merges, under the standing approval.
+
+| Lane | Order | Starts | Runs in |
+|---|---|---|---|
+| A. Answer spine | 19 → 20 → 21 → 23 → 24 → 25 | now (20 is stacked on 19) | Coordinator, Codex Sol builds and Astra reviews |
+| B. Authority and side beads | ogy-njo7, ogy-rh55, rest of ogy-pl65 → 26a (grant validators) → 26b (activation recheck, after 23) → 27 | now | Coordinator, Codex |
+| C. Read side | CLI seam (one module per verb) → 28a → 29a → 22 → 28b → 29b | now | Claude Sonnet session |
+| D. Converter | 4a (v1 reader, identity map, dry run and loss report) → ogy-h4zr → 4b → 4c | now | Claude Sonnet session |
+| E. Gate and retirement | ogy-ls25 (faster gate) → v1 retirement inventory (ogy-9c1q) → MCP skeleton → skill draft → slice 30 harness → deletion | now | Claude Sonnet session |
+| Triage | Defer the 291 `kb` mirror beads; close the superseded v1 and architecture-review beads, each naming its successor | now | Claude Sonnet session |
+
+Files lanes share, kept small and append-only: `src/ogy/v3/rules.py`, `history_events.py`, `work.py`, `design-v3.md`, `evals/ledger.md`, `evals/metrics.md`, `pyproject.toml`. Each slice adds new modules and test files. `docs/kb` has one writer, the coordinator.
+
+Review depth (coordinator decision): a full Astra replay for the write path (slices 21, 23–26 and phase 4b). For the read side (20, 22, 28, 29), one Astra round plus a Fable review.
+
+### Decisions taken by the coordinator with Fable (2026-12-15; the owner delegated ticket-level decisions)
+
+| # | Decision | Where recorded |
+|---|---|---|
+| C8 | No receipt is stored between commands. `review` prints a fingerprint of the display; `answer` re-renders it under the writer lock, refuses a mismatch, and keeps the display with the event. | ogy-c0oh, ogy-m8j4 |
+| C9 | The converter is a new package that reads raw v1 YAML and imports only `ogy.v3`, with its own import contract. | ogy-h4zr |
+| C10 | The 42 rule and decision pairs that share an id merge into one decision each; any other clash is refused and listed. | ogy-h4zr |
+| C11 | `removed.yml` ledgers become loss events; built lines are a listed loss. | ogy-h4zr |
+| C12 | A superseded pending answer leaves work and stays visible in `find` and read-back. | ogy-ihzq |
+| C13 | The rule version slice 27 binds is the fingerprint of the constitution-area decision that carries the default grant. | ogy-jij3, ogy-pl65 |
+| C14 | The phase 5 MCP adapter uses argparse-mcp over the six parsers now, and moves to shelf verbs later. | ogy-4kq5 |
+
+### Owner decisions ahead (Fable's recommendation; they block only 4b and 26b)
+
+| # | Question | Recommended |
+|---|---|---|
+| O2 | How do v1 owner answers enter v3, when v3 forbids synthetic receipts? | The converter issues a real v3 review of the agreements carried unchanged; your yes creates real answer events. |
+| O3 | What is the batch grain of that review (182 answers in `software/ontology` alone)? | One card per design-v3 §9 disposition row and area. |
+| O4 | v1 holds agent answers that changed an owner answer (for example `actor-layers`). | Your answer converts as effective; the agent's change becomes a pending proposal. |
+| O5 | v3 has no layers, but the constitution holds `layers-split-business-from-technical`. | One constitution decision to remove or reword it. |
+| O6 | How does the CLI mark an answer as the owner's or the agent's? | The owner's unless it carries `--delegated`; `show` prints "local trust: weak". |
+| O7 | The tracker sync, the board, and the decisions now waiting in v1. | Retire the sync and the board with v1; convert waiting decisions as unanswered. |
+
+O1 (may lanes run beside the approved slice order?) is answered by the owner's "full throttle in parallel", 2026-12-15.
 
 ## Phase 4: conversion and switch-over (gate: phase 3 passes)
 
