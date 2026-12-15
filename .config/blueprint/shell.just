@@ -1,3 +1,4 @@
+# rendered by `blueprint gate render` sha256=d3cbcc175d95936e: never edit
 # Rendered by `blueprint gate render` -- never edit; a recipe of the same name in the repo's justfile replaces it only through a declared override (gate.recipe-shadowing).
 # The shell stack: every tracked shell script passes shellcheck (pinned in .config/mise.toml), at its default severity.
 
