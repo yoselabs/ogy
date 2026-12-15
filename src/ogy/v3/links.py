@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING, Literal
 
 from ogy.v3.candidates import (
     OptionProjection,
-    candidate_options,
     decision_body,
     option_snapshot,
     patched_entries,
@@ -245,7 +244,7 @@ def entry_findings(snapshot: Snapshot, *, stored: bool = False, inherited: Snaps
                         snapshot=snapshot.context,
                     )
                 )
-            for option in per_record(snapshot, entry, ("options",), partial(candidate_options, entry)):
+            for option in entry.options():
                 findings.extend(option_findings(snapshot, owner, option))
     findings.extend(
         Finding(Rule.ENTRY_ID, owner, text, addresses=addresses, field_path="id", snapshot=snapshot.context)

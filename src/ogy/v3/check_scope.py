@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Protocol, cast
 
@@ -16,7 +17,7 @@ class Trust:
     """Indexes match their entries and record-local results may be reused until the check ends."""
 
     valid: bool = True
-    memo: dict[tuple[int, tuple[object, ...]], tuple[Record, object]] = field(default_factory=dict)
+    memo: dict[tuple[int, tuple[object, ...]], tuple[object, object]] = field(default_factory=dict)
 
     def __deepcopy__(self, memo: dict[int, object]) -> Trust:
         """A copy kept apart from the check inherits neither trusted indexes nor memoised work."""
@@ -29,11 +30,32 @@ class Scoped(Protocol):
     index_trust: Trust | None
 
 
+active_trust: ContextVar[Trust | None] = ContextVar("check_trust", default=None)
+
+
+def record_options[T](record: object, compute: Callable[[], T]) -> T:
+    """All option readers share the active check's memo; aliases may change between checks."""
+    scope = active_trust.get()
+    if scope is None or not scope.valid:
+        return compute()
+    return memoised(scope, record, ("options",), compute)
+
+
 def per_record[T](snapshot: Scoped, record: Record, key: tuple[object, ...], compute: Callable[[], T]) -> T:
     """Reuse pure work only within a live check; retaining the record prevents identity reuse."""
     scope = snapshot.index_trust
     if scope is None or not scope.valid:
         return compute()
+    return memoised(scope, record, key, compute)
+
+
+def per_snapshot[T](snapshot: Scoped, key: tuple[object, ...], compute: Callable[[], T]) -> T:
+    """Retain state-dependent work only for this snapshot within its live check."""
+    scope = snapshot.index_trust
+    return compute() if scope is None or not scope.valid else memoised(scope, snapshot, key, compute)
+
+
+def memoised[T](scope: Trust, record: object, key: tuple[object, ...], compute: Callable[[], T]) -> T:
     identity = id(record), key
     if identity not in scope.memo:
         scope.memo[identity] = record, compute()
