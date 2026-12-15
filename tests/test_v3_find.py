@@ -6,6 +6,7 @@ from tests.test_v3_history_review import account, seed
 from ogy.v3 import find
 from ogy.v3.cli import run
 from ogy.v3.fingerprints import fingerprint
+from ogy.v3.history_events import seal_answer
 from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
@@ -132,10 +133,11 @@ def test_answer_shows_who_and_state(root):
 def test_superseded_answer_is_not_called_effective(tmp_path):
     """A displaced answer is labelled not effective; only the surviving one is effective."""
     seed(tmp_path, options=[{"id": "five"}, {"id": "three"}])
-    first = account(read_baseline(tmp_path).snapshot, include_duration=False)
+    first = account(read_baseline(tmp_path).snapshot, identity="first", include_duration=False)
     assert save_batch(tmp_path, read_baseline(tmp_path), {"members": [], "inspection": {}}, events={"first": first}).can_save
     second = account(read_baseline(tmp_path).snapshot, chose="three", include_duration=False)
     second["supersedes"] = [{"event": "first", "target": "decision/policy", "fields": []}]
+    second = seal_answer("second", second)
     saved = save_batch(tmp_path, read_baseline(tmp_path), {"members": [], "inspection": {}}, events={"second": second})
     assert saved.can_save, saved.findings
     answers = [line for line in lines(tmp_path, "reviewed option") if line.startswith("answer")]
