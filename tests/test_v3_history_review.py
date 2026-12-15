@@ -446,7 +446,8 @@ def test_new_imports_participate_in_carried_binding_validation(tmp_path, layout,
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
-def test_explicit_assertion_can_match_a_complete_imported_account(tmp_path, layout):
+@pytest.mark.parametrize("supplied", [False, True])
+def test_explicit_assertion_can_match_a_complete_imported_account(tmp_path, layout, supplied):
     """Complete imports, rather than checker overrides, authorize their recorded projection."""
     root = tmp_path / layout
     seed(root)
@@ -458,8 +459,162 @@ def test_explicit_assertion_can_match_a_complete_imported_account(tmp_path, layo
     assert isinstance(after, dict)
     after["parameter/duration"] = ref
     baseline.snapshot.answers = (EffectiveAnswer("accepted", "decision/policy", baseline.snapshot.entries["decision/policy"].options()[1]),)
-    saved = save_batch(root, baseline, edit(baseline.snapshot, 3), events={"accepted": event}, content={ref: result_entry})
+    saved = save_batch(
+        root, baseline, edit(baseline.snapshot, 3), events={"accepted": event}, content={ref: result_entry} if supplied else {}
+    )
     assert saved.snapshot is not None and saved.can_save, saved.findings
     assert saved.snapshot.answers is None
     assert reviewed_history(saved.snapshot) == baseline.snapshot.answers
     assert ref not in saved.snapshot.history.content
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("imported", ["none", "replay", "unrelated"])
+@pytest.mark.parametrize("change", ["protected", "rewrite", "unrelated"])
+def test_inspected_durable_prescriptions_detect_conflicts_before_locked_projection(tmp_path, monkeypatch, layout, imported, change):
+    """S1: projection cannot repair away a concurrent protected edit; unrelated changes remain valid."""
+    root = tmp_path / layout
+    seed(root)
+    initial = read_baseline(root)
+    assert save_batch(root, initial, {"members": [], "inspection": {}}, events={"approved": account(initial.snapshot)}).can_save
+    for target in ("parameter/duration", "decision/policy"):
+        data = record_data(load(root).entries[target])
+        any_yaml.replace(root / "history/content" / f"{fingerprint(data)}.yml", data)
+    baseline = read_baseline(root)
+    batch: Value = {
+        "members": [{"address": "area/work", "patch": {"says": "Updated."}}],
+        "inspection": {"targets": [{"address": "area/work", "seen": fingerprint(record_data(baseline.snapshot.entries["area/work"]))}]},
+    }
+    original = writer.acquire
+    concurrent = []
+
+    def acquire(*args):
+        if change == "protected":
+            data = {**record_data(baseline.snapshot.entries["parameter/duration"]), "value": 7}
+            any_yaml.replace(root / "parameter/duration.yml", data)
+        elif change == "rewrite":
+            data = {
+                **record_data(baseline.snapshot.entries["decision/policy"]),
+                "options": [{"id": "five", "sets": {"parameter/duration": {"value": 3}}}],
+            }
+            any_yaml.replace(root / "decision/policy.yml", data)
+        else:
+            any_yaml.replace(root / "term/other.yml", {"kind": "term", "id": "other", "area": "work", "says": "Other."})
+        concurrent.append(contents(tmp_path))
+        return original(*args)
+
+    monkeypatch.setattr(writer, "acquire", acquire)
+    result = save_batch(root, baseline, batch, events=replay_or_unrelated(baseline.snapshot, imported))
+    assert result.can_save is (change != "protected"), result.findings
+    if change == "protected":
+        assert any(f.check == "R3" for f in result.findings)
+        assert contents(tmp_path) == concurrent[-1]
+    else:
+        assert load(root).entries["parameter/duration"].value("value") == 5
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("binding", [False, True])
+def test_unchanged_import_cannot_discard_different_live_content(tmp_path, layout, binding):
+    """S2: the actual unit is not part of the import's claimed no-change transition."""
+    root = tmp_path / layout
+    seed(root, options=[{"id": "strip", "sets": {"parameter/duration": {"unit": None}}}])
+    live: dict[str, Value] = {"kind": "parameter", "id": "duration", "area": "work", "value": 5, "unit": "days"}
+    retained = {key: value for key, value in live.items() if key != "unit"}
+    any_yaml.replace(root / "parameter/duration.yml", live)
+    baseline = read_baseline(root)
+    event = account(baseline.snapshot, chose="strip")
+    ref = fingerprint(retained)
+    for side in ("before", "after"):
+        event[side] = {"decision/policy": fingerprint(record_data(baseline.snapshot.entries["decision/policy"])), "parameter/duration": ref}
+    batch: Value = {
+        "members": [],
+        "inspection": {"bindings": [{"address": "parameter/duration", "path": ["unit"], "seen": fingerprint("days")}] if binding else []},
+    }
+    before = contents(tmp_path)
+    saved = save_batch(root, baseline, batch, events={"strip": event}, content={ref: retained})
+    assert not saved.can_save and any(f.check == "R1" for f in saved.findings), saved.findings
+    assert contents(tmp_path) == before
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("explicit", [False, True])
+def test_malformed_imported_choice_is_a_structured_refusal(tmp_path, layout, explicit):
+    """C1: structural validation precedes decoding a choice, with or without checking inputs."""
+    root = tmp_path / layout
+    seed(root)
+    baseline = read_baseline(root)
+    if explicit:
+        baseline.snapshot.answers = ()
+    event = account(baseline.snapshot)
+    ref = fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))
+    event.update(before={"parameter/duration": ref}, after={"parameter/duration": ref})
+    before = contents(tmp_path)
+    result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"bad": event})
+    assert not result.can_save and any(f.check == "R1" for f in result.findings)
+    assert contents(tmp_path) == before
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("absence", [False, True])
+def test_imported_reservations_precede_carried_absence_validation(tmp_path, layout, absence):
+    """A1: the permanent id is reserved across kinds before checking carried absence."""
+    root = tmp_path / layout
+    seed(root)
+    baseline = read_baseline(root)
+    old: dict[str, Value] = {"kind": "term", "id": "old", "area": "work", "says": "Retired."}
+    ref = fingerprint(old)
+    removed: dict[str, Value] = {
+        "operation": "remove",
+        "at": "2026-12-15T12:00:00+00:00",
+        "where": "unknown",
+        "by": "agent",
+        "before": {"term/old": ref},
+        "after": {"term/old": None},
+        "reason": "Retire the old draft.",
+    }
+    batch: Value = {
+        "members": [{"address": "area/work", "patch": {"says": "Updated."}}],
+        "inspection": {
+            "targets": [{"address": "area/work", "seen": fingerprint(record_data(baseline.snapshot.entries["area/work"]))}],
+            "absent": ["actor/old"] if absence else [],
+        },
+    }
+    before = contents(tmp_path)
+    saved = save_batch(root, baseline, batch, events={"removed": removed}, content={ref: old})
+    assert saved.can_save is not absence, saved.findings
+    if absence:
+        assert any(f.check == "R2" for f in saved.findings)
+        assert contents(tmp_path) == before
+    else:
+        assert "old" in load(root).reserved_ids
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("field", ["events", "content", "baseline"])
+@pytest.mark.parametrize("mutation", ["public", "aliased"])
+def test_history_mappings_cannot_change_a_warm_projection_in_place(tmp_path, layout, field, mutation):
+    """A2: exposed maps and constructor aliases cannot mutate retained review evidence."""
+    root = tmp_path / layout
+    copytree(Path("tests/fixtures/v3/delegate-missing"), root)
+    raw = cast("dict[str, Value]", any_yaml.load_plain(Path("tests/fixtures/v3/gap-decisions/accepted.yml").read_text(encoding="utf-8")))
+    any_yaml.replace(root / "decision/policy.yml", {**raw, "id": "policy"})
+    any_yaml.replace(root / "history/events/approved.yml", account(load(root), chose="accept", include_duration=False))
+    snapshot = load(root)
+    history = snapshot.history.reviewed(snapshot.entries)
+    maps = {name: dict(getattr(history, name)) for name in ("events", "content", "baseline")}
+    if not maps["content"]:
+        data = record_data(snapshot.entries["decision/policy"])
+        maps["content"][fingerprint(data)] = Record(data)
+    snapshot.history = History(maps["events"], maps["content"], maps["baseline"])
+    before = {name: dict(getattr(snapshot.history, name)) for name in maps}
+    assert any(f.accepted_by for f in check(snapshot))
+    if mutation == "public":
+        with pytest.raises(TypeError):
+            getattr(snapshot.history, field)["unrecorded"] = Record({})
+    else:
+        maps[field].clear()
+    assert {name: dict(getattr(snapshot.history, name)) for name in maps} == before
+    assert any(f.accepted_by for f in check(snapshot))
+    snapshot.history = History()
+    assert not any(f.accepted_by for f in check(snapshot))

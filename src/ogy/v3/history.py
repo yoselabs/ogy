@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 from itertools import combinations
+from types import MappingProxyType
 from typing import TYPE_CHECKING, cast
 
 import any_yaml
@@ -16,14 +17,25 @@ from ogy.v3.model import Record, Value, record_data, same_literal, validate_entr
 from ogy.v3.qualified_ids import entry_keys, part_address, retired_keys
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from pathlib import Path
 
 
 @dataclass(frozen=True)
 class History:
-    events: dict[str, Record] = field(default_factory=dict)
-    content: dict[str, Record] = field(default_factory=dict)
-    baseline: dict[str, Record] = field(default_factory=dict, repr=False, compare=False)
+    events: Mapping[str, Record] = field(default_factory=dict)
+    content: Mapping[str, Record] = field(default_factory=dict)
+    baseline: Mapping[str, Record] = field(default_factory=dict, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        for name, records in (("events", self.events), ("content", self.content), ("baseline", self.baseline)):
+            object.__setattr__(
+                self, name, MappingProxyType({key: Record(record_data(value), readonly=True) for key, value in records.items()})
+            )
+
+    def __deepcopy__(self, memo: dict[int, object]) -> History:
+        """All mappings and their records are immutable; detached snapshots can share them."""
+        return self
 
     def reviewed(self, entries: dict[str, Record]) -> History:
         """Freeze live references for read-only projections without retaining new files."""

@@ -1,5 +1,37 @@
 # Atomic candidate writer
 
+## Slice 19 round 4: preserve live content and order validation
+
+**Untested as an agent eval.** Primary metric: data-loss and validation-order
+regression failures; adopt at zero plus bare `just check` exit 0. The 44 new cases
+expose 28 intended failures before the fixes, including two baseline-alias guards
+strengthened separately. All 184 history-review cases pass.
+
+The lock owner compares inspected durable prescriptions with the locked live
+snapshot before any projection can repair away a concurrent conflict. Imported
+effects that would change actual content require the matching recorded before-image;
+a no-change retained snapshot cannot authorize deleting an unrecorded live unit.
+The guard uses the shared surviving-prescription and option projection owners.
+
+Import schemas are decoded first. The existing batch preview resolves literal
+batch references without consuming carried assertions or checking overrides.
+The history writer then validates the complete resolved account and derives its
+reservations. Only then are explicit checking inputs compared and the original
+inspected batch checked against the combined projection. Both malformed-choice
+input forms return R1; matching checking assertions need no redundant content,
+and an imported permanent-id reservation colliding with carried absence gives R2.
+The one lock, publication path and fingerprint owner remain.
+
+`History` defensively freezes its three mappings and records. Exposed read-only
+views cannot change in place; constructor aliases cannot mutate their backing
+state. Deep copies may share this immutable value, preserving detached inspection
+semantics. Whole-history replacement still invalidates projection normally.
+
+See the [coverage account](slice19-coverage.md#round-4-preserve-live-content-and-order-validation).
+B1 pending clarification remains slice 24. C2 redundant retained live content is
+left for the owner's follow-up bead. Golden data, 5x56 tests and identity owners
+are unchanged. Final gate results are reported at handoff.
+
 ## Slice 19 round 3: one writing evidence source
 
 **Untested as an agent eval.** Primary metric: conflicting writing-evidence

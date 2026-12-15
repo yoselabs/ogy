@@ -286,3 +286,33 @@ independently outstanding pending answer through the current `elif` ordering.
 Both pending clarification and proposal coexistence belong to slice 24; this
 round makes no claim to implement those semantics. Existing pending
 load/preview/save/reopen coverage remains. No tracker writes were made.
+
+## Round 4: preserve live content and order validation
+
+Astra's round-3 report confirms the previous fixes, accepts the isolated
+`Snapshot.answers` input and agrees with removing `reviewed_answers`. This round
+adds 44 cases to the existing history-review lane (184 total). It first produced
+26 failures; strengthening the two baseline-constructor-alias assertions exposed
+two further failures before the implementation changed. There are 28
+failure-first cases and 16 controls among the 44 additions.
+
+| Finding | Regression and controls, in both layouts |
+|---|---|
+| S1 | Six cases change the protected duration from five to seven at lock acquisition, with no imports, an identical answer replay or an unrelated put. They require R3 and exact bytes, modes, directories, entries and history after the concurrent change. Twelve candidate-rewrite and unrelated-addition controls keep the same import matrix and must save with five effective. Both reviewed fingerprints remain recoverable before the race is injected. |
+| S2 | Four cases import a retained no-change snapshot without the live `unit: days`, with and without a carried unit binding. The sparse unit removal must refuse R1, with original entry and history exact. Existing consistent five-to-three transition cases remain. The application guard uses surviving reviewed effects and the existing projection, not another patch implementation. |
+| B2 | Two new cases extend the existing complete-account test with no supplied after-content: the inspected three-day batch resolves the reference, and its matching explicit answer saves. The two supplied-content controls retain their assertions, including no redundant retained copy of the newly live result in this explicit-edit case. |
+| C1 | Four malformed choice cases omit the decision from both mappings. The existing ordinary-input controls and the newly failing explicit-empty cases all return structured R1 without a `KeyError`, and preserve exact storage. Structural and resolved-history validation precede answer decoding. |
+| A1 | Four removal-import cases carry or omit absence for `actor/old` while importing the durable retirement of `term/old`. Carried absence gives R2 and exact storage; omitting that assertion permits the unrelated edit and reopening reserves `old`. Reservations are derived before carried assertions. |
+| A2 | Twelve tests cover public assignment and mutation through constructor aliases for events, retained content and the live-only baseline. Warm accepted-gap projection cannot change in place; whole-history replacement removes its grants on the next check. Mappings and their records are defensively frozen. |
+
+All existing test functions and parameters remain. The only existing parameter
+extension is `supplied=False/True` on the complete imported-account assertion
+control. No golden files, 5x56 tests, `qualified_ids.py` or `part_ids.py` changed.
+The history writer still owns reference resolution, retention and validation;
+its existing preparation now shares that resolution phase with locked validation.
+There is no parallel ledger, lock, fingerprint implementation or publication path.
+
+B1 pending clarification/proposal coexistence stays assigned to slice 24. C2
+redundant retained live content stays for the follow-up bead the owner will file;
+this round does not change retention against the final automatically projected
+entries. No tracker writes were made.

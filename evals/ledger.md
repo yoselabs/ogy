@@ -1,5 +1,18 @@
 # OGY eval ledger
 
+Slice 19 round 4 (ogy-xipo): **untested as an agent eval**. Primary metric:
+data-loss and validation-order regression failures; adopt at zero plus bare
+`just check` exit 0. The 44 new cases demonstrated 28 failure-first cases and
+16 controls (the two baseline-alias guards were strengthened and rerun separately).
+All 184 history-review cases pass. Inspected durable policy is compared with
+locked live content before projection; imports cannot discard actual content
+outside their recorded transition. Structure and batch-supplied references are
+validated before imported reservations, checking inputs and carried assertions.
+History mappings defensively freeze their records and expose read-only views.
+See the [round-4 coverage](P3-writer/slice19-coverage.md#round-4-preserve-live-content-and-order-validation).
+Golden data and 5x56 tests unchanged. B1 remains slice 24; C2 redundant retained
+content remains an owner-filed follow-up. Final gate results are reported at handoff.
+
 Slice 19 round 3 (ogy-xipo, base 09cf9196): **untested as an agent eval**.
 Primary metric: conflicting writing-evidence regression failures; adopt at zero
 plus bare `just check` exit 0. The initial 44 new cases exposed 32 intended
