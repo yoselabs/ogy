@@ -2393,5 +2393,47 @@ ends with its process and changes no source files. An initial fixture error used
 setup failures are excluded from the regression result. Final gate result is
 reported at handoff.
 | (untested) 2026-12-15 | lane C seam: `ogy.v3.cli` is a dispatcher over `cli_check`, `cli_show`, `cli_put` (one module and one test file per verb); behaviour, output, exit codes and `--help` unchanged, so no eval applies; the existing CLI goldens and parse-exit tests are the check. |
+
+ogy-pl65 (2026-12-15): **untested as an agent eval**. Question: do plain
+snapshots derive answers only from receipt-backed history and read constitution
+configuration from the requested revision? Primary engineering metric: snapshot
+authority/context regression failures; adopt at zero, both regression mutations
+killed in both layouts, and bare `just check` exit 0. No model arms or scoring ran.
+
+Slice 19 already removed the inline answer path; slice 21 validates retained
+receipts on load. `snapshot.snapshot_files` already reads `base.yml` from the
+same immutable tree as the entries. No production change or compatibility path
+is needed. Raw `answer.chose` is refused as R1, rather than silently ignored:
+design-v3 §5 Protected batch interface excludes entry answers, and §4 requires
+malformed input to fail. C8/C15/C16 bind retained review evidence to the answer
+event; they do not establish trusted speaker identity against wholesale local
+history rewriting.
+
+`tests/test_v3_effective_history.py` now covers a history-free raw pick, intact,
+missing and altered receipts, and two constitution revisions in both entries
+and direct facts layouts. The revision scenario also checks foundation grounding,
+projection context, reopening the first revision and independence from a third
+working-copy selector. All 25 cases in the file pass. Two process-local mutations
+(accepting an inline answer field; discarding versioned constitution settings)
+each produce two intended failures, one per layout. No source mutation persists.
+An initial assertion expected an unknown field's path instead of its diagnostic;
+its two failures are fixture-assertion errors, excluded from the mutation results.
+Goldens changed: none. Final gate result is reported at handoff.
+
+ogy-pl65 round 2 (2026-12-15): **untested as an agent eval**; the same
+engineering metric and adoption rule apply. Astra found two surviving mutations:
+raw-answer selection from an in-memory snapshot and worktree configuration
+fallback when the revision lacks `base.yml`. The raw-pick scenario now checks
+the in-memory snapshot before loading, matches `entry.answer: unknown field`
+and requires R1 on `decision/policy`. The constitution scenario now includes
+a third revision without configuration, requiring `area/constitution` while
+the worktree selects `area/working`. Fixture config paths are independent of
+production `base_path`. Each surviving mutation now produces two intended
+failures, one per layout. Always placing config inside the root also fails for
+entries, with facts passing as the unchanged-layout control. All mutations are
+process-local; the restored file passes 25/25 cases. Production and goldens are
+unchanged. Bare gate result is reported at handoff.
+
+
 | (untested) 2026-12-15 | panel and six role skills (adversary, builder-agent-advocate, experimental-scientist, intent-engineer, language-designer, minimalist-architect) moved into `skills/` from iorlas-wip, owner's decision: a copy, text unchanged except home paths and the owner's first name redacted in review notes; ontology-designer stays in iorlas-wip as the one copy: roles.json names it as external (`iorlas-wip:ontology-designer`) and `route_items.py check` reports it; only the three scripts and their test were typed, formatted and made in-process to pass the gate, behaviour unchanged. Their own eval cases and scorecards (`skills/*/tests/`) travel with them; no new run. |
 | (untested) 2026-12-15 | ogy-51ln: keep the v1 retirement inventory complete and expose remaining importers before removal | none: deterministic inventory and fabricated-tree AST tests, no agent comparison | Original brief-row mutation failed; first review produced 18 failures and exposed missing trial.py. Second review added 17 cases, with 15 failures before fixes and 69 passing afterward. Third review observed 25 failures before fixes for hidden/indented tables, discovery errors, empty inventories, suppressed entry-classification errors, ambiguous Order/declaration cases and invalid/absent modules. Third review: 102 focused cases passed; 17 isolated import-form mutants all failed their regression cases. Fourth review added 20 cases: 16 failed first (four symlink/real-checkout scans, four src.ogy import forms, four disguised duplicate headings/declarations, one explicit package init target, three indented section endings), four controls passed. Now 122 focused cases pass. Real isolated-python ogy.cli and step 1 scans exit 0; both just removal gates exit 1 with importers, never 2. Ruff lint/format pass; pyrefly has zero errors (three warnings). Corrected optionpairs disposition against optionput.gaps and design-v3 §6 | Untested as an agent eval; engineering adoption rule: missing-name mutation fails, restored inventory and importer tests pass, real-checkout scans succeed, lint and type checks clean | Symlinks are not source and are skipped explicitly. Importer step targets are explicit boundaries, not a transitive closure; dynamic imports and compilation validation are outside the AST scan; no agent-performance claim. Full just check remains with coordinator under the no-Git constraint | - |
