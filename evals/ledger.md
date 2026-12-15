@@ -72,6 +72,77 @@ application boundary fix all three without changing existing tests. The final
 targeted run including findings, inspections and storage passes all 604 cases.
 No agent-quality claim.
 
+Gate hygiene (ogy-asg6, ogy-p0lx, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: help and temp-leftover regression failures; adopt at
+zero, with altered help rejected by all three assertions and a literal HELP
+assertion rejected by pyrefly. All nine new checker cases failed against a stub
+before implementation; all 17 cases across the four changed/new test files then
+passed with four workers. A process-local parser-help mutation failed all three
+HELP assertions; no source mutation was written. A scratch literal assert
+made `just typecheck` exit 1 with one `redundant-condition` error; restored exactly.
+The new error policy prevents that class of warning from passing the type step.
+Review follow-up: blueprint first failed with `preset-drift`; declaring
+`pyrefly-errors-extra = ["redundant-condition"]` with its reason makes
+`uv run blueprint gate blueprint --repo .` exit 0. At COLUMNS=40, the old check
+and put help assertions failed on wrapping. The assertions now require nonempty
+HELP and compare each verb plus HELP against whitespace-normalised output;
+empty-HELP process-local mutations fail all three tests. A stripped-length check
+preserves the nonempty guard without triggering pyrefly's literal-condition error.
+Five malformed-lock cases failed first (empty suffix, non-hex, uppercase,
+15 digits and 17 digits); valid-shaped symlink and directory controls already
+passed. All 24 cases across the four files pass at COLUMNS=40 and COLUMNS=200
+with four workers (16 checker cases, eight CLI cases).
+`tools/temp_leftovers.py` attributes empty regular files named
+`uv-` + 16 lowercase hex digits + `.lock` to every `uv run` step,
+`gate-runner-python` to `root:test` (a real directory holding only regular
+`<worktree>-last-test.log` file, empty after a clean compact run, since the runner then discards its log),
+and `node-compile-cache` to `ui:ui::build-check`
+(a real directory tree holding only regular files and directories).
+Same-named files, symlinks, unexpected log-directory entries and special files
+stay unknown. Four empty/populated directory positives failed first; all
+30 checker cases then passed with four workers, including nested symlink and
+FIFO rejection. This extends the same zero-regression adoption rule.
+`just check-private-tmp` runs a bare gate with private TMPDIR, checks leftovers
+even after failure, and removes the directory through an EXIT trap.
+The owner's first real recipe run failed on the two unattributed directories;
+the brief supplies their measured steps and reconfirms uv locks. Leftovers depend
+on which steps ran because receipts skip steps for an unchanged tree.
+The isolated build-check run establishes only its Node cache attribution.
+Earlier per-step runs measured no leftovers for UI lint, spell, types, deps and
+arch; UI dep-audit and UI test left only the uv lock. A full fresh run's leftover
+set is whatever its non-skipped steps leave; these measurements do not establish
+that set. This session does not repeat the measurement or run the gate;
+the coordinator owns the final bare `just check`. No model comparison ran.
+Validation: `just lint` passes; `just typecheck` passes with zero errors
+(108 suppressed). It prints two inherited-PYTHONPATH environment warnings;
+`env -u PYTHONPATH just typecheck` passes without warnings. Four isolated recipe
+probes used a stub gate, never the real gate: success, failed gate, unknown
+leftover, and both failures. Each inspected leftovers and removed its private
+directory; exits were 0, 7, 1 and 7 respectively. The first probe attempt assumed
+`/bin/bash`, absent on this host; resolving Bash from PATH fixed the harness.
+
+Exact-name and output-safety review (ogy-p0lx): **untested as an agent eval**.
+Primary engineering metric: temp-leftover regression failures; adoption requires
+zero failures and both symlink-following mutations caught. The first run had
+31 failures and five passes: six new cases exposed wrong-log acceptance,
+missing `--worktree`, root-symlink acceptance, newline output and non-UTF8 printing;
+the other failures required escaped names in existing assertions. After fixes,
+36 cases passed. Two additional controls cover wrong logs without a correct log;
+all 38 cases pass with four workers. The checker uses the cwd name by default,
+or `--worktree NAME`, and compares the entire log filename. External valid targets
+make symlink tests discriminating: replacing top-level `lstat` with `stat` fails
+three cases (both directory links and the uv lock); replacing nested `lstat`
+with `stat` fails both nested-link cases. Each scratch mutation was restored
+byte-for-byte before the next run. Strict ASCII output tests prove newline and
+surrogateescaped names remain single escaped attribution lines with exit 1;
+a symlink inspection root exits 2. Measurement claims above are limited to the
+isolated build-check run and earlier per-step runs. No full gate or recipe run
+was performed in this review; the existing recipe correctly uses the cwd default.
+Final requested validation: `just lint` passes; `just typecheck` reports zero
+errors (108 suppressed) and two inherited-PYTHONPATH warnings; focused pytest
+passes 38/38 with `-n 4`. Initial lint found seven style issues, fixed before
+the passing run. Source/test files are 68/171 lines and functions stay under 80.
+
 Entry fingerprint covers every field and link (ogy-2aeb), 2026-12-15: **untested as an
 agent eval**. Engineering rule, carried from v1 bug ogy-xdtq (a link-only put left the
 fingerprint unchanged): for every v3 kind, a sample entry fills every field of the kind and of
@@ -2208,6 +2279,7 @@ Full outputs stay in the eval's own folder under `evals/`; probes are in `docs/p
 
 | Eval | Question | Arms (n) | What moved | Verdict | Left open | Folder |
 |---|---|---|---|---|---|---|
+| (untested) 2026-12-15 | ogy-e9kc: the v3 check of a large base is faster; the ten-second target is not yet met | none: a speed change to the v3 checker, not an eval | `Snapshot.derive` (a projected option snapshot adds only the entries its effects touch, from an index `check` rebuilds once; any other snapshot is rebuilt in full as before), one check per projected state, `same_projection` compares entries by identity first, identity clashes by lookup, `Record.value` reads one key, `Finding.identity` computed once | Untested as an agent eval. Findings were compared with `origin/main` only where it finishes: byte-identical (391 findings, with details and identities) on a 250-entry slice of the converted own base, and the same count (354) at 200 entries; at 400 and 651 entries there is no baseline. Processor time on that base (651 entries, converted by the PR #93 converter from `docs/kb`): 200 entries 22 s to 1.1 s; 651 entries more than ten minutes (lane D's run, stopped) to about 27 s. `tests/test_v3_check_scaling.py` counts checks and entry additions on a grown pet shop (both counts fail on the old code; the check count also fails when projection is skipped), compares incremental projection with a full rebuild on five cases, and covers an in-place edit, a repaired duplicate step and the expiry of the trusted index | The target (under 10 s at 651 entries) is **not met**: the whole `plain_check` (about 0.2 s) still runs once per projected state (138 states), and the flow, state and per-entry checks rebuild their indexes each time; the next step is checking a projected state incrementally |
 | (untested) 2026-12-15 | ogy-v6jr, ogy-6vmo: bats negations that can fail; tests that run the v3 CLI read a per-worker copy of the fixtures | none: test-only change; no ontology, skill, checker or eval script changed | `run ! grep` in the four `tests/shell` suites (`bats_require_minimum_version 1.5.0`); session fixtures `v3_fixtures` and `t1_capture` in `tests/conftest.py` copy `tests/fixtures/v3` and `evals/T1-capture` once per worker | Untested as an agent eval; proved by shellcheck clean on `tests/shell`, a mutation of each negated assertion failing its test, and 20 parallel runs of the v3 suite (2782 tests each) all passing | The CLI takes an exclusive lock on the folder it reads, so two workers on one shared fixture got `base busy` (the flake in `test_changed_shop_hold_rejects_entire_batch`); the `--rev HEAD` cases still read the repository's own folder because they read Git |
 | (untested) 2026-12-15 | ogy-x2sn: tests and eval scripts leave no temporary folders behind | none: the naming eval's scripts (`evals/naming/v2/run.sh`, `score.sh`) only gain `trap 'rm -rf "$work"' EXIT`; their results and scoring are unchanged | A session-scoped conftest fixture gives the test session its own `TMPDIR` and fails the session at its end when anything is left in it | Untested as an agent eval; proved by a probe test that leaked one `mkdtemp` (fails serial and under xdist), two full runs with a private `TMPDIR` (4293 tests, nothing left), and the bats suites with a teardown that the traps' removal fails | The ~1,350 `/tmp/tmp.*` folders on the RAM disk came from the two scripts' `mktemp -d` (each held `answer.md`, `key.md`, `exercise.md`); the bats suites run the scripts with `TMPDIR` inside the test folder and fail a test that leaves anything in it (removing either trap fails its suite: 9 and 5 tests). The pytest guard sees only what the test session makes, not other gate steps
 | (untested) 2026-12-15 | ogy-tk6v: every input path the v3 help documents for `put` is tested end to end through the CLI (`--file`, YAML and JSON, preview and save); a tripwire fails when the help documents standard input or a verb is added without its input-path tests | none: tests only | The paths are read from the parser; `--file -` is refused cleanly while standard input is undocumented | Untested as an agent eval; proved by `tests/test_v3_input_paths.py` (mutations checked: the help gains a stdin line; a new `--batch` argument) | v3 has no `answer` verb yet and `put` documents no standard input; the tripwire says where to add them. ogy-zsdu rides along: the pinned-description test compares with stdio minus exactly the two flag fragments
@@ -2682,3 +2754,5 @@ unchanged. Bare gate result is reported at handoff.
 | (untested) 2026-12-15 | ogy-4cbh: the xdist bridge refuses any `xdist_group` name containing `@`, `[` or `]` | none: deterministic pytester tests | Failing first for each character (3 red), green with the refusal; removing it turns the three red again. Bracket support stays in ogy-4cbh; the refusal stands in for it. |
 | (untested) 2026-12-15 | ogy-4cbh: group-name refusal follow-up after Astra: a loadgroup worker no longer raises (the controller then hit an xdist INTERNALERROR); the controller refuses from the framed ID and exits with usage error; positional name wins over `name=` as in xdist | none: deterministic pytester tests | Distributed cases (positional, and positional plus `name="safe"`) red first, green after; removing the controller exit turns both red again. |
 | (untested) 2026-12-15 | ogy-4cbh: no xdist worker raises on a bad group name (plain `-n --dist=load` hit an xdist INTERNALERROR); the distributed tests assert the usage-error exit and the test id | none: deterministic pytester tests | Plain-load test red with the worker check applied everywhere, green with it off workers. A bad name beside another marker is reported as the joined label (low, left). |
+| (untested) 2026-12-15 | ogy-asg6 follow-up: the three help tests set NO_COLOR and PYTHON_COLORS=0, since a forced colour put escapes inside the help line | none: deterministic | Failed 3 of 8 under FORCE_COLOR=1 before, 8 of 8 pass after. |
+| (untested) 2026-12-15 | ogy-p0lx follow-up: `--worktree ""` is refused (exit 2); a clean compact run leaves an empty `gate-runner-python` (still root:test); a wrong-log test name is derived from the worktree | none: deterministic | Two tests added; the empty-name one fails with the check removed. |

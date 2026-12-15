@@ -67,7 +67,11 @@ class Record:
         return isinstance(other, Record) and same_literal(self.__stored, other.__stored)
 
     def value(self, key: str) -> Value:
-        return self.data.get(key, Unresolved.MISSING)
+        """One key of `data`, read without building the rest of it (every reader calls this; ogy-e9kc)."""
+        if key in {"options", "sets"} or key not in self.__stored:
+            return Unresolved.MISSING
+        found = self.__stored[key]
+        return deepcopy(found) if self.__readonly else found
 
     def has(self, key: str) -> bool:
         return key in self.__stored

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field, replace
+from functools import cached_property
 from typing import TYPE_CHECKING, Literal
 
 from ogy.v3.candidates import (
@@ -14,7 +15,7 @@ from ogy.v3.candidates import (
     projection_steps,
     proposal_options,
 )
-from ogy.v3.identities import collision_key, validate_identity
+from ogy.v3.identities import collision_key, refuse_reuse
 from ogy.v3.model import KINDS, Record, ShapeError, literal_data, record_data, validate_entry
 from ogy.v3.qualified_ids import aligned_inheritance
 from ogy.v3.records import thaw_value
@@ -123,7 +124,7 @@ class Finding:
             f"{requested}"
         )
 
-    @property
+    @cached_property  # compared, hashed and sorted many times; a finding never changes (ogy-e9kc)
     def identity(self) -> tuple[str, Rule, str, tuple[tuple[str, str], ...], tuple[str, ...]]:
         path = tuple((type(part).__name__, str(part)) for part in self.occurrence)
         return self.check, self.variant, self.subject, path, tuple(sorted(self.addresses))
@@ -140,6 +141,17 @@ def valid_link(snapshot: Snapshot, link: Link) -> bool:
     return not link.parent or base == link.parent
 
 
+def reuse_message(identity: str, *, taken: bool) -> str:
+    """The refusal `validate_identity` would raise for a taken identity, or nothing."""
+    if not taken:
+        return ""
+    try:
+        refuse_reuse(identity)
+    except ShapeError as error:
+        return str(error)
+    return ""
+
+
 def entry_findings(
     snapshot: Snapshot, *, stored: bool = False, inherited: Snapshot | None = None, creation_history: History | None = None
 ) -> list[Finding]:
@@ -151,13 +163,12 @@ def entry_findings(
         return findings
     identity_errors: list[tuple[str, str, tuple[str, ...]]] = [(error.subject, error.text, ()) for error in snapshot.reused_parts()]
     identities: dict[str, str] = {}
+    reserved = {collision_key(name) for name in snapshot.reserved_ids}  # looked up, not scanned, for each entry (ogy-e9kc)
     for owner, entry in snapshot.entries.items():
         identity = collision_key(entry.text("id"))
-        try:
-            validate_identity(entry.text("id"), identities, snapshot.reserved_ids)
-        except ShapeError as error:
+        if message := reuse_message(entry.text("id"), taken=identity in identities or identity in reserved):
             previous = identities.get(identity)
-            identity_errors.append((owner, str(error), (previous,) if previous else ()))
+            identity_errors.append((owner, message, (previous,) if previous else ()))
         identities[identity] = owner
         typed_valid = False
         try:
@@ -239,6 +250,20 @@ def option_findings(snapshot: Snapshot, owner: str, option: Record, *, creation_
         if not list(references(target)) or "#" in target
     )
     return findings
+
+
+def once_per_snapshot(check_one: Callable[[Snapshot], list[Finding]]) -> Callable[[Snapshot], list[Finding]]:
+    """`check_one` memoised on the snapshot object (kept alive so its id is not reused); callers only read the findings.
+
+    A projected state is checked once as a projection and again as the baseline of its own projections (ogy-e9kc)."""
+    seen: dict[int, tuple[Snapshot, list[Finding]]] = {}
+
+    def run(snapshot: Snapshot) -> list[Finding]:
+        if id(snapshot) not in seen:
+            seen[id(snapshot)] = (snapshot, check_one(snapshot))
+        return seen[id(snapshot)][1]
+
+    return run
 
 
 def check_links(

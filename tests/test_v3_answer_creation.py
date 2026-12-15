@@ -182,6 +182,7 @@ def test_10_the_snapshot_gains_no_field_for_placement():
         "errors",
         "history",
         "hypothetical",
+        "index_trust",
         "observed_files",
         "repository",
         "reserved_ids",
