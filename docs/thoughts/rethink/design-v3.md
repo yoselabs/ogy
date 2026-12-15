@@ -379,6 +379,37 @@ already-locked internal reads reuse the same reader without taking another lock
 (decision `software/ontology/decision/v3-reader-consistency`, option `reader-lock`).
 The per-account lock does not coordinate readers or writers in different accounts.
 
+`OGY_V3_LOCK_HOME` replaces the entire lock metadata directory (`ogy-oarel`,
+superseding `ogy-nemga`). Unset, it remains the OS account home's
+`.cache/ogy/v3-locks`, independent of `HOME`, XDG and temporary-directory settings.
+The override must be non-empty, absolute and normalized, without `..`; invalid
+values fail in `lock_home()` before filesystem inspection. Writer lock,
+registration lock and undo paths derive from that root. The override retains
+ownership, private-mode and symlink protection checks; all contenders for a base
+must use the same directory. Pytest gives each session
+and xdist worker a private directory inherited by spawned children, removes its
+retained lock files at teardown and checks for leftovers. Production retains
+released inodes: unlinking can split exclusion from a contender that opened the
+old inode before release. Age and an unlocked probe alone do not prove safe
+reclamation. Production cleanup awaits the quiescence protocol in `ogy-jaewa`;
+never remove metadata while contenders may still use it.
+
+Unmarked working copies and bases with retained undo also take the account's
+registration lock, after their base lock, and retain both through first publication,
+rollback and interrupted publication recovery (`ogy-5188b`). Acquisition rechecks
+the pure working-root boundary after taking the locks: an earlier scan cannot
+authorise a later write across a newly registered containing base. Retained undo
+reserves registration even when the marker exists, because rolling back a first
+save can remove it. Contenders queue on registration; its informational holder
+record never decides whether an acquisition is safe. Marked bases without undo
+take only their existing base lock and remain concurrent with unrelated registration.
+This uses the existing lock primitive and bounds account-wide serialisation to
+bootstrap and recovery. Acquisition always orders base before registration; base
+acquisition is nonblocking, and a registration holder already owns its base and
+takes no further base locks. Thus no holder can wait on a contender's base, and
+refusals unwind partial acquisitions. Internal already-locked reads and snapshot
+opening retain the same path.
+
 ### Stale inspection (agreed, slice 11; decision software/ontology/decision/v3-proposed-sections)
 
 `preview_batch` also accepts `{members: [...], inspection: {...}}` through the existing

@@ -44,17 +44,23 @@ def build_effective_view(snapshot: Snapshot) -> EffectiveView:
     answers = read_answers(reviewed)
     cycles = supersession_cycles(answers)
     fields = surviving_prescriptions(answers, cycles, placed(snapshot))
+    pending = surviving_choices(tuple(answer for answer in reviewed if not answer.effective), cycles, [], successors=answers)
     answers = surviving_choices(answers, cycles, fields)
-    pending = tuple(sorted((answer for answer in reviewed if not answer.effective), key=lambda answer: answer.id))
-    return EffectiveView(answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)), pending)
+    return EffectiveView(
+        answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)), tuple(sorted(pending, key=lambda a: a.id))
+    )
 
 
 def surviving_choices(
-    answers: tuple[EffectiveAnswer, ...], cycles: set[frozenset[str]], fields: list[Prescription]
+    answers: tuple[EffectiveAnswer, ...],
+    cycles: set[frozenset[str]],
+    fields: list[Prescription],
+    *,
+    successors: tuple[EffectiveAnswer, ...] | None = None,
 ) -> tuple[EffectiveAnswer, ...]:
     """Displace choice metadata only at explicitly named decision fields."""
     displaced: dict[tuple[str, str], list[tuple[str, ...]]] = {}
-    for successor in answers:
+    for successor in answers if successors is None else successors:
         for item in successor.supersedes:
             if successor.id != item.answer and not any({item.answer, successor.id} <= cycle for cycle in cycles):
                 displaced.setdefault((item.answer, item.target), []).extend(item.fields)

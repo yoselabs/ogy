@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import pwd
 import stat
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -79,18 +79,31 @@ def working_root(root: Path, repository: Path | None = None) -> Path:
     return identity
 
 
+def lock_home() -> Path:
+    """Use an explicit namespace or the OS account's stable metadata directory."""
+    override = os.environ.get("OGY_V3_LOCK_HOME")
+    if override is not None:
+        path = Path(override)
+        if not path.is_absolute() or ".." in path.parts or str(path) != override:
+            message = "OGY_V3_LOCK_HOME must be a non-empty, absolute, normalized path (no '..')"
+            raise ValueError(message)
+        return path
+    return Path(pwd.getpwuid(os.getuid()).pw_dir) / ".cache" / "ogy" / "v3-locks"
+
+
 def lock_path(root: Path) -> Path:
-    """Stable per-account cache metadata, independent of process environment settings.
+    """Stable per-account cache metadata, unless an explicit lock namespace is selected.
 
     Use the OS account home so differing HOME, XDG and temporary-directory settings cannot
     split contenders. Never unlink a released inode that another contender may have opened.
     Failed bootstraps leave no metadata or speculative directories in the base's tree.
     """
-    home = Path(pwd.getpwuid(os.getuid()).pw_dir)
-    return home / ".cache" / "ogy" / "v3-locks" / f"{digest(working_root(root).as_posix(), length=64)}.lock"
+    return lock_home() / f"{digest(working_root(root).as_posix(), length=64)}.lock"
 
 
-def acquire(root: Path, label: str) -> ProcessLock:
+def acquire(root: Path, label: str) -> ExitStack:
+    lock_home()  # Refuse unstable metadata identity before inspecting the base.
+    root = working_root(root)
     path = lock_path(root)
     home = Path(pwd.getpwuid(os.getuid()).pw_dir)
     directories = [path.parent]
@@ -112,7 +125,21 @@ def acquire(root: Path, label: str) -> ProcessLock:
         ):
             message = f"lock metadata directory is not owned and protected: {directory}"
             raise OSError(message)
-    return ProcessLock.acquire_exclusive(path, label=label, create_parent=False)
+    with ExitStack() as locks:
+        locks.enter_context(ProcessLock.acquire_exclusive(path, label=label, create_parent=False))
+        # First-save recovery can remove an already-published marker; reserve its boundary too.
+        if marked_root(base_path(root).parent) != root or inspect_path(path.with_suffix(".undo")) is not None:
+            locks.enter_context(
+                ProcessLock.acquire_exclusive(
+                    path.with_name("registration.lock"),
+                    label=label,
+                    timeout=None,
+                    create_parent=False,
+                )
+            )
+        # A contender may have registered a containing base since our first boundary scan.
+        working_root(root)
+        return locks.pop_all()
 
 
 @contextmanager
