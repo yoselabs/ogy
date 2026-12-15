@@ -16,7 +16,7 @@ from ogy.v3.history_events import content_key, read_event, references, require
 from ogy.v3.identities import collision_key, validate_identity
 from ogy.v3.model import Record, Value, record_data, same_literal, validate_entry
 from ogy.v3.qualified_ids import entry_keys, part_address, retired_keys
-from ogy.v3.receipt_records import validate_receipt
+from ogy.v3.receipt_records import reviewed_area_members, validate_receipt
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -221,6 +221,10 @@ def validate_area_members(event: Record, option: Record, history: History, entri
     if not event.has("area_members"):
         return
     members = event.child("area_members")
+    require(
+        members.data == reviewed_area_members(event.child("receipt"), event.child("choice").text("decision"), option.text("id")),
+        "invalid area grant membership: differs from reviewed display",
+    )
     targets = {target for target in option.child("delegates").strings("targets") if target.startswith("area/")}
     require(set(members.data) == targets, "invalid area grant membership: targets differ from reviewed grant")
     known = {

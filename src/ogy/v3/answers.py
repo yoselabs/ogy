@@ -12,6 +12,7 @@ from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import new_event, require
 from ogy.v3.links import Finding
 from ogy.v3.model import Record, Value, record_data
+from ogy.v3.receipt_records import reviewed_area_members
 from ogy.v3.receipts import ReceiptError, locked_review
 from ogy.v3.records import thaw_value
 from ogy.v3.rules import Rule
@@ -81,26 +82,12 @@ def answer_data(
         "condition": "effective",
         "supersedes": [],
     }
-    area_members = grant_members(snapshot, option)
+    area_members = reviewed_area_members(Record(receipt), address, option.text("id"))
     if area_members:
         data["area_members"] = area_members
     if delegated is not None:
         data["delegated"] = delegated
     return data, content
-
-
-def grant_members(snapshot: Snapshot, option: Record) -> dict[str, Value]:
-    """Capture the chosen grant's boundary once, from the lock-held reviewed entries."""
-    members: dict[str, Value] = {}
-    for target in option.child("delegates").strings("targets"):
-        if target.startswith("area/"):
-            decisions: list[Value] = [
-                identity
-                for identity, member in sorted(snapshot.entries.items())
-                if member.text("kind") == "decision" and member.text("area") == target.removeprefix("area/")
-            ]
-            members[target] = decisions
-    return members
 
 
 def answer_batch(

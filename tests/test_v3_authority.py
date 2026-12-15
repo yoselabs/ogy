@@ -4,12 +4,13 @@ import json
 from pathlib import Path
 
 import pytest
-from tests.test_v3_answers import files
+from tests.test_v3_cli_review import files
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import granted_shop, persist_snapshot
 from tests.v3_records import load_fixture, record_answer
 
-from ogy.v3 import answers, receipts
+from ogy.v3 import receipts
+from ogy.v3 import review_cards as cards_module
 from ogy.v3.answers import answer_batch
 from ogy.v3.assignments import effective_answers
 from ogy.v3.authority import authority
@@ -42,7 +43,7 @@ def command_put(root, batch):
     assert run(["put", str(root), "--file", str(path)]) == 0
 
 
-def area_grant(root, *, explicit=False, filled=False):
+def area_grant(root, *, explicit=False, filled=False, answered=True):
     snapshot = granted_shop()
     snapshot.history = History()
     snapshot.add(Record({"kind": "area", "id": "work", "area": "work"}))
@@ -59,6 +60,8 @@ def area_grant(root, *, explicit=False, filled=False):
     grant.write("options", [option, *sibling])
     snapshot.add(Record({"kind": "decision", "id": "revoke", "area": "work", "options": [{"id": "stop", "sets": {"area/shop": None}}]}))
     persist_snapshot(root, snapshot)
+    if not answered:
+        return ""
     assert command_answer(root, "decision/grant", "allow", fills={"duration": 7} if filled else None) == 0
     return next(key for key, event in load(root).history.events.items() if event.text("operation") == "answer")
 
@@ -689,7 +692,7 @@ def test_reviewed_area_renewal_covers_new_members(tmp_path, capsys, layout):
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
-@pytest.mark.parametrize("damage", ["unsealed", "not-list", "unknown", "wrong-kind"])
+@pytest.mark.parametrize("damage", ["unsealed", "not-list", "unknown", "wrong-kind", "other-area"])
 def test_area_membership_is_sealed_and_history_validated(tmp_path, layout, damage):
     root = tmp_path / layout
     permission = area_grant(root)
@@ -697,7 +700,9 @@ def test_area_membership_is_sealed_and_history_validated(tmp_path, layout, damag
     event = record_data(snapshot.history.events[permission])
     assert event["area_members"] == {"area/shop": ["decision/policy"]}
     event["area_members"] = {
-        "area/shop": "decision/policy" if damage == "not-list" else ["parameter/hold" if damage == "wrong-kind" else "decision/unknown"]
+        "area/shop": "decision/policy"
+        if damage == "not-list"
+        else ["parameter/hold" if damage == "wrong-kind" else "decision/revoke" if damage == "other-area" else "decision/unknown"]
     }
     if damage == "unsealed":
         with pytest.raises(ValueError, match="answer binding mismatch"):
@@ -733,21 +738,22 @@ def test_legacy_area_grant_requires_recorded_membership(tmp_path, capsys, layout
 def test_area_membership_is_captured_once_and_removed_member_stays_readable(tmp_path, monkeypatch, layout):
     seed = granted_shop()
     monkeypatch.setattr(f"{__name__}.granted_shop", lambda: seed)
-    capture = answers.grant_members
+    capture = cards_module.grant_members
     calls = []
 
-    def counted(snapshot, option):
-        calls.append(option.text("id"))
-        return capture(snapshot, option)
+    def counted(snapshot, options):
+        if any(option.child("delegates").strings("targets") for option in options):
+            calls.append("grant review")
+        return capture(snapshot, options)
 
-    monkeypatch.setattr(answers, "grant_members", counted)
+    monkeypatch.setattr(cards_module, "grant_members", counted)
     root = tmp_path / layout
     area_grant(root)
-    assert calls == ["allow"]
+    assert calls == ["grant review", "grant review"]  # Initial review, then lock-held re-render; writer reuses it.
     current = load(root)
     card_authority(current, "decision/policy")
     review_cards(current, ["decision/policy"])
-    assert calls == ["allow"]
+    assert calls == ["grant review", "grant review"]
     command_put(root, inspected(current, "decision/policy", "withdraw", {"reason": "Retire policy."}))
     current = load(root)
     assert not current.errors

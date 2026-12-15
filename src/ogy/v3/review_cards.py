@@ -13,6 +13,7 @@ from ogy.v3.fingerprints import fingerprint
 from ogy.v3.inspections import binding_value
 from ogy.v3.model import Record
 from ogy.v3.readiness import exact
+from ogy.v3.receipt_records import area_member_lines
 from ogy.v3.records import record_data, thaw_value
 from ogy.v3.review_baselines import baseline_lines, call_lines
 from ogy.v3.review_dependencies import question_targets
@@ -166,6 +167,23 @@ def card_authority(snapshot: Snapshot, identity: str) -> Record:
     )
 
 
+def grant_members(snapshot: Snapshot, options: tuple[Record, ...]) -> Record:
+    """Compute every alternative's area boundary once for display and answer retention."""
+    members: dict[str, Value] = {}
+    for option in options:
+        areas: dict[str, Value] = {}
+        for target in sorted(set(option.child("delegates").strings("targets"))):
+            if target.startswith("area/"):
+                areas[target] = [
+                    identity
+                    for identity, member in sorted(snapshot.entries.items())
+                    if member.text("kind") == "decision" and member.text("area") == target.removeprefix("area/")
+                ]
+        if areas:
+            members[option.text("id")] = areas
+    return Record(members, readonly=True)
+
+
 def option_lines(active: Snapshot, options: tuple[Record, ...], targets: set[str], calls: tuple[str, ...], proposal: Value) -> list[str]:
     effects = [option_effects(active, option) for option in options]
     common = tuple(effect for effect in effects[0] if all(effect in branch for branch in effects[1:])) if effects else ()
@@ -240,6 +258,8 @@ def review_cards(
             lines.extend(f"    {exact(change)}" for change in changes)
         calls = call_lines(active, targets)
         lines.extend(option_lines(active, options, targets, calls, entry.value("proposal")))
+        members = grant_members(active, options)
+        lines.extend(area_member_lines(members))
         lines.append(f"  Question details: {exact(details)}")
         lines.extend(answer_lines(snapshot, address))
         authority = card_authority(snapshot, address)
@@ -250,7 +270,7 @@ def review_cards(
             value = binding_value(active, target)
             baselines.append((target, None if is_missing(value) else fingerprint(value)))
         effects = tuple((f"{address}#{option.text('id')}", fingerprint(record_data(option))) for option in options)
-        cards.append(ReviewCard(address, tuple(lines), tuple(baselines), effects, authority))
+        cards.append(ReviewCard(address, tuple(lines), tuple(baselines), effects, authority, members))
     header = (
         snapshot.context.header()
         + f"constitution: {snapshot.context.constitution}\nLocal trust: history does not authenticate the speaker.\n"
