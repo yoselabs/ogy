@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import effective_answers, pending_answers
 from ogy.v3.checks import check
+from ogy.v3.fingerprints import fingerprint
 from ogy.v3.graph import live_references
 from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, record_data
 from ogy.v3.values import Value, is_known, same_literal
@@ -26,7 +27,9 @@ def context_view(snapshot: Snapshot) -> str:
     address = snapshot.context.constitution
     entry = snapshot.entries.get(address)
     terms = [
-        f"{name}: {entry.text('says')}" + (f" (avoid: {', '.join(entry.strings('avoid'))})" if entry.strings("avoid") else "")
+        f"{name}: {entry.text('says')}"
+        + (f" (avoid: {', '.join(entry.strings('avoid'))})" if entry.strings("avoid") else "")
+        + f"\n    Entry fingerprint: {fingerprint(record_data(entry))}"
         for name, entry in sorted(snapshot.entries.items())
         if entry.text("kind") == "term"
     ]
@@ -37,12 +40,14 @@ def context_view(snapshot: Snapshot) -> str:
         chosen.setdefault(answer.decision, []).append("pending: " + (answer.option.text("label") or answer.option.text("id")))
     principles = [
         f"{name}: {entry.text('says')} ({'; '.join(sorted(chosen[name])) if name in chosen else 'unanswered'})"
+        f"\n    Entry fingerprint: {fingerprint(record_data(entry))}"
         for name, entry in sorted(snapshot.entries.items())
         if entry.text("kind") == "decision" and f"area/{entry.text('area')}" == address
     ]
     counts = computed_work(snapshot, check(snapshot)).counts
     return (
         f"constitution: {address}\n  {entry.text('says') if entry else 'not present'}\n"
+        + (f"  Entry fingerprint: {fingerprint(record_data(entry))}\n" if entry else "")
         + section("principles", principles)
         + section("glossary", terms)
         + "work (counts overlap): "

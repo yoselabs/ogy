@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import stat
 import tempfile
 from typing import TYPE_CHECKING
 lazy from pathlib import Path
@@ -25,9 +24,10 @@ from ogy.v3.publication_recovery import (
     journal_path,
     retain_undo,
     rollback,
+    validate_destinations,
 )
 from ogy.v3.snapshot import Snapshot, base_path, entry_path, load_locked, working_paths
-from ogy.v3.storage_lock import lock_path
+from ogy.v3.storage_lock import lock_path, working_root
 lazy from ogy.v3.links import Finding
 
 if TYPE_CHECKING:
@@ -87,7 +87,7 @@ def stage_candidate(root: Path, changes: dict[Path, Value], removed: set[Path], 
         message = "candidate staging requires a directory outside the entry root"
         raise ReloadRefusedError(message)
     cleanup = TemporaryDirectories(label="candidate staging")
-    temporary = tempfile.TemporaryDirectory(prefix=".ogy-v3-candidate-", dir=parent)
+    temporary = tempfile.TemporaryDirectory(prefix=".ogy-v3-candidate-", dir=parent, delete=False)
     cleanup.temporaries.append(temporary)
     try:
         staging = Path(temporary.name)
@@ -110,47 +110,42 @@ def stage_candidate(root: Path, changes: dict[Path, Value], removed: set[Path], 
         raise
 
 
-def validate_destinations(paths: set[Path]) -> None:
-    for path in sorted(paths):
-        for parent in path.parents:
-            inspected = inspect_path(parent)
-            if inspected is not None and not stat.S_ISDIR(inspected.st_mode):
-                message = f"destination ancestor is not a directory: {parent}"
-                raise ReloadRefusedError(message)
-
-
 def publish(
     root: Path, changes: dict[Path, Value], removed: set[Path], verify: Callable[[], Snapshot], *, required: set[Path] | None = None
 ) -> Snapshot:
+    root = working_root(root)
     paths = set(changes) | removed
+    validate_destinations(root, paths | {root / ".probe"})
     immutable = {path for path in paths if path.is_relative_to(root / "history")}
     if immutable & removed or any(inspect_path(path) is not None for path in immutable):
         message = "history publication is create-only; an immutable destination already exists or was removed"
         raise ReloadRefusedError(message)
-    validate_destinations(paths | {root / ".probe"})
     # Snapshot-observed documents require recovery even when serialized without a change.
     required = removed | (required or set())
     before = {path: before_image(path, required=path in required) for path in sorted(paths - immutable)}
     parents = {parent for path in paths for parent in path.parents} | {root, *root.parents}
-    missing = {parent for parent in parents if inspect_path(parent) is None}
+    missing = {parent for parent in parents if parent.is_relative_to(base_path(root).parent) and inspect_path(parent) is None}
     journal = journal_path(root)
     created = ImmutableFiles(immutable)
-    created.persist = lambda: retain_undo(journal, before, missing, created)
+    created.persist = lambda: retain_undo(root, before, missing, created)
     try:
         created.prepare()
         created.persist()
         root.mkdir(parents=True, exist_ok=True)
         for path, value in changes.items():
+            validate_destinations(root, {path})
             if path in immutable:
                 created.create(path, value)
             else:
                 any_yaml.replace(path, value)
         for path in sorted(removed):
+            validate_destinations(root, {path})
             path.unlink()
         reloaded = verify()
+        validate_destinations(root, {Path(temporary.name) for temporary in created.temporaries})
         created.cleanup()
     except BaseException as error:
-        rollback(before, missing, error, created)
+        rollback(root, before, missing, error, created)
         if inspect_path(journal) is not None:
             forget_undo(journal)
         raise

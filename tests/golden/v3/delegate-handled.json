@@ -167,6 +167,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: f9d2455e00529efceaf549cf05b99f70a3fd590c04eba244582ca27abe14679a\n",
       "id: service\n",
       "kind: actor\n",
       "area: shop\n",
@@ -183,6 +184,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: b9618ead478dfc1f8f4d4fddc00e148b30de7efe612c9ba6da8e267c96468c41\n",
       "id: shop\n",
       "kind: area\n",
       "area: shop\n",
@@ -198,6 +200,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 928a949f7e79e577fa6d289b233223da614ddbe1ed3b528e6be91e0731e26f11\n",
       "id: launch\n",
       "kind: flow\n",
       "area: shop\n",
@@ -274,6 +277,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 2d4ba88090653c91f8256933a03b264f0c7c73b3900bd85c1989891f3d07d08c\n",
       "id: worker\n",
       "kind: flow\n",
       "area: shop\n",
@@ -300,6 +304,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: b1be0111088e94836cf0b77287bd38d430a00491177ef49ad93af40a5e60335b\n",
       "id: timeout-needed\n",
       "kind: pain\n",
       "area: shop\n",
@@ -315,6 +320,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 72a4770d44dbec96bc84b4694ec858bfc6299d094de815d912a61dcf07dab84d\n",
       "id: work-needed\n",
       "kind: pain\n",
       "area: shop\n",
@@ -330,6 +336,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: e7186f42a04b2c5f0b52fa00a1e55c009f15612fb6b9b1f2116752f2d5f8f34d\n",
       "id: deadline\n",
       "kind: parameter\n",
       "area: shop\n",
