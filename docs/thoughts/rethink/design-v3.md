@@ -788,6 +788,15 @@ Prior art opened: [Git revisions](https://git-scm.com/docs/git-rev-parse) and
 | find | Search by words or stable ids across live and removed entries and answers. Distinguish current, superseded, rejected and removed hits. |
 | check | Diagnose integrity and work or test named claims against built checks. Unconditionally disclose all six agreed but unbuilt checks; source inspection and verification are not built. |
 
+**Answer speaker (explicit-owner, ogy-vnxu / ogy-3h4h).** `--by owner|agent` names the recorded speaker;
+omission records the agent and prints a hint naming `--by owner`. The name matches the stored `by` member.
+`speaker.py` owns resolution, choices, hint and the single owner-delegation refusal. `cli_answers.py` attaches
+that contract to every verb declaring `RECORDS_ANSWERS`; the dispatcher and generated MCP tools share it.
+`locked_review` requires an explicit `by`. Answer/reply verbs remain slices 23/24; test-only verbs prove their seam.
+`show decision/<id>` lists recorded answer speakers; `show answer/<event>` prints the same one-line disclosure,
+including `local trust: weak`. An explicit owner name is a local declaration, not authentication. The
+[speaker audit](../answer-speaker-audit.md) records the v1 retirement paths. No v1 behaviour changes.
+
 **Builder show views (agreed, slice 28a; bead ogy-qfen).** `show` takes `--view`: `entry` (default, one address), `context`
 (constitution, glossary terms and work counts; the directory is the only argument), `schema` (generated from the schema
 tables for one kind or all, with nested shapes), `impact` (reasons that explain the entry, kept apart from the entries that

@@ -75,6 +75,9 @@ Estimate: 2 to 4 Sonnet sessions, so it stops for the owner first.
 - The three barriers: save, hand over, readiness claim.
 - `put`, `answer`, `review`, `find`.
 - Authority: the review receipt, the gap rule (decision 2), delegation, and the 24 history members.
+- ogy-vnxu / ogy-3h4h: shared answer speaker seam: absent `--by` records agent and hints `--by owner`;
+  CLI and generated MCP share the rule. `locked_review` requires `by`; show discloses recorded speakers and weak local trust.
+  Answer/reply verbs still belong to slices 23/24; their test-only modules exercise the seam now.
 - `check` with an explicit scope for "is X ready?".
 
 Pass: T1 runs end to end on v3: capture, partial save, review, stale-answer refusal, a valid answer, and builder handoff. The pet-shop
@@ -250,3 +253,13 @@ are in ogy's tracker, labelled `panel-skills`.
 - **78 fields is still a lot.** Phase 3 should count which fields T1 and the pet shop actually needed. Low use alone never decides a
   cut, but it shows where to look again.
 - **Freezing v1 (G1a) leaves 34 decisions unanswered.** Most become moot under v3. The converter shows which ones still matter.
+
+## Answer speaker audit follow-up
+
+[Answer speaker audit](answer-speaker-audit.md), `ogy-vnxu`: v1 stays frozen. The following v3-labelled beads carry
+retirement or switch-over acceptance, not v1 patches: `ogy-rg75` (answer), `ogy-txng` (bulk reply), `ogy-rvz9`
+(individual reply), `ogy-alrc` (review trust), `ogy-14s1` (put exclusions), `ogy-rnb8` (agreement-bearing option patches),
+`ogy-7fyt` (raw answers), `ogy-du8r` (raw agreements), `ogy-4edj` (agreement carry-forward), `ogy-w2ag` (delegation roots), `ogy-3zp4` (MCP answer),
+`ogy-dcb2` (MCP reply), `ogy-ki2i` and `ogy-yrwb` (board POST retirement, O7), `ogy-nzc5` (capture examples).
+Slices 23/24 must attach real answer/reply verbs to the shared v3 speaker adapter. Separate bead `ogy-zaqw` owes the
+independent AD-09 W12/W13/W14 agent review with a frozen scenario and per-row outcomes in the eval ledger and metrics.

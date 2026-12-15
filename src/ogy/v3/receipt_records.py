@@ -8,6 +8,7 @@ from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_keys import address_key, content_key, event_key, require
 from ogy.v3.model import Record, Value, record_data, validate
 from ogy.v3.records import thaw_value
+from ogy.v3.speaker import validate_owner_delegation
 
 
 def card_fingerprint(header: str, identity: str, lines: Value) -> str:
@@ -81,9 +82,8 @@ def validate_authority(receipt: Record, decision: str, by: str, delegated: str |
     require(by in {"owner", "agent"}, "unknown answer identity")
     block = receipt.child("authority").child(decision)
     require(bool(block.data), f"missing authority for {decision}")
-    if by == "owner":
-        require(delegated is None, "owner answers cannot claim delegated authority")
-    else:
+    validate_owner_delegation(by, delegated)
+    if by == "agent":
         require(
             delegated is not None and delegated in record_data(block.child("grants")), f"missing displayed authority basis for {decision}"
         )

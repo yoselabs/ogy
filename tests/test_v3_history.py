@@ -275,6 +275,7 @@ def test_put_files_referenced_five_days_only_when_it_stops_being_live(tmp_path):
         ("choice", {"decision": "decision/policy", "option": "five", "fills": []}, "choice fills must be a mapping"),
         ("condition", "maybe", "invalid event condition"),
         ("delegated", "a-grant", "owner answers cannot claim delegated authority"),
+        ("delegated", None, "owner answers cannot claim delegated authority"),
         ("supersedes", "previous", "supersedes must be a list"),
         ("supersedes", [{"event": "missing", "target": "parameter/duration", "fields": []}], "dangling supersedes reference"),
         ("supersedes", [{"event": "self", "target": "parameter/duration", "fields": []}], "history precedence cycle"),

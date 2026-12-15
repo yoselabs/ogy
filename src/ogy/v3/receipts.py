@@ -30,7 +30,7 @@ def locked_review(
     addresses: Sequence[str],
     meaning: str,
     *,
-    by: str = "owner",
+    by: str,
     delegated: str | None = None,
     fills: dict[str, dict[str, Value]] | None = None,
 ) -> Generator[dict[str, Value]]:

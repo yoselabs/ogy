@@ -426,7 +426,7 @@ layers = ["ogy.__main__", "ogy.entry", "ogy.web", "ogy.mcp_server", "ogy.cli", "
 [[tool.importlinter.contracts]]
 name = "The v3 dispatcher sits above its independent verb modules"
 type = "layers"
-layers = ["ogy.v3.cli", "ogy.v3.cli_check | ogy.v3.cli_find | ogy.v3.cli_put | ogy.v3.cli_show"]
+layers = ["ogy.v3.cli", "ogy.v3.cli_answers | ogy.v3.cli_check | ogy.v3.cli_find | ogy.v3.cli_put | ogy.v3.cli_show", "ogy.v3.speaker"]
 
 [[tool.importlinter.contracts]]
 name = "No import cycles between the modules of ogy"

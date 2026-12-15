@@ -4,17 +4,41 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import any_yaml
+
 from ogy.v3.assignments import effective_answers, pending_answers
 from ogy.v3.checks import check
 from ogy.v3.graph import live_references
-from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, record_data
+from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, literal_data, record_data
 from ogy.v3.values import Value, is_known, same_literal
 from ogy.v3.work import computed_work
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    from ogy.v3.model import Record
     from ogy.v3.snapshot import Snapshot
+
+
+def answer_line(identity: str, event: Record) -> str:
+    delegated = f"; delegated {event.text('delegated')}" if event.text("delegated") else ""
+    return f"answer {identity}: by {event.text('by')}{delegated}; local trust: weak\n"
+
+
+def entry_view(snapshot: Snapshot, address: str) -> str | None:
+    """Print entries and their recorded speakers; a local declaration proves no identity."""
+    if address.startswith("answer/"):
+        identity = address.removeprefix("answer/")
+        event = snapshot.history.events.get(identity)
+        return answer_line(identity, event) if event is not None and event.text("operation") == "answer" else None
+    entry = snapshot.entries.get(address)
+    if entry is None:
+        return None
+    text = any_yaml.dump(literal_data(record_data(entry)))
+    for identity, event in sorted(snapshot.history.events.items()):
+        if event.text("operation") == "answer" and event.child("choice").text("decision") == address:
+            text += answer_line(identity, event)
+    return text
 
 
 def section(title: str, lines: list[str], *, indent: str = "") -> str:

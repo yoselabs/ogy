@@ -1,5 +1,32 @@
 # OGY eval ledger
 
+V3 answer speaker (ogy-vnxu / ogy-3h4h, 2026-12-15): **untested as an agent eval**.
+Question: can an omitted speaker silently credit the owner through a v3 answer adapter?
+Primary engineering metric: silent owner defaults accepted; adopt only at zero, with
+both test-only answer/reply verbs, generated MCP choices and omission hints passing.
+The owner supplied the explicit-owner decision; no answer was recorded on their behalf.
+`speaker.py` owns resolution, choices, omission hint and owner/delegation exclusion;
+`cli_answers.py`, the dispatcher and MCP share that contract. `locked_review` requires
+`by`; every existing caller was checked. No production answer/reply verb or v1 patch.
+
+Red then green: six CLI cases (answer/reply × absent/agent/owner), six generated MCP
+cases with the same matrix, one required-speaker signature case and two show cases
+(decision and answer event). The first MCP attempt lacked an async runner; excluded
+from behavioral evidence, then corrected and all six failed for missing `by` before
+implementation. MCP's optional enum is inside `anyOf`; its assertion now reads the
+generated shape. Two frozen show cases failed on the added speaker disclosure; regenerated
+expectations each add exactly one `by owner; local trust: weak` line. The existing
+owner/delegation history refusal, plus a null-member control, both fail when the
+single shared check is disabled process-locally: 2/2 detected, no source mutation.
+
+Restored `uv run pytest tests/test_v3*.py tests/test_mcp_v3.py -n 4 -q`: 2,981 passed.
+After the final hint-policy extraction, 40 speaker/malformed-history cases passed.
+Lint, typecheck, architecture and KB check pass; `just check` remains the coordinator's.
+The [audit](../docs/thoughts/answer-speaker-audit.md) records 25 paths: 10 FIXED-HERE
+(including verified exclusions), 13 FILED, 2 RETIRES-WITH-v1. Fifteen v1 retirement
+beads and independent ritual-row eval ogy-zaqw have acceptance criteria. No model runs,
+golden changes beyond the two disclosed lines, or speaker-authentication claims.
+
 S10 refusal audit (ogy-k3lg, 2026-12-15): **untested as an agent eval**.
 Question: do negative history tests detect omission of their intended validator,
 independently of answer binding? Engineering adoption: each omission fails its

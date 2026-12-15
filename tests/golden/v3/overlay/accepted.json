@@ -259,7 +259,8 @@
       "- id: handle\n",
       "  label: Require follow-up.\n",
       "because:\n",
-      "- pain/work-needed\n"
+      "- pain/work-needed\n",
+      "answer fixture-accepted: by owner; local trust: weak\n"
     ],
     "stderr": ""
   },

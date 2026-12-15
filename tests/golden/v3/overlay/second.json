@@ -306,7 +306,8 @@
       "    - kind: timing\n",
       "      result: silence\n",
       "because:\n",
-      "- pain/work-needed\n"
+      "- pain/work-needed\n",
+      "answer fixture-second: by owner; local trust: weak\n"
     ],
     "stderr": ""
   },
