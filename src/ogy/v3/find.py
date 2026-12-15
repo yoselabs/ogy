@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from ogy.v3.assignments import effective_answers
 from ogy.v3.identities import collision_key
 from ogy.v3.model import record_data
-from ogy.v3.qualified_ids import part_address
+from ogy.v3.qualified_ids import entry_keys, part_address
 from ogy.v3.reservations import retirements
 
 if TYPE_CHECKING:
@@ -44,7 +44,7 @@ def strings(value: Value, *, named: bool = False) -> Iterable[str]:
         for key, item in value.items():
             if named:
                 yield key
-            yield from strings(item, named=key in NAMED)
+            yield from strings(item, named=not named and key in NAMED)
     elif isinstance(value, list):
         for item in value:
             yield from strings(item, named=named)
@@ -55,7 +55,10 @@ def summary(data: dict[str, Value], words: tuple[str, ...]) -> str:
     says = data.get("says")
     if isinstance(says, str) and says:
         return says
-    return next((text for text in strings(data) if matches(words, text)), "(no says)")
+    authored = list(strings({key: value for key, value in data.items() if key not in {"id", "kind", "area"}}))
+    return next(
+        (text for text in authored if any(word.casefold() in text.casefold() for word in words)), authored[0] if authored else "(no says)"
+    )
 
 
 def matches(words: tuple[str, ...], *texts: str) -> bool:
@@ -68,25 +71,31 @@ def side(event: Record, name: str) -> dict[str, Value]:
     return value if isinstance(value, dict) else {}
 
 
-def removed_entries(snapshot: Snapshot) -> list[tuple[str, str, dict[str, Value], set[str]]]:
+def parts_of(address: str, data: dict[str, Value]) -> set[str]:
+    """Qualified addresses of the entry's parts, from the one identity calculation."""
+    return {part_address(*key) for key in entry_keys(address, data) if key[0] != "entries"}
+
+
+def removed_entries(snapshot: Snapshot) -> list[tuple[str, str, dict[str, Value]]]:
     """Entries any effective event retired as a whole: (event, address, old content, qualified part addresses)."""
     found = []
     for key, address, old, retired in retirements(snapshot.history, snapshot.entries):
         if ("entries", collision_key(address.partition("/")[2])) in retired:
-            found.append((key, address, old, {part_address(*item) for item in retired if item[0] != "entries"}))
+            found.append((key, address, old))
     return sorted(found)
 
 
 def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
     hits = []
     for address, entry in snapshot.entries.items():
-        parts = [subject for subject in snapshot.subjects if subject.startswith(f"{address}#")]
-        if matches(words, address, *parts, *strings(record_data(entry))):
-            hits.append(Hit("current", address, summary(record_data(entry), words)))
-    for key, address, old, parts in removed_entries(snapshot):
+        data = record_data(entry)
+        if matches(words, address, *sorted(parts_of(address, data)), *strings(data)):
+            hits.append(Hit("current", address, summary(data, words)))
+    for key, address, old in removed_entries(snapshot):
         event = snapshot.history.events[key]
-        if matches(words, address, key, event.text("reason"), *sorted(parts), *strings(old)):
-            detail = f"retired {event.text('at')} by {event.text('by')} ({event.text('operation')}): {event.text('reason')} (event {key})"
+        why = event.text("reason") or event.text("said")  # an answer explains itself by its paraphrase
+        if matches(words, address, key, why, *sorted(parts_of(address, old)), *strings(old)):
+            detail = f"retired {event.text('at')} by {event.text('by')} ({event.text('operation')}): {why} (event {key})"
             hits.append(Hit("removed", address, summary(old, words), detail))
     effective = {answer.id for answer in effective_answers(snapshot)}
     for key, event in snapshot.history.events.items():

@@ -112,8 +112,8 @@ def test_text_found_in_a_field_other_than_says(root):
 
 
 def test_structural_names_inside_entries_match_nothing(root):
-    """Nested schema names such as `options` or `label` are not text; effect targets are."""
-    assert lines(root, "options")[-1] == "no hits"
+    """Nested schema names such as `sets` are not text; effect targets are."""
+    assert lines(root, "sets")[-1] == "no hits"
     assert any(line.startswith("current: decision/policy") for line in lines(root, "parameter/duration"))
 
 
@@ -142,6 +142,26 @@ def test_superseded_answer_is_not_called_effective(tmp_path):
     assert len(answers) == 2
     assert sum("(effective," in line for line in answers) == 1
     assert sum("(not effective," in line for line in answers) == 1
+
+
+def test_qualified_option_address_finds_the_live_decision(root):
+    """Option ids are parts too, not only facts and states."""
+    assert any(line.startswith("current: decision/policy") for line in lines(root, "decision/policy#options/five"))
+
+
+def test_an_authored_name_equal_to_a_schema_word_does_not_reopen_structure(root):
+    """A state named `sets` exposes its own name, never its field names."""
+    (root / "term").mkdir(exist_ok=True)
+    (root / "term/odd.yml").write_text(
+        "id: odd\nkind: term\narea: work\nsays: Odd.\nstates:\n  sets:\n    says: active\n    initial: true\n"
+    )
+    assert lines(root, "initial")[-1] == "no hits"
+    assert any(line.startswith("current: term/odd") for line in lines(root, "sets"))
+
+
+def test_summary_survives_words_spread_across_fields():
+    """Words found in different fields still show recovered text."""
+    assert find.summary({"kind": "pain", "wanted": "Increase capacity"}, ("supply", "capacity")) == "Increase capacity"
 
 
 def test_cli_find(root, capsys):
