@@ -10,8 +10,16 @@ all 24 targeted cases at COLUMNS=40 and COLUMNS=200 with four workers.
 Empty-HELP mutations fail all three strengthened assertions. Five malformed
 uv-lock names failed first; 16 checker cases now cover exactly 16 lowercase hex
 digits, empty regular files, and refusal of symlinks, directories and lookalikes.
-The owner's measured private-TMPDIR gate left one empty uv lock and no other
-entries; no new whole-gate measurement was made here. The pure checker and
+Measured-run follow-up: four empty/populated directory positives failed first;
+all 30 checker cases then passed with four workers. `gate-runner-python` is
+attributed to `root:test` only as a real directory of regular `*-last-test.log`
+files; `node-compile-cache` to `ui:ui::build-check` only as a real tree of regular
+files and directories. File lookalikes, symlinks, unexpected log entries and
+FIFOs remain unknown. Empty uv locks still belong to every `uv run` step.
+The owner's first real recipe run failed on the two formerly unknown directories.
+Leftovers vary with steps run because receipts skip unchanged steps; a fresh
+run of all steps leaves all three forms. Other UI steps (lint, spell, types,
+deps, arch) leave nothing. No new whole-gate measurement was made here. The pure checker and
 `check-private-tmp` recipe make attribution repeatable. No agent metric measured.
 Lint passes. Pyrefly reports zero errors (108 suppressed); clearing inherited
 PYTHONPATH removes its two environment warnings. Four stub-gate recipe probes

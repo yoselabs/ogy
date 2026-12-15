@@ -16,6 +16,36 @@ if TYPE_CHECKING:
 KNOWN_LEFTOVERS = {r"uv-[0-9a-f]{16}\.lock": "every `uv run` step (uv's per-project lock, zero bytes)"}
 
 
+def _directory_matches(entry: Path, *, logs_only: bool) -> bool:
+    pending = [entry]
+    try:
+        while pending:
+            for child in pending.pop().iterdir():
+                mode = child.lstat().st_mode
+                if stat.S_ISREG(mode):
+                    if logs_only and not child.name.endswith("-last-test.log"):
+                        return False
+                elif stat.S_ISDIR(mode) and not logs_only:
+                    pending.append(child)
+                else:
+                    return False
+    except OSError:
+        return False
+    return True
+
+
+def _left_by(entry: Path) -> str | None:
+    info = entry.lstat()
+    if stat.S_ISREG(info.st_mode) and info.st_size == 0:
+        return next((step for pattern, step in KNOWN_LEFTOVERS.items() if re.fullmatch(pattern, entry.name)), None)
+    if stat.S_ISDIR(info.st_mode):
+        if entry.name == "gate-runner-python" and _directory_matches(entry, logs_only=True):
+            return "root:test"
+        if entry.name == "node-compile-cache" and _directory_matches(entry, logs_only=False):
+            return "ui:ui::build-check"
+    return None
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("directory", metavar="DIR", type=Path, help="private temp directory to inspect")
@@ -25,15 +55,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     failed = False
     entries = sorted(args.directory.iterdir())
     for entry in entries:
-        info = entry.lstat()
-        step = next(
-            (
-                step
-                for pattern, step in KNOWN_LEFTOVERS.items()
-                if re.fullmatch(pattern, entry.name) and stat.S_ISREG(info.st_mode) and info.st_size == 0
-            ),
-            None,
-        )
+        step = _left_by(entry)
         failed |= step is None
         sys.stdout.write(f"{entry.name}: left by {step if step is not None else 'an unknown step'}\n")
     if not entries:

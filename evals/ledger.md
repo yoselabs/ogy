@@ -20,13 +20,22 @@ Five malformed-lock cases failed first (empty suffix, non-hex, uppercase,
 15 digits and 17 digits); valid-shaped symlink and directory controls already
 passed. All 24 cases across the four files pass at COLUMNS=40 and COLUMNS=200
 with four workers (16 checker cases, eight CLI cases).
-`tools/temp_leftovers.py` attributes only empty regular files named
-`uv-` + 16 lowercase hex digits + `.lock`;
+`tools/temp_leftovers.py` attributes empty regular files named
+`uv-` + 16 lowercase hex digits + `.lock` to every `uv run` step,
+`gate-runner-python` to `root:test` (a real directory holding only regular
+`*-last-test.log` files), and `node-compile-cache` to `ui:ui::build-check`
+(a real directory tree holding only regular files and directories).
+Same-named files, symlinks, unexpected log-directory entries and special files
+stay unknown. Four empty/populated directory positives failed first; all
+30 checker cases then passed with four workers, including nested symlink and
+FIFO rejection. This extends the same zero-regression adoption rule.
 `just check-private-tmp` runs a bare gate with private TMPDIR, checks leftovers
 even after failure, and removes the directory through an EXIT trap.
-The measured gate run is the owner's run supplied in the brief: it passed and
-left exactly one empty `uv-94f240b4c28649e2.lock`, from every `uv run` step,
-and nothing else. This session does not repeat that measurement or run the gate;
+The owner's first real recipe run failed on the two unattributed directories;
+the brief supplies their measured steps and reconfirms uv locks. Leftovers depend
+on which steps ran because receipts skip steps for an unchanged tree; a fresh
+run of all steps leaves all three forms. Other UI steps (lint, spell, types,
+deps, arch) leave nothing. This session does not repeat the measurement or run the gate;
 the coordinator owns the final bare `just check`. No model comparison ran.
 Validation: `just lint` passes; `just typecheck` passes with zero errors
 (108 suppressed). It prints two inherited-PYTHONPATH environment warnings;
