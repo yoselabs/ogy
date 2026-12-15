@@ -41,11 +41,15 @@ def links_of(snapshot: Snapshot, address: Address) -> list[Edge]:
 
 
 def incoming(snapshot: Snapshot) -> dict[Address, list[Edge]]:
-    """For each entry, the entries whose links (or part edge) point at it."""
+    """For each entry, the entries whose links (or part edge) point at it. Built once per snapshot (a brief asks for it once per entry):
+    the caller reads the map and never changes it."""
+    if snapshot._incoming is not None:  # noqa: SLF001 -- the snapshot's own memo, kept beside its other ones
+        return snapshot._incoming  # type: ignore[return-value]  # noqa: SLF001
     found: dict[Address, list[Edge]] = {address: [] for address in snapshot.entries}
     for address in snapshot.entries:
         for edge in links_of(snapshot, address):
             found[edge.address].append(Edge(edge.field, address))
+    snapshot._incoming = found  # noqa: SLF001
     return found
 
 
