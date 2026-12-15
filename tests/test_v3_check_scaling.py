@@ -7,11 +7,14 @@ bound is about four times the measured time.
 """
 
 import time
+from dataclasses import replace
 from pathlib import Path
 
+import pytest
 from tests.v3_records import load_fixture
 
 from ogy.v3 import checks
+from ogy.v3.candidates import option_snapshot
 from ogy.v3.checks import check
 from ogy.v3.model import Record
 from ogy.v3.records import record_data
@@ -100,3 +103,53 @@ def test_check_sees_a_reference_broken_by_editing_a_record_in_place():
         finding.check == "C1" and finding.subject == "decision/hold-policy#options/short" and "term/item#facts/old" in finding.addresses
         for finding in check(snapshot)
     )
+
+
+def edit_steps(snapshot: Snapshot, second: str) -> None:
+    """Rename the launch flow's second step: to a name its first step has, the flow has two subjects with one identity."""
+    flow = snapshot.entries["flow/launch"]
+    steps = record_data(flow)["steps"]
+    steps[1]["id"] = second
+    flow.write("steps", steps)
+
+
+def test_check_leaves_its_snapshot_whole_when_an_edit_gives_two_subjects_one_name():
+    """Rebuilding the index inside the check must not drop the flow from the caller's snapshot or keep an error after the repair."""
+    snapshot = load_fixture(SHOP)
+    original = record_data(snapshot.entries["flow/launch"])["steps"][1]["id"]
+    entries, errors = dict(snapshot.entries), list(snapshot.errors)
+    edit_steps(snapshot, record_data(snapshot.entries["flow/launch"])["steps"][0]["id"])
+    assert check(snapshot)
+    assert snapshot.entries == entries and snapshot.errors == errors
+    edit_steps(snapshot, original)
+    assert not check(snapshot)
+
+
+@pytest.mark.parametrize("case", ["grown", "empty target", "removal", "fact dropped"])
+def test_projecting_from_the_index_finds_what_rebuilding_every_option_finds(monkeypatch, case):
+    """Only the entries an option touches are added; the findings are those of a snapshot rebuilt in full for every option."""
+    snapshot = grown_shop(5) if case == "grown" else load_fixture(SHOP)
+    options = record_data(snapshot.entries["decision/hold-policy"])["options"]
+    if case == "empty target":
+        options[0]["sets"] = {"": {"says": "New detail"}}
+    elif case == "removal":
+        options[0]["sets"] = {"parameter/hold": None}
+    elif case == "fact dropped":
+        options[0]["defers"] = ["term/animal#facts/contact"]
+        snapshot.entries["term/animal"].drop("facts")
+    snapshot.entries["decision/hold-policy"].write("options", options)
+    incremental = [finding.identity for finding in check(snapshot)]
+    monkeypatch.setattr(
+        Snapshot, "derive", lambda self, entries, touched, **changes: replace(self, entries=entries, subjects={}, **changes)
+    )
+    assert incremental == [finding.identity for finding in check(snapshot)]
+
+
+def test_a_projection_kept_after_the_check_is_no_longer_trusted():
+    """The index is trusted while the check runs; a projected snapshot kept longer is rebuilt from its entries when projected again."""
+    snapshot = load_fixture(SHOP)
+    option = snapshot.entries["decision/hold-policy"].options()[0]
+    with snapshot.trusted_index() as indexed:
+        kept = option_snapshot(indexed, option)
+    snapshot.entries["term/animal"].drop("facts")
+    assert "term/animal#facts/contact" not in option_snapshot(kept, option).subjects

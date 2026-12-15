@@ -50,6 +50,13 @@ class Context:
 
 
 @dataclass
+class Trust:
+    """Whether the subject index of the snapshots that share this object may be taken as matching their entries."""
+
+    valid: bool = True
+
+
+@dataclass
 class LoadError:
     subject: str
     text: str
@@ -86,7 +93,7 @@ class Snapshot:
     history: History = field(default_factory=History)
     hypothetical: bool = False
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
-    index_trusted: bool = field(default=False, init=False, repr=False, compare=False)
+    index_trust: Trust | None = field(default=None, init=False, repr=False, compare=False)
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[tuple[EffectiveAnswer, ...] | None, History] | None = field(default=None, init=False, repr=False, compare=False)
 
@@ -100,24 +107,25 @@ class Snapshot:
 
     @contextmanager
     def trusted_index(self) -> Generator[Snapshot]:
-        """Rebuild the subject index from the entries now and let `derive` trust it until the block ends: records are mutable, so
-        an index is only known to match its entries while nobody edits them, as during one check."""
-        entries = self.entries
-        self.entries = {}
-        self.subjects = {}
-        for address, entry in entries.items():
-            self.add(entry, address)
-        self.index_trusted = True
+        """A detached copy whose subject index is rebuilt from the entries now, which `derive` trusts until the block ends: records
+        are mutable, so an index is only known to match its entries while nobody edits them, as during one check. This snapshot is left
+        as it was, except for the effective view the check computed on the copy (readers reuse it)."""
+        detached = replace(self)
+        detached.index_trust = Trust()
         try:
-            yield self
+            yield detached
         finally:
-            self.index_trusted = False
+            detached.index_trust.valid = False
+            self.effective_view = detached.effective_view or self.effective_view
+            self.answer_source = detached.answer_source or self.answer_source
 
     def derive(self, entries: dict[str, Record], touched: Iterable[str], **changes: object) -> Snapshot:
         """This snapshot with `entries` and `changes` in place of its own, as `replace` would build it, but adding only the `touched`
-        entries (the only ones that differ from this snapshot's) instead of every entry again (ogy-e9kc). A snapshot that was not
-        inside `trusted_index` is rebuilt in full, since its entries may have changed under its index."""
-        if not self.index_trusted:
+        entries (the only ones that differ from this snapshot's) instead of every entry again (ogy-e9kc). A snapshot outside
+        `trusted_index` is rebuilt in full, since its entries may have changed under its index; so is an entry under an empty address,
+        which `add` files under its own."""
+        touched = list(touched)
+        if self.index_trust is None or not self.index_trust.valid or not all(touched):
             return replace(self, entries=entries, subjects={}, **changes)
         derived = copy(self)
         derived.entries, derived.subjects = entries, dict(self.subjects)
@@ -125,7 +133,6 @@ class Snapshot:
         for name, value in changes.items():
             setattr(derived, name, value)
         derived.errors = list(derived.errors)
-        touched = list(touched)
         for address in touched:
             if (old := self.entries.get(address)) is not None:
                 for subject, _ in subject_items(address, old):
