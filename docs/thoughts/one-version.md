@@ -185,6 +185,7 @@ Label `one-version`, each discovered from ogy-9c1q; closing a bead marks its row
 - D-A5 (ogy-gypbp): not done; both calls are in `cli_review.py` (lane C).
 
 - D-A6 (ogy-2tydi), D-A28 (ogy-7i77c), D-A29 (ogy-2fclv): `reviewed_under_lock` yields the snapshot, `fingerprints.entry_image`, `assignments.surviving_answers`.
+- D-A13 (ogy-1him8): the MCP adapter resolves the batch file from the tool values; each call is parsed once.
 
 ## Status
 
