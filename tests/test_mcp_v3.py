@@ -21,7 +21,7 @@ from ogy.mcp_server import build, build_v3
 from ogy.v3 import cli as v3_cli
 
 PET_SHOP = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
-VERBS = {"check", "show", "put", "review"}  # answer and find join the parser as they are built
+VERBS = {"check", "show", "put", "review", "find"}  # answer joins the parser when built
 
 
 def tool_schemas() -> dict[str, dict]:
@@ -50,7 +50,7 @@ def test_tools_take_the_repository_and_revision_and_require_their_positionals() 
     schemas = tool_schemas()
     for name, schema in schemas.items():
         assert {"repo", "rev"} <= set(schema["properties"]), name
-    assert schemas["show"]["required"] == ["address"]
+    assert schemas["show"].get("required", []) == []  # which positional a view needs is the CLI's usage error, not the schema's
     assert set(schemas["put"]["required"]) == {"directory", "file"}
 
 
@@ -67,6 +67,12 @@ def test_show_answers_like_the_cli(tmp_path: Path) -> None:
     answered = call("show", {"address": address, "directory": str(root)})
     assert answered["exit_code"] == 0
     assert address.split("/")[1] in str(answered["output"])
+
+
+def test_show_views_are_reachable_as_tool_arguments() -> None:
+    answered = call("show", {"view": "schema", "address": "pain"})
+    assert answered["exit_code"] == 0
+    assert "kind pain" in str(answered["output"])
 
 
 def test_not_found_and_usage_are_tool_errors_and_the_server_goes_on(tmp_path: Path) -> None:

@@ -192,7 +192,7 @@ def test_revised_t1_batch_preserves_handling_holes_and_parameter_boundary():
 
 
 @pytest.mark.parametrize("mutation", ["value", "unit", "consumer", "obligation"])
-def test_t1_replay_refuses_changed_meaning_with_unchanged_counts(monkeypatch, mutation):
+def test_t1_replay_refuses_changed_meaning_with_unchanged_counts(monkeypatch, mutation, t1_capture):
     """C1: Given unchanged counts, the replay still detects altered policy, consumers or call obligations."""
 
     def tampered(*args, **kwargs):
@@ -207,7 +207,7 @@ def test_t1_replay_refuses_changed_meaning_with_unchanged_counts(monkeypatch, mu
         return result
 
     monkeypatch.setattr("ogy.v3.transactions.preview_batch", tampered)
-    script = "evals/T1-capture/revised/capture.py"
+    script = str(t1_capture / "revised/capture.py")
     monkeypatch.setattr(sys, "argv", [script])
     with pytest.raises(ValueError, match=r"retained parameter|consumer|call obligations"):
         runpy.run_path(script, run_name="__main__")

@@ -10,6 +10,9 @@ from ogy.v3.links import walk
 lazy from ogy.v3.model import Record
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+    from ogy.v3.reference_walk import Link
     from ogy.v3.snapshot import Snapshot
 
 
@@ -69,6 +72,14 @@ def dependencies(snapshot: Snapshot, claimed: str) -> set[str]:
     return set(dependency_paths(snapshot, claimed))
 
 
+def live_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Link]]:
+    """Every live (owner, subject, link): ordinary entries plus decisions as their answers leave them."""
+    for address, entry in snapshot.entries.items():
+        if entry.text("kind") != "decision":
+            yield from ((address, subject, link) for subject, link in walk(entry, entry.text("kind"), address, address))
+    yield from live_decision_references(snapshot)
+
+
 def dependency_graph(snapshot: Snapshot) -> dict[str, set[str]]:
     """Qualified containment, reference and eventual call-result edges of the closure."""
     edges: dict[str, set[str]] = {}
@@ -77,14 +88,7 @@ def dependency_graph(snapshot: Snapshot) -> dict[str, set[str]]:
         if subject != owner:
             edges.setdefault(owner, set()).add(subject)
             edges.setdefault(subject, set()).add(owner)
-    references = [
-        (address, subject, link)
-        for address, entry in snapshot.entries.items()
-        if entry.text("kind") != "decision"
-        for subject, link in walk(entry, entry.text("kind"), address, address)
-    ]
-    references.extend(live_decision_references(snapshot))
-    for address, subject, link in references:
+    for address, subject, link in live_references(snapshot):
         edges.setdefault(address, set()).add(subject)
         edges.setdefault(subject, set()).add(link.target)
         target_owner = link.target.split("#")[0]

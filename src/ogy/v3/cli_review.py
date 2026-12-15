@@ -28,6 +28,16 @@ def configure(parser: argparse.ArgumentParser) -> None:
     selection.add_argument("--all", action="store_true", help="include settled questions")
 
 
+def static(args: argparse.Namespace) -> str | None:
+    del args
+    return None
+
+
+def normalize(args: argparse.Namespace) -> str | None:
+    del args
+    return None
+
+
 def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
     del baseline
     addresses = args.cards
