@@ -10,7 +10,7 @@ def test_put_verb_is_registered_by_its_module():
     """The dispatcher builds the put parser from cli_put, not inline."""
     assert cli.MODULES["put"] is cli_put
     assert cli_put.NAME == "put"
-    assert cli_put.HELP
+    assert cli_put.HELP != ""
 
 
 def test_put_requires_file(capsys):
