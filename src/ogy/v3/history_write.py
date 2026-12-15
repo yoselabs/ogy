@@ -13,7 +13,11 @@ lazy from ogy.v3.snapshot import Snapshot
 
 
 def prepare_history(source: Snapshot, candidate: Snapshot, events: dict[str, Value], content: dict[str, Value]) -> History:
-    history = extend_history(source.history, events, content)
+    return resolve_history(source, candidate, extend_history(source.history, events, content))
+
+
+def resolve_history(source: Snapshot, candidate: Snapshot, history: History) -> History:
+    """Resolve batch-supplied references and validate the complete account before projection."""
     retained = dict(history.content)
     live = {fingerprint(record_data(entry)) for entry in candidate.entries.values()}
     for event in history.events.values():

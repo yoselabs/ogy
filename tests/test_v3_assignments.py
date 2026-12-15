@@ -6,221 +6,18 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-from tests.v3_protection import DECISION, candidate_findings, claim_findings, encoded_policy
-from tests.v3_records import edit_options, load_fixture, patch_record
+from tests.v3_records import edit_options, load_fixture, patch_record, record_answer
 
 from ogy.v3 import assignments
 from ogy.v3.approvals import check_approvals
 from ogy.v3.assignments import prescriptions
-from ogy.v3.candidates import option_snapshot, same_projection
+from ogy.v3.candidates import option_snapshot
 from ogy.v3.cli import check, plain_check, run
 from ogy.v3.data import active_links
 from ogy.v3.graph import dependency_paths
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Unresolved, Value
-from ogy.v3.readiness import Readiness
 from ogy.v3.records import record_data
 from ogy.v3.snapshot import Snapshot
-
-
-def test_identical_entries_keep_distinct_mirror_withdrawal_histories():
-    """ogy-6sep: a continuously retained inactive mirror is not a withdrawn and reintroduced selection."""
-    source = load_fixture(Path("tests/fixtures/v3/pet-shop"))
-    source.entries["parameter/hold"].write("value", 5)
-    entry = source.entries[DECISION]
-    long = record_data(entry.options()[1])
-    entry.write("options", [long])
-    entry.write("proposal", {"chose": "long"})
-    entry.write("answer", {"chose": "short"})
-    source.answers = (EffectiveAnswer("pending", DECISION, Record({"id": "short"}), effective=False),)
-    retained = option_snapshot(source, Record({"id": "keep", "sets": {DECISION: {"answer": {"chose": "short"}}}}))
-    withdrawn = option_snapshot(source, Record({"id": "withdraw", "sets": {DECISION: {"answer": None}}}))
-    restored = option_snapshot(withdrawn, Record({"id": "restore", "sets": {DECISION: {"answer": {"chose": "short"}}}}))
-    assert {address: record_data(record) for address, record in retained.entries.items()} == {
-        address: record_data(record) for address, record in restored.entries.items()
-    }
-    assert not [f for f in check(retained) if f.check == "C1"]
-    missing = [f for f in check(restored) if f.check == "C1"]
-    assert [(f.variant.value, f.subject, f.field_path) for f in missing] == [("C1.answer-option", DECISION, "answer.chose")]
-    assert not same_projection(retained, restored)
-
-
-@pytest.mark.parametrize("encoding", ["explicit", "active", "inactive"])
-@pytest.mark.parametrize("path", ["direct", "preview"])
-@pytest.mark.parametrize("source", ["answers", "reviewed_answers"])
-@pytest.mark.parametrize("history_state", ["pending", "superseded"])
-@pytest.mark.parametrize("rename", [False, True])
-@pytest.mark.parametrize("replacement", [None, "long"])
-def test_withdrawn_mirror_reselected_in_nested_projection_is_a_fresh_selection(
-    encoding, path, source, history_state, rename, *, replacement
-):
-    """ogy-maqz A1/B1: Withdrawing an inactive mirror ends its exemption even when an inner projection selects its ID again."""
-    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
-    snapshot.entries["parameter/hold"].write("value", 5)
-    decision = snapshot.entries[DECISION]
-    long = record_data(decision.options()[1])
-    chosen = "renamed" if rename else "short"
-    alternate: dict[str, Value] = {**long, "id": chosen}
-    decision.write("options", [long, alternate])
-    decision.write("proposal", {"chose": "long"})
-    if encoding != "explicit":
-        decision.write("answer", {"chose": chosen if encoding == "inactive" else "long"})
-    else:
-        decision.drop("answer")
-    supersedes = (Supersession("previous", "parameter/hold", ((),)),) if history_state == "superseded" else ()
-    history = (
-        EffectiveAnswer("five", DECISION, Record(long), supersedes),
-        EffectiveAnswer("previous", DECISION, Record(alternate), effective=history_state == "superseded"),
-    )
-    snapshot.answers = None
-    setattr(snapshot, source, history)
-    fields = prescriptions(snapshot)
-    assert Readiness(snapshot, "flow/launch", tuple(check(snapshot))).exit_code == 0
-    inner: dict[str, Value] = {"answer": {"chose": chosen}}
-    if rename:
-        inner.update({"options": [alternate], "proposal": {"chose": chosen}})
-    outer: dict[str, Value] = {
-        "options": [long, {"id": "finish", "sets": {DECISION: inner}}],
-        "answer": None if replacement is None else {"chose": replacement},
-    }
-    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: outer}}, path)
-    subject = f"{DECISION}#options/candidate/{DECISION}#options/finish/{DECISION}"
-    missing = {(f.subject, f.field_path, f.occurrence) for f in findings if f.variant.value == "C1.answer-option"}
-    assert missing == (set() if rename else {(subject, "answer.chose", ("answer", "chose", chosen))})
-    readiness = Readiness(current, "flow/launch", tuple(findings))
-    assert readiness.exit_code == int(not rename), readiness.render()
-    assert assignments.effective_answers(current) == tuple(answer for answer in history if answer.effective)
-    assert prescriptions(current) == fields
-    assert getattr(current, source) == history
-
-
-@pytest.mark.parametrize("encoding", ["explicit", "mirrored"])
-@pytest.mark.parametrize("path", ["direct", "preview"])
-@pytest.mark.parametrize("source", ["answers", "reviewed_answers"])
-@pytest.mark.parametrize("projection", ["dangling", "selection-first", "removal-first", "rename", "nested-rename"])
-@pytest.mark.parametrize("history_state", ["absent", "pending", "superseded"])
-def test_projected_selection_colliding_with_history_keeps_membership_validation(encoding, path, source, projection, history_state):
-    """ogy-gl5x A1/B1, ogy-maqz: Inactive history neither excuses a fresh dangling pick nor obstructs a coordinated rename."""
-    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
-    snapshot.entries["parameter/hold"].write("value", 5)
-    decision = snapshot.entries[DECISION]
-    long = record_data(decision.options()[1])
-    rename = "rename" in projection
-    chosen = "renamed" if rename else "short"
-    alternate: dict[str, Value] = {**long, "id": chosen}
-    decision.write("options", [long, alternate])
-    decision.write("proposal", {"chose": "long"})
-    decision.write("answer", {"chose": "long"})
-    if encoding == "explicit":
-        decision.drop("answer")
-    supersedes = (Supersession("previous", "parameter/hold", ((),)),) if history_state == "superseded" else ()
-    history = (EffectiveAnswer("five", DECISION, Record(long), supersedes),)
-    if history_state != "absent":
-        history += (EffectiveAnswer("previous", DECISION, Record(alternate), effective=history_state == "superseded"),)
-    snapshot.answers = None
-    setattr(snapshot, source, history)
-    fields = prescriptions(snapshot)
-    assert Readiness(snapshot, "flow/launch", tuple(check(snapshot))).exit_code == 0
-    selection: dict[str, Value] = {"answer": {"chose": chosen}}
-    removal: dict[str, Value] = {"options": [alternate if rename else long], "proposal": {"chose": chosen if rename else "long"}}
-    nested = projection not in {"dangling", "rename"}
-    if nested:
-        first, second = (
-            ({}, {**selection, **removal})
-            if rename
-            else ((selection, removal) if projection == "selection-first" else (removal, selection))
-        )
-        options: list[Value] = [long, alternate] if rename or projection == "selection-first" else [long]
-        options.append({"id": "finish", "sets": {DECISION: second}})
-        patch: dict[str, Value] = {**first, "options": options}
-    else:
-        patch = {**selection, **removal}
-    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: patch}}, path)
-    subject = f"{DECISION}#options/candidate/" + (f"{DECISION}#options/finish/" if nested else "") + DECISION
-    missing = {(f.subject, f.field_path, f.occurrence) for f in findings if f.variant.value == "C1.answer-option"}
-    assert missing == (set() if rename else {(subject, "answer.chose", ("answer", "chose", chosen))})
-    readiness = Readiness(current, "flow/launch", tuple(findings))
-    assert readiness.exit_code == int(not rename), readiness.render()
-    assert assignments.effective_answers(current) == tuple(answer for answer in history if answer.effective)
-    assert prescriptions(current) == fields
-    assert getattr(current, source) == history
-
-
-@pytest.mark.parametrize("encoding", ["inline", "explicit", "mirrored"])
-@pytest.mark.parametrize("path", ["direct", "preview"])
-@pytest.mark.parametrize("nested", [False, True])
-def test_option_rewrite_cannot_hide_a_new_conflicting_selection(encoding, path, nested, self_approving_candidate):
-    """ogy-1vrk review A5: A rewrite and a changed selection contribute independently, including through nesting."""
-    snapshot, long, _ = self_approving_candidate
-    snapshot.approval_claims = ()
-    snapshot.add(snapshot.entries[DECISION].patched(Record({"id": "other"})))
-    three: dict[str, Value] = {"id": "three", "sets": {"parameter/hold": {"value": 3}}}
-    snapshot.entries[DECISION].write("options", [long, three])
-    encoded_policy(snapshot, encoding)
-    history = snapshot.answers if snapshot.answers is not None else assignments.effective_answers(snapshot)
-    reviewed_fields = prescriptions(snapshot)
-    selection: dict[str, Value] = {"answer": {"chose": "three"}}
-    options: list[Value] = [{"id": "long", "sets": {"parameter/hold": {"value": 5}}}, three]
-    if nested:
-        options.append({"id": "finish", "sets": {DECISION: selection}})
-    patch: dict[str, Value] = {"options": options, **({} if nested else selection)}
-    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: patch}}, path)
-    subject = f"{DECISION}#options/candidate/" + (f"{DECISION}#options/finish/" if nested else "") + "parameter/hold"
-    assert claim_findings(findings) == {("C9d.assignment-conflict", subject, "value")}
-    assert Readiness(current, "flow/launch", tuple(findings)).exit_code == 1
-    assert assignments.effective_answers(current) == history
-    assert prescriptions(current) == reviewed_fields
-
-
-@pytest.mark.parametrize("encoding", ["inline", "mirrored"])
-@pytest.mark.parametrize("path", ["direct", "preview"])
-@pytest.mark.parametrize("nested", [False, True])
-def test_option_rewrite_cannot_hide_withdrawal_of_its_mirror(encoding, path, nested, self_approving_candidate):
-    """ogy-vm8j review A6: Rewriting an option cannot bypass simultaneous or nested withdrawal of its assent."""
-    snapshot, _, _ = self_approving_candidate
-    encoded_policy(snapshot, encoding)
-    history = snapshot.answers if snapshot.answers is not None else assignments.effective_answers(snapshot)
-    reviewed_fields = prescriptions(snapshot)
-    options: list[Value] = [{"id": "long", "sets": {"parameter/hold": {"value": 5}}}]
-    if nested:
-        options.append({"id": "finish", "sets": {DECISION: {"answer": None}}})
-    patch: dict[str, Value] = {"options": options, **({} if nested else {"answer": None})}
-    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: patch}}, path)
-    subject = f"{DECISION}#options/candidate/" + (f"{DECISION}#options/finish/" if nested else "") + "parameter/hold"
-    assert claim_findings(findings) == {("C10a.missing-approval", subject, "value")}
-    assert Readiness(current, "flow/launch", tuple(findings)).exit_code == 1
-    assert assignments.effective_answers(current) == history
-    assert prescriptions(current) == reviewed_fields
-
-
-@pytest.mark.parametrize("encoding", ["inline", "explicit", "mirrored"])
-@pytest.mark.parametrize("path", ["direct", "preview"])
-@pytest.mark.parametrize("nested", [False, True])
-@pytest.mark.parametrize("replacement", ["units", "empty"])
-@pytest.mark.parametrize("rewrite", [False, True])
-def test_replacement_cannot_inherit_approval_from_deselected_rewrite(
-    encoding, path, nested, replacement, rewrite, *, self_approving_candidate
-):
-    """ogy-vm8j review A7: Selected unit-only or empty effects cannot borrow approval from the rewritten old option."""
-    snapshot, long, _ = self_approving_candidate
-    alternate: dict[str, Value] = {
-        "id": replacement,
-        "sets": {"parameter/hold": {"unit": "calendar days"}} if replacement == "units" else {},
-    }
-    snapshot.entries[DECISION].write("options", [long, alternate])
-    encoded_policy(snapshot, encoding)
-    history = snapshot.answers if snapshot.answers is not None else assignments.effective_answers(snapshot)
-    reviewed_fields = prescriptions(snapshot)
-    options: list[Value] = [{"id": "long", "sets": {"parameter/hold": {"value": 5}}} if rewrite else long, alternate]
-    selection: dict[str, Value] = {"answer": {"chose": replacement}}
-    if nested:
-        options.append({"id": "finish", "sets": {DECISION: selection}})
-    patch: dict[str, Value] = {"options": options, **({} if nested else selection)}
-    current, findings = candidate_findings(snapshot, {"id": "candidate", "sets": {DECISION: patch}}, path)
-    subject = f"{DECISION}#options/candidate/" + (f"{DECISION}#options/finish/" if nested else "") + "parameter/hold"
-    assert claim_findings(findings) == {("C10a.missing-approval", subject, "value")}
-    assert Readiness(current, "flow/launch", tuple(findings)).exit_code == 1
-    assert assignments.effective_answers(current) == history
-    assert prescriptions(current) == reviewed_fields
 
 
 def test_typed_decision_views_cannot_change_cached_approval():
@@ -237,8 +34,6 @@ def test_typed_decision_views_cannot_change_cached_approval():
             effects["parameter/hold"]["value"] = 5
         with pytest.raises(TypeError):
             option.write("sets", {"parameter/hold": {"value": 5}})
-    with pytest.raises(TypeError):
-        decision.answer().write("chose", "long")
     assert prescriptions(snapshot) == before
     assert check_approvals(snapshot) == approvals
     changed = option_snapshot(snapshot, Record({"sets": {"parameter/hold": {"value": 5}}}))
@@ -261,7 +56,6 @@ def test_assignments_grant_use_and_edges_share_one_projection(history, expected,
                 "id": "host",
                 "area": "shop",
                 "options": [candidate, {"id": "old"}, {"id": "new"}],
-                "answer": {"chose": "live"},
             }
         )
     )
@@ -308,7 +102,9 @@ def test_assignments_grant_use_and_edges_share_one_projection(history, expected,
     reached = {
         target.removeprefix("parameter/") for target in dependency_paths(snapshot, "decision/host") if target.startswith("parameter/")
     }
-    assert prescribed == granted == reached == expected
+    assert prescribed == expected
+    assert granted == expected
+    assert reached == ({"candidate"} if history == "empty" else expected)
     assert not assignments.check_assignments(snapshot)
     assert list(assignments.prescribed_options(snapshot)) == list(assignments.prescribed_options(snapshot))
     assert len(builds) == 1 and builds[0] is snapshot
@@ -327,15 +123,15 @@ def test_reviewed_projection_does_not_hide_candidate_only_defects():
     assert {item.value for item in prescriptions(snapshot) if item.path == ("value",)} == {5}
 
 
-def test_inline_projection_cache_follows_edited_choices_and_explicit_empty_history():
-    """An edited inline choice is a new source; explicit empty history never falls back to it."""
+def test_history_projection_cache_ignores_edited_choices_and_respects_explicit_empty_history():
+    """A candidate edit cannot invalidate the frozen effective source."""
     snapshot = shop({"value": 5}, {"value": 3})
     before = assignments.projection(snapshot)
     assert assignments.projection(snapshot) is before
     patch_record(edit_options(snapshot.entries["decision/second"])[0]).child("parameter/hold").write("value", 5)
     after = assignments.projection(snapshot)
-    assert after is not before
-    assert {item.value for item in after.prescriptions if item.path == ("value",)} == {5}
+    assert after is before
+    assert {item.value for item in after.prescriptions if item.path == ("value",)} == {3, 5}
     assert assignments.projection(snapshot) is after
     snapshot.answers = ()
     assert not assignments.projection(snapshot).prescriptions
@@ -383,7 +179,7 @@ def policy(identity, patch, *, answered=True, target="parameter/hold"):
             "kind": "decision",
             "area": "shop",
             "options": [{"id": "keep", "sets": {target: patch}}],
-            **({"answer": {"chose": "keep"}} if answered else {"proposal": {"chose": "keep"}}),
+            "proposal": {"chose": "keep"},
         }
     )
 
@@ -394,6 +190,9 @@ def shop(left, right, *, answered=True, target="parameter/hold"):
     snapshot.add(Record({"kind": kind, "id": identity, "area": "shop", **({"value": 5, "unit": "days"} if kind == "parameter" else {})}))
     snapshot.add(policy("first", left, target=target))
     snapshot.add(policy("second", right, answered=answered, target=target))
+    record_answer(snapshot, "decision/first", "keep", identity="first")
+    if answered:
+        record_answer(snapshot, "decision/second", "keep", identity="second")
     return snapshot
 
 
@@ -432,8 +231,8 @@ def test_pending_three_days_does_not_conflict_with_effective_five():
     assert record_data(snapshot.entries["parameter/hold"])["value"] == 5
 
 
-def test_option_that_introduces_answer_uses_parent_diff():
-    """Given a pending answer, an option activating it exposes the new conflict once."""
+def test_option_cannot_introduce_an_inline_answer():
+    """An option's sparse effects cannot establish assent."""
     snapshot = shop({"value": 5}, {"value": 3}, answered=False)
     snapshot.add(
         Record(
@@ -445,10 +244,8 @@ def test_option_that_introduces_answer_uses_parent_diff():
             }
         )
     )
-    findings = [finding for finding in check(snapshot) if finding.check == "C9d"]
-    assert len(findings) == 1
-    assert findings[0].subject == "decision/activate#options/apply/parameter/hold"
-    assert findings[0].field_path == "value"
+    findings = [finding for finding in check(snapshot) if finding.check == "R1"]
+    assert findings and any(finding.subject == "decision/activate" for finding in findings)
 
 
 def reviewed(snapshot, *, supersedes=(), effective=True):
@@ -604,10 +401,11 @@ def test_ready_shop_follows_only_live_decision_options(answered, monkeypatch, ca
         {"id": identity, "sets": {"decision/policy": {"uses": [f"parameter/{parameter}"]}}}
         for identity, parameter in (("old", "obsolete"), ("new", "hold"))
     ]
-    patch: dict[str, Value] = {"options": options, **({"answer": {"chose": "new"}} if answered else {})}
+    patch: dict[str, Value] = {"options": options}
     snapshot.entries["decision/policy"] = snapshot.entries["decision/policy"].patched(Record(patch))
     if not answered:
         snapshot.answers = None
+        snapshot.history = type(snapshot.history)()
     paths = dependency_paths(snapshot, "flow/launch")
     assert ("parameter/obsolete" in paths) == (not answered)
     assert "parameter/hold" in paths

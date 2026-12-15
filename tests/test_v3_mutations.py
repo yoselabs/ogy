@@ -6,6 +6,7 @@ from typing import cast
 import any_yaml
 import pytest
 from tests.test_v3_writer import contents, creates
+from tests.v3_records import write_answer
 
 from ogy.v3 import snapshot as reader
 from ogy.v3 import writer
@@ -56,14 +57,9 @@ def test_mixed_batch_move_refusal_names_the_responsible_member(tmp_path, layout,
     any_yaml.replace(root / "term/t.yml", {"kind": "term", "id": "t", "area": "work"})
     any_yaml.replace(
         root / "decision/policy.yml",
-        {
-            "kind": "decision",
-            "id": "policy",
-            "area": "work",
-            "options": [{"id": "three", "sets": {"parameter/duration": {"value": 3}}}],
-            "answer": {"chose": "three"},
-        },
+        {"kind": "decision", "id": "policy", "area": "work", "options": [{"id": "three", "sets": {"parameter/duration": {"value": 3}}}]},
     )
+    write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "three")
     baseline = read_baseline(root)
     members: list[Value] = [
         {"address": "parameter/duration", "move": {"area": "shop"}},
@@ -101,20 +97,19 @@ def test_move_refuses_outstanding_projection_without_changing_meaning_or_retirin
     patch = {"facts": {"old": None}} if loss else {"value": 3}
     any_yaml.replace(
         root / "decision/policy.yml",
-        {
-            "kind": "decision",
-            "id": "policy",
-            "area": "work",
-            "options": [{"id": "selected", "sets": {target: patch}}],
-            "answer": {"chose": "selected"},
-        },
+        {"kind": "decision", "id": "policy", "area": "work", "options": [{"id": "selected", "sets": {target: patch}}]},
     )
+    write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "selected")
     baseline = read_baseline(root)
     original = contents(root)
     batch = inspected(baseline.snapshot, target, "move", {"area": "shop"})
     assert preview_batch(baseline.snapshot, batch).snapshot is None
     result = save_batch(root, baseline, batch)
-    assert not result.can_save and any("move" in f.text and "projection" in f.text for f in result.findings)
+    assert not result.can_save
+    if loss:
+        assert any(f.check == "R1" and "removed qualified identity" in f.text for f in result.findings)
+    else:
+        assert any("move" in f.text and "projection" in f.text for f in result.findings)
     assert contents(root) == original
 
 
@@ -147,7 +142,7 @@ def test_preview_and_save_both_refuse_option_reuse_of_a_prospectively_retired_fa
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
-def test_valid_projected_loss_outside_batch_members_has_recoverable_history_at_save(tmp_path, layout):
+def test_reviewed_loss_outside_batch_members_stays_recoverable_on_unrelated_save(tmp_path, layout):
     root = tmp_path / layout
     seed(root)
     old: dict[str, Value] = {"kind": "term", "id": "animal", "area": "work", "facts": {"old": {"says": "Old."}}}
@@ -159,9 +154,10 @@ def test_valid_projected_loss_outside_batch_members_has_recoverable_history_at_s
             "id": "policy",
             "area": "work",
             "options": [{"id": "selected", "sets": {"term/animal": {"facts": {"old": None}}}}],
-            "answer": {"chose": "selected"},
         },
     )
+    write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "selected")
+    any_yaml.replace(root / "term/animal.yml", {**old, "facts": {}})
     baseline = read_baseline(root)
     batch = inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated work."})
     preview = preview_batch(baseline.snapshot, batch)
@@ -347,14 +343,9 @@ def test_approved_content_cannot_be_withdrawn_or_changed_by_conversion(tmp_path,
     seed(root)
     any_yaml.replace(
         root / "decision/policy.yml",
-        {
-            "kind": "decision",
-            "id": "policy",
-            "area": "work",
-            "options": [{"id": "five", "sets": {"parameter/duration": {"value": 5}}}],
-            "answer": {"chose": "five"},
-        },
+        {"kind": "decision", "id": "policy", "area": "work", "options": [{"id": "five", "sets": {"parameter/duration": {"value": 5}}}]},
     )
+    write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "five")
     baseline = read_baseline(root)
     original = contents(root)
     extra = {"reason": "Convert draft meaning."} if operation == "convert" else {}

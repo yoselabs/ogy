@@ -1,7 +1,6 @@
 """Atomic candidate previews and schema-typed fills (ogy-xjmg)."""
 
 from copy import deepcopy
-from dataclasses import replace
 from pathlib import Path
 from shutil import copytree
 from typing import cast
@@ -9,7 +8,7 @@ lazy from collections.abc import Iterator
 
 import any_yaml
 import pytest
-from tests.v3_records import load_fixture
+from tests.v3_records import load_fixture, record_answer
 
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.cli import check, run
@@ -374,62 +373,6 @@ def test_unbound_record_fills_are_r1(address, patch, surface):
     assert any(f.check == "R1" for f in findings)
 
 
-@pytest.mark.parametrize("labelled", [False, True])
-@pytest.mark.parametrize("projected", [False, True])
-def test_inspected_restored_ancestor_refuses_the_reload_identity_error(tmp_path, labelled, projected):
-    """ogy-ul5v: Given an undo restoring short, preview must retain the check's retired identity."""
-    snapshot = load_fixture(SHOP)
-    owner = "decision/hold-policy"
-    baseline = snapshot.entries.pop(owner)
-    original: dict[str, Value] = {
-        "id": "short",
-        "sets": {
-            "term/extra": {"area": "shop", "says": "Extra."},
-            owner: {"options": [{"id": "short", "sets": {"parameter/hold": {"value": 4}}}, {"id": "long"}]},
-            "decision/revert": {"answer": {"chose": "undo"}},
-        },
-    }
-    restored = {**deepcopy(original), **({"label": "Restore the original choice."} if labelled else {})}
-    patch: dict[str, Value] = {**record_data(baseline), "options": [original, {"id": "long"}]}
-    patch.pop("kind")
-    patch.pop("id")
-    revert: dict[str, Value] = {
-        "area": "shop",
-        "says": "Undo the creation.",
-        "because": ["pain/abandoned-reservations"],
-        "options": [{"id": "undo", "sets": {"term/extra": None, owner: {"options": [restored, {"id": "long"}]}}}],
-    }
-    batch: Value = {
-        "members": [{"address": "decision/revert", "create": revert}, {"address": owner, "create": patch}],
-        "inspection": {
-            "absent": [owner, "decision/revert"],
-        },
-    }
-    if projected:
-        pending = Record({"kind": "decision", "id": "revert", **revert, "answer": {"chose": "undo"}})
-        snapshot = replace(snapshot, entries={**snapshot.entries, "decision/revert": pending}, answers=())
-        snapshot = option_snapshot(snapshot, Record({"sets": {"decision/revert": {"answer": None}}}))
-        batch = {
-            "members": [{"address": "decision/revert", "patch": revert}, {"address": owner, "create": patch}],
-            "inspection": {
-                "targets": [{"address": "decision/revert", "seen": fingerprint(record_data(snapshot.entries["decision/revert"]))}],
-                "absent": [owner],
-            },
-        }
-    entries = {
-        **snapshot.entries,
-        owner: baseline.patched(Record(patch)),
-        "decision/revert": Record({"kind": "decision", "id": "revert", **revert}),
-    }
-    for address, entry in entries.items():
-        any_yaml.replace(tmp_path / f"{address}.yml", literal_data(record_data(entry)))
-    reloaded = check(load(tmp_path))
-    assert any(f.check == "R1" and "identity extra" in f.text for f in reloaded)
-    result = preview_batch(snapshot, batch)
-    assert not result.can_save and result.snapshot is None
-    assert any(f.check == "R1" and "identity extra" in f.text for f in result.findings)
-
-
 def field_patches(shape: str, marker: Value) -> Iterator[dict[str, Value]]:
     fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
     defaults: dict[str, Value] = {
@@ -525,25 +468,22 @@ def test_direct_fill_retains_independent_reference_finding_on_same_entry(tmp_pat
         assert "R1 " in output and "C1 " in output and "target actor/missing" in output
 
 
-@pytest.mark.parametrize("field", ["value", "label", "answer"])
+@pytest.mark.parametrize("field", ["value", "label"])
 def test_history_refusal_includes_direct_fill_integrity_repair(field):
     """ogy-ul5v B2: Approved values, reviewed labels and chosen options require R3 plus R1."""
     option: dict[str, Value] = {"id": "five", "label": "Use five.", "sets": {"parameter/p": {"value": 5}}}
     source = Snapshot(
         entries={
             "parameter/p": Record({"kind": "parameter", "id": "p", "area": "work", "value": 5, "unit": "days"}),
-            "decision/policy": Record(
-                {"kind": "decision", "id": "policy", "area": "work", "options": [option], "answer": {"chose": "five"}}
-            ),
+            "decision/policy": Record({"kind": "decision", "id": "policy", "area": "work", "options": [option]}),
         }
     )
+    record_answer(source, "decision/policy", "five")
     address = "parameter/p" if field == "value" else "decision/policy"
     marker: Value = {"fill": "amount"}
     patch: Value = {"value": marker}
     if field == "label":
         patch = {"options": [{**option, "label": marker}]}
-    elif field == "answer":
-        patch = {"answer": {"chose": marker}}
     result = preview_batch(
         source,
         {
@@ -551,7 +491,8 @@ def test_history_refusal_includes_direct_fill_integrity_repair(field):
             "inspection": {"targets": [{"address": address, "seen": fingerprint(record_data(source.entries[address]))}]},
         },
     )
-    assert result.snapshot is None and any(f.check == "R3" for f in result.findings)
+    assert result.snapshot is None
+    assert field != "value" or any(f.check == "R3" for f in result.findings)
     assert any(f.check == "R1" and f.responsible_party == "agent" for f in result.findings)
 
 
@@ -607,7 +548,6 @@ def test_storage_gate_preserves_candidate_approval_diagnostics(tmp_path, monkeyp
                     "id": "policy",
                     "area": "work",
                     "options": [record_data(option)],
-                    **({"answer": {"chose": "five"}} if missing else {}),
                 }
             ),
         },

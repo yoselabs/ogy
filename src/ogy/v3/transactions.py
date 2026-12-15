@@ -5,9 +5,10 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import dataclass, replace
 
-from ogy.v3.allocation import BatchMember, FieldFill, MemberError, allocate_batch
+from ogy.v3.allocation import BatchMember, MemberError, allocate_batch
 from ogy.v3.assignments import duplicate_answer_ids
 from ogy.v3.checks import check, check_base
+from ogy.v3.field_fills import bind_supplied, validate_fills
 from ogy.v3.identities import validate_identity
 from ogy.v3.inspections import check_coverage, check_inspection, unpack_batch
 from ogy.v3.links import Finding
@@ -15,21 +16,18 @@ from ogy.v3.model import (
     KINDS,
     Record,
     ShapeError,
-    literal_data,
     parse_fields,
     record_data,
     shape_error,
     text_matches,
     validate_entry,
-    validate_field,
     validate_patch,
 )
 from ogy.v3.mutations import operation_patch, require_placement_only, reserve_losses
 from ogy.v3.part_ids import normalize_allocations, reuses_retired
 from ogy.v3.protection import check_removed, protect_batch
 from ogy.v3.rules import Rule
-from ogy.v3.schema import COMMON, SHAPES
-from ogy.v3.values import Value, binding_marker, same_literal
+from ogy.v3.values import Value, same_literal
 lazy from ogy.v3.snapshot import Snapshot
 
 
@@ -45,64 +43,6 @@ class BatchPreview:
     def can_save(self) -> bool:
         """Concrete members may be saved; anonymous original input still requires those allocated ids."""
         return self.snapshot is not None and not self.preview_only
-
-
-def bind_fills(
-    data: dict[str, Value],
-    shape: str,
-    supplied: dict[str, Value],
-    used: set[str],
-    filled: list[FieldFill],
-    *,
-    path: str = "entry",
-    keys: tuple[str | int, ...] = (),
-) -> dict[str, Value]:
-    """Bind authored markers once; supplied replacements are complete field values, not new templates."""
-    if shape not in SHAPES:
-        shape_error(f"{path}: invalid patch target", path)
-    fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
-    bound = deepcopy(data)
-    for key, original in data.items():
-        value = original
-        if key not in fields:
-            shape_error(f"{path}.{key}: unknown field", f"{path}.{key}")
-        form = fields[key]
-        location = f"{path}.{key}"
-        marker = binding_marker(value)
-        if key in {"id", "kind", "area"} and marker is not None:
-            validate_field(value, form, location, identity=True)
-        if marker is not None:
-            bound[key] = literal_data(marker)
-            if marker.name in supplied:
-                used.add(marker.name)
-                bound[key] = deepcopy(supplied[marker.name])
-                filled.append(FieldFill((*keys, key), shape, key, location))
-            continue
-        if isinstance(value, dict) and form in SHAPES:
-            bound[key] = bind_fills(value, form, supplied, used, filled, path=location, keys=(*keys, key))
-        elif isinstance(value, list) and form.startswith("list:"):
-            bound[key] = [
-                bind_fills(item, form[5:], supplied, used, filled, path=f"{location}[{index}]", keys=(*keys, key, index))
-                if isinstance(item, dict)
-                else item
-                for index, item in enumerate(value)
-            ]
-        elif isinstance(value, dict) and (form.startswith("map:") or form == "patches") and marker is None:
-            bound[key] = {
-                name: bind_fills(
-                    item,
-                    name.split("/")[0] if form == "patches" else form[4:],
-                    supplied,
-                    used,
-                    filled,
-                    path=f"{location}/{name}",
-                    keys=(*keys, key, name),
-                )
-                if isinstance(item, dict)
-                else item
-                for name, item in value.items()
-            }
-    return bound
 
 
 def batch_member(value: Value) -> BatchMember:
@@ -125,34 +65,14 @@ def batch_member(value: Value) -> BatchMember:
     supplied = value.get("fills", {})
     if not isinstance(supplied, dict):
         shape_error("fills must be a mapping", "fills")
-    used: set[str] = set()
-    filled: list[FieldFill] = []
-    bound = bind_fills(patch, kind, supplied, used, filled)
-    if set(supplied) != used:
-        shape_error("fills contain unused names", "fills")
-    return BatchMember(address, operation, bound, tuple(filled), reason)
-
-
-def validate_supplied(member: BatchMember) -> None:
-    for fill in member.supplied:
-        value: Value = member.patch
-        for key in fill.path:
-            match (value, key):
-                case (dict() as mapping, str() as name):
-                    value = mapping[name]
-                case (list() as items, int() as index):
-                    value = items[index]
-                case _:
-                    shape_error("invalid supplied field location", fill.location)
-        fields = {**COMMON, **SHAPES[fill.shape]} if fill.shape in KINDS else SHAPES[fill.shape]
-        parsed = parse_fields({fill.field: value}, fill.shape, patch=True)[fill.field]
-        validate_field(parsed, fields[fill.field], fill.location)
+    bound = bind_supplied([patch], kind, supplied, defer_validation=True)[0]
+    return BatchMember(address, operation, bound.data, bound.supplied, reason)
 
 
 def apply_member(snapshot: Snapshot, member: BatchMember, seen: set[str]) -> None:
     address, operation, patch = member.address, member.operation, member.patch
     kind, _, identity = address.partition("/")
-    validate_supplied(member)
+    validate_fills(member.patch, member.supplied)
     validate_patch(patch, kind)
     if address in seen:
         shape_error(f"duplicate batch address {address}", "address")

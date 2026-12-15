@@ -7,7 +7,7 @@ from shutil import copyfile, copytree
 
 import any_yaml
 import pytest
-from tests.v3_records import load_fixture
+from tests.v3_records import load_fixture, write_answer
 
 from ogy.v3 import reference_walk
 from ogy.v3.cli import check, run
@@ -171,9 +171,9 @@ def test_only_answered_constitution_decisions_are_roots(tmp_path, settled):
     data = record_data(load(tmp_path).entries["decision/policy"])
     data.update(area="constitution", options=[{"id": "keep", "label": "Keep it."}])
     data.pop("because")
-    if settled:
-        data["answer"] = {"chose": "keep"}
     any_yaml.replace((tmp_path / "decision/policy.yml"), data)
+    if settled:
+        write_answer(tmp_path, "decision/policy", "keep")
     findings = check(load(tmp_path))
     assert any(f.check == "C4b" and f.subject == "flow/launch" for f in findings) != settled
 
@@ -394,12 +394,11 @@ def test_answered_delegation_condition_consumes_facts_and_parameters(tmp_path, c
                 "delegates": {"targets": ["area/shop"], "when": {"reads": ["term/item#facts/contact"], "uses": ["parameter/hold"]}},
             }
         ],
-        answer={"chose": "grant"},
     )
-    if not answered:
-        snapshot.entries["decision/policy"].drop("answer")
     for address in ("term/item", "flow/launch", "decision/policy"):
         any_yaml.replace((tmp_path / f"{address}.yml"), record_data(snapshot.entries[address]))
+    if answered:
+        write_answer(tmp_path, "decision/policy", "grant")
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == int(answered)
     output = capsys.readouterr().out
     assert ("C6c term/item#facts/contact" in output) == answered

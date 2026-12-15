@@ -12,6 +12,7 @@ import any_yaml
 
 from ogy.v3.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_root
 from ogy.v3.history import History, decode_history, validate_history
+from ogy.v3.history_answers import reviewed_answers
 from ogy.v3.identities import collision_key
 from ogy.v3.model import (
     KINDS,
@@ -63,14 +64,12 @@ class Snapshot:
     reserved_parts: frozenset[tuple[str, str]] = frozenset()
     allocated_ids: frozenset[tuple[str, str]] = frozenset()
     repository: Path | None = None
-    reviewed_answers: tuple[EffectiveAnswer, ...] | None = None
     selection_origins: dict[str, Record | None] = field(default_factory=dict)
     history: History = field(default_factory=History)
     hypothetical: bool = False
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
-    answer_source: tuple[EffectiveAnswer, ...] | None = field(default=None, init=False, repr=False, compare=False)
-    inline_source: tuple[tuple[str, tuple[object, ...]], ...] = field(default=(), init=False, repr=False, compare=False)
+    answer_source: tuple[tuple[EffectiveAnswer, ...] | None, History] | None = field(default=None, init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         entries = self.entries
@@ -170,9 +169,13 @@ def load_locked(root: Path, *, revision: str = ".", repository: Path | None = No
             subject = path.relative_to(root).with_suffix("").as_posix()
             snapshot.errors.append(LoadError(subject, f"{path}: {error}", field_path))
     try:
-        snapshot.history = decode_history(history_files, root)
-        validate_history(snapshot.history, snapshot.entries)
-        snapshot.reserved_ids, snapshot.reserved_parts = removed_identities(snapshot.history, snapshot.entries)
+        history = decode_history(history_files, root)
+        validate_history(history, snapshot.entries)
+        history = history.reviewed(snapshot.entries)
+        reviewed_answers(history, snapshot.entries)
+        reserved, parts = removed_identities(history, snapshot.entries)
+        snapshot.history = history
+        snapshot.reserved_ids, snapshot.reserved_parts = reserved, parts
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         snapshot.errors.append(LoadError("history", str(error)))
     return snapshot

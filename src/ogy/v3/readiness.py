@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import duplicate_answer_ids, effective_answers, effective_content, prescriptions
-from ogy.v3.candidates import hypothetical_selection, reviewed_history
 from ogy.v3.graph import dependency_paths
 from ogy.v3.model import literal_data, record_data
+from ogy.v3.values import is_missing
 from ogy.v3.work import computed_work
 
 if TYPE_CHECKING:
@@ -48,6 +48,8 @@ def blocking(finding: Finding) -> bool:
 
 
 def exact(value: Value) -> str:
+    if is_missing(value):
+        return "absent"
     return json.dumps(literal_data(value), ensure_ascii=False, sort_keys=True)
 
 
@@ -88,18 +90,10 @@ class Readiness:
         target = subject if subject in self.snapshot.subjects else owner
         entry = self.snapshot.entries.get(owner)
         evidence = self.snapshot
-        hypothetical = hypothetical_selection(self.snapshot, owner)
         meaning_snapshot = evidence
-        applicable = [answer for answer in effective_answers(evidence) if answer.decision == owner]
-        if hypothetical is not None and len(applicable) == 1:
-            history = reviewed_history(evidence)
-            answers = tuple(replace(answer, option=hypothetical) if answer.id == applicable[0].id else answer for answer in history)
-            meaning_snapshot = replace(self.snapshot, answers=answers, reviewed_answers=None)
         lines = []
         if target in self.snapshot.subjects:
             lines.append(f"meaning: {target} {exact(effective_content(meaning_snapshot, target))}")
-        if hypothetical is not None:
-            lines.append(f"hypothetical selection (not approval): {owner} {exact(record_data(hypothetical))}")
         if entry and entry.text("kind") == "decision":
             candidate: Value = {
                 **({"options": [record_data(option) for option in entry.options()]} if entry.has("options") else {}),

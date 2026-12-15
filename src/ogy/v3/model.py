@@ -49,7 +49,7 @@ class Supersession:
 
 @dataclass(frozen=True)
 class EffectiveAnswer:
-    """Trusted in-memory reviewed content, pending durable history projection."""
+    """Reviewed content decoded from history, also accepted as an explicit checking input."""
 
     id: str
     decision: str
@@ -90,21 +90,15 @@ class EffectiveView:
     cycles: frozenset[frozenset[str]]
     prescriptions: tuple[Prescription, ...]
     options: tuple[tuple[str, Record], ...]
+    pending: tuple[EffectiveAnswer, ...] = ()
 
 
-def read_answers(answers: tuple[EffectiveAnswer, ...] | None, entries: dict[str, Record]) -> tuple[EffectiveAnswer, ...]:
-    duplicates = duplicate_answer_ids(answers or ())
+def read_answers(answers: tuple[EffectiveAnswer, ...]) -> tuple[EffectiveAnswer, ...]:
+    duplicates = duplicate_answer_ids(answers)
     if duplicates:
         message = f"duplicate answer id {', '.join(duplicates)}"
         raise ValueError(message)
-    if answers is not None:
-        return tuple(answer for answer in answers if answer.effective)
-    return tuple(
-        EffectiveAnswer(address, address, option)
-        for address, entry in entries.items()
-        if entry.text("kind") == "decision" and entry.has("answer")
-        for option in entry.selected()
-    )
+    return tuple(answer for answer in answers if answer.effective)
 
 
 def duplicate_answer_ids(answers: tuple[EffectiveAnswer, ...]) -> tuple[str, ...]:
@@ -165,6 +159,8 @@ def parse_fields(data: dict[str, Value], shape: str, *, patch: bool = False) -> 
                 name: parse_fields(item, form[4:], patch=patch) if isinstance(item, dict) else item for name, item in value.items()
             }
         elif isinstance(value, dict) and form == "patches":
+            if not all(isinstance(target, str) for target in value):
+                shape_error("patch targets must be text", key)
             parsed[key] = {
                 target: parse_fields(item, target.split("/")[0], patch=True)
                 if isinstance(item, dict) and target.split("/")[0] in KINDS

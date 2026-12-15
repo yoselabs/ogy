@@ -9,8 +9,9 @@ from typing import cast
 import any_yaml
 import pytest
 from tests.v3_protection import DECISION, encoded_policy, shop
-from tests.v3_records import edit_options, load_fixture, patch_record
+from tests.v3_records import edit_options, load_fixture, patch_record, record_answer, write_answer
 
+from ogy.v3.assignments import effective_answers
 from ogy.v3.candidates import option_snapshot, reviewed_history
 from ogy.v3.cli import check, run
 from ogy.v3.inspections import binding_value, fingerprint
@@ -23,6 +24,57 @@ from ogy.v3.values import FillValue, Unresolved, Value
 SHOP = Path("tests/fixtures/v3/pet-shop")
 
 
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("binding", [False, True])
+@pytest.mark.parametrize("change", ["reviewed", "candidate", "unrelated"])
+def test_cross_call_save_checks_only_carried_reviewed_meaning(tmp_path, capsys, layout, binding, change):
+    """ogy-njo7: Given a CLI preview, a later save refuses changed carried meaning only."""
+    root = tmp_path / layout
+    copytree(SHOP, root)
+    decision = "decision/hold-policy"
+    write_answer(root, decision, "long", identity="first")
+    snapshot = load(root)
+    any_yaml.replace(root / "parameter/hold.yml", {**record_data(snapshot.entries["parameter/hold"]), "value": 5})
+    snapshot = load(root)
+    batch: Value = {
+        "members": [{"address": "area/shop", "patch": {"says": "Updated shop."}}],
+        "inspection": {
+            "targets": [{"address": "area/shop", "seen": fingerprint(record_data(snapshot.entries["area/shop"]))}],
+            "bindings": [{"address": decision, "seen": fingerprint(binding_value(snapshot, decision))}] if binding else [],
+        },
+    }
+    batch_file = tmp_path / "batch.yml"
+    any_yaml.replace(batch_file, batch)
+    assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 0
+    assert "preview valid" in capsys.readouterr().out
+    if change == "reviewed":
+        write_answer(root, decision, "short", identity="second")
+        event_path = root / "history/events/second.yml"
+        event = record_data(load(root).history.events["second"])
+        event["supersedes"] = [{"event": "first", "target": "parameter/hold", "fields": []}]
+        any_yaml.replace(event_path, literal_data(event))
+        any_yaml.replace(root / "parameter/hold.yml", {**record_data(snapshot.entries["parameter/hold"]), "value": 3})
+    elif change == "candidate":
+        options = [record_data(option) for option in snapshot.entries[decision].options()]
+        options[1]["sets"] = {"parameter/hold": {"value": 2, "unit": "calendar days"}}
+        any_yaml.replace(root / "decision/hold-policy.yml", {**record_data(snapshot.entries[decision]), "options": options})
+    else:
+        any_yaml.replace(root / "actor/clerk.yml", {**record_data(snapshot.entries["actor/clerk"]), "says": "Shop clerk."})
+    before = {path: path.read_bytes() for path in tmp_path.rglob("*.yml")}
+    refused = binding and change == "reviewed"
+    assert run(["put", str(root), "--file", str(batch_file)]) == (3 if refused else 0)
+    output = capsys.readouterr().out
+    if refused:
+        assert "R2 decision/hold-policy" in output
+        assert "displayed binding is missing or stale" in output
+        assert {path: path.read_bytes() for path in tmp_path.rglob("*.yml")} == before
+    else:
+        assert "candidate saved atomically" in output
+        saved = load(root)
+        assert saved.entries["area/shop"].text("says") == "Updated shop."
+        assert saved.entries["parameter/hold"].value("value") == (3 if change == "reviewed" else 5)
+
+
 def hypothetical_base(case):
     snapshot = shop()
     if case in {"data-only", "round-trip"}:
@@ -31,11 +83,10 @@ def hypothetical_base(case):
         return snapshot
     if case == "round-trip":
         for choice in ("short", "long"):
-            snapshot = option_snapshot(snapshot, Record({"id": choice, "sets": {DECISION: {"answer": {"chose": choice}}}}))
+            snapshot = option_snapshot(snapshot, Record({"id": choice, "sets": {DECISION: {"proposal": {"chose": choice}}}}))
         return snapshot
     remote, policy = "parameter/remote", "decision/remote-policy"
     snapshot.answers = None
-    snapshot.entries[DECISION].write("answer", {"chose": "long"})
     long = record_data(snapshot.entries[DECISION].options()[1])
     snapshot.add(Record({"id": "remote", "kind": "parameter", "area": "shop", "because": [policy], "value": 5, "unit": "days"}))
     snapshot.add(Record({"id": "remote-problem", "kind": "pain", "area": "shop", "says": "Remote holds need a duration."}))
@@ -49,11 +100,11 @@ def hypothetical_base(case):
                 "because": ["pain/remote-problem"],
                 "uses": [remote],
                 "options": [approved],
-                "answer": {"chose": "long"},
             }
         )
     )
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)), ApprovalClaim(remote, (("value",),)))
+    record_answer(snapshot, policy, "long", identity="remote")
     outer = Record(
         {
             "id": "outer",
@@ -68,7 +119,7 @@ def hypothetical_base(case):
     snapshot = option_snapshot(snapshot, outer)
     if case == "nested-round-trip":
         for choice in ("inner", "long"):
-            snapshot = option_snapshot(snapshot, Record({"id": choice, "sets": {DECISION: {"answer": {"chose": choice}}}}))
+            snapshot = option_snapshot(snapshot, Record({"id": choice, "sets": {DECISION: {"proposal": {"chose": choice}}}}))
     return snapshot
 
 
@@ -99,7 +150,7 @@ def test_detached_edits_keep_hypothetical_provenance(case, envelope):
     result = preview_batch(snapshot, batch if envelope else batch["members"], preview_only=True)
     assert result.snapshot is not None and not result.can_save, result.findings
     assert result.snapshot.entries.keys() == snapshot.entries.keys()
-    assert result.snapshot.answers == reviewed_history(snapshot)
+    assert reviewed_history(result.snapshot) == reviewed_history(snapshot)
     assert result.snapshot.hypothetical
     protected = preview_batch(result.snapshot, description_batch(result.snapshot))
     assert protected.snapshot is None and not protected.can_save
@@ -110,13 +161,12 @@ def test_reviewed_bases_still_authorize_inspected_edits(encoding):
     """ogy-lmpg: genuine reviewed bases retain history and raw assent through unrelated edits."""
     snapshot = shop()
     snapshot.answers = None
-    snapshot.entries[DECISION].write("answer", {"chose": "long"})
     encoded_policy(snapshot, encoding)
     before = deepcopy(snapshot)
     result = preview_batch(snapshot, description_batch(snapshot))
     assert result.snapshot is not None and result.can_save, result.findings
     assert not result.snapshot.hypothetical
-    assert result.snapshot.answers == reviewed_history(before)
+    assert reviewed_history(result.snapshot) == reviewed_history(before)
     assert record_data(result.snapshot.entries[DECISION]) == record_data(before.entries[DECISION])
     assert snapshot == before
 
@@ -585,13 +635,15 @@ def test_detached_unrelated_edit_preserves_projected_fills(tmp_path, monkeypatch
                 "area": "work",
                 "because": ["unknown"],
                 "options": [{"id": "approved", "sets": {"parameter/p": {field: known}}}],
-                "answer": {"chose": "approved"},
             },
         )
+        write_answer(root, "decision/policy", "approved")
     source = load(root)
     effect: Value = {"value": FillValue("amount")} if field == "value" else {"verify": [{"runner": FillValue("adapter")}]}
     option = Record(parse_fields({"id": "specify", "sets": {"parameter/p": effect}}, "Option"))
     source = option_snapshot(source, option)
+    answers = deepcopy(effective_answers(source))
+    assert bool(answers) is reviewed
     assert not [f for f in check(source) if f.check == "R1"]
     before = deepcopy(source)
     members: list[Value] = [{"address": "parameter/p", "patch": {"says": "Duration of a hold."}}]
@@ -614,6 +666,7 @@ def test_detached_unrelated_edit_preserves_projected_fills(tmp_path, monkeypatch
         result = preview_batch(source, members)
     assert result.snapshot is not None and not result.can_save, result.findings
     assert result.snapshot.hypothetical
+    assert effective_answers(result.snapshot) == answers
     assert record_data(result.snapshot.entries["parameter/p"])[field] == record_data(source.entries["parameter/p"])[field]
     assert not [f for f in check(result.snapshot) if f.check == "R1"]
     assert source == before

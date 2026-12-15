@@ -51,10 +51,16 @@ def call_finding(snapshot: Snapshot, step: Record, subject: str, kind: str, resu
     )
     if recipient is None or recipient.text("kind") not in {"actor", "flow"}:
         return finding
-    for answer in effective_answers(snapshot):
-        for acceptance in answer.option.records("accepts"):
-            if accepts_obligation(snapshot, step, subject, kind, result, acceptance=acceptance):
-                return replace(finding, accepted_by=answer.decision)
+    evidence = sorted(
+        {
+            (answer.id, answer.decision)
+            for answer in effective_answers(snapshot)
+            for acceptance in answer.option.records("accepts")
+            if accepts_obligation(snapshot, step, subject, kind, result, acceptance=acceptance)
+        }
+    )
+    if evidence:
+        return replace(finding, accepted_by=min(decision for _, decision in evidence), accepted_answers=tuple(evidence))
     return finding
 
 

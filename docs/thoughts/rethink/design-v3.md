@@ -513,11 +513,45 @@ under R3. An agent choice cannot establish owner assent.
 ### Review and activation
 
 1. `put` edits the candidate. Builders see effective policy by default. Show a pending replacement alongside it. A proposal recommends, an answer selects, and only effective answers activate effects.
-2. `review` or a focused `show` displays current meaning, ordered cards, options, proposal, consequences, targets and authority. Issue one tool-bound receipt. A batch yes covers precisely those cards. A bare yes cannot select a changing queue. Clarify ambiguous replies.
+2. `review` or a focused `show` displays current meaning, ordered cards, options, proposal, consequences, targets and authority, and prints the display fingerprint. Nothing is stored between `review` and `answer` (coordinator decision C8, 2026-12-15). A batch yes covers precisely those cards. A bare yes cannot select a changing queue. Clarify ambiguous replies.
 3. Each option patches only what it changes. Omitted fields are untouched relative to the reviewed baseline. A typed fill-in occupies a target field and inherits its type. Validate the supplied value and preview the bound effects before activation. A null field removes that field, a null target removes that entry. Record rejection even when nothing changes.
 4. On a switch, reconstruct from the reviewed pre-choice baseline. Display effects retained, reverted and replaced. Preserve independent later edits outside the choice only as shown. Explicitly name any displaced event and fields. A later timestamp cannot win a conflict.
-5. Under one writer lock validate the entire receipt, baselines, selected options, effects and live authority. Save answer, snapshots, history and effective patches atomically. A stale card fails the batch. Unchanged cards may be reviewed separately. Never activate an unresolved target effect.
+5. Under one writer lock re-render the selected review and refuse a fingerprint mismatch; validate baselines, selected options, effects and live authority. Atomically save the answer event with the exact display and fingerprint, its receipt members, snapshots and effective patches. This retained answer record is the receipt slice 21 validates (C8). A stale card fails the batch. Unchanged cards may be reviewed separately. Never activate an unresolved target effect.
 6. Capture a live paraphrase immediately, with any hedge in a note. Keep an unresolved condition pending and the previous policy effective. Clarification or correction appends a new event. Read back answers, notes, agent choices and removals even after settlement. No stored “already shown” position. Repetition after resumption is safe.
+
+### Review consequences (agreed, slice 20)
+
+`ogy.v3.review_cards.review_cards(snapshot, addresses, fills=...)` renders an
+explicitly ordered selection of decisions without writing anything. Its frozen
+`ReviewDisplay` exposes the exact display and its deterministic fingerprint for
+slice 21's recomputation under the answer writer lock. Nothing is stored between
+`review` and `answer`; the answer event then retains the display and fingerprint
+as its receipt (coordinator decision C8, 2026-12-15; ogy-c0oh).
+
+Each card shows the question, context fields, effective answers with their
+surviving prescriptions, pending answers, proposal and effective target baselines.
+Sparse effects show before and after: omissions preserve fields, null fields remove
+fields, null targets remove entries, and creates show absence. Unchanged values
+are labelled unchanged. Empty nested mappings show their projected result.
+Common effects appear
+once above branch additions; every alternative remains visible, including choices
+that assign nothing. Deferrals, grants and bounded exceptions retain their exact
+declared content. Authored questions and labels use `readiness.exact` so prose
+cannot impersonate generated lines. Effective answers are sorted by event identity;
+selected card order and authored option order remain intact. One shared binding
+sequence serves history, transactions and review; candidate batches validate supplied
+record types after allocating anonymous identities. Unbound markers show their
+inherited field types.
+
+Calls show immediate continuations beside eventual completions, including unknown
+results and unknown recipients, and distinguish a call from a flow destination
+transferring responsibility. Relevant handling actions and timer baselines are bound
+alongside complete eventual-result meanings.
+Changed call projections appear beside the affected option. Rendering cannot supply
+missing handling from an option's label. Snapshot context, card and option order,
+proposal, relevant baselines and bound effects participate in the display binding;
+mapping insertion order and unrelated entries do not. Tests and the frozen T1 golden
+display are in `tests/test_v3_review_cards.py`; no agent evaluation was run.
 
 ### Durable tool records
 
@@ -530,21 +564,20 @@ agreed five-day hold. Proposals, new options and unrelated fields remain saveabl
 Typed values, null removals and the full surviving prescription view are compared
 through their existing owners.
 
-Ordinary batches cannot establish assent by editing raw answers, rewriting chosen
-options or activating a previously dangling answer. Those guards preserve R3's
-baseline; they do not implement an answer transaction. Removed identities remain
-reserved. Plain loading still treats raw YAML answers as recorded in the base,
-not receipt-verified; this cut adds no loading trust rule.
+Ordinary batches cannot establish assent. V3 decision files have no answer field;
+effective choices come from history's immutable reviewed decision baseline.
+Editing candidate options changes no earlier choice or prescription. R3 still
+protects prescribed target meaning. Removed identities remain reserved.
 
 Ordinary batch input accepts no answer events, approval claims, grants, authority
 or receipts. `Snapshot.answers` and `Snapshot.approval_claims` remain supported
-inputs for checking reviewed meaning. Inline answers are fixed from the base
-before projection; an explicit empty answer tuple stays empty. Protected
+inputs for isolated checking of reviewed meaning; serialization must reconstruct
+answers from history or refuse. An explicit empty checking tuple stays empty. Protected
 comparisons retain every fingerprint distinction, including signed zero.
 Real receipts, answer transactions and authority belong to slices 21, 23 and 26,
 respectively, against §5 Review and activation and Who answers a gap. They must
 bind real displayed content and trusted identity rather than extend a synthetic
-receipt model. Durable history and removal reservation remain later slice work.
+receipt model. Durable history and removal reservation are implemented in slices 17 and 18.
 Regression coverage: `tests/test_v3_protection.py`; untested as an agent eval.
 
 One append-only history travels with the base. Retain exact content behind references, including successive answers before a commit. Retain events for answers, removals, semantic conversions and the baselines needed to recover them. Ordinary puts need only the inspected baseline and current candidate. Git may be the only record of earlier unreviewed text. Never compact away a needed baseline or removal. Derive current choice, agreements, removed-id reservations and read-back from events. No separate detail wrapper.
@@ -579,15 +612,20 @@ The reader refuses malformed records, mismatched content filenames, dangling
 content or supersession references and orphan content files. Answer imports
 retain the selected option's decision baseline and all five receipt members;
 structural decoding establishes neither display authenticity nor assent.
-Receipt validation, effective history projection, answer activation and authority
-remain their later slices. Slice 18 derives removed-id reservations from effective
+Slice 19 projects reviewed choices, prescriptions, deferrals and exceptions through
+the existing assignment owner, binding supplied fills through the typed binder.
+Pending answers neither prescribe nor supersede. Supersession of decision fields
+bounds choice metadata at `options/<option-id>/<field>`; an empty field list names
+the whole target. A hypothetical view keeps a frozen reference to the reviewed live
+baseline, without publishing an event or manufacturing retained content.
+Receipt validation, answer activation and authority remain their later slices.
+Slice 18 derives removed-id reservations from effective
 loss transitions and checks that every event present at HEAD is still present
 with unchanged bytes (decision `software/ontology/decision/v3-reservation-evidence`,
 option `integrity-fault`). Missing evidence refuses `check` and `put` with exit 3,
 including loss before a fresh preview. Unrelated additions remain valid.
 Legacy removal ledgers require version-specific conversion; they supply no
-parallel reservations. The inline-answer path stays until slice 19 and no new
-history code uses it.
+parallel reservations. Slice 19 removes the inline-answer path completely.
 
 Phase 4 must convert two incompatible input classes before adopting v3 on an
 existing base: v1 `removed.yml` ledgers, and slice 17 `put` events whose before
@@ -598,6 +636,11 @@ not silently discard either input or rewrite committed immutable events in place
 There is no converter in slice 18. HEAD anchors only committed evidence; complete
 loss of an uncommitted removal and its content between separate calls remains
 outside that guarantee.
+
+Slice 19 adds a third Phase 4 input class: prototype v3 decision files with inline
+answers. Conversion must recover their reviewed baselines and carry choices into
+history; candidate options alone cannot establish what was reviewed. It must not
+manufacture receipt authenticity. No converter is added in slice 19.
 
 A move refuses when effective projection would change authored content beyond
 placement. Preview derives prospective reservations before checking options, so
@@ -615,7 +658,7 @@ Pending accounts and references to retained historical content establish no reus
 | by | required owner or agent identity | Attribute the choice using the adapter’s trust boundary. |
 | before | required immutable content references | Recover baselines and removed content. |
 | after | required immutable content references | Recover the exact result. |
-| receipt | Receipt required for approval, otherwise absent when inapplicable | Preserve what was displayed. |
+| receipt | Display, fingerprint and the five receipt members retained with an answer event; otherwise absent when inapplicable | Preserve what was accepted after lock-time re-rendering (C8, 2026-12-15). |
 | choice | decision and option references with bound fill-ins on answers | Preserve the actual selection, including a no. |
 | said | plain text required on answer | Keep a live paraphrase. No message archive or quotes. |
 | note | optional text | Preserve a hedge or qualification. |
@@ -624,15 +667,19 @@ Pending accounts and references to retained historical content establish no reus
 | reason | decision reference or text required for removal or conversion | Explain the loss or change. |
 | condition | effective or pending, effective for valid unconditional action | Separate recording from activation. |
 
-| Receipt member | Required content, including explicit empty collections |
+These five members are properties of the receipt retained with the answer event,
+not a separately stored review or pre-answer receipt (coordinator decision C8,
+2026-12-15). Slice 21 validates this retained record against its historical snapshots.
+
+| Receipt member | Required retained answer content, including explicit empty collections |
 |---|---|
 | cards | Ordered card identities, including reopened questions. |
-| meaning | One checkable binding over the displayed questions, options and proposal, readable snapshot and format context, and the other four members. Retain the display behind it. |
+| meaning | Fingerprint of the exact display, including questions, options, proposal, readable snapshot and format context, and the other four members; retain the display with the answer event. |
 | targets | Relevant target baseline fingerprints, including absence on creates. |
 | effects | Fingerprints of exact displayed changes, removals and reversals. |
 | authority | Owner path, effective grant fingerprints and reviewed scope, or default rule version, reviewed scope and justification for eligibility. Retain the rule text with the display. |
 
-A caller recomputing hashes cannot establish display. Validate the tool-issued binding against retained content. Identity comes from the interaction boundary. Report weak local trust explicitly. A name typed into a CLI proves nothing about the speaker. Local records cannot defend against someone rewriting the entire base.
+C8 compares the submitted fingerprint with the display re-rendered under the writer lock; no stored issuance register is consulted. Validate historical receipts against the content retained with their answer events. A matching fingerprint does not establish speaker identity: identity comes from the interaction boundary. Report weak local trust explicitly. A name typed into a CLI proves nothing about the speaker. Local records cannot defend against someone rewriting the entire base.
 
 **Git** preserves committed files, diffs, revision ancestry and commit attribution. **ogy** preserves which person or agent chose what, the review they saw, conditions, displaced effects, removed identities and intermediate answers between commits. A commit author cannot stand in for assent. ogy performs no automatic Git writes.
 
@@ -663,8 +710,8 @@ Prior art opened: [Git revisions](https://git-scm.com/docs/git-rev-parse) and
 | Verb | Contract |
 |---|---|
 | put | Preview or atomically save creates, patches, moves, withdrawals and conversion batches. Assert absence on create and supply the inspected `seen` fingerprint on change. Bootstrap through a normal batch. Moves preserve identity. Withdraw a draft with reason and snapshot. Approved removal needs a reviewed null effect through answer. |
-| answer | Use the displayed receipt to choose or fill one or several cards, record live paraphrases and notes, validate authority and apply effective changes together. |
-| review | Select questions and changed meanings, compare options and consequences against current policy and issue the receipt. Display alone creates no stored round or assent. |
+| answer | Re-render the selected display under the lock, refuse a fingerprint mismatch, record live paraphrases and notes, validate authority and apply effective changes together. Retain the display, fingerprint and receipt members with the answer event (C8). |
+| review | Select questions and changed meanings, compare options and consequences against current policy and print the display fingerprint. Store nothing between review and answer; display alone creates no assent (C8). |
 | show | Open with constitution, glossary and work counts. Inspect entries, areas, generated schemas, current and proposed meaning, history, snapshot differences, reverse impact, work or read-back. Separate reasons from impact. |
 | find | Search by words or stable ids across live and removed entries and answers. Distinguish current, superseded, rejected and removed hits. |
 | check | Diagnose integrity and work or test named claims against built checks. Unconditionally disclose all six agreed but unbuilt checks; source inspection and verification are not built. |
@@ -692,7 +739,7 @@ For conversion, use a version-specific reader to map old addresses and keys to s
 | Worker notifies | Coordinator receives the report or failure. | An independent watcher must detect silence. A silent worker cannot notify anyone. |
 | Accept no follow-up | A named run or scope may end at launch acknowledgement. | Disclose the missing actions, timing and risk of unnoticed loss. |
 
-**Answer.** Suppose the owner chooses notification and supplies a duration. Bind the choice, value, receiving steps and changes to the receipt. Save the paraphrase and effects together. Until effective, this remains a candidate. Link the run id to its originating request on acknowledgement.
+**Answer.** Suppose the owner chooses notification and supplies a duration. Re-render under the lock and refuse a fingerprint mismatch (C8). Retain that display and fingerprint, the choice, bound value, receiving steps and changes with the answer event. Save the paraphrase and effects together. Until effective, this remains a candidate. Link the run id to its originating request on acknowledgement.
 
 | Launch outcome covers | Handling action | Explicit continuation |
 |---|---|---|
@@ -725,13 +772,13 @@ An unanswered proposal prescribes nothing, including while its option is tried f
 Five agreed days and a pending three days therefore do not conflict. A projection that introduces
 another effective answer runs C9d through the same full plain check and parent finding difference.
 
-Before durable history exists, `Snapshot.answers` accepts trusted in-memory `EffectiveAnswer`
-records: an answer id, decision address, reviewed Option, explicit supersessions and an effective
-flag. Pending records contribute neither assignments nor supersession. An explicit empty tuple
-means no effective answers. `None` retains the prototype's `decision.answer.chose` projection from
-the selected option; it supplies no supersession. These inputs prove neither approval nor authority.
-Supplied reviewed options survive candidate edits and option projections. Durable loading,
-activation, receipts and history protection remain later slices; no answer fields are added to YAML.
+Durable loading obtains `EffectiveAnswer` records from history: an event id, decision address,
+immutable reviewed Option, explicit supersessions and an effective flag. Pending records contribute
+neither assignments nor supersession. `Snapshot.answers` remains an explicit input for isolated
+checking; an empty tuple means no effective answers and `None` uses history. Supplied checking
+inputs prove neither approval nor authority and must be reconstructed from history before storage.
+Reviewed options survive candidate edits and option projections. Receipt validation and activation
+remain later slices; decision YAML holds no answer field.
 
 Each `Supersession` names an answer id, target entry and field paths (tuples of mapping keys).
 Only those fields and their descendants lose the named answer's prescriptions. The empty path
@@ -780,10 +827,9 @@ receipt validation and authority remain later work; no KB decision is answered h
 
 ### Accepted-gap snapshot syntax (agreed, slice 2; decision software/ontology/decision/v3-proposed-sections)
 
-The read-only prototype consumes a projected effective answer as `decision.answer: {chose: <option id>}`.
-This is supplied snapshot data, not proof of owner authority. It neither records answers nor implements receipts,
-history, activation or protection against editing approved options. A future history adapter must produce this
-projection from the reviewed effective option, never from an edited candidate. A proposal alone accepts nothing.
+The history adapter supplies the reviewed effective option from the answer event's decision before-image,
+never from an edited candidate. Structural history decoding is not proof of owner authority or display
+authenticity. Receipt validation and activation remain later work. A proposal alone accepts nothing.
 
 An option's `accepts` lists bounded exceptions. Each has `call` (one qualified call step), `reviewed` (the exact
 Step mapping shown at review), and `obligations`. Each obligation has `kind` (`handling`, `description` or `timing`)
@@ -795,7 +841,6 @@ Other kind/result combinations are refused with R1. A call without an identified
 There are no wildcard results, check-wide exceptions or implicit timing exceptions.
 
 ```yaml
-answer: {chose: accept}
 options:
 - id: accept
   label: Accept no follow-up for this call.
@@ -988,7 +1033,7 @@ The shop still needs a cutoff rule, including time zone and collection exactly a
 | move | Merged | put relocation, preserving stable id and meaning. |
 | put | Kept | One atomic candidate writer. |
 | remove | Merged | put withdrawal/removal preview. Approved removal through answer. |
-| reply | Merged | answer with the displayed receipt and card selection. |
+| reply | Merged | answer with the displayed fingerprint and card selection (C8). |
 | review | Kept | review, exact content and effects before approval. |
 | serve | Cut as a verb | Local service/board transport with the same authority checks. |
 | show | Kept | show, opening context and focused computed views. |

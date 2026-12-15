@@ -1,5 +1,91 @@
 # OGY eval ledger
 
+Slice 19 narrow S3 fix (ogy-xipo): **untested as an agent eval**. Primary
+metric: inconsistent import data-loss failures; adopt at zero plus bare
+`just check` exit 0. The extended S2 matrix first produced 16 failures and
+24 passing controls. It now covers fresh imports, identical replays and explicit
+supersession, including history arriving at lock acquisition, both layouts and
+bindings. All 40 matrix cases and all 220 history-review cases pass. The writer
+uses the existing hypothetical-preview path for locked entries plus authored
+changes, so existing prescriptions cannot erase the before-image before import
+validation. Full policy application remains after that validation. Aligned
+replays and legitimate five-to-three transitions remain green. No changes to
+publication, fingerprint ownership, golden data or 5x56 tests; B1 and C2 remain
+assigned follow-ups. Final bare-gate results are reported at handoff.
+
+Slice 19 round 4 (ogy-xipo): **untested as an agent eval**. Primary metric:
+data-loss and validation-order regression failures; adopt at zero plus bare
+`just check` exit 0. The 44 new cases demonstrated 28 failure-first cases and
+16 controls (the two baseline-alias guards were strengthened and rerun separately).
+All 184 history-review cases pass. Inspected durable policy is compared with
+locked live content before projection; imports cannot discard actual content
+outside their recorded transition. Structure and batch-supplied references are
+validated before imported reservations, checking inputs and carried assertions.
+History mappings defensively freeze their records and expose read-only views.
+See the [round-4 coverage](P3-writer/slice19-coverage.md#round-4-preserve-live-content-and-order-validation).
+Golden data and 5x56 tests unchanged. B1 remains slice 24; C2 redundant retained
+content remains an owner-filed follow-up. Final gate results are reported at handoff.
+
+Slice 19 round 3 (ogy-xipo, base 09cf9196): **untested as an agent eval**.
+Primary metric: conflicting writing-evidence regression failures; adopt at zero
+plus bare `just check` exit 0. The initial 44 new cases exposed 32 intended
+regressions and two fixture setup errors; the fixture errors were corrected
+separately. The expanded lane adds 84 cases to the prior 56, exercising explicit
+effective/pending/empty inputs, fresh and stale baselines, identical replays,
+unrelated imports, carried bindings (including acquisition-time races), returned
+save snapshots and non-text supplied-fill keys, in both layouts. Writing now
+reconstructs one projection from locked history plus imports. `reviewed_answers`
+is removed; retained checking-only `answers` is compared with durable accounts
+and never projected by the writer or populated in returned saves. Hypothetical
+history keeps live-only baseline references. See the [round-3 coverage account](P3-writer/slice19-coverage.md#round-3-one-writing-evidence-source).
+B1 pending clarification/supersession belongs to slice 24. Golden data and 5x56
+tests unchanged. Final bare-gate results are reported at handoff.
+
+Slice 19 Astra review (ogy-xipo, base 2af9195d): **untested as an agent eval**.
+Primary metric: review regression failures; adopt at zero plus bare `just check`
+exit 0. The first 44 cases reproduced 23 failures with 21 passing controls. The
+expanded 56-case lane covers locked stale imports, coherent effect results,
+missing/invalid supplied fills, pending work, independent exception evidence and
+history replacement in a warm cache. Fixture accounts include their actual
+effects and predecessor evidence; legitimate pending templates remain inactive.
+The [coverage addendum](P3-writer/slice19-coverage.md#astra-review-addendum) records
+all changed setups and the removed diagnostic routing. Golden data unchanged;
+no model arms or receipt-authenticity claims. See the
+[review eval](P3-writer/README.md#slice-19-astra-review-locked-imports-and-coherent-answers).
+Final bare-gate results are reported at handoff.
+
+Slice 19 round 2 (ogy-xipo): **untested as an agent eval**. Primary metric:
+merge regression failures; adopt at zero plus bare `just check` exit 0. The
+inherited-fill matrix first reproduced eight failures and eight passing controls.
+Only its positive inline setup moved to history; no original assertions or parameters
+were removed. All 16 pass. A mutation unconditionally applying policy reproduces
+eight overlap failures, confirming the retained hypothetical guard is necessary.
+The [coverage audit](P3-writer/slice19-coverage.md) enumerates all 57 removed/renamed
+test functions and the remaining setup/parameter changes. The earlier explanation
+was too broad: 81 cases restore still-needed nested approval, independent answers,
+readiness evidence, numeric, identity and recursion behavior using history.
+The restored dangling-choice check reproduced a projection crash after a recorded
+integrity error. History is now attached to a snapshot only after validation;
+API checking and CLI `check` return an integrity refusal instead of raising.
+No golden changes this round. See [round 2](P3-writer/README.md#slice-19-round-2-inherited-fills-and-coverage-audit).
+Final bare-gate results are reported at handoff.
+
+Slice 19 (ogy-xipo, row 19 of ogy-pl65): **untested as an agent eval**.
+Primary metric: effective-history regression failures; adopt at zero and bare
+`just check` exit 0. The first six cases exposed four failures: event answers
+were ignored and both layouts lost live-only references during hypothetical
+projection. The dedicated lane now has 16 passing cases, including supersession,
+pending answers, bound fills and the T1 call/result boundary. A further regression
+first reproduced a wholly superseded metadata-only choice remaining effective;
+the shared projection now omits it. Existing checking,
+writer and immutable-revision scenarios now use event-backed fixture answers.
+Prototype inline-selection and mirror-withdrawal scenarios have been replaced
+by history invariance and inline-field refusal scenarios because that API has
+been removed. Two golden decision displays lose only their inline answer lines;
+all other golden output and meaning stay fixed. Receipt authenticity and answer
+activation remain slices 21 and 23. See [slice 19](P3-writer/README.md#slice-19-effective-history-projection).
+Final gate results are reported at handoff.
+
 Explicit storage classification, round 3 (2026-12-15, ogy-o8rp):
 **untested as an agent eval**. Question: can path text or a malformed repository
 reference impersonate genuine repository absence? Primary deterministic metric:
@@ -2087,3 +2173,76 @@ Round 3 parallel validation also exposed contention between static fixture reads
 Those tests now read private fixture copies through the real reader, retaining
 disposable repositories where repository selection is under test. Golden data
 and production locking semantics stay unchanged.
+
+Slice 20 (ogy-ksru, 2026-12-15): **untested as an agent eval**. Deterministic
+review-consequence regression coverage only; no capture or owner-comprehension
+measurement. Adoption requires zero review-display regressions and bare `just check`
+exit 0. `tests/test_v3_review_cards.py` exercises the shop golden and frozen T1
+poll/notify/bounded-exception golden (`tests/golden/v3/review-t1.txt`), common versus
+branch effects (`tests/golden/v3/review-delegate.txt`), current versus pending policy, sparse omissions and removals,
+typed fill previews, calls versus transfers, stable ordered display fingerprints,
+and mutation isolation. The tests were written first and failed with the missing
+renderer; follow-up disclosure tests failed before implementation. Rendering uses
+slice 19's effective projection without storing receipts, review rounds or assent.
+All 27 focused cases pass, including partial supersession and the failure-first
+empty-map regression: a sparse empty mapping retains existing fields. T1's
+immediate acknowledgement explicitly displays run-id and live-link writes beside
+the eventual report paths. Full eventual-result baselines bind reviewed meaning,
+including result rewording with an unchanged destination (seen failing first).
+The handled-call fixture distinguishes acknowledgement from report/failure/silence
+handling, also seen failing before the display correction.
+No agent-comparison adoption claim; gate results are
+reported at handoff.
+
+Slice 20 round 2 (ogy-ksru, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: review-binding regression failures; adopt at zero
+plus bare `just check` exit 0. Astra's S1/A1–A3 reproductions and Fable's shared
+formatter/binder and unchanged-value requirements add 20 deterministic cases:
+19 failed before their fixes; the previously untested Calls after choice branch
+passed its new control. All 47 review/binding cases now pass, and the 485-case
+review, binding, transaction, allocation and history-review run passes.
+Authored captions are JSON-delimited with `readiness.exact`; effective answers
+are displayed by event identity while selected cards and authored options retain
+order. Empty facts/states maps show their projected result; unchanged values are
+labelled unchanged. Call selection uses the existing classification, including an
+unknown recipient, and binds result meanings, handling actions and timer baselines.
+One helper owns binding, unused-name refusal and supplied-type validation; candidate
+batches retain their required allocation-before-type-validation stage. The updated
+T1/delegate goldens and explicit shop golden cover the changed display.
+The design and slice rows now cite coordinator decision C8 (2026-12-15): no state
+between review and answer; retain the display, fingerprint and receipt properties
+with the answer event after lock-time re-rendering. No claim of measured owner
+comprehension or agent improvement; final gate results are reported at handoff.
+
+
+Slice 20 (ogy-njo7), 2026-12-15: **untested as an agent eval**.
+Question: does a carried effective-decision binding retain reviewed meaning across
+separate CLI preview and save calls? Primary metric: cross-call freshness
+regression failures; adopt at zero, a failing mutation in both layouts, and bare
+`just check` exit 0. No model arms or agent measurement ran.
+
+Slice 19 already satisfies the acceptance criteria: `assignments.effective_content`
+owns surviving prescription meaning, `inspections.binding_value` resolves it,
+`fingerprints.fingerprint` owns canonical hashing, and the writer checks the
+carried inspection against locked durable history. Round 3 A1 and round 4 S1
+already guard concurrent/imported binding checks and checking-only evidence.
+No production change or second fingerprint implementation is needed.
+
+The 12 new CLI scenarios in
+`tests/test_v3_inspections.py::test_cross_call_save_checks_only_carried_reviewed_meaning`
+cover entries and direct facts layouts, with/without a decision binding, across
+changed reviewed prescriptions, candidate-only rewrites and unrelated edits.
+A valid superseding answer changes the duration from five to three: a carried
+binding refuses with R2 and preserves all YAML bytes; without a binding, save
+uses current reviewed meaning. Candidate rewrites to two preserve the immutable
+reviewed prescription of five and do not invalidate its decision binding.
+The bead's original inline-prescription reproducer predates slice 19's durable
+reviewed history; these scenarios exercise the current account instead.
+
+All 12 pass without source changes. An in-memory mutation removing effective
+prescriptions from binding resolution produces two intended failures, one per
+layout (save incorrectly exits 0 instead of R2); four controls pass. The mutation
+ends with its process and changes no source files. An initial fixture error used
+`fields: [[]]` rather than the supported whole-target `fields: []`; its four
+setup failures are excluded from the regression result. Final gate result is
+reported at handoff.
