@@ -244,7 +244,7 @@ The blueprint renders `docs/agents/` whole from the any-knowledge templates; the
   `just ogy put`, `answer`, `reply`; never edit the YAML by hand; `just ogy check` before handing over. Draft a decision as a
   proposal; only the owner answers.
 - Layers (import-linter, `[tool.importlinter]` in `pyproject.toml`, `just arch`): entry (`ogy.__main__`, `ogy.entry`) -> adapter
-  (`ogy.mcp_server`, the only module importing fastmcp, mcp, argparse_mcp) -> CLI (`ogy.cli`) -> commands (`ogy.commands`) ->
+  (`ogy.mcp_server` and `ogy.v3.mcp_server`, the only modules importing fastmcp, mcp, argparse_mcp) -> CLI (`ogy.cli`) -> commands (`ogy.commands`) ->
   operations and the other `ogy.*` modules (acyclic siblings). A new module is placed in the map on purpose.
 - Every command answers `--help` with its usage and changes nothing, and refuses an unknown flag (ADR 0025): `parse_args`, never
   `parse_known_args`; keep `add_help`. Each console script has a test running it with `--help`.
