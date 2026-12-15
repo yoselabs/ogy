@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING
 
 from process_lock import LockHeldError
 
-from ogy.v3.candidates import option_snapshot, reviewed_history
 from ogy.v3.field_fills import bind_options
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import new_event, require
@@ -18,6 +17,7 @@ from ogy.v3.records import thaw_value
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Snapshot, load_locked, working_copy_root
 from ogy.v3.transactions import BatchPreview
+from ogy.v3.transitions import answer_transition
 from ogy.v3.writer import refused, save_locked
 
 if TYPE_CHECKING:
@@ -48,9 +48,6 @@ def answer_data(
     snapshot: Snapshot, choice: Record, receipt: dict[str, Value], *, said: str, where: str, by: str, delegated: str | None
 ) -> tuple[dict[str, Value], dict[str, Value]]:
     address = choice.text("decision")
-    require(
-        not any(answer.decision == address for answer in reviewed_history(snapshot)), f"already answered: {address}; switching is slice 25"
-    )
     entry = snapshot.entries[address]
     options = bind_options(entry, record_data(choice.child("fills")))
     selected = [option for option in options if option.text("id") == choice.text("option")]
@@ -59,12 +56,13 @@ def answer_data(
     require(option.known(), "effective answer requires a fully resolved reviewed option")
     effects = thaw_value(option.sets())
     require(isinstance(effects, dict), "effective answer requires resolved target effects")
-    projected = option_snapshot(snapshot, option)
+    transition = answer_transition(snapshot, address, option)
+    projected = transition.snapshot
     require(not projected.errors, "answer effects produce invalid entries")
     before: dict[str, Value] = {}
     after: dict[str, Value] = {}
     content: dict[str, Value] = {}
-    for target in {address, *(effects if isinstance(effects, dict) else {})}:
+    for target in transition.targets:
         for source, refs in ((snapshot, before), (projected, after)):
             live = source.entries.get(target)
             refs[target] = fingerprint(record_data(live)) if live is not None else None
@@ -80,7 +78,7 @@ def answer_data(
         "said": choice.data.get("said", said),
         "receipt": receipt,
         "condition": "effective",
-        "supersedes": [],
+        "supersedes": list(transition.supersedes),
     }
     area_members = reviewed_area_members(Record(receipt), address, option.text("id"))
     if area_members:

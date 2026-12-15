@@ -13,7 +13,6 @@ from ogy.v3.fingerprints import fingerprint
 from ogy.v3.inspections import binding_value
 from ogy.v3.model import Record, ShapeError, Value, record_data, same_literal
 from ogy.v3.readiness import exact
-from ogy.v3.records import thaw_value
 from ogy.v3.review_dependencies import question_targets, retained_targets
 from ogy.v3.values import is_missing
 from ogy.v3.work import decision_work
@@ -81,7 +80,6 @@ def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAn
     event = snapshot.history.events.get(answer.id)
     if event is None:
         return set()
-    reviewed = snapshot.history.reviewed_option(event, snapshot.entries)
     reasons: set[str] = set()
     previous = retained_targets(event, address)
     current_targets = question_targets(active, entry)
@@ -89,8 +87,7 @@ def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAn
         old_members: list[Value] = [*sorted(previous)]
         new_members: list[Value] = [*sorted(current_targets)]
         reasons.add(f"dependency membership changed since {answer.id}: {exact(old_members)} -> {exact(new_members)}")
-    sets = thaw_value(reviewed.sets())
-    written = set(sets) if isinstance(sets, dict) else set()
+    written = set(event.child("after").data) - {address}
     for target in sorted(previous):
         if target == address:
             continue
