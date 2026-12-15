@@ -1,0 +1,20 @@
+usage: ogy3 [-h] [--repo REPO] {check,show,put,review,find,answer} ...
+
+V3 requirements checker and candidate writer
+
+positional arguments:
+  {check,show,put,review,find,answer}
+    check               check a directory of v3 entries
+    show                print one v3 entry, or a builder view of the snapshot
+    put                 validate and atomically save a candidate batch
+    review              display unanswered or reopened questions and their fingerprint; store
+                        nothing
+    find                search words or stable ids across live and removed entries and recorded
+                        answers
+    answer              answer a displayed decision or ordered review batch atomically (reply is
+                        merged here)
+
+options:
+  -h, --help            show this help message and exit
+  --repo REPO           discover from this directory (symlinks resolved); default: current
+                        directory

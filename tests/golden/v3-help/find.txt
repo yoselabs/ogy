@@ -1,0 +1,10 @@
+usage: ogy3 find [-h] [--repo REPO] [--rev REV] directory words [words ...]
+
+positional arguments:
+  directory
+  words        every word must occur (any case) in the entry's text or address, or in the answer
+
+options:
+  -h, --help   show this help message and exit
+  --repo REPO  discover from this directory (symlinks resolved)
+  --rev REV    read this repository revision; default: working copy (.)

@@ -602,6 +602,9 @@ def test_revision_snapshot_accepts_256_byte_repository_path(repo, monkeypatch):
     assert snapshot.context.revision == sha
 
 
+GIT_RECEIVERS = {"repository", "repo", "real_repo", "git", "gp", "git_porcelain"}  # `.run` on these is a Git call; any other `.run` is not
+
+
 def git_access(source):
     forbidden = {"git_porcelain", "subprocess", "git", "pygit2", "dulwich"}
     for node in ast.walk(ast.parse(source)):
@@ -611,7 +614,9 @@ def git_access(source):
             yield node.module
         elif isinstance(node, ast.Call):
             name = ast.unparse(node.func)
-            if name.endswith((".system", ".popen", ".run_git", ".try_git", ".try_run", ".run")):
+            if name.endswith((".system", ".popen", ".run_git", ".try_git", ".try_run")) or (
+                name.endswith(".run") and name.split(".")[0] in GIT_RECEIVERS
+            ):
                 yield name
             if any(
                 isinstance(arg, ast.Constant) and isinstance(arg.value, str) and arg.value.split(".")[0] in forbidden
@@ -642,6 +647,11 @@ def test_git_access_stays_in_adapter():
 )
 def test_git_access_guard_detects_bypasses(source):
     assert list(git_access(source))
+
+
+@pytest.mark.parametrize("source", ["self.run(args)", "module.run(argv)", "runner.run()"])
+def test_git_access_guard_lets_an_ordinary_run_method_pass(source):
+    assert not list(git_access(source))
 
 
 @pytest.mark.parametrize("mode", ["100644", "100755", "120000"])
