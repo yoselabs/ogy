@@ -512,6 +512,15 @@ under R3. An agent choice cannot establish owner assent.
 
 ### Review and activation
 
+Bounded slice 26 (`ogy-vdhc`, owner decision `v3-switch-slices`, `start-after-answer`):
+`ogy.v3.authority.authority` owns displayed eligibility and activation validation.
+It admits only effective, nondelegated owner grants whose targets cover the decision
+or its area, excluding the grant's own decision. Under the writer lock it refuses
+agent self-grants, replacement of owner answers (including explicit supersession),
+and delegation without a currently effective owner grant. Historical receipt decoding
+keeps its retained eligibility; later revocation does not rewrite past assent.
+Replay, subdelegation and later area members remain deferred.
+
 1. `put` edits the candidate. Builders see effective policy by default. Show a pending replacement alongside it. A proposal recommends, an answer selects, and only effective answers activate effects.
 2. `review` or a focused `show` displays current meaning, ordered cards, options, proposal, consequences, targets and authority, and prints the display fingerprint. Nothing is stored between `review` and `answer` (coordinator decision C8, 2026-12-15). A batch yes covers precisely those cards. A bare yes cannot select a changing queue. Clarify ambiguous replies.
 3. Each option patches only what it changes. Omitted fields are untouched relative to the reviewed baseline. A typed fill-in occupies a target field and inherits its type. Validate the supplied value and preview the bound effects before activation. A null field removes that field, a null target removes that entry. Record rejection even when nothing changes.

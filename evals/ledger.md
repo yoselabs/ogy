@@ -139,6 +139,67 @@ missing `dict[str, Value]` annotation. Both were corrected after reading the
 failed-step logs; lint, typecheck and the gate were not rerun. Final green gate
 remains unverified. `just ogy check` passes. No agent metric measured.
 
+Slice 26 Astra round 1 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
+Question: can an effective answer confer live authority after its granting decision
+or chosen option disappears or changes? Adoption rule: zero accepted stale grants,
+readable earlier delegated receipts, and detection of each disabled live guard.
+Deterministic scenarios use real inspected conversion/withdrawal and owner set-to-null
+answers in entries and facts layouts. Ten behavioral cases failed first (after fixing
+test setup reasons); all 164 focused authority/CLI/receipt cases now pass, including
+earlier delegated answers across all four source changes. Stale fingerprints pin R2,
+fresh fingerprints pin missing displayed authority, and a stale renderer under the lock
+pins missing effective owner grant. Owner-answered targets display no agent grants.
+Five process-local mutations detected: source existence (8 failures), option presence
+(8), exact option replacement (4), owner-display exclusion (2), lock-held live grant
+validation (18). Source files were never mutated. Reproduction script and diagnostic
+logs: `/tmp/authority_round1_mutate.py`, `/tmp/authority-round1-*.log` (session-local).
+Removed the redundant pre-event `answer_data` authority call: locked review owns live
+eligibility; retained history validation still rejects agents selecting grants.
+Lint, types (zero errors), architecture (8/8) and KB check (zero findings) pass.
+Full requested v3/MCP suite: 3,548 passed with four workers in 73.79 seconds.
+Retained history with a missing grant event is deferred as `ogy-nafq9`, with acceptance
+criteria. Historical receipt validation, publication and snapshot opening are unchanged.
+No model comparison, Git operations or full gate; coordinator gate/replay still owed.
+
+Bounded v3 authority, slice 26 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
+Question: can an agent manufacture authority, displace owner assent, or activate using
+a grant that ceased to be effective? Primary engineering metric: authority refusal/control
+failures; adopt at zero, with every removed validator detected and coordinator gate/replay
+still required. The owner limited this slice through `v3-switch-slices/start-after-answer`.
+No model runs or owner answers were recorded.
+
+Changed implementation: new `src/ogy/v3/authority.py`; callers in `review_cards.py`,
+`receipt_records.py`, `receipts.py`, `answers.py`, and retained supersession validation
+in `history.py`. Scenarios: `tests/test_v3_authority.py` and `tests/test_v3_cli_answer.py`.
+The projection is supplied to the pure authority rule by its callers, keeping imports
+acyclic. Display and activation use the same effective owner grant predicate. Historical
+receipts retain past eligibility; activation rechecks the current projection under lock.
+No publication, snapshot-opening, assignments or v1 changes.
+
+Initial red: ten cases in both layouts, eighteen controls green. Unsafe grant display
+(four), stale live grant (two), CLI self-grant (two) and specific owner replacement (two)
+all became green. T1 adds an outside-target decision after an area grant and keeps an
+inside-target control; exclusion already worked. Explicit supersession guards decision
+choice and prescribed fields; a same-batch grant attempt leaves files unchanged. Owner
+grant then delegated agent choice runs through the real CLI; owner authority over an
+agent answer is accepted (general switching remains slice 25).
+
+Mutation probes change only process memory: bypass the named `require` or compile one
+removed eligibility predicate, then run its exact pytest scenario. All nine detected:
+self-grant 2/2; owner replacement 2/2; explicit supersession 4/4; effective grant 2/2;
+displayed grant 2/2; owner source 2/2; delegated source 2/2; target coverage 2/2;
+own-choice exclusion 2/2. The other four source-filter controls remain green.
+An intermediate extraction hid valid event IDs `sets` and `options`; the existing four
+regressions caught it and pass after restoring complete record access.
+
+Final validation: `just lint`, `just typecheck` (zero errors), `just arch` (8/8 contracts)
+and `just ogy check` pass. Restored full v3/MCP pytest run with four workers: 3,215 passed
+in 104.14 seconds. `just check` and Astra replay remain the coordinator's; the bead stays
+in progress for those gates. KB unchanged: zero findings, 25 open questions, 125 dropped
+items (existing removals, notes, delegated answers and unchecked clearances).
+WHAT ELSE filed with acceptance criteria: replay `ogy-l1uxh`,
+subdelegation `ogy-86o8g`, later area members `ogy-31e11`; none implemented here.
+
 | Change | Eval | Result |
 |---|---|---|
 | ogy-qalc Astra round 1: one base identity and restartable recovery (2026-12-15) | Concurrent symlink-parent regression in `tests/test_v3_storage_lock.py`; exhaustive publication and recovery sweeps in `tests/test_v3_publication.py`, both layouts | **Untested as an agent eval.** Failing-first: alias reader restores 417 from the wrong base during a concurrent save; a real kill after new-kind temporary creation makes reopen fail with ENOTEMPTY. Shared physical identity replaces lexical normalization. Rollback removes only empty new directories and preserves unowned children. Tests stop after file creation, partial writes, replacements, links, cleanup, chmod and sync; clean exit requires the complete new state and no undo record. Final bare-gate result at handoff. |
@@ -3131,3 +3192,4 @@ in `tests/test_convert_exact.py`; see `evals/convert/README.md` ("Round 8").
 
 | (untested) 2026-12-15 | ogy-13eh (28b read-back part): `show --view readback [--where session]` lists every answer event with who, state, paraphrase, where, delegation and note, from history alone | none: deterministic | No eval ran; four tests cover agent and owner answers, the session filter, repeat output and usage errors. |
 | (untested) 2026-12-15 | ogy-f51g integration with PR #122: the production answer verb uses the one speaker module | none: deterministic CLI and generated MCP scenarios in both layouts | Replaced the test-only answer/reply verbs with real writer scenarios: 16 failed first, then the focused suite passed 63 cases. Kept cli_answer.py; removed cli_answers.py. Its flag declaration moved to cli_answer.configure_speaker, its hint to speaker.hint in the dispatcher, and attribution to speaker.resolve in invoke. Owner delegation refusals use the existing speaker rule. Gate result at handoff. |
+| (untested) 2026-12-15 | v1 retirement: the phase 5 order is the computed deletion waves (leaves first) of the v1 import graph, one table in `docs/thoughts/v1-retirement.md` replacing the hand-written list | none: a document and a guard test, not an eval | `tests/test_v1_deletion_waves.py` recomputes the graph from `src/ogy` (185 v1 modules), `tests/` and `tools/` and fails when a module is missing, listed twice or imported from a later row, or a test or tool is not in the row of the earliest module it imports. Mutation-checked: a row hidden in a comment, a module listed twice and a package placed after its submodule's importer each fail a test. The hand-written order is gone; the Order section keeps only what comes before phase 5. | No agent behaviour measured. The grouping of the 39 waves into rows 0 to G is a proposal for the owner; the waves themselves are not. |
