@@ -9,7 +9,7 @@ from typing import override
 
 import pytest
 from pydantic import ValidationError
-from tests.conftest import CODE, ogy, python
+from tests.v1_fixtures import CODE, ogy, python
 
 from ogy import ops
 from ogy.check import check

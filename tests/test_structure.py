@@ -4,8 +4,8 @@ import shutil
 from collections.abc import Callable, Mapping
 lazy from pathlib import Path
 
-from tests.conftest import Kb, ogy
 from tests.test_writes import w
+from tests.v1_fixtures import Kb, ogy
 
 from ogy import cli
 from ogy.coverage import product_areas, uncovered

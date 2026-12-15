@@ -1,0 +1,22 @@
+usage: ogy3 show [-h] [--view {entry,context,schema,impact,diff,readback}] [--where session]
+                 [--against revision] [--repo REPO] [--rev REV]
+                 [address|kind|directory] [directory]
+
+positional arguments:
+  address|kind|directory
+                        entry, impact and schema target; see --view
+  directory
+
+options:
+  -h, --help            show this help message and exit
+  --view {entry,context,schema,impact,diff,readback}
+                        entry: print one entry; context: constitution, glossary and work counts
+                        (target: directory); schema: generated schema of one kind or `all`;
+                        impact: reasons and reverse impact of an entry; diff: entries added,
+                        removed or changed since --against (target: directory); readback: every
+                        recorded answer with its paraphrase, speaker, delegation and note (target:
+                        directory)
+  --where session       with --view readback: only answers recorded in this session text
+  --against revision    with --view diff: the earlier revision to compare with
+  --repo REPO           discover from this directory (symlinks resolved)
+  --rev REV             read this repository revision; default: working copy (.)

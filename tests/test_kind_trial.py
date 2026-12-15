@@ -5,8 +5,8 @@ field fails the lint. An option without `declares` is unaffected."""
 import json
 lazy from pathlib import Path
 
-from tests.conftest import REASON
 from tests.test_writes import tree, w
+from tests.v1_fixtures import REASON
 
 from ogy import cli
 

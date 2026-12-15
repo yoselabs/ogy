@@ -8,8 +8,8 @@ lazy from pathlib import Path
 import any_yaml
 import pytest
 from git_porcelain import dirty_rels, git_dir
-from tests.conftest import REASON
 from tests.test_writes import OPTIONS, tree, w
+from tests.v1_fixtures import REASON
 
 from ogy import cli, trial, writes
 from ogy.model import Problem

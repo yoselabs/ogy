@@ -6,8 +6,8 @@ import json
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import REASON, seen, shown
 from tests.test_writes import w
+from tests.v1_fixtures import REASON, seen, shown
 
 from ogy import cli
 

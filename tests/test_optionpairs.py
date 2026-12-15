@@ -6,8 +6,8 @@ import json
 lazy from collections.abc import Mapping
 lazy from pathlib import Path
 
-from tests.conftest import REASON, seen
 from tests.test_writes import w
+from tests.v1_fixtures import REASON, seen
 
 from ogy import cli, ops
 from ogy.target import Target

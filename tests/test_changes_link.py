@@ -4,7 +4,7 @@ refused when the linking decision was answered before the answer in force."""
 import json
 from pathlib import Path
 
-from tests.conftest import REASON, entry, python, quiet, write
+from tests.v1_fixtures import REASON, entry, python, quiet, write
 
 from ogy import cli
 from ogy.base import read_ledgers

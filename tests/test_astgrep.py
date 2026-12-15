@@ -8,8 +8,8 @@ from pathlib import Path
 
 import py_symbols
 import pytest
-from tests.conftest import ogy, python
 from tests.test_writes import w
+from tests.v1_fixtures import ogy, python
 
 from ogy import astgrep, built, cli, evidence
 from ogy.snapshot import load

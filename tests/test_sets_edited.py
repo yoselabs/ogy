@@ -1,7 +1,7 @@
 """`ogy check --base` refuses a chosen option whose `sets` changed with no newer answer (decision
 software/writes/decision/set-edited-with-no-answer, answered refused): what an answer in force set changes only by a new answer."""
 
-from tests.conftest import GOOD
+from tests.v1_fixtures import GOOD
 
 from ogy.setsedit import check_sets_edited
 from ogy.snapshot import build

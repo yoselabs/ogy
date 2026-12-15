@@ -5,9 +5,9 @@
 import json
 lazy from pathlib import Path
 
-from tests.conftest import REASON, seen
 from tests.test_reply import r, round_of
 from tests.test_writes import put, w
+from tests.v1_fixtures import REASON, seen
 
 from ogy import cause, cli, levels, related
 from ogy.levels import Level, level, why_not
