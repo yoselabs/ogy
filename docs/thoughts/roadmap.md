@@ -76,7 +76,7 @@ Estimate: 2 to 4 Sonnet sessions, so it stops for the owner first.
 - `put`, `answer`, `review`, `find`.
 - Authority: the review receipt, the gap rule (decision 2), delegation, and the 24 history members.
 - ogy-vnxu / ogy-3h4h: shared answer speaker seam: absent `--by` records agent and hints `--by owner`;
-  CLI and generated MCP share the rule. `locked_review` requires `by`; show discloses recorded speakers and weak local trust.
+  CLI and generated MCP share the rule. `locked_review` requires `by`; show lists each answer's recorded speaker (local trust is weak by the owner's decision).
   Answer/reply verbs still belong to slices 23/24; their test-only modules exercise the seam now.
 - `check` with an explicit scope for "is X ready?".
 

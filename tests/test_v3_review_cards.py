@@ -48,22 +48,36 @@ def test_sparse_review_golden_keeps_current_meaning_and_all_alternatives():
         display.render()
         == """# snapshot: . | format: ogy-v3
 constitution: area/constitution
+Local trust: history does not authenticate the speaker.
 1. decision/hold: "How long is a hold?"
-  Question details: {"area": "shop"}
-  Current effective answers:
-    reviewed: {"id": "five", "label": "Five days", "sets": {"parameter/hold": {"value": 5}}}
-  Pending answers: none
-  Authority: {"grants": {}, "owner": "owner"}
-  Proposal: {"chose": "three", "why": "Release stock sooner."}
-  Targets (effective baseline; omitted fields stay unchanged):
-    parameter/hold: {"area": "shop", "id": "hold", "kind": "parameter", "unit": "days", "value": 5}
+  Reopened:
+    "proposal/three"
   Common effects: none
-  Option three: "Three days"
+  Option three: "Three days" [proposed]
+    Proposal: {"chose": "three", "why": "Release stock sooner."}
     Reviewed option: {"id": "three", "label": "Three days", "sets": {"parameter/hold": {"value": 3}}}
     parameter/hold.value: 5 -> 3
   Option five: "Five days"
     Reviewed option: {"id": "five", "label": "Five days", "sets": {"parameter/hold": {"value": 5}}}
     parameter/hold.value: unchanged 5
+  Question details: {"area": "shop"}
+  Current effective answers:
+    reviewed: {"id": "five", "label": "Five days", "sets": {"parameter/hold": {"value": 5}}}
+      Recorded interaction:
+        at: "2026-12-14T12:00:00+00:00"
+        binding: "d9a9a41c835d878ab948f4c67355703645ec75f5668f5aaaf800370251eeb4ba"
+        by: "owner"
+        choice: {"decision": "decision/hold", "option": "five"}
+        condition: "effective"
+        operation: "answer"
+        said: "Use the selected option."
+        supersedes: []
+        where: "unknown"
+      Receipt fingerprint: 8c55d2e808245e6e632c62e43b4cab7c0f859254ef001ce64da2efc1c7ba8447
+  Pending answers: none
+  Authority: {"grants": {}, "owner": "owner"}
+  Baselines (effective; omitted fields stay unchanged):
+    parameter/hold: {"area": "shop", "id": "hold", "kind": "parameter", "unit": "days", "value": 5}
 """
     )
     assert snapshot.entries["parameter/hold"].value("value") == 5
@@ -123,7 +137,8 @@ def test_delegate_review_separates_immediate_eventual_common_and_branch_effects(
     assert "flow/launch#steps/spawn: call -> flow/worker; waits=false" in rendered
     assert 'Immediate: flow/launch#outcomes/spawn/ack -> {"complete": "Id returned."}' in rendered
     assert 'Eventual: flow/worker#outcomes/work/report -> {"complete": "Report available."}' in rendered
-    assert "Call or transfer? call" in rendered
+    assert "Call or transfer?" in rendered
+    assert "Call context:" in rendered
     common, branches = rendered.split("  Option poll:", 1)
     assert "Common effects:" in common
     assert "parameter/deadline.unit:" in common and "parameter/deadline.value:" in common
@@ -260,7 +275,7 @@ def test_transfer_is_distinct_and_missing_call_recipient_is_visible():
     assert "call -> absent" in rendered
     assert "Eventual: unknown" in rendered
     assert "transfer -> flow/worker" in rendered
-    assert "Call or transfer? transfer" in rendered
+    assert "Call or transfer?" in rendered
 
 
 def test_frozen_t1_review_matches_golden_without_inventing_policy():
@@ -479,3 +494,26 @@ def test_unchanged_effect_is_identified_as_unchanged():
 def test_shared_exact_formatter_distinguishes_missing_content_from_literal_text():
     assert exact(Unresolved.MISSING) == "absent"
     assert exact("absent") == '"absent"'
+
+
+@pytest.mark.parametrize("outcomes", [Unresolved.MISSING, Unresolved.UNKNOWN, []])
+def test_collapsed_baselines_keep_missing_unknown_and_empty_call_outcomes_distinct(outcomes):
+    snapshot = delegate()
+    flow = record_data(snapshot.entries["flow/launch"])
+    steps = cast("list[dict[str, Value]]", flow["steps"])
+    if outcomes == Unresolved.MISSING:
+        steps[0].pop("outcomes")
+    else:
+        steps[0]["outcomes"] = outcomes
+    changed = replace(snapshot, entries={**snapshot.entries, "flow/launch": Record(flow)})
+    rendered = review_cards(changed, ["decision/follow-up"]).render()
+    assert f"Outcomes: {exact(outcomes)}" in rendered
+
+
+def test_collapsed_call_recipient_distinguishes_missing_from_literal_absent():
+    snapshot = delegate()
+    flow = record_data(snapshot.entries["flow/launch"])
+    steps = cast("list[dict[str, Value]]", flow["steps"])
+    steps[0]["to"] = "absent"
+    changed = replace(snapshot, entries={**snapshot.entries, "flow/launch": Record(flow)})
+    assert 'call -> "absent"' in review_cards(changed, ["decision/follow-up"]).render()

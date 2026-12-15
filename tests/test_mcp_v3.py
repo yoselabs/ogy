@@ -21,7 +21,7 @@ from ogy.mcp_server import build, build_v3
 from ogy.v3 import cli as v3_cli
 
 PET_SHOP = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
-VERBS = {"check", "show", "put", "find"}  # the verbs the v3 parser has now; answer and review join it as they are built
+VERBS = {"check", "show", "put", "review", "find"}  # answer joins the parser when built
 
 
 def tool_schemas() -> dict[str, dict]:

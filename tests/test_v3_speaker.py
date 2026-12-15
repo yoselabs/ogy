@@ -7,14 +7,11 @@ from pathlib import Path
 import pytest
 from fastmcp import Client
 from tests.test_v3_history import event
-from tests.test_v3_history_review import account, seed
 
 from ogy.mcp_server import build_v3
 from ogy.v3 import cli
 from ogy.v3.history_events import new_event
 from ogy.v3.receipts import locked_review
-from ogy.v3.storage import read_baseline
-from ogy.v3.writer import save_batch
 
 
 @pytest.fixture
@@ -84,15 +81,3 @@ def test_locked_review_requires_an_explicit_speaker(tmp_path):
     """Given a direct writer, omitting by cannot silently record an owner answer."""
     with pytest.raises(TypeError, match="by"):
         signature(locked_review).bind(tmp_path, [], "unseen")
-
-
-@pytest.mark.parametrize("address", ["decision/policy", "answer/approved"])
-def test_show_discloses_recorded_speaker_without_authentication_claim(tmp_path, capsys, address):
-    """Given a local owner answer, show names its speaker and weak trust in one line."""
-    seed(tmp_path)
-    baseline = read_baseline(tmp_path)
-    data = account(baseline.snapshot)
-    assert save_batch(tmp_path, baseline, {"members": [], "inspection": {}}, events={"approved": data}).can_save
-    assert cli.run(["show", address, str(tmp_path)]) == 0
-    lines = capsys.readouterr().out.splitlines()
-    assert [line for line in lines if "local trust" in line] == ["answer approved: by owner; local trust: weak"]
