@@ -2,11 +2,13 @@
 (bead ogy-4kq5: argparse-mcp over the v3 parsers, beside the v1 server until `ogy` points at v3)."""
 
 import asyncio
+import sys
 from pathlib import Path
 from shutil import copytree
 
 import pytest
 from fastmcp import Client
+from fastmcp.client.transports import StdioTransport
 from fastmcp.exceptions import ToolError
 
 from ogy.mcp_server import build, build_v3
@@ -75,11 +77,91 @@ def test_not_found_and_usage_are_tool_errors_and_the_server_goes_on(tmp_path: Pa
     assert not asyncio.run(session())
 
 
-def test_put_previews_a_batch_without_saving(tmp_path: Path) -> None:
+def tree_bytes(root: Path) -> dict[str, bytes]:
+    return {str(path.relative_to(root)): path.read_bytes() for path in sorted(root.rglob("*")) if path.is_file()}
+
+
+def test_put_previews_a_valid_change_without_saving(tmp_path: Path) -> None:
     root = copytree(PET_SHOP, tmp_path / "shop")
-    batch = tmp_path / "batch.yml"
-    batch.write_text("[]\n")
-    before = sorted(str(path) for path in root.rglob("*"))
+    batch = tmp_path / "shop" / ".batch" / "batch.json"
+    batch.parent.mkdir()
+    batch.write_text('[{"address": "parameter/hold", "patch": {"value": 7}}]\n')
+    before = tree_bytes(root)
     answered = call("put", {"directory": str(root), "file": str(batch), "preview": True})
-    assert answered["exit_code"] in (0, 1)
-    assert sorted(str(path) for path in root.rglob("*")) == before
+    assert answered["exit_code"] == 0
+    assert "preview valid" in str(answered["output"])
+    assert tree_bytes(root) == before  # contents, not only names
+
+
+def test_findings_are_a_result_and_a_refused_call_leaves_the_server_answering(tmp_path: Path) -> None:
+    root = copytree(PET_SHOP, tmp_path / "shop")
+
+    async def session() -> dict[str, object] | None:
+        async with Client(build_v3()) as client:
+            with pytest.raises(ToolError):
+                await client.call_tool("put", {"directory": str(root), "file": "/nowhere", "preview": True})
+            return (await client.call_tool("check", {"directory": str(root), "ready": "flow/missing"})).structured_content
+
+    answered = asyncio.run(session())
+    assert answered is not None and answered["exit_code"] == 1
+    assert "flow/missing" in str(answered["output"])
+
+
+def test_exit_two_from_the_dispatcher_and_from_argparse_are_tool_errors(tmp_path: Path) -> None:
+    root = copytree(PET_SHOP, tmp_path / "shop")
+
+    async def session() -> None:
+        async with Client(build_v3()) as client:
+            with pytest.raises(ToolError):  # argparse: an unknown revision flag value type is not needed; a missing positional is
+                await client.call_tool("show", {"directory": str(root)})
+            with pytest.raises(ToolError):  # argparse: an empty readiness selection
+                await client.call_tool("check", {"directory": str(root), "ready": " "})
+            assert not (await client.call_tool("check", {"directory": str(root)})).is_error
+
+    asyncio.run(session())
+
+
+def test_a_batch_file_outside_the_repository_is_refused_before_reading(tmp_path: Path) -> None:
+    root = copytree(PET_SHOP, tmp_path / "shop")
+    outside = tmp_path / "outside.yml"
+    outside.write_text("[]\n")
+    link = root / "link.yml"
+    link.symlink_to(outside)
+    before = tree_bytes(root)
+
+    async def refused(file: str) -> str:
+        async with Client(build_v3()) as client:
+            with pytest.raises(ToolError) as error:
+                await client.call_tool("put", {"directory": str(root), "file": file, "preview": True, "repo": str(root)})
+        return str(error.value)
+
+    for file in (str(outside), str(link), str(root / ".." / "outside.yml")):
+        assert "inside the repository" in asyncio.run(refused(file))
+    assert tree_bytes(root) == before
+
+
+def test_overlapping_v1_and_v3_calls_keep_their_streams(tmp_path: Path) -> None:
+    root = copytree(PET_SHOP, tmp_path / "shop")
+    out, err = sys.stdout, sys.stderr
+
+    async def both() -> list[object]:
+        async with Client(build_v3()) as three:
+            return list(await asyncio.gather(*(three.call_tool("check", {"directory": str(root)}, raise_on_error=False) for _ in range(4))))
+
+    answers = asyncio.run(both())
+    assert sys.stdout is out and sys.stderr is err
+    assert len({str(getattr(a, "structured_content", None)) for a in answers}) == 1  # each call got its own whole output
+
+
+def test_the_module_serves_v3_over_a_real_stdio_transport(tmp_path: Path) -> None:
+    """`python -m ogy.mcp_server` starts the v3 server on stdio and answers a call, as a client would use it."""
+    root = copytree(PET_SHOP, tmp_path / "shop")
+
+    async def session() -> tuple[set[str], object]:
+        async with Client(StdioTransport(sys.executable, ["-m", "ogy.mcp_server"])) as client:
+            names = {tool.name for tool in await client.list_tools()}
+            return names, (await client.call_tool("check", {"directory": str(root)})).structured_content
+
+    names, answered = asyncio.run(session())
+    assert names == VERBS
+    assert isinstance(answered, dict) and answered["exit_code"] == 0

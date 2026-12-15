@@ -22,9 +22,9 @@ import contextlib
 import io
 import threading
 from functools import wraps
+from pathlib import Path
 from typing import Literal, Protocol
 lazy from collections.abc import Callable, Sequence
-lazy from pathlib import Path
 
 from argparse_mcp import tools_from_parser
 from fastmcp import FastMCP
@@ -223,12 +223,25 @@ def v3_annotations(name: str) -> ToolAnnotations:
     return ToolAnnotations(readOnlyHint=not writes, destructiveHint=writes, idempotentHint=not writes, openWorldHint=False)
 
 
+def _require_batch_inside(argv: Sequence[str]) -> None:
+    """A batch file over MCP stays inside the repository (`--repo`, else the directory), symlinks resolved, as the v1 tools do:
+    the v3 CLI checks this only when it finds a Git repository."""
+    args = v3_cli.parser().parse_args(list(argv))
+    batch = getattr(args, "file", None)
+    if batch is not None:
+        home = Path(args.repo or args.directory).resolve()
+        if not Path(batch).resolve().is_relative_to(home):
+            message = "file must stay inside the repository (including symlink targets)"
+            raise ToolError(message)
+
+
 def _run_v3(argv: Sequence[str]) -> cli.Result:
     """The v3 CLI's result: it prints its answer, so the output is caught here; usage, unavailable-repository and not-found
     exits (2 to 4) are tool errors, as in `_run`."""
     out, err = io.StringIO(), io.StringIO()
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            _require_batch_inside(argv)
             code = v3_cli.run(list(argv))
     except SystemExit as stop:  # argparse rejected the input
         raise ToolError(err.getvalue().strip() or f"usage error ({stop.code})") from stop
