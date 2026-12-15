@@ -9,7 +9,7 @@ from ogy.v3.fingerprints import fingerprint
 from ogy.v3.model import Record
 from ogy.v3.records import record_data
 from ogy.v3.schema import COMMON, KINDS, SHAPES, Reference
-lazy from ogy.v3.values import FillValue, Unresolved, Value
+from ogy.v3.values import FillValue, Unresolved, Value
 
 Path = tuple[str | int, ...]
 Seen = set[tuple[str, str]]
@@ -27,8 +27,9 @@ def reference_sample(form: Reference) -> Value:
     tag = form.partition(":")[0]
     fixed: dict[str, Value] = {
         "patches": {
-            "parameter/limit": {"value": 1, "unit": "days"},
-            "decision/other": {"uses": ["parameter/x", "parameter/y"], "says": None, "wanted": FillValue("n")},
+            "parameter/limit": {"value": FillValue("n"), "unit": "days"},
+            "parameter/grace": None,
+            "decision/other": {"uses": ["parameter/x", "parameter/y"], "says": None},
         },
         "reason": ["pain/need", "decision/why"],
         "links-or": ["silence", "flow/known#outcomes/wait/done"],
@@ -86,18 +87,18 @@ def at(value: Value, path: Path) -> Value:
     return value
 
 
+CHANGES: dict[type, Callable[[Value], Value]] = {
+    FillValue: lambda value: FillValue(f"{value.name}-changed"),  # type: ignore[union-attr]
+    bool: lambda value: not value,
+    int: lambda value: value + 1,  # type: ignore[operator]
+    str: lambda value: value + "-changed",  # type: ignore[operator]
+    list: lambda value: [*value, "added"],  # type: ignore[misc]
+    dict: lambda value: {**value, "added": "added"},  # type: ignore[dict-item]
+}
+
+
 def changed(value: Value) -> Value:
-    if isinstance(value, bool):
-        return not value
-    if isinstance(value, int):
-        return value + 1
-    if isinstance(value, str):
-        return value + "-changed"
-    if isinstance(value, list):
-        return [*value, "added"]
-    if isinstance(value, dict):
-        return {**value, "added": "added"}
-    return "changed"
+    return CHANGES.get(type(value), lambda _: "changed")(value)
 
 
 def edits(data: dict[str, Value]) -> list[tuple[str, dict[str, Value]]]:
