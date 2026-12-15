@@ -12,6 +12,7 @@ from ogy.v3.candidates import CreationConflictError, creations
 from ogy.v3.choices import check_choices
 from ogy.v3.data import check_data
 from ogy.v3.flows import FlowAnalysis, check_flow
+from ogy.v3.forks import implicated
 from ogy.v3.links import Finding, check_links, entry_findings, once_per_snapshot
 from ogy.v3.reasons import check_reasons
 from ogy.v3.rules import Rule
@@ -19,6 +20,19 @@ from ogy.v3.snapshot import LoadError, validate_context
 from ogy.v3.states import check_states
 lazy from ogy.v3.history import History
 lazy from ogy.v3.snapshot import Snapshot
+
+
+def refuse_forks(snapshot: Snapshot) -> tuple[Finding, ...]:
+    return tuple(
+        Finding(
+            Rule.HISTORY_FORK,
+            target,
+            f"history fork for {target}: {', '.join(keys)}; resolve it first",
+            occurrence=("history-fork", target),
+            snapshot=snapshot.context,
+        )
+        for target, keys in sorted(snapshot.forks.items())
+    )
 
 
 def check_base(snapshot: Snapshot) -> tuple[Finding, ...]:
@@ -52,7 +66,7 @@ def plain_check(
             )
             for identity in duplicates
         ]
-    findings = entry_findings(snapshot, stored=stored, inherited=inherited, creation_history=creation_history)
+    findings = [*refuse_forks(snapshot), *entry_findings(snapshot, stored=stored, inherited=inherited, creation_history=creation_history)]
     if any(error.subject_collision for error in snapshot.errors):
         return findings
     analysis = FlowAnalysis.build(snapshot)
@@ -79,7 +93,7 @@ def check(
     if creation_history is not None:
         snapshot = replace(snapshot, history=creation_history.reviewed(snapshot.entries))
     try:
-        creations(snapshot.history)
+        creations(snapshot.history, excluded=implicated(snapshot)[1])
     except CreationConflictError as error:
         return [Finding(Rule.DUPLICATE_CREATION, error.target, str(error), snapshot=snapshot.context)]
     try:

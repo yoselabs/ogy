@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 from ogy.v3.allocation import BatchMember, MemberError, allocate_batch
 from ogy.v3.assignments import duplicate_answer_ids
 from ogy.v3.candidates import creations
-from ogy.v3.checks import check, check_base
+from ogy.v3.checks import check, check_base, refuse_forks
 from ogy.v3.field_fills import bind_supplied, validate_fills
 from ogy.v3.history_write import resolve_history
 from ogy.v3.identities import validate_identity
@@ -151,8 +151,8 @@ def preview_batch(
     replay_base: Snapshot | None = None,
 ) -> BatchPreview:
     """Return a detached complete candidate or R1/R2/R3 repairs; never mutate either input."""
-    if snapshot.errors or duplicate_answer_ids(snapshot.answers or ()) or reuses_retired(snapshot):
-        return BatchPreview(None, tuple(check(snapshot)))
+    if snapshot.forks or snapshot.errors or duplicate_answer_ids(snapshot.answers or ()) or reuses_retired(snapshot):
+        return BatchPreview(None, refuse_forks(snapshot) or tuple(check(snapshot)))
     subject = "batch"
     removed: tuple[Finding, ...] = ()
     base_findings: tuple[Finding, ...] = ()

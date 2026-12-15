@@ -90,6 +90,8 @@ class Finding:
 
     @property
     def responsible_party(self) -> Literal["agent", "owner"]:
+        if self.variant == Rule.HISTORY_FORK:
+            return "owner"
         if self.check in {"R1", "R2"} or self.variant == Rule.PROTECTION_RECORD:
             return "agent"
         # Meaning-preserving repairs need no answer; accepted limitations need the owner.
@@ -101,7 +103,7 @@ class Finding:
 
     @property
     def next_action(self) -> str:
-        if self.responsible_party == "owner":
+        if self.responsible_party == "owner" and self.variant != Rule.HISTORY_FORK:
             if self.check == "R3":
                 decision = next((address for address in self.addresses if address.startswith("decision/")), self.subject)
                 return f"ask: {decision}"

@@ -179,7 +179,7 @@ def precedence(index: HistoryIndex) -> dict[str, set[str]]:
     return edges
 
 
-def validate_history(history: History, entries: dict[str, Record]) -> None:
+def validate_history(history: History, entries: dict[str, Record], *, forks: dict[str, tuple[str, ...]] | None = None) -> None:
     used = set()
     index = index_history(history)
     for event in index.events.values():
@@ -214,15 +214,19 @@ def validate_history(history: History, entries: dict[str, Record]) -> None:
     edges = precedence(index)
     require(not cyclic_components(edges), "history conflict: ambiguous before/after fork cycle")
     closure = {key: reachable({key}, edges) for key in edges}
-    for target, participants in sorted(index.participants.items()):
-        for left, right in combinations(sorted(participants), 2):
-            require(
-                right in closure[left] or left in closure[right],
-                f"history conflict: fork for {target}: {left} and {right} need explicit supersession",
-            )
-    validate_chains(history.events, closure)
+    validate_order(index, closure, forks)
+    validate_chains(history.events, closure, forks=forks)
     validate_bases(history.events, entries, history.resolve)
     validate_retirements(history, entries, index, closure)
+
+
+def validate_order(index: HistoryIndex, closure: dict[str, set[str]], forks: dict[str, tuple[str, ...]] | None) -> None:
+    for target, participants in sorted(index.participants.items()):
+        for left, right in combinations(sorted(participants), 2):
+            if right not in closure[left] and left not in closure[right]:
+                require(forks is not None, f"history conflict: fork for {target}: {left} and {right} need explicit supersession")
+                if forks is not None:
+                    forks[target] = tuple(sorted({*forks.get(target, ()), left, right}))
 
 
 def validate_area_members(event: Record, option: Record, history: History, entries: dict[str, Record]) -> None:

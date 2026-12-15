@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import answer_states
+from ogy.v3.forks import fork_lines, implicated
 from ogy.v3.identities import collision_key
 from ogy.v3.model import record_data
 from ogy.v3.qualified_ids import entry_keys, part_address, retired_keys
@@ -119,7 +120,8 @@ def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
     for address, entry in snapshot.entries.items():
         data = record_data(entry)
         if matches(words, address, *sorted(parts_of(address, data)), *strings(data)):
-            hits.append(Hit("current", address, summary(data, words)))
+            detail = "; ".join(fork_lines(snapshot)) if address in implicated(snapshot)[0] else ""
+            hits.append(Hit("current", address, summary(data, words), detail))
     for key, address, old in removed_entries(snapshot):
         event = snapshot.history.events[key]
         why = event.text("reason") or event.text("said") or event.text("note")  # an answer explains itself by its paraphrase

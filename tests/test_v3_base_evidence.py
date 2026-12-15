@@ -55,7 +55,8 @@ def test_identical_independent_edit_and_answer_refuse_merged_roots(tmp_path, lay
     assert len(load(root).history.events) == 1
     copytree(session / "history", root / "history", dirs_exist_ok=True)
     before = contents(root)
-    assert any(f"fork for {TARGET}" in error.text for error in load(root).errors)
+    assert TARGET in load(root).forks
+    assert not load(root).errors
     assert contents(root) == before
 
 
@@ -309,7 +310,8 @@ def test_a_retained_pending_answer_keeps_its_target_answerable_after_the_option_
     assert choose(session, "apply").can_save
     copytree(session / "history", root / "history", dirs_exist_ok=True)
     before = contents(root)
-    assert any(f"fork for {TARGET}" in error.text for error in load(root).errors)
+    assert TARGET in load(root).forks
+    assert not load(root).errors
     assert contents(root) == before
 
 
