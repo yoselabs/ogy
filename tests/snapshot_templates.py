@@ -23,9 +23,12 @@ class StoredPath:
 
 
 @cache
-def template(build: Callable[[Path, str], None], variant: str, layout: str) -> tuple[StoredPath, ...]:
+def template(build: Callable[[Path, str], None], variant: str, layout: str, *, existed: bool) -> tuple[StoredPath, ...]:
+    """The image of one build, made where the test would make it: `existed` says whether the destination was already an empty folder."""
     with TemporaryDirectory(prefix="ogy-v3-template-") as temporary:
         root = Path(temporary) / layout
+        if existed:
+            root.mkdir()
         build(root, variant)
         paths = [root, *sorted(root.rglob("*"))]
         if layout == "entries" and base_path(root).exists():
@@ -40,9 +43,18 @@ def template(build: Callable[[Path, str], None], variant: str, layout: str) -> t
         )
 
 
+def inside_repository(root: Path) -> bool:
+    return any((folder / ".git").exists() for folder in root.parents)
+
+
 def copy_template(root: Path, build: Callable[[Path, str], None], variant: str = "", *, copy_root_mode: bool = False) -> None:
+    """Materialise the build's files at `root`. A destination inside a Git repository is built for real, as its tests need that
+    context (a bootstrap beside an existing HEAD); an absent or an existing empty destination each gets an image built in the same state."""
+    if inside_repository(root):
+        build(root, variant)
+        return
     original_mode = root.stat().st_mode & 0o7777 if root.exists() else None
-    image = template(build, variant, "entries" if root.name == "entries" else "facts")
+    image = template(build, variant, "entries" if root.name == "entries" else "facts", existed=root.exists())
     # The cache holds only frozen records and bytes, never a mutable snapshot or a live directory.
     assert all(item.content is None or isinstance(item.content, bytes) for item in image)
     for item in image:
