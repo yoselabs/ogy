@@ -2024,6 +2024,39 @@ the corresponding `just ... --none-ok` gates exit 1 because importers remain.
 Ruff lint/format pass; pyrefly reports zero errors and three v3 CLI test warnings.
 This is deterministic regression validation, **untested as an agent eval**.
 
+ogy-f51g (2026-12-15), owner answer transaction: **untested as an agent eval**.
+Engineering metric: publication atomicity and refusal coverage in both storage layouts.
+Adoption rule: all transaction and CLI scenarios pass and the bare gate is green;
+any stale, invalid or conflicting batch must preserve the original files exactly.
+The first scenario run failed at the missing answer module. New deterministic
+cases now pass, including real writer reload/import, T1-derived notification with
+a bound deadline, stale and invalid members, second-answer refusal, malformed
+assent, event-binding tampering, publication rollback and no early sealing.
+The receipt/review regression run passed 269 cases before the final additions.
+The frozen T1 capture also publishes notification and a bound ten minute deadline
+as one two-choice transaction in both layouts.
+No agent metric, speaker-module integration or switching behavior is claimed.
+The first bare gate exposed four surface integration failures: MCP's verb list
+and write hint, the input-path inventory and structured finding emission. The
+MCP write-hint test was observed red before marking answer as a write; the
+existing parser adapter automatically exposes the sixth verb. CLI single and
+file-batch publication tests substitute only the future speaker boundary.
+
+ogy-f51g Astra round 1 (2026-12-15): **untested as an agent eval**.
+Engineering metric: reviewed removal and whole-decision fill parity across answer,
+reload and import in both layouts; ordinary fixtures reaching the production builder.
+Adoption rule: all regressions and the bare gate pass, with one removal event and
+one derived identity reservation per reviewed removal. The failing-first run had
+eight intended failures and two passing bounded-fill controls; the fixture-builder
+guard also failed before ordinary fixtures used production. Removing early retirement
+alone exposed duplicate loss events, fixed by generating ordinary operations against
+effective authority. Synthetic pending, repeated and malformed accounts stay explicit.
+No agent-performance claim or publication crash-safety claim is made.
+The focused regression run passes 288 cases. Fresh import targets contain only
+entries before importing the real writer's events and retained content. Two
+CLI goldens were regenerated: five display fragments move only the generated
+`at` field to its production position, with identical values and bindings.
+
 Converter round 5 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 29 snapshots listed whole, unaccounted 0, unread 0; fixture 25 entries, 1 event. Deterministic; no agent eval.
 
 Converter round 6 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 2298 loss rows (6 parent.position), unaccounted 0, unread 0. Deterministic.
@@ -2031,3 +2064,12 @@ Converter round 6 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own bas
 Converter round 7 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 2298 loss rows, 1831 readings, unaccounted 0, unread 0, generic inventory gaps 0. Deterministic.
 
 Converter round 8 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Sentinel collisions listed, sources kept verbatim, one exactness rule in the inventory; own base 651 entries, 77 events, 2298 loss rows, 1831 readings, unaccounted 0, unread 0, inventory gaps 0. Deterministic.
+
+ogy-f51g integration with PR #122 (2026-12-15): **untested as an agent eval**.
+Engineering metric: real CLI and generated MCP answers persist the selected
+speaker and print the omission hint in both layouts. Adoption rule: implicit
+and explicit agents record agent, explicit owners record owner, owner delegation
+claims refuse without writes, and the bare gate passes. Sixteen integration
+cases failed before wiring the real verb; the focused suite then passed 63 cases.
+The synthetic answer/reply test verbs and their stand-in owner boundary are gone.
+cli_answer.py is the one adapter; speaker.py remains the one policy module.

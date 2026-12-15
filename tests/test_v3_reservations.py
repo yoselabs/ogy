@@ -362,7 +362,7 @@ def test_conversion_supersedes_only_changed_fields_and_preserves_approved_value(
         root / "decision/policy.yml",
         {"kind": "decision", "id": "policy", "area": "work", "options": [{"id": "four", "sets": {"parameter/duration": {"value": 4}}}]},
     )
-    write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "four")
+    write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "four", synthetic=True)
     baseline = read_baseline(root)
     first = set(baseline.snapshot.history.events)
     result = save_batch(

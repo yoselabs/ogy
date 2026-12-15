@@ -1,83 +1,121 @@
-"""Explicit speaker attribution at the v3 CLI and generated MCP boundary (ogy-vnxu)."""
+"""The real answer verb shares one speaker policy across CLI, MCP and history."""
 
 import asyncio
 from inspect import signature
-from pathlib import Path
 
 import pytest
 from fastmcp import Client
-from tests.test_v3_history import event
+from fastmcp.exceptions import ToolError
+from tests.test_v3_answers import files
+from tests.test_v3_receipts import granted_shop, persist_snapshot
 
 from ogy.mcp_server import build_v3
-from ogy.v3 import cli
-from ogy.v3.history_events import new_event
+from ogy.v3 import cli, speaker
 from ogy.v3.receipts import locked_review
+from ogy.v3.review_cards import review_cards
+from ogy.v3.snapshot import load
 
 
-@pytest.fixture
-def answer_verb(monkeypatch):
-    """Slice 23/24 has no production verb yet; exercise its dispatcher contract."""
-    recorded = []
-
-    class Verb:
-        HELP = "Record a test answer"
-        BASELINE = False
-        RECORDS_ANSWERS = True
-
-        @staticmethod
-        def configure(parser):
-            parser.add_argument("directory", type=Path)
-
-        @staticmethod
-        def normalize(args):
-            return None
-
-        @staticmethod
-        def static(args):
-            return None
-
-        @staticmethod
-        def invoke(snapshot, args, baseline):
-            data = event("answer", {}, {}, by=args.by)
-            if args.by == "agent":
-                data["delegated"] = "displayed-grant"
-            recorded.append(new_event(data)[1])
-            return 0
-
-    monkeypatch.setattr(cli, "MODULES", {**cli.MODULES, "answer": Verb, "reply": Verb})
-    return recorded
+@pytest.fixture(params=["entries", "facts"])
+def reviewed_answer(tmp_path, request):
+    root = tmp_path / request.param
+    persist_snapshot(root, granted_shop())
+    return root, review_cards(load(root), ["decision/policy"]).fingerprint
 
 
-@pytest.mark.parametrize("verb", ["answer", "reply"])
+def recorded_speaker(root):
+    snapshot = load(root)
+    assert not snapshot.errors
+    events = [event for event in snapshot.history.events.values() if event.child("choice").text("decision") == "decision/policy"]
+    assert len(events) == 1
+    return events[0].text("by")
+
+
 @pytest.mark.parametrize("by", [None, "agent", "owner"])
-def test_answer_verbs_record_only_an_explicit_owner(answer_verb, tmp_path, capsys, verb, by):
-    """Given an answer verb, when attribution is omitted, record agent and explain --by owner."""
-    assert cli.run([verb, str(tmp_path), *(["--by", by] if by else [])]) == 0
-    assert answer_verb[-1].text("by") == (by or "agent")
-    assert ("--by owner" in capsys.readouterr().out) is (by is None)
+def test_answer_records_only_an_explicit_owner(reviewed_answer, capsys, by):
+    root, seen = reviewed_answer
+    args = ["answer", str(root), "decision/policy", "three", "--seen", seen, "--said", "Use three days."]
+    args.extend(["--by", by] if by else [])
+    if by != "owner":
+        args.extend(["--delegated", "permission"])
+    assert cli.run(args) == 0
+    assert recorded_speaker(root) == (by or "agent")
+    assert (speaker.HINT in capsys.readouterr().out) is (by is None)
 
 
-@pytest.mark.parametrize("verb", ["answer", "reply"])
 @pytest.mark.parametrize("by", [None, "agent", "owner"])
-def test_generated_answer_tools_share_speaker_schema_and_rule(answer_verb, tmp_path, verb, by):
-    """Given a generated tool, its by choices, speaker and hint are the CLI's."""
+def test_generated_answer_tool_shares_the_real_speaker_surface(reviewed_answer, by):
+    root, seen = reviewed_answer
 
     async def call():
         async with Client(build_v3()) as client:
-            tool = next(tool for tool in await client.list_tools() if tool.name == verb)
+            tools = await client.list_tools()
+            assert "reply" not in {tool.name for tool in tools}
+            tool = next(tool for tool in tools if tool.name == "answer")
             choices = tool.inputSchema["properties"]["by"]["anyOf"]
-            assert next(branch["enum"] for branch in choices if "enum" in branch) == ["owner", "agent"]
+            assert next(branch["enum"] for branch in choices if "enum" in branch) == list(speaker.CHOICES)
             assert "by" not in tool.inputSchema.get("required", [])
             assert tool.annotations is not None and tool.annotations.readOnlyHint is False
-            return await client.call_tool(verb, {"directory": str(tmp_path), **({"by": by} if by else {})})
+            arguments = {"directory": str(root), "decision": "decision/policy", "option": "three", "seen": seen, "said": "Use three days."}
+            if by is not None:
+                arguments["by"] = by
+            if by != "owner":
+                arguments["delegated"] = "permission"
+            return await client.call_tool("answer", arguments)
 
     result = asyncio.run(call())
     assert not result.is_error
-    assert answer_verb[-1].text("by") == (by or "agent")
-    assert ("--by owner" in str(result)) is (by is None)
+    assert recorded_speaker(root) == (by or "agent")
+    assert (speaker.HINT.strip() in str(result)) is (by is None)
+
+
+@pytest.mark.parametrize("surface", ["cli", "mcp"])
+def test_owner_answer_cannot_claim_delegation(reviewed_answer, capsys, surface):
+    root, seen = reviewed_answer
+    before = files(root)
+    if surface == "cli":
+        assert (
+            cli.run(
+                [
+                    "answer",
+                    str(root),
+                    "decision/policy",
+                    "three",
+                    "--seen",
+                    seen,
+                    "--said",
+                    "Use three days.",
+                    "--by",
+                    "owner",
+                    "--delegated",
+                    "permission",
+                ]
+            )
+            == 3
+        )
+        assert "owner answers cannot claim delegated authority" in capsys.readouterr().out
+    else:
+
+        async def call():
+            async with Client(build_v3()) as client:
+                with pytest.raises(ToolError, match="owner answers cannot claim delegated authority"):
+                    await client.call_tool(
+                        "answer",
+                        {
+                            "directory": str(root),
+                            "decision": "decision/policy",
+                            "option": "three",
+                            "seen": seen,
+                            "said": "Use three days.",
+                            "by": "owner",
+                            "delegated": "permission",
+                        },
+                    )
+
+        asyncio.run(call())
+    assert files(root) == before
 
 
 def test_locked_review_requires_an_explicit_speaker(tmp_path):
-    """Given a direct writer, omitting by cannot silently record an owner answer."""
     with pytest.raises(TypeError, match="by"):
         signature(locked_review).bind(tmp_path, [], "unseen")

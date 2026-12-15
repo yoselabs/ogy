@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from ogy.v3 import cli_answers, cli_check, cli_find, cli_put, cli_review, cli_show
+from ogy.v3 import cli_answer, cli_check, cli_find, cli_put, cli_review, cli_show, speaker
 from ogy.v3.cli_check import check, explanation, plain_check
 from ogy.v3.git_reader import GitError, SnapshotUsageError, repository_root
 from ogy.v3.links import Finding
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
 
-MODULES = {module.NAME: module for module in (cli_check, cli_show, cli_put, cli_review, cli_find)}
+MODULES = {module.NAME: module for module in (cli_check, cli_show, cli_put, cli_review, cli_find, cli_answer)}
 
 
 def parser(*, repository: bool = False) -> argparse.ArgumentParser:
@@ -36,7 +36,7 @@ def parser(*, repository: bool = False) -> argparse.ArgumentParser:
         command = commands.add_parser(name, help=module.HELP, allow_abbrev=False)
         module.configure(command)
         if getattr(module, "RECORDS_ANSWERS", False):
-            cli_answers.configure(command)
+            cli_answer.configure_speaker(command)
         command.add_argument("--repo", type=Path, default=argparse.SUPPRESS, help="discover from this directory (symlinks resolved)")
         command.add_argument(
             "--rev", default=argparse.SUPPRESS if repository else ".", help="read this repository revision; default: working copy (.)"
@@ -49,7 +49,7 @@ def run(argv: Sequence[str] | None = None) -> int:
     options = argv[: argv.index("--")] if "--" in argv else argv
     root = parser(repository=any(arg == "--repo" or arg.startswith("--repo=") for arg in options))
     args = root.parse_args(argv)
-    hint = cli_answers.prepare(args) if getattr(MODULES[args.command], "RECORDS_ANSWERS", False) else ""
+    hint = speaker.hint(args.by) if getattr(MODULES[args.command], "RECORDS_ANSWERS", False) else ""
     if usage := MODULES[args.command].normalize(args):
         root.error(usage)
     args.explicit_snapshot = any(arg in {"--repo", "--rev"} or arg.startswith(("--repo=", "--rev=")) for arg in options)

@@ -384,7 +384,7 @@ def test_authored_question_and_option_text_is_unambiguously_delimited(field):
 def test_effective_answer_discovery_order_does_not_change_review():
     snapshot = shop()
     record_answer(snapshot, "decision/hold", "five", identity="z-first")
-    record_answer(snapshot, "decision/hold", "five", identity="a-second")
+    record_answer(snapshot, "decision/hold", "five", identity="a-second", synthetic=True)
     original = review_cards(snapshot, ["decision/hold"])
     history = snapshot.history
     snapshot.history = History(dict(reversed(list(history.events.items()))), history.content, history.baseline)
