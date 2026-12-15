@@ -23,31 +23,26 @@ Status: **proposed** protocol, distilled from E8-E10. Every eval updates the [le
    each group, for agreement. Report the differences.
 7. **Unblind and report.** Report means and per-run ranges per arm, and the agreement. A difference counts only if it
    is larger than the scorers' disagreement and the ranges barely overlap.
-8. **Record.** Write the eval's README (question, arms, table, reading, verdict). Add a new ledger
-   record and a new observation record for each affected metric, including a ceiling, floor, noise or
-   contamination. When correcting an observation, reference its prior record; preserve existing rows.
-   Put follow-ups in the new ledger record and the bead.
+8. **Record.** Write the eval's README (question, arms, table, reading, verdict). Add one ledger
+   record and one observation record for each affected metric, including a ceiling, floor, noise or
+   contamination. When correcting an observation, reference its prior record; preserve existing records.
+   Put follow-ups in the ledger record and the bead.
 
-   Every new record in ledger.md and metrics.md has this shape:
+   Each record is **its own file**, so two PRs never edit the same file and GitHub merges them in any order:
+   `evals/records/ledger/<date>-<first bead id>-<short title>.md` for the ledger and
+   `evals/records/metrics/<same name>` for an observation. A file holds exactly one record:
 
    ```markdown
    ### <bead ids> <short title> (<date>)
 
    <multi-line observation, including question, metric, adoption rule, results and verdict>
    Record: <bead ids>.
-
    ```
 
-   Use a unique heading and a unique `Record:` last line per record, followed by one blank line.
-   If a bead has several records, give each a distinct observation suffix in both identifiers.
-   Write dates as YYYY-MM-DD. Prepend new records after the file title; keep the historical tail intact.
-   The existing merge tests validate only records before the first legacy entry, never old records.
-
-   Union merges new records only: never edit a prior row or paragraph in place. Concurrent in-place
-   edits can duplicate lines instead of reporting a conflict. Bare paragraphs can lose shared closing
-   sentences and separators; the unique last line keeps each body whole, and the heading keeps it
-   separate in Markdown even if a separator is shared. The `merge=union` attributes select Git's
-   built-in union driver; no local `merge.union` Git configuration is needed.
+   The heading is unique, and the last line is `Record: <bead ids>.` with the same ids. Write dates as YYYY-MM-DD.
+   If a bead has several records, give each a distinct title (and so a distinct file name).
+   [`ledger.md`](ledger.md) and [`metrics.md`](metrics.md) are frozen history; nothing is added to them.
+   `tests/test_eval_merges.py` checks every record file.
 
 ## Pitfalls already paid for
 
