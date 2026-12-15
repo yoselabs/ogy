@@ -206,6 +206,15 @@ def named_displacement(expected: tuple[dict[str, Value], ...], supplied: list[Re
 
 def validate_import_application(current: Snapshot, literal: Snapshot, authority: Snapshot, events: dict[str, Value]) -> None:
     """An imported prescription cannot discard actual content absent from its transition."""
+    for key, event in authority.history.events.items():
+        if key not in events or event.text("operation") != "answer" or event.text("condition") == "pending":
+            continue
+        roots = set(event.child("base").data) - {edge.text("target") for edge in event.records("follows")}
+        for target in roots:
+            live = current.entries.get(target)
+            actual = fingerprint(record_data(live)) if live is not None else None
+            before = references(event.value("before"))[target]
+            require(before == actual, f"imported answer would replace live content outside its recorded transition: {target}")
     for answer, (owner, option) in zip(effective_answers(authority), prescribed_options(authority), strict=True):
         if answer.id not in events:
             continue

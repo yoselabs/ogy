@@ -16,18 +16,34 @@ from tests.v3_records import record_answer
 from ogy.v3 import answers, writer
 from ogy.v3.answers import answer_batch
 from ogy.v3.assignments import effective_answers
+from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import answer_binding, read_event, seal_answer
 from ogy.v3.model import Record, Value, record_data
 from ogy.v3.receipt_records import receipt_meaning
 from ogy.v3.receipts import locked_review
 from ogy.v3.review_cards import review_cards
-from ogy.v3.snapshot import base_path, load
+from ogy.v3.snapshot import Snapshot, base_path, load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
 
 
 def files(root):
     return {str(path.relative_to(root)): path.read_bytes() for path in root.rglob("*") if path.is_file()}
+
+
+def retained_content(snapshot: Snapshot) -> dict[str, Value]:
+    used = {
+        ref
+        for event in snapshot.history.events.values()
+        for side in ("before", "after")
+        for ref in event.child(side).data.values()
+        if isinstance(ref, str)
+    }
+    return {
+        ref: record_data(entry)
+        for entry in (*snapshot.history.content.values(), *snapshot.entries.values())
+        if (ref := fingerprint(record_data(entry))) in used
+    }
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
@@ -183,13 +199,13 @@ def test_single_answer_publishes_once_and_imports(tmp_path, layout):
         assert event.value("binding") == answer_binding(identity, record_data(event))
         assert event.text("said") == "Use three days."
     fresh = tmp_path / "import" / layout
-    persist_snapshot(fresh, loaded, history=False)
+    persist_snapshot(fresh, snapshot, history=False)
     imported = save_batch(
         fresh,
         read_baseline(fresh),
         {"members": [], "inspection": {}},
         events={key: record_data(event) for key, event in loaded.history.events.items()},
-        content={key: record_data(entry) for key, entry in loaded.history.content.items()},
+        content=retained_content(loaded),
     )
     assert imported.can_save, imported.findings
     assert not load(fresh).errors
@@ -276,13 +292,13 @@ def test_batch_is_published_whole_or_not_at_all(tmp_path, layout, second):
     assert len(effective_answers(loaded)) == 2
     assert {event.child("receipt").text("meaning") for event in loaded.history.events.values()} == {display.fingerprint}
     fresh = tmp_path / "import" / layout
-    persist_snapshot(fresh, loaded, history=False)
+    persist_snapshot(fresh, snapshot, history=False)
     imported = save_batch(
         fresh,
         read_baseline(fresh),
         {"members": [], "inspection": {}},
         events={key: record_data(event) for key, event in loaded.history.events.items()},
-        content={key: record_data(entry) for key, entry in loaded.history.content.items()},
+        content=retained_content(loaded),
     )
     assert imported.can_save, imported.findings
     assert len(effective_answers(load(fresh))) == 2
@@ -447,7 +463,7 @@ def test_reviewed_removal_retains_content_and_reserves_identity_once(tmp_path, l
     before = event.child("before").text(target)
     assert record_data(loaded.history.content[before]) == original
     fresh = tmp_path / "import" / layout
-    persist_snapshot(fresh, loaded, history=False)
+    persist_snapshot(fresh, loaded if recreate else snapshot, history=False)
     batch: Value = (
         {"members": [{"address": target, "create": original}], "inspection": {"absent": [target]}}
         if recreate
@@ -458,7 +474,7 @@ def test_reviewed_removal_retains_content_and_reserves_identity_once(tmp_path, l
         read_baseline(fresh),
         batch,
         events={key: record_data(value) for key, value in loaded.history.events.items()},
-        content={key: record_data(value) for key, value in loaded.history.content.items()},
+        content=retained_content(loaded),
     )
     if recreate:
         assert not imported.can_save
@@ -493,13 +509,13 @@ def test_every_t1_timing_option_uses_the_same_displayed_fills(tmp_path, layout, 
     assert not loaded.errors
     assert effective_answers(loaded)[0].option.text("id") == option
     fresh = tmp_path / "import" / layout
-    persist_snapshot(fresh, loaded, history=False)
+    persist_snapshot(fresh, snapshot, history=False)
     imported = save_batch(
         fresh,
         read_baseline(fresh),
         {"members": [], "inspection": {}},
         events={key: record_data(value) for key, value in loaded.history.events.items()},
-        content={key: record_data(value) for key, value in loaded.history.content.items()},
+        content=retained_content(loaded),
     )
     assert imported.can_save, imported.findings
     assert not load(fresh).errors

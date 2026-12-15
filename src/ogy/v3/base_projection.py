@@ -11,6 +11,7 @@ from ogy.v3.history_chain import head
 from ogy.v3.history_events import require
 from ogy.v3.model import Record, Value, parse_fields, record_data
 from ogy.v3.schema import IDENTITY
+from ogy.v3.values import same_literal
 
 if TYPE_CHECKING:
     from ogy.v3.history import History
@@ -23,6 +24,21 @@ def require_bases(snapshot: Snapshot, targets: set[str]) -> None:
         require(
             head(snapshot.history.events, target) is not None,
             f"answered target {target} has no stored independent base; it predates base tracking",
+        )
+    require_current_bases(snapshot, targets)
+
+
+def require_current_bases(snapshot: Snapshot, targets: set[str]) -> None:
+    based = {target for target in targets if head(snapshot.history.events, target) is not None}
+    projected = projected_entries(snapshot, "", based, {})
+    for target in sorted(based):
+        contents: list[Value] = []
+        for source in (snapshot, projected):
+            entry = source.entries.get(target)
+            contents.append({key: value for key, value in record_data(entry).items() if key not in IDENTITY} if entry is not None else None)
+        require(
+            same_literal(contents[0], contents[1]),
+            f"{target}: content changed outside the chain (a merge or edit not recorded as an event); nothing was changed",
         )
 
 

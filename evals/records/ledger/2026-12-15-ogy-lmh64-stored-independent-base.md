@@ -22,4 +22,19 @@ regenerated with ogy's event/display builders. Authority assertions count answer
 Full v3 suite: 4,316 passed in 241.93 seconds with six workers. Ruff check/format and strict Pyrefly passed.
 
 No agent-effectiveness claim. No Git mutations, beads changes, new storage files, prescription retirement or migration verb.
+Review follow-up adds two independent-session data-loss cases. Based targets now compare live content with the stored
+base plus all current effective prescriptions before a projecting answer, switch or withdrawal. Identity and area
+placement are excluded. A mismatch names the target and refuses without writing. Incoming non-pending answer chain
+roots compare recorded before-images against locked entries before the no-change shortcut, including roots superseded
+within the import. Same-batch creation still succeeds when the locked target was absent.
+
+`tests/test_v3_base_sync.py`: six cases across entries and facts. Both refusals preserve all files and the independent
+age fact or avoid field; same-batch creation succeeds. Before the fixes: four failures and two passes. After: six passes.
+The requested base-sync/base-chain/switch/import/answer-creation run: 373 passed in 131.35 seconds with six workers.
+The full suite exposed fixtures that imported onto after-images or prepared conflicting answers without materializing
+the first. Import fixtures now start from before-images and supply referenced after-image content; the deliberately
+conflicting assignment fixture uses the existing synthetic-history helper. Their focused run: 120 passed in 5.64 seconds.
+Default pytest temporary-directory cleanup collided between runs; final validation uses a unique `--basetemp` directory.
+Final full v3 suite: 4,478 passed in 210.88 seconds with six workers and an isolated temporary directory.
+Ruff check/format, strict Pyrefly and all eight import contracts pass. No agent-effectiveness claim.
 Record: ogy-lmh64.
