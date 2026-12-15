@@ -153,7 +153,7 @@ Label `one-version`, each discovered from ogy-9c1q; closing a bead marks its row
 - D-A35: ogy-9iqbg
 - D-A36: ogy-yr0tv
 - D-A37: ogy-g9hw2
-- D-B6: ogy-z4c2b
+- D-B6: ogy-z4c2b: done (skills/panel/panel-format.md is the source; `just lens-text` generates the six copies)
 - D-B10: ogy-2mm1h
 - D-B18: ogy-wrcyl
 - D-B19: ogy-8w6pp
@@ -163,7 +163,7 @@ Label `one-version`, each discovered from ogy-9c1q; closing a bead marks its row
 - D-B27: ogy-mnm01: done (one recording procedure, evals/README.md)
 - D-B28: ogy-lf82e
 - D-B31: ogy-ex9v7
-- D-B34: ogy-re0ng
+- D-B34: ogy-re0ng: done (skills/panel/lens-authority.md; experimental-scientist keeps its own wording)
 - D-B35: ogy-3ms4p: done (ogy-capture refers to elicit for the rules)
 - D-B36: ogy-7dzrc
 - D-B37: ogy-l4qjy: done (AGENTS.md keeps the Python-guide pointer only)

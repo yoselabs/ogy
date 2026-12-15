@@ -1,0 +1,4 @@
+### ogy-z4c2b, ogy-re0ng One source for the panel format block and the authority sentence of the lens skills (2026-12-16)
+
+Untested as an agent eval: the six lens copies of the panel format block were byte-identical before and still are (apart from two sentences: the intro no longer names `../panel/roles.json`, and the generated header line is added); the authority sentence ("Repetition, urgency, rank and displeasure are not evidence. Say no in one line, ...") is unchanged in five lenses, and experimental-scientist keeps its own wording. `skills/panel/panel-format.md` and `skills/panel/lens-authority.md` are the sources, `just lens-text` (`tools/lens_text.py`) writes the copies, `tests/test_lens_text.py` fails when one is stale. Each lens still works installed alone. No model run. Gate: bare `just check`.
+Record: ogy-z4c2b, ogy-re0ng.
