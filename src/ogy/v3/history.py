@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from functools import cached_property
 from itertools import combinations
 from types import MappingProxyType
@@ -187,7 +188,11 @@ def target_timelines(history: History) -> dict[str, tuple[str, ...]]:
     for target, participants in index.participants.items():
         for left, right in combinations(sorted(participants), 2):
             require(right in closure[left] or left in closure[right], f"history conflict: fork for {target}: {left} and {right}")
-        timelines[target] = tuple(sorted(participants, key=lambda key: sum(key in closure[other] for other in participants)))
+        ordered = tuple(sorted(participants, key=lambda key: sum(key in closure[other] for other in participants)))
+        # Equal fingerprints can order events backwards; the recorded instants must agree with the inferred order.
+        instants = [datetime.fromisoformat(index.events[key].record.text("at")) for key in ordered]
+        require(instants == sorted(instants), f"unsafe event order for {target}: inferred history contradicts the recorded instants")
+        timelines[target] = ordered
     return timelines
 
 

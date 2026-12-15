@@ -302,6 +302,18 @@ SCRIPTS: dict[str, tuple[Tree | None, dict[str, Tree | None], list[tuple[str, st
             ("answer", "omit"),
         ],
     ),
+    # The same, with the pending answer choosing an option that has no effects at all.
+    "pending-omit-keeps-independent-entry": (
+        None,
+        {"o0": {"area": "shop", "facts": {"f1": {"reads": []}}}},
+        [
+            ("answer", "o0"),
+            ("put", {"facts": {"f1": {"says": "a"}}}),
+            ("pending", "omit"),
+            ("put", {"facts": {"f1": {"says": None}}}),
+            ("answer", "omit"),
+        ],
+    ),
     "independent-fact-emptied-then-switch-away": (
         {},
         {"o0": {"facts": {"f1": {"reads": []}}}, "o1": {"says": "x"}},

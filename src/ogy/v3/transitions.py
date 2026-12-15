@@ -180,7 +180,9 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
         {"event": a.id, "target": decision, "fields": [["options", a.option.text("id")]]} for a in (predecessors if pending else waiting)
     ]
     if pending:
-        return AnswerTransition(snapshot, frozenset({decision, *incoming}), tuple(supersedes))
+        # A pending account also observes the targets its effective answer holds: it shows what was edited meanwhile.
+        held = {item.target for a in predecessors for item in prescriptions(snapshot) if item.answer == a.id}
+        return AnswerTransition(snapshot, frozenset({decision, *incoming, *held}), tuple(supersedes))
     if not predecessors:
         projected = option_snapshot(snapshot, option, decision)
         return AnswerTransition(projected, frozenset({decision, *incoming}), tuple(supersedes))
