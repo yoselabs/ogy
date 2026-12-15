@@ -1598,6 +1598,24 @@ not proof: the first version counted a read as a conversion, and review found fi
 count what has no home before converting, and test partial losses on synthetic cases. 41 rule/decision pairs merged, not the 42
 the coordinator expected, because one is a three-way clash. No agent metric measured.
 
+Slice 20 review consequences (ogy-ksru, 2026-12-15) is **untested as an agent eval**.
+The primary engineering metric is review-display regression failures (adopt at zero
+and bare `just check` exit 0). Coverage includes full shop and frozen T1 golden
+comparisons, common/branch separation, typed binding refusals and display-fingerprint
+sensitivity/stability. These deterministic checks do not measure owner comprehension,
+capture quality, delivery correctness or agent performance. No agent metric changed.
+
+Slice 20 round 2 (ogy-ksru, 2026-12-15): **untested as an agent eval**.
+Review-binding regression failures remain the engineering metric (adopt at zero
+and bare `just check` exit 0). Added 20 cases, with 19 failure-first reproductions
+and one passing Calls after choice control; 47 review/binding cases and the broader
+485-case binding/allocation/history run pass. Coverage now includes multiline
+caption forgery, stable event order, empty facts/states projections, unchanged
+values, unknown calls and changes to handling actions or silence deadlines.
+Updated goldens use the single exact formatter. C8 documentation is reconciled;
+per-card fingerprints/authority and owner-oriented card layout remain slices 21/22.
+No agent-performance, comprehension or capture-quality metric was measured.
+
 
 Slice 20 cross-call freshness (ogy-njo7), 2026-12-15: **untested as an agent
 eval**. Primary metric: deterministic cross-call freshness regression failures.

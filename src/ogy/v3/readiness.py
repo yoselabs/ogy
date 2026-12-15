@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 from ogy.v3.assignments import duplicate_answer_ids, effective_answers, effective_content, prescriptions
 from ogy.v3.graph import dependency_paths
 from ogy.v3.model import literal_data, record_data
+from ogy.v3.values import is_missing
 from ogy.v3.work import computed_work
 
 if TYPE_CHECKING:
@@ -47,6 +48,8 @@ def blocking(finding: Finding) -> bool:
 
 
 def exact(value: Value) -> str:
+    if is_missing(value):
+        return "absent"
     return json.dumps(literal_data(value), ensure_ascii=False, sort_keys=True)
 
 
