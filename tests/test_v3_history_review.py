@@ -16,7 +16,7 @@ from ogy.v3.candidates import reviewed_history
 from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history import History
-from ogy.v3.history_events import read_event
+from ogy.v3.history_events import read_event, seal_answer
 from ogy.v3.inspections import binding_value
 from ogy.v3.model import EffectiveAnswer, Record, Value, record_data
 from ogy.v3.review_cards import review_cards
@@ -46,18 +46,20 @@ def seed(root, *, options=None):
 def account(snapshot, *, decision="decision/policy", chose="five", pending=False, include_duration=True) -> dict[str, Value]:
     targets = [decision, *(["parameter/duration"] if include_duration else [])]
     before: dict[str, Value] = {target: fingerprint(record_data(snapshot.entries[target])) for target in targets}
-    return {
-        "operation": "answer",
-        "at": "2026-12-14T12:00:00+00:00",
-        "where": "unknown",
-        "by": "owner",
-        "before": before,
-        "after": dict(before),
-        "choice": {"decision": decision, "option": chose},
-        "said": "Use the reviewed option.",
-        "condition": "pending" if pending else "effective",
-        "receipt": build_receipt(review_cards(snapshot, [decision])),
-    }
+    return seal_answer(
+        {
+            "operation": "answer",
+            "at": "2026-12-14T12:00:00+00:00",
+            "where": "unknown",
+            "by": "owner",
+            "before": before,
+            "after": dict(before),
+            "choice": {"decision": decision, "option": chose},
+            "said": "Use the reviewed option.",
+            "condition": "pending" if pending else "effective",
+            "receipt": build_receipt(review_cards(snapshot, [decision])),
+        }
+    )
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
@@ -120,6 +122,7 @@ def test_consistent_effective_answer_transition_round_trips(tmp_path, value):
     assert isinstance(after, dict)
     result_entry = {**record_data(baseline.snapshot.entries["parameter/duration"]), "value": value}
     after["parameter/duration"] = fingerprint(result_entry)
+    event = seal_answer(event)
     result = save_batch(root, baseline, edit(baseline.snapshot, value), events={"accepted": event})
     assert result.can_save, result.findings
     loaded = load(root)
@@ -164,6 +167,7 @@ def test_unresolved_or_invalid_history_fills_cannot_grant_gaps(tmp_path, layout,
     if fill == "valid":
         event["receipt"] = build_receipt(review_cards(snapshot, ["decision/policy"], fills={"decision/policy": {"duration": 5}}))
     valid = fill == "valid" or (pending and fill == "missing")
+    event = seal_answer(event)
     before = contents(root)
     imported = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events={"reviewed": event})
     assert imported.can_save is valid, imported.findings
@@ -197,7 +201,7 @@ def test_pending_work_agrees_after_load_preview_save_and_reopen(tmp_path, layout
         pending["supersedes"] = [
             {"event": "approved", "target": target, "fields": []} for target in ("decision/policy", "parameter/duration")
         ]
-    any_yaml.replace(root / "history/events/pending.yml", pending)
+    any_yaml.replace(root / "history/events/pending.yml", seal_answer(pending))
     baseline = read_baseline(root)
     preview = preview_batch(baseline.snapshot, [])
     assert preview.snapshot is not None
@@ -227,7 +231,9 @@ def test_warm_projection_observes_history_replacement_without_following_candidat
     retained = {**snapshot.history.content, **snapshot.history.baseline, fingerprint(result_entry): Record(result_entry, readonly=True)}
     snapshot.entries["decision/policy"].write("options", [])
     assert projection(snapshot) is original
-    snapshot.history = History() if replacement == "empty" else History({"replacement": read_event("replacement", changed)}, retained)
+    snapshot.history = (
+        History() if replacement == "empty" else History({"replacement": read_event("replacement", seal_answer(changed))}, retained)
+    )
     assert bool(effective_answers(snapshot)) is (replacement == "different")
     if replacement == "different":
         assert {p.value for p in prescriptions(snapshot) if p.path == ("value",)} == {3}
@@ -462,6 +468,7 @@ def test_explicit_assertion_can_match_a_complete_imported_account(tmp_path, layo
     after = event["after"]
     assert isinstance(after, dict)
     after["parameter/duration"] = ref
+    event = seal_answer(event)
     baseline.snapshot.answers = (EffectiveAnswer("accepted", "decision/policy", baseline.snapshot.entries["decision/policy"].options()[1]),)
     saved = save_batch(
         root, baseline, edit(baseline.snapshot, 3), events={"accepted": event}, content={ref: result_entry} if supplied else {}
@@ -533,6 +540,7 @@ def test_unchanged_import_cannot_discard_different_live_content(tmp_path, monkey
     ref = fingerprint(retained)
     for side in ("before", "after"):
         event[side] = {"decision/policy": fingerprint(record_data(baseline.snapshot.entries["decision/policy"])), "parameter/duration": ref}
+    event = seal_answer(event)
 
     def install():
         any_yaml.replace(root / "history/events/strip.yml", event)
@@ -558,6 +566,7 @@ def test_unchanged_import_cannot_discard_different_live_content(tmp_path, monkey
         incoming["supersedes"] = [
             {"event": "strip", "target": target, "fields": []} for target in ("decision/policy", "parameter/duration")
         ]
+    incoming = seal_answer(incoming)
     path: Value = ["value"] if aligned else ["unit"]
     value: Value = 5 if aligned else "days"
     batch: Value = {
@@ -716,6 +725,7 @@ def test_final_projection_retains_the_same_files_as_an_explicit_edit(tmp_path, m
         transition["after"] = {**cast("dict[str, Value]", transition["after"]), "parameter/duration": ref}
         if retention != "new":
             transition["supersedes"] = [{"event": "kept", "target": "parameter/duration", "fields": [["says"]]}]
+        transition = seal_answer(transition)
         batch: Value = edit(baseline.snapshot, 3) if authored else {"members": [], "inspection": {}}
         saved = save_batch(root, baseline, batch, events={"accepted": transition}, content={ref: three})
         assert saved.can_save, saved.findings

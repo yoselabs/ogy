@@ -1,5 +1,19 @@
 # OGY eval metrics: what each one told us
 
+S10 answer-event binding (ogy-pky4 / ogy-8kxu, 2026-12-15): **untested as an
+agent eval**. Deterministic engineering adoption rule: zero accepted activation
+or displacement edits in both layouts; permitted receipt/history/assignment
+tests, lint and typecheck pass. Both edits were accepted first in both layouts
+(four red cases); all four now refuse load and fresh import. The focused suite
+passes 614 cases with four workers; 21 binding cases also pass after the shared
+default refactor. Schema enumeration checks every declared answer member, and
+a simulated future nested member is automatically bound. Excluding only that
+member in a process-local mutation makes the future-member guard fail; source
+files remain unchanged. Required lint/type checks and KB check pass. No golden
+changes, model runs, comprehension scores or agent-performance claims. The full
+gate remains the coordinator's, as instructed. Checksums detect edits; they do
+not authenticate wholesale resealing, consistent with C15/C16.
+
 Gate hygiene (ogy-asg6, ogy-p0lx, 2026-12-15): **untested as an agent eval**.
 Engineering regression metric: nine checker cases red against a stub, then
 17/17 targeted cases green; three altered-help assertions red; one literal

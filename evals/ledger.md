@@ -1,5 +1,41 @@
 # OGY eval ledger
 
+S10 answer-event binding (ogy-pky4 / ogy-8kxu, 2026-12-15): **untested as an
+agent eval**. Question: can activation or displacement change without changing
+retained review evidence or being refused? Primary engineering metric: accepted
+edited-event regressions; adopt at zero in both layouts, with receipt/history/
+assignment scenarios, lint and typecheck green. The coordinator runs the full gate.
+
+Failing first: all four activation/displacement × entries/facts cases accepted a
+fresh import with unchanged receipt members. After the change, each refuses the
+fresh import as R1 and reports a history error on load. The completed answer now
+requires one `binding`: the fingerprint of every event member except itself,
+including its receipt, using the decoder's shared defaults. `new_event` seals
+after generating the instant; decoding and import never issue or repair seals.
+Reviewed content, bound option, authority and effect checks remain intact.
+
+Field enumeration followed `history_answers.reviewed_answers`,
+`History.reviewed_option`, history indexing/precedence and receipt authority checks;
+`assignments` consumes their EffectiveAnswer projection. Binding the whole event
+covers choice/fills, condition, supersedes and its nested fields, by/delegated,
+before/after and all metadata without a second field list. A schema-enumerating
+test checks every declared member; a simulated future nested member is refused
+after editing. A process-local mutant excluding that future member makes its
+guard fail (DID NOT RAISE); no source mutation persists. The 614 permitted cases
+pass with four workers, and the 21 binding cases pass after sharing defaults.
+`just lint`, `just typecheck` and `just ogy check` pass.
+
+Rejected: per-field patches or an effect-field allowlist; putting write-time
+condition into pre-answer review meaning; interpreting retained display text;
+and accepting unsealed legacy events. This is C15/C16 integrity, not speaker
+authentication: wholesale event rewriting with a recomputed binding remains
+outside trust. The stored history codec gains a required answer member; no kind
+file changes, renames or drops occur, so kind migration and tool-library updates
+do not apply. Authored fixture writers seal completed answers; frozen fixtures
+and goldens are unchanged. Existing unsealed v3 events are explicitly refused,
+not silently upgraded. Slice 23's existing ogy-f51g now carries the writer
+integration acceptance note. No agent-quality measurement or model arms ran.
+
 Gate hygiene (ogy-asg6, ogy-p0lx, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: help and temp-leftover regression failures; adopt at
 zero, with altered help rejected by all three assertions and a literal HELP

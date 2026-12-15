@@ -567,7 +567,7 @@ Each card displays an Authority block: the owner path (`owner`) and every effect
 grant from another decision covering this decision or its area. A grant is keyed by
 its answer event id and retains its Grant fingerprint, targets and `when` verbatim.
 The block says who may answer. Who did answer (`by`, `delegated`), the selection
-(`choice`) and the paraphrase (`said`) remain event members outside the fingerprint.
+(`choice`) and the paraphrase (`said`) remain event members outside the display fingerprint.
 Slice 26 adds authority refusals inside this block; a rule-version basis is currently
 refused as a missing basis under R3.
 
@@ -606,6 +606,15 @@ Targets use the effective view while before is literal, so their non-null hashes
 need not be equal. The existing effect validator ties selected effects to after.
 Only a pending answer may retain a proposed create as absent on both sides; it
 does not activate that create.
+The completed answer event also carries `binding`, computed at the writer boundary
+after answer-time members are known. It fingerprints the entire event except
+`binding` itself, including the retained receipt. Missing `condition` and
+`supersedes` use their decoding defaults (`effective` and `[]`). Decoding recomputes
+this binding before projection; load and import refuse missing or mismatching
+bindings. There is no list of effect fields to maintain: every future event member
+is included automatically. This closes S10a/S10b without moving answer-time facts
+into the earlier review or interpreting retained display text. Rewriting the event
+and recomputing its binding remains outside the C16 trust boundary.
 Later grant revocation does not invalidate an earlier receipt. These are integrity
 refusals (exit 3); CLI exposure, answer activation and full authority checks remain
 slices 22, 23 and 26.
@@ -714,6 +723,7 @@ Pending accounts and references to retained historical content establish no reus
 | before | required immutable content references | Recover baselines and removed content. |
 | after | required immutable content references | Recover the exact result. |
 | receipt | Display, fingerprint and the five receipt members retained with an answer event; otherwise absent when inapplicable | Preserve what was accepted after lock-time re-rendering (C8, 2026-12-15). |
+| binding | Required fingerprint on completed answer events; absent on other operations | Bind every event member except itself, including the receipt and answer-time activation and displacement. |
 | choice | decision and option references with bound fill-ins on answers | Preserve the actual selection, including a no. |
 | said | plain text required on answer | Keep a live paraphrase. No message archive or quotes. |
 | note | optional text | Preserve a hedge or qualification. |

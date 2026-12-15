@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import uuid4
 
+from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_keys import address_key, content_key, event_key, require
 from ogy.v3.model import Record, text_matches
 from ogy.v3.receipt_records import read_receipt
@@ -13,16 +14,39 @@ lazy from ogy.v3.values import Value
 COMMON = frozenset({"operation", "at", "where", "by", "before", "after", "note", "supersedes", "condition"})
 SPECIFIC = {
     "put": frozenset(),
-    "answer": frozenset({"receipt", "choice", "said", "delegated"}),
+    "answer": frozenset({"receipt", "choice", "said", "delegated", "binding"}),
     "remove": frozenset({"reason"}),
     "convert": frozenset({"reason"}),
 }
+DEFAULTS: dict[str, Value] = {"condition": "effective", "supersedes": []}
 
 
 def new_event(data: dict[str, Value]) -> tuple[str, Record]:
     """Issue content-independent identity and time; interaction adapters supply attribution."""
     identity = uuid4().hex
-    return identity, read_event(identity, {**data, "at": datetime.now(UTC).isoformat()})
+    data = {**data, "at": datetime.now(UTC).isoformat()}
+    if data.get("operation") == "answer":
+        data = seal_answer(data)
+    return identity, read_event(identity, data)
+
+
+def answer_binding(data: dict[str, Value]) -> str:
+    """Bind every completed event member, including the receipt, except the seal itself.
+
+    There is deliberately no effect-field allowlist: future event members are bound
+    automatically. Defaults match decoding. This is integrity, not speaker authentication
+    or a retained-display decoder (C15/C16); wholesale resealing remains outside trust.
+    """
+    try:
+        return fingerprint({**DEFAULTS, **{key: value for key, value in data.items() if key != "binding"}})
+    except TypeError as error:
+        message = "answer binding requires canonical event content"
+        raise ValueError(message) from error
+
+
+def seal_answer(data: dict[str, Value]) -> dict[str, Value]:
+    """Seal only at the writer boundary, after all answer-time members are known."""
+    return {**data, "binding": answer_binding(data)}
 
 
 def nonempty(value: Value) -> bool:
@@ -76,6 +100,7 @@ def read_answer(data: dict[str, Value]) -> None:
     elif "delegated" in data:
         message = "owner answers cannot claim delegated authority"
         raise ValueError(message)
+    require(data.get("binding") == answer_binding(data), "answer binding mismatch: completed event differs from its fingerprint")
 
 
 def read_event(identity: str, value: Value) -> Record:
@@ -115,4 +140,4 @@ def read_event(identity: str, value: Value) -> Record:
         require(all(ref is not None for ref in after.values()), "put cannot encode a whole-entry removal; use remove, answer or convert")
     if operation == "remove":
         require(any(before[key] is not None and before[key] != after[key] for key in before), "remove must retain a removed target or part")
-    return Record({"condition": "effective", "supersedes": [], **value}, readonly=True)
+    return Record({**DEFAULTS, **value}, readonly=True)

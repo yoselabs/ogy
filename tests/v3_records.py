@@ -8,7 +8,7 @@ import any_yaml
 
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history import History
-from ogy.v3.history_events import read_event
+from ogy.v3.history_events import read_event, seal_answer
 from ogy.v3.model import Record, Value, literal_data
 from ogy.v3.records import record_data, thaw_value
 from ogy.v3.review_cards import review_cards
@@ -43,24 +43,26 @@ def record_answer(snapshot, address, chose, *, identity="reviewed", pending=Fals
             retained[result_ref] = Record(record_data(result), readonly=True)
     event = read_event(
         identity,
-        {
-            "operation": "answer",
-            "at": "2026-12-14T12:00:00+00:00",
-            "where": "unknown",
-            "by": "owner",
-            "before": before,
-            "after": after,
-            "supersedes": [
-                {"event": key, "target": target, "fields": [["says"]]}
-                for key, previous in snapshot.history.events.items()
-                if key != identity
-                for target in before.keys() & previous.child("after").data.keys()
-            ],
-            "choice": {"decision": address, "option": chose},
-            "said": "Use the selected option.",
-            "condition": "pending" if pending else "effective",
-            "receipt": build_receipt(review_cards(snapshot, [address])),
-        },
+        seal_answer(
+            {
+                "operation": "answer",
+                "at": "2026-12-14T12:00:00+00:00",
+                "where": "unknown",
+                "by": "owner",
+                "before": before,
+                "after": after,
+                "supersedes": [
+                    {"event": key, "target": target, "fields": [["says"]]}
+                    for key, previous in snapshot.history.events.items()
+                    if key != identity
+                    for target in before.keys() & previous.child("after").data.keys()
+                ],
+                "choice": {"decision": address, "option": chose},
+                "said": "Use the selected option.",
+                "condition": "pending" if pending else "effective",
+                "receipt": build_receipt(review_cards(snapshot, [address])),
+            }
+        ),
     )
     snapshot.history = History({**snapshot.history.events, identity: event}, retained)
     snapshot.effective_view = None

@@ -15,7 +15,7 @@ from tests.test_v3_writer import contents, creates, edit
 from ogy.v3 import history as history_module
 from ogy.v3 import history_events, publication, writer
 from ogy.v3.assignments import effective_answers, prescriptions
-from ogy.v3.history_events import new_event
+from ogy.v3.history_events import new_event, seal_answer
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import Record, Value, record_data, same_literal
 from ogy.v3.review_cards import review_cards
@@ -58,7 +58,7 @@ def event(operation, before, after, **extra):
         )
     if operation in {"remove", "convert"}:
         data["reason"] = "The requirement changed."
-    return data
+    return seal_answer(data) if operation == "answer" else data
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
@@ -95,6 +95,7 @@ def test_operation_specific_records_roundtrip_without_activating_answers(tmp_pat
     data = event(operation, {"parameter/hold": ref}, {"parameter/hold": None if operation == "remove" else ref})
     if operation == "answer":
         data["condition"] = "pending"
+        data = seal_answer(data)
     supplied: dict[str, Value] = {ref: snapshot}
     if operation == "answer":
         supplied.update(policy_content())
@@ -148,12 +149,12 @@ def test_unordered_answers_conflict_even_with_different_timestamps(tmp_path):
     any_yaml.replace(root / "parameter/hold.yml", data)
     any_yaml.replace(root / "decision/policy.yml", policy())
     first = event("answer", {"parameter/hold": ref}, {"parameter/hold": ref})
-    second = {**first, "at": "2030-01-01T00:00:00+00:00"}
+    second = seal_answer({**first, "at": "2030-01-01T00:00:00+00:00"})
     for key, value in (("first", first), ("second", second)):
         any_yaml.replace(root / "history/events" / f"{key}.yml", value)
     assert any("conflict" in error.text for error in load(root).errors)
     second["supersedes"] = [{"event": "first", "target": target, "fields": []} for target in ("parameter/hold", "decision/policy")]
-    any_yaml.replace(root / "history/events/second.yml", second)
+    any_yaml.replace(root / "history/events/second.yml", seal_answer(second))
     assert not load(root).errors
 
 
@@ -374,6 +375,7 @@ def test_pet_shop_pending_three_days_retains_the_five_day_baseline(tmp_path):
         choice={"decision": "decision/hold-policy", "option": "short", "fills": {}},
         supersedes=[{"event": "five-days", "target": "parameter/hold", "fields": [["value"]]}],
     )
+    approved, pending = seal_answer(approved), seal_answer(pending)
     assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"five-days": approved, "pending-three": pending}).can_save
     baseline = read_baseline(root)
     # Revising the candidate question cannot rewrite what either account refers to.
@@ -476,6 +478,7 @@ def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_p
     account["before"] = {"parameter/duration": ref, "decision/policy": fingerprint(live_policy)}
     account["after"] = {"parameter/duration": ref, "decision/policy": fingerprint(live_policy)}
     account["receipt"] = build_receipt(review_cards(baseline.snapshot, ["decision/policy"]))
+    account = seal_answer(account)
     assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"approved": account}).can_save
     (root / "history/content").mkdir(exist_ok=True)
     baseline = read_baseline(root)
