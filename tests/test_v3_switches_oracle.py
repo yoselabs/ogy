@@ -11,8 +11,7 @@ import random
 import pytest
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot
-from tests.test_v3_switches import choose
-from tests.v3_records import LAYOUTS
+from tests.v3_records import LAYOUTS, choose
 
 from ogy.v3.answers import answer_batch
 from ogy.v3.model import Record, Value, record_data

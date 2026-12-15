@@ -160,14 +160,14 @@ Label `one-version`, each discovered from ogy-9c1q; closing a bead marks its row
 - D-B23: ogy-0ey7h
 - D-B24: ogy-i03r7
 - D-B26: ogy-ka0hd
-- D-B27: ogy-mnm01
+- D-B27: ogy-mnm01: done (one recording procedure, evals/README.md)
 - D-B28: ogy-lf82e
 - D-B31: ogy-ex9v7
 - D-B34: ogy-re0ng
 - D-B35: ogy-3ms4p
 - D-B36: ogy-7dzrc
-- D-B37: ogy-l4qjy
-- D-B38: ogy-95m3n
+- D-B37: ogy-l4qjy: done (AGENTS.md keeps the Python-guide pointer only)
+- D-B38: ogy-95m3n: done (E12 refers to the protocol)
 - D-A38 (`write_fields`) and D-A39 (`dependencies`): removed in the sweep PR, no bead.
 
 ## Beads for the rows owned elsewhere
@@ -188,6 +188,8 @@ Label `one-version`, each discovered from ogy-9c1q; closing a bead marks its row
 - D-A13 (ogy-1him8): the MCP adapter resolves the batch file from the tool values; each call is parsed once.
 
 - D-A1 (ogy-au81g), D-A20 (ogy-j15gk), D-A36 (ogy-yr0tv), D-A37 (ogy-g9hw2): one `LAYOUTS`, one `files`, one registration test, one replay setup, all in tests.
+
+- Tests: D-A11 (ogy-x0xx0), D-A12 (ogy-rxul8), D-A15 (ogy-ntvfr), D-A16 (ogy-7hint), D-A17 (ogy-1e476), D-A19 (ogy-mr3hk), D-A21 (ogy-gekl1): one shared fixture each. D-A10 (ogy-on7yw) is kept: the fixture builder is an independent oracle for `answer_data`, so merging it would let the test compute its expectation with the code it checks.
 
 ## Status
 

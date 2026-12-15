@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from ogy.v3.assignments import effective_answers
 from ogy.v3.bases import event_bases
 from ogy.v3.field_fills import bind_options
 from ogy.v3.fingerprints import entry_image
@@ -67,6 +68,11 @@ def answer_data(
     effects = thaw_value(option.sets())
     require(isinstance(effects, dict) and not binding_marker(effects), "answer requires resolved target effects")
     transition = answer_transition(snapshot, address, option, pending=pending)
+    held = next((answer for answer in effective_answers(snapshot) if answer.decision == address), None)
+    require(
+        held is None or delegated is None or held.option.text("id") != option.text("id"),
+        f"same option: {address}#{option.text('id')}; only the owner confirms an answer",
+    )
     projected = transition.snapshot
     require(not projected.errors, "answer effects produce invalid entries")
     before: dict[str, Value] = {}

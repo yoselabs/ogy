@@ -9,7 +9,7 @@ from copy import deepcopy
 from functools import cache
 from io import BytesIO
 from pathlib import Path
-from shutil import copyfile, copytree
+from shutil import copytree
 from stat import S_IFMT
 from types import MappingProxyType
 
@@ -17,7 +17,7 @@ import any_yaml
 import pytest
 from git_porcelain import run_git
 from tests.conftest import commit, init_repo
-from tests.v3_records import write_answer
+from tests.v3_records import copy_frozen_fixture
 
 from ogy.v3 import cli as cli_module
 from ogy.v3 import snapshot as snapshot_module
@@ -46,24 +46,6 @@ def snapshot_content(snapshot):
     encoder.dispatch_table = {MappingProxyType: lambda value: (dict, (dict(value),))}
     encoder.dump(snapshot)
     return stream.getvalue()
-
-
-def copy_frozen_fixture(source: Path, destination: Path) -> Path:
-    if source.is_file():
-        copytree(PROJECT / "tests/fixtures/v3/delegate-missing", destination)
-        data = any_yaml.load_plain(source.read_text(encoding="utf-8"))
-        assert isinstance(data, dict)
-        target = destination / f"{data['kind']}/{data['id']}.yml"
-        target.parent.mkdir(exist_ok=True)
-        copyfile(source, target)
-        if source.stem in {"accepted", "second"}:
-            write_answer(destination, f"decision/{data['id']}", "accept", identity=f"fixture-{source.stem}")
-        return destination
-    root = destination / "entries" if source == T1 else destination
-    copytree(source, root)
-    if source == T1:
-        copyfile(source.parent / "base.yml", destination / "base.yml")
-    return root
 
 
 def frozen_cli_commands(root: Path) -> list[list[str]]:

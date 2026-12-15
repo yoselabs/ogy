@@ -384,6 +384,36 @@ one kernel lock. The coordinator accepted this one-time upgrade boundary because
 v3 has no long-lived processes yet: v3 runs as short-lived CLI commands and MCP
 still serves v1. Pre-slot `ProcessLock.acquire_exclusive` writers are excluded by
 the shared inode in either acquisition order.
+Publication serializes mutable candidates once with `any_yaml.dump(...).encode("utf-8")`.
+Required and observed destinations are inspected before byte-identical files are
+filtered out. Only changed mutable paths receive before-bytes, mode and a full
+64-character `content_digest.digest_bytes(..., length=64)` after-image digest.
+Live replacements preserve permissions. History-only publication still journals.
+One `restore_path` rule serves live rollback and interrupted recovery: matching
+before-bytes remain untouched, including metadata; matching after-bytes restore
+exact before-bytes with mode set before replacement, or unlink an owned creation.
+A readable third value, including independent absence, survives with a deterministic
+path notice on CLI stdout and MCP output. It is retired from the journal immediately;
+subsequent reads and puts continue. Unreadable paths retain only unresolved mutable
+work plus immutable cleanup evidence. Recovery refuses with the affected paths and
+retries on the next read. Owned immutable content survives when a merged event still
+references it. Notices are snapshot metadata, never semantic findings (`ogy-d5grl`).
+
+This is byte ownership: an independent writer installing identical after-bytes is
+indistinguishable from the interrupted writer and may be rolled back. Independent
+identical creations and removals have the same limit (`ogy-31086`). External writers
+must finish before recovery; comparison and restoration do not exclude a simultaneous
+non-cooperating filesystem writer. Process interruption is covered; power-loss durability
+of the temporary mode change is not claimed.
+
+The strictly validated journal has one versioned sequence envelope. New readers
+refuse older or malformed journals before mutation, naming the journal and saying
+"written by an older ogy"; old readers reject the sequence before their mapping lookup.
+No older binary may share a base with a pending journal. This upgrade boundary is
+accepted because v3 has no production long-lived users yet. Inspection and owner
+reconciliation of unresolved or old journals remain `ogy-sqlcp`; no recovery maintenance
+command is built here.
+
 Writers retain their exclusive lock through publication and rollback. Readers
 never wait on writers; contention retains the existing busy text and exit code 3.
 Nested writes, including a write inside a shared read, are refused. Writer
@@ -806,7 +836,8 @@ the live entry with that address and fingerprint, or a retained content file.
 File a referenced snapshot only when it stops being live. Reuse existing content
 files; never replace them, including when old content becomes live again.
 Ordinary unreviewed puts do not acquire a permanent draft archive. Every retained
-event and content file is create-only; rollback unlinks newly published files.
+event and content file is create-only; rollback unlinks owned newly published files,
+retaining content referenced by a surviving independent event.
 Occupied event identities with different content are conflicts, not updates.
 
 `choice` names `decision`, `option` and optional bound `fills`; its decision
@@ -907,7 +938,7 @@ entries and `base.yml` come from that tree, including when working files differ
 or are absent. Reads print the resolved commit SHA (or `.`) and format in a YAML comment.
 `base.yml` sits beside an `entries` directory, or inside a directly supplied entry
 directory, and requires exactly `format: ogy-v3` and `constitution: area/<id>`.
-Before publication writes or creates a recovery journal, the resulting envelope and directory layout must preserve the locked physical root; a direct base with an empty `entries/` directory (including atomic-write residue) refuses publication until the owner removes that directory.
+Before publication writes or creates a recovery journal, the resulting envelope and directory layout must preserve the locked physical root and any existing parent base documents. A conflicting `entries/` directory must be removed only if it is empty or holds only temporary atomic-write residue; otherwise move it aside.
 Unsupported formats and unavailable revisions are errors. Existing entry-only
 snapshots without `base.yml` retain `ogy-v3` and `area/constitution`; a present
 base never falls back when malformed. The selector determines which decisions

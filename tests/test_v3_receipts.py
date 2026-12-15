@@ -7,7 +7,7 @@ import any_yaml
 import pytest
 from tests.test_v3_review_cards import shop as review_shop
 from tests.test_v3_writer import creates
-from tests.v3_records import LAYOUTS, record_answer
+from tests.v3_records import LAYOUTS, record_answer, write_history
 
 from ogy.v3 import history_events
 from ogy.v3 import receipts as receipts_module
@@ -92,16 +92,8 @@ def write_shop(root: Path) -> Snapshot:
 def persist_snapshot(root, snapshot, *, history=True):
     for address, entry in snapshot.entries.items():
         any_yaml.replace(root / f"{address}.yml", literal_data(record_data(entry)))
-    if not history:
-        return
-    used = set()
-    for identity, event in snapshot.history.events.items():
-        any_yaml.replace(root / "history/events" / f"{identity}.yml", literal_data(record_data(event)))
-        used.update(ref for side in ("before", "after") for ref in event.child(side).data.values() if isinstance(ref, str))
-    for ref in used:
-        entry = snapshot.history.content.get(ref)
-        if entry:
-            any_yaml.replace(root / "history/content" / f"{ref}.yml", literal_data(record_data(entry)))
+    if history:
+        write_history(root, snapshot)
 
 
 def granted_shop():

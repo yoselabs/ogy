@@ -1,5 +1,6 @@
 """Mutable fixture patches use the typed effects accessor, preserving deletion null."""
 
+import json
 from datetime import datetime
 from pathlib import Path
 from shutil import copy2, copytree
@@ -11,6 +12,7 @@ import pytest
 
 from ogy.v3 import answers, history_events
 from ogy.v3.bases import event_bases
+from ogy.v3.cli import run
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history import History
 from ogy.v3.model import Record, Value, literal_data
@@ -117,20 +119,7 @@ def synthetic_answer(snapshot, address, chose, *, identity, pending):
 def write_answer(root, address, chose, *, identity="reviewed", pending=False, synthetic=False):
     snapshot = load(root)
     event = record_answer(snapshot, address, chose, identity=identity, pending=pending, synthetic=synthetic)
-    any_yaml.replace(root / "history/events" / f"{identity}.yml", literal_data(record_data(event)))
-    used = {
-        ref
-        for item in snapshot.history.events.values()
-        for side in ("before", "after")
-        for ref in item.child(side).data.values()
-        if isinstance(ref, str)
-    }
-    for path in (root / "history/content").glob("*.yml"):
-        if path.stem not in used:
-            path.unlink()
-    for ref, record in snapshot.history.content.items():
-        if ref in used:
-            any_yaml.replace(root / "history/content" / f"{ref}.yml", literal_data(record_data(record)))
+    write_history(root, snapshot, events={identity: event}, prune=True)
 
 
 def edit_options(entry: Record) -> list[Record]:
@@ -156,3 +145,69 @@ def load_fixture(root: Path) -> Snapshot:
         if root.name == "entries":
             copy2(base_path(root), base_path(target))
         return load(target)
+
+
+def command_answer(root, decision, option, *, by="owner", delegated=None, fills=None, meaning=None, said="Use this choice."):
+    supplied = {decision: fills} if fills else None
+    display = review_cards(load(root), [decision], fills=supplied)
+    arguments = ["answer", str(root), decision, option, "--seen", meaning or display.fingerprint, "--said", said, "--by", by]
+    if delegated:
+        arguments.extend(["--delegated", delegated])
+    if fills:
+        arguments.extend(["--fills", json.dumps(fills)])
+    return run(arguments)
+
+
+def choose(
+    root, option="three", *, decision="decision/policy", seen=None, pending=None, note=None, by="owner", delegated=None, review_always=True
+):
+    choice = {"decision": decision, "option": option}
+    if pending is not None:
+        choice["condition"] = "pending" if pending else "effective"
+    if note is not None:
+        choice["note"] = note
+    display = review_cards(load(root), [decision]) if review_always or not seen else None
+    meaning = seen or (display.fingerprint if display is not None else None)
+    assert meaning is not None
+    return answers.answer_batch(root, [choice], meaning, said="Use the selected policy.", by=by, delegated=delegated)
+
+
+def write_history(root, snapshot, *, events=None, prune=False):
+    selected = snapshot.history.events if events is None else events
+    for identity, event in selected.items():
+        any_yaml.replace(root / "history/events" / f"{identity}.yml", literal_data(record_data(event)))
+    used = {
+        ref
+        for event in snapshot.history.events.values()
+        for side in ("before", "after")
+        for ref in event.child(side).data.values()
+        if isinstance(ref, str)
+    }
+    if prune:
+        for path in (root / "history/content").glob("*.yml"):
+            if path.stem not in used:
+                path.unlink()
+    for ref in used:
+        entry = snapshot.history.content.get(ref)
+        if entry:
+            any_yaml.replace(root / "history/content" / f"{ref}.yml", literal_data(record_data(entry)))
+
+
+def copy_frozen_fixture(source: Path, destination: Path, *, reviewed: bool = True, dirs_exist_ok: bool = False) -> Path:
+    project = Path(__file__).parents[1]
+    t1 = project / "evals/T1-capture/sol/entries"
+    if source.is_file():
+        copytree(project / "tests/fixtures/v3/delegate-missing", destination, dirs_exist_ok=dirs_exist_ok)
+        data = any_yaml.load_plain(source.read_text(encoding="utf-8"))
+        assert isinstance(data, dict)
+        target = destination / f"{data['kind']}/{data['id']}.yml"
+        target.parent.mkdir(exist_ok=True)
+        copy2(source, target)
+        if reviewed and source.stem in {"accepted", "second"}:
+            write_answer(destination, f"decision/{data['id']}", "accept", identity=f"fixture-{source.stem}")
+        return destination
+    root = destination / "entries" if source.resolve() == t1.resolve() else destination
+    copytree(source, root, dirs_exist_ok=dirs_exist_ok)
+    if source.resolve() == t1.resolve():
+        copy2(source.parent / "base.yml", destination / "base.yml")
+    return root

@@ -310,6 +310,11 @@ def test_direct_link_checks_receive_incoming_creation_history(tmp_path, monkeypa
 def test_new_answer_can_add_an_unprescribed_field_without_replacing_created_meaning(tmp_path, layout):
     root = tmp_path / layout
     saved_creation(root)
+    after = describe(root)
+    assert record_data(load(root).entries[FRESH]) == after
+
+
+def describe(root):
     any_yaml.replace(
         root / "decision/other.yml",
         {
@@ -330,4 +335,5 @@ def test_new_answer_can_add_an_unprescribed_field_without_replacing_created_mean
     event = event_bases(baseline.snapshot, event)
     result = save(root, baseline, {"members": [], "inspection": {}}, events={"description": event}, content={ref: after})
     assert result.can_save, result.findings
-    assert record_data(load(root).entries[FRESH]) == after
+
+    return after

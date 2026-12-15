@@ -2,6 +2,7 @@
 
 import os
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from multiprocessing import get_context
 from pathlib import Path
 from threading import Event
@@ -88,12 +89,7 @@ def test_open_before_prune_cannot_admit_an_orphaned_holder(tmp_path, monkeypatch
     folder = isolated_home(tmp_path, monkeypatch)
     path = folder / ("a" * 64 + ".lock")
     aged(path)
-    context = get_context("spawn")
-    parent, child = context.Pipe()
-    process = context.Process(target=opening_contender, args=(path, child, shared))
-    try:
-        process.start()
-        child.close()
+    with spawned_contender(opening_contender, path, trailing=(shared,)) as (parent, _process):
         assert parent.poll(20) and parent.recv() == "opened"
         assert storage_lock.prune().removed == 1
         assert not path.exists()
@@ -108,14 +104,6 @@ def test_open_before_prune_cannot_admit_an_orphaned_holder(tmp_path, monkeypatch
             with pytest.raises(storage_lock.LockHeldError):
                 storage_lock.verified_lock(path, "excluded")
             parent.send("release")
-        process.join(20)
-        assert process.exitcode == 0
-    finally:
-        if process.is_alive():
-            process.kill()
-        process.join(20)
-        parent.close()
-        child.close()
 
 
 def test_identity_retry_is_bounded_and_releases_every_handle(tmp_path, monkeypatch):
@@ -353,27 +341,14 @@ def test_killed_holder_can_be_pruned(tmp_path, monkeypatch):
     """ogy-jaewa: SIGKILL releases the kernel lock without requiring stale-holder breaking."""
     folder = isolated_home(tmp_path, monkeypatch)
     path = folder / "registration.lock"
-    context = get_context("spawn")
-    parent, child = context.Pipe()
-    process = context.Process(target=holding_metadata, args=(path, child))
-    try:
-        process.start()
-        child.close()
+    with spawned_contender(holding_metadata, path, exitcode=-9) as (parent, process):
         assert parent.poll(20) and parent.recv() == "held"
         os.utime(path, (1, 1))
         assert storage_lock.prune().busy == 1
         assert path.exists()
         process.kill()
-        process.join(20)
-        assert process.exitcode == -9
-        assert storage_lock.prune().removed == 1
-        assert not path.exists()
-    finally:
-        if process.is_alive():
-            process.kill()
-        process.join(20)
-        parent.close()
-        child.close()
+    assert storage_lock.prune().removed == 1
+    assert not path.exists()
 
 
 @pytest.mark.parametrize(
@@ -470,24 +445,11 @@ def report_relative_lock_home(cwd, connection):
 def test_spawned_session_refuses_relative_identity_from_different_cwd(tmp_path, monkeypatch):
     """ogy-oarel: inheriting a relative namespace cannot split exclusion by cwd."""
     monkeypatch.setenv("OGY_V3_LOCK_HOME", "locks")
-    context = get_context("spawn")
-    parent, child = context.Pipe()
-    process = context.Process(target=report_relative_lock_home, args=(tmp_path, child))
-    try:
-        process.start()
-        child.close()
+    with spawned_contender(report_relative_lock_home, tmp_path) as (parent, _process):
         with pytest.raises(ValueError, match="OGY_V3_LOCK_HOME") as error:
             storage_lock.lock_home()
         assert parent.poll(20)
         assert parent.recv() == str(error.value)
-        process.join(20)
-        assert process.exitcode == 0
-    finally:
-        if process.is_alive():
-            process.kill()
-        process.join(20)
-        parent.close()
-        child.close()
 
 
 @pytest.mark.parametrize("fault", ["owner", "symlink", "readable", "writable"])
@@ -522,22 +484,9 @@ def report_lock_home(root, connection):
 
 
 def test_spawned_session_inherits_private_lock_folder(tmp_path, private_lock_folder):
-    context = get_context("spawn")
-    parent, child = context.Pipe()
-    process = context.Process(target=report_lock_home, args=(tmp_path / "entries", child))
-    try:
-        process.start()
-        child.close()
+    with spawned_contender(report_lock_home, tmp_path / "entries") as (parent, _process):
         assert parent.poll(20)
         assert parent.recv() == (str(private_lock_folder), str(private_lock_folder))
-        process.join(20)
-        assert process.exitcode == 0
-    finally:
-        if process.is_alive():
-            process.kill()
-        process.join(20)
-        parent.close()
-        child.close()
 
 
 @pytest.mark.parametrize("leftover", [False, True])
@@ -557,3 +506,23 @@ def test_session_cleanup_removes_retained_inodes_and_checks_leftovers(tmp_path, 
         session.close()
     assert not folder.exists()
     assert not list(folder.parent.iterdir())
+
+
+@contextmanager
+def spawned_contender(target, *args, timeout=20, exitcode=0, trailing=()):
+    context = get_context("spawn")
+    parent, child = context.Pipe()
+    process = context.Process(target=target, args=(*args, child, *trailing))
+    try:
+        process.start()
+        child.close()
+        yield parent, process
+        process.join(timeout)
+        assert process.exitcode == exitcode
+    finally:
+        if process.is_alive():
+            process.kill()
+        if process.pid is not None:
+            process.join(timeout)
+        parent.close()
+        child.close()

@@ -10,7 +10,7 @@ live-tree changes or undo journal on refusal, normal layouts still writable,
 and the coordinator-requested validation passing. The full gate belongs to the
 coordinator and is not run here.
 
-Frozen scenarios in `tests/test_v3_publication.py`:
+Frozen scenarios in `tests/test_v3_publication_layout.py`:
 
 - Direct facts contain `area/work`, no format file, and either empty `entries/`
   or only an interrupted atomic-write temporary file. Real CLI put refuses with
@@ -53,3 +53,33 @@ progress for coordinator full-gate validation and integration.
 WHAT ELSE: the guard prevents new ambiguous publications; inspection and
 reconciliation of journals already made unreachable by older binaries is noted
 on the existing ogy-sqlcp bead. Recovery code from ogy-d5grl is untouched here.
+
+## Astra round 1 follow-up (2026-12-15)
+
+The original validation above predates this fix round. Its eight layout cases
+now live in the separate layout module, together with seven new cases:
+child publication beside an unmarked direct parent, the same attempt with the
+parent's disk image and retained undo captured immediately before envelope
+installation, and fresh/project/sibling/KB/fixture controls. The parent guard
+uses the reader's `working_paths` function through an injected callback; no
+second document recognizer is introduced. The regular format-data predicate
+is shared with marker discovery. Guidance permits removal only for an empty
+directory or temporary atomic-write residue; otherwise it says to move it aside.
+
+Adoption requires both child repros to fail with the parent check removed,
+all layout cases to pass with it restored, and the requested explicit checks
+and concurrent publication runs to pass with independent private TMPDIRs.
+**Untested:** the current checkout contains unresolved merge-conflict markers
+in `src/ogy/v3/publication.py:130–135`. `just ogy glossary` and the private-TMPDIR
+four-worker layout run both fail on that SyntaxError before tests can collect.
+This is an execution blocker, not the required behavioral red. No green or
+mutation result is claimed for this follow-up. Git/merge resolution and the
+comparison of `test_v3_publication.py` against origin/main belong to the
+coordinator. The conflict was reported without attempting Git operations or
+resolving it. Remaining checks, waiting count and dropped read-back cannot run
+until imports work. Recovery code is unchanged; ogy-sqlcp remains the WHAT ELSE
+follow-up for existing inaccessible journals.
+
+`just lint`, `just typecheck`, `just arch`, `just ogy check` and `just ogy dropped`
+were attempted and also fail on the same conflict. Draft-specific lint findings
+were corrected from that output; no full lint rerun is claimed.

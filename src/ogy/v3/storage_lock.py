@@ -21,7 +21,7 @@ from process_lock import LockHeldError, ProcessLock, holder
 from ogy.v3.path_inspection import base_path, inspect_path
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Mapping
+    from collections.abc import Callable, Generator, Mapping
     from collections.abc import Set as AbstractSet
 
     from ogy.v3.model import Value
@@ -72,9 +72,14 @@ def marked_root(directory: Path) -> Path | None:
         except (UnicodeError, any_yaml.YAMLError) as error:
             message = f"cannot establish base boundary from format file: {marker}: {error}"
             raise ValueError(message) from error
-        if not isinstance(data, dict) or "format" not in data:
+        if not format_marker(data):
             return None
     return layout_root(directory)
+
+
+def format_marker(value: object) -> bool:
+    """Recognize regular format-file data without changing non-regular marker reservation."""
+    return isinstance(value, dict) and "format" in value
 
 
 def layout_root(directory: Path, directories: AbstractSet[Path] = frozenset()) -> Path:
@@ -84,22 +89,27 @@ def layout_root(directory: Path, directories: AbstractSet[Path] = frozenset()) -
     return entries if entries in directories or (inspected is not None and stat.S_ISDIR(inspected.st_mode)) else directory
 
 
-def validate_publication_root(root: Path, changes: Mapping[Path, Value]) -> None:
+def validate_publication_root(root: Path, changes: Mapping[Path, Value], discover: Callable[[Path], AbstractSet[Path]]) -> None:
     """Refuse a publication whose resulting layout would rename the locked root."""
     envelope = base_path(root)
-    if envelope in changes:
-        value = changes[envelope]
-        marked = isinstance(value, dict) and "format" in value
-    else:
-        marked = marked_root(envelope.parent) is not None
+    marked = format_marker(changes[envelope]) if envelope in changes else marked_root(envelope.parent) is not None
     if not marked:
         return
+    parent = envelope.parent
+    if parent != root and (
+        marked_root(parent) == parent or any(path != envelope and not path.is_relative_to(root) for path in discover(parent))
+    ):
+        message = (
+            f"{root}: ambiguous layout: envelope in parent {parent} would conceal existing parent base documents; "
+            "publish through the existing base after resolving the conflicting entries/ layout"
+        )
+        raise ValueError(message)
     directories = {root} | {parent for path in changes for parent in path.parents}
     if layout_root(envelope.parent, directories) != root:
         message = (
             f"{root}: ambiguous layout: entries/ exists or will be created beside a direct base; "
-            "publication would change the locked root; remove the empty entries/ directory "
-            "(including any interrupted atomic-write temporary file) before publishing"
+            "publication would change the locked root; remove it only if it is empty or holds only temporary "
+            "atomic-write residue; otherwise move it aside before publishing"
         )
         raise ValueError(message)
 

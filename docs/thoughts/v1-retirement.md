@@ -334,6 +334,13 @@ imports are outside the AST import scan; `from` names are conservatively treated
 `tests/test_v1_importers.py` exercises `main()` in process on fabricated trees and the real checkout,
 including help and removal-gate exit codes, in `just check`.
 
+## Tests retained through v1 retirement
+
+| File | Retirement disposition |
+|---|---|
+| `tests/test_v3_publication_journal.py` | v3 publication journal codec and conditional recovery; retain through v1 retirement (ogy-d5grl). |
+| `tests/test_v3_publication_layout.py` | v3 publication preserves direct and entries base boundaries; retain through v1 retirement (ogy-hn7vi). |
+
 ## What this list does not decide
 
 - Every row marked **(not in §9)**: the tracker sync, `starts.yml` and `agents.md`, the prose and text checks, `reason-twice`, the

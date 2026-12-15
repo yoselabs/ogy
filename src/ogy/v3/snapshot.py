@@ -73,6 +73,7 @@ class Snapshot:
     selection_origins: dict[str, Record | None] = field(default_factory=dict)
     history: History = field(default_factory=History)
     hypothetical: bool = False
+    recovery_notices: tuple[str, ...] = field(default=(), repr=False, compare=False)
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
     storage_root: Path | None = field(default=None, repr=False, compare=False)
     index_trust: Trust | None = field(default=None, init=False, repr=False, compare=False)
@@ -163,7 +164,6 @@ class Snapshot:
 def working_copy_root(root: Path, repository: Path | None = None) -> Path:
     """Validate the requested scope before following links; return the one physical storage identity."""
     requested = repository / root if repository is not None else root
-    # This path selects repository scope only; it is never used for storage or locks.
     owner = working_repository(repository_path(requested), repository)
     require_contained(requested, owner)
     identity = working_root(requested)
@@ -195,7 +195,7 @@ def load_locked(
             root = repository_path(root, repository)
             snapshot.storage_root = root
         if revision == "." and recover:
-            recover_publication(root)
+            snapshot.recovery_notices = recover_publication(root)
         files = snapshot_files(root, revision, snapshot, bootstrap=bootstrap)
     except (OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError) as error:
         snapshot.errors.append(LoadError(str(root), str(error)))

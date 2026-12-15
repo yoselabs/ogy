@@ -7,13 +7,15 @@ from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
 import any_yaml
-from atomic_io import atomic_write_bytes
+from atomic_io import atomic_replace_bytes, atomic_write_bytes
+from content_digest import digest_bytes
 
 from ogy.v3.assignments import prescriptions
 from ogy.v3.checks import check
 from ogy.v3.history_write import history_documents
 from ogy.v3.model import Value, literal_data, record_data, same_literal
 from ogy.v3.part_ids import identity_registry, normalize_allocations
+from ogy.v3.publication_journal import UndoImage, UndoRecord
 from ogy.v3.publication_recovery import (
     ImmutableFiles,
     ReloadRefusedError,
@@ -125,20 +127,28 @@ def publish(
 ) -> Snapshot:
     root = working_root(root)
     paths = set(changes) | removed
-    validate_destinations(root, paths | {root / ".probe"})
-    validate_publication_root(root, changes)
+    validate_destinations(root, paths | (required or set()) | {root / ".probe"})
+    validate_publication_root(root, changes, lambda parent: working_paths(parent, None, bootstrap=True))
     immutable = {path for path in paths if path.is_relative_to(root / "history")}
     if immutable & removed or any(inspect_path(path) is not None for path in immutable):
         message = "history publication is create-only; an immutable destination already exists or was removed"
         raise ReloadRefusedError(message)
-    # Snapshot-observed documents require recovery even when serialized without a change.
+    # Inspect observed documents before filtering; absence is never an unchanged file.
     required = removed | (required or set())
-    before = {path: before_image(path, required=path in required) for path in sorted(paths - immutable)}
+    before = {path: before_image(path, required=path in required) for path in sorted((paths | required) - immutable)}
+    serialized = {path: any_yaml.dump(value).encode("utf-8") for path, value in changes.items() if path not in immutable}
+    serialized = {path: data for path, data in serialized.items() if (saved := before[path]) is None or saved[0] != data}
+    mutable = {
+        path: UndoImage(before[path], digest_bytes(serialized[path], length=64) if path in serialized else None)
+        for path in sorted(serialized.keys() | removed)
+    }
     parents = {parent for path in paths for parent in path.parents} | {root, *root.parents}
     missing = {parent for parent in parents if parent.is_relative_to(base_path(root).parent) and inspect_path(parent) is None}
     journal = journal_path(root)
     created = ImmutableFiles(immutable)
-    created.persist = lambda: retain_undo(root, before, missing, created)
+    created.persist = lambda: retain_undo(
+        root, UndoRecord(mutable, missing, created.planned, created.witnesses, set(created.directories.values()))
+    )
     try:
         created.prepare()
         created.persist()
@@ -147,8 +157,8 @@ def publish(
             validate_destinations(root, {path})
             if path in immutable:
                 created.create(path, value)
-            else:
-                any_yaml.replace(path, value)
+            elif path in serialized:
+                atomic_replace_bytes(path, serialized[path])
         for path in sorted(removed):
             validate_destinations(root, {path})
             path.unlink()
@@ -156,9 +166,9 @@ def publish(
         validate_destinations(root, {Path(temporary.name) for temporary in created.temporaries})
         created.cleanup()
     except BaseException as error:
-        rollback(root, before, missing, error, created)
-        if inspect_path(journal) is not None:
-            forget_undo(journal)
+        notices = rollback(root, mutable, missing, error, created)
+        if notices:
+            raise ReloadRefusedError(str(error) + "\n" + "\n".join(notices)) from error
         raise
     forget_undo(journal)
     return reloaded
