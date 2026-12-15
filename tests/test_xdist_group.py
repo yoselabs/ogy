@@ -11,7 +11,15 @@ pytest_plugins = ["pytester"]
 @pytest.mark.parametrize("phase", ["setup", "teardown"])
 def test_grouped_crash_retry_cannot_prove_green(pytester: pytest.Pytester, phase: str) -> None:
     """ogy-4cbh: Given a first-attempt crash, a passing retry still fails the proof."""
-    pytester.makeconftest('pytest_plugins = ["tests.xdist_groups"]')
+    pytester.makeconftest(
+        """
+        pytest_plugins = ["tests.xdist_groups"]
+
+        def pytest_handlecrashitem(crashitem, report, sched):
+            # Model a rerun plugin overriding xdist's initial failed outcome.
+            report.outcome = "rerun"
+        """
+    )
     pytester.makepyfile(
         test_grouped=f"""
         import os
@@ -96,7 +104,15 @@ def test_grouped_failure_keeps_junit_identity(pytester: pytest.Pytester) -> None
 @pytest.mark.parametrize("grouped", [None, "shared", "db@east", "worker[1]"])
 def test_grouped_teardown_crash_keeps_junit_identity(pytester: pytest.Pytester, parameterized: bool, grouped: str | None) -> None:
     """ogy-fslp: A controller crash report overrides the worker's green call."""
-    pytester.makeconftest('pytest_plugins = ["tests.xdist_groups"]')
+    pytester.makeconftest(
+        """
+        pytest_plugins = ["tests.xdist_groups"]
+
+        def pytest_handlecrashitem(crashitem, report, sched):
+            # Model a rerun plugin overriding xdist's initial failed outcome.
+            report.outcome = "rerun"
+        """
+    )
     parameter = '@pytest.mark.parametrize("value", ["mail@host"])' if parameterized else ""
     group = f"@pytest.mark.xdist_group({grouped!r})" if grouped else ""
     pytester.makepyfile(
