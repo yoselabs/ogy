@@ -8,9 +8,11 @@ from contextlib import ExitStack, suppress
 from multiprocessing import get_context
 from pathlib import Path
 from threading import Event
+from time import monotonic, sleep
 from types import SimpleNamespace
 
 import any_yaml
+import process_lock
 import pytest
 from tests.test_v3_writer import creates, edit
 
@@ -22,6 +24,18 @@ from ogy.v3.storage import read_baseline
 from ogy.v3.storage_lock import lock_path
 from ogy.v3.writer import save_batch
 lazy from ogy.v3.model import Value
+
+
+def hold_registration(path: Path, **kwargs):
+    """The account-wide registration lock is shared with every ogy process on the machine, so wait for a passing holder (ogy-5188b)."""
+    deadline = monotonic() + 60
+    while True:
+        try:
+            return storage_lock.ProcessLock.acquire_exclusive(path, **kwargs)
+        except process_lock.LockHeldError:
+            if monotonic() > deadline:
+                raise
+            sleep(0.05)
 
 
 def writer_process(root, temporary, connection, *, pause):
@@ -520,7 +534,7 @@ def test_unrelated_or_unrecorded_registration_queues_without_false_busy(tmp_path
     registration = lock_path(root).with_name("registration.lock")
     waiting = Event()
     scope = root if metadata == "same" else tmp_path / "other"
-    holder = storage_lock.ProcessLock.acquire_exclusive(registration, meta={} if metadata is None else {"scope": str(scope)})
+    holder = hold_registration(registration, meta={} if metadata is None else {"scope": str(scope)})
     observe_registration(monkeypatch, waiting)
     with ThreadPoolExecutor(max_workers=1) as pool:
         pending = pool.submit(storage_lock.acquire, root, "queued first save")
@@ -574,7 +588,7 @@ def test_marked_interrupted_first_save_takes_registration_before_recovery(tmp_pa
     any_yaml.replace(marker, {"format": "ogy-v3", "constitution": "area/constitution"})
     journal = publication_recovery.journal_path(root)
     publication_recovery.retain_undo(root, {marker: None}, set(), publication_recovery.ImmutableFiles(set()))
-    held = storage_lock.ProcessLock.acquire_exclusive(lock_path(root).with_name("registration.lock"))
+    held = hold_registration(lock_path(root).with_name("registration.lock"))
     waiting = Event()
     observe_registration(monkeypatch, waiting)
     with ThreadPoolExecutor(max_workers=1) as pool:

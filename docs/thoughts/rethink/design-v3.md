@@ -909,8 +909,9 @@ that contract to every verb declaring `RECORDS_ANSWERS`; the dispatcher and gene
 **Builder show views (agreed, slice 28a; bead ogy-qfen).** `show` takes `--view`: `entry` (default, one address), `context`
 (constitution, glossary terms and work counts; the directory is the only argument), `schema` (generated from the schema
 tables for one kind or all, with nested shapes), `impact` (reasons that explain the entry, kept apart from the entries that
-cite it as a reason or reference it) and `diff` (entries added, removed or changed from `--against <revision>` to the selected
-snapshot). Each is read-only and prints the snapshot header, except the bare `schema`, which reads no snapshot; an explicit
+cite it as a reason or reference it; direct references only, each marked proposed or effective with its option id, and an area's implicit
+members counted, not listed) and `diff` (entries and answers added, removed or changed from `--against <revision>` to the selected
+snapshot; an answer is keyed by its event id and moves between pending and effective). Each is read-only and prints the snapshot header, except the bare `schema`, which reads no snapshot; an explicit
 `--repo` or `--rev` (even `--rev .`) makes it load and validate one first. Areas, history views and proposed meaning are the rest of slice 28b, after the switch.
 
 **Read-back (agreed, slice 28b first part; bead ogy-13eh).** `show --view readback <directory> [--where <session>]` lists every answer
