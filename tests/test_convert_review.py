@@ -634,3 +634,14 @@ def test_a_source_the_converter_does_not_know_is_kept_verbatim(tmp_path: Path, s
         )
         == source
     )
+
+
+def test_a_constitution_entry_brings_the_constitution_area(tmp_path) -> None:
+    """v3 names `area/constitution` in its base; v1 had a layer folder, so the converter writes that area only when it is needed."""
+    kb = small(tmp_path, {"constitution/principles.yml": [{"id": "small-things", "says": "Keep it small."}]})
+    conversion = convert_kb(kb)
+    assert conversion.entries["area/constitution"]["kind"] == "area"
+    assert conversion.entries["decision/small-things"]["area"] == "constitution"
+    assert [row.v3 for row in conversion.identity_map if row.v1 == "constitution"] == ["area/constitution"]
+    assert not conversion.invalid
+    assert "area/constitution" not in convert_kb(small(tmp_path / "plain", {})).entries
