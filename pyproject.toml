@@ -55,32 +55,32 @@ dev = [
 ]
 
 [tool.uv.sources]
-child-env = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/child-env", tag = "blueprint-v0.43.0" }
-static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/static-page-check", tag = "blueprint-v0.43.0" }
-any-knowledge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-knowledge", tag = "blueprint-v0.43.0" }
-any-tracker = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-tracker", tag = "blueprint-v0.43.0" }
-beads-client = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/beads-client", tag = "blueprint-v0.43.0" }
-async-scope = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/async-scope", tag = "blueprint-v0.43.0" }
-blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/blueprint", tag = "blueprint-v0.43.0" }
-gate-runner-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner-python", tag = "blueprint-v0.43.0" }
-stream-proc = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/stream-proc", tag = "blueprint-v0.43.0" }
-any-lease = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-lease", tag = "blueprint-v0.43.0" }
-gate-runner = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner", tag = "blueprint-v0.43.0" }
-test-reach = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/test-reach", tag = "blueprint-v0.43.0" }
-verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verb-cli", tag = "blueprint-v0.43.0" }
-atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/atomic-io", tag = "blueprint-v0.43.0" }
-lean-wire = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/lean-wire", tag = "blueprint-v0.43.0" }
-managed-region = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/managed-region", tag = "blueprint-v0.43.0" }
-settings-base = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/settings-base", tag = "blueprint-v0.43.0" }
-process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "process-lock-v0.7.0" }
-git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "git-porcelain-v0.36.1" }
-any-file = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-file", tag = "any-file-v0.4.0" }
-any-markdown = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-markdown", tag = "blueprint-v0.43.0" }
-any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "any-yaml-v0.2.1" }
+child-env = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/child-env", tag = "blueprint-v0.43.11" }
+static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/static-page-check", tag = "blueprint-v0.43.11" }
+any-knowledge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-knowledge", tag = "blueprint-v0.43.11" }
+any-tracker = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-tracker", tag = "blueprint-v0.43.11" }
+beads-client = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/beads-client", tag = "blueprint-v0.43.11" }
+async-scope = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/async-scope", tag = "blueprint-v0.43.11" }
+blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/blueprint", tag = "blueprint-v0.43.11" }
+gate-runner-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner-python", tag = "blueprint-v0.43.11" }
+stream-proc = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/stream-proc", tag = "blueprint-v0.43.11" }
+any-lease = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-lease", tag = "blueprint-v0.43.11" }
+gate-runner = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner", tag = "blueprint-v0.43.11" }
+test-reach = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/test-reach", tag = "blueprint-v0.43.11" }
+verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verb-cli", tag = "blueprint-v0.43.11" }
+atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/atomic-io", tag = "blueprint-v0.43.11" }
+lean-wire = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/lean-wire", tag = "blueprint-v0.43.11" }
+managed-region = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/managed-region", tag = "blueprint-v0.43.11" }
+settings-base = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/settings-base", tag = "blueprint-v0.43.11" }
+process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "blueprint-v0.43.11" }
+git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "blueprint-v0.43.11" }
+any-file = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-file", tag = "blueprint-v0.43.11" }
+any-markdown = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-markdown", tag = "blueprint-v0.43.11" }
+any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "blueprint-v0.43.11" }
 argparse-mcp = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/argparse-mcp", tag = "argparse-mcp-v0.1.0" }
-content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "blueprint-v0.43.0" }
-py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/py-symbols", tag = "blueprint-v0.43.0" }
-yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/yaml-merge", tag = "blueprint-v0.43.0" }
+content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "blueprint-v0.43.11" }
+py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/py-symbols", tag = "blueprint-v0.43.11" }
+yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/yaml-merge", tag = "blueprint-v0.43.11" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ogy"]
@@ -90,7 +90,7 @@ include = ["src/ogy", "pyproject.toml", "README.md"]
 
 [[tool.blueprint.waivers]]
 id = "stack.shelf-sources"
-reason = "argparse-mcp was removed from the shelf, so its only tag is argparse-mcp-v0.1.0, a second tag beside blueprint-v0.43.0; ogy stays on it until its MCP tools move to verbs (shelf docs/missions/verbs/plan.md)"
+reason = "argparse-mcp was removed from the shelf, so its only tag is argparse-mcp-v0.1.0, a second tag beside blueprint-v0.43.11; ogy stays on it until its MCP tools move to verbs (shelf docs/missions/verbs/plan.md)"
 since = 2026-12-04
 until = 2027-01-31
 
@@ -103,12 +103,6 @@ until = 2027-01-31
 [[tool.blueprint.waivers]]
 id = "layout.stacks-in-own-folders"
 reason = "new in blueprint 0.33.0: it wants python-uv under backend/ and ui/ renamed frontend/; the move rewrites every path in the justfile, hooks, docs and tests and is its own change, not a pin bump"
-since = 2026-12-04
-until = 2027-01-31
-
-[[tool.blueprint.waivers]]
-id = "layout.root-files-in-config"
-reason = "new in blueprint 0.33.0: it wants typos.toml, mise.toml and mise.lock under .config/ and tool caches under .cache/; moving them rewrites the paths the justfile, mise and tests name, its own change, not a pin bump (the hook config already lives in .config/)"
 since = 2026-12-04
 until = 2027-01-31
 
@@ -138,11 +132,11 @@ required-version = ">=0.13.0"
 # Keep git-porcelain's transitive shelf sources on ogy's existing baseline.
 override-dependencies = [
     # any-yaml 0.2.0 names its release tag for atomic-io; other consumers name this baseline.
-    "atomic-io @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.0#subdirectory=packages/atomic-io",
-    "child-env @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.0#subdirectory=packages/child-env",
-    "stream-proc @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.0#subdirectory=packages/stream-proc",
+    "atomic-io @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.11#subdirectory=packages/atomic-io",
+    "child-env @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.11#subdirectory=packages/child-env",
+    "stream-proc @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.11#subdirectory=packages/stream-proc",
     # any-lease (through gate-runner) still names the baseline process-lock source.
-    "process-lock @ git+https://github.com/yoselabs/shelf@process-lock-v0.7.0#subdirectory=packages/process-lock",
+    "process-lock @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.11#subdirectory=packages/process-lock",
 ]
 # ogy imports no mcp module itself: the former direct pin on the transitive dependency of fastmcp is now a constraint.
 constraint-dependencies = ["mcp<2"]

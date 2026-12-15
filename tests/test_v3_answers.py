@@ -6,6 +6,7 @@ from typing import cast
 
 import any_yaml
 import pytest
+from tests.snapshot_templates import copy_template
 from tests.test_v3_receipts import persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
 from tests.v3_records import record_answer
@@ -301,15 +302,20 @@ def test_every_choice_is_final_before_any_answer_is_sealed(tmp_path, monkeypatch
     assert not sealed
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
-def test_fresh_t1_notification_and_bound_deadline_answer_batch(tmp_path, layout):
-    root = copytree(Path("evals/T1-capture/sol/entries"), tmp_path / layout)
+def timed_capture(root: Path, _variant: str) -> None:
+    copytree(Path("evals/T1-capture/sol/entries"), root)
     copy2(Path("evals/T1-capture/sol/base.yml"), base_path(root))
     snapshot = load(root)
     options = [record_data(option) for option in snapshot.entries["decision/result-timing"].options()]
     options[0]["sets"] = {"parameter/follow-up-deadline": {"value": {"fill": "duration"}, "unit": "seconds"}}
     snapshot.entries["decision/result-timing"].write("options", cast("Value", options))
     persist_snapshot(root, snapshot)
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_fresh_t1_notification_and_bound_deadline_answer_batch(tmp_path, layout):
+    root = tmp_path / layout
+    copy_template(root, timed_capture)
     cards = ["decision/result-responsibility", "decision/result-timing"]
     fills: dict[str, dict[str, Value]] = {"decision/result-timing": {"duration": 600}}
     display = review_cards(load(root), cards, fills=fills)
@@ -388,16 +394,12 @@ def test_reviewed_removal_retains_content_and_reserves_identity_once(tmp_path, l
 @pytest.mark.parametrize("option", ["bounded", "unbounded", "exception"])
 def test_every_t1_timing_option_uses_the_same_displayed_fills(tmp_path, layout, option):
     """ogy-yijj: fills belong to the whole displayed decision, even for an unchosen branch."""
-    root = copytree(Path("evals/T1-capture/sol/entries"), tmp_path / layout)
-    copy2(Path("evals/T1-capture/sol/base.yml"), base_path(root))
+    root = tmp_path / layout
+    copy_template(root, timed_capture)
     snapshot = load(root)
     timing = snapshot.entries["decision/result-timing"]
-    options = [record_data(item) for item in timing.options()]
-    options[0]["sets"] = {"parameter/follow-up-deadline": {"value": {"fill": "duration"}, "unit": "seconds"}}
-    timing.write("options", cast("Value", options))
-    persist_snapshot(root, snapshot)
     fills: dict[str, Value] = {"duration": 600}
-    display = review_cards(load(root), [timing.address], fills={timing.address: fills})
+    display = review_cards(snapshot, [timing.address], fills={timing.address: fills})
     result = answer_batch(
         root,
         [{"decision": timing.address, "option": option, "fills": fills}],

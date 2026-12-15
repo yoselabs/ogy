@@ -1,4 +1,4 @@
-<!-- rendered by `blueprint gate render`: never edit -->
+<!-- rendered by `blueprint gate render` sha256=bf3322481e7439fc: never edit -->
 # Testing
 
 Stack-neutral. The stack file names the tools.

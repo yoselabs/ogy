@@ -1,5 +1,6 @@
 """Reviewed history is coherent at import, projection and locked publication."""
 
+import json
 from dataclasses import replace
 from itertools import permutations
 from pathlib import Path
@@ -8,6 +9,7 @@ from typing import cast
 
 import any_yaml
 import pytest
+from tests.snapshot_templates import copy_template
 from tests.test_v3_writer import contents, creates, edit
 
 from ogy.v3 import publication_recovery, writer
@@ -28,7 +30,12 @@ from ogy.v3.work import Status, computed_work
 from ogy.v3.writer import save_batch
 
 
-def seed(root, *, options=None):
+def seed(root: Path, *, options: list[Value] | None = None) -> None:
+    copy_template(root, build_seed, json.dumps(options))
+
+
+def build_seed(root: Path, options_json: str) -> None:
+    options = cast("list[Value] | None", json.loads(options_json))
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     any_yaml.replace(root / "pain/need.yml", {"kind": "pain", "id": "need", "area": "work", "says": "Need a hold policy."})
     policy: dict[str, Value] = {

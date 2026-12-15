@@ -8,6 +8,42 @@ load failures (removing the write fails both tests). A repeated `--view`, `--aga
 error of `show`. The git-access guard flags `.run` only on Git receivers; an alias or nested receiver is a bead.
 The put-only test and `selected_repo` moved next to their verb and into conftest.
 Record: ogy-sbby, ogy-9yye, ogy-adsu, ogy-vzzx, ogy-s5xt, ogy-w3j1.
+### ogy-76nev v3 test seed bases are built once per worker (2026-12-15)
+
+**Untested as an agent eval**; test setup only. Question: can the v3 test files stop
+rebuilding the same seed base for every test without weakening what each test
+proves? Primary engineering metric: CPU seconds of the eight touched files at four
+workers (min of 3) with the same 956 tests and assertions; adopt when every context
+a test built in (inside a Git repository, an existing empty folder, an absent path
+with and without an existing parent) still builds for real or from an image made in
+that same state, and tests share only frozen bytes and modes.
+Result: 154 s to 106 s CPU for those files (loaded machine; wall 44 s to 32 s at
+four workers). `tests/snapshot_templates.py` holds the cache; `tests/test_snapshot_templates.py`
+proves the three contexts (removing the repository or the missing-parent branch fails it).
+Astra rounds 1 and 2 each found a context the cache had lost (repository, missing
+parent; the first also the existing empty folder); all three are restored and tested.
+No model comparison or performance claim beyond tests.
+Record: ogy-76nev.
+
+### ogy-u5f62 publication kill sweeps fork each child from one helper (2026-12-15)
+
+**Untested as an agent eval**; test machinery only. Question: can the publication
+kill-at-every-boundary and recovery sweeps stop paying a fresh Python start (an
+import of ogy) per boundary without losing a boundary or a hard stop? Primary
+engineering metric: wall and CPU seconds of `tests/test_v3_publication.py` at
+four workers (min of 3), with the same child iterations and boundary-kind lists;
+adopt when the iterations are 432 before and after, the sweep bodies and boundary
+code are byte-identical, a broken recovery still fails all four sweeps, and the
+helper leaves no process behind.
+Design: one spawned helper per test (`tests/publication_process.py`) imports ogy
+once and forks a grandchild per request; the grandchild ends in `os._exit` and arms
+its own 60 s alarm; one reaper owns each pid. Public multiprocessing and os APIs
+only: a preloaded forkserver ran faster but needed Python 3.15 private lifecycle
+APIs and an owned socket directory, and was rejected. Astra round 1 found four
+lifecycle bugs, all in signal handling (a process-group kill, a stale-pid kill,
+a leaked helper, a racing one-second alarm); the signal machinery was removed.
+Result: see the PR for the measured seconds. No model comparison or performance claim beyond tests.
+Record: ogy-u5f62.
 ### ogy-qma3, ogy-03yw Reviewed answer switches, slice 25 (2026-12-15)
 
 Reviewed answer switches (ogy-qma3, v3 slice 25, including ogy-03yw,
