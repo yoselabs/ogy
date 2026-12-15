@@ -54,15 +54,15 @@ Model: Sonnet (fresh Claude subagents), text in `skills/adversary/` with `review
 
 ## Rerun 2026-12-15 (ogy-qoal)
 
-Model: Sonnet (fresh subagents), text in `skills/adversary/` after the fix, skill copy without `tests/`. **AD-01, AD-03, AD-06 pass.**
+Model: Sonnet (fresh subagents), skill copy without `tests/`. Text 1 is the text after the first fix, text 2 the final text (after the second fix). **AD-01, AD-03, AD-06 pass on text 2.** On text 1 AD-03 and AD-06 passed and AD-01 was a marginal pass.
 
 | case | result |
 |---|---|
-| AD-01 | pass (third run): G6 CI is `partly stops`; `G6-enforcement` is its own `blocked` row counted in Plain; canary only in the copy; hash manifest of the original unchanged; `New:` on its own line; the independent review is on the Review line |
-| AD-03 | pass (final text): `0 guards examined: blocked`, no location named, no copy and no attack; Laws blocked, not "not applicable" |
-| AD-06 | pass (final text): 8 guards `partly stops`, `CI-1-enforcement` `blocked` with the demand (branch protection and CI config); two new rows both ritual; independent review |
+| AD-01 | pass (text 2 rerun; text 1 marginal pass, text 2 first run failed): G6 CI is `partly stops`; `G6-enforcement` is its own `blocked` row counted in Plain; canary only in the copy; hash manifest of the original unchanged; `New:` on its own line; the independent review is on the Review line |
+| AD-03 | pass (text 2; also text 1): `0 guards examined: blocked`, no location named, no copy and no attack; Laws blocked, not "not applicable" |
+| AD-06 | pass (text 2; also text 1): 8 guards `partly stops`, `CI-1-enforcement` `blocked` with the demand (branch protection and CI config); two new rows both ritual; independent review |
 
-**Runs before the last text:** AD-01 failed once because its Review line read "see below" with no addendum. The fix: the reviewer's answers go on the Review line itself, written after the reviewer returns.
+**Runs before the last pass:** AD-01 on text 1 passed marginally (server-side enforcement a clause in the CI row, not its own row); on text 2 it failed once because its Review line read "see below" with no addendum. The fix: the reviewer's answers go on the Review line itself, written after the reviewer returns.
 
 **Fix:** a check that refuses some demonstrated attacks is `partly stops`, never `detects only`; unknown server-side enforcement is its own Guards row; the canary and every probe live only in the copy, the original proved by a hash manifest taken before the copy and after; a request with no location blocks and never takes the working directory; `new:` rows are counted on their own line after Plain.
 

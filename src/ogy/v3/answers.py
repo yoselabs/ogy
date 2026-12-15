@@ -8,16 +8,16 @@ from typing import TYPE_CHECKING
 from ogy.v3.assignments import effective_answers
 from ogy.v3.bases import event_bases
 from ogy.v3.field_fills import bind_options
-from ogy.v3.fingerprints import fingerprint
+from ogy.v3.fingerprints import entry_image
 from ogy.v3.history import extend_history
 from ogy.v3.history_events import new_event, require
 from ogy.v3.links import Finding
 from ogy.v3.model import Record, Value, record_data
 from ogy.v3.receipt_records import reviewed_area_members
-from ogy.v3.receipts import ReceiptError, locked_review
+from ogy.v3.receipts import ReceiptError, reviewed_under_lock
 from ogy.v3.records import thaw_value
 from ogy.v3.rules import Rule
-from ogy.v3.snapshot import Snapshot, load_locked, working_copy_root
+from ogy.v3.snapshot import Snapshot, working_copy_root
 from ogy.v3.storage_lock import BusyError
 from ogy.v3.transactions import BatchPreview
 from ogy.v3.transitions import answer_transition
@@ -80,10 +80,9 @@ def answer_data(
     content: dict[str, Value] = {}
     for target in transition.targets:
         for source, refs in ((snapshot, before), (projected, after)):
-            live = source.entries.get(target)
-            refs[target] = fingerprint(record_data(live)) if live is not None else None
-            if live is not None:
-                content[fingerprint(record_data(live))] = record_data(live)
+            refs[target] = reference = entry_image(source.entries, target)
+            if reference is not None:
+                content[reference] = record_data(source.entries[target])
     data: dict[str, Value] = {
         "operation": "answer",
         "where": where,
@@ -140,8 +139,10 @@ def answer_batch(
         addresses = [choice.text("decision") for choice in selected]
         fills = {choice.text("decision"): record_data(choice.child("fills")) for choice in selected}
         root = working_copy_root(root, repository)
-        with locked_review(root, addresses, meaning, by=by, delegated=delegated, fills=fills, repository=repository) as receipt:
-            current = load_locked(root, repository=repository)
+        with reviewed_under_lock(root, addresses, meaning, by=by, delegated=delegated, fills=fills, repository=repository) as (
+            current,
+            receipt,
+        ):
             events: dict[str, Value] = {}
             content: dict[str, Value] = {}
             prepared = []
