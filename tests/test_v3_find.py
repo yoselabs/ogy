@@ -230,7 +230,7 @@ def build_edits(tmp_path: Path, _unused: str) -> None:
             reason_field: reason,
         }
         for key, operation, address, old, new, reason_field, reason in (
-            ("retuned", "put", "pain/need", first, earlier, "note", "Another wish."),
+            ("adjusted", "put", "pain/need", first, earlier, "note", "Another wish."),
             ("reworded", "put", "pain/need", earlier, interim, "note", "Plain words."),
             ("settled", "put", "pain/need", interim, need, "note", "Settled."),
             ("narrowed", "remove", "decision/policy", wider, policy, "reason", "Drop the long hold."),
@@ -299,10 +299,10 @@ def test_answers_do_not_make_earlier_hits(root):
 
 
 def test_a_word_that_survives_the_edit_is_not_credited_to_it(edited):
-    """The whole query must stop matching at the event: `retuned` kept every word, so it is never named (ogy-qm5g)."""
+    """The whole query must stop matching at the event: `adjusted` kept every word, so it is never named (ogy-qm5g)."""
     for query in (("zeppelin",), ("obsolete", "zeppelin"), ("wording",), ("wording", "quiet")):
         named = [line for line in lines(edited, *query) if line.startswith(("earlier:", "removed part:"))]
-        assert all("(event retuned)" not in line for line in named), query
+        assert all("(event adjusted)" not in line for line in named), query
     assert any("(event reworded)" in line for line in lines(edited, "obsolete", "zeppelin"))
     assert not any("(event reworded)" in line for line in lines(edited, "wording"))
     assert any("(event settled)" in line for line in lines(edited, "wording"))
