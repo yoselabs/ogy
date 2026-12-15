@@ -66,3 +66,7 @@ Model: Sonnet (fresh subagents), text in `skills/intent-engineer/` after the fix
 **First text (6 of 10 over the three skills in this round):** IE-06 and IE-09 failed because the runs carved out "blocked is not the word here" for steps past the requested endpoint and for a store with no builds. The fix names those cases: a step the request did not reach, or a column with no builds, is `blocked` (reason `outside the requested endpoint`), T5 is `blocked` and Laws never say `not applicable`.
 
 **Fix:** "not reachable" is gone from the skill; one word, `blocked`, for a missing or unreadable step; owner words are a primary source, a quote an agent or an inventory relays is second-hand and supports no verdict.
+
+## Rerun 2026-12-16 (ogy-mwrxq)
+
+IE-06 on Sonnet, skill copy without `tests/`, one run: pass. Plain gave the two reconciling totals (`2 intents traced: 0 carried, 0 lost, 2 drifted, 0 blocked; 2 blocked steps (code, builds)`), Laws used only `holds` and `blocked`, T5, R1 (code and builds) and R4 blocked. Changed text: Plain totals and the three law outcomes (SKILL.md, review.md).
