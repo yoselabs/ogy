@@ -128,16 +128,37 @@ def test_second_pending_including_correction_is_named_and_atomic(tmp_path, layou
 
 
 @LAYOUTS
-def test_effective_same_option_stays_refused_while_pending(tmp_path, layout):
+def test_a_pending_same_option_answer_is_refused(tmp_path, layout):
+    root = tmp_path / layout
+    persist_snapshot(root, shop())
+    assert_saved(choose(root, "five"))
+    before = files(root)
+    result = choose(root, "five", pending=True)
+    assert not result.can_save
+    assert any("same option" in f.text for f in result.findings)
+    assert files(root) == before
+
+
+@LAYOUTS
+def test_a_delegated_same_option_answer_is_refused(tmp_path, layout):
+    root = tmp_path / layout
+    persist_snapshot(root, shop())
+    assert_saved(choose(root, "five"))
+    before = files(root)
+    result = choose(root, "five", by="agent", delegated="decision/policy")
+    assert not result.can_save
+    assert any("cannot replace owner answer" in f.text for f in result.findings)  # R3 refuses it before any confirmation
+    assert files(root) == before
+
+
+@LAYOUTS
+def test_owner_confirmation_while_a_pending_answer_exists_keeps_it_pending(tmp_path, layout):
     root = tmp_path / layout
     persist_snapshot(root, shop())
     assert_saved(choose(root, "five"))
     assert_saved(choose(root, pending=True))
-    before = files(root)
-    result = choose(root, "five")
-    assert not result.can_save
-    assert any("same option" in f.text for f in result.findings)
-    assert files(root) == before
+    assert_saved(choose(root, "five"))
+    assert [a.decision for a in effective_answers(load(root))] == ["decision/policy"]
 
 
 @LAYOUTS

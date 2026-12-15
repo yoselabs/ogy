@@ -97,7 +97,7 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     )
     raw = thaw_value(option.sets())
     incoming = raw if isinstance(raw, dict) else {}
-    if predecessors:
+    if predecessors and pending:
         require(predecessors[0].option.text("id") != option.text("id"), f"same option: {decision}#{option.text('id')}")
     held = {item.target for a in predecessors for item in prescriptions(snapshot) if item.answer == a.id}
     require_bases(snapshot, set(incoming) | held)

@@ -111,15 +111,19 @@ def test_omitted_old_field_returns_to_reviewed_baseline(tmp_path, layout, baseli
 
 
 @LAYOUTS
-def test_same_option_is_refused_by_name_without_writing(tmp_path, layout):
+def test_owner_same_option_answer_is_a_confirmation_that_changes_no_content(tmp_path, layout):
     root = tmp_path / layout
     persist_snapshot(root, shop())
     assert choose(root, "three").can_save
-    before = files(root)
+    before = {address: record_data(entry) for address, entry in load(root).entries.items() if address != "decision/policy"}
+    events = len(load(root).history.events)
     result = choose(root, "three")
-    assert not result.can_save
-    assert any("same option" in finding.text for finding in result.findings)
-    assert files(root) == before
+    assert result.can_save, result.findings
+    loaded = load(root)
+    assert len(loaded.history.events) == events + 1
+    assert {address: record_data(entry) for address, entry in loaded.entries.items() if address != "decision/policy"} == before
+    assert choose(root, "five").can_save  # a switch still works on the confirmed chain
+    assert choose(root, "three").can_save
 
 
 @LAYOUTS
