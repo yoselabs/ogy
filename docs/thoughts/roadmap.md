@@ -117,7 +117,7 @@ The target: `ogy` runs on v3, ogy's own KB is converted, and v1 is retired (the 
 | Stage | Status | Left | Owner needed |
 |---|---|---|---|
 | Phase 3, storage | **Done.** Slices 17 (#80) and 18 (#82) | none | |
-| Phase 3, storage hardening | **Done.** #78, #79, #81, #83–#87: one path classifier, a before-image for every mutable file, rollback that restores bytes. ogy-oarel isolates the test lock folder (OGY_V3_LOCK_HOME), superseding ogy-nemga; coordinator gate/review pending. | ogy-rh55; ogy-jaewa: safe reclamation of production lock metadata | |
+| Phase 3, storage hardening | **Done.** #78, #79, #81, #83–#87: one path classifier, a before-image for every mutable file, rollback that restores bytes. ogy-oarel isolates writer lock, registration lock and undo metadata under OGY_V3_LOCK_HOME, rejecting empty, relative and non-normalized overrides; supersedes ogy-nemga. Coordinator gate/review pending. | ogy-rh55; ogy-jaewa: safe reclamation of production lock metadata; ogy-ujz27: concurrent pytest temporary-directory cleanup race | |
 | Phase 3, history and review | Slice 19 in a narrow last fix; 20 being built; 21–22 next | 1–2 days | |
 | Phase 3, answers and authority | Slices 23–27; bounded 26 implemented | 2–3 days | O6 implemented; conversion decisions below block 4b |
 | Phase 3, read side and proof | Slices 28–30 | 1 day | Reads the T1 result |

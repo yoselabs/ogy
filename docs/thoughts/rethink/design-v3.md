@@ -382,8 +382,11 @@ The per-account lock does not coordinate readers or writers in different account
 `OGY_V3_LOCK_HOME` replaces the entire lock metadata directory (`ogy-oarel`,
 superseding `ogy-nemga`). Unset, it remains the OS account home's
 `.cache/ogy/v3-locks`, independent of `HOME`, XDG and temporary-directory settings.
-The override retains ownership, private-mode and symlink protection checks;
-all contenders for a base must use the same directory. Pytest gives each session
+The override must be non-empty, absolute and normalized, without `..`; invalid
+values fail in `lock_home()` before filesystem inspection. Writer lock,
+registration lock and undo paths derive from that root. The override retains
+ownership, private-mode and symlink protection checks; all contenders for a base
+must use the same directory. Pytest gives each session
 and xdist worker a private directory inherited by spawned children, removes its
 retained lock files at teardown and checks for leftovers. Production retains
 released inodes: unlinking can split exclusion from a contender that opened the

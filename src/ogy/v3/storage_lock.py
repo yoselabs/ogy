@@ -83,7 +83,11 @@ def lock_home() -> Path:
     """Use an explicit namespace or the OS account's stable metadata directory."""
     override = os.environ.get("OGY_V3_LOCK_HOME")
     if override is not None:
-        return Path(override)
+        path = Path(override)
+        if not path.is_absolute() or ".." in path.parts or str(path) != override:
+            message = "OGY_V3_LOCK_HOME must be a non-empty, absolute, normalized path (no '..')"
+            raise ValueError(message)
+        return path
     return Path(pwd.getpwuid(os.getuid()).pw_dir) / ".cache" / "ogy" / "v3-locks"
 
 
@@ -98,6 +102,7 @@ def lock_path(root: Path) -> Path:
 
 
 def acquire(root: Path, label: str) -> ExitStack:
+    lock_home()  # Refuse unstable metadata identity before inspecting the base.
     root = working_root(root)
     path = lock_path(root)
     home = Path(pwd.getpwuid(os.getuid()).pw_dir)

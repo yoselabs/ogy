@@ -15,6 +15,56 @@ def test_session_lock_path_stays_in_private_folder(tmp_path, private_lock_folder
     assert lock_path(tmp_path / "entries").parent == private_lock_folder
 
 
+@pytest.mark.parametrize(
+    "value", ["", "locks", "./locks", "../locks", "/metadata/../locks", "/metadata/./locks", "/metadata//locks", "/metadata/locks/"]
+)
+def test_override_refuses_unstable_identity_before_file_access(tmp_path, monkeypatch, value):
+    """ogy-oarel: invalid identities fail before inspecting the base or metadata."""
+    monkeypatch.setenv("OGY_V3_LOCK_HOME", value)
+    with pytest.raises(ValueError, match="OGY_V3_LOCK_HOME"):
+        storage_lock.lock_home()
+
+    def unexpected_access(*args, **kwargs):
+        pytest.fail("invalid lock identity reached filesystem inspection")
+
+    monkeypatch.setattr(storage_lock, "working_root", unexpected_access)
+    with pytest.raises(ValueError, match="OGY_V3_LOCK_HOME"):
+        acquire(tmp_path / "entries", "invalid identity")
+
+
+def report_relative_lock_home(cwd, connection):
+    os.chdir(cwd)
+    try:
+        result = str(storage_lock.lock_home())
+    except ValueError as error:
+        result = str(error)
+    connection.send(result)
+    connection.close()
+
+
+def test_spawned_session_refuses_relative_identity_from_different_cwd(tmp_path, monkeypatch):
+    """ogy-oarel: inheriting a relative namespace cannot split exclusion by cwd."""
+    monkeypatch.setenv("OGY_V3_LOCK_HOME", "locks")
+    context = get_context("spawn")
+    parent, child = context.Pipe()
+    process = context.Process(target=report_relative_lock_home, args=(tmp_path, child))
+    try:
+        process.start()
+        child.close()
+        with pytest.raises(ValueError, match="OGY_V3_LOCK_HOME") as error:
+            storage_lock.lock_home()
+        assert parent.poll(20)
+        assert parent.recv() == str(error.value)
+        process.join(20)
+        assert process.exitcode == 0
+    finally:
+        if process.is_alive():
+            process.kill()
+        process.join(20)
+        parent.close()
+        child.close()
+
+
 def test_override_refuses_directory_owned_by_another_account(tmp_path, monkeypatch):
     folder = tmp_path / "locks"
     folder.mkdir(mode=0o700)
