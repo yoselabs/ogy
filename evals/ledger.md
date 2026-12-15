@@ -1,5 +1,18 @@
 # OGY eval ledger
 
+Slice 22 sealed-answer integration (ogy-m8j4, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: sealed-fixture integration failures; adopt at zero and
+bare `just check` exit 0. The failing-first run has 13 failures and eight controls
+passing. Fill and batch fixtures now reseal completed edits through `seal_answer`.
+Missing-target tampering removes the target from both receipt membership locations
+before the existing shared resealing fixture, preserving the intended selected-set
+target assertion. The inline shop golden gains only its recorded `binding` line.
+The first gate passes 4,854 tests and finds two remaining overlay goldens; five
+show records in `overlay/accepted.json` and `overlay/second.json` gain binding
+lines only, verified by removing those new lines and comparing the original bytes.
+Checks, readiness, exits and stderr are unchanged. Review logic is unchanged.
+Final validation is reported at handoff.
+
 Slice 22 round 3 (ogy-m8j4, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: review/show regression failures; adopt at zero plus
 bare `just check` exit 0. Corrected failing-first scenarios reproduce omitted

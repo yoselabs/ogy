@@ -65,6 +65,7 @@ Local trust: history does not authenticate the speaker.
     reviewed: {"id": "five", "label": "Five days", "sets": {"parameter/hold": {"value": 5}}}
       Recorded interaction:
         at: "2026-12-14T12:00:00+00:00"
+        binding: "d9a9a41c835d878ab948f4c67355703645ec75f5668f5aaaf800370251eeb4ba"
         by: "owner"
         choice: {"decision": "decision/hold", "option": "five"}
         condition: "effective"

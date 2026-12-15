@@ -16,7 +16,7 @@ from ogy.v3.checks import check
 from ogy.v3.cli import run
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history import History
-from ogy.v3.history_events import read_event
+from ogy.v3.history_events import read_event, seal_answer
 from ogy.v3.model import Record, Value, parse_fields, record_data
 from ogy.v3.receipts import ReceiptError, locked_review
 from ogy.v3.review_cards import review_cards
@@ -326,7 +326,7 @@ def batch_reviewed_shop():
     receipt = build_receipt(review_cards(snapshot, ["decision/policy", "decision/cost-policy"]))
     event = record_data(record_answer(snapshot, "decision/policy", "five", identity="duration"))
     event["receipt"] = receipt
-    snapshot.history = History({"duration": read_event("duration", event)}, snapshot.history.content)
+    snapshot.history = History({"duration": read_event("duration", seal_answer("duration", event))}, snapshot.history.content)
     return snapshot
 
 
@@ -368,7 +368,9 @@ def filled_shop():
     event["choice"] = {"decision": "decision/policy", "option": "custom", "fills": {"length": 5}}
     event["receipt"] = receipt
     snapshot.entries["decision/policy"] = Record(original)
-    snapshot.history = History({"filled": read_event("filled", event)}, {**snapshot.history.content, original_ref: Record(original)})
+    snapshot.history = History(
+        {"filled": read_event("filled", seal_answer("filled", event))}, {**snapshot.history.content, original_ref: Record(original)}
+    )
     return snapshot
 
 
