@@ -108,3 +108,10 @@ def test_two_stays_on_two_lines_under_the_label_pass():
     lines = AGREED + "\nF8 other: intent-engineer neutral, builder-agent-advocate helps; waived by P4."
     errors = CHECKER.check(grilled, report.replace(AGREED, lines))["errors"]
     assert not [e for e in errors if "stays with different moves" in e]
+
+
+def test_two_new_rows_with_the_same_item_lens_and_move_are_refused_not_scored_by_order():
+    row = {"item": "new: shared gap", "lens": "adversary", "move": "ritual"}
+    grilled = {"items": [{"id": "_new", "new": [{**row, "grill": {"verdict": "holds"}}, {**row, "grill": {"verdict": "falls"}}]}]}
+    result = CHECKER.check(grilled, "Synthesis: splits 0 of 0, strong 0 of 0, moves changed 0, new rows 2 of 2\nNew items:\n")
+    assert any("same item, lens and move" in e and "new: shared gap" in e for e in result["errors"])

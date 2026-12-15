@@ -274,6 +274,10 @@ def _malformed(grilled: Json) -> list[str]:
         return ["grilled.json has no `items` list"]
     if sum(1 for it in items if isinstance(it, dict) and it.get("id") == "_new") > 1:
         return ["grilled.json has more than one `_new` item"]
+    rows = [r for it in items if isinstance(it, dict) and it.get("id") == "_new" for r in it["new"] if isinstance(it.get("new"), list)]
+    keys = Counter((r.get("item"), r.get("lens"), r.get("move")) for r in rows if isinstance(r, dict))
+    if dup := sorted(str(k[0]) for k, n in keys.items() if n > 1):
+        return [f"grilled.json has more than one new row with the same item, lens and move: {', '.join(dup)}"]
     bad = [str(it.get("id", i)) if isinstance(it, dict) else str(i) for i, it in enumerate(items)]
     return [
         f"grilled.json item {name} lacks `id`, `agreement` or a list of `rows` (or `new`)"
@@ -336,7 +340,7 @@ def _agreed_lines(text: str) -> list[str]:
             break
         if out or ln.strip().startswith("Agreed without strong:"):
             out.append(ln.strip().removeprefix("Agreed without strong:").strip(" -*"))
-    return [ln for ln in out if ln]
+    return list(filter(None, out))
 
 
 def _stay_moves(items: dict[str, Json], text: str, errors: list[str]) -> None:
@@ -349,9 +353,7 @@ def _stay_moves(items: dict[str, Json], text: str, errors: list[str]) -> None:
         mine = [ln for ln in lines if re.match(rf"{re.escape(i)}(?![\w-])", ln)]
         pairs = [rf"(?<![\w-]){re.escape(r['lens'])}[ ,:]+{re.escape(r['move'])}(?![\w-])" for r in rows]
         if len(mine) != 1 or not all(re.search(p, mine[0]) for p in pairs):
-            errors.append(
-                f"agreement {i} stays with different moves: one Agreed without strong line must start with it and give each `lens move`"
-            )
+            errors.append(f"agreement {i} stays with different moves: one Agreed without strong line must start with it, each `lens move`")
 
 
 def check(grilled: Json, text: str) -> Json:
