@@ -52,6 +52,22 @@ def private_temporary_folder(tmp_path_factory: pytest.TempPathFactory) -> Iterat
     assert not left, f"tests left {len(left)} entries in the temporary folder (use tmp_path, or clean up): {left[:10]}"
 
 
+@pytest.fixture(scope="session", autouse=True)
+def private_lock_folder(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
+    """One inherited lock namespace per worker; released lock inodes live until session cleanup."""
+    container = tmp_path_factory.mktemp("lock-home")
+    folder = container / "locks"
+    folder.mkdir(mode=0o700)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("OGY_V3_LOCK_HOME", str(folder))
+        try:
+            yield folder
+        finally:
+            shutil.rmtree(folder)
+            left = sorted(path.name for path in container.iterdir())
+            assert not left, f"tests left {len(left)} entries beside the lock folder: {left[:10]}"
+
+
 @pytest.fixture(scope="session")
 def yaml_loader() -> Callable[[str], object]:
     return cache(any_yaml.load)
