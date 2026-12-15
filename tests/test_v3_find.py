@@ -212,8 +212,11 @@ def build_edits(tmp_path: Path, _unused: str) -> None:
     seed(tmp_path)
     snapshot = read_baseline(tmp_path).snapshot
     need, policy = (record_data(snapshot.entries[address]) for address in ("pain/need", "decision/policy"))
-    earlier = {**need, "says": "Obsolete zeppelin wording."}
-    wider = {**policy, "options": [*policy["options"], {"id": "seven", "sets": {"parameter/duration": {"value": 7}}}]}
+    seven: Value = {"id": "seven", "sets": {"parameter/duration": {"value": 7}}}
+    options = policy["options"]
+    assert isinstance(options, list)
+    earlier: dict[str, Value] = {**need, "says": "Obsolete zeppelin wording."}
+    wider: dict[str, Value] = {**policy, "options": [*options, seven]}
     events: dict[str, Value] = {
         key: {
             "operation": operation,
