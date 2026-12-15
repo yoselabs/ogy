@@ -23,6 +23,27 @@ All checks ran after the fixes. No gate rerun; only eval result records changed
 afterwards. Coordinator replay and an unchanged-tree gate receipt remain.
 No agent-performance metric measured.
 See the [ledger](ledger.md) for changed goldens, refusals and follow-up acceptance.
+
+Same eval, Astra repair: **18 failures / 18 new cases** before source changes,
+then **74 passes / 74 switch cases** (18 new, 56 existing; 10.50 seconds).
+The initial fixture-defect run is excluded from the baseline. The primary metric
+remains incorrect activation/protection verdicts, with adoption at zero across
+both layouts and the broad v3 suite plus one bare gate and coordinator replay.
+All nine ordinary Astra sequences are separate cases; the two-withdrawals variant
+is refused atomically at the first contradictory after-image. One shared verdict
+checks the final effective result, independent of live competing prescriptions.
+One path-aware chain reconstruction replaces `restore` and `original_value`;
+cards consume its projected result instead of a second sparse-patch projection.
+Source lines: 917 → 918 across four touched files; largest file 294, largest
+function 49; new test file 250. No existing test/golden edits. Ruff and pyrefly
+pass. Finding 5's answer-only supersession filter is implemented but its constructed
+history case is untested here. Broad v3: **3,825 passes**, four workers, 186.89
+seconds. The single bare `just check` exits 0: 5,766 Python tests (213.29 seconds),
+38 shell checks, nine fresh green steps and ten unchanged receipts. Queue: 606.7
+seconds; no source changed during the gate. Only eval result records changed
+afterwards; no rerun. Coordinator replay and finding 5's constructed-history replay
+remain, with acceptance in the ledger. No agent-performance metric measured.
+
 Slice 26 Astra round 2 (`ogy-clfxq`, `ogy-xbjqv`, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: live authority refusal/control failures. Adoption rule:
 zero failures in both layouts, readable earlier delegated receipts, and detection of

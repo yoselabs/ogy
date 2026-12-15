@@ -109,7 +109,7 @@ def creations(history: History) -> dict[str, tuple[str, str]]:
     displaced = {
         (item.text("event"), item.text("target"))
         for event in history.events.values()
-        if event.text("condition") != "pending"
+        if event.text("operation") == "answer" and event.text("condition") != "pending"
         for item in event.records("supersedes")
         if item.value("fields") in ([], [[]])
     }

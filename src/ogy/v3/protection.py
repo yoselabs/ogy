@@ -128,6 +128,14 @@ def protect_batch(
     # Reapplying policy would erase inherited hypothetical fills; saves reject those bases upstream.
     if not snapshot.hypothetical:
         projected = effective_snapshot(projected)
+    for event, transition in incoming_transitions(retained, snapshot.history):
+        for target in transition.targets:
+            entry = projected.entries.get(target)
+            actual = fingerprint(record_data(entry)) if entry is not None else None
+            require(
+                same_literal(actual, event.child("after").value(target)),
+                f"switch effective result differs from reviewed after-image: {target}",
+            )
     findings.extend(check_history(replace(snapshot, entries=candidate.entries), projected))
     retained = replace(retained, entries=authored_entries, history=retained.history.reviewed(retained.entries))
     findings.extend(check_history(retained, projected, replaying=True, displaced=displaced))

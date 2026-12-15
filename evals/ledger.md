@@ -7,6 +7,64 @@ transaction while preserving disclosed independent content and refusing hidden
 displacement? Primary engineering metric: wrong activation or protection verdicts;
 adopt at zero across both layouts, the full v3 suite and the single bare gate green,
 followed by coordinator Astra replay. No model comparison or capture-quality claim.
+
+Astra repair (same question and adoption rule, 2026-12-15): the corrected
+failure-first baseline is **18 failures / 18 new cases**, nine exact ordinary
+command sequences in both layouts in `tests/test_v3_switches_chain.py`. An initial
+run exposed fixture defects (a missing area, a grant naming only policy, and a
+protected edit); these were corrected before measuring that baseline. Coverage:
+finding 1's distinct-after-image competitor, delegated competitor/unit-only switch,
+and both withdrawals with an intervening inspected unit edit; finding 2's nested
+null/sparse/omit, independent baseline and inverse with independent descendants;
+finding 3's twice-switched creation; finding 4's moved creation and empty mapping.
+The withdrawal variant now stops at the first contradiction, with unchanged bytes,
+before restoration can be lost with zero surviving hold prescriptions.
+
+For finding 1 we chose **(a)**: `protect_batch` checks every incoming switch target
+against its sealed after-image *after* the existing full effective projection.
+The named refusal is `switch effective result differs from reviewed after-image`.
+Because `error-first` requires refusal before publication and `one-owner-per-fact`
+requires one verdict, preview and save share this check; no second projection or
+writer check was added. `switch_projection` still validates the recorded result
+against the reviewed transition, so the new invariant does not trust a forged
+after-image or depend on surviving competing prescriptions.
+
+For findings 2 and 3, `transitions.restored_value` unwinds the predecessor chain
+using `independent_edits`: each path returns to its pre-displacement value while
+changes between after-images and subsequent before-images survive. Mapping
+presence no longer claims every descendant; nested deletion and original target
+absence use that same computation. Deleted `restore` and `original_value`, including
+the immediate-predecessor creation special case. `restored_entries` consumes the
+reconstruction. No second restoration path, Snapshot member or module state.
+For finding 4, `review_cards.option_lines` computes `switch_lines` once per option
+and passes its projected result to `option_effects`, also used for call rendering;
+the raw sparse-patch projection inside `option_effects` was deleted. No existing
+tests or goldens were edited. For finding 5, the cheap fix fell out:
+`candidates.creations` filters supersession from answer events only, matching
+effective answer selection. Its constructed non-answer-history input remains
+untested in this ordinary-command regression; no broader history change was made.
+
+Measured source counts before → after: transitions 210 → 206; protection 204 → 212;
+review_cards 297 → 294; candidates 206 → 206 (917 → 918 total). Largest touched
+source function: 49 lines (`option_lines`), largest source file: 294. The new
+scenario file has 250 lines; existing switch coverage remains 551 lines / 56 cases.
+Focused verification: 74 passes (18 new + 56 existing) in 10.50 seconds. Ruff
+check/format and pyrefly pass. `uv run pytest tests -q -n 4 -k v3`: **3,825
+passed**, 186.89 seconds, four workers. The **single bare `just check` exits 0**:
+5,766 Python tests pass in 213.29 seconds and all 38 shell checks pass. Nine steps
+ran green; ten reused unchanged receipts. The invocation queued 606.7 seconds;
+source stayed unchanged throughout the gate. No rerun. Only the ledger and metrics
+result paragraphs changed after the gate. KB check: ok; 30 owner decisions wait,
+dropped lists 125 historical items; zero answers recorded. No Git operations or
+bead status updates.
+
+WHAT ELSE for this repair: coordinator Astra replay (acceptance: all nine sequences
+in both layouts either publish exactly the reviewed after-image or refuse by name
+with unchanged bytes; independent descendants and original absence survive).
+Finding 5 constructed-history replay remains untested (acceptance: a valid put
+supersession cannot hide a still-effective answer creator or reassert moved area).
+The existing unsupported-operation follow-ups below retain their acceptance.
+
 The first eight switch scenarios all failed before implementation. Subsequent
 failure-first cases exposed hidden live replacement, moved-creator display and
 placement loss, and four entry/part creation reversals whose reservations were

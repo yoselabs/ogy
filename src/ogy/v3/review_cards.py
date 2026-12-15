@@ -66,13 +66,13 @@ def patch_fields(value: Value, shape: str, path: tuple[str, ...] = ()) -> Iterat
             yield from patch_fields(item, form, (*path, key))
 
 
-def option_effects(snapshot: Snapshot, option: Record, owner: str = "") -> tuple[Effect, ...]:
+def option_effects(snapshot: Snapshot, option: Record, projected: Snapshot) -> tuple[Effect, ...]:
     effects = []
     sets = thaw_value(option.sets())
-    projected = option_snapshot(snapshot, option, owner)
     for target, patch in sorted(sets.items()) if isinstance(sets, dict) and not binding_marker(sets) else ():
         for path, value, form in patch_fields(patch, target.partition("/")[0]):
             marker = binding_marker(value)
+            hints = tuple(fill_hints(value, form)) if not marker else ()
             after = (
                 f"fill {marker.name} <{form}>"
                 if marker
@@ -80,11 +80,8 @@ def option_effects(snapshot: Snapshot, option: Record, owner: str = "") -> tuple
                 if path and value is None
                 else "remove entry"
                 if value is None
-                else exact(value)
+                else exact(value if hints else field_value(projected, target, path))
             )
-            hints = tuple(fill_hints(value, form)) if not marker else ()
-            if (isinstance(value, dict) and not value) or (path == ("area",) and owner):
-                after = exact(field_value(projected, target, path))
             if hints:
                 after += " (" + ", ".join(hints) + ")"
             effects.append(Effect(target, path, exact(field_value(snapshot, target, path)), after))
@@ -200,7 +197,8 @@ def option_lines(
     active: Snapshot, options: tuple[Record, ...], targets: set[str], calls: tuple[str, ...], proposal: Value, *, address: str
 ) -> list[str]:
     baseline = effective_snapshot(active)
-    effects = [option_effects(baseline, option, address) for option in options]
+    transitions = [switch_lines(active, address, option) for option in options]
+    effects = [option_effects(baseline, option, result) for option, (_, result) in zip(options, transitions, strict=True)]
     common = tuple(effect for effect in effects[0] if all(effect in branch for branch in effects[1:])) if effects else ()
     shared = (
         {
@@ -215,7 +213,7 @@ def option_lines(
     lines.extend(f"    {effect.line()}" for effect in common)
     lines.extend(metadata_lines(shared, "    "))
     proposed = Record(proposal).text("chose") if isinstance(proposal, dict) else ""
-    for option, branch in zip(options, effects, strict=True):
+    for option, branch, (switching, result) in zip(options, effects, transitions, strict=True):
         marker = " [proposed]" if proposed == option.text("id") else ""
         lines.append(f"  Option {option.text('id')}: {exact(option.value('label'))}{marker}")
         if marker:
@@ -232,7 +230,6 @@ def option_lines(
             lines.append(f"    Unresolved sets: {exact(sets)}")
         elif not additional and not extra:
             lines.append("    Additional effects: none")
-        switching, result = switch_lines(active, address, option)
         lines.extend(switching)
         projected = call_lines(result, targets)
         if projected != calls:
