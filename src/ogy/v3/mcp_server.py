@@ -46,12 +46,18 @@ def _same_positionals(actions: Sequence[Action], normalize: Callable[[Namespace]
     return all(str(getattr(expected, action.dest)) == str(getattr(actual, action.dest)) for action in positional)
 
 
+def _option_syntax(parser: ArgumentParser, value: object) -> bool:
+    """Whether a data token would be consumed as argparse syntax, including its end-of-options marker."""
+    return isinstance(value, str) and (value == "--" or parser._parse_optional(value) is not None)
+
+
 def _validate_values(
     parser: ArgumentParser,
     normalize: Callable[[Namespace], str | None],
     values: dict[str, object],
     *,
     gaps: bool = True,
+    tokens: bool = True,
 ) -> None:
     """Refuse tool values whose identities would be lost in argparse-mcp's argv conversion."""
     positional = [action for action in parser._actions if not action.option_strings]
@@ -61,8 +67,9 @@ def _validate_values(
             message = f"usage error: '{action.dest}' needs at least one value"
             raise ToolError(message)
         items = value if isinstance(value, list) else [value]
-        if not action.option_strings and any(isinstance(item, str) and item.startswith("-") for item in items):
-            message = f"usage error: positional '{action.dest}' cannot contain a value starting with '-'"
+        if tokens and (not action.option_strings or isinstance(value, list)) and any(_option_syntax(parser, item) for item in items):
+            role = "option" if action.option_strings else "positional"
+            message = f"usage error: {role} '{action.dest}' contains parser syntax"
             raise ToolError(message)
     omitted = None
     for action in positional if gaps else ():
@@ -101,11 +108,11 @@ def _guarded(
             message = f"HTTP tools are pinned; {names} are forbidden"
             raise ToolError(message)
         if parser is not None and normalize is not None:
-            _validate_values(parser, normalize, values)
+            _validate_values(parser, normalize, values, tokens=False)
         if pinned and rewrite is not None:
             rewrite(values)
-            if parser is not None and normalize is not None:
-                _validate_values(parser, normalize, values, gaps=False)
+        if parser is not None and normalize is not None:
+            _validate_values(parser, normalize, values, gaps=False)
         # argparse-mcp also redirects stderr: serialize the complete dependency call, across server instances.
         with _CALL_LOCK:
             return fn(**values)

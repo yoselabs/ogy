@@ -94,7 +94,7 @@ def test_show_refuses_directory_without_address(tmp_path: Path, pinned: bool, vi
         ("show", {"address": "-pain"}, "address"),
         ("find", {"directory": ".", "words": ["--", "hold"]}, "words"),
         ("find", {"directory": ".", "words": ["--rev", "HEAD", "hold"]}, "words"),
-        ("find", {"directory": "-kb", "words": ["hold"]}, "directory"),
+        ("find", {"directory": ".", "words": ["-h"]}, "words"),
     ],
 )
 def test_positional_tokens_cannot_become_parser_syntax(
@@ -102,8 +102,73 @@ def test_positional_tokens_cannot_become_parser_syntax(
 ) -> None:
     async def scenario() -> None:
         async with Client(build_v3(tmp_path if pinned else None)) as client:
-            with pytest.raises(ToolError, match=rf"usage error: positional '{field}'.*starting with '-'"):
+            with pytest.raises(ToolError, match=rf"usage error: positional '{field}'.*parser syntax"):
                 await client.call_tool(verb, arguments)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+@pytest.mark.parametrize("words", [["-"], ["-1"], ["-.5"], ["hold", "-", "hold"]])
+def test_positional_dash_data_reaches_cli_unchanged(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], pinned: bool, words: list[str]
+) -> None:
+    home = pinned_repo(tmp_path)
+    root = home / "kb"
+    if pinned:
+        root = root.rename(home / "-kb")
+    assert v3_cli.run(["find", str(root), "--repo", str(home), "--rev", ".", *words]) == 0
+    output = capsys.readouterr().out.rstrip("\n")
+    observed: list[tuple[Path, list[str]]] = []
+    original = v3_cli.MODULES["find"].invoke
+
+    def observe(snapshot, args, baseline=None):
+        observed.append((args.directory, list(args.words)))
+        return original(snapshot, args, baseline)
+
+    monkeypatch.setattr(v3_cli.MODULES["find"], "invoke", observe)
+    arguments: dict[str, object] = {"directory": "-kb" if pinned else str(root), "words": words}
+    if not pinned:
+        arguments["repo"] = str(home)
+    answered = asyncio.run(build_v3(home if pinned else None).call_tool("find", arguments)).structured_content
+    assert answered == {"exit_code": 0, "output": output}
+    assert observed == [(root, words)]
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+@pytest.mark.parametrize("cards", [["decision/hold-policy", "--", "kb"], ["x", "--fills", "{}"], ["x", "-h"]])
+def test_option_list_items_cannot_become_parser_syntax(tmp_path: Path, pinned: bool, cards: list[str]) -> None:
+    home = pinned_repo(tmp_path)
+    arguments: dict[str, object] = {"directory": "kb" if pinned else str(home / "kb"), "cards": cards, "fills": "{}"}
+
+    async def scenario() -> None:
+        async with Client(build_v3(home if pinned else None)) as client:
+            with pytest.raises(ToolError, match=r"usage error: option 'cards'.*parser syntax"):
+                await client.call_tool("review", arguments)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+@pytest.mark.parametrize("word", ["-1", "-.5"])
+def test_negative_number_options_change_token_interpretation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pinned: bool, word: str
+) -> None:
+    original = v3_cli.parser
+
+    def parser(*, repository=False):
+        top = original(repository=repository)
+        choices = next(action.choices for action in top._actions if action.dest == "command")
+        assert isinstance(choices, dict)
+        choices["find"].add_argument("-1", dest="negative_one", action="store_true")
+        return top
+
+    monkeypatch.setattr(v3_cli, "parser", parser)
+
+    async def scenario() -> None:
+        async with Client(build_v3(tmp_path if pinned else None)) as client:
+            with pytest.raises(ToolError, match=r"usage error: positional 'words'.*parser syntax"):
+                await client.call_tool("find", {"directory": str(tmp_path), "words": [word]})
 
     asyncio.run(scenario())
 
@@ -144,16 +209,25 @@ def test_variable_option_cannot_consume_explicit_or_injected_directory(
 
 
 @pytest.mark.parametrize("pinned", [False, True])
-def test_a_following_option_stops_variable_option_consumption(tmp_path: Path, pinned: bool) -> None:
+def test_a_following_option_stops_variable_option_consumption(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pinned: bool) -> None:
     home = pinned_repo(tmp_path)
     arguments: dict[str, object] = {
         "directory": "kb" if pinned else str(home / "kb"),
         "cards": ["decision/hold-policy"],
         "fills": "{}",
     }
+    observed: list[list[str]] = []
+    original = v3_cli.MODULES["review"].invoke
+
+    def observe(snapshot, args, baseline=None):
+        observed.append(list(args.cards))
+        return original(snapshot, args, baseline)
+
+    monkeypatch.setattr(v3_cli.MODULES["review"], "invoke", observe)
     answered = asyncio.run(build_v3(home if pinned else None).call_tool("review", arguments)).structured_content
     assert answered is not None and answered["exit_code"] == 0
     assert "decision/hold-policy" in str(answered["output"])
+    assert observed == [["decision/hold-policy"]]
 
 
 @pytest.mark.parametrize("view", ["context", "readback", "diff"])
