@@ -117,8 +117,9 @@ def order_lines(target: str, value: Value, covered: set[str]) -> list[str]:
     return lines
 
 
-def baseline_lines(snapshot: Snapshot, targets: set[str], *, switching: bool = False) -> list[str]:
-    calls = call_lines(snapshot, targets)
+def baseline_lines(snapshot: Snapshot, targets: set[str], *, switching: bool = False, calls: tuple[str, ...] | None = None) -> list[str]:
+    """`calls`: the call display already built for these targets of this snapshot, so it is not built twice."""
+    calls = call_lines(snapshot, targets) if calls is None else calls
     covered = covered_subjects(snapshot, targets)
     wording = "switches restore displaced paths; independent fields stay unchanged" if switching else "omitted fields stay unchanged"
     lines = [f"  Baselines (effective; {wording}):" + ("" if targets else " none")]

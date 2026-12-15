@@ -11,7 +11,6 @@ from tests.v3_records import write_answer
 from ogy.v3.checks import check
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import (
-    COMMON,
     KINDS,
     REQUIRED,
     SHAPES,
@@ -25,6 +24,7 @@ from ogy.v3.model import (
     validate,
 )
 from ogy.v3.records import record_data, thaw_value
+from ogy.v3.schema import COMMON
 from ogy.v3.snapshot import Snapshot, base_path, load
 from ogy.v3.storage import read_baseline
 from ogy.v3.transactions import preview_batch
