@@ -10,7 +10,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 - id clashes refused: 14
 - identity rows by status: converted 2081, folded 4, lost 44, merged 125, refused 48, removed 93
 - top-level fields (partial: read, part of it has no home) by status: awaiting-4b 589, converted 1906, lost 1105, partial 347, refused 145
-- loss rows: 2292; reviewed readings: 1813
+- loss rows: 2298; reviewed readings: 1813
 - built files not carried: 147 (299 lines)
 - unaccounted values: 0
 - unread inputs: 0
@@ -183,6 +183,11 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | options.sets (patch to another entry) | §9 kinds, workflow: Kept. Renamed flow. The target has no v3 entry: it is cut, merged, refused or a part with no qualified key. | 13 | product/removal/decision/removal-end-line |
 | performs | §9 kinds, handler: Cut. Code owns implementation. Optional `verify` declares a contract; its check is deferred. Field performs: §9 kinds, handler: Cut. Code owns implementation. | 11 | software/checks/handler/check |
 | pin | §9 kinds, dependency: Merged / cut. Outside behavior → actor. Package pins → manifest, no duplicate entries. Field pin: §9 kinds, dependency: Package pins → manifest, no duplicate entries. | 4 | software/mcp/dependency/argparse-mcp |
+| position | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. v3 restores the part at index 3; v1 recorded position 0. | 1 | product/removal/entity/removed-item/attr/id |
+| position | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. v3 restores the part at index 6; v1 recorded position 3. | 1 | product/inspection/entity/inspection-projection/attribute/diagnostics |
+| position | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. v3 restores the part at index 7; v1 recorded position 1. | 1 | product/inspection/entity/inspection-projection/attribute/models |
+| position | §9 kinds, case: Merged. Automatic guarded outcome. v3 restores the part at index 0; v1 recorded position 1. | 1 | product/checks/workflow/check-and-land/step/judge/case/otherwise |
+| position | §9 kinds, case: Merged. Automatic guarded outcome. v3 restores the part at index 0; v1 recorded position 2. | 2 | product/capture/workflow/capture-entries/step/check/case/locked |
 | proof | §9 kinds, case: Merged. Automatic guarded outcome. Field proof: Test proof reaches code through `verify` contracts; their check is deferred (decision v3-ready-unbuilt-checks). | 4 | software/setup/workflow/init-reads-its-files |
 | proof | §9 kinds, choice: Merged. Person-selected guarded outcome. Field proof: Test proof reaches code through `verify` contracts; their check is deferred (decision v3-ready-unbuilt-checks). | 3 | product/checks/workflow/prove-built |
 | proof | §9 kinds, interface: Merged. Flow entries for starts and interactions. Detailed screen composition → design/code. Field proof: Test proof reaches code through `verify` contracts; their check is deferred (decision v3-ready-unbuilt-checks). | 6 | product/capture/interface/kinds |

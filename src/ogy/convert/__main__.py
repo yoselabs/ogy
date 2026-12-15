@@ -14,7 +14,7 @@ from ogy.convert.report import render_identity_map, render_loss_detail, render_l
 from ogy.convert.run import convert_kb
 from ogy.convert.validation import check_findings
 from ogy.fieldtypes import fields_problems
-from ogy.kinds import Holds, Kind, Shape
+from ogy.kinds import NAME, Holds, Kind, Shape
 from ogy.layout import Place, locate
 from ogy.ops import run_check
 from ogy.target import KB_DIR, Target
@@ -29,23 +29,46 @@ def target_of(kb: Path) -> Target:
     return cli_target(argparse.Namespace(repo=kb.parents[len(KB_DIR.split("/")) - 1], rev=None, ontology=None)).at(".")
 
 
-def part_items(part: Kind, found: Value) -> list[Value]:
+def shaped(part: Kind, found: Value) -> list[Value] | None:
+    """The items of a part field if its value has the declared holding shape (a keyed mapping, a list, or one mapping), else None."""
     if part.holding is Holds.MAP:
-        return list(found.values()) if isinstance(found, dict) else [found]
-    return list(found) if isinstance(found, list) else [found]
+        return list(found.values()) if isinstance(found, dict) and all(NAME.fullmatch(key) for key in found) else None
+    if part.holding is Holds.LIST:
+        return list(found) if isinstance(found, list) else None
+    return [found] if isinstance(found, dict) else None
 
 
 def parts_ok(ontology: Ontology, kind: Kind, data: Value) -> bool:
-    """True when the nested parts of `data` pass v1's strict field check (the kind's parts, to any depth)."""
+    """True when the nested parts of `data` pass v1's strict field check (the kind's parts, to any depth), each in its declared shape."""
     for part in ontology.parts_of(kind.kind):
         found = data.get(part.key or "") if isinstance(data, dict) else None
-        for item in [] if found is None else part_items(part, found):
+        if found is None:
+            continue
+        items = shaped(part, found)
+        if items is None:
+            return False
+        for item in items:
             known = [inner.key or "" for inner in ontology.parts_of(part.kind)]
             if not isinstance(item, dict) or fields_problems(ontology, part.fields, item, known, old=part.old_names):
                 return False
             if not parts_ok(ontology, part, item):
                 return False
     return True
+
+
+def parent_ok(bottom: Kind | None, parent: Value) -> bool:
+    """A whole entry has no parent; a part's parent names the key it sat under (`attrs` is the old key of an attribute)."""
+    if bottom is None:
+        return parent is None
+    keys = {bottom.key, *(["attributes", "attrs"] if bottom.kind == "attribute" else [])}
+    return isinstance(parent, dict) and parent.get("key") in keys
+
+
+def home_ok(parts: list[str], top: Kind) -> bool:
+    """The whole entry sits in a layer its kind may live in, or in the kind's fixed folder."""
+    if len(parts) == 4:
+        return top.area is None and parts[0] in top.layers
+    return top.area == parts[0]
 
 
 def v1_gate(ontology: Ontology) -> Gate:
@@ -81,13 +104,11 @@ def v1_gate(ontology: Ontology) -> Gate:
         if found is None or kind_of(kind) is None:
             return False
         parts, top, bottom = found
-        if bottom is None:
-            ok = parent is None
-        else:
-            keys = {bottom.key, *(["attributes", "attrs"] if bottom.kind == "attribute" else [])}
-            ok = isinstance(parent, dict) and parent.get("key") in keys
+        names = [parts[-1], *address.split("/")[len(parts) :][1::2]]  # the whole entry's id and the key of each part under it
+        if not all(NAME.fullmatch(name) for name in names):
+            return False  # every id and key of the chain is a v1 name (lowercase kebab-case)
         layered = len(parts) == 4
-        if not ok or (layered and (top.area is not None or parts[0] not in top.layers)) or (not layered and top.area != parts[0]):
+        if not (parent_ok(bottom, parent) and home_ok(parts, top)):
             return False
         if layered and top.shape is Shape.SINGLE and parts[3] != parts[1]:
             return False

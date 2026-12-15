@@ -98,7 +98,9 @@ def yaml_files(root: Path, unread: list[tuple[str, str]]) -> list[Path]:
         for child in children:
             path = Path(child.path)
             try:
-                if child.is_dir():
+                if child.is_symlink():  # v1's worktree source skips links, so v1's check never read this one
+                    unread.append((path.relative_to(root).as_posix(), "a symbolic link: v1 does not read it"))
+                elif child.is_dir():
                     pending.append(path)
                 elif child.name.endswith(".yml"):
                     found.append(path)

@@ -346,3 +346,43 @@ def test_a_snapshot_listed_whole_is_shown_whole(tmp_path: Path) -> None:
     ident = str(first(any_yaml.load((root / "docs/kb" / P / "removed.yml").read_text()))["id"])
     row = next(loss for loss in real(root).losses if loss.v1 == ident and loss.name == "snapshot")
     assert row.detail.count("word") >= 160
+
+
+@pytest.mark.parametrize("position", [0, 1, 7])
+def test_a_removed_attribute_whose_slot_is_not_restored_lists_the_position(tmp_path: Path, position: int) -> None:
+    root = repo(tmp_path)
+    ident = f"{P}/entity/tool/attribute/gone"
+    ledger(root, ident, "attribute", {"address": f"{P}/entity/tool", "key": "attributes", "position": position})
+    edit(root, f"{P}/removed.yml", lambda d: first(d).update(snapshot={"says": "Gone thing.", "type": "text"}))
+    rows = [loss for loss in real(root).losses if loss.v1 == ident and loss.name == "parent.position"]
+    assert [row.detail for row in rows] == [f"position {position}"]
+
+
+@pytest.mark.parametrize("ident", ["rule/Bad", "rule/bad_id", "rule/bad--id", "entity/tool/attribute/BAD"])
+def test_a_removed_address_with_a_name_v1_rejects_is_listed_never_an_event(tmp_path: Path, ident: str) -> None:
+    root = repo(tmp_path)
+    kind = ident.split("/")[-2] if ident.count("/") > 1 else "rule"
+    parent: dict[str, object] | None = {"address": f"{P}/entity/tool", "key": "attributes", "position": 0} if kind == "attribute" else None
+    ledger(root, f"{P}/{ident}", kind, parent)
+    conversion = real(root)
+    assert not [e for e in conversion.events.values() if ident.rsplit("/", 1)[-1] in str(e["before"])]
+    assert {row.status for row in conversion.identity_map if row.v1 == f"{P}/{ident}"} <= {"lost", "refused"}
+
+
+@pytest.mark.parametrize(
+    ("ident", "kind", "snapshot"),
+    [
+        (f"{P}/workflow/gone", "workflow", {"label": "Gone", "timeout": []}),
+        ("software/lending/decision/gone", "decision", {"says": "Gone?", "proposal": []}),
+        (f"{P}/workflow/gone", "workflow", {"label": "Gone", "steps": []}),
+        (f"{P}/entity/gone", "entity", {"says": "Gone", "attributes": []}),
+    ],
+)
+def test_an_empty_container_of_the_wrong_shape_lists_the_snapshot_whole(
+    tmp_path: Path, ident: str, kind: str, snapshot: dict[str, object]
+) -> None:
+    root = repo(tmp_path)
+    ledger(root, ident, kind, None)
+    edit(root, "/".join([*ident.split("/")[:2], "removed.yml"]), lambda d: first(d).update(snapshot=snapshot))
+    conversion = real(root)
+    assert any(loss.v1 == ident and loss.name == "snapshot" for loss in conversion.losses)

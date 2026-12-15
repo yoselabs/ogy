@@ -2404,3 +2404,8 @@ v1 to v3 converter, round 5 (2026-12-15, ogy-0hdb): **untested as an agent eval*
 (`cli.target_of` plus `ops.run_check`), snapshots are checked strictly, every envelope string is kept or listed, historical ownership is
 decided by the resolved ontology, and the inventory verifies built output. Proved by `tests/test_convert_gate.py` and
 `tests/test_convert_inputs.py`; counts in `evals/convert/README.md` ("Round 5").
+
+v1 to v3 converter, round 6 (2026-12-15, ogy-0hdb): **untested as an agent eval**; deterministic only. Removal positions listed, v1 names
+required for removed addresses, snapshot holding shapes checked before items, symlinks named unread, inventory checks each end's own text
+and the retained content's fingerprint. Proved by `tests/test_convert_gate.py` and `tests/test_convert_inputs.py`; see
+`evals/convert/README.md` ("Round 6").

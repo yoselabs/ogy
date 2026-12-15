@@ -113,7 +113,7 @@ def case_position(members: list[dict[str, Value]], order: Value, ctx: Context, p
 
 def restore(
     owner: dict[str, Value], item: dict[str, Value], ctx: Context, *, scope: str, key: str, step: str | None
-) -> tuple[dict[str, Value] | None, Context, Value]:
+) -> tuple[dict[str, Value] | None, Context, Value, int]:
     """The owner as it was before the part left, or None when a live part already holds the key. The caller adopts the
     scratch context only once the restored owner validates, so a refused part reserves nothing."""
     result = deepcopy(owner)
@@ -122,12 +122,13 @@ def restore(
     if scope in {"facts", "states"}:
         group = result.setdefault(scope, {})
         if key in group:  # type: ignore[operator]
-            return None, inner, body
+            return None, inner, body, -1
         group[key] = body  # type: ignore[index]
+        index = list(group).index(key)  # type: ignore[arg-type]
     else:
         members = result.setdefault(scope, []) if scope != "outcomes" else _step(result, step)
         if members is None or any(member.get("id") == key for member in members):  # type: ignore[union-attr]
-            return None, inner, body
+            return None, inner, body, -1
         if scope == "outcomes" and item.get("kind") == "case":
             snapshot = item.get("snapshot")
             order = snapshot.get("order") if isinstance(snapshot, dict) else None
@@ -135,8 +136,9 @@ def restore(
             position = case_position(members, order, ctx, prefix)  # type: ignore[arg-type]
             if isinstance(order, int | float) and not isinstance(order, bool):
                 ctx.orders[f"{prefix}/{key}"] = float(order)
-        members.insert(min(position, len(members)), body)  # type: ignore[union-attr, arg-type]
-    return result, inner, body
+        index = min(position, len(members))  # type: ignore[arg-type]
+        members.insert(index, body)  # type: ignore[union-attr]
+    return result, inner, body, index
 
 
 def _step(owner: dict[str, Value], step: str | None) -> list[dict[str, Value]] | None:

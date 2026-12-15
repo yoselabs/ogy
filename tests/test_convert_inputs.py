@@ -18,6 +18,8 @@ from ogy.convert.coerce import sequence
 from ogy.convert.report import render_summary
 from ogy.snapshot import load
 from ogy.source import WorktreeSource
+from ogy.v3.fingerprints import fingerprint
+from ogy.v3.model import record_data, validate_entry
 lazy from ogy.convert.model import Conversion, IdentityRow
 
 LEDGER = "product/shop/removed.yml"
@@ -58,11 +60,20 @@ def resolves(conversion: Conversion, v3: str | None) -> bool:
     return destination(conversion, v3) is not None
 
 
+def retained(conversion: Conversion, print_: str) -> bool:
+    """The content kept under a fingerprint hashes to that fingerprint again, read back through v3."""
+    content = conversion.content.get(print_)
+    try:
+        return content is not None and fingerprint(record_data(validate_entry(content))) == print_
+    except ValueError:
+        return False
+
+
 def event_resolves(conversion: Conversion, v3: str | None) -> bool:
     """A removed row's history is real: an event names the entry and its before fingerprint is retained content."""
     entry = (v3 or "").partition("#")[0]
     return any(
-        entry in event["before"] and event["before"][entry] in conversion.content  # type: ignore[operator]
+        entry in event["before"] and retained(conversion, event["before"][entry])  # type: ignore[index]
         for event in conversion.events.values()
     )
 
@@ -85,16 +96,25 @@ FOLDED_PARTS = {"proposal": "proposal", "input": "inputs", "end": "ends", "worka
 RULED = {"refused", "lost"}
 
 
-def has_key(found: object, key: str) -> bool:
+def completions(found: object) -> set[str]:
+    """Every text a `complete` destination holds anywhere in an object."""
     if isinstance(found, dict):
-        return key in found or any(has_key(item, key) for item in found.values())
-    return isinstance(found, list) and any(has_key(item, key) for item in found)
+        own = {found["complete"]} if isinstance(found.get("complete"), str) else set()
+        return own.union(*(completions(item) for item in found.values()))
+    return set().union(*(completions(item) for item in found)) if isinstance(found, list) else set()
+
+
+def end_text(address: str) -> str:
+    """The sentence v1 wrote for an end."""
+    entry = next(e for a, e in load(WorktreeSource(REPO, "docs/kb"), python()).entries.items() if str(a) == address)
+    return str(entry.fields["says"])
 
 
 def row_ok(conversion: Conversion, row: IdentityRow, rows: dict[str, list[IdentityRow]]) -> bool:
     if row.v3 is None and row.status == "merged" and row.part == "ends":  # an end is the text of a `complete` destination
         flow = row.v1.rsplit("/", 2)[0]
-        return any(has_key(destination(conversion, own.v3), "complete") for own in rows.get(flow, []) if own.status == "converted")
+        text = end_text(row.v1)  # this end's own sentence, not any completion of the flow
+        return any(text in completions(destination(conversion, own.v3)) for own in rows.get(flow, []) if own.status == "converted")
     if row.status == "removed":
         return event_resolves(conversion, row.v3)
     return row.status in RULED or (row.status in {"converted", "merged", "folded"} and resolves(conversion, row.v3))
@@ -158,6 +178,14 @@ def drop_outcome(conversion: Conversion, entry: str, step: str, key: str) -> Non
             item["outcomes"] = [o for o in item["outcomes"] if o["id"] != key]  # type: ignore[index]
 
 
+def step_outcome(conversion: Conversion, key: str) -> dict[str, object]:
+    return next(o for o in conversion.entries["flow/notify"]["steps"][0]["outcomes"] if o["id"] == key)  # type: ignore[index, union-attr]
+
+
+def retained_rule(conversion: Conversion) -> dict[str, object]:
+    return next(c for c in conversion.content.values() if c.get("id") == "old-reminder-rule")  # type: ignore[union-attr]
+
+
 def test_the_inventory_has_no_gap_on_an_honest_run(tmp_path: Path) -> None:
     assert inventory_gaps(built(tmp_path, "kb")) == set()
 
@@ -178,6 +206,14 @@ def test_the_inventory_has_no_gap_on_an_honest_run(tmp_path: Path) -> None:
         ("every event", lambda c: c.events.clear(), "product/lending/rule/old-reminder-rule"),
         ("all retained content", lambda c: c.content.clear(), "product/lending/rule/old-reminder-rule"),
         ("both", lambda c: (c.events.clear(), c.content.clear()), "product/lending/rule/old-reminder-rule"),
+        ("a completion deleted", lambda c: step_outcome(c, "ok").pop("to"), "product/lending/workflow/notify/end/sent"),
+        (
+            "a completion replaced by the other",
+            lambda c: step_outcome(c, "ok").update(to=step_outcome(c, "otherwise")["to"]),
+            "product/lending/workflow/notify/end/sent",
+        ),
+        ("a retained sentence deleted", lambda c: retained_rule(c).pop("says"), "product/lending/rule/old-reminder-rule"),
+        ("retained content emptied", lambda c: retained_rule(c).clear(), "product/lending/rule/old-reminder-rule"),
     ],
 )
 def test_the_inventory_notices_output_that_disappears_while_the_claims_stay(
@@ -271,6 +307,9 @@ class Flaky:
         raise OSError(5, "Input/output error", self.path)
 
     def is_file(self, *, follow_symlinks: bool = True) -> bool:
+        raise OSError(5, "Input/output error", self.path)
+
+    def is_symlink(self) -> bool:
         raise OSError(5, "Input/output error", self.path)
 
 

@@ -127,8 +127,8 @@ table (25 malformed bases) that each exit 3 and build nothing.
 
 ## Round 5 (Astra on 1855e714)
 
-- **The gate is v1's own CLI path.** The target comes from `ogy.cli.target_of` (flags over `ogy.yml`, so the configured ontology and
-  revision) and the findings from `ops.run_check(target, landing=True)`, so the repository name and the merge base are in. The folder must
+- **The gate is v1's own CLI path.** The target comes from `ogy.cli.target_of` (flags over `ogy.yml`, so the configured ontology; the converter reads the
+  worktree, so a configured revision is not honored) and the findings from `ops.run_check(target, landing=True)`, so the repository name and the merge base are in. The folder must
   be `<repository>/docs/kb`. Regression cases in `tests/test_convert_gate.py` for `product-area`, `bad-path` (a configured ontology),
   `removed-unrecorded` and `edited-append-only` (a Git repository with a land branch and a work branch).
 - **Snapshots are checked strictly** (missing required fields fail), nested parts too. Every envelope `title` and `said` is kept in the
@@ -147,3 +147,17 @@ table (25 malformed bases) that each exit 3 and build nothing.
   48, removed 93; unaccounted 0, unread 0. The fixture is unchanged (25 entries, 1 event).
 - Not fixed (beads): integer priorities above 2^53 still convert as floats; v1's worktree source skips symlinks and the converter's scan
   follows them; container shapes inside snapshots (an effects mapping, a timeout list) reach a mapper.
+
+## Round 6 (Astra on 78f24ac1)
+
+- **Removal positions**: a removed attribute's or state's `parent.position` is a listed loss whenever v3 does not restore the part at
+  that index (it was recorded under a name the tracker never matched, and read as taken). Own base: 6 such rows. Tested against the
+  actual loss rows for positions 0, 1 and 7.
+- **Names**: the whole entry's id and every part key of a removed address must be v1 names (lowercase kebab-case) before history is made.
+- **Snapshot shapes**: a part field must have its declared holding shape (a keyed mapping, a list, or one mapping) before its items are
+  looked at, so an empty `timeout: []` or `proposal: []` lists the snapshot whole instead of inventing a part.
+- **Symlinks**: v1's worktree source skips them, so the converter names a link as unread instead of reading what v1 never checked.
+- **Inventory**: a merged end must find its own sentence among the flow's completions; a removal's retained content must hash back to its
+  fingerprint through v3's reader. Four new controls mutate the contents of existing destinations (a completion deleted or replaced by
+  the other end, a retained sentence deleted, retained content emptied).
+- Counts (own base): 651 entries, 77 events, 2298 loss rows, 29 whole-snapshot rows; unaccounted 0, unread 0. Fixture unchanged.

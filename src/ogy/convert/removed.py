@@ -76,24 +76,28 @@ def strings(found: Value) -> set[str]:
     return set().union(*(strings(item) for item in found), set()) if isinstance(found, list) else set()
 
 
-def carry(item: dict[str, Value], ctx: Context, kind: str, kept: Value) -> None:
-    """Account for the ledger envelope: the identity and reason are carried; a `title` or `said` is kept only when the content kept
-    holds that text, else it is listed; bookkeeping and the slot a part held are named as lost."""
-    tr = Tracker(item, str(item.get("id")), kind, ctx.sink)
-    for name in ("id", "kind", "at", "why", "replaced_by", "snapshot"):
+def carry(item: dict[str, Value], ctx: Context, kind: str, kept: Value, index: int | None = None) -> None:
+    """Account for the ledger envelope: the identity is carried; a `title` or `said` is kept only when the content kept holds that
+    text, else it is listed; so is the slot a part held when it was not restored at that index, and the bookkeeping."""
+    ident = str(item.get("id"))
+    tr = Tracker(item, ident, kind, ctx.sink)
+    for name in ("id", "kind", "at", "replaced_by", "snapshot"):
         tr.take(name)
+    reason = tr.take("why")
+    if isinstance(reason, str) and reason != reason.strip():
+        tr.lose("why", "Surrounding whitespace was removed from the reason.")
     parent = tr.take("parent")
-    for name in ("address", "key"):
-        parent.get(name) if isinstance(parent, dict) else None
-    if isinstance(parent, dict) and kind in {"attribute", "state"}:
-        parent.get("position")
-        tr.lose("parent.position", "v3 holds facts and states by key, so the slot the part held is not carried.")
-    elif isinstance(parent, dict):
-        parent.get("position")
+    if isinstance(parent, dict):
+        parent.get("address")
+        parent.get("key")
+        slot = parent.get("position")
+        if index is not None and slot != index:
+            why = f"v3 restores the part at index {index}; v1 recorded position {slot}."
+            ctx.sink.losses.append(Loss(ident, "parent.position", cut_row(kind, "", why), f"position {slot}"))
     held = strings(kept)
     for name in ("said", "title"):
         text = tr.take(name)
-        if text and text not in held:
+        if text is not None and text not in held:
             tr.lose(name, "The removal's own words are not in the content kept for it.")
     for name in ("last_seen", "hash", "ontology"):
         tr.lose(name, "A ledger bookkeeping field; the v1 revision in Git still holds it.")
@@ -175,7 +179,7 @@ class Ledger:
             kind = kind_of(item)
             scope = PARTS[kind][0]
             try:
-                restored, inner, body = restore(states[-1], item, self.ctx, scope=scope, key=key_of(item), step=step_of_part(item))
+                restored, inner, body, index = restore(states[-1], item, self.ctx, scope=scope, key=key_of(item), step=step_of_part(item))
                 if restored is not None:
                     validate_entry(restored)
             except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
@@ -185,7 +189,7 @@ class Ledger:
                 self.refuse(item, "the removed key is reused by a live part of its owner")
                 continue
             adopt(self.ctx, inner, skip=str(item["id"]))
-            carry(item, self.ctx, kind, body)
+            carry(item, self.ctx, kind, body, index)
             states.append(restored)
             kept.append(item)
         kept.reverse()
