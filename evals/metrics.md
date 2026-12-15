@@ -14,6 +14,24 @@ changes, model runs, comprehension scores or agent-performance claims. The full
 gate remains the coordinator's, as instructed. Checksums detect edits; they do
 not authenticate wholesale resealing, consistent with C15/C16.
 
+Review repair extends that same rule to filename identity and durable literal
+content. Two filename-swap cases accepted fresh import before the fix; both now
+refuse load/import. Removing identity coverage in a process-local mutant fails
+both guards. Four typed-fill round trips pass; removing literal normalisation
+fails all four at serialized reload, and restoration passes. The find/inspection
+run first failed five stale-binding cases; both consumers now reseal deliberately,
+and the two-file rerun passes all 181 cases with four workers.
+Specific negative refusal assertions exposed six masked history cases and two
+receipt-meaning cases. All 24 malformed-event inputs now assert their own refusal;
+omitting immutable-event, retained-baseline, displayed-authority and fill-shape
+validators fails 1/4/1/1 respective cases. The final focused run passes 885 cases
+with four workers; the final whole-v3 run passes 2,928 cases with four workers.
+Lint, typecheck and KB check pass. Complete operation replacement remains outside
+C16, including revocation-to-put without recomputing fingerprints; HEAD-anchored
+changes retain committed-history protection. Investigation ogy-fa9s carries the
+single-projection-rule candidate and its counterexamples. No extra mechanism,
+assignments edit, Git operation, full gate or agent-quality claim.
+
 Gate hygiene (ogy-asg6, ogy-p0lx, 2026-12-15): **untested as an agent eval**.
 Engineering regression metric: nine checker cases red against a stub, then
 17/17 targeted cases green; three altered-help assertions red; one literal

@@ -26,6 +26,7 @@ from ogy.v3.review_display import build_receipt
 from ogy.v3.snapshot import Context, LoadError, Snapshot, load
 from ogy.v3.storage import read_baseline
 from ogy.v3.storage_lock import acquire
+from ogy.v3.values import FillValue, Unresolved
 from ogy.v3.work import Status, computed_work
 from ogy.v3.writer import save_batch
 
@@ -74,7 +75,7 @@ def reviewed_account():
 
 def with_event(snapshot, event):
     return History(
-        {**snapshot.history.events, "selected": read_event("selected", seal_answer(event))},
+        {**snapshot.history.events, "selected": read_event("selected", seal_answer("selected", event))},
         snapshot.history.content,
         snapshot.history.baseline,
     )
@@ -142,7 +143,7 @@ def test_shop_receipt_has_five_members_and_inline_display_with_five_day_baseline
         {"event": first, "target": "parameter/hold", "fields": []},
         {"event": first, "target": "decision/policy", "fields": [["options", "five"]]},
     ]
-    snapshot.history = History({**snapshot.history.events, second: read_event(second, seal_answer(data))}, snapshot.history.content)
+    snapshot.history = History({**snapshot.history.events, second: read_event(second, seal_answer(second, data))}, snapshot.history.content)
     assert event.child("before").text("parameter/hold") == fingerprint(record_data(snapshot.entries["parameter/hold"]))
     validate_history(snapshot.history, snapshot.entries)
     snapshot.entries["parameter/hold"].write("value", 3)
@@ -351,7 +352,7 @@ def test_later_grant_revocation_does_not_invalidate_an_answer_receipt(tmp_path, 
     revoked = record_data(record_answer(snapshot, "decision/grant", "stop", identity="revoked"))
     revoked["supersedes"] = [{"event": "permission", "target": "decision/grant", "fields": [["options", "allow", "delegates"]]}]
     snapshot.history = History(
-        {**snapshot.history.events, "revoked": read_event("revoked", seal_answer(revoked))}, snapshot.history.content
+        {**snapshot.history.events, "revoked": read_event("revoked", seal_answer("revoked", revoked))}, snapshot.history.content
     )
     receipt = build_receipt(review_cards(snapshot, ["decision/policy"]))
     assert not map_at(receipt, "authority", "decision/policy")["grants"]
@@ -371,7 +372,7 @@ def test_invalid_historical_receipt_is_an_integrity_error_on_load_and_import(tmp
     snapshot = load(root)
     event = record_data(record_answer(snapshot, "decision/policy", "yes", identity="bad"))
     map_at(event, "receipt")["meaning"] = "0" * 64
-    event = seal_answer(event)
+    event = seal_answer("bad", event)
     baseline = read_baseline(root)
     content: dict[str, Value] = {ref: record_data(entry) for ref, entry in snapshot.history.content.items()}
     imported = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"bad": event}, content=content)
@@ -662,10 +663,10 @@ def test_answer_binding_covers_every_declared_event_member(member):
     snapshot = shop()
     event = record_data(record_answer(snapshot, "decision/policy", "three"))
     sealed = event["binding"]
-    assert answer_binding(event) == sealed
+    assert answer_binding("reviewed", event) == sealed
     # Enumerate the decoder's schema, not a second list of projection fields.
     event[member] = {"edited": True}
-    assert answer_binding(event) != sealed, member
+    assert answer_binding("reviewed", event) != sealed, member
     with pytest.raises(ValueError):
         read_event("edited", event)
 
@@ -675,7 +676,7 @@ def test_future_answer_members_are_bound_without_changing_the_binding_rule(monke
     event = record_data(record_answer(snapshot, "decision/policy", "three"))
     monkeypatch.setitem(history_events.SPECIFIC, "answer", history_events.SPECIFIC["answer"] | {"future_effect"})
     event["future_effect"] = {"nested": ["first"]}
-    event = seal_answer(event)
+    event = seal_answer("future", event)
     assert read_event("future", event).child("future_effect").strings("nested") == ["first"]
     map_at(event, "future_effect")["nested"] = ["second"]
     with pytest.raises(ValueError, match="answer binding mismatch"):
@@ -699,6 +700,70 @@ def test_answer_writer_seals_after_generating_the_instant():
     del event["binding"]
     identity, written = new_event(event)
     data = record_data(written)
-    assert data["binding"] == answer_binding(data)
+    assert data["binding"] == answer_binding(identity, data)
     assert data["condition"] == "pending"
     assert read_event(identity, data) == written
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_swapped_answer_filenames_cannot_redirect_grant_supersession(tmp_path, layout):
+    """A content-ordered grant and refusal keep their identities across load and import."""
+    snapshot = granted_shop()
+    grant = snapshot.entries["decision/grant"]
+    grant.write("options", [*[record_data(option) for option in grant.options()], {"id": "stop"}])
+    snapshot.history = History()
+    for identity, option, says in (("permission", "allow", "First change."), ("second", "stop", "Second change.")):
+        event = record_data(record_answer(snapshot, "decision/grant", option, identity=identity))
+        grant.write("says", says)
+        ref = fingerprint(record_data(grant))
+        map_at(event, "after")["decision/grant"] = ref
+        event["supersedes"] = []
+        snapshot.history = History(
+            {**snapshot.history.events, identity: read_event(identity, seal_answer(identity, event))},
+            {**snapshot.history.content, ref: Record(record_data(grant))},
+        )
+    event = record_data(record_answer(snapshot, "decision/grant", "stop", identity="revoked"))
+    event["supersedes"] = [
+        {"event": "permission", "target": "decision/grant", "fields": [["options", "allow", "delegates"]]},
+        {"event": "second", "target": "decision/grant", "fields": [["says"]]},
+    ]
+    snapshot.history = History(
+        {**snapshot.history.events, "revoked": read_event("revoked", seal_answer("revoked", event))}, snapshot.history.content
+    )
+    root = tmp_path / layout
+    persist_snapshot(root, snapshot)
+    loaded = load(root)
+    assert not loaded.errors
+    assert not map_at(build_receipt(review_cards(loaded, ["decision/policy"])), "authority", "decision/policy", "grants")
+    events: dict[str, Value] = {key: record_data(value) for key, value in snapshot.history.events.items()}
+    events["permission"], events["second"] = events["second"], events["permission"]
+    fresh = tmp_path / "fresh" / layout
+    for address, entry in snapshot.entries.items():
+        any_yaml.replace(fresh / f"{address}.yml", record_data(entry))
+    content: dict[str, Value] = {key: record_data(value) for key, value in snapshot.history.content.items()}
+    imported = save_batch(fresh, read_baseline(fresh), {"members": [], "inspection": {}}, events=events, content=content)
+    assert not imported.can_save and any("answer binding mismatch" in finding.text for finding in imported.findings)
+    for key in ("permission", "second"):
+        any_yaml.replace(root / "history/events" / f"{key}.yml", events[key])
+    assert any("answer binding mismatch" in error.text for error in load(root).errors)
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("supplied", [Unresolved.UNKNOWN, FillValue("b")])
+def test_typed_pending_answer_fills_roundtrip_durable_binding(tmp_path, layout, supplied):
+    snapshot = shop()
+    policy = snapshot.entries["decision/policy"]
+    policy.write("options", [{"id": "choose", "sets": {"parameter/hold": {"value": {"fill": "duration"}}}}])
+    root = tmp_path / layout
+    for address, entry in snapshot.entries.items():
+        any_yaml.replace(root / f"{address}.yml", record_data(entry))
+    snapshot = load(root)
+    event = record_data(record_answer(snapshot, "decision/policy", "choose", pending=True))
+    map_at(event, "choice")["fills"] = {"duration": supplied}
+    event["receipt"] = build_receipt(review_cards(snapshot, ["decision/policy"], fills={"decision/policy": {"duration": supplied}}))
+    identity, written = new_event(event)
+    imported = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events={identity: record_data(written)})
+    assert imported.can_save, imported.findings
+    loaded = load(root)
+    assert not loaded.errors
+    assert loaded.history.events[identity].child("choice").value("fills") == literal_data({"duration": supplied})

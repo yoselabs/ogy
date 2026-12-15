@@ -607,14 +607,21 @@ need not be equal. The existing effect validator ties selected effects to after.
 Only a pending answer may retain a proposed create as absent on both sides; it
 does not activate that create.
 The completed answer event also carries `binding`, computed at the writer boundary
-after answer-time members are known. It fingerprints the entire event except
-`binding` itself, including the retained receipt. Missing `condition` and
+after identity, instant and answer-time members are known. It fingerprints the
+filename identity together with the entire durable event except `binding`
+itself, including the retained receipt. The writer normalises typed values through
+the same literal representation used for serialization before sealing; the binding
+calculation uses that representation on read too. Missing `condition` and
 `supersedes` use their decoding defaults (`effective` and `[]`). Decoding recomputes
 this binding before projection; load and import refuse missing or mismatching
 bindings. There is no list of effect fields to maintain: every future event member
 is included automatically. This closes S10a/S10b without moving answer-time facts
 into the earlier review or interpreting retained display text. Rewriting the event
-and recomputing its binding remains outside the C16 trust boundary.
+and recomputing its binding remains outside the C16 trust boundary. Complete
+operation replacement is also outside C16: replacing a revocation with a `put`
+and removing its answer-specific members can restore a grant without recalculating
+fingerprints. Committed-history protection already covers changes anchored at HEAD;
+the answer binding does not authenticate the operation of an unanchored event.
 Later grant revocation does not invalidate an earlier receipt. These are integrity
 refusals (exit 3); CLI exposure, answer activation and full authority checks remain
 slices 22, 23 and 26.

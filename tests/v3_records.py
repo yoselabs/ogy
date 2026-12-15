@@ -44,6 +44,7 @@ def record_answer(snapshot, address, chose, *, identity="reviewed", pending=Fals
     event = read_event(
         identity,
         seal_answer(
+            identity,
             {
                 "operation": "answer",
                 "at": "2026-12-14T12:00:00+00:00",
@@ -61,7 +62,7 @@ def record_answer(snapshot, address, chose, *, identity="reviewed", pending=Fals
                 "said": "Use the selected option.",
                 "condition": "pending" if pending else "effective",
                 "receipt": build_receipt(review_cards(snapshot, [address])),
-            }
+            },
         ),
     )
     snapshot.history = History({**snapshot.history.events, identity: event}, retained)

@@ -9,9 +9,12 @@ assignment scenarios, lint and typecheck green. The coordinator runs the full ga
 Failing first: all four activation/displacement × entries/facts cases accepted a
 fresh import with unchanged receipt members. After the change, each refuses the
 fresh import as R1 and reports a history error on load. The completed answer now
-requires one `binding`: the fingerprint of every event member except itself,
-including its receipt, using the decoder's shared defaults. `new_event` seals
-after generating the instant; decoding and import never issue or repair seals.
+requires one `binding`: the fingerprint of the filename identity and every durable
+event member except itself, including its receipt, using the decoder's shared
+defaults. `new_event` seals after generating identity and instant; decoding and
+import never issue or repair seals. The writer uses the existing `literal_data`
+conversion before sealing, and the binding calculation uses it on read, so typed
+fills and their serialised forms share one representation and calculation.
 Reviewed content, bound option, authority and effect checks remain intact.
 
 Field enumeration followed `history_answers.reviewed_answers`,
@@ -25,11 +28,44 @@ guard fail (DID NOT RAISE); no source mutation persists. The 614 permitted cases
 pass with four workers, and the 21 binding cases pass after sharing defaults.
 `just lint`, `just typecheck` and `just ogy check` pass.
 
+Review repair: the filename-swap scenario uses two content-ordered answers and
+a later answer revoking the first grant's delegates and the second answer's says.
+Swapping the first two filenames/import keys was accepted in both layouts before
+identity was bound (two red cases). Both now refuse load and fresh import with
+`answer binding mismatch`; a process-local constant-identity mutant fails both
+guards. Typed pending fills (`Unresolved.UNKNOWN`, `FillValue("b")`) now write,
+serialise and reload in both layouts. Removing literal normalisation in a
+process-local old-behaviour mutant fails all four cases at serialized reload;
+restoring it passes. The single existing literal converter avoids a second marker
+codec or a separate typed-input refusal path.
+
+The find/inspection consumer run first failed five cases on stale bindings;
+deliberate supersedes edits now reseal with the shared production helper, and the
+two-file rerun passes all 181 cases with four workers. Specific
+refusal assertions first exposed six masked immutable-replacement, delegated-basis
+and missing-baseline cases (the missing-delegation control already reached its
+validator), plus two receipt-meaning cases found in the wider audit. Deliberate
+negative fixtures now reseal and assert their own refusal, including all 24
+malformed-event cases and an omitted effect target. Non-text fill keys cannot be
+sealed and explicitly assert the canonical-content refusal instead. Process-local
+omission of immutable-event, retained-baseline, displayed-authority and fill-shape
+validators makes the respective assertions fail (1/4/1/1 cases); no source mutant
+persists. The final focused run passes 885 cases and the final whole-v3 run
+passes 2,928 cases, both with four workers. No assignments, frozen fixtures or
+goldens changed; no Git operations or
+full gate ran. WHAT ELSE: ogy-fa9s evaluates whether existing projection can demand
+answer participation for reviewed field supersession, with revocation-to-put and
+supersedes-removal counterexamples and legitimate put-ordering controls; it does
+not introduce another integrity mechanism or claim complete replacement protection.
+
 Rejected: per-field patches or an effect-field allowlist; putting write-time
 condition into pre-answer review meaning; interpreting retained display text;
 and accepting unsealed legacy events. This is C15/C16 integrity, not speaker
 authentication: wholesale event rewriting with a recomputed binding remains
-outside trust. The stored history codec gains a required answer member; no kind
+outside trust. Complete operation replacement is outside C16 too: changing a
+revocation to `put` and deleting its answer-specific members can restore a grant
+without recalculating fingerprints. Committed-history protection already covers
+changes anchored at HEAD. The stored history codec gains a required answer member; no kind
 file changes, renames or drops occur, so kind migration and tool-library updates
 do not apply. Authored fixture writers seal completed answers; frozen fixtures
 and goldens are unchanged. Existing unsealed v3 events are explicitly refused,

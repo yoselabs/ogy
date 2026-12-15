@@ -35,7 +35,9 @@ def review(snapshot, decision, option, *, identity, pending=False):
         for key, prior in previous.items()
         if decision in prior.child("before").data
     ]
-    snapshot.history = History({**snapshot.history.events, identity: read_event(identity, seal_answer(data))}, snapshot.history.content)
+    snapshot.history = History(
+        {**snapshot.history.events, identity: read_event(identity, seal_answer(identity, data))}, snapshot.history.content
+    )
     snapshot.effective_view = None
 
 
@@ -239,7 +241,7 @@ def test_later_candidate_option_cannot_legitimize_a_dangling_historical_choice(t
     before = deepcopy(policy)
     event = cast("dict[str, Value]", any_yaml.load_plain((root / "history/events/approved.yml").read_text()))
     event["choice"] = {"decision": "decision/policy", "option": "later"}
-    any_yaml.replace(root / "history/events/approved.yml", seal_answer(event))
+    any_yaml.replace(root / "history/events/approved.yml", seal_answer("approved", event))
     any_yaml.replace(root / "history/content" / f"{fingerprint(before)}.yml", before)
     policy["options"] = [{"id": "later", "sets": {"parameter/hold": {"value": 2}}}]
     any_yaml.replace(root / "decision/policy.yml", policy)
