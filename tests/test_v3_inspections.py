@@ -292,7 +292,7 @@ def test_repeated_answer_with_empty_superseded_projection_keeps_binding():
     assert result.snapshot is not None and not result.findings
 
 
-def test_changed_shop_hold_rejects_entire_batch(tmp_path, capsys):
+def test_changed_shop_hold_rejects_entire_batch(tmp_path, capsys, v3_fixtures):
     """Given an inspected hold, changing it requires showing it again to the agent."""
     snapshot = load_fixture(SHOP)
     batch: Value = {
@@ -313,7 +313,7 @@ def test_changed_shop_hold_rejects_entire_batch(tmp_path, capsys):
     assert finding.addresses == ("parameter/hold",)
     batch_file = tmp_path / "batch.yml"
     any_yaml.replace(batch_file, batch)
-    assert run(["put", str(SHOP), "--preview", "--file", str(batch_file)]) == 0
+    assert run(["put", str(v3_fixtures / "pet-shop"), "--preview", "--file", str(batch_file)]) == 0
     assert "preview valid" in capsys.readouterr().out
     root = tmp_path / "entries"
     copytree(SHOP, root)

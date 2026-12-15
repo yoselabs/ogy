@@ -77,15 +77,15 @@ def test_reordered_inline_patch_names_unbuilt_checks():
     assert_unbuilt_checks(cached.render())
 
 
-def test_partial_capture_can_save_and_hand_over_but_cannot_claim_ready(capsys):
+def test_partial_capture_can_save_and_hand_over_but_cannot_claim_ready(capsys, t1_capture):
     """Given T1's holes, preview and handoff succeed; readiness retains the blockers."""
     candidate = preview_batch(load_fixture(T1), {"members": [], "inspection": {}})
     assert candidate.can_save
-    assert cli.run(["check", str(T1)]) == 0
+    assert cli.run(["check", str(t1_capture / "sol/entries")]) == 0
     output = capsys.readouterr().out
     assert sum(line.startswith(("C5d ", "C5f ")) for line in output.splitlines()) == 14
     assert sum(line.startswith(("C4", "C6")) for line in output.splitlines()) == 32
-    assert cli.run(["check", str(T1), "--ready", "flow/launch"]) == 1
+    assert cli.run(["check", str(t1_capture / "sol/entries"), "--ready", "flow/launch"]) == 1
     output = capsys.readouterr().out
     assert "claim: flow/launch" in output
     assert "structural completeness: blocked" in output
@@ -167,9 +167,9 @@ def test_outside_work_is_visible_without_vetoing_shop(monkeypatch, capsys):
     assert "scope: parameter/hold | via: flow/launch" in output
 
 
-def test_outside_parameter_finding_displays_registered_context(capsys):
+def test_outside_parameter_finding_displays_registered_context(capsys, v3_fixtures):
     """ogy-q8iz: Given an unused parameter, scoped readiness shows its registered diagnostic context."""
-    assert cli.run(["check", "tests/fixtures/v3/delegate-missing", "--ready", "flow/launch"]) == 1
+    assert cli.run(["check", str(v3_fixtures / "delegate-missing"), "--ready", "flow/launch"]) == 1
     outside = next(line for line in capsys.readouterr().out.splitlines() if line.startswith("outside: C6b "))
     assert outside == (
         "outside: C6b parameter/deadline declare a consumer"

@@ -335,9 +335,11 @@ def test_working_walk_matches_main_selection(repo, tmp_path, monkeypatch, capsys
         (["--rev", "HEAD", "put", ".", "--preview", "--file", "/dev/null"], 2),
     ],
 )
-def test_without_repository_argument_parsing_matches_main(argv, expected, monkeypatch):
+def test_without_repository_argument_parsing_matches_main(argv, expected, monkeypatch, v3_fixtures):
     """ogy-ciho: Missing directories, extra arguments and flag order retain origin/main's parse exits."""
-    monkeypatch.chdir(PROJECT / "tests/fixtures/v3/pet-shop")
+    monkeypatch.chdir(
+        PROJECT / "tests/fixtures/v3/pet-shop" if "--rev" in argv else v3_fixtures / "pet-shop"
+    )  # --rev reads Git, which needs the repository
     try:
         actual = run(argv)
     except SystemExit as error:

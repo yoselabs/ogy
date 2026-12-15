@@ -107,9 +107,9 @@ def test_unknown_reasons_remain_agent_research_without_owner_questions():
     assert sum(f.check.startswith(("C4", "C6")) and not f.hint for f in findings) == 32
 
 
-def test_check_prints_three_sections_without_changing_findings(capsys):
+def test_check_prints_three_sections_without_changing_findings(capsys, v3_fixtures):
     """Given the shop, plain check prints derived work while keeping its ordinary result."""
-    assert run(["check", str(SHOP)]) == 0
+    assert run(["check", str(v3_fixtures / "pet-shop")]) == 0
     output = capsys.readouterr().out
     assert "waiting:\n" in output
     assert "owner questions (to ask):\n" in output
@@ -253,8 +253,8 @@ def test_effective_decision_deferral_parks_waiting_proposal_and_its_holes():
     assert all(item.labels == (Status.SETTLED,) for item in report.items if Status.SETTLED in item.labels)
 
 
-def test_plain_check_distinguishes_status_lines_from_finding_codes(capsys):
-    assert run(["check", str(T1)]) == 0
+def test_plain_check_distinguishes_status_lines_from_finding_codes(capsys, t1_capture):
+    assert run(["check", str(t1_capture / "sol/entries")]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert lines[0].startswith("# snapshot:")
     assert "computed work (proposed; counts overlap)" in lines
