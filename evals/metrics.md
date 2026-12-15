@@ -1928,3 +1928,26 @@ including reason grounding. Unprofiled cold single-check CPU samples were
 speedup claim. The regression measures eliminated repeated graph work;
 overall latency remains the parent performance bead's responsibility. No
 agent-performance metric was measured.
+
+ogy-i6bl (2026-12-15): **untested as an agent eval**. Engineering adoption
+rule: preserve every finding, process each unchanged record once per pure
+operation and traversal arguments, and reduce minimum CPU time over three
+runs of the frozen 651-entry input. The pre-change counting scenario failed
+at up to 13 serializations per original record. The grown pet-shop uncached
+control versus memo uses 210 → 17 original-record validations and 208 → 13
+flow/option root walks; maxima per unchanged record / traversal arguments
+are 13 → 1 and 52 → 1. At 651 entries the control uses 90,314 → 651
+original-record validations (maximum 139 → 1) and 212,749 → 1,384 root
+walks; distinct patched records correctly retain their own results.
+
+The 1,005 findings compare byte for byte, including all dataclass fields,
+rendered lines, details and identities. `process_time` samples are
+17.5804 / 19.3347 / 19.3850 seconds before and
+9.8539 / 10.1722 / 10.8306 seconds after: minima improve 44%.
+Five regression scenarios and all 2,942 requested v3/MCP tests pass;
+ruff lint/format and pyrefly pass. The existing index trust owns and clears
+the sole record memo even on exceptions; detached deep copies are expired,
+and in-place edits between checks are observed. Scope remains one check;
+link resolution and snapshot-dependent results are never memoised by record.
+No agent-performance metric was measured. The coordinator retains the full
+gate, Git operations and bead closure.

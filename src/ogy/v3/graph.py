@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import live_decision_references
 from ogy.v3.directed_graph import path_witnesses, reachable
-from ogy.v3.links import walk
+from ogy.v3.links import walked
 lazy from ogy.v3.model import Record
 
 if TYPE_CHECKING:
@@ -81,7 +81,7 @@ def live_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Link]]:
     """Every live (owner, subject, link): ordinary entries plus decisions as their answers leave them."""
     for address, entry in snapshot.entries.items():
         if entry.text("kind") != "decision":
-            yield from ((address, subject, link) for subject, link in walk(entry, entry.text("kind"), address, address))
+            yield from ((address, subject, link) for subject, link in walked(snapshot, entry, entry.text("kind"), address, address))
     yield from live_decision_references(snapshot)
 
 
