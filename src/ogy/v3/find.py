@@ -5,8 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from ogy.v3.history_events import address_key
+from ogy.v3.assignments import effective_answers
+from ogy.v3.identities import collision_key
 from ogy.v3.model import record_data
+from ogy.v3.qualified_ids import part_address
+from ogy.v3.reservations import retirements
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -30,18 +33,21 @@ class Hit:
         return text + (f" | {' '.join(self.detail.split())}" if self.detail else "")
 
 
-def strings(value: Value, *, top: bool = True) -> Iterable[str]:
-    """Authored text and nested names (facts, states, effect targets); the top-level field names are structure."""
+NAMED = frozenset({"facts", "states", "sets"})
+
+
+def strings(value: Value, *, named: bool = False) -> Iterable[str]:
+    """Authored text and the names an author chose (facts, states, effect targets); never the schema's own field names."""
     if isinstance(value, str):
         yield value
     elif isinstance(value, dict):
         for key, item in value.items():
-            if not top:
+            if named:
                 yield key
-            yield from strings(item, top=False)
+            yield from strings(item, named=key in NAMED)
     elif isinstance(value, list):
         for item in value:
-            yield from strings(item, top=False)
+            yield from strings(item, named=named)
 
 
 def summary(data: dict[str, Value], words: tuple[str, ...]) -> str:
@@ -62,17 +68,13 @@ def side(event: Record, name: str) -> dict[str, Value]:
     return value if isinstance(value, dict) else {}
 
 
-def removed_entries(snapshot: Snapshot) -> dict[str, tuple[str, Record]]:
-    """Whole-entry removals of entries that are no longer live; validation allows one effective retirement per identity."""
-    found: dict[str, tuple[str, Record]] = {}
-    for key, event in sorted(snapshot.history.events.items()):
-        if event.text("operation") != "remove":
-            continue
-        before, after = side(event, "before"), side(event, "after")
-        for address, ref in before.items():
-            if ref is not None and after.get(address) is None and address_key(address) and address not in snapshot.entries:
-                found[address] = (key, event)
-    return found
+def removed_entries(snapshot: Snapshot) -> list[tuple[str, str, dict[str, Value], set[str]]]:
+    """Entries any effective event retired as a whole: (event, address, old content, qualified part addresses)."""
+    found = []
+    for key, address, old, retired in retirements(snapshot.history, snapshot.entries):
+        if ("entries", collision_key(address.partition("/")[2])) in retired:
+            found.append((key, address, old, {part_address(*item) for item in retired if item[0] != "entries"}))
+    return sorted(found)
 
 
 def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
@@ -81,20 +83,23 @@ def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
         parts = [subject for subject in snapshot.subjects if subject.startswith(f"{address}#")]
         if matches(words, address, *parts, *strings(record_data(entry))):
             hits.append(Hit("current", address, summary(record_data(entry), words)))
-    for address, (key, event) in removed_entries(snapshot).items():
-        ref = side(event, "before").get(address)
-        data = snapshot.history.resolve(address, ref, snapshot.entries) if isinstance(ref, str) else {}
-        if matches(words, address, key, *strings(data)):
-            detail = f"removed {event.text('at')} by {event.text('by')}: {event.text('reason')} (event {key})"
-            hits.append(Hit("removed", address, summary(data, words), detail))
+    for key, address, old, parts in removed_entries(snapshot):
+        event = snapshot.history.events[key]
+        if matches(words, address, key, event.text("reason"), *sorted(parts), *strings(old)):
+            detail = f"retired {event.text('at')} by {event.text('by')} ({event.text('operation')}): {event.text('reason')} (event {key})"
+            hits.append(Hit("removed", address, summary(old, words), detail))
+    effective = {answer.id for answer in effective_answers(snapshot)}
     for key, event in snapshot.history.events.items():
         if event.text("operation") != "answer":
             continue
         choice = side(event, "choice")
         decision, option = str(choice.get("decision", "")), str(choice.get("option", ""))
-        said = event.text("said")
-        if matches(words, decision, option, said, event.text("note"), key):
-            detail = f"option {option} ({event.text('condition')}, {event.text('at')}, event {key})"
+        said, note = event.text("said"), event.text("note")
+        if matches(words, decision, option, said, note, key):
+            state = "pending" if event.text("condition") == "pending" else "effective" if key in effective else "not effective"
+            detail = f"option {option} ({state}, {event.text('at')}, by {event.text('by')}, event {key})" + (
+                f" note: {note}" if note else ""
+            )
             hits.append(Hit("answer", decision, said, detail))
     return sorted(hits, key=lambda hit: (ORDER[hit.status], hit.address, hit.detail))
 

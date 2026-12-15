@@ -723,8 +723,8 @@ cite it as a reason or reference it) and `diff` (entries added, removed or chang
 snapshot). Each is read-only and prints the snapshot header. History, read-back, areas and proposed meaning are slice 28b.
 
 **Find (agreed, slice 29a; bead ogy-4ndm).** `find <directory> <word>...` prints one line per hit: `current` (a live entry),
-`removed` (an entry a whole-entry `remove` event took away and that is not live now, with its recovered text, reason and event) or
-`answer` (a recorded answer, found by its paraphrase, with the decision, option, condition and event). Every word must occur,
+`removed` (an entry any effective event retired as a whole, by the same loss calculation that reserves its identity, with its recovered text, reason, operation and event) or
+`answer` (a recorded answer, found by its paraphrase, labelled effective, pending or not effective, with the decision, option, who recorded it and the event). Every word must occur,
 ignoring case, in an entry's text, id or address, or in the answer; no hits print `no hits` and exit 0. Superseded and rejected
 hits and the six help contracts are slice 29b.
 

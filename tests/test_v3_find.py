@@ -14,11 +14,11 @@ lazy from ogy.v3.model import Value
 OLD: dict[str, Value] = {"kind": "term", "id": "old", "area": "work", "says": "Retired vocabulary."}
 
 
-@pytest.fixture
-def root(tmp_path):
+@pytest.fixture(params=["remove", "convert"])
+def root(tmp_path, request):
     seed(tmp_path)
     removal: dict[str, Value] = {
-        "operation": "remove",
+        "operation": request.param,
         "at": "2026-12-15T12:00:00+00:00",
         "where": "unknown",
         "by": "agent",
@@ -54,11 +54,11 @@ def test_every_word_must_match(root):
     assert lines(root, "hold", "zzz-nothing")[-1] == "no hits"
 
 
-def test_removed_entries_are_found_with_why(root):
+def test_removed_entries_are_found_with_why(root, request):
     """A removed entry stays findable by its old words, labelled removed, with the reason and event."""
     hit = next(line for line in lines(root, "vocabulary") if line.startswith("removed:"))
     assert "term/old: Retired vocabulary." in hit
-    assert "by agent: Retire the old draft. (event removed)" in hit
+    assert f"by agent ({request.node.callspec.params['root']}): Retire the old draft. (event removed)" in hit
 
 
 def test_removed_entry_found_by_id(root):
@@ -109,6 +109,39 @@ def test_text_found_in_a_field_other_than_says(root):
     """An entry with no says prints the authored text that matched, not 'content unavailable'."""
     assert find.summary({"kind": "pain", "wanted": "Increase capacity"}, ("capacity",)) == "Increase capacity"
     assert find.summary({"kind": "pain"}, ("x",)) == "(no says)"
+
+
+def test_structural_names_inside_entries_match_nothing(root):
+    """Nested schema names such as `options` or `label` are not text; effect targets are."""
+    assert lines(root, "options")[-1] == "no hits"
+    assert any(line.startswith("current: decision/policy") for line in lines(root, "parameter/duration"))
+
+
+def test_reason_of_a_removal_is_searchable(root):
+    """The printed reason is also searched."""
+    assert any(line.startswith("removed: term/old") for line in lines(root, "retire the old draft"))
+
+
+def test_answer_shows_who_and_state(root):
+    """An effective answer says so and names who recorded it."""
+    hit = next(line for line in lines(root, "reviewed option") if line.startswith("answer"))
+    assert "(effective," in hit
+    assert "by owner" in hit
+
+
+def test_superseded_answer_is_not_called_effective(tmp_path):
+    """A displaced answer is labelled not effective; only the surviving one is effective."""
+    seed(tmp_path, options=[{"id": "five"}, {"id": "three"}])
+    first = account(read_baseline(tmp_path).snapshot, include_duration=False)
+    assert save_batch(tmp_path, read_baseline(tmp_path), {"members": [], "inspection": {}}, events={"first": first}).can_save
+    second = account(read_baseline(tmp_path).snapshot, chose="three", include_duration=False)
+    second["supersedes"] = [{"event": "first", "target": "decision/policy", "fields": []}]
+    saved = save_batch(tmp_path, read_baseline(tmp_path), {"members": [], "inspection": {}}, events={"second": second})
+    assert saved.can_save, saved.findings
+    answers = [line for line in lines(tmp_path, "reviewed option") if line.startswith("answer")]
+    assert len(answers) == 2
+    assert sum("(effective," in line for line in answers) == 1
+    assert sum("(not effective," in line for line in answers) == 1
 
 
 def test_cli_find(root, capsys):
