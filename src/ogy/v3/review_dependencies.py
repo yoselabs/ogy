@@ -10,6 +10,7 @@ from ogy.v3.flows import mode
 from ogy.v3.graph import destination
 from ogy.v3.history_keys import address_key
 from ogy.v3.records import thaw_value
+from ogy.v3.transitions import answer_transition
 from ogy.v3.values import binding_marker
 
 if TYPE_CHECKING:
@@ -75,5 +76,9 @@ def question_targets(snapshot: Snapshot, entry: Record, options: tuple[Record, .
             targets.update(retained_targets(event, entry.address))
     related = call_targets(snapshot, targets)
     for option in alternatives:
-        related.update(call_targets(option_snapshot(snapshot, option), targets))
+        try:
+            projected = answer_transition(snapshot, entry.address, option).snapshot
+        except ValueError:
+            projected = option_snapshot(snapshot, option, entry.address)
+        related.update(call_targets(projected, targets))
     return related

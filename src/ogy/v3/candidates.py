@@ -106,12 +106,19 @@ class CreationConflictError(ValueError):
 def creations(history: History) -> dict[str, tuple[str, str]]:
     """Map each created target to its effective creating answer event and decision."""
     found: dict[str, tuple[str, str]] = {}
+    displaced = {
+        (item.text("event"), item.text("target"))
+        for event in history.events.values()
+        if event.text("condition") != "pending"
+        for item in event.records("supersedes")
+        if item.value("fields") in ([], [[]])
+    }
     for key, event in history.events.items():
         if event.text("operation") != "answer" or event.text("condition") == "pending":
             continue
         before, after = references(event.value("before")), references(event.value("after"))
         for target, ref in before.items():
-            if ref is None and after.get(target) is not None:
+            if ref is None and after.get(target) is not None and (key, target) not in displaced:
                 if target in found:
                     raise CreationConflictError(target)
                 found[target] = (key, event.child("choice").text("decision"))

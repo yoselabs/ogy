@@ -1,5 +1,87 @@
 # OGY eval ledger
 
+Reviewed answer switches (ogy-qma3, v3 slice 25, including ogy-03yw,
+2026-12-15): **untested as an agent eval**; deterministic regression only.
+Question: can an owner replace an effective choice through the existing answer
+transaction while preserving disclosed independent content and refusing hidden
+displacement? Primary engineering metric: wrong activation or protection verdicts;
+adopt at zero across both layouts, the full v3 suite and the single bare gate green,
+followed by coordinator Astra replay. No model comparison or capture-quality claim.
+The first eight switch scenarios all failed before implementation. Subsequent
+failure-first cases exposed hidden live replacement, moved-creator display and
+placement loss, and four entry/part creation reversals whose reservations were
+premature. Two owning-decision reversal cases and two empty-mapping disclosure
+cases also failed first, then passed through the same transition. Two further
+mapping-presence controls exposed restoration of independently removed members;
+presence restoration now preserves the current mapping, including emptiness.
+Fixture retention
+and lock-use errors were corrected separately.
+The first broad v3 run returned 3,714 passes and five failures: two display goldens,
+effective checking-input rendering, the existing empty-field-list choice retirement,
+and the knownness architecture guard. These were repaired without changing those
+tests, apart from the authorized golden text.
+
+`transitions.answer_transition` owns predecessor selection, continuous-path
+baseline reconstruction, sparse application, displaced paths and classified
+effects. Its detached application also supplies deferred reservation and generated
+operation baselines, so a reversal reserves each identity in its answer event once.
+Events retain literal current before-images, reconstructed after-images and named
+supersession through the existing collector. No event member, Snapshot field,
+module state, CLI flag, second writer or writer-only validation was added.
+`protect_batch` remains the shared preview/save verdict. Its retained replay
+comparison exempts only verified incoming displacement of matching prescriptions;
+independent content and unnamed competing prescriptions receive no exemption.
+Empty supersession field lists retain their existing whole-event-on-target meaning.
+`creations` drops fully displaced creators and preserves partial-creation conflicts.
+Unchanged displaced creation/removal candidates remain historical; rewriting them
+still triggers normal checking. Cards and dependency expansion share the transition;
+owning decisions reach option projection, preserving moved creation placement.
+Review reopening reads reversal-only targets from event after-images.
+
+New coverage: `tests/test_v3_switches.py`, 56 cases over entries/facts through
+answer_batch and CLI, including immutable long/short/long receipts, omission and
+nested sparse restoration, independent edits, stale displays, competing answers,
+forged/unnamed displacement, field/target nulls, metadata losses, mixed atomic
+batches, moved creators, entry/part retirement, owning-decision effects, empty
+mapping presence and displaced re-creation history.
+By-name refusals: same option, pending answer, restoring a retired identity,
+sibling placement, missing effective predecessor, ambiguous effective predecessor.
+Agent replacement of an owner answer remains authority.py's existing CLI refusal.
+The only amended behavior test is the slice-23 refusal in
+`test_v3_answers.test_single_answer_publishes_once_and_imports`: its fresh second
+owner choice now succeeds. Golden changes: inline shop display in
+`test_v3_review_cards.py`; `tests/golden/v3/overlay/accepted.json`, repeated by
+show decision/no-follow-up, flow/launch and flow/worker. Unanswered T1, delegate,
+pet-shop and single-option second overlay goldens stay unchanged.
+
+Validation: ruff check/format and pyrefly pass. Broad v3 runs passed 3,737 cases
+in 348.70 seconds, 3,739 in 280.41 seconds, then 3,741 in 308.08 seconds with
+four workers. The final two mapping-preservation controls are covered by the
+latest focused run and the full gate. The expanded focused run passed every
+assertion but exited on a shared pytest temporary-directory cleanup race
+(Directory not empty); its rerun used a task-owned --basetemp without changing
+repository configuration and passed all 439 cases, including all 56 switch cases,
+in 31.69 seconds. The single bare `just check` exits 0: 5,684 Python tests pass
+with eight workers in 240.29 seconds and all 38 shell checks pass. Nine gate
+steps ran green and ten unchanged steps reused receipts. The gate waited about
+15 minutes for other coordinator lanes; source fixes were completed while it
+queued, before checks began. Consequently gate-runner did not record an overall
+green receipt against its original `start` tree, although every selected check
+passed. No gate rerun. Only these eval result records changed after the gate.
+No files or functions
+deleted; the blanket answered refusal, live-only answer projection, hardcoded empty
+supersession and separate ordinary projection baselines were replaced. Source files
+remain below 400 lines and functions below 80: largest touched source 354 lines,
+largest function 77; the new scenario file has 551 lines.
+No Git operations or bead status updates. KB check passes; owner waiting count is
+30 decisions and dropped lists 125 historical items (plain-word removals, notes,
+delegated answers and statement-only clearances); no answers recorded this session.
+WHAT ELSE: coordinator Astra replay and an overall gate receipt (acceptance:
+merge verdict on the reviewed switch/placement scenarios and a green gate whose
+start tree stays unchanged); owner follow-up beads for each named
+unsupported case (acceptance: owner-defined behavior, the same answer/protection
+path, both-layout scenarios, and the present named refusal until implemented).
+
 Combined imported-history protection (ogy-curj8, ogy-dhch2, ogy-pbsm9,
 ogy-bt3nx, 2026-12-15): **untested as an agent eval**; deterministic regression only.
 Primary engineering metric: wrong protection verdicts or preview/save disagreements;

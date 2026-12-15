@@ -1,5 +1,29 @@
 # OGY eval metrics: what each one told us
 
+Reviewed switches (`ogy-qma3`, including `ogy-03yw`, 2026-12-15): **untested as
+an agent eval**. Primary engineering metric: wrong activation/protection verdicts;
+adoption requires zero across both layouts, full v3 and one bare gate green,
+then coordinator replay. Initial baseline: 8 failures / 8 switch cases. Extended
+coverage has 56 cases, including entry/part reversal, independent moved placement,
+owning-decision restoration, empty-mapping disclosure
+and six named unsupported operations. First broad v3 run: 3,714 passed / 5 failed;
+repairs retained existing tests except the authorized slice-23 refusal amendment
+and switch display goldens. One pure transition feeds cards, activation and
+reservation/operation baselines; one protection verdict serves preview and save.
+Broad v3: 3,737, then 3,739, then 3,741 passed (latest 308.08 seconds, four
+workers). Final mapping-preservation controls are covered by the latest focused
+run and gate. An expanded focused run passed assertions but exited during
+shared pytest-temp cleanup; its isolated --basetemp rerun passed 439 cases,
+including all 56 switch cases, in 31.69 seconds. Ruff and pyrefly pass. The
+single bare `just check` exits 0: 5,684 Python tests (240.29 seconds, eight workers)
+and 38 shell checks pass; nine fresh gate steps pass and ten use unchanged
+receipts. Overall gate receipt was not recorded because source fixes completed
+while the invocation queued for about 15 minutes, after its initial start tree.
+All checks ran after the fixes. No gate rerun; only eval result records changed
+afterwards. Coordinator replay and an unchanged-tree gate receipt remain.
+No agent-performance metric measured.
+See the [ledger](ledger.md) for changed goldens, refusals and follow-up acceptance.
+
 Combined imported-history protection (`ogy-curj8`, 2026-12-15): **untested as an
 agent eval**. Primary engineering metric: incorrect protection verdicts or
 preview/save disagreements; adoption requires zero and the single bare gate green.

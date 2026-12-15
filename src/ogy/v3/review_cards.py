@@ -20,6 +20,7 @@ from ogy.v3.review_display import ReviewCard, ReviewDisplay
 from ogy.v3.review_history import recorded_choices, review_changes
 from ogy.v3.review_metadata import metadata_lines
 from ogy.v3.schema import COMMON, KINDS, SHAPES
+from ogy.v3.transitions import answer_transition
 from ogy.v3.values import Unresolved, Value, binding_marker, is_missing, same_literal
 
 if TYPE_CHECKING:
@@ -65,10 +66,10 @@ def patch_fields(value: Value, shape: str, path: tuple[str, ...] = ()) -> Iterat
             yield from patch_fields(item, form, (*path, key))
 
 
-def option_effects(snapshot: Snapshot, option: Record) -> tuple[Effect, ...]:
+def option_effects(snapshot: Snapshot, option: Record, owner: str = "") -> tuple[Effect, ...]:
     effects = []
     sets = thaw_value(option.sets())
-    projected = option_snapshot(snapshot, option)
+    projected = option_snapshot(snapshot, option, owner)
     for target, patch in sorted(sets.items()) if isinstance(sets, dict) and not binding_marker(sets) else ():
         for path, value, form in patch_fields(patch, target.partition("/")[0]):
             marker = binding_marker(value)
@@ -82,7 +83,7 @@ def option_effects(snapshot: Snapshot, option: Record) -> tuple[Effect, ...]:
                 else exact(value)
             )
             hints = tuple(fill_hints(value, form)) if not marker else ()
-            if isinstance(value, dict) and not value:
+            if (isinstance(value, dict) and not value) or (path == ("area",) and owner):
                 after = exact(field_value(projected, target, path))
             if hints:
                 after += " (" + ", ".join(hints) + ")"
@@ -165,8 +166,40 @@ def card_authority(snapshot: Snapshot, identity: str) -> Record:
     )
 
 
-def option_lines(active: Snapshot, options: tuple[Record, ...], targets: set[str], calls: tuple[str, ...], proposal: Value) -> list[str]:
-    effects = [option_effects(active, option) for option in options]
+def switch_lines(snapshot: Snapshot, address: str, option: Record) -> tuple[list[str], Snapshot]:
+    predecessors = [a for a in effective_answers(snapshot) if a.decision == address]
+    if not predecessors or (len(predecessors) == 1 and predecessors[0].option.text("id") == option.text("id")):
+        return [], option_snapshot(snapshot, option, address)
+    try:
+        transition = answer_transition(snapshot, address, option)
+    except ValueError as error:
+        return [f"    Switch unavailable: {error}"], snapshot
+    lines = [f"    Displaces {transition.predecessor} option {transition.previous_option}:"]
+    paths: dict[str, Value] = {}
+    for target, path in transition.displaced_paths:
+        members = paths.setdefault(target, [])
+        if isinstance(members, list):
+            members.append(list(path))
+    lines.append(f"      Displaced paths: {exact(paths)}")
+    for item in transition.effects:
+        location = item.target + ("." + ".".join(item.path) if item.path else "")
+        lines.append(f"      {item.classification}: {location}: {exact(item.before)} -> {exact(item.after)}")
+    prior = predecessors[0]
+    for name in ("accepts", "defers", "delegates"):
+        if prior.option.has(name) and not same_literal(prior.option.value(name), option.value(name)):
+            lines.append(f"      {'replaced' if option.has(name) else 'lost'} {name}:")
+            lines.extend(metadata_lines({name: prior.option.value(name)}, "        "))
+            if option.has(name):
+                lines.append("        with:")
+                lines.extend(metadata_lines({name: option.value(name)}, "          "))
+    return lines, transition.snapshot
+
+
+def option_lines(
+    active: Snapshot, options: tuple[Record, ...], targets: set[str], calls: tuple[str, ...], proposal: Value, *, address: str
+) -> list[str]:
+    baseline = effective_snapshot(active)
+    effects = [option_effects(baseline, option, address) for option in options]
     common = tuple(effect for effect in effects[0] if all(effect in branch for branch in effects[1:])) if effects else ()
     shared = (
         {
@@ -198,7 +231,9 @@ def option_lines(active: Snapshot, options: tuple[Record, ...], targets: set[str
             lines.append(f"    Unresolved sets: {exact(sets)}")
         elif not additional and not extra:
             lines.append("    Additional effects: none")
-        projected = call_lines(option_snapshot(active, option), targets)
+        switching, result = switch_lines(active, address, option)
+        lines.extend(switching)
+        projected = call_lines(result, targets)
         if projected != calls:
             lines.append("    Calls after choice:")
             lines.extend(f"      {line}" for line in projected)
@@ -238,12 +273,15 @@ def review_cards(
             lines.append("  Reopened:")
             lines.extend(f"    {exact(change)}" for change in changes)
         calls = call_lines(active, targets)
-        lines.extend(option_lines(active, options, targets, calls, entry.value("proposal")))
+        lines.extend(option_lines(snapshot, options, targets, calls, entry.value("proposal"), address=address))
         lines.append(f"  Question details: {exact(details)}")
         lines.extend(answer_lines(snapshot, address))
         authority = card_authority(snapshot, address)
         lines.append(f"  Authority: {exact(authority.data)}")
-        lines.extend(baseline_lines(active, targets))
+        switching = any(
+            a.decision == address and any(o.text("id") != a.option.text("id") for o in options) for a in effective_answers(snapshot)
+        )
+        lines.extend(baseline_lines(active, targets, switching=switching))
         baselines = []
         for target in sorted(targets):
             value = binding_value(active, target)
