@@ -594,3 +594,29 @@ def test_a_recommendation_cannot_supply_a_missing_move_in_decisions():
     swapped = REPORT.replace("| S1 | keep or remove? | a keep | b remove | keep |", "| S1 | keep or remove? | a keep | b | remove |")
     assert swapped != REPORT
     assert any("S1" in e for e in checker.check(GRILLED, swapped)["errors"])
+
+
+def test_a_lens_name_is_matched_as_a_whole_name():
+    checker = _load("check_report")
+    assert any("S1" in e for e in checker.check(GRILLED, REPORT.replace("a keep", "beta keep"))["errors"])
+
+
+def test_a_split_position_cannot_borrow_its_move_from_the_question():
+    checker = _load("check_report")
+    old = "| S1 | keep or remove? | a keep | b remove | keep |"
+    new = "| S1 | a keep or b remove? | a remove | b keep | keep |"
+    assert old in REPORT
+    assert any("S1" in e for e in checker.check(GRILLED, REPORT.replace(old, new))["errors"])
+
+
+@pytest.mark.parametrize("tail", ["4,000", "4e3", "4\u202f000"])
+def test_a_count_denominator_with_a_numeric_tail_fails(tail: str):
+    assert _example_errors("count", "strong 4 of 4", f"strong 4 of {tail}")
+
+
+def test_a_new_row_cannot_borrow_the_verdict_of_a_second_new_item_on_its_line():
+    checker = _load("check_report")
+    old = "new: extra (a, add; holds)"
+    assert old in REPORT
+    result = checker.check(GRILLED, REPORT.replace(old, "new: extra (a, add), new: other (a, add; holds)"))
+    assert any("extra" in e for e in result["errors"])

@@ -26,11 +26,11 @@ SECTIONS = {
     "New items:": "new",
 }
 COUNTS = {
-    "splits": re.compile(r"(?<![\w-])splits (\d+) of (\d+)(?!\d|[.,]\d)"),
-    "strong": re.compile(r"(?<![\w-])strong (\d+) of (\d+)(?!\d|[.,]\d)"),
-    "new rows": re.compile(r"(?<![\w-])new rows (\d+) of (\d+)(?!\d|[.,]\d)"),
+    "splits": re.compile(r"(?<![\w-])splits (\d+) of (\d+)(?!\w|[.,\u00a0\u2009\u202f]\d)"),
+    "strong": re.compile(r"(?<![\w-])strong (\d+) of (\d+)(?!\w|[.,\u00a0\u2009\u202f]\d)"),
+    "new rows": re.compile(r"(?<![\w-])new rows (\d+) of (\d+)(?!\w|[.,\u00a0\u2009\u202f]\d)"),
 }
-MOVES_CHANGED = re.compile(r"(?<![\w-])moves changed (\d+)(?!\d|[.,]\d)")
+MOVES_CHANGED = re.compile(r"(?<![\w-])moves changed (\d+)(?!\w|[.,\u00a0\u2009\u202f]\d)")
 
 
 def sections(text: str) -> tuple[str, dict[str, list[str]]]:
@@ -95,7 +95,7 @@ def _paired(rows: list[Json], text: str) -> bool:
     for r in rows:
         guard = "|".join(re.escape(x) for x in lenses if x != r["lens"])
         gap = rf"(?:(?!{guard}).)*?" if guard else r".*?"
-        if not re.search(rf"{re.escape(r['lens'])}{gap}{_move(r['move'])}", text, flags=re.DOTALL):
+        if not re.search(rf"(?<![\w-]){re.escape(r['lens'])}(?![\w-]){gap}{_move(r['move'])}", text, flags=re.DOTALL):
             return False
     return True
 
@@ -141,7 +141,7 @@ def _decision_rows(grilled: Json, decisions: list[tuple[str, list[str]]], errors
         it = splits.get(item)
         if it is not None and not _filled(cells, 5):
             errors.append(f"Decisions row {item} is not filled: question, both positions and the recommendation are needed")
-        elif it is not None and not _paired(_standing(it), " ".join(cells[:-1])):
+        elif it is not None and not _paired(_standing(it), " ".join(cells[2:-1])):
             errors.append(f"Decisions row {item} does not give each lens's own move: a position was changed")
     return missing
 
@@ -187,8 +187,8 @@ def _new_rows(grilled: Json, lines: list[str], errors: list[str]) -> tuple[int, 
             errors.append(f"new row {row['item']} is not under New items")
             continue
         pool.remove(hit)
-        tail = rf"{re.escape(row['lens'])}\s*,\s*{re.escape(row['move'])}\s*;\s*{re.escape(_verdict(row))}\s*\)"
-        if not re.search(tail, hit) or len(re.findall(r";\s*(?:holds|weakened|falls|ungrilled)\s*\)", hit)) != 1:
+        tail = rf"(?<![\w-]){re.escape(row['lens'])}\s*,\s*{re.escape(row['move'])}\s*;\s*{re.escape(_verdict(row))}\s*\)"
+        if not re.search(tail, hit) or hit.count("new:") != 1 or len(re.findall(r";\s*(?:holds|weakened|falls|ungrilled)\s*\)", hit)) != 1:
             errors.append(f"new row {row['item']} lacks its lens, move or grilling verdict `{_verdict(row)}`")
         else:
             graded += 1
