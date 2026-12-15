@@ -23,6 +23,7 @@ def test_a_destination_in_a_repository_is_built_for_real_each_time(repo: Path) -
     calls: list[tuple[str, bool, bool]] = []
     build = make(calls)
     for name in ("one", "two"):
+        (repo / name).mkdir()  # the parent exists: only the repository decides
         copy_template(repo / name / "facts", build, "inside")
         assert (repo / name / "facts/a.yml").read_text() == "a: 1\n"
     assert len(calls) == 2
@@ -33,6 +34,7 @@ def test_an_existing_empty_folder_and_an_absent_path_each_get_an_image_built_in_
     existing = tmp_path / "existing" / "facts"
     existing.mkdir(parents=True)
     build = make(calls)
+    (tmp_path / "absent").mkdir()  # the parent exists: only the destination's own state decides
     copy_template(existing, build, "state-test")
     copy_template(tmp_path / "absent" / "facts", build, "state-test")
     again = tmp_path / "again" / "facts"
