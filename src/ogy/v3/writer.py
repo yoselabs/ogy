@@ -37,8 +37,8 @@ def refused(source: Snapshot, message: str) -> BatchPreview:
     return BatchPreview(None, (Finding(Rule.BATCH_SHAPE, "batch", message, occurrence=("writer",), snapshot=source.context),))
 
 
-def prepare_save(source: Snapshot, batch: Value) -> BatchPreview:
-    result = preview_batch(source, batch, preview_only=False)
+def prepare_save(source: Snapshot, batch: Value, *, replay_base: Snapshot | None = None) -> BatchPreview:
+    result = preview_batch(source, batch, preview_only=False, replay_base=replay_base)
     if result.can_save and result.allocated:
         return BatchPreview(
             None,
@@ -112,7 +112,7 @@ def prepare_locked(
             current,
             "durable history cannot rebuild reviewed prescriptions or complete reviewed answer history from explicit checking inputs",
         )
-    result = prepare_save(authority, batch)
+    result = prepare_save(authority, batch, replay_base=current)
     if result.snapshot is not None and (protected := check_history(current, result.snapshot)):
         result = BatchPreview(None, tuple(protected))
     return authority, result

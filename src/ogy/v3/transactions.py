@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 
 from ogy.v3.allocation import BatchMember, MemberError, allocate_batch
 from ogy.v3.assignments import duplicate_answer_ids
+from ogy.v3.candidates import creations
 from ogy.v3.checks import check, check_base
 from ogy.v3.field_fills import bind_supplied, validate_fills
 from ogy.v3.identities import validate_identity
@@ -94,8 +95,33 @@ def apply_member(snapshot: Snapshot, member: BatchMember, seen: set[str]) -> Non
     snapshot.entries[address] = validate_entry(record_data(baseline.patched(parsed)), address)
 
 
+def import_authority(snapshot: Snapshot, candidate: Snapshot, history: History | None) -> Snapshot:
+    if history is None:
+        return snapshot
+    authority = replace(snapshot, history=history.reviewed(snapshot.entries).reviewed(candidate.entries))
+    for target, (event, _) in creations(authority.history).items():
+        if target not in snapshot.entries and target in candidate.entries:
+            ref = authority.history.events[event].child("after").text(target)
+            recorded = Record(authority.history.resolve(target, ref, candidate.entries))
+            if not same_literal(candidate.entries[target].value("area"), recorded.value("area")):
+                shape_error(f"initial placement contradicts creating answer: {target}", "area")
+    return authority
+
+
+def member_finding(snapshot: Snapshot, error: ValueError | TypeError, subject: str, occurrence: tuple[str | int, ...]) -> Finding:
+    path = error.field_path if isinstance(error, ShapeError) else ""
+    if isinstance(error, MemberError):
+        subject, occurrence = error.address, ("batch", error.index)
+    return Finding(Rule.BATCH_SHAPE, subject, str(error), field_path=path, occurrence=(*occurrence, path), snapshot=snapshot.context)
+
+
 def preview_batch(
-    snapshot: Snapshot, batch: Value, *, preview_only: bool | None = None, creation_history: History | None = None
+    snapshot: Snapshot,
+    batch: Value,
+    *,
+    preview_only: bool | None = None,
+    creation_history: History | None = None,
+    replay_base: Snapshot | None = None,
 ) -> BatchPreview:
     """Return a detached complete candidate or R1/R2/R3 repairs; never mutate either input."""
     if snapshot.errors or duplicate_answer_ids(snapshot.answers or ()) or reuses_retired(snapshot):
@@ -138,17 +164,19 @@ def preview_batch(
             apply_member(candidate, member, seen)
         candidate = replace(candidate)
         authored: dict[str, Value] = {address: record_data(entry) for address, entry in candidate.entries.items()}
-        candidate, protected_findings = protect_batch(snapshot, candidate, members)
+        authority = import_authority(snapshot, candidate, creation_history)
+        candidate, protected_findings = protect_batch(
+            authority, candidate, members, replay_base=replay_base if replay_base is not None else snapshot
+        )
         if any(member.operation == "move" for member in members):
             require_placement_only(authored, candidate, members)
         protected_findings = (*base_findings, *protected_findings)
         candidate = normalize_allocations(reserve_losses(snapshot, candidate))
         candidate.hypothetical = snapshot.hypothetical
-        checked = [*protected_findings, *check(candidate, mode="candidate", inherited=snapshot, creation_history=creation_history)]
+        checked = [*protected_findings, *check(candidate, mode="candidate", inherited=snapshot, creation_history=authority.history)]
         if saving:
-            checked.extend(
-                finding for finding in check(candidate, mode="storage", creation_history=creation_history) if finding.check == "R1"
-            )
+            stored = check(candidate, mode="storage", creation_history=authority.history)
+            checked.extend(finding for finding in stored if finding.check == "R1")
         findings = tuple(sorted(set(checked)))
         repairs = tuple(finding for finding in findings if finding.check == "R1")
         return (
@@ -157,15 +185,5 @@ def preview_batch(
             else BatchPreview(candidate, findings, preview_only, tuple(members), allocated)
         )
     except (ValueError, TypeError) as error:
-        path = error.field_path if isinstance(error, ShapeError) else ""
-        if isinstance(error, MemberError):
-            subject, occurrence = error.address, ("batch", error.index)
-        finding = Finding(
-            Rule.BATCH_SHAPE,
-            subject,
-            str(error),
-            field_path=path,
-            occurrence=(*occurrence, path),
-            snapshot=snapshot.context,
-        )
+        finding = member_finding(snapshot, error, subject, occurrence)
         return BatchPreview(None, (finding, *removed, *base_findings))

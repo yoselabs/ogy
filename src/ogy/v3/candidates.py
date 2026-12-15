@@ -98,6 +98,14 @@ def reviewed_history(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
     return history_answers(snapshot.history, snapshot.entries)
 
 
+class CreationConflictError(ValueError):
+    """Two effective events claim the same target's creation."""
+
+    def __init__(self, target: str) -> None:
+        self.target = target
+        super().__init__(f"two answers record the creation of {target}")
+
+
 def creations(history: History) -> dict[str, tuple[str, str]]:
     """Map each created target to its effective creating answer event and decision."""
     found: dict[str, tuple[str, str]] = {}
@@ -108,8 +116,7 @@ def creations(history: History) -> dict[str, tuple[str, str]]:
         for target, ref in before.items():
             if ref is None and after.get(target) is not None:
                 if target in found:
-                    message = f"two answers record the creation of {target}"
-                    raise ValueError(message)
+                    raise CreationConflictError(target)
                 found[target] = (key, event.child("choice").text("decision"))
     return found
 

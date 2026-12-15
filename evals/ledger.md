@@ -4,8 +4,9 @@ Answer-created placement (ogy-6eq0, C19, 2026-12-15): **untested as an agent eva
 deterministic regression only. Built to coordinator decision C19, superseding the
 dropped wide and narrow attempts. Primary engineering metric: creation/replay
 regression failures; adopt at zero with the existing transaction and readiness
-tests unchanged and bare `just check` exit 0. Failure first: 16 red cases on main,
-one passing Snapshot-field control. Creation is derived once from effective
+tests unchanged and bare `just check` exit 0. Astra measured 14 of the original
+17 cases failing on main (not 16); that baseline was not rerun in this session.
+Creation is derived once from effective
 answer history's recorded null-to-content transitions; replay drops only the
 creating answer's area prescription, and candidate projection ignores area only
 for the creating decision. An absent target's initial placement is reconstructed
@@ -43,6 +44,32 @@ errors. The local events mapping received an explicit `dict[str, Value]`
 annotation after the red typecheck step, while the test step was queued.
 No runtime code changed after that step. Typecheck and the gate were not repeated
 under the one-run limit; a green gate on the final tree remains unverified.
+
+Round 2 repair: `tests/test_v3_answer_creation_replay.py` adds 18 cases in both
+layouts. The first run measured 12 failures and four passes; retaining the reviewed
+duration content made the four duration cases reproduce silent replay too, seen
+red with the former creation-only guard restored temporarily. The ordinary-answer
+case exposes the same data-loss class; replay now refuses it as well. Normal
+ordinary value patches retain their refusal. Explicit checking inputs and ordinary
+initial application from the recorded before-image keep their existing behaviour;
+an extra two failure-first cases prevent treating a live revert on a created entry
+as initial application. New reviewed transitions remain allowed.
+The guard checks all retained surviving prescriptions, separately from
+incoming answers. Preview derives prescriptions from combined history and checks
+authored initial placement against recorded creation content. Duplicate creation
+has a structured R1 finding naming the target; CLI stops before deriving work
+from corrupt history. All 51 creation cases and the unedited transaction suite
+pass: 168 cases. Existing tests, Snapshot fields and module state are unchanged.
+The unedited history, readiness and allocation suites also pass: 665 cases.
+The single bare `just check` failed lint (exception name lacked an Error suffix)
+and typecheck (a test batch needed a Value annotation). Both were corrected
+after reading their logs, while the test step waited for its slot. Lint,
+typecheck and the gate were not rerun; final green gate remains unverified.
+The gate test step finished with 4,584 passes and three failures: ambiguous
+diagnostic variant reuse, explicit answer checking inputs and ordinary initial
+application. A dedicated registered duplicate-creation variant and the initial
+application boundary fix all three without changing existing tests. The final
+targeted run including findings, inspections and storage passes all 604 cases.
 No agent-quality claim.
 
 Entry fingerprint covers every field and link (ogy-2aeb), 2026-12-15: **untested as an

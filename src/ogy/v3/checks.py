@@ -8,6 +8,7 @@ from typing import Literal
 
 from ogy.v3.approvals import check_approvals, check_proposed_claims
 from ogy.v3.assignments import check_assignments, duplicate_answer_ids, projection_sources
+from ogy.v3.candidates import CreationConflictError, creations
 from ogy.v3.choices import check_choices
 from ogy.v3.data import check_data
 from ogy.v3.flows import check_flow
@@ -74,6 +75,12 @@ def check(
 ) -> list[Finding]:
     """Check one view: typed hypotheses, direct candidates, or the history storage can reconstruct."""
     mode = mode or ("projection" if snapshot.hypothetical else "candidate")
+    if creation_history is not None:
+        snapshot = replace(snapshot, history=creation_history.reviewed(snapshot.entries))
+    try:
+        creations(snapshot.history)
+    except CreationConflictError as error:
+        return [Finding(Rule.DUPLICATE_CREATION, error.target, str(error), snapshot=snapshot.context)]
     try:
         validate_context({"format": snapshot.context.format, "constitution": snapshot.context.constitution})
     except ValueError as error:
