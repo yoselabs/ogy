@@ -23,21 +23,35 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
 
-MODULES = {module.NAME: module for module in (cli_check, cli_show, cli_put, cli_review, cli_find, cli_answer, cli_locks)}
+# The command table owns whether a verb operates on knowledge-base snapshots and is exposed over MCP.
+COMMANDS = (
+    (cli_check, True),
+    (cli_show, True),
+    (cli_put, True),
+    (cli_review, True),
+    (cli_find, True),
+    (cli_answer, True),
+    (cli_locks, False),
+)
+MODULES = {module.NAME: module for module, _ in COMMANDS}
 
 
-def parser(*, repository: bool = False) -> argparse.ArgumentParser:
+def parser(*, repository: bool = False, mcp: bool = False) -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="ogy3", description="V3 requirements checker and candidate writer", allow_abbrev=False)
     root.add_argument("--repo", type=Path, help="discover from this directory (symlinks resolved); default: current directory")
     if repository:
         root.add_argument("--rev", default=".", help="read this repository revision; default: working copy (.)")
     commands = root.add_subparsers(dest="command", required=True)
-    for name, module in MODULES.items():
-        command = commands.add_parser(name, help=module.HELP, allow_abbrev=False)
+    for module, snapshot_command in COMMANDS:
+        if mcp and not snapshot_command:
+            continue
+        command = commands.add_parser(module.NAME, help=module.HELP, allow_abbrev=False)
         module.configure(command)
         command.set_defaults(verb_parser=command)
         if getattr(module, "RECORDS_ANSWERS", False):
             cli_answer.configure_speaker(command)
+        if not snapshot_command:
+            continue
         command.add_argument("--repo", type=Path, default=argparse.SUPPRESS, help="discover from this directory (symlinks resolved)")
         command.add_argument(
             "--rev", default=argparse.SUPPRESS if repository else ".", help="read this repository revision; default: working copy (.)"

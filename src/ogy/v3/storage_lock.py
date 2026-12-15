@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 import any_yaml
 from content_digest import digest
-from process_lock import LockHeldError, ProcessLock, holder
+from process_lock import LockHeldError, ProcessLock, holder, probe
 
 from ogy.v3.path_inspection import base_path, inspect_path
 
@@ -175,7 +175,7 @@ def base_locks(root: Path, path: Path, label: str, *, shared: bool) -> ExitStack
         return locks.pop_all()
 
 
-def prepare_home(path: Path) -> None:
+def prepare_home(path: Path, *, create: bool = True) -> None:
     """Create and validate the private metadata directory and its account-owned parents."""
     home = Path(pwd.getpwuid(os.getuid()).pw_dir)
     directories = [path]
@@ -186,7 +186,8 @@ def prepare_home(path: Path) -> None:
             path,
         ]
     for directory in directories:
-        directory.mkdir(mode=0o700, exist_ok=True)
+        if create:
+            directory.mkdir(mode=0o700, exist_ok=True)
         metadata = inspect_path(directory, follow_symlinks=False)
         mask = 0o077 if directory == path else 0o022
         if (
@@ -245,14 +246,16 @@ def prune(*, min_age_seconds: float = 86400, dry_run: bool = False) -> PruneResu
     """Reclaim old unheld lock metadata, streaming the namespace and retaining undo.
 
     Age is sampled before acquisition, which itself refreshes the holder record's
-    mtime (also in dry runs). A replaced candidate is skipped. No active holder is
+    mtime. Dry runs only probe ownership and leave records untouched. No active holder is
     broken; a pre-opened contender must pass verified_lock before it enters work.
     """
     if not 0 <= min_age_seconds < float("inf"):
         message = "minimum lock age must be finite and nonnegative"
         raise ValueError(message)
     directory = lock_home()
-    prepare_home(directory)
+    if dry_run and inspect_path(directory, follow_symlinks=False) is None:
+        return PruneResult()
+    prepare_home(directory, create=not dry_run)
     cutoff = time() - min_age_seconds
     result = PruneResult()
     with os.scandir(directory) as entries:
@@ -267,6 +270,12 @@ def prune(*, min_age_seconds: float = 86400, dry_run: bool = False) -> PruneResu
             if before.st_mtime > cutoff:
                 result.fresh += 1
                 continue
+            if dry_run:
+                if probe(path).held:
+                    result.busy += 1
+                else:
+                    result.eligible += 1
+                continue
             try:
                 with verified_lock(path, "ogy v3 locks prune"):
                     after = inspect_path(path, follow_symlinks=False)
@@ -274,9 +283,8 @@ def prune(*, min_age_seconds: float = 86400, dry_run: bool = False) -> PruneResu
                         result.changed += 1
                         continue
                     result.eligible += 1
-                    if not dry_run:
-                        path.unlink()
-                        result.removed += 1
+                    path.unlink()
+                    result.removed += 1
             except LockHeldError, BusyError:
                 result.busy += 1
     return result

@@ -18,20 +18,21 @@ Prune streams recognized regular files, samples mtime against a default one-day
 cutoff, acquires nonblocking, skips busy/replaced candidates, and unlinks under
 verified ownership. Undo and unknown files stay. Normal release retains files:
 unlinking up to 32 reader slots plus writer/gate per operation would churn hot
-metadata. Dry-run acquires without unlinking and therefore refreshes eligible
-files' mtime; age is a policy sample, not a safety proof. Stop all older binaries
+metadata. The initial dry-run acquired without unlinking and refreshed eligible
+files' mtime; the Astra correction record supersedes that behavior with read-only
+probing. Age is a policy sample, not a safety proof. Stop all older binaries
 before first prune; the protocol cannot protect contenders lacking the handshake.
 
 Operation: `just ogy3 locks prune [--older-than SECONDS] [--dry-run]`, with counts,
-help, strict usage checks, frozen help/output goldens, generated destructive stdio
-MCP listing and execution. Repository-pinned HTTP omits account maintenance.
+help, strict usage checks and frozen help/output goldens. Maintenance is CLI-only;
+both MCP transports retain their six knowledge-base tools (see the correction record).
 No dependency or pin change, v1 edit, KB write, new test file, Git operation or
 just check. Every experiment and test uses a private lock namespace. The real
 account cache was never listed, inspected or mutated.
 
 Red: eight initial scenarios fail before the new API exists. Green: the requested
 v3/MCP/deletion-wave selection passes **4166 tests in 172.63 seconds** with four
-workers. Added boundary and MCP invocation coverage also passes in the supplemental
+workers. Initial boundary and adapter coverage also passes in the supplemental
 selection. Two simultaneous `tests/test_v3_storage_lock.py -n 4 -q` runs each pass
 **66 tests**, in 6.06 and 6.04 seconds. Lint (after formatting), typecheck,
 architecture and ogy check pass. Source and test files remain below 400/800 physical

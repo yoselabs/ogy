@@ -45,11 +45,11 @@ def _guarded(
     return call
 
 
-V3_WRITES = {"put", "locks"}
+V3_WRITES = {"put"}
 
 
 def v3_annotations(name: str) -> ToolAnnotations:
-    """Lock maintenance, `put` and verbs declaring RECORDS_ANSWERS write; other tools read."""
+    """`put` and verbs declaring RECORDS_ANSWERS write; other tools read."""
     writes = name in V3_WRITES or getattr(v3_cli.MODULES.get(name), "RECORDS_ANSWERS", False)
     return ToolAnnotations(readOnlyHint=not writes, destructiveHint=writes, idempotentHint=not writes, openWorldHint=False)
 
@@ -109,11 +109,13 @@ def _pinned_run_v3(repo: Path, argv: Sequence[str]) -> Result:
 
 
 def build_v3(repo: Path | None = None) -> FastMCP:
-    """The v3 server: one tool per verb of the v3 parser (`argparse-mcp`), each running `ogy.v3.cli.run` in
-    this process, so a verb added to the v3 parser appears here without an edit (bead ogy-4kq5: move to shelf verbs when the shelf
-    blockers close). Over stdio a tool names its own repository (`repo`, `rev`), as the v3 CLI does; with a `repo` (HTTP) the
-    server is pinned to it, as the v1 server is: `repo` and `rev` leave every tool and are refused, `directory` and `--file` stay inside."""
-    top = v3_cli.parser()
+    """Generate knowledge-base tools from the CLI command table, which excludes maintenance verbs.
+
+    Calls run `ogy.v3.cli.run` in this process (ogy-4kq5: move to shelf verbs when blockers close).
+    Stdio tools name their own repository and revision. HTTP tools are pinned to `repo`:
+    repo/rev arguments are removed and refused; directory and batch files stay inside.
+    """
+    top = v3_cli.parser(mcp=True)
     repo = repo.resolve() if repo is not None else None  # once, so a later change of the working directory moves nothing
     server = FastMCP("ogy3", instructions=top.description, strict_input_validation=repo is not None)
 
@@ -121,8 +123,6 @@ def build_v3(repo: Path | None = None) -> FastMCP:
         return _run_v3(argv) if repo is None else _pinned_run_v3(repo, argv)
 
     for tool in tools_from_parser(top, run, usage=USAGE):
-        if repo is not None and tool.name == "locks":
-            continue  # Account maintenance is outside a repository-pinned server's scope.
         if isinstance(tool, FunctionTool):
             tool.fn = _guarded(
                 tool.fn,

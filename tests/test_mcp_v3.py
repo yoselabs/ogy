@@ -17,7 +17,7 @@ from ogy.v3 import cli as v3_cli
 from ogy.v3.mcp_server import build_v3
 
 PET_SHOP = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
-VERBS = {"check", "show", "put", "review", "find", "answer", "locks"}
+VERBS = {"check", "show", "put", "review", "find", "answer"}
 
 
 def tool_schemas() -> dict[str, dict]:
@@ -32,7 +32,7 @@ def call(name: str, arguments: dict[str, object]) -> dict[str, object]:
 
 
 def v3_verbs() -> set[str]:
-    choices = next(a.choices for a in v3_cli.parser()._actions if a.dest == "command")
+    choices = next(a.choices for a in v3_cli.parser(mcp=True)._actions if a.dest == "command")
     assert choices is not None
     return set(choices)
 
@@ -52,18 +52,7 @@ def test_tools_take_the_repository_and_revision_and_require_their_positionals() 
 def test_annotations_mark_put_and_answer_as_writing() -> None:
     tools = asyncio.run(build_v3().list_tools())
     assert all(tool.annotations is not None for tool in tools)
-    assert {tool.name for tool in tools if tool.annotations and not tool.annotations.readOnlyHint} == {"put", "answer", "locks"}
-
-
-def test_lock_maintenance_tool_prunes_only_private_metadata(tmp_path, monkeypatch) -> None:
-    folder = tmp_path / "locks"
-    folder.mkdir(mode=0o700)
-    monkeypatch.setenv("OGY_V3_LOCK_HOME", str(folder))
-    path = folder / ("a" * 64 + ".lock")
-    path.touch()
-    result = call("locks", {"operation": "prune", "older_than": 0})
-    assert result["exit_code"] == 0 and "removed 1" in str(result["output"])
-    assert not path.exists()
+    assert {tool.name for tool in tools if tool.annotations and not tool.annotations.readOnlyHint} == {"put", "answer"}
 
 
 def test_show_answers_like_the_cli(tmp_path: Path) -> None:
@@ -234,7 +223,6 @@ def test_the_pinned_server_offers_every_stdio_tool_without_repo_and_rev(tmp_path
     async def scenario() -> None:
         async with Client(build_v3()) as stdio, Client(build_v3(pinned_repo(tmp_path))) as http:
             originals = {tool.name: tool.model_dump() for tool in await stdio.list_tools()}
-            originals.pop("locks")  # Account maintenance is deliberately absent from pinned HTTP.
             for tool in await http.list_tools():
                 original = originals.pop(tool.name)
                 for field in ("repo", "rev"):
@@ -326,7 +314,7 @@ def test_a_relative_repository_is_resolved_once_when_the_server_is_built(tmp_pat
 def test_a_pinned_tool_does_not_describe_repo_or_rev(tmp_path: Path) -> None:
     pinned = {tool.name: tool.description or "" for tool in asyncio.run(build_v3(pinned_repo(tmp_path)).list_tools())}
     stdio = {tool.name: tool.description or "" for tool in asyncio.run(build_v3().list_tools())}
-    assert set(pinned) == set(stdio) - {"locks"}
+    assert set(pinned) == set(stdio)
     for name, description in pinned.items():
         assert "--repo" not in description and "--rev" not in description, name
         assert "[--repo REPO]" in stdio[name] and "[--rev REV]" in stdio[name], name  # stdio still names both

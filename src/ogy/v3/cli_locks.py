@@ -20,9 +20,16 @@ HELP = "prune old unheld account lock metadata (stop older ogy binaries first)"
 
 
 def configure(parser: argparse.ArgumentParser) -> None:
+    parser.description = "Prune old unheld account lock metadata. Stop older ogy binaries before the first prune."
     parser.add_argument("operation", choices=["prune"])
-    parser.add_argument("--older-than", type=float, default=86400, metavar="SECONDS", help="minimum file age; default: 86400 seconds")
-    parser.add_argument("--dry-run", action="store_true", help="report eligible files without unlinking; lock probes refresh mtime")
+    parser.add_argument(
+        "--older-than",
+        type=float,
+        default=86400,
+        metavar="SECONDS",
+        help="minimum file age; default: 86400 seconds; 0 includes freshly used files",
+    )
+    parser.add_argument("--dry-run", action="store_true", help="observe eligible files without changing metadata")
 
 
 def normalize(args: argparse.Namespace) -> str | None:

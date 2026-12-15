@@ -39,6 +39,9 @@ def test_prune_only_removes_old_unheld_metadata(tmp_path, monkeypatch, suffix):
     aged(undo)
     with storage_lock.verified_lock(held, "held"):
         os.utime(held, (1, 1))
+        observed = storage_lock.prune(dry_run=True)
+        assert observed.eligible == 1 and observed.busy == 1 and observed.fresh == 1
+        assert observed.removed == 0 and old.exists()
         result = storage_lock.prune()
         assert result.removed == 1 and result.busy == 1 and result.fresh == 1
         assert held.exists() and fresh.exists() and undo.exists() and not old.exists()
@@ -250,6 +253,7 @@ def test_killed_holder_can_be_pruned(tmp_path, monkeypatch):
         ["prune", "--older-than", "nan"],
         ["prune", "--older-than", "-1"],
         ["prune", "--rev", "."],
+        ["prune", "--repo", "."],
     ],
 )
 def test_lock_command_help_and_usage_do_not_access_metadata(monkeypatch, capsys, arguments):
@@ -272,13 +276,32 @@ def test_lock_command_dry_run_then_prune_reports_counts(tmp_path, monkeypatch, c
     unknown = folder / "unknown.lock"
     for candidate in (path, undo, unknown):
         aged(candidate)
+    with storage_lock.verified_lock(path, "released holder"):
+        pass
+    os.utime(path, (1, 1))
+    before, record = path.stat(), path.read_bytes()
     assert run(["locks", "prune", "--dry-run"]) == 0
     assert capsys.readouterr().out == "locks dry run: scanned 1, eligible 1, removed 0, busy 0, fresh 0, changed 0\n"
     assert path.exists() and undo.exists() and unknown.exists()
-    assert run(["locks", "prune", "--older-than", "0"]) == 0
+    after = path.stat()
+    assert (after.st_mtime_ns, after.st_ctime_ns, after.st_ino, after.st_size) == (
+        before.st_mtime_ns,
+        before.st_ctime_ns,
+        before.st_ino,
+        before.st_size,
+    )
+    assert path.read_bytes() == record
+    assert run(["locks", "prune"]) == 0
     golden = Path(__file__).parent / "golden" / "v3" / "locks-prune.txt"
     assert capsys.readouterr().out == golden.read_text()
     assert not path.exists() and undo.exists() and unknown.exists()
+
+
+def test_dry_run_does_not_create_a_missing_namespace(tmp_path, monkeypatch):
+    folder = tmp_path / "absent"
+    monkeypatch.setenv("OGY_V3_LOCK_HOME", str(folder))
+    assert storage_lock.prune(dry_run=True).scanned == 0
+    assert not folder.exists()
 
 
 def test_session_lock_path_stays_in_private_folder(tmp_path, private_lock_folder):

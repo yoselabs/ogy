@@ -17,13 +17,15 @@ Existing exclusion coverage remains green in the full requested selection:
 4166 passes, four workers, 172.63 seconds. Two independent simultaneous storage-lock
 runs each pass 66 scenarios (6.06/6.04 seconds). Supplemental coverage checks fresh
 nonces on all lock types, replaced candidates, invalid age, dry-run, SIGKILL,
-command help/strict flags, input-path classification and MCP maintenance execution.
+command help/strict flags and input-path classification. Maintenance is now CLI-only;
+the Astra correction record supersedes the initial adapter coverage.
 After restoring both mutations, all 126 lock/home/MCP scenarios pass in 7.62
 seconds; the final 58 eval-record format checks also pass.
 
 Verdict: adopt explicit age-filtered prune, retain normal-release files to avoid
 hot-file churn. Bounds: all contenders must use the new helper; stop old binaries
-first. Age is sampled before the lock rewrites mtime; dry runs also refresh it.
+first. Age is sampled before real acquisition rewrites mtime. Initial dry-run
+mtime mutation is superseded by read-only probing in the Astra correction record.
 Only private temporary namespaces were exercised. Large-directory throughput and
 the first real-account cleanup are unmeasured; no model/capture metric changed.
 Protocol and commands: [eval README](../../v3-lock-reclamation/README.md).

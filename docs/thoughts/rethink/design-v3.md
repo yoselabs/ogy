@@ -414,14 +414,14 @@ metadata to avoid churning the writer, gate and 32 slots on each operation.
 samples mtime against a default one-day cutoff, acquires nonblocking through that
 same helper, skips held or replaced candidates, and unlinks while holding verified
 ownership. Undo siblings and unknown files are never pruned. Counts report scanned,
-eligible, removed, busy, fresh and changed files. Dry runs acquire without unlinking;
-the holder-record write refreshes candidate mtime, so immediate later pruning may
-need `--older-than 0`. Age is an eligibility sample before acquisition, not proof of
+eligible, removed, busy, fresh and changed files. Dry runs use public `process_lock.probe` to observe ownership without acquiring,
+writing or unlinking; holder bytes and mtime remain unchanged. `--older-than 0`
+includes freshly used files. Age is an eligibility sample before acquisition, not proof of
 safety. Stop all older ogy binaries before the first prune: every concurrent contender
 must perform identity verification. Then prune may run beside current readers,
 writers and other pruners; a killed holder needs no stale-lock breaking. The account
-maintenance verb is also a destructive stdio MCP tool; repository-pinned HTTP servers
-omit it because it exceeds their scope (`ogy-jaewa`).
+maintenance verb is CLI-only; both MCP transports retain their six knowledge-base
+verbs (`ogy-jaewa`).
 
 Unmarked working copies and bases with retained undo also take the account's
 registration lock, after their base lock, and retain both through first publication,

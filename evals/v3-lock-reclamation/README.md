@@ -8,7 +8,7 @@ run, without admitting a holder on an unlinked inode? Primary metric: zero
 admissions on orphaned inodes in the controlled open-before-unlink scenario.
 Adopt only if the identity mutation and held-skip mutation fail their scenarios,
 all existing reader/writer/registration exclusion tests pass, held files survive,
-old unheld files disappear, and the documented command works through CLI and MCP.
+old unheld files disappear, and the documented command works through the CLI.
 
 The scenario freezes a spawned contender immediately after `os.open` returns but
 before the pinned dependency flocks. The parent prunes the old file and either
@@ -33,22 +33,25 @@ would churn hot files. Explicit prune streams the directory, samples file mtime
 against a one-day default cutoff, takes a verified nonblocking lock, compares the
 candidate's device/inode with the current pathname, and unlinks under ownership.
 Age is sampled before acquisition (which rewrites mtime), so it is policy rather
-than a proof of quiescence. Dry runs also refresh eligible candidates' mtime.
+than a proof of quiescence. Dry runs use public `process_lock.probe` without
+acquisition, writes or unlinking, preserving holder bytes and file timestamps.
+They also leave a missing namespace absent.
 Unexpected filesystem errors fail the command; held/changing identities are busy.
 Only recognized regular lock files qualify; undo, unknown files and symlinks stay.
 
 Operation: stop all older ogy binaries before first use, then run
 `just ogy3 locks prune --dry-run` followed by `just ogy3 locks prune` (or choose
-`--older-than 0` to include files refreshed by dry-run). New binaries may acquire
+`--older-than 0` to include freshly used files). New binaries may acquire
 concurrently; old binaries do not verify identity and cannot participate safely.
 The CLI reports counts, rejects invalid ages and snapshot flags, and does not load
-a base. Its generated stdio MCP tool is destructive; repository-pinned HTTP omits
-account maintenance. Reclaiming the real account namespace remains the coordinator's
+a base. Maintenance is CLI-only; both MCP transports retain their frozen six verbs. Reclaiming the real account namespace remains the coordinator's
 operation and was not exercised here.
 
 Test surfaces: `tests/test_v3_lock_home.py`, `tests/test_v3_storage_lock.py`,
 `tests/test_mcp_v3.py`, input-path classification and frozen help goldens.
 The ledger and metrics files under `evals/records/` record results and mutations.
+The Astra round-one correction records supersede the original dry-run behavior
+and contract-validation claims while preserving the original observations.
 No new test file, dependency or shelf pin; v1 and KB entries are unchanged.
 WHAT ELSE: ogy-sjk4v promotes the protocol into shelf process-lock and removes
 the local handshake after adoption. Coordinator review, full gate and first
