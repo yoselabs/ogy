@@ -4,20 +4,17 @@ from copy import deepcopy
 lazy from collections.abc import Callable
 
 import pytest
+from tests.v3_schema import fields_of
 
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.model import Record
 from ogy.v3.records import record_data
-from ogy.v3.schema import COMMON, KINDS, SHAPES, Reference
+from ogy.v3.schema import KINDS, SHAPES, Reference
 from ogy.v3.values import FillValue, Unresolved, Value
 
 Path = tuple[str | int, ...]
 Seen = set[tuple[str, str]]
 SKIPPED_SHAPES = {"Answer"}
-
-
-def fields_of(shape: str) -> dict[str, str]:
-    return {**COMMON, **SHAPES[shape]} if shape in KINDS else dict(SHAPES[shape])
 
 
 SCALARS: dict[str, Value] = {"id": "alpha", "text": "alpha", "text?": "alpha", "texts": ["alpha"], "bool": True, "value": [5, 6]}

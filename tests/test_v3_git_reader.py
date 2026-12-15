@@ -12,7 +12,7 @@ import pytest
 from git_porcelain import GitUnavailable, run_git, unsafe_repo_path
 from git_porcelain.real import Done
 from tests.conftest import commit
-from tests.test_hooks import _spawned
+from tests.git_spawns import _spawned
 from tests.test_v3_mutations import seed
 from tests.v3_history import retain_loss
 

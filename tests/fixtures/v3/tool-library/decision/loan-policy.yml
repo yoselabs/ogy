@@ -1,0 +1,24 @@
+kind: decision
+id: loan-policy
+area: lending
+src:
+- location: doc:tests/fixtures/v3/tool-library/README.md
+says: Who chooses the loan duration?
+because:
+- pain/missing-tools
+options:
+- id: delegate
+  label: Let the librarian propose the duration.
+  delegates:
+    targets:
+    - area/lending
+    when:
+      text: The tool has a name.
+      reads:
+      - term/tool#facts/name
+  defers:
+  - parameter/loan-days
+proposal:
+  chose: delegate
+  why: The librarian knows demand.
+  heard: The librarian should choose the loan duration.

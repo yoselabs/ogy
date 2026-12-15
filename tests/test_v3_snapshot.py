@@ -11,11 +11,10 @@ import any_yaml
 import pytest
 from git_porcelain import Sha, Tree, run_git
 from tests.conftest import IDENTITY, commit
-from tests.test_removed import make, ok
 from tests.v3_history import retain_loss
+from tests.v3_legacy import write_removed_ledger
 from tests.v3_records import write_answer
 
-from ogy import removed
 from ogy.v3 import git_reader
 from ogy.v3 import snapshot as reader
 from ogy.v3.candidates import option_snapshot
@@ -137,8 +136,7 @@ def test_removed_parts_keep_parent_and_area_scope(repo, monkeypatch, capsys, add
     monkeypatch.chdir(repo)
     root = repo / "entries"
     copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
-    home = "/".join(address.split("/")[:2])
-    removed.append(root, home, make(address), ok)
+    write_removed_ledger(root, address)
     commit(repo, "legacy qualified reservation")
     for revision in (".", "HEAD"):
         snapshot = load(root, revision=revision)
@@ -178,8 +176,7 @@ QUALIFIED_PARTS = {
 def test_qualified_removed_parts_differential_matches_v1(tmp_path, address):
     """Former v1 differential inputs now require conversion rather than a second ledger."""
     copytree(Path(__file__).parent / "fixtures/v3/pet-shop", tmp_path / "entries")
-    home = "/".join(address.split("/")[:2])
-    removed.append(tmp_path / "entries", home, make(address), ok)
+    write_removed_ledger(tmp_path / "entries", address)
     snapshot = load(tmp_path / "entries")
     assert snapshot.errors
     assert not snapshot.reserved_parts
@@ -212,7 +209,7 @@ def test_removed_ledger_file_types_have_revision_parity(repo, monkeypatch, capsy
     ledger = root / "product/shop/removed.yml"
     ledger.parent.mkdir(parents=True)
     if shape == "symlink":
-        removed.append(root, "product/shop", make("product/shop/pain/former"), ok)
+        write_removed_ledger(root, "product/shop/pain/former")
         target = ledger.with_name("ledger.txt")
         ledger.rename(target)
         ledger.symlink_to(target.name)
@@ -241,7 +238,7 @@ def test_legacy_reservation_files_require_conversion_at_every_depth(repo, monkey
     monkeypatch.chdir(repo)
     root = repo / "entries"
     copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
-    removed.append(root, home, make(f"{home}/pain/former", parent=None), ok)
+    write_removed_ledger(root, f"{home}/pain/former", home=home, part=False)
     commit(repo, "ledger depth")
     for revision in (".", "HEAD"):
         snapshot = load(root, revision=revision)

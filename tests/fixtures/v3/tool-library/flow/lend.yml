@@ -1,0 +1,41 @@
+kind: flow
+id: lend
+area: lending
+src:
+- location: doc:tests/fixtures/v3/tool-library/README.md
+says: Hand a named tool to a member.
+because:
+- pain/missing-tools
+entries:
+- id: desk
+  kind: start
+  source: actor/librarian
+  to: flow/lend#steps/hand-over
+  when:
+    text: A member requests a named tool.
+    reads:
+    - term/tool#facts/name
+steps:
+- id: hand-over
+  who: actor/librarian
+  does: Hand over the tool.
+  mode: choice
+  uses:
+  - parameter/loan-days
+  outcomes:
+  - id: given
+    label: Tool given to member.
+    to:
+      actor: actor/librarian
+    reads:
+    - term/tool#facts/name
+    writes:
+    - term/tool#facts/label
+  - id: again
+    label: Handle another request.
+    to:
+      flow: flow/lend
+  - id: policy
+    label: Ask who sets the duration.
+    to:
+      decision: decision/loan-policy
