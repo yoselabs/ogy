@@ -2406,4 +2406,18 @@ An initial assertion expected an unknown field's path instead of its diagnostic;
 its two failures are fixture-assertion errors, excluded from the mutation results.
 Goldens changed: none. Final gate result is reported at handoff.
 
+ogy-pl65 round 2 (2026-12-15): **untested as an agent eval**; the same
+engineering metric and adoption rule apply. Astra found two surviving mutations:
+raw-answer selection from an in-memory snapshot and worktree configuration
+fallback when the revision lacks `base.yml`. The raw-pick scenario now checks
+the in-memory snapshot before loading, matches `entry.answer: unknown field`
+and requires R1 on `decision/policy`. The constitution scenario now includes
+a third revision without configuration, requiring `area/constitution` while
+the worktree selects `area/working`. Fixture config paths are independent of
+production `base_path`. Each surviving mutation now produces two intended
+failures, one per layout. Always placing config inside the root also fails for
+entries, with facts passing as the unchanged-layout control. All mutations are
+process-local; the restored file passes 25/25 cases. Production and goldens are
+unchanged. Bare gate result is reported at handoff.
+
 | (untested) 2026-12-15 | ogy-51ln: keep the v1 retirement inventory complete and expose remaining importers before removal | none: deterministic inventory and fabricated-tree AST tests, no agent comparison | Original brief-row mutation failed; first review produced 18 failures and exposed missing trial.py. Second review added 17 cases, with 15 failures before fixes and 69 passing afterward. Third review observed 25 failures before fixes for hidden/indented tables, discovery errors, empty inventories, suppressed entry-classification errors, ambiguous Order/declaration cases and invalid/absent modules. Third review: 102 focused cases passed; 17 isolated import-form mutants all failed their regression cases. Fourth review added 20 cases: 16 failed first (four symlink/real-checkout scans, four src.ogy import forms, four disguised duplicate headings/declarations, one explicit package init target, three indented section endings), four controls passed. Now 122 focused cases pass. Real isolated-python ogy.cli and step 1 scans exit 0; both just removal gates exit 1 with importers, never 2. Ruff lint/format pass; pyrefly has zero errors (three warnings). Corrected optionpairs disposition against optionput.gaps and design-v3 §6 | Untested as an agent eval; engineering adoption rule: missing-name mutation fails, restored inventory and importer tests pass, real-checkout scans succeed, lint and type checks clean | Symlinks are not source and are skipped explicitly. Importer step targets are explicit boundaries, not a transitive closure; dynamic imports and compilation validation are outside the AST scan; no agent-performance claim. Full just check remains with coordinator under the no-Git constraint | - |

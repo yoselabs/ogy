@@ -17,7 +17,7 @@ from ogy.v3.fingerprints import fingerprint
 from ogy.v3.model import Record, Value, record_data, validate_entry
 from ogy.v3.review_cards import review_cards
 from ogy.v3.review_display import build_receipt
-from ogy.v3.snapshot import Snapshot, base_path, load
+from ogy.v3.snapshot import Snapshot, load
 
 
 def reviewed_shop(root, *, pending=False):
@@ -87,11 +87,12 @@ def test_inline_answer_without_history_is_refused_instead_of_establishing_policy
     root = tmp_path / layout
     policy: dict[str, Value] = {"kind": "decision", "id": "policy", "area": "shop", "options": [{"id": "five"}]}
     policy["answer"] = {"chose": "five"}
+    assert effective_answers(Snapshot(entries={"decision/policy": Record(policy)})) == ()
     any_yaml.replace(root / "decision/policy.yml", policy)
     snapshot = load(root)
-    assert any("answer" in error.text for error in snapshot.errors)
+    assert any("entry.answer: unknown field" in error.text for error in snapshot.errors)
     assert effective_answers(snapshot) == ()
-    assert any(finding.check == "R1" for finding in check(snapshot))
+    assert any(finding.check == "R1" and finding.subject == "decision/policy" for finding in check(snapshot))
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
@@ -121,8 +122,9 @@ def test_plain_load_counts_only_receipt_backed_history(tmp_path, layout, receipt
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 def test_each_revision_uses_its_constitution_for_reviewed_foundations(tmp_path, monkeypatch, layout):
-    """ogy-pl65: Given two saved selectors, each revision grounds only its own constitution."""
+    """ogy-pl65: Saved selectors and the absent-config default ignore working-copy settings."""
     root = tmp_path / layout
+    config = tmp_path / "base.yml" if layout == "entries" else root / "base.yml"
     for identity in ("constitution", "policy"):
         any_yaml.replace(root / f"area/{identity}.yml", {"kind": "area", "id": identity, "area": identity})
     any_yaml.replace(
@@ -136,19 +138,20 @@ def test_each_revision_uses_its_constitution_for_reviewed_foundations(tmp_path, 
     write_answer(root, "decision/foundation", "keep")
     revisions = {}
     for revision, selector in (("a", "policy"), ("b", "constitution")):
-        any_yaml.replace(base_path(root), {"format": "ogy-v3", "constitution": f"area/{selector}"})
+        any_yaml.replace(config, {"format": "ogy-v3", "constitution": f"area/{selector}"})
         revisions[revision] = {path.relative_to(tmp_path).as_posix(): path.read_bytes() for path in tmp_path.rglob("*.yml")}
-    # The working copy disagrees with both immutable revisions and must never be consulted.
-    any_yaml.replace(base_path(root), {"format": "ogy-v3", "constitution": "area/working"})
+    revisions["c"] = {path: content for path, content in revisions["b"].items() if path != config.relative_to(tmp_path).as_posix()}
+    # The working copy disagrees with all immutable revisions and must never be consulted.
+    any_yaml.replace(config, {"format": "ogy-v3", "constitution": "area/working"})
 
     def open_revision(revision, *, targets, start):
-        assert set(targets) == {root, base_path(root)}
+        assert set(targets) == {root, config}
         files = revisions[revision]
         tree = Tree(Sha(revision * 40), lambda: dict.fromkeys(files, ("100644", Sha("c" * 40))), files.get)
         return SimpleNamespace(root=tmp_path, commit=revision * 40, tree=lambda: tree, require_directory=lambda *_: None)
 
     monkeypatch.setattr(git_reader.RevisionReader, "open", open_revision)
-    for revision, selector in (("a", "policy"), ("b", "constitution"), ("a", "policy")):
+    for revision, selector in (("a", "policy"), ("b", "constitution"), ("c", "constitution"), ("a", "policy")):
         snapshot = load(root, revision=revision)
         assert not snapshot.errors
         assert snapshot.context.constitution == f"area/{selector}"
