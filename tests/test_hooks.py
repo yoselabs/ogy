@@ -3,14 +3,15 @@
 import io
 import json
 import os
-from typing import TypedDict, Unpack
-lazy from collections.abc import Mapping, Sequence
+from typing import Unpack
+lazy from collections.abc import Sequence
 lazy from pathlib import Path
 
 import pytest
 from blueprint import hook_config
 from git_porcelain import GitUnavailable, RealIndex, RealRepo, run_git
 from tests.conftest import IDENTITY, init_repo
+from tests.git_spawns import TryRun, _spawned
 lazy from git_porcelain.real import Done
 
 from ogy import affected, cli, hooks
@@ -212,27 +213,6 @@ def test_the_land_branch_is_the_one_ogy_yml_names(tmp_path: Path, monkeypatch: p
     for name in ("pre-push", "gate"):
         code, lines = hook(tmp_path, monkeypatch, name, f"refs/heads/trunk {sha} refs/heads/trunk {ZERO}\n")
         assert code == cli.USAGE and lines == ["ogy.yml names no land branch (`land:`): run `ogy init`"], lines
-
-
-class TryRun(TypedDict, total=False, closed=True):
-    """The keyword options of `RealRepo.try_run`."""
-
-    pin: bool
-    stdin: str | None
-    env: Mapping[str, str] | None
-    timeout: float | None
-
-
-def _spawned(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, ...]]:
-    seen: list[tuple[str, ...]] = []
-    real = RealRepo.try_run
-
-    def counting(self: RealRepo, cwd: Path, *args: str, **kwargs: Unpack[TryRun]) -> Done:
-        seen.append(args)
-        return real(self, cwd, *args, **kwargs)
-
-    monkeypatch.setattr(RealRepo, "try_run", counting)
-    return seen
 
 
 @pytest.fixture
