@@ -1,5 +1,23 @@
 # OGY eval ledger
 
+V1 retirement inventory, fifth review (ogy-51ln, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: Markdown parsing and retirement regression failures;
+adopt at zero, with clean lint/types and successful real-checkout scans.
+The first run produced 20 failures and 122 passing cases: indented duplicate
+steps and boundaries, unsupported list markers, absent/invalid declared modules,
+simulated retirement of current importers, escaped pipes, prefixed fixture rows
+and heading whitespace. After fixes and seven additional passing controls,
+**149 focused cases pass** (27 more than the fourth review). Headings and ordered
+items are parsed line by line; table cells split only at unescaped pipes.
+Every selected step target uses the direct module/package validator. Real-checkout
+coverage checks exit codes and sorted unique paths, with known-importer assertions
+on fabricated trees; fence coverage owns its entire document. Valid indented steps,
+package targets and even-backslash pipe delimiters remain covered. Ruff lint/format
+pass; pyrefly reports zero errors and three v3 CLI test warnings. Isolated-python
+`ogy.cli` and step 1 scans exit 0; step 1 prints `src/ogy/__main__.py`.
+No agent-performance claim; the full `just check` gate remains coordinator-owned
+under the explicit no-Git instruction.
+
 Slice 21 round 4 (ogy-c0oh, S9/A4, 2026-12-15): **untested as an agent eval**.
 Question: does a newly effective consequence of an explicitly displayed decision
 invalidate review, and can an empty answer selection reach receipt publication?
@@ -2362,3 +2380,4 @@ ends with its process and changes no source files. An initial fixture error used
 setup failures are excluded from the regression result. Final gate result is
 reported at handoff.
 | (untested) 2026-12-15 | lane C seam: `ogy.v3.cli` is a dispatcher over `cli_check`, `cli_show`, `cli_put` (one module and one test file per verb); behaviour, output, exit codes and `--help` unchanged, so no eval applies; the existing CLI goldens and parse-exit tests are the check. |
+| (untested) 2026-12-15 | ogy-51ln: keep the v1 retirement inventory complete and expose remaining importers before removal | none: deterministic inventory and fabricated-tree AST tests, no agent comparison | Original brief-row mutation failed; first review produced 18 failures and exposed missing trial.py. Second review added 17 cases, with 15 failures before fixes and 69 passing afterward. Third review observed 25 failures before fixes for hidden/indented tables, discovery errors, empty inventories, suppressed entry-classification errors, ambiguous Order/declaration cases and invalid/absent modules. Third review: 102 focused cases passed; 17 isolated import-form mutants all failed their regression cases. Fourth review added 20 cases: 16 failed first (four symlink/real-checkout scans, four src.ogy import forms, four disguised duplicate headings/declarations, one explicit package init target, three indented section endings), four controls passed. Now 122 focused cases pass. Real isolated-python ogy.cli and step 1 scans exit 0; both just removal gates exit 1 with importers, never 2. Ruff lint/format pass; pyrefly has zero errors (three warnings). Corrected optionpairs disposition against optionput.gaps and design-v3 §6 | Untested as an agent eval; engineering adoption rule: missing-name mutation fails, restored inventory and importer tests pass, real-checkout scans succeed, lint and type checks clean | Symlinks are not source and are skipped explicitly. Importer step targets are explicit boundaries, not a transitive closure; dynamic imports and compilation validation are outside the AST scan; no agent-performance claim. Full just check remains with coordinator under the no-Git constraint | - |
