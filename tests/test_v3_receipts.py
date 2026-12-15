@@ -11,10 +11,12 @@ from tests.test_v3_writer import creates
 from tests.v3_records import record_answer
 
 from ogy.v3 import review_cards as cards_module
+from ogy.v3.assignments import effective_answers, effective_snapshot
+from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history import History, validate_history
 from ogy.v3.history_events import read_event
-from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Value, record_data
+from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Value, literal_data, record_data
 from ogy.v3.receipt_records import receipt_meaning
 from ogy.v3.receipts import ReceiptError, locked_review
 from ogy.v3.review_cards import review_cards
@@ -82,6 +84,19 @@ def write_shop(root: Path) -> Snapshot:
     return loaded
 
 
+def persist_snapshot(root, snapshot):
+    for address, entry in snapshot.entries.items():
+        any_yaml.replace(root / f"{address}.yml", record_data(entry))
+    used = set()
+    for identity, event in snapshot.history.events.items():
+        any_yaml.replace(root / "history/events" / f"{identity}.yml", literal_data(record_data(event)))
+        used.update(ref for side in ("before", "after") for ref in event.child(side).data.values() if isinstance(ref, str))
+    for ref in used:
+        entry = snapshot.history.content.get(ref)
+        if entry:
+            any_yaml.replace(root / "history/content" / f"{ref}.yml", literal_data(record_data(entry)))
+
+
 def granted_shop():
     snapshot = shop()
     snapshot.add(
@@ -98,10 +113,13 @@ def granted_shop():
     return snapshot
 
 
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("reverse", [False, True])
 @pytest.mark.parametrize("literal", [5, 3])
-def test_shop_receipt_has_five_members_and_inline_display_with_five_day_baseline(literal):
+def test_shop_receipt_has_five_members_and_inline_display_with_five_day_baseline(tmp_path, literal, reverse, layout):
     snapshot = shop()
-    record_answer(snapshot, "decision/policy", "five", identity="five-days")
+    first, second = ("z-five", "a-three") if reverse else ("a-five", "z-three")
+    record_answer(snapshot, "decision/policy", "five", identity=first)
     five = fingerprint(record_data(snapshot.entries["parameter/hold"]))
     snapshot.entries["parameter/hold"].write("value", literal)
     display = review_cards(snapshot, ["decision/policy"])
@@ -113,9 +131,23 @@ def test_shop_receipt_has_five_members_and_inline_display_with_five_day_baseline
     assert map_at(receipt, "authority", "decision/policy")["owner"] == "owner"
     assert "  Authority:" in display.render()
     assert "Who did answer" not in display.render()
-    event = record_answer(snapshot, "decision/policy", "three", identity="selected")
+    event = record_answer(snapshot, "decision/policy", "three", identity=second)
+    data = record_data(event)
+    data["supersedes"] = [
+        {"event": first, "target": "parameter/hold", "fields": []},
+        {"event": first, "target": "decision/policy", "fields": [["options", "five"]]},
+    ]
+    snapshot.history = History({**snapshot.history.events, second: read_event(second, data)}, snapshot.history.content)
     assert event.child("before").text("parameter/hold") == fingerprint(record_data(snapshot.entries["parameter/hold"]))
     validate_history(snapshot.history, snapshot.entries)
+    snapshot.entries["parameter/hold"].write("value", 3)
+    root = tmp_path / layout
+    persist_snapshot(root, snapshot)
+    loaded = load(root)
+    assert not loaded.errors
+    assert not any(finding.check == "C9d" for finding in check(loaded))
+    assert effective_snapshot(loaded).entries["parameter/hold"].value("value") == 3
+    assert [answer.id for answer in effective_answers(loaded) if answer.decision == "decision/policy"] == [second]
 
 
 def test_card_fingerprint_is_position_free_but_meaning_preserves_card_order():
@@ -158,6 +190,8 @@ def test_historical_receipt_tampering_is_refused(change):
         map_at(event, "choice")["decision"] = "decision/not-reviewed"
     else:
         receipt["unexpected"] = "no"
+    if change not in {"meaning", "line", "extra-member"}:
+        receipt["meaning"] = receipt_meaning(receipt)
     with pytest.raises(ValueError) as refused:
         validate_history(with_event(snapshot, event), snapshot.entries)
     if change == "line":
@@ -300,7 +334,8 @@ def test_historical_agent_basis_is_bound_to_its_retained_authority():
         validate_history(with_event(snapshot, event), snapshot.entries)
 
 
-def test_later_grant_revocation_does_not_invalidate_an_answer_receipt():
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_later_grant_revocation_does_not_invalidate_an_answer_receipt(tmp_path, layout):
     snapshot = granted_shop()
     policy = snapshot.entries["decision/grant"]
     options = [record_data(option) for option in policy.options()]
@@ -314,10 +349,14 @@ def test_later_grant_revocation_does_not_invalidate_an_answer_receipt():
     receipt = build_receipt(review_cards(snapshot, ["decision/policy"]))
     assert not map_at(receipt, "authority", "decision/policy")["grants"]
     validate_history(snapshot.history, snapshot.entries)
+    root = tmp_path / layout
+    persist_snapshot(root, snapshot)
+    assert not load(root).errors
 
 
-def test_invalid_historical_receipt_is_an_integrity_error_on_load_and_import(tmp_path):
-    root = tmp_path / "facts"
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_invalid_historical_receipt_is_an_integrity_error_on_load_and_import(tmp_path, layout):
+    root = tmp_path / layout
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     snapshot = load(root)
     snapshot.add(Record({"kind": "decision", "id": "policy", "area": "work", "options": [{"id": "yes"}]}))
@@ -360,3 +399,83 @@ def test_receipt_builder_refuses_a_snapshot_with_integrity_errors():
     snapshot.errors.append(LoadError("history", "Invalid history."))
     with pytest.raises(ValueError, match="history"):
         build_receipt(review_cards(snapshot, ["decision/policy"]))
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("change", ["baseline", "extra-target", "alternative-effect", "authority", "missing-authority", "option-grant"])
+def test_resealed_receipt_must_agree_with_retained_display(tmp_path, layout, change):
+    snapshot, event = reviewed_account()
+    receipt = map_at(event, "receipt")
+    if change == "baseline":
+        map_at(receipt, "targets")["parameter/hold"] = fingerprint({"value": 3})
+    elif change == "extra-target":
+        map_at(receipt, "targets")["parameter/undisplayed"] = None
+    elif change == "alternative-effect":
+        del map_at(receipt, "effects")["decision/policy#five"]
+    elif change == "authority":
+        grant: dict[str, Value] = {"targets": ["decision/policy"], "when": {"text": "Never displayed."}}
+        map_at(receipt, "authority", "decision/policy", "grants")["fabricated"] = {**grant, "fingerprint": fingerprint(grant)}
+        event.update(by="agent", delegated="fabricated")
+    elif change == "missing-authority":
+        del map_at(receipt, "authority")["decision/other"]
+    else:
+        before = map_at(event, "before")
+        old_ref = before["decision/policy"]
+        assert isinstance(old_ref, str)
+        policy = record_data(snapshot.history.content[old_ref])
+        options = list_at(policy, "options")
+        option = map_at(options[0])
+        option["delegates"] = {"targets": ["area/shop"], "when": {"text": "Undisplayed delegation."}}
+        ref = fingerprint(policy)
+        before["decision/policy"] = map_at(event, "after")["decision/policy"] = ref
+        snapshot.history = History(snapshot.history.events, {**snapshot.history.content, ref: Record(policy)})
+    receipt["meaning"] = receipt_meaning(receipt)
+    snapshot.history = with_event(snapshot, event)
+    root = tmp_path / layout
+    persist_snapshot(root, snapshot)
+    errors = load(root).errors
+    expected = {
+        "baseline": "targets differ",
+        "extra-target": "targets differ",
+        "alternative-effect": "effects differ",
+        "authority": "authority differs",
+        "missing-authority": "authority differs",
+        "option-grant": "selected option differs",
+    }
+    assert any(error.subject == "history" and expected[change] in error.text for error in errors), errors
+    assert not any("receipt meaning mismatch" in error.text for error in errors)
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("identity", ["sets", "options"])
+def test_displayed_grants_accept_all_valid_event_identities(tmp_path, layout, identity):
+    snapshot = shop()
+    grant: dict[str, Value] = {"targets": ["decision/policy"], "when": {"text": "Only reversible changes."}}
+    snapshot.add(Record({"kind": "decision", "id": "grant", "area": "shop", "options": [{"id": "allow", "delegates": grant}]}))
+    record_answer(snapshot, "decision/grant", "allow", identity=identity)
+    event = record_data(record_answer(snapshot, "decision/policy", "three", identity="selected"))
+    event.update(by="agent", delegated=identity)
+    snapshot.history = with_event(snapshot, event)
+    root = tmp_path / layout
+    persist_snapshot(root, snapshot)
+    loaded = load(root)
+    assert not loaded.errors
+    display = review_cards(loaded, ["decision/policy"])
+    with locked_review(root, ["decision/policy"], display.fingerprint, by="agent", delegated=identity):
+        pass
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_pending_create_preserves_absence_through_reload(tmp_path, layout):
+    snapshot = shop()
+    snapshot.entries["decision/policy"].write("options", [{"id": "new", "sets": {"parameter/new": {"area": "shop", "value": 3}}}])
+    event = record_answer(snapshot, "decision/policy", "new", identity="pending", pending=True)
+    assert event.child("receipt").child("targets").value("parameter/new") is None
+    assert event.child("before").value("parameter/new") is None
+    assert event.child("after").value("parameter/new") is None
+    root = tmp_path / layout
+    persist_snapshot(root, snapshot)
+    loaded = load(root)
+    assert not loaded.errors
+    assert "parameter/new" not in effective_snapshot(loaded).entries
+    assert not effective_answers(loaded)

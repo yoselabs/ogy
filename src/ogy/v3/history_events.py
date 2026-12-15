@@ -97,7 +97,11 @@ def read_event(identity: str, value: Value) -> Record:
     require(parsed is not None and parsed.utcoffset() is not None, "at must include a timezone")
     before, after = references(value["before"]), references(value["after"])
     require(bool(before) and before.keys() == after.keys(), "before and after must name the same nonempty target set")
-    require(all(before[key] is not None or after[key] is not None for key in before), "an event cannot reference absence on both sides")
+    pending = operation == "answer" and value.get("condition") == "pending"
+    require(
+        pending or all(before[key] is not None or after[key] is not None for key in before),
+        "an event cannot reference absence on both sides",
+    )
     if "note" in value:
         require(nonempty(value["note"]), "note must be nonempty text")
     require(value.get("condition", "effective") in ("effective", "pending"), "invalid event condition")

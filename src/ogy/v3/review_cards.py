@@ -226,6 +226,7 @@ def option_lines(active: Snapshot, options: tuple[Record, ...], targets: set[str
     lines.extend(f"    {key}: {exact(value)}" for key, value in sorted(shared.items()))
     for option, branch in zip(options, effects, strict=True):
         lines.append(f"  Option {option.text('id')}: {exact(option.value('label'))}")
+        lines.append(f"    Reviewed option: {exact(record_data(option))}")
         additional = [effect for effect in branch if effect not in common]
         lines.extend(f"    {effect.line()}" for effect in additional)
         extra = {key: value for key, value in metadata(option).items() if key not in shared}
@@ -283,9 +284,7 @@ def review_cards(
         lines.append(f"  Authority: {exact(authority.data)}")
         lines.append(f"  Proposal: {exact(entry.value('proposal'))}")
         lines.append("  Targets (effective baseline; omitted fields stay unchanged):" + ("" if targets else " none"))
-        for target in sorted(targets):
-            content = active.subjects.get(target)
-            lines.append(f"    {target}: {exact(record_data(content) if content else Unresolved.MISSING)}")
+        lines.extend(f"    {target}: {exact(binding_value(active, target))}" for target in sorted(targets))
         calls = call_lines(active, targets)
         if calls:
             lines.append("  Calls now:")

@@ -585,10 +585,15 @@ member counted in §10, and does not go in the entry-only `history/content` stor
 `validate_history` validates receipts on load and import without re-rendering:
 recompute card fingerprints and meaning from retained content; check card order and
 choice membership; require every selected set target in targets and before with
-matching absence; compare the chosen bound sets fingerprint with its immutable
-before decision; and check the event's authority basis against retained authority.
+matching absence; compare every target and alternative effect with the retained
+baseline and reviewed-option lines; compare the whole selected bound option with
+its immutable before decision; and check retained authority against the displayed
+eligibility and the event's basis. Reviewed-option lines retain the full bound
+option, including delegation, alongside the computed consequences.
 Targets use the effective view while before is literal, so their non-null hashes
 need not be equal. The existing effect validator ties selected effects to after.
+Only a pending answer may retain a proposed create as absent on both sides; it
+does not activate that create.
 Later grant revocation does not invalidate an earlier receipt. These are integrity
 refusals (exit 3); CLI exposure, answer activation and full authority checks remain
 slices 22, 23 and 26.

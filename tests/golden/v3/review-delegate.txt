@@ -20,8 +20,11 @@ constitution: area/constitution
     parameter/deadline.unit: "days" -> "minutes"
     parameter/deadline.value: 3 -> fill duration <value>
   Option poll: "Caller polls; agree escalation actions."
+    Reviewed option: {"id": "poll", "label": "Caller polls; agree escalation actions.", "sets": {"flow/launch": {"says": "Coordinator polls by run id."}, "parameter/deadline": {"unit": "minutes", "value": {"fill": "duration"}}}}
     flow/launch.says: "Start work and handle eventual results." -> "Coordinator polls by run id."
   Option notify: "Worker notifies; an independent watcher detects silence."
+    Reviewed option: {"id": "notify", "label": "Worker notifies; an independent watcher detects silence.", "sets": {"flow/launch": {"says": "Coordinator receives and correlates reports."}, "parameter/deadline": {"unit": "minutes", "value": {"fill": "duration"}}}}
     flow/launch.says: "Start work and handle eventual results." -> "Coordinator receives and correlates reports."
   Option exception: "Accept no follow-up; requester may never learn of failure."
+    Reviewed option: {"accepts": [{"call": "flow/launch#steps/spawn", "obligations": [{"kind": "handling", "result": "flow/worker#outcomes/work/report", "reviewed": {"id": "report", "label": "Reported", "to": {"complete": "Report available."}}}, {"kind": "handling", "result": "failure"}, {"kind": "handling", "result": "silence"}, {"kind": "timing", "result": "silence"}], "reviewed": {"does": "Launch work.", "id": "spawn", "outcomes": [{"id": "ack", "label": "Started", "to": {"complete": "Id returned."}}], "to": "flow/worker", "waits": false, "who": "actor/service"}}], "id": "exception", "label": "Accept no follow-up; requester may never learn of failure.", "sets": {"parameter/deadline": {"unit": "minutes", "value": {"fill": "duration"}}}}
     accepts: [{"call": "flow/launch#steps/spawn", "obligations": [{"kind": "handling", "result": "flow/worker#outcomes/work/report", "reviewed": {"id": "report", "label": "Reported", "to": {"complete": "Report available."}}}, {"kind": "handling", "result": "failure"}, {"kind": "handling", "result": "silence"}, {"kind": "timing", "result": "silence"}], "reviewed": {"does": "Launch work.", "id": "spawn", "outcomes": [{"id": "ack", "label": "Started", "to": {"complete": "Id returned."}}], "to": "flow/worker", "waits": false, "who": "actor/service"}}]

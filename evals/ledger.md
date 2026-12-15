@@ -1,5 +1,24 @@
 # OGY eval ledger
 
+Slice 21 round 2 (ogy-c0oh, 2026-12-15): **untested as an agent eval**.
+Question: do resealed receipts remain consistent with their retained displays,
+including effective baselines, alternatives and delegation? Primary metric:
+receipt integrity regression failures; adopt at zero and bare `just check` exit 0.
+The first run reproduced 24 failures with 38 passing controls across both layouts.
+S1/S2/A2 exercise false and extra baselines, missing alternative effects, fabricated
+eligibility and an undisplayed delegation inserted into the retained decision.
+Mismatch cases reseal meaning so the generic fingerprint check cannot mask them.
+S3 covers grant event ids `sets` and `options`, including the live authority check.
+S4 records pending creates with absence on both sides and verifies no activation.
+A1 now explicitly supersedes the old target prescription and previous choice;
+eight shop cases retain the effective five-day baseline over literal five or three,
+then reload with only the three-day choice effective, in either discovery order,
+without C9d. Later revocation remains valid in both layouts. All 485 affected
+receipt/review/history cases pass. Golden displays retain full bound option lines;
+historical validation decodes retained content without invoking the renderer.
+No model arms, comprehension or agent-quality measurements ran. Final gate results
+are reported at handoff.
+
 Slice 21 tool-bound receipts (ogy-c0oh, 2026-12-15): **untested as an agent eval**.
 Question: do retained receipts bind the displayed review to its answer without
 trusting checking-only evidence or current renderers? Primary engineering metric:
@@ -19,6 +38,15 @@ eligibility now also requires no integrity errors. Checking-only inputs are
 refused for empty and forged answers, hypothetical views and approval claims.
 Gate results and focused regression totals are reported at handoff. These checks
 measure deterministic integrity, not owner comprehension or agent performance.
+
+Slice 21 fixture follow-up (ogy-c0oh, 2026-12-15): **untested as an agent eval**.
+The hypothetical inspection lane first reproduced six fixture failures with six
+passing controls. The nested fixture now records its remote answer through durable
+history before introducing checking-only approval claims and hypothetical choices.
+The receipt guard and `record_answer` remain unchanged. All 12 provenance cases
+pass with the original refusal, detached-preview and immutability assertions.
+Primary metric remains receipt integrity regression failures; adoption requires
+zero failures and bare `just check` exit 0. Final gate result is reported at handoff.
 
 Final projected retention (ogy-rh55): **untested as an agent eval**.
 Primary metric: import/explicit-edit retention equivalence failures; adopt at

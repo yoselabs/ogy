@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 from typing import cast
 
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_keys import address_key, content_key, event_key, require
-from ogy.v3.model import Record, Value, record_data, validate
+from ogy.v3.model import Record, Value, parse_fields, record_data, same_literal, validate
 from ogy.v3.records import thaw_value
+from ogy.v3.schema import KINDS, SHAPES
 
 
 def card_fingerprint(header: str, identity: str, lines: Value) -> str:
@@ -84,7 +86,69 @@ def validate_authority(receipt: Record, decision: str, by: str, delegated: str |
     if by == "owner":
         require(delegated is None, "owner answers cannot claim delegated authority")
     else:
-        require(delegated is not None and delegated in block.child("grants").data, f"missing displayed authority basis for {decision}")
+        require(
+            delegated is not None and delegated in record_data(block.child("grants")), f"missing displayed authority basis for {decision}"
+        )
+
+
+def displayed_mapping(text: str) -> dict[str, Value]:
+    value = cast("Value", json.loads(text))
+    require(isinstance(value, dict), "invalid retained display mapping")
+    return cast("dict[str, Value]", value)
+
+
+def retained_basis(card: Record) -> tuple[dict[str, Value], dict[str, Record], Value]:
+    """Decode the retained display grammar, without consulting today's renderer or history."""
+    targets: dict[str, Value] = {}
+    options: dict[str, Record] = {}
+    authorities = []
+    in_targets = False
+    for line in card.strings("lines"):
+        if line.startswith("  Authority: "):
+            authorities.append(displayed_mapping(line.removeprefix("  Authority: ")))
+        if line.startswith("    Reviewed option: "):
+            data = displayed_mapping(line.removeprefix("    Reviewed option: "))
+            option = Record(parse_fields(data, "Option"))
+            require(option.text("id") not in options, f"duplicate displayed option: {card.text('id')}")
+            options[option.text("id")] = option
+        if line.startswith("  Targets (effective baseline;"):
+            in_targets = True
+        elif in_targets and not line.startswith("    "):
+            in_targets = False
+        elif in_targets:
+            subject, separator, text = line.strip().partition(": ")
+            require(bool(separator) and subject not in targets, f"invalid displayed target: {subject}")
+            if text == "absent":
+                targets[subject] = None
+            else:
+                data = displayed_mapping(text)
+                part = subject.partition("#")[2].partition("/")[0]
+                shape = {"steps": "Step", "outcomes": "Outcome", "facts": "Fact", "states": "State"}.get(part, subject.partition("/")[0])
+                require(shape in KINDS or shape in SHAPES, f"invalid displayed target: {subject}")
+                targets[subject] = fingerprint(parse_fields(data, shape))
+    require(len(authorities) == 1, f"missing or duplicate displayed authority: {card.text('id')}")
+    return targets, options, authorities[0]
+
+
+def validate_display_basis(receipt: Record) -> dict[str, Record]:
+    targets: dict[str, Value] = {}
+    effects: dict[str, Value] = {}
+    authority: dict[str, Value] = {}
+    options: dict[str, Record] = {}
+    for card in receipt.child("display").records("cards"):
+        baselines, branches, eligibility = retained_basis(card)
+        for target, ref in baselines.items():
+            require(target not in targets or targets[target] == ref, f"inconsistent displayed target: {target}")
+            targets[target] = ref
+        authority[card.text("id")] = eligibility
+        for identity, option in branches.items():
+            key = f"{card.text('id')}#{identity}"
+            options[key] = option
+            effects[key] = fingerprint(thaw_value(option.sets()))
+    require(same_literal(record_data(receipt.child("targets")), targets), "receipt targets differ from displayed baselines or absence")
+    require(same_literal(record_data(receipt.child("effects")), effects), "receipt effects differ from displayed alternatives")
+    require(same_literal(record_data(receipt.child("authority")), authority), "receipt authority differs from displayed eligibility")
+    return options
 
 
 def validate_receipt(event: Record, option: Record) -> None:
@@ -97,9 +161,11 @@ def validate_receipt(event: Record, option: Record) -> None:
     require(receipt_meaning(receipt.data) == receipt.text("meaning"), f"receipt meaning mismatch; card fingerprints: {fresh}")
     require(receipt.strings("cards") == identities, "receipt cards differ from retained display order")
     require(set(receipt.child("authority").data) == set(identities), "receipt authority differs from cards")
+    options = validate_display_basis(receipt)
     choice = event.child("choice")
     decision = choice.text("decision")
     require(decision in identities, "answer decision is outside reviewed cards")
+    require(options.get(f"{decision}#{choice.text('option')}") == option, "receipt selected option differs from reviewed option")
     effects = thaw_value(option.sets())
     expected = fingerprint(effects)
     require(
@@ -110,5 +176,11 @@ def validate_receipt(event: Record, option: Record) -> None:
     for target in effects if isinstance(effects, dict) else ():
         require(target in targets and target in before, f"receipt missing set target: {target}")
         require((targets[target] is None) == (before[target] is None), f"receipt absence differs from before: {target}")
+    for target, ref in before.items():
+        if ref is None and event.child("after").value(target) is None:
+            require(
+                event.text("condition") == "pending" and isinstance(effects, dict) and isinstance(effects.get(target), dict),
+                "invalid pending absence",
+            )
     delegated = event.text("delegated") if event.has("delegated") else None
     validate_authority(receipt, decision, event.text("by"), delegated)

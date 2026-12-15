@@ -2,7 +2,9 @@
 
 | Metric | Eval | Adoption rule | Evidence and limits |
 |---|---|---|---|
+| Receipt integrity regression failures | Slice 21 round 2 (ogy-c0oh, 2026-12-15) | Zero failures; bare `just check` exit 0 | First run: 24 failures, 38 controls. All 485 affected cases pass after checking resealed targets, alternatives, whole selected options and displayed eligibility. Both layouts cover valid `sets`/`options` grant ids, pending-create absence and later revocation. Eight shop switches reload at three days in both event orders without C9d. Untested as an agent eval; final gate results at handoff. |
 | Receipt integrity regression failures | Slice 21 tool-bound receipts (ogy-c0oh, 2026-12-15) | Zero failures; bare `just check` and `just ogy check` exit 0 | Invalid-snapshot guard reproduced red with 33 controls green. Receipt eligibility now rejects integrity errors and checking-only inputs, including a forged answer. C15 cases cover retained display/order, targets, effects, authority and freshness. Final totals and gate results are reported at handoff. Untested as an agent eval; no comprehension or agent-quality claim. |
+| Hypothetical inspection provenance failures | Slice 21 fixture follow-up (ogy-c0oh, 2026-12-15) | Zero failures; bare `just check` exit 0 | Six fixture failures and six controls reproduced first; all 12 cases pass after recording the durable answer before adding checking-only claims. Original hypothetical-base refusal and detached-preview assertions remain. Receipt guard and answer helper unchanged. Untested as an agent eval. |
 
 Final projected retention (ogy-rh55): **untested as an agent eval**.
 Primary metric: import/explicit-edit retention equivalence failures; adopt at
