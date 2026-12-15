@@ -509,7 +509,7 @@ def test_the_filled_example_passes_check_report_against_its_grilled_json():
     assert result["checked"] == {"splits": [2, 2], "strong": [4, 4], "new rows": [2, 2]}
 
 
-def _example() -> tuple[object, dict[str, object], str]:
+def _example() -> tuple[ModuleType, dict[str, object], str]:
     checker = _load("check_report")
     return checker, json.loads((PANEL / "example-grilled.json").read_text()), (PANEL / "example-report.md").read_text()
 
