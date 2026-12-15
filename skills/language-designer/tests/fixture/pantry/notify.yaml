@@ -1,0 +1,6 @@
+email: mara@corner-deli.example
+thresholds:
+  Feta Cheese: 4
+  Sourdough Loaf: 6
+  Hummus: 5
+suppliers: [Dodoni, Bread & Co, Oat Farm, Greenline, Kalamata Imports]
