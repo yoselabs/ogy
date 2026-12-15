@@ -48,4 +48,4 @@ def answerable(snapshot: Snapshot) -> frozenset[str] | None:
                 return None
             if isinstance(effects, dict):
                 targets.update(effects)
-    return frozenset(targets)
+    return frozenset(target for target in targets if not target.startswith("decision/"))  # a decision is observed, not edited around

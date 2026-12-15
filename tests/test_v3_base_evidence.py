@@ -9,6 +9,7 @@ from tests.test_v3_switches_chain import patch
 from tests.test_v3_switches_oracle import TARGET, ask
 from tests.test_v3_writer import contents
 
+from ogy.v3.answerable import answerable
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_chain import head
 from ogy.v3.history_events import new_event, seal_answer
@@ -310,3 +311,13 @@ def test_a_retained_pending_answer_keeps_its_target_answerable_after_the_option_
     before = contents(root)
     assert any(f"fork for {TARGET}" in error.text for error in load(root).errors)
     assert contents(root) == before
+
+
+@LAYOUTS
+def test_a_decision_named_by_another_option_is_not_answerable(tmp_path, layout):
+    root = tmp_path / layout
+    seed(root, {}, {"facts": {"age": {"says": "Age."}}})
+    create(
+        root, {"decision/other": {"area": "shop", "options": [{"id": "x", "sets": {"decision/policy": {"says": "Edited."}}}, {"id": "y"}]}}
+    )
+    assert "decision/policy" not in (answerable(load(root)) or set())
