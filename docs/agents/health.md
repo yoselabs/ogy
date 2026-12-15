@@ -1,4 +1,4 @@
-<!-- rendered by `blueprint gate render`: never edit -->
+<!-- rendered by `blueprint gate render` sha256=6325042a732df3a5: never edit -->
 # Health signals
 
 Read before planning. A bad trend = a defect in slicing or the system, never noise. Only excuse: `phase = "early"`, and even then the
