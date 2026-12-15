@@ -3,20 +3,28 @@
 from __future__ import annotations
 
 import ast
+import os
+from contextlib import contextmanager
 from typing import TYPE_CHECKING
+from unittest.mock import Mock
 lazy from pathlib import Path
 
 import pytest
 from tools.v1_importers import main
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Generator, Iterator
 
 
 def write(root: Path, name: str, text: str) -> None:
     path = root / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
+
+
+@pytest.fixture(autouse=True)
+def target_module(tmp_path: Path) -> None:
+    write(tmp_path, "src/ogy/cli.py", "")
 
 
 @pytest.mark.parametrize(
@@ -31,6 +39,8 @@ def write(root: Path, name: str, text: str) -> None:
         "from .cli import main",
         "lazy import ogy.cli",
         "lazy from ogy import cli",
+        "lazy from ogy.cli import main",
+        "lazy from . import cli",
         "lazy from .cli import main",
         "if False:\n    import ogy.cli",
     ],
@@ -48,8 +58,13 @@ def test_main_lists_all_import_forms(tmp_path: Path, capsys: pytest.CaptureFixtu
 
 
 @pytest.mark.parametrize("filename", ["src/ogy/nested/consumer.py", "src/ogy/nested/__init__.py"])
-def test_parent_relative_imports_resolve_from_the_package(tmp_path: Path, capsys: pytest.CaptureFixture[str], filename: str) -> None:
-    write(tmp_path, filename, "from .. import cli\nlazy from ..cli import main")
+@pytest.mark.parametrize(
+    "source", ["from .. import cli", "from ..cli import main", "lazy from .. import cli", "lazy from ..cli import main"]
+)
+def test_parent_relative_imports_resolve_from_the_package(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], filename: str, source: str
+) -> None:
+    write(tmp_path, filename, source)
     assert main(["ogy.cli", "--root", str(tmp_path)]) == 0
     assert capsys.readouterr().out.splitlines() == [filename]
 
@@ -139,17 +154,75 @@ def test_directory_enumeration_errors_refuse_incomplete_scans(
 ) -> None:
     write(tmp_path, f"{folder}/consumer.py", "import ogy.cli")
 
-    def failed_walk(root: Path, *, onerror: Callable[[OSError], None]) -> Iterator[tuple[str, list[str], list[str]]]:
-        yield str(root), ["unreadable"], ["consumer.py"]
-        onerror(PermissionError(13, "cannot enumerate directory", str(root / "unreadable")))
+    scan = os.scandir
 
-    monkeypatch.setattr("os.walk", failed_walk)
+    @contextmanager
+    def failed_scan(root: Path) -> Generator[Iterator[os.DirEntry[str]]]:
+        if Path(root).name == "unreadable":
+            raise PermissionError(13, "cannot enumerate directory", str(root))
+        with scan(root) as entries:
+            yield entries
+
+    (tmp_path / folder / "unreadable").mkdir()
+    monkeypatch.setattr("os.scandir", failed_scan)
     with pytest.raises(SystemExit) as refused:
         main(["ogy.cli", "--root", str(tmp_path), "--none-ok"])
     assert refused.value.code == 2
     output = capsys.readouterr()
     assert "unreadable" in output.err
     assert output.out == ""
+
+
+def test_entry_classification_errors_refuse_incomplete_scans(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    write(tmp_path, "src/ogy/hidden/consumer.py", "import ogy.cli")
+    scan = os.scandir
+
+    @contextmanager
+    def failed_scan(root: Path) -> Generator[Iterator[os.DirEntry[str]]]:
+        with scan(root) as entries:
+            wrapped = []
+            for entry in entries:
+                proxy = Mock(wraps=entry)
+                proxy.path = entry.path
+                proxy.name = entry.name
+                if entry.name == "hidden":
+                    proxy.is_dir.side_effect = PermissionError(13, "cannot classify directory", entry.path)
+                wrapped.append(proxy)
+            yield iter(wrapped)
+
+    monkeypatch.setattr("os.scandir", failed_scan)
+    with pytest.raises(SystemExit) as refused:
+        main(["ogy.cli", "--root", str(tmp_path), "--none-ok"])
+    assert refused.value.code == 2
+
+
+@pytest.mark.parametrize("prefix", ["Importer targets :", "importer targets:", "IMPORTER TARGETS  :"])
+def test_declaration_like_lines_cannot_hide_before_a_valid_declaration(tmp_path: Path, prefix: str) -> None:
+    write(tmp_path, "src/ogy/consumer.py", "import ogy.client")
+    write(tmp_path, "docs/thoughts/v1-retirement.md", f"## Order\n2. Second.\n   {prefix} `ogy.model`.\n   Importer targets: `ogy.cli`.\n")
+    with pytest.raises(SystemExit) as refused:
+        main(["2", "--root", str(tmp_path), "--none-ok"])
+    assert refused.value.code == 2
+
+
+def test_multiple_order_sections_are_ambiguous(tmp_path: Path) -> None:
+    write(tmp_path, "src/ogy/consumer.py", "import ogy.model")
+    write(
+        tmp_path,
+        "docs/thoughts/v1-retirement.md",
+        "## Order\n2. First.\n   Importer targets: `ogy.cli`.\n## Order\n2. Other.\n   Importer targets: `ogy.model`.\n",
+    )
+    with pytest.raises(SystemExit) as refused:
+        main(["2", "--root", str(tmp_path), "--none-ok"])
+    assert refused.value.code == 2
+
+
+@pytest.mark.parametrize("target", ["ogy/cli.py", "1.", "ogy..cli", "ogy.missing", "ogy.cli-extra", "ogy.1cli"])
+def test_invalid_or_absent_direct_modules_are_refused(tmp_path: Path, target: str) -> None:
+    write(tmp_path, "src/ogy/consumer.py", "import ogy.client")
+    with pytest.raises(SystemExit) as refused:
+        main([target, "--root", str(tmp_path), "--none-ok"])
+    assert refused.value.code == 2
 
 
 def test_help_and_unknown_flags_work_without_reading_a_tree(capsys: pytest.CaptureFixture[str]) -> None:

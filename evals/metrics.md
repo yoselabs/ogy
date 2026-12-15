@@ -1643,8 +1643,22 @@ exposed the missing explicit `trial.py` module; its disposition is now documente
 from kind-field declaration validation. A second review added 17 cases: 15 failed before
 the fixes (nine fenced/non-table/incomplete-row omissions, three ambiguous declarations
 and three incomplete directory scans); two controls document parse-only Python validation.
-All 69 focused cases pass after fixes. Enumeration errors now refuse the scan, numbered
-steps and their declarations must be unique, and only complete unfenced table rows count.
+The second review passed 69 focused cases, but its enumeration-error claim was incomplete:
+Python 3.15 `os.walk` can suppress `DirEntry.is_dir()` errors without calling `onerror`.
+The third review observed 25 regression failures before fixes: seven hidden/indented-table
+mutations, two discovery errors, five empty inventories, one entry-classification error,
+four ambiguous Order/declaration cases and six invalid or absent direct module targets.
+There are now 102 passing focused cases (33 more than the second review), including
+independent parent-relative cases and two additional lazy-import controls. All 17 isolated
+import-form mutants made their regression cases fail. Direct recursive `os.scandir`
+enumeration propagates entry-classification and enumeration errors; discovery requires
+non-empty inventories. Only column-0 tables with a header and separator count, outside
+HTML comments, indented code and fences. Order sections, steps and declarations must be
+unique; malformed declaration-like lines are refused even before a valid declaration.
+Direct targets must be Python module names backed by modules or packages under `src/`.
+Ruff lint and formatting pass; pyrefly reports zero errors (three warnings in v3 CLI tests).
+The optionpairs disposition now distinguishes its independent duplicate-effect refusal
+from scratch trials and from v3 preview's R1 refusal of anonymous steps inside effects.
 The unsupported removalcost backlink-disclosure obligation now awaits owner confirmation.
 Fabricated-tree tests exercise ordinary, relative and Python 3.15 lazy imports, numbered steps,
 malformed/duplicate target lists and steps, missing/empty/non-directory roots, enumeration

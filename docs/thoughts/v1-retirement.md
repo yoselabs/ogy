@@ -162,7 +162,7 @@ overlap. Groups:
 | decidedstamp | Dropped, with the generated `decided` stamp (see outdated-decided). |
 | optionput (`optionput.py`) | Its refusals of a missing `decided` line and of missing reasons inside option effects: dropped (`decided` is derived; reasons inside effects are C4a). |
 | kindtrial | Validates proposed kind-field declarations in memory and refuses newly introduced kind lint problems. Dropped with kind-file declarations; v3 has a fixed schema in code. |
-| optionpairs | Dropped with options trial; v3 does not refuse an option for its effects. |
+| optionpairs | v1 duplicate-effect refusal is called by `optionput.gaps` independently of scratch trials. That duplicate comparison is retired; v3 still validates effects in preview, including R1 for anonymous steps inside effects (design-v3 §6). |
 | astoday | Status-quo options must name their `keeps` evidence: dropped with `keeps`, or a C1c successor (not built). **(not in §9)** |
 | delegation | R3: authority and delegation scope. |
 | followup | Dropped: a promised follow-up is a pending decision in v3. **(not in §9)** |
@@ -284,7 +284,8 @@ stamping and evidence; `snapshot.py` imports `built.Parts`; `web/cache.py` and `
 
 `tests/test_v1_retirement_inventory.py` checks every command, `Problem` and `Status` value, kind filename and top-level Python
 module against complete comma-separated names in its own inventory section's table first column (modules only in section 9).
-Only complete rows following a table header and separator outside code fences count; wildcards, destination columns and prose substrings cannot cover a name.
+Only column-0 tables with a header, separator and complete rows outside HTML comments, indented code and fences count;
+wildcards, destination columns and prose substrings cannot cover a name. Discovery errors and empty source inventories fail the test.
 It runs in the normal pytest gate under `just check`.
 
 Run `just v1-importers ogy.cli` before removing a module, or `just v1-importers 2` for the named Importer targets of Order step 2.
@@ -292,8 +293,10 @@ Step targets are the named boundaries above, not a transitive dependency closure
 The stdlib-only `tools/v1_importers.py` scans Python imports in `src/`, `tests/` and `tools/`, including relative and lazy imports.
 It prints sorted unique file paths and exits 0; add `--none-ok` to fail with exit 1 while importers remain.
 `--root` selects a different repository and must be a directory containing at least one of `src/`, `tests/` or `tools/`.
-A numbered step must occur exactly once and contain exactly one Importer targets declaration: one complete backticked,
-comma-separated list on one line. Ambiguous or malformed declarations, invalid roots and directory enumeration errors exit 2.
+The Order section and numbered step must each occur exactly once, with exactly one Importer targets declaration:
+one complete backticked, comma-separated list on one line. Declaration-like lines with different case or spacing are refused.
+Direct targets must be Python module names with identifier segments and an existing source module or package under `src/`.
+Ambiguous or malformed declarations, invalid roots, symlinks and directory enumeration or entry-classification errors exit 2.
 A file that does not parse fails the scan rather than being skipped; AST parsing does not validate compilation. Imports inside strings and dynamic
 imports are outside the AST import scan; `from` names are conservatively treated as possible submodules as well as attributes.
 `tests/test_v1_importers.py` exercises `main()` in process on fabricated trees, including help and removal-gate exit codes, in `just check`.

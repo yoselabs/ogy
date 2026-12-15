@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 lazy from collections.abc import Iterator
@@ -17,7 +18,25 @@ DOCUMENT = ROOT / "docs/thoughts/v1-retirement.md"
 TABLE_HEADER = "| Names | Destination |\n|---|---|\n"
 
 
+def inventory_names(group: str, root: Path = ROOT) -> set[str]:
+    names = {
+        "commands": lambda: set(COMMANDS),
+        "Problem values": lambda: {item.value for item in Problem},
+        "Status values": lambda: {item.value for item in Status},
+        "kinds": lambda: discovered_names(root / "src/ogy/ontologies/software/kinds", ".yml", stems=True),
+        "modules": lambda: discovered_names(root / "src/ogy", ".py"),
+    }[group]()
+    assert names, f"{group} inventory is empty"
+    return names
+
+
+def discovered_names(folder: Path, suffix: str, *, stems: bool = False) -> set[str]:
+    with os.scandir(folder) as entries:
+        return {Path(entry.name).stem if stems else entry.name for entry in entries if entry.is_file() and entry.name.endswith(suffix)}
+
+
 def unfenced_text(text: str) -> str:
+    text = re.sub(r"<!--.*?(?:-->|\Z)", "\n", text, flags=re.DOTALL)
     lines = []
     fence = ""
     for line in text.splitlines():
@@ -27,8 +46,10 @@ def unfenced_text(text: str) -> str:
                 fence = ""
         elif marker:
             fence = marker[1]
-        else:
+        elif not line.startswith(("    ", "\t")):
             lines.append(line)
+        else:
+            lines.append("")
         if marker or fence:
             lines.append("")
     return "\n".join(lines)
@@ -38,9 +59,7 @@ def table_first_columns(text: str) -> Iterator[str]:
     previous: list[str] = []
     width = 0
     for line in text.splitlines():
-        cells = (
-            [cell.strip() for cell in line.strip().split("|")[1:-1]] if line.strip().startswith("|") and line.strip().endswith("|") else []
-        )
+        cells = [cell.strip() for cell in line.rstrip().split("|")[1:-1]] if line.startswith("|") and line.rstrip().endswith("|") else []
         if cells and len(cells) == len(previous) and all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
             width = len(cells)
         elif width and len(cells) == width:
@@ -67,17 +86,9 @@ def missing_names(text: str, names: set[str], group: str = "modules") -> list[st
     return sorted(names - found)
 
 
-@pytest.mark.parametrize(
-    ("group", "names"),
-    [
-        ("commands", set(COMMANDS)),
-        ("Problem values", {item.value for item in Problem}),
-        ("Status values", {item.value for item in Status}),
-        ("kinds", {path.stem for path in (ROOT / "src/ogy/ontologies/software/kinds").glob("*.yml")}),
-        ("modules", {path.name for path in (ROOT / "src/ogy").glob("*.py")}),
-    ],
-)
-def test_inventory_names_every_v1_surface(group: str, names: set[str]) -> None:
+@pytest.mark.parametrize("group", ["commands", "Problem values", "Status values", "kinds", "modules"])
+def test_inventory_names_every_v1_surface(group: str) -> None:
+    names = inventory_names(group)
     missing = missing_names(DOCUMENT.read_text(encoding="utf-8"), names, group)
     assert not missing, f"Retirement inventory missing {group}: {', '.join(missing)}"
 
@@ -152,3 +163,43 @@ def test_moving_module_row_into_fenced_example_exposes_omission(fence: str) -> N
     row = next(line for line in text.splitlines() if line.startswith("| `brief.py`, `briefchange.py` |"))
     text = text.replace(row, f"{fence}\n{row}\n{fence[:3]}")
     assert missing_names(text, {"brief.py", "briefchange.py"}) == ["brief.py", "briefchange.py"]
+
+
+@pytest.mark.parametrize(
+    "wrapper", ["comment", "unclosed-comment", "spaces", "tab", "indented-row", "indented-header", "indented-separator"]
+)
+def test_hidden_or_indented_tables_cannot_supply_inventory(wrapper: str) -> None:
+    table = TABLE_HEADER + "| `cli.py` | job |\n"
+    if wrapper == "comment":
+        table = "<!--\n" + table + "-->"
+    elif wrapper == "unclosed-comment":
+        table = "<!--\n" + table
+    elif wrapper in {"spaces", "tab"}:
+        table = "\n".join(("    " if wrapper == "spaces" else "\t") + line for line in table.splitlines())
+    else:
+        index = {"indented-header": 0, "indented-separator": 1, "indented-row": 2}[wrapper]
+        lines = table.splitlines()
+        lines[index] = "    " + lines[index]
+        table = "\n".join(lines)
+    assert missing_names("## 9. Every top-level v1 module\n" + table, {"cli.py"}) == ["cli.py"]
+
+
+@pytest.mark.parametrize("group", ["kinds", "modules"])
+def test_inventory_discovery_propagates_errors(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, group: str) -> None:
+    (tmp_path / "src/ogy/ontologies/software/kinds").mkdir(parents=True)
+
+    def denied(path: object) -> None:
+        raise PermissionError(13, "unreadable inventory", str(path))
+
+    monkeypatch.setattr(os, "scandir", denied)
+    with pytest.raises(PermissionError):
+        inventory_names(group, tmp_path)
+
+
+@pytest.mark.parametrize("group", ["commands", "Problem values", "Status values", "kinds", "modules"])
+def test_empty_inventory_is_an_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, group: str) -> None:
+    (tmp_path / "src/ogy/ontologies/software/kinds").mkdir(parents=True)
+    for name in ("COMMANDS", "Problem", "Status"):
+        monkeypatch.setitem(globals(), name, ())
+    with pytest.raises(AssertionError, match="empty"):
+        inventory_names(group, tmp_path)
