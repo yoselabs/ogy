@@ -1,6 +1,6 @@
 # OGY eval metrics: what each one told us
 
-### ogy-qma3 ogy-03yw Reviewed answer switches, slice 25 (2026-12-15)
+### ogy-qma3, ogy-03yw Reviewed answer switches, slice 25 (2026-12-15)
 
 Reviewed switches (`ogy-qma3`, including `ogy-03yw`, 2026-12-15): **untested as
 an agent eval**. Primary engineering metric: wrong activation/protection verdicts;
