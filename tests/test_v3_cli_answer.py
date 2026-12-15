@@ -7,8 +7,6 @@ from tests.test_v3_answers import files
 from tests.test_v3_receipts import persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
 
-from ogy.v3 import cli_answer
-from ogy.v3.answers import answer_batch
 from ogy.v3.assignments import effective_answers
 from ogy.v3.cli import run
 from ogy.v3.model import Record
@@ -56,8 +54,8 @@ def test_review_binds_supplied_fills_for_answer(tmp_path, capsys, layout):
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 @pytest.mark.parametrize("batch", [False, True])
-def test_answer_command_publishes_and_reads_back_at_owner_boundary(tmp_path, monkeypatch, capsys, layout, batch):
-    """Exercise the CLI and real writer, substituting only lane G's future attribution boundary."""
+def test_answer_command_publishes_and_reads_back_at_owner_boundary(tmp_path, capsys, layout, batch):
+    """Explicit owner attribution reaches the same real writer for single and batch choices."""
     root = tmp_path / layout
     snapshot = shop()
     choices: list[Value] = [{"decision": "decision/policy", "option": "three", "said": "Use three days."}]
@@ -69,12 +67,7 @@ def test_answer_command_publishes_and_reads_back_at_owner_boundary(tmp_path, mon
     persist_snapshot(root, snapshot)
     display = review_cards(load(root), cards)
 
-    def owner_boundary(*args, **kwargs):
-        assert kwargs.pop("by") == "agent"
-        return answer_batch(*args, **kwargs, by="owner")
-
-    monkeypatch.setattr(cli_answer, "answer_batch", owner_boundary)
-    args = ["answer", str(root), "--seen", display.fingerprint]
+    args = ["answer", str(root), "--seen", display.fingerprint, "--by", "owner"]
     if batch:
         path = tmp_path / "choices.json"
         path.write_text(json.dumps(choices), encoding="utf-8")

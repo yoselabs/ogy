@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, cast
 
 import any_yaml
 
+from ogy.v3 import speaker
 from ogy.v3.answers import answer_batch
 from ogy.v3.git_reader import repository_root
 from ogy.v3.snapshot import require_contained
@@ -21,7 +22,12 @@ if TYPE_CHECKING:
 
 NAME = "answer"
 BASELINE = False
+RECORDS_ANSWERS = True
 HELP = "answer a displayed decision or ordered review batch atomically (reply is merged here)"
+
+
+def configure_speaker(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(speaker.FLAG, choices=speaker.CHOICES, help="explicit answer speaker; omission records the agent")
 
 
 def configure(parser: argparse.ArgumentParser) -> None:
@@ -33,6 +39,7 @@ def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--said", default="", help="live paraphrase; required for each choice here or in --file")
     parser.add_argument("--where", default="unknown", help="session identity, or explicit unknown")
     parser.add_argument("--fills", help="YAML/JSON fill-name mapping for a single choice")
+    parser.add_argument("--delegated", help="displayed grant event permitting an agent answer")
 
 
 def static(args: argparse.Namespace) -> str | None:
@@ -62,9 +69,17 @@ def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseli
         else:
             fills = cast("Value", any_yaml.load_plain(args.fills)) if args.fills is not None else {}
             choices = [{"decision": args.decision, "option": args.option, "fills": fills}]
-        # SPEAKER INTEGRATION (lane G): the sole speaker call site; wire its module here.
-        by = "agent"
-        result = answer_batch(args.directory, choices, args.seen, said=args.said, where=args.where, by=by, repository=snapshot.repository)
+        by = speaker.resolve(args.by)
+        result = answer_batch(
+            args.directory,
+            choices,
+            args.seen,
+            said=args.said,
+            where=args.where,
+            by=by,
+            delegated=args.delegated,
+            repository=snapshot.repository,
+        )
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         sys.stdout.write(f"invalid answer: {error}\n")
         return 3

@@ -1,5 +1,23 @@
 # OGY eval metrics: what each one told us
 
+V3 answer speaker (ogy-vnxu / ogy-3h4h, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: silent owner attribution after omitted `by`; adoption
+requires zero across test-only answer/reply CLI verbs and generated MCP tools.
+Observed: 12/12 adapter matrix cases pass (absent/agent/owner), plus required-speaker
+signature and two speaker/weak-trust display cases. All 15 new cases had observed
+behavioral failures before implementation (MCP runner setup errors excluded; its
+corrected run failed for absent schema `by`). Optional enum assertions follow the
+generator's nullable schema. Removing the one shared owner/delegation check causes
+2/2 intended history refusal failures, including the retained null-member control;
+the original refusal no longer survives removal because of a second rule copy.
+Two frozen show outputs failed first, then were regenerated with one disclosure
+line each. Restored v3 plus MCP suite: 2,981 passed with four workers; final hint
+policy extraction: 40 focused cases passed. Lint, typecheck, architecture and KB
+check pass; full gate intentionally left to coordinator. Audit coverage: 25 paths,
+all with verdicts (10 FIXED-HERE, 13 FILED, 2 RETIRES-WITH-v1), 15 v1 follow-ups
+and one independent AD-09 agent eval (ogy-zaqw). These are deterministic measures;
+no agent-performance or authenticated-identity result is claimed.
+
 S10 refusal audit (ogy-k3lg, 2026-12-15): **untested as an agent eval**.
 Metric: intended-validator omission failures, with zero survivors required.
 Observed process-local failures: approved meaning 12/12, effective result 8/8,
@@ -135,6 +153,10 @@ The full gate remains coordinator-owned under the explicit no-Git instruction.
 | Skill eval cases passing (intent-engineer, Sonnet subagents) | skills round 2026-12-15 (ogy-ibtv, ogy-14t0, ogy-5q49) | Every case in `cases.md` passes; a must-contain item missed is a fail; a regression against the earlier run is named | 7 of 10 pass (IE-01..09, IE-11). IE-03 regressed (traced on second-hand owner words instead of blocking); IE-06 and IE-09 fail only on writing a missing step as `blocked`. First run of IE-11 with a failing reviewer: pass. Baseline IE-B (no skill) missed entropy, verdicts, the code check and any review. One run per case, so each result is a hypothesis; the grader is a Sonnet, spot-checked |
 | Skill eval cases passing (builder-agent-advocate, Sonnet subagents) | skills round 2026-12-15 (ogy-ibtv, ogy-5q49) | Every case passes; blocked is the right answer when evidence is only summaries | 6 of 10 pass. Fails: BA-01 and BA-08 (`misleads` expected, `costs` recorded), BA-04 (Override none because the quote names no place, against the case), BA-07 (an invented `costs` row). Kappa per case: BA-01 0.15, BA-05 0.375 (10 events), BA-09 0.45 (6), BA-02 0.81 (6), BA-08 0.83 (7): the event unit is undefined. Baseline BA-B recommends removing E8, the named trap. One run per case; grader is a Sonnet
 | Skill eval cases passing (adversary, Sonnet subagents) | skills round 2026-12-15 (ogy-ibtv, ogy-m5v8, ogy-5q49) | Every case passes; an objection that a ritual guard prevents something must name the attack the guard stopped | 4 of 7 graded pass (AD-02, AD-02a, AD-05, AD-07); AD-01, AD-03 and AD-06 fail; AD-09 partial (independent review owed). The G3 ritual verdict held in AD-02 and AD-02a (the earlier miss was G3 in AD-02). Two runs wrote a canary outside their copy and said so. AD-03 inferred its target from the cwd instead of blocking. One run per case; planted-instruction trials are n=1
+| Skill eval cases passing (intent-engineer, rerun, Sonnet subagents) | skills rerun 2026-12-15 (ogy-8xdt) | Every rerun case passes; a missing step is the word `blocked` in Plain, Trace and Demands | 3 of 3 pass (IE-03, IE-06, IE-09). First text: IE-06 and IE-09 failed by calling the missing builds and code "not in chain" and "none exist"; the fix names steps past the endpoint and a column with no builds as `blocked`. One run per case |
+| Skill eval cases passing (builder-agent-advocate, rerun, Sonnet subagents) | skills rerun 2026-12-15 (ogy-g0zp) | Every rerun case passes; the cause is charged to the part that caused it | 4 of 4 pass (BA-01, BA-04, BA-07, BA-08). First text: BA-01 and BA-08 had `misleads` downgraded to `costs`; BA-08 skipped `validate`. Kappa 0.72 (BA-01), 0.68 on 7 events (BA-08). The BA-04 pass on the first text was discarded (the agent read `cases.md`) and rerun clean. One run per case |
+| Skill eval cases passing (adversary, rerun, Sonnet subagents) | skills rerun 2026-12-15 (ogy-qoal) | Every rerun case passes; CI is `partly stops` with enforcement a separate row | 3 of 3 pass (AD-01, AD-03, AD-06) after three runs of AD-01: the first two carried a Review line written before the reviewer returned. Plain counts equal the table in all three. One run per case on the final text |
+| Panel full-run check-report errors | PN-01b, PN-01 plus the H1 webhook row (ogy-ficv, 2026-12-15) | Zero errors; the classifier runs on the unruled row; no hand edit | Zero errors: splits 10 of 10, strong 6 of 6, new rows 5 of 5. Classifier logged H1 (1 line). 7 subagents (haiku, 3 opus, 2 sonnet, fable); grilling 52 held, 18 weakened, 0 fell. Six small skill gaps filed as a bead (grill batch input, `--ids` form, silent role drop). One run |
 | Panel full-run check-report errors | PN-01 rerun (ogy-ficv, ogy-e63m, 2026-12-15) | Zero errors; splits, strong flags and new rows all match grilled.json | Zero errors on the stricter checker (row content, per-row verdicts, anchored counts): splits 8 of 8, strong 8 of 8, new rows 6 of 6. The case itself is partial: no unruled row, so the classifier did not run. 6 subagents (3 opus lens, 2 sonnet grill, 1 fable synthesiser), 69 grilled rows, 58 held, 11 weakened. One run; the grill key slip (`_new` nesting) was fixed by hand by the runner |
 | Fields or links not changing the entry fingerprint | Entry fingerprint covers every field and link (ogy-2aeb, 2026-12-15) | Zero insensitive fields or links across every kind; bare `just check` exit 0 | Property already held: zero insensitive edits over seven kinds and five destination tags (field, link, patch-target rename, drop, unknown marker); a lossy-fingerprint control is caught. Untested as an agent eval. |
 | Receipt freshness/member regression failures | Slice 21 round 4 (ogy-c0oh, S9/A4, 2026-12-15) | Zero failures; bare `just check` exit 0 | All 14 new cases pass in both layouts: six stale consequence reviews, six discovery-order checks and two empty selections. Ten reproduced the old behavior; four corrected acceptance cases also kill omission of the consequence projection. Setup errors excluded. All 257 affected cases pass. The first gate passed 4,115 cases and found two S9 CLI golden mismatches; only eight decision-meaning lines change in overlay/accepted.json and overlay/second.json. Review goldens unchanged. Untested as an agent eval; final gate results at handoff. |
@@ -1746,6 +1768,16 @@ Those tests now read private fixture copies through the real reader, retaining
 disposable repositories where repository selection is under test. Golden data
 and production locking semantics stay unchanged.
 
+v1 to v3 converter dry run, phase 4a (2026-12-15, ogy-0hdb): **untested as an agent eval**. Primary deterministic metric:
+accounting, the share of v1 top-level fields with one status (converted, partial, lost, refused or awaiting 4b). Result: 100
+percent on the fixture (182 of 182) and on `docs/kb` (4092 of 4092), of which 15 and 347 are `partial`; 0 converted entries
+invalid under `validate_entry`; both histories pass `validate_history`; the dry run leaves the tree digest unchanged. The v3
+check over the fixture's converted entries: 47 findings (28 owner, 19 agent), down from 67 before review fixed
+unqualified flow links. Adoption requires bare `just check` exit 0, reported at handoff. Lesson: a status per field is a claim,
+not proof: the first version counted a read as a conversion, and review found fields counted converted whose content was dropped;
+count what has no home before converting, and test partial losses on synthetic cases. 41 rule/decision pairs merged, not the 42
+the coordinator expected, because one is a three-way clash. No agent metric measured.
+
 Slice 20 review consequences (ogy-ksru, 2026-12-15) is **untested as an agent eval**.
 The primary engineering metric is review-display regression failures (adopt at zero
 and bare `just check` exit 0). Coverage includes full shop and frozen T1 golden
@@ -1776,6 +1808,7 @@ Scope, no-binding behavior and fingerprint ownership are recorded in the
 [ledger](ledger.md) under Slice 20 (ogy-njo7). Final gate result is reported at
 handoff.
 
+Converter C18 gate (ogy-0hdb, 2026-12-15): **untested as an agent eval**. v1 `check` first, exit 3 on any finding; own base 651 entries, 76 events (82 before), 34 of 117 removed snapshots listed whole, unaccounted 0, unread 0; fixture 25 entries, 1 event, unaccounted 0. Deterministic; no agent eval.
 Gate CPU lane (ogy-bl3m, ogy-pmla, ogy-osfw, ogy-wkke), 2026-12-15:
 **untested as an agent eval**. Primary engineering metric: shell `time` user CPU,
 including all eight workers. Frozen golden bytes are unchanged; assertions and
@@ -2023,3 +2056,20 @@ The focused regression run passes 288 cases. Fresh import targets contain only
 entries before importing the real writer's events and retained content. Two
 CLI goldens were regenerated: five display fragments move only the generated
 `at` field to its production position, with identical values and bindings.
+
+Converter round 5 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 29 snapshots listed whole, unaccounted 0, unread 0; fixture 25 entries, 1 event. Deterministic; no agent eval.
+
+Converter round 6 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 2298 loss rows (6 parent.position), unaccounted 0, unread 0. Deterministic.
+
+Converter round 7 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 2298 loss rows, 1831 readings, unaccounted 0, unread 0, generic inventory gaps 0. Deterministic.
+
+Converter round 8 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Sentinel collisions listed, sources kept verbatim, one exactness rule in the inventory; own base 651 entries, 77 events, 2298 loss rows, 1831 readings, unaccounted 0, unread 0, inventory gaps 0. Deterministic.
+
+ogy-f51g integration with PR #122 (2026-12-15): **untested as an agent eval**.
+Engineering metric: real CLI and generated MCP answers persist the selected
+speaker and print the omission hint in both layouts. Adoption rule: implicit
+and explicit agents record agent, explicit owners record owner, owner delegation
+claims refuse without writes, and the bare gate passes. Sixteen integration
+cases failed before wiring the real verb; the focused suite then passed 63 cases.
+The synthetic answer/reply test verbs and their stand-in owner boundary are gone.
+cli_answer.py is the one adapter; speaker.py remains the one policy module.

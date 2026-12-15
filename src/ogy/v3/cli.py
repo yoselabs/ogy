@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from ogy.v3 import cli_answer, cli_check, cli_find, cli_put, cli_review, cli_show
+from ogy.v3 import cli_answer, cli_check, cli_find, cli_put, cli_review, cli_show, speaker
 from ogy.v3.cli_check import check, explanation, plain_check
 from ogy.v3.git_reader import GitError, SnapshotUsageError, repository_root
 from ogy.v3.links import Finding
@@ -35,6 +35,8 @@ def parser(*, repository: bool = False) -> argparse.ArgumentParser:
     for name, module in MODULES.items():
         command = commands.add_parser(name, help=module.HELP, allow_abbrev=False)
         module.configure(command)
+        if getattr(module, "RECORDS_ANSWERS", False):
+            cli_answer.configure_speaker(command)
         command.add_argument("--repo", type=Path, default=argparse.SUPPRESS, help="discover from this directory (symlinks resolved)")
         command.add_argument(
             "--rev", default=argparse.SUPPRESS if repository else ".", help="read this repository revision; default: working copy (.)"
@@ -47,6 +49,7 @@ def run(argv: Sequence[str] | None = None) -> int:
     options = argv[: argv.index("--")] if "--" in argv else argv
     root = parser(repository=any(arg == "--repo" or arg.startswith("--repo=") for arg in options))
     args = root.parse_args(argv)
+    hint = speaker.hint(args.by) if getattr(MODULES[args.command], "RECORDS_ANSWERS", False) else ""
     if usage := MODULES[args.command].normalize(args):
         root.error(usage)
     args.explicit_snapshot = any(arg in {"--repo", "--rev"} or arg.startswith(("--repo=", "--rev=")) for arg in options)
@@ -79,7 +82,10 @@ def run(argv: Sequence[str] | None = None) -> int:
             sys.stdout.write(unbuilt_checks())
         return 3
     sys.stdout.write(snapshot.context.header())
-    return MODULES[args.command].invoke(snapshot, args, baseline)
+    code = MODULES[args.command].invoke(snapshot, args, baseline)
+    if code == 0:
+        sys.stdout.write(hint)
+    return code
 
 
 def main() -> None:

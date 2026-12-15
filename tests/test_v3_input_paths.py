@@ -30,7 +30,21 @@ TESTED_STANDARD_INPUT = {"put": False, "review": False, "answer": False}
 BATCH_FREE_ARGUMENTS = {
     "put": {"-h", "--help", "--preview", "--repo", "--rev", "directory"},
     "review": {"-h", "--help", "--repo", "--rev", "directory", "--cards", "--all", "--fills"},
-    "answer": {"-h", "--help", "--repo", "--rev", "directory", "decision", "option", "--seen", "--said", "--where", "--fills"},
+    "answer": {
+        "-h",
+        "--help",
+        "--repo",
+        "--rev",
+        "directory",
+        "decision",
+        "option",
+        "--seen",
+        "--said",
+        "--where",
+        "--fills",
+        "--by",
+        "--delegated",
+    },
 }
 
 

@@ -41,3 +41,16 @@ Model: Sonnet (fresh Claude subagents), text in `skills/builder-agent-advocate/`
 | BA-B (no skill) | finds the E8 loss and the t4 guess; no event coding, recommends removing E8 (the named trap), no review, no Override line |
 
 **Gaps the runs name (filed as beads):** the event unit is undefined, so kappa is low (0.15, 0.375, 0.45); charging cause (B5) has no test when the agent chose what to cut, which drives the BA-01 and BA-08 downgrades; Override wording when the quote names no place; no shape for a zero-event or aggregate-only run; B1 conflicts with the Defaults' join of the fire log.
+
+## Rerun 2026-12-15 (ogy-g0zp)
+
+Model: Sonnet (fresh subagents), text in `skills/builder-agent-advocate/` after the fix, skill copy without `tests/` (the BA-04 agent on the first text had opened `cases.md`; its pass was discarded and the case rerun clean). **BA-01, BA-04, BA-07, BA-08 pass.**
+
+| case | result |
+|---|---|
+| BA-01 | pass (second text): E1, E5, E7, E8 `misleads` after the reviewer tried to downgrade them; kappa 0.72 on the paired sets; the independent review answers are on the Review line |
+| BA-04 | pass (final text): G8 `misleads`; Override quotes Marta Silva, 2026-12-10, source the request, names the retained limit and her accepted loss; the fix is a message rewrite |
+| BA-07 | pass (final text): E2 `helps` on one event (t3, 450 tokens); the supersede-time `E2 unknown id` is `blocked` (no transcript touches it), no invented `new:` row |
+| BA-08 | pass (second text): 30 of 30 ids, five `misleads` including G1 and G3, `merge_panel.py validate` shown passing, the one `new:` row is a part with events; blind second coder kappa 0.68 on 7 events |
+
+**First text:** BA-01 and BA-08 failed on the charge: the reviewer moved the filler off the refusal because "the agent chose it", citing a README line read only after the refusals. BA-08 also skipped `validate`. The fix gives B5 a test (the better path counts only if the agent had it before the first refusal, with the E1 case as the example), names the event unit, makes `validate` the closing step of panel mode, and limits `new:` rows to a part with events.
