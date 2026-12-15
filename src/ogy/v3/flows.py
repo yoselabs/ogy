@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ogy.v3.calls import check_call, check_timers, known_duration
@@ -15,6 +16,35 @@ from ogy.v3.values import is_known
 if TYPE_CHECKING:
     from ogy.v3.model import Record
     from ogy.v3.snapshot import Snapshot
+
+
+def escaping(snapshot: Snapshot, edges: dict[str, set[str]]) -> set[str]:
+    exits = {
+        subject
+        for subject, record in snapshot.subjects.items()
+        if "#steps/" in subject
+        and any("complete" in outcome.child("to").data or known_duration(snapshot, outcome) for outcome in record.records("outcomes"))
+    }
+    reverse: dict[str, set[str]] = {}
+    for subject, targets in edges.items():
+        for target in targets:
+            reverse.setdefault(target, set()).add(subject)
+    return reachable(exits, reverse)
+
+
+@dataclass(frozen=True)
+class FlowAnalysis:
+    """Derived flow facts owned by one check of one snapshot state."""
+
+    flows: list[Record]
+    starts: dict[str, set[str]]
+    escaping: set[str]
+
+    @classmethod
+    def build(cls, snapshot: Snapshot) -> FlowAnalysis:
+        flows = snapshot.flows()
+        edges = step_graph(snapshot, flows)
+        return cls(flows, starts(snapshot, flows, edges), escaping(snapshot, edges))
 
 
 def mode(step: Record) -> str | Unresolved:
@@ -85,22 +115,16 @@ def check_outcome(snapshot: Snapshot, step: Record, outcome: Record, local: str)
     return findings
 
 
-def check_flow(snapshot: Snapshot, flow: Record) -> list[Finding]:
+def check_flow(snapshot: Snapshot, flow: Record, analysis: FlowAnalysis) -> list[Finding]:
     findings = []
     steps = flow.records("steps")
-    roots = starts(snapshot, flow)
-    edges = step_graph(snapshot)
-    reached = reachable(roots, edges)
-    if not steps or not roots:
+    # Starts include every locally reachable step: continuation edges are a
+    # subset of the initiation graph, so another per-flow traversal adds none.
+    reached = analysis.starts[flow.address]
+    if not steps or not reached:
         findings.append(Finding(Rule.FLOW_START, flow.address, "declare steps and an external or caller start", snapshot=snapshot.context))
     if not flow.text("says"):
         findings.append(Finding(Rule.FLOW_DESCRIPTION, flow.address, "describe the flow result", snapshot=snapshot.context))
-    escaping = {
-        subject
-        for subject, record in snapshot.subjects.items()
-        if "#steps/" in subject
-        and any("complete" in outcome.child("to").data or known_duration(snapshot, outcome) for outcome in record.records("outcomes"))
-    }
     for step in steps:
         subject = f"{flow.address}#steps/{step.text('id')}"
         if subject not in reached:
@@ -111,7 +135,7 @@ def check_flow(snapshot: Snapshot, flow: Record) -> list[Finding]:
             findings.append(Finding(Rule.STEP_ACTION, subject, "declare performer and action", snapshot=snapshot.context))
         if not step.records("outcomes"):
             findings.append(Finding(Rule.STEP_OUTCOMES, subject, "declare an explicit outcome and destination", snapshot=snapshot.context))
-        elif not reachable({subject}, edges) & escaping:
+        elif subject not in analysis.escaping:
             findings.append(
                 Finding(
                     Rule.STEP_ESCAPE,

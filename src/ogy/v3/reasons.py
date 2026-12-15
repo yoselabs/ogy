@@ -37,7 +37,7 @@ def grounded(snapshot: Snapshot) -> set[str]:
     return reachable(roots, reverse)
 
 
-def check_reasons(snapshot: Snapshot) -> list[Finding]:
+def check_reasons(snapshot: Snapshot, flows: list[Record]) -> list[Finding]:
     rooted = grounded(snapshot)
     findings = []
     for address, entry in snapshot.entries.items():
@@ -65,7 +65,7 @@ def check_reasons(snapshot: Snapshot) -> list[Finding]:
             continue
         consumers = {
             flow.address
-            for flow in snapshot.flows()
+            for flow in flows
             for _, link in walk(flow, "flow", flow.address, flow.address)
             if link.target.startswith(f"{address}#")
         }

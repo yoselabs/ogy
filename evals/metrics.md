@@ -1914,3 +1914,17 @@ real-checkout scans for `ogy.cli` and step 1 exit 0 and print known importers;
 the corresponding `just ... --none-ok` gates exit 1 because importers remain.
 Ruff lint/format pass; pyrefly reports zero errors and three v3 CLI test warnings.
 This is deterministic regression validation, **untested as an agent eval**.
+
+ogy-ry5c (2026-12-15): **untested as an agent eval**. Engineering adoption
+rule: the grown pet-shop scenario must fail on repeated flow analysis, pass
+with one construction and one traversal per graph per checked state, and
+retain findings after edits and across projections. The old counting scenario
+failed (starts 10, step_graph 20, flows 33, start traversals 10, continuation
+traversals 15); the shared analysis computes each once. At 651 entries the
+792 rendered findings, details and identities compare byte for byte; starts
+84 → 1, step_graph 168 → 1, flows 256 → 1 and all reachable calls 201 → 3,
+including reason grounding. Unprofiled cold single-check CPU samples were
+3.27 seconds before and 4.05–4.29 seconds after; these are not an end-to-end
+speedup claim. The regression measures eliminated repeated graph work;
+overall latency remains the parent performance bead's responsibility. No
+agent-performance metric was measured.

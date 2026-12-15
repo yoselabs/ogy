@@ -31,20 +31,20 @@ def destination(snapshot: Snapshot, outcome: Record) -> str:
     return ""
 
 
-def step_graph(snapshot: Snapshot) -> dict[str, set[str]]:
+def step_graph(snapshot: Snapshot, flows: list[Record] | None = None) -> dict[str, set[str]]:
     return {
         f"{flow.address}#steps/{step.text('id')}": {
             target for outcome in step.records("outcomes") if (target := destination(snapshot, outcome))
         }
-        for flow in snapshot.flows()
+        for flow in (snapshot.flows() if flows is None else flows)
         for step in flow.records("steps")
     }
 
 
-def starts(snapshot: Snapshot, flow: Record) -> set[str]:
-    edges = step_graph(snapshot)
+def starts(snapshot: Snapshot, flows: list[Record], continuations: dict[str, set[str]]) -> dict[str, set[str]]:
+    edges = {subject: set(targets) for subject, targets in continuations.items()}
     roots: set[str] = set()
-    for caller in snapshot.flows():
+    for caller in flows:
         for step in caller.records("steps"):
             subject = f"{caller.address}#steps/{step.text('id')}"
             callee = snapshot.entries.get(step.text("to"))
@@ -65,7 +65,12 @@ def starts(snapshot: Snapshot, flow: Record) -> set[str]:
         interactions = {entry.text("to") for entry in caller.records("entries") if entry.text("kind") == "interaction" and entry.text("to")}
         for step in caller.records("steps"):
             edges[f"{caller.address}#steps/{step.text('id')}"].update(interactions)
-    return {subject for subject in reachable(roots, edges) if subject.startswith(f"{flow.address}#steps/")}
+    result: dict[str, set[str]] = {flow.address: set() for flow in flows}
+    for subject in reachable(roots, edges):
+        owner, separator, _ = subject.partition("#steps/")
+        if separator and owner in result:
+            result[owner].add(subject)
+    return result
 
 
 def dependencies(snapshot: Snapshot, claimed: str) -> set[str]:
