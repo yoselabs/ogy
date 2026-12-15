@@ -30,10 +30,13 @@ def context_view(snapshot: Snapshot) -> str:
         for name, entry in sorted(snapshot.entries.items())
         if entry.text("kind") == "term"
     ]
-    answered = {answer.decision: (answer.option.text("label") or answer.option.text("id")) for answer in effective_answers(snapshot)}
-    pending = {answer.decision: f"pending: {answer.option.text('label')}" for answer in pending_answers(snapshot)}
+    chosen: dict[str, list[str]] = {}
+    for answer in effective_answers(snapshot):
+        chosen.setdefault(answer.decision, []).append(answer.option.text("label") or answer.option.text("id"))
+    for answer in pending_answers(snapshot):
+        chosen.setdefault(answer.decision, []).append("pending: " + (answer.option.text("label") or answer.option.text("id")))
     principles = [
-        f"{name}: {entry.text('says')} ({answered.get(name) or pending.get(name, 'unanswered')})"
+        f"{name}: {entry.text('says')} ({'; '.join(sorted(chosen[name])) if name in chosen else 'unanswered'})"
         for name, entry in sorted(snapshot.entries.items())
         if entry.text("kind") == "decision" and f"area/{entry.text('area')}" == address
     ]

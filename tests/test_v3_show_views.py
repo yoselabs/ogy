@@ -232,3 +232,21 @@ def test_context_shows_an_effective_choice_without_a_label():
     snapshot.answers = (EffectiveAnswer("a1", "decision/hold-policy", Record({"id": "short"})),)
     snapshot.context = replace(snapshot.context, constitution="area/shop")
     assert "decision/hold-policy: How long should the shop hold an animal? (short)" in show_views.context_view(snapshot)
+
+
+def test_context_lists_every_effective_choice_in_a_stable_order():
+    """Partly superseded answers can both survive; neither hides the other and the order does not depend on arrival."""
+    texts = set()
+    for ids in (("first", "second"), ("second", "first")):
+        snapshot = load(POND)
+        snapshot.answers = tuple(EffectiveAnswer(f"a-{name}", "decision/hold-policy", Record({"id": name})) for name in ids)
+        snapshot.context = replace(snapshot.context, constitution="area/shop")
+        texts.add(show_views.context_view(snapshot))
+    assert len(texts) == 1
+    assert "(first; second)" in texts.pop()
+
+
+def test_schema_with_an_unavailable_revision_is_refused(shop, capsys):
+    """An explicit --rev is validated like any other view; only the bare schema needs no snapshot."""
+    assert run(["show", "--view", "schema", "pain", str(shop), "--rev", "no-such-revision"]) != 0
+    assert "kind pain" not in capsys.readouterr().out
