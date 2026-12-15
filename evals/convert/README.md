@@ -20,15 +20,14 @@ it is clean; the fixture needs an `ogy.yml` naming its evidence suffixes, as its
 
 | Run | v3 entries | invalid | events | pairs merged | clashes refused | fields: converted / lost / refused / awaiting 4b |
 |---|---:|---:|---:|---:|---:|---|
-| `own-kb` (docs/kb, v1) | 651 | 0 | 77 | 41 | 14 | 1906 converted / 347 partial / 1105 lost / 145 refused / 589 awaiting |
+| `own-kb` (docs/kb, v1) | 657 | 0 | 77 | 41 | 14 | 1930 converted / 347 partial / 1111 lost / 145 refused / 595 awaiting |
 | `tool-library` (fixture) | 25 | 0 | 1 | 0 | 4 | 71 converted / 15 partial / 53 lost / 37 refused / 6 awaiting |
 
 Files per run: `loss-report.md` (summary by §9 row), `loss-detail.md` (every loss, one row each, with address, field path
 and what was lost), `identity-map.md` (v1 address to v3 identity, parts and options included; one v1 address may map to
 several rows), `events.yml` (the loss events and retained content the removed ledgers become). The fixture run also ran the v3
 check over the converted entries: 47 findings (v3 classes 28 as owner work and 19 as agent work): missing reasons and
-alternatives, no `area/constitution` entry, flows whose start entity was refused in a clash. The same check on the 651 entries of `own-kb` did not finish in ten minutes and was stopped;
-it is not part of the evidence (a follow-up bead).
+alternatives, no `area/constitution` entry, flows whose start entity was refused in a clash. The same check on the 657 entries of `own-kb` takes about 12 s now and gives 1018 findings; `docs/thoughts/phase4-rehearsal.md` reads them.
 
 ## Reading
 
@@ -53,7 +52,7 @@ it is not part of the evidence (a follow-up bead).
   a creation transition is a listed loss; guard parameters go to `uses`, facts and states to `reads`.
 - Deferred, each a listed loss and a follow-up: `write` effects, `covers_ends` (callee completions to `covers`), a creation
   transition (v3 checks every Move against a prior state; the initial state stays), parts of an entry that was itself removed
-  later, the slice 17 qualified-loss events. The v3 check over the 651 own-kb entries is not run (too slow).
+  later, the slice 17 qualified-loss events. The v3 check over the 657 own-kb entries runs in about 12 s.
 - No local id is invented: a second interface entry of one flow, and a timeout beside a choice named `timeout`, are listed gaps.
 
 ## Owner questions this run raises (none answered here)
