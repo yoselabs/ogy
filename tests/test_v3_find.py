@@ -58,8 +58,7 @@ def test_removed_entries_are_found_with_why(root):
     """A removed entry stays findable by its old words, labelled removed, with the reason and event."""
     hit = next(line for line in lines(root, "vocabulary") if line.startswith("removed:"))
     assert "term/old: Retired vocabulary." in hit
-    assert "Retire the old draft." in hit
-    assert "removed" in hit
+    assert "by agent: Retire the old draft. (event removed)" in hit
 
 
 def test_removed_entry_found_by_id(root):
@@ -78,6 +77,38 @@ def test_a_live_entry_is_not_also_reported_removed(root):
     """Only entries that are no longer live count as removed."""
     statuses = {line.split(":")[0] for line in lines(root, "need")}
     assert "removed" not in statuses
+
+
+def test_field_names_are_not_text(root):
+    """Structural field names match nothing; only authored text and nested names do."""
+    assert lines(root, "kind")[-1] == "no hits"
+
+
+def test_qualified_part_addresses_and_event_ids_are_stable_ids(root):
+    """A part address finds its owner; an event id finds the removal and the answer."""
+    assert any(line.startswith("removed: term/old") for line in lines(root, "removed"))
+    assert any(line.startswith("answer:") for line in lines(root, "approved"))
+
+
+def test_part_address_finds_its_owner(root):
+    """A qualified part address is a stable id of its owning entry."""
+    (root / "term").mkdir(exist_ok=True)
+    (root / "term/animal.yml").write_text(
+        "id: animal\nkind: term\narea: work\nsays: An animal.\nfacts:\n  contact:\n    says: Reminder address.\n"
+    )
+    assert any(line.startswith("current: term/animal") for line in lines(root, "term/animal#facts/contact"))
+
+
+def test_hits_stay_on_one_line(root):
+    """Multiline authored text collapses so every hit is one line."""
+    out = find.render([find.Hit("current", "pain/x", "first\nsecond: current: pain/fake", "a\nb")])
+    assert out.count("\n") == 1
+
+
+def test_text_found_in_a_field_other_than_says(root):
+    """An entry with no says prints the authored text that matched, not 'content unavailable'."""
+    assert find.summary({"kind": "pain", "wanted": "Increase capacity"}, ("capacity",)) == "Increase capacity"
+    assert find.summary({"kind": "pain"}, ("x",)) == "(no says)"
 
 
 def test_cli_find(root, capsys):
