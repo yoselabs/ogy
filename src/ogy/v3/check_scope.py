@@ -6,10 +6,10 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Protocol, cast
 
-lazy from ogy.v3.model import Record
-
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    from ogy.v3.model import Record
 
 
 @dataclass
