@@ -1,6 +1,9 @@
 """find: words and stable ids across live and removed entries and answers (ogy-4ndm, 29a)."""
 
+lazy from pathlib import Path
+
 import pytest
+from tests.snapshot_templates import copy_template
 from tests.test_v3_history_review import account, seed
 
 from ogy.v3 import find
@@ -15,11 +18,10 @@ lazy from ogy.v3.model import Value
 OLD: dict[str, Value] = {"kind": "term", "id": "old", "area": "work", "says": "Retired vocabulary."}
 
 
-@pytest.fixture(params=["remove", "convert"])
-def root(tmp_path, request):
+def build_root(tmp_path: Path, operation: str) -> None:
     seed(tmp_path)
     removal: dict[str, Value] = {
-        "operation": request.param,
+        "operation": operation,
         "at": "2026-12-15T12:00:00+00:00",
         "where": "unknown",
         "by": "agent",
@@ -33,6 +35,11 @@ def root(tmp_path, request):
     answer = account(read_baseline(tmp_path).snapshot)
     saved = save_batch(tmp_path, read_baseline(tmp_path), {"members": [], "inspection": {}}, events={"approved": answer})
     assert saved.can_save, saved.findings
+
+
+@pytest.fixture(params=["remove", "convert"])
+def root(tmp_path, request):
+    copy_template(tmp_path, build_root, request.param)
     return tmp_path
 
 

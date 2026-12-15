@@ -10,7 +10,8 @@ from uuid import UUID
 
 import any_yaml
 import pytest
-from tests.test_v3_writer import contents, creates, edit
+from tests.snapshot_templates import bootstrap
+from tests.test_v3_writer import contents, edit
 
 from ogy.v3 import history as history_module
 from ogy.v3 import history_events, publication, publication_recovery, writer
@@ -64,7 +65,7 @@ def event(operation, before, after, *, identity="pending", **extra):
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 def test_successive_precommit_snapshots_are_recoverable_without_live_duplication(tmp_path, layout):
     root = tmp_path / layout
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     first = read_baseline(root)
     five = record_data(first.snapshot.entries["parameter/duration"])
     three_expected = {**five, "value": 3}
@@ -114,7 +115,7 @@ def test_operation_specific_records_roundtrip_without_activating_answers(tmp_pat
 @pytest.mark.parametrize("fault", ["fingerprint", "dangling", "orphan", "unknown-member", "missing-said", "bad-operation"])
 def test_malformed_import_refuses_the_entire_save(tmp_path, fault):
     root = tmp_path / "entries"
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     data = record_data(load(root).entries["parameter/duration"])
     ref = fingerprint(data)
     imported = event("answer", {"parameter/duration": ref}, {"parameter/duration": ref}, identity="bad")
@@ -171,7 +172,7 @@ def test_unordered_answers_conflict_even_with_different_timestamps(tmp_path):
 
 def test_import_publication_retains_five_day_baseline_and_rejects_event_replacement(tmp_path):
     root = tmp_path / "entries"
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])
     ref = fingerprint(five)
@@ -206,7 +207,7 @@ def test_revised_t1_retains_meaning_without_archiving_unreviewed_drafts(tmp_path
 @pytest.mark.parametrize("when", ["content", "event", "verify"])
 def test_history_and_entries_rollback_together(tmp_path, monkeypatch, layout, when):
     root = tmp_path / layout
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])
     three = {**five, "value": 3}
@@ -237,7 +238,7 @@ def test_history_and_entries_rollback_together(tmp_path, monkeypatch, layout, wh
 
 def test_put_files_referenced_five_days_only_when_it_stops_being_live(tmp_path):
     root = tmp_path / "entries"
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])
     data = event("answer", {"parameter/duration": fingerprint(five)}, {"parameter/duration": fingerprint(five)}, condition="pending")
@@ -288,7 +289,7 @@ def test_put_files_referenced_five_days_only_when_it_stops_being_live(tmp_path):
 )
 def test_malformed_event_imports_refuse_without_publishing(tmp_path, field, value, expected):
     root = tmp_path / "entries"
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     baseline = read_baseline(root)
     ref = fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))
     data = event("answer", {"parameter/duration": ref}, {"parameter/duration": ref})
@@ -353,7 +354,7 @@ def test_retained_literals_reuse_the_entry_fingerprint_owner(tmp_path, value):
 
 def test_a_chain_orders_whole_events_with_an_unchanged_shared_target(tmp_path):
     root = tmp_path / "entries"
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])
     area = record_data(baseline.snapshot.entries["area/work"])
@@ -412,7 +413,7 @@ def test_pet_shop_pending_three_days_retains_the_five_day_baseline(tmp_path):
 
 def test_content_import_reuses_live_content_and_existing_files_are_never_replaced(tmp_path, monkeypatch):
     root = tmp_path / "entries"
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])
     ref = fingerprint(five)
@@ -438,7 +439,7 @@ def test_content_import_reuses_live_content_and_existing_files_are_never_replace
 @pytest.mark.parametrize("operation", ["remove", "convert"])
 def test_loss_records_without_a_reason_are_refused(tmp_path, operation):
     root = tmp_path / "entries"
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     baseline = read_baseline(root)
     ref = fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))
     data = event(operation, {"parameter/duration": ref}, {"parameter/duration": None if operation == "remove" else ref})
@@ -450,7 +451,7 @@ def test_loss_records_without_a_reason_are_refused(tmp_path, operation):
 @pytest.mark.parametrize("delegated", [None, "rule/default-v1"])
 def test_agent_answer_refuses_missing_and_unimplemented_rule_bases(tmp_path, delegated):
     root = tmp_path / "entries"
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     baseline = read_baseline(root)
     ref = fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))
     data = event("answer", {"parameter/duration": ref}, {"parameter/duration": ref}, by="agent", condition="pending")
@@ -486,7 +487,7 @@ def test_publication_refuses_mutation_of_existing_history(tmp_path, operation):
 )
 def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_path, monkeypatch, layout, phase, *, failure, directory):
     root = tmp_path / layout
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     live_policy: dict[str, Value] = {
         "kind": "decision",
         "id": "policy",
@@ -563,7 +564,7 @@ def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_p
 @pytest.mark.parametrize("transitions", [[(5, 5), (5, 3)], [(5, 3), (5, 5)], [(5, 3), (3, 3)]])
 def test_unchanged_account_cannot_order_a_competing_change(tmp_path, transitions):
     root = tmp_path / "entries"
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])
     versions = {value: {**five, "value": value} for pair in transitions for value in pair}
@@ -579,7 +580,7 @@ def test_unchanged_account_cannot_order_a_competing_change(tmp_path, transitions
 
 def test_reversal_cannot_hide_a_shared_baseline_fork(tmp_path):
     root = tmp_path / "entries"
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])
     versions = {value: {**five, "value": value} for value in (5, 3, 2)}
@@ -601,7 +602,7 @@ def test_reversal_cannot_hide_a_shared_baseline_fork(tmp_path):
 
 def test_put_cannot_disguise_an_unexplained_removal(tmp_path):
     root = tmp_path / "entries"
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     baseline = read_baseline(root)
     ref = fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))
     data = event("put", {"parameter/duration": ref}, {"parameter/duration": None})
@@ -612,7 +613,7 @@ def test_put_cannot_disguise_an_unexplained_removal(tmp_path):
 @pytest.mark.parametrize("operation", ["answer", "convert", "remove"])
 def test_explained_and_reviewed_removal_records_remain_importable(tmp_path, operation):
     root = tmp_path / "entries"
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])
     ref = fingerprint(five)
@@ -636,7 +637,7 @@ def test_explained_and_reviewed_removal_records_remain_importable(tmp_path, oper
 @pytest.mark.parametrize("explicit", [False, True])
 def test_two_event_reversal_requires_explicit_order(tmp_path, explicit):
     root = tmp_path / "entries"
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])
     three = {**five, "value": 3}
@@ -703,7 +704,7 @@ def test_rollback_preserves_foreign_immutable_files_even_with_identical_bytes(tm
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 def test_failure_after_witness_cleanup_still_rolls_back_publication(tmp_path, monkeypatch, layout):
     root = tmp_path / layout
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])
     three = {**five, "value": 3}
@@ -739,7 +740,7 @@ def test_failure_after_witness_cleanup_still_rolls_back_publication(tmp_path, mo
 @pytest.mark.parametrize("source", ["import", "files", "later-import"])
 def test_event_imports_refuse_filesystem_identity_collisions(tmp_path, source):
     root = tmp_path / "entries"
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    bootstrap(root)
     baseline = read_baseline(root)
     events: dict[str, Value] = {
         key: event(

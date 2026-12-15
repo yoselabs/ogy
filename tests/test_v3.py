@@ -8,6 +8,7 @@ from pathlib import Path
 
 import any_yaml
 import pytest
+from tests.snapshot_templates import copy_template
 from tests.v3_records import edit_options, patch_record, write_answer
 
 from ogy.v3 import cli_check
@@ -317,7 +318,11 @@ def test_proposal_must_pick_an_existing_option(tmp_path, capsys):
     assert "proposal picks missing option absent" in capsys.readouterr().out
 
 
-def gap_fixture(tmp_path, variant="accepted"):
+def gap_fixture(tmp_path: Path, variant: str = "accepted") -> None:
+    copy_template(tmp_path, build_gap, variant, copy_root_mode=True)
+
+
+def build_gap(tmp_path: Path, variant: str) -> None:
     shutil.copytree(FIXTURES / "delegate-missing", tmp_path, dirs_exist_ok=True)
     (tmp_path / "decision").mkdir()
     path = tmp_path / "decision/no-follow-up.yml"
