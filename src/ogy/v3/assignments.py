@@ -14,6 +14,7 @@ from ogy.v3.candidates import (
     reviewed_history,
 )
 from ogy.v3.directed_graph import cyclic_components
+from ogy.v3.fingerprints import fingerprint
 from ogy.v3.links import Finding, walk
 from ogy.v3.model import (
     EffectiveAnswer,
@@ -89,13 +90,14 @@ def effective_content(snapshot: Snapshot, address: str) -> Value:
         return Unresolved.MISSING
     if entry.text("kind") != "decision":
         return entry.data
+    effective: list[Value] = [
+        {"answer": item.answer, "target": item.target, "path": list(item.path), "value": item.value}
+        for item in prescriptions(snapshot)
+        if item.decision == address
+    ]
     return {
         **{key: value for key, value in entry.data.items() if key not in {"options", "proposal"}},
-        "effective": [
-            {"answer": item.answer, "target": item.target, "path": list(item.path), "value": item.value}
-            for item in prescriptions(snapshot)
-            if item.decision == address
-        ],
+        "effective": sorted(effective, key=fingerprint),
     }
 
 

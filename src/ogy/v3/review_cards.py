@@ -294,7 +294,7 @@ def review_cards(
         for target in sorted(targets):
             value = binding_value(active, target)
             baselines.append((target, None if is_missing(value) else fingerprint(value)))
-        effects = tuple((f"{address}#{option.text('id')}", fingerprint(thaw_value(option.sets()))) for option in options)
+        effects = tuple((f"{address}#{option.text('id')}", fingerprint(record_data(option))) for option in options)
         cards.append(ReviewCard(address, tuple(lines), tuple(baselines), effects, authority))
     header = snapshot.context.header() + f"constitution: {snapshot.context.constitution}\n"
     history_backed = snapshot.answers is None and not snapshot.approval_claims and not snapshot.hypothetical and not snapshot.errors

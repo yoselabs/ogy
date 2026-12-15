@@ -555,7 +555,13 @@ display are in `tests/test_v3_review_cards.py`; no agent evaluation was run.
 
 ### Durable tool records
 
-#### Tool-bound receipts (agreed, slice 21; coordinator decision C15, 2026-12-15)
+#### Tool-bound receipts (agreed, slice 21; coordinator decisions C15/C16, 2026-12-15)
+
+Acceptance boundary (C16): a receipt binds the answer to what the owner reviewed:
+no stale review and no unseen consequence. It does not defend against hand-edited
+history with recomputed fingerprints. A finding counts only if ogy itself can
+produce it, or if it survives without recomputing fingerprints. S6 and S7 are
+outside this receipt change; S8 is owner work `ogy-6p9i`, and A3 is `ogy-6eq0`.
 
 Each card displays an Authority block: the owner path (`owner`) and every effective
 grant from another decision covering this decision or its area. A grant is keyed by
@@ -585,11 +591,13 @@ member counted in §10, and does not go in the entry-only `history/content` stor
 `validate_history` validates receipts on load and import without re-rendering:
 recompute card fingerprints and meaning from retained content; check card order and
 choice membership; require every selected set target in targets and before with
-matching absence; compare every target and alternative effect with the retained
-baseline and reviewed-option lines; compare the whole selected bound option with
-its immutable before decision; and check retained authority against the displayed
-eligibility and the event's basis. Reviewed-option lines retain the full bound
-option, including delegation, alongside the computed consequences.
+matching absence; compare the selected effect fingerprint with the whole bound
+option resolved from its immutable before decision, delegation included; and check
+the event's delegated basis against retained authority. The retained display is
+evidence: its lines are fingerprinted, never parsed against today's schema or
+re-rendered. Reviewed-option lines retain the full bound option alongside its
+computed consequences. Effective prescriptions are sorted where their list is
+built, so displayed text and fingerprints share one order across discovery orders.
 Targets use the effective view while before is literal, so their non-null hashes
 need not be equal. The existing effect validator ties selected effects to after.
 Only a pending answer may retain a proposed create as absent on both sides; it
@@ -719,7 +727,7 @@ not a separately stored review or pre-answer receipt (coordinator decision C8,
 | cards | Ordered identities equal to the retained display's card order, including reopened questions. |
 | meaning | Fingerprint of `{header, ordered [identity, card fingerprint], targets, effects, authority}`. Each card fingerprint derives from its retained header, identity and lines, independent of position (C15). |
 | targets | Displayed subject → effective baseline fingerprint, or null when absent; includes sub-entry subjects such as `flow/x#steps/y`. Computed through `binding_value`/`effective_content`. |
-| effects | `<card>#<option>` → fingerprint of that option's bound sparse `sets`. |
+| effects | `<card>#<option>` → fingerprint of the whole bound option, including `delegates` (C16). |
 | authority | Per card: owner path and effective grant event ids with each Grant fingerprint, targets and verbatim `when`. This eligibility block is inside the display fingerprint; the actual speaker and delegated basis stay on the answer event (C15). |
 
 C8 compares the submitted fingerprint with the display re-rendered under the writer lock; no stored issuance register is consulted. Validate historical receipts against the content retained with their answer events. A matching fingerprint does not establish speaker identity: identity comes from the interaction boundary. Report weak local trust explicitly. A name typed into a CLI proves nothing about the speaker. Local records cannot defend against someone rewriting the entire base.

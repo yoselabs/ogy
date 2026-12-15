@@ -1,6 +1,30 @@
 # OGY eval ledger
 
+Slice 21 round 3 (ogy-c0oh, C16, 2026-12-15): **untested as an agent eval**.
+Question: can unchanged reviewed meaning survive either discovery order, while
+the receipt binds the whole selected option without parsing retained text?
+Primary metric: receipt freshness/member regression failures; adopt at zero plus
+bare `just check` exit 0. S5 first failed all four explicit discovery-order cases
+across both layouts. Effective prescriptions now sort at their source; the
+fingerprint-only sorting workaround is removed. Tests compare exact card lines
+and fingerprints and exercise acceptance through `locked_review`.
+
+C16 removes the retained-display decoder and the eight decoder-only resealed
+cases. Its former jobs reduce to the agreed member checks: retained-content
+fingerprints, card order, selected targets and absence, whole bound-option effects
+and delegated basis. Two changed-delegation cases reproduced acceptance after
+removing the decoder and before binding the whole option; both now refuse through
+the effect comparison. Positive checksum assertions also failed before that change.
+The existing resealed effect, create-absence, missing-target and card-order guards
+remain. The 241-case receipt/inspection/review run passes; nested fill-hint mapping
+order adds two passing controls. Rendered authored lists retain their order;
+computed sets/maps, answer/grant output and pending answers have deterministic
+ordering. Reviewed-option lines and golden files are unchanged. S6/S7/S8 and A3
+are outside this change, per C16; no model arms or agent-quality claims. The
+design now states the acceptance boundary and final gate results are at handoff.
+
 Slice 21 round 2 (ogy-c0oh, 2026-12-15): **untested as an agent eval**.
+Its resealed-history boundary and retained-text decoder are superseded by C16 above.
 Question: do resealed receipts remain consistent with their retained displays,
 including effective baselines, alternatives and delegation? Primary metric:
 receipt integrity regression failures; adopt at zero and bare `just check` exit 0.
