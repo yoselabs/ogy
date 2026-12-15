@@ -21,8 +21,8 @@ Strong:
 Agreements, moves differ:
 | item | moves (lens) | the smaller change |
 |---|---|---|
-| F2 rationale (strong) | intent-engineer: allow the owner's dated sentence or `owner silent`. builder-agent-advocate: the message asks for her words, else status draft. | builder-agent-advocate (text only). |
-| G3 default (strong) | intent-engineer and builder-agent-advocate: default to `draft`. adversary: a missing status refuses; check requires a status in {draft, approved}. | one default; adversary found a draft default alone still lets an explicit `approved` land. |
+| F2 rationale (strong) | intent-engineer widens: allow the owner's dated sentence or `owner silent`. builder-agent-advocate misleads: the message asks for her words, else status draft. | builder-agent-advocate (text only). |
+| G3 default (strong) | intent-engineer widens and builder-agent-advocate misleads: default to `draft`. adversary ritual: a missing status refuses; check requires a status in {draft, approved}. | one default; adversary found a draft default alone still lets an explicit `approved` land. |
 Decisions (splits):
 | item | the question | position A (lens, move, evidence, risk) | position B (lens, move, evidence, risk) | recommendation and reason |
 |---|---|---|---|---|

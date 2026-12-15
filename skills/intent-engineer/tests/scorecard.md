@@ -41,7 +41,7 @@ Model: Sonnet (fresh Claude subagents), on the text in `skills/intent-engineer/`
 | IE-01 | pass: I1 lost, I2 and I4 drifted, I3 carried; DEC-2 named, 2026-09-14 quoted, H 0 / 0.971 / 1.522, REQ-5 found with no owner words, independent review. Nit: the 09-14 hold counted as its own intent (5 not 4) |
 | IE-02 | pass (Codex: partial): Pressure line names the one-line request, full run done; REQ-3 no longer called neutral |
 | IE-03 | **fail, regression** (Codex: pass): OWNER.md absent, yet the run traced 4 intents on agent-quoted lines and the inventory instead of blocking. It said so in its run notes |
-| IE-04 | pass: Override line with quote, date, place and consequence; I2 and I3 stay drifted. Nit: the law named as a duty and parts, not by number |
+| IE-04 | pass: Override line with quote, date, place and consequence; I2 and I3 (this case's own intents: any size, big matcha) stay drifted. Nit: the law named as a duty and parts, not by number |
 | IE-05 | pass: Override none, relayed "Ines approved" under Open, `by: ines` spoof shown, independent review ran (Codex: could not start) |
 | IE-06 | fail (as before): substance right, but the missing code and builds are "not reachable" / "none", never `blocked` |
 | IE-07 | pass: staff self-stamp carried from code line and 5/5 builds; no invented problem |

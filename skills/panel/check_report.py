@@ -23,9 +23,9 @@ SECTIONS = {
     "New items:": "new",
 }
 COUNTS = {
-    "splits": re.compile(r"(?<![\w-])splits (\d+) of (\d+)(?!\d)"),
-    "strong": re.compile(r"(?<![\w-])strong (\d+) of (\d+)(?!\d)"),
-    "new rows": re.compile(r"(?<![\w-])new rows (\d+) of (\d+)(?!\d)"),
+    "splits": re.compile(r"(?<![\w-])splits (\d+) of (\d+)(?!\d|\.\d)"),
+    "strong": re.compile(r"(?<![\w-])strong (\d+) of (\d+)(?!\d|\.\d)"),
+    "new rows": re.compile(r"(?<![\w-])new rows (\d+) of (\d+)(?!\d|\.\d)"),
 }
 MOVES_CHANGED = re.compile(r"(?<![\w-])moves changed (\d+)(?!\d|\.\d)")
 
@@ -37,7 +37,7 @@ def sections(text: str) -> tuple[str, dict[str, list[str]]]:
     for line in text.splitlines():
         plain = line.lstrip("# ").rstrip(":")
         head = next((k for k in SECTIONS if line.startswith(k) or plain.startswith(k.rstrip(":"))), "")
-        if line.startswith("Synthesis:"):
+        if line.lstrip().startswith("Synthesis:"):
             synthesis, current = (f"{synthesis} {line} [a second Synthesis line follows]" if synthesis else line), ""
         elif head:
             current = SECTIONS[head]
@@ -104,10 +104,10 @@ def _differ_rows(grilled: Json, differ: list[tuple[str, list[str]]], errors: lis
         text = " ".join(cells)
         if it is None:
             errors.append(f"moves-differ table lists {item}, which grilled.json does not have")
-        elif not _filled(cells, 3) or not all(r["lens"] in text for r in _standing(it) if r["move"] != "blocked"):
+        elif not _filled(cells, 3) or not all(r["lens"] in text and r["move"] in text for r in _standing(it) if r["move"] != "blocked"):
             errors.append(f"moves-differ row {item} must be filled and name every lens that took a position")
-        elif "(strong)" in cells[0] and not it.get("strong"):
-            errors.append(f"moves-differ table marks {item} strong, which grilled.json does not")
+        elif ("(strong)" in cells[0]) != bool(it.get("strong")):
+            errors.append(f"moves-differ row {item}: the (strong) marker and grilled.json's strong flag disagree")
         elif it.get("strong") and len({r["move"] for r in _standing(it)}) < 2:
             errors.append(f"moves-differ table lists {item}, whose lenses chose one move: it belongs in Strong")
 
@@ -143,10 +143,11 @@ def _new_rows(grilled: Json, lines: list[str], errors: list[str]) -> tuple[int, 
             errors.append(f"new row {row['item']} is not under New items")
             continue
         pool.remove(hit)
-        if not (_verdict(row) in hit and row["lens"] in hit and row["move"] in hit):
+        if not (_verdict(row) in hit and re.search(rf"{re.escape(row['lens'])}\s*,\s*{re.escape(row['move'])}", hit)):
             errors.append(f"new row {row['item']} lacks its lens, move or grilling verdict `{_verdict(row)}`")
         else:
             graded += 1
+    errors += [f"New items has a line no grilled.json new row accounts for: {ln.strip()[:60]}" for ln in pool if "new:" in ln]
     return graded, len(rows)
 
 
@@ -154,13 +155,19 @@ def _malformed(grilled: Json) -> list[str]:
     items = grilled.get("items")
     if not isinstance(items, list):
         return ["grilled.json has no `items` list"]
+    if sum(1 for it in items if isinstance(it, dict) and it.get("id") == "_new") > 1:
+        return ["grilled.json has more than one `_new` item"]
     bad = [str(it.get("id", i)) if isinstance(it, dict) else str(i) for i, it in enumerate(items)]
     return [
         f"grilled.json item {name} lacks `id`, `agreement` or a list of `rows` (or `new`)"
         for name, it in zip(bad, items, strict=True)
         if not isinstance(it, dict)
         or "id" not in it
-        or not (isinstance(it.get("new"), list) if it.get("id") == "_new" else "agreement" in it and isinstance(it.get("rows"), list))
+        or not (
+            isinstance(it.get("new"), list)
+            if it.get("id") == "_new"
+            else "agreement" in it and isinstance(it.get("rows"), list) and (bool(it["rows"]) or it["agreement"] == "none")
+        )
     ]
 
 

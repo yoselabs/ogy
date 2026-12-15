@@ -467,6 +467,9 @@ class TestCheckReport:
             ("moves changed 0", "moves changed 0.5"),
             ("| S1 | keep or remove? |", "| S1 | x | a remove | b keep | remove |\n| S1 | keep or remove? |"),
             ("new: extra", "new: extra-2"),
+            ("a, add; holds", "a add; holds"),
+            ("splits 1 of 1", "splits 1 of 1.5"),
+            ("Synthesis: Fable;", "Synthesis: Fable; moves changed 0\n Synthesis: moves changed 2;"),
         ],
     )
     def test_an_altered_or_hollow_report_fails(self, tmp_path, monkeypatch, capsys, old, new):
