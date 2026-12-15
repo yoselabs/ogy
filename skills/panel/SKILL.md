@@ -132,7 +132,7 @@ Hand-off: <the strong agreements and the owner's decided splits, as a list anoth
 ## Rules for the registry
 
 - A role is one entry in `roles.json` plus its skill (or an inline `prompt`). Nothing else changes: the router reads types and patterns from the entry, the merger reads its moves.
-- A role's `moves` must be its skill's closed set for the panel format, spelled exactly, each with its direction. A new lens skill ends with the block in `panel-format.md`, word for word.
+- A role's `moves` must be its skill's closed set for the panel format, spelled exactly, each with its direction. A new lens skill ends with the block in `panel-format.md`: add the skill to `LENSES` in `tools/lens_text.py` and run `just lens-text`; never edit the generated copy.
 - Before proposing a type, alias or role from repeated classifier picks, inspect the registry's size, existing types and role coverage. Prefer the smallest change that meets the need: an alias to an existing type, a change to an existing role's `types`, or nothing, before a new type or role. State the choice and why on the Routing line. This is a proposal for the hand-off; the panel applies nothing.
 - `route_items.py check` passes before any run.
 - The routing log is `settings.routing_log`; the environment variable `PANEL_ROUTING_LOG` replaces it (tests point it at a scratch file).
