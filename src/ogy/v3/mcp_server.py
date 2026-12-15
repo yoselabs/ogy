@@ -7,7 +7,7 @@ import threading
 from functools import partial, wraps
 from pathlib import Path
 from typing import cast
-lazy from argparse import ArgumentParser
+lazy from argparse import Action, ArgumentParser, Namespace
 lazy from collections.abc import Callable, Sequence
 
 from argparse_mcp import tools_from_parser
@@ -24,12 +24,73 @@ USAGE = 2
 _CALL_LOCK = threading.RLock()
 
 
+def _same_positionals(actions: Sequence[Action], normalize: Callable[[Namespace], str | None], values: dict[str, object]) -> bool:
+    """A gap is harmless only when the CLI normalizes the named and shifted scalar slots identically."""
+    positional = [action for action in actions if not action.option_strings]
+    if any(action.nargs not in (None, "?") for action in positional):
+        return False
+    defaults = {action.dest: action.default for action in actions}
+    given = {**defaults, **{name: value for name, value in values.items() if value is not None}}
+    shifted = {**given, **{action.dest: action.default for action in positional}}
+    supplied = [values[action.dest] for action in positional if values.get(action.dest) is not None]
+    for action, value in zip(positional, supplied, strict=False):
+        shifted[action.dest] = value
+    expected, actual = Namespace(**given), Namespace(**shifted)
+    for args in (expected, actual):
+        for action in positional:
+            value = getattr(args, action.dest)
+            if value is not None and callable(action.type):
+                setattr(args, action.dest, action.type(str(value)))
+    if normalize(expected) is not None or normalize(actual) is not None:
+        return False
+    return all(str(getattr(expected, action.dest)) == str(getattr(actual, action.dest)) for action in positional)
+
+
+def _validate_values(
+    parser: ArgumentParser,
+    normalize: Callable[[Namespace], str | None],
+    values: dict[str, object],
+    *,
+    gaps: bool = True,
+) -> None:
+    """Refuse tool values whose identities would be lost in argparse-mcp's argv conversion."""
+    positional = [action for action in parser._actions if not action.option_strings]
+    for action in parser._actions:
+        value = values.get(action.dest)
+        if action.nargs == "+" and value == []:
+            message = f"usage error: '{action.dest}' needs at least one value"
+            raise ToolError(message)
+        items = value if isinstance(value, list) else [value]
+        if not action.option_strings and any(isinstance(item, str) and item.startswith("-") for item in items):
+            message = f"usage error: positional '{action.dest}' cannot contain a value starting with '-'"
+            raise ToolError(message)
+    omitted = None
+    for action in positional if gaps else ():
+        if values.get(action.dest) is None:
+            omitted = omitted or action.dest
+        elif omitted is not None:
+            if _same_positionals(parser._actions, normalize, values):
+                break
+            message = f"usage error: omitted positional '{omitted}' before supplied positional '{action.dest}'"
+            raise ToolError(message)
+    options = [
+        action
+        for action in parser._actions
+        if action.option_strings and values.get(action.dest) is not None and values[action.dest] is not False
+    ]
+    supplied = [action.dest for action in positional if values.get(action.dest) is not None]
+    if options and options[-1].nargs in ("+", "*") and supplied:
+        message = f"usage error: option '{options[-1].dest}' would consume positional '{supplied[0]}'"
+        raise ToolError(message)
+
+
 def _guarded(
     fn: Callable[..., object],
     *,
     pinned: bool,
     forbidden: frozenset[str],
-    positionals: tuple[str, ...] = (),
+    parser: ArgumentParser | None = None,
+    normalize: Callable[[Namespace], str | None] | None = None,
     rewrite: Callable[[dict[str, object]], None] | None = None,
 ) -> Callable[..., object]:
     # object: argparse-mcp owns the generated callable's signature and result model.
@@ -39,15 +100,12 @@ def _guarded(
             names = ", ".join(sorted(forbidden))
             message = f"HTTP tools are pinned; {names} are forbidden"
             raise ToolError(message)
+        if parser is not None and normalize is not None:
+            _validate_values(parser, normalize, values)
         if pinned and rewrite is not None:
             rewrite(values)
-        omitted = None
-        for name in positionals:
-            if values.get(name) is None:
-                omitted = omitted or name
-            elif omitted is not None:
-                message = f"usage error: omitted positional '{omitted}' before supplied positional '{name}'"
-                raise ToolError(message)
+            if parser is not None and normalize is not None:
+                _validate_values(parser, normalize, values, gaps=False)
         # argparse-mcp also redirects stderr: serialize the complete dependency call, across server instances.
         with _CALL_LOCK:
             return fn(**values)
@@ -138,7 +196,8 @@ def build_v3(repo: Path | None = None) -> FastMCP:
                 tool.fn,
                 pinned=repo is not None,
                 forbidden=V3_PINNED_FORBIDDEN,
-                positionals=tuple(action.dest for action in parsers[tool.name]._actions if not action.option_strings),
+                parser=parsers[tool.name],
+                normalize=v3_cli.MODULES[tool.name].normalize,
                 rewrite=partial(_pin_directory, repo) if repo is not None else None,
             )
         if repo is not None:
