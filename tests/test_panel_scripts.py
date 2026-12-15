@@ -507,3 +507,39 @@ def test_the_filled_example_passes_check_report_against_its_grilled_json():
     result = checker.check(grilled, (PANEL / "example-report.md").read_text())
     assert result["errors"] == []
     assert result["checked"] == {"splits": [2, 2], "strong": [4, 4], "new rows": [2, 2]}
+
+
+def _example() -> tuple[object, dict[str, object], str]:
+    checker = _load("check_report")
+    return checker, json.loads((PANEL / "example-grilled.json").read_text()), (PANEL / "example-report.md").read_text()
+
+
+def test_a_single_reading_whose_move_was_changed_fails():
+    checker, grilled, report = _example()
+    assert "change (lost)" in report
+    result = checker.check(grilled, report.replace("change (lost)", "stay (carried)"))
+    assert any("I1" in e for e in result["errors"])
+
+
+def test_an_unlisted_single_reading_fails():
+    checker, grilled, report = _example()
+    result = checker.check(grilled, report.replace("| I1 never expire |", "| I9 never expire |"))
+    assert any("I9" in e for e in result["errors"])
+    assert any("I1" in e for e in result["errors"])
+
+
+def test_moves_swapped_between_two_lenses_fail():
+    checker, grilled, report = _example()
+    old = "intent-engineer widens: allow the owner's dated sentence or `owner silent`. builder-agent-advocate misleads:"
+    assert old in report
+    swapped = old.replace("widens", "@@").replace("misleads", "widens").replace("@@", "misleads")
+    assert any("F2" in e for e in checker.check(grilled, report.replace(old, swapped))["errors"])
+
+
+def test_a_new_row_cannot_borrow_its_verdict_from_its_own_name():
+    checker = _load("check_report")
+    row = {"item": "new: payment holds", "lens": "a", "move": "add", "grill": {"verdict": "holds"}}
+    grilled = {"items": [{"id": "_new", "new": [row]}]}
+    report = "Synthesis: new rows 1 of 1, splits 0 of 0, strong 0 of 0, moves changed 0\nNew items:\nnew: payment holds (a, add; falls)\n"
+    result = checker.check(grilled, report)
+    assert any("payment holds" in e for e in result["errors"])

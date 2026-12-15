@@ -18,6 +18,8 @@ merge_panel.py render MERGED_JSON > merged.md
 merge_panel.py check-report GRILLED_JSON PANEL_REPORT_MD
     The synthesis check as code: every split is a decision, every strong flag is in the Strong table and no move was changed, new rows
     carry their grilling verdict, and the Synthesis line states each count. A check the report skipped fails. Exit 1 with the errors.
+    It checks structure, counts and that each lens keeps its own move (single readings too); it does not judge prose: a wrong
+    recommendation, reason or evidence quote in a filled cell is the reader's to check.
 """
 
 import importlib.util
