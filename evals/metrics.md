@@ -1683,7 +1683,8 @@ Third-review correction (2026-12-15, ogy-pmla / ogy-wkke): **untested as an agen
 eval**. The “safe cached” CLI results above are superseded: findings caches omit
 checker side effects and can hide post-findings mutations. Removed checker and
 dependency-path caches entirely; every command gets a cold deep copy of shared
-disk parsing and executes the real checker. Frozen comparisons are unchanged;
+loaded snapshot and executes the real checker. This does not load again on later
+commands or, at this stage, detect working-copy mutation. Frozen comparisons are unchanged;
 regressions require derived effective-view/answer-source population on each
 snapshot and detect a later-call checker mutation conditioned on that view.
 
@@ -1693,7 +1694,7 @@ snapshot and detect a later-call checker mutation conditioned on that view.
 | Parsing only shared; real checks per cold command (one run, Bash time including startup and reaped workers) | 13.075s | 5.921s elapsed; 5.10s pytest |
 
 **42.4% reduction: under half was not reached** (requires less than 11.35s).
-No coverage was weakened to hit the target. Plugin session CPU was 12.340s,
+Working-copy mutation coverage was not established by that run. Plugin session CPU was 12.340s,
 excluding startup outside its scope; do not substitute that for shell CPU.
 Single engineering run against the historical baseline; no confidence claim or
 agent-quality measurement. The full two-file focused run passed 131 tests;
@@ -1701,9 +1702,39 @@ lint passes and typecheck reports zero errors, three warnings.
 
 Gate timing accepts only complete ordered session intervals wholly within the
 test-step window. Controllers capture the installed runner's `GATE_DETAIL_DIR`
-basename as `gate_run`; summaries with a `run` require it to match. Collection
+basename as `gate_run`; summaries with a `run` require it to match. At this stage,
+a missing summary run still accepted overlapping unrelated sessions. Collection
 sessions write nothing, and missing/incomplete real-stage records leave timing
 unknown. Tests cover overlapping foreign sessions, missing/reversed endpoints,
 gate identity matching and missing/killed test stages after collection. Installed
 runner summaries still lack per-step timestamps: live timing remains unknown
 until upstream provides them. Coordinator bare `just check` remains owed.
+
+Fourth-review correction (2026-12-15, ogy-fslp): **untested as an agent eval**.
+Each frozen CLI command now verifies unchanged file paths and bytes throughout
+the copied fixture directory. The shared initially loaded snapshot still gets a
+cold deep copy per command, with real checking and rendering; the loader is not
+repeated for later commands. Persistent additions, deletions and edits are caught;
+temporary writes restored before the assertion and writes elsewhere are outside
+this guard. A first-check flow deletion is now detected; the old loop passed it.
+
+| Guarded frozen T1 loop (one run; historical baseline, no contemporaneous control) | Shell user CPU | Wall |
+|---|---:|---:|
+| Supplied historical baseline | 22.7s | not remeasured |
+| Shared loaded snapshot, cold command copies, exact disk byte checks | 16.164s | 7.427s elapsed; 6.37s pytest |
+
+Shell timing includes startup and reaped workers; plugin scope measured 15.180s
+user / 6.412s wall. **28.8% reduction; under half is not reached** (11.35s).
+No confidence or agent-quality claim. Three-file focused validation: 140 passed,
+39.482s shell user CPU / 10.034s elapsed (8.67s pytest); plugin 38.250s user.
+
+Real grouped teardown crashes now retain the original proof identity through
+controller reports, JUnit XML and `ogy.junit.outcome` (RED), including `@` inside
+a parameter and an ungrouped control. Timing now requires a nonempty string
+summary run and equal record `gate_run`; missing run ownership prints unknown.
+
+Final repeat after import cleanup and matching invalid-ID controls: **140 passed**,
+35.462s shell user / 8.598s elapsed (7.39s pytest); plugin 34.410s user / 7.419s
+wall. Lint passes; typecheck has zero errors and three warnings. Knowledge-base
+check is `ok`; the coordinator's bare `just check` remains owed. No whole-gate or
+agent-quality result is inferred from focused validation.

@@ -73,10 +73,14 @@ def frozen_cli_commands(root: Path) -> list[list[str]]:
 
 
 def frozen_readers(monkeypatch):
-    """Reuse disk parsing only; each command checks its own pristine snapshot."""
+    """Share a loaded snapshot; cold copies plus disk assertions guard every command."""
     parsed = cache(cli_module.load)
     monkeypatch.setattr(cli_module, "load", lambda *args, **kwargs: deepcopy(parsed(*args, **kwargs)))
     return parsed
+
+
+def fixture_content(root: Path) -> dict[Path, bytes]:
+    return {path.relative_to(root): path.read_bytes() for path in root.rglob("*") if path.is_file()}
 
 
 @pytest.mark.parametrize("fixture", FROZEN)
@@ -87,6 +91,7 @@ def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
     if overlay:
         source = PROJECT / "tests/fixtures/v3/gap-decisions" / f"{Path(fixture).name}.yml"
     root = copy_frozen_fixture(source, repo / "fixture")
+    disk_before = fixture_content(repo / "fixture")
     sha = commit(repo, "frozen v3 CLI fixture")
     monkeypatch.chdir(repo)
     cases = json.loads((GOLDENS / fixture).with_suffix(".json").read_text(encoding="utf-8"))
@@ -98,6 +103,7 @@ def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
         for case in cases:
             argv = [*case["args"], str(root), "--rev", revision]
             code = run(argv)
+            assert fixture_content(repo / "fixture") == disk_before, f"fixture content changed: {argv}"
             captured = capsys.readouterr()
             expected = "".join(case["stdout"])
             for marker, value in (
@@ -189,6 +195,25 @@ def test_frozen_cli_detects_checker_mutation_after_findings(repo, monkeypatch, c
     monkeypatch.setattr(cli_module.cli_check, "check", broken)
     with pytest.raises(AssertionError):
         test_frozen_cli_output(repo, monkeypatch, capsys, "delegate-handled")
+
+
+def test_frozen_cli_detects_checker_deleting_flow_on_disk(repo, monkeypatch, capsys):
+    """ogy-fslp: Shared loading must not hide a checker deleting working-copy input."""
+    checker = cli_module.cli_check.check
+    deleted = []
+
+    def broken(snapshot):
+        findings = checker(snapshot)
+        if not deleted:
+            path = next((repo / "fixture/flow").glob("*.yml"))
+            path.unlink()
+            deleted.append(path)
+        return findings
+
+    monkeypatch.setattr(cli_module.cli_check, "check", broken)
+    with pytest.raises(AssertionError, match="fixture content changed"):
+        test_frozen_cli_output(repo, monkeypatch, capsys, "delegate-handled")
+    assert deleted
 
 
 @pytest.mark.parametrize("before", [False, True])

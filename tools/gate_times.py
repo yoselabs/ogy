@@ -52,6 +52,9 @@ def read_timing(summary: Path) -> Timing:
     data = json.loads(summary.read_text(encoding="utf-8"))
     step = data["steps"]["test"]
     unknown = Timing(float(step["seconds"]))
+    run = data.get("run")
+    if not isinstance(run, str) or not run:
+        return unknown
     if step["status"] not in {"pass", "FAIL"} or not {"started", "finished"} <= step.keys():
         return unknown
     try:
@@ -66,7 +69,7 @@ def read_timing(summary: Path) -> Timing:
             record = json.loads(path.read_text(encoding="utf-8"))
             began = record["started_ns"] / 10**9
             ended = record["finished_ns"] / 10**9
-            if data.get("run") is not None and record.get("gate_run") != data["run"]:
+            if record.get("gate_run") != run:
                 continue
             if record["run"] == path.stem and start <= began <= ended <= finish:
                 wall, user = float(record["wall"]), float(record["user"])

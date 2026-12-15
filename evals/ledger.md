@@ -2279,9 +2279,10 @@ Third-review correction (2026-12-15, ogy-pmla / ogy-wkke), **untested as an
 agent eval**, because fix-the-class: the second-review checker cache was still
 unsafe. Findings do not reproduce checker mutations of `effective_view` and
 `answer_source`; even equal cold inputs must execute the real checker. Removed
-both checker and dependency-path caches. Only disk parsing is shared, with a
-pristine deep copy per command. All frozen bytes, commands and revisions remain
-covered. The new checker mutant computes findings first, then removes flows
+both checker and dependency-path caches. A loaded snapshot is shared, with a
+pristine deep copy per command; this does not rerun the loader per command or,
+at this stage, detect working-copy mutations. All frozen bytes, commands and
+revisions remain compared. The new checker mutant computes findings first, then removes flows
 only on later calls with a populated effective view; the old cache hid it and
 the corrected golden loop detects it. The cold-command regression also requires
 both derived fields to be populated on each independent snapshot.
@@ -2293,7 +2294,8 @@ One isolated run of `uv run --frozen --no-sync pytest -n 8 -p no:randomly -q
 used **13.075s user**, 0.486s system, 5.921s elapsed (pytest 5.10s). This includes
 startup and all reaped workers. The plugin's shorter session scope reported
 12.340s user / 5.133s wall. **42.4% CPU reduction; under half was not reached**
-(threshold 11.35s). No coverage was weakened. This is one engineering measurement
+(threshold 11.35s). This run did not establish working-copy mutation coverage.
+This is one engineering measurement
 against a historical baseline, with no statistical confidence claim; the earlier
 “safe cached” claims above are superseded. `/usr/bin/time` was absent, so that
 attempt ran no tests; Bash `time` supplied the measurement.
@@ -2304,8 +2306,9 @@ cannot establish timing. `pytest --collect-only` writes no record, so collection
 cannot stand in for a killed or missing real stage. Inspection of installed
 `gate_runner` environment handling found `GATE_DETAIL_DIR = run.folder`, whose
 basename is the summary's `run`; controllers record it as `gate_run`, and a
-summary naming a run requires an exact match. Foreign/missing identities are
-unknown. This installed runner still lacks per-step timestamps, so its actual
+summary naming a run requires an exact match. A missing summary run still
+accepted unrelated sessions here; the fourth-review correction below closes it.
+This installed runner still lacks per-step timestamps, so its actual
 summaries remain unknown; upstream timestamps and a live queued gate remain owed.
 
 Failure-first: interval/collection/cold-command subset had seven failures and
@@ -2317,3 +2320,46 @@ eight-worker command on `tests/test_v3_cli.py` and `tests/test_gate_times.py`.
 `just lint` passes; `just typecheck` has zero errors and three warnings.
 `just ogy check` is `ok`. Coordinator bare `just check` remains owed. No production
 v3 or golden files changed; no Git operations or commits were performed.
+
+Fourth-review correction (2026-12-15, ogy-fslp), **untested as an agent eval**,
+because fix-the-class: the loaded-snapshot cache hid deletion of a fixture flow
+on disk. The frozen CLI loop now compares every file's relative path and exact
+bytes under the copied fixture directory after every command, including the T1
+base file outside `entries`. The cache still shares an initially loaded snapshot
+per revision and deep-copies it for each command; real checking and rendering run
+each time. This preserves frozen command/byte comparisons and detects persistent
+file additions, deletions and edits, but does not exercise loading again on later
+commands, writes restored before the assertion, or writes outside that directory.
+Byte comparisons avoid repeated YAML loading and do not rely on digest collision
+assumptions. A fake checker deleting a flow on the first check was undetected
+before the guard and is now rejected immediately.
+
+Controller crash reports now remove xdist's group suffix using the raw crash ID
+before JUnit reporting; worker restoration alone did not cover this path.
+Real xdist teardown crashes, including a parameter containing `@` and an ungrouped
+control, pass through the JUnit reporter and `ogy.junit.outcome`, which returns RED
+for the original proof. Timing requires a nonempty string summary run and an
+exactly matching record `gate_run`; a missing summary run cannot borrow a session
+merely because it overlaps the test-step window.
+
+Failure-first focused run: four failures (two grouped crashes, disk deletion,
+missing summary run), two already-passing invalid-run controls. Final requested
+eight-worker focused run on `tests/test_v3_cli.py`, `tests/test_xdist_group.py` and
+`tests/test_gate_times.py`: **140 passed**, 8.67s pytest wall; Bash time measured
+**39.482s user**, 3.350s system, 10.034s elapsed, including startup and reaped
+workers. The plugin's shorter session scope reported 38.250s user / 8.702s wall.
+Isolated guarded T1: **16.164s shell user**, 0.498s system, 7.427s elapsed
+(6.37s pytest); plugin 15.180s user / 6.412s wall. Against historical 22.7s,
+this is 28.8% lower, **not under half** (11.35s). No contemporaneous control or
+statistical confidence claim; previous unguarded timings do not measure this
+coverage. No production v3 or golden changes; no Git operations or commits.
+
+Final repeat after import cleanup and equal-but-invalid run-ID controls:
+**140 passed**, 7.39s pytest wall; Bash **35.462s user**, 2.864s system,
+8.598s elapsed; plugin 34.410s user / 7.419s wall. `just lint` passes;
+`just typecheck` reports zero errors and three warnings in the CLI check/put/show
+test files. `just ogy check` is `ok`; 25 questions await the owner and
+`ogy dropped` lists 124 notices. Recorded today: zero answers, zero with a note.
+Bead ogy-fslp remains in progress for coordinator bare `just check`; upstream
+timing adoption (ogy-an9n) and eventual xdist bridge removal (ogy-5ybx) remain
+separate work. No agent-quality eval or whole-gate result is claimed.

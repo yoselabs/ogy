@@ -29,3 +29,11 @@ def pytest_runtest_protocol(item: pytest.Item) -> None:
     if ORIGINAL in item.stash:
         item._id = item.stash[ORIGINAL]
         item.__dict__["_nodeid"] = item.nodeid
+
+
+@pytest.hookimpl(optionalhook=True, tryfirst=True)
+def pytest_handlecrashitem(crashitem: str, report: pytest.TestReport) -> None:
+    # The controller builds crash reports from grouped collection IDs, bypassing
+    # the worker protocol. Use the raw ID: parsing a suffixed parameter adds ']'.
+    if crashitem.rfind("@") > crashitem.rfind("]"):
+        report.nodeid = crashitem.rsplit("@", 1)[0]

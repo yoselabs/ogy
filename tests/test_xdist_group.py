@@ -1,7 +1,7 @@
 """Marker groups remain together with pytest 9.2 and xdist 3.8 (ogy-osfw)."""
 
+import pytest
 from tests import conftest
-lazy import pytest
 
 from ogy import junit
 
@@ -55,3 +55,36 @@ def test_grouped_failure_keeps_junit_identity(pytester: pytest.Pytester) -> None
     assert [case.name for case in parsed.cases] == ["test_bar", "test_values[1]", "test_values[2]"]
     assert junit.outcome("test_grouped.py::test_bar", parsed)[0] == junit.Outcome.RED
     assert junit.outcome("test_grouped.py::test_values", parsed)[0] == junit.Outcome.RED
+
+
+@pytest.mark.parametrize(("parameterized", "grouped"), [(False, True), (True, True), (True, False)])
+def test_grouped_teardown_crash_keeps_junit_identity(pytester: pytest.Pytester, parameterized: bool, grouped: bool) -> None:
+    """ogy-fslp: A controller crash report overrides the worker's green call."""
+    pytester.makeconftest('pytest_plugins = ["tests.xdist_groups"]')
+    parameter = '@pytest.mark.parametrize("value", ["mail@host"])' if parameterized else ""
+    group = '@pytest.mark.xdist_group("shared")' if grouped else ""
+    pytester.makepyfile(
+        test_grouped=f"""
+        import os
+        import pytest
+
+        @pytest.fixture
+        def crashes():
+            yield
+            os._exit(1)
+
+        {group}
+        {parameter}
+        def test_bar(crashes{", value" if parameterized else ""}):
+            pass
+        """
+    )
+    report = pytester.path / "report.xml"
+    result = pytester.runpytest_inprocess(
+        "-n", "2", "--dist=loadgroup", "--max-worker-restart=0", "-p", "no:randomly", "-q", f"--junitxml={report}"
+    )
+    result.assert_outcomes(passed=1, failed=1)
+    parsed = junit.parse(report.read_text())
+    name = "test_bar[mail@host]" if parameterized else "test_bar"
+    assert junit.outcome("test_grouped.py::test_bar", parsed)[0] == junit.Outcome.RED
+    assert {case.name for case in parsed.cases} == {name}

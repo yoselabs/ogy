@@ -19,7 +19,7 @@ def timing_summary(root, seconds=15, *, window=True, status="pass"):
     if window:
         step.update(started=1000, finished=2000)
     summary = root / "summary.json"
-    summary.write_text(json.dumps({"worktree": str(root), "steps": {"test": step}}))
+    summary.write_text(json.dumps({"run": "current", "worktree": str(root), "steps": {"test": step}}))
     return summary
 
 
@@ -28,7 +28,17 @@ def timing_record(root, name="1-1000", *, started=1000, finished=1500, wall=12, 
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{name}.json"
     path.write_text(
-        json.dumps({"run": name, "started_ns": started * 10**9, "finished_ns": finished * 10**9, "wall": wall, "user": user, "system": 1})
+        json.dumps(
+            {
+                "run": name,
+                "gate_run": "current",
+                "started_ns": started * 10**9,
+                "finished_ns": finished * 10**9,
+                "wall": wall,
+                "user": user,
+                "system": 1,
+            }
+        )
     )
     return path
 
@@ -69,6 +79,7 @@ def test_record_requires_complete_contained_interval(tmp_path, capsys, problem):
 def test_gate_run_identity_must_match(tmp_path, capsys, gate_run):
     path = timing_record(tmp_path)
     record = json.loads(path.read_text())
+    record.pop("gate_run")
     if gate_run is not None:
         record["gate_run"] = gate_run
     path.write_text(json.dumps(record))
@@ -79,6 +90,24 @@ def test_gate_run_identity_must_match(tmp_path, capsys, gate_run):
     assert main(["--summary", str(summary)]) == 0
     expected = "slot wait 3s + tests 12s (cpu user 31s)" if gate_run == "current" else "tests time unknown"
     assert capsys.readouterr().out == f"test step 15s = {expected}\n"
+
+
+@pytest.mark.parametrize("run", [None, "", 42])
+def test_summary_without_verifiable_run_is_unknown(tmp_path, capsys, run):
+    """ogy-fslp: An overlapping session alone does not establish ownership."""
+    path = timing_record(tmp_path)
+    summary = timing_summary(tmp_path)
+    body = json.loads(summary.read_text())
+    if run is None:
+        del body["run"]
+    else:
+        body["run"] = run
+        record = json.loads(path.read_text())
+        record["gate_run"] = run
+        path.write_text(json.dumps(record))
+    summary.write_text(json.dumps(body))
+    assert main(["--summary", str(summary)]) == 0
+    assert capsys.readouterr().out == "test step 15s = tests time unknown\n"
 
 
 @pytest.mark.parametrize("killed", [False, True])
