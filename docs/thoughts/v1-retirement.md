@@ -191,7 +191,7 @@ v3 saves incomplete candidates and refuses only R1 to R3.
 
 | v1 thing | Where the job goes |
 |---|---|
-| `tools/ogy_beads.py`, `just tasks`, `src/ogy/tracker.py`, `ogy work --tracker` | v3 work also covers unanswered questions, pending proposals, effective meanings and deferrals, so a tracker sync could be rebuilt on `show` work. **(not in §9)**: rebuild on v3 or drop; owner decides. Keep the parser-abbreviation tests that live in `tests/test_ogy_beads.py` (repository-wide `allow_abbrev` guard) in a new home before deleting that file. |
+| `tools/ogy_beads.py`, `just tasks`, `src/ogy/tracker.py`, `ogy work --tracker` | v3 work also covers unanswered questions, pending proposals, effective meanings and deferrals, so a tracker sync could be rebuilt on `show` work. Owner decided (`software/ontology/decision/v3-retire-sync-board`): retire; see `docs/thoughts/v1-switch-checklist.md`, ogy-byni6. Keep the parser-abbreviation tests that live in `tests/test_ogy_beads.py` (repository-wide `allow_abbrev` guard) in a new home before deleting that file. |
 | `tests/test_ogy_beads.py`, `tests/test_task_head.py` | Go with the runner (the most expensive tests of the gate, ogy-ls25). |
 | `just stamp`; `stamping.py`, `stampsrc.py`, `stampverb.py`, `junit.py`, `proofreceipt.py`, `restamp.py`, `built.py`, `buildparts.py`, `builtmigrate.py` | Cut with `stamp`: no universal build ledger. |
 | `astgrep.py`, `citations.py`, `evidence.py`, `evidencecheck.py` | Cut with the ledger; C1c source inspection is the deferred successor. |

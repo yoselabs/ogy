@@ -1,4 +1,4 @@
-"""Run the v3 check over the converted entries: the findings are what phase 4b still owes. Slow on a large base."""
+"""Run the v3 check over the converted entries: the findings are what phase 4b still owes. About 12 s over ogy's own base."""
 
 from __future__ import annotations
 

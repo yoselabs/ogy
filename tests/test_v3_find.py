@@ -10,6 +10,7 @@ from ogy.v3 import find
 from ogy.v3.cli import run
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import seal_answer
+from ogy.v3.model import record_data
 from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
@@ -205,3 +206,103 @@ def test_blank_says_does_not_hide_recovered_text():
     data: dict[str, Value] = {"kind": "pain", "says": " \n ", "wanted": "Increase capacity"}
     assert find.summary(data, ("supply", "capacity")) == "Increase capacity"
     assert find.summary(data, ("supply",)) == "Increase capacity"
+
+
+def build_edits(tmp_path: Path, _unused: str) -> None:
+    seed(tmp_path)
+    snapshot = read_baseline(tmp_path).snapshot
+    need, policy = (record_data(snapshot.entries[address]) for address in ("pain/need", "decision/policy"))
+    seven: Value = {"id": "seven", "sets": {"parameter/duration": {"value": 7}}}
+    options = policy["options"]
+    assert isinstance(options, list)
+    earlier: dict[str, Value] = {**need, "says": "Obsolete zeppelin wording.", "wanted": "Quiet."}
+    first: dict[str, Value] = {**earlier, "wanted": "Calm."}
+    interim: dict[str, Value] = {**need, "says": "Interim wording."}
+    wider: dict[str, Value] = {**policy, "options": [*options, seven]}
+    events: dict[str, Value] = {
+        key: {
+            "operation": operation,
+            "at": "2026-12-15T12:00:00+00:00",
+            "where": "unknown",
+            "by": "agent",
+            "before": {address: fingerprint(old)},
+            "after": {address: fingerprint(new)},
+            reason_field: reason,
+        }
+        for key, operation, address, old, new, reason_field, reason in (
+            ("adjusted", "put", "pain/need", first, earlier, "note", "Another wish."),
+            ("reworded", "put", "pain/need", earlier, interim, "note", "Plain words."),
+            ("settled", "put", "pain/need", interim, need, "note", "Settled."),
+            ("narrowed", "remove", "decision/policy", wider, policy, "reason", "Drop the long hold."),
+        )
+    }
+    saved = save_batch(
+        tmp_path,
+        read_baseline(tmp_path),
+        {"members": [], "inspection": {}},
+        events=events,
+        content={fingerprint(first): first, fingerprint(earlier): earlier, fingerprint(interim): interim, fingerprint(wider): wider},
+    )
+    assert saved.can_save, saved.findings
+
+
+@pytest.fixture
+def edited(tmp_path):
+    copy_template(tmp_path, build_edits, "edits")
+    return tmp_path
+
+
+def test_a_word_only_in_an_earlier_wording_finds_the_live_entry_with_the_event(edited):
+    """A live entry is findable by wording an edit replaced, labelled earlier, with the event that took it out (ogy-qm5g)."""
+    hit = next(line for line in lines(edited, "zeppelin") if line.startswith("earlier:"))
+    assert "pain/need" in hit
+    assert "Obsolete zeppelin wording." in hit
+    assert "(event reworded)" in hit
+    assert "Plain words." in hit
+    assert not any(line.startswith("current:") for line in lines(edited, "zeppelin"))
+
+
+def test_a_word_only_in_a_removed_option_finds_the_live_entry_with_the_event(edited):
+    """An option taken out of a live decision stays findable by its part address, labelled removed part."""
+    hit = next(line for line in lines(edited, "seven") if line.startswith("removed part:"))
+    assert "decision/policy" in hit
+    assert "options/seven" in hit
+    assert "(event narrowed)" in hit
+
+
+def test_words_still_in_the_live_entry_are_not_reported_as_earlier(edited):
+    """Only wording the live entry no longer has counts as earlier; a current hit is not repeated."""
+    statuses = {line.split(":")[0] for line in lines(edited, "need")}
+    assert statuses == {"current"}
+
+
+def test_only_the_event_that_took_a_word_out_is_credited(edited):
+    """Of consecutive edits to one entry, a word is credited to the one that removed it (ogy-qm5g)."""
+    zeppelin = [line for line in lines(edited, "zeppelin") if line.startswith("earlier:")]
+    assert len(zeppelin) == 1
+    assert "(event reworded)" in zeppelin[0]
+    interim = [line for line in lines(edited, "interim") if line.startswith("earlier:")]
+    assert len(interim) == 1
+    assert "(event settled)" in interim[0]
+
+
+def test_a_decision_search_is_not_credited_to_unrelated_events(edited):
+    """The narrowing event is the only one that took the option out; the rewording events name no option."""
+    hits = [line for line in lines(edited, "seven") if line.startswith(("earlier:", "removed part:"))]
+    assert len(hits) == 1
+    assert "(event narrowed)" in hits[0]
+
+
+def test_answers_do_not_make_earlier_hits(root):
+    """An answer's before and after content is the same for unchanged targets, so its paraphrase finds only the answer."""
+    assert {line.split(":")[0] for line in lines(root, "reviewed option")} == {"answer"}
+
+
+def test_a_word_that_survives_the_edit_is_not_credited_to_it(edited):
+    """The whole query must stop matching at the event: `adjusted` kept every word, so it is never named (ogy-qm5g)."""
+    for query in (("zeppelin",), ("obsolete", "zeppelin"), ("wording",), ("wording", "quiet")):
+        named = [line for line in lines(edited, *query) if line.startswith(("earlier:", "removed part:"))]
+        assert all("(event adjusted)" not in line for line in named), query
+    assert any("(event reworded)" in line for line in lines(edited, "obsolete", "zeppelin"))
+    assert not any("(event reworded)" in line for line in lines(edited, "wording"))
+    assert any("(event settled)" in line for line in lines(edited, "wording"))
