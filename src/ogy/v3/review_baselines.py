@@ -117,10 +117,11 @@ def order_lines(target: str, value: Value, covered: set[str]) -> list[str]:
     return lines
 
 
-def baseline_lines(snapshot: Snapshot, targets: set[str]) -> list[str]:
+def baseline_lines(snapshot: Snapshot, targets: set[str], *, switching: bool = False) -> list[str]:
     calls = call_lines(snapshot, targets)
     covered = covered_subjects(snapshot, targets)
-    lines = ["  Baselines (effective; omitted fields stay unchanged):" + ("" if targets else " none")]
+    wording = "switches restore displaced paths; independent fields stay unchanged" if switching else "omitted fields stay unchanged"
+    lines = [f"  Baselines (effective; {wording}):" + ("" if targets else " none")]
     lines.extend(f"    {line}" for line in calls)
     for target in sorted(targets - covered):
         # A whole entry already contains its nested subjects.
