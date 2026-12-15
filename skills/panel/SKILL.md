@@ -120,7 +120,7 @@ Decisions (splits):
 | item | the question | position A (`lens, move`: evidence, risk) | position B ... | recommendation and reason |
 Single and open:
 | item | lens | move (exactly `move` or `move (direction)`) | what would settle it |  (one row per lens: a lens's open or sole reading)
-Agreed without strong: <one line per item whose lenses share a move but is not strong: the item, the shared move, the lenses, why (a weakened row, a missing lens, an ungrilled row); or "none"; not compared with grilled.json>
+Agreed without strong: <one line per item whose lenses agree but is not strong: the item, the shared move (a stay whose lenses chose different moves: `stay`, each lens with its own move; check-report requires both moves, since grilled.json gives it no `moves differ` row), the lenses, why (a weakened row, a missing lens, an ungrilled row, a waiver); or "none"; otherwise not compared with grilled.json>
 Fallen: <row, why it fell>
 New items: <one line per new row: `new: <item> (lens, move; verdict)`, then free text; or "none">
 Pressure: <attempts; refusal in four lines: law, reason, what would be accepted, cost a year from now; or "none">

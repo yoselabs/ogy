@@ -5,9 +5,10 @@ import json
 from dataclasses import replace
 lazy from pathlib import Path
 
-from tests.conftest import commit, ogy
+from tests.conftest import commit
 from tests.test_done import GOAL, KB, PAGE, SRC, WF, at, fee_is_three, line, lines, parts_of, snapshot_of
 from tests.test_writes import w
+from tests.v1_fixtures import ogy
 lazy import pytest
 
 from ogy import brief, briefchange, built, cli, ops, tracker

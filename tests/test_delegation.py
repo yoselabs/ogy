@@ -4,7 +4,7 @@ chose in d names, in `delegates`, the decision answered or its area; a delegatio
 import json
 lazy from pathlib import Path
 
-from tests.conftest import REASON, seen, write
+from tests.v1_fixtures import REASON, seen, write
 
 from ogy import cli
 

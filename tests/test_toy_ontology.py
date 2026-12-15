@@ -8,7 +8,8 @@ from pathlib import Path
 import any_yaml
 import pytest
 from git_porcelain import run_git
-from tests.conftest import IDENTITY, dig, init_repo, line_for, write, wrote
+from tests.conftest import IDENTITY, init_repo
+from tests.v1_fixtures import dig, line_for, write, wrote
 
 from ogy import built, cli, ops, writes
 from ogy.model import Address, parse_address

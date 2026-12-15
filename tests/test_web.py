@@ -11,7 +11,7 @@ from fastmcp import Client
 from fastmcp.client.transports import StreamableHttpTransport
 from starlette.testclient import TestClient
 from static_page_check import budget_problems, colour_problems, import_problems, page_problems
-from tests.conftest import write
+from tests.v1_fixtures import write
 
 from ogy import cli
 from ogy.inspect import inspect

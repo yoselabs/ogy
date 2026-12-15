@@ -10,6 +10,15 @@ All 299 targeted tests pass, including the no-v1-import and deletion-row guards;
 Ruff check/format, pyrefly and eight import-linter contracts pass. Adopt the extraction.
 
 Record: ogy-vhe74.
+### ogy-3pvwr grill-input tracebacks on a missing recorded path (2026-12-15)
+
+**Untested as an agent eval**. Metric: uncaught tracebacks from `grill-input` on a moved routing or registry file. Before: 2 of 2 cases; after: 0 of 2, each naming the path and writing no file. No agent-performance metric measured. See [ledger](ledger.md).
+Record: ogy-3pvwr.
+
+### ogy-szf0z check-report order and stay-move losses (2026-12-15)
+
+**Untested as an agent eval**. Metric: check-report false passes and order-dependent results. Before: a dropped move on a non-strong stay passed, and two lenses sharing a `new:` id failed in one report order. After: both fail or pass by content (4 deterministic cases). No agent-performance metric measured. See [ledger](ledger.md).
+Record: ogy-szf0z.
 
 ### ogy-31e11-cli-renewal CLI area renewal observations (2026-12-15)
 

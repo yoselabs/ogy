@@ -5,7 +5,8 @@ from importlib.resources import files
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import FILES, commit, init_repo, ogy
+from tests.conftest import commit, init_repo
+from tests.v1_fixtures import FILES, ogy
 
 from ogy import cli
 from ogy.ontology import OntologyError, packaged, parse_kinds

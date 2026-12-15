@@ -11,7 +11,7 @@ import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 from fastmcp.tools import FunctionTool
-from tests.conftest import GOOD
+from tests.v1_fixtures import GOOD
 lazy from fastmcp import FastMCP
 
 from ogy import cli

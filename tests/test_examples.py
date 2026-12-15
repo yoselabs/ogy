@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import override
 
 import pytest
-from tests.conftest import python
+from tests.v1_fixtures import python
 
 from ogy.check import check
 from ogy.model import Problem

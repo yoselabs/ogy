@@ -4,8 +4,8 @@ prove), each item under its own type: an entry that owes items of two types show
 import json
 lazy from pathlib import Path
 
-from tests.conftest import REASON
 from tests.test_writes import w
+from tests.v1_fixtures import REASON
 
 from ogy import cli, ops
 from ogy.target import Target

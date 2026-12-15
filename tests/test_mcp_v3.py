@@ -11,7 +11,7 @@ import pytest
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
 from fastmcp.exceptions import ToolError
-from tests.git_repositories import init_repo
+from tests.conftest import init_repo
 
 from ogy.v3 import cli as v3_cli
 from ogy.v3.mcp_server import build_v3
