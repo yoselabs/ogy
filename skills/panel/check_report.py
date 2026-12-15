@@ -4,7 +4,7 @@
 A parse-and-compare. The report is parsed into a structure (the Synthesis counts as integers; each table as rows of cells; each
 position cell as (lens, move) pairs; each new row as (label, lens, move, verdict)), the expected structure is derived from grilled.json,
 and the two are compared in `check`. A row or cell that does not parse is an error, never skipped. Free prose (evidence, reasons,
-recommendations, the question) is not parsed and not judged: that is the reader's to check.
+recommendations, the question) and the summary lines (Plain, Grilling, Roles) are not parsed and not judged: that is the reader's to check.
 
 Prints JSON `{"checked": {...}, "errors": [...]}` and exits 1 on any error. `merge_panel.py` loads this file by path.
 """
@@ -31,6 +31,12 @@ HEADS = {
     "New items": "new",
 }
 WIDTH = {"strong": 4, "differ": 3, "decisions": 5, "single": 4}
+HEADER = {  # the first word of each header cell
+    "strong": ("item", "move", "lenses", "strongest"),
+    "differ": ("item", "moves", "the"),
+    "decisions": ("item", "the", "position", "position", "recommendation"),
+    "single": ("item", "lens", "move", "what"),
+}
 LABELS = ("splits", "strong", "new rows")
 CLAIM = re.compile(r"(splits|strong|new rows) (\d+) of (\d+)(?: [A-Za-z].*)?")
 MOVED = re.compile(r"moves changed (\d+)(?: [A-Za-z].*)?")
@@ -58,8 +64,8 @@ def parse(text: str, errors: list[str]) -> tuple[list[str], dict[str, list[str]]
             current = ""
         elif current:
             found[current].append(line)
-        elif line.startswith("|"):
-            errors.append(f"a table row stands outside any table section: `{line[:50]}`")
+        elif line.startswith("|") or re.match(r"[-*]? *new:", line):
+            errors.append(f"a table row or new row stands outside its section: `{line[:50]}`")
     return synthesis, found
 
 
@@ -74,13 +80,15 @@ def table(name: str, lines: list[str], errors: list[str]) -> Rows:
     for n, line in enumerate(framed):
         cells = [c.strip() for c in line[1:-1].split("|")] if line.startswith("|") and line.endswith("|") else []
         if n == 0:
-            if not cells or cells[0] != "item" or len(cells) != WIDTH[name]:
-                errors.append(f"{name}: the table needs a header row `| item | ... |` of {WIDTH[name]} cells first")
+            if [c.split(" ")[0].lower() for c in cells] != list(HEADER[name]):
+                errors.append(f"{name}: the table needs the header row `| {' | '.join(HEADER[name])} ... |` first")
         elif n == 1:
-            if not cells or not all(re.fullmatch(r":?-+:?", c) for c in cells):
+            if len(cells) != WIDTH[name] or not all(re.fullmatch(r":?-+:?", c) for c in cells):
                 errors.append(f"{name}: the header row needs a divider row under it")
         elif len(cells) != WIDTH[name] or not all(cells):
             errors.append(f"{name}: row `{line[:50]}` needs {WIDTH[name]} filled cells")
+        elif "(strong)" in cells[0].split() and name != "differ":
+            errors.append(f"{name}: row `{line[:50]}` carries a (strong) marker, which belongs only in Agreements, moves differ")
         else:
             rows.append((cells[0].split()[0], cells))
     return rows
@@ -93,7 +101,7 @@ def claims(synthesis: list[str], errors: list[str]) -> dict[str, tuple[int, int]
     clauses = [c.strip() for line in synthesis for c in re.split(r";|:|, ", line)]
     out: dict[str, tuple[int, int]] = {}
     for label in (*LABELS, "moves changed"):
-        words = sum(len(re.findall(rf"(?<![\w-]){label} \d", line)) for line in synthesis)
+        words = sum(len(re.findall(rf"(?<![\w-]){label}\s+\d", line)) for line in synthesis)
         mine = [c for c in clauses if c.startswith(label + " ")] + [""] * (words - sum(c.startswith(label + " ") for c in clauses))
         pattern = MOVED if label == "moves changed" else CLAIM
         parsed = [pattern.fullmatch(c) for c in mine]
@@ -122,17 +130,26 @@ class Vocab:
         self.pair = re.compile(rf"({edge.format(lens_alt)})\s*,?\s*({edge.format(move_alt)})")
         self.move = re.compile(move_alt)
 
-    def positions(self, *cells: str) -> list[Pair] | None:
-        """The (lens, move) positions of cells, each cell starting with one and each followed by `(direction)`, `:` or the cell's end.
-        None when a cell does not read that way: a position cell holds positions and then prose."""
-        out: list[Pair] = []
+    def reads(self, rows: list[Json], *cells: str) -> bool:
+        """True when the cells hold exactly the rows' (lens, move) positions. Each cell starts with a position; each position ends at
+        a colon or the cell's end, after an optional `(direction)` that must be the row's own. Then comes prose."""
+        got: list[tuple[str, str, str | None]] = []
         for cell in cells:
             found = list(self.pair.finditer(cell))
-            starts = bool(found) and cell[: found[0].start()].strip(" -*") == ""
-            if not starts or any(not re.match(r"(?: \([\w-]+\))?(?::|$)", cell[m.end() :]) for m in found):
-                return None
-            out += [(m.group(1), m.group(2)) for m in found]
-        return sorted(out)
+            if not found or cell[: found[0].start()].strip(" -*"):
+                return False
+            for m in found:
+                tail = re.match(r"(?: \(([\w-]+)\))?(?::|$)", cell[m.end() :])
+                if tail is None:
+                    return False
+                got.append((m.group(1), m.group(2), tail.group(1)))
+        left = list(rows)
+        for lens, move, direction in got:
+            row = next((r for r in left if (r["lens"], r["move"]) == (lens, move) and direction in (None, r.get("direction"))), None)
+            if row is None:
+                return False
+            left.remove(row)
+        return not left
 
 
 def open_row(row: Json) -> bool:
@@ -180,7 +197,7 @@ def _differ(rows: Rows, items: dict[str, Json], voc: Vocab, errors: list[str]) -
             errors.append(f"moves-differ table lists {item}, which grilled.json does not give as agreeing with different moves")
         elif ("(strong)" in cells[0].split()) != bool(it.get("strong")):
             errors.append(f"moves-differ row {item}: the (strong) marker and grilled.json's strong flag disagree")
-        elif voc.positions(cells[1]) != sorted((r["lens"], r["move"]) for r in judged(it)):
+        elif not voc.reads(judged(it), cells[1]):
             errors.append(f"moves-differ row {item} does not give each lens its own move: a position was changed")
         else:
             ok.add(item)
@@ -193,7 +210,7 @@ def _decisions(rows: Rows, items: dict[str, Json], voc: Vocab, errors: list[str]
         it = items.get(item)
         if it is None or not it["agreement"].startswith("split"):
             errors.append(f"Decisions lists {item}, which grilled.json does not give as a split")
-        elif voc.positions(*cells[2:-1]) != sorted((r["lens"], r["move"]) for r in judged(it)):
+        elif not voc.reads(judged(it), *cells[2:-1]):
             errors.append(f"Decisions row {item} does not give each lens's own move: a position was changed")
         else:
             ok.add(item)
@@ -228,7 +245,10 @@ def _single(rows: Rows, items: dict[str, Json], voc: Vocab, errors: list[str]) -
 
 def _new(lines: list[str], new: list[Json], errors: list[str]) -> int:
     """Each new row has one line: `new: <item> (lens, move; verdict)`; returns how many carry their own lens, move and verdict."""
+    said_none = any(ln.strip(". ").lower() == "none" for ln in lines)
     pool = [re.sub(r"^[-*] *", "", ln) for ln in lines if ln and ln.strip(". ").lower() != "none"]
+    if said_none and pool:
+        errors.append("New items says none and lists new rows too")
     left, graded = list(new), 0
     for line in pool:
         tuples = list(NEW_TUPLE.finditer(line))

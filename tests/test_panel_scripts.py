@@ -718,3 +718,22 @@ def test_an_open_row_that_is_not_called_blocked_cannot_vanish():
 def test_a_single_row_move_cell_holds_the_move_and_its_direction_only(suffix: str):
     checker, grilled, report = _example()
     assert any("I1" in e for e in checker.check(grilled, report.replace("lost (change)", "lost (change)" + suffix))["errors"])
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("neutral (stay):", "neutral (change):"),
+        ("intent-engineer widens:", "intent-engineer widens (stay):"),
+        ("moves changed 0", "moves changed 0 and moves changed  2"),
+        ("Strong:\n", "new: REQ-1 (adversary, ritual; falls)\nStrong:\n"),
+        ("| F3 status |", "| F3 status (strong) |"),
+        ("| item | move | lenses | strongest evidence |", "| item | lenses | move | strongest evidence |"),
+        ("|---|---|---|---|\n| F4", "|---|\n| F4"),
+        ("New items:\n", "New items: none\n"),
+    ],
+)
+def test_a_structured_field_that_differs_from_grilled_json_fails(old: str, new: str):
+    checker, grilled, report = _example()
+    assert old in report, old
+    assert checker.check(grilled, report.replace(old, new, 1))["errors"]
