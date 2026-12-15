@@ -1951,3 +1951,24 @@ and in-place edits between checks are observed. Scope remains one check;
 link resolution and snapshot-dependent results are never memoised by record.
 No agent-performance metric was measured. The coordinator retains the full
 gate, Git operations and bead closure.
+
+ogy-m36w (2026-12-15): **untested as an agent eval**. Engineering adoption
+rule: identical findings, a property test that catches an incomplete signature,
+substantially fewer option projections and minimum CPU below 10 seconds over
+three fresh snapshots of the frozen 651-entry input. CPU samples before:
+9.83 / 9.57 / 9.16 seconds; after: 5.91 / 5.56 / 5.09 seconds. The minima
+improve 44%; the resulting check is 4.91 seconds below 10 seconds.
+
+The 1,005 rendered findings, details and identities match the pre-edit dump
+byte for byte; the 250-entry slice also matches old250.txt (391 findings).
+Option snapshots for link resolution fall from 183,619 to 1,795 at 651
+entries (139 plain checks), and from 1,056 to 94 on the grown pet shop
+(33 states, 32 options). The counting scenario failed before the change.
+All 300 seeded random-patch differential cases pass; removing the membership
+booleans fails at seed 5. Two collision-order scenarios confirm the full-rebuild
+fallback. Shared patch production and the existing per-check memo remain the
+only mechanisms for these jobs. Remaining measured costs include projection
+source enumeration, choice checks and reserved-part scanning; these were left
+unchanged after the target was met. Ruff lint/format and pyrefly pass. No
+agent-performance metric was measured. The coordinator retains the full gate,
+Git operations and bead closure.

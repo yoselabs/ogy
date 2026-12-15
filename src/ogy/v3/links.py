@@ -12,6 +12,7 @@ from ogy.v3.candidates import (
     candidate_options,
     decision_body,
     option_snapshot,
+    patched_entries,
     projection_steps,
     proposal_options,
 )
@@ -22,7 +23,7 @@ from ogy.v3.qualified_ids import aligned_inheritance
 from ogy.v3.records import thaw_value
 from ogy.v3.reference_walk import Link, references, walk
 from ogy.v3.rules import Category, Rule
-from ogy.v3.snapshot import Context
+from ogy.v3.snapshot import Context, subject_items
 lazy from ogy.v3.snapshot import Snapshot
 
 if TYPE_CHECKING:
@@ -253,11 +254,39 @@ def entry_findings(snapshot: Snapshot, *, stored: bool = False, inherited: Snaps
     return findings
 
 
+def option_resolution(snapshot: Snapshot, option: Record, links: list[tuple[str, Link]], effects: Value) -> tuple[bool, ...]:
+    """Resolve only when patched entry identities or relevant subject membership change within this check."""
+
+    def compute() -> tuple[bool, ...]:
+        projected = option_snapshot(snapshot, option)
+        return tuple(valid_link(projected, link) for _, link in links)
+
+    if not isinstance(effects, dict) or any(not isinstance(target, str) or not target for target in effects):
+        return compute()
+    deps = tuple((target, id(snapshot.entries.get(target))) for target in effects)
+
+    def touched() -> tuple[tuple[str, ...], tuple[Record, ...]]:
+        names = {link.target for _, link in links}
+        retained = []
+        for target, baseline, produced in patched_entries(snapshot, effects):
+            # Retain baselines as well as names so their identity cannot be recycled within the scope.
+            retained.append(baseline)
+            if target in snapshot.entries:
+                names.update(subject for subject, _ in subject_items(target, baseline))
+            if produced is not None:
+                names.update(subject for subject, _ in subject_items(target, produced))
+        return tuple(sorted(names)), tuple(retained)
+
+    names, _ = per_record(snapshot, option, ("touched", deps), touched)
+    signature = deps, tuple(name in snapshot.subjects for name in names)
+    return per_record(snapshot, option, ("resolve", signature), compute)
+
+
 def option_findings(snapshot: Snapshot, owner: str, option: Record) -> list[Finding]:
     findings = []
     subject = f"{owner}#options/{option.text('id')}"
-    projected = option_snapshot(snapshot, option)
-    for local, link in walked(
+    effects = per_record(snapshot, option, ("effects",), lambda: thaw_value(option.sets()))
+    links = walked(
         snapshot,
         option,
         "Option",
@@ -266,8 +295,9 @@ def option_findings(snapshot: Snapshot, owner: str, option: Record) -> list[Find
         path=f"options/{option.text('id')}.",
         occurrence=("options", option.text("id")),
         body=True,
-    ):
-        if not valid_link(projected, link):
+    )
+    for (local, link), valid in zip(links, option_resolution(snapshot, option, links, effects), strict=True):
+        if not valid:
             findings.append(
                 Finding(
                     Rule.OPTION_LINK,
@@ -281,9 +311,7 @@ def option_findings(snapshot: Snapshot, owner: str, option: Record) -> list[Find
             )
     findings.extend(
         Finding(Rule.PATCH_TARGET, subject, f"invalid patch target {target}", addresses=(target,), snapshot=snapshot.context)
-        for effects in (thaw_value(option.sets()),)
-        if isinstance(effects, dict)
-        for target in effects
+        for target in (effects if isinstance(effects, dict) else ())
         if not list(references(target)) or "#" in target
     )
     return findings
