@@ -276,3 +276,17 @@ def test_impact_does_not_ground_a_decision_on_itself_through_a_nested_reason(sho
     assert not snapshot.errors
     text = impact_text(snapshot, "decision/hold-policy")
     assert "decision/hold-policy" not in text.partition("grounds:")[2].partition("referenced by:")[0]
+    assert "decision/hold-policy (" in text.partition("referenced by:")[2]
+
+
+@pytest.mark.parametrize(
+    ("reason", "target"), [("decision/hold-policy#options/short", "decision/hold-policy"), ("actor/clerk", "actor/clerk")]
+)
+def test_impact_grounds_only_on_a_valid_whole_entry_reason(shop, reason, target):
+    """A qualified or wrong-kind reason is a reference the checker refuses, so it does not ground the entry."""
+    hold = shop / "parameter/hold.yml"
+    hold.write_text(hold.read_text().replace("- decision/hold-policy", f"- {reason}"))
+    snapshot = load(shop)
+    assert not snapshot.errors
+    out = impact_text(snapshot, target)
+    assert "parameter/hold" not in out.partition("grounds:")[2].partition("referenced by:")[0]

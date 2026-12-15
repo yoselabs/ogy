@@ -91,7 +91,8 @@ def impact_view(snapshot: Snapshot, address: str) -> str | None:
     for source, _subject, link in live_references(snapshot):
         if link.target.partition("#")[0] != address:
             continue
-        if link.role == "reason" and link.field_path.partition("[")[0] == "because":
+        direct = link.role == "reason" and link.field_path.partition("[")[0] == "because"
+        if direct and link.target == address and entry.text("kind") in {"pain", "decision"}:
             grounds.add(source)
         else:
             referenced.add(f"{source} ({link.field_path})")
