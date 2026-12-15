@@ -1712,3 +1712,5 @@ real-checkout scans for `ogy.cli` and step 1 exit 0 and print known importers;
 the corresponding `just ... --none-ok` gates exit 1 because importers remain.
 Ruff lint/format pass; pyrefly reports zero errors and three v3 CLI test warnings.
 This is deterministic regression validation, **untested as an agent eval**.
+
+Converter round 5 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 29 snapshots listed whole, unaccounted 0, unread 0; fixture 25 entries, 1 event. Deterministic; no agent eval.

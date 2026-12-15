@@ -9,6 +9,8 @@ from ogy.convert.rows import cut_row
 from ogy.convert.track import TDict, join, raw_items
 lazy from ogy.v3.values import Value
 
+WHOLE_LIMIT = 100_000  # a snapshot listed whole is shown whole
+
 
 def show(value: Value, limit: int = 160) -> str:
     text = " ".join(str(value).split())

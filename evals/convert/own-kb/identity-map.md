@@ -9,8 +9,8 @@
 | constitution/principle/intuitive-for-ai | decision/intuitive-for-ai | converted |  |  |
 | constitution/principle/layers-split-business-from-technical | decision/layers-split-business-from-technical | converted |  |  |
 | constitution/principle/made-for-minds | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
-| constitution/principle/missing-is-computed | - | lost | removed | v1 does not allow the removed entry's original home (the area or layer of its address) |
-| constitution/principle/no-flexibility-until-needed | - | lost | removed | v1 does not allow the removed entry's original home (the area or layer of its address) |
+| constitution/principle/missing-is-computed | - | refused | removed | the removed id missing-is-computed is reused by the live entry decision/missing-is-computed |
+| constitution/principle/no-flexibility-until-needed | decision/no-flexibility-until-needed | removed | removed |  |
 | constitution/principle/one-owner-per-fact | decision/one-owner-per-fact | converted |  |  |
 | constitution/principle/rigid-where-checked | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
 | constitution/principle/storage-is-a-projection | decision/storage-is-a-projection | converted |  |  |
@@ -848,7 +848,7 @@
 | product/review/enum/reply-items | parameter/reply-items | converted |  |  |
 | product/review/goal/fewest-questions | pain/flooded-with-questions | converted | wanted | pain.wanted |
 | product/review/goal/requirements-agreed | pain/guesses-look-decided | converted | wanted | pain.wanted |
-| product/review/guard/all-round-names-its-cards | - | lost | removed | v1 does not allow the removed entry's original home (the area or layer of its address) |
+| product/review/guard/all-round-names-its-cards | - | lost | removed | the removed address does not belong to v1's ontology (its layer, folder, owner chain or the key it sat under) |
 | product/review/interface/dropped | flow/hand-over#entries/dropped | merged | entries | interaction entry on flow/hand-over#steps/list |
 | product/review/interface/reply | flow/review-and-reply#entries/reply | merged | entries | interaction entry on flow/review-and-reply#steps/reply |
 | product/review/interface/reply | flow/store-owner-words#entries/reply | merged | entries | interaction entry on flow/store-owner-words#steps/store |
@@ -1041,7 +1041,7 @@
 | software/checks/workflow/pre-commit-check/step/skip/case/otherwise | flow/pre-commit-check#outcomes/skip/otherwise | removed | outcomes | part of a removed entry; its key stays reserved |
 | software/checks/workflow/pre-commit-check/step/skip/case/untouched | flow/pre-commit-check#outcomes/skip/untouched | removed | outcomes | part of a removed entry; its key stays reserved |
 | software/cli/area/cli | area/cli | converted |  |  |
-| software/cli/command/message | - | lost | removed | the v1 kind has no v3 identity to keep reserved |
+| software/cli/command/message | - | lost | removed | the removed address does not belong to v1's ontology (its layer, folder, owner chain or the key it sat under) |
 | software/cli/decision/agent-view-projection | decision/agent-view-projection | converted |  |  |
 | software/cli/decision/agent-view-projection/option/new-read-command | decision/agent-view-projection#options/new-read-command | converted | options |  |
 | software/cli/decision/agent-view-projection/option/no | decision/agent-view-projection#options/no | converted | options |  |
@@ -1201,7 +1201,7 @@
 | software/mcp/dependency/argparse-mcp | - | lost |  | no v3 entry |
 | software/mcp/dependency/fastmcp | - | lost |  | no v3 entry |
 | software/mcp/external/mcp-clients | actor/mcp-clients | removed | removed |  |
-| software/mcp/guard/reply-names-its-round | - | lost | removed | v1 does not allow the removed entry's original home (the area or layer of its address) |
+| software/mcp/guard/reply-names-its-round | - | lost | removed | the removed address does not belong to v1's ontology (its layer, folder, owner chain or the key it sat under) |
 | software/mcp/handler/run-tool | - | lost |  | no v3 entry |
 | software/mcp/quantity/service-idle-stop | parameter/service-idle-stop | converted |  |  |
 | software/mcp/rule/init-and-mcp-are-no-tools | decision/init-and-mcp-are-no-tools | converted |  |  |
@@ -2363,7 +2363,7 @@
 | software/writes/decision/write-refuses-any-new-finding | decision/write-refuses-any-new-finding | converted |  |  |
 | software/writes/decision/write-refuses-any-new-finding/option/anywhere | decision/write-refuses-any-new-finding#options/anywhere | converted | options |  |
 | software/writes/decision/write-refuses-any-new-finding/option/touched-only | decision/write-refuses-any-new-finding#options/touched-only | converted | options |  |
-| software/writes/guard/write-lock-free | - | lost | removed | v1 does not allow the removed entry's original home (the area or layer of its address) |
+| software/writes/guard/write-lock-free | - | lost | removed | the removed address does not belong to v1's ontology (its layer, folder, owner chain or the key it sat under) |
 | software/writes/handler/apply-reply | - | lost |  | no v3 entry |
 | software/writes/handler/put | - | lost |  | no v3 entry |
 | software/writes/handler/record-answer | - | lost |  | no v3 entry |

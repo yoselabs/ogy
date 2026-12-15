@@ -13,7 +13,7 @@ from ogy.convert.restore import RENAMED, adopt, restore, whole_content
 from ogy.convert.rows import OLD_NAMES, cut_row
 from ogy.convert.sweep import sweep_value
 from ogy.convert.track import plain
-from ogy.convert.tracker import Tracker, show
+from ogy.convert.tracker import WHOLE_LIMIT, Tracker, show
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import read_event
 from ogy.v3.identities import collision_key
@@ -67,24 +67,34 @@ def event_of(item: dict[str, Value], before: dict[str, Value], after: dict[str, 
     }
 
 
-def carry(item: dict[str, Value], ctx: Context, kind: str) -> None:
-    """Account for the ledger envelope: the identity and reason are carried, bookkeeping is named as lost."""
+def strings(found: Value) -> set[str]:
+    """Every text a kept value holds, at any depth."""
+    if isinstance(found, str):
+        return {found}
+    if isinstance(found, dict):
+        return set().union(*(strings(item) for item in found.values()), set())
+    return set().union(*(strings(item) for item in found), set()) if isinstance(found, list) else set()
+
+
+def carry(item: dict[str, Value], ctx: Context, kind: str, kept: Value) -> None:
+    """Account for the ledger envelope: the identity and reason are carried; a `title` or `said` is kept only when the content kept
+    holds that text, else it is listed; bookkeeping and the slot a part held are named as lost."""
     tr = Tracker(item, str(item.get("id")), kind, ctx.sink)
-    for name in ("id", "kind", "parent", "at", "why", "replaced_by", "snapshot"):
+    for name in ("id", "kind", "at", "why", "replaced_by", "snapshot"):
         tr.take(name)
-    parent = item.get("parent")
-    for name in ("address", "key", "position"):  # the owner's address and the slot the part held: the identity carries them
+    parent = tr.take("parent")
+    for name in ("address", "key"):
         parent.get(name) if isinstance(parent, dict) else None
-    snapshot = item.get("snapshot")
-    own = {
-        t
-        for t in ((snapshot.get("says"), snapshot.get("question")) if isinstance(snapshot, dict) else ())
-        if isinstance(t, str) and t.strip()
-    }
+    if isinstance(parent, dict) and kind in {"attribute", "state"}:
+        parent.get("position")
+        tr.lose("parent.position", "v3 holds facts and states by key, so the slot the part held is not carried.")
+    elif isinstance(parent, dict):
+        parent.get("position")
+    held = strings(kept)
     for name in ("said", "title"):
         text = tr.take(name)
-        if text and own and text not in own:
-            tr.lose(name, "The removal's own words differ from the snapshot's sentence; the event keeps the snapshot's.")
+        if text and text not in held:
+            tr.lose(name, "The removal's own words are not in the content kept for it.")
     for name in ("last_seen", "hash", "ontology"):
         tr.lose(name, "A ledger bookkeeping field; the v1 revision in Git still holds it.")
     tr.finish()
@@ -107,6 +117,7 @@ class Ledger:
         )
 
     def cut(self, item: dict[str, Value], kind: str, why: str) -> None:
+        carry(item, self.ctx, kind, None)
         self.row(item, None, LOST, why)
         self.ctx.sink.losses.append(Loss(str(item.get("id")), "", cut_row(kind, "", why), show(item.get("said"))))
 
@@ -115,7 +126,10 @@ class Ledger:
         snapshot = item.get("snapshot")
         self.ctx.sink.losses.append(
             Loss(
-                str(item["id"]), "snapshot", cut_row(kind, "", "The snapshot does not pass v1's field check; listed whole."), show(snapshot)
+                str(item["id"]),
+                "snapshot",
+                cut_row(kind, "", "The snapshot does not pass v1's field check; listed whole."),
+                show(snapshot, WHOLE_LIMIT),
             )
         )
         self.cut(item, kind, "the snapshot does not pass v1's field check, so it is listed whole")
@@ -137,7 +151,7 @@ class Ledger:
             content = value(
                 {"id": ident, "kind": host, "area": area, "says": str(says or item.get("said") or "no sentence recorded in v1")}
             )
-        carry(item, self.ctx, kind)
+        carry(item, self.ctx, kind, content)
         fp = fingerprint(record_data(validate_entry(content)))
         event = self.event(item, {address: fp}, {address: None})
         self.out.content[fp] = mapping(content)
@@ -161,7 +175,7 @@ class Ledger:
             kind = kind_of(item)
             scope = PARTS[kind][0]
             try:
-                restored, inner = restore(states[-1], item, self.ctx, scope=scope, key=key_of(item), step=step_of_part(item))
+                restored, inner, body = restore(states[-1], item, self.ctx, scope=scope, key=key_of(item), step=step_of_part(item))
                 if restored is not None:
                     validate_entry(restored)
             except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
@@ -171,7 +185,7 @@ class Ledger:
                 self.refuse(item, "the removed key is reused by a live part of its owner")
                 continue
             adopt(self.ctx, inner, skip=str(item["id"]))
-            carry(item, self.ctx, kind)
+            carry(item, self.ctx, kind, body)
             states.append(restored)
             kept.append(item)
         kept.reverse()
@@ -268,8 +282,10 @@ def route_part(ledger: Ledger, item: dict[str, Value], kind: str, owners: dict[s
 def route(ledger: Ledger, item: dict[str, Value], owners: dict[str, list[dict[str, Value]]]) -> None:
     """Send one sound ledger item where it belongs: cut, listed whole, a part of its owner, or a whole removed entry."""
     ctx, kind = ledger.ctx, kind_of(item)
-    if not ctx.gate.home_ok(str(item["id"])):
-        return ledger.cut(item, kind, "v1 does not allow the removed entry's original home (the area or layer of its address)")
+    if not ctx.gate.origin_ok(str(item["id"]), str(item["kind"]), plain(item.get("parent"))):
+        return ledger.cut(
+            item, kind, "the removed address does not belong to v1's ontology (its layer, folder, owner chain or the key it sat under)"
+        )
     conforms = ctx.gate.snapshot_ok(str(item["kind"]), plain(item.get("snapshot")))
     if isinstance(item.get("parent"), dict):
         return ledger.listed(item, kind) if not conforms else route_part(ledger, item, kind, owners)

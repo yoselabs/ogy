@@ -2,6 +2,8 @@
 mapper can hold is listed, never dropped."""
 
 import copy
+import os
+import re
 from collections.abc import Callable
 from pathlib import Path
 from shutil import copytree
@@ -203,3 +205,144 @@ def test_a_transition_is_not_performed_by_a_workflow_that_failed_to_build(tmp_pa
     conversion = convert_kb(small(tmp_path, files))
     row = next(r for r in conversion.identity_map if r.v1 == "product/shop/entity/pet/transition/age")
     assert "flow/aging" not in conversion.entries and row.status == "lost"
+
+
+def git_repo(tmp_path: Path, name: str = "tl") -> Path:
+    """The fixture as a Git repository on `main` with its land branch, then a branch `work` where the change under test is made."""
+    from tests.conftest import commit, init_repo, run_git  # noqa: PLC0415
+
+    root = copytree(FIXTURE_REPO, tmp_path / name)
+    (root / "ogy.yml").write_text("land: main\nevidence:\n  code: [.py]\nproof: [.py]\n")
+    init_repo(root)
+    commit(root, "base")
+    run_git(root, "checkout", "-q", "-b", "work", ambient=os.environ)
+    return root
+
+
+def refused(root: Path, capsys: pytest.CaptureFixture[str], word: str) -> None:
+    assert main([str(root / "docs/kb")]) == 3
+    assert word in capsys.readouterr().err
+
+
+def test_the_gate_is_the_cli_check_a_repository_named_like_an_area(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    refused(git_repo(tmp_path, "lending"), capsys, "product-area")
+
+
+def test_the_gate_reads_the_configured_ontology(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    root = git_repo(tmp_path)
+    shipped = Path(__file__).parent.parent / "src" / "ogy" / "ontologies" / "software"
+    toy = copytree(shipped, root / "onto" / "toy")
+    for path in [toy / "ontology.yml", *(toy / "kinds").glob("*.yml")]:  # the layer `software` is called `engineering` there
+        text = path.read_text()
+        path.write_text(re.sub(r"^(layers: \[.*)software", r"\1engineering", text, flags=re.MULTILINE))
+    (root / "ogy.yml").write_text("land: main\nontology: onto/toy\nevidence:\n  code: [.py]\nproof: [.py]\n")
+    refused(root, capsys, "bad-path")
+
+
+def test_the_gate_compares_with_the_merge_base_for_an_unrecorded_removal(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from tests.conftest import commit  # noqa: PLC0415
+
+    root = git_repo(tmp_path)
+    (root / "docs/kb/product/lending/rule/fees-round-up.yml").unlink()
+    commit(root, "drop a rule with no ledger item")
+    refused(root, capsys, "removed-unrecorded")
+
+
+def test_the_gate_compares_with_the_merge_base_for_an_edited_removal(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from tests.conftest import commit  # noqa: PLC0415
+
+    root = git_repo(tmp_path)
+    edit(root, f"{P}/removed.yml", lambda d: first(d).__setitem__("why", "Rewritten after the fact."))
+    commit(root, "edit a removal")
+    refused(root, capsys, "edited-append-only")
+
+
+def pet_state(key: str) -> dict[str, object]:
+    return {"address": f"{P}/entity/loan", "key": key, "position": 0}
+
+
+@pytest.mark.parametrize(
+    ("ident", "kind", "parent"),
+    [
+        (f"{P}/area/other", "area", None),
+        ("software/lending/actor/gone", "actor", None),
+        (f"{P}/dependency/dep", "dependency", None),
+        (f"{P}/term/tool/state/gone", "state", {"address": f"{P}/term/tool", "key": "states", "position": 0}),
+        (f"{P}/rule/tax/option/gone", "option", {"address": f"{P}/rule/tax", "key": "options", "position": 0}),
+        (f"{P}/entity/loan/state/gone", "state", pet_state("attributes")),
+        (f"{P}/entity/loan/state/gone", "state", None),
+        ("product/lending/entity/loan", "entity", pet_state("states")),
+    ],
+)
+def test_a_removed_address_the_v3_layout_cannot_own_is_listed_never_an_event(
+    tmp_path: Path, ident: str, kind: str, parent: dict[str, object] | None
+) -> None:
+    root = repo(tmp_path)
+    ledger(root, ident, kind, parent)
+    conversion = real(root)
+    rows = [row for row in conversion.identity_map if row.v1 == ident]
+    assert rows and all(row.status in {"lost", "refused"} for row in rows)
+    assert not [event for event in conversion.events.values() if ident.rsplit("/", 1)[-1] in str(event["before"])]
+
+
+def kept_words(conversion: Conversion) -> set[str]:
+    found: set[str] = set()
+
+    def walk(value: object) -> None:
+        if isinstance(value, str):
+            found.add(value)
+        elif isinstance(value, dict):
+            for item in value.values():
+                walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+
+    walk(conversion.content)
+    return found
+
+
+def envelope_unaccounted(conversion: Conversion, ident: str, words: dict[str, str]) -> list[str]:
+    """Each envelope string neither kept in the content nor named by a loss row of its own."""
+    names = {loss.name for loss in conversion.losses if loss.v1 == ident}
+    return [name for name, text in words.items() if text not in kept_words(conversion) and name not in names]
+
+
+WORDS = {"title": "A distinct title", "said": "A distinct said"}
+
+
+@pytest.mark.parametrize(
+    ("ident", "kind", "snapshot", "parent"),
+    [
+        (f"{P}/rule/gone", "rule", {"src": ["code:src/library/loans.py#late_fee"]}, None),  # no sentence at all
+        (
+            "software/lending/decision/mailer/option/gone",
+            "option",
+            {"label": "An old option"},  # its sentence field is `label`
+            {"address": "software/lending/decision/mailer", "key": "options", "position": 0},
+        ),
+        (
+            f"{P}/entity/tool/attribute/gone",
+            "attribute",
+            {"type": "text"},  # only a type
+            {"address": f"{P}/entity/tool", "key": "attributes", "position": 0},
+        ),
+    ],
+)
+def test_every_envelope_string_is_kept_or_listed(
+    tmp_path: Path, ident: str, kind: str, snapshot: dict[str, object], parent: dict[str, object] | None
+) -> None:
+    root = repo(tmp_path)
+    ledger(root, ident, kind, parent)
+    edit(root, "/".join([*ident.split("/")[:2], "removed.yml"]), lambda d: first(d).update({**WORDS, "snapshot": snapshot}))
+    conversion = real(root)
+    assert envelope_unaccounted(conversion, ident, WORDS) == []
+
+
+def test_a_snapshot_listed_whole_is_shown_whole(tmp_path: Path) -> None:
+    root = repo(tmp_path)
+    long = "word " * 80
+    edit(root, f"{P}/removed.yml", lambda d: first(d)["snapshot"].update(says=long.strip(), zzz=long.strip()))  # type: ignore[index]
+    ident = str(first(any_yaml.load((root / "docs/kb" / P / "removed.yml").read_text()))["id"])
+    row = next(loss for loss in real(root).losses if loss.v1 == ident and loss.name == "snapshot")
+    assert row.detail.count("word") >= 160

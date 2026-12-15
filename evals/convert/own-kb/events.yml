@@ -1,4 +1,15 @@
 events:
+  d85230f9121cfcb141d95227f4a11b54:
+    operation: remove
+    at: '2026-11-27T20:22:30+00:00'
+    where: unknown
+    by: agent
+    before:
+      decision/no-flexibility-until-needed: 63b8b540d35cf4354fb9cbf570c37011b3cc6df4a1b94362c0c221299e9541a5
+    after:
+      decision/no-flexibility-until-needed:
+    reason: software/ontology/decision/judged-as-new
+    note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
   44a144f42dac5ca121972bed82bfde84:
     operation: remove
     at: '2026-11-18T20:45:03+01:00'
@@ -836,6 +847,11 @@ events:
     reason: software/ontology/decision/software-workflow-start
     note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
 content:
+  63b8b540d35cf4354fb9cbf570c37011b3cc6df4a1b94362c0c221299e9541a5:
+    id: no-flexibility-until-needed
+    kind: decision
+    area: constitution
+    says: 'The ontology gains no flexibility until a real case shows it is needed: no field, option or way to change the ontology ships on the chance a product may want it.'
   81e1599bac40a06826fcca442f51bfbd92c1163fa7b2c2f860a140d449419a48:
     id: reply-is-a-message
     kind: decision

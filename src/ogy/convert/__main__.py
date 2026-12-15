@@ -8,7 +8,7 @@ from pathlib import Path
 
 import any_yaml
 
-from ogy.check import check
+from ogy.cli import target_of as cli_target
 from ogy.convert.model import Gate
 from ogy.convert.report import render_identity_map, render_loss_detail, render_loss_report, render_summary
 from ogy.convert.run import convert_kb
@@ -16,20 +16,17 @@ from ogy.convert.validation import check_findings
 from ogy.fieldtypes import fields_problems
 from ogy.kinds import Holds, Kind, Shape
 from ogy.layout import Place, locate
-from ogy.snapshot import load
-from ogy.source import WorktreeSource
+from ogy.ops import run_check
 from ogy.target import KB_DIR, Target
-from ogy.verdict import UnusableError
+from ogy.verdict import RefusalError
 lazy from ogy.ontology import Ontology
 lazy from ogy.v3.values import Value
 
 
 def target_of(kb: Path) -> Target:
-    """The v1 target of a knowledge base: its repository is where `docs/kb` hangs, else the nearest ancestor with `ogy.yml` or `.git`."""
-    if kb.as_posix().endswith("/" + KB_DIR):
-        return Target(kb.parents[len(KB_DIR.split("/")) - 1], KB_DIR)
-    repo = next((up for up in kb.parents if (up / "ogy.yml").exists() or (up / ".git").exists()), kb.parent)
-    return Target(repo, kb.relative_to(repo).as_posix())
+    """The v1 target `ogy check` would read for this folder: its repository is where `docs/kb` hangs, and the ontology and revision
+    come from the flags (none here) over `ogy.yml`, exactly as the CLI resolves them."""
+    return cli_target(argparse.Namespace(repo=kb.parents[len(KB_DIR.split("/")) - 1], rev=None, ontology=None)).at(".")
 
 
 def part_items(part: Kind, found: Value) -> list[Value]:
@@ -39,12 +36,12 @@ def part_items(part: Kind, found: Value) -> list[Value]:
 
 
 def parts_ok(ontology: Ontology, kind: Kind, data: Value) -> bool:
-    """True when the nested parts of `data` pass v1's field check (the kind's parts, to any depth)."""
+    """True when the nested parts of `data` pass v1's strict field check (the kind's parts, to any depth)."""
     for part in ontology.parts_of(kind.kind):
         found = data.get(part.key or "") if isinstance(data, dict) else None
         for item in [] if found is None else part_items(part, found):
             known = [inner.key or "" for inner in ontology.parts_of(part.kind)]
-            if not isinstance(item, dict) or fields_problems(ontology, part.fields, item, known, partial=True, old=part.old_names):
+            if not isinstance(item, dict) or fields_problems(ontology, part.fields, item, known, old=part.old_names):
                 return False
             if not parts_ok(ontology, part, item):
                 return False
@@ -52,7 +49,8 @@ def parts_ok(ontology: Ontology, kind: Kind, data: Value) -> bool:
 
 
 def v1_gate(ontology: Ontology) -> Gate:
-    """What only v1 can say: does a removed snapshot pass v1's field check, and may its original home hold its kind."""
+    """What only v1 can say: does a removed snapshot pass v1's strict field check, and does the item's original address belong to
+    the resolved ontology (the kinds, their layers and fixed folders, the owner chain of a part and the key it sat under)."""
 
     def kind_of(name: str) -> Kind | None:
         return ontology.get(name) or ontology.renamed_kinds().get(name)
@@ -62,30 +60,46 @@ def v1_gate(ontology: Ontology) -> Gate:
         if kind is None or not isinstance(snapshot, dict):
             return False
         known = [part.key or "" for part in ontology.parts_of(kind.kind)]
-        specs = ontology.specs(kind)
-        return not fields_problems(ontology, specs, snapshot, known, partial=True, old=ontology.old_names(kind)) and parts_ok(
+        return not fields_problems(ontology, ontology.specs(kind), snapshot, known, old=ontology.old_names(kind)) and parts_ok(
             ontology, kind, snapshot
         )
 
-    def home_ok(address: str) -> bool:
-        parts = address.split("/")
+    def chain(parts: list[str]) -> tuple[list[str], Kind, Kind | None] | None:
+        """The address of the whole entry at the top of the chain, its kind, and the kind of the part at the bottom (None: whole)."""
+        bottom: Kind | None = None
         while len(parts) > 3 and (inner := kind_of(parts[-2])) is not None and inner.shape is Shape.INLINE:
+            owner = kind_of(parts[-4]) if len(parts) > 4 else None
+            if owner is None or owner.kind not in inner.part_of:
+                return None
+            bottom = bottom or inner
             parts = parts[:-2]
-        top = kind_of(parts[-2]) if len(parts) > 3 else None
-        if top is None:
+        top = kind_of(parts[-2]) if len(parts) > 2 else None
+        return None if top is None or top.shape is Shape.INLINE else (parts, top, bottom)
+
+    def origin_ok(address: str, kind: str, parent: Value) -> bool:
+        found = chain(address.split("/"))
+        if found is None or kind_of(kind) is None:
             return False
-        tail = top.file if top.shape in {Shape.LIST, Shape.SINGLE} else f"{top.kind}/{parts[-1]}.yml"
-        return isinstance(locate(ontology, "/".join([*parts[:-2], str(tail)])), Place)
+        parts, top, bottom = found
+        if bottom is None:
+            ok = parent is None
+        else:
+            keys = {bottom.key, *(["attributes", "attrs"] if bottom.kind == "attribute" else [])}
+            ok = isinstance(parent, dict) and parent.get("key") in keys
+        layered = len(parts) == 4
+        if not ok or (layered and (top.area is not None or parts[0] not in top.layers)) or (not layered and top.area != parts[0]):
+            return False
+        if layered and top.shape is Shape.SINGLE and parts[3] != parts[1]:
+            return False
+        rel = "/".join(parts[:-2]) + "/" + (str(top.file) if top.shape in {Shape.LIST, Shape.SINGLE} else f"{top.kind}/{parts[-1]}.yml")
+        return isinstance(locate(ontology, rel), Place)
 
-    return Gate(snapshot_ok, home_ok)
+    return Gate(snapshot_ok, origin_ok)
 
 
-def v1_findings(target: Target) -> tuple[list[str], Ontology]:
-    """Every finding of v1's own `check` over the folder, with the ontology resolved as `ogy check` resolves it."""
-    ontology = target.kinds()
-    source = WorktreeSource(target.repo, target.kb)
-    snapshot = load(source, ontology)
-    return [str(item) for item in check(snapshot, source, landing=True)], ontology
+def v1_findings(target: Target) -> list[str]:
+    """Every finding of `ogy check --landing` over the worktree: the operation the CLI runs, with its merge base and repository name."""
+    return [str(item) for item in run_check(target, landing=True).value]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -100,9 +114,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="also run the v3 check over the converted entries (slow on a large base)")
     args = parser.parse_args(argv)
     kb = args.kb.resolve()
+    if not kb.as_posix().endswith("/" + KB_DIR):
+        parser.error(f"the knowledge base folder must be <repository>/{KB_DIR}: v1's check reads it there")
     try:
-        findings_v1, ontology = v1_findings(target_of(kb))
-    except (OSError, ValueError, UnusableError) as error:
+        target = target_of(kb)
+        findings_v1 = v1_findings(target)
+        ontology = target.kinds()
+    except (OSError, ValueError, RefusalError) as error:
         parser.error(f"the knowledge base cannot be read: {error}")
     if findings_v1:
         sys.stderr.write(f"refused: v1's own check finds {len(findings_v1)} problems; the converter reads only a base that passes it\n")

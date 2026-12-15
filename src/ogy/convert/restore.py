@@ -12,7 +12,7 @@ from ogy.convert.model import AWAITING, REMOVED, IdentityRow, Loss, Note
 from ogy.convert.reader import V1Entry
 from ogy.convert.rows import cut_row
 from ogy.convert.track import view
-from ogy.convert.tracker import Sink, Tracker, show
+from ogy.convert.tracker import WHOLE_LIMIT, Sink, Tracker, show
 from ogy.v3.model import validate_entry
 lazy from ogy.v3.values import Value
 
@@ -44,7 +44,7 @@ def whole_content(item: dict[str, Value], kind: str, host: str, area: str, ctx: 
     snapshot = item.get("snapshot")
     if not conforms:
         why = "The snapshot does not pass v1's field check; listed whole."
-        ctx.sink.losses.append(Loss(str(item["id"]), "snapshot", cut_row(kind, "", why), show(snapshot)))
+        ctx.sink.losses.append(Loss(str(item["id"]), "snapshot", cut_row(kind, "", why), show(snapshot, WHOLE_LIMIT)))
         return {}
     inner = scratch(ctx)
     data = view(snapshot, RENAMED)
@@ -55,7 +55,12 @@ def whole_content(item: dict[str, Value], kind: str, host: str, area: str, ctx: 
         validate_entry(content)
     except ValueError as error:
         ctx.sink.losses.append(
-            Loss(str(item["id"]), "snapshot", cut_row(kind, "", f"The snapshot does not restate as a v3 entry ({error})."), show(snapshot))
+            Loss(
+                str(item["id"]),
+                "snapshot",
+                cut_row(kind, "", f"The snapshot does not restate as a v3 entry ({error})."),
+                show(snapshot, WHOLE_LIMIT),
+            )
         )
         return {}
     adopt(ctx, inner, skip=str(item["id"]))
@@ -108,7 +113,7 @@ def case_position(members: list[dict[str, Value]], order: Value, ctx: Context, p
 
 def restore(
     owner: dict[str, Value], item: dict[str, Value], ctx: Context, *, scope: str, key: str, step: str | None
-) -> tuple[dict[str, Value] | None, Context]:
+) -> tuple[dict[str, Value] | None, Context, Value]:
     """The owner as it was before the part left, or None when a live part already holds the key. The caller adopts the
     scratch context only once the restored owner validates, so a refused part reserves nothing."""
     result = deepcopy(owner)
@@ -117,12 +122,12 @@ def restore(
     if scope in {"facts", "states"}:
         group = result.setdefault(scope, {})
         if key in group:  # type: ignore[operator]
-            return None, inner
+            return None, inner, body
         group[key] = body  # type: ignore[index]
     else:
         members = result.setdefault(scope, []) if scope != "outcomes" else _step(result, step)
         if members is None or any(member.get("id") == key for member in members):  # type: ignore[union-attr]
-            return None, inner
+            return None, inner, body
         if scope == "outcomes" and item.get("kind") == "case":
             snapshot = item.get("snapshot")
             order = snapshot.get("order") if isinstance(snapshot, dict) else None
@@ -131,7 +136,7 @@ def restore(
             if isinstance(order, int | float) and not isinstance(order, bool):
                 ctx.orders[f"{prefix}/{key}"] = float(order)
         members.insert(min(position, len(members)), body)  # type: ignore[union-attr, arg-type]
-    return result, inner
+    return result, inner, body
 
 
 def _step(owner: dict[str, Value], step: str | None) -> list[dict[str, Value]] | None:

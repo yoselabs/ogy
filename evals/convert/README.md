@@ -20,7 +20,7 @@ it is clean; the fixture needs an `ogy.yml` naming its evidence suffixes, as its
 
 | Run | v3 entries | invalid | events | pairs merged | clashes refused | fields: converted / lost / refused / awaiting 4b |
 |---|---:|---:|---:|---:|---:|---|
-| `own-kb` (docs/kb, v1) | 651 | 0 | 76 | 41 | 14 | 1906 converted / 347 partial / 1105 lost / 145 refused / 589 awaiting |
+| `own-kb` (docs/kb, v1) | 651 | 0 | 77 | 41 | 14 | 1906 converted / 347 partial / 1105 lost / 145 refused / 589 awaiting |
 | `tool-library` (fixture) | 25 | 0 | 1 | 0 | 4 | 71 converted / 15 partial / 53 lost / 37 refused / 6 awaiting |
 
 Files per run: `loss-report.md` (summary by §9 row), `loss-detail.md` (every loss, one row each, with address, field path
@@ -36,7 +36,7 @@ it is not part of the evidence (a follow-up bead).
   other clash is refused whole and listed.
 - `docs/kb` has **41** clean rule/decision pairs. The coordinator counted 42: the 42nd (`rigid-where-checked`) is a rule, a
   decision and a principle of one id, so the whole group is refused, not merged.
-- Removed ledgers: 117 items; 76 became `remove` events (whole entries rebuilt from their snapshot through the live mappers,
+- Removed ledgers: 117 items; 77 became `remove` events (whole entries rebuilt from their snapshot through the live mappers,
   and the parts `facts`, `states`, `steps` with their outcomes, `options`, `cases` and `choices`, ordered by UTC instant);
   the rest are listed (a cut v1 kind has no v3 identity to reserve, an owner removed itself, a removed id reused by a
   live entry is refused, a malformed item is refused or listed unread). v1 recorded no attribution, so `by` is `agent`, `where` is `unknown`.
@@ -112,7 +112,7 @@ table (25 malformed bases) that each exit 3 and build nothing.
 
 - A removed snapshot goes through the mappers only when v1's field check (`fields_problems`, nested parts too) accepts it for the
   item's kind. Otherwise one loss row (`snapshot`) carries it whole: a whole entry keeps its removal event with only its sentence, a part is
-  cut. The own base has 34 such snapshots of 117 items.
+  cut. The own base has 29 such snapshots of 117 items.
 - A removal whose original home v1 does not allow (a kind not marked shared in `product/shared`, a bad folder) makes no history; it is cut and
   listed, decided by v1's `layout.locate`.
 - A removal's `title` and `said` that differ from the snapshot's sentence are listed losses.
@@ -124,3 +124,26 @@ table (25 malformed bases) that each exit 3 and build nothing.
   cut), identity rows converted 2081, folded 4, lost 46, merged 125, refused 47, removed 92; unaccounted 0, unread 0. The fixture is
   unchanged except one loss row less (107). Fable's estimate was 52 of 117 snapshots listed whole; the field check here is partial
   (missing required fields do not fail a snapshot), which gives 34.
+
+## Round 5 (Astra on 1855e714)
+
+- **The gate is v1's own CLI path.** The target comes from `ogy.cli.target_of` (flags over `ogy.yml`, so the configured ontology and
+  revision) and the findings from `ops.run_check(target, landing=True)`, so the repository name and the merge base are in. The folder must
+  be `<repository>/docs/kb`. Regression cases in `tests/test_convert_gate.py` for `product-area`, `bad-path` (a configured ontology),
+  `removed-unrecorded` and `edited-append-only` (a Git repository with a land branch and a work branch).
+- **Snapshots are checked strictly** (missing required fields fail), nested parts too. Every envelope `title` and `said` is kept in the
+  content actually retained for the item or is a listed loss; tested for a snapshot with no sentence, an option (`label`) and an attribute
+  (only a `type`). A removed attribute's or state's `parent.position` is a listed loss (v3 holds them by key). A snapshot listed whole is
+  shown whole (no truncation).
+- **Historical ownership comes from the resolved ontology**: the kind's layer or fixed folder, a single-file kind's id, the owner chain of
+  a part (`part_of`) and the key it sat under (`key`), then `layout.locate`. Eight impossible addresses (area `other`, an actor in the
+  software layer, a pinned dependency in the product layer, a state under a term, an option under a rule, a wrong parent key, a part with
+  no parent, an entity with one) are listed, never events.
+- **The inventory verifies output**: every claim for an address must hold (all rows, not one); a `removed` row needs an event whose before
+  fingerprint is retained content; destinations resolve in their own scope (an outcome in its step). Nine negative controls delete the
+  real output (option, attribute, step, flow entry, proposal, one outcome, all events, all content, both) and keep the claims; each makes the
+  inventory name the right gap.
+- Counts (own base): 651 entries, 77 events, 29 whole-snapshot rows; identity rows converted 2081, folded 4, lost 44, merged 125, refused
+  48, removed 93; unaccounted 0, unread 0. The fixture is unchanged (25 entries, 1 event).
+- Not fixed (beads): integer priorities above 2^53 still convert as floats; v1's worktree source skips symlinks and the converter's scan
+  follows them; container shapes inside snapshots (an effects mapping, a timeout list) reach a mapper.
