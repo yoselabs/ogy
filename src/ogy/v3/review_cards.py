@@ -2,29 +2,25 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import effective_answers, effective_snapshot, pending_answers, prescribed_options
 from ogy.v3.candidates import option_snapshot
-from ogy.v3.field_fills import FieldFill, bind_fills, validate_fills
+from ogy.v3.field_fills import bind_supplied
 from ogy.v3.fingerprints import fingerprint
-from ogy.v3.model import Record, literal_data, parse_fields, shape_error, validate
+from ogy.v3.flows import mode
+from ogy.v3.graph import destination
+from ogy.v3.model import Record, parse_fields, validate
+from ogy.v3.readiness import exact
 from ogy.v3.records import record_data, thaw_value
 from ogy.v3.schema import COMMON, KINDS, SHAPES
-from ogy.v3.values import Unresolved, Value, binding_marker, is_missing, same_literal
+from ogy.v3.values import Unresolved, Value, binding_marker, same_literal
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
 
     from ogy.v3.snapshot import Snapshot
-
-
-def literal(value: Value) -> str:
-    if is_missing(value):
-        return "absent"
-    return json.dumps(literal_data(value), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
 @dataclass(frozen=True)
@@ -59,6 +55,8 @@ class Effect:
 
     def line(self) -> str:
         location = self.target + ("." + ".".join(self.path) if self.path else "")
+        if self.before == self.after:
+            return f"{location}: unchanged {self.before}"
         return f"{location}: {self.before} -> {self.after}"
 
 
@@ -78,7 +76,7 @@ def patch_fields(value: Value, shape: str, path: tuple[str, ...] = ()) -> Iterat
     fields = {**COMMON, **SHAPES.get(shape, {})} if shape in KINDS else SHAPES.get(shape, {})
     for key, item in sorted(value.items()):
         form = fields.get(key, "value")
-        if isinstance(item, dict) and form.startswith("map:") and not binding_marker(item):
+        if isinstance(item, dict) and item and form.startswith("map:") and not binding_marker(item):
             for name, child in sorted(item.items()):
                 yield from patch_fields(child, form[4:], (*path, key, name))
         else:
@@ -99,29 +97,23 @@ def option_effects(snapshot: Snapshot, option: Record) -> tuple[Effect, ...]:
                 if path and value is None
                 else "remove entry"
                 if value is None
-                else literal(value)
+                else exact(value)
             )
             hints = tuple(fill_hints(value, form)) if not marker else ()
             if isinstance(value, dict) and not value:
-                after = literal(field_value(projected, target, path))
+                after = exact(field_value(projected, target, path))
             if hints:
                 after += " (" + ", ".join(hints) + ")"
-            effects.append(Effect(target, path, literal(field_value(snapshot, target, path)), after))
+            effects.append(Effect(target, path, exact(field_value(snapshot, target, path)), after))
     return tuple(effects)
 
 
 def bind_options(entry: Record, supplied: dict[str, Value]) -> tuple[Record, ...]:
-    used: set[str] = set()
     options = []
-    for option in entry.options():
-        filled: list[FieldFill] = []
-        data = bind_fills(record_data(option), "Option", supplied, used, filled)
-        validate_fills(data, filled)
-        parsed = parse_fields(data, "Option")
+    for bound in bind_supplied([record_data(option) for option in entry.options()], "Option", supplied):
+        parsed = parse_fields(bound.data, "Option")
         validate(parsed, "Option")
         options.append(Record(parsed, readonly=True))
-    if used != supplied.keys():
-        shape_error("fills contain unused names", "fills")
     return tuple(options)
 
 
@@ -149,19 +141,19 @@ def call_lines(snapshot: Snapshot, targets: set[str]) -> tuple[str, ...]:
             if address not in targets and subject not in targets:
                 continue
             callee = step.text("to")
-            if not callee and step.text("mode") != "call":
+            if not step.has("to") and mode(step) != "call":
                 continue
-            recipient = callee or literal(step.value("to"))
-            lines.append(f"{subject}: call -> {recipient}; waits={literal(step.value('waits'))}")
+            recipient = callee or exact(step.value("to"))
+            lines.append(f"{subject}: call -> {recipient}; waits={exact(step.value('waits'))}")
             lines.append("Call or transfer? call")
             lines.extend(
                 f"{'Handling' if outcome.strings('covers') or outcome.has('after') else 'Immediate'}: "
-                f"{address}#outcomes/{step.text('id')}/{outcome.text('id')} -> {literal(outcome.value('to'))}"
-                + (f"; writes={literal(outcome.value('writes'))}" if outcome.has("writes") else "")
+                f"{address}#outcomes/{step.text('id')}/{outcome.text('id')} -> {exact(outcome.value('to'))}"
+                + (f"; writes={exact(outcome.value('writes'))}" if outcome.has("writes") else "")
                 for outcome in step.records("outcomes")
             )
             results = sorted(snapshot.completions(callee))
-            lines.extend(f"Eventual: {result} -> {literal(snapshot.subjects[result].value('to'))}" for result in results)
+            lines.extend(f"Eventual: {result} -> {exact(snapshot.subjects[result].value('to'))}" for result in results)
             if not results:
                 lines.append("Eventual: unknown (recipient alone does not declare a result)")
         # A destination flow transfers responsibility; a Step.to invokes a call.
@@ -187,31 +179,41 @@ def relevant_targets(entry: Record, options: tuple[Record, ...]) -> set[str]:
     return targets
 
 
-def result_targets(snapshot: Snapshot, targets: set[str]) -> set[str]:
-    """A result's reviewed meaning is its complete Outcome, not only its destination."""
-    return {
-        result
-        for flow in snapshot.flows()
-        for step in flow.records("steps")
-        if flow.address in targets or f"{flow.address}#steps/{step.text('id')}" in targets
-        for result in snapshot.completions(step.text("to"))
-    }
+def call_targets(snapshot: Snapshot, targets: set[str]) -> set[str]:
+    """Bind complete results and the actions and timers read by call handling checks."""
+    reached = set(targets)
+    pending = True
+    while pending:
+        related = set(reached)
+        for flow in snapshot.flows():
+            for step in flow.records("steps"):
+                if flow.address not in reached and f"{flow.address}#steps/{step.text('id')}" not in reached:
+                    continue
+                if not step.has("to") and mode(step) != "call":
+                    continue
+                related.update(snapshot.completions(step.text("to")))
+                for outcome in step.records("outcomes"):
+                    related.update(target for target in (destination(snapshot, outcome), outcome.text("after")) if target)
+        pending = related != reached
+        reached = related
+    return reached
 
 
 def answer_lines(snapshot: Snapshot, address: str) -> list[str]:
     lines = ["  Current effective answers:"]
     surviving = list(prescribed_options(snapshot))
-    for answer, (_, option) in zip(effective_answers(snapshot), surviving, strict=True):
+    paired = sorted(zip(effective_answers(snapshot), surviving, strict=True), key=lambda pair: pair[0].id)
+    for answer, (_, option) in paired:
         if answer.decision == address:
             data = {**record_data(answer.option), "sets": thaw_value(option.sets())}
             if not data["sets"]:
                 data.pop("sets")
-            lines.append(f"    {answer.id}: {literal(data)}")
+            lines.append(f"    {answer.id}: {exact(data)}")
     if len(lines) == 1:
         lines[0] += " none"
     pending = [answer for answer in pending_answers(snapshot) if answer.decision == address]
     lines.append("  Pending answers:" + ("" if pending else " none"))
-    lines.extend(f"    {answer.id}: {literal(record_data(answer.option))}" for answer in pending)
+    lines.extend(f"    {answer.id}: {exact(record_data(answer.option))}" for answer in pending)
     return lines
 
 
@@ -233,17 +235,17 @@ def option_lines(active: Snapshot, options: tuple[Record, ...], targets: set[str
     )
     lines = ["  Common effects:" + ("" if common or shared else " none")]
     lines.extend(f"    {effect.line()}" for effect in common)
-    lines.extend(f"    {key}: {literal(value)}" for key, value in sorted(shared.items()))
+    lines.extend(f"    {key}: {exact(value)}" for key, value in sorted(shared.items()))
     for option, branch in zip(options, effects, strict=True):
-        lines.append(f"  Option {option.text('id')}: {option.text('label')}")
+        lines.append(f"  Option {option.text('id')}: {exact(option.value('label'))}")
         additional = [effect for effect in branch if effect not in common]
         lines.extend(f"    {effect.line()}" for effect in additional)
         extra = {key: value for key, value in metadata(option).items() if key not in shared}
-        lines.extend(f"    {key}: {literal(value)}" for key, value in sorted(extra.items()))
+        lines.extend(f"    {key}: {exact(value)}" for key, value in sorted(extra.items()))
         sets = thaw_value(option.sets())
         unresolved = not isinstance(sets, dict) or binding_marker(sets) is not None
         if unresolved:
-            lines.append(f"    Unresolved sets: {literal(sets)}")
+            lines.append(f"    Unresolved sets: {exact(sets)}")
         elif not additional and not extra:
             lines.append("    Additional effects: none")
         projected = call_lines(option_snapshot(active, option), targets)
@@ -283,17 +285,17 @@ def review_cards(
                 effects = thaw_value(option.sets())
                 if isinstance(effects, dict):
                     targets.update(effects)
-        results = result_targets(active, targets)
+        related = call_targets(active, targets)
         for option in options:
-            results.update(result_targets(option_snapshot(active, option), targets))
-        targets.update(results)
+            related.update(call_targets(option_snapshot(active, option), targets))
+        targets.update(related)
         details = {key: value for key, value in entry.data.items() if key not in {"id", "kind", "says", "proposal"}}
-        lines = [f"{address}: {entry.text('says')}", f"  Question details: {literal(details)}", *answer_lines(snapshot, address)]
-        lines.append(f"  Proposal: {literal(entry.value('proposal'))}")
+        lines = [f"{address}: {exact(entry.value('says'))}", f"  Question details: {exact(details)}", *answer_lines(snapshot, address)]
+        lines.append(f"  Proposal: {exact(entry.value('proposal'))}")
         lines.append("  Targets (effective baseline; omitted fields stay unchanged):" + ("" if targets else " none"))
         for target in sorted(targets):
             content = active.subjects.get(target)
-            lines.append(f"    {target}: {literal(record_data(content) if content else Unresolved.MISSING)}")
+            lines.append(f"    {target}: {exact(record_data(content) if content else Unresolved.MISSING)}")
         calls = call_lines(active, targets)
         if calls:
             lines.append("  Calls now:")

@@ -2192,3 +2192,23 @@ The handled-call fixture distinguishes acknowledgement from report/failure/silen
 handling, also seen failing before the display correction.
 No agent-comparison adoption claim; gate results are
 reported at handoff.
+
+Slice 20 round 2 (ogy-ksru, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: review-binding regression failures; adopt at zero
+plus bare `just check` exit 0. Astra's S1/A1–A3 reproductions and Fable's shared
+formatter/binder and unchanged-value requirements add 20 deterministic cases:
+19 failed before their fixes; the previously untested Calls after choice branch
+passed its new control. All 47 review/binding cases now pass, and the 485-case
+review, binding, transaction, allocation and history-review run passes.
+Authored captions are JSON-delimited with `readiness.exact`; effective answers
+are displayed by event identity while selected cards and authored options retain
+order. Empty facts/states maps show their projected result; unchanged values are
+labelled unchanged. Call selection uses the existing classification, including an
+unknown recipient, and binds result meanings, handling actions and timer baselines.
+One helper owns binding, unused-name refusal and supplied-type validation; candidate
+batches retain their required allocation-before-type-validation stage. The updated
+T1/delegate goldens and explicit shop golden cover the changed display.
+The design and slice rows now cite coordinator decision C8 (2026-12-15): no state
+between review and answer; retain the display, fingerprint and receipt properties
+with the answer event after lock-time re-rendering. No claim of measured owner
+comprehension or agent improvement; final gate results are reported at handoff.

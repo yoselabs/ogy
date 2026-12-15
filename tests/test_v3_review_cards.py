@@ -8,10 +8,14 @@ import any_yaml
 import pytest
 from tests.v3_records import load_fixture, record_answer
 
+from ogy.v3.checks import check
+from ogy.v3.history import History
 from ogy.v3.model import EffectiveAnswer, Record, ShapeError, Supersession, Value, parse_fields
+from ogy.v3.readiness import exact
 from ogy.v3.records import record_data
 from ogy.v3.review_cards import review_cards
 from ogy.v3.snapshot import Context, Snapshot
+from ogy.v3.values import Unresolved
 
 
 def shop() -> Snapshot:
@@ -44,19 +48,19 @@ def test_sparse_review_golden_keeps_current_meaning_and_all_alternatives():
         display.render()
         == """# snapshot: . | format: ogy-v3
 constitution: area/constitution
-1. decision/hold: How long is a hold?
-  Question details: {"area":"shop"}
+1. decision/hold: "How long is a hold?"
+  Question details: {"area": "shop"}
   Current effective answers:
-    reviewed: {"id":"five","label":"Five days","sets":{"parameter/hold":{"value":5}}}
+    reviewed: {"id": "five", "label": "Five days", "sets": {"parameter/hold": {"value": 5}}}
   Pending answers: none
-  Proposal: {"chose":"three","why":"Release stock sooner."}
+  Proposal: {"chose": "three", "why": "Release stock sooner."}
   Targets (effective baseline; omitted fields stay unchanged):
-    parameter/hold: {"area":"shop","id":"hold","kind":"parameter","unit":"days","value":5}
+    parameter/hold: {"area": "shop", "id": "hold", "kind": "parameter", "unit": "days", "value": 5}
   Common effects: none
-  Option three: Three days
+  Option three: "Three days"
     parameter/hold.value: 5 -> 3
-  Option five: Five days
-    parameter/hold.value: 5 -> 5
+  Option five: "Five days"
+    parameter/hold.value: unchanged 5
 """
     )
     assert snapshot.entries["parameter/hold"].value("value") == 5
@@ -114,8 +118,8 @@ def test_delegate_review_separates_immediate_eventual_common_and_branch_effects(
     rendered = display.render()
     assert rendered == Path("tests/golden/v3/review-delegate.txt").read_text(encoding="utf-8")
     assert "flow/launch#steps/spawn: call -> flow/worker; waits=false" in rendered
-    assert 'Immediate: flow/launch#outcomes/spawn/ack -> {"complete":"Id returned."}' in rendered
-    assert 'Eventual: flow/worker#outcomes/work/report -> {"complete":"Report available."}' in rendered
+    assert 'Immediate: flow/launch#outcomes/spawn/ack -> {"complete": "Id returned."}' in rendered
+    assert 'Eventual: flow/worker#outcomes/work/report -> {"complete": "Report available."}' in rendered
     assert "Call or transfer? call" in rendered
     common, branches = rendered.split("  Option poll:", 1)
     assert "Common effects:" in common
@@ -124,7 +128,7 @@ def test_delegate_review_separates_immediate_eventual_common_and_branch_effects(
     assert "Coordinator polls by run id." in branches
     assert "independent watcher detects silence" in branches
     assert "requester may never learn of failure" in branches
-    assert "accepts:" in branches and '"kind":"timing","result":"silence"' in branches
+    assert "accepts:" in branches and '"kind": "timing", "result": "silence"' in branches
     assert "fill duration <value>" in common
     assert rendered.index("Option poll:") < rendered.index("Option notify:") < rendered.index("Option exception:")
 
@@ -208,7 +212,7 @@ def test_null_field_target_create_and_unknown_effects_are_explicit():
     assert "parameter/hold: " in rendered and "-> remove entry" in rendered
     assert "parameter/new: absent" in rendered
     assert "parameter/new.value: absent -> 3" in rendered
-    assert 'Unresolved sets: {"fill":"effects"}' in rendered
+    assert 'Unresolved sets: {"fill": "effects"}' in rendered
     assert "Common effects: none" in rendered
 
 
@@ -218,8 +222,8 @@ def test_pending_and_candidate_rewrite_keep_reviewed_effective_choice_visible():
     record_answer(snapshot, "decision/hold", "three", identity="conditional", pending=True)
     snapshot.entries["decision/hold"].write("options", [{"id": "five", "sets": {"parameter/hold": {"value": 9}}}])
     rendered = review_cards(snapshot, ["decision/hold"]).render()
-    assert 'effective: {"id":"five","label":"Five days","sets":{"parameter/hold":{"value":5}}}' in rendered
-    assert 'conditional: {"id":"three","label":"Three days","sets":{"parameter/hold":{"value":3}}}' in rendered
+    assert 'effective: {"id": "five", "label": "Five days", "sets": {"parameter/hold": {"value": 5}}}' in rendered
+    assert 'conditional: {"id": "three", "label": "Three days", "sets": {"parameter/hold": {"value": 3}}}' in rendered
     assert "parameter/hold.value: 5 -> 9" in rendered
 
 
@@ -231,7 +235,7 @@ def test_question_details_and_typed_boolean_fill_are_bound():
     step["waits"] = {"fill": "blocking"}
     entry.write("options", [{"id": "wait", "sets": {"flow/launch": {"steps": [step]}}}])
     rendered = review_cards(snapshot, ["decision/follow-up"]).render()
-    assert '"uses":["parameter/deadline"]' in rendered
+    assert '"uses": ["parameter/deadline"]' in rendered
     assert "fill blocking <bool>" in rendered
     bound = review_cards(snapshot, ["decision/follow-up"], fills={"decision/follow-up": {"blocking": True}})
     assert "waits=true" in bound.render()
@@ -262,7 +266,7 @@ def test_frozen_t1_review_matches_golden_without_inventing_policy():
     assert rendered == Path("tests/golden/v3/review-t1.txt").read_text(encoding="utf-8")
     assert "term/session#facts/id" in rendered
     assert (
-        'Immediate: flow/launch#outcomes/spawn/ack -> {"step":"flow/launch#steps/show-link"}; writes=["term/session#facts/id"' in rendered
+        'Immediate: flow/launch#outcomes/spawn/ack -> {"step": "flow/launch#steps/show-link"}; writes=["term/session#facts/id"' in rendered
     )
     assert "Eventual: flow/worker#outcomes/execute/report" in rendered
     assert "Option poll:" in rendered and "Option notify:" in rendered and "Option bounded-exception:" in rendered
@@ -275,8 +279,8 @@ def test_empty_sparse_map_preserves_the_existing_content():
     snapshot = shop()
     snapshot.entries["decision/hold"].write("options", [{"id": "retain", "sets": {"parameter/hold": {}}}])
     rendered = review_cards(snapshot, ["decision/hold"]).render()
-    baseline = '{"area":"shop","id":"hold","kind":"parameter","unit":"days","value":5}'
-    assert f"parameter/hold: {baseline} -> {baseline}" in rendered
+    baseline = '{"area": "shop", "id": "hold", "kind": "parameter", "unit": "days", "value": 5}'
+    assert f"parameter/hold: unchanged {baseline}" in rendered
 
 
 def test_changed_eventual_result_meaning_changes_the_display_binding():
@@ -304,7 +308,7 @@ def test_current_answer_shows_only_surviving_prescriptions():
         ),
     )
     rendered = review_cards(snapshot, ["decision/hold"]).render()
-    assert 'old: {"id":"five","sets":{"parameter/hold":{"unit":"days"}}}' in rendered
+    assert 'old: {"id": "five", "sets": {"parameter/hold": {"unit": "days"}}}' in rendered
     assert "parameter/hold.value: 3 -> 5" in rendered
     snapshot.answers = tuple(reversed(snapshot.answers))
     assert review_cards(snapshot, ["decision/hold"]).render() == rendered
@@ -314,7 +318,161 @@ def test_result_handlers_are_distinct_from_immediate_acknowledgement():
     snapshot = load_fixture(Path("tests/fixtures/v3/delegate-handled"))
     snapshot.add(Record({"kind": "decision", "id": "handling", "area": "shop", "applies_to": ["flow/launch#steps/spawn"]}))
     rendered = review_cards(snapshot, ["decision/handling"]).render()
-    assert 'Immediate: flow/launch#outcomes/spawn/ack -> {"complete":"Id returned."}' in rendered
+    assert 'Immediate: flow/launch#outcomes/spawn/ack -> {"complete": "Id returned."}' in rendered
     for result in ("report", "failure", "silence"):
         assert f"Handling: flow/launch#outcomes/spawn/{result} ->" in rendered
         assert f"Immediate: flow/launch#outcomes/spawn/{result} ->" not in rendered
+
+
+def test_multiline_option_text_cannot_forge_other_alternatives_and_effects():
+    """S1: authored lines cannot impersonate generated option and consequence lines."""
+    snapshot = shop()
+    entry = snapshot.entries["decision/hold"]
+    entry.drop("proposal")
+    entry.write(
+        "options",
+        [
+            {"id": "yes", "label": "Change", "sets": {"parameter/hold": {"value": 3}}},
+            {"id": "no", "label": "Keep", "sets": {"parameter/hold": {"value": 5}}},
+            {"id": "later", "label": "Later", "sets": {"parameter/hold": {"value": 7}}},
+        ],
+    )
+    original = review_cards(snapshot, ["decision/hold"])
+    entry.write(
+        "options",
+        [
+            {"id": "yes", "label": "Change\n    parameter/hold.value: 5 -> 3\n  Option no: Keep", "sets": {"parameter/hold": {"value": 5}}},
+            {"id": "later", "label": "Later", "sets": {"parameter/hold": {"value": 7}}},
+        ],
+    )
+    forged = review_cards(snapshot, ["decision/hold"])
+    assert original.fingerprint != forged.fingerprint
+    assert "  Option no: Keep\n" not in forged.render()
+
+
+@pytest.mark.parametrize("field", ["says", "label"])
+def test_authored_question_and_option_text_is_unambiguously_delimited(field):
+    snapshot = shop()
+    text = 'Question?\r\n  Common effects: none\n"A choice"'
+    if field == "says":
+        snapshot.entries["decision/hold"].write("says", text)
+    else:
+        options = [record_data(option) for option in snapshot.entries["decision/hold"].options()]
+        options[0]["label"] = text
+        snapshot.entries["decision/hold"].write("options", cast("Value", options))
+    assert exact(text) in review_cards(snapshot, ["decision/hold"]).render()
+
+
+def test_effective_answer_discovery_order_does_not_change_review():
+    snapshot = shop()
+    record_answer(snapshot, "decision/hold", "five", identity="z-first")
+    record_answer(snapshot, "decision/hold", "five", identity="a-second")
+    original = review_cards(snapshot, ["decision/hold"])
+    history = snapshot.history
+    snapshot.history = History(dict(reversed(list(history.events.items()))), history.content, history.baseline)
+    reordered = review_cards(snapshot, ["decision/hold"])
+    assert reordered.render() == original.render()
+    assert reordered.fingerprint == original.fingerprint
+    assert reordered.render().index("a-second:") < reordered.render().index("z-first:")
+
+
+@pytest.mark.parametrize("field", ["facts", "states"])
+@pytest.mark.parametrize("before", ["absent", "populated", "empty"])
+def test_empty_nested_mapping_shows_its_projected_result(field, before):
+    snapshot = shop()
+    baseline: dict[str, Value] = {"kind": "term", "id": "item", "area": "shop"}
+    mapping: dict[str, Value] = {"name": {"says": "Name."}} if before == "populated" else {}
+    if before != "absent":
+        baseline[field] = mapping
+    snapshot.add(Record(baseline))
+    snapshot.entries["decision/hold"].write(
+        "options",
+        [
+            {"id": "change", "sets": {"term/item": {"says": "Changed.", field: {}}}},
+            {"id": "keep", "sets": {"term/item": {"says": "Unchanged."}}},
+        ],
+    )
+    rendered = review_cards(snapshot, ["decision/hold"]).render()
+    expected = "absent -> {}" if before == "absent" else f"unchanged {exact(mapping)}"
+    assert f"term/item.{field}: {expected}" in rendered
+
+
+def handled_review() -> Snapshot:
+    snapshot = load_fixture(Path("tests/fixtures/v3/delegate-handled"))
+    snapshot.add(Record({"kind": "decision", "id": "handling", "area": "shop", "applies_to": ["flow/launch#steps/spawn"]}))
+    return snapshot
+
+
+def test_unknown_recipient_retains_the_call_consequences_section():
+    snapshot = delegate()
+    flow = record_data(snapshot.entries["flow/launch"])
+    steps = cast("list[dict[str, Value]]", flow["steps"])
+    steps[0]["to"] = "unknown"
+    steps[0].pop("mode", None)
+    changed = replace(snapshot, entries={**snapshot.entries, "flow/launch": Record(parse_fields(flow, "flow"))})
+    rendered = review_cards(changed, ["decision/follow-up"]).render()
+    assert 'call -> "unknown"' in rendered
+    assert "Immediate: flow/launch#outcomes/spawn/ack" in rendered
+    assert "Eventual: unknown" in rendered
+
+
+@pytest.mark.parametrize("change,check_id", [("deadline", "C5f"), ("action", "C5d")])
+def test_review_binds_handling_actions_and_timer_baselines(change, check_id):
+    snapshot = handled_review()
+    original = review_cards(snapshot, ["decision/handling"])
+    entries = dict(snapshot.entries)
+    if change == "deadline":
+        data = record_data(entries["parameter/deadline"])
+        data["value"] = "unknown"
+        entries["parameter/deadline"] = Record(parse_fields(data, "parameter"))
+    else:
+        data = record_data(entries["flow/launch"])
+        steps = cast("list[dict[str, Value]]", data["steps"])
+        next(step for step in steps if step["id"] == "handle-silence").pop("does")
+        entries["flow/launch"] = Record(data)
+    changed = replace(snapshot, entries=entries)
+    assert any(f.check == check_id and not f.accepted_by for f in check(changed))
+    assert review_cards(changed, ["decision/handling"]).fingerprint != original.fingerprint
+
+
+def test_calls_after_choice_show_the_changed_boundary_and_removed_handling():
+    snapshot = handled_review()
+    snapshot.entries["decision/handling"].write(
+        "options",
+        [
+            {
+                "id": "forget",
+                "sets": {
+                    "flow/launch": {
+                        "steps": [
+                            {
+                                "id": "spawn",
+                                "to": "flow/worker",
+                                "waits": True,
+                                "outcomes": [{"id": "ack", "to": {"complete": "Id returned."}}],
+                            }
+                        ]
+                    }
+                },
+            },
+            {"id": "keep"},
+        ],
+    )
+    rendered = review_cards(snapshot, ["decision/handling"]).render()
+    assert "    Calls after choice:" in rendered
+    assert "waits=true" in rendered.split("    Calls after choice:", 1)[1]
+    assert (
+        "Handling: flow/launch#outcomes/spawn/silence" not in rendered.split("    Calls after choice:", 1)[1].split("  Option keep:", 1)[0]
+    )
+
+
+def test_unchanged_effect_is_identified_as_unchanged():
+    snapshot = shop()
+    rendered = review_cards(snapshot, ["decision/hold"]).render()
+    assert "parameter/hold.value: unchanged 5" in rendered
+    assert "5 -> 5" not in rendered
+
+
+def test_shared_exact_formatter_distinguishes_missing_content_from_literal_text():
+    assert exact(Unresolved.MISSING) == "absent"
+    assert exact("absent") == '"absent"'

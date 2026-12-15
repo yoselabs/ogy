@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import cast
 
-from ogy.v3.field_fills import FieldFill, bind_fills, validate_fills
+from ogy.v3.field_fills import bind_supplied
 from ogy.v3.history_events import references, require
 from ogy.v3.model import EffectiveAnswer, Record, Supersession, Value, record_data, validate
 from ogy.v3.records import thaw_value
@@ -28,11 +28,7 @@ def reviewed_answers(history: History, entries: dict[str, Record]) -> tuple[Effe
         require(len(options) == 1, "answer requires exactly one reviewed option")
         fills = choice.value("fills")
         supplied: dict[str, Value] = fills if isinstance(fills, dict) else {}
-        used: set[str] = set()
-        filled: list[FieldFill] = []
-        option = bind_fills(record_data(options[0]), "Option", supplied, used, filled)
-        require(used == supplied.keys(), "answer fills contain unused names")
-        validate_fills(option, filled)
+        option = bind_supplied([record_data(options[0])], "Option", supplied)[0].data
         validate(option, "Option")
         chosen = Record(option)
         if event.text("condition") != "pending":
