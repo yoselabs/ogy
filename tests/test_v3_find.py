@@ -1,0 +1,107 @@
+"""find: words and stable ids across live and removed entries and answers (ogy-4ndm, 29a)."""
+
+import pytest
+from tests.test_v3_history_review import account, seed
+
+from ogy.v3 import find
+from ogy.v3.cli import run
+from ogy.v3.fingerprints import fingerprint
+from ogy.v3.snapshot import load
+from ogy.v3.storage import read_baseline
+from ogy.v3.writer import save_batch
+lazy from ogy.v3.model import Value
+
+OLD: dict[str, Value] = {"kind": "term", "id": "old", "area": "work", "says": "Retired vocabulary."}
+
+
+@pytest.fixture
+def root(tmp_path):
+    seed(tmp_path)
+    removal: dict[str, Value] = {
+        "operation": "remove",
+        "at": "2026-12-15T12:00:00+00:00",
+        "where": "unknown",
+        "by": "agent",
+        "before": {"term/old": fingerprint(OLD)},
+        "after": {"term/old": None},
+        "reason": "Retire the old draft.",
+    }
+    baseline = read_baseline(tmp_path)
+    saved = save_batch(tmp_path, baseline, {"members": [], "inspection": {}}, events={"removed": removal}, content={fingerprint(OLD): OLD})
+    assert saved.can_save, saved.findings
+    answer = account(read_baseline(tmp_path).snapshot)
+    saved = save_batch(tmp_path, read_baseline(tmp_path), {"members": [], "inspection": {}}, events={"approved": answer})
+    assert saved.can_save, saved.findings
+    return tmp_path
+
+
+def lines(root, *words):
+    return find.render(find.search(load(root), words)).splitlines()
+
+
+def test_words_find_live_entries(root):
+    """A word in an entry's text finds it as current."""
+    assert any(line.startswith("current: pain/need: Need a hold policy.") for line in lines(root, "HOLD"))
+
+
+def test_stable_id_finds_live_entry(root):
+    """An id fragment matches the address."""
+    assert any(line.startswith("current: pain/need") for line in lines(root, "need"))
+
+
+def test_every_word_must_match(root):
+    """Words narrow: all must occur in the same entry."""
+    assert lines(root, "hold", "zzz-nothing")[-1] == "no hits"
+
+
+def test_removed_entries_are_found_with_why(root):
+    """A removed entry stays findable by its old words, labelled removed, with the reason and event."""
+    hit = next(line for line in lines(root, "vocabulary") if line.startswith("removed:"))
+    assert "term/old: Retired vocabulary." in hit
+    assert "Retire the old draft." in hit
+    assert "removed" in hit
+
+
+def test_removed_entry_found_by_id(root):
+    """The stable id finds a removed entry too."""
+    assert any(line.startswith("removed: term/old") for line in lines(root, "term/old"))
+
+
+def test_answers_are_found_by_their_paraphrase(root):
+    """The recorded paraphrase of an answer is searchable and names the decision and option."""
+    hit = next(line for line in lines(root, "reviewed option") if line.startswith("answer"))
+    assert "decision/policy" in hit
+    assert "five" in hit
+
+
+def test_a_live_entry_is_not_also_reported_removed(root):
+    """Only entries that are no longer live count as removed."""
+    statuses = {line.split(":")[0] for line in lines(root, "need")}
+    assert "removed" not in statuses
+
+
+def test_cli_find(root, capsys):
+    """The find verb prints the snapshot header, the hits, and exits 0 even without hits."""
+    assert run(["find", str(root), "hold"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("# snapshot: .")
+    assert "current: pain/need" in out
+    assert run(["find", str(root), "zzz-nothing"]) == 0
+    assert "no hits" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("argv", [["find"], ["find", "."], ["find", ".", ""], ["find", ".", "hold", "--nonexistent"]])
+def test_cli_find_refuses_bad_arguments(argv, capsys):
+    """No words, an empty word or an unknown flag is a usage error."""
+    with pytest.raises(SystemExit) as exited:
+        run(argv)
+    assert exited.value.code == 2
+    capsys.readouterr()
+
+
+def test_find_help_changes_nothing(capsys):
+    """find --help prints usage and exits 0."""
+    with pytest.raises(SystemExit) as exited:
+        run(["find", "--help"])
+    assert exited.value.code == 0
+    assert "words" in capsys.readouterr().out

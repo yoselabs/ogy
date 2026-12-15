@@ -722,6 +722,12 @@ tables for one kind or all, with nested shapes), `impact` (reasons that explain 
 cite it as a reason or reference it) and `diff` (entries added, removed or changed from `--against <revision>` to the selected
 snapshot). Each is read-only and prints the snapshot header. History, read-back, areas and proposed meaning are slice 28b.
 
+**Find (agreed, slice 29a; bead ogy-4ndm).** `find <directory> <word>...` prints one line per hit: `current` (a live entry),
+`removed` (an entry a whole-entry `remove` event took away and that is not live now, with its recovered text, reason and event) or
+`answer` (a recorded answer, found by its paraphrase, with the decision, option, condition and event). Every word must occur,
+ignoring case, in an entry's text, id or address, or in the answer; no hits print `no hits` and exit 0. Superseded and rejected
+hits and the six help contracts are slice 29b.
+
 Identical anonymous siblings are R1 and require explicit ids; initial ids are seeded from content with child order ignored,
 and callers carry returned ids forward (`software/ontology/decision/v3-anonymous-identity`).
 Anonymous steps, outcomes, options and flow entries inside option effects are R1; effects must name explicit ids for the
