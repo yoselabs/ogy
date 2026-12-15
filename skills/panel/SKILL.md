@@ -44,7 +44,7 @@ Effort is free. The number of lenses, batches, grilling rounds and tokens never 
 
 ## Workflow
 
-Write every artefact into one run folder (default: `panel-runs/<inventory name>-<date>-<hhmm>/` beside the inventory, or a folder the caller names; it must not exist yet: another session's run folder is never reused, a name that exists gets a new suffix). A stage with nothing written did not happen. `run.md` starts at intake and each stage appends its lines as the stage ends, one line per stage or file: what ran, on which model, the counts and the errors; the synthesiser's recommendations are checked against it (stage 6).
+Write every artefact into one run folder (default: `panel-runs/<inventory name>-<date>-<hhmm>/` beside the inventory, or a folder the caller names; claim it with `mkdir` without `-p`, which fails when the folder exists: another session's run folder is never reused, so on a failure add a suffix and claim again). A stage with nothing written did not happen. `run.md` starts at intake and each stage appends its lines as the stage ends, one line per stage or file: what ran, on which model, the counts and the errors; the synthesiser's recommendations are checked against it (stage 6).
 
 ### 1. Intake
 

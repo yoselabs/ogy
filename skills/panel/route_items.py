@@ -323,7 +323,11 @@ def cmd_grill_input(a: argparse.Namespace) -> None:
     paths = []
     for n, i in enumerate(range(0, len(keys), size), 1):
         path = pathlib.Path(a.outdir) / f"input-grill-{n}.json"
-        path.write_text(json.dumps({k: keyed[k] for k in keys[i : i + size]}, indent=1), encoding="utf-8")
+        try:
+            with path.open("x", encoding="utf-8") as f:  # exclusive: a file another run created is never overwritten
+                json.dump({k: keyed[k] for k in keys[i : i + size]}, f, indent=1)
+        except FileExistsError:
+            sys.exit(f"refused: {path} already exists; a run uses a folder of its own (earlier files of this call stay: remove them)")
         paths.append(str(path))
     _out(json.dumps(paths))
 

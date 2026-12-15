@@ -111,3 +111,13 @@ def test_grill_input_reads_the_batch_size_of_the_registry_the_routing_recorded(r
     rows = [{"id": i, "rows": [_row(i, "adversary", "stops")], "new": []} for i in ("X", "Y")]
     merged.write_text(json.dumps({"routing": str(routing), "items": rows}))
     assert len(json.loads(run("grill-input", merged, tmp_path))) == 2
+
+
+def test_grill_input_never_overwrites_a_file_another_run_created_after_the_check(run, tmp_path, monkeypatch):
+    merged = tmp_path / "merged.json"
+    merged.write_text(json.dumps({"items": [{"id": "A", "rows": [_row("A", "x", "keep")], "new": []}]}))
+    other = tmp_path / "input-grill-1.json"
+    other.write_text("another run's input", encoding="utf-8")
+    monkeypatch.setattr(Path, "glob", lambda *_a, **_k: iter(()))  # the check saw nothing; the file appeared since
+    assert "already exists" in run("grill-input", merged, tmp_path, "--roles", _registry(tmp_path, 2), ok=False)
+    assert other.read_text(encoding="utf-8") == "another run's input"
