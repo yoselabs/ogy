@@ -28,6 +28,19 @@ ogy3 *args:
 gate-times *args:
     uv run --frozen --no-sync python -I tools/gate_times.py "$@"
 
+# Attribute every leftover from a whole gate run in a fresh private temp directory.
+[group('gate')]
+[script]
+check-private-tmp:
+    private_tmp=$(mktemp -d)
+    trap 'rm -rf -- "${private_tmp:?}"' EXIT
+    gate_status=0
+    TMPDIR="$private_tmp" just check || gate_status=$?
+    leftovers_status=0
+    uv run --frozen --no-sync python -I tools/temp_leftovers.py "$private_tmp" || leftovers_status=$?
+    if [ "$gate_status" -ne 0 ]; then exit "$gate_status"; fi
+    exit "$leftovers_status"
+
 # Run the tests, then write built lines from their JUnit report with `ogy stamp --report` (src/ogy/stamping.py): any runner's report
 # works the same. The old report goes first, so a run that dies cannot stamp a stale one; a red run still stamps (a failed proof
 # deletes its line) and the exit status is the tests'.
