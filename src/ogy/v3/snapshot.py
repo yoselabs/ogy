@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import os
 import stat
+from contextlib import contextmanager
+from copy import copy
 from dataclasses import dataclass, field, replace
-from typing import cast
+from typing import TYPE_CHECKING, cast
 lazy from pathlib import Path
 
 import any_yaml
@@ -32,6 +34,9 @@ from ogy.v3.qualified_ids import part_address, part_keys
 from ogy.v3.reservations import removed_identities
 from ogy.v3.storage_lock import reading
 
+if TYPE_CHECKING:
+    from collections.abc import Generator, Iterable
+
 
 @dataclass(frozen=True)
 class Context:
@@ -45,11 +50,35 @@ class Context:
 
 
 @dataclass
+class Trust:
+    """Whether the subject index of the snapshots that share this object may be taken as matching their entries."""
+
+    valid: bool = True
+
+    def __deepcopy__(self, memo: dict[int, object]) -> Trust:
+        """A deep copy is a snapshot kept apart from the check that vouched for its index: it is never trusted."""
+        return Trust(valid=False)
+
+
+@dataclass
 class LoadError:
     subject: str
     text: str
     field_path: str = ""
     subject_collision: bool = False
+
+
+def subject_items(address: str, entry: Record) -> list[tuple[str, Record]]:
+    """The entry and each of its facts, states, steps and outcomes under their qualified subject."""
+    subjects = [(address, entry)]
+    for group in ("facts", "states"):
+        for key, part in entry.mapping(group).items():
+            subjects.append((f"{address}#{group}/{key}", part))
+    for step in entry.records("steps"):
+        identity = step.text("id")
+        subjects.append((f"{address}#steps/{identity}", step))
+        subjects.extend((f"{address}#outcomes/{identity}/{outcome.text('id')}", outcome) for outcome in step.records("outcomes"))
+    return subjects
 
 
 @dataclass
@@ -68,6 +97,7 @@ class Snapshot:
     history: History = field(default_factory=History)
     hypothetical: bool = False
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
+    index_trust: Trust | None = field(default=None, init=False, repr=False, compare=False)
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[tuple[EffectiveAnswer, ...] | None, History] | None = field(default=None, init=False, repr=False, compare=False)
 
@@ -79,17 +109,49 @@ class Snapshot:
         for address, entry in entries.items():
             self.add(entry, address)
 
-    def add(self, entry: Record, address: str = "") -> None:
+    @contextmanager
+    def trusted_index(self) -> Generator[Snapshot]:
+        """A detached copy whose subject index is rebuilt from the entries now, which `derive` trusts until the block ends: records
+        are mutable, so an index is only known to match its entries while nobody edits them, as during one check. This snapshot is left
+        as it was, except for the effective view the check computed on the copy (readers reuse it)."""
+        detached = replace(self)
+        detached.index_trust = Trust()
+        try:
+            yield detached
+        finally:
+            detached.index_trust.valid = False
+            self.effective_view = detached.effective_view or self.effective_view
+            self.answer_source = detached.answer_source or self.answer_source
+
+    def derive(self, entries: dict[str, Record], touched: Iterable[str], **changes: object) -> Snapshot:
+        """This snapshot with `entries` and `changes` in place of its own, as `replace` would build it, but adding only the `touched`
+        entries (the only ones that differ from this snapshot's) instead of every entry again (ogy-e9kc). A snapshot outside
+        `trusted_index` is rebuilt in full, since its entries may have changed under its index; so is an entry under an empty address,
+        which `add` files under its own; so is a patch whose entries share a subject, since which of them `add` keeps depends on the
+        order they come in."""
+        touched = list(touched)
+        if self.index_trust is None or not self.index_trust.valid or not all(touched):
+            return replace(self, entries=entries, subjects={}, **changes)
+        derived = copy(self)
+        derived.entries, derived.subjects = entries, dict(self.subjects)
+        derived.effective_view = derived.answer_source = None
+        for name, value in changes.items():
+            setattr(derived, name, value)
+        derived.errors = list(derived.errors)
+        for address in touched:
+            if (old := self.entries.get(address)) is not None:
+                for subject, _ in subject_items(address, old):
+                    derived.subjects.pop(subject, None)
+        for address in touched:
+            if (new := entries.get(address)) is not None and not derived.add(new, address):
+                return replace(self, entries=entries, subjects={}, **changes)
+        return derived
+
+    def add(self, entry: Record, address: str = "") -> bool:
+        """Index the entry under its qualified subjects; False (and an error) when one of them is already taken."""
         self.effective_view = None
         address = address or entry.address
-        subjects = [(address, entry)]
-        for group in ("facts", "states"):
-            for key, part in entry.mapping(group).items():
-                subjects.append((f"{address}#{group}/{key}", part))
-        for step in entry.records("steps"):
-            identity = step.text("id")
-            subjects.append((f"{address}#steps/{identity}", step))
-            subjects.extend((f"{address}#outcomes/{identity}/{outcome.text('id')}", outcome) for outcome in step.records("outcomes"))
+        subjects = subject_items(address, entry)
         seen = set(self.subjects)
         duplicates = []
         for subject, _ in subjects:
@@ -98,9 +160,10 @@ class Snapshot:
             seen.add(subject)
         if duplicates:
             self.errors.extend(duplicates)
-            return
+            return False
         self.entries[address] = entry
         self.subjects.update(subjects)
+        return True
 
     def reused_parts(self) -> list[LoadError]:
         """A qualified identity remains reserved across placement changes."""
