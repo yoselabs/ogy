@@ -135,6 +135,14 @@ must label its independently added descendant removals as replaced, not reverted
 It needs a separate incoming-prescription attribution change, so it is not folded
 into this reconstruction repair. No worktree Git operations or bead status updates.
 Record: ogy-xnsw0.
+### ogy-sbby, ogy-9yye, ogy-adsu, ogy-vzzx, ogy-s5xt, ogy-w3j1 v3 cli cleanup 1 (2026-12-15)
+
+**Untested as an agent eval**; deterministic regression only, no eval ran. Root and per-verb help are frozen
+as golden files in tests/golden/v3-help. One path writes the `--ready` disclosure, tested on the repository and
+load failures (removing the write fails both tests). A repeated `--view`, `--against` or `--where` is a usage
+error of `show`. The git-access guard flags `.run` only on Git receivers; an alias or nested receiver is a bead.
+The put-only test and `selected_repo` moved next to their verb and into conftest.
+Record: ogy-sbby, ogy-9yye, ogy-adsu, ogy-vzzx, ogy-s5xt, ogy-w3j1.
 ### ogy-3pvwr grill-input refuses an unreadable recorded path (2026-12-15)
 
 **Untested as an agent eval**; deterministic regression only (3 cases in `tests/test_panel_grill_input.py`; the two refusal cases failed on the old code with a traceback). Question: does `route_items.py grill-input` refuse cleanly, naming the path and writing nothing, when the recorded routing or registry file is gone, while an absent routing key still falls back to `--roles` and a readable recorded registry still wins?
