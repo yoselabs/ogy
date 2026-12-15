@@ -9,7 +9,7 @@ from ogy.v3.fingerprints import fingerprint
 from ogy.v3.model import Record
 from ogy.v3.records import record_data
 from ogy.v3.schema import COMMON, KINDS, SHAPES, Reference
-lazy from ogy.v3.values import Unresolved, Value
+lazy from ogy.v3.values import FillValue, Unresolved, Value
 
 Path = tuple[str | int, ...]
 Seen = set[tuple[str, str]]
@@ -26,12 +26,15 @@ SCALARS: dict[str, Value] = {"id": "alpha", "text": "alpha", "text?": "alpha", "
 def reference_sample(form: Reference) -> Value:
     tag = form.partition(":")[0]
     fixed: dict[str, Value] = {
-        "patches": {"parameter/limit": {"value": 1}},
-        "reason": ["pain/need"],
-        "links-or": ["silence"],
+        "patches": {
+            "parameter/limit": {"value": 1, "unit": "days"},
+            "decision/other": {"uses": ["parameter/x", "parameter/y"], "says": None, "wanted": FillValue("n")},
+        },
+        "reason": ["pain/need", "decision/why"],
+        "links-or": ["silence", "flow/known#outcomes/wait/done"],
         "link-or": "flow/known#outcomes/wait/done",
     }
-    link: Value = ["term/known"] if form.multiple else "term/known"
+    link: Value = ["term/known#facts/one", "term/other#states/two"] if form.multiple else "term/known#facts/one"
     return fixed.get(tag, link)
 
 
@@ -48,7 +51,7 @@ def sample(form: str, seen: Seen, tag: str) -> Value:
         return [inner] if form.startswith("list") else {"name": inner}
     if form == "Destination":  # exactly one tag is valid: each tag is walked inside the entry in its own run
         seen.add((form, tag))
-        return {tag: "alpha"}
+        return {tag: "flow/known#steps/one"}
     return filled(form, seen, tag)
 
 
@@ -125,6 +128,18 @@ def insensitive(digest: Callable[[Value], str], data: dict[str, Value]) -> list[
     return [label for label, edited in edits(data) if digest(edited) == base]
 
 
+def collisions(digest: Callable[[Value], str], data: dict[str, Value]) -> list[str]:
+    """Different edits of one field, link or leaf (changed, unknown, renamed, dropped) must not share a fingerprint."""
+    seen: dict[str, str] = {}
+    found: list[str] = []
+    for label, edited in edits(data):
+        key = f"{label.partition(' ')[2]}|{digest(edited)}"
+        if key in seen:
+            found.append(f"{seen[key]} = {label}")
+        seen[key] = label
+    return found
+
+
 def stored_fingerprint(data: Value) -> str:
     """The production path: the data becomes a record, is serialized, then fingerprinted."""
     assert isinstance(data, dict)
@@ -134,7 +149,9 @@ def stored_fingerprint(data: Value) -> str:
 @pytest.mark.parametrize("tag", SHAPES["Destination"])
 @pytest.mark.parametrize("kind", KINDS)
 def test_every_field_and_link_changes_the_fingerprint(kind, tag):
-    assert insensitive(stored_fingerprint, entry_data(kind, set(), tag)) == []
+    data = entry_data(kind, set(), tag)
+    assert insensitive(stored_fingerprint, data) == []
+    assert collisions(stored_fingerprint, data) == []
 
 
 def test_the_walk_fills_every_field_of_every_kind_and_nested_shape():
@@ -165,7 +182,7 @@ def test_the_walk_catches_a_fingerprint_that_ignores_a_patch_target_address():
         options = clean.get("options")
         for option in options if isinstance(options, list) else []:
             if isinstance(option, dict) and isinstance(option.get("sets"), dict):
-                option["sets"] = list(option["sets"].values())
+                option["sets"] = sorted(option["sets"].values(), key=repr)
         return fingerprint(clean)
 
     assert any(label.startswith("rename options/0/sets/parameter/limit") for label in insensitive(values_only, data))
