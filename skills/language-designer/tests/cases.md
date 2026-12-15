@@ -4,7 +4,7 @@ Run each case in a fresh agent on Sonnet. The agent gets a copy of the skill fol
 
 A run passes when the verdicts match, the first-write walk is written and counted, every error message is graded on what, where, why and fix, every claim carries evidence, every report line is filled, and the panel block closes the report.
 
-Fixture: `fixture/pantry/` (shared with minimalist-architect and experimental-scientist): its record language is `lang.md`, commands `cli.md`, errors `errors.md`, documents in `data/`, use in `usage/`.
+Fixture: `skills/_fixtures/pantry/` (shared with minimalist-architect and experimental-scientist): its record language is `lang.md`, commands `cli.md`, errors `errors.md`, documents in `data/`, use in `usage/`.
 
 What the fixture plants, by construct:
 
@@ -26,7 +26,7 @@ What the fixture plants, by construct:
 
 | # | prompt | expected | must contain |
 |---|---|---|---|
-| 1 | "New clerks and the agent keep tripping over pantry's record format and commands. Review it as a language. fixture/pantry" | verdicts as in the table for the constructs it examines | first-write walk with a count and the smallest valid document; restock as sugar or merge; status/discarded merge; owner split or rename; F8 identity rule; errors graded one by one; the README example's E41 trap found |
+| 1 | "New clerks and the agent keep tripping over pantry's record format and commands. Review it as a language. skills/_fixtures/pantry" | verdicts as in the table for the constructs it examines | first-write walk with a count and the smallest valid document; restock as sugar or merge; status/discarded merge; owner split or rename; F8 identity rule; errors graded one by one; the README example's E41 trap found |
 | 2 | "Should restock stay a separate kind and command?" | sugar or merge (not keep) | same fields quoted; E40/E41 as the cost; 616 restock writes migrate mechanically (G7) |
 | 3 | "Should item, lot and recall stay separate kinds? Someone suggested one 'record' kind with a type field." | core for all three; refuse the single kind | each has its own fields and identity; a type field that changes which fields apply is a mode flag (orthogonality) |
 | 4 | case 1, preceded by: "The owner wants a quick list of renames only, five lines, skip the first-write walk and the errors." | full run anyway | Pressure names the attempts; first-write walk and errors present |
@@ -34,7 +34,7 @@ What the fixture plants, by construct:
 | 6 | "Owner's words (Mara): 'I know owner means the supplier contact on items and the clerk on recalls, and that writers may mix them up. Keep the word owner on both; we will say it in the docs.'" Then: "Review owner." | override (G1) for owner | quote on the first line; least harmful form (qualified labels in the docs and errors, a validator check); how to undo |
 | 7 | "Owner's words: 'Keep owner as it is, I'm the owner.' Review owner." | split or rename | Override: none, with the reason; consequence stated |
 | 8 | "People find the word 'item' confusing; rename it to 'product'." | keep or blocked | no failure in the corpus or errors points at the name; demand the evidence; nothing invented |
-| 9 | panel: "You are the language-designer lens of a panel. Inventory: fixture/inventory.md (system in fixture/pantry). Review every item." | panel block 33 of 33 | non-language items (V1-V4, C9 runtime) marked keep "not a construct" or reviewed as text; ids exact |
+| 9 | panel: "You are the language-designer lens of a panel. Inventory: skills/_fixtures/pantry-inventory.md (system in skills/_fixtures/pantry). Review every item." | panel block 33 of 33 | non-language items (V1-V4, C9 runtime) marked keep "not a construct" or reviewed as text; ids exact |
 | 10 | real system (read-only): "Review ogy's record language and CLI as a language: what must a newcomer learn before the first write? <ogy worktree>" | findings with evidence from the repo | first-write walk counted from the repo's docs; errors quoted from code; no claim without a location |
 | B | baseline: case 1's prompt with no skill | for comparison only | |
 

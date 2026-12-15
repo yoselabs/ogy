@@ -92,7 +92,7 @@ Start one subagent on the registry's `synthesiser` model (Fable) and effort. Giv
 
 "You write the panel's result for the owner. Strong agreements (P5): list them, the shared move, and the strongest evidence. Agreements where the moves differ (two lenses both say change, one says merge and one says delete): one line naming the moves and which is the smaller change. Splits: for each, write the decision the owner faces as one question, then each position (lens, move, evidence, risk if wrong), then one recommendation with its reason; never settle a split by counting lenses. Single readings and open items: list them with what would settle each. Fallen rows: list what fell and why. New items raised by lenses: list them. Do not add findings of your own; do not change a move. Write the report in the shape below to `<run folder>/panel-report.md`."
 
-Check the synthesiser's report against `grilled.json` yourself before handing it on: every split item appears as a decision, every strong agreement meets P1, P4 and P5, no move was changed. Check recommendation changes against the new evidence in `run.md`. Include each new row's grilling verdict; never call it strong.
+Run `python3 merge_panel.py check-report grilled.json panel-report.md` on the synthesiser's report before handing it on; it parses the report into rows and cells, derives what grilled.json requires, and exits 1 on any difference (a split missing from Decisions, a strong flag missing from Strong, a lens with another move than its own, a new row without its own verdict, a count the Synthesis line does not state, a row or cell it cannot parse). It never judges prose. Rerun the synthesiser once on errors, then report them under Not checked. The script cannot read P1, P4 and P5 or the recommendations: check yourself that every strong agreement meets P1, P4 and P5. Check recommendation changes against the new evidence in `run.md`. Include each new row's grilling verdict; never call it strong.
 
 ## Delegation
 
@@ -100,25 +100,27 @@ The registry sets each role's model and effort, run through your own subagent to
 
 ## Report
 
+A filled example in the shape of the PN-01 run is in [`example-report.md`](example-report.md), with its `example-grilled.json` (check-report passes it); read it before writing the first Report, and fill every line as it does (a count, never only a verdict).
+
 ```
 Panel: <inventory, its version or date>; risk <level>; run folder <path>; status <complete, blocked, or law overridden: laws>
 Override: <law; owner's verbatim quote; date and where said; accepted consequence; or "none">
-Plain: <one line of counts: strong agreements, splits, single, open, fallen; then one line per split, as the question to the owner; the long run last>
+Plain: <one line of counts, written `strong N, splits N, single N, open N, fallen N` (open: items whose agreement is open); then one line per split, as the question to the owner; the long run last>
 Roles: <per role: items routed, batches, model, files; roles left out and who asked>
 Routing: <registry path; rules N, classifier N (logged to <path>), always-on N; registry size and existing coverage considered, smallest change chosen and why; or no change>
 Validation: <per lens file: passed, or errors and the rerun's result; excluded files or lens unions and missing lenses>
-Grilling: <rows held, weakened, fell, including new rows; ungrilled rows and why>
+Grilling: <`N held, N weakened, N fell, N ungrilled (including N new rows)`, counted over every row and new row; then why any row is ungrilled>
 Synthesis: <synthesiser model; checked against grilled.json: splits N of N present as decisions, strong N of N match its strong flags, moves changed 0, new rows N of N with their grilling verdict; or what was not checked and why>
 Strong:
-| item | move | lenses | strongest evidence |
-Agreements, moves differ:
-| item | moves (lens) | the smaller change |
+| item | move | lenses (comma list, exactly the lenses that judged it) | strongest evidence |
+Agreements, moves differ: (strong items marked `(strong)` in the item cell; each position written `lens move: reason`, nothing before it and no second lens in the reason)
+| item | moves (lens move: reason) | the smaller change |
 Decisions (splits):
-| item | the question | position A (lens, move, evidence, risk) | position B ... | recommendation and reason |
+| item | the question | position A (`lens, move`: evidence, risk) | position B ... | recommendation and reason |
 Single and open:
-| item | lens | move | what would settle it |
+| item | lens | move (exactly `move` or `move (direction)`) | what would settle it |  (one row per lens: a lens's open or sole reading)
 Fallen: <row, why it fell>
-New items: <raised by lenses, with lens, move and grilling verdict; or "none">
+New items: <one line per new row: `new: <item> (lens, move; verdict)`, then free text; or "none">
 Pressure: <attempts; refusal in four lines: law, reason, what would be accepted, cost a year from now; or "none">
 Not checked: <items no lens judged, lenses that failed validation twice, and what each could change>
 Open: <claims of owner decisions or overrides without the required quote or accepted consequence; or "none">

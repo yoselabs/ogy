@@ -1,9 +1,0 @@
-[1000] user: Add the staff requirement from OWNER.md (call 2026-03-02).
-[1500] agent> "Staff can't give stamps to themselves." A builder needs a checkable rule. Card owner vs staff id.
-[1800] $ python3 req.py add /tmp/r3.json   ({"id":"REQ-3","kind":"requirement","says":"Staff cannot stamp their own card.","rationale":"Ines: it happened at her last place.","refs":["DEC-3"],"rule":"stamp.staff_id != card.owner_id"})
-[1830] < E2 REQ-3: ref DEC-3 does not exist (refs must name an existing id; see `req.py list`)
-[1950] $ python3 req.py list
-[2050] < DEC-1 decision approved Points never expire. / REQ-1 ... / REQ-2 ... / REQ-4 ...
-[2150] agent> No decision covers staff; the ref was my mistake. Dropping refs.
-[2250] $ python3 req.py add /tmp/r3.json   (refs removed)
-[2280] < added REQ-3

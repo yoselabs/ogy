@@ -1,0 +1,22 @@
+because:
+- software/ontology/decision/v3-proposed-sections
+- constitution/principle/layers-split-business-from-technical
+question: v3 has no product and software layers. What happens to the principle that business facts live apart from build facts?
+context: Roadmap O5. The principle is cited by four decisions, and software/ontology/decision/actor-layers, in force, gives it its fields; the chosen option is applied to the principle during the v3 conversion (phase 4).
+options:
+  remove:
+    label: Remove the principle
+    decided: 'The layers principle is removed: v3 has no layers.'
+    decided_of: 48478b47da0d
+  reword:
+    label: 'Keep the idea, reworded without layers: what is decided is recorded apart from how it is built'
+    decided: 'The layers principle is reworded for v3: what is decided is recorded apart from how it is built, without layers.'
+    decided_of: 63d1433c4a0a
+proposal:
+  chose: reword
+  why: The split of what from how still guides v3 entries; only the layer folders go.
+answers:
+- chose: reword
+  said: Agree with all recommendations for now; real use on the AI factory will show issues
+  at: '2026-12-15T07:20:50+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1

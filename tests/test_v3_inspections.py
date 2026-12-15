@@ -14,6 +14,7 @@ from tests.v3_records import edit_options, load_fixture, patch_record, record_an
 from ogy.v3.assignments import effective_answers
 from ogy.v3.candidates import option_snapshot, reviewed_history
 from ogy.v3.cli import check, run
+from ogy.v3.history_events import seal_answer
 from ogy.v3.inspections import binding_value, fingerprint
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, literal_data, parse_fields
 from ogy.v3.records import record_data
@@ -52,7 +53,7 @@ def test_cross_call_save_checks_only_carried_reviewed_meaning(tmp_path, capsys, 
         event_path = root / "history/events/second.yml"
         event = record_data(load(root).history.events["second"])
         event["supersedes"] = [{"event": "first", "target": "parameter/hold", "fields": []}]
-        any_yaml.replace(event_path, literal_data(event))
+        any_yaml.replace(event_path, literal_data(seal_answer("second", event)))
         any_yaml.replace(root / "parameter/hold.yml", {**record_data(snapshot.entries["parameter/hold"]), "value": 3})
     elif change == "candidate":
         options = [record_data(option) for option in snapshot.entries[decision].options()]

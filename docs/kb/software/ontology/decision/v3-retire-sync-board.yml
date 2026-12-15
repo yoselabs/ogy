@@ -1,0 +1,21 @@
+because:
+- software/ontology/decision/v3-proposed-sections
+question: What happens to the tracker sync, the board, and the decisions waiting in v1 when v1 goes?
+context: Roadmap O7.
+options:
+  retire:
+    label: Retire the sync and the board with v1; waiting decisions convert as unanswered
+    decided: The tracker sync and the board retire with v1; decisions waiting in v1 convert to v3 unanswered.
+    decided_of: 3a59010e8a57
+  port:
+    label: Port the sync and the board to v3 before v1 goes
+    decided: The tracker sync and the board are ported to v3 before v1 goes.
+    decided_of: 8e3ae36b277e
+proposal:
+  chose: retire
+  why: 'One version of everything: neither is needed to capture or build, and the board can return later if still wanted.'
+answers:
+- chose: retire
+  said: Agree with all recommendations for now; real use on the AI factory will show issues
+  at: '2026-12-15T07:21:26+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
