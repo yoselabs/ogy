@@ -11,6 +11,7 @@ import any_yaml
 import pytest
 
 from ogy.v3.cli import run
+from ogy.v3.snapshot import base_path
 lazy from ogy.v3.model import Value
 
 if TYPE_CHECKING:
@@ -26,7 +27,8 @@ def displayed_fingerprint(output: str) -> str:
 
 
 def capture_files(root: Path) -> dict[Path, bytes]:
-    return {path.relative_to(root): path.read_bytes() for path in root.rglob("*") if path.is_file()}
+    paths = {path for path in root.rglob("*") if path.is_file()} | {base_path(root)}
+    return {path.relative_to(root.parent): path.read_bytes() for path in paths}
 
 
 @pytest.fixture(params=["entries", "facts"])

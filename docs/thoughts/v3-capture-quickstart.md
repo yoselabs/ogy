@@ -1,60 +1,78 @@
 # Capture a fresh v3 knowledge base
 
 Use `just ogy3`; `just ogy` still reads the existing knowledge base.
-Choose `entries/` beside `base.yml`, or `facts/` with `base.yml` inside.
-`put` starts a fresh directory. Keep batch input files outside it.
-Read kind fields with `just ogy3 show --view schema all`.
-Prepare a JSON batch in `capture.json`:
-
+Choose `base=entries` (beside `base.yml`) or `base=facts` (`base.yml` inside).
+Keep batch input files outside it; read `just ogy3 show --view schema all` first.
+Save this as `capture.json`; the missing decision remains work left until next.json:
 ```json
 {"members":[
-  {"address":"area/shop","create":{"area":"shop","says":"Animal reservations."}},
-  {"address":"parameter/hold","create":{"area":"shop","value":5,"unit":"days"}}
+ {"address":"area/shop","create":{"area":"shop","says":"Animal reservations."}},
+ {"address":"parameter/hold","create":{"area":"shop","because":["decision/hold-policy"],"value":5,"unit":"days"}}
 ],"inspection":{"absent":["area/shop","parameter/hold"]}}
 ```
-
 ```sh
-just ogy3 put entries --file capture.json --preview
-just ogy3 put entries --file capture.json
-just ogy3 check entries
-just ogy3 show --view context entries
-just ogy3 show parameter/hold entries
+base=entries # use facts instead for the other layout
+just ogy3 put "$base" --file capture.json --preview
+just ogy3 put "$base" --file capture.json
+just ogy3 show --view context "$base"
+just ogy3 show parameter/hold "$base"
 ```
-
-Read the constitution, glossary and work left in context. Partial saves keep work
-left visible. Copy **Entry fingerprint** from `show` into `patch.json` as `SEEN`:
-
+Read the constitution, glossary and work left. Copy **Entry fingerprint** into SEEN
+in `patch.json` below. A proposal never changes five days before an effective answer.
 ```json
 {"members":[{"address":"parameter/hold","patch":{"says":"Hold duration in days."}}],
  "inspection":{"targets":[{"address":"parameter/hold","seen":"SEEN"}]}}
 ```
-
 ```sh
-just ogy3 put entries --file patch.json
-just ogy3 show parameter/hold entries
+just ogy3 put "$base" --file patch.json
+just ogy3 show parameter/hold "$base"
 ```
-
-A stale entry fingerprint is refused without saving: show again, inspect the change,
-and use its new fingerprint. For each create, put its address in `inspection.absent`.
-Add the pain, decision, options and flow in `next.json`; read each kind's schema.
-A proposal names an option; its `sets` describe changes. Proposed three days leaves
-current five unchanged. Show the question and every option to the owner:
-
+A stale patch is refused without saving: show again, inspect, use the new fingerprint.
+Save this complete next batch as `next.json`:
+```json
+{"members":[
+ {"address":"pain/abandoned-reservations","create":{"area":"shop","says":"Animals wait for adopters who never return.","wanted":"Animals reach suitable homes promptly."}},
+ {"address":"decision/hold-policy","create":{"area":"shop","says":"How long should the shop hold an animal?","because":["pain/abandoned-reservations"],"uses":["parameter/hold"],"options":[
+   {"id":"short","label":"Hold for three days.","sets":{"parameter/hold":{"value":3}}},
+   {"id":"long","label":"Hold for five days.","sets":{"parameter/hold":{"value":5}}}]}},
+ {"address":"decision/capture-grant","create":{"area":"shop","says":"May the agent choose the holding period?","because":["pain/abandoned-reservations"],"options":[
+   {"id":"allow","label":"Agent may choose the holding period.","delegates":{"targets":["decision/hold-policy"],"when":{"text":"Only this capture run."}}},
+   {"id":"owner","label":"Owner chooses the holding period."}]}}
+],"inspection":{"absent":["pain/abandoned-reservations","decision/hold-policy","decision/capture-grant"]}}
+```
 ```sh
-just ogy3 put entries --file next.json
-just ogy3 review entries --cards decision/hold-policy
-just ogy3 answer entries decision/hold-policy short --seen DISPLAY --by owner \
-  --said 'Use three days.' --where ai:capture/session
-just ogy3 show --view readback entries
-just ogy3 check entries
-just ogy3 check entries --ready flow/launch
+just ogy3 put "$base" --file next.json
+just ogy3 review "$base" --cards decision/capture-grant
 ```
-
-Copy **Display fingerprint** from review into `DISPLAY`; an answer binds that display.
-If stale, review again and show the new card. Record a live paraphrase and session.
-Never answer for the owner. An authorized agent choice omits `--by` (prints a hint)
-or uses `--by agent`, with `--delegated EVENT` from the owner's effective grant.
-Read back paraphrases and speakers. `tests/test_v3_capture.py` exercises both.
-Readiness discloses source inspection and verification as not built; it covers built
-checks in the named scope only. Pending answers, corrections and switching an
-answered decision are not CLI features yet.
+Show the question and every option. **STOP: wait for the owner's own words.**
+If words fit two options, ask again. Only after an unambiguous live answer, record:
+```sh
+just ogy3 answer "$base" decision/capture-grant '<chosen option>' --seen '<Display fingerprint>' --by owner \
+  --said '<your one-line paraphrase of what the owner said>' --where '<session>'
+just ogy3 show --view readback "$base"
+```
+If refused as stale, review again, show the new display and get the owner's assent
+before recording it. Never reuse assent to an older display or answer for the owner.
+If the owner chose allow, copy EVENT from the `event:` line of that effective owner
+answer to `decision/capture-grant -> allow` in read-back. Then review the hold:
+```sh
+just ogy3 review "$base" --cards decision/hold-policy
+```
+With that grant, the agent chooses within its scope and records its own choice:
+```sh
+just ogy3 answer "$base" decision/hold-policy '<chosen option>' --seen '<Display fingerprint>' \
+  --delegated '<EVENT>' --said '<your one-line paraphrase of your choice>' --where '<session>'
+```
+Omitting `--by` records the agent and prints the hint. If the owner chose owner,
+show the hold card, **STOP**, and wait for an unambiguous live answer instead:
+```sh
+just ogy3 answer "$base" decision/hold-policy '<chosen option>' --seen '<Display fingerprint>' --by owner \
+  --said '<your one-line paraphrase of what the owner said>' --where '<session>'
+```
+```sh
+just ogy3 show --view readback "$base"
+just ogy3 check "$base"
+```
+Read back both paraphrases and speakers; check must have no holes, waiting or repairs.
+Source inspection and verification are not built. Pending answers, corrections and
+switching an answered decision remain deferred. Script: `tests/test_v3_capture.py`.

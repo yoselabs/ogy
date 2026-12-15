@@ -2184,3 +2184,19 @@ includes the patch envelope and command. All 130 successful frozen entry display
 were regenerated with the canonical function from their retained typed entry data.
 One capture script still owns the end-to-end run and reuses the existing pet-shop
 fixture. Gate outcome is reported in the handoff; untested as an agent eval.
+
+Astra round 1 quickstart correction (ogy-99qb): deterministic only, untested as
+an agent eval. Adoption rule: the document's three JSON batches replay through
+the real CLI to no findings or waiting work in both layouts, for both grant
+options and both holding periods (8 of 8 paths); bare `just check` must be green.
+The first replay exposed that choosing five left the preset three-day proposal
+waiting and the parameter without a consumer. The final example has no preset
+proposal, declares the consumer and gives the parameter its decision reason.
+All eight paths now pass. Owner recording is separated from review by an explicit
+stop for live unambiguous words, with placeholders for choice, paraphrase and
+session; stale owner assent must be renewed. The grant event is obtained from
+read-back before the agent's separate answer. The refusal snapshots use the
+canonical `base_path`, including the entries layout's sibling base.yml; changing
+that file in each temporary base changes the snapshot and restoring it restores
+the exact bytes. The existing end-to-end test passes in both layouts. No
+production code changed; the quickstart has 78 lines. Gate result at handoff.
