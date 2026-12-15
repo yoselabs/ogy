@@ -12,6 +12,7 @@ from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
 from fastmcp.exceptions import ToolError
 from tests.conftest import commit, init_repo
+from tests.v3_records import files
 
 from ogy.v3 import cli as v3_cli
 from ogy.v3.mcp_server import build_v3
@@ -378,20 +379,16 @@ def test_not_found_and_usage_are_tool_errors_and_the_server_goes_on(tmp_path: Pa
     assert not asyncio.run(session())
 
 
-def tree_bytes(root: Path) -> dict[str, bytes]:
-    return {str(path.relative_to(root)): path.read_bytes() for path in sorted(root.rglob("*")) if path.is_file()}
-
-
 def test_put_previews_a_valid_change_without_saving(tmp_path: Path) -> None:
     root = copytree(PET_SHOP, tmp_path / "shop")
     batch = tmp_path / "shop" / ".batch" / "batch.json"
     batch.parent.mkdir()
     batch.write_text('[{"address": "parameter/hold", "patch": {"value": 7}}]\n')
-    before = tree_bytes(root)
+    before = files(root)
     answered = call("put", {"directory": str(root), "file": str(batch), "preview": True})
     assert answered["exit_code"] == 0
     assert "preview valid" in str(answered["output"])
-    assert tree_bytes(root) == before  # contents, not only names
+    assert files(root) == before  # contents, not only names
 
 
 def test_findings_are_a_result_and_a_refused_call_leaves_the_server_answering(tmp_path: Path) -> None:
@@ -428,7 +425,7 @@ def test_a_batch_file_outside_the_repository_is_refused_before_reading(tmp_path:
     outside.write_text("[]\n")
     link = root / "link.yml"
     link.symlink_to(outside)
-    before = tree_bytes(root)
+    before = files(root)
 
     async def refused(file: str) -> str:
         async with Client(build_v3()) as client:
@@ -438,7 +435,7 @@ def test_a_batch_file_outside_the_repository_is_refused_before_reading(tmp_path:
 
     for file in (str(outside), str(link), str(root / ".." / "outside.yml")):
         assert "inside the repository" in asyncio.run(refused(file))
-    assert tree_bytes(root) == before
+    assert files(root) == before
 
 
 def test_dispatcher_exits_two_and_three_are_tool_errors_and_the_client_survives(tmp_path: Path) -> None:

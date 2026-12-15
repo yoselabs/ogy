@@ -7,7 +7,7 @@ from typing import cast
 import any_yaml
 import pytest
 from git_porcelain import Sha, Tree
-from tests.v3_records import load_fixture, record_answer, write_answer
+from tests.v3_records import LAYOUTS, load_fixture, record_answer, write_answer
 
 from ogy.v3 import git_reader
 from ogy.v3.assignments import effective_answers, prescriptions
@@ -50,7 +50,7 @@ def reviewed_shop(root, *, pending=False):
     return policy, hold
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_edited_candidate_cannot_change_reviewed_choice_or_deferral(tmp_path, layout):
     root = tmp_path / layout
     policy, _ = reviewed_shop(root)
@@ -64,7 +64,7 @@ def test_edited_candidate_cannot_change_reviewed_choice_or_deferral(tmp_path, la
     assert record_data(original[0].option) == policy["options"][0]
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_hypothetical_resolves_original_live_only_reviewed_fingerprint(tmp_path, layout):
     root = tmp_path / layout
     _, hold = reviewed_shop(root)
@@ -82,7 +82,7 @@ def test_pending_event_does_not_select_or_defer(tmp_path):
     assert effective_answers(load(tmp_path / "facts")) == ()
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_inline_answer_without_history_is_refused_instead_of_establishing_policy(tmp_path, layout):
     """ogy-pl65: Given a raw pick without history, loading refuses assent in either layout."""
     root = tmp_path / layout
@@ -96,7 +96,7 @@ def test_inline_answer_without_history_is_refused_instead_of_establishing_policy
     assert any(finding.check == "R1" and finding.subject == "decision/policy" for finding in check(snapshot))
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("receipt", ["valid", "missing", "changed"])
 def test_plain_load_counts_only_receipt_backed_history(tmp_path, layout, receipt):
     """ogy-pl65: Given an answer event, only its intact retained review establishes an answer."""
@@ -123,7 +123,7 @@ def test_plain_load_counts_only_receipt_backed_history(tmp_path, layout, receipt
         assert any(finding.check == "R1" for finding in check(snapshot))
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_each_revision_uses_its_constitution_for_reviewed_foundations(tmp_path, monkeypatch, layout):
     """ogy-pl65: Saved selectors and the absent-config default ignore working-copy settings."""
     root = tmp_path / layout
@@ -191,7 +191,7 @@ def test_wholly_superseded_metadata_only_choice_is_no_longer_effective(tmp_path)
 
 
 @pytest.mark.parametrize("pending", [False, True])
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_supersession_preserves_only_surviving_reviewed_meaning(tmp_path, layout, pending):
     root = tmp_path / layout
     policy, hold = reviewed_shop(root)

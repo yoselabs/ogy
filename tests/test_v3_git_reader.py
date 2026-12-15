@@ -15,6 +15,7 @@ from tests.conftest import commit
 from tests.git_spawns import _spawned
 from tests.test_v3_mutations import seed
 from tests.v3_history import retain_loss
+from tests.v3_records import LAYOUTS
 
 from ogy.v3 import cli as cli_module
 from ogy.v3 import git_reader
@@ -687,7 +688,7 @@ def test_snapshot_reads_regular_committed_files_in_whitespace_root(repo, monkeyp
     assert run_git(root, "rev-parse", "HEAD", ambient=os.environ).strip() == sha
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("qualified", [False, True])
 @pytest.mark.parametrize("location", ["inside", "outside", "explicit", "alias"])
 def test_head_removal_evidence_is_checked_before_preview_and_between_cli_calls(repo, monkeypatch, capsys, *, layout, qualified, location):
@@ -716,7 +717,7 @@ def test_head_removal_evidence_is_checked_before_preview_and_between_cli_calls(r
     assert "HEAD" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("qualified", [False, True])
 @pytest.mark.parametrize("caller", ["inner", "outer", "explicit-outer"])
 def test_nested_base_uses_its_own_committed_removal_evidence(tmp_path, monkeypatch, capsys, *, layout, qualified, caller):

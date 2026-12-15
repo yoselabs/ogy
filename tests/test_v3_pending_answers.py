@@ -3,9 +3,9 @@
 import pytest
 from tests import test_v3_capture as capture
 from tests.test_v3_answer_creation import CREATED, FRESH
-from tests.test_v3_answers import files
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import granted_shop, persist_snapshot, shop
+from tests.v3_records import LAYOUTS, files
 
 from ogy.v3 import answers
 from ogy.v3.answers import answer_batch
@@ -22,7 +22,6 @@ from ogy.v3.storage import read_baseline
 from ogy.v3.work import computed_work
 from ogy.v3.writer import save_batch
 
-LAYOUTS = pytest.mark.parametrize("layout", ["entries", "facts"])
 captured_shop = capture.captured_shop
 
 
