@@ -1,7 +1,36 @@
 # OGY eval ledger
 
 Answer-created placement (ogy-6eq0, C19, 2026-12-15): **untested as an agent eval**;
-deterministic regression only. Built to coordinator decision C19, superseding the
+deterministic regression only. Round 4 (ogy-le5i): the corrected failure-first
+preview/save agreement run had 16 failures and six passes (two earlier fixture
+setup failures excluded). All three reported refusals reproduce in both layouts;
+updated bindings also exposed the inverse disagreement. The 22 new cases cover
+retired identity, pending/effective fork, stale and refreshed bindings, second
+answer placement, value 7 over authored 9, and valid creation. One shared
+`transactions.import_authority` prepares combined history, resolves and validates
+all history refusals, checks initial placement and import transitions, and checks
+save-bound imported inspections against that history. Ordinary inspections keep
+their early ordering and aggregate all stale cards. Writer preparation delegates to
+the same preview pipeline; its separate literal preview, resolution, authority,
+reservations and transition-validation block is deleted. Candidate authority
+is retained for publication; final generated-event validation remains a separate
+publication obligation. No checks.py duplication remained to remove. Preview-only
+exploration retains its existing inspection and import behaviour. The requested
+creation/agreement/transaction/readiness command passes all 322 cases. Existing
+tests outside the creation files are unedited. Source files/functions remain
+within 400/80 lines (transactions: 212 lines, largest function 76; writer: 159,
+largest 57); no Snapshot field or module state added. The single bare gate
+exited 1: 4,666 tests passed and 11 failed, with one lazy-import lint finding
+and three test-fixture type errors. Logs were read and all reported issues
+corrected. Eight test failures required validating unchanged replay imports,
+not just new event ids; three required preserving early absence diagnostics.
+A first follow-up run exposed four more inspection cases: imported reservations
+must precede absence checks, and ordinary checks must report every stale card.
+After correcting the split, all 685 requested/history-review/inspection cases
+pass, as do all 302 history/protection/writer cases. Existing tests were not
+changed to fix these failures. Lint, typecheck and the gate were not rerun;
+final green gate remains unverified. `ogy check` passes. No agent-quality metric
+was measured. Built to coordinator decision C19, superseding the
 dropped wide and narrow attempts. Primary engineering metric: creation/replay
 regression failures; adopt at zero with the existing transaction and readiness
 tests unchanged and bare `just check` exit 0. Astra measured 14 of the original
