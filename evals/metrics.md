@@ -1716,3 +1716,5 @@ This is deterministic regression validation, **untested as an agent eval**.
 Converter round 5 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 29 snapshots listed whole, unaccounted 0, unread 0; fixture 25 entries, 1 event. Deterministic; no agent eval.
 
 Converter round 6 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 2298 loss rows (6 parent.position), unaccounted 0, unread 0. Deterministic.
+
+Converter round 7 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 2298 loss rows, 1831 readings, unaccounted 0, unread 0, generic inventory gaps 0. Deterministic.

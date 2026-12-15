@@ -135,7 +135,7 @@ def restore(
             prefix = f"{owner['kind']}/{owner['id']}#outcomes/{step}"
             position = case_position(members, order, ctx, prefix)  # type: ignore[arg-type]
             if isinstance(order, int | float) and not isinstance(order, bool):
-                ctx.orders[f"{prefix}/{key}"] = float(order)
+                ctx.orders[f"{prefix}/{key}"] = order
         index = min(position, len(members))  # type: ignore[arg-type]
         members.insert(index, body)  # type: ignore[union-attr]
     return result, inner, body, index

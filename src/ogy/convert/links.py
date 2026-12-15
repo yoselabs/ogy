@@ -23,7 +23,7 @@ class Context:
     rows: list[IdentityRow] = field(default_factory=list)
     performed: dict[str, str] = field(default_factory=dict)  # transition -> the workflow whose outcome performs it
     ends: dict[str, dict[str, str]] = field(default_factory=dict)
-    orders: dict[str, float] = field(default_factory=dict)
+    orders: dict[str, int | float] = field(default_factory=dict)
     created: set[str] = field(default_factory=set)
     entries: list[V1Entry] = field(default_factory=list)
     used_ends: set[tuple[str, str]] = field(default_factory=set)

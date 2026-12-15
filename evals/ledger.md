@@ -2411,3 +2411,7 @@ v1 to v3 converter, round 6 (2026-12-15, ogy-0hdb): **untested as an agent eval*
 required for removed addresses, snapshot holding shapes checked before items, symlinks named unread, inventory checks each end's own text
 and the retained content's fingerprint. Proved by `tests/test_convert_gate.py` and `tests/test_convert_inputs.py`; see
 `evals/convert/README.md` ("Round 6").
+
+v1 to v3 converter, round 7 (2026-12-15, ogy-0hdb, ogy-jzvw): **untested as an agent eval**; deterministic only. Integer priorities,
+explicit null parts, and one generic accounting rule in place of the per-shape inventory walks. Proved by `tests/test_convert_gate.py`,
+`tests/test_convert_review.py` and `tests/test_convert_inputs.py` (17 damage controls); see `evals/convert/README.md` ("Round 7").

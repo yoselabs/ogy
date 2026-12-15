@@ -4,6 +4,7 @@ from datetime import datetime
 from shutil import copytree
 lazy from pathlib import Path
 
+import pytest
 from tests.test_convert import FIXTURE, small
 
 from ogy.convert import convert_kb
@@ -563,3 +564,39 @@ def test_unreadable_input_is_listed_not_fatal(tmp_path: Path) -> None:
     (root / "product/shop/removed.yml").write_text("format: 1\nitems:\n- id: x\n  at: 2026-02-31 08:00:00+01:00\n")
     conversion = convert_kb(root)
     assert any("pet" in path or "removed.yml" in path for path, _ in conversion.unread)
+
+
+BIG = 2**53
+
+
+@pytest.mark.parametrize("low_first", [True, False])
+def test_priorities_above_two_to_the_53_keep_their_difference(tmp_path: Path, low_first: bool) -> None:
+    low, high = (BIG, BIG + 1) if low_first else (BIG + 1, BIG)
+    cases = {
+        "ok": {"order": low, "when": {"text": "a"}, "then": "done"},
+        "other": {"order": high, "when": {"text": "a"}, "then": "done"},
+        "otherwise": {"then": "done"},
+    }
+    root = small(tmp_path, {"product/shop/workflow/checkout.yml": workflow(pay={"says": "Pay.", "cases": cases})})
+    outcomes = at(convert_kb(root).entries["flow/checkout"], "steps", 0, "outcomes")
+    assert [at(o, "id") for o in sequence(outcomes)] == (["ok", "other", "otherwise"] if low_first else ["other", "ok", "otherwise"])
+
+
+@pytest.mark.parametrize("restored", [BIG, BIG + 1])
+def test_a_restored_case_is_placed_by_an_exact_priority(tmp_path: Path, restored: int) -> None:
+    cases = {"live": {"order": BIG + 1, "when": {"text": "b"}, "then": "done"}, "otherwise": {"then": "done"}}
+    live = workflow(pay={"says": "Pay.", "cases": cases})
+    parent = {"address": "product/shop/workflow/checkout/step/pay", "key": "cases", "position": 0}
+    case = removal(
+        "product/shop/workflow/checkout/step/pay/case/gone",
+        "case",
+        "2026-11-20T10:00:00+00:00",
+        parent=parent,
+        snapshot={"order": restored, "when": {"text": "a"}, "then": "done"},
+    )
+    conversion = convert_kb(
+        small(tmp_path, {"product/shop/workflow/checkout.yml": live, "product/shop/removed.yml": {"format": 1, "items": [case]}})
+    )
+    before = next(c for c in conversion.content.values() if c["id"] == "checkout")
+    ids = [at(o, "id") for o in sequence(at(before, "steps", 0, "outcomes"))]
+    assert ids == (["gone", "live", "otherwise"] if restored == BIG else ["live", "gone", "otherwise"])

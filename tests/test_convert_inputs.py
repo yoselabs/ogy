@@ -2,25 +2,20 @@
 
 import os
 from shutil import copytree
-from typing import cast
 lazy from collections.abc import Callable
 lazy from pathlib import Path
 
-import any_yaml
 import pytest
-from tests.conftest import python
+from tests.convert_inventory import Accounts, destination
 from tests.test_convert import FIXTURE, small
 from tests.test_convert_review import removal, workflow
 
 from ogy.convert import convert_kb, reader
 from ogy.convert.__main__ import main
-from ogy.convert.coerce import sequence
 from ogy.convert.report import render_summary
-from ogy.snapshot import load
-from ogy.source import WorktreeSource
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.model import record_data, validate_entry
-lazy from ogy.convert.model import Conversion, IdentityRow
+lazy from ogy.convert.model import Conversion
 
 LEDGER = "product/shop/removed.yml"
 
@@ -33,133 +28,28 @@ ANSWERED = {
 REPO = FIXTURE.parent.parent
 
 
-def find(held: object, key: str) -> object | None:
-    """The part a field holds under a key: a mapping's value, or the list item whose id it is."""
-    if isinstance(held, dict):
-        return held.get(key)
-    return next((item for item in sequence(held) if isinstance(item, dict) and item.get("id") == key), None)  # type: ignore[arg-type]
+def copy_of_the_fixture(tmp_path: Path, name: str) -> Path:
+    """A repository folder holding a copy of the fixture's knowledge base."""
+    return copytree(FIXTURE, tmp_path / name / "docs/kb").parents[1]
 
 
-def destination(conversion: Conversion, v3: str | None) -> object | None:
-    """The object a qualified v3 address names in the built entries, or None when nothing is there."""
-    if v3 is None:
-        return None
-    entry, _, part = v3.partition("#")
-    found: object | None = conversion.entries.get(entry)
-    segments = part.split("/") if part else []
-    if segments[:1] == ["outcomes"] and len(segments) == 3:  # the outcome of a step: flow#outcomes/<step>/<key>
-        found = find(found.get("steps") if isinstance(found, dict) else None, segments[1])
-        segments = ["outcomes", segments[2]]
-    for field, key in zip(segments[::2], segments[1::2], strict=False):
-        found = find(found.get(field) if isinstance(found, dict) else None, key)
-    return found
-
-
-def resolves(conversion: Conversion, v3: str | None) -> bool:
-    """A destination exists: the entry itself, or the part of an entry that holds it."""
-    return destination(conversion, v3) is not None
-
-
-def retained(conversion: Conversion, print_: str) -> bool:
-    """The content kept under a fingerprint hashes to that fingerprint again, read back through v3."""
-    content = conversion.content.get(print_)
-    try:
-        return content is not None and fingerprint(record_data(validate_entry(content))) == print_
-    except ValueError:
-        return False
-
-
-def event_resolves(conversion: Conversion, v3: str | None) -> bool:
-    """A removed row's history is real: an event names the entry and its before fingerprint is retained content."""
-    entry = (v3 or "").partition("#")[0]
-    return any(
-        entry in event["before"] and retained(conversion, event["before"][entry])  # type: ignore[index]
-        for event in conversion.events.values()
-    )
-
-
-def v1_inventory() -> set[str]:
-    """What v1 itself sees in the fixture: every address its loader reads, parts included, and every id its removed ledgers hold."""
-    found = {str(address) for address in load(WorktreeSource(REPO, "docs/kb"), python()).entries}
-    for path in FIXTURE.rglob("removed.yml"):
-        found |= {item["id"] for item in cast("dict[str, list[dict[str, str]]]", any_yaml.load(path.read_text()))["items"]}
-    return found
-
-
-def holds_key(body: object, key: str) -> bool:
-    if isinstance(body, dict):
-        return body.get("id") == key or key in body or any(holds_key(item, key) for item in body.values())
-    return isinstance(body, list) and any(holds_key(item, key) for item in body)
-
-
-FOLDED_PARTS = {"proposal": "proposal", "input": "inputs", "end": "ends", "workaround": "workarounds"}
-RULED = {"refused", "lost"}
-
-
-def completions(found: object) -> set[str]:
-    """Every text a `complete` destination holds anywhere in an object."""
-    if isinstance(found, dict):
-        own = {found["complete"]} if isinstance(found.get("complete"), str) else set()
-        return own.union(*(completions(item) for item in found.values()))
-    return set().union(*(completions(item) for item in found)) if isinstance(found, list) else set()
-
-
-def end_text(address: str) -> str:
-    """The sentence v1 wrote for an end."""
-    entry = next(e for a, e in load(WorktreeSource(REPO, "docs/kb"), python()).entries.items() if str(a) == address)
-    return str(entry.fields["says"])
-
-
-def row_ok(conversion: Conversion, row: IdentityRow, rows: dict[str, list[IdentityRow]]) -> bool:
-    if row.v3 is None and row.status == "merged" and row.part == "ends":  # an end is the text of a `complete` destination
-        flow = row.v1.rsplit("/", 2)[0]
-        text = end_text(row.v1)  # this end's own sentence, not any completion of the flow
-        return any(text in completions(destination(conversion, own.v3)) for own in rows.get(flow, []) if own.status == "converted")
-    if row.status == "removed":
-        return event_resolves(conversion, row.v3)
-    return row.status in RULED or (row.status in {"converted", "merged", "folded"} and resolves(conversion, row.v3))
-
-
-def accounted(conversion: Conversion, rows: dict[str, list[IdentityRow]], address: str) -> bool:
-    mine = rows.get(address, [])
-    if mine:  # every claim the converter made for the address must hold, not one of them
-        return all(row_ok(conversion, row, rows) for row in mine)
-    parts = address.split("/")
-    if len(parts) <= 4 and parts[0] != "constitution":
-        return False
-    keyless = parts[-1] in {"proposal", "timeout"}  # a part named by its kind alone
-    kind, key = (parts[-1] if keyless else parts[-2]), parts[-1]
-    owner = address.rsplit("/", 1 if keyless else 2)[0]
-    while owner not in rows and owner.count("/") > 3:  # a nested part (a case of a step): the nearest owner with a row
-        owner = owner.rsplit("/", 2)[0]
-    if any(row.status in RULED | {"folded"} for row in rows.get(owner, [])):
-        return True
-    homes = [destination(conversion, row.v3) for row in rows.get(owner, []) if row.status in {"converted", "merged"}]
-    if kind == "proposal":  # kept as the owner's own field
-        return any(isinstance(home, dict) and "proposal" in home for home in homes)
-    if kind in FOLDED_PARTS:  # kept as a field of the owner, which has its own row
-        return any(f.v1 == owner and f.name == FOLDED_PARTS[kind] for f in conversion.fields)
-    return any(holds_key(home, key) for home in homes)
-
-
-def inventory_gaps(conversion: Conversion) -> set[str]:
-    """v1's own inventory with no destination that exists and no explicit disposition."""
-    rows: dict[str, list[IdentityRow]] = {}
-    for row in conversion.identity_map:
-        rows.setdefault(row.v1, []).append(row)
-    return {address for address in v1_inventory() if not accounted(conversion, rows, address)}
+def inventory_gaps(conversion: Conversion, root: Path = REPO) -> set[str]:
+    """v1's own inputs, each leaf found where it landed in the output as v3 reads it, listed, or refused (tests/convert_inventory.py)."""
+    return Accounts(conversion, root).gaps()
 
 
 def test_every_expected_v1_entry_and_ledger_item_has_a_disposition(tmp_path: Path) -> None:
-    conversion = convert_kb(copytree(FIXTURE, tmp_path / "kb"))
-    assert inventory_gaps(conversion) == set()
+    root = copy_of_the_fixture(tmp_path, "kb")
+    conversion = convert_kb(root / "docs/kb")
+    assert inventory_gaps(conversion, root) == set()
     for address in ANSWERED:
         rows = [f for f in conversion.fields if f.v1 == address and f.name in {"agreed", "answers"}]
         assert rows and all(f.status in {"awaiting-4b", "refused"} for f in rows)
 
 
-def built(tmp_path: Path, name: str) -> Conversion:
-    return convert_kb(copytree(FIXTURE, tmp_path / name))
+def built(tmp_path: Path, name: str) -> tuple[Conversion, Path]:
+    root = copy_of_the_fixture(tmp_path, name)
+    return convert_kb(root / "docs/kb"), root
 
 
 def drop_key(conversion: Conversion, field: str, key: str) -> None:
@@ -182,12 +72,29 @@ def step_outcome(conversion: Conversion, key: str) -> dict[str, object]:
     return next(o for o in conversion.entries["flow/notify"]["steps"][0]["outcomes"] if o["id"] == key)  # type: ignore[index, union-attr]
 
 
+def swap_destinations(conversion: Conversion) -> None:
+    ok, other = step_outcome(conversion, "ok"), step_outcome(conversion, "otherwise")
+    ok["to"], other["to"] = other["to"], ok["to"]
+
+
+def foreign_content(conversion: Conversion) -> None:
+    """Another entry's correctly fingerprinted content under the event of the removed rule: it hashes, but is not that entry."""
+    rule = next(print_ for print_, c in conversion.content.items() if c.get("id") == "old-reminder-rule")
+    other = {**conversion.entries["decision/mailer"]}
+    new = fingerprint(record_data(validate_entry(other)))
+    conversion.content[new] = other
+    for event in conversion.events.values():
+        before = event["before"]
+        if before.get("decision/old-reminder-rule") == rule:  # type: ignore[union-attr]
+            before["decision/old-reminder-rule"] = new  # type: ignore[index]
+
+
 def retained_rule(conversion: Conversion) -> dict[str, object]:
     return next(c for c in conversion.content.values() if c.get("id") == "old-reminder-rule")  # type: ignore[union-attr]
 
 
 def test_the_inventory_has_no_gap_on_an_honest_run(tmp_path: Path) -> None:
-    assert inventory_gaps(built(tmp_path, "kb")) == set()
+    assert inventory_gaps(*built(tmp_path, "kb")) == set()
 
 
 @pytest.mark.parametrize(
@@ -206,12 +113,15 @@ def test_the_inventory_has_no_gap_on_an_honest_run(tmp_path: Path) -> None:
         ("every event", lambda c: c.events.clear(), "product/lending/rule/old-reminder-rule"),
         ("all retained content", lambda c: c.content.clear(), "product/lending/rule/old-reminder-rule"),
         ("both", lambda c: (c.events.clear(), c.content.clear()), "product/lending/rule/old-reminder-rule"),
-        ("a completion deleted", lambda c: step_outcome(c, "ok").pop("to"), "product/lending/workflow/notify/end/sent"),
+        ("a completion deleted", lambda c: step_outcome(c, "ok").pop("to"), "product/lending/workflow/notify/step/send/case/ok"),
         (
             "a completion replaced by the other",
             lambda c: step_outcome(c, "ok").update(to=step_outcome(c, "otherwise")["to"]),
-            "product/lending/workflow/notify/end/sent",
+            "product/lending/workflow/notify/step/send/case/ok",
         ),
+        ("success and failure swapped", swap_destinations, "product/lending/workflow/notify/step/send/case/otherwise"),
+        ("a removal event deleted", lambda c: c.events.clear(), "product/lending/rule/old-reminder-rule"),
+        ("foreign retained content", foreign_content, "product/lending/rule/old-reminder-rule"),
         ("a retained sentence deleted", lambda c: retained_rule(c).pop("says"), "product/lending/rule/old-reminder-rule"),
         ("retained content emptied", lambda c: retained_rule(c).clear(), "product/lending/rule/old-reminder-rule"),
     ],
@@ -219,16 +129,16 @@ def test_the_inventory_has_no_gap_on_an_honest_run(tmp_path: Path) -> None:
 def test_the_inventory_notices_output_that_disappears_while_the_claims_stay(
     tmp_path: Path, name: str, damage: Callable[[Conversion], object], gap: str
 ) -> None:
-    conversion = built(tmp_path, name.replace(" ", "-"))
+    conversion, root = built(tmp_path, name.replace(" ", "-"))
     damage(conversion)
-    assert gap in inventory_gaps(conversion), name
+    assert gap in inventory_gaps(conversion, root), name
 
 
 def test_the_inventory_catches_an_omitted_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    root = copytree(FIXTURE, tmp_path / "kb")
+    root = copy_of_the_fixture(tmp_path, "kb")
     real = reader.yaml_files
     monkeypatch.setattr(reader, "yaml_files", lambda r, u: [p for p in real(r, u) if "product/shared" not in p.as_posix()])
-    gaps = inventory_gaps(convert_kb(root))
+    gaps = inventory_gaps(convert_kb(root / "docs/kb"), root)
     assert {"product/shared/area/shared", "product/shared/term/loan", "product/shared/term/member"} <= gaps
 
 
@@ -288,7 +198,7 @@ def test_a_failed_decision_build_accounts_for_its_merged_rule(tmp_path: Path) ->
     assert rows["product/shop/decision/q"] == "refused"
     assert any(f.v1 == "product/shop/rule/q" for f in conversion.fields)
     merged = {row.v3 for row in conversion.identity_map if row.status == "merged"}
-    assert all(resolves(conversion, v3) for v3 in merged)
+    assert all(destination(conversion, v3) is not None for v3 in merged)
     assert conversion.merged_pairs == 0
 
 

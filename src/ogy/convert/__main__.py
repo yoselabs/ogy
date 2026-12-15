@@ -41,9 +41,9 @@ def shaped(part: Kind, found: Value) -> list[Value] | None:
 def parts_ok(ontology: Ontology, kind: Kind, data: Value) -> bool:
     """True when the nested parts of `data` pass v1's strict field check (the kind's parts, to any depth), each in its declared shape."""
     for part in ontology.parts_of(kind.kind):
-        found = data.get(part.key or "") if isinstance(data, dict) else None
-        if found is None:
-            continue
+        if not isinstance(data, dict) or (part.key or "") not in data:
+            continue  # absent; a key present with a null value is a value, and has no declared shape
+        found = data[part.key or ""]
         items = shaped(part, found)
         if items is None:
             return False

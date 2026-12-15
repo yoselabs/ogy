@@ -161,3 +161,17 @@ table (25 malformed bases) that each exit 3 and build nothing.
   fingerprint through v3's reader. Four new controls mutate the contents of existing destinations (a completion deleted or replaced by
   the other end, a retained sentence deleted, retained content emptied).
 - Counts (own base): 651 entries, 77 events, 2298 loss rows, 29 whole-snapshot rows; unaccounted 0, unread 0. Fixture unchanged.
+
+## Round 7 (Astra on fdabd282)
+
+- **Priorities stay integers** through sorting and restoring (they were floats, so `2^53` and `2^53+1` tied). Tested for live and for
+  removed cases.
+- **An explicit null part** (`proposal: null`, `timeout: null`) is a present value with no declared shape: the snapshot is listed whole.
+- **One accounting rule replaces the per-shape inventory walks** (ogy-jzvw; `tests/convert_inventory.py`). Every leaf of every v1 input
+  (a live entry or part, or a removal's snapshot) is found in the re-read output at its mapped identity, listed as a loss, a reading or
+  a waiting answer, or refused. A part with no row of its own is held to its owner's destination. An outcome's `then` is found in that
+  outcome alone (its own end, never another in the flow). A removal needs an event whose before fingerprint hashes back through v3 to
+  content of that entry holding that very qualified part. The same rule passes on the tool-library fixture and on `docs/kb` (0 gaps).
+- A conditional case's `order` is now a listed reading ("its position among the outcomes"), so the rule can see it moved.
+- Counts (own base): 651 entries, 77 events, 2298 loss rows, 1831 reviewed readings (they were 1813); unaccounted 0, unread 0. Fixture:
+  25 entries, 1 event, 107 loss rows, 31 readings (27).

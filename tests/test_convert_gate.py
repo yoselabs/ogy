@@ -11,6 +11,7 @@ from typing import cast
 
 import any_yaml
 import pytest
+from tests.convert_inventory import Accounts
 
 from ogy.convert import convert_kb
 from ogy.convert.__main__ import main, target_of, v1_gate
@@ -386,3 +387,41 @@ def test_an_empty_container_of_the_wrong_shape_lists_the_snapshot_whole(
     edit(root, "/".join([*ident.split("/")[:2], "removed.yml"]), lambda d: first(d).update(snapshot=snapshot))
     conversion = real(root)
     assert any(loss.v1 == ident and loss.name == "snapshot" for loss in conversion.losses)
+
+
+@pytest.mark.parametrize(
+    ("ident", "kind", "snapshot"),
+    [
+        (f"{P}/workflow/gone", "workflow", {"label": "Gone", "timeout": None}),
+        ("software/lending/decision/gone", "decision", {"says": "Gone?", "proposal": None}),
+        ("software/lending/decision/gone", "decision", {"says": "Gone?", "options": None}),
+    ],
+)
+def test_an_explicit_null_part_lists_the_snapshot_whole(tmp_path: Path, ident: str, kind: str, snapshot: dict[str, object]) -> None:
+    root = repo(tmp_path)
+    ledger(root, ident, kind, None)
+    edit(root, "/".join([*ident.split("/")[:2], "removed.yml"]), lambda d: first(d).update(snapshot=snapshot))
+    conversion = real(root)
+    assert any(loss.v1 == ident and loss.name == "snapshot" for loss in conversion.losses)
+
+
+def test_the_inventory_names_the_one_removal_whose_history_was_deleted(tmp_path: Path) -> None:
+    """Two removed attributes of one term: deleting the history of the first leaves the second's, and only the first is a gap."""
+    root = repo(tmp_path)
+    ledger(root, f"{P}/entity/tool/attribute/first", "attribute", {"address": f"{P}/entity/tool", "key": "attributes", "position": 0})
+    path = root / "docs/kb" / P / "removed.yml"
+    data = cast("dict[str, list[dict[str, object]]]", any_yaml.load(path.read_text()))
+    second = copy.deepcopy(data["items"][0])
+    second.update(id=f"{P}/entity/tool/attribute/second", at="2026-11-19T22:13:11+00:00")
+    data["items"].append(second)
+    any_yaml.replace(path, data)
+    conversion = real(root)
+    accounts = Accounts(conversion, root)
+    assert accounts.gaps() == set()
+    holding = {p: c for p, c in conversion.content.items() if "first" in (c.get("facts") or {})}  # type: ignore[attr-defined]
+    victim = min(holding, key=lambda p: len(holding[p]["facts"]))  # type: ignore[arg-type]
+    for key in [k for k, e in conversion.events.items() if victim in e["before"].values()]:  # type: ignore[union-attr]
+        del conversion.events[key]
+    del conversion.content[victim]
+    gaps = Accounts(conversion, root).gaps()
+    assert gaps and gaps <= {f"{P}/entity/tool/attribute/first", f"{P}/entity/tool/attribute/second"}, gaps

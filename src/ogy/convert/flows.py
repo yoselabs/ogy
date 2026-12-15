@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from ogy.convert.coerce import mapping, value, words
 from ogy.convert.common import common, reasons
-from ogy.convert.model import CONVERTED, LOST, MERGED, IdentityRow, Loss
+from ogy.convert.model import CONVERTED, LOST, MERGED, IdentityRow, Loss, Note
 from ogy.convert.rows import cut_row
 from ogy.convert.tracker import Tracker, show
 lazy from ogy.convert.links import Context
@@ -124,6 +124,8 @@ def outcome(
         sub.take("order")
         if kind == "choice" or key == "otherwise":
             sub.lose("order", "v1 tries a case with a condition by its `order`; a choice or the fallback keeps no order in v3.")
+        else:
+            ctx.sink.notes.append(Note(tr.address, "a case's `order` is its position among the outcomes", f"{sub.path}order"))
     found["to"] = place(sub, ctx, host, steps, ends)
     when = condition_of(sub, ctx, sub.take("when"))
     if when:
@@ -135,14 +137,14 @@ def outcome(
     return found
 
 
-def priority(item: tuple[str, Value]) -> tuple[int, float]:
+def priority(item: tuple[str, Value]) -> tuple[int, int | float]:
     """v1 tries cases by their numeric `order`; the case with no `when` (`otherwise`) is last."""
     name, body = item
     order = body.get("order") if isinstance(body, dict) else None
     if name == "otherwise":
         return (2, 0.0)
     if isinstance(order, int | float) and not isinstance(order, bool):
-        return (0, float(order))
+        return (0, order)
     return (1, 0.0)
 
 
@@ -218,7 +220,7 @@ def step_of(flow: Tracker, ctx: Context, key: str, body: Value, *, steps: set[st
             outcomes.append(outcome(sub, ctx, name, item, kind=kind, steps=steps, ends=ends, host=host))
             order = mapping(item).get("order")
             if isinstance(order, int | float) and not isinstance(order, bool):
-                ctx.orders[f"{host}#outcomes/{key}/{name}"] = float(order)
+                ctx.orders[f"{host}#outcomes/{key}/{name}"] = order
             seen.add(name)
             ctx.rows.append(
                 IdentityRow(f"{flow.address}/step/{key}/{kind}/{name}", f"{host}#outcomes/{key}/{name}", CONVERTED, part="outcomes")

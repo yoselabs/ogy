@@ -10,7 +10,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 - id clashes refused: 4
 - identity rows by status: converted 51, folded 1, lost 7, merged 14, refused 8, removed 1
 - top-level fields (partial: read, part of it has no home) by status: awaiting-4b 6, converted 71, lost 53, partial 15, refused 37
-- loss rows: 107; reviewed readings: 27
+- loss rows: 107; reviewed readings: 31
 - built files not carried: 19 (50 lines)
 - unaccounted values: 0
 - unread inputs: 0
@@ -111,6 +111,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 
 ## Readings the owner reviews in phase 4b
 
+- 4 x a case's `order` is its position among the outcomes
 - 1 x area of the same name in the other layer folded into one v3 area (the layers principle is open)
 - 7 x rule became a decision whose says is the rule sentence; it has no options yet
 
