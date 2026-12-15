@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import stat
 import tempfile
 from dataclasses import dataclass, field
@@ -163,6 +164,15 @@ def restore_path(path: Path, saved: tuple[bytes, int] | None) -> None:
         path.chmod(mode)
 
 
+def remove_empty_directory(directory: Path) -> None:
+    try:
+        directory.rmdir()
+    except OSError as failure:
+        # Unowned children, including interrupted atomic-write files, must survive.
+        if failure.errno not in {errno.ENOTEMPTY, errno.EEXIST}:
+            raise
+
+
 def rollback(
     before: dict[Path, tuple[bytes, int] | None], missing: set[Path], error: BaseException, immutable: ImmutableFiles | None = None
 ) -> None:
@@ -182,11 +192,11 @@ def rollback(
             restore_path(path, saved)
         except BaseException as failure:
             errors.append(failure)
-    for directory in sorted(missing, key=lambda path: len(path.parts), reverse=True):
+    for directory in sorted(missing, key=lambda path: (len(path.parts), str(path)), reverse=True):
         try:
             inspected = inspect_path(directory)
             if inspected is not None and stat.S_ISDIR(inspected.st_mode) and not (immutable is not None and immutable.preserves(directory)):
-                directory.rmdir()
+                remove_empty_directory(directory)
         except BaseException as failure:
             errors.append(failure)
     if errors:

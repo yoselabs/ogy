@@ -130,7 +130,7 @@ def publish(
     validate_destinations(paths | {root / ".probe"})
     # Snapshot-observed documents require recovery even when serialized without a change.
     required = removed | (required or set())
-    before = {path: before_image(path, required=path in required) for path in paths - immutable}
+    before = {path: before_image(path, required=path in required) for path in sorted(paths - immutable)}
     parents = {parent for path in paths for parent in path.parents} | {root, *root.parents}
     missing = {parent for parent in parents if inspect_path(parent) is None}
     journal = journal_path(root)

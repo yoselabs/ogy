@@ -22,6 +22,17 @@ class BusyError(OSError):
     """A working-copy operation already holds this base's lock; retry after it finishes."""
 
 
+def working_root(root: Path, repository: Path | None = None) -> Path:
+    """One physical identity, resolving symlinks before their following parent components."""
+    requested = repository / root if repository is not None else root
+    try:
+        return requested.resolve(strict=True)
+    except FileNotFoundError:
+        # Only unresolved paths need an absence probe; existing roots are classified under the lock.
+        inspect_path(requested)
+        return requested.resolve()
+
+
 def lock_path(root: Path) -> Path:
     """Stable per-account cache metadata, independent of process environment settings.
 
@@ -30,7 +41,7 @@ def lock_path(root: Path) -> Path:
     Failed bootstraps leave no metadata or speculative directories in the base's tree.
     """
     home = Path(pwd.getpwuid(os.getuid()).pw_dir)
-    return home / ".cache" / "ogy" / "v3-locks" / f"{digest(root.resolve().as_posix(), length=64)}.lock"
+    return home / ".cache" / "ogy" / "v3-locks" / f"{digest(working_root(root).as_posix(), length=64)}.lock"
 
 
 def acquire(root: Path, label: str) -> ProcessLock:

@@ -28,7 +28,7 @@ from ogy.v3.reservations import removed_identities
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Snapshot, entry_path, load_locked, require_contained
 from ogy.v3.storage import StorageBaseline
-from ogy.v3.storage_lock import acquire
+from ogy.v3.storage_lock import acquire, working_root
 from ogy.v3.transactions import BatchPreview, preview_batch
 lazy from ogy.v3.model import Value
 
@@ -66,9 +66,7 @@ def save_batch(
         return prepare_save(replace(source, answers=None), batch)
     if source.context.requested_revision != "." or source.context.revision != ".":
         return refused(source, "only the working copy can be written")
-    if source.repository is not None:
-        root = source.repository / root
-    if root.resolve() != baseline.root:
+    if working_root(root, source.repository) != baseline.root:
         return refused(source, "storage baseline belongs to another directory")
     root = baseline.root
     repository = repository_root(source.repository).resolve() if source.repository is not None else None

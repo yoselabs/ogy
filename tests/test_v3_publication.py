@@ -2,6 +2,7 @@
 
 import errno
 import os
+import tempfile
 from copy import deepcopy
 from multiprocessing import get_context
 from pathlib import Path
@@ -24,38 +25,120 @@ from ogy.v3.writer import save_batch
 lazy from ogy.v3.model import Value
 
 
-def interrupted_publication(root, events, content, stop, *, recovering=False):
-    """Exit without unwinding at a filesystem boundary; no exception can run rollback."""
-    replace, link, unlink = os.replace, os.link, os.unlink
+class InterruptedStream:
+    """Put a real partial write on disk before the uncatchable stop."""
+
+    def __init__(self, stream, boundary):
+        self.stream, self.boundary = stream, boundary
+
+    def __enter__(self):
+        self.stream.__enter__()
+        return self
+
+    def __exit__(self, *args):
+        return self.stream.__exit__(*args)
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+    def write(self, data):
+        split = max(1, len(data) // 2)
+        written = self.stream.write(data[:split])
+        self.stream.flush()
+        self.boundary("write", self.stream.fileno())
+        return written + self.stream.write(data[split:])
+
+
+def publication_boundaries(root, stop, connection):
+    """Observe file creation, partial writes and every durable recovery operation."""
+    journal = publication_recovery.journal_path(root)
     boundaries = []
 
-    def boundary(path):
-        path = Path(path)
-        if path.is_absolute() and (path.is_relative_to(root) or path == base_path(root) or path.suffix == ".undo"):
-            boundaries.append(path)
-            if len(boundaries) == stop:
-                os._exit(73)
+    def boundary(kind, target, dir_fd=None):
+        if isinstance(target, int):
+            target = Path(f"/proc/self/fd/{target}").readlink()
+        path = Path(target)
+        if dir_fd is not None and not path.is_absolute():
+            path = Path(f"/proc/self/fd/{dir_fd}").readlink() / path
+        if not (
+            path.is_relative_to(root)
+            or path == base_path(root)
+            or path == journal
+            or (path.parent == journal.parent and path.name.startswith(f".{journal.name}."))
+        ):
+            return
+        boundaries.append((kind, str(path)))
+        if len(boundaries) == stop:
+            connection.send(boundaries)
+            os._exit(73)
 
-    def replacing(src, dst, *args, **kwargs):
-        replace(src, dst, *args, **kwargs)
-        boundary(dst)
+    def wrap(original, kind, target_index=0):
+        def operation(*args, **kwargs):
+            result = original(*args, **kwargs)
+            boundary(kind, args[target_index], kwargs.get("dir_fd"))
+            return result
 
-    def linking(src, dst, *args, **kwargs):
-        link(src, dst, *args, **kwargs)
-        boundary(dst)
+        return operation
 
-    def unlinking(path, *args, **kwargs):
-        unlink(path, *args, **kwargs)
-        boundary(path)
+    mkstemp, fdopen = tempfile.mkstemp, os.fdopen
 
-    os.replace, os.link, os.unlink = replacing, linking, unlinking
+    def temporary(*args, **kwargs):
+        descriptor, path = mkstemp(*args, **kwargs)
+        boundary("temporary", path)
+        return descriptor, path
+
+    def opening(fd, *args, **kwargs):
+        return InterruptedStream(fdopen(fd, *args, **kwargs), boundary)
+
+    patch = pytest.MonkeyPatch()
+    patch.setattr(tempfile, "mkstemp", temporary)
+    patch.setattr(os, "fdopen", opening)
+    for name in ("replace", "link", "unlink", "chmod", "fchmod", "fsync", "rmdir"):
+        setattr(os, name, wrap(getattr(os, name), name, 1 if name in {"replace", "link"} else 0))
+    return boundaries
+
+
+def interrupted_publication(root, events, content, stop, connection, *, recovering=False):
+    boundaries = publication_boundaries(root, stop, connection)
     if recovering:
         assert not load(root).errors
     else:
         baseline = read_baseline(root)
-        result = save_batch(root, baseline, {"members": [], "inspection": {}}, events=events, content=content)
+        batch: Value = {
+            "members": [{"address": "actor/helper", "create": {"area": "work"}}],
+            "inspection": {"absent": ["actor/helper"]},
+        }
+        result = save_batch(root, baseline, batch, events=events, content=content)
         assert result.can_save, [(f.check, f.text) for f in result.findings]
+    connection.send(boundaries)
     os._exit(0)
+
+
+def run_interruption(root, events, content, stop=0, *, recovering=False):
+    context = get_context("spawn")
+    parent, child = context.Pipe(duplex=False)
+    process = context.Process(target=interrupted_publication, args=(root, events, content, stop, child), kwargs={"recovering": recovering})
+    try:
+        process.start()
+        child.close()
+        assert parent.poll(30), "publication process did not report its boundaries"
+        boundaries = parent.recv()
+        process.join(30)
+        assert not process.is_alive(), "publication process did not reach its boundary"
+        assert process.exitcode in (0, 73), process.exitcode
+        return process.exitcode, boundaries
+    finally:
+        if process.is_alive():
+            process.kill()
+            process.join(5)
+        parent.close()
+        child.close()
+
+
+def copy_base(source, target):
+    copytree(source, target)
+    if source.name == "entries":
+        copy2(base_path(source), base_path(target))
 
 
 def publication_fixture(root):
@@ -99,55 +182,75 @@ def publication_fixture(root):
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 def test_kill_at_every_publication_boundary_preserves_complete_answer_batch(tmp_path, layout):
-    """ogy-qalc: Given two answers and an uncommitted 417, every hard stop reopens atomically."""
-    root = tmp_path / layout
-    baseline, events, content = publication_fixture(root)
+    """ogy-qalc: partial writes and replacements recover atomically; clean exit commits."""
+    template = tmp_path / "template" / layout
+    baseline, events, content = publication_fixture(template)
     control = tmp_path / "control" / layout
-    copytree(root, control)
-    if layout == "entries":
-        copy2(base_path(root), base_path(control))
-    complete = save_batch(control, read_baseline(control), {"members": [], "inspection": {}}, events=events, content=content)
-    assert complete.can_save and complete.snapshot is not None, [(f.check, f.text) for f in complete.findings]
-    expected = publication.candidate_meaning(complete.snapshot)
+    copy_base(template, control)
+    status, trace = run_interruption(control, events, content)
+    assert status == 0 and not publication_recovery.journal_path(control).exists()
+    completed = load(control)
+    assert not completed.errors and len(reviewed_history(completed)) == 2
+    assert completed.entries["parameter/duration"].value("value") == 3
+    assert "actor/helper" in completed.entries
+    assert any(entry.value("value") == 417 for entry in completed.history.content.values())
+    assert all(answer.text("said") == "Use the selected option." for answer in completed.history.events.values())
+    expected = publication.candidate_meaning(completed)
     original = publication.candidate_meaning(baseline.snapshot)
-    before = contents(tmp_path)
-    # Each new stop advances one actual replacement/link/unlink, through the commit boundary.
-    for stop in range(1, 100):
-        child = get_context("spawn").Process(target=interrupted_publication, args=(root, events, content, stop))
-        child.start()
-        child.join(20)
-        assert not child.is_alive()
-        assert child.exitcode in (0, 73), child.exitcode
-        if child.exitcode == 73:
-            recovery = get_context("spawn").Process(
-                target=interrupted_publication,
-                args=(root, events, content, 1),
-                kwargs={"recovering": True},
-            )
-            recovery.start()
-            recovery.join(20)
-            assert not recovery.is_alive() and recovery.exitcode in (0, 73)
+    assert {"temporary", "write", "replace", "link", "unlink"} <= {kind for kind, _ in trace}
+    for stop in range(1, len(trace) + 1):
+        root = tmp_path / f"publication-{stop}" / layout
+        copy_base(template, root)
+        status, stopped = run_interruption(root, events, content, stop)
+        assert status == 73 and len(stopped) == stop
+        assert [kind for kind, _ in stopped] == [kind for kind, _ in trace[:stop]]
+        unrelated = []
+        kind, path = stopped[-1]
+        if kind in {"temporary", "write"} and Path(path).parent == root / "actor":
+            unrelated = [root / "actor/notes.txt", root / "actor/.helper.yml.unrelated.tmp"]
+            for item in unrelated:
+                item.write_bytes(b"Unrelated content stays intact.")
         reopened = load(root)
         assert not reopened.errors, reopened.errors
-        if reopened.history.events:
-            assert publication.candidate_meaning(reopened) == expected
-            assert set(reopened.history.events) == set(events)
-            assert reopened.entries["parameter/duration"].value("value") == 3
-            assert "term/new" in reopened.entries
-            assert len(reviewed_history(reopened)) == 2
-            assert all(answer.text("said") == "Use the selected option." for answer in reopened.history.events.values())
-            assert any(entry.value("value") == 417 for entry in reopened.history.content.values())
-        else:
-            assert publication.candidate_meaning(reopened) == original
-            assert contents(tmp_path) == before
-        if child.exitcode == 0:
-            break
-        if reopened.history.events:
-            # A kill after commit has the same complete result as an uninterrupted save.
-            break
-    else:
-        pytest.fail("publication did not finish within 99 boundaries")
-    assert stop > 10
+        assert publication.candidate_meaning(reopened) in (original, expected)
+        assert not publication_recovery.journal_path(root).exists()
+        assert all(item.read_bytes() == b"Unrelated content stays intact." for item in unrelated)
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_kill_at_every_recovery_boundary_finishes_the_original_rollback(tmp_path, layout):
+    """ogy-qalc: every recovery mutation, including recovery's partial writes, is restartable."""
+    template = tmp_path / "template" / layout
+    baseline, events, content = publication_fixture(template)
+    control = tmp_path / "control" / layout
+    copy_base(template, control)
+    status, publication_trace = run_interruption(control, events, content)
+    assert status == 0
+    stop_before_commit = next(
+        index - 1
+        for index, (kind, path) in enumerate(publication_trace, start=1)
+        if kind == "unlink" and Path(path).parent.name.startswith(".ogy-v3-owned-") and Path(path).name[0].isdigit()
+    )
+    checkpoint = tmp_path / "checkpoint" / layout
+    copy_base(template, checkpoint)
+    assert run_interruption(checkpoint, events, content, stop_before_commit)[0] == 73
+    assert publication_recovery.journal_path(checkpoint).exists()
+    status, recovery_trace = run_interruption(checkpoint, events, content, recovering=True)
+    assert status == 0 and not publication_recovery.journal_path(checkpoint).exists()
+    original = publication.candidate_meaning(baseline.snapshot)
+    assert publication.candidate_meaning(load(checkpoint)) == original
+    assert {"temporary", "write", "replace", "unlink", "chmod", "rmdir"} <= {kind for kind, _ in recovery_trace}
+    for stop in range(1, len(recovery_trace) + 1):
+        root = tmp_path / f"recovery-{stop}" / layout
+        copy_base(template, root)
+        assert run_interruption(root, events, content, stop_before_commit)[0] == 73
+        status, stopped = run_interruption(root, events, content, stop, recovering=True)
+        assert status == 73 and len(stopped) == stop
+        assert [kind for kind, _ in stopped] == [kind for kind, _ in recovery_trace[:stop]]
+        reopened = load(root)
+        assert not reopened.errors, reopened.errors
+        assert publication.candidate_meaning(reopened) == original
+        assert not publication_recovery.journal_path(root).exists()
 
 
 def exception_leaves(error):

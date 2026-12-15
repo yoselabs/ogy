@@ -192,3 +192,42 @@ def test_lock_namespace_refuses_readable_metadata(tmp_path, monkeypatch):
     monkeypatch.setattr(storage_lock, "lock_path", lambda root: directory / "base.lock")
     with pytest.raises(OSError, match="owned and protected"):
         storage_lock.acquire(tmp_path / "entries", "test")
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_symlink_parent_spelling_reads_the_base_it_locks_during_publication(tmp_path, monkeypatch, layout):
+    """ogy-qalc: a symlink followed by .. cannot recover another base's active undo."""
+    project, other = tmp_path / "project", tmp_path / "other"
+    (other / "subdir").mkdir(parents=True)
+    project.mkdir()
+    (project / "link").symlink_to(other / "subdir", target_is_directory=True)
+    actual, lexical = other / layout, project / layout
+    spelling = project / "link" / ".." / layout
+    for root in (actual, lexical):
+        assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    baseline = read_baseline(lexical)
+    assert save_batch(lexical, baseline, edit(baseline.snapshot, 417)).can_save
+    baseline = read_baseline(lexical)
+    paused, resume = Event(), Event()
+    verify = writer.reload_candidate
+
+    def verifying(root, *args, **kwargs):
+        if root == lexical:
+            paused.set()
+            assert resume.wait(20)
+        return verify(root, *args, **kwargs)
+
+    monkeypatch.setattr(writer, "reload_candidate", verifying)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        saving = pool.submit(save_batch, lexical, baseline, edit(baseline.snapshot, 3))
+        try:
+            assert paused.wait(20)
+            observed = read_baseline(spelling)
+            assert not observed.snapshot.errors
+            assert observed.root == actual
+            assert observed.snapshot.entries["parameter/duration"].value("value") == 5
+            assert load(spelling).entries["parameter/duration"].value("value") == 5
+        finally:
+            resume.set()
+        assert saving.result(timeout=20).can_save
+    assert load(lexical).entries["parameter/duration"].value("value") == 3
