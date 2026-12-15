@@ -2173,6 +2173,46 @@ Those tests now read private fixture copies through the real reader, retaining
 disposable repositories where repository selection is under test. Golden data
 and production locking semantics stay unchanged.
 
+Slice 20 (ogy-ksru, 2026-12-15): **untested as an agent eval**. Deterministic
+review-consequence regression coverage only; no capture or owner-comprehension
+measurement. Adoption requires zero review-display regressions and bare `just check`
+exit 0. `tests/test_v3_review_cards.py` exercises the shop golden and frozen T1
+poll/notify/bounded-exception golden (`tests/golden/v3/review-t1.txt`), common versus
+branch effects (`tests/golden/v3/review-delegate.txt`), current versus pending policy, sparse omissions and removals,
+typed fill previews, calls versus transfers, stable ordered display fingerprints,
+and mutation isolation. The tests were written first and failed with the missing
+renderer; follow-up disclosure tests failed before implementation. Rendering uses
+slice 19's effective projection without storing receipts, review rounds or assent.
+All 27 focused cases pass, including partial supersession and the failure-first
+empty-map regression: a sparse empty mapping retains existing fields. T1's
+immediate acknowledgement explicitly displays run-id and live-link writes beside
+the eventual report paths. Full eventual-result baselines bind reviewed meaning,
+including result rewording with an unchanged destination (seen failing first).
+The handled-call fixture distinguishes acknowledgement from report/failure/silence
+handling, also seen failing before the display correction.
+No agent-comparison adoption claim; gate results are
+reported at handoff.
+
+Slice 20 round 2 (ogy-ksru, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: review-binding regression failures; adopt at zero
+plus bare `just check` exit 0. Astra's S1/A1–A3 reproductions and Fable's shared
+formatter/binder and unchanged-value requirements add 20 deterministic cases:
+19 failed before their fixes; the previously untested Calls after choice branch
+passed its new control. All 47 review/binding cases now pass, and the 485-case
+review, binding, transaction, allocation and history-review run passes.
+Authored captions are JSON-delimited with `readiness.exact`; effective answers
+are displayed by event identity while selected cards and authored options retain
+order. Empty facts/states maps show their projected result; unchanged values are
+labelled unchanged. Call selection uses the existing classification, including an
+unknown recipient, and binds result meanings, handling actions and timer baselines.
+One helper owns binding, unused-name refusal and supplied-type validation; candidate
+batches retain their required allocation-before-type-validation stage. The updated
+T1/delegate goldens and explicit shop golden cover the changed display.
+The design and slice rows now cite coordinator decision C8 (2026-12-15): no state
+between review and answer; retain the display, fingerprint and receipt properties
+with the answer event after lock-time re-rendering. No claim of measured owner
+comprehension or agent improvement; final gate results are reported at handoff.
+
 
 Slice 20 (ogy-njo7), 2026-12-15: **untested as an agent eval**.
 Question: does a carried effective-decision binding retain reviewed meaning across

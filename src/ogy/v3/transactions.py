@@ -5,10 +5,10 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import dataclass, replace
 
-from ogy.v3.allocation import BatchMember, FieldFill, MemberError, allocate_batch
+from ogy.v3.allocation import BatchMember, MemberError, allocate_batch
 from ogy.v3.assignments import duplicate_answer_ids
 from ogy.v3.checks import check, check_base
-from ogy.v3.field_fills import bind_fills, validate_fills
+from ogy.v3.field_fills import bind_supplied, validate_fills
 from ogy.v3.identities import validate_identity
 from ogy.v3.inspections import check_coverage, check_inspection, unpack_batch
 from ogy.v3.links import Finding
@@ -65,22 +65,14 @@ def batch_member(value: Value) -> BatchMember:
     supplied = value.get("fills", {})
     if not isinstance(supplied, dict):
         shape_error("fills must be a mapping", "fills")
-    used: set[str] = set()
-    filled: list[FieldFill] = []
-    bound = bind_fills(patch, kind, supplied, used, filled)
-    if set(supplied) != used:
-        shape_error("fills contain unused names", "fills")
-    return BatchMember(address, operation, bound, tuple(filled), reason)
-
-
-def validate_supplied(member: BatchMember) -> None:
-    validate_fills(member.patch, member.supplied)
+    bound = bind_supplied([patch], kind, supplied, defer_validation=True)[0]
+    return BatchMember(address, operation, bound.data, bound.supplied, reason)
 
 
 def apply_member(snapshot: Snapshot, member: BatchMember, seen: set[str]) -> None:
     address, operation, patch = member.address, member.operation, member.patch
     kind, _, identity = address.partition("/")
-    validate_supplied(member)
+    validate_fills(member.patch, member.supplied)
     validate_patch(patch, kind)
     if address in seen:
         shape_error(f"duplicate batch address {address}", "address")

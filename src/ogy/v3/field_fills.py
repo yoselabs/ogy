@@ -4,10 +4,14 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from ogy.v3.model import KINDS, literal_data, parse_fields, shape_error, validate_field
 from ogy.v3.schema import COMMON, SHAPES
 from ogy.v3.values import Value, binding_marker
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 @dataclass(frozen=True)
@@ -16,6 +20,32 @@ class FieldFill:
     shape: str
     field: str
     location: str
+
+
+@dataclass(frozen=True)
+class BoundFields:
+    data: dict[str, Value]
+    supplied: tuple[FieldFill, ...]
+
+
+def bind_supplied(
+    records: Sequence[dict[str, Value]], shape: str, supplied: dict[str, Value], *, defer_validation: bool = False
+) -> tuple[BoundFields, ...]:
+    """Bind once, refuse unused names across the group, and validate inherited field types.
+
+    Candidate batches defer type validation until anonymous supplied records have identities.
+    """
+    used: set[str] = set()
+    bound = []
+    for data in records:
+        filled: list[FieldFill] = []
+        bound.append(BoundFields(bind_fills(data, shape, supplied, used, filled), tuple(filled)))
+    if used != supplied.keys():
+        shape_error("fills contain unused names", "fills")
+    if not defer_validation:
+        for item in bound:
+            validate_fills(item.data, item.supplied)
+    return tuple(bound)
 
 
 def bind_fills(
