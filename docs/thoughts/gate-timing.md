@@ -1,6 +1,10 @@
 # Gate timing lane
 
 Run `just gate-times` after the gate, or pass `--summary <path>` for another run.
+Run `just check-private-tmp` to run the whole gate with a fresh private `TMPDIR`,
+attribute its leftovers, and remove the directory even when either check fails.
+Only empty regular `uv-*.lock` files are known leftovers, left by every `uv run`
+step; any other entry fails the check as left by an unknown step.
 The helper reads the test log's `ogy-test-time` lines and adds all pytest stages.
 It reports step time minus pytest wall time as slot wait, clamped at zero;
 process startup and other runner overhead are included in that remainder.

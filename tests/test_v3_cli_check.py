@@ -11,11 +11,16 @@ from ogy.v3.cli import run
 POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
 
 
-def test_check_verb_is_registered_by_its_module():
+def test_check_verb_is_registered_by_its_module(capsys):
     """The dispatcher builds the check parser from cli_check, not inline."""
     assert cli.MODULES["check"] is cli_check
     assert cli_check.NAME == "check"
-    assert cli_check.HELP
+    with pytest.raises(SystemExit) as exited:
+        run(["--help"])
+    assert exited.value.code == 0
+    help_text = capsys.readouterr().out
+    assert cli_check.NAME in help_text
+    assert cli_check.HELP in help_text
 
 
 def test_check_ready_rejects_empty_selection(tmp_path, capsys):

@@ -344,6 +344,7 @@ search-path = [".", "tests"]
 project-excludes = ["tests/fixtures/**", "skills/*/tests/fixture/**", "docs/design/board/labs/**"]
 
 [tool.pyrefly.errors]
+redundant-condition = "error"
 deprecated = "error"
 redundant-cast = "error"
 unreachable-except-clause = "error"

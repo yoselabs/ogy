@@ -11,11 +11,16 @@ from ogy.v3.cli import run
 POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
 
 
-def test_show_verb_is_registered_by_its_module():
+def test_show_verb_is_registered_by_its_module(capsys):
     """The dispatcher builds the show parser from cli_show, not inline."""
     assert cli.MODULES["show"] is cli_show
     assert cli_show.NAME == "show"
-    assert cli_show.HELP
+    with pytest.raises(SystemExit) as exited:
+        run(["--help"])
+    assert exited.value.code == 0
+    help_text = capsys.readouterr().out
+    assert cli_show.NAME in help_text
+    assert cli_show.HELP in help_text
 
 
 def test_show_missing_address_exits_4(tmp_path, capsys):

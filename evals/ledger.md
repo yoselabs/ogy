@@ -1,5 +1,29 @@
 # OGY eval ledger
 
+Gate hygiene (ogy-asg6, ogy-p0lx, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: help and temp-leftover regression failures; adopt at
+zero, with altered help rejected by all three assertions and a literal HELP
+assertion rejected by pyrefly. All nine new checker cases failed against a stub
+before implementation; all 17 cases across the four changed/new test files then
+passed with four workers. A process-local parser-help mutation failed all three
+exact HELP assertions; no source mutation was written. A scratch literal assert
+made `just typecheck` exit 1 with one `redundant-condition` error; restored exactly.
+The new error policy prevents that class of warning from passing the type step.
+`tools/temp_leftovers.py` attributes only empty regular `uv-*.lock` entries;
+`just check-private-tmp` runs a bare gate with private TMPDIR, checks leftovers
+even after failure, and removes the directory through an EXIT trap.
+The measured gate run is the owner's run supplied in the brief: it passed and
+left exactly one empty `uv-94f240b4c28649e2.lock`, from every `uv run` step,
+and nothing else. This session does not repeat that measurement or run the gate;
+the coordinator owns the final bare `just check`. No model comparison ran.
+Validation: `just lint` passes; `just typecheck` passes with zero errors
+(108 suppressed). It prints two inherited-PYTHONPATH environment warnings;
+`env -u PYTHONPATH just typecheck` passes without warnings. Four isolated recipe
+probes used a stub gate, never the real gate: success, failed gate, unknown
+leftover, and both failures. Each inspected leftovers and removed its private
+directory; exits were 0, 7, 1 and 7 respectively. The first probe attempt assumed
+`/bin/bash`, absent on this host; resolving Bash from PATH fixed the harness.
+
 Entry fingerprint covers every field and link (ogy-2aeb), 2026-12-15: **untested as an
 agent eval**. Engineering rule, carried from v1 bug ogy-xdtq (a link-only put left the
 fingerprint unchanged): for every v3 kind, a sample entry fills every field of the kind and of

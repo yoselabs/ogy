@@ -1,5 +1,17 @@
 # OGY eval metrics: what each one told us
 
+Gate hygiene (ogy-asg6, ogy-p0lx, 2026-12-15): **untested as an agent eval**.
+Engineering regression metric: nine checker cases red against a stub, then
+17/17 targeted cases green; three altered-help assertions red; one literal
+assert rejected as a pyrefly error with `redundant-condition = "error"` enabled.
+The owner's measured private-TMPDIR gate left one empty uv lock and no other
+entries; no new whole-gate measurement was made here. The pure checker and
+`check-private-tmp` recipe make attribution repeatable. No agent metric measured.
+Lint passes. Pyrefly reports zero errors (108 suppressed); clearing inherited
+PYTHONPATH removes its two environment warnings. Four stub-gate recipe probes
+confirm checking after gate failure, failure propagation and cleanup (exits
+0/7/1/7). The coordinator's real bare gate remains owed.
+
 V1 retirement inventory, fifth review (ogy-51ln, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: Markdown parsing and retirement regression failures;
 adopt at zero, with clean lint/types and successful real-checkout scans. First run:
