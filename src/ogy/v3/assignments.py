@@ -194,9 +194,14 @@ def placed(snapshot: Snapshot) -> frozenset[tuple[str, str, str]]:
 
 def effective_snapshot(snapshot: Snapshot) -> Snapshot:
     """Apply the full surviving prescription view through the shared option projection."""
-    for answer, (owner, option) in zip(effective_answers(snapshot), prescribed_options(snapshot), strict=True):
+    for answer, (owner, option) in surviving_answers(snapshot):
         snapshot = option_snapshot(snapshot, option, owner, answer=answer.id)
     return snapshot
+
+
+def surviving_answers(snapshot: Snapshot) -> Iterator[tuple[EffectiveAnswer, tuple[str, Record]]]:
+    """Each effective answer with its surviving (owner, option) prescription, strictly paired in answer order."""
+    return zip(effective_answers(snapshot), prescribed_options(snapshot), strict=True)
 
 
 def prescribed_options(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:
@@ -281,7 +286,7 @@ def entry_sources(owner: str, entry: Record, parents: list[OptionProjection]) ->
 
 def reviewed_sources(snapshot: Snapshot) -> Iterator[OptionProjection]:
     """Read surviving reviewed origins without mixing in hypothetical traversal sources."""
-    for answer, (owner, option) in zip(effective_answers(snapshot), prescribed_options(snapshot), strict=True):
+    for answer, (owner, option) in surviving_answers(snapshot):
         if option.sets() or not answer.option.sets():
             yield OptionProjection(owner, option, answer.id)
 
