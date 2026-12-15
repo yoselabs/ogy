@@ -1,5 +1,15 @@
 # OGY eval ledger
 
+Entry fingerprint covers every field and link (ogy-2aeb), 2026-12-15: **untested as an
+agent eval**. Engineering rule, carried from v1 bug ogy-xdtq (a link-only put left the
+fingerprint unchanged): for every v3 kind, a sample entry fills every field of the kind and of
+each nested shape, and each single change of any field, link or nested leaf (value changed, field
+dropped, set to `unknown`) must change the fingerprint. The property already held (the fingerprint
+digests the whole typed record), so no code changed; the guard is `tests/test_v3_fingerprint_fields.py`:
+nine kinds plus four destination tags pass, a coverage test fails if a new shape field is never
+filled, and a control with a fingerprint that ignores `applies_to`, `because` and `uses` is caught.
+No agent-quality claim; gate at handoff.
+
 V1 retirement inventory, fifth review (ogy-51ln, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: Markdown parsing and retirement regression failures;
 adopt at zero, with clean lint/types and successful real-checkout scans.
