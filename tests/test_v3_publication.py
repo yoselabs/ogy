@@ -3,19 +3,19 @@
 import errno
 import gc
 import os
-import tempfile
 from copy import deepcopy
-from multiprocessing import get_context
 from pathlib import Path
 from shutil import copy2, copytree
+lazy from collections.abc import Callable, Iterator
 
 import any_yaml
 import pytest
+from tests.publication_process import PublicationZygote
 from tests.test_v3_history import event
 from tests.test_v3_writer import contents, creates, edit
-from tests.v3_records import fixture_event, record_answer
+from tests.v3_records import record_answer
 
-from ogy.v3 import mutations, publication, publication_recovery, writer
+from ogy.v3 import publication, publication_recovery, writer
 from ogy.v3.candidates import reviewed_history
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import record_data
@@ -26,123 +26,14 @@ from ogy.v3.writer import save_batch
 lazy from ogy.v3.model import Value
 
 
-class InterruptedStream:
-    """Put a real partial write on disk before the uncatchable stop."""
-
-    def __init__(self, stream, boundary):
-        self.stream, self.boundary = stream, boundary
-
-    def __enter__(self):
-        self.stream.__enter__()
-        return self
-
-    def __exit__(self, *args):
-        return self.stream.__exit__(*args)
-
-    def __getattr__(self, name):
-        return getattr(self.stream, name)
-
-    def write(self, data):
-        split = max(1, len(data) // 2)
-        written = self.stream.write(data[:split])
-        self.stream.flush()
-        self.boundary("write", self.stream.fileno())
-        return written + self.stream.write(data[split:])
-
-
-def publication_boundaries(root, stop, connection):
-    """Observe file creation, partial writes and every durable recovery operation."""
-    journal = publication_recovery.journal_path(root)
-    boundaries = []
-
-    def boundary(kind, target, dir_fd=None):
-        if isinstance(target, int):
-            target = Path(f"/proc/self/fd/{target}").readlink()
-        path = Path(target)
-        if dir_fd is not None and not path.is_absolute():
-            path = Path(f"/proc/self/fd/{dir_fd}").readlink() / path
-        if not (
-            path.is_relative_to(root)
-            or path == base_path(root)
-            or (path.parent == base_path(root).parent and path.name.startswith(f".{base_path(root).name}."))
-            or path == journal
-            or (path.parent == journal.parent and path.name.startswith(f".{journal.name}."))
-        ):
-            return
-        boundaries.append((kind, str(path)))
-        if len(boundaries) == stop:
-            connection.send(boundaries)
-            os._exit(73)
-
-    def wrap(original, kind, target_index=0):
-        def operation(*args, **kwargs):
-            result = original(*args, **kwargs)
-            boundary(kind, args[target_index], kwargs.get("dir_fd"))
-            return result
-
-        return operation
-
-    mkstemp, fdopen = tempfile.mkstemp, os.fdopen
-
-    def temporary(*args, **kwargs):
-        descriptor, path = mkstemp(*args, **kwargs)
-        boundary("temporary", path)
-        return descriptor, path
-
-    def opening(fd, *args, **kwargs):
-        return InterruptedStream(fdopen(fd, *args, **kwargs), boundary)
-
-    patch = pytest.MonkeyPatch()
-    patch.setattr(tempfile, "mkstemp", temporary)
-    patch.setattr(os, "fdopen", opening)
-    for name in ("replace", "link", "unlink", "chmod", "fchmod", "fsync", "rmdir"):
-        setattr(os, name, wrap(getattr(os, name), name, 1 if name in {"replace", "link"} else 0))
-    return boundaries
-
-
-def interrupted_publication(root, events, content, stop, connection, *, recovering=False):
-    boundaries = publication_boundaries(root, stop, connection)
-    if recovering:
-        assert not load(root).errors
-    else:
-        baseline = read_baseline(root)
-        batch: Value = {
-            "members": [
-                {"address": "actor/helper", "create": {"area": "work"}},
-                {"address": "term/obsolete", "withdraw": {"reason": "Retire draft."}},
-            ],
-            "inspection": {
-                "absent": ["actor/helper"],
-                "targets": [{"address": "term/obsolete", "seen": fingerprint(record_data(baseline.snapshot.entries["term/obsolete"]))}],
-            },
-        }
-        with pytest.MonkeyPatch.context() as patch:
-            patch.setattr(mutations, "new_event", lambda data: ("withdrawal", fixture_event(data, "withdrawal")))
-            result = save_batch(root, baseline, batch, events=events, content=content)
-        assert result.can_save, [(f.check, f.text) for f in result.findings]
-    connection.send(boundaries)
-    os._exit(0)
-
-
-def run_interruption(root, events, content, stop=0, *, recovering=False):
-    context = get_context("spawn")
-    parent, child = context.Pipe(duplex=False)
-    process = context.Process(target=interrupted_publication, args=(root, events, content, stop, child), kwargs={"recovering": recovering})
+@pytest.fixture
+def run_interruption() -> Iterator[Callable[..., tuple[int, list[tuple[str, str]]]]]:
+    helper = PublicationZygote()
     try:
-        process.start()
-        child.close()
-        assert parent.poll(30), "publication process did not report its boundaries"
-        boundaries = parent.recv()
-        process.join(30)
-        assert not process.is_alive(), "publication process did not reach its boundary"
-        assert process.exitcode in (0, 73), process.exitcode
-        return process.exitcode, boundaries
+        helper.start()
+        yield helper.run_interruption
     finally:
-        if process.is_alive():
-            process.kill()
-            process.join(5)
-        parent.close()
-        child.close()
+        helper.close()
 
 
 def copy_base(source, target):
@@ -192,7 +83,7 @@ def publication_fixture(root):
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
-def test_kill_at_every_publication_boundary_preserves_complete_answer_batch(tmp_path, layout):
+def test_kill_at_every_publication_boundary_preserves_complete_answer_batch(tmp_path, layout, run_interruption):
     """ogy-qalc: partial writes and replacements recover atomically; clean exit commits."""
     template = tmp_path / "template" / layout
     baseline, events, content = publication_fixture(template)
@@ -238,7 +129,7 @@ def test_kill_at_every_publication_boundary_preserves_complete_answer_batch(tmp_
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
-def test_kill_at_every_recovery_boundary_finishes_the_original_rollback(tmp_path, layout):
+def test_kill_at_every_recovery_boundary_finishes_the_original_rollback(tmp_path, layout, run_interruption):
     """ogy-qalc: every recovery mutation, including recovery's partial writes, is restartable."""
     template = tmp_path / "template" / layout
     baseline, events, content = publication_fixture(template)
@@ -706,7 +597,7 @@ def test_outside_publication_path_is_refused_before_capture(tmp_path, layout):
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 @pytest.mark.parametrize("recovering", [False, True])
-def test_redirected_rollback_preserves_other_bases_acknowledged_edit(tmp_path, layout, recovering):
+def test_redirected_rollback_preserves_other_bases_acknowledged_edit(tmp_path, layout, recovering, run_interruption):
     """ogy-fb2wl: neither interrupted nor concurrent rollback writes through a new directory link."""
     root, other = tmp_path / "a" / layout, tmp_path / "b" / layout
     _baseline, events, content = publication_fixture(root)
