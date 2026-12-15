@@ -56,14 +56,14 @@ setup() {
 }
 
 @test "no scores.md is a failure and no guess is asked for" {
-  STUB_SCORES= run bash "$v2/score.sh" tag "$model" medium 1 1
+  STUB_SCORES='' run bash "$v2/score.sh" tag "$model" medium 1 1
   [ "$status" -eq 1 ]
   [[ "$output" == *"no scores.md"* ]]
-  ! grep -q -- "--resume" "$STUB_LOG"
+  run ! grep -q -- "--resume" "$STUB_LOG"
 }
 
 @test "a missing guess is reported, the scores stay" {
-  STUB_GUESS= run bash "$v2/score.sh" tag "$model" medium 1 1
+  STUB_GUESS='' run bash "$v2/score.sh" tag "$model" medium 1 1
   [ "$status" -eq 0 ]
   [[ "$output" == *"no guess.md"* ]]
   [ -s "$dir/scores/b1-s1.md" ]

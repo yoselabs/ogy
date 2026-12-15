@@ -26,7 +26,7 @@ setup() {
 @test "ogy runs in the exported commit, not in the working tree" {
   run bash "$script" A HEAD
   [ "$status" -eq 0 ]
-  ! grep -q "$repo" "$STUB_LOG"
+  run ! grep -q "$repo" "$STUB_LOG"
 }
 
 @test "a second arm is appended" {
