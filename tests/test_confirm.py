@@ -8,10 +8,11 @@ lazy from pathlib import Path
 
 import pytest
 from git_porcelain import run_git
-from tests.conftest import commit, ogy, printed
+from tests.conftest import commit
 from tests.test_moved import REPORT, _cite, _line, _rows, _stamp
 from tests.test_moved_guards import _changed, _still_changed
 from tests.test_writes import put, w
+from tests.v1_fixtures import ogy, printed
 
 from ogy import built, cli, confirmed, statement
 from ogy.evidencecheck import _absent

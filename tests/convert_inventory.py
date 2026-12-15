@@ -11,7 +11,7 @@ lazy from collections.abc import Iterator
 lazy from pathlib import Path
 
 import any_yaml
-from tests.conftest import python
+from tests.v1_fixtures import python
 
 from ogy.convert.coerce import sequence
 from ogy.convert.common import sources

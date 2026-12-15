@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 from any_tracker import Item
-from tests.conftest import Kb
 from tests.test_done import FEE, KB, fee_is_three, snapshot_of
+from tests.v1_fixtures import Kb
 
 from ogy import built, cli, ops, tracker
 from ogy.brief import brief, story

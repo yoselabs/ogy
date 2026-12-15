@@ -16,7 +16,8 @@ from any_tracker.plan import key_of as step_key
 from beads_client import Bd, NewBead
 from beads_client.runner import subprocess_runner
 from git_porcelain import RealRepo
-from tests.conftest import SOURCE, commit, isolate_git
+from tests.conftest import commit, isolate_git
+from tests.v1_fixtures import SOURCE
 from tools import ogy_beads
 from tools.ogy_beads import main, plan, refusal
 

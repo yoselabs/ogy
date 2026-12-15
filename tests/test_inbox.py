@@ -4,8 +4,9 @@ work; `ogy move` takes the card's null addresses out of the inbox with it, and n
 import json
 lazy from pathlib import Path
 
-from tests.conftest import commit, ogy, write
+from tests.conftest import commit
 from tests.test_starter_card import CARD, GOAL, _fresh
+from tests.v1_fixtures import ogy, write
 
 from ogy import cli
 

@@ -2,7 +2,7 @@
 
 from collections.abc import Callable, Mapping
 
-from tests.conftest import Kb
+from tests.v1_fixtures import Kb
 
 from ogy.model import Address, Problem
 from ogy.ontology import packaged

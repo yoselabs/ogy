@@ -4,14 +4,14 @@ from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING
 
 import pytest
-from tests.conftest import SIGN_IN
+from tests.v1_fixtures import SIGN_IN
 
 from ogy.model import Problem
 from ogy.receipts import work_left
 from ogy.status import Agreement, agreement, harm
 
 if TYPE_CHECKING:
-    from conftest import Kb
+    from tests.v1_fixtures import Kb
 
 type Make = Callable[[Mapping[str, str | None] | None], Kb]
 

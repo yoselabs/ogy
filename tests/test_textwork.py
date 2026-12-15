@@ -5,7 +5,8 @@ import json
 lazy from collections.abc import Mapping
 lazy from pathlib import Path
 
-from tests.conftest import REASON, commit, ogy, write
+from tests.conftest import commit
+from tests.v1_fixtures import REASON, ogy, write
 
 from ogy import cli
 
