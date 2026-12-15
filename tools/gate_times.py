@@ -55,7 +55,9 @@ def read_timing(summary: Path) -> Timing:
     run = data.get("run")
     if not isinstance(run, str) or not run:
         return unknown
-    if step["status"] not in {"pass", "FAIL"} or not {"started", "finished"} <= step.keys():
+    # A failed step may have completed an earlier stage before a later one died.
+    # Without an expected-stage manifest, only a passing step proves coverage.
+    if step["status"] != "pass" or not {"started", "finished"} <= step.keys():
         return unknown
     try:
         start, finish = epoch(step["started"]), epoch(step["finished"])

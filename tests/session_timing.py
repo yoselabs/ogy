@@ -60,6 +60,8 @@ def pytest_unconfigure(config: pytest.Config) -> None:
         temporary = directory / f"{started.run}.tmp"
         temporary.write_text(json.dumps(record) + "\n", encoding="utf-8")
         temporary.replace(directory / f"{started.run}.json")
+    except OSError:
+        sys.stdout.write("ogy-test-time: timing warning: could not publish timing record\n")
     finally:
         if os.environ.get(OWNER) == started.run:
             del os.environ[OWNER]

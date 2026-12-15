@@ -57,12 +57,13 @@ def test_grouped_failure_keeps_junit_identity(pytester: pytest.Pytester) -> None
     assert junit.outcome("test_grouped.py::test_values", parsed)[0] == junit.Outcome.RED
 
 
-@pytest.mark.parametrize(("parameterized", "grouped"), [(False, True), (True, True), (True, False)])
-def test_grouped_teardown_crash_keeps_junit_identity(pytester: pytest.Pytester, parameterized: bool, grouped: bool) -> None:
+@pytest.mark.parametrize("parameterized", [False, True])
+@pytest.mark.parametrize("grouped", [None, "shared", "db@east", "worker[1]"])
+def test_grouped_teardown_crash_keeps_junit_identity(pytester: pytest.Pytester, parameterized: bool, grouped: str | None) -> None:
     """ogy-fslp: A controller crash report overrides the worker's green call."""
     pytester.makeconftest('pytest_plugins = ["tests.xdist_groups"]')
     parameter = '@pytest.mark.parametrize("value", ["mail@host"])' if parameterized else ""
-    group = '@pytest.mark.xdist_group("shared")' if grouped else ""
+    group = f"@pytest.mark.xdist_group({grouped!r})" if grouped else ""
     pytester.makepyfile(
         test_grouped=f"""
         import os

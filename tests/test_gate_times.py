@@ -60,6 +60,47 @@ def test_multiple_pytest_stages_are_added(tmp_path, capsys):
     assert capsys.readouterr().out == "test step 15s = slot wait 3s + tests 12s (cpu user 31s)\n"
 
 
+@pytest.mark.parametrize("second", ["missing", "temporary", "incomplete", "complete"])
+def test_failed_step_requires_all_stage_records(tmp_path, capsys, second):
+    """ogy-fslp: A finished first stage cannot account for an unfinished second stage."""
+    timing_record(tmp_path)
+    if second != "missing":
+        path = timing_record(tmp_path, "second")
+        if second == "temporary":
+            path.rename(path.with_suffix(".tmp"))
+        elif second == "incomplete":
+            path.write_text('{"gate_run": "current"}')
+    assert main(["--summary", str(timing_summary(tmp_path, status="FAIL"))]) == 0
+    assert capsys.readouterr().out == "test step 15s = tests time unknown\n"
+
+
+@pytest.mark.parametrize("failure", ["mkdir", "write_text", "replace"])
+def test_timing_publication_failure_keeps_green_verdict(pytester, monkeypatch, failure):
+    """ogy-fslp: Optional timing I/O cannot turn successful tests into a failed session."""
+    monkeypatch.delenv(session_timing.OWNER, raising=False)
+    pytester.makeconftest(f'''
+        from pathlib import Path
+        import pytest
+        pytest_plugins = ["tests.session_timing"]
+        @pytest.hookimpl(tryfirst=True)
+        def pytest_unconfigure(config):
+            original = Path.{failure}
+            def fail(path, *args, **kwargs):
+                if "pytest-timing" in path.parts:
+                    raise OSError("unwritable cache")
+                return original(path, *args, **kwargs)
+            patch = pytest.MonkeyPatch()
+            patch.setattr(Path, "{failure}", fail)
+            config.add_cleanup(patch.undo)
+    ''')
+    pytester.makepyfile("def test_case(): pass")
+    result = pytester.runpytest_inprocess("-p", "no:randomly", "-q")
+    result.assert_outcomes(passed=1)
+    assert result.ret == 0
+    assert sum("timing warning:" in line for line in result.stdout.lines) == 1
+    assert session_timing.OWNER not in os.environ
+
+
 @pytest.mark.parametrize("problem", ["started-before", "reversed", "missing-start", "incomplete"])
 def test_record_requires_complete_contained_interval(tmp_path, capsys, problem):
     path = timing_record(tmp_path, started=999 if problem == "started-before" else 1000)

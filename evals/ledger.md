@@ -2463,3 +2463,45 @@ test files. `just ogy check` is `ok`; 25 questions await the owner and
 Bead ogy-fslp remains in progress for coordinator bare `just check`; upstream
 timing adoption (ogy-an9n) and eventual xdist bridge removal (ogy-5ybx) remain
 separate work. No agent-quality eval or whole-gate result is claimed.
+
+Fifth-review correction (2026-12-15, ogy-fslp), **untested as an agent eval**,
+because fix-the-class: controller crash identities no longer parse group suffixes.
+Workers attach the grouped ID to reports bearing the original ID; each controller
+keeps that explicit mapping for a later crash. Real teardown-crash regressions
+cover plain and parameterized proofs with `db@east`, `worker[1]`, ordinary groups
+and ungrouped controls. A crash before any report has no mapping, but also no
+green proof to override; the existing upstream bridge-removal task remains owed.
+
+The frozen working-copy guard now compares relative paths, entry types from
+`lstat`, regular-file bytes and symlink targets, including dangling links and
+empty directories. Regressions reject an empty `removed.yml` directory, a new
+dangling symlink, and replacement of an empty directory with a symlink, alongside
+the existing file-deletion mutant. The cold-reader test now loads a private copy
+and asserts every loader invocation uses it, avoiding contention with other
+readers of the shipped fixture. This is still a persistent-mutation guard:
+restored writes and writes outside the fixture directory are not covered, and
+later commands still share initially parsed input through cold deep copies.
+
+Without a stage manifest, a failed test step cannot establish complete timing:
+it now always prints `tests time unknown`, even if earlier stages published
+valid records. Missing, temporary, incomplete and complete second-record cases
+exercise that conservative rule. Passing steps retain aggregation of their valid
+owned records; upstream stage manifests and timestamps remain owed. Timing
+publication catches `OSError`, prints one warning line, and releases the owner
+environment marker; mkdir/write/replace failures all preserve a green pytest
+exit verdict in real nested sessions.
+
+Failure-first run: **14 failed, 8 passed**. After fixes, the requested
+`uv run --frozen --no-sync pytest -n 8 -p no:randomly -q` on
+`tests/test_v3_cli.py`, `tests/test_xdist_group.py`, `tests/test_gate_times.py`:
+**155 passed**, 8.16s pytest wall; Bash time **41.742s user**, 3.537s system,
+9.287s elapsed, including startup and reaped workers. Plugin session scope:
+40.730s user / 8.195s wall. Isolated guarded T1: **12.180s shell user**,
+0.473s system, 5.637s elapsed (4.87s pytest); plugin 11.470s user / 4.897s wall.
+Against historical 22.7s this is **46.3% lower, not under half** (11.35s).
+Single engineering measurements, no contemporaneous control, confidence or
+agent-quality claim. `just lint` passes; `just typecheck`: zero errors, three
+existing warnings. `just ogy check`: `ok`; 25 questions await the owner;
+`ogy dropped`: 124 notices. Recorded today: zero answers, zero with a note.
+No production v3 or golden edits, Git operations or commits. Coordinator bare
+`just check` remains owed; ogy-fslp stays in progress until that gate is green.

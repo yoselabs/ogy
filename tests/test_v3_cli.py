@@ -9,6 +9,7 @@ from functools import cache
 from io import BytesIO
 from pathlib import Path
 from shutil import copyfile, copytree
+from stat import S_IFMT
 from types import MappingProxyType
 
 import any_yaml
@@ -79,8 +80,13 @@ def frozen_readers(monkeypatch):
     return parsed
 
 
-def fixture_content(root: Path) -> dict[Path, bytes]:
-    return {path.relative_to(root): path.read_bytes() for path in root.rglob("*") if path.is_file()}
+def fixture_content(root: Path) -> dict[Path, tuple[int, bytes | str | None]]:
+    content = {}
+    for path in root.rglob("*"):
+        kind = S_IFMT(path.lstat().st_mode)
+        value = str(path.readlink()) if path.is_symlink() else path.read_bytes() if path.is_file() else None
+        content[path.relative_to(root)] = (kind, value)
+    return content
 
 
 @pytest.mark.parametrize("fixture", FROZEN)
@@ -149,7 +155,7 @@ def test_frozen_cli_detects_command_regressions(repo, monkeypatch, capsys, mutat
         test_frozen_cli_output(repo, monkeypatch, capsys, "delegate-handled")
 
 
-def test_frozen_readers_check_every_cold_command(monkeypatch):
+def test_frozen_readers_check_every_cold_command(monkeypatch, tmp_path):
     """ogy-pmla: Each command checks cold input and receives every derived mutation."""
     checker = cli_module.cli_check.check
     calls = []
@@ -160,7 +166,15 @@ def test_frozen_readers_check_every_cold_command(monkeypatch):
 
     monkeypatch.setattr(cli_module.cli_check, "check", recording)
     frozen_readers(monkeypatch)
-    root = PROJECT / "tests/fixtures/v3/delegate-handled"
+    source = PROJECT / "tests/fixtures/v3/delegate-handled"
+    root = copy_frozen_fixture(source, tmp_path / "private")
+    loader = cli_module.load
+
+    def private_load(path, **kwargs):
+        assert path == root and path != source
+        return loader(path, **kwargs)
+
+    monkeypatch.setattr(cli_module, "load", private_load)
     first = cli_module.load(root, revision=".", repository=None)
     second = cli_module.load(root, revision=".", repository=None)
     assert first is not second
@@ -197,7 +211,8 @@ def test_frozen_cli_detects_checker_mutation_after_findings(repo, monkeypatch, c
         test_frozen_cli_output(repo, monkeypatch, capsys, "delegate-handled")
 
 
-def test_frozen_cli_detects_checker_deleting_flow_on_disk(repo, monkeypatch, capsys):
+@pytest.mark.parametrize("mutation", ["delete", "directory", "symlink", "replace-directory"])
+def test_frozen_cli_detects_checker_deleting_flow_on_disk(repo, monkeypatch, capsys, mutation):
     """ogy-fslp: Shared loading must not hide a checker deleting working-copy input."""
     checker = cli_module.cli_check.check
     deleted = []
@@ -205,12 +220,31 @@ def test_frozen_cli_detects_checker_deleting_flow_on_disk(repo, monkeypatch, cap
     def broken(snapshot):
         findings = checker(snapshot)
         if not deleted:
-            path = next((repo / "fixture/flow").glob("*.yml"))
-            path.unlink()
+            path = repo / "fixture/removed.yml"
+            if mutation == "delete":
+                path = next((repo / "fixture/flow").glob("*.yml"))
+                path.unlink()
+            elif mutation == "directory":
+                path.mkdir()
+            elif mutation == "symlink":
+                path.symlink_to("missing")
+            else:
+                path = repo / "fixture/empty"
+                path.rmdir()
+                path.symlink_to("missing", target_is_directory=True)
             deleted.append(path)
         return findings
 
     monkeypatch.setattr(cli_module.cli_check, "check", broken)
+    if mutation == "replace-directory":
+        original_copy = copy_frozen_fixture
+
+        def with_empty(source, destination):
+            root = original_copy(source, destination)
+            (root / "empty").mkdir()
+            return root
+
+        monkeypatch.setattr("tests.test_v3_cli.copy_frozen_fixture", with_empty)
     with pytest.raises(AssertionError, match="fixture content changed"):
         test_frozen_cli_output(repo, monkeypatch, capsys, "delegate-handled")
     assert deleted

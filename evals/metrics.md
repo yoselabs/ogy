@@ -1746,3 +1746,30 @@ Final repeat after import cleanup and matching invalid-ID controls: **140 passed
 wall. Lint passes; typecheck has zero errors and three warnings. Knowledge-base
 check is `ok`; the coordinator's bare `just check` remains owed. No whole-gate or
 agent-quality result is inferred from focused validation.
+
+Fifth-review correction (2026-12-15, ogy-fslp): **untested as an agent eval**.
+The fixture guard compares entry types, regular-file bytes and symlink targets
+as well as paths; empty directories and dangling symlinks are covered. A private
+cold-reader fixture removes shared-lock contention. Explicit worker-report IDs
+replace group-suffix parsing for controller crashes after a report, including
+groups `db@east` and `worker[1]`. Earlier fourth-review file-only coverage and
+suffix-removal wording above describe the superseded implementation.
+
+| Guarded frozen T1 loop (single run; historical baseline, no contemporary control) | Shell user CPU | Wall |
+|---|---:|---:|
+| Supplied historical baseline | 22.7s | not remeasured |
+| Shared parsing, cold command copies, typed filesystem comparison | 12.180s | 5.637s elapsed; 4.87s pytest |
+
+**46.3% reduction; under half is not reached** (11.35s). Shell timing includes
+startup and reaped workers; plugin scope: 11.470s user / 4.897s wall. These are
+engineering measurements with no confidence or agent-quality claim. Requested
+eight-worker focused validation: **155 passed**, 41.742s shell user / 9.287s
+elapsed (8.16s pytest); plugin 40.730s user / 8.195s wall. Lint passes;
+typecheck reports zero errors and three existing warnings; KB check is `ok`.
+
+Failed test steps now report unknown regardless of earlier complete records:
+without an expected-stage manifest, partial completion cannot establish a total.
+Passing steps still aggregate valid owned records. Publication mkdir/write/replace
+errors print one warning line, release timing ownership and preserve a green
+pytest verdict. Stage manifests, upstream timestamps, live queued-gate validation
+and coordinator bare `just check` remain owed. No whole-gate result is claimed.
