@@ -1,5 +1,70 @@
 # OGY eval metrics: what each one told us
 
+S10 refusal audit (ogy-k3lg, 2026-12-15): **untested as an agent eval**.
+Metric: intended-validator omission failures, with zero survivors required.
+Observed process-local failures: approved meaning 12/12, effective result 8/8,
+explicit checking inputs 42/42, live-removal reservations 3/3; audited sibling
+history refusals 33/33 and supplemental receipt/protection refusals 28/28.
+Total 126/126; no persisted production mutation or new integrity mechanism.
+The first reservation mutation targeted the unrelated history identity helper
+and survived; the counted proof removes the actual entry reuse-message guard.
+Every changed refusal pins its intended text; correct import identities remain
+sealed. The grep audit also distinguishes map immutability, locks, CLI exits and
+isolated checking-only shapes that cannot fail through answer binding.
+The supplemental restored run exposed one incorrect expected message: receipt
+eligibility reports the durable-history guard, not the underlying injected error;
+the assertion now pins that guard. Reports live under `/tmp/v3_round4*`;
+ogy-yq5i covers reproducible retention. Restored whole-v3 pytest: 2,943 passed
+with four workers; lint, typecheck (zero errors) and KB check pass.
+No agent-performance claim, Git operation or full gate.
+
+S10 answer-event binding (ogy-pky4 / ogy-8kxu, 2026-12-15): **untested as an
+agent eval**. Deterministic engineering adoption rule: zero accepted activation
+or displacement edits in both layouts; permitted receipt/history/assignment
+tests, lint and typecheck pass. Both edits were accepted first in both layouts
+(four red cases); all four now refuse load and fresh import. The focused suite
+passes 614 cases with four workers; 21 binding cases also pass after the shared
+default refactor. Schema enumeration checks every declared answer member, and
+a simulated future nested member is automatically bound. Excluding only that
+member in a process-local mutation makes the future-member guard fail; source
+files remain unchanged. Required lint/type checks and KB check pass. No golden
+changes, model runs, comprehension scores or agent-performance claims. The full
+gate remains the coordinator's, as instructed. Checksums detect edits; they do
+not authenticate wholesale resealing, consistent with C15/C16.
+
+Review repair extends that same rule to filename identity and durable literal
+content. Two filename-swap cases accepted fresh import before the fix; both now
+refuse load/import. Removing identity coverage in a process-local mutant fails
+both guards. Four typed-fill round trips pass; removing literal normalisation
+fails all four at serialized reload, and restoration passes. The find/inspection
+run first failed five stale-binding cases; both consumers now reseal deliberately,
+and the two-file rerun passes all 181 cases with four workers.
+Specific negative refusal assertions exposed six masked history cases and two
+receipt-meaning cases. All 24 malformed-event inputs now assert their own refusal;
+omitting immutable-event, retained-baseline, displayed-authority and fill-shape
+validators fails 1/4/1/1 respective cases. The final focused run passes 885 cases
+with four workers; the final whole-v3 run passes 2,928 cases with four workers.
+Lint, typecheck and KB check pass. Complete operation replacement remains outside
+C16, including revocation-to-put without recomputing fingerprints; HEAD-anchored
+changes retain committed-history protection. Investigation ogy-fa9s carries the
+single-projection-rule candidate and its counterexamples. No extra mechanism,
+assignments edit, Git operation, full gate or agent-quality claim.
+
+Round 3 (ogy-hvy7): **untested as an agent eval**. Engineering adoption remains
+zero accepted integrity regressions, with typed imports publishing successfully.
+Four direct typed pending-fill imports failed first; returning decoded durable
+values makes all eight writer/import controls pass. Two diagnostic assertions
+failed first at prerequisite validators; corrected fixtures pass all 15 cases.
+Specific messages now distinguish receipt/fill/live-transition validators from
+stale bindings. The vacuous schema decoder assertion was removed; fingerprint
+enumeration and the future-member guard remain. All 74 targeted process-local
+validator/reseal omissions and all 14 declared/future-member binding exclusions
+fail their tests; no source mutation persists. No-op reseals on unchanged events
+and the structural extra-member case are excluded from the mutation denominator.
+All 2,943 v3 tests pass (`-n 4`); lint, typecheck and KB check pass. Ready follow-up
+ogy-yq5i retains reproducible mutation execution. No agent-performance metric,
+assignments edit, golden change, Git operation or full gate.
+
 Gate hygiene (ogy-asg6, ogy-p0lx, 2026-12-15): **untested as an agent eval**.
 Engineering regression metric: nine checker cases red against a stub, then
 17/17 targeted cases green; three altered-help assertions red; one literal

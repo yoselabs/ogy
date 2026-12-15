@@ -1,5 +1,136 @@
 # OGY eval ledger
 
+S10 refusal audit (ogy-k3lg, 2026-12-15): **untested as an agent eval**.
+Question: do negative history tests detect omission of their intended validator,
+independently of answer binding? Engineering adoption: each omission fails its
+assertion, restored v3 tests pass, and lint, typecheck and KB check pass.
+No production code changes. The effective-result and removal fixtures already
+seal with their import identities (`imported` and `loss`); these prerequisites
+are retained. Refusals now require their own diagnostic, including R3 plus
+`direct replacement of approved meaning`, contradictory recorded results,
+unreconstructible explicit inputs, and reserved live identities.
+
+Process-local validator omissions produce 12/12 approved-meaning failures,
+8/8 effective-result failures, 42/42 explicit-input failures and 3/3 live-removal
+reservation failures (answer, convert, remove). The reservation proof disables
+`links.reuse_message`, the actual entry-finding guard; disabling the unrelated
+history identity helper correctly left those tests green and was not counted.
+The wider grep covered every `tests/test_v3*.py` refusal site, including the
+previously edited receipts, history protection, find and inspections files.
+Sibling repairs pin unrecorded withdrawal, carried/imported bindings and absence,
+concurrent protection, reasonless loss, reversal order and event collisions:
+33/33 additional validator-omission failures. A supplemental audit pins inline
+answer unknown-field errors, signed-zero protection, live authority, receipt
+eligibility and review freshness: 28/28 omission failures. Broad immutable-map,
+lock and CLI-exit assertions do not decode changed answer events and remain.
+Total: 126/126 mutation cases fail; source mutations never persist. Reports and
+harnesses: `/tmp/v3_round4_mutations.{py,json}` and
+`/tmp/v3_round4_audit_mutations.{py,json}`. Ready bead ogy-yq5i now includes their
+retention; ogy-fa9s retains the separate operation-replacement investigation.
+Restored `uv run pytest tests/test_v3*.py -n 4 -q --no-cov`: 2,943 passed;
+`just lint`, `just typecheck` (zero errors) and `just ogy check` pass.
+Tests remain below 800 lines (receipts 795, history 783, history review 768).
+No assignments, goldens, fixtures, Git operations or full gate changes.
+
+S10 answer-event binding (ogy-pky4 / ogy-8kxu, 2026-12-15): **untested as an
+agent eval**. Question: can activation or displacement change without changing
+retained review evidence or being refused? Primary engineering metric: accepted
+edited-event regressions; adopt at zero in both layouts, with receipt/history/
+assignment scenarios, lint and typecheck green. The coordinator runs the full gate.
+
+Failing first: all four activation/displacement × entries/facts cases accepted a
+fresh import with unchanged receipt members. After the change, each refuses the
+fresh import as R1 and reports a history error on load. The completed answer now
+requires one `binding`: the fingerprint of the filename identity and every durable
+event member except itself, including its receipt, using the decoder's shared
+defaults. `new_event` seals after generating identity and instant; decoding and
+import never issue or repair seals. The writer uses the existing `literal_data`
+conversion before sealing, and the binding calculation uses it on read, so typed
+fills and their serialised forms share one representation and calculation.
+Reviewed content, bound option, authority and effect checks remain intact.
+
+Field enumeration followed `history_answers.reviewed_answers`,
+`History.reviewed_option`, history indexing/precedence and receipt authority checks;
+`assignments` consumes their EffectiveAnswer projection. Binding the whole event
+covers choice/fills, condition, supersedes and its nested fields, by/delegated,
+before/after and all metadata without a second field list. A schema-enumerating
+test checks every declared member; a simulated future nested member is refused
+after editing. A process-local mutant excluding that future member makes its
+guard fail (DID NOT RAISE); no source mutation persists. The 614 permitted cases
+pass with four workers, and the 21 binding cases pass after sharing defaults.
+`just lint`, `just typecheck` and `just ogy check` pass.
+
+Review repair: the filename-swap scenario uses two content-ordered answers and
+a later answer revoking the first grant's delegates and the second answer's says.
+Swapping the first two filenames/import keys was accepted in both layouts before
+identity was bound (two red cases). Both now refuse load and fresh import with
+`answer binding mismatch`; a process-local constant-identity mutant fails both
+guards. Typed pending fills (`Unresolved.UNKNOWN`, `FillValue("b")`) now write,
+serialise and reload in both layouts. Removing literal normalisation in a
+process-local old-behaviour mutant fails all four cases at serialized reload;
+restoring it passes. The single existing literal converter avoids a second marker
+codec or a separate typed-input refusal path.
+
+The find/inspection consumer run first failed five cases on stale bindings;
+deliberate supersedes edits now reseal with the shared production helper, and the
+two-file rerun passes all 181 cases with four workers. Specific
+refusal assertions first exposed six masked immutable-replacement, delegated-basis
+and missing-baseline cases (the missing-delegation control already reached its
+validator), plus two receipt-meaning cases found in the wider audit. Deliberate
+negative fixtures now reseal and assert their own refusal, including all 24
+malformed-event cases and an omitted effect target. Non-text fill keys cannot be
+sealed and explicitly assert the canonical-content refusal instead. Process-local
+omission of immutable-event, retained-baseline, displayed-authority and fill-shape
+validators makes the respective assertions fail (1/4/1/1 cases); no source mutant
+persists. The final focused run passes 885 cases and the final whole-v3 run
+passes 2,928 cases, both with four workers. No assignments, frozen fixtures or
+goldens changed; no Git operations or
+full gate ran. WHAT ELSE: ogy-fa9s evaluates whether existing projection can demand
+answer participation for reviewed field supersession, with revocation-to-put and
+supersedes-removal counterexamples and legitimate put-ordering controls; it does
+not introduce another integrity mechanism or claim complete replacement protection.
+
+Round 3 (ogy-hvy7): **untested as an agent eval**; the engineering adoption
+rule above applies. Direct imports of typed pending fills failed publication in
+all four value/layout cases, while four writer controls passed. `read_event` now
+returns the durable representation through the existing `literal_data` converter;
+all eight pass, without another normalization or binding rule. Diagnostic assertions
+first exposed two wrong-validator fixtures: dangling content changed the target
+set, and an unreviewed choice lacked its decision baseline. Preserving those
+prerequisites makes all 15 malformed-import/receipt cases pass at their intended
+checks. Fill, supersession, receipt import and grant-edit refusals now pin their
+diagnostics. The schema-enumeration test drops its structurally invalid decoder
+assertion and keeps the fingerprint comparison and future-member guard.
+
+Process-local proofs: 74/74 targeted mutations fail the repaired tests: six
+malformed-import validator omissions, nine receipt validator omissions, eight
+receipt reseal omissions, four receipt-import validator/reseal omissions, ten
+invalid-fill reseal omissions, twenty live-transition validator omissions, eight
+supersession reseal omissions, four grant-binding omissions, four additional
+receipt validator/reseal omissions and one future-member binding omission.
+Excluding each of thirteen declared members or the future member from the single
+binding rule fails another 14/14 cases. Structural extra-member rejection needs
+no seal; unchanged fresh/replay events need no second reseal, so those no-op
+mutations are excluded. Reports: `/tmp/v3_round3_mutations.json` and
+`/tmp/v3_round3_schema_mutations.json`; reproducible retention is ready bead
+ogy-yq5i. All 2,943 v3 tests pass with four workers; lint, typecheck and KB check
+pass. Tests remain within 800 lines, functions within 80. No assignments, frozen
+fixtures or goldens changed; no Git operations or full gate ran.
+
+Rejected: per-field patches or an effect-field allowlist; putting write-time
+condition into pre-answer review meaning; interpreting retained display text;
+and accepting unsealed legacy events. This is C15/C16 integrity, not speaker
+authentication: wholesale event rewriting with a recomputed binding remains
+outside trust. Complete operation replacement is outside C16 too: changing a
+revocation to `put` and deleting its answer-specific members can restore a grant
+without recalculating fingerprints. Committed-history protection already covers
+changes anchored at HEAD. The stored history codec gains a required answer member; no kind
+file changes, renames or drops occur, so kind migration and tool-library updates
+do not apply. Authored fixture writers seal completed answers; frozen fixtures
+and goldens are unchanged. Existing unsealed v3 events are explicitly refused,
+not silently upgraded. Slice 23's existing ogy-f51g now carries the writer
+integration acceptance note. No agent-quality measurement or model arms ran.
+
 Gate hygiene (ogy-asg6, ogy-p0lx, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: help and temp-leftover regression failures; adopt at
 zero, with altered help rejected by all three assertions and a literal HELP
