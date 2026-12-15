@@ -10,6 +10,7 @@ All 299 targeted tests pass, including the no-v1-import and deletion-row guards;
 Ruff check/format, pyrefly and eight import-linter contracts pass. Adopt the extraction.
 
 Record: ogy-vhe74.
+
 ### ogy-3pvwr grill-input tracebacks on a missing recorded path (2026-12-15)
 
 **Untested as an agent eval**. Metric: uncaught tracebacks from `grill-input` on a moved routing or registry file. Before: 2 of 2 cases; after: 0 of 2, each naming the path and writing no file. No agent-performance metric measured. See [ledger](ledger.md).

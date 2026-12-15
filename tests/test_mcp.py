@@ -9,6 +9,7 @@ lazy from pathlib import Path
 
 import pytest
 from fastmcp import Client
+from fastmcp.client.transports import StdioTransport
 from fastmcp.exceptions import ToolError
 from fastmcp.tools import FunctionTool
 from tests.v1_fixtures import GOOD
@@ -208,3 +209,13 @@ def test_overlapping_v3_calls_do_not_overlap_their_stream_capture(monkeypatch: p
         assert second.result(timeout=5).output == "other"
         third.result(timeout=5)
     assert sys.stdout is out and sys.stderr is err
+
+
+def test_the_old_module_path_still_serves_v3_over_stdio() -> None:
+    """`python -m ogy.mcp_server` is the v3 server (not `ogy mcp`, the v1 one) until `ogy` points at v3."""
+
+    async def names(module: str) -> set[str]:
+        async with Client(StdioTransport(sys.executable, ["-m", module])) as client:
+            return {tool.name for tool in await client.list_tools()}
+
+    assert asyncio.run(names("ogy.mcp_server")) == asyncio.run(names("ogy.v3.mcp_server")) != commands()

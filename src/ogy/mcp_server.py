@@ -34,6 +34,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from ogy import cli
 from ogy.target import Target
 from ogy.v3.mcp_server import _guarded
+from ogy.v3.mcp_server import main as v3_main
 from ogy.verdict import RefusalError
 from ogy.writes import reading
 lazy from ogy.jsondoc import Json, Record
@@ -201,5 +202,5 @@ def main() -> None:
     build().run("stdio")
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == "__main__":  # `python -m ogy.mcp_server`: the v3 server, until `ogy` points at v3 (roadmap phase 4)
+    v3_main()

@@ -13,6 +13,7 @@ Ruff check/format, pyrefly and all eight import-linter contracts pass.
 No agent-performance metric measured.
 
 Record: ogy-vhe74.
+
 ### ogy-8vv1w split tests/conftest.py into v3 helpers and v1 fixtures (2026-12-15)
 
 **Untested as an agent eval**; test layout only. Question: can `tests/conftest.py` stop
