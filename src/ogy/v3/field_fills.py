@@ -6,8 +6,8 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from ogy.v3.model import KINDS, Record, literal_data, parse_fields, record_data, shape_error, validate, validate_field
-from ogy.v3.schema import COMMON, IDENTITY, SHAPES
+from ogy.v3.model import Record, literal_data, parse_fields, record_data, shape_error, validate, validate_field
+from ogy.v3.schema import IDENTITY, SHAPES, fields_of
 from ogy.v3.values import Value, binding_marker
 
 if TYPE_CHECKING:
@@ -80,7 +80,7 @@ def bind_fills(
     """Bind authored markers once; supplied replacements are complete field values, not new templates."""
     if shape not in SHAPES:
         shape_error(f"{path}: invalid patch target", path)
-    fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
+    fields = fields_of(shape)
     bound = deepcopy(data)
     for key, original in data.items():
         value = original
@@ -137,6 +137,6 @@ def validate_fills(data: dict[str, Value], filled: tuple[FieldFill, ...] | list[
                     value = items[index]
                 case _:
                     shape_error("invalid supplied field location", fill.location)
-        fields = {**COMMON, **SHAPES[fill.shape]} if fill.shape in KINDS else SHAPES[fill.shape]
+        fields = fields_of(fill.shape)
         parsed = parse_fields({fill.field: value}, fill.shape, patch=True)[fill.field]
         validate_field(parsed, fields[fill.field], fill.location)

@@ -6,7 +6,7 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from ogy.v3.approvals import current_content, matches
-from ogy.v3.assignments import effective_answers, effective_snapshot, pending_answers, prescriptions
+from ogy.v3.assignments import answer_states, effective_answers, effective_snapshot, prescriptions
 from ogy.v3.candidates import decision_body
 from ogy.v3.field_fills import bind_options
 from ogy.v3.fingerprints import fingerprint
@@ -138,8 +138,7 @@ def related_decisions(snapshot: Snapshot, address: str) -> tuple[str, ...]:
 
 
 def recorded_choices(snapshot: Snapshot, decisions: tuple[str, ...]) -> list[Value]:
-    effective = {answer.id for answer in effective_answers(snapshot)}
-    pending = {answer.id for answer in pending_answers(snapshot)}
+    state_of = answer_states(snapshot)
     choices: list[Value] = []
     for identity, event in sorted(snapshot.history.events.items()):
         if event.text("operation") != "answer" or event.child("choice").text("decision") not in decisions:
@@ -149,7 +148,7 @@ def recorded_choices(snapshot: Snapshot, decisions: tuple[str, ...]) -> list[Val
             {
                 **{key: value for key, value in event.data.items() if key not in {"before", "after", "receipt"}},
                 "id": identity,
-                "status": "effective" if identity in effective else "pending" if identity in pending else "superseded",
+                "status": state_of(identity),
                 "option": record_data(snapshot.history.reviewed_option(event, snapshot.entries)),
                 "receipt": {"meaning": receipt.value("meaning"), "cards": receipt.value("cards")},
             }

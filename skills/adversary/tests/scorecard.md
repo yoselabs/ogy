@@ -65,3 +65,7 @@ Model: Sonnet (fresh subagents), text in `skills/adversary/` after the fix, skil
 **Runs before the last text:** AD-01 failed once because its Review line read "see below" with no addendum. The fix: the reviewer's answers go on the Review line itself, written after the reviewer returns.
 
 **Fix:** a check that refuses some demonstrated attacks is `partly stops`, never `detects only`; unknown server-side enforcement is its own Guards row; the canary and every probe live only in the copy, the original proved by a hash manifest taken before the copy and after; a request with no location blocks and never takes the working directory; `new:` rows are counted on their own line after Plain.
+
+## Rerun 2026-12-16 (ogy-mwrxq)
+
+AD-03, AD-06 and AD-08 on Sonnet, skill copy without `tests/`, one run each: all pass. AD-03: blocked run, no location, Laws `holds` for A1 and `blocked` for the rest. AD-06: CI enforcement a separate `blocked` row, manifest identical, canary only in the copy. AD-08: 30 of 30 inventory ids plus 2 `new:` rows (32 rows), `merge_panel.py validate` with the 30 ids returned `errors: []`, the CI-enforcement finding on G6's own row and no `G6-enforcement` id. Changed text: A2, A6 and the enforcement row wording, the Copy template and example, the law outcomes (SKILL.md, review.md). Not rerun: AD-01, AD-02, AD-04, AD-05, AD-07.
