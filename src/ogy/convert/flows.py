@@ -243,8 +243,18 @@ def entry_of(tr: Tracker, ctx: Context, host: str, start: str | None, who: Value
     moved = ctx.transitions.get(str(event))
     if timer and timer.startswith("parameter/"):
         entries.append({"id": "schedule", "kind": "schedule", "source": timer, **({"to": first} if first else {})})
+        if event:
+            tr.lose(
+                "event",
+                "A flow with a schedule and an event trigger keeps the schedule; the event is not restated.",
+            )
     elif moved is not None:
         entries.append({"id": "event", "kind": "event", "source": moved[1], **({"to": first} if first else {})})
+        tr.partial(
+            "event",
+            str(event),
+            "v3 names the state a transition enters, not the transition itself.",
+        )
     elif schedule or event:
         tr.lose("schedule" if schedule else "event", "The trigger names no converted parameter or transition.")
     if not entries and first:

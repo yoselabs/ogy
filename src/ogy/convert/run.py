@@ -95,7 +95,12 @@ def convert_kb(root: Path) -> Conversion:
     rules = {e.ident: e for e in read.entries if e.address in plan.merged}
     hosted = [e for e in read.entries if e.address in plan.accepted]
     for entry in sorted(hosted, key=lambda e: ORDER.get(e.kind, 0)):
-        out.entries[plan.accepted[entry.address]] = build(entry, ctx, plan.accepted[entry.address], rules)
+        try:
+            out.entries[plan.accepted[entry.address]] = build(entry, ctx, plan.accepted[entry.address], rules)
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
+            out.unread.append((entry.address, f"could not be read: {error}"))
+            out.identity_map.append(IdentityRow(entry.address, None, REFUSED, f"could not be read: {error}"))
+            out.fields.extend(FieldRow(entry.address, name, REFUSED) for name in entry.data)
     for entry in read.entries:
         if entry.address in plan.refused:
             account_unconverted(entry, ctx, plan, out)

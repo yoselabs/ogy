@@ -31,12 +31,12 @@ PARTS = {
 NOTE = "converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent"
 
 
-def moment(value: Value) -> str:
+def moment(value: Value | datetime) -> str:
     stamp = value if isinstance(value, datetime) else datetime.fromisoformat(str(value))
     return (stamp if stamp.tzinfo else stamp.replace(tzinfo=UTC)).isoformat()
 
 
-def instant(value: Value) -> datetime:
+def instant(value: Value | datetime) -> datetime:
     """The moment as a UTC instant, so two offsets of one clock sort by when they happened."""
     return datetime.fromisoformat(moment(value)).astimezone(UTC)
 
@@ -139,7 +139,7 @@ class Ledger:
                 restored, inner = restore(states[-1], item, self.ctx, scope=scope, key=key_of(item), step=step_of_part(item))
                 if restored is not None:
                     validate_entry(restored)
-            except (ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+            except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
                 self.refuse(item, f"the removed part cannot be restated in v3: {error}")
                 continue
             if restored is None:
@@ -156,7 +156,7 @@ class Ledger:
             pending = [
                 (prints[i], states[i], item, self.event(item, {owner: prints[i]}, {owner: prints[i + 1]})) for i, item in enumerate(kept)
             ]
-        except (ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
             for item in kept:
                 self.refuse(item, f"the removed part cannot be restated in v3: {error}")
             return
@@ -192,37 +192,75 @@ def workflow_of(parent: str, kind: str) -> str:
     return parent.split("/step/", maxsplit=1)[0] if kind in {"case", "choice"} else parent
 
 
-def sound(item: dict[str, Value]) -> str | None:
-    """Why a ledger item cannot be read, or None when it has a full address, a kind, a reason, a snapshot and a moment."""
+def address_problem(item: dict[str, Value], home: str) -> str | None:
+    """The address, kind, ledger home and parent must agree."""
     ident = item.get("id")
     if not isinstance(ident, str) or not isinstance(item.get("kind"), str):
         return "the item has no id or no kind"
     parts = ident.split("/")
     if len(parts) < (3 if parts[0] == "constitution" else 4) or not all(parts):
         return "the item's id is not a full v1 address"
+    if parts[0] != "constitution" and not ident.startswith(home + "/"):
+        return "the item's address lies outside the ledger's own area"
+    parent = item.get("parent")
+    if OLD_NAMES.get(parts[-2], parts[-2]) != kind_of(item):
+        return "the item's kind disagrees with its address"
+    if parent is not None and not (isinstance(parent, dict) and ident.startswith(f"{parent.get('address')}/")):
+        return "the item's parent is not the owner named by its address"
+    return None
+
+
+def stamp_of(raw: Value) -> datetime | None:
+    """A removal time with a zone, or None."""
+    try:
+        stamp = raw if isinstance(raw, datetime) else datetime.fromisoformat(raw) if isinstance(raw, str) else None
+    except ValueError:
+        return None
+    return stamp if stamp is not None and stamp.tzinfo is not None else None
+
+
+def sound(item: dict[str, Value], home: str) -> str | None:
+    """Why a ledger item cannot be read, or None: address, snapshot, reason and a zoned moment must all be there."""
+    problem = address_problem(item, home)
+    if problem:
+        return problem
     if not isinstance(item.get("snapshot"), dict):
         return "the item has no snapshot"
-    if not str(item.get("why") or "").strip():
+    if not isinstance(item.get("why"), str) or not item["why"].strip():
         return "the item records no reason"
+    stamp = stamp_of(item.get("at"))
+    if stamp is None:
+        return "the item's removal time is no time with a zone"
     try:
-        instant(item.get("at"))
-    except ValueError, TypeError, OverflowError:
+        instant(stamp)
+    except OverflowError, ValueError:
         return "the item has no readable removal time"
     return None
+
+
+def owner_of(ctx: Context, address: str, out: Conversion) -> str | None:
+    """The v3 entry that holds a removed part: by the v1 address, else by the same kind and id wherever the entry lives now."""
+    found = ctx.plan.v3(address)
+    if found:
+        return found
+    parts = address.split("/")
+    host = HOSTS.get(OLD_NAMES.get(parts[-2], parts[-2])) if len(parts) > 1 else None
+    candidate = f"{host}/{parts[-1]}"
+    return candidate if host and candidate in out.entries else None
 
 
 def convert_ledgers(out: Conversion, ctx: Context, items: list[tuple[str, dict[str, Value]]]) -> None:
     ledger = Ledger(out, ctx)
     owners: dict[str, list[dict[str, Value]]] = {}
-    for _, item in items:
-        problem = sound(item)
+    for home, item in items:
+        problem = sound(item, home)
         if problem:
             ledger.refuse(item, problem)
             continue
         kind = kind_of(item)
         parent = item.get("parent")
         if isinstance(parent, dict):
-            owner = ctx.plan.v3(workflow_of(str(parent.get("address")), kind))
+            owner = owner_of(ctx, workflow_of(str(parent.get("address")), kind), out)
             if kind in PARTS and owner in out.entries and owner.split("/")[0] == PARTS[kind][1]:
                 owners.setdefault(owner, []).append(item)
             else:
@@ -236,7 +274,7 @@ def convert_ledgers(out: Conversion, ctx: Context, items: list[tuple[str, dict[s
         else:
             try:
                 ledger.whole(item, kind, host)
-            except (ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+            except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
                 ledger.refuse(item, f"the removed entry cannot be restated in v3: {error}")
     for owner, group in owners.items():
         ledger.parts(owner, group)

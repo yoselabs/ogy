@@ -533,3 +533,68 @@ def test_a_creation_only_transition_is_lost_and_its_field_partial(tmp_path: Path
     row = next(r for r in conversion.identity_map if r.v1.endswith("transition/born"))
     assert row.status == "lost"
     assert next(f for f in conversion.fields if f.v1.endswith("entity/pet") and f.name == "transitions").status == "partial"
+
+
+def test_a_part_of_an_entry_that_changed_area_keeps_its_reservation(tmp_path: Path) -> None:
+    owner = {"says": "A pet.", "states": {"live": {"says": "Live."}}}
+    parent = {"address": "software/old/entity/pet", "key": "x", "position": 0}
+    item = removal("software/old/entity/pet/state/gone", "state", "2026-11-18T10:00:00+00:00", parent=parent)
+    files: dict[str, object] = {"product/shop/entity/pet.yml": owner, "software/old/area.yml": {"says": "Old."}}
+    files["software/old/removed.yml"] = {"format": 1, "items": [item]}
+    conversion = convert_kb(small(tmp_path, files))
+    assert any(row.v3 == "term/pet#states/gone" and row.status == "removed" for row in conversion.identity_map)
+
+
+def test_two_removed_cases_keep_their_numeric_order(tmp_path: Path) -> None:
+    live = workflow(pay={"says": "Pay.", "cases": {"otherwise": {"then": "done"}}})
+    parent = {"address": "product/shop/workflow/checkout/step/pay", "key": "cases", "position": 0}
+    cases = [
+        removal(
+            f"product/shop/workflow/checkout/step/pay/case/{name}",
+            "case",
+            at,
+            parent=parent,
+            snapshot={"order": n, "when": {"text": name}, "then": "done"},
+        )
+        for name, n, at in (("one", 1, "2026-11-20T10:00:00+00:00"), ("two", 2, "2026-11-21T10:00:00+00:00"))
+    ]
+    conversion = convert_kb(
+        small(tmp_path, {"product/shop/workflow/checkout.yml": live, "product/shop/removed.yml": {"format": 1, "items": cases}})
+    )
+    earliest = max(
+        (c for c in conversion.content.values() if c["id"] == "checkout"), key=lambda c: len(sequence(at(c, "steps", 0, "outcomes")))
+    )
+    assert [at(o, "id") for o in sequence(at(earliest, "steps", 0, "outcomes"))] == ["one", "two", "otherwise"]
+
+
+def test_an_event_trigger_is_a_partial_field_and_a_schedule_keeps_priority(tmp_path: Path) -> None:
+    entity = {"says": "A pet.", "states": {"closed": {"says": "C."}}, "transitions": {"cancel": {"from": ["closed"], "to": "closed"}}}
+    flow = {
+        **workflow(pay={"says": "Pay.", "cases": {"otherwise": {"then": "done"}}}),
+        "event": "product/shop/entity/pet/transition/cancel",
+    }
+    conversion = convert_kb(small(tmp_path, {"product/shop/entity/pet.yml": entity, "product/shop/workflow/checkout.yml": flow}))
+    assert next(f for f in conversion.fields if f.v1.endswith("workflow/checkout") and f.name == "event").status == "partial"
+
+
+def test_ledger_items_that_disagree_with_their_address_are_refused(tmp_path: Path) -> None:
+    parent = {"address": "product/shop/entity/other", "key": "x", "position": 0}
+    items = [
+        removal(
+            "product/shop/entity/other/state/held", "state", "2026-11-18T10:00:00+00:00", parent={"address": "product/shop/entity/pet"}
+        ),
+        removal("product/shop/rule/x", "entity", "2026-11-18T10:00:00+00:00"),
+        removal("product/elsewhere/rule/y", "rule", "2026-11-18T10:00:00+00:00"),
+        {**removal("product/shop/entity/other/state/z", "state", "2026-11-18T10:00:00+00:00", parent=parent), "at": "2026-11-18"},
+    ]
+    conversion = convert_kb(small(tmp_path, {"product/shop/removed.yml": {"format": 1, "items": items}}))
+    assert conversion.events == {}
+    assert len([row for row in conversion.identity_map if row.status == "refused"]) == 4
+
+
+def test_unreadable_input_is_listed_not_fatal(tmp_path: Path) -> None:
+    entity = {"says": "A pet.", "states": ["broken"]}
+    root = small(tmp_path, {"product/shop/entity/pet.yml": entity})
+    (root / "product/shop/removed.yml").write_text("format: 1\nitems:\n- id: x\n  at: 2026-02-31 08:00:00+01:00\n")
+    conversion = convert_kb(root)
+    assert any("pet" in path or "removed.yml" in path for path, _ in conversion.unread)

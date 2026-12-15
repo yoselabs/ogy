@@ -16,7 +16,7 @@ uv run python -m ogy.convert tests/fixtures/tool-library/docs/kb --check --out e
 
 | Run | v3 entries | invalid | events | pairs merged | clashes refused | fields: converted / lost / refused / awaiting 4b |
 |---|---:|---:|---:|---:|---:|---|
-| `own-kb` (docs/kb, v1) | 651 | 0 | 75 | 41 | 14 | 1906 converted / 347 partial / 1105 lost / 145 refused / 589 awaiting |
+| `own-kb` (docs/kb, v1) | 651 | 0 | 82 | 41 | 14 | 1906 converted / 347 partial / 1105 lost / 145 refused / 589 awaiting |
 | `tool-library` (fixture) | 25 | 0 | 1 | 0 | 4 | 71 converted / 15 partial / 53 lost / 37 refused / 6 awaiting |
 
 Files per run: `loss-report.md` (summary by §9 row), `loss-detail.md` (every loss, one row each, with address, field path
@@ -32,7 +32,7 @@ it is not part of the evidence (a follow-up bead).
   other clash is refused whole and listed.
 - `docs/kb` has **41** clean rule/decision pairs. The coordinator counted 42: the 42nd (`rigid-where-checked`) is a rule, a
   decision and a principle of one id, so the whole group is refused, not merged.
-- Removed ledgers: 117 items; 75 became `remove` events (whole entries rebuilt from their snapshot through the live mappers,
+- Removed ledgers: 117 items; 82 became `remove` events (whole entries rebuilt from their snapshot through the live mappers,
   and the parts `facts`, `states`, `steps` with their outcomes, `options`, `cases` and `choices`, ordered by UTC instant);
   the rest are listed (a cut v1 kind has no v3 identity to reserve, an owner removed itself, a removed id reused by a
   live entry is refused, a malformed item is refused or listed unread). v1 recorded no attribution, so `by` is `agent`, `where` is `unknown`.
@@ -44,8 +44,8 @@ it is not part of the evidence (a follow-up bead).
   overlap are listed losses, never restated as a different effect (a rule patch would have rewritten the decision's question,
   a null would have deleted the decision). A goal's `says` patch becomes the pain's `wanted`.
 - Flows: references are qualified (`flow/x#steps/s`); the declared start step is placed first (v3 enters the first stored
-  step); a start entry takes the start step's actor as source, a `schedule` or `event` trigger becomes a schedule or event
-  entry; a choice step gets mode `choice`, a case step `automatic` with cases in `order` and the fallback last, a call step `call`;
+  step); a start entry takes the start step's actor as source, a `schedule` trigger becomes a schedule entry and an `event` trigger an event entry whose source is the state the transition
+  enters (the transition itself has no v3 name, so the field is partial; with both triggers the schedule wins); a choice step gets mode `choice`, a case step `automatic` with cases in `order` and the fallback last, a call step `call`;
   a creation transition is a listed loss; guard parameters go to `uses`, facts and states to `reads`.
 - Deferred, each a listed loss and a follow-up: `write` effects, `covers_ends` (callee completions to `covers`), a creation
   transition (v3 checks every Move against a prior state; the initial state stays), parts of an entry that was itself removed

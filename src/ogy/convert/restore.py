@@ -123,6 +123,8 @@ def restore(
             order = snapshot.get("order") if isinstance(snapshot, dict) else None
             prefix = f"{owner['kind']}/{owner['id']}#outcomes/{step}"
             position = case_position(members, order, ctx, prefix)  # type: ignore[arg-type]
+            if isinstance(order, int | float) and not isinstance(order, bool):
+                ctx.orders[f"{prefix}/{key}"] = float(order)
         members.insert(min(position, len(members)), body)  # type: ignore[union-attr, arg-type]
     return result, inner
 

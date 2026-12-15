@@ -5,12 +5,12 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 ## Summary
 
 - v3 entries built: 651 (invalid: 0)
-- history events built: 75; retained content: 75
+- history events built: 82; retained content: 82
 - rule and decision pairs merged: 41
 - id clashes refused: 14
-- identity rows by status: converted 2081, folded 4, lost 46, merged 125, refused 48, removed 127
+- identity rows by status: converted 2081, folded 4, lost 39, merged 125, refused 48, removed 136
 - top-level fields (partial: read, part of it has no home) by status: awaiting-4b 589, converted 1906, lost 1105, partial 347, refused 145
-- loss rows: 2232; reviewed readings: 1825
+- loss rows: 2254; reviewed readings: 1826
 - built files not carried: 147 (299 lines)
 
 ## awaiting phase 4b (owner decision)
@@ -22,7 +22,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | agreed | 176 |
 | answers | 413 |
 
-911 nested owner answers (option `decided`, step and attribute `agreed`) wait the same way; 827 option `decided_of` fingerprints wait with them.
+912 nested owner answers (option `decided`, step and attribute `agreed`) wait the same way; 827 option `decided_of` fingerprints wait with them.
 
 ## Id clashes refused
 
@@ -47,8 +47,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 |---|---|---|
 | id clash refused (coordinator decision 2026-12-15): one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others | 30 | constitution/principle/deterministic-first, constitution/principle/error-first, constitution/principle/made-for-minds … |
 | §9 commands, remove: Merged. put withdrawal/removal preview; a removed id stays reserved. | 18 | constitution/principle/missing-is-computed, product/language/rule/shared-entries-home, product/review/rule/review-delegation … |
-| §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. the removed part has no qualified key in v3, or its owner was not converted | 7 | product/capture/entity/entry/attr/says, product/capture/entity/entry/attr/src, product/inspection/entity/inspection-projection/attribute/diagnostics … |
-| §9 kinds, case: Merged. Automatic guarded outcome. the removed part has no qualified key in v3, or its owner was not converted | 3 | software/checks/workflow/pre-commit-check/step/check/case/findings, software/checks/workflow/pre-commit-check/step/check/case/otherwise, software/checks/workflow/pre-commit-check/step/check/case/untouched |
+| §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. the removed part has no qualified key in v3, or its owner was not converted | 5 | product/capture/entity/entry/attr/says, product/capture/entity/entry/attr/src, product/review/entity/decision/attr/answers … |
 | §9 kinds, case: Merged. Automatic guarded outcome. the v1 kind has no v3 identity to keep reserved | 3 | product/review/guard/all-round-names-its-cards, software/mcp/guard/reply-names-its-round, software/writes/guard/write-lock-free |
 | §9 kinds, dependency: Merged / cut. Outside behavior → actor. Package pins → manifest, no duplicate entries. | 4 | software/mcp/dependency/argparse-mcp, software/mcp/dependency/fastmcp, software/storage/dependency/shelf … |
 | §9 kinds, dependency: Merged / cut. Outside behavior → actor. Package pins → manifest, no duplicate entries. the v1 kind has no v3 identity to keep reserved | 1 | software/viewing/dependency/lit-html |
@@ -58,10 +57,8 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | §9 kinds, handler: Cut. Code owns implementation. Optional `verify` declares a contract; its check is deferred. the v1 kind has no v3 identity to keep reserved | 1 | software/writes/operation/store-message |
 | §9 kinds, interface: Merged. Flow entries for starts and interactions. Detailed screen composition → design/code. It serves no converted step, so no flow can hold its entry. | 2 | product/inspection/interface/entry-details, product/inspection/interface/waiting-list |
 | §9 kinds, interface: Merged. Flow entries for starts and interactions. Detailed screen composition → design/code. the v1 kind has no v3 identity to keep reserved | 1 | software/cli/command/message |
-| §9 kinds, option: Merged. decision.options. the removed part has no qualified key in v3, or its owner was not converted | 1 | product/capture/decision/every-reply-is-a-message/option/answer-only |
 | §9 kinds, setting: Cut / merged. Runtime binding → code. Agreed default → parameter. Override permission → decision. | 4 | software/cli/setting/config-file, software/cli/setting/land, software/cli/setting/ontology … |
 | §9 kinds, state: Merged. term.states. the removed part has no qualified key in v3, or its owner was not converted | 2 | product/review/entity/review-round/state/forgotten, product/review/entity/review-round/state/kept |
-| §9 kinds, step: Merged. flow.steps with stable key. the removed part has no qualified key in v3, or its owner was not converted | 1 | software/checks/workflow/pre-commit-check/step/skip |
 | §9 kinds, transition: Merged. Outcome-owned Move. Reverse state exits derived. A removed entity's transition: no live outcome performs it, so no Move names it. | 2 | software/storage/entity/write-lock/transition/acquire, software/storage/entity/write-lock/transition/release |
 | §9 kinds, transition: Merged. Outcome-owned Move. Reverse state exits derived. the removed part has no qualified key in v3, or its owner was not converted | 3 | product/review/entity/decision/transition/answer-again, product/review/entity/review-round/transition/forget, product/review/entity/review-round/transition/save |
 
@@ -84,6 +81,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | covers_ends | §9 kinds, case: Merged. Automatic guarded outcome. Field covers_ends: no §9 row names this field; the kind row is cited | 4 | product/checks/workflow/check-and-land |
 | delegates | §9 kinds, option: Merged. decision.options. Field delegates: no §9 row names this field; the kind row is cited | 8 | product/review/decision/judgement-delegation |
 | derived | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field derived: no §9 row names this field; the kind row is cited | 6 | software/viewing/entity/inspection-projection |
+| derived | §9 kinds, state: Merged. term.states. Field derived: no §9 row names this field; the kind row is cited | 2 | product/inspection/entity/inspection-projection/attribute/diagnostics |
 | details | §9 kinds, workflow: Kept. Renamed flow. Field details: no §9 row names this field; the kind row is cited | 2 | software/setup/workflow/init-reads-its-files |
 | distinct | §9 kinds, area: Kept. Placement independent of identity. Field distinct: no §9 row names this field; the kind row is cited | 1 | product/people/area/people |
 | distinct | §9 kinds, term: Kept. Canonical word is its id. Field distinct: no §9 row names this field; the kind row is cited | 6 | product/shared/term/card |
@@ -95,16 +93,17 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | guess | §9 kinds, decision: Kept. decision with sparse alternatives and independent proposal. Field guess: no §9 row names this field; the kind row is cited | 11 | product/language/decision/address-wording |
 | hash | §9 kinds, actor: Kept. actor, including typed nature or unknown. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 4 | product/shared/actor/analyst |
 | hash | §9 kinds, area: Kept. Placement independent of identity. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 1 | product/people/area/people |
-| hash | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 7 | product/removal/entity/removed-item/attr/at |
-| hash | §9 kinds, case: Merged. Automatic guarded outcome. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 4 | product/capture/workflow/capture-entries/step/check/case/locked |
+| hash | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 9 | product/inspection/entity/inspection-projection/attribute/diagnostics |
+| hash | §9 kinds, case: Merged. Automatic guarded outcome. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 7 | product/capture/workflow/capture-entries/step/check/case/locked |
 | hash | §9 kinds, decision: Kept. decision with sparse alternatives and independent proposal. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 16 | product/checks/decision/why-kb-checked-in-git |
 | hash | §9 kinds, dependency: Merged / cut. Outside behavior → actor. Package pins → manifest, no duplicate entries. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 1 | software/mcp/external/mcp-clients |
 | hash | §9 kinds, entity: Merged. term with optional owned facts/states. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 3 | product/capture/entity/message |
 | hash | §9 kinds, enum: Merged. parameter with list value and `one of` unit. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 4 | product/review/enum/harm-tags |
+| hash | §9 kinds, option: Merged. decision.options. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 1 | product/capture/decision/every-reply-is-a-message/option/answer-only |
 | hash | §9 kinds, principle: Merged. Settled decision in distinguished constitution area. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 1 | constitution/principle/no-flexibility-until-needed |
 | hash | §9 kinds, quantity: Kept. Renamed parameter, exact value and unit. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 5 | software/storage/value/fingerprint-length |
 | hash | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 20 | product/capture/rule/reply-is-a-message |
-| hash | §9 kinds, step: Merged. flow.steps with stable key. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 2 | software/setup/workflow/init-reads-its-files/step/run |
+| hash | §9 kinds, step: Merged. flow.steps with stable key. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 3 | software/checks/workflow/pre-commit-check/step/skip |
 | hash | §9 kinds, term: Kept. Canonical word is its id. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 7 | product/shared/term/card |
 | id | §9 kinds, setting: Cut / merged. Runtime binding → code. Agreed default → parameter. Override permission → decision. Field id: no §9 row names this field; the kind row is cited | 4 | software/cli/setting/config-file |
 | includes | §9 kinds, interface: Merged. Flow entries for starts and interactions. Detailed screen composition → design/code. Field includes: no §9 row names this field; the kind row is cited | 2 | product/inspection/interface/board |
@@ -112,34 +111,37 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | keeps | §9 kinds, option: Merged. decision.options. Field keeps: no §9 row names this field; the kind row is cited | 18 | product/capture/decision/recommendation-judges-the-end-state |
 | last_seen | §9 kinds, actor: Kept. actor, including typed nature or unknown. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 4 | product/shared/actor/analyst |
 | last_seen | §9 kinds, area: Kept. Placement independent of identity. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 1 | product/people/area/people |
-| last_seen | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 7 | product/removal/entity/removed-item/attr/at |
-| last_seen | §9 kinds, case: Merged. Automatic guarded outcome. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 4 | product/capture/workflow/capture-entries/step/check/case/locked |
+| last_seen | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 9 | product/inspection/entity/inspection-projection/attribute/diagnostics |
+| last_seen | §9 kinds, case: Merged. Automatic guarded outcome. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 7 | product/capture/workflow/capture-entries/step/check/case/locked |
 | last_seen | §9 kinds, decision: Kept. decision with sparse alternatives and independent proposal. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 16 | product/checks/decision/why-kb-checked-in-git |
 | last_seen | §9 kinds, dependency: Merged / cut. Outside behavior → actor. Package pins → manifest, no duplicate entries. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 1 | software/mcp/external/mcp-clients |
 | last_seen | §9 kinds, entity: Merged. term with optional owned facts/states. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 3 | product/capture/entity/message |
 | last_seen | §9 kinds, enum: Merged. parameter with list value and `one of` unit. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 4 | product/review/enum/harm-tags |
+| last_seen | §9 kinds, option: Merged. decision.options. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 1 | product/capture/decision/every-reply-is-a-message/option/answer-only |
 | last_seen | §9 kinds, principle: Merged. Settled decision in distinguished constitution area. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 1 | constitution/principle/no-flexibility-until-needed |
 | last_seen | §9 kinds, quantity: Kept. Renamed parameter, exact value and unit. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 5 | software/storage/value/fingerprint-length |
 | last_seen | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 20 | product/capture/rule/reply-is-a-message |
-| last_seen | §9 kinds, step: Merged. flow.steps with stable key. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 2 | software/setup/workflow/init-reads-its-files/step/run |
+| last_seen | §9 kinds, step: Merged. flow.steps with stable key. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 3 | software/checks/workflow/pre-commit-check/step/skip |
 | last_seen | §9 kinds, term: Kept. Canonical word is its id. Field last_seen: A ledger bookkeeping field; the v1 revision in Git still holds it. | 7 | product/shared/term/card |
 | many | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field many: §9 kinds, attribute: Scalar storage schema stays in code. | 4 | software/viewing/entity/inspection-projection |
+| many | §9 kinds, state: Merged. term.states. Field many: §9 kinds, attribute: Scalar storage schema stays in code. | 2 | product/inspection/entity/inspection-projection/attribute/diagnostics |
 | name | §9 kinds, setting: Cut / merged. Runtime binding → code. Agreed default → parameter. Override permission → decision. Field name: no §9 row names this field; the kind row is cited | 4 | software/cli/setting/config-file |
 | of | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field of: no §9 row names this field; the kind row is cited | 3 | product/capture/entity/message |
 | of | §9 kinds, state: Merged. term.states. Field of: no §9 row names this field; the kind row is cited | 1 | product/removal/entity/removed-item/attr/replaced-by |
 | offers | §9 kinds, interface: Merged. Flow entries for starts and interactions. Detailed screen composition → design/code. Field offers: no §9 row names this field; the kind row is cited | 1 | product/inspection/interface/board |
 | ontology | §9 kinds, actor: Kept. actor, including typed nature or unknown. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 4 | product/shared/actor/analyst |
 | ontology | §9 kinds, area: Kept. Placement independent of identity. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 1 | product/people/area/people |
-| ontology | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 7 | product/removal/entity/removed-item/attr/at |
-| ontology | §9 kinds, case: Merged. Automatic guarded outcome. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 4 | product/capture/workflow/capture-entries/step/check/case/locked |
+| ontology | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 9 | product/inspection/entity/inspection-projection/attribute/diagnostics |
+| ontology | §9 kinds, case: Merged. Automatic guarded outcome. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 7 | product/capture/workflow/capture-entries/step/check/case/locked |
 | ontology | §9 kinds, decision: Kept. decision with sparse alternatives and independent proposal. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 16 | product/checks/decision/why-kb-checked-in-git |
 | ontology | §9 kinds, dependency: Merged / cut. Outside behavior → actor. Package pins → manifest, no duplicate entries. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 1 | software/mcp/external/mcp-clients |
 | ontology | §9 kinds, entity: Merged. term with optional owned facts/states. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 3 | product/capture/entity/message |
 | ontology | §9 kinds, enum: Merged. parameter with list value and `one of` unit. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 4 | product/review/enum/harm-tags |
+| ontology | §9 kinds, option: Merged. decision.options. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 1 | product/capture/decision/every-reply-is-a-message/option/answer-only |
 | ontology | §9 kinds, principle: Merged. Settled decision in distinguished constitution area. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 1 | constitution/principle/no-flexibility-until-needed |
 | ontology | §9 kinds, quantity: Kept. Renamed parameter, exact value and unit. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 5 | software/storage/value/fingerprint-length |
 | ontology | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 20 | product/capture/rule/reply-is-a-message |
-| ontology | §9 kinds, step: Merged. flow.steps with stable key. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 2 | software/setup/workflow/init-reads-its-files/step/run |
+| ontology | §9 kinds, step: Merged. flow.steps with stable key. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 3 | software/checks/workflow/pre-commit-check/step/skip |
 | ontology | §9 kinds, term: Kept. Canonical word is its id. Field ontology: A ledger bookkeeping field; the v1 revision in Git still holds it. | 7 | product/shared/term/card |
 | optional | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field optional: §9 kinds, attribute: Scalar storage schema stays in code. | 2 | software/viewing/entity/inspection-request |
 | options.sets (patch to another entry) | §9 kinds, actor: Kept. actor, including typed nature or unknown. The target has no v3 entry: it is cut, merged, refused or a part with no qualified key. | 8 | product/language/decision/audiences |
@@ -159,7 +161,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | options.sets (patch to another entry) | §9 kinds, quantity: Kept. Renamed parameter, exact value and unit. The target has no v3 entry: it is cut, merged, refused or a part with no qualified key. | 10 | software/storage/decision/code-constants |
 | options.sets (patch to another entry) | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. Field constrains: A patch field with no v3 name; the v1 option's effect on it cannot be restated. | 24 | product/capture/decision/agent-hooks |
 | options.sets (patch to another entry) | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. The rule merged into a decision, whose says is the question: an effect on the rule sentence has no v3 form. | 122 | product/capture/decision/hand-off-carries-sources |
-| options.sets (patch to another entry) | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. The target has no v3 entry: it is cut, merged, refused or a part with no qualified key. | 115 | product/capture/decision/plan-reads-per-session |
+| options.sets (patch to another entry) | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. The target has no v3 entry: it is cut, merged, refused or a part with no qualified key. | 116 | product/capture/decision/every-reply-is-a-message/option/answer-only |
 | options.sets (patch to another entry) | §9 kinds, term: Kept. Canonical word is its id. Field word: A patch field with no v3 name; the v1 option's effect on it cannot be restated. | 10 | product/inspection/decision/zoom-bands |
 | options.sets (patch to another entry) | §9 kinds, term: Kept. Canonical word is its id. The target has no v3 entry: it is cut, merged, refused or a part with no qualified key. | 21 | product/language/decision/entry-wording |
 | options.sets (patch to another entry) | §9 kinds, workflow: Kept. Renamed flow. Field realizes: A patch field with no v3 name; the v1 option's effect on it cannot be restated. | 4 | product/mcp/decision/mcp-door-home |
@@ -170,7 +172,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | proof | §9 kinds, choice: Merged. Person-selected guarded outcome. Field proof: Test proof reaches code through `verify` contracts; their check is deferred (decision v3-ready-unbuilt-checks). | 3 | product/checks/workflow/prove-built |
 | proof | §9 kinds, interface: Merged. Flow entries for starts and interactions. Detailed screen composition → design/code. Field proof: Test proof reaches code through `verify` contracts; their check is deferred (decision v3-ready-unbuilt-checks). | 6 | product/capture/interface/kinds |
 | proof | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. Field proof: Test proof reaches code through `verify` contracts; their check is deferred (decision v3-ready-unbuilt-checks). | 53 | product/capture/rule/agent-hooks-print-what-is-owed |
-| reads | §9 kinds, case: Merged. Automatic guarded outcome. Field reads: A guard reads parameters, facts or states in v3; this target is none of those or is not converted. | 16 | product/capture/workflow/capture-entries |
+| reads | §9 kinds, case: Merged. Automatic guarded outcome. Field reads: A guard reads parameters, facts or states in v3; this target is none of those or is not converted. | 17 | product/capture/workflow/capture-entries |
 | realizes | §9 kinds, workflow: Kept. Renamed flow. Field realizes: v3 declares no realizes link; a flow explains itself through `because`. | 16 | product/capture/workflow/capture-entries |
 | result | §9 kinds, end: Merged. Explicit labelled completion destination and call outcome coverage. Field result: no §9 row names this field; the kind row is cited | 30 | product/capture/workflow/capture-entries |
 | satisfies | §9 kinds, dependency: Merged / cut. Outside behavior → actor. Package pins → manifest, no duplicate entries. Field satisfies: v3 declares no satisfies link; policy reaches behavior through decision.applies_to. | 1 | software/storage/dependency/shelf |
@@ -196,7 +198,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | title | §9 kinds, decision: Kept. decision with sparse alternatives and independent proposal. Field title: No v3 kind has a title field: `says` and the id name an entry. | 327 | product/capture/decision/agent-hooks |
 | title | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. Field title: No v3 kind has a title field: `says` and the id name an entry. | 3 | software/storage/rule/layers-are-mandatory |
 | type | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field type: §9 kinds, attribute: Scalar storage schema stays in code. | 19 | product/capture/entity/message |
-| type | §9 kinds, state: Merged. term.states. Field type: §9 kinds, attribute: Scalar storage schema stays in code. | 7 | product/removal/entity/removed-item/attr/at |
+| type | §9 kinds, state: Merged. term.states. Field type: §9 kinds, attribute: Scalar storage schema stays in code. | 9 | product/inspection/entity/inspection-projection/attribute/diagnostics |
 | unlike | §9 kinds, area: Kept. Placement independent of identity. Field unlike: An area's `unlike` text (what belongs in a neighbouring area) has no v3 field; `says` bounds the topic. | 16 | product/capture/area/capture |
 | unlike | §9 kinds, area: Kept. Placement independent of identity. Field unlike: no §9 row names this field; the kind row is cited | 3 | software/checks/area/checks |
 | uses | §9 kinds, handler: Cut. Code owns implementation. Optional `verify` declares a contract; its check is deferred. Field uses: no §9 row names this field; the kind row is cited | 8 | software/checks/handler/check |

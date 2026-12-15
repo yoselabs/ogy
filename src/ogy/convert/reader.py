@@ -88,7 +88,11 @@ def read_v1(root: Path) -> V1Read:
             unread.append((rel, "outside <layer>/<area>"))
             continue
         layer, area, tail = home
-        data = any_yaml.load(path.read_text())
+        try:
+            data = any_yaml.load(path.read_text())
+        except ValueError as error:
+            unread.append((rel, f"unreadable YAML: {error}"))
+            continue
         if tail == (REMOVED,):
             items = data.get("items") if isinstance(data, dict) else None
             if not isinstance(data, dict) or data.get("format") != 1 or not isinstance(items or [], list):

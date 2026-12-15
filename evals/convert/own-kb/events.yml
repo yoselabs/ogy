@@ -681,6 +681,17 @@ events:
       decision/a-question-lives-in-its-decision:
     reason: software/storage/decision/questions-live-in-decisions
     note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
+  03f604617ff4d68b06a0833cc317dad5:
+    operation: remove
+    at: '2026-11-18T19:44:56+00:00'
+    where: unknown
+    by: agent
+    before:
+      decision/every-reply-is-a-message: 77c930919b3f80b8fb3d24d9ea54ec13df76efb56aaa7467be8f7739ef31f598
+    after:
+      decision/every-reply-is-a-message: 37fa7b4afec4adf71e78c54f5fed2f72f2a81d3158319fec042f8e05b6aac08a
+    reason: software/writes/decision/every-reply-is-a-message
+    note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
   9c2810afa5ced48bc8a453969a94981f:
     operation: remove
     at: '2026-11-20T02:19:43+00:00'
@@ -713,6 +724,28 @@ events:
     after:
       flow/check-and-land: 7207680d4be3362e1e6e0fe0343cbc65fa5bd919dea50510adb878407f6ba491
     reason: product/checks/decision/one-check-workflow
+    note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
+  bb84164911844cde9557fe104f2a322a:
+    operation: remove
+    at: '2026-11-28T05:14:32+01:00'
+    where: unknown
+    by: agent
+    before:
+      term/inspection-projection: cfff4d7c6f0844364baa757405f0bf964fee67d1633ff8b6475ef412b309e8a1
+    after:
+      term/inspection-projection: aeb0e5e04c53c64bf13f78608b8b2f22635820dc7d10f354ddfb8ea5337bdc12
+    reason: renamed to the names the code returns (entries, findings), from the review of round rea07bb
+    note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
+  38bfbeb0c1a0517db752d54c50d3ba8d:
+    operation: remove
+    at: '2026-11-28T05:14:32+01:00'
+    where: unknown
+    by: agent
+    before:
+      term/inspection-projection: aeb0e5e04c53c64bf13f78608b8b2f22635820dc7d10f354ddfb8ea5337bdc12
+    after:
+      term/inspection-projection: 0924b3bbaa55358f74414d386eee6fa687de57814ef4257da28ee0501a1d1fa6
+    reason: renamed to the names the code returns (entries, findings), from the review of round rea07bb
     note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
   09f315f24ed769e1827263089887c18b:
     operation: remove
@@ -801,6 +834,50 @@ events:
     after:
       flow/init-repository: 3fbec790e54254de3c272aa7bd4fa9387628740312645acbbf6ddaef446024be
     reason: software/ontology/decision/technical-refusal
+    note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
+  6dbb176ba1d951fbb8576f27420c052c:
+    operation: remove
+    at: '2026-11-19T20:11:52+01:00'
+    where: unknown
+    by: agent
+    before:
+      flow/pre-commit-check: b833ae897781ce39dcec5e6bbe10d4bd541a2b5d642f1f5c3742912702779f88
+    after:
+      flow/pre-commit-check: 2e3dce8afc14808ed01fb33a6c177fb9baca0285b30cb54cded0e834d11c5a07
+    reason: product/checks/decision/one-check-workflow
+    note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
+  b14deeaa850d9788b091ac33123295ea:
+    operation: remove
+    at: '2026-11-19T20:11:52+01:00'
+    where: unknown
+    by: agent
+    before:
+      flow/pre-commit-check: 2e3dce8afc14808ed01fb33a6c177fb9baca0285b30cb54cded0e834d11c5a07
+    after:
+      flow/pre-commit-check: 0eacd5104509f05f99c25f845730341bd4984e44ccf74e3a1996e850ded96e5e
+    reason: product/checks/decision/one-check-workflow
+    note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
+  b91bf6d5ec8a408c5223eba8eb0fe791:
+    operation: remove
+    at: '2026-11-19T20:11:52+01:00'
+    where: unknown
+    by: agent
+    before:
+      flow/pre-commit-check: 0eacd5104509f05f99c25f845730341bd4984e44ccf74e3a1996e850ded96e5e
+    after:
+      flow/pre-commit-check: 5a9d30b6535848992f8d5fd509b72e98ac5ec0f227a1bccff9739de31dd0772c
+    reason: product/checks/decision/one-check-workflow
+    note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
+  b055f8f98e29a85d121ff5f52ded1806:
+    operation: remove
+    at: '2026-11-20T14:55:21+01:00'
+    where: unknown
+    by: agent
+    before:
+      flow/pre-commit-check: 5a9d30b6535848992f8d5fd509b72e98ac5ec0f227a1bccff9739de31dd0772c
+    after:
+      flow/pre-commit-check: d8b7d5b14f50e9ae014f9b506464814ba18deb9ea9acfbeb4c45403936bbd5a8
+    reason: software/checks/decision/check-every-commit
     note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
   e734d9f533f614774876dc95605c116a:
     operation: remove
@@ -1425,6 +1502,39 @@ content:
     kind: decision
     area: storage
     says: A question and its answers live only in a decision entry; a tracker item may mirror them and is never the source.
+  77c930919b3f80b8fb3d24d9ea54ec13df76efb56aaa7467be8f7739ef31f598:
+    id: every-reply-is-a-message
+    kind: decision
+    area: writes
+    says: How does ogy keep what the owner said?
+    options:
+    - id: answer-only
+      label: Only replies that answer a decision are stored
+    - id: messages
+      label: Every reply is stored whole and once as a message, never edited, and cited by answers and agreements
+      sets:
+        decision/no-stored-words:
+        decision/agreement-lives-on-the-entry:
+        flow/store-words:
+          says: The owner's words are stored verbatim as a message when they are said, and answers and agreements cite that message.
+          src:
+          - location: src/ogy/writes.py#message
+            revision: unknown
+    - id: paraphrase
+      label: 'No messages or quotes: an answer and an agreement keep a short paraphrase, who, when and where'
+      sets:
+        decision/no-stored-words:
+          says: "ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated)."
+        decision/agreement-lives-on-the-entry:
+          says: "A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it."
+        flow/store-words:
+          says: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.
+          src:
+          - location: src/ogy/writes.py#said
+            revision: unknown
+    proposal:
+      chose: paraphrase
+      why: The owner chose it on 2026-11-18, for privacy.
   219904ced19a51028ff329be98bed1d43e5177ccb04f2de02819c66e724a0d8c:
     id: capture-entries
     kind: flow
@@ -1625,6 +1735,48 @@ content:
       source: actor/agent
       to: flow/check-and-land#steps/run
       via: ogy check [area] [--base <commit>] [--landing]
+  cfff4d7c6f0844364baa757405f0bf964fee67d1633ff8b6475ef412b309e8a1:
+    id: inspection-projection
+    kind: term
+    area: viewing
+    says: 'What one inspection returns: the entries, parts, links and findings of one state of the knowledge base; reproducible from that state and never kept in the knowledge base.'
+    src:
+    - location: src/ogy/inspect.py#inspect
+      revision: unknown
+    because:
+    - decision/contextual-view-structure
+    - decision/board-read-model-home
+    facts:
+      snapshot: {}
+      relations: {}
+      ontology: {}
+      entries: {}
+      parts: {}
+      findings: {}
+      diagnostics:
+        says: diagnostics
+      models:
+        says: models
+  aeb0e5e04c53c64bf13f78608b8b2f22635820dc7d10f354ddfb8ea5337bdc12:
+    id: inspection-projection
+    kind: term
+    area: viewing
+    says: 'What one inspection returns: the entries, parts, links and findings of one state of the knowledge base; reproducible from that state and never kept in the knowledge base.'
+    src:
+    - location: src/ogy/inspect.py#inspect
+      revision: unknown
+    because:
+    - decision/contextual-view-structure
+    - decision/board-read-model-home
+    facts:
+      snapshot: {}
+      relations: {}
+      ontology: {}
+      entries: {}
+      parts: {}
+      findings: {}
+      diagnostics:
+        says: diagnostics
   d469efd3e0620278d616958153841f83d188c0d120d87e01638e341cc0bd776e:
     id: removed-item
     kind: term
@@ -1799,6 +1951,272 @@ content:
       source: actor/owner
       to: flow/init-repository#steps/run
       via: ogy init [--ontology <name>] [--land <branch>] [--check]
+  b833ae897781ce39dcec5e6bbe10d4bd541a2b5d642f1f5c3742912702779f88:
+    id: pre-commit-check
+    kind: flow
+    area: checks
+    says: 'Every commit is made only when ogy check passes on the staged tree: a code rename can break a code: source without a knowledge-base change.'
+    src:
+    - location: src/ogy/init.py#HOOK
+      revision: unknown
+    because:
+    - decision/pre-commit-realizes
+    steps:
+    - id: commit
+      who: actor/committer
+      does: Git starts a commit of a person or an agent and runs the hook.
+      outcomes:
+      - id: commit
+        label: Commit
+        to:
+          step: flow/pre-commit-check#steps/check
+      mode: choice
+    - id: check
+      who: unknown
+      does: The hook writes the staged tree as a commit and runs the shared check on it.
+      to: flow/check
+      outcomes:
+      - id: untouched
+        label: untouched
+        to:
+          complete: The commit is made.
+        when:
+          text: the commit changes nothing under docs/kb
+      - id: findings
+        label: findings
+        to:
+          complete: The commit is refused and the findings are printed.
+        when:
+          text: ogy check reports a finding
+      - id: otherwise
+        label: otherwise
+        to:
+          complete: The commit is made.
+      - id: clean
+        label: clean
+        to:
+          complete: The commit is made.
+      - id: blocked
+        label: blocked
+        to:
+          complete: The commit is refused and the findings are printed.
+      mode: call
+    - id: skip
+      who: unknown
+      does: A commit that changes nothing under docs/kb is not checked.
+      outcomes:
+      - id: untouched
+        label: untouched
+        to:
+          complete: The commit is made.
+        when:
+          text: the commit changes nothing under docs/kb
+      - id: otherwise
+        label: otherwise
+        to:
+          step: flow/pre-commit-check#steps/check
+      mode: automatic
+    entries:
+    - id: start
+      kind: start
+      source: actor/committer
+      to: flow/pre-commit-check#steps/commit
+    - id: pre-commit-hook
+      kind: interaction
+      source: actor/committer
+      to: flow/pre-commit-check#steps/commit
+      via: git commit (runs the prek entry `ogy hook pre-commit` when the repo has a prek config, else .githooks/pre-commit)
+  2e3dce8afc14808ed01fb33a6c177fb9baca0285b30cb54cded0e834d11c5a07:
+    id: pre-commit-check
+    kind: flow
+    area: checks
+    says: 'Every commit is made only when ogy check passes on the staged tree: a code rename can break a code: source without a knowledge-base change.'
+    src:
+    - location: src/ogy/init.py#HOOK
+      revision: unknown
+    because:
+    - decision/pre-commit-realizes
+    steps:
+    - id: commit
+      who: actor/committer
+      does: Git starts a commit of a person or an agent and runs the hook.
+      outcomes:
+      - id: commit
+        label: Commit
+        to:
+          step: flow/pre-commit-check#steps/check
+      mode: choice
+    - id: check
+      who: unknown
+      does: The hook writes the staged tree as a commit and runs the shared check on it.
+      to: flow/check
+      outcomes:
+      - id: findings
+        label: findings
+        to:
+          complete: The commit is refused and the findings are printed.
+        when:
+          text: ogy check reports a finding
+      - id: otherwise
+        label: otherwise
+        to:
+          complete: The commit is made.
+      - id: clean
+        label: clean
+        to:
+          complete: The commit is made.
+      - id: blocked
+        label: blocked
+        to:
+          complete: The commit is refused and the findings are printed.
+      mode: call
+    - id: skip
+      who: unknown
+      does: A commit that changes nothing under docs/kb is not checked.
+      outcomes:
+      - id: untouched
+        label: untouched
+        to:
+          complete: The commit is made.
+        when:
+          text: the commit changes nothing under docs/kb
+      - id: otherwise
+        label: otherwise
+        to:
+          step: flow/pre-commit-check#steps/check
+      mode: automatic
+    entries:
+    - id: start
+      kind: start
+      source: actor/committer
+      to: flow/pre-commit-check#steps/commit
+    - id: pre-commit-hook
+      kind: interaction
+      source: actor/committer
+      to: flow/pre-commit-check#steps/commit
+      via: git commit (runs the prek entry `ogy hook pre-commit` when the repo has a prek config, else .githooks/pre-commit)
+  0eacd5104509f05f99c25f845730341bd4984e44ccf74e3a1996e850ded96e5e:
+    id: pre-commit-check
+    kind: flow
+    area: checks
+    says: 'Every commit is made only when ogy check passes on the staged tree: a code rename can break a code: source without a knowledge-base change.'
+    src:
+    - location: src/ogy/init.py#HOOK
+      revision: unknown
+    because:
+    - decision/pre-commit-realizes
+    steps:
+    - id: commit
+      who: actor/committer
+      does: Git starts a commit of a person or an agent and runs the hook.
+      outcomes:
+      - id: commit
+        label: Commit
+        to:
+          step: flow/pre-commit-check#steps/check
+      mode: choice
+    - id: check
+      who: unknown
+      does: The hook writes the staged tree as a commit and runs the shared check on it.
+      to: flow/check
+      outcomes:
+      - id: otherwise
+        label: otherwise
+        to:
+          complete: The commit is made.
+      - id: clean
+        label: clean
+        to:
+          complete: The commit is made.
+      - id: blocked
+        label: blocked
+        to:
+          complete: The commit is refused and the findings are printed.
+      mode: call
+    - id: skip
+      who: unknown
+      does: A commit that changes nothing under docs/kb is not checked.
+      outcomes:
+      - id: untouched
+        label: untouched
+        to:
+          complete: The commit is made.
+        when:
+          text: the commit changes nothing under docs/kb
+      - id: otherwise
+        label: otherwise
+        to:
+          step: flow/pre-commit-check#steps/check
+      mode: automatic
+    entries:
+    - id: start
+      kind: start
+      source: actor/committer
+      to: flow/pre-commit-check#steps/commit
+    - id: pre-commit-hook
+      kind: interaction
+      source: actor/committer
+      to: flow/pre-commit-check#steps/commit
+      via: git commit (runs the prek entry `ogy hook pre-commit` when the repo has a prek config, else .githooks/pre-commit)
+  5a9d30b6535848992f8d5fd509b72e98ac5ec0f227a1bccff9739de31dd0772c:
+    id: pre-commit-check
+    kind: flow
+    area: checks
+    says: 'Every commit is made only when ogy check passes on the staged tree: a code rename can break a code: source without a knowledge-base change.'
+    src:
+    - location: src/ogy/init.py#HOOK
+      revision: unknown
+    because:
+    - decision/pre-commit-realizes
+    steps:
+    - id: commit
+      who: actor/committer
+      does: Git starts a commit of a person or an agent and runs the hook.
+      outcomes:
+      - id: commit
+        label: Commit
+        to:
+          step: flow/pre-commit-check#steps/check
+      mode: choice
+    - id: check
+      who: unknown
+      does: The hook writes the staged tree as a commit and runs the shared check on it.
+      to: flow/check
+      outcomes:
+      - id: clean
+        label: clean
+        to:
+          complete: The commit is made.
+      - id: blocked
+        label: blocked
+        to:
+          complete: The commit is refused and the findings are printed.
+      mode: call
+    - id: skip
+      who: unknown
+      does: A commit that changes nothing under docs/kb is not checked.
+      outcomes:
+      - id: untouched
+        label: untouched
+        to:
+          complete: The commit is made.
+        when:
+          text: the commit changes nothing under docs/kb
+      - id: otherwise
+        label: otherwise
+        to:
+          step: flow/pre-commit-check#steps/check
+      mode: automatic
+    entries:
+    - id: start
+      kind: start
+      source: actor/committer
+      to: flow/pre-commit-check#steps/commit
+    - id: pre-commit-hook
+      kind: interaction
+      source: actor/committer
+      to: flow/pre-commit-check#steps/commit
+      via: git commit (runs the prek entry `ogy hook pre-commit` when the repo has a prek config, else .githooks/pre-commit)
   ab022daa51328a1c3cdcf5fdaaf978816836678fec7c074f0c2efc0bf98ba36c:
     id: init-reads-its-files
     kind: flow

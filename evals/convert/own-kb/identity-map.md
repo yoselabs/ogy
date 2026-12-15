@@ -35,7 +35,7 @@
 | product/capture/decision/dont-know-answer/option/delegation | decision/dont-know-answer#options/delegation | converted | options |  |
 | product/capture/decision/dont-know-answer/option/owner-chooses | decision/dont-know-answer#options/owner-chooses | converted | options |  |
 | product/capture/decision/dont-know-answer/option/parked | decision/dont-know-answer#options/parked | converted | options |  |
-| product/capture/decision/every-reply-is-a-message/option/answer-only | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
+| product/capture/decision/every-reply-is-a-message/option/answer-only | decision/every-reply-is-a-message#options/answer-only | removed | removed | part key stays reserved |
 | product/capture/decision/from-pain-to-built | decision/from-pain-to-built | converted |  |  |
 | product/capture/decision/from-pain-to-built/option/decision-first | decision/from-pain-to-built#options/decision-first | converted | options |  |
 | product/capture/decision/from-pain-to-built/option/goal-first | decision/from-pain-to-built#options/goal-first | converted | options |  |
@@ -468,8 +468,8 @@
 | product/inspection/decision/zoom-bands/option/discrete-bands | decision/zoom-bands#options/discrete-bands | converted | options |  |
 | product/inspection/decision/zoom-bands/option/fewer-bands | decision/zoom-bands#options/fewer-bands | converted | options |  |
 | product/inspection/decision/zoom-bands/option/named-bands | decision/zoom-bands#options/named-bands | converted | options |  |
-| product/inspection/entity/inspection-projection/attribute/diagnostics | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
-| product/inspection/entity/inspection-projection/attribute/models | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
+| product/inspection/entity/inspection-projection/attribute/diagnostics | term/inspection-projection#facts/diagnostics | removed | removed | part key stays reserved |
+| product/inspection/entity/inspection-projection/attribute/models | term/inspection-projection#facts/models | removed | removed | part key stays reserved |
 | product/inspection/enum/task-label | parameter/task-label | converted |  |  |
 | product/inspection/enum/zoom-band | parameter/zoom-band | converted |  |  |
 | product/inspection/goal/guided-at-every-step | pain/agent-guesses-next-step | converted | wanted | pain.wanted |
@@ -1053,10 +1053,12 @@
 | software/checks/rule/ogy-has-no-plugin-system | decision/ogy-has-no-plugin-system | converted |  |  |
 | software/checks/rule/old-names-hang-on-a-term | decision/old-names-hang-on-a-term | merged |  | rule merged into the decision of the same id |
 | software/checks/rule/proposed-word-blocks-its-change | decision/proposed-word-blocks-its-change | merged |  | rule merged into the decision of the same id |
-| software/checks/workflow/pre-commit-check/step/check/case/findings | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
-| software/checks/workflow/pre-commit-check/step/check/case/otherwise | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
-| software/checks/workflow/pre-commit-check/step/check/case/untouched | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
-| software/checks/workflow/pre-commit-check/step/skip | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
+| software/checks/workflow/pre-commit-check/step/check/case/findings | flow/pre-commit-check#outcomes/check/findings | removed | removed | part key stays reserved |
+| software/checks/workflow/pre-commit-check/step/check/case/otherwise | flow/pre-commit-check#outcomes/check/otherwise | removed | removed | part key stays reserved |
+| software/checks/workflow/pre-commit-check/step/check/case/untouched | flow/pre-commit-check#outcomes/check/untouched | removed | removed | part key stays reserved |
+| software/checks/workflow/pre-commit-check/step/skip | flow/pre-commit-check#steps/skip | removed | removed | part key stays reserved |
+| software/checks/workflow/pre-commit-check/step/skip/case/otherwise | flow/pre-commit-check#outcomes/skip/otherwise | removed | outcomes | part of a removed entry; its key stays reserved |
+| software/checks/workflow/pre-commit-check/step/skip/case/untouched | flow/pre-commit-check#outcomes/skip/untouched | removed | outcomes | part of a removed entry; its key stays reserved |
 | software/cli/area/cli | area/cli | converted |  |  |
 | software/cli/command/message | - | lost | removed | the v1 kind has no v3 identity to keep reserved |
 | software/cli/decision/agent-view-projection | decision/agent-view-projection | converted |  |  |
