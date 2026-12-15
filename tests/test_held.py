@@ -10,8 +10,8 @@ lazy from pathlib import Path
 
 import any_yaml
 import pytest
-from tests.conftest import REASON, line_for, ogy
 from tests.test_writes import OPTIONS, put, w
+from tests.v1_fixtures import REASON, line_for, ogy
 
 from ogy import built, cli
 from ogy.target import Target

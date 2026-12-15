@@ -6,8 +6,8 @@ lazy from pathlib import Path
 
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
-from tests.conftest import GOOD
 from tests.test_mcp import commands
+from tests.v1_fixtures import GOOD
 
 from ogy import cli
 from ogy.mcp_server import NO_TOOL

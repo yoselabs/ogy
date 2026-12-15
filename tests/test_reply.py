@@ -8,8 +8,8 @@ lazy from pathlib import Path
 import any_yaml
 import pytest
 from fastmcp.exceptions import ToolError
-from tests.conftest import REASON, wrote
 from tests.test_writes import OPTIONS, put, tree, w
+from tests.v1_fixtures import REASON, wrote
 
 from ogy import cli, ops
 from ogy import status as status_of

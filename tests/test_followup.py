@@ -5,7 +5,7 @@ import asyncio
 import json
 lazy from pathlib import Path
 
-from tests.conftest import REASON, seen, write
+from tests.v1_fixtures import REASON, seen, write
 
 from ogy import cli
 from ogy.mcp_server import build

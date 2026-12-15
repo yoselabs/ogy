@@ -8,7 +8,7 @@ import shutil
 from pathlib import Path
 lazy from collections.abc import Mapping
 
-from tests.conftest import ogy, write
+from tests.v1_fixtures import ogy, write
 
 from ogy import cli
 from ogy.fieldwords import Limited, count, problems

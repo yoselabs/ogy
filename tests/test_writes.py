@@ -11,7 +11,8 @@ import pytest
 from fastmcp.exceptions import ToolError
 from git_porcelain import git_dir, run_git
 from process_lock import ProcessLock
-from tests.conftest import REASON, commit, dig, ogy, quiet, seen, write, wrote
+from tests.conftest import commit
+from tests.v1_fixtures import REASON, dig, ogy, quiet, seen, write, wrote
 
 from ogy import cli, ops
 from ogy import put as putting
