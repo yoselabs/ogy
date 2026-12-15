@@ -249,3 +249,64 @@ def test_the_module_serves_v3_over_a_real_stdio_transport(tmp_path: Path) -> Non
     names, answered = asyncio.run(session())
     assert names == VERBS
     assert isinstance(answered, dict) and answered["exit_code"] == 0
+
+
+def pinned_repo(tmp_path: Path) -> Path:
+    """A Git repository holding the pet shop under `kb`, and a second copy of it outside, which a pinned server must not reach."""
+    (tmp_path / "home").mkdir()
+    home = init_repo(tmp_path / "home")
+    copytree(PET_SHOP, home / "kb")
+    copytree(PET_SHOP, tmp_path / "other")
+    return home
+
+
+def test_the_pinned_server_offers_every_stdio_tool_without_repo_and_rev(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with Client(build_v3()) as stdio, Client(build_v3(pinned_repo(tmp_path))) as http:
+            originals = {tool.name: tool.model_dump() for tool in await stdio.list_tools()}
+            for tool in await http.list_tools():
+                original = originals.pop(tool.name)
+                for field in ("repo", "rev"):
+                    original["inputSchema"]["properties"].pop(field, None)
+                assert tool.model_dump() == original
+            assert not originals
+
+    asyncio.run(scenario())
+
+
+def test_a_pinned_call_cannot_name_another_repository_or_revision_or_leave_it(tmp_path: Path) -> None:
+    home = pinned_repo(tmp_path)
+    (home / "kb" / "escape").symlink_to(tmp_path / "other")
+    (home / ".batch").mkdir()
+    (home / ".batch" / "ok.json").write_text('[{"address": "parameter/hold", "patch": {"value": 7}}]\n')
+    (tmp_path / "outside.json").write_text("[]\n")
+
+    async def refused(name: str, arguments: dict[str, object], match: str) -> None:
+        async with Client(build_v3(home)) as client:
+            with pytest.raises(ToolError, match=match):
+                await client.call_tool(name, arguments)
+
+    async def scenario() -> None:
+        for field, value in (("repo", str(tmp_path / "other")), ("rev", "HEAD")):  # refused by name, even when valid
+            await refused("check", {"directory": "kb", field: value}, "pinned|forbidden|Unexpected|Additional")
+        for directory in (str(tmp_path / "other"), "../other", "kb/escape"):  # elsewhere, above, and through a symlink
+            await refused("check", {"directory": directory}, "directory must stay inside the repository")
+            await refused("show", {"address": "flow/x", "directory": directory}, "directory must stay inside the repository")
+        for file in (str(tmp_path / "outside.json"), "../outside.json"):
+            await refused("put", {"directory": "kb", "file": file, "preview": True}, "file must stay inside the repository")
+
+    asyncio.run(scenario())
+    server = build_v3(home)
+    checked = asyncio.run(server.call_tool("check", {"directory": "kb"})).structured_content
+    assert checked is not None and checked["exit_code"] == 0 and str(home.resolve()) not in str(tmp_path / "other")
+    previewed = asyncio.run(server.call_tool("put", {"directory": "kb", "file": ".batch/ok.json", "preview": True})).structured_content
+    assert previewed is not None and previewed["exit_code"] == 0 and "preview valid" in str(previewed["output"])
+
+
+def test_a_pinned_server_reads_its_own_working_copy_whatever_the_process_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    home = pinned_repo(tmp_path)
+    flow = next(path for path in sorted((home / "kb").rglob("*.yml")) if path.parent.name == "flow")
+    (tmp_path / "other" / "flow" / flow.name).unlink()  # the copy the process runs in no longer holds this flow
+    monkeypatch.chdir(tmp_path / "other")
+    answered = asyncio.run(build_v3(home).call_tool("show", {"address": f"flow/{flow.stem}", "directory": "kb"})).structured_content
+    assert answered is not None and answered["exit_code"] == 0 and flow.stem in str(answered["output"])
