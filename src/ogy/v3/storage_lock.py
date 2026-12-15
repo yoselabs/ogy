@@ -23,6 +23,10 @@ class BusyError(OSError):
     """A working-copy operation already holds this base's lock; retry after it finishes."""
 
 
+READER_SLOTS = 32
+GATE_TIMEOUT = 1.0
+
+
 def marked_root(directory: Path) -> Path | None:
     """Distinguish the existing format file from an ordinary entry named base.yml."""
     marker = directory / "base.yml"
@@ -101,7 +105,47 @@ def lock_path(root: Path) -> Path:
     return lock_home() / f"{digest(working_root(root).as_posix(), length=64)}.lock"
 
 
-def acquire(root: Path, label: str) -> ExitStack:
+def registration_needed(root: Path, path: Path) -> bool:
+    """Recovery may remove a first-save marker, so retained undo reserves its boundary."""
+    return marked_root(base_path(root).parent) != root or inspect_path(path.with_suffix(".undo")) is not None
+
+
+def base_locks(root: Path, path: Path, label: str, *, shared: bool) -> ExitStack:
+    """Reserve one reader slot or exclude every reader while retaining the writer lock."""
+    with ExitStack() as locks:
+        if not shared:
+            locks.enter_context(ProcessLock.acquire_exclusive(path, label=label, create_parent=False))
+        with (
+            ProcessLock.acquire_exclusive(path.with_suffix(".gate"), label=label, timeout=GATE_TIMEOUT, create_parent=False),
+            ExitStack() as probe,
+        ):
+            if shared:
+                probe.enter_context(ProcessLock.acquire_exclusive(path, label=label, create_parent=False))
+                # Check under the gate and writer probe: a dead writer may have left undo
+                # since discovery. Recovery is a mutation and must retain exclusive ownership.
+                shared = not registration_needed(root, path)
+                if not shared:
+                    locks.enter_context(probe.pop_all())
+            with ExitStack() as slots:
+                for index in range(READER_SLOTS):
+                    try:
+                        slot = ProcessLock.acquire_exclusive(path.with_suffix(f".read-{index}"), label=label, create_parent=False)
+                    except LockHeldError:
+                        if shared:
+                            continue
+                        raise
+                    if shared:
+                        locks.enter_context(slot)
+                        break
+                    slots.enter_context(slot)
+                else:
+                    if shared:
+                        raise LockHeldError(path, None)
+        # Admission cleanup can fail too; retain slot ownership until both exits succeed.
+        return locks.pop_all()
+
+
+def acquire(root: Path, label: str, *, shared: bool = False) -> ExitStack:
     lock_home()  # Refuse unstable metadata identity before inspecting the base.
     root = working_root(root)
     path = lock_path(root)
@@ -126,9 +170,13 @@ def acquire(root: Path, label: str) -> ExitStack:
             message = f"lock metadata directory is not owned and protected: {directory}"
             raise OSError(message)
     with ExitStack() as locks:
-        locks.enter_context(ProcessLock.acquire_exclusive(path, label=label, create_parent=False))
+        try:
+            locks.enter_context(base_locks(root, path, label, shared=shared))
+        except LockHeldError as error:
+            # Keep the public busy path stable; gate and slots are protocol details.
+            raise LockHeldError(path, error.pid, error.holder) from error
         # First-save recovery can remove an already-published marker; reserve its boundary too.
-        if marked_root(base_path(root).parent) != root or inspect_path(path.with_suffix(".undo")) is not None:
+        if registration_needed(root, path):
             locks.enter_context(
                 ProcessLock.acquire_exclusive(
                     path.with_name("registration.lock"),
@@ -145,7 +193,7 @@ def acquire(root: Path, label: str) -> ExitStack:
 @contextmanager
 def reading(root: Path) -> Generator[None]:
     try:
-        lock = acquire(root, "ogy v3 read")
+        lock = acquire(root, "ogy v3 read", shared=True)
     except LockHeldError as error:
         message = f"base busy: another reader or writer holds {error.path}; retry after it finishes"
         raise BusyError(message) from error
