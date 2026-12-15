@@ -339,3 +339,13 @@ def test_a_pinned_show_without_a_directory_reads_the_repository_itself(tmp_path:
     flow = next(path for path in sorted(home.rglob("*.yml")) if path.parent.name == "flow")
     answered = asyncio.run(build_v3(home).call_tool("show", {"address": f"flow/{flow.stem}"})).structured_content
     assert answered is not None and answered["exit_code"] == 0 and flow.stem in str(answered["output"])
+
+
+def test_a_relative_repository_is_resolved_once_when_the_server_is_built(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    home = pinned_repo(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    server = build_v3(Path("home"))  # relative to the directory the server was started in
+    monkeypatch.chdir(tmp_path / "other")  # the process moves on; the pinned repository does not
+    answered = asyncio.run(server.call_tool("check", {"directory": "kb"})).structured_content
+    assert answered is not None and answered["exit_code"] == 0
+    assert home.is_dir()

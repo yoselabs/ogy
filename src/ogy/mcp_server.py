@@ -283,7 +283,7 @@ def _pinned_run_v3(repo: Path, argv: Sequence[str]) -> cli.Result:
     if any(arg.split("=", 1)[0] in {"--repo", "--rev"} for arg in argv):
         message = "HTTP tools are pinned; repo and rev are forbidden"
         raise ToolError(message)
-    return _run_v3([argv[0], "--repo", str(repo.resolve()), "--rev", ".", *argv[1:]])
+    return _run_v3([argv[0], "--repo", str(repo), "--rev", ".", *argv[1:]])
 
 
 def build_v3(repo: Path | None = None) -> FastMCP:
@@ -292,6 +292,7 @@ def build_v3(repo: Path | None = None) -> FastMCP:
     blockers close). Over stdio a tool names its own repository (`repo`, `rev`), as the v3 CLI does; with a `repo` (HTTP) the
     server is pinned to it, as `build` is: `repo` and `rev` leave every tool and are refused, `directory` and `--file` stay inside."""
     top = v3_cli.parser()
+    repo = repo.resolve() if repo is not None else None  # once, so a later change of the working directory moves nothing
     server = FastMCP("ogy3", instructions=top.description, strict_input_validation=repo is not None)
 
     def run(argv: Sequence[str]) -> cli.Result:
@@ -303,7 +304,7 @@ def build_v3(repo: Path | None = None) -> FastMCP:
                 tool.fn,
                 pinned=repo is not None,
                 forbidden=V3_PINNED_FORBIDDEN,
-                rewrite=partial(_pin_directory, repo.resolve()) if repo is not None else None,
+                rewrite=partial(_pin_directory, repo) if repo is not None else None,
             )
         if repo is not None:
             for field in V3_PINNED_FORBIDDEN:
