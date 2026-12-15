@@ -10,7 +10,7 @@ from ogy.v3.base_projection import projected_entries, require_bases
 from ogy.v3.candidates import option_snapshot, reviewed_history
 from ogy.v3.history_events import require
 from ogy.v3.identities import collision_key
-from ogy.v3.model import Record, Value, record_data
+from ogy.v3.model import EffectiveAnswer, Record, Value, record_data
 from ogy.v3.records import thaw_value
 from ogy.v3.values import Unresolved, same_literal
 
@@ -97,7 +97,7 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     )
     raw = thaw_value(option.sets())
     incoming = raw if isinstance(raw, dict) else {}
-    if predecessors:
+    if predecessors and pending:
         require(predecessors[0].option.text("id") != option.text("id"), f"same option: {decision}#{option.text('id')}")
     held = {item.target for a in predecessors for item in prescriptions(snapshot) if item.answer == a.id}
     require_bases(snapshot, set(incoming) | held)
@@ -113,6 +113,8 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     prior = predecessors[0]
     fields = [item for item in prescriptions(snapshot) if item.answer == prior.id]
     targets = {item.target for item in fields} | set(incoming)
+    if prior.option.text("id") == option.text("id"):
+        return confirmation(snapshot, decision, option, prior)
     require(
         not any(t not in snapshot.entries and collision_key(t.partition("/")[2]) in snapshot.reserved_ids for t in targets),
         f"restoring a retired identity: {decision}",
@@ -137,6 +139,25 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
         prior.option.text("id"),
         tuple(sorted((item.target, item.path) for item in fields)),
     )
+
+
+def confirmation(snapshot: Snapshot, decision: str, option: Record, prior: EffectiveAnswer) -> AnswerTransition:
+    """The owner repeats the option in force: nothing is restored or displaced, and a pending answer stays pending."""
+    raw = thaw_value(option.sets())
+    incoming = raw if isinstance(raw, dict) else {}
+    targets = {item.target for item in prescriptions(snapshot) if item.answer == prior.id} | set(incoming)
+    require(decision not in targets, f"option prescribes its own decision: {decision}#{option.text('id')}; answer it as a new choice")
+    restored = projected_entries(snapshot, prior.id, targets, incoming)
+    projected = option_snapshot(restored, option, decision)
+    present = {target for target in targets if target in snapshot.entries}
+    unchanged = all(content(projected, target) == content(snapshot, target) for target in targets)
+    require(unchanged, f"option changed since it was answered: {decision}#{option.text('id')}; answer it as a new choice")
+    covered = sorted({decision, *present})
+    ordinary: list[dict[str, Value]] = [
+        {"event": prior.id, "target": target, "fields": [["options", prior.option.text("id")]] if target == decision else []}
+        for target in covered
+    ]
+    return AnswerTransition(snapshot, frozenset(covered), tuple(ordinary))
 
 
 def incoming_transitions(snapshot: Snapshot, history: History) -> Iterator[tuple[Record, AnswerTransition]]:

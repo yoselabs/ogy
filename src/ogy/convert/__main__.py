@@ -9,8 +9,9 @@ from pathlib import Path
 import any_yaml
 
 from ogy.cli import target_of as cli_target
+from ogy.convert.githistory import GitHistory
 from ogy.convert.model import Gate
-from ogy.convert.report import render_identity_map, render_loss_detail, render_loss_report, render_summary
+from ogy.convert.report import render_answers, render_identity_map, render_loss_detail, render_loss_report, render_summary
 from ogy.convert.run import convert_kb
 from ogy.convert.validation import check_findings
 from ogy.fieldtypes import fields_problems
@@ -148,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stderr.write("".join(f"  {item}\n" for item in findings_v1[:20]))
         return 3
     try:
-        conversion = convert_kb(kb, v1_gate(ontology))
+        conversion = convert_kb(kb, v1_gate(ontology), GitHistory(target.repo, KB_DIR) if (target.repo / ".git").exists() else None)
     except OSError as error:
         parser.error(f"the knowledge base cannot be read: {error}")
     findings = check_findings(conversion) if args.check else None
@@ -160,6 +161,7 @@ def main(argv: list[str] | None = None) -> int:
         (out / "loss-report.md").write_text(render_loss_report(conversion, findings))
         (out / "loss-detail.md").write_text(render_loss_detail(conversion))
         (out / "identity-map.md").write_text(render_identity_map(conversion))
+        (out / "answers.md").write_text(render_answers(conversion))
         any_yaml.replace(out / "events.yml", {"events": conversion.events, "content": conversion.content})
     sys.stdout.write(render_summary(conversion, findings))
     return 1 if conversion.unread or conversion.unaccounted() else 0

@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch as mock_patch
 
 import any_yaml
+import pytest
 
 from ogy.v3 import answers, history_events
 from ogy.v3.bases import event_bases
@@ -17,6 +18,12 @@ from ogy.v3.records import record_data, thaw_value
 from ogy.v3.review_cards import review_cards
 from ogy.v3.review_display import build_receipt
 from ogy.v3.snapshot import Snapshot, base_path, load
+
+LAYOUTS = pytest.mark.parametrize("layout", ["entries", "facts"])
+
+
+def files(root: Path) -> dict[str, bytes]:
+    return {str(path.relative_to(root)): path.read_bytes() for path in sorted(root.rglob("*")) if path.is_file()}
 
 
 def fixture_event(data, identity):

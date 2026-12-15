@@ -17,7 +17,8 @@ lazy from multiprocessing.connection import Connection
 import pytest
 from tests.v3_records import fixture_event
 
-from ogy.v3 import mutations, publication_recovery
+from ogy.v3 import mutations, publication, publication_recovery
+from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import Value, record_data
 from ogy.v3.snapshot import base_path, load
@@ -258,3 +259,16 @@ def zygote(connection: Connection) -> None:
                 connection.send((status, boundaries, None))
     finally:
         connection.close()
+
+
+def interrupt_command_after_undo(argv):
+    """Stop a real command after durable undo, as the publication boundary helper does."""
+    retain = publication.retain_undo
+
+    def retaining(*args, **kwargs):
+        retain(*args, **kwargs)
+        os._exit(73)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(publication, "retain_undo", retaining)
+        run(argv)

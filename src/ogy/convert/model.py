@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Protocol
 lazy from collections.abc import Callable
 
 lazy from ogy.v3.values import Value
@@ -72,6 +73,30 @@ class Gate:
     origin_ok: Callable[[str, str, Value], bool]
 
 
+class V1History(Protocol):
+    """What only Git can say about a v1 knowledge base: when each answer was written and what the entries were then. Paths are
+    relative to the knowledge base folder; a revision may be `<rev>^` for the state before a commit."""
+
+    def answer_commits(self, path: str) -> list[tuple[str, int]]:
+        """The commits, oldest first, in which the file's `answers` list grew, with how many answers each added."""
+        ...
+
+    def read(self, rev: str, path: str) -> str | None:
+        """The file as it was at `rev`, or None when it did not exist there. A revision that cannot be read raises LookupError: an
+        unreadable revision is no proof that the file was absent."""
+        ...
+
+
+@dataclass(frozen=True)
+class AnswerRow:
+    """One v1 owner answer: emitted as a v3 answer event, or listed with the reason history cannot establish it."""
+
+    v1: str
+    position: int
+    emitted: bool
+    reason: str = ""
+
+
 def _always(*_: object) -> bool:
     return True
 
@@ -91,6 +116,7 @@ class Conversion:
     refusals: list[Refusal] = field(default_factory=list)
     invalid: list[tuple[str, str]] = field(default_factory=list)
     merged_pairs: int = 0
+    answers: list[AnswerRow] = field(default_factory=list)
 
     def unaccounted(self) -> int:
         """Raw values the sweep found that no mapper read and no loss lists; zero in a complete run."""

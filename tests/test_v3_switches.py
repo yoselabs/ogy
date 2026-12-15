@@ -6,11 +6,10 @@ from shutil import copytree
 
 import pytest
 from tests.test_v3_answer_creation import CREATED, FRESH, resealed, saved_creation
-from tests.test_v3_answers import files
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import granted_shop, persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
-from tests.v3_records import record_answer
+from tests.v3_records import LAYOUTS, files, record_answer
 
 from ogy.v3 import answers
 from ogy.v3.answers import answer_batch
@@ -24,8 +23,6 @@ from ogy.v3.review_cards import review_cards
 from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
-
-LAYOUTS = pytest.mark.parametrize("layout", ["entries", "facts"])
 
 
 def edit(root, address, field, value, *, corrupt=False):
@@ -111,15 +108,19 @@ def test_omitted_old_field_returns_to_reviewed_baseline(tmp_path, layout, baseli
 
 
 @LAYOUTS
-def test_same_option_is_refused_by_name_without_writing(tmp_path, layout):
+def test_owner_same_option_answer_is_a_confirmation_that_changes_no_content(tmp_path, layout):
     root = tmp_path / layout
     persist_snapshot(root, shop())
     assert choose(root, "three").can_save
-    before = files(root)
+    before = {address: record_data(entry) for address, entry in load(root).entries.items() if address != "decision/policy"}
+    events = len(load(root).history.events)
     result = choose(root, "three")
-    assert not result.can_save
-    assert any("same option" in finding.text for finding in result.findings)
-    assert files(root) == before
+    assert result.can_save, result.findings
+    loaded = load(root)
+    assert len(loaded.history.events) == events + 1
+    assert {address: record_data(entry) for address, entry in loaded.entries.items() if address != "decision/policy"} == before
+    assert choose(root, "five").can_save  # a switch still works on the confirmed chain
+    assert choose(root, "three").can_save
 
 
 @LAYOUTS

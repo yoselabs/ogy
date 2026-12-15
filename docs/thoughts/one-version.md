@@ -184,6 +184,11 @@ Label `one-version`, each discovered from ogy-9c1q; closing a bead marks its row
 - D-A8 (ogy-alfvx), D-A9 (ogy-yseon), D-A33 (ogy-qz5z9): shared helpers `schema.fields_of`, `assignments.answer_states`, `baseline_lines(calls=)`.
 - D-A5 (ogy-gypbp): not done; both calls are in `cli_review.py` (lane C).
 
+- D-A6 (ogy-2tydi), D-A28 (ogy-7i77c), D-A29 (ogy-2fclv): `reviewed_under_lock` yields the snapshot, `fingerprints.entry_image`, `assignments.surviving_answers`.
+- D-A13 (ogy-1him8): the MCP adapter resolves the batch file from the tool values; each call is parsed once.
+
+- D-A1 (ogy-au81g), D-A20 (ogy-j15gk), D-A36 (ogy-yr0tv), D-A37 (ogy-g9hw2): one `LAYOUTS`, one `files`, one registration test, one replay setup, all in tests.
+
 ## Status
 
 Beads: see the `one-version` label (`bd list -l one-version`). The trivial rows of the 'now' group are fixed by the sweep PR where marked in its description; the rest are beads with acceptance criteria. Rows that die at the switch are removed by the v1-deletion branch (ogy-slr7m) following `docs/thoughts/v1-switch-checklist.md`.

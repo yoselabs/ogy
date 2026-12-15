@@ -6,20 +6,21 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from ogy.v3.approvals import current_content, matches
-from ogy.v3.assignments import effective_answers, effective_snapshot, pending_answers, placed, prescribed_options, prescriptions
+from ogy.v3.assignments import effective_snapshot, pending_answers, placed, prescriptions, surviving_answers
 from ogy.v3.base_projection import require_incoming_bases
 from ogy.v3.candidates import option_snapshot
+from ogy.v3.fingerprints import entry_image
 from ogy.v3.history_chain import chain_parents
 from ogy.v3.history_events import references, require
 from ogy.v3.identities import collision_key
 from ogy.v3.inspections import fingerprint
 from ogy.v3.links import Finding
-from ogy.v3.model import Record, record_data
 from ogy.v3.records import thaw_value
 from ogy.v3.review_dependencies import retained_targets
 from ogy.v3.rules import Rule
 from ogy.v3.transitions import incoming_transitions
 from ogy.v3.values import same_literal
+lazy from ogy.v3.model import Record
 
 if TYPE_CHECKING:
     from ogy.v3.allocation import BatchMember
@@ -48,13 +49,12 @@ def check_history(
         before = current_content(snapshot, item.target, item.path)
         after = current_content(candidate, item.target, item.path)
         event = snapshot.history.events.get(item.answer)
-        live = snapshot.entries.get(item.target)
         initial = (
             event is not None
             and not before[0]
             and item.target not in created
             and event.child("before").value(item.target) is not None
-            and same_literal(event.child("before").value(item.target), fingerprint(record_data(live)) if live is not None else None)
+            and same_literal(event.child("before").value(item.target), entry_image(snapshot.entries, item.target))
             and not any(
                 key != item.answer
                 and later.text("condition") != "pending"
@@ -133,8 +133,7 @@ def protect_batch(
         projected = effective_snapshot(projected)
     for event, transition in incoming_transitions(retained, snapshot.history):
         for target in transition.targets:
-            entry = projected.entries.get(target)
-            actual = fingerprint(record_data(entry)) if entry is not None else None
+            actual = entry_image(projected.entries, target)
             require(
                 same_literal(actual, event.child("after").value(target)),
                 f"switch effective result differs from reviewed after-image: {target}",
@@ -167,10 +166,7 @@ def switch_projection(
             "switch targets are outside the reviewed card",
         )
         for side, source in (("before", retained), ("after", transition.snapshot)):
-            expected: dict[str, Value] = {
-                target: fingerprint(record_data(source.entries[target])) if target in source.entries else None
-                for target in transition.targets
-            }
+            expected: dict[str, Value] = {target: entry_image(source.entries, target) for target in transition.targets}
             require(same_literal(event.value(side), expected), f"switch recorded {side} differs from the reviewed transition")
         for target in transition.targets:
             require(candidate.entries.get(target) == retained.entries.get(target), "authored patch cannot accompany switch displacement")
@@ -212,13 +208,12 @@ def validate_import_application(current: Snapshot, literal: Snapshot, authority:
             continue
         roots = {target for target in event.child("base").data if not chain_parents(authority.history.events, event, target)}
         for target in roots:
-            live = current.entries.get(target)
-            actual = fingerprint(record_data(live)) if live is not None else None
+            actual = entry_image(current.entries, target)
             before = references(event.value("before"))[target]
             require(
                 before == actual, f"imported {event.text('operation')} would replace live content outside its recorded transition: {target}"
             )
-    for answer, (owner, option) in zip(effective_answers(authority), prescribed_options(authority), strict=True):
+    for answer, (owner, option) in surviving_answers(authority):
         if answer.id not in events:
             continue
         projected = option_snapshot(literal, option, owner, answer=answer.id, creation_history=authority.history)
@@ -226,7 +221,6 @@ def validate_import_application(current: Snapshot, literal: Snapshot, authority:
         for target in effects if isinstance(effects, dict) else ():
             if literal.entries.get(target) == projected.entries.get(target):
                 continue
-            live = current.entries.get(target)
-            actual = fingerprint(record_data(live)) if live is not None else None
+            actual = entry_image(current.entries, target)
             before = references(authority.history.events[answer.id].value("before"))[target]
             require(before == actual, f"imported answer would replace live content outside its recorded transition: {target}")

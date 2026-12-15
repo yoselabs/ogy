@@ -23,10 +23,11 @@ SPECIFIC = {
 DEFAULTS: dict[str, Value] = {"condition": "effective", "supersedes": []}
 
 
-def new_event(data: dict[str, Value]) -> tuple[str, Record]:
-    """Issue content-independent identity and time; interaction adapters supply attribution."""
+def new_event(data: dict[str, Value], *, at: str | None = None) -> tuple[str, Record]:
+    """Issue content-independent identity and time; interaction adapters supply attribution. `at` (an instant with a timezone) is
+    for an event that records something said earlier, as the converter does with a v1 answer; it is sealed into the binding."""
     identity = uuid4().hex
-    data = {**data, "at": datetime.now(UTC).isoformat()}
+    data = {**data, "at": datetime.now(UTC).isoformat() if at is None else at}
     if data.get("operation") == "answer":
         data = seal_answer(identity, data)
     return identity, read_event(identity, data)

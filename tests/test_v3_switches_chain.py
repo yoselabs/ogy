@@ -1,10 +1,10 @@
 """Reviewed switch chains preserve their promised result (ogy-qma3 Astra replay)."""
 
 import pytest
-from tests.test_v3_answers import files
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot, shop
-from tests.test_v3_switches import LAYOUTS, choose
+from tests.test_v3_switches import choose
+from tests.v3_records import LAYOUTS, files
 
 from ogy.v3.answers import answer_batch
 from ogy.v3.assignments import effective_answers, prescriptions

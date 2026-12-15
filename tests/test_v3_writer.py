@@ -201,7 +201,7 @@ def test_concurrent_writers_leave_one_complete_candidate(tmp_path, monkeypatch):
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     snapshot = read_baseline(root)
     publishing, release = (Event(), Event())
-    original = any_yaml.replace
+    original = publication.atomic_replace_bytes
 
     def pause(path, value):
         if not path.is_relative_to(root) and path != base_path(root):
@@ -211,7 +211,7 @@ def test_concurrent_writers_leave_one_complete_candidate(tmp_path, monkeypatch):
         assert release.wait(10)
         original(path, value)
 
-    monkeypatch.setattr(any_yaml, "replace", pause)
+    monkeypatch.setattr(publication, "atomic_replace_bytes", pause)
     with ThreadPoolExecutor(max_workers=2) as pool:
         first = pool.submit(save_batch, root, snapshot, edit(snapshot.snapshot, 3))
         try:
@@ -226,7 +226,7 @@ def test_concurrent_writers_leave_one_complete_candidate(tmp_path, monkeypatch):
     assert not save_batch(root, snapshot, edit(snapshot.snapshot, 2)).can_save
 
 
-@pytest.mark.parametrize("step", range(4))
+@pytest.mark.parametrize("step", range(2))
 @pytest.mark.parametrize("after", [False, True])
 @pytest.mark.parametrize("failure", [RuntimeError, KeyboardInterrupt])
 def test_each_publication_failure_rolls_back_exact_bytes_and_new_files(tmp_path, monkeypatch, step, *, after, failure):
@@ -243,7 +243,7 @@ def test_each_publication_failure_rolls_back_exact_bytes_and_new_files(tmp_path,
     batch["inspection"]["absent"] = ["term/new"]
     before = contents(tmp_path)
     directories = {p for p in tmp_path.rglob("*") if p.is_dir()}
-    original = any_yaml.replace
+    original = publication.atomic_replace_bytes
     calls = 0
 
     def fail(path, value):
@@ -261,7 +261,7 @@ def test_each_publication_failure_rolls_back_exact_bytes_and_new_files(tmp_path,
             raise failure(message)
 
     with monkeypatch.context() as patch:
-        patch.setattr(any_yaml, "replace", fail)
+        patch.setattr(publication, "atomic_replace_bytes", fail)
         with pytest.raises(failure, match="injected"):
             save_batch(root, snapshot, batch)
     assert contents(tmp_path) == before
@@ -274,7 +274,7 @@ def test_each_publication_failure_rolls_back_exact_bytes_and_new_files(tmp_path,
 @pytest.mark.parametrize("step", range(3))
 def test_bootstrap_publication_failure_restores_absence(tmp_path, monkeypatch, step):
     root = tmp_path / "entries"
-    original = any_yaml.replace
+    original = publication.atomic_replace_bytes
     calls = 0
 
     def fail(path, value):
@@ -290,7 +290,7 @@ def test_bootstrap_publication_failure_restores_absence(tmp_path, monkeypatch, s
             raise OSError(message)
 
     with monkeypatch.context() as patch:
-        patch.setattr(any_yaml, "replace", fail)
+        patch.setattr(publication, "atomic_replace_bytes", fail)
         with pytest.raises(OSError, match="injected"):
             save_batch(root, read_baseline(root, bootstrap=True), creates())
     assert not root.exists() and (not (tmp_path / "base.yml").exists())

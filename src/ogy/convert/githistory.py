@@ -1,0 +1,39 @@
+"""The v1 history the converter asks of Git: when each answer was written, and a file as it was then."""
+
+from __future__ import annotations
+
+import os
+lazy from pathlib import Path
+
+import any_yaml
+from git_porcelain import MissingRevision, RealRepo
+
+
+class GitHistory:
+    """`V1History` over a repository whose knowledge base lives under `kb` (for ogy, `docs/kb`)."""
+
+    def __init__(self, repo: Path, kb: str) -> None:
+        self.repo, self.kb = repo, kb
+        self.git = RealRepo(repo, ambient=os.environ)
+
+    def read(self, rev: str, path: str) -> str | None:
+        try:
+            raw = self.git.read_regular(rev, f"{self.kb}/{path}")
+        except MissingRevision as error:
+            message = f"{rev} is not in this repository (a shallow clone?)"
+            raise LookupError(message) from error
+        return None if raw is None else raw.decode()
+
+    def answer_commits(self, path: str) -> list[tuple[str, int]]:
+        log = self.git.run(self.repo, "log", "--format=%H", "--reverse", "--", f"{self.kb}/{path}").out.split()
+        found: list[tuple[str, int]] = []
+        seen = 0
+        for rev in log:
+            text = self.read(rev, path)
+            data = any_yaml.load(text) if text else None
+            answers = data.get("answers") if isinstance(data, dict) else None
+            count = len(answers) if isinstance(answers, list) else 0
+            if count > seen:
+                found.append((rev, count - seen))
+            seen = count
+        return found

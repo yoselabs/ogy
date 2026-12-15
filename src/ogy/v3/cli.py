@@ -95,6 +95,7 @@ def run(argv: Sequence[str] | None = None) -> int:
         usage = isinstance(error, SnapshotUsageError)
         sys.stdout.write(f"{error}\n" if usage or isinstance(error, BusyError) else f"repository unavailable: {args.repo}: {error}\n")
         return refused(args, 2 if usage else 3)
+    sys.stdout.write("".join(notice + "\n" for notice in snapshot.recovery_notices))
     if snapshot.errors:
         for error in snapshot.errors:
             finding = Finding(Rule.LOAD_ERROR, error.subject, error.text, field_path=error.field_path, snapshot=snapshot.context)

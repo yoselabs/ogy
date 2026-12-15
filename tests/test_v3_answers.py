@@ -11,7 +11,7 @@ from tests.test_v3_authority import area_grant, command_answer, command_put
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
-from tests.v3_records import record_answer
+from tests.v3_records import LAYOUTS, files, record_answer
 
 from ogy.v3 import answers, writer
 from ogy.v3.answers import answer_batch
@@ -25,10 +25,6 @@ from ogy.v3.review_cards import review_cards
 from ogy.v3.snapshot import Snapshot, base_path, load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
-
-
-def files(root):
-    return {str(path.relative_to(root)): path.read_bytes() for path in root.rglob("*") if path.is_file()}
 
 
 def retained_content(snapshot: Snapshot) -> dict[str, Value]:
@@ -46,7 +42,7 @@ def retained_content(snapshot: Snapshot) -> dict[str, Value]:
     }
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("arrival", ["new", "move"])
 def test_area_grant_answer_uses_visibly_reviewed_membership(tmp_path, capsys, layout, arrival):
     """ogy-31e11: Given a review, arrivals invalidate it before authority can expand."""
@@ -76,7 +72,7 @@ def test_area_grant_answer_uses_visibly_reviewed_membership(tmp_path, capsys, la
     assert command_answer(root, "decision/c", "keep", by="agent", delegated=permission) == 0
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("chosen", ["empty", "both"])
 def test_area_grant_review_shows_each_option_and_empty_area(tmp_path, layout, chosen):
     """ogy-31e11: Every alternative exposes its boundary, including empty areas."""
@@ -103,7 +99,7 @@ def test_area_grant_review_shows_each_option_and_empty_area(tmp_path, layout, ch
     assert event.child("area_members").data == expected
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("damage", ["membership", "display"])
 def test_area_grant_receipt_boundary_matches_its_display(tmp_path, layout, damage):
     """ogy-31e11: Resealing structured membership cannot change what the owner saw."""
@@ -124,7 +120,7 @@ def test_area_grant_receipt_boundary_matches_its_display(tmp_path, layout, damag
         read_event(permission, seal_answer(permission, event))
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("operation", ["review", "answer"])
 @pytest.mark.parametrize("alias", [False, True])
 def test_relative_repository_and_parent_alias_share_answer_identity(repo, monkeypatch, layout, operation, alias):
@@ -181,7 +177,7 @@ def test_effective_fixture_uses_the_production_answer_builder(monkeypatch):
     assert event.value("after") == built[0]["after"]
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_single_answer_publishes_once_and_imports(tmp_path, layout):
     root = tmp_path / layout
     persist_snapshot(root, shop())
@@ -221,7 +217,7 @@ def test_single_answer_publishes_once_and_imports(tmp_path, layout):
     assert len(effective_answers(load(root))) == 1
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_bound_notification_and_deadline_publish_together(tmp_path, layout):
     root = tmp_path / layout
     persist_snapshot(root, delegate())
@@ -242,7 +238,7 @@ def test_bound_notification_and_deadline_publish_together(tmp_path, layout):
     assert effective_answers(loaded)[0].option.text("id") == "notify"
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_one_stale_card_rejects_entire_batch(tmp_path, layout):
     root = tmp_path / layout
     snapshot = shop()
@@ -259,7 +255,7 @@ def test_one_stale_card_rejects_entire_batch(tmp_path, layout):
     assert files(root) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("second", ["keep", "missing", "conflict"])
 def test_batch_is_published_whole_or_not_at_all(tmp_path, layout, second):
     root = tmp_path / layout
@@ -304,7 +300,7 @@ def test_batch_is_published_whole_or_not_at_all(tmp_path, layout, second):
     assert len(effective_answers(load(fresh))) == 2
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize(
     "choices,said",
     [
@@ -325,7 +321,7 @@ def test_ambiguous_or_malformed_answer_saves_nothing(tmp_path, layout, choices, 
     assert files(root) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_answer_seal_refuses_activation_and_supersession_edits(tmp_path, layout):
     root = tmp_path / layout
     persist_snapshot(root, shop())
@@ -348,7 +344,7 @@ def test_answer_seal_refuses_activation_and_supersession_edits(tmp_path, layout)
     assert not load(root).errors
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_publication_failure_rolls_back_answer_and_effects(tmp_path, monkeypatch, layout):
     root = tmp_path / layout
     persist_snapshot(root, delegate())
@@ -373,7 +369,7 @@ def test_publication_failure_rolls_back_answer_and_effects(tmp_path, monkeypatch
     assert not load(root).history.events
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_every_choice_is_final_before_any_answer_is_sealed(tmp_path, monkeypatch, layout):
     root = tmp_path / layout
     snapshot = shop()
@@ -409,7 +405,7 @@ def timed_capture(root: Path, _variant: str) -> None:
     persist_snapshot(root, snapshot)
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_fresh_t1_notification_and_bound_deadline_answer_batch(tmp_path, layout):
     root = tmp_path / layout
     copy_template(root, timed_capture)
@@ -435,7 +431,7 @@ def test_fresh_t1_notification_and_bound_deadline_answer_batch(tmp_path, layout)
     }
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("target", ["parameter/hold", "parameter/other"])
 @pytest.mark.parametrize("recreate", [False, True])
 def test_reviewed_removal_retains_content_and_reserves_identity_once(tmp_path, layout, target, recreate):
@@ -487,7 +483,7 @@ def test_reviewed_removal_retains_content_and_reserves_identity_once(tmp_path, l
     assert load(root).reserved_ids == frozenset({identity})
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("option", ["bounded", "unbounded", "exception"])
 def test_every_t1_timing_option_uses_the_same_displayed_fills(tmp_path, layout, option):
     """ogy-yijj: fills belong to the whole displayed decision, even for an unchosen branch."""

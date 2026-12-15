@@ -5,7 +5,8 @@ from typing import override
 
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot
-from tests.test_v3_switches import LAYOUTS, choose
+from tests.test_v3_switches import choose
+from tests.v3_records import LAYOUTS
 
 from ogy.v3 import history_events
 from ogy.v3.model import Record, Value

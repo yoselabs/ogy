@@ -18,6 +18,8 @@ if TYPE_CHECKING:
     from collections.abc import Generator, Sequence
     from pathlib import Path
 
+    from ogy.v3.snapshot import Snapshot
+
 
 class ReceiptError(ValueError):
     def __init__(self, code: str, message: str, card_fingerprints: dict[str, str]) -> None:
@@ -27,7 +29,7 @@ class ReceiptError(ValueError):
 
 
 @contextmanager
-def locked_review(
+def reviewed_under_lock(
     root: Path,
     addresses: Sequence[str],
     meaning: str,
@@ -36,8 +38,9 @@ def locked_review(
     delegated: str | None = None,
     fills: dict[str, dict[str, Value]] | None = None,
     repository: Path | None = None,
-) -> Generator[dict[str, Value]]:
-    """Keep the writer lock through receipt validation and the caller's answer publication."""
+) -> Generator[tuple[Snapshot, dict[str, Value]]]:
+    """Keep the writer lock through receipt validation and the caller's answer publication; yields the snapshot the receipt was
+    validated against with the receipt, so the caller does not load the working copy a second time."""
     if not addresses:
         code, message = "R3", "answer selection must not be empty"
         raise ReceiptError(code, message, {})
@@ -70,4 +73,20 @@ def locked_review(
         except ValueError as error:
             code = "R3"
             raise ReceiptError(code, str(error), fresh) from error
+        yield snapshot, receipt
+
+
+@contextmanager
+def locked_review(
+    root: Path,
+    addresses: Sequence[str],
+    meaning: str,
+    *,
+    by: str,
+    delegated: str | None = None,
+    fills: dict[str, dict[str, Value]] | None = None,
+    repository: Path | None = None,
+) -> Generator[dict[str, Value]]:
+    """The receipt alone, under the same lock (`reviewed_under_lock` takes the same options)."""
+    with reviewed_under_lock(root, addresses, meaning, by=by, delegated=delegated, fills=fills, repository=repository) as (_, receipt):
         yield receipt

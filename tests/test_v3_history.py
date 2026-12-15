@@ -12,6 +12,7 @@ import any_yaml
 import pytest
 from tests.snapshot_templates import bootstrap
 from tests.test_v3_writer import contents, edit
+from tests.v3_records import LAYOUTS
 
 from ogy.v3 import history as history_module
 from ogy.v3 import history_events, publication, publication_recovery, writer
@@ -62,7 +63,7 @@ def event(operation, before, after, *, identity="pending", **extra):
     return seal_answer(identity, data) if operation == "answer" else data
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_successive_precommit_snapshots_are_recoverable_without_live_duplication(tmp_path, layout):
     root = tmp_path / layout
     bootstrap(root)
@@ -88,7 +89,7 @@ def test_successive_precommit_snapshots_are_recoverable_without_live_duplication
 
 
 @pytest.mark.parametrize("operation", ["put", "answer", "remove", "convert"])
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_operation_specific_records_roundtrip_without_activating_answers(tmp_path, layout, operation):
     root = tmp_path / layout
     snapshot: dict[str, Value] = {"kind": "parameter", "id": "hold", "area": "shop", "value": 5, "unit": "days"}
@@ -206,7 +207,7 @@ def test_revised_t1_retains_meaning_and_evidence_for_answerable_drafts(tmp_path)
     assert not loaded.history.content
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("when", ["content", "event", "verify"])
 def test_history_and_entries_rollback_together(tmp_path, monkeypatch, layout, when):
     root = tmp_path / layout
@@ -480,7 +481,7 @@ def test_publication_refuses_mutation_of_existing_history(tmp_path, operation):
     assert contents(tmp_path) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("phase", ["inspection", "locked-read", "staging"])
 @pytest.mark.parametrize(
     ("failure", "directory"),
@@ -655,7 +656,7 @@ def test_two_event_reversal_requires_explicit_order(tmp_path, explicit):
         assert any("history conflict: ambiguous before/after fork cycle" in f.text for f in result.findings), result.findings
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("existing_directory", [False, True])
 def test_rollback_preserves_an_independently_created_future_immutable_destination(tmp_path, monkeypatch, layout, existing_directory):
     root = tmp_path / layout
@@ -704,7 +705,7 @@ def test_rollback_preserves_foreign_immutable_files_even_with_identical_bytes(tm
     assert {p for p in root.rglob("*") if p.is_file()} == {path}
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_failure_after_witness_cleanup_still_rolls_back_publication(tmp_path, monkeypatch, layout):
     root = tmp_path / layout
     bootstrap(root)
