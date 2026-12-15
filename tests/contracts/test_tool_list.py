@@ -4,13 +4,11 @@ Change a description, schema or annotation on purpose, run `OGY_UPDATE_SNAPSHOT=
 `ogy.snapshot.json` and commit both.
 """
 
-import asyncio
 import json
 import os
 from pathlib import Path
 
-from fastmcp import Client
-from tests.contracts.properties import assert_annotations, assert_closed_schemas, assert_descriptions_and_names
+from tests.contracts.properties import assert_annotations, assert_closed_schemas, assert_descriptions_and_names, live_tools
 
 from ogy.mcp_server import build
 
@@ -19,32 +17,23 @@ READS = {"check", "status", "show", "find", "anchors", "impact", "diagram", "dif
 SIZE_BUDGET = 60_000  # bytes of the serialized list: every tool description and schema enters an agent's context
 
 
-def live_tools() -> list[dict]:
-    async def listed() -> list[dict]:
-        async with Client(build()) as client:
-            tools = await client.list_tools()
-        return [tool.model_dump(mode="json", by_alias=True, exclude_none=True) for tool in tools]
-
-    return sorted(asyncio.run(listed()), key=lambda tool: tool["name"])
-
-
 def test_the_tool_list_is_the_committed_snapshot() -> None:
-    wire = json.dumps(live_tools(), indent=2, sort_keys=True) + "\n"
+    wire = json.dumps(live_tools(build()), indent=2, sort_keys=True) + "\n"
     if os.environ.get("OGY_UPDATE_SNAPSHOT") == "1":
         SNAPSHOT.write_text(wire)
     assert wire == SNAPSHOT.read_text(), "the tool list changed: regenerate with OGY_UPDATE_SNAPSHOT=1 and read the diff"
 
 
 def test_every_tool_has_a_description_and_a_stable_name() -> None:
-    assert_descriptions_and_names(live_tools())
+    assert_descriptions_and_names(live_tools(build()))
 
 
 def test_every_tool_sets_all_four_annotations_on_purpose() -> None:
-    assert_annotations(live_tools())
+    assert_annotations(live_tools(build()))
 
 
 def test_a_read_tool_is_read_only_and_not_destructive() -> None:
-    tools = {tool["name"]: tool["annotations"] for tool in live_tools()}
+    tools = {tool["name"]: tool["annotations"] for tool in live_tools(build())}
     assert set(tools) >= READS
     for name in READS:
         assert tools[name]["readOnlyHint"] is True and tools[name]["destructiveHint"] is False, name
@@ -53,8 +42,8 @@ def test_a_read_tool_is_read_only_and_not_destructive() -> None:
 
 
 def test_every_input_schema_is_closed() -> None:
-    assert_closed_schemas(live_tools())
+    assert_closed_schemas(live_tools(build()))
 
 
 def test_the_list_stays_within_its_size_budget() -> None:
-    assert len(json.dumps(live_tools())) < SIZE_BUDGET
+    assert len(json.dumps(live_tools(build()))) < SIZE_BUDGET

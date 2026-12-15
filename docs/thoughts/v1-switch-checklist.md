@@ -4,6 +4,8 @@ For ogy-gysjm's switch-time half and ogy-4uvz. Pointers below refer to the
 pre-switch tree inspected on 2026-12-15; recheck them before editing. This file
 records the requested edits, not authority to switch. The retirement inventory
 and its row A remain in `docs/thoughts/v1-retirement.md:304`.
+The own-knowledge-base gate at `tests/test_convert_gate.py:114` is another
+switch consumer; port or retire it with the phase 4 conversion in that inventory.
 
 ## At the switch
 
@@ -34,7 +36,9 @@ and its row A remain in `docs/thoughts/v1-retirement.md:304`.
 - **At the switch — public usage name:** `src/ogy/v3/cli.py:30`, change
   `prog="ogy3"` to `prog="ogy"`; `src/ogy/v3/mcp_server.py:118` currently
   names its server `ogy3`, so rename that display identity to `ogy` too.
-  Update the usage-prefix assertion in `tests/test_mcp_v3.py:321` and regenerate
+  Update the usage-prefix assertion in `tests/test_mcp_v3.py:321` and
+  the console program-name setup in `tests/test_v3.py:206` from `ogy3` to `ogy`.
+  Regenerate
   both surfaces of `tests/contracts/ogy3.snapshot.json:1` with
   `OGY_UPDATE_SNAPSHOT=1 uv run --frozen --no-sync pytest tests/contracts/test_v3_tool_list.py`.
   Update mode deliberately fails: read the diff and rerun without the flag.
@@ -111,6 +115,9 @@ and its row A remain in `docs/thoughts/v1-retirement.md:304`.
   inspection, batch and context forms; at `:173-204`, replace v1
   reply rounds and fingerprint flags with the current v3 review/answer form;
   at `:245`, replace the saved-round owner-question procedure.
+  Include `skills/ogy-capture/SKILL.md:210-221` (v1 review replies, check,
+  dropped and session read-back) and `:228-241` (handoff sources, review holds,
+  init-installed prompt/session hooks); preserve their jobs through v3 procedures.
   `skills/ogy-build/SKILL.md:21-44` and `:54-78`, replace v1 proof/built/work,
   stamp and dropped commands with the converted v3 proof and inspection flow.
   Include the store-adapter contract at `skills/ogy-capture/SKILL.md:92-106`:
@@ -134,6 +141,8 @@ and its row A remain in `docs/thoughts/v1-retirement.md:304`.
   `tests/test_init.py:38-41` pins the generated glossary block and MCP default
   arguments; update or retire those setup assertions with their v1 init job,
   rather than allowing a generator to recreate the old launcher.
+  Include the checkout launcher assertions at `tests/test_init.py:164-166`
+  and the `just ogy hook pre-commit` assertion at `tests/test_init.py:363`.
 - **At the switch — tracker disposition:** `justfile:71-74` runs
   `tools/ogy_beads.py`, whose input is v1 `ogy work --tracker`. Bead ogy-byni6
   owns the port/retire disposition; its current coordinator notes specify
@@ -167,6 +176,8 @@ and its row A remain in `docs/thoughts/v1-retirement.md:304`.
 - **With row A deletion — v1 contract:** delete
   `tests/contracts/test_tool_list.py:1` and `tests/contracts/ogy.snapshot.json:1`.
   Keep `tests/contracts/test_v3_tool_list.py:1` and its two-surface snapshot.
+  The v1 `OGY_UPDATE_SNAPSHOT=1` path still writes and passes; remove that
+  path with row A. The surviving v3 update path writes and fails by design.
   Update the owning MCP documentation template when dropping the v1 test's
   name; never hand edit the rendered `docs/agents/mcp.md`. Remove row A from the retirement table only with its
   listed module/test deletions; the new v3 test imports no v1 module and needs

@@ -6,15 +6,13 @@ then read the diff of `ogy3.snapshot.json` and rerun without the flag. Update mo
 
 from __future__ import annotations
 
-import asyncio
 import json
 import os
 import re
 from pathlib import Path
 
 import pytest
-from fastmcp import Client
-from tests.contracts.properties import assert_annotations, assert_closed_schemas, assert_descriptions_and_names
+from tests.contracts.properties import assert_annotations, assert_closed_schemas, assert_descriptions_and_names, live_tools
 
 from ogy.v3.mcp_server import build_v3
 
@@ -25,15 +23,6 @@ WRITES = {"put", "answer"}
 SIZE_BUDGET = {"stdio": 12_500, "http": 10_000}
 
 
-def live_tools(repo: Path | None = None) -> list[dict]:
-    async def listed() -> list[dict]:
-        async with Client(build_v3(repo)) as client:
-            tools = await client.list_tools()
-        return [tool.model_dump(mode="json", by_alias=True, exclude_none=True) for tool in tools]
-
-    return sorted(asyncio.run(listed()), key=lambda tool: tool["name"])
-
-
 @pytest.fixture(scope="module")
 def surfaces(tmp_path_factory: pytest.TempPathFactory) -> dict[str, list[dict]]:
     # Adapter usage comes from argparse, whose ANSI output depends on the ambient environment.
@@ -41,7 +30,7 @@ def surfaces(tmp_path_factory: pytest.TempPathFactory) -> dict[str, list[dict]]:
         patch.setenv("NO_COLOR", "1")
         patch.setenv("PYTHON_COLORS", "0")
         patch.delenv("FORCE_COLOR", raising=False)
-        return {"stdio": live_tools(), "http": live_tools(tmp_path_factory.mktemp("pinned"))}
+        return {"stdio": live_tools(build_v3()), "http": live_tools(build_v3(tmp_path_factory.mktemp("pinned")))}
 
 
 @pytest.fixture(params=("stdio", "http"))

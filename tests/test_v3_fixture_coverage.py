@@ -135,18 +135,24 @@ def test_tool_library_findings_and_work_are_written_down(tmp_path: Path) -> None
     assert not snapshot.errors
     findings = check(snapshot)
     holes = {
-        ("C5c", "flow/lend#outcomes/hand-over/given"),
-        ("C5c", "flow/lend#outcomes/hand-over/policy"),
-        ("C5c", "flow/lend#steps/hand-over"),
-        ("C5g", "term/tool#states/available"),
+        ("C5c.outcome-destination", "flow/lend#outcomes/hand-over/given"),
+        ("C5c.outcome-destination", "flow/lend#outcomes/hand-over/policy"),
+        ("C5c.step-escape", "flow/lend#steps/hand-over"),
+        ("C5g.nonterminal-action", "term/tool#states/available"),
     }
-    assert {(finding.check, finding.subject) for finding in findings} == holes | {("C8a", "decision/loan-policy")}
+    assert sorted((finding.variant.value, finding.subject) for finding in findings) == sorted(
+        [*holes, ("C8a.missing-alternatives", "decision/loan-policy")]
+    )
     report = computed_work(snapshot, findings)
     expected: set[tuple[str, tuple[Status, ...]]] = {(subject, (Status.HOLE, Status.TO_ASK)) for _, subject in holes}
     expected.add(("decision/loan-policy#proposal/delegate", (Status.WAITING,)))
     expected.add(("decision/loan-policy", ()))
-    assert {(item.subject, item.labels) for item in report.items} == expected
-    assert not report.agent_repairs
+    assert report.counts == {Status.HOLE: 4, Status.TO_ASK: 4, Status.WAITING: 1, Status.PARKED: 0, Status.SETTLED: 0}
+    assert sum(finding.hint for finding in findings) == 1
+    assert len(report.waiting) == 1
+    assert len(report.agent_repairs) == 0
+    assert len(report.items) == 6
+    assert sorted((item.subject, item.labels) for item in report.items) == sorted(expected)
 
 
 @pytest.mark.parametrize("shape,field", [("parameter", "dummy_field"), ("Step", "dummy_link"), ("dummy_kind", "says")])
