@@ -11,6 +11,7 @@ from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import new_event, require
 from ogy.v3.links import Finding
 from ogy.v3.model import Record, Value, record_data
+from ogy.v3.receipt_records import reviewed_area_members
 from ogy.v3.receipts import ReceiptError, locked_review
 from ogy.v3.records import thaw_value
 from ogy.v3.rules import Rule
@@ -79,6 +80,9 @@ def answer_data(
         "condition": "effective",
         "supersedes": list(transition.supersedes),
     }
+    area_members = reviewed_area_members(Record(receipt), address, option.text("id"))
+    if area_members:
+        data["area_members"] = area_members
     if delegated is not None:
         data["delegated"] = delegated
     return data, content
