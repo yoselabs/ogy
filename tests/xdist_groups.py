@@ -64,8 +64,10 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             # Frame the original length explicitly. Group labels never contain
             # @ or [ ] (refused below), so xdist's suffix split stays unambiguous.
             item._id = type(item.id).parse(f"{len(item.nodeid)}:{legacy}")
-    # A loadgroup worker leaves refusal to the controller (see CrashIdentities).
-    if not config.getoption("loadgroup", default=False):
+    # A worker never raises: its collection would still be sent and scheduled.
+    # Under loadgroup the controller refuses (see CrashIdentities); under plain
+    # load, group names have no effect.
+    if not hasattr(config, "workerinput"):
         for item in items:
             _refuse_ambiguous_group(item)
 
