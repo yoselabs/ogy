@@ -165,7 +165,9 @@ def classified_effects(
             a, b = at(before, path), at(after, path)
             if path in {("id",), ("kind",)}:
                 continue
-            prescribed = target in incoming and any(p == path or (not p and v is None) for p, v in prescribed_fields(incoming[target]))
+            prescribed = target in incoming and any(
+                p == path or (v is None and path[: len(p)] == p) for p, v in prescribed_fields(incoming[target])
+            )
             classification = "retained" if same_literal(a, b) else "replaced" if prescribed else "reverted"
             effects.append(TransitionEffect(target, path, a, b, classification))
     return tuple(effects)
