@@ -10,7 +10,7 @@ from ogy.v3.assignments import check_assignments, duplicate_answer_ids, projecti
 from ogy.v3.choices import check_choices
 from ogy.v3.data import check_data
 from ogy.v3.flows import check_flow
-from ogy.v3.links import Finding, check_links, entry_findings
+from ogy.v3.links import Finding, check_links, entry_findings, once_per_snapshot
 from ogy.v3.reasons import check_reasons
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import LoadError, validate_context
@@ -83,9 +83,9 @@ def check(
     findings = plain_check(snapshot, stored=mode != "projection", inherited=inherited)
     if any(error.subject_collision for error in snapshot.errors) or duplicate_answer_ids(snapshot.answers or ()):
         return findings
-    findings += check_links(snapshot, plain_check, projection_options=projection_sources)
+    findings += check_links(snapshot, once_per_snapshot(plain_check), projection_options=projection_sources)
     if snapshot.approval_claims:
         # Independent comparisons retain nested failures hidden by an ancestor's other failure.
         findings += check_proposed_claims(snapshot)
-        findings += check_links(snapshot, check_proposed_claims, projection_options=projection_sources)
+        findings += check_links(snapshot, once_per_snapshot(check_proposed_claims), projection_options=projection_sources)
     return sorted(set(findings))

@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import os
 import stat
+from copy import copy
 from dataclasses import dataclass, field, replace
-from typing import cast
+from typing import TYPE_CHECKING, cast
 lazy from pathlib import Path
 
 import any_yaml
@@ -32,6 +33,9 @@ from ogy.v3.qualified_ids import part_address, part_keys
 from ogy.v3.reservations import removed_identities
 from ogy.v3.storage_lock import reading
 
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
 
 @dataclass(frozen=True)
 class Context:
@@ -50,6 +54,19 @@ class LoadError:
     text: str
     field_path: str = ""
     subject_collision: bool = False
+
+
+def subject_items(address: str, entry: Record) -> list[tuple[str, Record]]:
+    """The entry and each of its facts, states, steps and outcomes under their qualified subject."""
+    subjects = [(address, entry)]
+    for group in ("facts", "states"):
+        for key, part in entry.mapping(group).items():
+            subjects.append((f"{address}#{group}/{key}", part))
+    for step in entry.records("steps"):
+        identity = step.text("id")
+        subjects.append((f"{address}#steps/{identity}", step))
+        subjects.extend((f"{address}#outcomes/{identity}/{outcome.text('id')}", outcome) for outcome in step.records("outcomes"))
+    return subjects
 
 
 @dataclass
@@ -79,17 +96,30 @@ class Snapshot:
         for address, entry in entries.items():
             self.add(entry, address)
 
-    def add(self, entry: Record, address: str = "") -> None:
+    def derive(self, entries: dict[str, Record], touched: Iterable[str], **changes: object) -> Snapshot:
+        """This snapshot with `entries` and `changes` in place of its own, as `replace` would build it, but adding only the `touched`
+        entries (the only ones that differ from this snapshot's) instead of every entry again (ogy-e9kc)."""
+        derived = copy(self)
+        derived.entries, derived.subjects = entries, dict(self.subjects)
+        derived.effective_view = derived.answer_source = None
+        for name, value in changes.items():
+            setattr(derived, name, value)
+        derived.errors = list(derived.errors)
+        touched = list(touched)
+        for address in touched:
+            if (old := self.entries.get(address)) is not None:
+                for subject, _ in subject_items(address, old):
+                    derived.subjects.pop(subject, None)
+        for address in touched:
+            if (new := entries.get(address)) is not None and not derived.add(new, address):
+                del entries[address]
+        return derived
+
+    def add(self, entry: Record, address: str = "") -> bool:
+        """Index the entry under its qualified subjects; False (and an error) when one of them is already taken."""
         self.effective_view = None
         address = address or entry.address
-        subjects = [(address, entry)]
-        for group in ("facts", "states"):
-            for key, part in entry.mapping(group).items():
-                subjects.append((f"{address}#{group}/{key}", part))
-        for step in entry.records("steps"):
-            identity = step.text("id")
-            subjects.append((f"{address}#steps/{identity}", step))
-            subjects.extend((f"{address}#outcomes/{identity}/{outcome.text('id')}", outcome) for outcome in step.records("outcomes"))
+        subjects = subject_items(address, entry)
         seen = set(self.subjects)
         duplicates = []
         for subject, _ in subjects:
@@ -98,9 +128,10 @@ class Snapshot:
             seen.add(subject)
         if duplicates:
             self.errors.extend(duplicates)
-            return
+            return False
         self.entries[address] = entry
         self.subjects.update(subjects)
+        return True
 
     def reused_parts(self) -> list[LoadError]:
         """A qualified identity remains reserved across placement changes."""
