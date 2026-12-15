@@ -1,9 +1,9 @@
 """A switch cannot share a target with another effective answer of the same batch (ogy-xeuj6)."""
 
 import pytest
-from tests.test_v3_answers import files
 from tests.test_v3_receipts import persist_snapshot
-from tests.test_v3_switches import LAYOUTS, choose
+from tests.test_v3_switches import choose
+from tests.v3_records import LAYOUTS, files
 
 from ogy.v3.answers import answer_batch
 from ogy.v3.model import Record, Value

@@ -13,7 +13,7 @@ from shutil import copytree
 import any_yaml
 import pytest
 from tests.test_v3_receipts import persist_snapshot, shop
-from tests.v3_records import load_fixture
+from tests.v3_records import LAYOUTS, load_fixture
 
 from ogy.v3 import cli
 from ogy.v3.cli import run
@@ -140,7 +140,7 @@ def test_put_refuses_a_dash_file_cleanly_while_standard_input_is_undocumented(tm
     assert tree(root) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("suffix", [".yml", ".json"])
 def test_answer_reads_a_choice_file_before_checking_speaker_authority(tmp_path, capsys, layout, suffix):
     root = tmp_path / layout

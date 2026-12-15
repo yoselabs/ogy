@@ -15,7 +15,7 @@ from tests.publication_process import PublicationZygote, interrupt_command_after
 from tests.test_v3_capture import displayed_fingerprint
 from tests.test_v3_history import event
 from tests.test_v3_writer import contents, creates, edit
-from tests.v3_records import record_answer
+from tests.v3_records import LAYOUTS, record_answer
 
 from ogy.v3 import publication, publication_recovery, writer
 from ogy.v3.candidates import reviewed_history
@@ -81,7 +81,7 @@ def publication_fixture(root):
     return baseline, events, content
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_kill_at_every_publication_boundary_preserves_complete_answer_batch(tmp_path, layout, run_interruption):
     """ogy-qalc: partial writes and replacements recover atomically; clean exit commits."""
     template = tmp_path / "template" / layout
@@ -127,7 +127,7 @@ def test_kill_at_every_publication_boundary_preserves_complete_answer_batch(tmp_
         assert all(item.read_bytes() == b"Unrelated content stays intact." for item in unrelated)
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_kill_at_every_recovery_boundary_finishes_the_original_rollback(tmp_path, layout, run_interruption):
     """ogy-qalc: every recovery mutation, including recovery's partial writes, is restartable."""
     template = tmp_path / "template" / layout
@@ -169,7 +169,7 @@ def exception_leaves(error):
     return [error]
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("phase", ["locked-read", "verification"])
 @pytest.mark.parametrize("failure", [errno.EIO, errno.EACCES])
 @pytest.mark.parametrize("document", ["entry", "envelope"])
@@ -224,7 +224,7 @@ def test_persistent_read_failure_preserves_exact_base(tmp_path, monkeypatch, *, 
     assert load(root).context.constitution == baseline.snapshot.context.constitution
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("persistent", [False, True])
 @pytest.mark.parametrize("first_failure", ["cleanup", "verification"])
 def test_staging_cleanup_retries_and_keeps_the_original_exception(tmp_path, monkeypatch, layout, persistent, *, first_failure):
@@ -279,7 +279,7 @@ def test_staging_cleanup_retries_and_keeps_the_original_exception(tmp_path, monk
             original_cleanup(temporary)
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("missing_error", [FileNotFoundError, NotADirectoryError])
 @pytest.mark.parametrize(
     "operation,constitution",
@@ -359,7 +359,7 @@ def test_snapshot_known_file_cannot_prepare_an_absent_before_image(
     assert result.snapshot is None and any(f.check == "R1" and str(target) in f.text for f in result.findings)
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_snapshot_required_before_images_still_allow_genuine_creation(tmp_path, layout):
     """ogy-9fk1: absent new entries remain creatable alongside known mutable entries."""
     root = tmp_path / layout
@@ -376,7 +376,7 @@ def test_snapshot_required_before_images_still_allow_genuine_creation(tmp_path, 
     assert loaded.entries["parameter/duration"].value("value") == 5
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("existing", [False, True])
 def test_genuinely_absent_envelope_is_created(tmp_path, layout, existing):
     """ogy-obrp: a default context does not imply that an envelope was observed."""
@@ -394,7 +394,7 @@ def test_genuinely_absent_envelope_is_created(tmp_path, layout, existing):
     assert loaded.entries["parameter/duration"].value("value") == (3 if existing else 5)
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("existing", [False, True])
 @pytest.mark.parametrize("persistent", [False, True])
 @pytest.mark.parametrize("first_failure", ["cleanup", "verification"])
@@ -460,7 +460,7 @@ def test_witness_cleanup_retries_owned_directories_and_preserves_original_failur
         assert caught.value is original_fault and max(attempts.values()) == 2
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_file_ancestor_refuses_before_any_publication(tmp_path, monkeypatch, layout):
     root = tmp_path / layout
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
@@ -566,7 +566,7 @@ def test_direct_base_with_read_only_parent_remains_writable(tmp_path):
         parent.chmod(0o700)
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("directory", ["parameter", "parameter/deeper"])
 @pytest.mark.parametrize("outside", [False, True])
 def test_symlink_directory_refuses_before_undo_or_live_writes(tmp_path, layout, directory, outside):
@@ -587,7 +587,7 @@ def test_symlink_directory_refuses_before_undo_or_live_writes(tmp_path, layout, 
     assert not publication_recovery.journal_path(root).exists()
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_outside_publication_path_is_refused_before_capture(tmp_path, layout):
     """ogy-fb2wl: lexical parent components must never escape the canonical base."""
     root = tmp_path / "a" / layout
@@ -600,7 +600,7 @@ def test_outside_publication_path_is_refused_before_capture(tmp_path, layout):
     assert not publication_recovery.journal_path(root).exists()
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("recovering", [False, True])
 def test_redirected_rollback_preserves_other_bases_acknowledged_edit(tmp_path, layout, recovering, run_interruption):
     """ogy-fb2wl: neither interrupted nor concurrent rollback writes through a new directory link."""

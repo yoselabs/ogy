@@ -2,8 +2,8 @@
 
 import pytest
 from tests.test_v3_receipts import shop
-from tests.test_v3_switches import LAYOUTS
 from tests.test_v3_switches_chain import answer_choice, patch, seed
+from tests.v3_records import LAYOUTS
 
 from ogy.v3.assignments import effective_answers, prescriptions
 from ogy.v3.model import Record, Value, record_data

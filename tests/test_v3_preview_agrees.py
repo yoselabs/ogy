@@ -4,9 +4,10 @@ from dataclasses import replace
 from typing import cast
 
 import pytest
-from tests.test_v3_answer_creation import CREATED, FRESH, LAYOUTS, create_member, creation, resealed, save, saved_creation, shop
+from tests.test_v3_answer_creation import CREATED, FRESH, create_member, creation, resealed, save, saved_creation, shop
 from tests.test_v3_history_review import account
 from tests.test_v3_mutations import inspected
+from tests.v3_records import LAYOUTS
 
 from ogy.v3.bases import event_bases
 from ogy.v3.fingerprints import fingerprint

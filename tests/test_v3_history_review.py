@@ -11,6 +11,7 @@ import any_yaml
 import pytest
 from tests.snapshot_templates import copy_template
 from tests.test_v3_writer import contents, creates, edit
+from tests.v3_records import LAYOUTS
 
 from ogy.v3 import publication_recovery, writer
 from ogy.v3.assignments import effective_answers, prescriptions, projection
@@ -73,7 +74,7 @@ def account(
     )
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("imported", ["none", "replay", "unrelated"])
 @pytest.mark.parametrize("stale", [False, True])
 def test_imports_never_authorize_changes_against_locked_approved_meaning(tmp_path, layout, imported, stale):
@@ -105,7 +106,7 @@ def test_imports_never_authorize_changes_against_locked_approved_meaning(tmp_pat
     assert load(root).entries["parameter/duration"].value("value") == 5
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("pending", [False, True])
 @pytest.mark.parametrize("recorded,effect", [(5, 3), (1, True), (5, None), ([1, 2], [2, 1])])
 def test_inconsistent_effective_answer_results_are_refused(tmp_path, layout, pending, recorded, effect):
@@ -155,7 +156,7 @@ def test_effect_target_must_be_part_of_recorded_transition(tmp_path):
     assert contents(root) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("pending", [False, True])
 @pytest.mark.parametrize("fill", ["missing", "null", "mapping", "valid"])
 def test_unresolved_or_invalid_history_fills_cannot_grant_gaps(tmp_path, layout, pending, fill):
@@ -211,7 +212,7 @@ def test_unresolved_or_invalid_history_fills_cannot_grant_gaps(tmp_path, layout,
         assert contents(root) == broken
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("replacement", [False, True])
 def test_pending_work_agrees_after_load_preview_save_and_reopen(tmp_path, layout, replacement):
     root = tmp_path / layout
@@ -265,7 +266,7 @@ def test_warm_projection_observes_history_replacement_without_following_candidat
     assert projection(snapshot) is not original
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_all_independent_exception_evidence_survives_enumeration_and_save(tmp_path, layout):
     root = tmp_path / layout
     copytree(Path("tests/fixtures/v3/delegate-missing"), root)
@@ -314,7 +315,7 @@ def replay_or_unrelated(snapshot, kind) -> dict[str, Value]:
     }
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("imported", ["none", "replay", "unrelated"])
 @pytest.mark.parametrize("explicit", ["effective", "pending", "empty", "matching"])
 @pytest.mark.parametrize("stale", [False, True])
@@ -344,7 +345,7 @@ def test_writes_require_explicit_checking_inputs_to_match_durable_answers(tmp_pa
         assert result.snapshot is not None and result.snapshot.answers is None
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("imported", ["none", "replay", "unrelated"])
 @pytest.mark.parametrize("racing", [False, True])
 def test_carried_bindings_use_locked_history_even_with_imports(tmp_path, monkeypatch, layout, imported, racing):
@@ -382,7 +383,7 @@ def test_carried_bindings_use_locked_history_even_with_imports(tmp_path, monkeyp
     assert contents(tmp_path) == before[-1]
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("imported", [False, True])
 def test_returned_save_projection_tracks_history_replacement(tmp_path, layout, imported):
     """A2: returned snapshots have the same evidence lifetime as reopened snapshots."""
@@ -405,7 +406,7 @@ def test_returned_save_projection_tracks_history_replacement(tmp_path, layout, i
     assert snapshot.answers is None
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("key", [1, ("parameter", "duration")])
 def test_non_text_imported_fill_keys_refuse_integrity(tmp_path, layout, key):
     """C1: programmatic fill data is refused through the same integrity boundary."""
@@ -422,7 +423,7 @@ def test_non_text_imported_fill_keys_refuse_integrity(tmp_path, layout, key):
     assert contents(tmp_path) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("imported", ["none", "replay", "unrelated"])
 def test_unrecorded_withdrawal_never_reaches_publication(tmp_path, layout, imported):
     """S1: an unapproved parameter cannot be withdrawn by a checking-only choice."""
@@ -441,7 +442,7 @@ def test_unrecorded_withdrawal_never_reaches_publication(tmp_path, layout, impor
     assert contents(tmp_path) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("pending", [False, True])
 def test_reconstructible_empty_and_pending_checking_inputs_save_as_history(tmp_path, layout, pending):
     """S1 controls: the boundary compares complete accounts, including pending and empty."""
@@ -463,7 +464,7 @@ def test_reconstructible_empty_and_pending_checking_inputs_save_as_history(tmp_p
     assert reviewed_history(result.snapshot) == baseline.snapshot.answers
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("binding", [False, True])
 def test_new_imports_participate_in_carried_binding_validation(tmp_path, layout, binding):
     """A1 controls: combined imported history governs explicit bindings, not implicit read sets."""
@@ -487,7 +488,7 @@ def test_new_imports_participate_in_carried_binding_validation(tmp_path, layout,
         assert contents(tmp_path) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("supplied", [False, True])
 def test_explicit_assertion_can_match_a_complete_imported_account(tmp_path, layout, supplied):
     """Complete imports, rather than checker overrides, authorize their recorded projection."""
@@ -511,7 +512,7 @@ def test_explicit_assertion_can_match_a_complete_imported_account(tmp_path, layo
     assert ref not in saved.snapshot.history.content
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("imported", ["none", "replay", "unrelated"])
 @pytest.mark.parametrize("change", ["protected", "rewrite", "unrelated"])
 def test_inspected_durable_prescriptions_detect_conflicts_before_locked_projection(tmp_path, monkeypatch, layout, imported, change):
@@ -556,7 +557,7 @@ def test_inspected_durable_prescriptions_detect_conflicts_before_locked_projecti
         assert load(root).entries["parameter/duration"].value("value") == 5
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("binding", [False, True])
 @pytest.mark.parametrize("context", ["fresh", "replay", "supersede", "replay-at-lock", "supersede-at-lock"])
 @pytest.mark.parametrize("aligned", [False, True])
@@ -620,7 +621,7 @@ def test_unchanged_import_cannot_discard_different_live_content(tmp_path, monkey
         assert record_data(load(root).entries["parameter/duration"]) == retained
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("explicit", [False, True])
 def test_malformed_imported_choice_is_a_structured_refusal(tmp_path, layout, explicit):
     """C1: structural validation precedes decoding a choice, with or without checking inputs."""
@@ -639,7 +640,7 @@ def test_malformed_imported_choice_is_a_structured_refusal(tmp_path, layout, exp
     assert contents(tmp_path) == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("absence", [False, True])
 def test_imported_reservations_precede_carried_absence_validation(tmp_path, layout, absence):
     """A1: the permanent id is reserved across kinds before checking carried absence."""
@@ -674,7 +675,7 @@ def test_imported_reservations_precede_carried_absence_validation(tmp_path, layo
         assert "old" in load(root).reserved_ids
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("field", ["events", "content", "baseline"])
 @pytest.mark.parametrize("mutation", ["public", "aliased"])
 def test_history_mappings_cannot_change_a_warm_projection_in_place(tmp_path, layout, field, mutation):
@@ -704,7 +705,7 @@ def test_history_mappings_cannot_change_a_warm_projection_in_place(tmp_path, lay
     assert not any(f.accepted_by for f in check(snapshot))
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("retention", ["new", "existing", "at-lock"])
 def test_final_projection_retains_the_same_files_as_an_explicit_edit(tmp_path, monkeypatch, layout, retention):
     """ogy-rh55: retain displaced content, pruning only newly supplied content that becomes live."""

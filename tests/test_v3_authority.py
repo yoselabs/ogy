@@ -4,10 +4,9 @@ import json
 from pathlib import Path
 
 import pytest
-from tests.test_v3_cli_review import files
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import granted_shop, persist_snapshot
-from tests.v3_records import load_fixture, record_answer
+from tests.v3_records import LAYOUTS, files, load_fixture, record_answer
 
 from ogy.v3 import receipts
 from ogy.v3 import review_cards as cards_module
@@ -66,7 +65,7 @@ def area_grant(root, *, explicit=False, filled=False, answered=True):
     return next(key for key, event in load(root).history.events.items() if event.text("operation") == "answer")
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("loss", ["remove", "withdraw"])
 @pytest.mark.parametrize("prior_answer", [False, True])
 def test_area_target_must_remain_live_for_review_and_activation(tmp_path, capsys, monkeypatch, *, layout, loss, prior_answer):
@@ -106,7 +105,7 @@ def test_area_target_must_remain_live_for_review_and_activation(tmp_path, capsys
         pytest.fail("removed area must not authorize activation")
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_explicit_decision_target_survives_area_removal(tmp_path, layout):
     """Given independent area and decision targets, losing one leaves the other usable."""
     root = tmp_path / layout
@@ -117,7 +116,7 @@ def test_explicit_decision_target_survives_area_removal(tmp_path, layout):
     assert not load(root).errors
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize(
     "target,loss",
     [("decision/policy", "withdraw"), ("area/shop", "kind-changed"), ("area/shop", "retired-entry"), ("decision/grant", "retired-entry")],
@@ -167,7 +166,7 @@ def test_grant_covering_target_requires_current_entry_of_its_kind(tmp_path, layo
         )
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_pending_area_removal_does_not_retire_live_grant(tmp_path, layout):
     """Given a pending removal account, the still-live area remains an owner grant target."""
     root = tmp_path / layout
@@ -187,7 +186,7 @@ def test_pending_area_removal_does_not_retire_live_grant(tmp_path, layout):
     assert command_answer(root, "decision/policy", "three", by="agent", delegated=permission) == 0
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_filled_grant_option_keeps_review_and_activation_authority(tmp_path, layout):
     """ogy-xbjqv: Given an unrelated filled effect, an unchanged owner grant still works."""
     root = tmp_path / layout
@@ -200,7 +199,7 @@ def test_filled_grant_option_keeps_review_and_activation_authority(tmp_path, lay
     assert not load(root).errors
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("change", ["sets", "delegates", "targets", "fill-name"])
 def test_filled_grant_rejects_later_option_changes(tmp_path, capsys, monkeypatch, layout, change):
     """Given a bound owner grant, changing its option or Grant revokes live authority."""
@@ -240,7 +239,7 @@ def test_filled_grant_rejects_later_option_changes(tmp_path, capsys, monkeypatch
         pytest.fail("changed granting option must not authorize activation")
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_unchosen_fill_replacement_preserves_selected_grant(tmp_path, layout):
     """Given a literal selected grant, replacing an unchosen fill with its literal keeps authority."""
     root = tmp_path / layout
@@ -303,7 +302,7 @@ def conditional_grant(root, field, dependency="written"):
     return next(iter(load(root).history.events))
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("field,dependency", [("unit", "written"), ("value", "written"), ("unit", "condition"), ("unit", "decision")])
 @pytest.mark.parametrize("prior_answer", [False, True])
 def test_changed_reviewed_grant_input_revokes_display_and_activation(
@@ -347,7 +346,7 @@ def test_changed_reviewed_grant_input_revokes_display_and_activation(
         pytest.fail("changed reviewed inputs must not authorize activation")
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("field,dependency", [("unit", "written"), ("value", "written"), ("unit", "condition"), ("unit", "decision")])
 @pytest.mark.parametrize("change_unrelated", [False, True])
 def test_unchanged_reviewed_grant_inputs_keep_authority(tmp_path, layout, field, dependency, change_unrelated):
@@ -402,7 +401,7 @@ def retire_grant(root, loss):
     assert result.can_save, result.findings
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("loss", ["remove", "withdraw", "option-removed", "option-replaced"])
 @pytest.mark.parametrize("prior_answer", [False, True])
 def test_grant_source_must_remain_live_for_review_and_activation(tmp_path, monkeypatch, layout, loss, prior_answer):
@@ -455,7 +454,7 @@ def test_grant_source_must_remain_live_for_review_and_activation(tmp_path, monke
         pytest.fail("lost source must not authorize activation")
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_owner_answered_target_displays_no_agent_grants(tmp_path, layout):
     snapshot = granted_shop()
     record_answer(snapshot, "decision/policy", "five", identity="owner-policy")
@@ -466,7 +465,7 @@ def test_owner_answered_target_displays_no_agent_grants(tmp_path, layout):
     assert not card_authority(current, "decision/policy").child("grants").data
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("by,delegated", [("agent", None), ("agent", "permission"), ("owner", "permission")])
 def test_agent_or_delegated_grant_is_never_displayed(tmp_path, layout, by, delegated):
     """Given a synthetic agent grant, review must not misrepresent it as owner authority."""
@@ -482,7 +481,7 @@ def test_agent_or_delegated_grant_is_never_displayed(tmp_path, layout, by, deleg
     assert not block.child("grants").data, "only nondelegated owner answers confer authority"
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_revoked_grant_is_rechecked_live_even_with_stale_display(tmp_path, monkeypatch, layout):
     """Given a grant displayed before revocation, retained display membership cannot authorize activation."""
     snapshot = granted_shop()
@@ -510,7 +509,7 @@ def test_revoked_grant_is_rechecked_live_even_with_stale_display(tmp_path, monke
         pytest.fail("stale displayed grants must not authorize activation")
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_t1_area_grant_excludes_added_decision_outside_targets(tmp_path, layout):
     snapshot = load_fixture(Path("evals/T1-capture/sol/entries"))
     snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop"}))
@@ -540,7 +539,7 @@ def test_t1_area_grant_excludes_added_decision_outside_targets(tmp_path, layout)
     assert not card_authority(loaded, "decision/grant").child("grants").data
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("target,fields", [("decision/policy", [["options", "five"]]), ("parameter/hold", [["value"]])])
 def test_explicit_agent_supersession_cannot_displace_owner(tmp_path, layout, target, fields):
     """Given retained owner policy, agent supersedes fields cannot erase its assent."""
@@ -560,7 +559,7 @@ def test_explicit_agent_supersession_cannot_displace_owner(tmp_path, layout, tar
     assert any("agent answers cannot replace owner answer: owner-policy" in error.text for error in load(root).errors)
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_owner_authority_can_replace_agent_and_cannot_use_its_own_grant(tmp_path, layout):
     snapshot = granted_shop()
     event = record_data(record_answer(snapshot, "decision/policy", "three", identity="agent-policy"))
@@ -585,7 +584,7 @@ def test_owner_authority_can_replace_agent_and_cannot_use_its_own_grant(tmp_path
     assert not card_authority(snapshot, "decision/grant").child("grants").data
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_answer_batch_cannot_create_its_own_authority(tmp_path, layout):
     snapshot = granted_shop()
     snapshot.history = History()
@@ -609,7 +608,7 @@ def test_answer_batch_cannot_create_its_own_authority(tmp_path, layout):
     assert {path: path.read_bytes() for path in root.rglob("*.yml")} == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("arrival", ["new", "move"])
 def test_area_grant_freezes_members_and_allows_original_answers(tmp_path, capsys, monkeypatch, layout, arrival):
     """ogy-31e11: Given T1 membership, later arrivals require renewed owner approval."""
@@ -656,7 +655,7 @@ def test_area_grant_freezes_members_and_allows_original_answers(tmp_path, capsys
         pytest.fail("a displayed grant cannot expand its sealed boundary")
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("explicit", [False, True])
 def test_area_grant_intersects_retained_and_current_membership(tmp_path, layout, explicit):
     root = tmp_path / layout
@@ -667,7 +666,7 @@ def test_area_grant_intersects_retained_and_current_membership(tmp_path, layout,
     assert not load(root).errors
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_reviewed_area_renewal_covers_new_members(tmp_path, capsys, layout):
     """ogy-31e11: A reviewed owner switch renews membership through the real CLI."""
     root = tmp_path / layout
@@ -708,7 +707,7 @@ def test_reviewed_area_renewal_covers_new_members(tmp_path, capsys, layout):
     assert not load(root).errors
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("damage", ["unsealed", "not-list", "unknown", "wrong-kind", "other-area"])
 def test_area_membership_is_sealed_and_history_validated(tmp_path, layout, damage):
     root = tmp_path / layout
@@ -736,7 +735,7 @@ def test_area_membership_is_sealed_and_history_validated(tmp_path, layout, damag
         assert "invalid area grant membership" in str(error)
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_legacy_area_grant_requires_recorded_membership(tmp_path, capsys, layout):
     root = tmp_path / layout
     permission = area_grant(root)
@@ -751,7 +750,7 @@ def test_legacy_area_grant_requires_recorded_membership(tmp_path, capsys, layout
     assert "area membership not retained at grant time" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_area_membership_is_captured_once_and_removed_member_stays_readable(tmp_path, monkeypatch, layout):
     seed = granted_shop()
     monkeypatch.setattr(f"{__name__}.granted_shop", lambda: seed)

@@ -7,7 +7,7 @@ import any_yaml
 import pytest
 from tests.test_v3_review_cards import shop as review_shop
 from tests.test_v3_writer import creates
-from tests.v3_records import record_answer
+from tests.v3_records import LAYOUTS, record_answer
 
 from ogy.v3 import history_events
 from ogy.v3 import receipts as receipts_module
@@ -120,7 +120,7 @@ def granted_shop():
     return snapshot
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("reverse", [False, True])
 @pytest.mark.parametrize("literal", [5, 3])
 def test_shop_receipt_has_five_members_and_inline_display_with_five_day_baseline(tmp_path, literal, reverse, layout):
@@ -361,7 +361,7 @@ def test_historical_agent_basis_is_bound_to_its_retained_authority():
         validate_history(with_event(snapshot, event), snapshot.entries)
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_later_grant_revocation_does_not_invalidate_an_answer_receipt(tmp_path, layout):
     snapshot = granted_shop()
     policy = snapshot.entries["decision/grant"]
@@ -383,7 +383,7 @@ def test_later_grant_revocation_does_not_invalidate_an_answer_receipt(tmp_path, 
     assert not load(root).errors
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_invalid_historical_receipt_is_an_integrity_error_on_load_and_import(tmp_path, layout):
     root = tmp_path / layout
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
@@ -432,7 +432,7 @@ def test_receipt_builder_refuses_a_snapshot_with_integrity_errors():
         build_receipt(review_cards(snapshot, ["decision/policy"]))
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("reverse", [False, True])
 def test_target_decision_review_survives_reversed_history_discovery(tmp_path, monkeypatch, layout, reverse):
     snapshot = shop()
@@ -460,7 +460,7 @@ def test_target_decision_review_survives_reversed_history_discovery(tmp_path, mo
         pass
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_receipt_effect_fingerprint_includes_bound_delegation(tmp_path, layout):
     snapshot, event = reviewed_account()
     chosen = snapshot.history.reviewed_option(Record(event), snapshot.entries)
@@ -479,7 +479,7 @@ def test_receipt_effect_fingerprint_includes_bound_delegation(tmp_path, layout):
     assert any("effect differs from reviewed option" in error.text for error in errors), errors
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("change", ["missing-authority", "option-grant"])
 def test_resealed_receipt_members_must_agree_with_retained_history(tmp_path, layout, change):
     snapshot, event = reviewed_account()
@@ -510,7 +510,7 @@ def test_resealed_receipt_members_must_agree_with_retained_history(tmp_path, lay
     assert not any("receipt meaning mismatch" in error.text for error in errors)
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_nested_fill_hints_ignore_mapping_discovery_order(tmp_path, layout):
     snapshot = shop()
     snapshot.add(Record({"kind": "flow", "id": "launch", "area": "shop", "steps": []}))
@@ -529,7 +529,7 @@ def test_nested_fill_hints_ignore_mapping_discovery_order(tmp_path, layout):
     assert displays[0].fingerprint == displays[1].fingerprint
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("identity", ["sets", "options"])
 def test_displayed_grants_accept_all_valid_event_identities(tmp_path, layout, identity):
     snapshot = shop()
@@ -548,7 +548,7 @@ def test_displayed_grants_accept_all_valid_event_identities(tmp_path, layout, id
         pass
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_pending_create_preserves_absence_through_reload(tmp_path, layout):
     snapshot = shop()
     snapshot.entries["decision/policy"].write("options", [{"id": "new", "sets": {"parameter/new": {"area": "shop", "value": 3}}}])
@@ -575,7 +575,7 @@ def consequence_option(field: str) -> dict[str, Value]:
     return {"id": "later", field: consequences[field]}
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("field", ["defers", "accepts", "delegates"])
 def test_new_effective_decision_consequence_refuses_a_stale_review(tmp_path, layout, field):
     snapshot = shop()
@@ -613,7 +613,7 @@ def test_new_effective_decision_consequence_refuses_a_stale_review(tmp_path, lay
         pass
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("field", ["defers", "accepts", "delegates"])
 def test_effective_decision_consequences_have_one_discovery_order(tmp_path, layout, field):
     snapshot = shop()
@@ -634,7 +634,7 @@ def test_effective_decision_consequences_have_one_discovery_order(tmp_path, layo
     assert field in next(line for line in original.cards[0].lines if line.startswith("    decision/schedule:"))
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_locked_review_refuses_an_empty_answer_selection(tmp_path, layout):
     root = tmp_path / layout
     snapshot = write_shop(root)
@@ -643,7 +643,7 @@ def test_locked_review_refuses_an_empty_answer_selection(tmp_path, layout):
         pytest.fail("an answer selection must contain a decision")
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("edit", ["activate", "displace"])
 def test_answer_event_edits_cannot_change_grant_effects(tmp_path, layout, edit):
     """ogy-pky4 / ogy-8kxu: unchanged review evidence cannot authorize event edits."""
@@ -728,7 +728,7 @@ def test_answer_writer_seals_after_generating_the_instant():
     assert read_event(identity, data) == written
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 def test_swapped_answer_filenames_cannot_redirect_grant_supersession(tmp_path, layout):
     """A content-ordered grant and refusal keep their identities across load and import."""
     snapshot = granted_shop()
@@ -771,7 +771,7 @@ def test_swapped_answer_filenames_cannot_redirect_grant_supersession(tmp_path, l
     assert any("answer binding mismatch" in error.text for error in load(root).errors)
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
+@LAYOUTS
 @pytest.mark.parametrize("supplied", [Unresolved.UNKNOWN, FillValue("b")])
 @pytest.mark.parametrize("source", ["writer", "direct"])
 def test_typed_pending_answer_fills_roundtrip_durable_binding(tmp_path, layout, supplied, source):
