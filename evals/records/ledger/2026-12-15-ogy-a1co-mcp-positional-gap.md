@@ -1,118 +1,95 @@
 ### ogy-a1co MCP positional gap (2026-12-15)
 
-Question: does the v3 MCP adapter refuse named positional gaps before argv loses
-their identities, without changing the advertised tools or valid positional calls?
-Primary metric: positional call fidelity, measured by deterministic MCP regressions.
-Adoption rule: refuse every supplied-later/omitted-earlier case with a usage error
-naming both slots; preserve complete calls, trailing omissions and optional-only
-empty calls; retain CLI output parity and the frozen tool snapshot.
+Question: can the v3 MCP boundary preserve named tool values when generating CLI
+argv, refusing genuine positional gaps without changing tool schemas?
+Primary metric: positional call fidelity, measured by deterministic regressions.
+Adoption rule: preserve previously valid calls, accept literal positional and
+scalar-option data, refuse ambiguous gaps with both slot names, keep CLI output
+parity and the frozen tool snapshot, and use less source than the safe fallback.
 
 Scenario: [1] Show a directory without an address. [2] Supply every positional of
-each parser verb. [3] Omit optional suffixes. [4] Read nested option references and
-an effective constitutional choice beside a pending choice through show/check.
-Key: a caller-supplied positional gap must be refused before pinned rewriting;
-trailing omissions and injected defaults are not caller-supplied gaps. Context,
-readback and diff deliberately normalize one positional as a directory. The CLI's
-normalizer, with parser-declared positional type conversion, decides whether named
-and shifted scalar slots have identical meaning; there is no adapter view table.
-Thus omitted, explicit and differently spelled directories retain their existing
-meaning. This corrects the earlier record's mistaken claim that an injected
-directory makes an empty pinned show invalid, identified by Astra round 1.
-Round 2 corrects the blanket dash-prefix refusal: only argparse syntax is refused.
-One predicate asks the verb parser's `_parse_optional`, with an explicit check for
-the literal `--` delimiter. It therefore honors that parser's negative-number
-matcher and negative-number option declarations. Token checks run on the effective
-values after pinning; caller-gap checks still run on the raw caller values.
+each verb. [3] Omit optional suffixes. [4] Read nested option references and an
+effective constitutional choice beside a pending choice through show/check.
+[5] Search for dash-prefixed words and a literal delimiter. [6] Record an answer
+whose said value resembles an option. [7] Select review cards and a directory.
+Key: only caller-supplied values establish a gap, before pinned rewriting.
+Context/readback/diff intentionally normalize one positional as a directory. The
+CLI normalizer, with parser-declared type conversion, decides whether named and
+shifted scalar slots mean the same thing; there is no adapter view table.
 
-Arms: the original adapter versus a guard in the existing shared wrapper, with
-positional order read from the same parser used to generate tools. Entry, impact
-and schema reject an explicit directory without an address in either mode;
-context's earlier success was intentional CLI behavior, not a defect.
-Parser-derived cases cover all six verbs in both server modes.
-The same shared fixtures exercise CLI/MCP nested attribution and effective plus
-pending principle output. A real stdio session also refuses the gap and survives.
-Real-repository context/readback/diff cases compare exact output with the CLI for
-default directories, explicit directories, and kb, ./kb, kb/ and kb/../kb spellings.
+Arms: the committed 225-line fallback used parser-derived token refusals; the
+221-line treatment removes the serialization cause. Before editing the adapter,
+12 real-fixture CLI comparisons passed: all six verbs, each with defaults and
+explicit flags/options. Both arms had identical exit codes and output, including
+preview, store_true, cards, revision and effective/pending answer writes. No verb
+needed a fallback predicate. The one shared encoder reads the actual parser,
+attaches scalar option values, then inserts `--` before positionals. Append-style
+list options repeat attached values; variable-nargs options retain a narrow
+leading-dash-item refusal. Pinned repository/revision scanning stops at the
+separator, and batch containment supports the attached file spelling. The
+argparse-mcp-generated signatures, schemas and result model remain in use.
 
-Mutation evidence: bypassing the guard caused eight failures; rejecting every
-omission caused three; discarding supplied arguments failed all twelve verb/mode
-cases; discarding MCP output failed all four show/check parity cases; suppressing
-pending principles failed the CLI and MCP show assertions. Sources were restored
-byte-for-byte after each scratch mutation. Round 1 additionally disabled CLI alias
-recognition (9 failures in the initial spelling matrix), leading-dash protection
-(12), empty-list protection (4), and greedy-option protection (3); overstrict
-greedy-option refusal failed both valid following-option cases (2). Expanded path
-spelling tests also failed (12) until parser type conversion was included.
-Round 2 initially reproduced 14 failures: eight previously-valid dash-data calls
-and six list-option syntax-injection refusals. Scratch mutations then restored
-the broad prefix refusal (8 failures), checked raw names before pinning (4),
-disabled option-list token protection (6), and ignored negative-number options
-(4). All four mutations were restored byte-for-byte before final validation.
+Historical corrections: Astra round 1 found that the earlier guard mistook an
+injected pinned directory for a caller-supplied gap. Astra round 2 found that a
+blanket dash-prefix refusal rejected valid negative numbers and the single dash.
+The prior 206/260/278-test results respectively missed those compatibility issues
+or still refused values now safely encoded. The current treatment replaces the
+round 2 token predicate and greedy-option refusals instead of adding more guards.
 
-Validation before Astra round 1: 206 tests passed, but the test expectations
-encoded the pinned regression. Round 1 initially reproduced 12 failures across
-real-repository directory-only views. The corrected suite passed 242 tests before
-expanding directory spellings. The final expanded four-worker suite passed all
-260 tests, including the unchanged snapshot; Ruff check/format, Pyrefly and all
-eight import contracts passed. Those expectations still missed the valid dash
-inputs identified by Astra round 2. Final round 2 validation passed all 278 tests
-in the requested four-worker suite, including the unchanged tool snapshot; Ruff
-check/format, Pyrefly and all eight import contracts passed. Runs use a
-task-specific --basetemp after shared
-pytest temporary-directory cleanup caused an earlier fixture-only failure.
-Verdict: adopt the boundary guard. This is a deterministic adapter evaluation;
-model runs, blinding and scorer agreement are inapplicable. No capture-quality or
-ontology claim is made. The full gate was not run, as instructed.
+Reproduced ambiguity classes and final outcomes:
 
-Reproduced argv ambiguity classes (probe: /tmp/ogy-a1co-argv-probe.py):
+- Missing slots: show(directory="kb") formerly became `show kb`, shifting the
+  directory into address. Genuine gaps are refused before pinning; intentional
+  directory-only normalization, trailing omissions and defaults remain accepted.
+- Literal delimiter: show(address="--", directory="pain") formerly selected pain;
+  find(directory="kb", words=["--", "hold"]) lost the delimiter word. Both now
+  reach the real CLI with their exact named values, over stdio and pinned MCP.
+- Positional option syntax: show(address="--help") formerly invoked help;
+  find(words=["--rev", "HEAD", "hold"]) selected another revision. Delimited
+  positionals now remain data, including --help, -h, --rev, -, -1, -.5 and repeated
+  words. Negative-number option declarations cannot change these data values.
+- Greedy nargs: review(cards=["decision/hold-policy"], directory="kb") formerly
+  included kb among the cards. The separator now preserves both named values,
+  including pinned injected directories and calls with a following fills option.
+- Scalar option syntax: answer(said="--pending") formerly failed with
+  `argument --said: expected one argument`. Attached values now store exactly
+  --pending in one effective answer event in both modes. This fixes ogy-4ocs5;
+  that bead is ready for coordinator closure and was not closed in this lane.
+- Option-list syntax: cards=["decision/hold-policy", "--", "kb"] formerly lost
+  the delimiter; cards=["x", "--fills", "{}"] became an option. Variable-nargs
+  cards with leading-dash items remain refused. Append-style options safely
+  repeat attached literals instead, verified with a parser-declared test option.
+- Empty lists: cards=[] or words=[] formerly disappeared, changing the selection.
+  Explicit empty nargs-plus lists remain usage errors.
+- Optional defaults: review({}) keeps the CLI default directory, and pinned review
+  keeps its injected directory. Pinned context/readback/diff remain reachable for
+  omitted and explicit directories, including ./kb, kb/ and kb/../kb. A real
+  pinned directory named -kb is accepted and resolved inside the repository.
+- Pinned first-slot directory convention (pre-existing, unchanged):
+  show(view="context", address="kb") gains the pinned directory and still fails
+  `--view context takes a directory only`; the same shape affects readback/diff.
+  Use directory="kb" for these views. A follow-up could normalize the target
+  before pinning while retaining containment; this change preserves the fallback's
+  behavior. This is distinct from the restored valid omitted/directory calls.
 
-- Missing earlier slots: show(address omitted, directory="kb") becomes `show kb`;
-  entry reads kb as an address. Refused unless CLI normalization proves the
-  directory-only convention preserves meaning. Validation precedes pinning.
-- Literal delimiter: show(view="schema", address="--", directory="pain") becomes
-  `show --view schema -- pain`, selecting pain instead of --; find(directory="kb",
-  words=["--", "hold"]) becomes `find kb -- hold`, losing the first search word.
-  Tokens argparse would consume as syntax are now refused in scalar and list slots.
-- Variable option consumption: review(cards=["decision/hold-policy"],
-  directory="kb") becomes `review --cards decision/hold-policy kb`; cards includes
-  kb and directory defaults to dot. Refused when the last supplied option has
-  variable nargs and positionals follow, including injected directories. A supplied
-  later option such as fills="{}" safely terminates cards and remains accepted.
-- Flag injection: show(address="--help") becomes `show --help`; find(directory="kb",
-  words=["--rev", "HEAD", "hold"]) selects revision HEAD and searches only hold.
-  Such parser-syntax tokens are refused after pinned rewriting and before reading.
-  Ordinary `-`, `-1`, `-.5` and the sequence ["hold", "-", "hold"] are accepted
-  unchanged over stdio and pinned MCP. Each acceptance test observes the exact
-  parsed directory and words inside the live CLI and compares its output.
-  Pinned directory="-kb" is accepted because pinning makes it an absolute path;
-  the prior refusal test was wrong and has been replaced by acceptance coverage.
-- Option-list injection: review(cards=["decision/hold-policy", "--", "kb"],
-  fills="{}", directory="kb") loses the literal delimiter; cards=["x", "--fills",
-  "{}"] turns a card into an option. The same shared syntax predicate now refuses
-  these and cards=["x", "-h"], in both modes. Valid card addresses still reach
-  review unchanged, including when a following fills option terminates the list.
-  A test-only negative-number option on find also proves the predicate follows
-  parser declarations instead of treating every negative-looking token as data.
-- Empty lists: review(cards=[], directory="kb") becomes `review kb`, changing an
-  explicit selection into default review. Explicit empty nargs-plus lists are now
-  refused, including find(words=[]), rather than omitted silently.
-- Scalar option syntax (pre-existing, unchanged): answer(directory="kb",
-  decision="decision/policy", option="yes", seen="f", said="--pending") becomes
-  `answer --seen f --said --pending kb decision/policy yes` and fails with
-  `argument --said: expected one argument`. No answer is written. Suggested upstream
-  fix: serialize scalar options as --flag=value so arbitrary text remains data.
-- Pinned first-slot directory convention (pre-existing, unchanged): pinned
-  show(view="context", address="kb") gains directory="/repo" and becomes
-  `show --view context kb /repo`, then fails `--view context takes a directory only`.
-  The same shape affects readback/diff. The supported directory="kb" spelling is
-  restored by this change. Suggested follow-up: normalize the target before pinning
-  and serialize exactly one directory positional; preserve repository containment.
-- Optional positional defaults: review({}) becomes `review`, directory defaults to
-  dot; pinned review uses its injected repository. This was checked and is correct,
-  not another defect. Empty pinned context/readback/diff are restored too.
+Sensitivity: removing the positional separator caused 13 failures covering literal
+search/address values and greedy review; separating scalar values caused two
+said-event failures; scanning positional data for pinned options caused one
+literal --rev failure; bypassing the gap guard caused six failures; removing card
+item protection caused six; separating append values caused two; dropping attached
+batch-file support caused three. Each scratch mutation was restored byte-for-byte.
+Prior-round mutation counts remain historical evidence: initial guard/omission/
+forwarding/output/pending mutations caused 8/3/12/4/2 failures; round 1 alias/dash/
+empty/greedy/overstrict mutations caused 9/12/4/3/2; round 2 broad-prefix/raw-name/
+list-protection/negative-option mutations caused 8/4/6/4.
 
-The two unchanged edge cases need a separate argv encoding/pinning change, rather
-than adding another serializer here; the coordinator can file those precise
-follow-ups alongside the argparse-mcp replacement (ogy-4kq5). No shelf edits,
-dependency changes or Git publication were attempted. The bead remains open.
+Validation: all 292 tests passed in the requested four-worker suite, including
+both MCP adapters, contracts and the unchanged snapshot, deletion waves, eval
+records, show fixtures and CLI show. Repository-wide Ruff check/format passed;
+Pyrefly reported zero errors; all eight import contracts passed. Source is
+221 lines versus the fallback's 225; test files remain below 800 lines.
+Verdict: adopt cause removal for every v3 verb. This is a deterministic adapter
+evaluation; model runs, blinding and scorer agreement are inapplicable. No
+capture-quality or ontology claim is made. No dependency or shelf edits occurred.
+No full gate, Git publication or bead closure was performed, as instructed.
 Record: ogy-a1co.

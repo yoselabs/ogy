@@ -1,63 +1,55 @@
 ### ogy-a1co MCP positional gap (2026-12-15)
 
-Question and metric: positional call fidelity at the v3 MCP boundary. Adopt only
-if named gaps fail with both slot names, valid prefixes and complete calls retain
-their meaning, CLI/MCP output agrees and the frozen tool contract passes.
+Question and metric: named tool-value fidelity at the v3 MCP boundary. Adopt only
+if genuine gaps fail with both slot names, previously valid inputs retain their
+meaning, literal data is preserved, CLI/MCP output agrees, the frozen contract
+passes and source is shorter than the committed safe fallback.
 
-Baseline: entry calls reported unrelated snapshot integrity failures after
-shifting the directory into the address slot. The earlier context success was the
-CLI's intended directory-only convention; the earlier guard and expectation were
-wrong, as Astra round 1 identified. Twelve real-repository context/readback/diff
-regressions failed before the round 1 correction.
-Treatment: a parser-derived positional guard on caller values before pinning,
-allowing scalar aliases only when CLI normalization proves their meanings equal.
-The parser's positional types are applied before comparison, preserving ./ and
-trailing-slash spellings. Greedy option consumption is checked again after pinning
-without treating injected defaults as caller-supplied gaps.
-Round 2 uses one parser-derived token predicate for positional strings, positional
-list items and option-list items. The parser classifies negative numbers and
-single `-` as data unless its own option declarations say otherwise. Token
-validation runs after pinned directory resolution, while caller-gap validation
-remains before it. The old blanket prefix refusal was a compatibility regression.
-Six verbs × two modes are tested for complete forwarding and every applicable gap
-or optional suffix; stdio show/review and pinned review also exercise empty calls.
-Thirty real-repository view cases exercise default, explicit and differently
-spelled directories, comparing exact context/readback/diff results to the CLI.
-Shared fixtures compare exact exit codes and output for nested attribution and
-effective plus pending constitutional choices through both show and check.
+Baseline: argparse-mcp's argv construction loses positional identities and
+confuses option syntax with data. The original missing-slot defect, injected
+pinned-directory regression and overbroad dash refusal were corrected in earlier
+rounds. The 225-line safe fallback still refused encodable literal values and
+cards followed by a directory; said="--pending" still failed in argparse.
+Treatment: one parser-derived argv encoder uses attached scalar values and a
+separator before positional data, with repeated attached append values. Only
+variable-nargs option items retain leading-dash protection. Empty required lists
+and genuine caller gaps still fail; gap checks precede pinning. Pinned security
+scanning stops at the separator, and batch containment accepts attached --file.
 
-Initial sensitivity: five scratch mutations were detected. Guard bypass: 8 failed;
-overstrict omission handling: 3 failed; lost argument forwarding: 12 failed;
-lost MCP output: 4 failed; lost pending principle display: 2 failed.
-Each mutation was restored exactly before proceeding. These counts describe
-deterministic regression sensitivity, not model quality or statistical confidence.
-Round 1 mutations: lost directory alias recognition caused 9 failures in the
-initial spelling matrix; lost dash protection 12; lost empty-list protection 4;
-lost greedy-option protection 3; overstrict greedy refusal 2. Every source change
-was restored byte-for-byte. The expanded spelling cases failed 12 times before
-parser-declared type conversion was included.
-Round 2 sensitivity: the eight dash-data acceptance cases and six option-list
-refusal cases were observed red first. Four scratch mutations caused 8 failures
-(broad prefix refusal), 4 (raw directory syntax checking), 6 (missing option-list
-protection), and 4 (ignoring negative-number option declarations). Each mutation
-was restored exactly. Live CLI observations verify word order, duplicates, parsed
-directory and unchanged valid cards, rather than merely checking successful exits.
+Pre-adoption probe: 12 real-fixture CLI comparisons passed, all six parser verbs
+with default and flag-bearing calls. Old invocations and attached/delimited
+invocations gave identical exit codes and output, including check findings,
+preview, review cards and effective/pending answer writes. No per-verb fallback
+was needed. Adapter source decreased from 225 to 221 lines; schemas did not change.
 
-Validation: the final requested four-worker suite passed all 260 tests with
-`--basetemp=/tmp/ogy-a1co-r1-expanded-final`, including all 30 directory-only view
-cases. Repository-wide Ruff check and format passed; Pyrefly reported zero errors;
-lint-imports kept all eight contracts. The snapshot remains unchanged. Deterministic
-probe results and precise inputs, wrong argv, outcome and suggested fixes for the
-unchanged scalar option and pinned first-slot convention edges are in the paired
-ledger record. Optional positional defaults were checked and retain CLI meaning.
-Round 2 final validation: all 278 tests passed in the requested four-worker suite
-with `--basetemp=/tmp/ogy-a1co-r2-final`, including the unchanged tool snapshot.
+Acceptance observations: literal find lists ["-"], ["-1"], ["-.5"],
+["hold", "-", "hold"], ["--", "hold"], ["--help"], ["--rev", "HEAD", "hold"]
+and ["-h"] reach the real CLI unchanged in both modes. Pinned cases use a real
+-kb directory. Exact show address "--" with directory "pain" reaches the address
+lookup. Two real answer-event tests persist said="--pending" verbatim as an
+effective answer, resolving ogy-4ocs5 for coordinator closure. Four review cases
+preserve explicit, omitted and injected directories alongside valid card lists.
+Parser-declared append options preserve repeated literal values in both modes.
+Six unsafe variable-nargs card cases and four empty-list cases remain refused.
+All-verb forwarding, actual stdio transport, genuine gap, optional suffix and
+optional-only empty-call coverage remain. Thirty pinned context/readback/diff
+cases retain exact CLI output. Shared fixtures retain exact nested attribution
+and effective plus pending principle output through show and check.
+
+Sensitivity, current treatment: removing the separator caused 13 failures;
+separating scalar values 2; scanning beyond the separator for pinned flags 1;
+bypassing the gap guard 6; removing card-item protection 6; separating append
+values 2; dropping attached-file support 3. All seven scratch mutations were
+restored byte-for-byte. These are deterministic regression observations, not
+model-quality estimates. The paired ledger records the historical sensitivity
+counts and the remaining pre-existing pinned first-slot directory convention.
+
+Validation: all 292 tests passed with four workers and
+--basetemp=/tmp/ogy-a1co-cause-final, including the unchanged tool snapshot.
 Repository-wide Ruff check/format passed, Pyrefly reported zero errors and
-lint-imports kept all eight contracts. Acceptance explicitly includes words=["-"],
-["-1"], ["-.5"] and ["hold", "-", "hold"] in both modes, with the pinned cases
-also selecting a real directory named -kb inside the repository.
-Verdict: adopt; round 2's compatibility cases and static checks are green.
-The earlier 206-test result did not justify the wrong pinned expectations, nor did
-the round 1 result justify the blanket dash refusal.
-The full gate, commits, pushes and bead closure are outside this lane's scope.
+lint-imports kept all eight contracts. No ontology or capture-quality claim is
+made. Earlier 206/260/278-test results are superseded by these compatibility
+observations; they did not establish literal-value support.
+Verdict: adopt cause removal for all six verbs. The full gate, Git publication and
+bead closure remain outside this lane's scope.
 Record: ogy-a1co.
