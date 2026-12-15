@@ -7,6 +7,7 @@ import os
 import sys
 import time
 from dataclasses import dataclass
+from pathlib import Path
 
 import pytest
 
@@ -26,7 +27,7 @@ STARTED = pytest.StashKey[Started]()
 
 def pytest_sessionstart(session: pytest.Session) -> None:
     # Inherited by xdist/subprocesses, and visible to pytester's inline sessions.
-    if OWNER in os.environ or hasattr(session.config, "workerinput"):
+    if OWNER in os.environ or hasattr(session.config, "workerinput") or session.config.option.collectonly:
         return
     epoch_ns = time.time_ns()
     run = f"{os.getpid()}-{epoch_ns}"
@@ -51,6 +52,8 @@ def pytest_unconfigure(config: pytest.Config) -> None:
         "user": user,
         "system": system,
     }
+    if directory := os.environ.get("GATE_DETAIL_DIR"):
+        record["gate_run"] = Path(directory).name
     directory = config.rootpath / ".cache/pytest-timing"
     try:
         directory.mkdir(parents=True, exist_ok=True)

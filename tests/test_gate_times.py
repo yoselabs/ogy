@@ -23,12 +23,12 @@ def timing_summary(root, seconds=15, *, window=True, status="pass"):
     return summary
 
 
-def timing_record(root, name="1-1000", *, finished=1500, wall=12, user=31):
+def timing_record(root, name="1-1000", *, started=1000, finished=1500, wall=12, user=31):
     directory = root / ".cache/pytest-timing"
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{name}.json"
     path.write_text(
-        json.dumps({"run": name, "started_ns": 1000_000_000_000, "finished_ns": finished * 10**9, "wall": wall, "user": user, "system": 1})
+        json.dumps({"run": name, "started_ns": started * 10**9, "finished_ns": finished * 10**9, "wall": wall, "user": user, "system": 1})
     )
     return path
 
@@ -45,8 +45,55 @@ def test_multiple_pytest_stages_are_added(tmp_path, capsys):
     timing_record(tmp_path, "2-1000", wall=2, user=1)
     timing_record(tmp_path, "old", finished=999, wall=999, user=999)
     timing_record(tmp_path, "future", finished=2001, wall=999, user=999)
+    timing_record(tmp_path, "overlap", started=999, finished=1500, wall=999, user=999)
     assert main(["--summary", str(timing_summary(tmp_path))]) == 0
     assert capsys.readouterr().out == "test step 15s = slot wait 3s + tests 12s (cpu user 31s)\n"
+
+
+@pytest.mark.parametrize("problem", ["started-before", "reversed", "missing-start", "incomplete"])
+def test_record_requires_complete_contained_interval(tmp_path, capsys, problem):
+    path = timing_record(tmp_path, started=999 if problem == "started-before" else 1000)
+    record = json.loads(path.read_text())
+    if problem == "reversed":
+        record["started_ns"] = record["finished_ns"] + 1
+    if problem == "missing-start":
+        del record["started_ns"]
+    if problem == "incomplete":
+        del record["finished_ns"]
+    path.write_text(json.dumps(record))
+    assert main(["--summary", str(timing_summary(tmp_path))]) == 0
+    assert capsys.readouterr().out == "test step 15s = tests time unknown\n"
+
+
+@pytest.mark.parametrize("gate_run", ["current", "other", None])
+def test_gate_run_identity_must_match(tmp_path, capsys, gate_run):
+    path = timing_record(tmp_path)
+    record = json.loads(path.read_text())
+    if gate_run is not None:
+        record["gate_run"] = gate_run
+    path.write_text(json.dumps(record))
+    summary = timing_summary(tmp_path)
+    body = json.loads(summary.read_text())
+    body["run"] = "current"
+    summary.write_text(json.dumps(body))
+    assert main(["--summary", str(summary)]) == 0
+    expected = "slot wait 3s + tests 12s (cpu user 31s)" if gate_run == "current" else "tests time unknown"
+    assert capsys.readouterr().out == f"test step 15s = {expected}\n"
+
+
+@pytest.mark.parametrize("killed", [False, True])
+def test_collection_cannot_stand_in_for_test_stage(pytester, monkeypatch, capsys, killed):
+    monkeypatch.delenv(session_timing.OWNER, raising=False)
+    pytester.makeconftest('pytest_plugins = ["tests.session_timing"]')
+    pytester.makepyfile("def test_case(): pass")
+    pytester.runpytest_inprocess("--collect-only", "-p", "no:randomly", "-q")
+    assert not list((pytester.path / ".cache/pytest-timing").glob("*.json"))
+    if killed:
+        directory = pytester.path / ".cache/pytest-timing"
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "unfinished.tmp").write_text('{"started_ns": 1000}')
+    assert main(["--summary", str(timing_summary(pytester.path))]) == 0
+    assert "tests time unknown" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("layout", ["main", "linked"])
@@ -147,6 +194,7 @@ def test_session_cpu_and_atomic_publication(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(session_timing.time, "time_ns", lambda: 2000)
     monkeypatch.setattr(session_timing.os, "times", lambda: os.times_result((2, 4, 8, 7, 0)))
     monkeypatch.setenv(session_timing.OWNER, started.run)
+    monkeypatch.setenv("GATE_DETAIL_DIR", "/logs/current-gate")
     replace = Path.replace
     publications = []
 
@@ -161,7 +209,15 @@ def test_session_cpu_and_atomic_publication(tmp_path, monkeypatch, capsys):
     assert capsys.readouterr().out == "ogy-test-time: tests wall 10.000s, cpu user 6.000s sys 5.000s\n"
     record = json.loads((tmp_path / ".cache/pytest-timing/123-1000.json").read_text())
     assert publications == [record]
-    assert record == {"run": "123-1000", "started_ns": 1000, "finished_ns": 2000, "wall": 10, "user": 6, "system": 5}
+    assert record == {
+        "run": "123-1000",
+        "started_ns": 1000,
+        "finished_ns": 2000,
+        "wall": 10,
+        "user": 6,
+        "system": 5,
+        "gate_run": "current-gate",
+    }
     assert session_timing.OWNER not in os.environ
 
 

@@ -64,8 +64,11 @@ def read_timing(summary: Path) -> Timing:
     for path in (Path(data["worktree"]) / ".cache/pytest-timing").glob("*.json"):
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
+            began = record["started_ns"] / 10**9
             ended = record["finished_ns"] / 10**9
-            if record["run"] == path.stem and start <= ended <= finish:
+            if data.get("run") is not None and record.get("gate_run") != data["run"]:
+                continue
+            if record["run"] == path.stem and start <= began <= ended <= finish:
                 wall, user = float(record["wall"]), float(record["user"])
                 if isfinite(wall) and isfinite(user) and wall >= 0 and user >= 0:
                     records.append((wall, user))

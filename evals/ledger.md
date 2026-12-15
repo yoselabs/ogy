@@ -2274,3 +2274,46 @@ summary bugs (17 of 21 cases failed). `just lint` passes; `just typecheck`
 reports zero errors and three existing warnings; `just ogy check` is `ok`.
 No answers were recorded; status has 25 open questions and 124 dropped notices.
 Beads remain in progress for coordinator handoff and outstanding adoption checks.
+
+Third-review correction (2026-12-15, ogy-pmla / ogy-wkke), **untested as an
+agent eval**, because fix-the-class: the second-review checker cache was still
+unsafe. Findings do not reproduce checker mutations of `effective_view` and
+`answer_source`; even equal cold inputs must execute the real checker. Removed
+both checker and dependency-path caches. Only disk parsing is shared, with a
+pristine deep copy per command. All frozen bytes, commands and revisions remain
+covered. The new checker mutant computes findings first, then removes flows
+only on later calls with a populated effective view; the old cache hid it and
+the corrected golden loop detects it. The cold-command regression also requires
+both derived fields to be populated on each independent snapshot.
+
+Primary engineering metric: user CPU of the unchanged frozen T1 command loop;
+adopt speedup only below half the supplied unmodified-test baseline, **22.7s**.
+One isolated run of `uv run --frozen --no-sync pytest -n 8 -p no:randomly -q
+'tests/test_v3_cli.py::test_frozen_cli_output[t1]'`, measured with Bash `time`,
+used **13.075s user**, 0.486s system, 5.921s elapsed (pytest 5.10s). This includes
+startup and all reaped workers. The plugin's shorter session scope reported
+12.340s user / 5.133s wall. **42.4% CPU reduction; under half was not reached**
+(threshold 11.35s). No coverage was weakened. This is one engineering measurement
+against a historical baseline, with no statistical confidence claim; the earlier
+“safe cached” claims above are superseded. `/usr/bin/time` was absent, so that
+attempt ran no tests; Bash `time` supplied the measurement.
+
+Timing records now require the whole `started_ns..finished_ns` interval inside
+the test step, including ordered endpoints. Missing endpoints and partial files
+cannot establish timing. `pytest --collect-only` writes no record, so collection
+cannot stand in for a killed or missing real stage. Inspection of installed
+`gate_runner` environment handling found `GATE_DETAIL_DIR = run.folder`, whose
+basename is the summary's `run`; controllers record it as `gate_run`, and a
+summary naming a run requires an exact match. Foreign/missing identities are
+unknown. This installed runner still lacks per-step timestamps, so its actual
+summaries remain unknown; upstream timestamps and a live queued gate remain owed.
+
+Failure-first: interval/collection/cold-command subset had seven failures and
+one passing incomplete-record control; the corrected checker mutant separately
+failed against the old cache (the initial mutant used an invalid `.clear()` on
+EffectiveView and is excluded). Final focused run: **131 passed**, 7.05s pytest
+wall, 23.440s plugin user CPU (controller plus reaped workers), using the required
+eight-worker command on `tests/test_v3_cli.py` and `tests/test_gate_times.py`.
+`just lint` passes; `just typecheck` has zero errors and three warnings.
+`just ogy check` is `ok`. Coordinator bare `just check` remains owed. No production
+v3 or golden files changed; no Git operations or commits were performed.

@@ -18,7 +18,6 @@ from tests.conftest import commit, init_repo
 from tests.v3_records import write_answer
 
 from ogy.v3 import cli as cli_module
-from ogy.v3 import readiness
 from ogy.v3 import snapshot as snapshot_module
 from ogy.v3.cli import check, run
 from ogy.v3.snapshot import load, read_context, working_paths
@@ -74,30 +73,9 @@ def frozen_cli_commands(root: Path) -> list[list[str]]:
 
 
 def frozen_readers(monkeypatch):
-    """Reuse parsing and equal-input calculations, never a command's mutable snapshot."""
+    """Reuse disk parsing only; each command checks its own pristine snapshot."""
     parsed = cache(cli_module.load)
     monkeypatch.setattr(cli_module, "load", lambda *args, **kwargs: deepcopy(parsed(*args, **kwargs)))
-    dependency_paths = readiness.dependency_paths
-    paths = {}
-
-    def frozen_paths(snapshot, subject):
-        key = (snapshot_content(snapshot), subject)
-        if key not in paths:
-            paths[key] = dependency_paths(snapshot, subject)
-        return paths[key].copy()
-
-    monkeypatch.setattr(readiness, "dependency_paths", frozen_paths)
-    check_snapshot = cli_module.cli_check.check
-    findings = {}
-
-    def frozen_check(snapshot):
-        # Include every field, including the derived caches excluded from dataclass equality.
-        key = snapshot_content(snapshot)
-        if key not in findings:
-            findings[key] = check_snapshot(snapshot)
-        return deepcopy(findings[key])
-
-    monkeypatch.setattr(cli_module.cli_check, "check", frozen_check)
     return parsed
 
 
@@ -165,8 +143,8 @@ def test_frozen_cli_detects_command_regressions(repo, monkeypatch, capsys, mutat
         test_frozen_cli_output(repo, monkeypatch, capsys, "delegate-handled")
 
 
-def test_frozen_readers_check_each_distinct_input(monkeypatch):
-    """ogy-pmla: Equal content can reuse findings; changed content always runs the real checker."""
+def test_frozen_readers_check_every_cold_command(monkeypatch):
+    """ogy-pmla: Each command checks cold input and receives every derived mutation."""
     checker = cli_module.cli_check.check
     calls = []
 
@@ -183,16 +161,34 @@ def test_frozen_readers_check_each_distinct_input(monkeypatch):
     assert first.effective_view is second.effective_view is None
     expected = cli_module.cli_check.check(first)
     assert cli_module.cli_check.check(second) == expected
-    assert len(calls) == 1
-    # This field is excluded from Snapshot equality, but is still a checker input.
-    cli_module.cli_check.check(first)
     assert len(calls) == 2
+    assert first.effective_view is not None and second.effective_view is not None
+    assert first.answer_source is not None and second.answer_source is not None
+    cli_module.cli_check.check(first)
+    assert len(calls) == 3
     first.entries = {key: value for key, value in first.entries.items() if key.startswith("flow/")}
     assert cli_module.cli_check.check(first) == checker(deepcopy(first))
-    assert len(calls) == 3
+    assert len(calls) == 4
     cold = cli_module.load(root, revision=".", repository=None)
     assert cold.effective_view is cold.answer_source is None
     assert len(cold.entries) > len(first.entries)
+
+
+def test_frozen_cli_detects_checker_mutation_after_findings(repo, monkeypatch, capsys):
+    """ogy-pmla: Readiness sees checker side effects even when findings are unchanged."""
+    checker = cli_module.cli_check.check
+    calls = []
+
+    def broken(snapshot):
+        findings = checker(snapshot)
+        calls.append(snapshot)
+        if len(calls) > 1 and snapshot.effective_view is not None:
+            snapshot.entries = {key: value for key, value in snapshot.entries.items() if not key.startswith("flow/")}
+        return findings
+
+    monkeypatch.setattr(cli_module.cli_check, "check", broken)
+    with pytest.raises(AssertionError):
+        test_frozen_cli_output(repo, monkeypatch, capsys, "delegate-handled")
 
 
 @pytest.mark.parametrize("before", [False, True])

@@ -1678,3 +1678,32 @@ Per-step timestamps and a live queued-gate validation remain owed by ogy-wkke.
 Final focused counts and lint/typecheck results are recorded in the ledger.
 The coordinator's bare `just check` remains unrun here; no Git operations were
 performed. No agent quality metric was measured.
+
+Third-review correction (2026-12-15, ogy-pmla / ogy-wkke): **untested as an agent
+eval**. The “safe cached” CLI results above are superseded: findings caches omit
+checker side effects and can hide post-findings mutations. Removed checker and
+dependency-path caches entirely; every command gets a cold deep copy of shared
+disk parsing and executes the real checker. Frozen comparisons are unchanged;
+regressions require derived effective-view/answer-source population on each
+snapshot and detect a later-call checker mutation conditioned on that view.
+
+| CLI T1 arm, same frozen commands and bytes | User CPU | Wall |
+|---|---:|---:|
+| Supplied unmodified-test baseline (historical) | 22.7s | not remeasured |
+| Parsing only shared; real checks per cold command (one run, Bash time including startup and reaped workers) | 13.075s | 5.921s elapsed; 5.10s pytest |
+
+**42.4% reduction: under half was not reached** (requires less than 11.35s).
+No coverage was weakened to hit the target. Plugin session CPU was 12.340s,
+excluding startup outside its scope; do not substitute that for shell CPU.
+Single engineering run against the historical baseline; no confidence claim or
+agent-quality measurement. The full two-file focused run passed 131 tests;
+lint passes and typecheck reports zero errors, three warnings.
+
+Gate timing accepts only complete ordered session intervals wholly within the
+test-step window. Controllers capture the installed runner's `GATE_DETAIL_DIR`
+basename as `gate_run`; summaries with a `run` require it to match. Collection
+sessions write nothing, and missing/incomplete real-stage records leave timing
+unknown. Tests cover overlapping foreign sessions, missing/reversed endpoints,
+gate identity matching and missing/killed test stages after collection. Installed
+runner summaries still lack per-step timestamps: live timing remains unknown
+until upstream provides them. Coordinator bare `just check` remains owed.
