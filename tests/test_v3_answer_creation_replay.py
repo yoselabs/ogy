@@ -5,7 +5,7 @@ lazy from pathlib import Path
 
 import any_yaml
 import pytest
-from tests.test_v3_answer_creation import CREATED, FRESH, create_member, creation, resealed, save, saved_creation, shop
+from tests.test_v3_answer_creation import CREATED, FRESH, create_member, creation, describe, resealed, save, saved_creation, shop
 from tests.test_v3_history_review import account, seed
 from tests.test_v3_mutations import inspected
 from tests.test_v3_writer import contents
@@ -48,29 +48,6 @@ def test_creation_history_checks_do_not_leak_between_alternating_views(tmp_path,
             for history in (None, History(), None, History())
         ]
     assert verdicts == [False, True, False, True]
-
-
-def describe(root):
-    any_yaml.replace(
-        root / "decision/other.yml",
-        {
-            "kind": "decision",
-            "id": "other",
-            "area": "work",
-            "because": ["pain/need"],
-            "options": [{"id": "describe", "sets": {FRESH: {"says": "A reviewed description."}}}],
-        },
-    )
-    baseline = read_baseline(root)
-    event = account(baseline.snapshot, decision="decision/other", chose="describe", include_duration=False)
-    before = record_data(baseline.snapshot.entries[FRESH])
-    after = {**before, "says": "A reviewed description."}
-    ref = fingerprint(after)
-    event["before"] = {**cast("dict[str, Value]", event["before"]), FRESH: fingerprint(before)}
-    event["after"] = {**cast("dict[str, Value]", event["after"]), FRESH: ref}
-    event = event_bases(baseline.snapshot, event)
-    result = save(root, baseline, {"members": [], "inspection": {}}, events={"description": event}, content={ref: after})
-    assert result.can_save, result.findings
 
 
 @LAYOUTS

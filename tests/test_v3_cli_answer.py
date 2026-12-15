@@ -5,7 +5,7 @@ import json
 import pytest
 from tests.test_v3_receipts import granted_shop, persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
-from tests.v3_records import LAYOUTS, files, record_answer
+from tests.v3_records import LAYOUTS, command_answer, files, record_answer
 
 from ogy.v3.assignments import effective_answers
 from ogy.v3.cli import run
@@ -34,21 +34,8 @@ def test_agent_authority_refusals_are_specific_and_read_only(tmp_path, capsys, l
     display = review_cards(load(root), ["decision/policy"])
     before = files(root)
     assert (
-        run(
-            [
-                "answer",
-                str(root),
-                "decision/policy",
-                "three",
-                "--seen",
-                display.fingerprint,
-                "--said",
-                "Use this option.",
-                "--by",
-                "agent",
-                "--delegated",
-                "permission",
-            ]
+        command_answer(
+            root, "decision/policy", "three", meaning=display.fingerprint, said="Use this option.", by="agent", delegated="permission"
         )
         == 3
     )
@@ -64,41 +51,15 @@ def test_owner_grant_then_agent_choice_uses_real_answer_command(tmp_path, capsys
     persist_snapshot(root, snapshot)
     grant_display = review_cards(load(root), ["decision/grant"])
     assert (
-        run(
-            [
-                "answer",
-                str(root),
-                "decision/grant",
-                "allow",
-                "--seen",
-                grant_display.fingerprint,
-                "--said",
-                "Allow this delegated choice.",
-                "--by",
-                "owner",
-            ]
-        )
+        command_answer(root, "decision/grant", "allow", meaning=grant_display.fingerprint, said="Allow this delegated choice.", by="owner")
         == 0
     )
     capsys.readouterr()
     permission = next(iter(load(root).history.events))
     display = review_cards(load(root), ["decision/policy"])
     assert (
-        run(
-            [
-                "answer",
-                str(root),
-                "decision/policy",
-                "three",
-                "--seen",
-                display.fingerprint,
-                "--said",
-                "Use three days.",
-                "--by",
-                "agent",
-                "--delegated",
-                permission,
-            ]
+        command_answer(
+            root, "decision/policy", "three", meaning=display.fingerprint, said="Use three days.", by="agent", delegated=permission
         )
         == 0
     )

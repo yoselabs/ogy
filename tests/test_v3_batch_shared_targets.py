@@ -2,8 +2,7 @@
 
 import pytest
 from tests.test_v3_receipts import persist_snapshot
-from tests.test_v3_switches import choose
-from tests.v3_records import LAYOUTS, files
+from tests.v3_records import LAYOUTS, choose, files
 
 from ogy.v3.answers import answer_batch
 from ogy.v3.model import Record, Value

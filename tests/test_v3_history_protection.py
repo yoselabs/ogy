@@ -7,7 +7,7 @@ import any_yaml
 import pytest
 from tests.test_v3_effective_history import reviewed_shop
 from tests.test_v3_writer import contents, creates
-from tests.v3_protection import DECISION, shop
+from tests.v3_protection import DECISION, remote_approval_claims, remote_policy, shop
 from tests.v3_records import record_answer
 
 from ogy.v3.assignments import effective_answers, prescriptions, projection_sources
@@ -331,33 +331,11 @@ def test_outer_approval_failure_does_not_hide_scoped_inner_failure(surface):
     snapshot.entries[DECISION].write("options", [long])
     snapshot.entries[DECISION].write("proposal", {"chose": "long"})
     remote, policy = "parameter/remote", "decision/remote-policy"
-    snapshot.add(Record({"id": "remote", "kind": "parameter", "area": "shop", "because": [policy], "value": 5, "unit": "days"}))
-    snapshot.add(Record({"id": "remote-problem", "kind": "pain", "area": "shop", "says": "Remote duration needed."}))
-    approved: dict[str, Value] = {"id": "long", "sets": {remote: {"value": 5}}}
-    snapshot.add(
-        Record(
-            {
-                "id": "remote-policy",
-                "kind": "decision",
-                "area": "shop",
-                "because": ["pain/remote-problem"],
-                "uses": [remote],
-                "options": [approved],
-            }
-        )
-    )
+    approved, outer = remote_policy(snapshot, pain="Remote duration needed.")
     review(snapshot, policy, "long", identity="remote")
-    snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)), ApprovalClaim(remote, (("value",),)))
+    snapshot.approval_claims = remote_approval_claims()
     initial = Readiness(snapshot, "flow/launch", tuple(check(snapshot)))
     assert initial.exit_code == 0 and remote not in initial.paths and policy not in initial.paths
-    outer: dict[str, Value] = {
-        "id": "outer",
-        "sets": {
-            remote: {"value": 3},
-            policy: {"options": [{"id": "long", "sets": {remote: {"value": 3}}}]},
-            DECISION: {"options": [long, {"id": "inner", "sets": {remote: {"value": 4}}}]},
-        },
-    }
     if surface == "direct":
         snapshot.entries[policy].write("options", [approved, outer])
         current, findings = snapshot, tuple(check(snapshot))

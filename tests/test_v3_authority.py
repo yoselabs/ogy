@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import granted_shop, persist_snapshot
-from tests.v3_records import LAYOUTS, files, load_fixture, record_answer
+from tests.v3_records import LAYOUTS, command_answer, files, load_fixture, record_answer
 
 from ogy.v3 import receipts
 from ogy.v3 import review_cards as cards_module
@@ -23,17 +23,6 @@ from ogy.v3.review_history import review_changes, reviewed_inputs
 from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
-
-
-def command_answer(root, decision, option, *, by="owner", delegated=None, fills=None, meaning=None):
-    supplied = {decision: fills} if fills else None
-    display = review_cards(load(root), [decision], fills=supplied)
-    arguments = ["answer", str(root), decision, option, "--seen", meaning or display.fingerprint, "--said", "Use this choice.", "--by", by]
-    if delegated:
-        arguments.extend(["--delegated", delegated])
-    if fills:
-        arguments.extend(["--fills", json.dumps(fills)])
-    return run(arguments)
 
 
 def command_put(root, batch):

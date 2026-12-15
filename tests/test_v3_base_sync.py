@@ -6,11 +6,10 @@ import any_yaml
 import pytest
 from tests.test_v3_answer_creation import save
 from tests.test_v3_history_review import account, seed
-from tests.test_v3_switches import choose
 from tests.test_v3_switches_chain import patch
 from tests.test_v3_switches_oracle import TARGET, seeded
 from tests.test_v3_writer import contents
-from tests.v3_records import LAYOUTS
+from tests.v3_records import LAYOUTS, choose
 
 from ogy.v3.bases import event_bases
 from ogy.v3.fingerprints import fingerprint
