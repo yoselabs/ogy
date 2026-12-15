@@ -2633,6 +2633,8 @@ No production v3 or golden edits, Git operations or commits. Coordinator bare
 `just check` remains owed; ogy-fslp stays in progress until that gate is green.
 
 | (untested) 2026-12-15 | slice 28a builder show views (context, schema, impact, diff): deterministic read-only displays over the existing snapshot; no model behaviour changes, so no eval applies; tests/test_v3_show_views.py is the check. The history and read-back displays (28b) carry the T1 disclosure eval. |
+
+| (untested) 2026-12-15 | slice 29a find (live entries, removed entries, recorded answers): a deterministic read-only search over the snapshot and its history; no model behaviour changes, so no eval applies; tests/test_v3_find.py is the check. The five-to-three recovery eval belongs to 29b. |
 ogy-pl65 (2026-12-15): **untested as an agent eval**. Question: do plain
 snapshots derive answers only from receipt-backed history and read constitution
 configuration from the requested revision? Primary engineering metric: snapshot

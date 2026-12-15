@@ -95,7 +95,10 @@ def test_a_path_the_help_documents_is_tested(capsys):
         text = " ".join(subparser(name).format_help().lower().split())
         documents_stdin = bool(re.search(r"stdin|standard input|piped|(^|\s)'?-'?(\s|$|[,.;)])", text))
         assert documents_stdin == TESTED_STANDARD_INPUT[name], f"{name}: the help documents standard input; test it here (ogy-3qe6)"
-    assert set(cli.MODULES) == {"check", "show", "put"}, (
+    # find takes words and a directory only: no file option, and its help names no standard input.
+    assert not file_options("find")
+    assert "stdin" not in " ".join(subparser("find").format_help().lower().split())
+    assert set(cli.MODULES) == {"check", "show", "put", "find"}, (
         "a verb was added: test every input path its help documents here (answer: ogy-tk6v)"
     )
 
