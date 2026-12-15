@@ -10,6 +10,7 @@ from ogy.v3 import find
 from ogy.v3.cli import run
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import seal_answer
+from ogy.v3.model import record_data
 from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
@@ -205,3 +206,64 @@ def test_blank_says_does_not_hide_recovered_text():
     data: dict[str, Value] = {"kind": "pain", "says": " \n ", "wanted": "Increase capacity"}
     assert find.summary(data, ("supply", "capacity")) == "Increase capacity"
     assert find.summary(data, ("supply",)) == "Increase capacity"
+
+
+def build_edits(tmp_path: Path, _unused: str) -> None:
+    seed(tmp_path)
+    snapshot = read_baseline(tmp_path).snapshot
+    need, policy = (record_data(snapshot.entries[address]) for address in ("pain/need", "decision/policy"))
+    earlier = {**need, "says": "Obsolete zeppelin wording."}
+    wider = {**policy, "options": [*policy["options"], {"id": "seven", "sets": {"parameter/duration": {"value": 7}}}]}
+    events: dict[str, Value] = {
+        key: {
+            "operation": operation,
+            "at": "2026-12-15T12:00:00+00:00",
+            "where": "unknown",
+            "by": "agent",
+            "before": {address: fingerprint(old)},
+            "after": {address: fingerprint(new)},
+            reason_field: reason,
+        }
+        for key, operation, address, old, new, reason_field, reason in (
+            ("reworded", "put", "pain/need", earlier, need, "note", "Plain words."),
+            ("narrowed", "remove", "decision/policy", wider, policy, "reason", "Drop the long hold."),
+        )
+    }
+    saved = save_batch(
+        tmp_path,
+        read_baseline(tmp_path),
+        {"members": [], "inspection": {}},
+        events=events,
+        content={fingerprint(earlier): earlier, fingerprint(wider): wider},
+    )
+    assert saved.can_save, saved.findings
+
+
+@pytest.fixture
+def edited(tmp_path):
+    copy_template(tmp_path, build_edits, "edits")
+    return tmp_path
+
+
+def test_a_word_only_in_an_earlier_wording_finds_the_live_entry_with_the_event(edited):
+    """A live entry is findable by wording an edit replaced, labelled earlier, with the event that took it out (ogy-qm5g)."""
+    hit = next(line for line in lines(edited, "zeppelin") if line.startswith("earlier:"))
+    assert "pain/need" in hit
+    assert "Obsolete zeppelin wording." in hit
+    assert "(event reworded)" in hit
+    assert "Plain words." in hit
+    assert not any(line.startswith("current:") for line in lines(edited, "zeppelin"))
+
+
+def test_a_word_only_in_a_removed_option_finds_the_live_entry_with_the_event(edited):
+    """An option taken out of a live decision stays findable by its part address, labelled removed part."""
+    hit = next(line for line in lines(edited, "seven") if line.startswith("removed part:"))
+    assert "decision/policy" in hit
+    assert "options/seven" in hit
+    assert "(event narrowed)" in hit
+
+
+def test_words_still_in_the_live_entry_are_not_reported_as_earlier(edited):
+    """Only wording the live entry no longer has counts as earlier; a current hit is not repeated."""
+    statuses = {line.split(":")[0] for line in lines(edited, "need")}
+    assert statuses == {"current"}

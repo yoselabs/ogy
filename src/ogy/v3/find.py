@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING
 from ogy.v3.assignments import effective_answers
 from ogy.v3.identities import collision_key
 from ogy.v3.model import record_data
-from ogy.v3.qualified_ids import entry_keys, part_address
-from ogy.v3.reservations import retirements
+from ogy.v3.qualified_ids import entry_keys, part_address, retired_keys
+from ogy.v3.reservations import retirements, transitions
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from ogy.v3.model import Record, Value
     from ogy.v3.snapshot import Snapshot
 
-ORDER = {"current": 0, "removed": 1, "answer": 2}
+ORDER = {"current": 0, "removed": 1, "removed part": 2, "earlier": 3, "answer": 4}
 
 
 @dataclass(frozen=True)
@@ -77,12 +77,31 @@ def parts_of(address: str, data: dict[str, Value]) -> set[str]:
 
 
 def removed_entries(snapshot: Snapshot) -> list[tuple[str, str, dict[str, Value]]]:
-    """Entries any effective event retired as a whole: (event, address, old content, qualified part addresses)."""
+    """Entries any effective event retired as a whole: (event, address, old content)."""
     found = []
     for key, address, old, retired in retirements(snapshot.history, snapshot.entries):
         if ("entries", collision_key(address.partition("/")[2])) in retired:
             found.append((key, address, old))
     return sorted(found)
+
+
+def earlier_wordings(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
+    """Live entries found by what an effective event took out of them: a retired part, or wording it replaced."""
+    hits = []
+    for key, address, old, new in transitions(snapshot.history, snapshot.entries):
+        entry = snapshot.entries.get(address)
+        if entry is None or new is None:
+            continue
+        event = snapshot.history.events[key]
+        why = event.text("reason") or event.text("said") or event.text("note")
+        gone = sorted(part_address(*part) for part in retired_keys(address, old, new))
+        if matches(words, address, key, why, *sorted(parts_of(address, old)), *strings(old)) and not matches(
+            words, address, *sorted(parts_of(address, record_data(entry))), *strings(record_data(entry))
+        ):
+            replaced = f"retired {', '.join(gone)}" if gone else "replaced"
+            detail = f"{replaced} {event.text('at')} by {event.text('by')} ({event.text('operation')}): {why} (event {key})"
+            hits.append(Hit("removed part" if gone else "earlier", address, summary(old, words), detail))
+    return hits
 
 
 def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
@@ -93,10 +112,11 @@ def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
             hits.append(Hit("current", address, summary(data, words)))
     for key, address, old in removed_entries(snapshot):
         event = snapshot.history.events[key]
-        why = event.text("reason") or event.text("said")  # an answer explains itself by its paraphrase
+        why = event.text("reason") or event.text("said") or event.text("note")  # an answer explains itself by its paraphrase
         if matches(words, address, key, why, *sorted(parts_of(address, old)), *strings(old)):
             detail = f"retired {event.text('at')} by {event.text('by')} ({event.text('operation')}): {why} (event {key})"
             hits.append(Hit("removed", address, summary(old, words), detail))
+    hits.extend(earlier_wordings(snapshot, words))
     effective = {answer.id for answer in effective_answers(snapshot)}
     for key, event in snapshot.history.events.items():
         if event.text("operation") != "answer":

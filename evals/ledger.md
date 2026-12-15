@@ -1,5 +1,12 @@
 # OGY eval ledger
 
+### ogy-qm5g v3 find: removed parts and earlier wordings (2026-12-15)
+
+**Untested as an agent eval**; deterministic regression only, no eval ran. `find` also reports a live entry by a part an effective event
+retired from it (`removed part`, naming the retired addresses) or by wording an effective event replaced (`earlier`), each with the event,
+operation, time, author and reason or note. Both read `reservations.transitions`, which `retirements` now also uses: one calculation.
+Record: ogy-qm5g.
+
 ### ogy-3pvwr grill-input refuses an unreadable recorded path (2026-12-15)
 
 **Untested as an agent eval**; deterministic regression only (3 cases in `tests/test_panel_grill_input.py`; the two refusal cases failed on the old code with a traceback). Question: does `route_items.py grill-input` refuse cleanly, naming the path and writing nothing, when the recorded routing or registry file is gone, while an absent routing key still falls back to `--roles` and a readable recorded registry still wins?
