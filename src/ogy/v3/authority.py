@@ -63,11 +63,15 @@ def live_grants(
     for answer in sorted(answers, key=lambda item: item.id):
         source = accounts.get(answer.id, Record({}))
         grant = answer.option.child("delegates")
-        covering = {decision, f"area/{area}"} & set(grant.strings("targets"))
+        covering = {decision} & set(grant.strings("targets"))
+        target = f"area/{area}"
+        if target in grant.strings("targets") and decision in source.child("area_members").strings(target):
+            covering.add(target)
         if (
             source.text("by") == "owner"
             and not source.has("delegated")
             and answer.decision != decision
+            and live_target(decision, entries, retired)
             and any(live_target(target, entries, retired) for target in covering)
             and live_target(answer.decision, entries, retired)
             and unchanged_option(answer, source, entries)
@@ -75,6 +79,18 @@ def live_grants(
         ):
             grants[answer.id] = {"fingerprint": fingerprint(grant.data), **grant.data}
     return grants
+
+
+def membership_diagnostic(
+    decision: str, area: str, delegated: str | None, accounts: Mapping[str, Record], answers: tuple[EffectiveAnswer, ...]
+) -> str:
+    source = accounts.get(delegated or "", Record({}))
+    # Diagnose only the missing retained boundary; other revocation messages stay precise.
+    if decision not in source.child("area_members").strings(f"area/{area}") and any(
+        answer.id == delegated and f"area/{area}" in answer.option.child("delegates").strings("targets") for answer in answers
+    ):
+        return "; area membership not retained at grant time"
+    return ""
 
 
 def authority(
@@ -113,6 +129,7 @@ def authority(
     require(by in {"owner", "agent"}, "unknown answer identity")
     validate_owner_delegation(by, delegated)
     if by == "agent":
+        diagnostic = membership_diagnostic(decision, area, delegated, accounts, answers) if live else ""
         require(option is None or not option.has("delegates"), f"agent answers cannot grant authority: {decision}")
         owners.update(
             item.text("event")
@@ -124,11 +141,11 @@ def authority(
         if displayed is not None:
             require(
                 delegated is not None and delegated in record_data(displayed.child("grants")),
-                f"missing displayed authority basis for {decision}",
+                f"missing displayed authority basis for {decision}{diagnostic}",
             )
         if live:
             require(
                 delegated is not None and delegated in record_data(block.child("grants")),
-                f"missing effective owner grant for {decision}: {delegated}",
+                f"missing effective owner grant for {decision}: {delegated}{diagnostic}",
             )
     return block

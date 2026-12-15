@@ -16,7 +16,7 @@ lazy from ogy.v3.values import Value
 COMMON = frozenset({"operation", "at", "where", "by", "before", "after", "note", "supersedes", "condition"})
 SPECIFIC = {
     "put": frozenset(),
-    "answer": frozenset({"receipt", "choice", "said", "delegated", "binding"}),
+    "answer": frozenset({"receipt", "choice", "said", "delegated", "binding", "area_members"}),
     "remove": frozenset({"reason"}),
     "convert": frozenset({"reason"}),
 }
@@ -103,6 +103,20 @@ def read_answer(identity: str, data: dict[str, Value]) -> None:
     delegated = Record(data).text("delegated") if "delegated" in data else None
     validate_owner_delegation(str(data["by"]), delegated)
     require(data.get("binding") == answer_binding(identity, data), "answer binding mismatch: completed event differs from its fingerprint")
+    members = data.get("area_members", {})
+    require(isinstance(members, dict), "invalid area grant membership: expected a mapping")
+    if isinstance(members, dict):
+        for target, decisions in members.items():
+            require(
+                target.startswith("area/")
+                and address_key(target)
+                and isinstance(decisions, list)
+                and all(isinstance(item, str) and item.startswith("decision/") and address_key(item) for item in decisions),
+                "invalid area grant membership: expected area targets and decision lists",
+            )
+            if isinstance(decisions, list):
+                texts = [item for item in decisions if isinstance(item, str)]
+                require(decisions == sorted(set(texts)), "invalid area grant membership: decisions must be sorted and unique")
 
 
 def read_event(identity: str, value: Value) -> Record:
