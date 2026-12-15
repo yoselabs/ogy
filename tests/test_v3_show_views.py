@@ -246,7 +246,33 @@ def test_context_lists_every_effective_choice_in_a_stable_order():
     assert "(first; second)" in texts.pop()
 
 
-def test_schema_with_an_unavailable_revision_is_refused(shop, capsys):
-    """An explicit --rev is validated like any other view; only the bare schema needs no snapshot."""
-    assert run(["show", "--view", "schema", "pain", str(shop), "--rev", "no-such-revision"]) != 0
+def test_schema_with_an_explicit_revision_is_validated(tmp_path, capsys):
+    """Any explicit --rev or --repo loads the snapshot, even `--rev .`; only the bare schema needs none."""
+    init_repo(tmp_path)
+    copytree(POND, tmp_path / "shop")
+    commit(tmp_path, "first")
+    where = ["--repo", str(tmp_path)]
+    for rev in (["--rev", "no-such-revision"], ["--rev=no-such-revision"]):
+        assert run(["show", "--view", "schema", "pain", str(tmp_path / "shop"), *where, *rev]) == 3
+        assert "kind pain" not in capsys.readouterr().out
+    for rev in (["--rev", "."], ["--rev=."], ["--rev", "HEAD"]):
+        assert run(["show", "--view", "schema", "pain", str(tmp_path / "shop"), *where, *rev]) == 0
+        assert "kind pain" in capsys.readouterr().out
+    assert run(["show", "--view", "schema", "pain", str(tmp_path / "missing"), "--rev", "."]) != 0
     assert "kind pain" not in capsys.readouterr().out
+
+
+def test_impact_does_not_ground_a_decision_on_itself_through_a_nested_reason(shop):
+    """A reason inside an option effect is a reference to the target, not a ground of the decision that holds the option."""
+    decision = shop / "decision/hold-policy.yml"
+    decision.write_text(
+        decision.read_text().replace(
+            "    parameter/hold:\n      value: 3\n",
+            "    parameter/hold:\n      value: 3\n      because: [decision/hold-policy]\n",
+            1,
+        )
+    )
+    snapshot = load(shop)
+    assert not snapshot.errors
+    text = impact_text(snapshot, "decision/hold-policy")
+    assert "decision/hold-policy" not in text.partition("grounds:")[2].partition("referenced by:")[0]

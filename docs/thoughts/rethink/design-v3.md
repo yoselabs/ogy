@@ -775,7 +775,8 @@ Prior art opened: [Git revisions](https://git-scm.com/docs/git-rev-parse) and
 (constitution, glossary terms and work counts; the directory is the only argument), `schema` (generated from the schema
 tables for one kind or all, with nested shapes), `impact` (reasons that explain the entry, kept apart from the entries that
 cite it as a reason or reference it) and `diff` (entries added, removed or changed from `--against <revision>` to the selected
-snapshot). Each is read-only and prints the snapshot header. History, read-back, areas and proposed meaning are slice 28b.
+snapshot). Each is read-only and prints the snapshot header, except the bare `schema`, which reads no snapshot; an explicit
+`--repo` or `--rev` (even `--rev .`) makes it load and validate one first. History, read-back, areas and proposed meaning are slice 28b.
 
 Identical anonymous siblings are R1 and require explicit ids; initial ids are seeded from content with child order ignored,
 and callers carry returned ids forward (`software/ontology/decision/v3-anonymous-identity`).

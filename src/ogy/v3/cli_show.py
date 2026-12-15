@@ -41,7 +41,7 @@ def configure(parser: argparse.ArgumentParser) -> None:
 
 def static(args: argparse.Namespace) -> str | None:
     """The schema is generated from the tables, so it needs no snapshot; an explicit --repo or --rev still loads one."""
-    explicit = args.repo is not None or args.rev != "."
+    explicit = args.explicit_snapshot
     return show_views.schema_view(args.address) if args.view == "schema" and not explicit else None
 
 
