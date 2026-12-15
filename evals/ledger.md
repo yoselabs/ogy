@@ -1,5 +1,15 @@
 # OGY eval ledger
 
+Entry fingerprint covers every field and link (ogy-2aeb), 2026-12-15: **untested as an
+agent eval**. Engineering rule, carried from v1 bug ogy-xdtq (a link-only put left the
+fingerprint unchanged): for every v3 kind, a sample entry fills every field of the kind and of
+each nested shape, and each single change of any field, link or nested leaf (value changed, field
+dropped, set to `unknown`) must change the fingerprint. The property already held (the fingerprint
+digests the whole typed record), so no code changed; the guard is `tests/test_v3_fingerprint_fields.py`:
+seven kinds pass, run once per destination tag (only decision and flow carry destinations), a coverage test fails if a new shape field is never
+filled, and a control with a fingerprint that ignores `applies_to`, `because` and `uses` is caught.
+No agent-quality claim; gate at handoff.
+
 V1 retirement inventory, fifth review (ogy-51ln, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: Markdown parsing and retirement regression failures;
 adopt at zero, with clean lint/types and successful real-checkout scans.
@@ -2126,6 +2136,8 @@ Full outputs stay in the eval's own folder under `evals/`; probes are in `docs/p
 
 | Eval | Question | Arms (n) | What moved | Verdict | Left open | Folder |
 |---|---|---|---|---|---|---|
+| (untested) 2026-12-15 | ogy-v6jr, ogy-6vmo: bats negations that can fail; tests that run the v3 CLI read a per-worker copy of the fixtures | none: test-only change; no ontology, skill, checker or eval script changed | `run ! grep` in the four `tests/shell` suites (`bats_require_minimum_version 1.5.0`); session fixtures `v3_fixtures` and `t1_capture` in `tests/conftest.py` copy `tests/fixtures/v3` and `evals/T1-capture` once per worker | Untested as an agent eval; proved by shellcheck clean on `tests/shell`, a mutation of each negated assertion failing its test, and 20 parallel runs of the v3 suite (2782 tests each) all passing | The CLI takes an exclusive lock on the folder it reads, so two workers on one shared fixture got `base busy` (the flake in `test_changed_shop_hold_rejects_entire_batch`); the `--rev HEAD` cases still read the repository's own folder because they read Git |
+| (untested) 2026-12-15 | ogy-x2sn: tests and eval scripts leave no temporary folders behind | none: the naming eval's scripts (`evals/naming/v2/run.sh`, `score.sh`) only gain `trap 'rm -rf "$work"' EXIT`; their results and scoring are unchanged | A session-scoped conftest fixture gives the test session its own `TMPDIR` and fails the session at its end when anything is left in it | Untested as an agent eval; proved by a probe test that leaked one `mkdtemp` (fails serial and under xdist), two full runs with a private `TMPDIR` (4293 tests, nothing left), and the bats suites with a teardown that the traps' removal fails | The ~1,350 `/tmp/tmp.*` folders on the RAM disk came from the two scripts' `mktemp -d` (each held `answer.md`, `key.md`, `exercise.md`); the bats suites run the scripts with `TMPDIR` inside the test folder and fail a test that leaves anything in it (removing either trap fails its suite: 9 and 5 tests). The pytest guard sees only what the test session makes, not other gate steps
 | (untested) 2026-12-15 | ogy-tk6v: every input path the v3 help documents for `put` is tested end to end through the CLI (`--file`, YAML and JSON, preview and save); a tripwire fails when the help documents standard input or a verb is added without its input-path tests | none: tests only | The paths are read from the parser; `--file -` is refused cleanly while standard input is undocumented | Untested as an agent eval; proved by `tests/test_v3_input_paths.py` (mutations checked: the help gains a stdin line; a new `--batch` argument) | v3 has no `answer` verb yet and `put` documents no standard input; the tripwire says where to add them. ogy-zsdu rides along: the pinned-description test compares with stdio minus exactly the two flag fragments
 | (untested) 2026-12-15 | ogy-a7ki: a pinned `build_v3` tool's description no longer names `--repo` or `--rev` | none: tests only | The usage line argparse-mcp puts in each description loses `[--repo REPO]` and `[--rev REV]` when the server is pinned; the stdio server keeps them | Untested as an agent eval; proved by `tests/test_mcp_v3.py` (one mutation checked: the rewrite removed) | The rest of the usage text is argparse-mcp's own |
 | (untested) 2026-12-15 | ogy-rta0: HTTP pinning for the phase 5 MCP server, `build_v3(repo)` | none: tests only | With a repository the server drops `repo` and `rev` from every tool and refuses them; `directory` (read against the repository) and `--file` must stay inside it, symlinks resolved; reads the pinned working copy whatever the process directory | Untested as an agent eval; proved by `tests/test_mcp_v3.py` (tool list against the stdio list, refusals by name, escapes by path, symlink, `..`; two mutations checked) | The HTTP board does not serve `build_v3` until the entry switch (ogy-4uvz); no Git repository check on `repo` beyond the CLI's own |
@@ -2383,5 +2395,46 @@ reported at handoff.
 | (untested) 2026-12-15 | lane C seam: `ogy.v3.cli` is a dispatcher over `cli_check`, `cli_show`, `cli_put` (one module and one test file per verb); behaviour, output, exit codes and `--help` unchanged, so no eval applies; the existing CLI goldens and parse-exit tests are the check. |
 
 | (untested) 2026-12-15 | slice 28a builder show views (context, schema, impact, diff): deterministic read-only displays over the existing snapshot; no model behaviour changes, so no eval applies; tests/test_v3_show_views.py is the check. The history and read-back displays (28b) carry the T1 disclosure eval. |
+ogy-pl65 (2026-12-15): **untested as an agent eval**. Question: do plain
+snapshots derive answers only from receipt-backed history and read constitution
+configuration from the requested revision? Primary engineering metric: snapshot
+authority/context regression failures; adopt at zero, both regression mutations
+killed in both layouts, and bare `just check` exit 0. No model arms or scoring ran.
+
+Slice 19 already removed the inline answer path; slice 21 validates retained
+receipts on load. `snapshot.snapshot_files` already reads `base.yml` from the
+same immutable tree as the entries. No production change or compatibility path
+is needed. Raw `answer.chose` is refused as R1, rather than silently ignored:
+design-v3 §5 Protected batch interface excludes entry answers, and §4 requires
+malformed input to fail. C8/C15/C16 bind retained review evidence to the answer
+event; they do not establish trusted speaker identity against wholesale local
+history rewriting.
+
+`tests/test_v3_effective_history.py` now covers a history-free raw pick, intact,
+missing and altered receipts, and two constitution revisions in both entries
+and direct facts layouts. The revision scenario also checks foundation grounding,
+projection context, reopening the first revision and independence from a third
+working-copy selector. All 25 cases in the file pass. Two process-local mutations
+(accepting an inline answer field; discarding versioned constitution settings)
+each produce two intended failures, one per layout. No source mutation persists.
+An initial assertion expected an unknown field's path instead of its diagnostic;
+its two failures are fixture-assertion errors, excluded from the mutation results.
+Goldens changed: none. Final gate result is reported at handoff.
+
+ogy-pl65 round 2 (2026-12-15): **untested as an agent eval**; the same
+engineering metric and adoption rule apply. Astra found two surviving mutations:
+raw-answer selection from an in-memory snapshot and worktree configuration
+fallback when the revision lacks `base.yml`. The raw-pick scenario now checks
+the in-memory snapshot before loading, matches `entry.answer: unknown field`
+and requires R1 on `decision/policy`. The constitution scenario now includes
+a third revision without configuration, requiring `area/constitution` while
+the worktree selects `area/working`. Fixture config paths are independent of
+production `base_path`. Each surviving mutation now produces two intended
+failures, one per layout. Always placing config inside the root also fails for
+entries, with facts passing as the unchanged-layout control. All mutations are
+process-local; the restored file passes 25/25 cases. Production and goldens are
+unchanged. Bare gate result is reported at handoff.
+
+
 | (untested) 2026-12-15 | panel and six role skills (adversary, builder-agent-advocate, experimental-scientist, intent-engineer, language-designer, minimalist-architect) moved into `skills/` from iorlas-wip, owner's decision: a copy, text unchanged except home paths and the owner's first name redacted in review notes; ontology-designer stays in iorlas-wip as the one copy: roles.json names it as external (`iorlas-wip:ontology-designer`) and `route_items.py check` reports it; only the three scripts and their test were typed, formatted and made in-process to pass the gate, behaviour unchanged. Their own eval cases and scorecards (`skills/*/tests/`) travel with them; no new run. |
 | (untested) 2026-12-15 | ogy-51ln: keep the v1 retirement inventory complete and expose remaining importers before removal | none: deterministic inventory and fabricated-tree AST tests, no agent comparison | Original brief-row mutation failed; first review produced 18 failures and exposed missing trial.py. Second review added 17 cases, with 15 failures before fixes and 69 passing afterward. Third review observed 25 failures before fixes for hidden/indented tables, discovery errors, empty inventories, suppressed entry-classification errors, ambiguous Order/declaration cases and invalid/absent modules. Third review: 102 focused cases passed; 17 isolated import-form mutants all failed their regression cases. Fourth review added 20 cases: 16 failed first (four symlink/real-checkout scans, four src.ogy import forms, four disguised duplicate headings/declarations, one explicit package init target, three indented section endings), four controls passed. Now 122 focused cases pass. Real isolated-python ogy.cli and step 1 scans exit 0; both just removal gates exit 1 with importers, never 2. Ruff lint/format pass; pyrefly has zero errors (three warnings). Corrected optionpairs disposition against optionput.gaps and design-v3 §6 | Untested as an agent eval; engineering adoption rule: missing-name mutation fails, restored inventory and importer tests pass, real-checkout scans succeed, lint and type checks clean | Symlinks are not source and are skipped explicitly. Importer step targets are explicit boundaries, not a transitive closure; dynamic imports and compilation validation are outside the AST scan; no agent-performance claim. Full just check remains with coordinator under the no-Git constraint | - |

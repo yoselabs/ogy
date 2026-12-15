@@ -29,8 +29,8 @@ def diagnostic_lines(output):
     ]
 
 
-def test_delegate_capture_exposes_eventual_result_and_timing(capsys):
-    assert run(["check", str(SOL)]) == 0
+def test_delegate_capture_exposes_eventual_result_and_timing(capsys, t1_capture):
+    assert run(["check", str(t1_capture / "sol/entries")]) == 0
     lines = diagnostic_lines(capsys.readouterr().out)
     assert len([line for line in lines if line.startswith(("C5d ", "C5f "))]) == 14
     assert {tuple(line.split()[:2]) for line in lines if line.startswith(("C5d ", "C5f "))} == {
@@ -51,13 +51,13 @@ def test_help_and_unknown_flags_are_read_only(command, capsys):
 
 
 @pytest.mark.parametrize("fixture", ["pet-shop", "delegate-handled"])
-def test_complete_flow_is_ready(fixture, capsys):
-    assert run(["check", str(FIXTURES / fixture), "--ready", "flow/launch"]) == 0
+def test_complete_flow_is_ready(fixture, capsys, v3_fixtures):
+    assert run(["check", str(v3_fixtures / fixture), "--ready", "flow/launch"]) == 0
     assert "ready" in capsys.readouterr().out
 
 
-def test_detached_call_without_handling_is_incomplete(capsys):
-    assert run(["check", str(FIXTURES / "delegate-missing")]) == 0
+def test_detached_call_without_handling_is_incomplete(capsys, v3_fixtures):
+    assert run(["check", str(v3_fixtures / "delegate-missing")]) == 0
     lines = capsys.readouterr().out
     assert "C5d flow/launch#steps/spawn" in lines
     assert "C5f flow/launch#steps/spawn" in lines
@@ -81,8 +81,8 @@ def test_malformed_entry_is_refused_per_file(tmp_path, capsys, content):
     assert "R1" in output and str(path) in output
 
 
-def test_show_reads_entry(capsys):
-    assert run(["show", "flow/launch", str(FIXTURES / "delegate-handled")]) == 0
+def test_show_reads_entry(capsys, v3_fixtures):
+    assert run(["show", "flow/launch", str(v3_fixtures / "delegate-handled")]) == 0
     assert "spawn" in capsys.readouterr().out
 
 
@@ -121,8 +121,8 @@ def test_hints_do_not_block_readiness(tmp_path, capsys):
     assert "C5h" in capsys.readouterr().out
 
 
-def test_readiness_includes_incoming_caller_obligations(capsys):
-    assert run(["check", str(FIXTURES / "delegate-missing"), "--ready", "flow/worker"]) == 1
+def test_readiness_includes_incoming_caller_obligations(capsys, v3_fixtures):
+    assert run(["check", str(v3_fixtures / "delegate-missing"), "--ready", "flow/worker"]) == 1
     assert "C5d flow/launch#steps/spawn" in capsys.readouterr().out
 
 

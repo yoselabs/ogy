@@ -18,6 +18,7 @@ The full gate remains coordinator-owned under the explicit no-Git instruction.
 
 | Metric | Eval | Adoption rule | Evidence and limits |
 |---|---|---|---|
+| Fields or links not changing the entry fingerprint | Entry fingerprint covers every field and link (ogy-2aeb, 2026-12-15) | Zero insensitive fields or links across every kind; bare `just check` exit 0 | Property already held: zero insensitive edits over seven kinds and five destination tags (field, link, patch-target rename, drop, unknown marker); a lossy-fingerprint control is caught. Untested as an agent eval. |
 | Receipt freshness/member regression failures | Slice 21 round 4 (ogy-c0oh, S9/A4, 2026-12-15) | Zero failures; bare `just check` exit 0 | All 14 new cases pass in both layouts: six stale consequence reviews, six discovery-order checks and two empty selections. Ten reproduced the old behavior; four corrected acceptance cases also kill omission of the consequence projection. Setup errors excluded. All 257 affected cases pass. The first gate passed 4,115 cases and found two S9 CLI golden mismatches; only eight decision-meaning lines change in overlay/accepted.json and overlay/second.json. Review goldens unchanged. Untested as an agent eval; final gate results at handoff. |
 | Receipt freshness/member regression failures | Slice 21 round 3 (ogy-c0oh, C16, 2026-12-15) | Zero failures; bare `just check` exit 0 | Four S5 discovery-order cases failed first; sorting effective prescriptions at their source gives identical lines and lock-time acceptance in both layouts. Two changed-delegation cases failed after decoder removal and now refuse through whole bound-option fingerprints. The 241-case affected run passes; two nested fill-hint order controls pass. C16 replaces round 2's decoder/resealed-history boundary; no agent eval. Final gate results at handoff. |
 | Receipt integrity regression failures | Slice 21 round 2 (ogy-c0oh, 2026-12-15) | Zero failures; bare `just check` exit 0 | First run: 24 failures, 38 controls. All 485 affected cases pass after checking resealed targets, alternatives, whole selected options and displayed eligibility. Both layouts cover valid `sets`/`options` grant ids, pending-create absence and later revocation. Eight shop switches reload at three days in both event orders without C9d. Untested as an agent eval; final gate results at handoff. |
@@ -1656,6 +1657,27 @@ excluded. This supports regression coverage, not an agent-quality claim.
 Scope, no-binding behavior and fingerprint ownership are recorded in the
 [ledger](ledger.md) under Slice 20 (ogy-njo7). Final gate result is reported at
 handoff.
+
+ogy-pl65 snapshot authority/context (2026-12-15): **untested as an agent eval**.
+Primary engineering metric: deterministic snapshot authority/context regression
+failures. Adoption rule: zero failures, both mutations killed in both layouts,
+and bare `just check` exit 0. Observed: 25/25 effective-history cases pass;
+accepting inline answer fields produces 2/2 intended refusal failures, and
+discarding revision constitution settings produces 2/2 intended context failures.
+Missing and changed receipt controls refuse with R1 and count no answer; intact
+history retains the reviewed choice. Initial diagnostic-assertion errors are
+excluded. No capture, comprehension, identity-authentication or agent-quality
+claim follows. See the ogy-pl65 entry in [ledger](ledger.md); gate result at handoff.
+
+Round 2: the same metric now covers the two mutations Astra found surviving
+round 1. Raw-answer fallback in `reviewed_history` fails 2/2 cases at the new
+in-memory assertion. Worktree fallback for absent revision configuration fails
+2/2 cases at the default-constitution assertion. Independent fixture paths kill
+an always-inside-root `base_path` mutation in entries; facts remains a passing
+control. After process-local mutations end, all 25 cases pass. Loader diagnostics
+now match the specific unknown field and R1 subject, avoiding matches on the
+temporary directory name. No agent metric or golden changes; bare gate result
+at handoff.
 
 V1 retirement inventory (ogy-51ln, 2026-12-15) is **untested as an agent eval**.
 Primary engineering metric: a name removed from the document causes an inventory-test failure.
