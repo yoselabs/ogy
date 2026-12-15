@@ -36,7 +36,9 @@ def place_interface(entry: V1Entry, tr: Tracker, ctx: Context, out: Conversion) 
                 )
             )
             continue
-        body: dict[str, Value] = {"id": entry.ident, "kind": "interaction", "source": "unknown", "to": target}
+        who = next((step.get("who") for step in out.entries[flow].get("steps", []) if step.get("id") == part), None)  # type: ignore[union-attr]
+        source = who if isinstance(who, str) and who.startswith("actor/") else "unknown"
+        body: dict[str, Value] = {"id": entry.ident, "kind": "interaction", "source": source, "to": target}
         if isinstance(via, str):
             body["via"] = via
         entries.append(body)  # type: ignore[union-attr]
@@ -55,7 +57,7 @@ def place_goal(entry: V1Entry, tr: Tracker, ctx: Context, out: Conversion) -> No
     tr.wait("agreed")
     pain = ctx.goal_pain.get(entry.address)
     says = tr.take("says")
-    others = [link for link in [*words(entry.data.get("for")), *words(entry.data.get("because"))] if ctx.ref(link) != pain]
+    others = {name: [link for link in words(entry.data.get(name)) if ctx.ref(link) != pain] for name in ("for", "because")}
     tr.take("for")
     tr.take("because")
     if pain is None or pain not in out.entries:
@@ -72,5 +74,6 @@ def place_goal(entry: V1Entry, tr: Tracker, ctx: Context, out: Conversion) -> No
         tr.taken["says"] = "lost"
         return
     out.entries[pain]["wanted"] = says
-    tr.partial("for", value(others), "A goal's `wanted` sits on one pain; its other pains and reasons have no home.")
+    for name, links in others.items():
+        tr.partial(name, value(links), "A goal's `wanted` sits on one pain; its other pains have no home.")
     ctx.rows.append(IdentityRow(entry.address, f"{pain}", CONVERTED, "pain.wanted", "wanted"))

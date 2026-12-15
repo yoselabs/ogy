@@ -16,8 +16,8 @@ uv run python -m ogy.convert tests/fixtures/tool-library/docs/kb --check --out e
 
 | Run | v3 entries | invalid | events | pairs merged | clashes refused | fields: converted / lost / refused / awaiting 4b |
 |---|---:|---:|---:|---:|---:|---|
-| `own-kb` (docs/kb, v1) | 651 | 0 | 75 | 41 | 14 | 2205 converted / 48 partial / 1105 lost / 145 refused / 589 awaiting |
-| `tool-library` (fixture) | 25 | 0 | 1 | 0 | 4 | 83 converted / 3 partial / 53 lost / 37 refused / 6 awaiting |
+| `own-kb` (docs/kb, v1) | 651 | 0 | 75 | 41 | 14 | 1906 converted / 347 partial / 1105 lost / 145 refused / 589 awaiting |
+| `tool-library` (fixture) | 25 | 0 | 1 | 0 | 4 | 71 converted / 15 partial / 53 lost / 37 refused / 6 awaiting |
 
 Files per run: `loss-report.md` (summary by §9 row), `loss-detail.md` (every loss, one row each, with address, field path
 and what was lost), `identity-map.md` (v1 address to v3 identity, parts and options included; one v1 address may map to
@@ -47,13 +47,16 @@ it is not part of the evidence (a follow-up bead).
   step); a start entry takes the start step's actor as source, a `schedule` or `event` trigger becomes a schedule or event
   entry; a choice step gets mode `choice`, a case step `automatic` with cases in `order` and the fallback last, a call step `call`;
   a creation transition is a Move with no `from`; guard parameters go to `uses`, facts and states to `reads`.
+- Deferred, each a listed loss and a follow-up: `write` effects, `covers_ends` (callee completions to `covers`), a creation
+  transition (v3 checks every Move against a prior state; the initial state stays), parts of an entry that was itself removed
+  later, the slice 17 qualified-loss events. The v3 check over the 651 own-kb entries is not run (too slow).
 - No local id is invented: a second interface entry of one flow, and a timeout beside a choice named `timeout`, are listed gaps.
 
 ## Owner questions this run raises (none answered here)
 
 1. Entity and term of one id (`entry`, `decision`, `review-round`, `loan`, `member`): the same refusal as other clashes, or merge like rule and decision?
 2. Principle and decision of one id (5 groups): refuse both, or keep the decision and make the principle a settled option?
-3. A layer is not carried: one area name in two layers folds into one v3 area (5 cases); the layers principle is open.
+3. A layer is not carried: one area name in two layers folds into one v3 area (4 cases; the product and software `ontology` areas are refused with the term `ontology`); the layers principle is open.
 4. Attribution of converted removals (`by: agent`).
 5. A dependency with no pin read as an outside actor, a pinned one cut; a setting is cut. The §9 row says "merged / cut" without a test.
 6. A rule with no decision of its id becomes a decision whose `says` is the rule sentence, with no options (59 cases).

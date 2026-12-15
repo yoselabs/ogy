@@ -21,6 +21,7 @@ class Context:
     transitions: dict[str, tuple[list[str], str]] = field(default_factory=dict)
     rows: list[IdentityRow] = field(default_factory=list)
     performed: set[str] = field(default_factory=set)
+    ends: dict[str, dict[str, str]] = field(default_factory=dict)
 
     def ref(self, address: str) -> str | None:
         """A v3 reference for a v1 address, or None when the target is cut, refused or a part with no qualified key."""

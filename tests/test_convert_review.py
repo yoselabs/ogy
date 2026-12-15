@@ -1,11 +1,13 @@
 """Regressions from the review of the v1 -> v3 converter (ogy-0hdb): meaning, identity and honesty of the dry run."""
 
 from datetime import datetime
+from shutil import copytree
 lazy from pathlib import Path
 
-from tests.test_convert import small
+from tests.test_convert import FIXTURE, small
 
 from ogy.convert import convert_kb
+from ogy.convert.__main__ import main
 from ogy.convert.coerce import mapping, sequence
 from ogy.convert.report import render_loss_detail
 from ogy.v3.model import validate_entry
@@ -165,7 +167,7 @@ def test_a_creation_move_has_no_from_and_guard_parameters_are_uses(tmp_path: Pat
     )
     conversion = convert_kb(root)
     outcome = at(conversion.entries["flow/checkout"], "steps", 0, "outcomes", 0)
-    assert at(outcome, "moves") == [{"to": "term/pet#states/young"}]
+    assert "moves" not in mapping(outcome)
     assert at(outcome, "when", "uses") == ["parameter/cap"]
     assert "reads" not in mapping(at(outcome, "when"))
     assert conversion.invalid == []
@@ -294,3 +296,160 @@ def test_a_removed_case_returns_to_its_step_with_a_qualified_key(tmp_path: Path)
     before = next(c for c in conversion.content.values() if c["id"] == "checkout")
     assert [at(o, "id") for o in sequence(at(before, "steps", 0, "outcomes"))] == ["locked", "otherwise"]
     assert conversion.invalid == []
+
+
+def test_a_removed_case_keeps_its_priority_and_its_destination(tmp_path: Path) -> None:
+    live = {
+        "says": "Checkout.",
+        "start": "pay",
+        "steps": {"pay": {"says": "Pay.", "cases": {"otherwise": {"then": "done"}}}},
+        "ends": {"done": {"says": "Done."}, "refused": {"says": "Refused."}},
+    }
+    parent = {"address": "product/shop/workflow/checkout/step/pay", "key": "cases", "position": 1}
+    case = removal(
+        "product/shop/workflow/checkout/step/pay/case/locked",
+        "case",
+        "2026-11-20T10:00:00+00:00",
+        parent=parent,
+        snapshot={"order": 0, "when": {"text": "locked"}, "then": "refused"},
+    )
+    root = small(tmp_path, {"product/shop/workflow/checkout.yml": live, "product/shop/removed.yml": {"format": 1, "items": [case]}})
+    conversion = convert_kb(root)
+    before = next(c for c in conversion.content.values() if c["id"] == "checkout")
+    outcomes = sequence(at(before, "steps", 0, "outcomes"))
+    assert [at(o, "id") for o in outcomes] == ["locked", "otherwise"]
+    assert at(outcomes[0], "to") == {"complete": "Refused."}
+
+
+def test_removed_descendants_reach_the_identity_map_and_old_field_names_are_read(tmp_path: Path) -> None:
+    entity = removal(
+        "product/shop/entity/message",
+        "entity",
+        "2026-11-19T18:01:16+00:00",
+        snapshot={
+            "says": "A message.",
+            "attrs": {"body": {"says": "The text."}},
+            "states": {"sent": {"says": "Sent."}},
+            "transitions": {"send": {"to": "sent"}},
+        },
+    )
+    root = small(tmp_path, {"product/shop/removed.yml": {"format": 1, "items": [entity]}})
+    conversion = convert_kb(root)
+    v3 = {row.v3 for row in conversion.identity_map}
+    assert {"term/message#facts/body", "term/message#states/sent"} <= v3
+    assert any("send" in row.v1 for row in conversion.losses)
+
+
+def test_two_goals_of_one_pain_do_not_let_input_order_pick_the_patched_goal(tmp_path: Path) -> None:
+    goals = [
+        {"id": "first", "says": "First.", "for": ["product/shop/pain/slow"]},
+        {"id": "second", "says": "Second.", "for": ["product/shop/pain/slow"]},
+    ]
+    option = {"label": "Both", "sets": {"product/shop/goal/second": {"says": "Changed second."}}}
+    files: dict[str, object] = {
+        "product/shop/pains.yml": [{"id": "slow", "says": "Slow."}],
+        "product/shop/goals.yml": goals,
+        "product/shop/decision/speed.yml": {"question": "Which?", "options": {"both": option}},
+    }
+    conversion = convert_kb(small(tmp_path, files))
+    assert at(conversion.entries["pain/slow"], "wanted") == "First."
+    assert "sets" not in mapping(by_id(at(conversion.entries["decision/speed"], "options"))["both"])
+    assert any(row.name == "options.both.sets.product/shop/goal/second" for row in conversion.losses)
+
+
+def test_malformed_ledger_items_never_abort_or_orphan_content(tmp_path: Path) -> None:
+    good = removal("product/shop/rule/old", "rule", "2026-11-18T10:00:00+00:00")
+    bad = [
+        removal("product/shop/entity/pet", "entity", "2026-11-18T11:00:00+00:00", snapshot={"says": "p", "states": ["broken"]}),
+        removal("product/shop/dependency/d", "dependency", "2026-11-18T12:00:00+00:00", snapshot=5),
+        removal("product", "rule", "2026-11-18T13:00:00+00:00"),
+        {**removal("product/shop/rule/blank", "rule", "2026-11-18T14:00:00+00:00"), "why": "  "},
+        removal("product/shop/actor/a", "actor", "2026-11-18T15:00:00+00:00", snapshot="scalar"),
+    ]
+    root = small(tmp_path, {"product/shop/removed.yml": {"format": 1, "items": [good, *bad]}})
+    conversion = convert_kb(root)
+    assert conversion.invalid == []
+    assert any(event["at"] == "2026-11-18T10:00:00+00:00" for event in conversion.events.values())
+    for key, content in conversion.content.items():
+        assert any(key in {*mapping(e["before"]).values(), *mapping(e["after"]).values()} for e in conversion.events.values()), content
+
+
+def test_full_v1_addresses_resolve_in_flows_and_transitions(tmp_path: Path) -> None:
+    entity = {
+        "says": "A pet.",
+        "states": {"young": {"says": "Y."}, "old": {"says": "O."}},
+        "transitions": {"age": {"from": ["product/shop/entity/pet/state/young"], "to": "product/shop/entity/pet/state/old"}},
+    }
+    flow = {
+        "says": "Age.",
+        "start": "product/shop/workflow/aging/step/grow",
+        "steps": {
+            "grow": {
+                "says": "Grow.",
+                "cases": {
+                    "otherwise": {
+                        "then": "product/shop/workflow/aging/end/done",
+                        "effects": [{"do": "move", "on": "product/shop/entity/pet/transition/age"}],
+                    }
+                },
+            }
+        },
+        "ends": {"done": {"says": "Done."}},
+    }
+    conversion = convert_kb(small(tmp_path, {"product/shop/entity/pet.yml": entity, "product/shop/workflow/aging.yml": flow}))
+    outcome = at(conversion.entries["flow/aging"], "steps", 0, "outcomes", 0)
+    assert at(outcome, "to") == {"complete": "Done."}
+    assert at(outcome, "moves") == [{"from": ["term/pet#states/young"], "to": "term/pet#states/old"}]
+    assert at(conversion.entries["flow/aging"], "entries", 0, "to") == "flow/aging#steps/grow"
+
+
+def test_a_creation_transition_is_a_listed_loss_not_an_unreachable_move(tmp_path: Path) -> None:
+    entity = {"says": "A pet.", "states": {"young": {"says": "Y."}}, "transitions": {"born": {"to": "young"}}}
+    cases = {"otherwise": {"then": "done", "effects": [{"do": "move", "on": "product/shop/entity/pet/transition/born"}]}}
+    files: dict[str, object] = {
+        "product/shop/entity/pet.yml": entity,
+        "product/shop/workflow/checkout.yml": workflow(pay={"says": "Pay.", "cases": cases}),
+    }
+    conversion = convert_kb(small(tmp_path, files))
+    outcome = at(conversion.entries["flow/checkout"], "steps", 0, "outcomes", 0)
+    assert "moves" not in mapping(outcome)
+    assert any("effects" in row.name and "creat" in row.row.lower() + row.detail.lower() + row.name for row in conversion.losses)
+
+
+def test_a_nested_loss_makes_its_field_partial(tmp_path: Path) -> None:
+    decision = {"question": "Q?", "options": {"a": {"label": "A", "sets": {"product/shop/handler/h": {"says": "x"}}}}}
+    conversion = convert_kb(small(tmp_path, {"product/shop/decision/q.yml": decision}))
+    row = next(r for r in conversion.fields if r.v1 == "product/shop/decision/q" and r.name == "options")
+    assert row.status == "partial"
+
+
+def test_a_goal_reason_that_is_dropped_is_named_under_because(tmp_path: Path) -> None:
+    files: dict[str, object] = {
+        "product/shop/pains.yml": [{"id": "p1", "says": "One."}, {"id": "p2", "says": "Two."}],
+        "product/shop/goals.yml": [{"id": "g", "says": "G.", "because": ["product/shop/pain/p1", "product/shop/pain/p2"]}],
+    }
+    conversion = convert_kb(small(tmp_path, files))
+    assert any(row.v1.endswith("goal/g") and row.name == "because" for row in conversion.losses)
+    assert next(r for r in conversion.fields if r.v1.endswith("goal/g") and r.name == "because").status == "partial"
+
+
+def test_every_converted_part_has_a_v3_identity_in_the_map(tmp_path: Path) -> None:
+    conversion = convert_kb(copytree(FIXTURE, tmp_path / "kb"))
+    mapped = {row.v3 for row in conversion.identity_map}
+    for address, entry in conversion.entries.items():
+        assert address in mapped
+        for option in sequence(entry.get("options")):
+            assert f"{address}#options/{at(option, 'id')}" in mapped
+        for step in sequence(entry.get("steps")):
+            assert f"{address}#steps/{at(step, 'id')}" in mapped
+            for out in sequence(at(step, "outcomes")) if "outcomes" in mapping(step) else []:
+                assert f"{address}#outcomes/{at(step, 'id')}/{at(out, 'id')}" in mapped
+        for item in sequence(entry.get("entries")):
+            assert f"{address}#entries/{at(item, 'id')}" in mapped
+
+
+def test_check_survives_an_invalid_conversion(tmp_path: Path) -> None:
+    decision = {"question": "Q?", "options": {"unknown": {"label": "U"}}}
+    root = small(tmp_path / "in", {"product/shop/decision/q.yml": decision})
+    assert main([str(root), "--out", str(tmp_path / "out"), "--check"]) == 0
+    assert (tmp_path / "out" / "loss-detail.md").exists()

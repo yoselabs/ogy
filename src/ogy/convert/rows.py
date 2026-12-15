@@ -81,4 +81,6 @@ def cut_row(kind: str, name: str, why: str = "") -> str:
     head = kind_row(kind)
     if name:
         head = f"{head} Field {name}: {why or FIELD_WHY.get(name.rsplit('.', 1)[-1], NO_ROW)}"
+    elif why:
+        head = f"{head} {why}"
     return head

@@ -27,7 +27,7 @@ events:
     where: unknown
     by: agent
     before:
-      term/message: b2a6d3e1003b05dc5d31594a7d10eeb339c550ce3aa72a28926bca8fb58ac9f4
+      term/message: 93ebbdb6052f0df5a246c733db6e40d4cadd34d53c21e616d61664ebfaa454eb
     after:
       term/message:
     reason: software/writes/decision/every-reply-is-a-message
@@ -599,7 +599,7 @@ events:
     where: unknown
     by: agent
     before:
-      term/built-line: 3e68b192501d80d83609b9358cf1371d9a1b41ba832c28ff14d90bc6a53924af
+      term/built-line: fb9a679ff2f7bf45361886f1be1d58f42866dbdc586ccda9b7a88e1e067d728d
     after:
       term/built-line:
     reason: 'Fable review 2026-11-19: nothing links to it; restates built.py#Line, the rule built-record-lives-under-built and the term built-record'
@@ -687,9 +687,9 @@ events:
     where: unknown
     by: agent
     before:
-      flow/capture-entries: 69aefd800b9c18382154c73be711c2f1a229c73170b036b0c0c34f31d0a22cfb
+      flow/capture-entries: 01181f80e71a26cba03ab8a225798ba257caae1eaae39acac3512e38d2f250a5
     after:
-      flow/capture-entries: c37383234e5a468a64be952d70b401837c09ec0262c7ec8c24c566d3e1d2de8b
+      flow/capture-entries: 35e4cc17a9ff299bc4a9c696c1aeebc55f9c205409ede6a00fa8379dc2942dd0
     reason: software/ontology/decision/technical-refusal
     note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
   7a64974f57b702e4599b7f3fd1a097fd:
@@ -698,9 +698,9 @@ events:
     where: unknown
     by: agent
     before:
-      flow/check-and-land: d6f64369e8389385a5f1374025d8242e70ebfaf68875a733a951405d73f92cf6
+      flow/check-and-land: 381086e29236d81aaf8fe70ca9663263d6c250cac2aba4323eaca1088e5784a7
     after:
-      flow/check-and-land: 633dac961f705bdd032666129cdc376b722fe7eea8212a31288e0ac258dbb53c
+      flow/check-and-land: 6ceaa17563fc4ea27f1b5ed48dc38cf9f5ccd4edf0bca5e01bf0acde59d973e3
     reason: product/checks/decision/one-check-workflow
     note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
   edffd12dfab14455099092e83ced1e7d:
@@ -709,9 +709,9 @@ events:
     where: unknown
     by: agent
     before:
-      flow/check-and-land: 633dac961f705bdd032666129cdc376b722fe7eea8212a31288e0ac258dbb53c
+      flow/check-and-land: 6ceaa17563fc4ea27f1b5ed48dc38cf9f5ccd4edf0bca5e01bf0acde59d973e3
     after:
-      flow/check-and-land: 184a4bfb5ae55dd7b8520b6722f7e2caa220fe90b69f83393c0462ef8e73b706
+      flow/check-and-land: 7207680d4be3362e1e6e0fe0343cbc65fa5bd919dea50510adb878407f6ba491
     reason: product/checks/decision/one-check-workflow
     note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
   09f315f24ed769e1827263089887c18b:
@@ -797,9 +797,9 @@ events:
     where: unknown
     by: agent
     before:
-      flow/init-repository: 94a26124371e45c8ae35c102cf8122490a1b5c84b8624d90da64d8b1a0312947
+      flow/init-repository: 9b70f75daba0bb9b3c5ed933b7acc182f140635881b2c1d5f77778926d643a24
     after:
-      flow/init-repository: 0d5c1f5e27aae4c15c7910b4422f09087feef5c631bddc0a913ac6b6e5f811df
+      flow/init-repository: 3fbec790e54254de3c272aa7bd4fa9387628740312645acbbf6ddaef446024be
     reason: software/ontology/decision/technical-refusal
     note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
   e734d9f533f614774876dc95605c116a:
@@ -835,7 +835,7 @@ content:
     kind: decision
     area: capture
     says: Every reply of the owner is stored whole and once as a message and is never edited.
-  b2a6d3e1003b05dc5d31594a7d10eeb339c550ce3aa72a28926bca8fb58ac9f4:
+  93ebbdb6052f0df5a246c733db6e40d4cadd34d53c21e616d61664ebfaa454eb:
     id: message
     kind: term
     area: capture
@@ -843,6 +843,17 @@ content:
     src:
     - location: src/ogy/writes.py#message
       revision: unknown
+    facts:
+      by:
+        says: The actor who said it.
+      at:
+        says: When it was said, with a UTC offset.
+      where:
+        says: Where it was said, as a uri.
+      text:
+        says: The words, verbatim.
+      agreed:
+        says: The sentences and fingerprints this message agreed to.
   642bf0787f9691f146786b0ea2740dec1d861a2436f218db2744308731db43a8:
     id: why-kb-checked-in-git
     kind: decision
@@ -1335,7 +1346,7 @@ content:
         says: No write holds the lock.
       held:
         says: One write holds it; another write is refused.
-  3e68b192501d80d83609b9358cf1371d9a1b41ba832c28ff14d90bc6a53924af:
+  fb9a679ff2f7bf45361886f1be1d58f42866dbdc586ccda9b7a88e1e067d728d:
     id: built-line
     kind: term
     area: storage
@@ -1343,6 +1354,15 @@ content:
     src:
     - location: src/ogy/built.py#Line
       revision: unknown
+    facts:
+      own:
+        says: 'The build hash of the entry that was proved: its fingerprint, proofs and what its kind reaches.'
+      deps:
+        says: The build hashes of the entries it depends on.
+      covers:
+        says: What the proof covers.
+      sourced:
+        says: The hash of each code or doc source it was captured from.
   5bde9896a8eb5633b9badf5d6004923df508bf4b307de038885eb98ed57be86b:
     id: fingerprint-length
     kind: parameter
@@ -1405,7 +1425,7 @@ content:
     kind: decision
     area: storage
     says: A question and its answers live only in a decision entry; a tracker item may mirror them and is never the source.
-  69aefd800b9c18382154c73be711c2f1a229c73170b036b0c0c34f31d0a22cfb:
+  01181f80e71a26cba03ab8a225798ba257caae1eaae39acac3512e38d2f250a5:
     id: capture-entries
     kind: flow
     area: capture
@@ -1451,15 +1471,16 @@ content:
           complete: Nothing is written; the refusal names each record at fault.
         when:
           text: a record adds an error to the files or entries it touches
+      - id: locked
+        label: locked
+        to:
+          complete: Nothing is written; the refusal names each record at fault.
+        when:
+          text: another ogy write holds the write lock
       - id: otherwise
         label: otherwise
         to:
           complete: Every record is written.
-      - id: locked
-        label: locked
-        to: unknown
-        when:
-          text: another ogy write holds the write lock
       mode: automatic
     entries:
     - id: start
@@ -1468,35 +1489,35 @@ content:
       to: flow/capture-entries#steps/read-glossary
     - id: find
       kind: interaction
-      source: unknown
+      source: actor/agent
       to: flow/capture-entries#steps/search
       via: ogy find [words] [--kind] [--area] [--state] [--removed] [--parent <parent>]
     - id: glossary
       kind: interaction
-      source: unknown
+      source: actor/agent
       to: flow/capture-entries#steps/read-glossary
       via: ogy glossary
     - id: kinds
       kind: interaction
-      source: unknown
+      source: actor/agent
       to: flow/capture-entries#steps/read-glossary
       via: ogy kinds [kind]
     - id: put
       kind: interaction
-      source: unknown
+      source: actor/agent
       to: flow/capture-entries#steps/put
       via: ogy put [records ...] [--file <path> | --file -]
     - id: history
       kind: interaction
-      source: unknown
+      source: actor/agent
       to: flow/capture-entries#steps/search
       via: ogy history <address> [--limit <commits>]
     - id: show
       kind: interaction
-      source: unknown
+      source: actor/agent
       to: flow/capture-entries#steps/search
       via: ogy show <address>
-  d6f64369e8389385a5f1374025d8242e70ebfaf68875a733a951405d73f92cf6:
+  381086e29236d81aaf8fe70ca9663263d6c250cac2aba4323eaca1088e5784a7:
     id: check-and-land
     kind: flow
     area: checks
@@ -1521,16 +1542,18 @@ content:
       outcomes:
       - id: findings
         label: findings
-        to: unknown
+        to:
+          complete: The findings are printed and the exit code is 1.
         when:
           text: the check reports a finding
+      - id: otherwise
+        label: otherwise
+        to:
+          complete: No finding; the knowledge base may be handed over or landed.
       - id: clean
         label: clean
         to:
           complete: No finding; the knowledge base may be handed over or landed.
-      - id: otherwise
-        label: otherwise
-        to: unknown
       - id: blocked
         label: blocked
         to:
@@ -1543,15 +1566,15 @@ content:
       to: flow/check-and-land#steps/run
     - id: check-landing
       kind: interaction
-      source: unknown
+      source: actor/agent
       to: flow/check-and-land#steps/run
       via: ogy check --landing [--base <commit>]
     - id: check
       kind: interaction
-      source: unknown
+      source: actor/agent
       to: flow/check-and-land#steps/run
       via: ogy check [area] [--base <commit>] [--landing]
-  633dac961f705bdd032666129cdc376b722fe7eea8212a31288e0ac258dbb53c:
+  6ceaa17563fc4ea27f1b5ed48dc38cf9f5ccd4edf0bca5e01bf0acde59d973e3:
     id: check-and-land
     kind: flow
     area: checks
@@ -1574,13 +1597,14 @@ content:
       does: ogy runs the shared check.
       to: flow/check
       outcomes:
+      - id: otherwise
+        label: otherwise
+        to:
+          complete: No finding; the knowledge base may be handed over or landed.
       - id: clean
         label: clean
         to:
           complete: No finding; the knowledge base may be handed over or landed.
-      - id: otherwise
-        label: otherwise
-        to: unknown
       - id: blocked
         label: blocked
         to:
@@ -1593,12 +1617,12 @@ content:
       to: flow/check-and-land#steps/run
     - id: check-landing
       kind: interaction
-      source: unknown
+      source: actor/agent
       to: flow/check-and-land#steps/run
       via: ogy check --landing [--base <commit>]
     - id: check
       kind: interaction
-      source: unknown
+      source: actor/agent
       to: flow/check-and-land#steps/run
       via: ogy check [area] [--base <commit>] [--landing]
   d469efd3e0620278d616958153841f83d188c0d120d87e01638e341cc0bd776e:
@@ -1720,7 +1744,7 @@ content:
     facts:
       why:
         says: The address of the decision that said so, or plain words.
-  94a26124371e45c8ae35c102cf8122490a1b5c84b8624d90da64d8b1a0312947:
+  9b70f75daba0bb9b3c5ed933b7acc182f140635881b2c1d5f77778926d643a24:
     id: init-repository
     kind: flow
     area: setup
@@ -1772,7 +1796,7 @@ content:
       to: flow/init-repository#steps/run
     - id: init
       kind: interaction
-      source: unknown
+      source: actor/owner
       to: flow/init-repository#steps/run
       via: ogy init [--ontology <name>] [--land <branch>] [--check]
   ab022daa51328a1c3cdcf5fdaaf978816836678fec7c074f0c2efc0bf98ba36c:

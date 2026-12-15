@@ -1590,9 +1590,9 @@ and production locking semantics stay unchanged.
 
 v1 to v3 converter dry run, phase 4a (2026-12-15, ogy-0hdb): **untested as an agent eval**. Primary deterministic metric:
 accounting, the share of v1 top-level fields with one status (converted, partial, lost, refused or awaiting 4b). Result: 100
-percent on the fixture (182 of 182) and on `docs/kb` (4092 of 4092), of which 48 and 3 are `partial`; 0 converted entries
+percent on the fixture (182 of 182) and on `docs/kb` (4092 of 4092), of which 15 and 347 are `partial`; 0 converted entries
 invalid under `validate_entry`; both histories pass `validate_history`; the dry run leaves the tree digest unchanged. The v3
-check over the fixture's converted entries: 47 findings (28 owner, 19 agent), down from 67 before the first review fixed
+check over the fixture's converted entries: 47 findings (28 owner, 19 agent), down from 67 before review fixed
 unqualified flow links. Adoption requires bare `just check` exit 0, reported at handoff. Lesson: a status per field is a claim,
 not proof: the first version counted a read as a conversion, and review found fields counted converted whose content was dropped;
 count what has no home before converting, and test partial losses on synthetic cases. 41 rule/decision pairs merged, not the 42

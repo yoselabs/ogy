@@ -1,11 +1,11 @@
 """The v1 -> v3 converter dry run (ogy-0hdb, ogy-h4zr): reads raw v1 YAML, builds v3 entries and events, writes nothing."""
 
-import hashlib
 from pathlib import Path
 from shutil import copytree
 
 import any_yaml
 import pytest
+from content_digest import digest, digest_file
 
 from ogy.convert import convert_kb
 from ogy.convert.__main__ import main
@@ -26,12 +26,8 @@ def write(root: Path, files: dict[str, object]) -> Path:
 
 
 def tree_digest(root: Path) -> str:
-    digest = hashlib.sha256()
-    for path in sorted(root.rglob("*")):
-        if path.is_file():
-            digest.update(path.relative_to(root).as_posix().encode())
-            digest.update(path.read_bytes())
-    return digest.hexdigest()
+    files = [(path.relative_to(root).as_posix(), digest_file(path)) for path in sorted(root.rglob("*")) if path.is_file()]
+    return digest(files, length=64)
 
 
 @pytest.fixture
@@ -56,9 +52,11 @@ def test_dry_run_writes_nothing(library: Path) -> None:
 
 def test_every_v1_entry_is_in_the_identity_map_exactly_once(library: Path) -> None:
     conversion = convert_kb(library)
-    keys = [row.v1 for row in conversion.identity_map]
+    keys = [(row.v1, row.v3, row.part) for row in conversion.identity_map]
     assert len(keys) == len(set(keys))
-    top = {row.v1 for row in conversion.identity_map if row.part is None}
+    whole = [row.v1 for row in conversion.identity_map if row.part is None]
+    assert len(whole) == len(set(whole))
+    top = set(whole)
     assert "product/lending/quantity/max-loans" in top
     assert "product/lending/workflow/borrow" in top
     assert "software/lending/handler/lend" in top

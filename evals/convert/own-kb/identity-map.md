@@ -104,6 +104,11 @@
 | product/capture/entity/entry/attr/says | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
 | product/capture/entity/entry/attr/src | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
 | product/capture/entity/message | term/message | removed | removed |  |
+| product/capture/entity/message/attribute/agreed | term/message#facts/agreed | removed | facts | part of a removed entry; its key stays reserved |
+| product/capture/entity/message/attribute/at | term/message#facts/at | removed | facts | part of a removed entry; its key stays reserved |
+| product/capture/entity/message/attribute/by | term/message#facts/by | removed | facts | part of a removed entry; its key stays reserved |
+| product/capture/entity/message/attribute/text | term/message#facts/text | removed | facts | part of a removed entry; its key stays reserved |
+| product/capture/entity/message/attribute/where | term/message#facts/where | removed | facts | part of a removed entry; its key stays reserved |
 | product/capture/goal/one-checked-door | pain/hand-edits-break-the-kb | converted | wanted | pain.wanted |
 | product/capture/interface/answer | flow/store-owner-words#entries/answer | merged | entries | interaction entry on flow/store-owner-words#steps/store |
 | product/capture/interface/find | flow/capture-entries#entries/find | merged | entries | interaction entry on flow/capture-entries#steps/search |
@@ -121,6 +126,7 @@
 | product/capture/rule/prevention-built-first | decision/prevention-built-first | merged |  | rule merged into the decision of the same id |
 | product/capture/rule/reply-is-a-message | decision/reply-is-a-message | removed | removed |  |
 | product/capture/workflow/capture-entries | flow/capture-entries | converted |  |  |
+| product/capture/workflow/capture-entries | flow/capture-entries#entries/start | merged | entries | how the flow starts |
 | product/capture/workflow/capture-entries/end/refused | - | merged | ends | an end is the text of a `complete` destination |
 | product/capture/workflow/capture-entries/end/written | - | merged | ends | an end is the text of a `complete` destination |
 | product/capture/workflow/capture-entries/step/check | flow/capture-entries#steps/check | converted | steps |  |
@@ -134,6 +140,7 @@
 | product/capture/workflow/capture-entries/step/search | flow/capture-entries#steps/search | converted | steps |  |
 | product/capture/workflow/capture-entries/step/search/choice/searched | flow/capture-entries#outcomes/search/searched | converted | outcomes |  |
 | product/capture/workflow/store-owner-words | flow/store-owner-words | converted |  |  |
+| product/capture/workflow/store-owner-words | flow/store-owner-words#entries/start | merged | entries | how the flow starts |
 | product/capture/workflow/store-owner-words/end/refused | - | merged | ends | an end is the text of a `complete` destination |
 | product/capture/workflow/store-owner-words/end/stored | - | merged | ends | an end is the text of a `complete` destination |
 | product/capture/workflow/store-owner-words/step/keep | flow/store-owner-words#steps/keep | converted | steps |  |
@@ -154,6 +161,8 @@
 | product/checks/decision/pre-commit-realizes/option/apart | decision/pre-commit-realizes#options/apart | converted | options |  |
 | product/checks/decision/pre-commit-realizes/option/link | decision/pre-commit-realizes#options/link | converted | options |  |
 | product/checks/decision/why-kb-checked-in-git | decision/why-kb-checked-in-git | removed | removed |  |
+| product/checks/decision/why-kb-checked-in-git/option/drop | None#options/drop | removed | options | part of a removed entry; its key stays reserved |
+| product/checks/decision/why-kb-checked-in-git/option/this-pain | None#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
 | product/checks/goal/built-is-proven | pain/built-is-unknown | converted | wanted | pain.wanted |
 | product/checks/goal/kb-checked-in-git | pain/kb-drifts-from-code | converted | wanted | pain.wanted |
 | product/checks/interface/check | flow/check-and-land#entries/check | merged | entries | interaction entry on flow/check-and-land#steps/run |
@@ -164,7 +173,9 @@
 | product/checks/pain/built-is-unknown | pain/built-is-unknown | converted |  |  |
 | product/checks/pain/kb-drifts-from-code | pain/kb-drifts-from-code | converted |  |  |
 | product/checks/workflow/check | flow/check | converted |  |  |
+| product/checks/workflow/check | flow/check#entries/start | merged | entries | how the flow starts |
 | product/checks/workflow/check-and-land | flow/check-and-land | converted |  |  |
+| product/checks/workflow/check-and-land | flow/check-and-land#entries/start | merged | entries | how the flow starts |
 | product/checks/workflow/check-and-land/end/blocked | - | merged | ends | an end is the text of a `complete` destination |
 | product/checks/workflow/check-and-land/end/clean | - | merged | ends | an end is the text of a `complete` destination |
 | product/checks/workflow/check-and-land/step/judge | flow/check-and-land#steps/judge | converted | steps |  |
@@ -180,6 +191,7 @@
 | product/checks/workflow/check/step/judge/case/findings | flow/check#outcomes/judge/findings | converted | outcomes |  |
 | product/checks/workflow/check/step/judge/case/otherwise | flow/check#outcomes/judge/otherwise | converted | outcomes |  |
 | product/checks/workflow/pre-commit-check | flow/pre-commit-check | converted |  |  |
+| product/checks/workflow/pre-commit-check | flow/pre-commit-check#entries/start | merged | entries | how the flow starts |
 | product/checks/workflow/pre-commit-check/end/committed | - | merged | ends | an end is the text of a `complete` destination |
 | product/checks/workflow/pre-commit-check/end/refused | - | merged | ends | an end is the text of a `complete` destination |
 | product/checks/workflow/pre-commit-check/step/check | flow/pre-commit-check#steps/check | converted | steps |  |
@@ -188,12 +200,15 @@
 | product/checks/workflow/pre-commit-check/step/commit | flow/pre-commit-check#steps/commit | converted | steps |  |
 | product/checks/workflow/pre-commit-check/step/commit/choice/commit | flow/pre-commit-check#outcomes/commit/commit | converted | outcomes |  |
 | product/checks/workflow/prove-built | flow/prove-built | converted |  |  |
+| product/checks/workflow/prove-built | flow/prove-built#entries/start | merged | entries | how the flow starts |
 | product/checks/workflow/prove-built/end/built | - | merged | ends | an end is the text of a `complete` destination |
 | product/checks/workflow/prove-built/step/run | flow/prove-built#steps/run | converted | steps |  |
 | product/checks/workflow/prove-built/step/run/choice/run | flow/prove-built#outcomes/run/run | converted | outcomes |  |
 | product/evals/area/evals | area/evals | converted |  |  |
 | product/evals/capability/eval-suite | flow/eval-suite | converted |  |  |
 | product/evals/decision/why-changes-are-measured | decision/why-changes-are-measured | removed | removed |  |
+| product/evals/decision/why-changes-are-measured/option/drop | None#options/drop | removed | options | part of a removed entry; its key stays reserved |
+| product/evals/decision/why-changes-are-measured/option/this-pain | None#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
 | product/evals/goal/changes-are-measured | pain/changes-made-on-feel | converted | wanted | pain.wanted |
 | product/evals/pain/changes-made-on-feel | pain/changes-made-on-feel | converted |  |  |
 | product/evals/quantity/runs-per-arm | parameter/runs-per-arm | converted |  |  |
@@ -499,31 +514,40 @@
 | product/inspection/term/hat | term/hat | converted |  |  |
 | product/inspection/term/lens | term/lens | converted |  |  |
 | product/inspection/workflow/inspect-kb | flow/inspect-kb | converted |  |  |
+| product/inspection/workflow/inspect-kb | flow/inspect-kb#entries/start | merged | entries | how the flow starts |
 | product/inspection/workflow/inspect-kb/end/done | - | merged | ends | an end is the text of a `complete` destination |
 | product/inspection/workflow/inspect-kb/step/read | flow/inspect-kb#steps/read | converted | steps |  |
 | product/inspection/workflow/inspect-kb/step/read/choice/read | flow/inspect-kb#outcomes/read/read | converted | outcomes |  |
 | product/inspection/workflow/inspect-map | flow/inspect-map | converted |  |  |
+| product/inspection/workflow/inspect-map | flow/inspect-map#entries/start | merged | entries | how the flow starts |
 | product/inspection/workflow/inspect-map/end/done | - | merged | ends | an end is the text of a `complete` destination |
 | product/inspection/workflow/inspect-map/step/inspect | flow/inspect-map#steps/inspect | converted | steps |  |
 | product/inspection/workflow/inspect-map/step/inspect/choice/inspect | flow/inspect-map#outcomes/inspect/inspect | converted | outcomes |  |
 | product/inspection/workflow/preview-requirement | flow/preview-requirement | converted |  |  |
+| product/inspection/workflow/preview-requirement | flow/preview-requirement#entries/start | merged | entries | how the flow starts |
 | product/inspection/workflow/preview-requirement/end/done | - | merged | ends | an end is the text of a `complete` destination |
 | product/inspection/workflow/preview-requirement/step/preview | flow/preview-requirement#steps/preview | converted | steps |  |
 | product/inspection/workflow/preview-requirement/step/preview/choice/preview | flow/preview-requirement#outcomes/preview/preview | converted | outcomes |  |
 | product/inspection/workflow/sync-the-tracker | flow/sync-the-tracker | converted |  |  |
+| product/inspection/workflow/sync-the-tracker | flow/sync-the-tracker#entries/start | merged | entries | how the flow starts |
 | product/inspection/workflow/sync-the-tracker/end/synced | - | merged | ends | an end is the text of a `complete` destination |
 | product/inspection/workflow/sync-the-tracker/step/sync | flow/sync-the-tracker#steps/sync | converted | steps |  |
 | product/inspection/workflow/sync-the-tracker/step/sync/choice/sync | flow/sync-the-tracker#outcomes/sync/sync | converted | outcomes |  |
 | product/inspection/workflow/take-a-work-item | flow/take-a-work-item | converted |  |  |
+| product/inspection/workflow/take-a-work-item | flow/take-a-work-item#entries/start | merged | entries | how the flow starts |
 | product/inspection/workflow/take-a-work-item/end/briefed | - | merged | ends | an end is the text of a `complete` destination |
 | product/inspection/workflow/take-a-work-item/step/read | flow/take-a-work-item#steps/read | converted | steps |  |
 | product/inspection/workflow/take-a-work-item/step/read/choice/read | flow/take-a-work-item#outcomes/read/read | converted | outcomes |  |
 | product/inspection/workflow/walk-product | flow/walk-product | converted |  |  |
+| product/inspection/workflow/walk-product | flow/walk-product#entries/start | merged | entries | how the flow starts |
 | product/inspection/workflow/walk-product/end/done | - | merged | ends | an end is the text of a `complete` destination |
 | product/inspection/workflow/walk-product/step/walk | flow/walk-product#steps/walk | converted | steps |  |
 | product/inspection/workflow/walk-product/step/walk/choice/walk | flow/walk-product#outcomes/walk/walk | converted | outcomes |  |
 | product/language/area/language | area/language | converted |  |  |
 | product/language/decision/address-wording | decision/address-wording | removed | removed |  |
+| product/language/decision/address-wording/option/area-first | None#options/area-first | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/address-wording/option/fable-wording | None#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/address-wording/option/with-layer | None#options/with-layer | removed | options | part of a removed entry; its key stays reserved |
 | product/language/decision/area-first-wording | decision/area-first-wording | converted |  |  |
 | product/language/decision/area-first-wording/option/area-first | decision/area-first-wording#options/area-first | converted | options |  |
 | product/language/decision/area-first-wording/option/layer-first | decision/area-first-wording#options/layer-first | converted | options |  |
@@ -532,6 +556,9 @@
 | product/language/decision/area-word/option/no-rule | decision/area-word#options/no-rule | converted | options |  |
 | product/language/decision/area-word/option/other | decision/area-word#options/other | converted | options |  |
 | product/language/decision/area-wording | decision/area-wording | removed | removed |  |
+| product/language/decision/area-wording/option/fable-wording | None#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/area-wording/option/keep | None#options/keep | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/area-wording/option/topic-folder | None#options/topic-folder | removed | options | part of a removed entry; its key stays reserved |
 | product/language/decision/audiences | decision/audiences | converted |  |  |
 | product/language/decision/audiences/option/four-actors | decision/audiences#options/four-actors | converted | options |  |
 | product/language/decision/audiences/option/not-now | decision/audiences#options/not-now | converted | options |  |
@@ -546,6 +573,9 @@
 | product/language/decision/card-senses/option/nothing | decision/card-senses#options/nothing | converted | options |  |
 | product/language/decision/card-senses/option/split | decision/card-senses#options/split | converted | options |  |
 | product/language/decision/entry-wording | decision/entry-wording | removed | removed |  |
+| product/language/decision/entry-wording/option/fable-wording | None#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/entry-wording/option/keep | None#options/keep | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/entry-wording/option/with-layer | None#options/with-layer | removed | options | part of a removed entry; its key stays reserved |
 | product/language/decision/glossary-is-in-the-ontology | decision/glossary-is-in-the-ontology | converted |  |  |
 | product/language/decision/glossary-is-in-the-ontology/option/document | decision/glossary-is-in-the-ontology#options/document | converted | options |  |
 | product/language/decision/glossary-is-in-the-ontology/option/kind | decision/glossary-is-in-the-ontology#options/kind | converted | options |  |
@@ -563,7 +593,12 @@
 | product/language/decision/hat-and-lens/option/none | decision/hat-and-lens#options/none | converted | options |  |
 | product/language/decision/hat-and-lens/option/terms | decision/hat-and-lens#options/terms | converted | options |  |
 | product/language/decision/layer-wording | decision/layer-wording | removed | removed |  |
+| product/language/decision/layer-wording/option/fable-wording | None#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/layer-wording/option/folders | None#options/folders | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/layer-wording/option/who-decides | None#options/who-decides | removed | options | part of a removed entry; its key stays reserved |
 | product/language/decision/part-wording | decision/part-wording | removed | removed |  |
+| product/language/decision/part-wording/option/keep | None#options/keep | removed | options | part of a removed entry; its key stays reserved |
+| product/language/decision/part-wording/option/with-layer | None#options/with-layer | removed | options | part of a removed entry; its key stays reserved |
 | product/language/decision/shared-entries-home | decision/shared-entries-home | converted |  |  |
 | product/language/decision/shared-entries-home/option/a | decision/shared-entries-home#options/a | converted | options |  |
 | product/language/decision/shared-entries-home/option/b | decision/shared-entries-home#options/b | converted | options |  |
@@ -614,6 +649,7 @@
 | product/mcp/interface/mcp | flow/call-a-tool#entries/mcp | merged | entries | interaction entry on flow/call-a-tool#steps/call |
 | product/mcp/pain/copies-disagree | pain/copies-disagree | converted |  |  |
 | product/mcp/workflow/call-a-tool | flow/call-a-tool | converted |  |  |
+| product/mcp/workflow/call-a-tool | flow/call-a-tool#entries/start | merged | entries | how the flow starts |
 | product/mcp/workflow/call-a-tool/end/result | - | merged | ends | an end is the text of a `complete` destination |
 | product/mcp/workflow/call-a-tool/end/tool-error | - | merged | ends | an end is the text of a `complete` destination |
 | product/mcp/workflow/call-a-tool/step/call | flow/call-a-tool#steps/call | converted | steps |  |
@@ -651,6 +687,8 @@
 | product/removal/decision/what-a-removal-records/option/landed-or-seen | decision/what-a-removal-records#options/landed-or-seen | converted | options |  |
 | product/removal/decision/what-a-removal-records/option/seen-and-said-so | decision/what-a-removal-records#options/seen-and-said-so | converted | options |  |
 | product/removal/decision/why-nothing-silently-dropped | decision/why-nothing-silently-dropped | removed | removed |  |
+| product/removal/decision/why-nothing-silently-dropped/option/drop | None#options/drop | removed | options | part of a removed entry; its key stays reserved |
+| product/removal/decision/why-nothing-silently-dropped/option/this-pain | None#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
 | product/removal/entity/removed-item | term/removed-item | converted |  |  |
 | product/removal/entity/removed-item/attr/at | term/removed-item#facts/at | removed | removed | part key stays reserved |
 | product/removal/entity/removed-item/attr/hash | term/removed-item#facts/hash | removed | removed | part key stays reserved |
@@ -664,6 +702,7 @@
 | product/removal/pain/silent-drops | pain/silent-drops | converted |  |  |
 | product/removal/rule/remove-needs-a-reason | decision/remove-needs-a-reason | merged |  | rule merged into the decision of the same id |
 | product/removal/workflow/remove-entry | flow/remove-entry | converted |  |  |
+| product/removal/workflow/remove-entry | flow/remove-entry#entries/start | merged | entries | how the flow starts |
 | product/removal/workflow/remove-entry/end/refused | - | merged | ends | an end is the text of a `complete` destination |
 | product/removal/workflow/remove-entry/end/removed | - | merged | ends | an end is the text of a `complete` destination |
 | product/removal/workflow/remove-entry/step/ask | flow/remove-entry#steps/ask | converted | steps |  |
@@ -806,10 +845,14 @@
 | product/review/decision/structural-delegation/option/fable-decides | decision/structural-delegation#options/fable-decides | converted | options |  |
 | product/review/decision/structural-delegation/option/owner-decides | decision/structural-delegation#options/owner-decides | converted | options |  |
 | product/review/decision/why-fewest-questions | decision/why-fewest-questions | removed | removed |  |
+| product/review/decision/why-fewest-questions/option/drop | None#options/drop | removed | options | part of a removed entry; its key stays reserved |
+| product/review/decision/why-fewest-questions/option/this-pain | None#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
 | product/review/decision/why-own-letter | decision/why-own-letter | converted |  |  |
 | product/review/decision/why-own-letter/option/own-letter | decision/why-own-letter#options/own-letter | converted | options |  |
 | product/review/decision/why-own-letter/option/yes-all-ok | decision/why-own-letter#options/yes-all-ok | converted | options |  |
 | product/review/decision/why-requirements-agreed | decision/why-requirements-agreed | removed | removed |  |
+| product/review/decision/why-requirements-agreed/option/drop | None#options/drop | removed | options | part of a removed entry; its key stays reserved |
+| product/review/decision/why-requirements-agreed/option/this-pain | None#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
 | product/review/entity/decision | - | refused |  | one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others |
 | product/review/entity/decision/attr/answers | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
 | product/review/entity/decision/attr/question | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
@@ -850,12 +893,14 @@
 | product/review/rule/signal-card-needs-its-own-yes | decision/signal-card-needs-its-own-yes | converted |  |  |
 | product/review/rule/structural-delegation | - | refused | removed | the removed id structural-delegation is reused by the live entry decision/structural-delegation |
 | product/review/workflow/hand-over | flow/hand-over | converted |  |  |
+| product/review/workflow/hand-over | flow/hand-over#entries/start | merged | entries | how the flow starts |
 | product/review/workflow/hand-over/end/handed-over | - | merged | ends | an end is the text of a `complete` destination |
 | product/review/workflow/hand-over/step/check | flow/hand-over#steps/check | converted | steps |  |
 | product/review/workflow/hand-over/step/check/choice/clean | flow/hand-over#outcomes/check/clean | converted | outcomes |  |
 | product/review/workflow/hand-over/step/list | flow/hand-over#steps/list | converted | steps |  |
 | product/review/workflow/hand-over/step/list/choice/read-back | flow/hand-over#outcomes/list/read-back | converted | outcomes |  |
 | product/review/workflow/review-and-reply | flow/review-and-reply | converted |  |  |
+| product/review/workflow/review-and-reply | flow/review-and-reply#entries/start | merged | entries | how the flow starts |
 | product/review/workflow/review-and-reply/end/applied | - | merged | ends | an end is the text of a `complete` destination |
 | product/review/workflow/review-and-reply/end/refused | - | merged | ends | an end is the text of a `complete` destination |
 | product/review/workflow/review-and-reply/step/apply | flow/review-and-reply#steps/apply | converted | steps |  |
@@ -874,6 +919,7 @@
 | product/setup/interface/init | flow/init-repository#entries/init | merged | entries | interaction entry on flow/init-repository#steps/run |
 | product/setup/pain/setup-before-use | pain/setup-before-use | converted |  |  |
 | product/setup/workflow/init-repository | flow/init-repository | converted |  |  |
+| product/setup/workflow/init-repository | flow/init-repository#entries/start | merged | entries | how the flow starts |
 | product/setup/workflow/init-repository/end/refused | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
 | product/setup/workflow/init-repository/end/reported | - | merged | ends | an end is the text of a `complete` destination |
 | product/setup/workflow/init-repository/end/set-up | - | merged | ends | an end is the text of a `complete` destination |
@@ -1601,6 +1647,9 @@
 | software/ontology/decision/ogy-only-exceptions/option/no | decision/ogy-only-exceptions#options/no | converted | options |  |
 | software/ontology/decision/ogy-only-exceptions/option/principle | decision/ogy-only-exceptions#options/principle | converted | options |  |
 | software/ontology/decision/one-actor-kind | decision/one-actor-kind | removed | removed |  |
+| software/ontology/decision/one-actor-kind/option/actor | None#options/actor | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/one-actor-kind/option/actor-three-natures | None#options/actor-three-natures | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/one-actor-kind/option/keep | None#options/keep | removed | options | part of a removed entry; its key stays reserved |
 | software/ontology/decision/one-word-each | decision/one-word-each | converted |  |  |
 | software/ontology/decision/one-word-each-terms | decision/one-word-each-terms | converted |  |  |
 | software/ontology/decision/one-word-each-terms/option/add | decision/one-word-each-terms#options/add | converted | options |  |
@@ -1723,6 +1772,8 @@
 | software/ontology/decision/repository-kinds/option/own-folder | decision/repository-kinds#options/own-folder | converted | options |  |
 | software/ontology/decision/repository-kinds/option/repo-kinds | decision/repository-kinds#options/repo-kinds | converted | options |  |
 | software/ontology/decision/review-triage | decision/review-triage | removed | removed |  |
+| software/ontology/decision/review-triage/option/regroup-first | None#options/regroup-first | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/review-triage/option/triage-and-build | None#options/triage-and-build | removed | options | part of a removed entry; its key stays reserved |
 | software/ontology/decision/rigid-where-checked | - | refused |  | one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others |
 | software/ontology/decision/rows-are-a-family | decision/rows-are-a-family | converted |  |  |
 | software/ontology/decision/rows-are-a-family/option/family | decision/rows-are-a-family#options/family | converted | options |  |
@@ -1899,7 +1950,11 @@
 | software/ontology/decision/value-names-its-place/option/place-in-proof | decision/value-names-its-place#options/place-in-proof | converted | options |  |
 | software/ontology/decision/value-names-its-place/option/src-is-the-place | decision/value-names-its-place#options/src-is-the-place | converted | options |  |
 | software/ontology/decision/variation-fields | decision/variation-fields | removed | removed |  |
+| software/ontology/decision/variation-fields/option/all-four | None#options/all-four | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/variation-fields/option/fewer | None#options/fewer | removed | options | part of a removed entry; its key stays reserved |
 | software/ontology/decision/variation-test | decision/variation-test | removed | removed |  |
+| software/ontology/decision/variation-test/option/actor-per-name | None#options/actor-per-name | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/variation-test/option/by-what-differs | None#options/by-what-differs | removed | options | part of a removed entry; its key stays reserved |
 | software/ontology/decision/view-contract | decision/view-contract | converted |  |  |
 | software/ontology/decision/view-contract/option/rendering-language | decision/view-contract#options/rendering-language | converted | options |  |
 | software/ontology/decision/view-contract/option/shared-hints | decision/view-contract#options/shared-hints | converted | options |  |
@@ -1925,6 +1980,8 @@
 | software/ontology/decision/who-answered-computed/option/computed | decision/who-answered-computed#options/computed | converted | options |  |
 | software/ontology/decision/who-answered-computed/option/keep | decision/who-answered-computed#options/keep | converted | options |  |
 | software/ontology/decision/who-is-an-actor | decision/who-is-an-actor | removed | removed |  |
+| software/ontology/decision/who-is-an-actor/option/operates | None#options/operates | removed | options | part of a removed entry; its key stays reserved |
+| software/ontology/decision/who-is-an-actor/option/users-only | None#options/users-only | removed | options | part of a removed entry; its key stays reserved |
 | software/ontology/decision/wording-standard | decision/wording-standard | converted |  |  |
 | software/ontology/decision/wording-standard/option/every-reader | decision/wording-standard#options/every-reader | converted | options |  |
 | software/ontology/decision/wording-standard/option/new | decision/wording-standard#options/new | converted | options |  |
@@ -2004,12 +2061,15 @@
 | software/setup/handler/init | - | lost |  | no v3 entry |
 | software/setup/rule/init-adapts | decision/init-adapts | merged |  | rule merged into the decision of the same id |
 | software/setup/workflow/init-reads-its-files | flow/init-reads-its-files | converted |  |  |
+| software/setup/workflow/init-reads-its-files | flow/init-reads-its-files#entries/start | merged | entries | how the flow starts |
 | software/setup/workflow/init-reads-its-files/end/all-read | - | merged | ends | an end is the text of a `complete` destination |
 | software/setup/workflow/init-reads-its-files/end/refused | - | merged | ends | an end is the text of a `complete` destination |
 | software/setup/workflow/init-reads-its-files/step/read | flow/init-reads-its-files#steps/read | converted | steps |  |
 | software/setup/workflow/init-reads-its-files/step/read/case/otherwise | flow/init-reads-its-files#outcomes/read/otherwise | converted | outcomes |  |
 | software/setup/workflow/init-reads-its-files/step/read/case/unreadable | flow/init-reads-its-files#outcomes/read/unreadable | converted | outcomes |  |
 | software/setup/workflow/init-reads-its-files/step/run | flow/init-reads-its-files#steps/run | removed | removed | part key stays reserved |
+| software/setup/workflow/init-reads-its-files/step/run | flow/init-reads-its-files#steps/run | removed | steps | part of a removed entry; its key stays reserved |
+| software/setup/workflow/init-reads-its-files/step/run/choice/init | flow/init-reads-its-files#outcomes/run/init | removed | outcomes | part of a removed entry; its key stays reserved |
 | software/shared/area/shared | area/shared | folded |  | area of the same name in the other layer |
 | software/shared/term/built-record | term/built-record | converted |  |  |
 | software/shared/term/proof | term/proof | converted |  |  |
@@ -2063,6 +2123,10 @@
 | software/storage/decision/removed-ledger-store/option/marked | decision/removed-ledger-store#options/marked | converted | options |  |
 | software/storage/decision/removed-ledger-store/option/none | decision/removed-ledger-store#options/none | converted | options |  |
 | software/storage/decision/topic-areas | decision/topic-areas | removed | removed |  |
+| software/storage/decision/topic-areas/option/by-kind-of-work | None#options/by-kind-of-work | removed | options | part of a removed entry; its key stays reserved |
+| software/storage/decision/topic-areas/option/by-topic | None#options/by-topic | removed | options | part of a removed entry; its key stays reserved |
+| software/storage/decision/topic-areas/option/by-topic-extended | None#options/by-topic-extended | removed | options | part of a removed entry; its key stays reserved |
+| software/storage/decision/topic-areas/option/folders-are-the-list | None#options/folders-are-the-list | removed | options | part of a removed entry; its key stays reserved |
 | software/storage/decision/v3-entry-envelope | decision/v3-entry-envelope | converted |  |  |
 | software/storage/decision/v3-entry-envelope/option/both | decision/v3-entry-envelope#options/both | converted | options |  |
 | software/storage/decision/v3-entry-envelope/option/fields | decision/v3-entry-envelope#options/fields | converted | options |  |
@@ -2071,7 +2135,13 @@
 | software/storage/dependency/git | actor/git | converted |  |  |
 | software/storage/dependency/shelf | - | lost |  | no v3 entry |
 | software/storage/entity/built-line | term/built-line | removed | removed |  |
+| software/storage/entity/built-line/attribute/covers | term/built-line#facts/covers | removed | facts | part of a removed entry; its key stays reserved |
+| software/storage/entity/built-line/attribute/deps | term/built-line#facts/deps | removed | facts | part of a removed entry; its key stays reserved |
+| software/storage/entity/built-line/attribute/own | term/built-line#facts/own | removed | facts | part of a removed entry; its key stays reserved |
+| software/storage/entity/built-line/attribute/sourced | term/built-line#facts/sourced | removed | facts | part of a removed entry; its key stays reserved |
 | software/storage/entity/write-lock | term/write-lock | removed | removed |  |
+| software/storage/entity/write-lock/state/free | term/write-lock#states/free | removed | states | part of a removed entry; its key stays reserved |
+| software/storage/entity/write-lock/state/held | term/write-lock#states/held | removed | states | part of a removed entry; its key stays reserved |
 | software/storage/enum/layers | parameter/layers | removed | removed |  |
 | software/storage/quantity/history-limit | parameter/history-limit | converted |  |  |
 | software/storage/quantity/near-addresses | parameter/near-addresses | converted |  |  |
@@ -2356,9 +2426,12 @@
 | software/writes/rule/who-may-say-yes | decision/who-may-say-yes | merged |  | rule merged into the decision of the same id |
 | software/writes/rule/write-is-put-back-on-a-new-error | decision/write-is-put-back-on-a-new-error | converted |  |  |
 | software/writes/workflow/write-under-the-lock | flow/write-under-the-lock | converted |  |  |
+| software/writes/workflow/write-under-the-lock | flow/write-under-the-lock#entries/start | merged | entries | how the flow starts |
 | software/writes/workflow/write-under-the-lock/end/held | - | merged | ends | an end is the text of a `complete` destination |
 | software/writes/workflow/write-under-the-lock/end/refused | - | merged | ends | an end is the text of a `complete` destination |
 | software/writes/workflow/write-under-the-lock/step/lock | flow/write-under-the-lock#steps/lock | converted | steps |  |
 | software/writes/workflow/write-under-the-lock/step/lock/case/locked | flow/write-under-the-lock#outcomes/lock/locked | converted | outcomes |  |
 | software/writes/workflow/write-under-the-lock/step/lock/case/otherwise | flow/write-under-the-lock#outcomes/lock/otherwise | converted | outcomes |  |
 | software/writes/workflow/write-under-the-lock/step/put | flow/write-under-the-lock#steps/put | removed | removed | part key stays reserved |
+| software/writes/workflow/write-under-the-lock/step/put | flow/write-under-the-lock#steps/put | removed | steps | part of a removed entry; its key stays reserved |
+| software/writes/workflow/write-under-the-lock/step/put/choice/put | flow/write-under-the-lock#outcomes/put/put | removed | outcomes | part of a removed entry; its key stays reserved |

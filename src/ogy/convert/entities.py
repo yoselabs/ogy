@@ -46,10 +46,12 @@ def transitions_of(entry: V1Entry, tr: Tracker, ctx: Context, host: str) -> set[
     raw = tr.take("transitions") or {}
     for key, raw_body in raw.items():  # type: ignore[union-attr]
         body = raw_body if isinstance(raw_body, dict) else {}
-        origin = [f"{host}#states/{item}" for item in body.get("from") or []]
-        ctx.transitions[f"{entry.address}/transition/{key}"] = (origin, f"{host}#states/{body.get('to')}")
+        prefix = f"{entry.address}/state/"
+        origin = [f"{host}#states/{str(item).removeprefix(prefix)}" for item in body.get("from") or []]
+        target = str(body.get("to")).removeprefix(prefix)
+        ctx.transitions[f"{entry.address}/transition/{key}"] = (origin, f"{host}#states/{target}")
         if not body.get("from") and isinstance(body.get("to"), str):
-            starts.add(body["to"])
+            starts.add(target)
     return starts
 
 

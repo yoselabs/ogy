@@ -25,14 +25,16 @@ ORDER = {"entity": 0, "decision": 1, "rule": 1, "principle": 1, "workflow": 2, "
 def goal_pains(entries: list[V1Entry], plan: Plan) -> dict[str, str]:
     """Which converted pain each goal belongs to, read from the goal's `for` (or its pain `because`)."""
     found: dict[str, str] = {}
+    hosted: set[str] = set()
     for entry in entries:
         if entry.kind != "goal":
             continue
         links = [*words(entry.data.get("for")), *words(entry.data.get("because"))]
         for link in links:
             target = plan.v3(link)
-            if target and target.startswith("pain/"):
+            if target and target.startswith("pain/") and target not in hosted:
                 found[entry.address] = target
+                hosted.add(target)
                 break
     return found
 
@@ -125,8 +127,8 @@ def finish(out: Conversion, ctx: Context, removed: list[tuple[str, dict[str, Val
             ctx.sink.losses.append(
                 Loss(address, "", cut_row("transition", "", "No converted outcome performs it, so no Move names it."), show(target))
             )
-    out.identity_map.extend(ctx.rows)
     convert_ledgers(out, ctx, removed)
+    out.identity_map.extend(ctx.rows)
     out.losses.extend(ctx.sink.losses)
     out.notes.extend(ctx.sink.notes)
     out.fields.extend(ctx.sink.fields)

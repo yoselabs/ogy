@@ -12,5 +12,6 @@ lazy from ogy.convert.model import Conversion
 
 def check_findings(conversion: Conversion) -> dict[str, int]:
     """Findings of the v3 check by rule, over the converted entries alone (no history)."""
-    snapshot = Snapshot(entries={address: validate_entry(data, address) for address, data in conversion.entries.items()})
+    refused = {address for address, _ in conversion.invalid}
+    snapshot = Snapshot(entries={a: validate_entry(d, a) for a, d in conversion.entries.items() if a not in refused})
     return dict(Counter(finding.variant.name for finding in check(snapshot)))

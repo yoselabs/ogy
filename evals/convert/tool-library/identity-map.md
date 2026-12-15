@@ -39,6 +39,7 @@
 | product/lending/rule/old-reminder-rule | decision/old-reminder-rule | removed | removed |  |
 | product/lending/rule/tools-are-checked-on-return | decision/tools-are-checked-on-return | converted |  |  |
 | product/lending/workflow/borrow | flow/borrow | converted |  |  |
+| product/lending/workflow/borrow | flow/borrow#entries/start | merged | entries | how the flow starts |
 | product/lending/workflow/borrow/end/left | - | merged | ends | an end is the text of a `complete` destination |
 | product/lending/workflow/borrow/end/lent | - | merged | ends | an end is the text of a `complete` destination |
 | product/lending/workflow/borrow/end/refused | - | merged | ends | an end is the text of a `complete` destination |
@@ -53,16 +54,19 @@
 | product/lending/workflow/borrow/step/standing/case/otherwise | flow/borrow#outcomes/standing/otherwise | converted | outcomes |  |
 | product/lending/workflow/borrow/step/standing/case/owes | flow/borrow#outcomes/standing/owes | converted | outcomes |  |
 | product/lending/workflow/close-loan | flow/close-loan | converted |  |  |
+| product/lending/workflow/close-loan | flow/close-loan#entries/start | merged | entries | how the flow starts |
 | product/lending/workflow/close-loan/end/closed | - | merged | ends | an end is the text of a `complete` destination |
 | product/lending/workflow/close-loan/step/close | flow/close-loan#steps/close | converted | steps |  |
 | product/lending/workflow/close-loan/step/close/case/otherwise | flow/close-loan#outcomes/close/otherwise | converted | outcomes |  |
 | product/lending/workflow/notify | flow/notify | converted |  |  |
+| product/lending/workflow/notify | flow/notify#entries/start | merged | entries | how the flow starts |
 | product/lending/workflow/notify/end/failed | - | merged | ends | an end is the text of a `complete` destination |
 | product/lending/workflow/notify/end/sent | - | merged | ends | an end is the text of a `complete` destination |
 | product/lending/workflow/notify/step/send | flow/notify#steps/send | converted | steps |  |
 | product/lending/workflow/notify/step/send/case/ok | flow/notify#outcomes/send/ok | converted | outcomes |  |
 | product/lending/workflow/notify/step/send/case/otherwise | flow/notify#outcomes/send/otherwise | converted | outcomes |  |
 | product/lending/workflow/remind | flow/remind | converted |  |  |
+| product/lending/workflow/remind | flow/remind#entries/schedule | merged | entries | how the flow starts |
 | product/lending/workflow/remind/end/done | - | merged | ends | an end is the text of a `complete` destination |
 | product/lending/workflow/remind/step/call | flow/remind#steps/call | converted | steps |  |
 | product/lending/workflow/remind/step/call/case/otherwise | flow/remind#outcomes/call/otherwise | converted | outcomes |  |

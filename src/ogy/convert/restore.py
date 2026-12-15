@@ -15,6 +15,8 @@ from ogy.convert.tracker import Sink, Tracker, show
 from ogy.v3.model import validate_entry
 lazy from ogy.v3.values import Value
 
+RENAMED = {"attrs": "attributes"}
+
 
 def scratch(ctx: Context) -> Context:
     """A context of its own: a removed item reports its losses, but registers no live transition, row or field."""
@@ -24,6 +26,9 @@ def scratch(ctx: Context) -> Context:
 def adopt(ctx: Context, inner: Context) -> None:
     """Move what the scratch run learned into the real sink: losses and nested notes; rows become removed identities."""
     ctx.sink.losses.extend(inner.sink.losses)
+    for address in sorted(inner.transitions.keys() - ctx.transitions.keys()):
+        why = "A removed entity's transition: no live outcome performs it, so no Move names it."
+        ctx.sink.losses.append(Loss(address, "", cut_row("transition", "", why), ""))
     ctx.sink.notes.extend(inner.sink.notes)
     ctx.sink.notes.extend(
         Note(row.v1, "awaiting phase 4b (owner decision)", row.name) for row in inner.sink.fields if row.status == AWAITING
@@ -37,7 +42,8 @@ def whole_content(item: dict[str, Value], kind: str, host: str, area: str, ctx: 
     ident = str(item["id"]).rsplit("/", 1)[-1]
     inner = scratch(ctx)
     snapshot = item.get("snapshot")
-    entry = V1Entry(str(item["id"]), "", area, kind, ident, dict(snapshot) if isinstance(snapshot, dict) else {})
+    data = {RENAMED.get(name, name): body for name, body in snapshot.items()} if isinstance(snapshot, dict) else {}
+    entry = V1Entry(str(item["id"]), "", area, kind, ident, data)
     content = build(entry, inner, f"{host}/{ident}", {})
     content["area"] = area
     try:
@@ -66,7 +72,8 @@ def part_body(item: dict[str, Value], owner: dict[str, Value], ctx: Context, *, 
         return found, inner
     if scope == "steps":
         names = {str(step["id"]) for step in owner.get("steps", [])} | {key}  # type: ignore[union-attr]
-        return step_of(Tracker({}, address, "workflow", inner.sink), inner, key, body, steps=names, ends={}, host=host), inner
+        flow = Tracker({}, address.rsplit("/", 2)[0], "workflow", inner.sink)
+        return step_of(flow, inner, key, body, steps=names, ends=ctx.ends.get(host, {}), host=host), inner
     if scope == "options":
         sub = Tracker(body, address, "option", inner.sink)
         option: dict[str, Value] = {"id": key, "label": sub.take("label") if sub.has("label") else key}
@@ -79,7 +86,8 @@ def part_body(item: dict[str, Value], owner: dict[str, Value], ctx: Context, *, 
         return option, inner
     names = {str(step["id"]) for step in owner.get("steps", [])}  # type: ignore[union-attr]
     kind = "case" if item.get("kind") == "case" else "choice"
-    return outcome(Tracker({}, address, "step", inner.sink), inner, key, body, kind=kind, steps=names, ends={}, host=host), inner
+    step = Tracker({}, address.rsplit("/", 4)[0], "step", inner.sink)
+    return outcome(step, inner, key, body, kind=kind, steps=names, ends=ctx.ends.get(host, {}), host=host), inner
 
 
 def restore(
@@ -98,6 +106,8 @@ def restore(
         members = result.setdefault(scope, []) if scope != "outcomes" else _step(result, step)
         if members is None or any(member.get("id") == key for member in members):  # type: ignore[union-attr]
             return None
+        if scope == "outcomes" and item.get("kind") == "case":
+            position = next((i for i, m in enumerate(members) if "when" not in m and "after" not in m), len(members))  # type: ignore[union-attr, operator]
         members.insert(min(position, len(members)), body)  # type: ignore[union-attr, arg-type]
     adopt(ctx, inner)
     return result

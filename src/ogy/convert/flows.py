@@ -75,16 +75,29 @@ def moves_of(tr: Tracker, ctx: Context, effects: Value) -> list[dict[str, Value]
         if effect.get("do") == "move" and on in ctx.transitions:
             origin, target = ctx.transitions[on]
             ctx.performed.add(on)
-            moves.append({"from": value(origin), "to": target} if origin else {"to": target})
+            if origin:
+                moves.append({"from": value(origin), "to": target})
+            else:
+                why = "A creation: v3 checks every Move against a prior state, and creation has none; the entity's initial state stays."
+                ctx.sink.losses.append(Loss(tr.address, f"{tr.path}effects.{index}", cut_row("effect", "", why), show(effect)))
         else:
             why = "Only a state move has an outcome field; this effect has no v3 home."
             ctx.sink.losses.append(Loss(tr.address, f"{tr.path}effects.{index}", cut_row("effect", "", why), show(effect)))
     return moves
 
 
+def local(raw: Value, address: str) -> Value:
+    """A step or end named by its full v1 address of this workflow, read as the local key."""
+    if isinstance(raw, str):
+        for marker in ("/step/", "/end/"):
+            if raw.startswith(address + marker):
+                return raw[len(address + marker) :]
+    return raw
+
+
 def place(sub: Tracker, ctx: Context, host: str, steps: set[str], ends: dict[str, str]) -> Value:
     """Where an outcome leads; a `then` with no v3 destination is a listed loss and the outcome leads `unknown`."""
-    then = sub.take("then")
+    then = local(sub.take("then"), sub.address)
     found = destination(ctx, then, host, steps, ends)
     if found is None:
         sub.lose("then", "The destination is no step or end of this flow and no converted flow; v3 names it `unknown`.")
@@ -112,9 +125,11 @@ def priority(item: tuple[str, Value]) -> tuple[int, float]:
     """v1 tries cases by their numeric `order`; the case with no `when` (`otherwise`) is last."""
     name, body = item
     order = body.get("order") if isinstance(body, dict) else None
+    if name == "otherwise":
+        return (2, 0.0)
     if isinstance(order, int | float) and not isinstance(order, bool):
         return (0, float(order))
-    return (2, 0.0) if name == "otherwise" else (1, 0.0)
+    return (1, 0.0)
 
 
 def timeout_outcome(tr: Tracker, ctx: Context, raw: Value, *, steps: set[str], ends: dict[str, str], host: str) -> dict[str, Value]:
@@ -231,14 +246,18 @@ def convert_workflow(tr: Tracker, ctx: Context, host: str) -> dict[str, Value]:
     tr.wait("agreed")
     data = common(tr, ctx)
     ends = ends_of(tr, ctx)
+    ctx.ends[host] = ends
     raw = mapping(tr.take("steps"))
     names = set(raw)
     built = {key: step_of(tr, ctx, key, body, steps=names, ends=ends, host=host) for key, body in raw.items()}
-    start = tr.take("start")
+    start = local(tr.take("start"), tr.address)
     declared = start if isinstance(start, str) and start in names else None
     order = ([declared] if declared else []) + [key for key in built if key != declared]
     data["steps"] = value([built[key] for key in order])
     entries = entry_of(tr, ctx, host, declared, built[declared].get("who") if declared else None)
     if entries:
         data["entries"] = value(entries)
+        ctx.rows.extend(
+            IdentityRow(tr.address, f"{host}#entries/{item['id']}", MERGED, "how the flow starts", "entries") for item in entries
+        )
     return data

@@ -11,7 +11,10 @@ lazy from ogy.v3.values import Value
 
 def show(value: Value, limit: int = 160) -> str:
     text = " ".join(str(value).split())
-    return text if len(text) <= limit else text[: limit - 1] + "…"
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1]
+    return (cut.rsplit(" ", 1)[0] if " " in cut else cut) + " …"
 
 
 @dataclass
@@ -66,8 +69,11 @@ class Tracker:
         return Tracker(data if isinstance(data, dict) else {}, self.address, kind, self.sink, f"{self.path}{name}.")
 
     def finish(self, *, top: bool = False) -> None:
+        nested = {loss.name.split(".")[0] for loss in self.sink.losses if loss.v1 == self.address and loss.name} if top else set()
         for name, value in self.data.items():
             status = self.taken.get(name, LOST)
+            if status == CONVERTED and name in nested:
+                status = PARTIAL
             if status == LOST and name not in self.taken:
                 self.sink.losses.append(Loss(self.address, self.path + name, cut_row(self.kind, name), show(value)))
             if top:

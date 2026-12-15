@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 from ogy.convert.coerce import value, words
-from ogy.convert.model import Loss
-from ogy.convert.rows import cut_row
-from ogy.convert.tracker import Tracker, show
 lazy from ogy.convert.links import Context
+lazy from ogy.convert.tracker import Tracker
 lazy from ogy.v3.values import Value
 
 
@@ -27,23 +25,15 @@ def sources(raw: Value) -> list[dict[str, Value]]:
 def reasons(tr: Tracker, ctx: Context, *names: str) -> list[str]:
     """Pain and decision references from the named link fields; links to anything else are named in the loss report."""
     kept: list[str] = []
-    dropped: list[str] = []
     for name in names:
+        dropped: list[str] = []
         for link in words(tr.take(name)):
             target = ctx.reasons([link])
             if target:
                 kept.extend(target)
             else:
                 dropped.append(link)
-    if dropped:
-        ctx.sink.losses.append(
-            Loss(
-                tr.address,
-                "because",
-                cut_row(tr.kind, "because", "A reason is a pain or decision; these targets are neither or are not converted."),
-                show(value(dropped)),
-            )
-        )
+        tr.partial(name, value(dropped), "A reason is a pain or decision; these targets are neither or are not converted.")
     return list(dict.fromkeys(kept))
 
 

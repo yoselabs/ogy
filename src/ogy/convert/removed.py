@@ -60,7 +60,7 @@ def event_of(item: dict[str, Value], before: dict[str, Value], after: dict[str, 
         "by": "agent",
         "before": before,
         "after": after,
-        "reason": str(item.get("why") or "no reason recorded in v1"),
+        "reason": str(item.get("why") or "").strip() or "no reason recorded in v1",
         "note": NOTE + (f"; v1 replaced_by {item['replaced_by']}" if item.get("replaced_by") else ""),
     }
 
@@ -114,17 +114,18 @@ class Ledger:
             )
         carry(item, self.ctx, kind)
         fp = fingerprint(record_data(validate_entry(content)))
+        event = self.event(item, {address: fp}, {address: None})
         self.out.content[fp] = mapping(content)
-        self.add(item, {address: fp}, {address: None})
+        self.out.events[event_key(item)] = event
         self.taken[key] = str(item["id"])
         self.row(item, address, REMOVED)
         return None
 
-    def add(self, item: dict[str, Value], before: dict[str, Value], after: dict[str, Value]) -> None:
-        key = event_key(item)
+    def event(self, item: dict[str, Value], before: dict[str, Value], after: dict[str, Value]) -> dict[str, Value]:
+        """The remove event of one item, read back through v3 before anything is kept."""
         event = event_of(item, before, after)
-        read_event(key, event)
-        self.out.events[key] = event
+        read_event(event_key(item), event)
+        return event
 
     def parts(self, owner: str, items: list[dict[str, Value]]) -> None:
         """Chain the removals of one owner by instant (ledger order breaks ties): each event's after is the next one's before."""
@@ -138,7 +139,7 @@ class Ledger:
                 restored = restore(states[-1], item, self.ctx, scope=scope, key=key_of(item), step=step_of_part(item))
                 if restored is not None:
                     validate_entry(restored)
-            except (ValueError, KeyError, TypeError) as error:
+            except (ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
                 self.refuse(item, f"the removed part cannot be restated in v3: {error}")
                 continue
             if restored is None:
@@ -149,10 +150,18 @@ class Ledger:
             kept.append(item)
         kept.reverse()
         states.reverse()
-        prints = [fingerprint(record_data(validate_entry(state))) for state in states]
-        for index, item in enumerate(kept):
-            self.out.content[prints[index]] = states[index]
-            self.add(item, {owner: prints[index]}, {owner: prints[index + 1]})
+        try:
+            prints = [fingerprint(record_data(validate_entry(state))) for state in states]
+            pending = [
+                (prints[i], states[i], item, self.event(item, {owner: prints[i]}, {owner: prints[i + 1]})) for i, item in enumerate(kept)
+            ]
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+            for item in kept:
+                self.refuse(item, f"the removed part cannot be restated in v3: {error}")
+            return
+        for print_, state, item, event in pending:
+            self.out.content[print_] = state
+            self.out.events[event_key(item)] = event
             scope = PARTS[kind_of(item)][0]
             step = step_of_part(item)
             where = f"{owner}#{scope}/{step}/{key_of(item)}" if scope == "outcomes" else f"{owner}#{scope}/{key_of(item)}"
@@ -184,8 +193,11 @@ def workflow_of(parent: str, kind: str) -> str:
 
 def sound(item: dict[str, Value]) -> str | None:
     """Why a ledger item cannot be read at all, or None when it has an id, a kind and a moment."""
-    if not isinstance(item.get("id"), str) or not isinstance(item.get("kind"), str):
-        return "the item has no id or no kind"
+    ident = item.get("id")
+    if not isinstance(ident, str) or len(ident.split("/")) < 3 or not isinstance(item.get("kind"), str):
+        return "the item has no full address or no kind"
+    if item.get("snapshot") is not None and not isinstance(item.get("snapshot"), dict):
+        return "the item's snapshot is not a mapping"
     try:
         instant(item.get("at"))
     except ValueError, TypeError:
@@ -218,7 +230,7 @@ def convert_ledgers(out: Conversion, ctx: Context, items: list[tuple[str, dict[s
         else:
             try:
                 ledger.whole(item, kind, host)
-            except (ValueError, KeyError, TypeError) as error:
+            except (ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
                 ledger.refuse(item, f"the removed entry cannot be restated in v3: {error}")
     for owner, group in owners.items():
         ledger.parts(owner, group)
