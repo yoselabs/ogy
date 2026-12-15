@@ -273,7 +273,7 @@ computed one in "Deletion waves" below; this list fixes what comes before it and
 2. Phase 5. Before the first deletion PR: (a) skills rewritten; (b) the MCP adapter on six verbs beside the v1 adapter; (c) the owner's
    decision on the board and the HTML export; (d) the owner accepts the converted KB. Then the rows of "Deletion waves" below, in order 0 to G,
    one PR each: leaves first, a dependency and its consumers together, so `just check` stays green. Each PR also updates the import-linter
-   contracts and `[project.scripts]` for the modules it removes and rewires the other consumers it finds (`tests/conftest.py`, `review.py` and
+   contracts and `[project.scripts]` for the modules it removes and rewires the other consumers it finds (`tests/v1_fixtures.py`, `review.py` and
    `optionput.py` import ledger code).
    Importer targets: `ogy.entry`, `ogy.cli`, `ogy.commands`, `ogy.ops`, `ogy.tracker`, `ogy.built`, `ogy.ontology`, `ogy.web`.
 3. In each PR, delete the matching `COMMANDS` names, kind files, fixtures, test files and AGENTS.md lines, so no step leaves two
@@ -289,7 +289,7 @@ The rows group the layers of the import graph of the 185 v1 Python modules (151 
 `ogy.convert`): layer 1 is every module nothing else imports, and each next layer is what only the layers before it import. Row 0 is the
 converter: it imports the v1 core, so it goes first once the owner accepts the converted KB. A test or tool goes in the row of the earliest
 v1 module it needs, directly or through another file in `tests/` or `tools/` (a file that needs several rows is rewired onto v3 before then,
-or deleted with that row); a test that reaches v1 only through a pytest fixture (for example the v1 CLI helpers in `tests/conftest.py`) is
+or deleted with that row); a test that reaches v1 only through a pytest fixture (for example the v1 CLI helpers in `tests/v1_fixtures.py`) is
 invisible to the import scan, so the whole suite runs in each PR. Each row is gated by a bare `just check` and by `just v1-importers` on
 its modules, and also deletes the matching `COMMANDS` names, kind files, fixtures, docs, skills lines, import-linter contract entries and
 AGENTS.md rules (Order, step 3), and drops its modules from the `Importer targets` of Order step 2. `tests/test_v1_deletion_waves.py`
