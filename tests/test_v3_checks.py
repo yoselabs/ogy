@@ -387,8 +387,9 @@ def test_answered_delegation_condition_consumes_facts_and_parameters(tmp_path, c
     step = snapshot.entries["flow/launch"].records("steps")[0]
     step.drop("reads")
     step.drop("uses")
-    snapshot.entries["decision/policy"].write_fields(
-        options=[
+    snapshot.entries["decision/policy"].write(
+        "options",
+        [
             {
                 "id": "grant",
                 "delegates": {"targets": ["area/shop"], "when": {"reads": ["term/item#facts/contact"], "uses": ["parameter/hold"]}},

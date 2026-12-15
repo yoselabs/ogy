@@ -19,7 +19,7 @@ from ogy.v3 import git_reader
 from ogy.v3 import snapshot as reader
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.cli import check, run
-from ogy.v3.graph import dependencies, step_graph
+from ogy.v3.graph import dependency_paths, step_graph
 from ogy.v3.model import Record, Unresolved, Value, literal_data, same_literal
 from ogy.v3.records import record_data
 from ogy.v3.rules import Rule
@@ -308,7 +308,7 @@ def test_unresolved_fields_and_literal_prose_round_trip(tmp_path):
     assert entry.value("area") == "shop"
     assert entry.value("missing") is Unresolved.MISSING
     assert entry.records("steps")[0].value("who") is Unresolved.UNKNOWN
-    assert dependencies(snapshot, "flow/one") == {"area/shop", "flow/one", "flow/one#steps/work", "flow/one#outcomes/work/done"}
+    assert set(dependency_paths(snapshot, "flow/one")) == {"area/shop", "flow/one", "flow/one#steps/work", "flow/one#outcomes/work/done"}
     assert all(not targets for targets in step_graph(snapshot).values())
     path = tmp_path / "flow/one.yml"
     any_yaml.replace(path, literal_data(record_data(entry)))
