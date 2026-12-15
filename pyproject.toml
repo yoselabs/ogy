@@ -412,11 +412,11 @@ ignore_imports = ["ogy.v3.git_reader -> git_porcelain"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "Only the MCP server module imports the MCP libraries"
+name = "Only the MCP adapters import the MCP libraries"
 type = "forbidden"
 source_modules = ["ogy"]
 forbidden_modules = ["fastmcp", "mcp", "argparse_mcp"]
-ignore_imports = ["ogy.mcp_server -> fastmcp", "ogy.mcp_server -> argparse_mcp"]
+ignore_imports = ["ogy.mcp_server -> fastmcp", "ogy.mcp_server -> argparse_mcp", "ogy.v3.mcp_server -> fastmcp", "ogy.v3.mcp_server -> argparse_mcp"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
@@ -430,12 +430,12 @@ allow_indirect_imports = true
 [[tool.importlinter.contracts]]
 name = "Entry points sit above the command layer, which sits above the operations"
 type = "layers"
-layers = ["ogy.__main__", "ogy.entry", "ogy.web", "ogy.mcp_server", "ogy.cli", "ogy.commands", "ogy.ops"]
+layers = ["ogy.__main__", "ogy.entry", "ogy.web", "ogy.mcp_server", "ogy.v3.mcp_server", "ogy.cli", "ogy.commands", "ogy.ops"]
 
 [[tool.importlinter.contracts]]
-name = "The v3 dispatcher sits above its independent verb modules"
+name = "The v3 MCP adapter sits above the dispatcher and its independent verb modules"
 type = "layers"
-layers = ["ogy.v3.cli", "ogy.v3.cli_answer | ogy.v3.cli_check | ogy.v3.cli_find | ogy.v3.cli_put | ogy.v3.cli_review | ogy.v3.cli_show", "ogy.v3.speaker"]
+layers = ["ogy.v3.mcp_server", "ogy.v3.cli", "ogy.v3.cli_answer | ogy.v3.cli_check | ogy.v3.cli_find | ogy.v3.cli_put | ogy.v3.cli_review | ogy.v3.cli_show", "ogy.v3.speaker"]
 
 [[tool.importlinter.contracts]]
 name = "No import cycles between the modules of ogy"
