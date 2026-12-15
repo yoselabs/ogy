@@ -20,6 +20,7 @@ Built here: decision software/cli/decision/agent-view-projection.
 
 import contextlib
 import io
+import re
 import threading
 from functools import partial, wraps
 from pathlib import Path
@@ -309,6 +310,7 @@ def build_v3(repo: Path | None = None) -> FastMCP:
         if repo is not None:
             for field in V3_PINNED_FORBIDDEN:
                 tool.parameters["properties"].pop(field, None)
+            tool.description = re.sub(r" ?\[--(?:repo|rev) [A-Z]+\]", "", tool.description or "")  # the usage line names them too
         tool.annotations = v3_annotations(tool.name)
         server.add_tool(tool)
     return server
