@@ -96,7 +96,7 @@ class ImmutableFiles(TemporaryDirectories):
         """Allocate same-filesystem witnesses before retaining undo or touching live files."""
         for parent in sorted({path.parent for path in self.planned}):
             parent.mkdir(parents=True, exist_ok=True)
-            temporary = tempfile.TemporaryDirectory(prefix=".ogy-v3-owned-", dir=parent)
+            temporary = tempfile.TemporaryDirectory(prefix=".ogy-v3-owned-", dir=parent, delete=False)
             self.temporaries.append(temporary)
             self.directories[parent] = Path(temporary.name)
 
@@ -150,6 +150,7 @@ def before_image(path: Path, *, required: bool = False) -> tuple[bytes, int] | N
 
 def validate_destinations(root: Path, paths: set[Path]) -> None:
     """Refuse escapes and linked directory components below the canonical base before any mutation."""
+    root = working_root(root)
     base = base_path(root).parent
     for path in sorted(paths):
         if not path.is_relative_to(base) or ".." in path.relative_to(base).parts:

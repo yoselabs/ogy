@@ -1,6 +1,7 @@
 """Publication obstruction and restoration failures (ogy-108i)."""
 
 import errno
+import gc
 import os
 import tempfile
 from copy import deepcopy
@@ -738,3 +739,26 @@ def test_redirected_rollback_preserves_other_bases_acknowledged_edit(tmp_path, l
             publish(root, {root / "parameter/duration.yml": {"value": 9}}, set(), fail)
     assert load(other).entries["parameter/duration"].value("value") == 3
     assert publication_recovery.journal_path(root).exists()
+
+
+def test_rejected_redirected_cleanup_never_deletes_implicitly(tmp_path):
+    """ogy-fb2wl Astra 1: garbage collection cannot bypass the directory boundary check."""
+    root = tmp_path / "facts"
+    owner = root / "history/content"
+    created = publication_recovery.ImmutableFiles({owner / "entry.yml"})
+    created.prepare()
+    name = Path(created.temporaries[0].name).name
+    owner.rename(root / "original-content")
+    other = tmp_path / "other"
+    protected = other / name
+    protected.mkdir(parents=True)
+    protected_file = protected / "acknowledged.txt"
+    protected_file.write_bytes(b"Keep the other directory.")
+    owner.symlink_to(other, target_is_directory=True)
+    message = "injected publication failure"
+    original = RuntimeError(message)
+    with pytest.RaisesGroup(RuntimeError, publication.ReloadRefusedError):
+        publication_recovery.rollback(root, {}, set(), original, created)
+    created.temporaries.clear()
+    gc.collect()
+    assert protected_file.read_bytes() == b"Keep the other directory."

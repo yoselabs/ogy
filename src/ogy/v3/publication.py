@@ -87,7 +87,7 @@ def stage_candidate(root: Path, changes: dict[Path, Value], removed: set[Path], 
         message = "candidate staging requires a directory outside the entry root"
         raise ReloadRefusedError(message)
     cleanup = TemporaryDirectories(label="candidate staging")
-    temporary = tempfile.TemporaryDirectory(prefix=".ogy-v3-candidate-", dir=parent)
+    temporary = tempfile.TemporaryDirectory(prefix=".ogy-v3-candidate-", dir=parent, delete=False)
     cleanup.temporaries.append(temporary)
     try:
         staging = Path(temporary.name)

@@ -66,15 +66,20 @@ def save_batch(
         return prepare_save(replace(source, answers=None), batch)
     if source.context.requested_revision != "." or source.context.revision != ".":
         return refused(source, "only the working copy can be written")
-    if working_root(root, source.repository) != baseline.root:
-        return refused(source, "storage baseline belongs to another directory")
-    root = baseline.root
-    repository = repository_root(source.repository).resolve() if source.repository is not None else None
-    require_contained(root, repository)
     try:
+        if working_root(root, source.repository) != baseline.root:
+            return refused(source, "storage baseline belongs to another directory")
+        root = baseline.root
+        repository = repository_root(source.repository).resolve() if source.repository is not None else None
+        require_contained(root, repository)
         lock = acquire(root, "ogy v3 put")
-    except LockHeldError as error:
-        return refused(source, f"base busy: another reader or writer holds {error.path}; retry after it finishes")
+    except (LockHeldError, OSError, ValueError) as error:
+        message = (
+            f"base busy: another reader or writer holds {error.path}; retry after it finishes"
+            if isinstance(error, LockHeldError)
+            else str(error)
+        )
+        return refused(source, message)
     with lock:
         return save_locked(root, source, batch, events if events is not None else {}, content if content is not None else {})
 

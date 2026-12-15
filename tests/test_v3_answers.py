@@ -38,8 +38,15 @@ def test_relative_repository_and_parent_alias_share_answer_identity(repo, monkey
     selected = Path(repo.name)
     spelling = Path(layout)
     if alias:
-        (repo / "nested").mkdir()
-        (repo / "link").symlink_to(repo / "nested", target_is_directory=True)
+        physical = repo / "physical"
+        (physical / "nested").mkdir(parents=True)
+        (repo / "link").symlink_to(physical / "nested", target_is_directory=True)
+        physical_shop = shop()
+        physical_shop.entries["parameter/hold"].write("value", 417)
+        persist_snapshot(physical / layout, physical_shop)
+        root = physical / layout
+        meaning = review_cards(load(root), ["decision/policy"]).fingerprint
+        assert meaning != review_cards(load(repo / layout), ["decision/policy"]).fingerprint
         spelling = Path("link") / ".." / layout
     if operation == "review":
         with locked_review(spelling, ["decision/policy"], meaning, by="owner", repository=selected) as receipt:
@@ -55,6 +62,8 @@ def test_relative_repository_and_parent_alias_share_answer_identity(repo, monkey
         )
         assert result.can_save, result.findings
         assert load(root).entries["parameter/hold"].value("value") == 3
+        if alias:
+            assert load(repo / layout).entries["parameter/hold"].value("value") != 3
 
 
 def test_effective_fixture_uses_the_production_answer_builder(monkeypatch):
