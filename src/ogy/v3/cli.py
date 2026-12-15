@@ -103,6 +103,8 @@ def run(argv: Sequence[str] | None = None) -> int:
         sys.stdout.write("Integrity corrupt; no trustworthy base. Affected scope is named above.\n")
         return refused(args, 3)
     sys.stdout.write(snapshot.context.header())
+    if snapshot.forks:
+        sys.stdout.write(f"{len(snapshot.forks)} history forks: see check\n")
     code = MODULES[args.command].invoke(snapshot, args, baseline)
     if code == 0:
         sys.stdout.write(hint)

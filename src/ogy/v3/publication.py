@@ -12,6 +12,7 @@ from content_digest import digest_bytes
 
 from ogy.v3.assignments import prescriptions
 from ogy.v3.checks import check
+from ogy.v3.history import validate_history
 from ogy.v3.history_write import history_documents
 from ogy.v3.model import Value, literal_data, record_data, same_literal
 from ogy.v3.part_ids import identity_registry, normalize_allocations
@@ -80,6 +81,8 @@ def reload_candidate(root: Path, candidate: Snapshot, findings: tuple[Finding, .
     if reloaded.errors:
         message = "serialized candidate cannot reload: " + "; ".join(error.text for error in reloaded.errors)
         raise ReloadRefusedError(message)
+    if reloaded.forks:
+        validate_history(reloaded.history, reloaded.entries)
     if not same_literal(candidate_meaning(candidate), candidate_meaning(reloaded)):
         message = "serialized candidate cannot rebuild entry meanings, reviewed prescriptions or allocated identities"
         raise ReloadRefusedError(message)

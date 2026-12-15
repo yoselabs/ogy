@@ -15,6 +15,7 @@ from ogy.v3.candidates import (
 from ogy.v3.check_scope import per_record, per_snapshot
 from ogy.v3.directed_graph import cyclic_components
 from ogy.v3.fingerprints import fingerprint
+from ogy.v3.forks import implicated
 from ogy.v3.links import Finding, walked
 from ogy.v3.model import (
     EffectiveAnswer,
@@ -40,7 +41,8 @@ if TYPE_CHECKING:
 
 def build_effective_view(snapshot: Snapshot) -> EffectiveView:
     """Own answer selection, supersession and surviving option reconstruction."""
-    reviewed = reviewed_history(snapshot)
+    targets, events = implicated(snapshot)
+    reviewed = tuple(answer for answer in reviewed_history(snapshot) if answer.id not in events and answer.decision not in targets)
     answers = read_answers(reviewed)
     cycles = supersession_cycles(answers)
     fields = surviving_prescriptions(answers, cycles, placed(snapshot))
@@ -124,10 +126,11 @@ def pending_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
 
 
 def answer_states(snapshot: Snapshot) -> Callable[[str], str]:
-    """The state of an answer event by its key: `pending`, `effective`, or `superseded` (neither); callers word it for their reader."""
+    """An answer event's state: forked, pending, effective or superseded; callers word it for their reader."""
     effective = {answer.id for answer in effective_answers(snapshot)}
     pending = {answer.id for answer in pending_answers(snapshot)}
-    return lambda key: "pending" if key in pending else "effective" if key in effective else "superseded"
+    forked = implicated(snapshot)[1]
+    return lambda key: "forked" if key in forked else "pending" if key in pending else "effective" if key in effective else "superseded"
 
 
 def prescribed_fields(value: Value, path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Value]]:
@@ -189,7 +192,9 @@ def surviving_prescriptions(
 
 
 def placed(snapshot: Snapshot) -> frozenset[tuple[str, str, str]]:
-    return frozenset((event, decision, target) for target, (event, decision) in creations(snapshot.history).items())
+    return frozenset(
+        (event, decision, target) for target, (event, decision) in creations(snapshot.history, excluded=implicated(snapshot)[1]).items()
+    )
 
 
 def effective_snapshot(snapshot: Snapshot) -> Snapshot:
