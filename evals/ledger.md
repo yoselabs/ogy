@@ -2181,3 +2181,36 @@ removed ledgers become valid loss events rebuilt from their snapshots (removed s
 chain by UTC instant, malformed ledger items are listed, a merged rule's option effect is a listed loss, not a deleted
 decision, flow links are qualified and typed, no local id is invented, a removed id reused by a live entry is refused. Next: phase 4b needs the owner's
 answers on entity/term and principle/decision clashes and on how v1 answers enter v3.
+
+
+Slice 20 (ogy-njo7), 2026-12-15: **untested as an agent eval**.
+Question: does a carried effective-decision binding retain reviewed meaning across
+separate CLI preview and save calls? Primary metric: cross-call freshness
+regression failures; adopt at zero, a failing mutation in both layouts, and bare
+`just check` exit 0. No model arms or agent measurement ran.
+
+Slice 19 already satisfies the acceptance criteria: `assignments.effective_content`
+owns surviving prescription meaning, `inspections.binding_value` resolves it,
+`fingerprints.fingerprint` owns canonical hashing, and the writer checks the
+carried inspection against locked durable history. Round 3 A1 and round 4 S1
+already guard concurrent/imported binding checks and checking-only evidence.
+No production change or second fingerprint implementation is needed.
+
+The 12 new CLI scenarios in
+`tests/test_v3_inspections.py::test_cross_call_save_checks_only_carried_reviewed_meaning`
+cover entries and direct facts layouts, with/without a decision binding, across
+changed reviewed prescriptions, candidate-only rewrites and unrelated edits.
+A valid superseding answer changes the duration from five to three: a carried
+binding refuses with R2 and preserves all YAML bytes; without a binding, save
+uses current reviewed meaning. Candidate rewrites to two preserve the immutable
+reviewed prescription of five and do not invalidate its decision binding.
+The bead's original inline-prescription reproducer predates slice 19's durable
+reviewed history; these scenarios exercise the current account instead.
+
+All 12 pass without source changes. An in-memory mutation removing effective
+prescriptions from binding resolution produces two intended failures, one per
+layout (save incorrectly exits 0 instead of R2); four controls pass. The mutation
+ends with its process and changes no source files. An initial fixture error used
+`fields: [[]]` rather than the supported whole-target `fields: []`; its four
+setup failures are excluded from the regression result. Final gate result is
+reported at handoff.
