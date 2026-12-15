@@ -1,37 +1,5 @@
 # OGY eval ledger
 
-### ogy-h4zr Phase 4 rehearsal over docs/kb (2026-12-15)
-
-**untested as an agent eval**; deterministic counts, no code change beyond two stale
-"too slow" lines. Question: what does converting ogy's own `docs/kb` to a v3 base leave open? Primary metric: v3 check findings on the
-saved base and answered v1 decisions whose meaning changed; no adoption threshold, it is a report (`docs/thoughts/phase4-rehearsal.md`).
-Run: converter 14 s, 657 entries; `save_batch` into a scratch git base 96 s; `ogy3 check` 12 s, exit 0, 1018 holes (agent 889, owner 129),
-the same count as the converter's in-memory `--check`. 159 of 429 answered decisions changed meaning; no owner answer converted. Eight beads
-filed (ogy-ryebb, ogy-1dtfy, ogy-bu2g0, ogy-8ez34, ogy-bxr60, ogy-tq57y, ogy-f52eu, ogy-2n7dd). `evals/convert/own-kb` regenerated.
-Record: ogy-h4zr.
-
-### ogy-v18c4 Parallel eval record merges (2026-12-15)
-
-**Untested as an agent eval**; deterministic regression only. Question: can union
-preserve independent multi-line records in both eval files? Primary engineering
-metric: missing or duplicated record lines and attribute-free control failures;
-adopt at zero with distinct heading and last line per record.
-The original single-line test missed union's shared-boundary refinement. Replacing
-its fixture with multi-line records first produced two expected union failures
-and two passing conflict controls. The new prefix guard then rejected both old
-branch records before they were rewritten; historical records were untouched.
-`tests/test_eval_merges.py` exercises repository merges and direct
-`git merge-file --union` through git_porcelain, in both files and insertion
-positions. Without the convention the direct driver shares the final sentence
-and collapses paragraphs. With it both complete bodies survive exactly once,
-including identical final sentences, headings and unique closing markers.
-The pure prefix guard checks only records before the first legacy entry and has
-synthetic missing-heading, missing-marker, mismatched-marker and multiple-record cases.
-Validation: all 28 merge/shape cases pass; `just lint`, `just typecheck`
-and `just ogy check` pass (lint needed one formatting correction). No model comparison or performance claim.
-WHAT ELSE: coordinator full `just check` and delivery remain; concurrent edits to
-historical records remain unsafe under union and must be new correction records.
-Record: ogy-v18c4.
 Frozen history: new records are one file each under `evals/records/ledger/` (see [README](README.md)). Nothing is added here.
 
 Slice 26 Astra round 2 (`ogy-clfxq`, `ogy-xbjqv`, 2026-12-15): **untested as an agent eval**.
