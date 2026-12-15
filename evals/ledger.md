@@ -1,5 +1,25 @@
 # OGY eval ledger
 
+Slice 21 tool-bound receipts (ogy-c0oh, 2026-12-15): **untested as an agent eval**.
+Question: do retained receipts bind the displayed review to its answer without
+trusting checking-only evidence or current renderers? Primary engineering metric:
+receipt integrity regression failures; adopt at zero plus bare `just check` and
+`just ogy check` exit 0. No model arms or agent-quality measurements ran.
+
+The C15 scenarios in `tests/test_v3_receipts.py` cover forged meaning, edited lines
+with card diagnostics, reordered identities/displays, missing targets, create
+absence, forged effects, stale proposal/target/authority/revision, missing or
+unimplemented delegation bases, historical revocation, load/import refusal and
+position-free card fingerprints. Shop retains the five-day baseline and the
+three-day effect. Historical validation uses retained content without rendering;
+the live path and migrated answer fixtures use `review_display.build_receipt`.
+
+The invalid-snapshot regression first failed (33 controls passed); receipt
+eligibility now also requires no integrity errors. Checking-only inputs are
+refused for empty and forged answers, hypothetical views and approval claims.
+Gate results and focused regression totals are reported at handoff. These checks
+measure deterministic integrity, not owner comprehension or agent performance.
+
 Slice 19 narrow S3 fix (ogy-xipo): **untested as an agent eval**. Primary
 metric: inconsistent import data-loss failures; adopt at zero plus bare
 `just check` exit 0. The extended S2 matrix first produced 16 failures and

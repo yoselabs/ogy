@@ -4,6 +4,7 @@ constitution: area/constitution
   Question details: {"applies_to": ["flow/launch#steps/spawn", "flow/resume#steps/spawn"], "area": "delegation", "because": "unknown"}
   Current effective answers: none
   Pending answers: none
+  Authority: {"grants": {}, "owner": "owner"}
   Proposal: absent
   Targets (effective baseline; omitted fields stay unchanged):
     flow/launch#steps/show-link: {"does": "Show the returned Live view URL as a link to the user.", "id": "show-link", "mode": "automatic", "outcomes": [{"id": "shown", "label": "Link shown", "to": {"complete": "Run id and live-view link returned; eventual worker result remains outstanding."}}], "reads": ["term/session#facts/live-link"], "who": "actor/coordinator"}
@@ -42,6 +43,7 @@ constitution: area/constitution
   Question details: {"applies_to": ["flow/launch#steps/spawn", "flow/resume#steps/spawn"], "area": "delegation", "because": "unknown", "uses": ["parameter/follow-up-deadline"]}
   Current effective answers: none
   Pending answers: none
+  Authority: {"grants": {}, "owner": "owner"}
   Proposal: absent
   Targets (effective baseline; omitted fields stay unchanged):
     flow/launch#steps/show-link: {"does": "Show the returned Live view URL as a link to the user.", "id": "show-link", "mode": "automatic", "outcomes": [{"id": "shown", "label": "Link shown", "to": {"complete": "Run id and live-view link returned; eventual worker result remains outstanding."}}], "reads": ["term/session#facts/live-link"], "who": "actor/coordinator"}

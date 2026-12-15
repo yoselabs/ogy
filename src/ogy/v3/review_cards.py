@@ -11,39 +11,18 @@ from ogy.v3.field_fills import bind_supplied
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.flows import mode
 from ogy.v3.graph import destination
+from ogy.v3.inspections import binding_value
 from ogy.v3.model import Record, parse_fields, validate
 from ogy.v3.readiness import exact
 from ogy.v3.records import record_data, thaw_value
+from ogy.v3.review_display import ReviewCard, ReviewDisplay
 from ogy.v3.schema import COMMON, KINDS, SHAPES
-from ogy.v3.values import Unresolved, Value, binding_marker, same_literal
+from ogy.v3.values import Unresolved, Value, binding_marker, is_missing, same_literal
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
 
     from ogy.v3.snapshot import Snapshot
-
-
-@dataclass(frozen=True)
-class ReviewCard:
-    """One already rendered card; later candidate mutations cannot change its display."""
-
-    identity: str
-    lines: tuple[str, ...]
-
-
-@dataclass(frozen=True)
-class ReviewDisplay:
-    """The exact ordered display to fingerprint and re-render under the answer writer lock."""
-
-    header: str
-    cards: tuple[ReviewCard, ...]
-
-    def render(self) -> str:
-        return self.header + "".join(f"{index}. " + "\n".join(card.lines) + "\n" for index, card in enumerate(self.cards, 1))
-
-    @property
-    def fingerprint(self) -> str:
-        return fingerprint(self.render())
 
 
 @dataclass(frozen=True)
@@ -221,6 +200,15 @@ def metadata(option: Record) -> dict[str, Value]:
     return {key: value for key, value in record_data(option).items() if key not in {"id", "label", "sets"}}
 
 
+def card_authority(snapshot: Snapshot, identity: str, entry: Record) -> Record:
+    grants: dict[str, Value] = {}
+    for answer in sorted(effective_answers(snapshot), key=lambda item: item.id):
+        grant = answer.option.child("delegates")
+        if answer.decision != identity and {identity, f"area/{entry.text('area')}"} & set(grant.strings("targets")):
+            grants[answer.id] = {"fingerprint": fingerprint(grant.data), **grant.data}
+    return Record({"owner": "owner", "grants": grants}, readonly=True)
+
+
 def option_lines(active: Snapshot, options: tuple[Record, ...], targets: set[str], calls: tuple[str, ...]) -> list[str]:
     effects = [option_effects(active, option) for option in options]
     common = tuple(effect for effect in effects[0] if all(effect in branch for branch in effects[1:])) if effects else ()
@@ -291,6 +279,8 @@ def review_cards(
         targets.update(related)
         details = {key: value for key, value in entry.data.items() if key not in {"id", "kind", "says", "proposal"}}
         lines = [f"{address}: {exact(entry.value('says'))}", f"  Question details: {exact(details)}", *answer_lines(snapshot, address)]
+        authority = card_authority(snapshot, address, entry)
+        lines.append(f"  Authority: {exact(authority.data)}")
         lines.append(f"  Proposal: {exact(entry.value('proposal'))}")
         lines.append("  Targets (effective baseline; omitted fields stay unchanged):" + ("" if targets else " none"))
         for target in sorted(targets):
@@ -301,6 +291,12 @@ def review_cards(
             lines.append("  Calls now:")
             lines.extend(f"    {line}" for line in calls)
         lines.extend(option_lines(active, options, targets, calls))
-        cards.append(ReviewCard(address, tuple(lines)))
+        baselines = []
+        for target in sorted(targets):
+            value = binding_value(active, target)
+            baselines.append((target, None if is_missing(value) else fingerprint(value)))
+        effects = tuple((f"{address}#{option.text('id')}", fingerprint(thaw_value(option.sets()))) for option in options)
+        cards.append(ReviewCard(address, tuple(lines), tuple(baselines), effects, authority))
     header = snapshot.context.header() + f"constitution: {snapshot.context.constitution}\n"
-    return ReviewDisplay(header, tuple(cards))
+    history_backed = snapshot.answers is None and not snapshot.approval_claims and not snapshot.hypothetical and not snapshot.errors
+    return ReviewDisplay(header, tuple(cards), history_backed)

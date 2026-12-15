@@ -53,6 +53,7 @@ constitution: area/constitution
   Current effective answers:
     reviewed: {"id": "five", "label": "Five days", "sets": {"parameter/hold": {"value": 5}}}
   Pending answers: none
+  Authority: {"grants": {}, "owner": "owner"}
   Proposal: {"chose": "three", "why": "Release stock sooner."}
   Targets (effective baseline; omitted fields stay unchanged):
     parameter/hold: {"area": "shop", "id": "hold", "kind": "parameter", "unit": "days", "value": 5}

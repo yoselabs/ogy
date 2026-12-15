@@ -1,0 +1,362 @@
+"""C15 receipts bind live review and validate retained history without rendering."""
+
+from dataclasses import replace
+from typing import TYPE_CHECKING, cast
+
+import any_yaml
+import pytest
+from process_lock import LockHeldError
+from tests.test_v3_review_cards import shop as review_shop
+from tests.test_v3_writer import creates
+from tests.v3_records import record_answer
+
+from ogy.v3 import review_cards as cards_module
+from ogy.v3.fingerprints import fingerprint
+from ogy.v3.history import History, validate_history
+from ogy.v3.history_events import read_event
+from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Value, record_data
+from ogy.v3.receipt_records import receipt_meaning
+from ogy.v3.receipts import ReceiptError, locked_review
+from ogy.v3.review_cards import review_cards
+from ogy.v3.review_display import build_receipt
+from ogy.v3.snapshot import Context, LoadError, Snapshot, load
+from ogy.v3.storage import read_baseline
+from ogy.v3.storage_lock import acquire
+from ogy.v3.writer import save_batch
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+def value_at(value: Value, *keys: str | int) -> Value:
+    for key in keys:
+        if isinstance(key, str):
+            assert isinstance(value, dict)
+            value = value[key]
+        else:
+            assert isinstance(value, list)
+            value = value[key]
+    return value
+
+
+def map_at(value: Value, *keys: str | int) -> dict[str, Value]:
+    value = value_at(value, *keys)
+    assert isinstance(value, dict)
+    return value
+
+
+def list_at(value: Value, *keys: str | int) -> list[Value]:
+    value = value_at(value, *keys)
+    assert isinstance(value, list)
+    return value
+
+
+def shop():
+    snapshot = review_shop()
+    policy = record_data(snapshot.entries["decision/hold"])
+    policy["id"] = "policy"
+    return Snapshot(entries={"parameter/hold": snapshot.entries["parameter/hold"], "decision/policy": Record(policy)})
+
+
+def reviewed_account():
+    snapshot = shop()
+    snapshot.add(Record({"kind": "decision", "id": "other", "area": "shop", "says": "Another question?", "options": [{"id": "yes"}]}))
+    receipt = build_receipt(review_cards(snapshot, ["decision/policy", "decision/other"]))
+    event = record_data(record_answer(snapshot, "decision/policy", "three", identity="selected"))
+    event["receipt"] = receipt
+    return snapshot, event
+
+
+def with_event(snapshot, event):
+    return History(
+        {**snapshot.history.events, "selected": read_event("selected", event)}, snapshot.history.content, snapshot.history.baseline
+    )
+
+
+def write_shop(root: Path) -> Snapshot:
+    snapshot = shop()
+    for address, entry in snapshot.entries.items():
+        any_yaml.replace(root / f"{address}.yml", record_data(entry))
+    loaded = load(root)
+    assert not loaded.errors
+    return loaded
+
+
+def granted_shop():
+    snapshot = shop()
+    snapshot.add(
+        Record(
+            {
+                "kind": "decision",
+                "id": "grant",
+                "area": "shop",
+                "options": [{"id": "allow", "delegates": {"targets": ["decision/policy"], "when": {"text": "Only reversible changes."}}}],
+            }
+        )
+    )
+    record_answer(snapshot, "decision/grant", "allow", identity="permission")
+    return snapshot
+
+
+@pytest.mark.parametrize("literal", [5, 3])
+def test_shop_receipt_has_five_members_and_inline_display_with_five_day_baseline(literal):
+    snapshot = shop()
+    record_answer(snapshot, "decision/policy", "five", identity="five-days")
+    five = fingerprint(record_data(snapshot.entries["parameter/hold"]))
+    snapshot.entries["parameter/hold"].write("value", literal)
+    display = review_cards(snapshot, ["decision/policy"])
+    receipt = build_receipt(display)
+    assert set(receipt) == {"cards", "meaning", "targets", "effects", "authority", "display"}
+    assert receipt["meaning"] == display.fingerprint
+    assert map_at(receipt, "targets")["parameter/hold"] == five
+    assert map_at(receipt, "effects")["decision/policy#three"] == fingerprint({"parameter/hold": {"value": 3}})
+    assert map_at(receipt, "authority", "decision/policy")["owner"] == "owner"
+    assert "  Authority:" in display.render()
+    assert "Who did answer" not in display.render()
+    event = record_answer(snapshot, "decision/policy", "three", identity="selected")
+    assert event.child("before").text("parameter/hold") == fingerprint(record_data(snapshot.entries["parameter/hold"]))
+    validate_history(snapshot.history, snapshot.entries)
+
+
+def test_card_fingerprint_is_position_free_but_meaning_preserves_card_order():
+    snapshot, _ = reviewed_account()
+    left = review_cards(snapshot, ["decision/policy", "decision/other"])
+    right = review_cards(snapshot, ["decision/other", "decision/policy"])
+    focused = review_cards(snapshot, ["decision/policy"])
+    assert (
+        left.card_fingerprints["decision/policy"]
+        == right.card_fingerprints["decision/policy"]
+        == focused.card_fingerprints["decision/policy"]
+    )
+    assert left.fingerprint != right.fingerprint
+
+
+@pytest.mark.parametrize(
+    "change", ["meaning", "line", "cards", "display-order", "missing-target", "baseline", "effect", "choice", "extra-member"]
+)
+def test_historical_receipt_tampering_is_refused(change):
+    snapshot, event = reviewed_account()
+    receipt = cast("dict[str, Value]", event["receipt"])
+    if change == "meaning":
+        receipt["meaning"] = "a" * 64
+    elif change == "line":
+        lines = list_at(receipt, "display", "cards", 0, "lines")
+        first = lines[0]
+        assert isinstance(first, str)
+        lines[0] = first + " altered"
+    elif change == "cards":
+        list_at(receipt, "cards").reverse()
+    elif change == "display-order":
+        list_at(receipt, "display", "cards").reverse()
+    elif change == "missing-target":
+        del map_at(receipt, "targets")["parameter/hold"]
+    elif change == "baseline":
+        map_at(receipt, "targets")["parameter/hold"] = fingerprint({"value": 3})
+    elif change == "effect":
+        map_at(receipt, "effects")["decision/policy#three"] = fingerprint({"parameter/hold": {"value": 5}})
+    elif change == "choice":
+        map_at(event, "choice")["decision"] = "decision/not-reviewed"
+    else:
+        receipt["unexpected"] = "no"
+    with pytest.raises(ValueError) as refused:
+        validate_history(with_event(snapshot, event), snapshot.entries)
+    if change == "line":
+        assert "decision/policy" in str(refused.value)
+
+
+def test_historical_validation_never_rerenders_or_uses_current_authority(monkeypatch):
+    snapshot, event = reviewed_account()
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("historical validation must not render")
+
+    monkeypatch.setattr(cards_module, "review_cards", forbidden)
+    snapshot.entries["decision/policy"].write("says", "Changed after the answer.")
+    validate_history(with_event(snapshot, event), snapshot.entries)
+
+
+def test_effect_hash_is_cross_checked_against_reviewed_option_even_if_meaning_is_resealed():
+    snapshot, event = reviewed_account()
+    receipt = map_at(event, "receipt")
+    map_at(receipt, "effects")["decision/policy#three"] = fingerprint({})
+    receipt["meaning"] = receipt_meaning(receipt)
+    with pytest.raises(ValueError, match="effect"):
+        validate_history(with_event(snapshot, event), snapshot.entries)
+
+
+@pytest.mark.parametrize(
+    "by,delegated,allowed",
+    [
+        ("owner", None, True),
+        ("agent", "permission", True),
+        ("agent", None, False),
+        ("agent", "missing", False),
+        ("agent", "rule/default-v1", False),
+        ("owner", "permission", False),
+    ],
+)
+def test_live_authority_checks_the_displayed_basis(tmp_path, by, delegated, allowed):
+    snapshot = granted_shop()
+    display = review_cards(snapshot, ["decision/policy"])
+    for address, entry in snapshot.entries.items():
+        any_yaml.replace(tmp_path / f"{address}.yml", record_data(entry))
+    for ref, entry in snapshot.history.content.items():
+        any_yaml.replace(tmp_path / "history/content" / f"{ref}.yml", record_data(entry))
+    for key, entry in snapshot.history.events.items():
+        any_yaml.replace(tmp_path / "history/events" / f"{key}.yml", record_data(entry))
+    if allowed:
+        with locked_review(tmp_path, ["decision/policy"], display.fingerprint, by=by, delegated=delegated) as receipt:
+            assert map_at(receipt, "authority", "decision/policy", "grants", "permission")["when"] == {"text": "Only reversible changes."}
+            with pytest.raises(LockHeldError):
+                acquire(tmp_path, "another writer")
+    else:
+        with (
+            pytest.raises(ReceiptError, match="R3"),
+            locked_review(tmp_path, ["decision/policy"], display.fingerprint, by=by, delegated=delegated),
+        ):
+            pytest.fail("must refuse")
+
+
+@pytest.mark.parametrize("change", ["proposal", "target", "revision", "authority"])
+def test_live_stale_review_refuses_with_fresh_card_fingerprints(tmp_path, change):
+    snapshot = write_shop(tmp_path)
+    display = review_cards(replace(snapshot, context=Context(revision="old")) if change == "revision" else snapshot, ["decision/policy"])
+    if change == "proposal":
+        data = record_data(snapshot.entries["decision/policy"])
+        data["proposal"] = {"chose": "five"}
+        any_yaml.replace(tmp_path / "decision/policy.yml", data)
+    elif change == "target":
+        data = record_data(snapshot.entries["parameter/hold"])
+        data["value"] = 7
+        any_yaml.replace(tmp_path / "parameter/hold.yml", data)
+    elif change == "authority":
+        snapshot = granted_shop()
+        original = build_receipt(display)
+        assert build_receipt(review_cards(snapshot, ["decision/policy"]))["authority"] != original["authority"]
+        # A newly eligible authority changes the review even without changing policy.
+        for address, entry in snapshot.entries.items():
+            any_yaml.replace(tmp_path / f"{address}.yml", record_data(entry))
+        for ref, entry in snapshot.history.content.items():
+            any_yaml.replace(tmp_path / "history/content" / f"{ref}.yml", record_data(entry))
+        for key, entry in snapshot.history.events.items():
+            any_yaml.replace(tmp_path / "history/events" / f"{key}.yml", record_data(entry))
+    with (
+        pytest.raises(ReceiptError, match="R2") as refused,
+        locked_review(tmp_path, ["decision/policy"], display.fingerprint),
+    ):
+        pytest.fail("must refuse")
+    assert "decision/policy" in refused.value.card_fingerprints
+
+
+@pytest.mark.parametrize("override", ["empty", "forged", "hypothetical", "approval"])
+def test_receipt_builder_refuses_checker_only_views(override):
+    snapshot = shop()
+    if override == "hypothetical":
+        snapshot.hypothetical = True
+    elif override == "forged":
+        snapshot.answers = (
+            EffectiveAnswer("forged", "decision/policy", Record({"id": "three", "sets": {"parameter/hold": {"value": 3}}})),
+        )
+    elif override == "approval":
+        snapshot.approval_claims = (ApprovalClaim("decision/policy", ((),)),)
+    else:
+        snapshot.answers = ()
+    with pytest.raises(ValueError, match="history"):
+        build_receipt(review_cards(snapshot, ["decision/policy"]))
+
+
+def test_create_requires_absence_even_when_receipt_meaning_is_recomputed():
+    snapshot = shop()
+    snapshot.entries["decision/policy"].write("options", [{"id": "new", "sets": {"parameter/new": {"area": "shop", "value": 3}}}])
+    event = record_data(record_answer(snapshot, "decision/policy", "new", identity="selected"))
+    receipt = map_at(event, "receipt")
+    assert map_at(receipt, "targets")["parameter/new"] is None
+    map_at(receipt, "targets")["parameter/new"] = fingerprint({})
+    receipt["meaning"] = receipt_meaning(receipt)
+    with pytest.raises(ValueError, match="absence"):
+        validate_history(with_event(snapshot, event), snapshot.entries)
+
+
+def test_missing_target_and_reordered_display_fail_even_when_resealed():
+    for change in ("target", "order"):
+        snapshot, event = reviewed_account()
+        if change == "target":
+            del map_at(event, "receipt", "targets")["parameter/hold"]
+        else:
+            list_at(event, "receipt", "display", "cards").reverse()
+        map_at(event, "receipt")["meaning"] = receipt_meaning(map_at(event, "receipt"))
+        with pytest.raises(ValueError, match=r"target|order"):
+            validate_history(with_event(snapshot, event), snapshot.entries)
+
+
+def test_historical_agent_basis_is_bound_to_its_retained_authority():
+    snapshot = granted_shop()
+    event = record_data(record_answer(snapshot, "decision/policy", "three", identity="selected"))
+    event.update(by="agent", delegated="permission")
+    snapshot.history = with_event(snapshot, event)
+    validate_history(snapshot.history, snapshot.entries)
+    event["delegated"] = "not-reviewed"
+    with pytest.raises(ValueError, match="authority"):
+        validate_history(with_event(snapshot, event), snapshot.entries)
+
+
+def test_later_grant_revocation_does_not_invalidate_an_answer_receipt():
+    snapshot = granted_shop()
+    policy = snapshot.entries["decision/grant"]
+    options = [record_data(option) for option in policy.options()]
+    policy.write("options", [*options, {"id": "stop"}])
+    event = record_data(record_answer(snapshot, "decision/policy", "three", identity="selected"))
+    event.update(by="agent", delegated="permission")
+    snapshot.history = with_event(snapshot, event)
+    revoked = record_data(record_answer(snapshot, "decision/grant", "stop", identity="revoked"))
+    revoked["supersedes"] = [{"event": "permission", "target": "decision/grant", "fields": [["options", "allow", "delegates"]]}]
+    snapshot.history = History({**snapshot.history.events, "revoked": read_event("revoked", revoked)}, snapshot.history.content)
+    receipt = build_receipt(review_cards(snapshot, ["decision/policy"]))
+    assert not map_at(receipt, "authority", "decision/policy")["grants"]
+    validate_history(snapshot.history, snapshot.entries)
+
+
+def test_invalid_historical_receipt_is_an_integrity_error_on_load_and_import(tmp_path):
+    root = tmp_path / "facts"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    snapshot = load(root)
+    snapshot.add(Record({"kind": "decision", "id": "policy", "area": "work", "options": [{"id": "yes"}]}))
+    any_yaml.replace(root / "decision/policy.yml", record_data(snapshot.entries["decision/policy"]))
+    snapshot = load(root)
+    event = record_data(record_answer(snapshot, "decision/policy", "yes", identity="bad"))
+    map_at(event, "receipt")["meaning"] = "0" * 64
+    baseline = read_baseline(root)
+    content: dict[str, Value] = {ref: record_data(entry) for ref, entry in snapshot.history.content.items()}
+    imported = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"bad": event}, content=content)
+    assert not imported.can_save and any(f.check == "R1" for f in imported.findings)
+    any_yaml.replace(root / "history/events/bad.yml", event)
+    assert any(error.subject == "history" and "receipt" in error.text for error in load(root).errors)
+
+
+@pytest.mark.parametrize("target,expected", [("decision/policy", True), ("area/shop", True), ("area/other", False)])
+def test_display_lists_effective_grants_for_the_decision_or_its_area(target, expected):
+    snapshot = shop()
+    when: dict[str, Value] = {"text": "Only if the owner is away.\nRetain this condition."}
+    snapshot.add(
+        Record(
+            {
+                "kind": "decision",
+                "id": "grant",
+                "area": "shop",
+                "options": [{"id": "allow", "delegates": {"targets": [target], "when": when}}],
+            }
+        )
+    )
+    record_answer(snapshot, "decision/grant", "allow", identity="permission")
+    receipt = build_receipt(review_cards(snapshot, ["decision/policy"]))
+    grants = map_at(receipt, "authority", "decision/policy", "grants")
+    assert ("permission" in grants) is expected
+    if expected:
+        assert map_at(grants, "permission")["when"] == when
+
+
+def test_receipt_builder_refuses_a_snapshot_with_integrity_errors():
+    snapshot = shop()
+    snapshot.errors.append(LoadError("history", "Invalid history."))
+    with pytest.raises(ValueError, match="history"):
+        build_receipt(review_cards(snapshot, ["decision/policy"]))

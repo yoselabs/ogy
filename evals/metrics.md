@@ -1,5 +1,9 @@
 # OGY eval metrics: what each one told us
 
+| Metric | Eval | Adoption rule | Evidence and limits |
+|---|---|---|---|
+| Receipt integrity regression failures | Slice 21 tool-bound receipts (ogy-c0oh, 2026-12-15) | Zero failures; bare `just check` and `just ogy check` exit 0 | Invalid-snapshot guard reproduced red with 33 controls green. Receipt eligibility now rejects integrity errors and checking-only inputs, including a forged answer. C15 cases cover retained display/order, targets, effects, authority and freshness. Final totals and gate results are reported at handoff. Untested as an agent eval; no comprehension or agent-quality claim. |
+
 Slice 19 narrow S3 fix (ogy-xipo): **untested as an agent eval**. Primary
 metric: inconsistent import data-loss failures; adopt at zero plus bare
 `just check` exit 0. The extended S2 matrix first produced 16 failures and

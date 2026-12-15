@@ -4,6 +4,7 @@ constitution: area/constitution
   Question details: {"applies_to": ["flow/launch#steps/spawn"], "area": "shop"}
   Current effective answers: none
   Pending answers: none
+  Authority: {"grants": {}, "owner": "owner"}
   Proposal: {"chose": "notify", "why": "Deliver results without caller polling."}
   Targets (effective baseline; omitted fields stay unchanged):
     flow/launch: {"area": "shop", "because": ["pain/work-needed"], "entries": [{"id": "request", "kind": "start", "source": "actor/service", "to": "flow/launch#steps/spawn"}], "id": "launch", "kind": "flow", "says": "Start work and handle eventual results.", "steps": [{"does": "Launch work.", "id": "spawn", "outcomes": [{"id": "ack", "label": "Started", "to": {"complete": "Id returned."}}], "to": "flow/worker", "waits": false, "who": "actor/service"}]}

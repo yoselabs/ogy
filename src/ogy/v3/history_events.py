@@ -5,7 +5,9 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from ogy.v3.model import KINDS, Record, text_matches
+from ogy.v3.history_keys import address_key, content_key, event_key, require
+from ogy.v3.model import Record, text_matches
+from ogy.v3.receipt_records import read_receipt
 lazy from ogy.v3.values import Value
 
 COMMON = frozenset({"operation", "at", "where", "by", "before", "after", "note", "supersedes", "condition"})
@@ -23,26 +25,8 @@ def new_event(data: dict[str, Value]) -> tuple[str, Record]:
     return identity, read_event(identity, {**data, "at": datetime.now(UTC).isoformat()})
 
 
-def require(test: object, message: str) -> None:
-    if not test:
-        raise ValueError(message)
-
-
 def nonempty(value: Value) -> bool:
     return isinstance(value, str) and bool(value.strip())
-
-
-def event_key(value: str) -> bool:
-    return text_matches(value, "id")
-
-
-def content_key(value: Value) -> bool:
-    return isinstance(value, str) and len(value) == 64 and all(char in "0123456789abcdef" for char in value)
-
-
-def address_key(value: str) -> bool:
-    kind, slash, identity = value.partition("/")
-    return bool(slash) and kind in KINDS and text_matches(identity, "id")
 
 
 def references(value: Value) -> dict[str, Value]:
@@ -78,18 +62,7 @@ def read_supersedes(value: Value) -> None:
 
 def read_answer(data: dict[str, Value]) -> None:
     require(nonempty(data.get("said")), "answer requires a live paraphrase in said")
-    receipt = data.get("receipt")
-    require(isinstance(receipt, dict), "answer requires a receipt mapping")
-    if isinstance(receipt, dict):
-        require(set(receipt) == {"cards", "meaning", "targets", "effects", "authority"}, "receipt requires all five members")
-        cards = receipt.get("cards")
-        require(isinstance(cards, list) and all(nonempty(card) for card in cards), "receipt cards must be ordered text identities")
-        require(content_key(receipt.get("meaning")), "receipt requires a meaning fingerprint")
-        require(all(isinstance(receipt.get(key), dict) for key in ("targets", "effects", "authority")), "invalid receipt mappings")
-        references(receipt.get("targets"))
-        effects = receipt.get("effects")
-        if isinstance(effects, dict):
-            require(all(nonempty(key) and content_key(ref) for key, ref in effects.items()), "invalid receipt effect fingerprints")
+    read_receipt(data.get("receipt"))
     choice = data.get("choice")
     require(isinstance(choice, dict), "answer requires choice")
     if isinstance(choice, dict):
