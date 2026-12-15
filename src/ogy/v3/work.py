@@ -71,8 +71,11 @@ class WorkReport:
             item for item in self.items if Status.HOLE in item.labels and item.finding and item.finding.responsible_party == "agent"
         )
 
+    def counts_line(self) -> str:
+        return ", ".join(f"{status}: {count}" for status, count in self.counts.items())
+
     def render(self) -> str:
-        lines = ["computed work (proposed; counts overlap)", ", ".join(f"{status}: {count}" for status, count in self.counts.items())]
+        lines = ["computed work (proposed; counts overlap)", self.counts_line()]
         lines.extend(item.line() for item in self.items if item.labels)
         for name, items in (
             ("waiting", self.waiting),

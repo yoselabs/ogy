@@ -6,6 +6,8 @@ from shutil import copytree
 
 import pytest
 from tests.conftest import commit, init_repo
+from tests.test_v3_receipts import granted_shop
+from tests.v3_records import record_answer
 
 from ogy.v3 import show_views
 from ogy.v3.cli import run
@@ -86,6 +88,30 @@ def test_diff_lists_added_removed_and_changed(shop, tmp_path):
 def test_diff_of_equal_snapshots_says_so(shop):
     """No difference prints an explicit none."""
     assert "no differences" in show_views.diff_view(load(shop), load(shop))
+
+
+def test_diff_names_an_answer_recorded_between_two_snapshots():
+    """Snapshots whose entries are equal but whose answers differ print the answer under added, then removed in reverse (ogy-qvli)."""
+    before = granted_shop()
+    after = granted_shop()
+    record_answer(after, "decision/policy", "three", identity="selected", pending=True)
+    forward = show_views.diff_view(before, after)
+    assert "no differences" not in forward
+    assert "answers added:\n  selected: decision/policy -> three [pending]" in forward
+    assert "answers removed:\n  selected: decision/policy -> three [pending]" in show_views.diff_view(after, before)
+    assert "no differences" in show_views.diff_view(after, after)
+
+
+def test_diff_names_an_answer_whose_state_changed():
+    """The same answer pending in one snapshot and effective in the other is one change, not an add and a remove."""
+    before = granted_shop()
+    after = granted_shop()
+    record_answer(before, "decision/policy", "three", identity="selected", pending=True)
+    record_answer(after, "decision/policy", "three", identity="selected")
+    text = show_views.diff_view(before, after)
+    assert "answers changed:\n  selected: decision/policy -> three [pending] -> [effective]" in text
+    assert "answers added" not in text
+    assert "answers removed" not in text
 
 
 def test_cli_views(shop, capsys):

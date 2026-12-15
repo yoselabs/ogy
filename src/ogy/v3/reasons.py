@@ -16,10 +16,13 @@ if TYPE_CHECKING:
     from ogy.v3.snapshot import Snapshot
 
 
+def constitutional(snapshot: Snapshot, entry: Record) -> bool:
+    """A decision in the constitution's area: a principle."""
+    return entry.text("kind") == "decision" and f"area/{entry.text('area')}" == snapshot.context.constitution
+
+
 def foundational(snapshot: Snapshot, entry: Record) -> bool:
-    return (
-        entry.text("kind") == "decision" and f"area/{entry.text('area')}" == snapshot.context.constitution and "because" not in entry.data
-    )
+    return constitutional(snapshot, entry) and "because" not in entry.data
 
 
 def grounded(snapshot: Snapshot) -> set[str]:

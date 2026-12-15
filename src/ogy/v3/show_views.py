@@ -9,11 +9,13 @@ from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.graph import live_references
 from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, record_data
+from ogy.v3.reasons import constitutional
+from ogy.v3.schema import IDENTITY
 from ogy.v3.values import Value, is_known, same_literal
 from ogy.v3.work import computed_work
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Collection, Mapping
 
     from ogy.v3.snapshot import Snapshot
 
@@ -42,17 +44,15 @@ def context_view(snapshot: Snapshot) -> str:
         f"{name}: {entry.text('says')} ({'; '.join(sorted(chosen[name])) if name in chosen else 'unanswered'})"
         f"\n    Entry fingerprint: {fingerprint(record_data(entry))}"
         for name, entry in sorted(snapshot.entries.items())
-        if entry.text("kind") == "decision" and f"area/{entry.text('area')}" == address
+        if constitutional(snapshot, entry)
     ]
-    counts = computed_work(snapshot, check(snapshot)).counts
+    work = computed_work(snapshot, check(snapshot))
     return (
         f"constitution: {address}\n  {entry.text('says') if entry else 'not present'}\n"
         + (f"  Entry fingerprint: {fingerprint(record_data(entry))}\n" if entry else "")
         + section("principles", principles)
         + section("glossary", terms)
-        + "work (counts overlap): "
-        + ", ".join(f"{status}: {count}" for status, count in counts.items())
-        + "\n"
+        + f"work (counts overlap): {work.counts_line()}\n"
     )
 
 
@@ -61,7 +61,7 @@ def nested(form: object) -> str | None:
     return name if name in SHAPES and not name.islower() else None
 
 
-def shape_block(title: str, fields: Mapping[str, object], required: set[str]) -> str:
+def shape_block(title: str, fields: Mapping[str, object], required: Collection[str]) -> str:
     suffix = f" (required: {', '.join(sorted(required))})" if required else ""
     return section(title + suffix, [f"{key}: {form}" for key, form in fields.items()])
 
@@ -73,7 +73,7 @@ def schema_view(kind: str) -> str:
     shown: set[str] = set()
     for name in KINDS if kind == "all" else (kind,):
         fields = {**COMMON, **SHAPES[name]}
-        blocks.append(shape_block(f"kind {name}", fields, {"id", "kind", "area"}))
+        blocks.append(shape_block(f"kind {name}", fields, IDENTITY))
         pending.extend(nested(form) for form in fields.values())
         while pending:
             shape = pending.pop(0)
@@ -119,9 +119,31 @@ def diff_view(before: Snapshot, after: Snapshot) -> str:
         if not same_literal(old[address], new[address])
     ]
     added, removed = sorted(new.keys() - old.keys()), sorted(old.keys() - new.keys())
-    if not (added or removed or changed):
-        return "no differences in entries (answers and history are not compared)\n"
-    return section("added", added) + section("removed", removed) + section("changed", changed)
+    answers = answer_differences(before, after)
+    if not (added or removed or changed or answers):
+        return "no differences in entries or answers (other history is not compared)\n"
+    entries = section("added", added) + section("removed", removed) + section("changed", changed) if added or removed or changed else ""
+    return entries + answers
+
+
+def answer_states(snapshot: Snapshot) -> dict[str, tuple[str, str]]:
+    """Each recorded answer by its event id: what it chose, and whether it is effective or pending."""
+    states = {answer.id: (f"{answer.decision} -> {answer.option.text('id')}", "effective") for answer in effective_answers(snapshot)}
+    states.update({answer.id: (f"{answer.decision} -> {answer.option.text('id')}", "pending") for answer in pending_answers(snapshot)})
+    return states
+
+
+def answer_differences(before: Snapshot, after: Snapshot) -> str:
+    """Answers recorded, taken out or moved between pending and effective; they live in history, not in entries."""
+    old, new = answer_states(before), answer_states(after)
+    blocks = {
+        "added": [f"{key}: {new[key][0]} [{new[key][1]}]" for key in sorted(new.keys() - old.keys())],
+        "removed": [f"{key}: {old[key][0]} [{old[key][1]}]" for key in sorted(old.keys() - new.keys())],
+        "changed": [
+            f"{key}: {new[key][0]} [{old[key][1]}] -> [{new[key][1]}]" for key in sorted(old.keys() & new.keys()) if old[key] != new[key]
+        ],
+    }
+    return "".join(section(f"answers {title}", lines) for title, lines in blocks.items() if lines)
 
 
 def same_field(left: dict[str, Value], right: dict[str, Value], key: str) -> bool:
