@@ -9,7 +9,7 @@ from tests.test_v3_history_review import account, seed
 from tests.test_v3_mutations import inspected
 from tests.test_v3_writer import contents
 
-from ogy.v3 import links, writer
+from ogy.v3 import links, protection, writer
 from ogy.v3.assignments import effective_snapshot
 from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
@@ -267,14 +267,14 @@ def test_import_validation_reconstructs_initial_placement_in_its_intermediate_pr
     history = resolve_history(snapshot, preview.snapshot, combined)
     authority = replace(snapshot, history=history.reviewed(snapshot.entries).reviewed(preview.snapshot.entries))
     projected = []
-    original = writer.option_snapshot
+    original = protection.option_snapshot
 
     def observe(*args, **kwargs):
         result = original(*args, **kwargs)
         projected.append(result)
         return result
 
-    monkeypatch.setattr(writer, "option_snapshot", observe)
+    monkeypatch.setattr(protection, "option_snapshot", observe)
     writer.validate_import_application(snapshot, snapshot, authority, events)
     assert projected
     assert all(item.entries[FRESH].text("area") == "work" for item in projected)

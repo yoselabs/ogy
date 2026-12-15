@@ -8,6 +8,7 @@ from tests.test_v3_answer_creation import CREATED, FRESH, LAYOUTS, create_member
 from tests.test_v3_history_review import account, seed
 from tests.test_v3_mutations import inspected
 from tests.test_v3_writer import contents
+from tests.v3_records import write_answer
 
 from ogy.v3.checks import check
 from ogy.v3.cli import run
@@ -174,3 +175,111 @@ def test_superseding_duplicate_creation_reports_integrity_finding(tmp_path, caps
         assert run(["check", str(root)]) == 3
         output = capsys.readouterr().out
         assert "R1" in output and FRESH in output and "two answers" in output
+
+
+@LAYOUTS
+@pytest.mark.parametrize("conversion", [False, True])
+def test_ordinary_live_revert_is_not_a_first_application(tmp_path, layout, conversion):
+    root = tmp_path / layout
+    seed(root)
+    baseline = read_baseline(root)
+    original = record_data(baseline.snapshot.entries["parameter/duration"])
+    event = account(baseline.snapshot, chose="three")
+    result = {**original, "value": 3}
+    event["after"] = {**cast("dict[str, Value]", event["after"]), "parameter/duration": fingerprint(result)}
+    assert save_batch(
+        root, baseline, {"members": [], "inspection": {}}, events={"accepted": event}, content={fingerprint(result): result}
+    ).can_save
+    baseline = read_baseline(root)
+    batch = inspected(baseline.snapshot, "parameter/duration", "convert" if conversion else "patch", {"says": "Described."})
+    if conversion:
+        assert isinstance(batch, dict) and isinstance(batch["members"], list)
+        member = batch["members"][0]
+        assert isinstance(member, dict)
+        member["reason"] = "Describe the duration."
+    assert save_batch(root, baseline, batch).can_save
+    if conversion:
+        converted = record_data(load(root).entries["parameter/duration"])
+        any_yaml.replace(root / f"history/content/{fingerprint(converted)}.yml", converted)
+    any_yaml.replace(root / "parameter/duration.yml", original)
+    baseline = read_baseline(root)
+    assert not baseline.snapshot.errors
+    before = contents(root)
+    saved = save_batch(root, baseline, inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated."}))
+    assert not saved.can_save, saved.findings
+    assert contents(root) == before
+    assert load(root).entries["parameter/duration"].value("value") == 5
+
+
+@LAYOUTS
+def test_retained_creation_cannot_be_recreated_in_another_area(tmp_path, layout):
+    root = tmp_path / layout
+    saved_creation(root)
+    baseline = read_baseline(root)
+    assert save_batch(root, baseline, inspected(baseline.snapshot, FRESH, "patch", {"says": "Described."})).can_save
+    (root / "parameter/fresh.yml").unlink()
+    baseline = read_baseline(root)
+    before = contents(root)
+    batch: Value = {"members": [{"address": FRESH, "create": {**CREATED, "area": "shop"}}], "inspection": {"absent": [FRESH]}}
+    for history in (None, baseline.snapshot.history):
+        preview = preview_batch(baseline.snapshot, batch, preview_only=False, creation_history=history)
+        assert not preview.can_save, preview.findings
+    assert not save_batch(root, baseline, batch).can_save
+    assert contents(root) == before
+
+
+@LAYOUTS
+def test_imported_creation_cannot_replace_existing_live_entry_in_preview(tmp_path, layout):
+    root = tmp_path / layout
+    baseline = shop(root)
+    event = creation(baseline.snapshot)
+    recorded = {"kind": "parameter", "id": "fresh", **CREATED}
+    any_yaml.replace(root / "parameter/fresh.yml", {**recorded, "value": 9})
+    baseline = read_baseline(root)
+    content: dict[str, Value] = {fingerprint(recorded): recorded}
+    history = extend_history(baseline.snapshot.history, {"accepted": event}, content)
+    batch: Value = {"members": [], "inspection": {}}
+    before = contents(root)
+    preview = preview_batch(baseline.snapshot, batch, preview_only=False, creation_history=history)
+    saved = save_batch(root, baseline, batch, events={"accepted": event}, content=content)
+    assert not saved.can_save, saved.findings
+    assert not preview.can_save, preview.findings
+    assert any("outside its recorded transition" in f.text for f in preview.findings)
+    assert contents(root) == before
+
+
+@LAYOUTS
+def test_readiness_reports_duplicate_creation_without_raising(tmp_path, capsys, layout):
+    root = tmp_path / layout
+    loaded = saved_creation(root)
+    first = record_data(loaded.history.events["accepted"])
+    second = {**first, "at": "2026-12-14T13:00:00+00:00", "supersedes": [{"event": "accepted", "target": FRESH, "fields": [["value"]]}]}
+    any_yaml.replace(root / "history/events/second.yml", second)
+    assert run(["check", str(root), "--ready", "flow/order"]) == 3
+    output = capsys.readouterr().out
+    assert "R1" in output and FRESH in output and "two answers" in output
+
+
+@LAYOUTS
+def test_unrelated_creation_does_not_block_first_step_application(tmp_path, layout):
+    root = tmp_path / layout
+    saved_creation(root)
+    any_yaml.replace(root / "flow/f.yml", {"kind": "flow", "id": "f", "area": "work"})
+    any_yaml.replace(
+        root / "decision/steps.yml",
+        {
+            "kind": "decision",
+            "id": "steps",
+            "area": "work",
+            "because": ["pain/need"],
+            "options": [{"id": "keep", "sets": {"flow/f": {"steps": [{"id": "work", "does": "Work."}]}}}],
+        },
+    )
+    write_answer(root, "decision/steps", "keep", identity="steps")
+    baseline = read_baseline(root)
+    batch = inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated."})
+    preview = preview_batch(baseline.snapshot, batch)
+    saved = save_batch(root, baseline, batch)
+    assert preview.can_save, preview.findings
+    assert saved.can_save, saved.findings
+    assert load(root).entries["flow/f"].records("steps")[0].text("id") == "work"

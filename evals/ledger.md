@@ -72,6 +72,32 @@ application boundary fix all three without changing existing tests. The final
 targeted run including findings, inspections and storage passes all 604 cases.
 No agent-quality claim.
 
+Round 3 repair: the first reproduction run measured eight failures and 20 passes:
+ordinary exact live reverts, implicit-history re-creation placement, imported
+creation over existing live content in preview, and duplicate-creation readiness.
+The conversion variant initially refused for a dangling result, not the intended
+guard; retaining that result exposed it too. With the old initial-application
+guard temporarily restored, all six ordinary-revert/conversion and unrelated
+creation controls failed in both layouts. Twelve new cases cover this round.
+First application of an incoming answer uses its recorded transition, validated
+before projection. Retained answers may only fill an absent field of an existing,
+never-answer-created target whose complete live content equals the recorded
+before-image, and only if no other effective event consumes the answer's result.
+Matching a before-image never authorizes replacement of an existing value.
+The creation exclusion is per target, so an unrelated creation no longer blocks
+the existing first-step application. Implicit and explicit history both compare
+initial placement. Preview and writer share import-transition validation in
+protection; readiness prints integrity findings before attempting scope derivation.
+Existing transaction, readiness, storage and other tests remain unedited; the
+creation test's private projection observer follows the shared validator's new
+home. The expanded required/storage run passed 368 cases; an additional
+history/protection/writer/findings run passed 784. The exact requested
+creation/transaction/readiness run passes all 300 cases. The single bare
+`just check` passed all 4,655 tests and exited 1 on one unused import and one
+missing `dict[str, Value]` annotation. Both were corrected after reading the
+failed-step logs; lint, typecheck and the gate were not rerun. Final green gate
+remains unverified. `just ogy check` passes. No agent metric measured.
+
 Gate hygiene (ogy-asg6, ogy-p0lx, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: help and temp-leftover regression failures; adopt at
 zero, with altered help rejected by all three assertions and a literal HELP

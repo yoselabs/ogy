@@ -50,6 +50,12 @@ def normalize(args: argparse.Namespace) -> str | None:
 def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
     del baseline
     findings = check(snapshot)
+    if args.ready and any(finding.category == "integrity" for finding in findings):
+        sys.stdout.write(unbuilt_checks())
+        for finding in findings:
+            sys.stdout.write(finding.line() + finding.details() + "\n")
+        sys.stdout.write("Integrity corrupt; no trustworthy base. Affected scope is named above.\n")
+        return 3
     if args.ready:
         corrupt = any(finding.category == "integrity" for finding in findings)
         if not corrupt and (args.ready not in snapshot.entries or not args.ready.startswith("flow/")):

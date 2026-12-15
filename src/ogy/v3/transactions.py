@@ -26,7 +26,7 @@ from ogy.v3.model import (
 )
 from ogy.v3.mutations import operation_patch, require_placement_only, reserve_losses
 from ogy.v3.part_ids import normalize_allocations, reuses_retired
-from ogy.v3.protection import check_removed, protect_batch
+from ogy.v3.protection import check_removed, protect_batch, validate_import_application
 from ogy.v3.rules import Rule
 from ogy.v3.values import Value, same_literal
 lazy from ogy.v3.history import History
@@ -96,8 +96,7 @@ def apply_member(snapshot: Snapshot, member: BatchMember, seen: set[str]) -> Non
 
 
 def import_authority(snapshot: Snapshot, candidate: Snapshot, history: History | None) -> Snapshot:
-    if history is None:
-        return snapshot
+    history = snapshot.history if history is None else history
     authority = replace(snapshot, history=history.reviewed(snapshot.entries).reviewed(candidate.entries))
     for target, (event, _) in creations(authority.history).items():
         if target not in snapshot.entries and target in candidate.entries:
@@ -165,6 +164,11 @@ def preview_batch(
         candidate = replace(candidate)
         authored: dict[str, Value] = {address: record_data(entry) for address, entry in candidate.entries.items()}
         authority = import_authority(snapshot, candidate, creation_history)
+        if creation_history is not None:
+            incoming: dict[str, Value] = {
+                key: record_data(event) for key, event in creation_history.events.items() if key not in snapshot.history.events
+            }
+            validate_import_application(snapshot, candidate, authority, incoming)
         candidate, protected_findings = protect_batch(
             authority, candidate, members, replay_base=replay_base if replay_base is not None else snapshot
         )
