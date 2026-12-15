@@ -22,6 +22,10 @@ class BusyError(OSError):
     """A working-copy operation already holds this base's lock; retry after it finishes."""
 
 
+def base_path(root: Path) -> Path:
+    return root.parent / "base.yml" if root.name == "entries" else root / "base.yml"
+
+
 def working_root(root: Path, repository: Path | None = None) -> Path:
     """One physical identity, resolving symlinks before their following parent components."""
     requested = repository / root if repository is not None else root

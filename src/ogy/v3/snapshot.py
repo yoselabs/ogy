@@ -34,7 +34,7 @@ from ogy.v3.path_inspection import inspect_path
 from ogy.v3.publication_recovery import recover_publication
 from ogy.v3.qualified_ids import part_address, part_keys
 from ogy.v3.reservations import removed_identities
-from ogy.v3.storage_lock import reading, working_root
+from ogy.v3.storage_lock import base_path, reading, working_root
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
@@ -171,10 +171,6 @@ class Snapshot:
 
     def flows(self) -> list[Record]:
         return [entry for entry in self.entries.values() if entry.text("kind") == "flow"]
-
-
-def base_path(root: Path) -> Path:
-    return root.parent / "base.yml" if root.name == "entries" else root / "base.yml"
 
 
 def entry_path(root: Path, address: str) -> Path:

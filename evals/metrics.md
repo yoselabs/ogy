@@ -2154,3 +2154,19 @@ claims refuse without writes, and the bare gate passes. Sixteen integration
 cases failed before wiring the real verb; the focused suite then passed 63 cases.
 The synthetic answer/reply test verbs and their stand-in owner boundary are gone.
 cli_answer.py is the one adapter; speaker.py remains the one policy module.
+
+ogy-fb2wl / ogy-fqcen / ogy-2udme (2026-12-15): **untested as an agent eval**.
+Primary engineering metric: unsafe publication/restoration paths accepted. Adopt at
+zero with both layouts preserving the other base's acknowledged edit, relative
+repository and parent-link identity scenarios passing, and bare `just check` green.
+The failure-first run produced 16 publication failures and four locked-review
+failures; four answer identity controls passed. Exhaustive kill coverage includes
+temporary siblings of the entries-layout envelope and withdrawal of a live entry.
+One destination validator guards publication, undo retention, rollback and recovery;
+one physical base identity guards review and answer. No agent-quality metric measured.
+The first full focused run passed 155 cases and failed two completion comparisons
+because each withdrawal generated a fresh identity and clock value. These are
+excluded from safety evidence. Reusing `fixture_event` fixes only those values;
+both publication kill sweeps then pass with the complete candidate comparison intact.
+The first bare gate passed all 5,477 selected tests; it refused seven lint issues,
+which were corrected from its log. Final bare-gate result is reported at handoff.
