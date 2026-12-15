@@ -1,5 +1,22 @@
 # OGY eval ledger
 
+Parallel eval record merges (`ogy-v18c4`, 2026-12-15): **untested as an agent eval**;
+deterministic regression only. Question: do competing additions to the same section
+of both eval records merge without losing either lane's rows? Primary engineering
+metric: merge conflicts or missing/duplicated rows; adopt at zero with attributes,
+and require conflicts in both no-attributes controls. `tests/test_eval_merges.py`
+builds isolated repositories through git_porcelain, copies the real `.gitattributes`,
+and exercises prepend and append collisions in both files. Before the rules:
+two expected merge failures and two passing conflict controls. After the rules:
+all four pass, every base and added row present exactly once, no conflict markers.
+History inspection found new top paragraphs, appended rows, and an in-place timing
+correction; future corrections must be new entries, as documented in the Record
+step. No prior attributes or LFS rules needed preservation; blueprint does not
+manage this file for this stack. Lint (after import sorting), typecheck, KB check,
+and blueprint pass; the new test plus init/hooks tests pass 89 cases. No model
+comparison or agent-performance claim. WHAT ELSE: coordinator full `just check`
+and delivery remain; concurrent edits to old records remain unsafe under union.
+
 Slice 26 Astra round 2 (`ogy-clfxq`, `ogy-xbjqv`, 2026-12-15): **untested as an agent eval**.
 Question: do live grants require a surviving covering target and compare filled
 granting options with their retained binding? Primary engineering metric: authority

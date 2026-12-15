@@ -1,5 +1,16 @@
 # OGY eval metrics: what each one told us
 
+Parallel eval record merges (`ogy-v18c4`, 2026-12-15): **untested as an agent eval**.
+Engineering metric: conflicts or missing/duplicated rows after parallel additions;
+adopt at zero with union attributes, with both no-attributes controls conflicting.
+Failure-first: two union cases fail, two controls pass. With the real attributes:
+four cases pass, covering prepend and append in both ledger and metrics, each
+original and added row retained exactly once. No local merge driver configuration.
+The focused merge/init/hooks suite passes 89 tests; lint, typecheck, KB check and
+blueprint pass. Full `just check` remains with the coordinator. Historical in-place
+edits are unsuitable for union: the Record step now requires whole new rows or
+paragraphs, including corrections. No agent-performance metric measured.
+
 Slice 26 Astra round 2 (`ogy-clfxq`, `ogy-xbjqv`, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: live authority refusal/control failures. Adoption rule:
 zero failures in both layouts, readable earlier delegated receipts, and detection of

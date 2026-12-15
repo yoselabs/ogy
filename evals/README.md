@@ -27,6 +27,12 @@ Status: **proposed** protocol, distilled from E8-E10. Every eval updates the [le
    metric row you used, including any metric that turned out to be at a ceiling, at a floor, noisy or contaminated.
    Add follow-ups to the ledger's threads and to the bead.
 
+   The ledger and metrics files merge by union: add whole new rows or paragraphs only;
+   never edit a prior row or paragraph in place. Concurrent in-place edits can duplicate
+   lines instead of reporting a conflict. Record corrections as new entries. The
+   `merge=union` attributes select Git's built-in union driver; no local `merge.union`
+   Git configuration is needed.
+
 ## Pitfalls already paid for
 
 | Pitfall | Seen in | Rule |
