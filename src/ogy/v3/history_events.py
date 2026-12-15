@@ -138,9 +138,9 @@ def read_base(value: dict[str, Value], before: dict[str, Value]) -> None:
         key, target = edge["event"], edge["target"]
         require(isinstance(key, str) and event_key(key), "invalid followed event id")
         require(isinstance(target, str) and target in before and target in bases, "followed target must be touched and based")
-        require(isinstance(target, str) and target not in targets, "duplicate followed target")
+        require(isinstance(target, str) and (key, target) not in targets, "duplicate follows edge")
         if isinstance(target, str):
-            targets.add(target)
+            targets.add((key, target))
 
 
 def read_event(identity: str, value: Value) -> Record:

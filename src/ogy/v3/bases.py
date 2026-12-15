@@ -51,6 +51,14 @@ def independent(snapshot: Snapshot, target: str) -> Value:
     return record_data(entry) if entry is not None else Unresolved.MISSING
 
 
+def unbased_follows(snapshot: Snapshot, target: str) -> list[Value]:
+    return [
+        {"event": key, "target": target}
+        for key, event in snapshot.history.events.items()
+        if target in event.child("before").data and target not in event.child("base").data
+    ]
+
+
 def event_bases(snapshot: Snapshot, data: dict[str, Value], *, initializes: frozenset[str] = frozenset()) -> dict[str, Value]:
     """Answers restate bases; authored operation diffs alone update independent content."""
     before = data["before"]
@@ -67,14 +75,24 @@ def event_bases(snapshot: Snapshot, data: dict[str, Value], *, initializes: froz
         elif target in initializes:
             value = independent(snapshot, target)
             bases[target] = None if is_missing(value) else value
+            follows.extend(unbased_follows(snapshot, target))
     return {**data, **({"base": bases} if bases else {}), **({"follows": follows} if follows else {})}
 
 
-def operation_base(source: Snapshot, candidate: Snapshot, target: str, data: dict[str, Value]) -> dict[str, Value]:
+def operation_base(
+    source: Snapshot, candidate: Snapshot, target: str, data: dict[str, Value], *, initializes: bool = False
+) -> dict[str, Value]:
     data = event_bases(source, data)
     bases = data.get("base")
     if isinstance(bases, dict) and target in bases:
         base = Unresolved.MISSING if bases[target] is None else bases[target]
         value = carried(base, independent(source, target), independent(candidate, target))
         bases[target] = None if is_missing(value) else value
+    elif initializes:
+        value = independent(candidate, target)
+        if not is_missing(value):
+            data["base"] = {target: value}
+            follows = unbased_follows(source, target)
+            if follows:
+                data["follows"] = follows
     return data

@@ -288,6 +288,11 @@ def run_case(root, seed: int, steps: int) -> list[str]:
 
 
 SCRIPTS: dict[str, tuple[Tree | None, dict[str, Tree | None], list[tuple[str, str | Tree]]]] = {
+    "independent-put-before-first-answer": (
+        {},
+        {"o0": {"facts": {"f1": {"reads": []}}}},
+        [("put", {"facts": {"f1": {"says": "a"}}}), ("answer", "o0"), ("answer", "omit")],
+    ),
     # An answer adds a field to a fact; an independent edit removes its other field; the answer is withdrawn.
     "fact-emptied-independently": (
         {"facts": {"f1": {"says": "a"}}},

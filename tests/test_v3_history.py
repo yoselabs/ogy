@@ -191,7 +191,7 @@ def test_import_publication_retains_five_day_baseline_and_rejects_event_replacem
     assert contents(tmp_path) == before
 
 
-def test_revised_t1_retains_meaning_without_archiving_unreviewed_drafts(tmp_path):
+def test_revised_t1_retains_meaning_and_evidence_for_answerable_drafts(tmp_path):
     root = tmp_path / "entries"
     members = cast("Value", any_yaml.load_plain(Path("evals/T1-capture/revised/batch.yml").read_text(encoding="utf-8")))
     assert isinstance(members, list)
@@ -199,7 +199,10 @@ def test_revised_t1_retains_meaning_without_archiving_unreviewed_drafts(tmp_path
     assert save_batch(root, read_baseline(root, bootstrap=True), batch).can_save
     loaded = load(root)
     assert len(loaded.entries) == 38 and not loaded.errors
-    assert not loaded.history.events
+    assert len(loaded.history.events) == 1
+    event = next(iter(loaded.history.events.values()))
+    assert event.text("operation") == "put"
+    assert set(event.child("base").data) == set(event.child("after").data)
     assert not loaded.history.content
 
 

@@ -27,14 +27,10 @@ def test_merged_independent_fact_refuses_switch_without_writing(tmp_path, layout
     assert choose(session, "apply").can_save
     assert choose(session, "omit").can_save
     patch(root, TARGET, {"facts": {"age": {"says": "Age in years."}}})
-    assert not load(root).history.events
+    assert len(load(root).history.events) == 1
     copytree(session / "history", root / "history", dirs_exist_ok=True)
     before = contents(root)
-    result = choose(root, "apply")
-    assert not result.can_save, result.findings
-    assert any(
-        TARGET in f.text and "content changed outside the chain" in f.text and "nothing was changed" in f.text for f in result.findings
-    )
+    assert any(f"fork for {TARGET}" in error.text for error in load(root).errors)
     assert load(root).entries[TARGET].child("facts").child("age").text("says") == "Age in years."
     assert contents(root) == before
 

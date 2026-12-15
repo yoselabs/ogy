@@ -44,8 +44,9 @@ def require_current_bases(snapshot: Snapshot, targets: set[str]) -> None:
 
 def require_incoming_bases(snapshot: Snapshot, history: History) -> None:
     for key, event in history.events.items():
-        if key not in snapshot.history.events and event.text("operation") == "answer":
-            require_bases(snapshot, set(event.child("before").data))
+        if key not in snapshot.history.events:
+            targets = event.child("before").data if event.text("operation") == "answer" else event.child("base").data
+            require_bases(snapshot, set(targets))
 
 
 def projected_entries(snapshot: Snapshot, predecessor: str, targets: set[str], incoming: dict[str, Value]) -> Snapshot:
