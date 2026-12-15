@@ -14,7 +14,7 @@ from ogy.v3.model import Record, Value, record_data
 from ogy.v3.receipts import ReceiptError, locked_review
 from ogy.v3.records import thaw_value
 from ogy.v3.rules import Rule
-from ogy.v3.snapshot import Snapshot, load_locked
+from ogy.v3.snapshot import Snapshot, load_locked, working_copy_root
 from ogy.v3.transactions import BatchPreview
 from ogy.v3.transitions import answer_transition
 from ogy.v3.writer import refused, save_locked
@@ -100,7 +100,7 @@ def answer_batch(
         selected = selections(choices, said)
         addresses = [choice.text("decision") for choice in selected]
         fills = {choice.text("decision"): record_data(choice.child("fills")) for choice in selected}
-        root = ((repository / root) if repository is not None else root).resolve()
+        root = working_copy_root(root, repository)
         with locked_review(root, addresses, meaning, by=by, delegated=delegated, fills=fills, repository=repository) as receipt:
             current = load_locked(root, repository=repository)
             events: dict[str, Value] = {}

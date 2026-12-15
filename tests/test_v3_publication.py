@@ -1,6 +1,7 @@
 """Publication obstruction and restoration failures (ogy-108i)."""
 
 import errno
+import gc
 import os
 import tempfile
 from copy import deepcopy
@@ -12,9 +13,9 @@ import any_yaml
 import pytest
 from tests.test_v3_history import event
 from tests.test_v3_writer import contents, creates, edit
-from tests.v3_records import record_answer
+from tests.v3_records import fixture_event, record_answer
 
-from ogy.v3 import publication, publication_recovery, writer
+from ogy.v3 import mutations, publication, publication_recovery, writer
 from ogy.v3.candidates import reviewed_history
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import record_data
@@ -63,6 +64,7 @@ def publication_boundaries(root, stop, connection):
         if not (
             path.is_relative_to(root)
             or path == base_path(root)
+            or (path.parent == base_path(root).parent and path.name.startswith(f".{base_path(root).name}."))
             or path == journal
             or (path.parent == journal.parent and path.name.startswith(f".{journal.name}."))
         ):
@@ -105,10 +107,18 @@ def interrupted_publication(root, events, content, stop, connection, *, recoveri
     else:
         baseline = read_baseline(root)
         batch: Value = {
-            "members": [{"address": "actor/helper", "create": {"area": "work"}}],
-            "inspection": {"absent": ["actor/helper"]},
+            "members": [
+                {"address": "actor/helper", "create": {"area": "work"}},
+                {"address": "term/obsolete", "withdraw": {"reason": "Retire draft."}},
+            ],
+            "inspection": {
+                "absent": ["actor/helper"],
+                "targets": [{"address": "term/obsolete", "seen": fingerprint(record_data(baseline.snapshot.entries["term/obsolete"]))}],
+            },
         }
-        result = save_batch(root, baseline, batch, events=events, content=content)
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(mutations, "new_event", lambda data: ("withdrawal", fixture_event(data, "withdrawal")))
+            result = save_batch(root, baseline, batch, events=events, content=content)
         assert result.can_save, [(f.check, f.text) for f in result.findings]
     connection.send(boundaries)
     os._exit(0)
@@ -156,6 +166,7 @@ def publication_fixture(root):
     )
     any_yaml.replace(root / "pain/need.yml", {"kind": "pain", "id": "need", "area": "work", "says": "Need a policy."})
     any_yaml.replace(root / "term/new.yml", {"kind": "term", "id": "new", "area": "work", "says": "Original term."})
+    any_yaml.replace(root / "term/obsolete.yml", {"kind": "term", "id": "obsolete", "area": "work", "says": "Old draft."})
     for identity, sets in {
         "duration-policy": {"parameter/duration": {"value": 3}},
         "term-policy": {"term/new": {"says": "Retained new term."}},
@@ -193,11 +204,20 @@ def test_kill_at_every_publication_boundary_preserves_complete_answer_batch(tmp_
     assert not completed.errors and len(reviewed_history(completed)) == 2
     assert completed.entries["parameter/duration"].value("value") == 3
     assert "actor/helper" in completed.entries
+    assert "term/obsolete" not in completed.entries
     assert any(entry.value("value") == 417 for entry in completed.history.content.values())
-    assert all(answer.text("said") == "Use the selected option." for answer in completed.history.events.values())
+    assert all(
+        answer.text("said") == "Use the selected option."
+        for answer in completed.history.events.values()
+        if answer.text("operation") == "answer"
+    )
     expected = publication.candidate_meaning(completed)
     original = publication.candidate_meaning(baseline.snapshot)
     assert {"temporary", "write", "replace", "link", "unlink"} <= {kind for kind, _ in trace}
+    envelope = base_path(control)
+    assert {"temporary", "write"} <= {
+        kind for kind, path in trace if Path(path).parent == envelope.parent and Path(path).name.startswith(f".{envelope.name}.")
+    }
     for stop in range(1, len(trace) + 1):
         root = tmp_path / f"publication-{stop}" / layout
         copy_base(template, root)
@@ -648,3 +668,97 @@ def test_direct_base_with_read_only_parent_remains_writable(tmp_path):
         assert save_batch(root, baseline, edit(baseline.snapshot, 3)).can_save
     finally:
         parent.chmod(0o700)
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("directory", ["parameter", "parameter/deeper"])
+@pytest.mark.parametrize("outside", [False, True])
+def test_symlink_directory_refuses_before_undo_or_live_writes(tmp_path, layout, directory, outside):
+    """ogy-fb2wl: discovery and publication share the same directory boundary."""
+    root = tmp_path / "a" / layout
+    root.mkdir(parents=True)
+    target = tmp_path / "b" if outside else root / "ordinary"
+    target.mkdir()
+    destination = root / directory
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.symlink_to(target, target_is_directory=True)
+    live = target / "duration.yml"
+    live.write_bytes(b"value: 417\n")
+    before = contents(tmp_path)
+    with pytest.raises(publication.ReloadRefusedError, match=r"symlink|outside"):
+        publish(root, {destination / live.name: {"value": 3}}, set(), lambda: load(root))
+    assert contents(tmp_path) == before
+    assert not publication_recovery.journal_path(root).exists()
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_outside_publication_path_is_refused_before_capture(tmp_path, layout):
+    """ogy-fb2wl: lexical parent components must never escape the canonical base."""
+    root = tmp_path / "a" / layout
+    root.mkdir(parents=True)
+    target = root / ".." / ".." / "outside.yml"
+    target.write_bytes(b"value: 417\n")
+    with pytest.raises(publication.ReloadRefusedError, match="outside"):
+        publish(root, {target: {"value": 3}}, set(), lambda: load(root))
+    assert target.read_bytes() == b"value: 417\n"
+    assert not publication_recovery.journal_path(root).exists()
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("recovering", [False, True])
+def test_redirected_rollback_preserves_other_bases_acknowledged_edit(tmp_path, layout, recovering):
+    """ogy-fb2wl: neither interrupted nor concurrent rollback writes through a new directory link."""
+    root, other = tmp_path / "a" / layout, tmp_path / "b" / layout
+    _baseline, events, content = publication_fixture(root)
+    assert save_batch(other, read_baseline(other, bootstrap=True), creates()).can_save
+
+    def redirect():
+        (root / "parameter").rename(root / "original-parameter")
+        (root / "parameter").symlink_to(other / "parameter", target_is_directory=True)
+        other_baseline = read_baseline(other)
+        assert save_batch(other, other_baseline, edit(other_baseline.snapshot, 3)).can_save
+
+    if recovering:
+        control = tmp_path / "control" / layout
+        copy_base(root, control)
+        status, trace = run_interruption(control, events, content)
+        assert status == 0
+        stop = next(index for index, (kind, path) in enumerate(trace, 1) if kind == "replace" and Path(path).parent.name == "parameter")
+        assert run_interruption(root, events, content, stop)[0] == 73
+        redirect()
+        with pytest.raises(publication.ReloadRefusedError, match="symlink"):
+            publication_recovery.recover_publication(root)
+    else:
+
+        def fail():
+            redirect()
+            message = "injected concurrent rollback"
+            raise ValueError(message)
+
+        with pytest.RaisesGroup(ValueError, publication.ReloadRefusedError):
+            publish(root, {root / "parameter/duration.yml": {"value": 9}}, set(), fail)
+    assert load(other).entries["parameter/duration"].value("value") == 3
+    assert publication_recovery.journal_path(root).exists()
+
+
+def test_rejected_redirected_cleanup_never_deletes_implicitly(tmp_path):
+    """ogy-fb2wl Astra 1: garbage collection cannot bypass the directory boundary check."""
+    root = tmp_path / "facts"
+    owner = root / "history/content"
+    created = publication_recovery.ImmutableFiles({owner / "entry.yml"})
+    created.prepare()
+    name = Path(created.temporaries[0].name).name
+    owner.rename(root / "original-content")
+    other = tmp_path / "other"
+    protected = other / name
+    protected.mkdir(parents=True)
+    protected_file = protected / "acknowledged.txt"
+    protected_file.write_bytes(b"Keep the other directory.")
+    owner.symlink_to(other, target_is_directory=True)
+    message = "injected publication failure"
+    original = RuntimeError(message)
+    with pytest.RaisesGroup(RuntimeError, publication.ReloadRefusedError):
+        publication_recovery.rollback(root, {}, set(), original, created)
+    created.temporaries.clear()
+    gc.collect()
+    assert protected_file.read_bytes() == b"Keep the other directory."
