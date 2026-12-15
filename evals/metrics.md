@@ -240,6 +240,7 @@ The full gate remains coordinator-owned under the explicit no-Git instruction.
 | Panel full-run check-report errors | PN-01b, PN-01 plus the H1 webhook row (ogy-ficv, 2026-12-15) | Zero errors; the classifier runs on the unruled row; no hand edit | Zero errors: splits 10 of 10, strong 6 of 6, new rows 5 of 5. Classifier logged H1 (1 line). 7 subagents (haiku, 3 opus, 2 sonnet, fable); grilling 52 held, 18 weakened, 0 fell. Six small skill gaps filed as a bead (grill batch input, `--ids` form, silent role drop). One run |
 | Panel full-run check-report errors | PN-01c, PN-01 plus H1 after the panel gaps fix (ogy-8bc8, ogy-42o8, 2026-12-15) | Zero errors; no hand edit; every step by its command | Zero errors: splits 9 of 9, strong 7 of 7, new rows 9 of 9; grilling input by command; 7 subagents. One gap (grill input matched the `grill-*.json` glob) fixed by renaming the input files. One run |
 | Panel full-run check-report errors | PN-01 rerun (ogy-ficv, ogy-e63m, 2026-12-15) | Zero errors; splits, strong flags and new rows all match grilled.json | Zero errors on the stricter checker (row content, per-row verdicts, anchored counts): splits 8 of 8, strong 8 of 8, new rows 6 of 6. The case itself is partial: no unruled row, so the classifier did not run. 6 subagents (3 opus lens, 2 sonnet grill, 1 fable synthesiser), 69 grilled rows, 58 held, 11 weakened. One run; the grill key slip (`_new` nesting) was fixed by hand by the runner |
+| Event cut agreement | BA-11, two blind coders on t4-t6 (ogy-siwje, 2026-12-15) | Same event ids and per-part denominators | Old text 3 events vs 4; final text 4 vs 4, ids identical (`t4:1600:G3`, `t5:2200:G5`, `t5:2200:G7`, `t6:1700:G1`). Validate on 30 and 22 rows: no errors. One run each |
 | Fields or links not changing the entry fingerprint | Entry fingerprint covers every field and link (ogy-2aeb, 2026-12-15) | Zero insensitive fields or links across every kind; bare `just check` exit 0 | Property already held: zero insensitive edits over seven kinds and five destination tags (field, link, patch-target rename, drop, unknown marker); a lossy-fingerprint control is caught. Untested as an agent eval. |
 | Receipt freshness/member regression failures | Slice 21 round 4 (ogy-c0oh, S9/A4, 2026-12-15) | Zero failures; bare `just check` exit 0 | All 14 new cases pass in both layouts: six stale consequence reviews, six discovery-order checks and two empty selections. Ten reproduced the old behavior; four corrected acceptance cases also kill omission of the consequence projection. Setup errors excluded. All 257 affected cases pass. The first gate passed 4,115 cases and found two S9 CLI golden mismatches; only eight decision-meaning lines change in overlay/accepted.json and overlay/second.json. Review goldens unchanged. Untested as an agent eval; final gate results at handoff. |
 | Receipt freshness/member regression failures | Slice 21 round 3 (ogy-c0oh, C16, 2026-12-15) | Zero failures; bare `just check` exit 0 | Four S5 discovery-order cases failed first; sorting effective prescriptions at their source gives identical lines and lock-time acceptance in both layouts. Two changed-delegation cases failed after decoder removal and now refuse through whole bound-option fingerprints. The 241-case affected run passes; two nested fill-hint order controls pass. C16 replaces round 2's decoder/resealed-history boundary; no agent eval. Final gate results at handoff. |
@@ -2213,6 +2214,53 @@ claims refuse without writes, and the bare gate passes. Sixteen integration
 cases failed before wiring the real verb; the focused suite then passed 63 cases.
 The synthetic answer/reply test verbs and their stand-in owner boundary are gone.
 cli_answer.py is the one adapter; speaker.py remains the one policy module.
+
+ogy-fb2wl / ogy-fqcen / ogy-2udme (2026-12-15): **untested as an agent eval**.
+Primary engineering metric: unsafe publication/restoration paths accepted. Adopt at
+zero with both layouts preserving the other base's acknowledged edit, relative
+repository and parent-link identity scenarios passing, and bare `just check` green.
+The failure-first run produced 16 publication failures and four locked-review
+failures; four answer identity controls passed. Exhaustive kill coverage includes
+temporary siblings of the entries-layout envelope and withdrawal of a live entry.
+One destination validator guards publication, undo retention, rollback and recovery;
+one physical base identity guards review and answer. No agent-quality metric measured.
+The first full focused run passed 155 cases and failed two completion comparisons
+because each withdrawal generated a fresh identity and clock value. These are
+excluded from safety evidence. Reusing `fixture_event` fixes only those values;
+both publication kill sweeps then pass with the complete candidate comparison intact.
+The first bare gate passed all 5,477 selected tests; it refused seven lint issues,
+which were corrected from its log. Final bare-gate result is reported at handoff.
+
+ogy-fb2wl Astra round 1 (2026-12-15): **untested as an agent eval**.
+Primary engineering metric: overlapping marked working copies accepted before
+locking, undo retention or publication. Adopt at zero, with the acknowledged 417
+entry preserved in both layouts, rejected redirected cleanup surviving garbage
+collection, physical-parent selection demonstrated and bare `just check` green.
+The failure-first run had 13 failures and one automatic-cleanup teardown warning;
+eight identity controls passed. CLI cases reproduce interruption immediately after
+undo retention and concurrent rollback, then require refusal before any lock.
+Ancestor, descendant, arbitrary-directory and shared entries-envelope cases are
+covered. An ordinary `parameter/base.yml` entry remains readable as an entry.
+Both temporary-directory creators disable implicit deletion; explicit checked
+cleanup remains the only cleanup path. The repaired alias cases use distinct
+physical and lexical bases: a process-local lexical-normalization mutation fails
+all four alias cases, with four ordinary controls passing. After preserving YAML
+error detail, all 231 focused identity, snapshot and answer tests pass. No agent
+metric was measured; final gate result is reported at handoff.
+The first full gate exposed 30 integration regressions: early discovery failures
+escaped the writer's refusal boundary, and external envelope symlinks lost their
+repository-containment diagnostic. Existing tests remain unchanged. The writer
+now returns a refusal for failed identity or lock preparation; a non-regular
+format file reserves scope without reading through it. All 71 targeted cases in
+the CLI, history, storage-lock and publication suites pass after these corrections.
+Late-parent registration adds eight cases. Four failed before revalidation:
+concurrent rollback erased the acknowledged entry in both layouts or discarded
+the stale child's undo. The shared destination check now invokes the same base
+identity check before mutations and restorations. All 79 targeted cases pass;
+no second overlap policy was added. Tests clean their own retained undo records.
+Two further cases observed reads of an external format file before repository
+containment was checked. Containment now precedes ownership discovery and is
+checked again for the resolved identity. All 89 targeted regressions pass.
 
 Authority Astra round 1, ogy-xbjqv (2026-12-15): **untested as an agent eval**.
 Engineering metric: unauthorized live grants after reviewed input changes, with
