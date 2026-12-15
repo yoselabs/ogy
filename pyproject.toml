@@ -343,6 +343,10 @@ search-path = [".", "tests"]
 # the fixtures are other products: their own tests import their own code, which is not on the path
 project-excludes = ["tests/fixtures/**", "skills/*/tests/fixture/**", "docs/design/board/labs/**"]
 
+[tool.shelf-preset]
+# Literal assertions must fail typecheck rather than silently weakening CLI help tests.
+pyrefly-errors-extra = ["redundant-condition"]
+
 [tool.pyrefly.errors]
 redundant-condition = "error"
 deprecated = "error"

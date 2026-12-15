@@ -19,8 +19,8 @@ def test_check_verb_is_registered_by_its_module(capsys):
         run(["--help"])
     assert exited.value.code == 0
     help_text = capsys.readouterr().out
-    assert cli_check.NAME in help_text
-    assert cli_check.HELP in help_text
+    assert len(cli_check.HELP.strip()) > 0
+    assert f"{cli_check.NAME} {cli_check.HELP}" in " ".join(help_text.split())
 
 
 def test_check_ready_rejects_empty_selection(tmp_path, capsys):

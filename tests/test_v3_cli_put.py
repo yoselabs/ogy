@@ -14,8 +14,8 @@ def test_put_verb_is_registered_by_its_module(capsys):
         run(["--help"])
     assert exited.value.code == 0
     help_text = capsys.readouterr().out
-    assert cli_put.NAME in help_text
-    assert cli_put.HELP in help_text
+    assert len(cli_put.HELP.strip()) > 0
+    assert f"{cli_put.NAME} {cli_put.HELP}" in " ".join(help_text.split())
 
 
 def test_put_requires_file(capsys):

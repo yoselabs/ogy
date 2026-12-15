@@ -12,16 +12,34 @@ def test_empty_directory_is_clean(tmp_path, capsys):
 
 
 def test_empty_uv_lock_is_named(tmp_path, capsys):
-    (tmp_path / "uv-project.lock").touch()
+    (tmp_path / "uv-94f240b4c28649e2.lock").touch()
     assert main([str(tmp_path)]) == 0
-    assert capsys.readouterr().out == "uv-project.lock: left by every `uv run` step (uv's per-project lock, zero bytes)\n"
+    assert capsys.readouterr().out == "uv-94f240b4c28649e2.lock: left by every `uv run` step (uv's per-project lock, zero bytes)\n"
 
 
-@pytest.mark.parametrize("name,kind", [("uv-project.lock", "nonempty"), ("stray", "directory"), ("unknown", "file")])
+@pytest.mark.parametrize(
+    "name,kind",
+    [
+        ("uv-94f240b4c28649e2.lock", "nonempty"),
+        ("stray", "directory"),
+        ("unknown", "file"),
+        ("uv-.lock", "file"),
+        ("uv-foo.lock", "file"),
+        ("uv-94f240b4c28649e2.lock", "symlink"),
+        ("uv-94f240b4c28649e2.lock", "directory"),
+        ("uv-94F240B4C28649E2.lock", "file"),
+        ("uv-94f240b4c28649e.lock", "file"),
+        ("uv-94f240b4c28649e20.lock", "file"),
+    ],
+)
 def test_unknown_leftovers_fail(tmp_path, capsys, name, kind):
     entry = tmp_path / name
     if kind == "directory":
         entry.mkdir()
+    elif kind == "symlink":
+        target = tmp_path.parent / f"{tmp_path.name}-target"
+        target.touch()
+        entry.symlink_to(target)
     else:
         entry.write_text("contents" if kind == "nonempty" else "")
     assert main([str(tmp_path)]) == 1

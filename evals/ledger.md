@@ -6,10 +6,22 @@ zero, with altered help rejected by all three assertions and a literal HELP
 assertion rejected by pyrefly. All nine new checker cases failed against a stub
 before implementation; all 17 cases across the four changed/new test files then
 passed with four workers. A process-local parser-help mutation failed all three
-exact HELP assertions; no source mutation was written. A scratch literal assert
+HELP assertions; no source mutation was written. A scratch literal assert
 made `just typecheck` exit 1 with one `redundant-condition` error; restored exactly.
 The new error policy prevents that class of warning from passing the type step.
-`tools/temp_leftovers.py` attributes only empty regular `uv-*.lock` entries;
+Review follow-up: blueprint first failed with `preset-drift`; declaring
+`pyrefly-errors-extra = ["redundant-condition"]` with its reason makes
+`uv run blueprint gate blueprint --repo .` exit 0. At COLUMNS=40, the old check
+and put help assertions failed on wrapping. The assertions now require nonempty
+HELP and compare each verb plus HELP against whitespace-normalised output;
+empty-HELP process-local mutations fail all three tests. A stripped-length check
+preserves the nonempty guard without triggering pyrefly's literal-condition error.
+Five malformed-lock cases failed first (empty suffix, non-hex, uppercase,
+15 digits and 17 digits); valid-shaped symlink and directory controls already
+passed. All 24 cases across the four files pass at COLUMNS=40 and COLUMNS=200
+with four workers (16 checker cases, eight CLI cases).
+`tools/temp_leftovers.py` attributes only empty regular files named
+`uv-` + 16 lowercase hex digits + `.lock`;
 `just check-private-tmp` runs a bare gate with private TMPDIR, checks leftovers
 even after failure, and removes the directory through an EXIT trap.
 The measured gate run is the owner's run supplied in the brief: it passed and

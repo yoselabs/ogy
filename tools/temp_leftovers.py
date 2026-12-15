@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import stat
 import sys
 from pathlib import Path
@@ -12,7 +13,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
 
-KNOWN_LEFTOVERS = {"uv-*.lock": "every `uv run` step (uv's per-project lock, zero bytes)"}
+KNOWN_LEFTOVERS = {r"uv-[0-9a-f]{16}\.lock": "every `uv run` step (uv's per-project lock, zero bytes)"}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -29,7 +30,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             (
                 step
                 for pattern, step in KNOWN_LEFTOVERS.items()
-                if entry.match(pattern) and stat.S_ISREG(info.st_mode) and info.st_size == 0
+                if re.fullmatch(pattern, entry.name) and stat.S_ISREG(info.st_mode) and info.st_size == 0
             ),
             None,
         )

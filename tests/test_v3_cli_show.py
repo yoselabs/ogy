@@ -19,8 +19,8 @@ def test_show_verb_is_registered_by_its_module(capsys):
         run(["--help"])
     assert exited.value.code == 0
     help_text = capsys.readouterr().out
-    assert cli_show.NAME in help_text
-    assert cli_show.HELP in help_text
+    assert len(cli_show.HELP.strip()) > 0
+    assert f"{cli_show.NAME} {cli_show.HELP}" in " ".join(help_text.split())
 
 
 def test_show_missing_address_exits_4(tmp_path, capsys):

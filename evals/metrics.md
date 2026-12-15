@@ -4,6 +4,12 @@ Gate hygiene (ogy-asg6, ogy-p0lx, 2026-12-15): **untested as an agent eval**.
 Engineering regression metric: nine checker cases red against a stub, then
 17/17 targeted cases green; three altered-help assertions red; one literal
 assert rejected as a pyrefly error with `redundant-condition = "error"` enabled.
+Review follow-up: blueprint preset drift red → declared extra green (exit 0).
+Two help assertions failed at COLUMNS=40; whitespace normalisation now passes
+all 24 targeted cases at COLUMNS=40 and COLUMNS=200 with four workers.
+Empty-HELP mutations fail all three strengthened assertions. Five malformed
+uv-lock names failed first; 16 checker cases now cover exactly 16 lowercase hex
+digits, empty regular files, and refusal of symlinks, directories and lookalikes.
 The owner's measured private-TMPDIR gate left one empty uv lock and no other
 entries; no new whole-gate measurement was made here. The pure checker and
 `check-private-tmp` recipe make attribution repeatable. No agent metric measured.
