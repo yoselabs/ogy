@@ -83,3 +83,18 @@ it is not part of the evidence (a follow-up bead).
 - The fixture inventory in `tests/test_convert_inputs.py` lists all 44 live entries and the ledger item, resolves each destination, and has a
   negative control that omits `product/shared`.
 - Still open as beads: YAML syntax errors, an unreferenced workflow end, check coverage disclosure, owner chain from the live ontology.
+
+## Accounting by sweep (coordinator decision C17)
+
+Every raw v1 entry and ledger item is read through a tracked mapping (`src/ogy/convert/track.py`); a leaf is consumed when a mapper
+reads it. A final sweep (`sweep.py`) lists every leaf, by path with list indices, that was not read, not named by a loss row and not
+deferred to phase 4b as an `unaccounted` loss row, and a top-level field that held one is `partial`, never `converted`. A value of
+the wrong shape (`cases` as a list, `when` as text, a scalar `proposal`) reads as nothing and is named by the sweep. The summary prints
+`unaccounted values: N` (0 on both runs here) and the command exits 1 when anything is unread or unaccounted.
+
+- A scalar a mapper reads and then drops is not seen by the sweep; the mapper must list it (an actor `nature` outside human, ai and
+  program is one such loss). An end no outcome names is listed with its sentence.
+- Removal items must have exactly v1's envelope keys, sit in a home their kind allows, have a legal owner chain with the parent's key
+  of that kind (`attrs` stays an alias of `attributes`), and sit in a ledger with exactly `format` and `items`. The tables are in
+  `chain.py`; `tests/test_convert_sweep.py` compares them with the v1 kind files (bead ogy-7952).
+- A YAML error is listed for its file. A removed item whose kind v1 no longer has is cut and listed, not refused.

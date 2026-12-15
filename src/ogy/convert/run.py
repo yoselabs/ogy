@@ -13,6 +13,7 @@ from ogy.convert.plan import Plan, identity_rows, plan_identities
 from ogy.convert.reader import V1Entry, read_v1
 from ogy.convert.removed import convert_ledgers
 from ogy.convert.rows import cut_row
+from ogy.convert.sweep import sweep_value
 from ogy.convert.tracker import Sink, Tracker, show
 from ogy.v3.history import History, read_content, validate_history
 from ogy.v3.history_events import read_event
@@ -61,7 +62,6 @@ def fail(out: Conversion, ctx: Context, entry: V1Entry, rules: dict[str, V1Entry
     ctx.sink.fields[:] = [row for row in ctx.sink.fields if not under(row.v1, failed)]
     out.identity_map[:] = [row for row in out.identity_map if not under(row.v1, failed)]
     out.identity_map.extend(IdentityRow(address, None, REFUSED, why) for address in sorted(failed))
-    ctx.sink.fields.extend(FieldRow(member.address, name, REFUSED) for member in members for name in member.data)
 
 
 def account_unconverted(entry: V1Entry, ctx: Context, plan: Plan, out: Conversion) -> None:
@@ -115,6 +115,7 @@ def convert_kb(root: Path) -> Conversion:
     plan = plan_identities(read.entries)
     sink = Sink()
     ctx = Context(plan, sink, goal_pains(read.entries, plan))
+    ctx.entries = read.entries
     out = Conversion(built_files=read.built_files, built_lines=read.built_lines, unread=read.unread, merged_pairs=plan.pairs)
     out.identity_map.extend(identity_rows(read.entries, plan))
     rules = {e.ident: e for e in read.entries if e.address in plan.merged}
@@ -166,6 +167,8 @@ def finish(out: Conversion, ctx: Context, removed: list[tuple[str, dict[str, Val
                 for row in ctx.sink.fields
             ]
     convert_ledgers(out, ctx, removed)
+    for entry in ctx.entries:
+        sweep_value(entry.address, entry.data, entry.census, ctx.sink, top_fields=True)
     out.identity_map.extend(ctx.rows)
     out.losses.extend(ctx.sink.losses)
     out.notes.extend(ctx.sink.notes)

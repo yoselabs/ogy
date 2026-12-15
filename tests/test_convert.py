@@ -219,9 +219,14 @@ def test_removed_part_keeps_its_qualified_key(tmp_path: Path) -> None:
         "id": "product/shop/entity/pet/attribute/colour",
         "kind": "attribute",
         "parent": {"address": "product/shop/entity/pet", "key": "attributes", "position": 0},
+        "title": None,
         "said": "The colour.",
         "why": "Not needed.",
+        "replaced_by": None,
         "at": "2026-11-18T22:13:11+00:00",
+        "last_seen": "a" * 40,
+        "hash": "b" * 12,
+        "ontology": "software",
         "snapshot": {"says": "The colour."},
     }
     root = small(
@@ -245,9 +250,14 @@ def test_cut_kind_removals_are_listed_not_invented(tmp_path: Path) -> None:
         "id": "product/shop/command/message",
         "kind": "command",
         "parent": None,
+        "title": None,
         "said": "Stores a reply.",
         "why": "Gone.",
+        "replaced_by": None,
         "at": "2026-11-18T22:13:11+00:00",
+        "last_seen": "a" * 40,
+        "hash": "b" * 12,
+        "ontology": "software",
         "snapshot": {"says": "Stores a reply."},
     }
     conversion = convert_kb(small(tmp_path, {"product/shop/removed.yml": {"format": 1, "items": [item]}}))

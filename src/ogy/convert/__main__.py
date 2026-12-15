@@ -40,7 +40,7 @@ def main(argv: list[str] | None = None) -> int:
         (out / "identity-map.md").write_text(render_identity_map(conversion))
         any_yaml.replace(out / "events.yml", {"events": conversion.events, "content": conversion.content})
     sys.stdout.write(render_summary(conversion, findings))
-    return 0
+    return 1 if conversion.unread or conversion.unaccounted() else 0
 
 
 if __name__ == "__main__":

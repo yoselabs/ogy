@@ -31,6 +31,8 @@ def convert_actor(tr: Tracker, ctx: Context) -> dict[str, Value]:
     nature = tr.take("nature")
     if nature in {"human", "ai", "program"}:
         data["nature"] = nature
+    elif nature is not None:
+        tr.lose("nature", "v3 actors are human, ai or program; this nature names none of them.")
     return data
 
 

@@ -154,7 +154,7 @@ def test_moved_owner_recovery_matches_the_original_v1_kind(tmp_path: Path) -> No
         "product/shop/rule/pet2.yml": {"says": "A rule."},
         "software/old/area.yml": {"says": "Old."},
     }
-    parent = {"address": "software/old/entity/pet", "key": "x", "position": 0}
+    parent = {"address": "software/old/entity/pet", "key": "states", "position": 0}
     item = removal("software/old/entity/pet/state/removed", "state", "2026-11-18T10:00:00+00:00", parent=parent)
     files["software/old/removed.yml"] = {"format": 1, "items": [item]}
     conversion = convert_kb(small(tmp_path, files))

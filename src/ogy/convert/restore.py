@@ -11,6 +11,7 @@ from ogy.convert.links import Context
 from ogy.convert.model import AWAITING, REMOVED, IdentityRow, Loss, Note
 from ogy.convert.reader import V1Entry
 from ogy.convert.rows import cut_row
+from ogy.convert.track import view
 from ogy.convert.tracker import Sink, Tracker, show
 from ogy.v3.model import validate_entry
 lazy from ogy.v3.values import Value
@@ -42,7 +43,7 @@ def whole_content(item: dict[str, Value], kind: str, host: str, area: str, ctx: 
     ident = str(item["id"]).rsplit("/", 1)[-1]
     inner = scratch(ctx)
     snapshot = item.get("snapshot")
-    data = {RENAMED.get(name, name): body for name, body in snapshot.items()} if isinstance(snapshot, dict) else {}
+    data = view(snapshot, RENAMED)
     entry = V1Entry(str(item["id"]), "", area, kind, ident, data)
     content = build(entry, inner, f"{host}/{ident}", {})
     content["area"] = area
@@ -61,7 +62,7 @@ def part_body(item: dict[str, Value], owner: dict[str, Value], ctx: Context, *, 
     """One removed part as its v3 owner holds it, through the live mappers on a scratch context."""
     inner = scratch(ctx)
     snapshot = item.get("snapshot")
-    body = dict(snapshot) if isinstance(snapshot, dict) else {}
+    body = view(snapshot, {})
     address = str(item["id"])
     host = f"{owner['kind']}/{owner['id']}"
     if scope in {"facts", "states"}:

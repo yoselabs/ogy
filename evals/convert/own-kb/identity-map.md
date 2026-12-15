@@ -1060,7 +1060,7 @@
 | software/checks/workflow/pre-commit-check/step/skip/case/otherwise | flow/pre-commit-check#outcomes/skip/otherwise | removed | outcomes | part of a removed entry; its key stays reserved |
 | software/checks/workflow/pre-commit-check/step/skip/case/untouched | flow/pre-commit-check#outcomes/skip/untouched | removed | outcomes | part of a removed entry; its key stays reserved |
 | software/cli/area/cli | area/cli | converted |  |  |
-| software/cli/command/message | - | lost | removed | the v1 kind has no v3 identity to keep reserved |
+| software/cli/command/message | - | refused | removed | a interface cannot live in software |
 | software/cli/decision/agent-view-projection | decision/agent-view-projection | converted |  |  |
 | software/cli/decision/agent-view-projection/option/new-read-command | decision/agent-view-projection#options/new-read-command | converted | options |  |
 | software/cli/decision/agent-view-projection/option/no | decision/agent-view-projection#options/no | converted | options |  |

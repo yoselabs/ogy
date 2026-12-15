@@ -194,7 +194,7 @@ def test_a_choice_named_timeout_is_a_listed_gap_not_a_duplicate(tmp_path: Path) 
 
 def test_part_removals_chain_by_instant_not_by_text(tmp_path: Path) -> None:
     owner = {"says": "A pet.", "states": {"live": {"says": "Live."}}}
-    parent = {"address": "product/shop/entity/pet", "key": "x", "position": 0}
+    parent = {"address": "product/shop/entity/pet", "key": "states", "position": 0}
     items = [
         removal("product/shop/entity/pet/state/late", "state", "2026-11-18T11:00:00+02:00", parent=parent),
         removal("product/shop/entity/pet/state/early", "state", "2026-11-18T10:00:00+00:00", parent=parent),
@@ -211,7 +211,7 @@ def test_part_removals_chain_by_instant_not_by_text(tmp_path: Path) -> None:
 
 
 def test_malformed_ledger_items_are_listed_and_never_abort(tmp_path: Path) -> None:
-    parent = {"address": "product/shop/decision/pick", "key": "unknown", "position": 0}
+    parent = {"address": "product/shop/decision/pick", "key": "options", "position": 0}
     items = [
         "not a mapping",
         {"id": "product/shop/rule/x", "at": "yesterday"},
@@ -537,7 +537,7 @@ def test_a_creation_only_transition_is_lost_and_its_field_partial(tmp_path: Path
 
 def test_a_part_of_an_entry_that_changed_area_keeps_its_reservation(tmp_path: Path) -> None:
     owner = {"says": "A pet.", "states": {"live": {"says": "Live."}}}
-    parent = {"address": "software/old/entity/pet", "key": "x", "position": 0}
+    parent = {"address": "software/old/entity/pet", "key": "states", "position": 0}
     item = removal("software/old/entity/pet/state/gone", "state", "2026-11-18T10:00:00+00:00", parent=parent)
     files: dict[str, object] = {"product/shop/entity/pet.yml": owner, "software/old/area.yml": {"says": "Old."}}
     files["software/old/removed.yml"] = {"format": 1, "items": [item]}
@@ -578,7 +578,7 @@ def test_an_event_trigger_is_a_partial_field_and_a_schedule_keeps_priority(tmp_p
 
 
 def test_ledger_items_that_disagree_with_their_address_are_refused(tmp_path: Path) -> None:
-    parent = {"address": "product/shop/entity/other", "key": "x", "position": 0}
+    parent = {"address": "product/shop/entity/other", "key": "states", "position": 0}
     items = [
         removal(
             "product/shop/entity/other/state/held", "state", "2026-11-18T10:00:00+00:00", parent={"address": "product/shop/entity/pet"}

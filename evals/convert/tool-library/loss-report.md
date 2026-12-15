@@ -12,6 +12,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 - top-level fields (partial: read, part of it has no home) by status: awaiting-4b 6, converted 71, lost 53, partial 15, refused 37
 - loss rows: 107; reviewed readings: 27
 - built files not carried: 19 (50 lines)
+- unaccounted values: 0
 - unread inputs: 0
 - v3 check findings on the converted base: 47 (CALL_HANDLING 4, CALL_TIMING 1, DATA_REASON 1, ENTRY_LINK 1, FLOW_START 3, KNOWN_REASON 16, MISSING_ALTERNATIVES 7, PARAMETER_CONSUMER 1, ROOTED_REASON 1, STEP_ACTION 6, STEP_REACHABILITY 4, TIMER_DURATION 1, UNANSWERED_PAIN 1)
 

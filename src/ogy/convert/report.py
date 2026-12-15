@@ -29,6 +29,7 @@ def render_summary(conversion: Conversion, findings: dict[str, int] | None = Non
         f"loss rows: {len(conversion.losses)}; reviewed readings: {len(conversion.notes)}",
         f"built files not carried: {conversion.built_files} ({conversion.built_lines} lines)",
     ]
+    lines.append(f"unaccounted values: {conversion.unaccounted()}")
     lines.append(f"unread inputs: {len(conversion.unread)}")
     lines.extend(f"  unread: {path}: {why}" for path, why in conversion.unread)
     if findings is not None:

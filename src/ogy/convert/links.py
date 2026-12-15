@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 
 lazy from ogy.convert.model import IdentityRow
 lazy from ogy.convert.plan import Plan
+lazy from ogy.convert.reader import V1Entry
 lazy from ogy.convert.tracker import Sink
 
 PART_SCOPES = {"attribute": "facts", "attr": "facts", "state": "states"}
@@ -24,6 +25,8 @@ class Context:
     ends: dict[str, dict[str, str]] = field(default_factory=dict)
     orders: dict[str, float] = field(default_factory=dict)
     created: set[str] = field(default_factory=set)
+    entries: list[V1Entry] = field(default_factory=list)
+    used_ends: set[tuple[str, str]] = field(default_factory=set)
 
     def ref(self, address: str) -> str | None:
         """A v3 reference for a v1 address, or None when the target is cut, refused or a part with no qualified key."""

@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from ogy.convert.coerce import mapping, value, words
 from ogy.convert.common import common, reasons
-from ogy.convert.model import CONVERTED, MERGED, IdentityRow, Loss
+from ogy.convert.model import CONVERTED, LOST, MERGED, IdentityRow, Loss
 from ogy.convert.rows import cut_row
+from ogy.convert.track import decline
 from ogy.convert.tracker import Tracker, show
 lazy from ogy.convert.links import Context
 lazy from ogy.v3.values import Value
@@ -23,6 +24,7 @@ def convert_capability(tr: Tracker, ctx: Context) -> dict[str, Value]:
 def condition_of(tr: Tracker, ctx: Context, raw: Value) -> dict[str, Value] | None:
     """A guard: text, parameters it uses and facts or states it reads; any other link is a listed partial loss."""
     if not isinstance(raw, dict):
+        decline(raw) if raw else None
         return None
     sub = Tracker(raw, tr.address, "case", ctx.sink, f"{tr.path}when.")
     found: dict[str, Value] = {}
@@ -57,6 +59,7 @@ def destination(ctx: Context, then: Value, host: str, steps: set[str], ends: dic
     if then in steps:
         return {"step": f"{host}#steps/{then}"}
     if then in ends:
+        ctx.used_ends.add((host, then))
         return {"complete": ends[then]}
     target = ctx.ref(then)
     if target is None:
@@ -103,6 +106,8 @@ def place(sub: Tracker, ctx: Context, host: str, steps: set[str], ends: dict[str
     found: dict[str, Value] | None
     if marker == "end":
         found = {"complete": ends[then]} if isinstance(then, str) and then in ends else None
+        if found and isinstance(then, str):
+            ctx.used_ends.add((host, then))
     elif marker == "step":
         found = {"step": f"{host}#steps/{then}"} if isinstance(then, str) and then in steps else None
     else:
@@ -259,6 +264,17 @@ def entry_of(tr: Tracker, ctx: Context, host: str, start: str | None, who: Value
     return entries
 
 
+def lose_unused_ends(tr: Tracker, ctx: Context, host: str, ends: dict[str, str]) -> None:
+    """An end is the text of a `complete` destination; one no outcome names has no place in v3, and its sentence is listed."""
+    for key, text in ends.items():
+        if (host, key) not in ctx.used_ends:
+            why = "No outcome of the flow ends in it, so no `complete` destination carries its sentence."
+            ctx.sink.losses.append(Loss(tr.address, f"ends.{key}", cut_row("end", "", why), show(text)))
+            ctx.rows[:] = [
+                IdentityRow(row.v1, None, LOST, why, row.part) if row.v1 == f"{tr.address}/end/{key}" else row for row in ctx.rows
+            ]
+
+
 def convert_workflow(tr: Tracker, ctx: Context, host: str) -> dict[str, Value]:
     tr.wait("agreed")
     data = common(tr, ctx)
@@ -269,6 +285,7 @@ def convert_workflow(tr: Tracker, ctx: Context, host: str) -> dict[str, Value]:
         tr.lose("steps", "The steps are not a mapping of step key to step.")
     names = set(raw)
     built = {key: step_of(tr, ctx, key, body, steps=names, ends=ends, host=host) for key, body in raw.items()}
+    lose_unused_ends(tr, ctx, host, ends)
     marker, start = local(tr.take("start"), tr.address)
     declared = start if isinstance(start, str) and start in names and marker != "end" else None
     if start is not None and declared is None:

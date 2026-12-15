@@ -4,14 +4,19 @@ from __future__ import annotations
 
 from typing import cast
 
+from ogy.convert.track import decline
 lazy from ogy.v3.values import Value
 
 
 def mapping(raw: Value) -> dict[str, Value]:
+    if not isinstance(raw, dict) and raw not in (None, "", [], {}):
+        decline(raw)
     return raw if isinstance(raw, dict) else {}
 
 
 def sequence(raw: Value) -> list[Value]:
+    if not isinstance(raw, list) and raw not in (None, "", [], {}):
+        decline(raw)
     return raw if isinstance(raw, list) else []
 
 

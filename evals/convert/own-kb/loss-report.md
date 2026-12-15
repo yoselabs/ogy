@@ -8,10 +8,11 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 - history events built: 82; retained content: 82
 - rule and decision pairs merged: 41
 - id clashes refused: 14
-- identity rows by status: converted 2081, folded 4, lost 36, merged 125, refused 51, removed 136
+- identity rows by status: converted 2081, folded 4, lost 35, merged 125, refused 52, removed 136
 - top-level fields (partial: read, part of it has no home) by status: awaiting-4b 589, converted 1906, lost 1105, partial 347, refused 145
 - loss rows: 2254; reviewed readings: 1826
 - built files not carried: 147 (299 lines)
+- unaccounted values: 0
 - unread inputs: 0
 
 ## awaiting phase 4b (owner decision)
@@ -47,7 +48,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | §9 row that cuts it | entries | first three |
 |---|---|---|
 | id clash refused (coordinator decision 2026-12-15): one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others | 30 | constitution/principle/deterministic-first, constitution/principle/error-first, constitution/principle/made-for-minds … |
-| §9 commands, remove: Merged. put withdrawal/removal preview; a removed id stays reserved. | 21 | constitution/principle/missing-is-computed, product/language/rule/shared-entries-home, product/review/guard/all-round-names-its-cards … |
+| §9 commands, remove: Merged. put withdrawal/removal preview; a removed id stays reserved. | 22 | constitution/principle/missing-is-computed, product/language/rule/shared-entries-home, product/review/guard/all-round-names-its-cards … |
 | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. the removed part has no qualified key in v3, or its owner was not converted | 5 | product/capture/entity/entry/attr/says, product/capture/entity/entry/attr/src, product/review/entity/decision/attr/answers … |
 | §9 kinds, dependency: Merged / cut. Outside behavior → actor. Package pins → manifest, no duplicate entries. | 4 | software/mcp/dependency/argparse-mcp, software/mcp/dependency/fastmcp, software/storage/dependency/shelf … |
 | §9 kinds, dependency: Merged / cut. Outside behavior → actor. Package pins → manifest, no duplicate entries. the v1 kind has no v3 identity to keep reserved | 1 | software/viewing/dependency/lit-html |
@@ -56,7 +57,6 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | §9 kinds, handler: Cut. Code owns implementation. Optional `verify` declares a contract; its check is deferred. | 11 | software/checks/handler/check, software/mcp/handler/run-tool, software/setup/handler/init … |
 | §9 kinds, handler: Cut. Code owns implementation. Optional `verify` declares a contract; its check is deferred. the v1 kind has no v3 identity to keep reserved | 1 | software/writes/operation/store-message |
 | §9 kinds, interface: Merged. Flow entries for starts and interactions. Detailed screen composition → design/code. It serves no converted step, so no flow can hold its entry. | 2 | product/inspection/interface/entry-details, product/inspection/interface/waiting-list |
-| §9 kinds, interface: Merged. Flow entries for starts and interactions. Detailed screen composition → design/code. the v1 kind has no v3 identity to keep reserved | 1 | software/cli/command/message |
 | §9 kinds, setting: Cut / merged. Runtime binding → code. Agreed default → parameter. Override permission → decision. | 4 | software/cli/setting/config-file, software/cli/setting/land, software/cli/setting/ontology … |
 | §9 kinds, state: Merged. term.states. the removed part has no qualified key in v3, or its owner was not converted | 2 | product/review/entity/review-round/state/forgotten, product/review/entity/review-round/state/kept |
 | §9 kinds, transition: Merged. Outcome-owned Move. Reverse state exits derived. A removed entity's transition: no live outcome performs it, so no Move names it. | 2 | software/storage/entity/write-lock/transition/acquire, software/storage/entity/write-lock/transition/release |

@@ -8,6 +8,7 @@ lazy from pathlib import Path
 
 import any_yaml
 
+from ogy.convert.track import Census, tracked
 lazy from ogy.v3.values import Value
 
 LIST_FILES = {
@@ -36,6 +37,10 @@ class V1Entry:
     ident: str
     data: dict[str, Value]
 
+    @property
+    def census(self) -> Census:
+        return self.data.census  # type: ignore[attr-defined, no-any-return]
+
 
 @dataclass(frozen=True)
 class V1Read:
@@ -58,16 +63,16 @@ def home_of(parts: tuple[str, ...]) -> tuple[str, str, tuple[str, ...]] | None:
 def entries_of(layer: str, area: str, tail: tuple[str, ...], data: object, *, rel: str, unread: list[tuple[str, str]]) -> list[V1Entry]:
     prefix = f"{layer}/{area}" if layer else area
     if tail == (AREA,) and isinstance(data, dict):
-        return [V1Entry(f"{prefix}/area/{area}", layer, area, "area", area, data)]
+        return [V1Entry(f"{prefix}/area/{area}", layer, area, "area", area, tracked(data, Census()))]
     if len(tail) == 1 and tail[0] in LIST_FILES and isinstance(data, list):
         kind = LIST_FILES[tail[0]]
         items = [item for item in data if isinstance(item, dict) and isinstance(item.get("id"), str)]
         if len(items) != len(data):
             unread.append((rel, "a list item without an id"))
-        return [V1Entry(f"{prefix}/{kind}/{item['id']}", layer, area, kind, str(item["id"]), item) for item in items]
+        return [V1Entry(f"{prefix}/{kind}/{item['id']}", layer, area, kind, str(item["id"]), tracked(item, Census())) for item in items]
     if len(tail) == 2 and tail[0] in FILE_KINDS and isinstance(data, dict):
         ident = tail[1].removesuffix(".yml")
-        return [V1Entry(f"{prefix}/{tail[0]}/{ident}", layer, area, tail[0], ident, data)]
+        return [V1Entry(f"{prefix}/{tail[0]}/{ident}", layer, area, tail[0], ident, tracked(data, Census()))]
     unread.append((rel, "no v1 entry file sits at this path"))
     return []
 
@@ -121,17 +126,17 @@ def read_v1(root: Path) -> V1Read:
         layer, area, tail = home
         try:
             data = any_yaml.load(path.read_text())
-        except ValueError as error:
+        except (ValueError, any_yaml.YAMLError) as error:
             unread.append((rel, f"unreadable YAML: {error}"))
             continue
         if tail == (REMOVED,):
             items = data.get("items") if isinstance(data, dict) else None
-            if not isinstance(data, dict) or data.get("format") != 1 or not isinstance(items, list):
+            if not isinstance(data, dict) or set(data) != {"format", "items"} or data["format"] != 1 or not isinstance(items, list):
                 unread.append((rel, "a removed ledger that is not format 1 with an item list"))
                 continue
             for position, item in enumerate(items):
                 if isinstance(item, dict):
-                    removed.append((f"{layer}/{area}" if layer else area, item))
+                    removed.append((f"{layer}/{area}" if layer else area, tracked(item, Census())))
                 else:
                     unread.append((f"{rel}#items/{position}", "a removed item that is no mapping"))
             continue

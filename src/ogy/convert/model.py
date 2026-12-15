@@ -74,6 +74,11 @@ class Conversion:
     refusals: list[Refusal] = field(default_factory=list)
     invalid: list[tuple[str, str]] = field(default_factory=list)
     merged_pairs: int = 0
+
+    def unaccounted(self) -> int:
+        """Raw values the sweep found that no mapper read and no loss lists; zero in a complete run."""
+        return sum(1 for loss in self.losses if loss.row.startswith("unaccounted"))
+
     built_files: int = 0
     built_lines: int = 0
     unread: list[tuple[str, str]] = field(default_factory=list)

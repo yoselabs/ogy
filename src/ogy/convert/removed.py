@@ -6,11 +6,13 @@ from datetime import UTC, datetime
 
 from content_digest import digest
 
+from ogy.convert.chain import address_problem
 from ogy.convert.coerce import mapping, value
 from ogy.convert.model import LOST, REFUSED, REMOVED, Conversion, IdentityRow, Loss
 from ogy.convert.plan import HOSTS
-from ogy.convert.restore import adopt, restore, whole_content
+from ogy.convert.restore import RENAMED, adopt, restore, whole_content
 from ogy.convert.rows import OLD_NAMES, cut_row
+from ogy.convert.sweep import sweep_value
 from ogy.convert.tracker import Tracker, show
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import read_event
@@ -192,70 +194,6 @@ def workflow_of(parent: str, kind: str) -> str:
     return parent.split("/step/", maxsplit=1)[0] if kind in {"case", "choice"} else parent
 
 
-PART_OF = {
-    "attribute": ("entity",),
-    "state": ("entity",),
-    "transition": ("entity",),
-    "end": ("workflow",),
-    "step": ("workflow",),
-    "choice": ("step",),
-    "case": ("step",),
-    "timeout": ("step",),
-    "option": ("decision",),
-    "answer": ("decision",),
-    "proposal": ("decision",),
-    "input": ("interface",),
-    "workaround": ("dependency",),
-    "effect": ("choice", "case", "timeout"),
-}
-
-
-def chain_problem(parts: list[str], depth: int) -> str | None:
-    """Walk an address from its tail: every part sits under an owner of a kind that may hold it, down to a whole entry at `depth`."""
-    kind = OLD_NAMES.get(parts[-2], parts[-2])
-    if kind not in PART_OF:
-        return None if len(parts) == depth else "a whole entry's address has a part's depth, or its owner is no v1 owner"
-    if len(parts) < depth + 2:
-        return "a part's address has no owner above it"
-    owner = OLD_NAMES.get(parts[-4], parts[-4])
-    if owner not in PART_OF[kind]:
-        return f"a {kind} is not part of a {owner}"
-    return chain_problem(parts[:-2], depth)
-
-
-def address_problem(item: dict[str, Value], home: str) -> str | None:
-    """The address lies in the ledger's own home, its kind and owner chain are legal, and a part's parent envelope is whole."""
-    ident = item.get("id")
-    if not isinstance(ident, str) or not isinstance(item.get("kind"), str):
-        return "the item has no id or no kind"
-    parts = ident.split("/")
-    if not all(parts) or not ident.startswith(home + "/"):
-        return "the item's address does not lie in the ledger's own area"
-    if OLD_NAMES.get(parts[-2], parts[-2]) != kind_of(item):
-        return "the item's kind disagrees with its address"
-    problem = chain_problem(parts, len(home.split("/")) + 2)
-    parent = item.get("parent")
-    if problem or (parent is None) != (kind_of(item) not in PART_OF):
-        return problem or "a part names no parent, or a whole entry names one"
-    if parent is None:
-        return None
-    return parent_problem(parent, ident)
-
-
-def parent_problem(parent: Value, ident: str) -> str | None:
-    ok = (
-        isinstance(parent, dict)
-        and set(parent) == {"address", "key", "position"}
-        and isinstance(parent["key"], str)
-        and isinstance(parent["position"], int)
-        and not isinstance(parent["position"], bool)
-        and parent["position"] >= 0
-    )
-    if not ok:
-        return "the parent is not {address, key, position}"
-    return None if parent["address"] == ident.rsplit("/", 2)[0] else "the parent address is not the address without its last two segments"  # type: ignore[index]
-
-
 def stamp_of(raw: Value) -> datetime | None:
     """A removal time with a zone, or None."""
     try:
@@ -323,3 +261,5 @@ def convert_ledgers(out: Conversion, ctx: Context, items: list[tuple[str, dict[s
                 ledger.refuse(item, f"the removed entry cannot be restated in v3: {error}")
     for owner, group in owners.items():
         ledger.parts(owner, group)
+    for _, item in items:
+        sweep_value(str(item.get("id")), item, item.census, ctx.sink, top_fields=False, prefix="snapshot.", renamed=RENAMED)  # type: ignore[attr-defined]
