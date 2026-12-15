@@ -1,5 +1,30 @@
 # OGY eval metrics: what each one told us
 
+V1 retirement inventory, fifth review (ogy-51ln, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: Markdown parsing and retirement regression failures;
+adopt at zero, with clean lint/types and successful real-checkout scans. First run:
+20 failures, 122 passes. Final run: **149 focused cases pass**, 27 more than the
+fourth review, including seven additional passing controls. Failures demonstrate
+indented duplicate steps and boundaries, unsupported list markers, absent/invalid
+step targets, simulated importer retirement, escaped table pipes, prefixed fixture
+rows and heading whitespace. Line/list parsing replaces step-block regex matching;
+heading whitespace is normalised and cell delimiters honour escape parity.
+Declared targets share direct module/package validation. Real-checkout assertions
+remain structural after retirement; fabricated trees retain exact importer checks.
+Fence tests own their documents. Ruff lint/format pass; pyrefly reports zero errors
+and three v3 CLI warnings. Real isolated-python `ogy.cli` and numbered step 1 scans
+exit 0; the latter prints `src/ogy/__main__.py`. No model arms or performance claims.
+The full gate remains coordinator-owned under the explicit no-Git instruction.
+
+| Metric | Eval | Adoption rule | Evidence and limits |
+|---|---|---|---|
+| Fields or links not changing the entry fingerprint | Entry fingerprint covers every field and link (ogy-2aeb, 2026-12-15) | Zero insensitive fields or links across every kind; bare `just check` exit 0 | Property already held: zero insensitive edits over seven kinds and five destination tags (field, link, patch-target rename, drop, unknown marker); a lossy-fingerprint control is caught. Untested as an agent eval. |
+| Receipt freshness/member regression failures | Slice 21 round 4 (ogy-c0oh, S9/A4, 2026-12-15) | Zero failures; bare `just check` exit 0 | All 14 new cases pass in both layouts: six stale consequence reviews, six discovery-order checks and two empty selections. Ten reproduced the old behavior; four corrected acceptance cases also kill omission of the consequence projection. Setup errors excluded. All 257 affected cases pass. The first gate passed 4,115 cases and found two S9 CLI golden mismatches; only eight decision-meaning lines change in overlay/accepted.json and overlay/second.json. Review goldens unchanged. Untested as an agent eval; final gate results at handoff. |
+| Receipt freshness/member regression failures | Slice 21 round 3 (ogy-c0oh, C16, 2026-12-15) | Zero failures; bare `just check` exit 0 | Four S5 discovery-order cases failed first; sorting effective prescriptions at their source gives identical lines and lock-time acceptance in both layouts. Two changed-delegation cases failed after decoder removal and now refuse through whole bound-option fingerprints. The 241-case affected run passes; two nested fill-hint order controls pass. C16 replaces round 2's decoder/resealed-history boundary; no agent eval. Final gate results at handoff. |
+| Receipt integrity regression failures | Slice 21 round 2 (ogy-c0oh, 2026-12-15) | Zero failures; bare `just check` exit 0 | First run: 24 failures, 38 controls. All 485 affected cases pass after checking resealed targets, alternatives, whole selected options and displayed eligibility. Both layouts cover valid `sets`/`options` grant ids, pending-create absence and later revocation. Eight shop switches reload at three days in both event orders without C9d. Untested as an agent eval; final gate results at handoff. |
+| Receipt integrity regression failures | Slice 21 tool-bound receipts (ogy-c0oh, 2026-12-15) | Zero failures; bare `just check` and `just ogy check` exit 0 | Invalid-snapshot guard reproduced red with 33 controls green. Receipt eligibility now rejects integrity errors and checking-only inputs, including a forged answer. C15 cases cover retained display/order, targets, effects, authority and freshness. Final totals and gate results are reported at handoff. Untested as an agent eval; no comprehension or agent-quality claim. |
+| Hypothetical inspection provenance failures | Slice 21 fixture follow-up (ogy-c0oh, 2026-12-15) | Zero failures; bare `just check` exit 0 | Six fixture failures and six controls reproduced first; all 12 cases pass after recording the durable answer before adding checking-only claims. Original hypothetical-base refusal and detached-preview assertions remain. Receipt guard and answer helper unchanged. Untested as an agent eval. |
+
 Final projected retention (ogy-rh55): **untested as an agent eval**.
 Primary metric: import/explicit-edit retention equivalence failures; adopt at
 zero plus bare `just check` exit 0. Six cases across both layouts first produced
@@ -1590,6 +1615,7 @@ No capture or exploration metric changed; no model comparison was run.
 
 | Metric | Evals | What happened | Lesson |
 |---|---|---|---|
+| Gate test time, same 4,155 tests, `pytest -n 8` (user CPU; wall in brackets) | ogy-ls25 (2026-12-15) | 25m01s [5m05s] to 17m33s [3m37s], -30% [-29%], host load 12 to 13 | wall time of `just check` is dominated by the one test slot other lanes hold (439 s waited, 169 s of tests in one run): measure CPU, not wall, and read the gate log's `got a test slot after` line |
 | Row form vs prose for reading | P1 | no reading advantage for rows (one run, weak reader) | rows must be justified by diff, currency and checks, not by reading |
 | False suspects on hash change | P6 | 16% of changed rows (4% without one column-adding commit) | content hashes are usable as change signals |
 | Reader confusion between workflow forms | P11 | one run per form | single-run probe; treat as a hypothesis |
@@ -1631,3 +1657,218 @@ excluded. This supports regression coverage, not an agent-quality claim.
 Scope, no-binding behavior and fingerprint ownership are recorded in the
 [ledger](ledger.md) under Slice 20 (ogy-njo7). Final gate result is reported at
 handoff.
+
+Gate CPU lane (ogy-bl3m, ogy-pmla, ogy-osfw, ogy-wkke), 2026-12-15:
+**untested as an agent eval**. Primary engineering metric: shell `time` user CPU,
+including all eight workers. Frozen golden bytes are unchanged; assertions and
+input isolation were strengthened. The earlier claim of unchanged assertions
+did not establish unchanged coverage: warmed snapshots and identity-cached
+findings could hide command regressions.
+Adopt at ≥20% reduction for the three-file run and >50% for frozen CLI t1.
+Original baseline: astgrep/web/build-hash-order 101.864s; corrected after-review
+run 56.948s (-44.1%, 37 passes); this arm was not changed or remeasured here.
+The earlier CLI 22.718s → 10.782s result used unsafe shared snapshots and is
+superseded. Second-review same-machine measurements (one no-cache control, two
+safe cached runs; no statistical confidence claim):
+
+| CLI t1 arm, same frozen byte comparisons | User CPU | Pytest wall |
+|---|---:|---:|
+| Unsafe optimized, before these fixes | 9.060s | 1.72s |
+| No-cache control, same golden command loop with `frozen_readers` bypassed | 19.621s | 12.50s |
+| Fresh command snapshots, full-content caches | 10.639s; repeat 9.733s | 2.48s; repeat 2.14s |
+
+The safe arm saves **45.8–50.4% CPU** against the contemporaneous control and
+costs 7.4–17.4% against the unsafe optimized arm. Wall time is under half; the
+strict CPU threshold is **not reliably established**. Comparison to historical
+22.718s would show 53.2–57.2% CPU savings, but is not a contemporary control.
+Reaching the CPU threshold consistently requires reducing snapshot copying,
+content serialization, rendering or eight-worker startup, while retaining cold
+command inputs and distinct-input real checks. The temporary control plugin was
+removed after measurement. No production v3 or golden files changed.
+
+Each CLI load deep-copies a pristine parse. Checker and dependency-path caches
+use serialized full snapshot content, including fields excluded from equality
+and retained history, rather than identity. Mutation tests reject a cold-show
+failure and a flow-only readiness check; another test proves distinct inputs
+execute the real checker. Grouped IDs are restored before execution/reporting;
+real JUnit XML preserves plain and parameterized names and matches failures RED.
+
+Timing now comes from atomic `.cache/pytest-timing/<pid>-<start-ns>.json` records,
+never log text. Nested inline sessions and workers write nothing; real serial
+and xdist controllers each publish exactly one record through warnings/failures
+and Compact. Summary discovery validates worktree ownership on both paths.
+Only records finishing within the summary's explicit test-step window count.
+The installed runner lacks that window; it therefore reports `tests time unknown`.
+Per-step timestamps and a live queued-gate validation remain owed by ogy-wkke.
+Final focused counts and lint/typecheck results are recorded in the ledger.
+The coordinator's bare `just check` remains unrun here; no Git operations were
+performed. No agent quality metric was measured.
+
+Third-review correction (2026-12-15, ogy-pmla / ogy-wkke): **untested as an agent
+eval**. The “safe cached” CLI results above are superseded: findings caches omit
+checker side effects and can hide post-findings mutations. Removed checker and
+dependency-path caches entirely; every command gets a cold deep copy of shared
+loaded snapshot and executes the real checker. This does not load again on later
+commands or, at this stage, detect working-copy mutation. Frozen comparisons are unchanged;
+regressions require derived effective-view/answer-source population on each
+snapshot and detect a later-call checker mutation conditioned on that view.
+
+| CLI T1 arm, same frozen commands and bytes | User CPU | Wall |
+|---|---:|---:|
+| Supplied unmodified-test baseline (historical) | 22.7s | not remeasured |
+| Parsing only shared; real checks per cold command (one run, Bash time including startup and reaped workers) | 13.075s | 5.921s elapsed; 5.10s pytest |
+
+**42.4% reduction: under half was not reached** (requires less than 11.35s).
+Working-copy mutation coverage was not established by that run. Plugin session CPU was 12.340s,
+excluding startup outside its scope; do not substitute that for shell CPU.
+Single engineering run against the historical baseline; no confidence claim or
+agent-quality measurement. The full two-file focused run passed 131 tests;
+lint passes and typecheck reports zero errors, three warnings.
+
+Gate timing accepts only complete ordered session intervals wholly within the
+test-step window. Controllers capture the installed runner's `GATE_DETAIL_DIR`
+basename as `gate_run`; summaries with a `run` require it to match. At this stage,
+a missing summary run still accepted overlapping unrelated sessions. Collection
+sessions write nothing, and missing/incomplete real-stage records leave timing
+unknown. Tests cover overlapping foreign sessions, missing/reversed endpoints,
+gate identity matching and missing/killed test stages after collection. Installed
+runner summaries still lack per-step timestamps: live timing remains unknown
+until upstream provides them. Coordinator bare `just check` remains owed.
+
+Fourth-review correction (2026-12-15, ogy-fslp): **untested as an agent eval**.
+Each frozen CLI command now verifies unchanged file paths and bytes throughout
+the copied fixture directory. The shared initially loaded snapshot still gets a
+cold deep copy per command, with real checking and rendering; the loader is not
+repeated for later commands. Persistent additions, deletions and edits are caught;
+temporary writes restored before the assertion and writes elsewhere are outside
+this guard. A first-check flow deletion is now detected; the old loop passed it.
+
+| Guarded frozen T1 loop (one run; historical baseline, no contemporaneous control) | Shell user CPU | Wall |
+|---|---:|---:|
+| Supplied historical baseline | 22.7s | not remeasured |
+| Shared loaded snapshot, cold command copies, exact disk byte checks | 16.164s | 7.427s elapsed; 6.37s pytest |
+
+Shell timing includes startup and reaped workers; plugin scope measured 15.180s
+user / 6.412s wall. **28.8% reduction; under half is not reached** (11.35s).
+No confidence or agent-quality claim. Three-file focused validation: 140 passed,
+39.482s shell user CPU / 10.034s elapsed (8.67s pytest); plugin 38.250s user.
+
+Real grouped teardown crashes now retain the original proof identity through
+controller reports, JUnit XML and `ogy.junit.outcome` (RED), including `@` inside
+a parameter and an ungrouped control. Timing now requires a nonempty string
+summary run and equal record `gate_run`; missing run ownership prints unknown.
+
+Final repeat after import cleanup and matching invalid-ID controls: **140 passed**,
+35.462s shell user / 8.598s elapsed (7.39s pytest); plugin 34.410s user / 7.419s
+wall. Lint passes; typecheck has zero errors and three warnings. Knowledge-base
+check is `ok`; the coordinator's bare `just check` remains owed. No whole-gate or
+agent-quality result is inferred from focused validation.
+
+Fifth-review correction (2026-12-15, ogy-fslp): **untested as an agent eval**.
+The fixture guard compares entry types, regular-file bytes and symlink targets
+as well as paths; empty directories and dangling symlinks are covered. A private
+cold-reader fixture removes shared-lock contention. Explicit worker-report IDs
+replaced group-suffix parsing for controller crashes after a report, including
+groups `db@east` and `worker[1]`. Earlier fourth-review file-only coverage and
+suffix-removal wording above describe the superseded implementation.
+
+Setup-crash correction (2026-12-15, ogy-4cbh): **untested as an agent eval**.
+Primary engineering metric: a worker crash followed by a passing retry must
+produce a nonzero test exit and a non-GREEN original proof in real JUnit XML.
+Adopt only when both setup and teardown cases satisfy this. Corrected failure-first
+run: **1 failed, 1 passed**; setup produced a false GREEN, teardown was already
+protected. An initial harness internal error from unsupported `mark_test_pending`
+is excluded; loadgroup automatically reschedules the crash item. Collection IDs
+now explicitly frame the original ID by length, so controllers map exact identities
+before scheduling, without reading group-label contents or waiting for reports.
+Report-property transport is removed, and crash status remains failed after retry
+hooks. All **12 bridge cases pass**; requested three-file eight-worker validation:
+**157 passed**, 8.32s pytest wall; plugin 8.364s wall, 30.790s user / 3.740s system
+CPU. These measure correctness, with no speed or agent-quality inference.
+Lint passes; typecheck reports zero errors and three existing CLI test warnings.
+Bracketed/`@` group affinity and timing/docs issues are unchanged; coordinator
+bare `just check` and eventual upstream bridge removal remain owed.
+
+| Guarded frozen T1 loop (single run; historical baseline, no contemporary control) | Shell user CPU | Wall |
+|---|---:|---:|
+| Supplied historical baseline | 22.7s | not remeasured |
+| Shared parsing, cold command copies, typed filesystem comparison | 12.180s | 5.637s elapsed; 4.87s pytest |
+
+**46.3% reduction; under half is not reached** (11.35s). Shell timing includes
+startup and reaped workers; plugin scope: 11.470s user / 4.897s wall. These are
+engineering measurements with no confidence or agent-quality claim. Requested
+eight-worker focused validation: **155 passed**, 41.742s shell user / 9.287s
+elapsed (8.16s pytest); plugin 40.730s user / 8.195s wall. Lint passes;
+typecheck reports zero errors and three existing warnings; KB check is `ok`.
+
+Failed test steps now report unknown regardless of earlier complete records:
+without an expected-stage manifest, partial completion cannot establish a total.
+Passing steps still aggregate valid owned records. Publication mkdir/write/replace
+errors print one warning line, release timing ownership and preserve a green
+pytest verdict. Stage manifests, upstream timestamps, live queued-gate validation
+and coordinator bare `just check` remain owed. No whole-gate result is claimed.
+ogy-pl65 snapshot authority/context (2026-12-15): **untested as an agent eval**.
+Primary engineering metric: deterministic snapshot authority/context regression
+failures. Adoption rule: zero failures, both mutations killed in both layouts,
+and bare `just check` exit 0. Observed: 25/25 effective-history cases pass;
+accepting inline answer fields produces 2/2 intended refusal failures, and
+discarding revision constitution settings produces 2/2 intended context failures.
+Missing and changed receipt controls refuse with R1 and count no answer; intact
+history retains the reviewed choice. Initial diagnostic-assertion errors are
+excluded. No capture, comprehension, identity-authentication or agent-quality
+claim follows. See the ogy-pl65 entry in [ledger](ledger.md); gate result at handoff.
+
+Round 2: the same metric now covers the two mutations Astra found surviving
+round 1. Raw-answer fallback in `reviewed_history` fails 2/2 cases at the new
+in-memory assertion. Worktree fallback for absent revision configuration fails
+2/2 cases at the default-constitution assertion. Independent fixture paths kill
+an always-inside-root `base_path` mutation in entries; facts remains a passing
+control. After process-local mutations end, all 25 cases pass. Loader diagnostics
+now match the specific unknown field and R1 subject, avoiding matches on the
+temporary directory name. No agent metric or golden changes; bare gate result
+at handoff.
+
+V1 retirement inventory (ogy-51ln, 2026-12-15) is **untested as an agent eval**.
+Primary engineering metric: a name removed from the document causes an inventory-test failure.
+Adopt when the scratch mutation fails, restoration passes, and importer tests, lint and types are clean.
+Observed: the original brief-row mutation failed naming `brief.py` and `briefchange.py`.
+Review regressions then produced 18 failures: cross-section/prose/partial-name coverage,
+invalid scan roots and incomplete target declarations. The stricter section-scoped inventory
+exposed the missing explicit `trial.py` module; its disposition is now documented separately
+from kind-field declaration validation. A second review added 17 cases: 15 failed before
+the fixes (nine fenced/non-table/incomplete-row omissions, three ambiguous declarations
+and three incomplete directory scans); two controls document parse-only Python validation.
+The second review passed 69 focused cases, but its enumeration-error claim was incomplete:
+Python 3.15 `os.walk` can suppress `DirEntry.is_dir()` errors without calling `onerror`.
+The third review observed 25 regression failures before fixes: seven hidden/indented-table
+mutations, two discovery errors, five empty inventories, one entry-classification error,
+four ambiguous Order/declaration cases and six invalid or absent direct module targets.
+There are now 102 passing focused cases (33 more than the second review), including
+independent parent-relative cases and two additional lazy-import controls. All 17 isolated
+import-form mutants made their regression cases fail. Direct recursive `os.scandir`
+enumeration propagates entry-classification and enumeration errors; discovery requires
+non-empty inventories. Only column-0 tables with a header and separator count, outside
+HTML comments, indented code and fences. Order sections, steps and declarations must be
+unique; malformed declaration-like lines are refused even before a valid declaration.
+Direct targets must be Python module names backed by modules or packages under `src/`.
+Ruff lint and formatting pass; pyrefly reports zero errors (three warnings in v3 CLI tests).
+The optionpairs disposition now distinguishes its independent duplicate-effect refusal
+from scratch trials and from v3 preview's R1 refusal of anonymous steps inside effects.
+The unsupported removalcost backlink-disclosure obligation now awaits owner confirmation.
+Fabricated-tree tests exercise ordinary, relative and Python 3.15 lazy imports, numbered steps,
+malformed/duplicate target lists and steps, missing/empty/non-directory roots, enumeration
+errors, parse-only Python validation, help, unknown flags and removal-gate
+exit codes through `main()` in process. No agent metric was measured.
+
+Fourth review (ogy-51ln, 2026-12-15): 20 additional cases, 16 observed failures
+before fixes and four passing controls; now 122 focused cases pass. Failures cover
+three symlink shapes and the real checkout, four ordinary/lazy `src.ogy` import forms,
+two whitespace-disguised declarations, two disguised duplicate Order headings,
+one explicit package `.__init__` target and three indented Markdown section endings.
+The controls retain refusal of two other duplicate heading spellings and separation
+of `tests`/`tools` relative imports. Symlinks are not source and are explicitly
+skipped; enumeration and classification errors still propagate. Isolated-python
+real-checkout scans for `ogy.cli` and step 1 exit 0 and print known importers;
+the corresponding `just ... --none-ok` gates exit 1 because importers remain.
+Ruff lint/format pass; pyrefly reports zero errors and three v3 CLI test warnings.
+This is deterministic regression validation, **untested as an agent eval**.

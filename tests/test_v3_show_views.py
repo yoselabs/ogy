@@ -1,5 +1,6 @@
 """Builder show views: opening context, schemas, reverse impact and snapshot differences (ogy-qfen, 28a)."""
 
+from dataclasses import replace
 from pathlib import Path
 from shutil import copytree
 
@@ -8,6 +9,7 @@ from tests.conftest import commit, init_repo
 
 from ogy.v3 import show_views
 from ogy.v3.cli import run
+from ogy.v3.model import EffectiveAnswer, Record
 from ogy.v3.snapshot import load
 
 POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
@@ -207,3 +209,84 @@ def test_views_leave_the_tree_unchanged(shop, capsys):
         assert run(["show", *argv]) == 0
     capsys.readouterr()
     assert before == {path: path.read_bytes() for path in shop.rglob("*") if path.is_file()}
+
+
+def test_impact_names_the_decision_that_owns_a_nested_effect(shop):
+    """An option effect on another entry's part is attributed to its decision, not to the part's owner."""
+    decision = shop / "decision/hold-policy.yml"
+    decision.write_text(
+        decision.read_text().replace(
+            "    parameter/hold:\n      value: 3\n      unit: calendar days\n",
+            "    term/animal:\n      facts:\n        contact:\n          source: actor/clerk\n",
+            1,
+        )
+    )
+    snapshot = load(shop)
+    text = impact_text(snapshot, "actor/clerk")
+    assert "decision/hold-policy" in text.partition("referenced by:")[2]
+
+
+def test_context_shows_an_effective_choice_without_a_label():
+    """The option id stands in for a missing label; the state is never unanswered while an effective answer exists."""
+    snapshot = load(POND)
+    snapshot.answers = (EffectiveAnswer("a1", "decision/hold-policy", Record({"id": "short"})),)
+    snapshot.context = replace(snapshot.context, constitution="area/shop")
+    assert "decision/hold-policy: How long should the shop hold an animal? (short)" in show_views.context_view(snapshot)
+
+
+def test_context_lists_every_effective_choice_in_a_stable_order():
+    """Partly superseded answers can both survive; neither hides the other and the order does not depend on arrival."""
+    texts = set()
+    for ids in (("first", "second"), ("second", "first")):
+        snapshot = load(POND)
+        snapshot.answers = tuple(EffectiveAnswer(f"a-{name}", "decision/hold-policy", Record({"id": name})) for name in ids)
+        snapshot.context = replace(snapshot.context, constitution="area/shop")
+        texts.add(show_views.context_view(snapshot))
+    assert len(texts) == 1
+    assert "(first; second)" in texts.pop()
+
+
+def test_schema_with_an_explicit_revision_is_validated(tmp_path, capsys):
+    """Any explicit --rev or --repo loads the snapshot, even `--rev .`; only the bare schema needs none."""
+    init_repo(tmp_path)
+    copytree(POND, tmp_path / "shop")
+    commit(tmp_path, "first")
+    where = ["--repo", str(tmp_path)]
+    for rev in (["--rev", "no-such-revision"], ["--rev=no-such-revision"]):
+        assert run(["show", "--view", "schema", "pain", str(tmp_path / "shop"), *where, *rev]) == 3
+        assert "kind pain" not in capsys.readouterr().out
+    for rev in (["--rev", "."], ["--rev=."], ["--rev", "HEAD"]):
+        assert run(["show", "--view", "schema", "pain", str(tmp_path / "shop"), *where, *rev]) == 0
+        assert "kind pain" in capsys.readouterr().out
+    assert run(["show", "--view", "schema", "pain", str(tmp_path / "missing"), "--rev", "."]) != 0
+    assert "kind pain" not in capsys.readouterr().out
+
+
+def test_impact_does_not_ground_a_decision_on_itself_through_a_nested_reason(shop):
+    """A reason inside an option effect is a reference to the target, not a ground of the decision that holds the option."""
+    decision = shop / "decision/hold-policy.yml"
+    decision.write_text(
+        decision.read_text().replace(
+            "    parameter/hold:\n      value: 3\n",
+            "    parameter/hold:\n      value: 3\n      because: [decision/hold-policy]\n",
+            1,
+        )
+    )
+    snapshot = load(shop)
+    assert not snapshot.errors
+    text = impact_text(snapshot, "decision/hold-policy")
+    assert "decision/hold-policy" not in text.partition("grounds:")[2].partition("referenced by:")[0]
+    assert "decision/hold-policy (" in text.partition("referenced by:")[2]
+
+
+@pytest.mark.parametrize(
+    ("reason", "target"), [("decision/hold-policy#options/short", "decision/hold-policy"), ("actor/clerk", "actor/clerk")]
+)
+def test_impact_grounds_only_on_a_valid_whole_entry_reason(shop, reason, target):
+    """A qualified or wrong-kind reason is a reference the checker refuses, so it does not ground the entry."""
+    hold = shop / "parameter/hold.yml"
+    hold.write_text(hold.read_text().replace("- decision/hold-policy", f"- {reason}"))
+    snapshot = load(shop)
+    assert not snapshot.errors
+    out = impact_text(snapshot, target)
+    assert "parameter/hold" not in out.partition("grounds:")[2].partition("referenced by:")[0]

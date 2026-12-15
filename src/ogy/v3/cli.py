@@ -49,6 +49,7 @@ def run(argv: Sequence[str] | None = None) -> int:
     args = root.parse_args(argv)
     if usage := MODULES[args.command].normalize(args):
         root.error(usage)
+    args.explicit_snapshot = any(arg in {"--repo", "--rev"} or arg.startswith(("--repo=", "--rev=")) for arg in options)
     if (text := MODULES[args.command].static(args)) is not None:
         sys.stdout.write(text)
         return 0

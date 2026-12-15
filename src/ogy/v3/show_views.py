@@ -30,10 +30,13 @@ def context_view(snapshot: Snapshot) -> str:
         for name, entry in sorted(snapshot.entries.items())
         if entry.text("kind") == "term"
     ]
-    answered = {answer.decision: answer.option.text("label") for answer in effective_answers(snapshot)}
-    pending = {answer.decision: f"pending: {answer.option.text('label')}" for answer in pending_answers(snapshot)}
+    chosen: dict[str, list[str]] = {}
+    for answer in effective_answers(snapshot):
+        chosen.setdefault(answer.decision, []).append(answer.option.text("label") or answer.option.text("id"))
+    for answer in pending_answers(snapshot):
+        chosen.setdefault(answer.decision, []).append("pending: " + (answer.option.text("label") or answer.option.text("id")))
     principles = [
-        f"{name}: {entry.text('says')} ({answered.get(name) or pending.get(name, 'unanswered')})"
+        f"{name}: {entry.text('says')} ({'; '.join(sorted(chosen[name])) if name in chosen else 'unanswered'})"
         for name, entry in sorted(snapshot.entries.items())
         if entry.text("kind") == "decision" and f"area/{entry.text('area')}" == address
     ]
@@ -85,11 +88,11 @@ def impact_view(snapshot: Snapshot, address: str) -> str | None:
     reasons = sorted(entry.strings("because")) + (["unknown"] if raw is not None and not is_known(raw) else [])
     grounds: set[str] = set()
     referenced: set[str] = set()
-    for _, subject, link in live_references(snapshot):
+    for source, _subject, link in live_references(snapshot):
         if link.target.partition("#")[0] != address:
             continue
-        source = subject.partition("#")[0]
-        if link.role == "reason":
+        direct = link.role == "reason" and link.field_path.partition("[")[0] == "because"
+        if direct and link.target == address and entry.text("kind") in {"pain", "decision"}:
             grounds.add(source)
         else:
             referenced.add(f"{source} ({link.field_path})")

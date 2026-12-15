@@ -16,7 +16,7 @@ from any_tracker.plan import key_of as step_key
 from beads_client import Bd, NewBead
 from beads_client.runner import subprocess_runner
 from git_porcelain import RealRepo
-from tests.conftest import SOURCE, commit
+from tests.conftest import SOURCE, commit, isolate_git
 from tools import ogy_beads
 from tools.ogy_beads import main, plan, refusal
 
@@ -88,18 +88,32 @@ def test_a_closed_task_whose_work_is_owed_is_a_warning_not_a_new_task() -> None:
 def _own_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     """A git hook exports GIT_DIR (and friends); a child `bd init` then acts on the real repository: it commits there and fails the run.
     Every test here builds its own repository or database, so none may inherit the caller's."""
-    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX", "BEADS_DIR"):
+    for name in HOOK_ENV:
         monkeypatch.delenv(name, raising=False)
 
 
-@pytest.fixture
-def bd(tmp_path: Path) -> Bd:
+HOOK_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX", "BEADS_DIR")
+
+
+@pytest.fixture(scope="session")
+def bd_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """One `bd init` per worker: the empty database every test copies (a copy is a few milliseconds; an init is seconds of bd and git)."""
     if shutil.which("bd") is None:
         pytest.fail("bd is not installed: the round trips need a real database (run `mise install`)")
-    home = tmp_path / "tracker"
-    home.mkdir()
-    started = subprocess_runner(["bd", "init", "--quiet", "--prefix", "t"], str(home))
+    home = tmp_path_factory.mktemp("bd-template")
+    with pytest.MonkeyPatch.context() as sandbox:  # the same Git sandbox every test runs in (tests/conftest.py)
+        isolate_git(sandbox, home.parent)
+        for name in HOOK_ENV:
+            sandbox.delenv(name, raising=False)
+        started = subprocess_runner(["bd", "init", "--quiet", "--prefix", "t"], str(home), env=dict(os.environ))
     assert started.code == 0, started.err
+    return home
+
+
+@pytest.fixture
+def bd(tmp_path: Path, bd_template: Path) -> Bd:
+    home = tmp_path / "tracker"
+    shutil.copytree(bd_template, home, symlinks=True)
     return Bd("test", cwd=str(home), env=os.environ)
 
 

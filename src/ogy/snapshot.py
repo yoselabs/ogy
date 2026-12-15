@@ -60,6 +60,7 @@ class Snapshot:
     _inputs: dict[str, list[tuple[str, ...]]] = field(default_factory=dict, repr=False)
     _reads: dict[Address, list[Read]] = field(default_factory=dict, repr=False)
     _readers: dict[Address, list[Reader]] | None = field(default=None, repr=False)
+    _incoming: object | None = field(default=None, repr=False)  # `ogy.graph.incoming`'s map, built once: a snapshot never changes
     _decisions: Sequence[object] | None = field(
         default=None, repr=False
     )  # a list[settle.Decision] (a type snapshot cannot import), built once: a snapshot never changes

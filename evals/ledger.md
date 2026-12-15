@@ -1,5 +1,131 @@
 # OGY eval ledger
 
+Entry fingerprint covers every field and link (ogy-2aeb), 2026-12-15: **untested as an
+agent eval**. Engineering rule, carried from v1 bug ogy-xdtq (a link-only put left the
+fingerprint unchanged): for every v3 kind, a sample entry fills every field of the kind and of
+each nested shape, and each single change of any field, link or nested leaf (value changed, field
+dropped, set to `unknown`) must change the fingerprint. The property already held (the fingerprint
+digests the whole typed record), so no code changed; the guard is `tests/test_v3_fingerprint_fields.py`:
+seven kinds pass, run once per destination tag (only decision and flow carry destinations), a coverage test fails if a new shape field is never
+filled, and a control with a fingerprint that ignores `applies_to`, `because` and `uses` is caught.
+No agent-quality claim; gate at handoff.
+
+V1 retirement inventory, fifth review (ogy-51ln, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: Markdown parsing and retirement regression failures;
+adopt at zero, with clean lint/types and successful real-checkout scans.
+The first run produced 20 failures and 122 passing cases: indented duplicate
+steps and boundaries, unsupported list markers, absent/invalid declared modules,
+simulated retirement of current importers, escaped pipes, prefixed fixture rows
+and heading whitespace. After fixes and seven additional passing controls,
+**149 focused cases pass** (27 more than the fourth review). Headings and ordered
+items are parsed line by line; table cells split only at unescaped pipes.
+Every selected step target uses the direct module/package validator. Real-checkout
+coverage checks exit codes and sorted unique paths, with known-importer assertions
+on fabricated trees; fence coverage owns its entire document. Valid indented steps,
+package targets and even-backslash pipe delimiters remain covered. Ruff lint/format
+pass; pyrefly reports zero errors and three v3 CLI test warnings. Isolated-python
+`ogy.cli` and step 1 scans exit 0; step 1 prints `src/ogy/__main__.py`.
+No agent-performance claim; the full `just check` gate remains coordinator-owned
+under the explicit no-Git instruction.
+
+Slice 21 round 4 (ogy-c0oh, S9/A4, 2026-12-15): **untested as an agent eval**.
+Question: does a newly effective consequence of an explicitly displayed decision
+invalidate review, and can an empty answer selection reach receipt publication?
+Primary metric: receipt freshness/member regression failures; adopt at zero plus
+bare `just check` exit 0. Tests cover both layouts without processes or recomputing
+the submitted fingerprint. The deferral reproduction imports `decision/schedule`'s
+answer, confirms `decision/policy` changes from waiting to waiting/parked, and
+requires R2 for the original three-day review. `accepts` and `delegates` cases
+exercise the same omission; grants target another area so authority changes cannot
+mask the baseline check. Six cases verify deterministic consequence order, and
+two refuse empty selections before yielding. Fresh review fingerprints remain usable.
+
+Ten cases failed at the intended old behavior before the fixes. After correcting
+the acceptance fixture, removing the new consequence projection reproduced its four
+failures too; the fix was restored. Early work-subject and acceptance-shape setup
+errors are excluded. All 14 new cases and the 257-case receipt/review/inspection
+run pass. Surviving consequences join prescriptions in the existing sorted
+effective baseline; `locked_review` refuses empty selections before locking.
+The first bare gate found only two CLI golden mismatches (4,115 tests passed).
+S9 requires eight decision-meaning lines to include effective acceptances:
+`tests/golden/v3/overlay/accepted.json` changes two and `overlay/second.json`
+changes six. Regeneration checks that every other line and exit code is unchanged;
+the frozen review goldens do not change.
+S10 pending activation and grant displacement remain outside this change. No model
+arms or agent-quality measurement ran. Final bare-gate results are at handoff.
+
+Slice 21 round 3 (ogy-c0oh, C16, 2026-12-15): **untested as an agent eval**.
+Question: can unchanged reviewed meaning survive either discovery order, while
+the receipt binds the whole selected option without parsing retained text?
+Primary metric: receipt freshness/member regression failures; adopt at zero plus
+bare `just check` exit 0. S5 first failed all four explicit discovery-order cases
+across both layouts. Effective prescriptions now sort at their source; the
+fingerprint-only sorting workaround is removed. Tests compare exact card lines
+and fingerprints and exercise acceptance through `locked_review`.
+
+C16 removes the retained-display decoder and the eight decoder-only resealed
+cases. Its former jobs reduce to the agreed member checks: retained-content
+fingerprints, card order, selected targets and absence, whole bound-option effects
+and delegated basis. Two changed-delegation cases reproduced acceptance after
+removing the decoder and before binding the whole option; both now refuse through
+the effect comparison. Positive checksum assertions also failed before that change.
+The existing resealed effect, create-absence, missing-target and card-order guards
+remain. The 241-case receipt/inspection/review run passes; nested fill-hint mapping
+order adds two passing controls. Rendered authored lists retain their order;
+computed sets/maps, answer/grant output and pending answers have deterministic
+ordering. Reviewed-option lines and golden files are unchanged. S6/S7/S8 and A3
+are outside this change, per C16; no model arms or agent-quality claims. The
+design now states the acceptance boundary and final gate results are at handoff.
+
+Slice 21 round 2 (ogy-c0oh, 2026-12-15): **untested as an agent eval**.
+Its resealed-history boundary and retained-text decoder are superseded by C16 above.
+Question: do resealed receipts remain consistent with their retained displays,
+including effective baselines, alternatives and delegation? Primary metric:
+receipt integrity regression failures; adopt at zero and bare `just check` exit 0.
+The first run reproduced 24 failures with 38 passing controls across both layouts.
+S1/S2/A2 exercise false and extra baselines, missing alternative effects, fabricated
+eligibility and an undisplayed delegation inserted into the retained decision.
+Mismatch cases reseal meaning so the generic fingerprint check cannot mask them.
+S3 covers grant event ids `sets` and `options`, including the live authority check.
+S4 records pending creates with absence on both sides and verifies no activation.
+A1 now explicitly supersedes the old target prescription and previous choice;
+eight shop cases retain the effective five-day baseline over literal five or three,
+then reload with only the three-day choice effective, in either discovery order,
+without C9d. Later revocation remains valid in both layouts. All 485 affected
+receipt/review/history cases pass. Golden displays retain full bound option lines;
+historical validation decodes retained content without invoking the renderer.
+No model arms, comprehension or agent-quality measurements ran. Final gate results
+are reported at handoff.
+
+Slice 21 tool-bound receipts (ogy-c0oh, 2026-12-15): **untested as an agent eval**.
+Question: do retained receipts bind the displayed review to its answer without
+trusting checking-only evidence or current renderers? Primary engineering metric:
+receipt integrity regression failures; adopt at zero plus bare `just check` and
+`just ogy check` exit 0. No model arms or agent-quality measurements ran.
+
+The C15 scenarios in `tests/test_v3_receipts.py` cover forged meaning, edited lines
+with card diagnostics, reordered identities/displays, missing targets, create
+absence, forged effects, stale proposal/target/authority/revision, missing or
+unimplemented delegation bases, historical revocation, load/import refusal and
+position-free card fingerprints. Shop retains the five-day baseline and the
+three-day effect. Historical validation uses retained content without rendering;
+the live path and migrated answer fixtures use `review_display.build_receipt`.
+
+The invalid-snapshot regression first failed (33 controls passed); receipt
+eligibility now also requires no integrity errors. Checking-only inputs are
+refused for empty and forged answers, hypothetical views and approval claims.
+Gate results and focused regression totals are reported at handoff. These checks
+measure deterministic integrity, not owner comprehension or agent performance.
+
+Slice 21 fixture follow-up (ogy-c0oh, 2026-12-15): **untested as an agent eval**.
+The hypothetical inspection lane first reproduced six fixture failures with six
+passing controls. The nested fixture now records its remote answer through durable
+history before introducing checking-only approval claims and hypothetical choices.
+The receipt guard and `record_answer` remain unchanged. All 12 provenance cases
+pass with the original refusal, detached-preview and immutability assertions.
+Primary metric remains receipt integrity regression failures; adoption requires
+zero failures and bare `just check` exit 0. Final gate result is reported at handoff.
+
 Final projected retention (ogy-rh55): **untested as an agent eval**.
 Primary metric: import/explicit-edit retention equivalence failures; adopt at
 zero plus bare `just check` exit 0. Six cases across both layouts first produced
@@ -2010,6 +2136,13 @@ Full outputs stay in the eval's own folder under `evals/`; probes are in `docs/p
 
 | Eval | Question | Arms (n) | What moved | Verdict | Left open | Folder |
 |---|---|---|---|---|---|---|
+| (untested) 2026-12-15 | ogy-v6jr, ogy-6vmo: bats negations that can fail; tests that run the v3 CLI read a per-worker copy of the fixtures | none: test-only change; no ontology, skill, checker or eval script changed | `run ! grep` in the four `tests/shell` suites (`bats_require_minimum_version 1.5.0`); session fixtures `v3_fixtures` and `t1_capture` in `tests/conftest.py` copy `tests/fixtures/v3` and `evals/T1-capture` once per worker | Untested as an agent eval; proved by shellcheck clean on `tests/shell`, a mutation of each negated assertion failing its test, and 20 parallel runs of the v3 suite (2782 tests each) all passing | The CLI takes an exclusive lock on the folder it reads, so two workers on one shared fixture got `base busy` (the flake in `test_changed_shop_hold_rejects_entire_batch`); the `--rev HEAD` cases still read the repository's own folder because they read Git |
+| (untested) 2026-12-15 | ogy-x2sn: tests and eval scripts leave no temporary folders behind | none: the naming eval's scripts (`evals/naming/v2/run.sh`, `score.sh`) only gain `trap 'rm -rf "$work"' EXIT`; their results and scoring are unchanged | A session-scoped conftest fixture gives the test session its own `TMPDIR` and fails the session at its end when anything is left in it | Untested as an agent eval; proved by a probe test that leaked one `mkdtemp` (fails serial and under xdist), two full runs with a private `TMPDIR` (4293 tests, nothing left), and the bats suites with a teardown that the traps' removal fails | The ~1,350 `/tmp/tmp.*` folders on the RAM disk came from the two scripts' `mktemp -d` (each held `answer.md`, `key.md`, `exercise.md`); the bats suites run the scripts with `TMPDIR` inside the test folder and fail a test that leaves anything in it (removing either trap fails its suite: 9 and 5 tests). The pytest guard sees only what the test session makes, not other gate steps
+| (untested) 2026-12-15 | ogy-tk6v: every input path the v3 help documents for `put` is tested end to end through the CLI (`--file`, YAML and JSON, preview and save); a tripwire fails when the help documents standard input or a verb is added without its input-path tests | none: tests only | The paths are read from the parser; `--file -` is refused cleanly while standard input is undocumented | Untested as an agent eval; proved by `tests/test_v3_input_paths.py` (mutations checked: the help gains a stdin line; a new `--batch` argument) | v3 has no `answer` verb yet and `put` documents no standard input; the tripwire says where to add them. ogy-zsdu rides along: the pinned-description test compares with stdio minus exactly the two flag fragments
+| (untested) 2026-12-15 | ogy-a7ki: a pinned `build_v3` tool's description no longer names `--repo` or `--rev` | none: tests only | The usage line argparse-mcp puts in each description loses `[--repo REPO]` and `[--rev REV]` when the server is pinned; the stdio server keeps them | Untested as an agent eval; proved by `tests/test_mcp_v3.py` (one mutation checked: the rewrite removed) | The rest of the usage text is argparse-mcp's own |
+| (untested) 2026-12-15 | ogy-rta0: HTTP pinning for the phase 5 MCP server, `build_v3(repo)` | none: tests only | With a repository the server drops `repo` and `rev` from every tool and refuses them; `directory` (read against the repository) and `--file` must stay inside it, symlinks resolved; reads the pinned working copy whatever the process directory | Untested as an agent eval; proved by `tests/test_mcp_v3.py` (tool list against the stdio list, refusals by name, escapes by path, symlink, `..`; two mutations checked) | The HTTP board does not serve `build_v3` until the entry switch (ogy-4uvz); no Git repository check on `repo` beyond the CLI's own |
+| (untested) 2026-12-15 | ogy-4kq5 (coordinator decision): MCP skeleton for phase 5 on argparse-mcp over the v3 parser, `ogy.mcp_server.build_v3`, beside the v1 server | none: tests only | One tool per v3 verb (check, show, put today; a verb added to the v3 parser appears without an edit); output caught from the v3 CLI; exit codes 2 to 4 are tool errors; only `put` is annotated as writing | Untested as an agent eval; proved by `tests/test_mcp_v3.py`; stdio only, no HTTP pinning yet | answer, review and find tools wait for those verbs; HTTP pinning; moving to shelf verbs when the shelf blockers close | - |
+| (untested) 2026-12-15 | ogy-ls25: can the gate's tests run in 30% less time with no assertion dropped? | none: timing runs of the same 4,155 tests, `pytest -n 8 -p no:randomly`, host load 12 to 13 | CPU (user) 25m01s to 17m33s (-30%), wall 5m05s to 3m37s (-29%). Three causes: `ogy.graph.incoming` was rebuilt for every entry of a brief (now kept on the snapshot); `Ontology.parts_of` recomputed 280,000 times (now kept); `tests/test_task_head.py` read the real knowledge base four times (now once per run, shared by file lock across xdist workers) and `tests/test_ogy_beads.py` ran `bd init` per test (now one per worker, copied). Real-KB load 40 s to 13 s. | Untested as an agent eval; no assertion changed, all 4,155 pass; bare `just check` green. The gate's own test step is mostly queueing: 439 s of one 620 s run waited for the shared test slot while the tests took 169 s | One test slot is held per gate, so lanes queue; wall time of `just check` under load is not a measure of the tests (use CPU time). Next costs: `tests/test_astgrep.py` 43 s, `tests/test_web.py` 47 s, `tests/test_v3_cli.py` frozen output 22 s | - |
 | (untested) 2026-12-14 | Round 7: do effect parts require explicit ids while enclosing anonymous options and ordinary allocation remain supported? | none: deterministic regressions | Eight refusal cases red before change; direct and filled explicit controls green; 185 allocation/transaction cases pass | Untested as an agent eval; final gate at handoff; supersedes round-6 sharing | Durable removal history slice 18 | [Round 7](T1-capture/revised/README.md#round-7-explicit-effect-identities) |
 | (untested) 2026-12-14 | Round 6: are explicit entry targets reserved and anonymous seed identities stable across batch boundaries? | none: deterministic regressions | Fourteen intended failures red; combined/reversed/split, live-first and explicit-id controls green; 474 focused cases pass | Untested as an agent eval; final gate at handoff | Durable history slice 18 | [Round 6](T1-capture/revised/README.md#round-6-complete-reservation-pools) |
 | (untested) 2026-12-14 | Round 5: do effect references reserve names without keeping removed live parts alive? | none: deterministic regressions | Eight intended failures before fix; six identity classes, four submission shapes and never-live control green; 153 focused cases | Untested as an agent eval | Durable removal history in slice 18 | [Round 5](T1-capture/revised/README.md#round-5-live-identities-and-hypothetical-references) |
@@ -2260,7 +2393,220 @@ ends with its process and changes no source files. An initial fixture error used
 setup failures are excluded from the regression result. Final gate result is
 reported at handoff.
 | (untested) 2026-12-15 | lane C seam: `ogy.v3.cli` is a dispatcher over `cli_check`, `cli_show`, `cli_put` (one module and one test file per verb); behaviour, output, exit codes and `--help` unchanged, so no eval applies; the existing CLI goldens and parse-exit tests are the check. |
+| (untested) 2026-12-15 | Gate CPU and timing lane, second review (ogy-bl3m, ogy-pmla, ogy-osfw, ogy-wkke): correct hidden CLI regressions, JUnit identities, foreign summaries and Compact-dependent timing | none: engineering timings, `uv run --frozen --no-sync pytest -n 8 -p no:randomly -q`; one no-cache control and two safe cached t1 runs, same frozen command/byte comparisons; no statistical confidence claim | User CPU: unsafe optimized before fixes 9.060s; contemporaneous no-cache control 19.621s; safe cached 10.639s, repeat 9.733s (45.8–50.4% saved against control, 7.4–17.4% cost against unsafe). Pytest wall: 1.72s unsafe, 12.50s control, 2.48s/2.14s safe. Historical 22.718s → 10.782s CLI claim is superseded because it hid regressions; historical bl3m 101.864s → 56.948s is unchanged and not remeasured | Untested as an agent eval. Golden bytes unchanged; assertions and input isolation strengthened, not unchanged coverage. Every CLI command receives a fresh cold copy; checker and dependency paths use full-content keys, including equality-excluded fields and history. Distinct inputs run the real checker. Cold-show and flow-only readiness mutants are rejected. Group restoration precedes execution/reporting; real JUnit XML names plain and parameterized failures correctly and ogy matches RED. Summary ownership is validated on both paths. Atomic JSON timing includes controller/reaped CPU; only outermost controllers write, with serial/xdist warning/failure cases through Compact and nested inline/worker exclusions. Logs are ignored; stale, future, malformed and unverified records produce tests time unknown. Final focused validation follows below | CPU under-half target is not reliably established, though wall time is under half. Further copying/serialization/render/startup savings must keep cold commands and distinct-input checking. Installed runner has no per-test-step timestamps: helper honestly reports unknown until upstream supplies them; live queued gate and coordinator bare just check remain owed. No src/ogy/v3 or golden changes; temporary measurement plugin removed | - |
+
+Second-review final validation: **123 passed**, 24.898s shell user CPU (including
+controller and eight workers), 6.69s pytest wall, across `tests/test_v3_cli.py`,
+`tests/test_gate_times.py` and `tests/test_xdist_group.py`, with
+`uv run --frozen --no-sync pytest -n 8 -p no:randomly -q`. Nested pytest cases
+are excluded from this count. The pre-fix subset was 16 passes / 11.629s user;
+the larger final set is not a like-for-like speed comparison. Failure-first
+checks exposed the cold-show and JUnit bugs (2 of 3 cases failed) and timing/
+summary bugs (17 of 21 cases failed). `just lint` passes; `just typecheck`
+reports zero errors and three existing warnings; `just ogy check` is `ok`.
+No answers were recorded; status has 25 open questions and 124 dropped notices.
+Beads remain in progress for coordinator handoff and outstanding adoption checks.
+
+Third-review correction (2026-12-15, ogy-pmla / ogy-wkke), **untested as an
+agent eval**, because fix-the-class: the second-review checker cache was still
+unsafe. Findings do not reproduce checker mutations of `effective_view` and
+`answer_source`; even equal cold inputs must execute the real checker. Removed
+both checker and dependency-path caches. A loaded snapshot is shared, with a
+pristine deep copy per command; this does not rerun the loader per command or,
+at this stage, detect working-copy mutations. All frozen bytes, commands and
+revisions remain compared. The new checker mutant computes findings first, then removes flows
+only on later calls with a populated effective view; the old cache hid it and
+the corrected golden loop detects it. The cold-command regression also requires
+both derived fields to be populated on each independent snapshot.
+
+Primary engineering metric: user CPU of the unchanged frozen T1 command loop;
+adopt speedup only below half the supplied unmodified-test baseline, **22.7s**.
+One isolated run of `uv run --frozen --no-sync pytest -n 8 -p no:randomly -q
+'tests/test_v3_cli.py::test_frozen_cli_output[t1]'`, measured with Bash `time`,
+used **13.075s user**, 0.486s system, 5.921s elapsed (pytest 5.10s). This includes
+startup and all reaped workers. The plugin's shorter session scope reported
+12.340s user / 5.133s wall. **42.4% CPU reduction; under half was not reached**
+(threshold 11.35s). This run did not establish working-copy mutation coverage.
+This is one engineering measurement
+against a historical baseline, with no statistical confidence claim; the earlier
+“safe cached” claims above are superseded. `/usr/bin/time` was absent, so that
+attempt ran no tests; Bash `time` supplied the measurement.
+
+Timing records now require the whole `started_ns..finished_ns` interval inside
+the test step, including ordered endpoints. Missing endpoints and partial files
+cannot establish timing. `pytest --collect-only` writes no record, so collection
+cannot stand in for a killed or missing real stage. Inspection of installed
+`gate_runner` environment handling found `GATE_DETAIL_DIR = run.folder`, whose
+basename is the summary's `run`; controllers record it as `gate_run`, and a
+summary naming a run requires an exact match. A missing summary run still
+accepted unrelated sessions here; the fourth-review correction below closes it.
+This installed runner still lacks per-step timestamps, so its actual
+summaries remain unknown; upstream timestamps and a live queued gate remain owed.
+
+Failure-first: interval/collection/cold-command subset had seven failures and
+one passing incomplete-record control; the corrected checker mutant separately
+failed against the old cache (the initial mutant used an invalid `.clear()` on
+EffectiveView and is excluded). Final focused run: **131 passed**, 7.05s pytest
+wall, 23.440s plugin user CPU (controller plus reaped workers), using the required
+eight-worker command on `tests/test_v3_cli.py` and `tests/test_gate_times.py`.
+`just lint` passes; `just typecheck` has zero errors and three warnings.
+`just ogy check` is `ok`. Coordinator bare `just check` remains owed. No production
+v3 or golden files changed; no Git operations or commits were performed.
+
+Fourth-review correction (2026-12-15, ogy-fslp), **untested as an agent eval**,
+because fix-the-class: the loaded-snapshot cache hid deletion of a fixture flow
+on disk. The frozen CLI loop now compares every file's relative path and exact
+bytes under the copied fixture directory after every command, including the T1
+base file outside `entries`. The cache still shares an initially loaded snapshot
+per revision and deep-copies it for each command; real checking and rendering run
+each time. This preserves frozen command/byte comparisons and detects persistent
+file additions, deletions and edits, but does not exercise loading again on later
+commands, writes restored before the assertion, or writes outside that directory.
+Byte comparisons avoid repeated YAML loading and do not rely on digest collision
+assumptions. A fake checker deleting a flow on the first check was undetected
+before the guard and is now rejected immediately.
+
+Controller crash reports now remove xdist's group suffix using the raw crash ID
+before JUnit reporting; worker restoration alone did not cover this path.
+Real xdist teardown crashes, including a parameter containing `@` and an ungrouped
+control, pass through the JUnit reporter and `ogy.junit.outcome`, which returns RED
+for the original proof. Timing requires a nonempty string summary run and an
+exactly matching record `gate_run`; a missing summary run cannot borrow a session
+merely because it overlaps the test-step window.
+
+Failure-first focused run: four failures (two grouped crashes, disk deletion,
+missing summary run), two already-passing invalid-run controls. Final requested
+eight-worker focused run on `tests/test_v3_cli.py`, `tests/test_xdist_group.py` and
+`tests/test_gate_times.py`: **140 passed**, 8.67s pytest wall; Bash time measured
+**39.482s user**, 3.350s system, 10.034s elapsed, including startup and reaped
+workers. The plugin's shorter session scope reported 38.250s user / 8.702s wall.
+Isolated guarded T1: **16.164s shell user**, 0.498s system, 7.427s elapsed
+(6.37s pytest); plugin 15.180s user / 6.412s wall. Against historical 22.7s,
+this is 28.8% lower, **not under half** (11.35s). No contemporaneous control or
+statistical confidence claim; previous unguarded timings do not measure this
+coverage. No production v3 or golden changes; no Git operations or commits.
+
+Final repeat after import cleanup and equal-but-invalid run-ID controls:
+**140 passed**, 7.39s pytest wall; Bash **35.462s user**, 2.864s system,
+8.598s elapsed; plugin 34.410s user / 7.419s wall. `just lint` passes;
+`just typecheck` reports zero errors and three warnings in the CLI check/put/show
+test files. `just ogy check` is `ok`; 25 questions await the owner and
+`ogy dropped` lists 124 notices. Recorded today: zero answers, zero with a note.
+Bead ogy-fslp remains in progress for coordinator bare `just check`; upstream
+timing adoption (ogy-an9n) and eventual xdist bridge removal (ogy-5ybx) remain
+separate work. No agent-quality eval or whole-gate result is claimed.
+
+Fifth-review correction (2026-12-15, ogy-fslp), **untested as an agent eval**,
+because fix-the-class: controller crash identities no longer parse group suffixes.
+Workers attached the grouped ID to reports bearing the original ID; each controller
+kept that explicit mapping for a later crash. Real teardown-crash regressions
+cover plain and parameterized proofs with `db@east`, `worker[1]`, ordinary groups
+and ungrouped controls. The earlier claim that a crash before any report has no
+green proof to override was false: loadgroup reschedules that item, and its
+passing retry can leave the original proof GREEN.
+
+Setup-crash correction (2026-12-15, ogy-4cbh), **untested as an agent eval**,
+because error-first and fix-the-class. Engineering adoption rule: a first-attempt
+setup or teardown crash followed by a passing retry must exit with test failure
+and make the original proof non-GREEN through real pytest JUnit XML. Before the
+bridge change, the two retry cases gave **1 failed, 1 passed**: setup reproduced
+the false GREEN; teardown was already protected. The initial harness attempt used
+unsupported `mark_test_pending` and raised an internal error; that run is not
+regression evidence. The corrected harness uses loadgroup's automatic rescheduling.
+Every loadgroup collection ID now carries the original ID's length before the
+legacy ID. The controller reads the exact original prefix at collection finish,
+before scheduling, without parsing group labels. This replaces report properties
+and the report-time mapping; an outer crash hook preserves failed status even
+when another hook requests a retry. All **12 bridge cases pass**. The requested
+eight-worker run across `test_xdist_group.py`, `test_gate_times.py` and
+`test_v3_cli.py` passes **157 tests**, 8.32s pytest wall (plugin scope: 8.364s wall,
+30.790s user CPU, 3.740s system). No speed comparison or agent-quality claim.
+`just lint` passes; `just typecheck` reports zero errors and three existing CLI
+test warnings. `ogy check` is `ok`; 25 questions await the owner and `ogy dropped`
+lists 124 notices. Recorded today: zero answers, zero with a note.
+Group-label affinity, timing/docs issues and upstream bridge removal remain
+separate work; no production v3 or golden edits. Full coordinator gate remains owed.
+
+The frozen working-copy guard now compares relative paths, entry types from
+`lstat`, regular-file bytes and symlink targets, including dangling links and
+empty directories. Regressions reject an empty `removed.yml` directory, a new
+dangling symlink, and replacement of an empty directory with a symlink, alongside
+the existing file-deletion mutant. The cold-reader test now loads a private copy
+and asserts every loader invocation uses it, avoiding contention with other
+readers of the shipped fixture. This is still a persistent-mutation guard:
+restored writes and writes outside the fixture directory are not covered, and
+later commands still share initially parsed input through cold deep copies.
+
+Without a stage manifest, a failed test step cannot establish complete timing:
+it now always prints `tests time unknown`, even if earlier stages published
+valid records. Missing, temporary, incomplete and complete second-record cases
+exercise that conservative rule. Passing steps retain aggregation of their valid
+owned records; upstream stage manifests and timestamps remain owed. Timing
+publication catches `OSError`, prints one warning line, and releases the owner
+environment marker; mkdir/write/replace failures all preserve a green pytest
+exit verdict in real nested sessions.
+
+Failure-first run: **14 failed, 8 passed**. After fixes, the requested
+`uv run --frozen --no-sync pytest -n 8 -p no:randomly -q` on
+`tests/test_v3_cli.py`, `tests/test_xdist_group.py`, `tests/test_gate_times.py`:
+**155 passed**, 8.16s pytest wall; Bash time **41.742s user**, 3.537s system,
+9.287s elapsed, including startup and reaped workers. Plugin session scope:
+40.730s user / 8.195s wall. Isolated guarded T1: **12.180s shell user**,
+0.473s system, 5.637s elapsed (4.87s pytest); plugin 11.470s user / 4.897s wall.
+Against historical 22.7s this is **46.3% lower, not under half** (11.35s).
+Single engineering measurements, no contemporaneous control, confidence or
+agent-quality claim. `just lint` passes; `just typecheck`: zero errors, three
+existing warnings. `just ogy check`: `ok`; 25 questions await the owner;
+`ogy dropped`: 124 notices. Recorded today: zero answers, zero with a note.
+No production v3 or golden edits, Git operations or commits. Coordinator bare
+`just check` remains owed; ogy-fslp stays in progress until that gate is green.
 
 | (untested) 2026-12-15 | slice 28a builder show views (context, schema, impact, diff): deterministic read-only displays over the existing snapshot; no model behaviour changes, so no eval applies; tests/test_v3_show_views.py is the check. The history and read-back displays (28b) carry the T1 disclosure eval. |
 
 | (untested) 2026-12-15 | slice 29a find (live entries, removed entries, recorded answers): a deterministic read-only search over the snapshot and its history; no model behaviour changes, so no eval applies; tests/test_v3_find.py is the check. The five-to-three recovery eval belongs to 29b. |
+ogy-pl65 (2026-12-15): **untested as an agent eval**. Question: do plain
+snapshots derive answers only from receipt-backed history and read constitution
+configuration from the requested revision? Primary engineering metric: snapshot
+authority/context regression failures; adopt at zero, both regression mutations
+killed in both layouts, and bare `just check` exit 0. No model arms or scoring ran.
+
+Slice 19 already removed the inline answer path; slice 21 validates retained
+receipts on load. `snapshot.snapshot_files` already reads `base.yml` from the
+same immutable tree as the entries. No production change or compatibility path
+is needed. Raw `answer.chose` is refused as R1, rather than silently ignored:
+design-v3 §5 Protected batch interface excludes entry answers, and §4 requires
+malformed input to fail. C8/C15/C16 bind retained review evidence to the answer
+event; they do not establish trusted speaker identity against wholesale local
+history rewriting.
+
+`tests/test_v3_effective_history.py` now covers a history-free raw pick, intact,
+missing and altered receipts, and two constitution revisions in both entries
+and direct facts layouts. The revision scenario also checks foundation grounding,
+projection context, reopening the first revision and independence from a third
+working-copy selector. All 25 cases in the file pass. Two process-local mutations
+(accepting an inline answer field; discarding versioned constitution settings)
+each produce two intended failures, one per layout. No source mutation persists.
+An initial assertion expected an unknown field's path instead of its diagnostic;
+its two failures are fixture-assertion errors, excluded from the mutation results.
+Goldens changed: none. Final gate result is reported at handoff.
+
+ogy-pl65 round 2 (2026-12-15): **untested as an agent eval**; the same
+engineering metric and adoption rule apply. Astra found two surviving mutations:
+raw-answer selection from an in-memory snapshot and worktree configuration
+fallback when the revision lacks `base.yml`. The raw-pick scenario now checks
+the in-memory snapshot before loading, matches `entry.answer: unknown field`
+and requires R1 on `decision/policy`. The constitution scenario now includes
+a third revision without configuration, requiring `area/constitution` while
+the worktree selects `area/working`. Fixture config paths are independent of
+production `base_path`. Each surviving mutation now produces two intended
+failures, one per layout. Always placing config inside the root also fails for
+entries, with facts passing as the unchanged-layout control. All mutations are
+process-local; the restored file passes 25/25 cases. Production and goldens are
+unchanged. Bare gate result is reported at handoff.
+
+
+| (untested) 2026-12-15 | panel and six role skills (adversary, builder-agent-advocate, experimental-scientist, intent-engineer, language-designer, minimalist-architect) moved into `skills/` from iorlas-wip, owner's decision: a copy, text unchanged except home paths and the owner's first name redacted in review notes; ontology-designer stays in iorlas-wip as the one copy: roles.json names it as external (`iorlas-wip:ontology-designer`) and `route_items.py check` reports it; only the three scripts and their test were typed, formatted and made in-process to pass the gate, behaviour unchanged. Their own eval cases and scorecards (`skills/*/tests/`) travel with them; no new run. |
+| (untested) 2026-12-15 | ogy-51ln: keep the v1 retirement inventory complete and expose remaining importers before removal | none: deterministic inventory and fabricated-tree AST tests, no agent comparison | Original brief-row mutation failed; first review produced 18 failures and exposed missing trial.py. Second review added 17 cases, with 15 failures before fixes and 69 passing afterward. Third review observed 25 failures before fixes for hidden/indented tables, discovery errors, empty inventories, suppressed entry-classification errors, ambiguous Order/declaration cases and invalid/absent modules. Third review: 102 focused cases passed; 17 isolated import-form mutants all failed their regression cases. Fourth review added 20 cases: 16 failed first (four symlink/real-checkout scans, four src.ogy import forms, four disguised duplicate headings/declarations, one explicit package init target, three indented section endings), four controls passed. Now 122 focused cases pass. Real isolated-python ogy.cli and step 1 scans exit 0; both just removal gates exit 1 with importers, never 2. Ruff lint/format pass; pyrefly has zero errors (three warnings). Corrected optionpairs disposition against optionput.gaps and design-v3 §6 | Untested as an agent eval; engineering adoption rule: missing-name mutation fails, restored inventory and importer tests pass, real-checkout scans succeed, lint and type checks clean | Symlinks are not source and are skipped explicitly. Importer step targets are explicit boundaries, not a transitive closure; dynamic imports and compilation validation are outside the AST scan; no agent-performance claim. Full just check remains with coordinator under the no-Git constraint | - |
+| (untested) 2026-12-15 | ogy-4cbh: the xdist bridge refuses any `xdist_group` name containing `@`, `[` or `]` | none: deterministic pytester tests | Failing first for each character (3 red), green with the refusal; removing it turns the three red again. Bracket support stays in ogy-4cbh; the refusal stands in for it. |
+| (untested) 2026-12-15 | ogy-4cbh: group-name refusal follow-up after Astra: a loadgroup worker no longer raises (the controller then hit an xdist INTERNALERROR); the controller refuses from the framed ID and exits with usage error; positional name wins over `name=` as in xdist | none: deterministic pytester tests | Distributed cases (positional, and positional plus `name="safe"`) red first, green after; removing the controller exit turns both red again. |
+| (untested) 2026-12-15 | ogy-4cbh: no xdist worker raises on a bad group name (plain `-n --dist=load` hit an xdist INTERNALERROR); the distributed tests assert the usage-error exit and the test id | none: deterministic pytester tests | Plain-load test red with the worker check applied everywhere, green with it off workers. A bad name beside another marker is reported as the joined label (low, left). |

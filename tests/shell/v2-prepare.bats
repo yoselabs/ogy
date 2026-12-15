@@ -27,8 +27,8 @@ setup() {
 @test "--no-like drops the like block from the map" {
   run bash "$script" C0 HEAD --no-like
   [ "$status" -eq 0 ]
-  ! grep -q "like and unlike" "$v2/inputs/C0.md"
-  ! grep -q "hidden line" "$v2/inputs/C0.md"
+  run ! grep -q "like and unlike" "$v2/inputs/C0.md"
+  run ! grep -q "hidden line" "$v2/inputs/C0.md"
   grep -q "^tail" "$v2/inputs/C0.md"
   grep -q " no-like$" "$v2/inputs/arms.txt"
 }

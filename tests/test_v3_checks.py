@@ -288,8 +288,8 @@ def test_readiness_explains_reason_dependency_exactly(tmp_path, capsys):
     )
 
 
-def test_call_findings_are_grouped_and_explain_eventual_result(capsys):
-    directory = Path(__file__).parent / "fixtures/v3/delegate-missing"
+def test_call_findings_are_grouped_and_explain_eventual_result(capsys, v3_fixtures):
+    directory = v3_fixtures / "delegate-missing"
     assert run(["check", str(directory), "--ready", "flow/launch"]) == 1
     output = capsys.readouterr().out
     assert "\n".join(line for line in output.splitlines() if line.startswith("# snapshot:") or " | category: " in line) + "\n" == (

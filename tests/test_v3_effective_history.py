@@ -1,18 +1,23 @@
 """Reviewed events own effective meaning (ogy-xipo); candidates cannot rewrite it."""
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import cast
 
 import any_yaml
 import pytest
-from tests.v3_records import load_fixture, record_answer
+from git_porcelain import Sha, Tree
+from tests.v3_records import load_fixture, record_answer, write_answer
 
+from ogy.v3 import git_reader
 from ogy.v3.assignments import effective_answers, prescriptions
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.model import Record, Value, record_data, validate_entry
-from ogy.v3.snapshot import load
+from ogy.v3.review_cards import review_cards
+from ogy.v3.review_display import build_receipt
+from ogy.v3.snapshot import Snapshot, load
 
 
 def reviewed_shop(root, *, pending=False):
@@ -33,7 +38,9 @@ def reviewed_shop(root, *, pending=False):
         "after": before,
         "choice": {"decision": "decision/policy", "option": "five"},
         "said": "Keep five days.",
-        "receipt": {"cards": [], "meaning": "a" * 64, "targets": {}, "effects": {}, "authority": {}},
+        "receipt": build_receipt(
+            review_cards(Snapshot(entries={"decision/policy": Record(policy), "parameter/hold": Record(hold)}), ["decision/policy"])
+        ),
         "condition": "pending" if pending else "effective",
     }
     for address, data in (("decision/policy", policy), ("parameter/hold", hold)):
@@ -74,22 +81,100 @@ def test_pending_event_does_not_select_or_defer(tmp_path):
     assert effective_answers(load(tmp_path / "facts")) == ()
 
 
-def test_inline_answer_is_refused_instead_of_establishing_policy(tmp_path):
-    policy, _ = reviewed_shop(tmp_path / "facts")
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_inline_answer_without_history_is_refused_instead_of_establishing_policy(tmp_path, layout):
+    """ogy-pl65: Given a raw pick without history, loading refuses assent in either layout."""
+    root = tmp_path / layout
+    policy: dict[str, Value] = {"kind": "decision", "id": "policy", "area": "shop", "options": [{"id": "five"}]}
     policy["answer"] = {"chose": "five"}
-    any_yaml.replace(tmp_path / "facts/decision/policy.yml", policy)
-    assert load(tmp_path / "facts").errors
+    assert effective_answers(Snapshot(entries={"decision/policy": Record(policy)})) == ()
+    any_yaml.replace(root / "decision/policy.yml", policy)
+    snapshot = load(root)
+    assert any("entry.answer: unknown field" in error.text for error in snapshot.errors)
+    assert effective_answers(snapshot) == ()
+    assert any(finding.check == "R1" and finding.subject == "decision/policy" for finding in check(snapshot))
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("receipt", ["valid", "missing", "changed"])
+def test_plain_load_counts_only_receipt_backed_history(tmp_path, layout, receipt):
+    """ogy-pl65: Given an answer event, only its intact retained review establishes an answer."""
+    root = tmp_path / layout
+    reviewed_shop(root)
+    event_path = root / "history/events/approved.yml"
+    event = cast("dict[str, Value]", any_yaml.load_plain(event_path.read_text()))
+    if receipt == "missing":
+        del event["receipt"]
+    elif receipt == "changed":
+        retained = event["receipt"]
+        assert isinstance(retained, dict)
+        retained["meaning"] = "0" * 64
+    any_yaml.replace(event_path, event)
+    snapshot = load(root)
+    if receipt == "valid":
+        assert not snapshot.errors
+        assert [answer.id for answer in effective_answers(snapshot)] == ["approved"]
+    else:
+        assert snapshot.errors
+        assert effective_answers(snapshot) == ()
+        assert any(finding.check == "R1" for finding in check(snapshot))
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_each_revision_uses_its_constitution_for_reviewed_foundations(tmp_path, monkeypatch, layout):
+    """ogy-pl65: Saved selectors and the absent-config default ignore working-copy settings."""
+    root = tmp_path / layout
+    config = tmp_path / "base.yml" if layout == "entries" else root / "base.yml"
+    for identity in ("constitution", "policy"):
+        any_yaml.replace(root / f"area/{identity}.yml", {"kind": "area", "id": identity, "area": identity})
+    any_yaml.replace(
+        root / "decision/foundation.yml",
+        {"kind": "decision", "id": "foundation", "area": "policy", "options": [{"id": "keep"}]},
+    )
+    any_yaml.replace(
+        root / "decision/child.yml",
+        {"kind": "decision", "id": "child", "area": "policy", "because": ["decision/foundation"]},
+    )
+    write_answer(root, "decision/foundation", "keep")
+    revisions = {}
+    for revision, selector in (("a", "policy"), ("b", "constitution")):
+        any_yaml.replace(config, {"format": "ogy-v3", "constitution": f"area/{selector}"})
+        revisions[revision] = {path.relative_to(tmp_path).as_posix(): path.read_bytes() for path in tmp_path.rglob("*.yml")}
+    revisions["c"] = {path: content for path, content in revisions["b"].items() if path != config.relative_to(tmp_path).as_posix()}
+    # The working copy disagrees with all immutable revisions and must never be consulted.
+    any_yaml.replace(config, {"format": "ogy-v3", "constitution": "area/working"})
+
+    def open_revision(revision, *, targets, start):
+        assert set(targets) == {root, config}
+        files = revisions[revision]
+        tree = Tree(Sha(revision * 40), lambda: dict.fromkeys(files, ("100644", Sha("c" * 40))), files.get)
+        return SimpleNamespace(root=tmp_path, commit=revision * 40, tree=lambda: tree, require_directory=lambda *_: None)
+
+    monkeypatch.setattr(git_reader.RevisionReader, "open", open_revision)
+    for revision, selector in (("a", "policy"), ("b", "constitution"), ("c", "constitution"), ("a", "policy")):
+        snapshot = load(root, revision=revision)
+        assert not snapshot.errors
+        assert snapshot.context.constitution == f"area/{selector}"
+        assert snapshot.context.revision == revision * 40
+        assert snapshot.context.requested_revision == revision
+        assert [answer.id for answer in effective_answers(snapshot)] == ["reviewed"]
+        grounding = {(f.check, f.subject) for f in check(snapshot) if f.check in {"C4a", "C4b"}}
+        assert grounding == (set() if selector == "policy" else {("C4a", "decision/foundation"), ("C4b", "decision/child")})
+        assert option_snapshot(snapshot, Record({"sets": {}})).context == snapshot.context
 
 
 def test_wholly_superseded_metadata_only_choice_is_no_longer_effective(tmp_path):
     root = tmp_path / "facts"
-    policy, _ = reviewed_shop(root)
+    policy, hold = reviewed_shop(root)
     policy["options"] = [{"id": "five", "defers": ["pain/delay"]}, {"id": "reject"}]
     any_yaml.replace(root / "decision/policy.yml", policy)
     first = cast("dict[str, Value]", any_yaml.load_plain((root / "history/events/approved.yml").read_text()))
     before, after = first["before"], first["after"]
     assert isinstance(before, dict) and isinstance(after, dict)
     before["decision/policy"] = after["decision/policy"] = fingerprint(policy)
+    first["receipt"] = build_receipt(
+        review_cards(Snapshot(entries={"decision/policy": Record(policy), "parameter/hold": Record(hold)}), ["decision/policy"])
+    )
     any_yaml.replace(root / "history/events/approved.yml", first)
     second = {
         **first,
@@ -115,6 +200,9 @@ def test_supersession_preserves_only_surviving_reviewed_meaning(tmp_path, layout
     before, after = first["before"], first["after"]
     assert isinstance(before, dict) and isinstance(after, dict)
     before["decision/policy"] = after["decision/policy"] = fingerprint(policy)
+    first["receipt"] = build_receipt(
+        review_cards(Snapshot(entries={"decision/policy": Record(policy), "parameter/hold": Record(hold)}), ["decision/policy"])
+    )
     any_yaml.replace(root / "history/events/approved.yml", first)
     three = {**hold, "value": 3}
     second = {
@@ -126,6 +214,7 @@ def test_supersession_preserves_only_surviving_reviewed_meaning(tmp_path, layout
             {"event": "approved", "target": "decision/policy", "fields": []},
         ],
         "after": {**after, "parameter/hold": fingerprint(hold if pending else three)},
+        "receipt": build_receipt(review_cards(load(root), ["decision/policy"])),
     }
     any_yaml.replace(root / "history/events/replaced.yml", second)
     if not pending:
@@ -141,7 +230,7 @@ def test_supersession_preserves_only_surviving_reviewed_meaning(tmp_path, layout
 
 def test_bound_history_fill_uses_reviewed_template_instead_of_live_option(tmp_path):
     root = tmp_path / "facts"
-    policy, _ = reviewed_shop(root)
+    policy, hold = reviewed_shop(root)
     policy["options"] = [{"id": "five", "sets": {"parameter/hold": {"value": {"fill": "duration"}}}}]
     reviewed_ref = fingerprint(record_data(validate_entry(policy)))
     first = cast("dict[str, Value]", any_yaml.load_plain((root / "history/events/approved.yml").read_text()))
@@ -149,6 +238,13 @@ def test_bound_history_fill_uses_reviewed_template_instead_of_live_option(tmp_pa
     assert isinstance(before, dict) and isinstance(after, dict) and isinstance(choice, dict)
     before["decision/policy"] = after["decision/policy"] = reviewed_ref
     choice["fills"] = {"duration": 5}
+    first["receipt"] = build_receipt(
+        review_cards(
+            Snapshot(entries={"decision/policy": validate_entry(policy), "parameter/hold": Record(hold)}),
+            ["decision/policy"],
+            fills={"decision/policy": {"duration": 5}},
+        )
+    )
     any_yaml.replace(root / "history/events/approved.yml", first)
     any_yaml.replace(root / "history/content" / f"{reviewed_ref}.yml", policy)
     policy["options"] = [{"id": "five", "sets": {"parameter/hold": {"value": 3}}}]

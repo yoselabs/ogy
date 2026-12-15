@@ -40,8 +40,9 @@ def configure(parser: argparse.ArgumentParser) -> None:
 
 
 def static(args: argparse.Namespace) -> str | None:
-    """The schema is generated from the tables, so it is printed without reading a snapshot."""
-    return show_views.schema_view(args.address) if args.view == "schema" else None
+    """The schema is generated from the tables, so it needs no snapshot; an explicit --repo or --rev still loads one."""
+    explicit = args.explicit_snapshot
+    return show_views.schema_view(args.address) if args.view == "schema" and not explicit else None
 
 
 def normalize(args: argparse.Namespace) -> str | None:
@@ -85,6 +86,8 @@ def render(snapshot: Snapshot, args: argparse.Namespace) -> str | None:
             return show_views.context_view(snapshot)
         case "impact":
             return show_views.impact_view(snapshot, args.address)
+        case "schema":
+            return show_views.schema_view(args.address)
     entry = snapshot.entries.get(args.address)
     return any_yaml.dump(literal_data(record_data(entry))) if entry else None
 

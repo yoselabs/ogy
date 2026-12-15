@@ -555,6 +555,61 @@ display are in `tests/test_v3_review_cards.py`; no agent evaluation was run.
 
 ### Durable tool records
 
+#### Tool-bound receipts (agreed, slice 21; coordinator decisions C15/C16, 2026-12-15)
+
+Acceptance boundary (C16): a receipt binds the answer to what the owner reviewed:
+no stale review and no unseen consequence. It does not defend against hand-edited
+history with recomputed fingerprints. A finding counts only if ogy itself can
+produce it, or if it survives without recomputing fingerprints. S6 and S7 are
+outside this receipt change; S8 is owner work `ogy-6p9i`, and A3 is `ogy-6eq0`.
+
+Each card displays an Authority block: the owner path (`owner`) and every effective
+grant from another decision covering this decision or its area. A grant is keyed by
+its answer event id and retains its Grant fingerprint, targets and `when` verbatim.
+The block says who may answer. Who did answer (`by`, `delegated`), the selection
+(`choice`) and the paraphrase (`said`) remain event members outside the fingerprint.
+Slice 26 adds authority refusals inside this block; a rule-version basis is currently
+refused as a missing basis under R3.
+
+A card fingerprint derives from `{header, identity, lines}` without its position.
+The display fingerprint derives from `{header, cards, targets, effects, authority}`,
+where `cards` is the ordered list of identities and derived card fingerprints.
+`answer` submits the ordered selection and one display fingerprint. A refusal reports
+fresh per-card fingerprints so the caller can identify what changed.
+
+`review_display.build_receipt(ReviewDisplay)` is the sole receipt builder, also used by test
+answer fixtures. It refuses isolated checking overrides and hypothetical views;
+receipt-bearing displays derive from durable history. `receipts.locked_review` holds
+the writer lock while re-rendering the working copy, comparing the submitted
+fingerprint and checking the selected card's displayed authority basis. Its caller
+keeps the lock through answer publication (slice 23). A revision review cannot match
+the working-copy header. Empty answer selections are refused before taking the lock.
+Display alone still stores nothing (C8).
+
+The answer event retains `receipt` inline: the five members below plus
+`display: {header, cards: [{id, lines}]}`. The display is retained content, not a sixth
+member counted in §10, and does not go in the entry-only `history/content` store.
+`validate_history` validates receipts on load and import without re-rendering:
+recompute card fingerprints and meaning from retained content; check card order and
+choice membership; require every selected set target in targets and before with
+matching absence; compare the selected effect fingerprint with the whole bound
+option resolved from its immutable before decision, delegation included; and check
+the event's delegated basis against retained authority. The retained display is
+evidence: its lines are fingerprinted, never parsed against today's schema or
+re-rendered. Reviewed-option lines retain the full bound option alongside its
+computed consequences. Effective prescriptions are sorted where their list is
+built, so displayed text and fingerprints share one order across discovery orders.
+The effective baseline also includes surviving `defers`, `accepts` and `delegates`
+consequences from effective choices, ordered with the prescriptions; a newly
+effective consequence changes both the displayed baseline and its binding.
+Targets use the effective view while before is literal, so their non-null hashes
+need not be equal. The existing effect validator ties selected effects to after.
+Only a pending answer may retain a proposed create as absent on both sides; it
+does not activate that create.
+Later grant revocation does not invalidate an earlier receipt. These are integrity
+refusals (exit 3); CLI exposure, answer activation and full authority checks remain
+slices 22, 23 and 26.
+
 #### Protected batch interface (agreed, slice 12; decision software/ontology/decision/v3-proposed-sections)
 
 R3 refuses direct replacement of approved meaning in `preview_batch(snapshot, batch)`.
@@ -673,11 +728,11 @@ not a separately stored review or pre-answer receipt (coordinator decision C8,
 
 | Receipt member | Required retained answer content, including explicit empty collections |
 |---|---|
-| cards | Ordered card identities, including reopened questions. |
-| meaning | Fingerprint of the exact display, including questions, options, proposal, readable snapshot and format context, and the other four members; retain the display with the answer event. |
-| targets | Relevant target baseline fingerprints, including absence on creates. |
-| effects | Fingerprints of exact displayed changes, removals and reversals. |
-| authority | Owner path, effective grant fingerprints and reviewed scope, or default rule version, reviewed scope and justification for eligibility. Retain the rule text with the display. |
+| cards | Ordered identities equal to the retained display's card order, including reopened questions. |
+| meaning | Fingerprint of `{header, ordered [identity, card fingerprint], targets, effects, authority}`. Each card fingerprint derives from its retained header, identity and lines, independent of position (C15). |
+| targets | Displayed subject → effective baseline fingerprint, or null when absent; includes sub-entry subjects such as `flow/x#steps/y`. Computed through `binding_value`/`effective_content`. |
+| effects | `<card>#<option>` → fingerprint of the whole bound option, including `delegates` (C16). |
+| authority | Per card: owner path and effective grant event ids with each Grant fingerprint, targets and verbatim `when`. This eligibility block is inside the display fingerprint; the actual speaker and delegated basis stay on the answer event (C15). |
 
 C8 compares the submitted fingerprint with the display re-rendered under the writer lock; no stored issuance register is consulted. Validate historical receipts against the content retained with their answer events. A matching fingerprint does not establish speaker identity: identity comes from the interaction boundary. Report weak local trust explicitly. A name typed into a CLI proves nothing about the speaker. Local records cannot defend against someone rewriting the entire base.
 
@@ -720,7 +775,8 @@ Prior art opened: [Git revisions](https://git-scm.com/docs/git-rev-parse) and
 (constitution, glossary terms and work counts; the directory is the only argument), `schema` (generated from the schema
 tables for one kind or all, with nested shapes), `impact` (reasons that explain the entry, kept apart from the entries that
 cite it as a reason or reference it) and `diff` (entries added, removed or changed from `--against <revision>` to the selected
-snapshot). Each is read-only and prints the snapshot header. History, read-back, areas and proposed meaning are slice 28b.
+snapshot). Each is read-only and prints the snapshot header, except the bare `schema`, which reads no snapshot; an explicit
+`--repo` or `--rev` (even `--rev .`) makes it load and validate one first. History, read-back, areas and proposed meaning are slice 28b.
 
 **Find (agreed, slice 29a; bead ogy-4ndm).** `find <directory> <word>...` prints one line per hit: `current` (a live entry),
 `removed` (an entry any effective event retired as a whole, by the same loss calculation that reserves its identity, with its recovered text, reason, operation and event) or
