@@ -12,19 +12,35 @@ uv-lock names failed first; 16 checker cases now cover exactly 16 lowercase hex
 digits, empty regular files, and refusal of symlinks, directories and lookalikes.
 Measured-run follow-up: four empty/populated directory positives failed first;
 all 30 checker cases then passed with four workers. `gate-runner-python` is
-attributed to `root:test` only as a real directory of regular `*-last-test.log`
-files; `node-compile-cache` to `ui:ui::build-check` only as a real tree of regular
+attributed to `root:test` only as a real directory holding the regular
+`<worktree>-last-test.log` file, written when `GATE_RUNNER_FULL` is unset;
+`node-compile-cache` to `ui:ui::build-check` only as a real tree of regular
 files and directories. File lookalikes, symlinks, unexpected log entries and
 FIFOs remain unknown. Empty uv locks still belong to every `uv run` step.
 The owner's first real recipe run failed on the two formerly unknown directories.
-Leftovers vary with steps run because receipts skip unchanged steps; a fresh
-run of all steps leaves all three forms. Other UI steps (lint, spell, types,
-deps, arch) leave nothing. No new whole-gate measurement was made here. The pure checker and
+The isolated build-check run establishes only its Node cache attribution.
+Earlier per-step runs measured no leftovers for UI lint, spell, types, deps and
+arch; UI dep-audit and UI test left only the uv lock. A full fresh run's leftover
+set is whatever its non-skipped steps leave; receipts skip unchanged steps.
+No full-run leftover set was established. No new whole-gate measurement was made here. The pure checker and
 `check-private-tmp` recipe make attribution repeatable. No agent metric measured.
 Lint passes. Pyrefly reports zero errors (108 suppressed); clearing inherited
 PYTHONPATH removes its two environment warnings. Four stub-gate recipe probes
 confirm checking after gate failure, failure propagation and cleanup (exits
 0/7/1/7). The coordinator's real bare gate remains owed.
+
+Exact-name/output-safety review (ogy-p0lx): **untested as an agent eval**.
+The same zero-regression metric adds a requirement to catch both symlink-following
+mutations. First run: 31 failed, five passed (six new behavioral failures;
+25 existing output assertions changed to escaped names). Fixed: 36 passed;
+two additional wrong-log controls bring the focused suite to 38 passing cases.
+Top-level following fails three symlink cases, including both known directories;
+nested following fails two. Both mutations were restored byte-for-byte. Exact
+default/explicit worktree log matching, symlink-root exit 2 and strict ASCII
+printing of newline/non-UTF8 unknown entries are covered. No agent metric or
+full-run leftover set was measured; recipe and full gate were not run here.
+Final validation: 38/38 focused pytest cases pass with four workers, lint passes,
+and types report zero errors (108 suppressed; two inherited-PYTHONPATH warnings).
 
 V1 retirement inventory, fifth review (ogy-51ln, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: Markdown parsing and retirement regression failures;

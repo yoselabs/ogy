@@ -15,7 +15,7 @@ def test_empty_directory_is_clean(tmp_path, capsys):
 def test_empty_uv_lock_is_named(tmp_path, capsys):
     (tmp_path / "uv-94f240b4c28649e2.lock").touch()
     assert main([str(tmp_path)]) == 0
-    assert capsys.readouterr().out == "uv-94f240b4c28649e2.lock: left by every `uv run` step (uv's per-project lock, zero bytes)\n"
+    assert capsys.readouterr().out == "'uv-94f240b4c28649e2.lock': left by every `uv run` step (uv's per-project lock, zero bytes)\n"
 
 
 @pytest.mark.parametrize(
@@ -43,12 +43,16 @@ def test_unknown_leftovers_fail(tmp_path, capsys, name, kind):
         entry.mkdir()
     elif kind == "symlink":
         target = tmp_path.parent / f"{tmp_path.name}-target"
-        target.touch()
+        if name in {"gate-runner-python", "node-compile-cache"}:
+            target.mkdir()
+            (target / f"{Path.cwd().name}-last-test.log").write_text("valid contents")
+        else:
+            target.touch()
         entry.symlink_to(target)
     else:
         entry.write_text("contents" if kind == "nonempty" else "")
     assert main([str(tmp_path)]) == 1
-    assert capsys.readouterr().out == f"{name}: left by an unknown step\n"
+    assert capsys.readouterr().out == f"{name!a}: left by an unknown step\n"
 
 
 @pytest.mark.parametrize("populated", [False, True])
@@ -58,8 +62,7 @@ def test_known_directory_is_named(tmp_path, capsys, name, step, populated):
     entry.mkdir()
     if populated:
         if name == "gate-runner-python":
-            (entry / "worktree-last-test.log").write_text("compact log")
-            (entry / "another-last-test.log").touch()
+            (entry / f"{Path.cwd().name}-last-test.log").write_text("compact log")
         else:
             nested = entry / "version" / "cache"
             nested.mkdir(parents=True)
@@ -67,7 +70,7 @@ def test_known_directory_is_named(tmp_path, capsys, name, step, populated):
             (entry / "empty").mkdir()
             (entry / "other").touch()
     assert main([str(tmp_path)]) == 0
-    assert capsys.readouterr().out == f"{name}: left by {step}\n"
+    assert capsys.readouterr().out == f"{name!a}: left by {step}\n"
 
 
 @pytest.mark.parametrize(
@@ -75,7 +78,7 @@ def test_known_directory_is_named(tmp_path, capsys, name, step, populated):
     [
         ("gate-runner-python", "nested", "directory"),
         ("gate-runner-python", "other.log", "file"),
-        ("gate-runner-python", "worktree-last-test.log", "symlink"),
+        ("gate-runner-python", f"{Path.cwd().name}-last-test.log", "symlink"),
         ("gate-runner-python", "pipe-last-test.log", "fifo"),
         ("node-compile-cache", "version/cache/link", "symlink"),
         ("node-compile-cache", "version/cache/pipe", "fifo"),
@@ -89,20 +92,30 @@ def test_malformed_directory_stays_unknown(tmp_path, capsys, name, relative, kin
     if kind == "directory":
         unexpected.mkdir()
     elif kind == "symlink":
-        unexpected.symlink_to(entry, target_is_directory=True)
+        target = tmp_path.parent / f"{tmp_path.name}-target"
+        if name == "gate-runner-python":
+            target.write_text("compact log")
+        else:
+            target.mkdir()
+            (target / "compiled").write_bytes(b"cache")
+        unexpected.symlink_to(target)
     elif kind == "fifo":
         os.mkfifo(unexpected)
     else:
         unexpected.touch()
     assert main([str(tmp_path)]) == 1
-    assert capsys.readouterr().out == f"{name}: left by an unknown step\n"
+    assert capsys.readouterr().out == f"{name!a}: left by an unknown step\n"
 
 
-@pytest.mark.parametrize("kind", ["missing", "file"])
+@pytest.mark.parametrize("kind", ["missing", "file", "symlink"])
 def test_invalid_directory_exits_two(tmp_path, capsys, kind):
     entry = tmp_path / "invalid"
     if kind == "file":
         entry.touch()
+    elif kind == "symlink":
+        target = tmp_path / "target"
+        target.mkdir()
+        entry.symlink_to(target, target_is_directory=True)
     with pytest.raises(SystemExit) as exited:
         main([str(entry)])
     assert exited.value.code == 2
@@ -123,3 +136,36 @@ def test_unknown_flag_exits_two(tmp_path, capsys):
         main([str(tmp_path), "--unknown"])
     assert exited.value.code == 2
     assert "unrecognized arguments" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("extra", ["another-last-test.log", "-last-test.log"])
+@pytest.mark.parametrize("with_correct_log", [False, True])
+def test_additional_worktree_log_is_unknown(tmp_path, capsys, extra, with_correct_log):
+    entry = tmp_path / "gate-runner-python"
+    entry.mkdir()
+    if with_correct_log:
+        (entry / f"{Path.cwd().name}-last-test.log").touch()
+    (entry / extra).touch()
+    assert main([str(tmp_path)]) == 1
+    assert capsys.readouterr().out == "'gate-runner-python': left by an unknown step\n"
+
+
+def test_explicit_worktree_selects_exact_log(tmp_path, capsys):
+    entry = tmp_path / "gate-runner-python"
+    entry.mkdir()
+    (entry / "selected-last-test.log").touch()
+    assert main([str(tmp_path), "--worktree", "selected"]) == 0
+    assert capsys.readouterr().out == "'gate-runner-python': left by root:test\n"
+    assert main([str(tmp_path), "--worktree", "other"]) == 1
+    assert capsys.readouterr().out == "'gate-runner-python': left by an unknown step\n"
+
+
+@pytest.mark.parametrize("name", ["stray\nforged: left by root:test", os.fsdecode(b"stray-\xff")])
+def test_unknown_name_is_one_ascii_line(tmp_path, monkeypatch, capsys, name):
+    (tmp_path / name).touch()
+    output_path = tmp_path.parent / f"{tmp_path.name}-output"
+    with output_path.open("w", encoding="ascii", errors="strict") as output, monkeypatch.context() as patch:
+        patch.setattr("sys.stdout", output)
+        assert main([str(tmp_path)]) == 1
+    assert output_path.read_text(encoding="ascii") == f"{name!a}: left by an unknown step\n"
+    assert capsys.readouterr().out == ""

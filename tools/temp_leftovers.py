@@ -16,16 +16,16 @@ if TYPE_CHECKING:
 KNOWN_LEFTOVERS = {r"uv-[0-9a-f]{16}\.lock": "every `uv run` step (uv's per-project lock, zero bytes)"}
 
 
-def _directory_matches(entry: Path, *, logs_only: bool) -> bool:
+def _directory_matches(entry: Path, *, log_name: str | None) -> bool:
     pending = [entry]
     try:
         while pending:
             for child in pending.pop().iterdir():
                 mode = child.lstat().st_mode
                 if stat.S_ISREG(mode):
-                    if logs_only and not child.name.endswith("-last-test.log"):
+                    if log_name is not None and child.name != log_name:
                         return False
-                elif stat.S_ISDIR(mode) and not logs_only:
+                elif stat.S_ISDIR(mode) and log_name is None:
                     pending.append(child)
                 else:
                     return False
@@ -34,14 +34,14 @@ def _directory_matches(entry: Path, *, logs_only: bool) -> bool:
     return True
 
 
-def _left_by(entry: Path) -> str | None:
+def _left_by(entry: Path, worktree: str) -> str | None:
     info = entry.lstat()
     if stat.S_ISREG(info.st_mode) and info.st_size == 0:
         return next((step for pattern, step in KNOWN_LEFTOVERS.items() if re.fullmatch(pattern, entry.name)), None)
     if stat.S_ISDIR(info.st_mode):
-        if entry.name == "gate-runner-python" and _directory_matches(entry, logs_only=True):
+        if entry.name == "gate-runner-python" and _directory_matches(entry, log_name=f"{worktree}-last-test.log"):
             return "root:test"
-        if entry.name == "node-compile-cache" and _directory_matches(entry, logs_only=False):
+        if entry.name == "node-compile-cache" and _directory_matches(entry, log_name=None):
             return "ui:ui::build-check"
     return None
 
@@ -49,15 +49,16 @@ def _left_by(entry: Path) -> str | None:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("directory", metavar="DIR", type=Path, help="private temp directory to inspect")
+    parser.add_argument("--worktree", metavar="NAME", default=Path.cwd().name, help="worktree name (default: cwd name)")
     args = parser.parse_args(argv)
-    if not args.directory.is_dir():
-        parser.error(f"not a directory: {args.directory}")
+    if args.directory.is_symlink() or not args.directory.is_dir():
+        parser.error(f"not a directory (must not be a symlink): {str(args.directory)!a}")
     failed = False
     entries = sorted(args.directory.iterdir())
     for entry in entries:
-        step = _left_by(entry)
+        step = _left_by(entry, args.worktree)
         failed |= step is None
-        sys.stdout.write(f"{entry.name}: left by {step if step is not None else 'an unknown step'}\n")
+        sys.stdout.write(f"{entry.name!a}: left by {step if step is not None else 'an unknown step'}\n")
     if not entries:
         sys.stdout.write("clean\n")
     return int(failed)

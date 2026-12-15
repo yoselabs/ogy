@@ -23,7 +23,8 @@ with four workers (16 checker cases, eight CLI cases).
 `tools/temp_leftovers.py` attributes empty regular files named
 `uv-` + 16 lowercase hex digits + `.lock` to every `uv run` step,
 `gate-runner-python` to `root:test` (a real directory holding only regular
-`*-last-test.log` files), and `node-compile-cache` to `ui:ui::build-check`
+`<worktree>-last-test.log` file, written when `GATE_RUNNER_FULL` is unset),
+and `node-compile-cache` to `ui:ui::build-check`
 (a real directory tree holding only regular files and directories).
 Same-named files, symlinks, unexpected log-directory entries and special files
 stay unknown. Four empty/populated directory positives failed first; all
@@ -33,9 +34,12 @@ FIFO rejection. This extends the same zero-regression adoption rule.
 even after failure, and removes the directory through an EXIT trap.
 The owner's first real recipe run failed on the two unattributed directories;
 the brief supplies their measured steps and reconfirms uv locks. Leftovers depend
-on which steps ran because receipts skip steps for an unchanged tree; a fresh
-run of all steps leaves all three forms. Other UI steps (lint, spell, types,
-deps, arch) leave nothing. This session does not repeat the measurement or run the gate;
+on which steps ran because receipts skip steps for an unchanged tree.
+The isolated build-check run establishes only its Node cache attribution.
+Earlier per-step runs measured no leftovers for UI lint, spell, types, deps and
+arch; UI dep-audit and UI test left only the uv lock. A full fresh run's leftover
+set is whatever its non-skipped steps leave; these measurements do not establish
+that set. This session does not repeat the measurement or run the gate;
 the coordinator owns the final bare `just check`. No model comparison ran.
 Validation: `just lint` passes; `just typecheck` passes with zero errors
 (108 suppressed). It prints two inherited-PYTHONPATH environment warnings;
@@ -44,6 +48,28 @@ probes used a stub gate, never the real gate: success, failed gate, unknown
 leftover, and both failures. Each inspected leftovers and removed its private
 directory; exits were 0, 7, 1 and 7 respectively. The first probe attempt assumed
 `/bin/bash`, absent on this host; resolving Bash from PATH fixed the harness.
+
+Exact-name and output-safety review (ogy-p0lx): **untested as an agent eval**.
+Primary engineering metric: temp-leftover regression failures; adoption requires
+zero failures and both symlink-following mutations caught. The first run had
+31 failures and five passes: six new cases exposed wrong-log acceptance,
+missing `--worktree`, root-symlink acceptance, newline output and non-UTF8 printing;
+the other failures required escaped names in existing assertions. After fixes,
+36 cases passed. Two additional controls cover wrong logs without a correct log;
+all 38 cases pass with four workers. The checker uses the cwd name by default,
+or `--worktree NAME`, and compares the entire log filename. External valid targets
+make symlink tests discriminating: replacing top-level `lstat` with `stat` fails
+three cases (both directory links and the uv lock); replacing nested `lstat`
+with `stat` fails both nested-link cases. Each scratch mutation was restored
+byte-for-byte before the next run. Strict ASCII output tests prove newline and
+surrogateescaped names remain single escaped attribution lines with exit 1;
+a symlink inspection root exits 2. Measurement claims above are limited to the
+isolated build-check run and earlier per-step runs. No full gate or recipe run
+was performed in this review; the existing recipe correctly uses the cwd default.
+Final requested validation: `just lint` passes; `just typecheck` reports zero
+errors (108 suppressed) and two inherited-PYTHONPATH warnings; focused pytest
+passes 38/38 with `-n 4`. Initial lint found seven style issues, fixed before
+the passing run. Source/test files are 68/171 lines and functions stay under 80.
 
 Entry fingerprint covers every field and link (ogy-2aeb), 2026-12-15: **untested as an
 agent eval**. Engineering rule, carried from v1 bug ogy-xdtq (a link-only put left the
