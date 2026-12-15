@@ -152,6 +152,17 @@ def convert_kb(root: Path, gate: Gate = OPEN) -> Conversion:
     return out
 
 
+def add_constitution_area(out: Conversion) -> None:
+    """v3 names the area its constitution lives in (`area/constitution`); v1 had a layer folder and no area entry, so this one entry is
+    the converter's own, with a row in the identity map. It is written only when a converted entry sits in that area."""
+    if "area/constitution" in out.entries or not any(data.get("area") == "constitution" for data in out.entries.values()):
+        return
+    says = "The principles every decision is judged against."
+    out.entries["area/constitution"] = {"id": "constitution", "kind": "area", "area": "constitution", "says": says}
+    note = "the v1 layer folder; v3 names its constitution area"
+    out.identity_map.append(IdentityRow("constitution", "area/constitution", CONVERTED, note))
+
+
 def finish(out: Conversion, ctx: Context, removed: list[tuple[str, dict[str, Value]]]) -> None:
     for address, (_, target) in ctx.transitions.items():
         performed = ctx.performed.get(address) in ctx.plan.accepted  # a refused workflow performs nothing
@@ -174,6 +185,7 @@ def finish(out: Conversion, ctx: Context, removed: list[tuple[str, dict[str, Val
     convert_ledgers(out, ctx, removed)
     for entry in ctx.entries:
         sweep_value(entry.address, entry.data, entry.census, ctx.sink, top_fields=True)
+    add_constitution_area(out)
     out.identity_map.extend(ctx.rows)
     out.losses.extend(ctx.sink.losses)
     out.notes.extend(ctx.sink.notes)
