@@ -1,3 +1,5 @@
+bats_require_minimum_version 1.5.0 # `run !` (a command that must fail) needs it
+
 # Shared setup: stubs first on PATH, a hermetic git, a log the stubs write to.
 # shellcheck disable=SC2034 # read by the suites that load this file
 ROOT=$(cd "$BATS_TEST_DIRNAME/../.." && pwd)
