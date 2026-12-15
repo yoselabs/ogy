@@ -16,6 +16,8 @@ from ogy.v3.review_output import show_review
 from ogy.v3.snapshot import load
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from ogy.v3.snapshot import Snapshot
     from ogy.v3.storage import StorageBaseline
 
@@ -28,7 +30,13 @@ VIEWS = ("entry", "context", "schema", "impact", "diff", "readback")
 class Once(argparse.Action):
     """A store option that may be given once: a repeat is a usage error of this verb (exit 2), never a silent last-wins."""
 
-    def __call__(self, parser, namespace, values, option_string=None):  # noqa: ANN001, ANN204
+    def __call__(
+        self,
+        parser: argparse.ArgumentParser,
+        namespace: argparse.Namespace,
+        values: str | Sequence[object] | None,
+        option_string: str | None = None,
+    ) -> None:
         given = namespace.__dict__.setdefault("given_once", set())
         if self.dest in given:
             parser.error(f"{option_string} was given twice")

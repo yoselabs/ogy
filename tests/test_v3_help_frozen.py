@@ -4,6 +4,7 @@ A golden file per help lives in tests/golden/v3-help; `OGY_WRITE_GOLDENS=1 pytes
 and the diff is the review.
 """
 
+import argparse
 import os
 from pathlib import Path
 
@@ -21,7 +22,8 @@ def help_of(name: str, monkeypatch: pytest.MonkeyPatch) -> str:
     if name in {"root", "root-repository"}:
         return cli.parser(repository=name == "root-repository").format_help()
     root = cli.parser(repository=False)
-    return next(action for action in root._actions if hasattr(action, "choices") and action.choices).choices[name].format_help()
+    verbs = next(action for action in root._actions if isinstance(action, argparse._SubParsersAction))
+    return str(verbs.choices[name].format_help())
 
 
 @pytest.mark.parametrize("name", ["root", "root-repository", *VERBS])
