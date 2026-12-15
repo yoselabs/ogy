@@ -1,5 +1,13 @@
 # OGY eval ledger
 
+| Change | Eval | Result |
+|---|---|---|
+| ogy-qalc Astra round 1: one base identity and restartable recovery (2026-12-15) | Concurrent symlink-parent regression in `tests/test_v3_storage_lock.py`; exhaustive publication and recovery sweeps in `tests/test_v3_publication.py`, both layouts | **Untested as an agent eval.** Failing-first: alias reader restores 417 from the wrong base during a concurrent save; a real kill after new-kind temporary creation makes reopen fail with ENOTEMPTY. Shared physical identity replaces lexical normalization. Rollback removes only empty new directories and preserves unowned children. Tests stop after file creation, partial writes, replacements, links, cleanup, chmod and sync; clean exit requires the complete new state and no undo record. Final bare-gate result at handoff. |
+
+| Change | Eval | Result |
+|---|---|---|
+| ogy-qalc: durable shared publication rollback (2026-12-15) | `tests/test_v3_publication.py::test_kill_at_every_publication_boundary_preserves_complete_answer_batch`, both layouts | Engineering regression; **untested as an agent eval**. Real process exit after every publication replacement/link/unlink, including undo-record updates and commit; reopening compares the entire original or completed candidate, paraphrases and retained 417 baseline. Recovery is itself interrupted before final reopen. Original code failed with live edits and no history. Final gate result at handoff. |
+
 V3 answer speaker (ogy-vnxu / ogy-3h4h, 2026-12-15): **untested as an agent eval**.
 Question: can an omitted speaker silently credit the owner through a v3 answer adapter?
 Primary engineering metric: silent owner defaults accepted; adopt only at zero, with

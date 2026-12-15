@@ -10,7 +10,7 @@ import any_yaml
 import pytest
 from tests.test_v3_writer import contents, creates, edit
 
-from ogy.v3 import publication, writer
+from ogy.v3 import publication_recovery, writer
 from ogy.v3.assignments import effective_answers, prescriptions, projection
 from ogy.v3.candidates import reviewed_history
 from ogy.v3.checks import check
@@ -699,13 +699,13 @@ def test_final_projection_retains_the_same_files_as_an_explicit_edit(tmp_path, m
     """ogy-rh55: retain displaced content, pruning only newly supplied content that becomes live."""
     versions: dict[Path, tuple[str, dict[str, Value]]] = {}
     protected: dict[Path, tuple[bytes, int]] = {}
-    write_new = publication.write_new_bytes
+    write_new = publication_recovery.write_new_bytes
 
     def create(path, raw):
         assert path not in protected
         write_new(path, raw)
 
-    monkeypatch.setattr(publication, "write_new_bytes", create)
+    monkeypatch.setattr(publication_recovery, "write_new_bytes", create)
 
     def install(root):
         ref, three = versions[root]
