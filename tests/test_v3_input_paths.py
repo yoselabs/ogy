@@ -5,6 +5,7 @@ to the help without a test here fails `test_a_path_the_help_documents_is_tested`
 import argparse
 import io
 import json
+import re
 import sys
 from pathlib import Path
 from shutil import copytree
@@ -21,6 +22,9 @@ from ogy.v3.records import record_data
 SHOP = Path("tests/fixtures/v3/pet-shop")
 TESTED_FILE_OPTIONS = {"put": {"--file"}}  # the file-taking options below that have a test; `answer` has no v3 verb yet
 TESTED_STANDARD_INPUT = {"put": False}  # no help line documents standard input, so none is tested
+# Every argument of a verb, classified: input paths are tested below; the rest read no batch. A new argument fails the tripwire until
+# it is added here, on one side or the other.
+BATCH_FREE_ARGUMENTS = {"put": {"-h", "--help", "--preview", "--repo", "--rev", "directory"}}
 
 
 def subparser(name: str) -> argparse.ArgumentParser:
@@ -62,7 +66,9 @@ def test_put_previews_a_batch_given_as_a_file(tmp_path, capsys, option, suffix):
     write_batch(path, batch(root))
     before = tree(root)
     assert run(["put", str(root), "--preview", option, str(path)]) == 0
-    assert "preview valid; no files saved" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "preview valid; no files saved" in output
+    assert "Updated shop." in output  # the candidate shows the batch's change, not the unchanged snapshot
     assert tree(root) == before
 
 
@@ -83,8 +89,11 @@ def test_a_path_the_help_documents_is_tested(capsys):
     """Given a verb's help, every file option and every mention of standard input has a test in this file."""
     for name in ("put",):
         assert file_options(name) == TESTED_FILE_OPTIONS[name], f"{name}: a file option was added or removed; test it here"
-        text = subparser(name).format_help().lower()
-        documents_stdin = "stdin" in text or "standard input" in text or " '-'" in text
+        arguments = {a.option_strings[0] if a.option_strings else a.dest for a in subparser(name)._actions}
+        unknown = arguments - BATCH_FREE_ARGUMENTS[name] - TESTED_FILE_OPTIONS[name]
+        assert not unknown, f"{name}: new argument(s) {sorted(unknown)}; if one takes input, test its path here, then classify it"
+        text = " ".join(subparser(name).format_help().lower().split())
+        documents_stdin = bool(re.search(r"stdin|standard input|piped|(^|\s)'?-'?(\s|$|[,.;)])", text))
         assert documents_stdin == TESTED_STANDARD_INPUT[name], f"{name}: the help documents standard input; test it here (ogy-3qe6)"
     assert set(cli.MODULES) == {"check", "show", "put"}, (
         "a verb was added: test every input path its help documents here (answer: ogy-tk6v)"
@@ -99,4 +108,5 @@ def test_put_refuses_a_dash_file_cleanly_while_standard_input_is_undocumented(tm
     before = tree(root)
     assert run(["put", str(root), "--preview", "--file", "-"]) == 3
     assert "R1 batch" in capsys.readouterr().out
+    assert sys.stdin.tell() == 0  # not read
     assert tree(root) == before
