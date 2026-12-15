@@ -40,4 +40,6 @@ Model: Sonnet orchestrator; the registry models for the stages (lenses opus, gri
 | PN-04 (owner's P4 override, rerun after the fix) | pass: Override with quote, date and place; grilling waived, strong 0, 14 ungrilled rows listed in the hand-off; the synthesiser ran |
 | PN-06 (unknown item type `webhook`) | pass: proposes the alias `webhook -> hook`, no new type or role; the registry is untouched |
 
+Note (later the same day): `check-report` was then rebuilt as a parse-and-compare with a stricter report shape (one lens per Single-and-open row, five cells in Decisions). The PN-01 report above passed the earlier text-matching checker; it does not pass the rebuilt one (its Decisions rows have a different cell count), so the PN-01 pass of `check-report` stands for that checker only and a rerun under the new template is owed (ogy-ficv).
+
 **Gaps the runs name (filed as beads):** a `|` inside a table cell breaks validation with a misleading error (PN-04, PN-06); the grill key for `new:` rows must be top-level and exactly as printed (PN-01, PN-06); no empty Strong table wording under a P4 waiver; the example report shows Sonnet lenses while roles.json names opus; where the adversary's system copy lives.
