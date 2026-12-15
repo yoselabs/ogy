@@ -1,0 +1,21 @@
+events:
+  5511f1af3cf5b3aaea9d43f70de3a0d3:
+    operation: remove
+    at: '2026-11-18T22:13:11+00:00'
+    where: unknown
+    by: agent
+    before:
+      decision/old-reminder-rule: 7c58bb16b12fcf2e1e153dfeef5ef74b5eafe42df14e45683c2c06ff1fa283d7
+    after:
+      decision/old-reminder-rule:
+    reason: Reminders go out by mail now
+    note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
+content:
+  7c58bb16b12fcf2e1e153dfeef5ef74b5eafe42df14e45683c2c06ff1fa283d7:
+    id: old-reminder-rule
+    kind: decision
+    area: lending
+    says: Reminders go out by post.
+    src:
+    - location: src/library/remind.py#remind
+      revision: unknown

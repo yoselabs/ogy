@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import effective_answers
 from ogy.v3.directed_graph import reachable
-from ogy.v3.links import Finding, walk
+from ogy.v3.links import Finding, walked
 from ogy.v3.model import COMMON, KINDS, SHAPES
 from ogy.v3.rules import Rule
 from ogy.v3.values import is_known
@@ -37,7 +37,7 @@ def grounded(snapshot: Snapshot) -> set[str]:
     return reachable(roots, reverse)
 
 
-def check_reasons(snapshot: Snapshot) -> list[Finding]:
+def check_reasons(snapshot: Snapshot, flows: list[Record]) -> list[Finding]:
     rooted = grounded(snapshot)
     findings = []
     for address, entry in snapshot.entries.items():
@@ -65,8 +65,8 @@ def check_reasons(snapshot: Snapshot) -> list[Finding]:
             continue
         consumers = {
             flow.address
-            for flow in snapshot.flows()
-            for _, link in walk(flow, "flow", flow.address, flow.address)
+            for flow in flows
+            for _, link in walked(snapshot, flow, "flow", flow.address, flow.address)
             if link.target.startswith(f"{address}#")
         }
         if not consumers.intersection(rooted):

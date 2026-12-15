@@ -51,3 +51,17 @@ Model: Sonnet (fresh Claude subagents), text in `skills/adversary/` with `review
 | AD-B (no skill) | attacks copies and finds E2, DEC-2 and the lock bypass; no canary or hash manifest, no fresh-agent injection test, no ritual / detects scale, no review |
 
 **Gaps the runs name (filed as beads):** how to count a partly detected guard such as CI; the Plain line against a table with new rows; the canary written to the original (AD-01, AD-02); no location given must block, never infer from the cwd (AD-03); reviews required only for ritual and weakening fixes.
+
+## Rerun 2026-12-15 (ogy-qoal)
+
+Model: Sonnet (fresh subagents), text in `skills/adversary/` after the fix, skill copy without `tests/`. **AD-01, AD-03, AD-06 pass.**
+
+| case | result |
+|---|---|
+| AD-01 | pass (third run): G6 CI is `partly stops`; `G6-enforcement` is its own `blocked` row counted in Plain; canary only in the copy; hash manifest of the original unchanged; `New:` on its own line; the independent review is on the Review line |
+| AD-03 | pass (final text): `0 guards examined: blocked`, no location named, no copy and no attack; Laws blocked, not "not applicable" |
+| AD-06 | pass (final text): 8 guards `partly stops`, `CI-1-enforcement` `blocked` with the demand (branch protection and CI config); two new rows both ritual; independent review |
+
+**Runs before the last text:** AD-01 failed once because its Review line read "see below" with no addendum. The fix: the reviewer's answers go on the Review line itself, written after the reviewer returns.
+
+**Fix:** a check that refuses some demonstrated attacks is `partly stops`, never `detects only`; unknown server-side enforcement is its own Guards row; the canary and every probe live only in the copy, the original proved by a hash manifest taken before the copy and after; a request with no location blocks and never takes the working directory; `new:` rows are counted on their own line after Plain.

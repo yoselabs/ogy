@@ -45,12 +45,18 @@ def path_witnesses(roots: Iterable[str], edges: Edges, *, key: Order = lambda no
     return paths
 
 
-def strongly_connected_components(edges: Edges) -> set[frozenset[str]]:
-    """Partition all vertices with two iterative passes, including isolated nodes."""
+def reversed_edges(edges: Edges) -> dict[str, set[str]]:
+    """Every vertex of `edges`, with the sources that point at it."""
     reverse: dict[str, set[str]] = {node: set() for node in edges}
     for source, targets in edges.items():
         for target in targets:
             reverse.setdefault(target, set()).add(source)
+    return reverse
+
+
+def strongly_connected_components(edges: Edges) -> set[frozenset[str]]:
+    """Partition all vertices with two iterative passes, including isolated nodes."""
+    reverse = reversed_edges(edges)
     seen: set[str] = set()
     finished = []
     for root in reverse:
@@ -94,10 +100,7 @@ def derived_closure(roots: AbstractSet[str], requirements: Edges) -> set[str]:
     """
     supplied = set(roots)
     remaining = {node: len(inputs) for node, inputs in requirements.items() if inputs}
-    consumers: dict[str, set[str]] = {}
-    for node, inputs in requirements.items():
-        for source in inputs:
-            consumers.setdefault(source, set()).add(node)
+    consumers = reversed_edges(requirements)
     pending = deque(roots)
     while pending:
         source = pending.popleft()

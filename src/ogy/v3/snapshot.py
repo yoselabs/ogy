@@ -12,6 +12,7 @@ lazy from pathlib import Path
 
 import any_yaml
 
+from ogy.v3.check_scope import Trust
 from ogy.v3.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
 from ogy.v3.history import History, decode_history, validate_history
 from ogy.v3.history_answers import reviewed_answers
@@ -48,17 +49,6 @@ class Context:
 
     def header(self) -> str:
         return f"# snapshot: {self.revision} | format: {self.format}\n"
-
-
-@dataclass
-class Trust:
-    """Whether the subject index of the snapshots that share this object may be taken as matching their entries."""
-
-    valid: bool = True
-
-    def __deepcopy__(self, memo: dict[int, object]) -> Trust:
-        """A deep copy is a snapshot kept apart from the check that vouched for its index: it is never trusted."""
-        return Trust(valid=False)
 
 
 @dataclass
@@ -113,24 +103,21 @@ class Snapshot:
 
     @contextmanager
     def trusted_index(self) -> Generator[Snapshot]:
-        """A detached copy whose subject index is rebuilt from the entries now, which `derive` trusts until the block ends: records
-        are mutable, so an index is only known to match its entries while nobody edits them, as during one check. This snapshot is left
-        as it was, except for the effective view the check computed on the copy (readers reuse it)."""
+        """Trust a detached index and pure record work until the block ends, even on failure; records must remain unchanged.
+        Only the computed effective view is retained by this snapshot."""
         detached = replace(self)
         detached.index_trust = Trust()
         try:
             yield detached
         finally:
             detached.index_trust.valid = False
+            detached.index_trust.memo.clear()
             self.effective_view = detached.effective_view or self.effective_view
             self.answer_source = detached.answer_source or self.answer_source
 
     def derive(self, entries: dict[str, Record], touched: Iterable[str], **changes: object) -> Snapshot:
-        """This snapshot with `entries` and `changes` in place of its own, as `replace` would build it, but adding only the `touched`
-        entries (the only ones that differ from this snapshot's) instead of every entry again (ogy-e9kc). A snapshot outside
-        `trusted_index` is rebuilt in full, since its entries may have changed under its index; so is an entry under an empty address,
-        which `add` files under its own; so is a patch whose entries share a subject, since which of them `add` keeps depends on the
-        order they come in."""
+        """Index only touched entries during a check (ogy-e9kc). Rebuild outside `trusted_index`, for empty addresses, or subjects whose
+        survivor depends on insertion order."""
         touched = list(touched)
         if self.index_trust is None or not self.index_trust.valid or not all(touched):
             return replace(self, entries=entries, subjects={}, **changes)

@@ -49,7 +49,7 @@ def test_cross_call_save_checks_only_carried_reviewed_meaning(tmp_path, capsys, 
     assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 0
     assert "preview valid" in capsys.readouterr().out
     if change == "reviewed":
-        write_answer(root, decision, "short", identity="second")
+        write_answer(root, decision, "short", identity="second", synthetic=True)
         event_path = root / "history/events/second.yml"
         event = record_data(load(root).history.events["second"])
         event["supersedes"] = [{"event": "first", "target": "parameter/hold", "fields": []}]

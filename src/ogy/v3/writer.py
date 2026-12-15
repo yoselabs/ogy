@@ -8,7 +8,7 @@ lazy from pathlib import Path
 import any_yaml
 from process_lock import LockHeldError
 
-from ogy.v3.assignments import effective_answers, prescribed_options
+from ogy.v3.assignments import effective_answers, effective_snapshot, prescribed_options
 from ogy.v3.candidates import option_snapshot, reviewed_history
 from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
@@ -19,7 +19,7 @@ from ogy.v3.history_write import resolve_history, retained_history
 from ogy.v3.inspections import unpack_batch
 from ogy.v3.links import Finding
 from ogy.v3.model import Record, record_data, shape_error
-from ogy.v3.mutations import operation_events
+from ogy.v3.mutations import lost_keys, operation_events
 from ogy.v3.part_ids import identity_registry, normalize_allocations
 from ogy.v3.protection import check_history
 from ogy.v3.publication import documents, publish, reload_candidate, stage_candidate
@@ -93,14 +93,18 @@ def prepare_locked(
         if literal.snapshot is None:
             return current, literal
         history = resolve_history(current, literal.snapshot, combined)
-        reserved, parts = removed_identities(history, literal.snapshot.entries)
         authority = replace(
             current,
             history=history.reviewed(current.entries).reviewed(literal.snapshot.entries),
-            reserved_ids=current.reserved_ids | reserved,
-            reserved_parts=current.reserved_parts | parts,
         )
         validate_import_application(current, literal.snapshot, authority, events)
+        # Keep literal inspection baselines. Reserve policy losses when projected,
+        # while all other imported retirements constrain this batch immediately.
+        projected = effective_snapshot(authority)
+        deferred = {key for address in authority.entries for key in lost_keys(authority, projected, address)}
+        reserved, parts = removed_identities(history, literal.snapshot.entries)
+        authority.reserved_ids |= reserved - {identity for scope, identity in deferred if scope == "entries"}
+        authority.reserved_parts |= parts - deferred
     if source.answers is not None and sorted(source.answers, key=lambda answer: answer.id) != sorted(
         reviewed_history(authority), key=lambda answer: answer.id
     ):
@@ -156,7 +160,7 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         if not result.can_save or result.snapshot is None:
             return result
         candidate = result.snapshot
-        generated = operation_events(authority, candidate, result.members)
+        generated = operation_events(effective_snapshot(authority), candidate, result.members)
         if generated.keys() & events.keys():
             shape_error("generated event identity collides with import")
         # Only content present in the locked base is already immutable; imports remain provisional.

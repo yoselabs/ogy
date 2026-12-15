@@ -7,7 +7,7 @@ lazy from collections.abc import Callable, Iterator
 
 from ogy.v3.history_answers import reviewed_answers as history_answers
 from ogy.v3.identities import collision_key
-from ogy.v3.model import EffectiveAnswer, Record, record_data, same_literal
+from ogy.v3.model import EffectiveAnswer, Record, Value, record_data, same_literal
 from ogy.v3.records import thaw_value
 lazy from ogy.v3.snapshot import LoadError, Snapshot
 
@@ -86,7 +86,7 @@ def proposal_options(entry: Record) -> list[Record]:
 
 
 def decision_body(entry: Record) -> Record:
-    return Record({key: value for key, value in entry.data.items() if key != "options"})
+    return Record(entry.data)  # `data` already leaves out the options
 
 
 def reviewed_history(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
@@ -96,17 +96,26 @@ def reviewed_history(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
     return history_answers(snapshot.history, snapshot.entries)
 
 
+def patched_entries(snapshot: Snapshot, effects: dict[str, Value]) -> Iterator[tuple[str, Record, Record | None]]:
+    """Each effect's baseline and resulting entry, using the same patch semantics as projection."""
+    for target, patch in effects.items():
+        kind, _, identity = target.partition("/")
+        baseline = snapshot.entries.get(target, Record({"id": identity, "kind": kind}))
+        produced = baseline.patched(Record(patch)) if isinstance(patch, dict) else snapshot.entries.get(target)
+        yield target, baseline, None if patch is None else produced
+
+
 def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
     entries = dict(snapshot.entries)
     errors = list(snapshot.errors)
-    effects = thaw_value(option.sets())
+    raw = thaw_value(option.sets())
+    effects = raw if isinstance(raw, dict) else {}
     reserved = set(snapshot.reserved_ids)
     origins = dict(snapshot.selection_origins)
     history = snapshot.history.reviewed(snapshot.entries)
-    for target, patch in effects.items() if isinstance(effects, dict) else ():
-        kind, _, identity = target.partition("/")
-        baseline = entries.get(target, Record({"id": identity, "kind": kind}))
-        if kind == "decision" and target not in origins:
+    for target, baseline, produced in patched_entries(snapshot, effects):
+        patch = effects[target]
+        if target.partition("/")[0] == "decision" and target not in origins:
             origins[target] = Record(record_data(baseline), readonly=True)
         if patch is None:
             if target in entries:
@@ -118,10 +127,11 @@ def option_snapshot(snapshot: Snapshot, option: Record) -> Snapshot:
                 for key in {"id", "kind", "area"} & patch.keys()
                 if target in entries or key != "area"
             )
-            entries[target] = baseline.patched(Record(patch))
+            if produced is not None:
+                entries[target] = produced
     return snapshot.derive(
         entries,
-        effects if isinstance(effects, dict) else (),
+        effects,
         errors=errors,
         reserved_ids=frozenset(reserved),
         selection_origins=origins,

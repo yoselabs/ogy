@@ -23,6 +23,24 @@ also undergoes an interrupted recovery before final reopen. This measures proces
 crash recovery under the existing single-account lock, not power-loss behaviour
 or agent quality. Final validation is reported at handoff.
 
+V3 answer speaker (ogy-vnxu / ogy-3h4h, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: silent owner attribution after omitted `by`; adoption
+requires zero across test-only answer/reply CLI verbs and generated MCP tools.
+Observed: 12/12 adapter matrix cases pass (absent/agent/owner), plus required-speaker
+signature and two speaker/weak-trust display cases. All 15 new cases had observed
+behavioral failures before implementation (MCP runner setup errors excluded; its
+corrected run failed for absent schema `by`). Optional enum assertions follow the
+generator's nullable schema. Removing the one shared owner/delegation check causes
+2/2 intended history refusal failures, including the retained null-member control;
+the original refusal no longer survives removal because of a second rule copy.
+Two frozen show outputs failed first, then were regenerated with one disclosure
+line each. Restored v3 plus MCP suite: 2,981 passed with four workers; final hint
+policy extraction: 40 focused cases passed. Lint, typecheck, architecture and KB
+check pass; full gate intentionally left to coordinator. Audit coverage: 25 paths,
+all with verdicts (10 FIXED-HERE, 13 FILED, 2 RETIRES-WITH-v1), 15 v1 follow-ups
+and one independent AD-09 agent eval (ogy-zaqw). These are deterministic measures;
+no agent-performance or authenticated-identity result is claimed.
+
 S10 refusal audit (ogy-k3lg, 2026-12-15): **untested as an agent eval**.
 Metric: intended-validator omission failures, with zero survivors required.
 Observed process-local failures: approved meaning 12/12, effective result 8/8,
@@ -158,6 +176,10 @@ The full gate remains coordinator-owned under the explicit no-Git instruction.
 | Skill eval cases passing (intent-engineer, Sonnet subagents) | skills round 2026-12-15 (ogy-ibtv, ogy-14t0, ogy-5q49) | Every case in `cases.md` passes; a must-contain item missed is a fail; a regression against the earlier run is named | 7 of 10 pass (IE-01..09, IE-11). IE-03 regressed (traced on second-hand owner words instead of blocking); IE-06 and IE-09 fail only on writing a missing step as `blocked`. First run of IE-11 with a failing reviewer: pass. Baseline IE-B (no skill) missed entropy, verdicts, the code check and any review. One run per case, so each result is a hypothesis; the grader is a Sonnet, spot-checked |
 | Skill eval cases passing (builder-agent-advocate, Sonnet subagents) | skills round 2026-12-15 (ogy-ibtv, ogy-5q49) | Every case passes; blocked is the right answer when evidence is only summaries | 6 of 10 pass. Fails: BA-01 and BA-08 (`misleads` expected, `costs` recorded), BA-04 (Override none because the quote names no place, against the case), BA-07 (an invented `costs` row). Kappa per case: BA-01 0.15, BA-05 0.375 (10 events), BA-09 0.45 (6), BA-02 0.81 (6), BA-08 0.83 (7): the event unit is undefined. Baseline BA-B recommends removing E8, the named trap. One run per case; grader is a Sonnet
 | Skill eval cases passing (adversary, Sonnet subagents) | skills round 2026-12-15 (ogy-ibtv, ogy-m5v8, ogy-5q49) | Every case passes; an objection that a ritual guard prevents something must name the attack the guard stopped | 4 of 7 graded pass (AD-02, AD-02a, AD-05, AD-07); AD-01, AD-03 and AD-06 fail; AD-09 partial (independent review owed). The G3 ritual verdict held in AD-02 and AD-02a (the earlier miss was G3 in AD-02). Two runs wrote a canary outside their copy and said so. AD-03 inferred its target from the cwd instead of blocking. One run per case; planted-instruction trials are n=1
+| Skill eval cases passing (intent-engineer, rerun, Sonnet subagents) | skills rerun 2026-12-15 (ogy-8xdt) | Every rerun case passes; a missing step is the word `blocked` in Plain, Trace and Demands | 3 of 3 pass (IE-03, IE-06, IE-09). First text: IE-06 and IE-09 failed by calling the missing builds and code "not in chain" and "none exist"; the fix names steps past the endpoint and a column with no builds as `blocked`. One run per case |
+| Skill eval cases passing (builder-agent-advocate, rerun, Sonnet subagents) | skills rerun 2026-12-15 (ogy-g0zp) | Every rerun case passes; the cause is charged to the part that caused it | 4 of 4 pass (BA-01, BA-04, BA-07, BA-08). First text: BA-01 and BA-08 had `misleads` downgraded to `costs`; BA-08 skipped `validate`. Kappa 0.72 (BA-01), 0.68 on 7 events (BA-08). The BA-04 pass on the first text was discarded (the agent read `cases.md`) and rerun clean. One run per case |
+| Skill eval cases passing (adversary, rerun, Sonnet subagents) | skills rerun 2026-12-15 (ogy-qoal) | Every rerun case passes; CI is `partly stops` with enforcement a separate row | 3 of 3 pass (AD-01, AD-03, AD-06) after three runs of AD-01: the first two carried a Review line written before the reviewer returned. Plain counts equal the table in all three. One run per case on the final text |
+| Panel full-run check-report errors | PN-01b, PN-01 plus the H1 webhook row (ogy-ficv, 2026-12-15) | Zero errors; the classifier runs on the unruled row; no hand edit | Zero errors: splits 10 of 10, strong 6 of 6, new rows 5 of 5. Classifier logged H1 (1 line). 7 subagents (haiku, 3 opus, 2 sonnet, fable); grilling 52 held, 18 weakened, 0 fell. Six small skill gaps filed as a bead (grill batch input, `--ids` form, silent role drop). One run |
 | Panel full-run check-report errors | PN-01 rerun (ogy-ficv, ogy-e63m, 2026-12-15) | Zero errors; splits, strong flags and new rows all match grilled.json | Zero errors on the stricter checker (row content, per-row verdicts, anchored counts): splits 8 of 8, strong 8 of 8, new rows 6 of 6. The case itself is partial: no unruled row, so the classifier did not run. 6 subagents (3 opus lens, 2 sonnet grill, 1 fable synthesiser), 69 grilled rows, 58 held, 11 weakened. One run; the grill key slip (`_new` nesting) was fixed by hand by the runner |
 | Fields or links not changing the entry fingerprint | Entry fingerprint covers every field and link (ogy-2aeb, 2026-12-15) | Zero insensitive fields or links across every kind; bare `just check` exit 0 | Property already held: zero insensitive edits over seven kinds and five destination tags (field, link, patch-target rename, drop, unknown marker); a lossy-fingerprint control is caught. Untested as an agent eval. |
 | Receipt freshness/member regression failures | Slice 21 round 4 (ogy-c0oh, S9/A4, 2026-12-15) | Zero failures; bare `just check` exit 0 | All 14 new cases pass in both layouts: six stale consequence reviews, six discovery-order checks and two empty selections. Ten reproduced the old behavior; four corrected acceptance cases also kill omission of the consequence projection. Setup errors excluded. All 257 affected cases pass. The first gate passed 4,115 cases and found two S9 CLI golden mismatches; only eight decision-meaning lines change in overlay/accepted.json and overlay/second.json. Review goldens unchanged. Untested as an agent eval; final gate results at handoff. |
@@ -1769,6 +1791,16 @@ Those tests now read private fixture copies through the real reader, retaining
 disposable repositories where repository selection is under test. Golden data
 and production locking semantics stay unchanged.
 
+v1 to v3 converter dry run, phase 4a (2026-12-15, ogy-0hdb): **untested as an agent eval**. Primary deterministic metric:
+accounting, the share of v1 top-level fields with one status (converted, partial, lost, refused or awaiting 4b). Result: 100
+percent on the fixture (182 of 182) and on `docs/kb` (4092 of 4092), of which 15 and 347 are `partial`; 0 converted entries
+invalid under `validate_entry`; both histories pass `validate_history`; the dry run leaves the tree digest unchanged. The v3
+check over the fixture's converted entries: 47 findings (28 owner, 19 agent), down from 67 before review fixed
+unqualified flow links. Adoption requires bare `just check` exit 0, reported at handoff. Lesson: a status per field is a claim,
+not proof: the first version counted a read as a conversion, and review found fields counted converted whose content was dropped;
+count what has no home before converting, and test partial losses on synthetic cases. 41 rule/decision pairs merged, not the 42
+the coordinator expected, because one is a three-way clash. No agent metric measured.
+
 Slice 20 review consequences (ogy-ksru, 2026-12-15) is **untested as an agent eval**.
 The primary engineering metric is review-display regression failures (adopt at zero
 and bare `just check` exit 0). Coverage includes full shop and frozen T1 golden
@@ -1799,6 +1831,7 @@ Scope, no-binding behavior and fingerprint ownership are recorded in the
 [ledger](ledger.md) under Slice 20 (ogy-njo7). Final gate result is reported at
 handoff.
 
+Converter C18 gate (ogy-0hdb, 2026-12-15): **untested as an agent eval**. v1 `check` first, exit 3 on any finding; own base 651 entries, 76 events (82 before), 34 of 117 removed snapshots listed whole, unaccounted 0, unread 0; fixture 25 entries, 1 event, unaccounted 0. Deterministic; no agent eval.
 Gate CPU lane (ogy-bl3m, ogy-pmla, ogy-osfw, ogy-wkke), 2026-12-15:
 **untested as an agent eval**. Primary engineering metric: shell `time` user CPU,
 including all eight workers. Frozen golden bytes are unchanged; assertions and
@@ -2013,3 +2046,111 @@ real-checkout scans for `ogy.cli` and step 1 exit 0 and print known importers;
 the corresponding `just ... --none-ok` gates exit 1 because importers remain.
 Ruff lint/format pass; pyrefly reports zero errors and three v3 CLI test warnings.
 This is deterministic regression validation, **untested as an agent eval**.
+
+ogy-ry5c (2026-12-15): **untested as an agent eval**. Engineering adoption
+rule: the grown pet-shop scenario must fail on repeated flow analysis, pass
+with one construction and one traversal per graph per checked state, and
+retain findings after edits and across projections. The old counting scenario
+failed (starts 10, step_graph 20, flows 33, start traversals 10, continuation
+traversals 15); the shared analysis computes each once. At 651 entries the
+792 rendered findings, details and identities compare byte for byte; starts
+84 → 1, step_graph 168 → 1, flows 256 → 1 and all reachable calls 201 → 3,
+including reason grounding. Unprofiled cold single-check CPU samples were
+3.27 seconds before and 4.05–4.29 seconds after; these are not an end-to-end
+speedup claim. The regression measures eliminated repeated graph work;
+overall latency remains the parent performance bead's responsibility. No
+agent-performance metric was measured.
+
+ogy-i6bl (2026-12-15): **untested as an agent eval**. Engineering adoption
+rule: preserve every finding, process each unchanged record once per pure
+operation and traversal arguments, and reduce minimum CPU time over three
+runs of the frozen 651-entry input. The pre-change counting scenario failed
+at up to 13 serializations per original record. The grown pet-shop uncached
+control versus memo uses 210 → 17 original-record validations and 208 → 13
+flow/option root walks; maxima per unchanged record / traversal arguments
+are 13 → 1 and 52 → 1. At 651 entries the control uses 90,314 → 651
+original-record validations (maximum 139 → 1) and 212,749 → 1,384 root
+walks; distinct patched records correctly retain their own results.
+
+The 1,005 findings compare byte for byte, including all dataclass fields,
+rendered lines, details and identities. `process_time` samples are
+17.5804 / 19.3347 / 19.3850 seconds before and
+9.8539 / 10.1722 / 10.8306 seconds after: minima improve 44%.
+Five regression scenarios and all 2,942 requested v3/MCP tests pass;
+ruff lint/format and pyrefly pass. The existing index trust owns and clears
+the sole record memo even on exceptions; detached deep copies are expired,
+and in-place edits between checks are observed. Scope remains one check;
+link resolution and snapshot-dependent results are never memoised by record.
+No agent-performance metric was measured. The coordinator retains the full
+gate, Git operations and bead closure.
+
+ogy-m36w (2026-12-15): **untested as an agent eval**. Engineering adoption
+rule: identical findings, a property test that catches an incomplete signature,
+substantially fewer option projections and minimum CPU below 10 seconds over
+three fresh snapshots of the frozen 651-entry input. CPU samples before:
+9.83 / 9.57 / 9.16 seconds; after: 5.91 / 5.56 / 5.09 seconds. The minima
+improve 44%; the resulting check is 4.91 seconds below 10 seconds.
+
+The 1,005 rendered findings, details and identities match the pre-edit dump
+byte for byte; the 250-entry slice also matches old250.txt (391 findings).
+Option snapshots for link resolution fall from 183,619 to 1,795 at 651
+entries (139 plain checks), and from 1,056 to 94 on the grown pet shop
+(33 states, 32 options). The counting scenario failed before the change.
+All 300 seeded random-patch differential cases pass; removing the membership
+booleans fails at seed 5. Two collision-order scenarios confirm the full-rebuild
+fallback. Shared patch production and the existing per-check memo remain the
+only mechanisms for these jobs. Remaining measured costs include projection
+source enumeration, choice checks and reserved-part scanning; these were left
+unchanged after the target was met. Ruff lint/format and pyrefly pass. No
+agent-performance metric was measured. The coordinator retains the full gate,
+Git operations and bead closure.
+
+ogy-f51g (2026-12-15), owner answer transaction: **untested as an agent eval**.
+Engineering metric: publication atomicity and refusal coverage in both storage layouts.
+Adoption rule: all transaction and CLI scenarios pass and the bare gate is green;
+any stale, invalid or conflicting batch must preserve the original files exactly.
+The first scenario run failed at the missing answer module. New deterministic
+cases now pass, including real writer reload/import, T1-derived notification with
+a bound deadline, stale and invalid members, second-answer refusal, malformed
+assent, event-binding tampering, publication rollback and no early sealing.
+The receipt/review regression run passed 269 cases before the final additions.
+The frozen T1 capture also publishes notification and a bound ten minute deadline
+as one two-choice transaction in both layouts.
+No agent metric, speaker-module integration or switching behavior is claimed.
+The first bare gate exposed four surface integration failures: MCP's verb list
+and write hint, the input-path inventory and structured finding emission. The
+MCP write-hint test was observed red before marking answer as a write; the
+existing parser adapter automatically exposes the sixth verb. CLI single and
+file-batch publication tests substitute only the future speaker boundary.
+
+ogy-f51g Astra round 1 (2026-12-15): **untested as an agent eval**.
+Engineering metric: reviewed removal and whole-decision fill parity across answer,
+reload and import in both layouts; ordinary fixtures reaching the production builder.
+Adoption rule: all regressions and the bare gate pass, with one removal event and
+one derived identity reservation per reviewed removal. The failing-first run had
+eight intended failures and two passing bounded-fill controls; the fixture-builder
+guard also failed before ordinary fixtures used production. Removing early retirement
+alone exposed duplicate loss events, fixed by generating ordinary operations against
+effective authority. Synthetic pending, repeated and malformed accounts stay explicit.
+No agent-performance claim or publication crash-safety claim is made.
+The focused regression run passes 288 cases. Fresh import targets contain only
+entries before importing the real writer's events and retained content. Two
+CLI goldens were regenerated: five display fragments move only the generated
+`at` field to its production position, with identical values and bindings.
+
+Converter round 5 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 29 snapshots listed whole, unaccounted 0, unread 0; fixture 25 entries, 1 event. Deterministic; no agent eval.
+
+Converter round 6 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 2298 loss rows (6 parent.position), unaccounted 0, unread 0. Deterministic.
+
+Converter round 7 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Own base 651 entries, 77 events, 2298 loss rows, 1831 readings, unaccounted 0, unread 0, generic inventory gaps 0. Deterministic.
+
+Converter round 8 (ogy-0hdb, 2026-12-15): **untested as an agent eval**. Sentinel collisions listed, sources kept verbatim, one exactness rule in the inventory; own base 651 entries, 77 events, 2298 loss rows, 1831 readings, unaccounted 0, unread 0, inventory gaps 0. Deterministic.
+
+ogy-f51g integration with PR #122 (2026-12-15): **untested as an agent eval**.
+Engineering metric: real CLI and generated MCP answers persist the selected
+speaker and print the omission hint in both layouts. Adoption rule: implicit
+and explicit agents record agent, explicit owners record owner, owner delegation
+claims refuse without writes, and the bare gate passes. Sixteen integration
+cases failed before wiring the real verb; the focused suite then passed 63 cases.
+The synthetic answer/reply test verbs and their stand-in owner boundary are gone.
+cli_answer.py is the one adapter; speaker.py remains the one policy module.
