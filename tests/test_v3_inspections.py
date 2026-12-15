@@ -103,8 +103,9 @@ def hypothetical_base(case):
             }
         )
     )
-    snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)), ApprovalClaim(remote, (("value",),)))
+    # Retain the reviewed answer before adding checking-only evidence.
     record_answer(snapshot, policy, "long", identity="remote")
+    snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)), ApprovalClaim(remote, (("value",),)))
     outer = Record(
         {
             "id": "outer",

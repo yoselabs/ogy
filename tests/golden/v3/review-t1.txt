@@ -4,6 +4,7 @@ constitution: area/constitution
   Question details: {"applies_to": ["flow/launch#steps/spawn", "flow/resume#steps/spawn"], "area": "delegation", "because": "unknown"}
   Current effective answers: none
   Pending answers: none
+  Authority: {"grants": {}, "owner": "owner"}
   Proposal: absent
   Targets (effective baseline; omitted fields stay unchanged):
     flow/launch#steps/show-link: {"does": "Show the returned Live view URL as a link to the user.", "id": "show-link", "mode": "automatic", "outcomes": [{"id": "shown", "label": "Link shown", "to": {"complete": "Run id and live-view link returned; eventual worker result remains outstanding."}}], "reads": ["term/session#facts/live-link"], "who": "actor/coordinator"}
@@ -33,15 +34,19 @@ constitution: area/constitution
     Eventual: flow/worker#outcomes/execute/uncertain -> {"complete": "Persisted unknown report available for inspection."}
   Common effects: none
   Option poll: "The coordinator polls by run id, attaches the report to its originating request, reports failure and escalates silence."
+    Reviewed option: {"id": "poll", "label": "The coordinator polls by run id, attaches the report to its originating request, reports failure and escalates silence."}
     Additional effects: none
   Option notify: "Deliver reports and failures to the coordinator by run id; an independent watcher detects silence and escalates it."
+    Reviewed option: {"id": "notify", "label": "Deliver reports and failures to the coordinator by run id; an independent watcher detects silence and escalates it."}
     Additional effects: none
   Option bounded-exception: "Accept no follow-up only for an explicitly reviewed run or scope, disclosing lost report, failure and silence handling."
+    Reviewed option: {"id": "bounded-exception", "label": "Accept no follow-up only for an explicitly reviewed run or scope, disclosing lost report, failure and silence handling."}
     Additional effects: none
 2. decision/result-timing: "What deadline and escalation timing apply to an outstanding delegated result?"
   Question details: {"applies_to": ["flow/launch#steps/spawn", "flow/resume#steps/spawn"], "area": "delegation", "because": "unknown", "uses": ["parameter/follow-up-deadline"]}
   Current effective answers: none
   Pending answers: none
+  Authority: {"grants": {}, "owner": "owner"}
   Proposal: absent
   Targets (effective baseline; omitted fields stay unchanged):
     flow/launch#steps/show-link: {"does": "Show the returned Live view URL as a link to the user.", "id": "show-link", "mode": "automatic", "outcomes": [{"id": "shown", "label": "Link shown", "to": {"complete": "Run id and live-view link returned; eventual worker result remains outstanding."}}], "reads": ["term/session#facts/live-link"], "who": "actor/coordinator"}
@@ -72,9 +77,12 @@ constitution: area/constitution
     Eventual: flow/worker#outcomes/execute/uncertain -> {"complete": "Persisted unknown report available for inspection."}
   Common effects: none
   Option bounded: "Supply an exact duration and its start point, then specify the silence handler and escalation action."
+    Reviewed option: {"id": "bounded", "label": "Supply an exact duration and its start point, then specify the silence handler and escalation action.", "sets": {"parameter/follow-up-deadline": {"unit": "seconds", "value": "unknown"}}}
     parameter/follow-up-deadline.unit: unchanged "seconds"
     parameter/follow-up-deadline.value: unchanged "unknown"
   Option unbounded: "Explicitly approve an unbounded wait for a named call scope; handling obligations remain."
+    Reviewed option: {"id": "unbounded", "label": "Explicitly approve an unbounded wait for a named call scope; handling obligations remain."}
     Additional effects: none
   Option exception: "Explicitly accept missing timing as part of a bounded no-follow-up exception and disclose the consequence."
+    Reviewed option: {"id": "exception", "label": "Explicitly accept missing timing as part of a bounded no-follow-up exception and disclose the consequence."}
     Additional effects: none

@@ -4,12 +4,12 @@ from copy import deepcopy
 
 import pytest
 
-from ogy.v3 import field_fills, history_answers, review_cards, transactions
+from ogy.v3 import field_fills, history, review_cards, transactions
 from ogy.v3.model import ShapeError, Value
 
 
 def test_binding_consumers_share_the_binding_sequence():
-    for consumer in (history_answers, review_cards, transactions):
+    for consumer in (history, review_cards, transactions):
         assert consumer.bind_supplied is field_fills.bind_supplied
 
 

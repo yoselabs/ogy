@@ -4,9 +4,8 @@ from __future__ import annotations
 
 from typing import cast
 
-from ogy.v3.field_fills import bind_supplied
 from ogy.v3.history_events import references, require
-from ogy.v3.model import EffectiveAnswer, Record, Supersession, Value, record_data, validate
+from ogy.v3.model import EffectiveAnswer, Record, Supersession
 from ogy.v3.records import thaw_value
 lazy from ogy.v3.history import History
 
@@ -19,18 +18,7 @@ def reviewed_answers(history: History, entries: dict[str, Record]) -> tuple[Effe
             continue
         choice = event.child("choice")
         decision = choice.text("decision")
-        ref = references(event.value("before"))[decision]
-        require(isinstance(ref, str), "answer requires its reviewed decision")
-        if not isinstance(ref, str):
-            continue
-        baseline = Record(history.resolve(decision, ref, entries))
-        options = [option for option in baseline.options() if option.text("id") == choice.text("option")]
-        require(len(options) == 1, "answer requires exactly one reviewed option")
-        fills = choice.value("fills")
-        supplied: dict[str, Value] = fills if isinstance(fills, dict) else {}
-        option = bind_supplied([record_data(options[0])], "Option", supplied)[0].data
-        validate(option, "Option")
-        chosen = Record(option)
+        chosen = history.reviewed_option(event, entries)
         if event.text("condition") != "pending":
             require(chosen.known(), "effective answer requires a fully resolved reviewed option")
             validate_effects(history, event, chosen, entries)
@@ -38,7 +26,7 @@ def reviewed_answers(history: History, entries: dict[str, Record]) -> tuple[Effe
             EffectiveAnswer(
                 key,
                 decision,
-                Record(option),
+                chosen,
                 tuple(
                     Supersession(
                         item.text("event"),
