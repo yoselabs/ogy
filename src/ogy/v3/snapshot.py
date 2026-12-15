@@ -165,6 +165,7 @@ def working_copy_root(root: Path, repository: Path | None = None) -> Path:
     requested = repository / root if repository is not None else root
     # This path selects repository scope only; it is never used for storage or locks.
     owner = working_repository(repository_path(requested), repository)
+    require_contained(requested, owner)
     identity = working_root(requested)
     require_contained(identity, owner)
     return identity
