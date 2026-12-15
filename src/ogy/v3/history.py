@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
-from datetime import datetime
-from functools import cached_property
 from itertools import combinations
 from types import MappingProxyType
 from typing import TYPE_CHECKING, cast
 
 import any_yaml
 
+from ogy.v3.base_validation import validate_bases
 from ogy.v3.directed_graph import cyclic_components, reachable
 from ogy.v3.field_fills import bind_options
 from ogy.v3.fingerprints import fingerprint
+from ogy.v3.history_chain import validate_chains
 from ogy.v3.history_events import content_key, read_event, references, require
 from ogy.v3.identities import collision_key, validate_identity
 from ogy.v3.model import Record, Value, record_data, same_literal, validate_entry
@@ -36,11 +36,6 @@ class History:
             object.__setattr__(
                 self, name, MappingProxyType({key: Record(record_data(value), readonly=True) for key, value in records.items()})
             )
-
-    @cached_property
-    def timelines(self) -> Mapping[str, tuple[str, ...]]:
-        """Per target, the events that name it in history order; validated history makes every pair comparable."""
-        return target_timelines(self)
 
     def __deepcopy__(self, memo: dict[int, object]) -> History:
         """All mappings and their records are immutable; detached snapshots can share them."""
@@ -154,6 +149,11 @@ def index_history(history: History) -> HistoryIndex:
 def explicit_edges(index: HistoryIndex) -> dict[str, set[str]]:
     edges: dict[str, set[str]] = {key: set() for key in index.events}
     for key in edges:
+        for item in index.events[key].record.records("follows"):
+            prior, target = item.text("event"), item.text("target")
+            require(prior in edges, f"dangling follows reference {prior} for {target}")
+            require(target in index.events[prior].before, "followed target is outside the earlier event")
+            edges[prior].add(key)
         for item in index.events[key].supersedes:
             prior, target = item.text("event"), item.text("target")
             require(prior in edges, f"dangling supersedes reference {prior} for {target}")
@@ -177,23 +177,6 @@ def precedence(index: HistoryIndex) -> dict[str, set[str]]:
             continue
         edges[left].add(right)
     return edges
-
-
-def target_timelines(history: History) -> dict[str, tuple[str, ...]]:
-    index = index_history(history)
-    edges = precedence(index)
-    require(not cyclic_components(edges), "history conflict: ambiguous before/after fork cycle")
-    closure = {key: reachable({key}, edges) for key in edges}
-    timelines = {}
-    for target, participants in index.participants.items():
-        for left, right in combinations(sorted(participants), 2):
-            require(right in closure[left] or left in closure[right], f"history conflict: fork for {target}: {left} and {right}")
-        ordered = tuple(sorted(participants, key=lambda key: sum(key in closure[other] for other in participants)))
-        # Equal fingerprints can order events backwards; the recorded instants must agree with the inferred order.
-        instants = [datetime.fromisoformat(index.events[key].record.text("at")) for key in ordered]
-        require(instants == sorted(instants), f"unsafe event order for {target}: inferred history contradicts the recorded instants")
-        timelines[target] = ordered
-    return timelines
 
 
 def validate_history(history: History, entries: dict[str, Record]) -> None:
@@ -237,6 +220,8 @@ def validate_history(history: History, entries: dict[str, Record]) -> None:
                 right in closure[left] or left in closure[right],
                 f"history conflict: fork for {target}: {left} and {right} need explicit supersession",
             )
+    validate_chains(history.events, closure)
+    validate_bases(history.events, entries, history.resolve)
     validate_retirements(history, entries, index, closure)
 
 

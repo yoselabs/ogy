@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from process_lock import LockHeldError
 
+from ogy.v3.bases import event_bases
 from ogy.v3.field_fills import bind_options
 from ogy.v3.fingerprints import fingerprint
+from ogy.v3.history import extend_history
 from ogy.v3.history_events import new_event, require
 from ogy.v3.links import Finding
 from ogy.v3.model import Record, Value, record_data
@@ -95,7 +98,8 @@ def answer_data(
         data["area_members"] = area_members
     if delegated is not None:
         data["delegated"] = delegated
-    return data, content
+    initializes = frozenset(effects) if not pending and isinstance(effects, dict) else frozenset()
+    return event_bases(snapshot, data, initializes=initializes), content
 
 
 def refuse_shared_targets(prepared: list[tuple[str, dict[str, Value]]]) -> None:
@@ -142,7 +146,10 @@ def answer_batch(
                 content.update(retained)
             refuse_shared_targets(prepared)
             for _, data in prepared:
-                identity, event = new_event(data)
+                chained = replace(current, history=extend_history(current.history, events, {}))
+                bases = data.get("base", {})
+                completed = event_bases(chained, data, initializes=frozenset(bases) if isinstance(bases, dict) else frozenset())
+                identity, event = new_event(completed)
                 events[identity] = record_data(event)
             return save_locked(root, current, {"members": [], "inspection": {}}, events, content)
     except ReceiptError as error:

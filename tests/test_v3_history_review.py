@@ -14,6 +14,7 @@ from tests.test_v3_writer import contents, creates, edit
 
 from ogy.v3 import publication_recovery, writer
 from ogy.v3.assignments import effective_answers, prescriptions, projection
+from ogy.v3.bases import event_bases
 from ogy.v3.candidates import reviewed_history
 from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
@@ -571,6 +572,8 @@ def test_unchanged_import_cannot_discard_different_live_content(tmp_path, monkey
     ref = fingerprint(retained)
     for side in ("before", "after"):
         event[side] = {"decision/policy": fingerprint(record_data(baseline.snapshot.entries["decision/policy"])), "parameter/duration": ref}
+    recorded = replace(baseline.snapshot, entries={**baseline.snapshot.entries, "parameter/duration": Record(retained)})
+    event = event_bases(recorded, event, initializes=frozenset({"parameter/duration"}))
     event = seal_answer("strip", event)
 
     def install():
@@ -594,6 +597,7 @@ def test_unchanged_import_cannot_discard_different_live_content(tmp_path, monkey
     key = "strip"
     if context.startswith("supersede"):
         key = "replacement"
+        incoming["follows"] = [{"event": "strip", "target": "parameter/duration"}]
         incoming["supersedes"] = [
             {"event": "strip", "target": target, "fields": []} for target in ("decision/policy", "parameter/duration")
         ]

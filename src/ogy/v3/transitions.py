@@ -6,13 +6,13 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import effective_answers, effective_snapshot, pending_answers, prescribed_fields, prescriptions
+from ogy.v3.base_projection import projected_entries, require_bases
 from ogy.v3.candidates import option_snapshot, reviewed_history
 from ogy.v3.history_events import require
 from ogy.v3.identities import collision_key
 from ogy.v3.model import Record, Value, record_data
 from ogy.v3.records import thaw_value
-from ogy.v3.schema import IDENTITY
-from ogy.v3.values import Unresolved, is_missing, same_literal
+from ogy.v3.values import Unresolved, same_literal
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -61,85 +61,6 @@ def content(snapshot: Snapshot, target: str) -> Value:
     return record_data(entry) if entry is not None else Unresolved.MISSING
 
 
-def carried(base: Value, old: Value, new: Value) -> Value:
-    """Carry the change from `old` to `new` onto `base`; absent, an empty mapping and a value are distinct states."""
-    if same_literal(old, new):
-        return base
-    if not isinstance(new, dict):
-        return new
-    result = dict(base) if isinstance(base, dict) else {}
-    previous = old if isinstance(old, dict) else {}
-    for key in previous.keys() | new.keys():
-        child = carried(result.get(key, Unresolved.MISSING), previous.get(key, Unresolved.MISSING), new.get(key, Unresolved.MISSING))
-        if is_missing(child):
-            result.pop(key, None)
-        else:
-            result[key] = child
-    return result
-
-
-def image(snapshot: Snapshot, event: Record, side: str, target: str) -> Value:
-    ref = event.child(side).value(target)
-    return snapshot.history.resolve(target, ref, snapshot.entries) if isinstance(ref, str) else Unresolved.MISSING
-
-
-def predecessor_chain(snapshot: Snapshot, event_id: str, target: str) -> list[str]:
-    """The effective answers one switch displaces for a target, newest first."""
-    chain: list[str] = []
-    while event_id not in chain:
-        require(event_id in snapshot.history.events, f"missing effective predecessor: {event_id}")
-        chain.append(event_id)
-        event = snapshot.history.events[event_id]
-        previous = [
-            edge.text("event")
-            for edge in event.records("supersedes")
-            if edge.text("target") == target
-            and snapshot.history.events[edge.text("event")].text("condition") != "pending"
-            and snapshot.history.events[edge.text("event")].child("choice").text("decision") == event.child("choice").text("decision")
-        ]
-        require(len(previous) <= 1, f"ambiguous effective predecessor for {target}")
-        if not previous:
-            return chain
-        event_id = previous[0]
-    message = "ambiguous effective predecessor: cycle"
-    raise ValueError(message)
-
-
-def restored_value(snapshot: Snapshot, event_id: str, target: str) -> Value:
-    """The target as if the predecessor chain never happened: its first before-image plus every edit made outside the chain.
-
-    Walk the target's retained events from the chain's first one: each stretch between two retained images was edited
-    independently, and each event outside the chain (a pending answer, a removal, another decision) changed it too.
-    """
-    chain = predecessor_chain(snapshot, event_id, target)
-    timeline = snapshot.history.timelines.get(target, ())
-    require(chain[-1] in timeline, f"effective predecessor is outside the target history: {target}")
-    events = snapshot.history.events
-    restored = seen = image(snapshot, events[chain[-1]], "before", target)
-    for key in timeline[timeline.index(chain[-1]) :]:
-        before, after = image(snapshot, events[key], "before", target), image(snapshot, events[key], "after", target)
-        restored = carried(restored, seen, before)
-        if key not in chain:
-            restored = carried(restored, before, after)
-        seen = after
-    return carried(restored, seen, content(snapshot, target))
-
-
-def restored_entries(snapshot: Snapshot, predecessor: str) -> dict[str, Record]:
-    entries = dict(snapshot.entries)
-    fields = [item for item in prescriptions(snapshot) if item.answer == predecessor]
-    for target in sorted({item.target for item in fields}):
-        value = restored_value(snapshot, predecessor, target)
-        if isinstance(value, dict):
-            live = content(snapshot, target)
-            if isinstance(live, dict):
-                value = {**{key: item for key, item in live.items() if key in IDENTITY}, **value}
-            entries[target] = Record(value)
-        elif is_missing(value):
-            entries.pop(target, None)
-    return entries
-
-
 def classified_effects(
     snapshot: Snapshot, projected: Snapshot, targets: set[str], incoming: dict[str, Value]
 ) -> tuple[TransitionEffect, ...]:
@@ -176,12 +97,13 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     incoming = raw if isinstance(raw, dict) else {}
     if predecessors:
         require(predecessors[0].option.text("id") != option.text("id"), f"same option: {decision}#{option.text('id')}")
+    held = {item.target for a in predecessors for item in prescriptions(snapshot) if item.answer == a.id}
+    require_bases(snapshot, set(incoming) | held)
     supersedes: list[dict[str, Value]] = [
         {"event": a.id, "target": decision, "fields": [["options", a.option.text("id")]]} for a in (predecessors if pending else waiting)
     ]
     if pending:
         # A pending account also observes the targets its effective answer holds: it shows what was edited meanwhile.
-        held = {item.target for a in predecessors for item in prescriptions(snapshot) if item.answer == a.id}
         return AnswerTransition(snapshot, frozenset({decision, *incoming, *held}), tuple(supersedes))
     if not predecessors:
         projected = option_snapshot(snapshot, option, decision)
@@ -197,7 +119,7 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
         not any(isinstance(patch, dict) and "area" in patch and target in snapshot.entries for target, patch in incoming.items()),
         f"sibling option would move placement: {decision}; only move owns placement",
     )
-    restored = replace(snapshot, entries=restored_entries(snapshot, prior.id))
+    restored = projected_entries(snapshot, prior.id, targets, incoming)
     projected = option_snapshot(restored, option, decision)
     displaced = {item.target for item in fields}
     ordinary: list[dict[str, Value]] = [

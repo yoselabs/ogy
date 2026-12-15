@@ -28,7 +28,14 @@ from ogy.v3.writer import save_batch
 LAYOUTS = pytest.mark.parametrize("layout", ["entries", "facts"])
 
 
-def edit(root, address, field, value):
+def edit(root, address, field, value, *, corrupt=False):
+    if not corrupt:
+        baseline = read_baseline(root)
+        previous = baseline.snapshot.entries[address].value(field)
+        fields = {field: replacement_patch(previous, value)}
+        result = save_batch(root, baseline, inspected(baseline.snapshot, address, "patch", fields))
+        assert result.can_save, result.findings
+        return
     snapshot = load(root)
     entry = snapshot.entries[address]
     snapshot.history = replace(
@@ -40,6 +47,12 @@ def edit(root, address, field, value):
     )
     entry.write(field, value)
     persist_snapshot(root, snapshot)
+
+
+def replacement_patch(before: Value, after: Value) -> Value:
+    if not isinstance(after, dict) or not isinstance(before, dict):
+        return after
+    return {key: replacement_patch(before.get(key), after.get(key)) for key in before.keys() | after.keys()}
 
 
 def choose(root, option, *, decision="decision/policy", seen=None):
@@ -144,7 +157,7 @@ def test_hidden_displacement_and_competing_prescriptions_are_atomic(tmp_path, la
         record_answer(snapshot, "decision/other", "keep", identity="competitor", synthetic=True)
         persist_snapshot(root, snapshot)
     else:
-        edit(root, "parameter/hold", "value", 9)
+        edit(root, "parameter/hold", "value", 9, corrupt=True)
     before = files(root)
     result = choose(root, "five")
     assert not result.can_save, result.findings
@@ -220,11 +233,16 @@ def test_moved_creator_review_preserves_placement_and_sibling_cannot_move(tmp_pa
     assert not result.can_save
     assert any("sibling option would move placement" in f.text for f in result.findings)
     assert files(root) == before
-    edit(root, "decision/policy", "options", [{"id": "choose", "sets": {FRESH: CREATED}}, {"id": "keep-placement"}])
+    edit(
+        root,
+        "decision/policy",
+        "options",
+        [{"id": "choose", "sets": {FRESH: CREATED}}, {"id": "sibling"}, {"id": "keep-placement"}],
+    )
     result = choose(root, "keep-placement")
     assert result.can_save, result.findings
     assert load(root).entries[FRESH].text("area") == "shop"
-    assert len(load(root).history.events) == 2
+    assert len(load(root).history.events) == 3
 
 
 @LAYOUTS
@@ -454,6 +472,7 @@ def test_superseded_creator_does_not_conflict_with_a_recreation(tmp_path, layout
     original = record_data(snapshot.history.events["accepted"])
     second = {
         **original,
+        "follows": [{"event": "accepted", "target": target} for target in Record(original).child("base").data],
         "supersedes": [
             {"event": "accepted", "target": FRESH, "fields": []},
             {"event": "accepted", "target": "decision/policy", "fields": [["options", "choose"]]},

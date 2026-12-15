@@ -10,6 +10,7 @@ from tests.test_v3_mutations import inspected
 from tests.test_v3_writer import contents
 from tests.v3_records import write_answer
 
+from ogy.v3.bases import event_bases
 from ogy.v3.checks import check
 from ogy.v3.cli import run
 from ogy.v3.fingerprints import fingerprint
@@ -50,6 +51,7 @@ def describe(root):
     ref = fingerprint(after)
     event["before"] = {**cast("dict[str, Value]", event["before"]), FRESH: fingerprint(before)}
     event["after"] = {**cast("dict[str, Value]", event["after"]), FRESH: ref}
+    event = event_bases(baseline.snapshot, event)
     result = save(root, baseline, {"members": [], "inspection": {}}, events={"description": event}, content={ref: after})
     assert result.can_save, result.findings
 
@@ -145,6 +147,7 @@ def test_preview_refuses_second_answer_placement_like_writer(tmp_path, layout):
     after = {**before, "says": "An added description."}
     event["before"] = {**cast("dict[str, Value]", event["before"]), FRESH: fingerprint(before)}
     event["after"] = {**cast("dict[str, Value]", event["after"]), FRESH: fingerprint(after)}
+    event = event_bases(baseline.snapshot, event)
     batch = inspected(baseline.snapshot, FRESH, "patch", {"says": after["says"]})
     history = extend_history(baseline.snapshot.history, resealed({"second": event}), {fingerprint(after): after})
     preview = preview_batch(baseline.snapshot, batch, preview_only=False, creation_history=history)
@@ -180,6 +183,7 @@ def test_superseding_duplicate_creation_reports_integrity_finding(tmp_path, caps
             "second": {
                 **first,
                 "at": "2026-12-14T13:00:00+00:00",
+                "follows": [{"event": "accepted", "target": FRESH}],
                 "supersedes": [{"event": "accepted", "target": FRESH, "fields": [["value"]]}],
             }
         }
@@ -277,6 +281,7 @@ def test_readiness_reports_duplicate_creation_without_raising(tmp_path, capsys, 
             "second": {
                 **first,
                 "at": "2026-12-14T13:00:00+00:00",
+                "follows": [{"event": "accepted", "target": FRESH}],
                 "supersedes": [{"event": "accepted", "target": FRESH, "fields": [["value"]]}],
             }
         }

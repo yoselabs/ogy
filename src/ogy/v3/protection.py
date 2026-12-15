@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.approvals import current_content, matches
 from ogy.v3.assignments import effective_answers, effective_snapshot, pending_answers, placed, prescribed_options, prescriptions
+from ogy.v3.base_projection import require_incoming_bases
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.history_events import references, require
 from ogy.v3.identities import collision_key
@@ -122,6 +123,7 @@ def protect_batch(
     )
     if findings:
         return candidate, tuple(findings)
+    require_incoming_bases(retained, snapshot.history)
     authored_entries = candidate.entries
     candidate, displaced = switch_projection(retained, snapshot, candidate)
     projected = replace(candidate, history=snapshot.history.reviewed(snapshot.entries))

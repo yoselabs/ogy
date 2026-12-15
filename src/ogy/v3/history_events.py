@@ -13,7 +13,7 @@ from ogy.v3.receipt_records import read_receipt
 from ogy.v3.speaker import validate_owner_delegation
 lazy from ogy.v3.values import Value
 
-COMMON = frozenset({"operation", "at", "where", "by", "before", "after", "note", "supersedes", "condition"})
+COMMON = frozenset({"operation", "at", "where", "by", "before", "after", "note", "supersedes", "condition", "base", "follows"})
 SPECIFIC = {
     "put": frozenset(),
     "answer": frozenset({"receipt", "choice", "said", "delegated", "binding", "area_members"}),
@@ -119,6 +119,30 @@ def read_answer(identity: str, data: dict[str, Value]) -> None:
                 require(decisions == sorted(set(texts)), "invalid area grant membership: decisions must be sorted and unique")
 
 
+def read_base(value: dict[str, Value], before: dict[str, Value]) -> None:
+    bases = value.get("base", {})
+    require(isinstance(bases, dict), "base must be a target-to-independent-content mapping")
+    if not isinstance(bases, dict):
+        return
+    require(bases.keys() <= before.keys(), "base target is outside this event")
+    require(all(item is None or isinstance(item, dict) for item in bases.values()), "base values must be mappings or null")
+    follows = value.get("follows", [])
+    require(isinstance(follows, list), "follows must be a list")
+    if not isinstance(follows, list):
+        return
+    targets = set()
+    for edge in follows:
+        require(isinstance(edge, dict) and set(edge) == {"event", "target"}, "follows requires exactly event and target")
+        if not isinstance(edge, dict):
+            continue
+        key, target = edge["event"], edge["target"]
+        require(isinstance(key, str) and event_key(key), "invalid followed event id")
+        require(isinstance(target, str) and target in before and target in bases, "followed target must be touched and based")
+        require(isinstance(target, str) and target not in targets, "duplicate followed target")
+        if isinstance(target, str):
+            targets.add(target)
+
+
 def read_event(identity: str, value: Value) -> Record:
     require(event_key(identity), "invalid event file identity")
     require(isinstance(value, dict), "event must be a mapping")
@@ -148,6 +172,7 @@ def read_event(identity: str, value: Value) -> Record:
     require(value.get("condition", "effective") in ("effective", "pending"), "invalid event condition")
     require(operation == "answer" or value.get("condition", "effective") == "effective", "only answers can be pending")
     read_supersedes(value.get("supersedes", []))
+    read_base(value, before)
     if operation == "answer":
         read_answer(identity, value)
     if operation in {"remove", "convert"}:

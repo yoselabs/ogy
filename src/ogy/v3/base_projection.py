@@ -1,0 +1,58 @@
+"""Rebuild affected targets from independent content and surviving prescriptions."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from typing import TYPE_CHECKING
+
+from ogy.v3.assignments import effective_answers, prescriptions, reconstruct_options
+from ogy.v3.candidates import option_snapshot
+from ogy.v3.history_chain import head
+from ogy.v3.history_events import require
+from ogy.v3.model import Record, Value, parse_fields, record_data
+from ogy.v3.schema import IDENTITY
+
+if TYPE_CHECKING:
+    from ogy.v3.history import History
+    from ogy.v3.snapshot import Snapshot
+
+
+def require_bases(snapshot: Snapshot, targets: set[str]) -> None:
+    answered = {item.target for item in prescriptions(snapshot)}
+    for target in sorted(targets & answered):
+        require(
+            head(snapshot.history.events, target) is not None,
+            f"answered target {target} has no stored independent base; it predates base tracking",
+        )
+
+
+def require_incoming_bases(snapshot: Snapshot, history: History) -> None:
+    for key, event in history.events.items():
+        if key not in snapshot.history.events and event.text("operation") == "answer":
+            require_bases(snapshot, set(event.child("before").data))
+
+
+def projected_entries(snapshot: Snapshot, predecessor: str, targets: set[str], incoming: dict[str, Value]) -> Snapshot:
+    fields = [item for item in prescriptions(snapshot) if item.answer != predecessor and item.target in targets]
+    needed = {item.target for item in fields if isinstance(item.value, dict)} | {
+        target for target, patch in incoming.items() if isinstance(patch, dict)
+    }
+    entries = dict(snapshot.entries)
+    for target in sorted(targets):
+        current = head(snapshot.history.events, target)
+        if current is None:
+            continue
+        _, base = current
+        live = entries.get(target)
+        identity = {key: value for key, value in record_data(live).items() if key in IDENTITY} if live is not None else {}
+        if isinstance(base, dict):
+            entries[target] = Record(parse_fields({**base, **identity}, target.partition("/")[0]))
+        elif target in needed and live is not None:
+            entries[target] = Record(identity)
+        else:
+            entries.pop(target, None)
+    projected = replace(snapshot, entries=entries)
+    remaining = tuple(answer for answer in effective_answers(snapshot) if answer.id != predecessor)
+    for owner, option in reconstruct_options(remaining, fields):
+        projected = option_snapshot(projected, option, owner)
+    return projected

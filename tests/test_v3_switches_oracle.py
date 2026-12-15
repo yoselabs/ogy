@@ -392,19 +392,7 @@ SCRIPTS: dict[str, tuple[Tree | None, dict[str, Tree | None], list[tuple[str, st
 }
 
 
-# Reproductions of ogy-lmh64: they fail today and must pass when the one reconstruction is replaced.
-OPEN = {
-    "put-and-revert-keeps-independent-entry",
-    "two-decisions-independent-delete-a-first",
-    "two-decisions-independent-delete-early",
-    "two-decisions-independent-delete-b-first",
-}
-
-
-@pytest.mark.parametrize(
-    "name",
-    [pytest.param(name, marks=pytest.mark.xfail(strict=True, reason="ogy-lmh64")) if name in OPEN else name for name in sorted(SCRIPTS)],
-)
+@pytest.mark.parametrize("name", sorted(SCRIPTS))
 @LAYOUTS
 def test_scripted_switches_match_the_replay_oracle(tmp_path, layout, name):
     start, patches, ops = SCRIPTS[name]
