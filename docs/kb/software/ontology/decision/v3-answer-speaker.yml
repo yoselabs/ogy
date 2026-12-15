@@ -1,0 +1,30 @@
+because:
+- software/ontology/decision/v3-proposed-sections
+question: How does the v3 CLI mark an answer as yours or the agent's?
+context: Roadmap O6.
+options:
+  owner-unless-delegated:
+    label: "Yours unless it carries --delegated; show prints 'local trust: weak'"
+    decided: A v3 answer is the owner's unless it carries --delegated; show prints that local trust is weak.
+    decided_of: 4597d7f51d45
+  keyed:
+    label: Only an answer carrying your cryptographic key counts as yours
+    decided: A v3 answer counts as the owner's only when it carries the owner's cryptographic key.
+    decided_of: adec91457ba0
+  explicit-owner:
+    label: The agent's unless it explicitly names you (a flag such as --by owner); every answer without it prints a hint naming that flag
+    decided: A v3 answer is the owner's only when it says so; otherwise it is the agent's, and the CLI hints the flag.
+    decided_of: fbdc8f3e4db1
+proposal:
+  chose: owner-unless-delegated
+  why: Matches how you work today on one machine; signing can come later without changing the record.
+answers:
+- chose: owner-unless-delegated
+  said: Agree with all recommendations for now; real use on the AI factory will show issues
+  at: '2026-12-15T07:20:18+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
+- chose: explicit-owner
+  said: "Not mine by default: an answer is the owner's only when it says so explicitly, else the AI's; the tool hints the flag"
+  at: '2026-12-15T07:34:02+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
+  note: Owner asked to look for similar defaults that credit the owner silently
