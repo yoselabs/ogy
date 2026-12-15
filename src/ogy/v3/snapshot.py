@@ -1,4 +1,4 @@
-"""Load a v3 snapshot without touching the supplied files."""
+"""Load a v3 snapshot, recovering interrupted working-copy publication under its lock."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ lazy from pathlib import Path
 import any_yaml
 
 from ogy.v3.check_scope import Trust
-from ogy.v3.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_root
+from ogy.v3.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
 from ogy.v3.history import History, decode_history, validate_history
 from ogy.v3.history_answers import reviewed_answers
 from ogy.v3.identities import collision_key
@@ -31,9 +31,10 @@ from ogy.v3.model import (
     validate_entry,
 )
 from ogy.v3.path_inspection import inspect_path
+from ogy.v3.publication_recovery import recover_publication
 from ogy.v3.qualified_ids import part_address, part_keys
 from ogy.v3.reservations import removed_identities
-from ogy.v3.storage_lock import reading
+from ogy.v3.storage_lock import reading, working_root
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
@@ -87,6 +88,7 @@ class Snapshot:
     history: History = field(default_factory=History)
     hypothetical: bool = False
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
+    storage_root: Path | None = field(default=None, repr=False, compare=False)
     index_trust: Trust | None = field(default=None, init=False, repr=False, compare=False)
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[tuple[EffectiveAnswer, ...] | None, History] | None = field(default=None, init=False, repr=False, compare=False)
@@ -179,21 +181,41 @@ def entry_path(root: Path, address: str) -> Path:
     return root / f"{address}.yml"
 
 
+def working_copy_root(root: Path, repository: Path | None = None) -> Path:
+    """Validate the requested scope before following links; return the one physical storage identity."""
+    requested = repository / root if repository is not None else root
+    # This path selects repository scope only; it is never used for storage or locks.
+    owner = working_repository(repository_path(requested), repository)
+    identity = working_root(requested)
+    require_contained(identity, owner)
+    return identity
+
+
 def load(root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False) -> Snapshot:
     if revision != ".":
         return load_locked(root, revision=revision, repository=repository, bootstrap=bootstrap)
-    target = (repository / root) if repository is not None else root
-    with reading(target):
-        return load_locked(root, repository=repository, bootstrap=bootstrap)
-
-
-def load_locked(root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False) -> Snapshot:
-    """Internal reader: caller holds the working-copy lock or owns an isolated staging directory."""
-    snapshot = Snapshot(context=Context(revision="." if revision == "." else None, requested_revision=revision), repository=repository)
     try:
-        if repository is not None:
-            root = repository / root
-        root = Path(os.path.normpath(root.absolute()))
+        target = working_copy_root(root, repository)
+    except (OSError, ValueError, GitError) as error:
+        return Snapshot(errors=[LoadError(str(root), str(error))], repository=repository, storage_root=root)
+    with reading(target):
+        return load_locked(target, repository=repository, bootstrap=bootstrap)
+
+
+def load_locked(
+    root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False, recover: bool = True
+) -> Snapshot:
+    """Internal reader: caller supplies the canonical working-copy root under its lock, or an isolated staging root."""
+    snapshot = Snapshot(
+        context=Context(revision="." if revision == "." else None, requested_revision=revision), repository=repository, storage_root=root
+    )
+    try:
+        if revision != ".":
+            # A Git tree path must not follow the checkout's symlinks.
+            root = repository_path(root, repository)
+            snapshot.storage_root = root
+        if revision == "." and recover:
+            recover_publication(root)
         files = snapshot_files(root, revision, snapshot, bootstrap=bootstrap)
     except (OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError) as error:
         snapshot.errors.append(LoadError(str(root), str(error)))

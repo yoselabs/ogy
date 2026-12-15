@@ -540,6 +540,7 @@ def test_storage_gate_preserves_candidate_approval_diagnostics(tmp_path, monkeyp
     """ogy-ul5v round 3 A1: Storage must neither grant missing approval nor revoke supplied approval."""
     option = Record({"id": "five", "sets": {"parameter/p": {"value": 5}}})
     source = Snapshot(
+        storage_root=tmp_path / "entries",
         entries={
             "parameter/p": Record({"kind": "parameter", "id": "p", "area": "work", "value": 5, "unit": "days"}),
             "decision/policy": Record(
