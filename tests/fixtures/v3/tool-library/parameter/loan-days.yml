@@ -1,0 +1,14 @@
+kind: parameter
+id: loan-days
+area: lending
+src:
+- location: doc:tests/fixtures/v3/tool-library/README.md
+says: The loan duration.
+value: 7
+unit: days
+because:
+- pain/missing-tools
+verify:
+- runner: loan-deadline
+  inputs:
+  - parameter/loan-days
