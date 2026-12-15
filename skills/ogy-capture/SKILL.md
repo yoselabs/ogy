@@ -202,9 +202,9 @@ for the owner. If the owner delegates ("decide on my behalf"), that is their ans
    - Every area holds its `area.yml` (`says`: what it covers; `unlike`: what belongs next door). Read it before writing
      into an area; a new area brings its `area.yml` in the same `ogy put`.
    - Before recommending to remove or change structure, search the owner's earlier answers (`ogy find <words>`,
-     `ogy history`). A conflict goes into the proposal's `heard` (a paraphrase), so the card shows "You said (paraphrased): ....".
-   - "Unused in captures" is never by itself a reason to remove structure the owner asked for.
-   - A decision asked again is answered with its own letter, never in an accept-all (`yes`, `yes all`, `decide`).
+     `ogy history`) as elicit's "Before you write a decision" says (the rules for "unused" and for a decision asked again
+     are elicit's, not repeated here). A conflict goes into the proposal's `heard` (a paraphrase), so the card shows
+     "You said (paraphrased): ....". An accept-all is `yes`, `yes all` or `decide`.
 
 ## 7. Read back
 Read entries back with `ogy review` (at most the review round size, with a count per area), in plain language, in three groups: what
