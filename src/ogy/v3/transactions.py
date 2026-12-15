@@ -185,6 +185,9 @@ def preview_batch(
         authority, stale = import_authority(snapshot, candidate, creation_history, inspection, saving=saving)
         if stale:
             return BatchPreview(None, (*stale, *removed, *base_findings))
+        candidate = replace(
+            candidate, history=authority.history, reserved_ids=authority.reserved_ids, reserved_parts=authority.reserved_parts
+        )
         candidate, protected_findings = protect_batch(
             authority, candidate, members, replay_base=replay_base if replay_base is not None else snapshot
         )

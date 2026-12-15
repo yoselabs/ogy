@@ -1,7 +1,7 @@
 # OGY eval ledger
 
 Answer-created placement (ogy-6eq0, C19, 2026-12-15): **untested as an agent eval**;
-deterministic regression only. Round 4 (ogy-le5i): the corrected failure-first
+deterministic regression only. Follow-up removal-import regression: all three unchanged history cases failed first with the serialized-candidate diagnostic. The shared preview pipeline now copies resolved authority history and entry/part reservations into its candidate before projection and validation; no duplicate authority builder or test edits. All three now return the expected identity-reserved refusal; the requested focused command passes 459 cases. The whole v3 suite passes 3,207 cases. The single bare just check exits 0: 5,139 Python tests and 38 shell checks pass; lint and typecheck are green. KB check passes; no additional code defect found. Only the coordinator-run main baseline remains unverified. Transactions remains 213 source lines, largest function 79. The requested origin/main writer was read for comparison; no separate main checkout was run under the no-Git constraint. Untested as an agent eval. Round 4 (ogy-le5i): the corrected failure-first
 preview/save agreement run had 16 failures and six passes (two earlier fixture
 setup failures excluded). All three reported refusals reproduce in both layouts;
 updated bindings also exposed the inverse disagreement. The 22 new cases cover
