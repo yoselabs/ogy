@@ -79,15 +79,22 @@ def working_root(root: Path, repository: Path | None = None) -> Path:
     return identity
 
 
+def lock_home() -> Path:
+    """Use an explicit namespace or the OS account's stable metadata directory."""
+    override = os.environ.get("OGY_V3_LOCK_HOME")
+    if override is not None:
+        return Path(override)
+    return Path(pwd.getpwuid(os.getuid()).pw_dir) / ".cache" / "ogy" / "v3-locks"
+
+
 def lock_path(root: Path) -> Path:
-    """Stable per-account cache metadata, independent of process environment settings.
+    """Stable per-account cache metadata, unless an explicit lock namespace is selected.
 
     Use the OS account home so differing HOME, XDG and temporary-directory settings cannot
     split contenders. Never unlink a released inode that another contender may have opened.
     Failed bootstraps leave no metadata or speculative directories in the base's tree.
     """
-    home = Path(pwd.getpwuid(os.getuid()).pw_dir)
-    return home / ".cache" / "ogy" / "v3-locks" / f"{digest(working_root(root).as_posix(), length=64)}.lock"
+    return lock_home() / f"{digest(working_root(root).as_posix(), length=64)}.lock"
 
 
 def acquire(root: Path, label: str) -> ExitStack:

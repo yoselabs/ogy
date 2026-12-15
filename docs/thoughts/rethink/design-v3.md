@@ -379,6 +379,18 @@ already-locked internal reads reuse the same reader without taking another lock
 (decision `software/ontology/decision/v3-reader-consistency`, option `reader-lock`).
 The per-account lock does not coordinate readers or writers in different accounts.
 
+`OGY_V3_LOCK_HOME` replaces the entire lock metadata directory (`ogy-oarel`,
+superseding `ogy-nemga`). Unset, it remains the OS account home's
+`.cache/ogy/v3-locks`, independent of `HOME`, XDG and temporary-directory settings.
+The override retains ownership, private-mode and symlink protection checks;
+all contenders for a base must use the same directory. Pytest gives each session
+and xdist worker a private directory inherited by spawned children, removes its
+retained lock files at teardown and checks for leftovers. Production retains
+released inodes: unlinking can split exclusion from a contender that opened the
+old inode before release. Age and an unlocked probe alone do not prove safe
+reclamation. Production cleanup awaits the quiescence protocol in `ogy-jaewa`;
+never remove metadata while contenders may still use it.
+
 Unmarked working copies and bases with retained undo also take the account's
 registration lock, after their base lock, and retain both through first publication,
 rollback and interrupted publication recovery (`ogy-5188b`). Acquisition rechecks
