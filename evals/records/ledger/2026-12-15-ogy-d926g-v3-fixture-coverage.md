@@ -41,4 +41,5 @@ scope. Verdict: adopt the v3 fixture coverage gate; AGENTS.md names both gates w
 still exists. No further coverage gaps were found beyond the explicit exemptions.
 The review's expanded four-worker fixture/fingerprint/contracts/retirement/eval-merge/
 MCP suite passes 174 tests; declared-item coverage counts remain unchanged.
+The new tool-library fixture also carries a frozen CLI golden for all nine cases at working copy and HEAD; a scratch stdout mutation fails.
 Record: ogy-d926g.
