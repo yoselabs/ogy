@@ -10,7 +10,7 @@ import any_yaml
 import pytest
 from tests.test_v3_writer import contents, creates, edit
 
-from ogy.v3 import writer
+from ogy.v3 import publication, writer
 from ogy.v3.assignments import effective_answers, prescriptions, projection
 from ogy.v3.candidates import reviewed_history
 from ogy.v3.checks import check
@@ -650,3 +650,77 @@ def test_history_mappings_cannot_change_a_warm_projection_in_place(tmp_path, lay
     assert any(f.accepted_by for f in check(snapshot))
     snapshot.history = History()
     assert not any(f.accepted_by for f in check(snapshot))
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("retention", ["new", "existing", "at-lock"])
+def test_final_projection_retains_the_same_files_as_an_explicit_edit(tmp_path, monkeypatch, layout, retention):
+    """ogy-rh55: retain displaced content, pruning only newly supplied content that becomes live."""
+    versions: dict[Path, tuple[str, dict[str, Value]]] = {}
+    protected: dict[Path, tuple[bytes, int]] = {}
+    write_new = publication.write_new_bytes
+
+    def create(path, raw):
+        assert path not in protected
+        write_new(path, raw)
+
+    monkeypatch.setattr(publication, "write_new_bytes", create)
+
+    def install(root):
+        ref, three = versions[root]
+        any_yaml.replace(
+            root / "history/events/kept.yml",
+            {
+                "operation": "put",
+                "at": "2026-12-15T12:00:00+00:00",
+                "where": "unknown",
+                "by": "agent",
+                "before": {"parameter/duration": ref},
+                "after": {"parameter/duration": ref},
+            },
+        )
+        path = root / "history/content" / f"{ref}.yml"
+        any_yaml.replace(path, three)
+        path.write_text("# Previously retained content.\n" + path.read_text(encoding="utf-8"), encoding="utf-8")
+        path.chmod(0o640)
+        for item in (root / "history").rglob("*.yml"):
+            protected[item] = (item.read_bytes(), item.stat().st_mode)
+
+    original_acquire = writer.acquire
+
+    def acquire(root, operation):
+        if retention == "at-lock" and root in versions:
+            install(root)
+        return original_acquire(root, operation)
+
+    monkeypatch.setattr(writer, "acquire", acquire)
+    outputs = []
+    expected: set[str] = set()
+    for authored in (False, True):
+        root = tmp_path / ("explicit" if authored else "import") / layout
+        seed(root)
+        initial = read_baseline(root)
+        five = record_data(initial.snapshot.entries["parameter/duration"])
+        three = {**five, "value": 3}
+        ref = fingerprint(three)
+        versions[root] = ref, three
+        expected = {fingerprint(five), ref} if retention != "new" else {fingerprint(five)}
+        if retention == "existing":
+            install(root)
+        baseline = read_baseline(root)
+        transition = account(baseline.snapshot, chose="three")
+        transition["after"] = {**cast("dict[str, Value]", transition["after"]), "parameter/duration": ref}
+        if retention != "new":
+            transition["supersedes"] = [{"event": "kept", "target": "parameter/duration", "fields": [["says"]]}]
+        batch: Value = edit(baseline.snapshot, 3) if authored else {"members": [], "inspection": {}}
+        saved = save_batch(root, baseline, batch, events={"accepted": transition}, content={ref: three})
+        assert saved.can_save, saved.findings
+        loaded = load(root)
+        assert not loaded.errors and record_data(loaded.entries["parameter/duration"]) == three
+        assert loaded.history.resolve("parameter/duration", fingerprint(five), loaded.entries) == five
+        outputs.append(
+            {path.relative_to(root / "history"): (path.read_bytes(), path.stat().st_mode) for path in (root / "history").rglob("*.yml")}
+        )
+    assert outputs[0] == outputs[1]
+    assert {path.stem for path in outputs[0] if path.parent == Path("content")} == expected
+    assert all((path.read_bytes(), path.stat().st_mode) == before for path, before in protected.items())
