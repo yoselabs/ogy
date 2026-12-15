@@ -156,7 +156,7 @@ Label `one-version`, each discovered from ogy-9c1q; closing a bead marks its row
 - D-B6: ogy-z4c2b
 - D-B10: ogy-2mm1h
 - D-B18: ogy-wrcyl
-- D-B19: ogy-8w6pp: done (naming v1 prepare.sh and its bats test retired; v2 stays)
+- D-B19: ogy-8w6pp
 - D-B23: ogy-0ey7h
 - D-B24: ogy-i03r7
 - D-B26: ogy-ka0hd
