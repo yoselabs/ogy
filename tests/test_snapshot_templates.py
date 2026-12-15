@@ -40,3 +40,12 @@ def test_an_existing_empty_folder_and_an_absent_path_each_get_an_image_built_in_
     copy_template(again, build, "state-test")  # a second empty folder reuses the image: no third build
     assert [(exists, git) for _, exists, git in calls] == [(True, False), (False, False)]
     assert (existing / "a.yml").read_bytes() == (tmp_path / "absent/facts/a.yml").read_bytes() == (again / "a.yml").read_bytes()
+
+
+def test_a_destination_whose_parent_does_not_exist_is_built_for_real_each_time(tmp_path: Path) -> None:
+    calls: list[tuple[str, bool, bool]] = []
+    build = make(calls)
+    for name in ("one", "two"):
+        copy_template(tmp_path / name / "inner" / "facts", build, "no-parent")
+        assert (tmp_path / name / "inner/facts/a.yml").read_text() == "a: 1\n"
+    assert len(calls) == 2

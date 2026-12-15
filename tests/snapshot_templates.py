@@ -48,9 +48,10 @@ def inside_repository(root: Path) -> bool:
 
 
 def copy_template(root: Path, build: Callable[[Path, str], None], variant: str = "", *, copy_root_mode: bool = False) -> None:
-    """Materialise the build's files at `root`. A destination inside a Git repository is built for real, as its tests need that
-    context (a bootstrap beside an existing HEAD); an absent or an existing empty destination each gets an image built in the same state."""
-    if inside_repository(root):
+    """Materialise the build's files at `root`. A destination inside a Git repository, or whose parent folder does not exist yet, is
+    built for real, as its tests need that context (a bootstrap beside an existing HEAD; one that creates its own parents); an absent
+    or an existing empty destination under an existing parent each gets an image built in the same state."""
+    if inside_repository(root) or not root.parent.exists():
         build(root, variant)
         return
     original_mode = root.stat().st_mode & 0o7777 if root.exists() else None
