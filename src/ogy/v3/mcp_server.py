@@ -174,7 +174,14 @@ def _pinned_run_v3(repo: Path, argv: Sequence[str]) -> Result:
     if any(arg.split("=", 1)[0] in {"--repo", "--rev"} for arg in options):
         message = "HTTP tools are pinned; repo and rev are forbidden"
         raise ToolError(message)
-    return _run_v3([argv[0], f"--repo={repo}", "--rev=.", *argv[1:]])
+    try:
+        return _run_v3([argv[0], f"--repo={repo}", "--rev=.", *argv[1:]])
+    except ToolError as error:
+        # The CLI owns which views take one directory; pinning supplies a second positional.
+        if match := re.search(r"--view (\S+) takes a directory only$", str(error)):
+            message = f"usage error: view {match[1]} takes a directory, not an address; pass directory"
+            raise ToolError(message) from error
+        raise
 
 
 def build_v3(repo: Path | None = None) -> FastMCP:

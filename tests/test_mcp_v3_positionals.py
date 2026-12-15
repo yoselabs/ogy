@@ -6,13 +6,52 @@ from shutil import copytree, rmtree
 
 import pytest
 from fastmcp.exceptions import ToolError
-from tests.conftest import init_repo
+from tests.conftest import commit, init_repo
 from tests.test_mcp_v3 import PET_SHOP, build_v3, pinned_repo, v3_verbs
 from tests.test_v3_receipts import persist_snapshot, shop
 
 from ogy.v3 import cli
 from ogy.v3.review_cards import review_cards
 from ogy.v3.snapshot import load
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+@pytest.mark.parametrize("view", ["context", "readback", "diff"])
+@pytest.mark.parametrize("directory", [False, True])
+def test_directory_view_address_usage_is_actionable_when_pinned(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pinned: bool, view: str, directory: bool
+) -> None:
+    """ogy-4diy4: HTTP names the directory argument; stdio keeps the CLI positional convention."""
+    home = pinned_repo(tmp_path)
+    commit(home, "baseline")
+    monkeypatch.chdir(home)
+    arguments: dict[str, object] = {"view": view, "address": "kb"}
+    if view == "diff":
+        arguments["against"] = "HEAD"
+    if directory:
+        arguments["directory"] = "kb"
+
+    async def scenario() -> None:
+        server = build_v3(home if pinned else None)
+        if pinned or directory:
+            message = (
+                rf"usage error: view {view} takes a directory, not an address; pass directory"
+                if pinned
+                else rf"--view {view} takes a directory only"
+            )
+            with pytest.raises(ToolError, match=message):
+                await server.call_tool("show", arguments)
+        else:
+            addressed = await server.call_tool("show", arguments)
+            by_directory = await server.call_tool("show", {**arguments, "address": None, "directory": "kb"})
+            assert addressed.structured_content == by_directory.structured_content
+            assert addressed.structured_content is not None and addressed.structured_content["exit_code"] == 0
+        corrected = await server.call_tool("show", {**arguments, "address": None, "directory": "kb"})
+        assert corrected.structured_content is not None and corrected.structured_content["exit_code"] == 0
+        expected = {"context": "glossary:", "readback": "Recorded: 0 answers", "diff": "no differences"}[view]
+        assert expected in corrected.structured_content["output"]
+
+    asyncio.run(scenario())
 
 
 @pytest.mark.parametrize("verb", sorted(v3_verbs()))
