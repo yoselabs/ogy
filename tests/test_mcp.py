@@ -212,10 +212,14 @@ def test_overlapping_v3_calls_do_not_overlap_their_stream_capture(monkeypatch: p
 
 
 def test_the_old_module_path_still_serves_v3_over_stdio() -> None:
-    """`python -m ogy.mcp_server` is the v3 server (not `ogy mcp`, the v1 one) until `ogy` points at v3."""
+    """`python -m ogy.mcp_server` is the v3 server (not `ogy mcp`, the v1 one) until `ogy` points at v3: both module paths serve
+    exactly the tools `build_v3` registers."""
 
     async def names(module: str) -> set[str]:
         async with Client(StdioTransport(sys.executable, ["-m", module])) as client:
             return {tool.name for tool in await client.list_tools()}
 
-    assert asyncio.run(names("ogy.mcp_server")) == asyncio.run(names("ogy.v3.mcp_server")) != commands()
+    expected = set(tools(build_v3()))
+    assert expected
+    assert asyncio.run(names("ogy.mcp_server")) == expected
+    assert asyncio.run(names("ogy.v3.mcp_server")) == expected
