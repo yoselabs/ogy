@@ -4,16 +4,19 @@
 import asyncio
 import sys
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from shutil import copytree
 from unittest.mock import ANY
 
 import pytest
-from fastmcp import Client
+from fastmcp import Client, FastMCP
 from fastmcp.client.transports import StdioTransport
 from fastmcp.exceptions import ToolError
-lazy from fastmcp.client.client import CallToolResult
+from fastmcp.tools.function_tool import FunctionTool
+from tests.conftest import init_repo
 
+from ogy import cli
 from ogy.mcp_server import build, build_v3
 from ogy.v3 import cli as v3_cli
 
@@ -170,38 +173,66 @@ def test_a_relative_batch_name_is_read_inside_the_repository_not_the_working_dir
     assert answered["exit_code"] == 0 and "preview valid" in str(answered["output"])
 
 
-def test_overlapping_v1_and_v3_calls_each_get_their_own_output_and_the_streams_come_back(tmp_path: Path, monkeypatch) -> None:
-    root = copytree(PET_SHOP, tmp_path / "shop")
+def test_overlapping_v3_calls_do_not_overlap_their_stream_capture(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given a call held mid-capture, a second v3 call and a v1 call wait for it; afterwards every stream is back."""
     out, err = sys.stdout, sys.stderr
-    inside, release = threading.Event(), threading.Event()
-    real = v3_cli.run
+    held_in, v3_in, v1_in, release = (threading.Event() for _ in range(4))
 
-    def slow(argv: list[str]) -> int:
-        if argv[0] == "show":  # held mid-call, with stdout redirected, while the other calls arrive
-            inside.set()
+    def run_v3(argv: list[str]) -> int:
+        if argv[0] == "show":
+            held_in.set()
             assert release.wait(5)
-        return real(argv)
+        else:
+            v3_in.set()
+        sys.stdout.write("held\n" if argv[0] == "show" else "other\n")
+        return 0
 
-    monkeypatch.setattr(v3_cli, "run", slow)
+    def run_v1(argv: list[str], *, agent: bool) -> tuple[int, list[str]]:
+        v1_in.set()
+        return 0, []
 
-    async def both() -> tuple[CallToolResult, CallToolResult, CallToolResult]:
-        async with Client(build_v3()) as three, Client(build()) as one:
-            held = asyncio.create_task(
-                three.call_tool("show", {"address": "flow/no-such-flow", "directory": str(root)}, raise_on_error=False)
-            )
-            await asyncio.to_thread(inside.wait, 5)
-            ok = asyncio.create_task(three.call_tool("check", {"directory": str(root)}))
-            v1 = asyncio.create_task(one.call_tool("glossary", {"repo": str(root)}, raise_on_error=False))
-            await asyncio.sleep(0.2)
+    monkeypatch.setattr(v3_cli, "run", run_v3)
+    monkeypatch.setattr(cli, "run", run_v1)
+
+    def tool_of(server: FastMCP, name: str) -> FunctionTool:
+        found = next(t for t in asyncio.run(server.list_tools()) if t.name == name)
+        assert isinstance(found, FunctionTool)
+        return found
+
+    show, check, v1_find = tool_of(build_v3(), "show"), tool_of(build_v3(), "check"), tool_of(build(), "find")
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        first = pool.submit(show.fn, address="flow/x", directory=".")
+        assert held_in.wait(5)
+        second = pool.submit(check.fn, directory=".")
+        third = pool.submit(v1_find.fn)
+        try:
+            assert not v3_in.wait(0.2) and not v1_in.is_set()  # neither enters while the first holds the capture
+        finally:
             release.set()
-            return await held, await ok, await v1
-
-    held, ok, v1 = asyncio.run(both())
+        assert first.result(timeout=5).output == "held"
+        assert second.result(timeout=5).output == "other"
+        third.result(timeout=5)
     assert sys.stdout is out and sys.stderr is err
-    assert held.is_error and "not found" in str(held.content)  # the failing call's text stayed its own
-    checked = ok.structured_content or {}
-    assert checked.get("exit_code") == 0 and "no-such-flow" not in str(checked.get("output"))
-    assert "no-such-flow" not in str(v1.content)
+
+
+def test_an_explicit_repository_is_the_base_of_a_relative_batch_name(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given a repository above the entry directory, a batch name relative to the repository is read, one beside the
+    entries is not."""
+    (tmp_path / "home").mkdir()
+    home = init_repo(tmp_path / "home")
+    root = copytree(PET_SHOP, home / "kb")
+    (home / "batch.json").write_text('[{"address": "parameter/hold", "patch": {"value": 7}}]\n')
+    monkeypatch.chdir(tmp_path)
+    given = {"directory": str(root), "repo": str(home), "preview": True}
+    answered = call("put", {**given, "file": "batch.json"})
+    assert answered["exit_code"] == 0 and "preview valid" in str(answered["output"])
+
+    async def refused() -> None:
+        async with Client(build_v3()) as client:
+            with pytest.raises(ToolError):  # `repo` is the base, so this name is not found there
+                await client.call_tool("put", {**given, "file": "kb/batch.json"})
+
+    asyncio.run(refused())
 
 
 def test_the_module_serves_v3_over_a_real_stdio_transport(tmp_path: Path) -> None:
