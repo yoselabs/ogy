@@ -38,6 +38,7 @@ if [ -e "$out/$arm-$n.md" ] || [ -e "$out/meta/$arm-$n.json" ]; then
 fi
 mkdir -p "$out/meta" "$out/excluded"
 work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT # the folder holds the run's own copies; what matters was copied out below
 {
   cat "$here/inputs/$arm.md"
   printf '\nOutput path: answer.md\n'
