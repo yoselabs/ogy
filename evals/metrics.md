@@ -2199,3 +2199,23 @@ claims refuse without writes, and the bare gate passes. Sixteen integration
 cases failed before wiring the real verb; the focused suite then passed 63 cases.
 The synthetic answer/reply test verbs and their stand-in owner boundary are gone.
 cli_answer.py is the one adapter; speaker.py remains the one policy module.
+
+Authority Astra round 1, ogy-xbjqv (2026-12-15): **untested as an agent eval**.
+Engineering metric: unauthorized live grants after reviewed input changes, with
+unchanged inputs and unrelated edits as controls. Adopt at zero unauthorized
+grants, preserved historical receipts, and detected mutations in both layouts.
+The two duration repros and unchosen-fill control failed first in both layouts;
+the condition-only dependency companion then failed first in both layouts.
+All 100 authority scenarios pass. Seven process-local mutations are detected:
+skip live input comparison (16 failures), ignore selected sets (2), enforce
+unused fills from unchosen alternatives (2), skip shared baseline comparison
+(16), omit condition uses from membership (4), bypass activation input comparison
+(16), and compare own writes against the pre-answer baseline (4). Total: 60
+expected failures; unchanged and unrelated-input controls survive the permissive
+mutations. The selected-sets case retains the fill in a sibling option, so its
+mutation failures prove sets comparison independently of unused-fill refusal.
+No English condition evaluation or agent-performance result is claimed.
+Final validation: `just lint`, `just typecheck`, `just arch` and `just ogy check`
+pass; `uv run pytest tests/test_v3*.py tests/test_mcp_v3.py -n 4` passes all
+3,618 cases in 196.42 seconds. The coordinator retains the full gate and replay;
+no `just check` or Git operations were run in this round.

@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ogy.v3.field_fills import bind_options
+from ogy.v3.field_fills import bind_retained_option
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_keys import require
 from ogy.v3.model import EffectiveAnswer, Record, Value, record_data
 from ogy.v3.speaker import validate_owner_delegation
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
 
 
 def live_target(target: str, entries: Mapping[str, Record], retired: set[str]) -> bool:
@@ -38,16 +38,25 @@ def unchanged_option(answer: EffectiveAnswer, source: Record, entries: Mapping[s
     if entry is None or entry.text("kind") != "decision":
         return False
     fills = source.child("choice").value("fills")
+    option = next((candidate for candidate in entry.options() if candidate.text("id") == answer.option.text("id")), None)
+    if option is None:
+        return False
     try:
-        options = bind_options(entry, fills if isinstance(fills, dict) else {})
+        current = bind_retained_option(option, fills if isinstance(fills, dict) else {})
     except ValueError:
         # A removed or renamed marker can make the retained fill binding inapplicable.
         return False
-    return any(candidate == answer.option for candidate in options)
+    return current == answer.option
 
 
 def live_grants(
-    decision: str, area: str, answers: tuple[EffectiveAnswer, ...], accounts: Mapping[str, Record], entries: Mapping[str, Record]
+    decision: str,
+    area: str,
+    answers: tuple[EffectiveAnswer, ...],
+    accounts: Mapping[str, Record],
+    entries: Mapping[str, Record],
+    *,
+    unchanged_inputs: Callable[[EffectiveAnswer], bool],
 ) -> dict[str, Value]:
     grants: dict[str, Value] = {}
     retired = retired_entries(accounts)
@@ -62,6 +71,7 @@ def live_grants(
             and any(live_target(target, entries, retired) for target in covering)
             and live_target(answer.decision, entries, retired)
             and unchanged_option(answer, source, entries)
+            and unchanged_inputs(answer)
         ):
             grants[answer.id] = {"fingerprint": fingerprint(grant.data), **grant.data}
     return grants
@@ -78,6 +88,7 @@ def authority(
     displayed: Record | None = None,
     events: Mapping[str, Record] | None = None,
     entries: Mapping[str, Record] | None = None,
+    unchanged_inputs: Callable[[EffectiveAnswer], bool] | None = None,
 ) -> Record:
     """Compute live owner grants; validate answers against live and retained eligibility.
 
@@ -87,7 +98,13 @@ def authority(
     """
     accounts = events or {}
     owners = {answer.id for answer in answers if answer.decision == decision and accounts.get(answer.id, Record({})).text("by") == "owner"}
-    grants = live_grants(decision, area, answers, accounts, entries or {}) if live and not owners else {}
+    if live and not owners:
+        require(unchanged_inputs is not None, "live authority requires reviewed input comparison")
+    grants = (
+        live_grants(decision, area, answers, accounts, entries or {}, unchanged_inputs=unchanged_inputs)
+        if live and not owners and unchanged_inputs is not None
+        else {}
+    )
     block = Record({"owner": "owner", "grants": grants}, readonly=True) if live else displayed or Record({})
     if event is None:
         return block
