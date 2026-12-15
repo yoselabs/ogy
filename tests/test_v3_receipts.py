@@ -265,8 +265,9 @@ def test_live_authority_checks_the_displayed_basis(tmp_path, by, delegated, allo
             with pytest.raises(LockHeldError):
                 acquire(tmp_path, "another writer")
     else:
+        expected = "owner answers cannot claim delegated authority" if by == "owner" else "missing displayed authority basis"
         with (
-            pytest.raises(ReceiptError, match="R3"),
+            pytest.raises(ReceiptError, match=f"R3: {expected}"),
             locked_review(tmp_path, ["decision/policy"], display.fingerprint, by=by, delegated=delegated),
         ):
             pytest.fail("must refuse")
@@ -296,7 +297,7 @@ def test_live_stale_review_refuses_with_fresh_card_fingerprints(tmp_path, change
         for key, entry in snapshot.history.events.items():
             any_yaml.replace(tmp_path / "history/events" / f"{key}.yml", record_data(entry))
     with (
-        pytest.raises(ReceiptError, match="R2") as refused,
+        pytest.raises(ReceiptError, match="R2: review changed; display it again") as refused,
         locked_review(tmp_path, ["decision/policy"], display.fingerprint),
     ):
         pytest.fail("must refuse")
@@ -316,7 +317,7 @@ def test_receipt_builder_refuses_checker_only_views(override):
         snapshot.approval_claims = (ApprovalClaim("decision/policy", ((),)),)
     else:
         snapshot.answers = ()
-    with pytest.raises(ValueError, match="history"):
+    with pytest.raises(ValueError, match="receipt displays require durable history"):
         build_receipt(review_cards(snapshot, ["decision/policy"]))
 
 
@@ -423,7 +424,7 @@ def test_display_lists_effective_grants_for_the_decision_or_its_area(target, exp
 def test_receipt_builder_refuses_a_snapshot_with_integrity_errors():
     snapshot = shop()
     snapshot.errors.append(LoadError("history", "Invalid history."))
-    with pytest.raises(ValueError, match="history"):
+    with pytest.raises(ValueError, match="receipt displays require durable history"):
         build_receipt(review_cards(snapshot, ["decision/policy"]))
 
 
@@ -596,7 +597,10 @@ def test_new_effective_decision_consequence_refuses_a_stale_review(tmp_path, lay
     if field == "defers":
         labels = next(item.labels for item in computed_work(after, []).items if item.subject == "decision/policy#proposal/three")
         assert Status.WAITING in labels and Status.PARKED in labels
-    with pytest.raises(ReceiptError, match="R2"), locked_review(root, ["decision/policy"], original.fingerprint):
+    with (
+        pytest.raises(ReceiptError, match="R2: review changed; display it again"),
+        locked_review(root, ["decision/policy"], original.fingerprint),
+    ):
         pytest.fail("new effective consequences must invalidate the old review")
     fresh = review_cards(after, ["decision/policy"])
     assert fresh.cards[0].lines != original.cards[0].lines

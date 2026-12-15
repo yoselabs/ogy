@@ -1,5 +1,37 @@
 # OGY eval ledger
 
+S10 refusal audit (ogy-k3lg, 2026-12-15): **untested as an agent eval**.
+Question: do negative history tests detect omission of their intended validator,
+independently of answer binding? Engineering adoption: each omission fails its
+assertion, restored v3 tests pass, and lint, typecheck and KB check pass.
+No production code changes. The effective-result and removal fixtures already
+seal with their import identities (`imported` and `loss`); these prerequisites
+are retained. Refusals now require their own diagnostic, including R3 plus
+`direct replacement of approved meaning`, contradictory recorded results,
+unreconstructible explicit inputs, and reserved live identities.
+
+Process-local validator omissions produce 12/12 approved-meaning failures,
+8/8 effective-result failures, 42/42 explicit-input failures and 3/3 live-removal
+reservation failures (answer, convert, remove). The reservation proof disables
+`links.reuse_message`, the actual entry-finding guard; disabling the unrelated
+history identity helper correctly left those tests green and was not counted.
+The wider grep covered every `tests/test_v3*.py` refusal site, including the
+previously edited receipts, history protection, find and inspections files.
+Sibling repairs pin unrecorded withdrawal, carried/imported bindings and absence,
+concurrent protection, reasonless loss, reversal order and event collisions:
+33/33 additional validator-omission failures. A supplemental audit pins inline
+answer unknown-field errors, signed-zero protection, live authority, receipt
+eligibility and review freshness: 28/28 omission failures. Broad immutable-map,
+lock and CLI-exit assertions do not decode changed answer events and remain.
+Total: 126/126 mutation cases fail; source mutations never persist. Reports and
+harnesses: `/tmp/v3_round4_mutations.{py,json}` and
+`/tmp/v3_round4_audit_mutations.{py,json}`. Ready bead ogy-yq5i now includes their
+retention; ogy-fa9s retains the separate operation-replacement investigation.
+Restored `uv run pytest tests/test_v3*.py -n 4 -q --no-cov`: 2,943 passed;
+`just lint`, `just typecheck` (zero errors) and `just ogy check` pass.
+Tests remain below 800 lines (receipts 795, history 783, history review 768).
+No assignments, goldens, fixtures, Git operations or full gate changes.
+
 S10 answer-event binding (ogy-pky4 / ogy-8kxu, 2026-12-15): **untested as an
 agent eval**. Question: can activation or displacement change without changing
 retained review evidence or being refused? Primary engineering metric: accepted

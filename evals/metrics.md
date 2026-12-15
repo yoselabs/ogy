@@ -1,5 +1,23 @@
 # OGY eval metrics: what each one told us
 
+S10 refusal audit (ogy-k3lg, 2026-12-15): **untested as an agent eval**.
+Metric: intended-validator omission failures, with zero survivors required.
+Observed process-local failures: approved meaning 12/12, effective result 8/8,
+explicit checking inputs 42/42, live-removal reservations 3/3; audited sibling
+history refusals 33/33 and supplemental receipt/protection refusals 28/28.
+Total 126/126; no persisted production mutation or new integrity mechanism.
+The first reservation mutation targeted the unrelated history identity helper
+and survived; the counted proof removes the actual entry reuse-message guard.
+Every changed refusal pins its intended text; correct import identities remain
+sealed. The grep audit also distinguishes map immutability, locks, CLI exits and
+isolated checking-only shapes that cannot fail through answer binding.
+The supplemental restored run exposed one incorrect expected message: receipt
+eligibility reports the durable-history guard, not the underlying injected error;
+the assertion now pins that guard. Reports live under `/tmp/v3_round4*`;
+ogy-yq5i covers reproducible retention. Restored whole-v3 pytest: 2,943 passed
+with four workers; lint, typecheck (zero errors) and KB check pass.
+No agent-performance claim, Git operation or full gate.
+
 S10 answer-event binding (ogy-pky4 / ogy-8kxu, 2026-12-15): **untested as an
 agent eval**. Deterministic engineering adoption rule: zero accepted activation
 or displacement edits in both layouts; permitted receipt/history/assignment

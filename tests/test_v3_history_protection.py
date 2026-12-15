@@ -159,7 +159,7 @@ def test_inline_selection_cannot_be_introduced_at_any_candidate_depth(surface, d
         preview = preview_batch(snapshot, [{"address": DECISION, "patch": {"options": [{"id": "candidate", "sets": effects}]}}])
         assert preview.snapshot is None
         findings = preview.findings
-    assert any(f.check == "R1" and "answer" in f.text for f in findings)
+    assert any(f.check == "R1" and "answer: unknown field" in f.text for f in findings), findings
 
 
 @pytest.mark.parametrize("pick", ["missing", "flow/launch"])
@@ -180,7 +180,7 @@ def test_invalid_projected_answer_does_not_hide_existing_proposal_error():
     )
     snapshot.entries[DECISION].write("options", [{"id": "invalid", "sets": {"decision/unrelated": {"answer": {"chose": "bad"}}}}])
     findings = check(snapshot)
-    assert any(f.check == "R1" and "answer" in f.text for f in findings)
+    assert any(f.check == "R1" and "answer: unknown field" in f.text for f in findings), findings
     assert any(f.check == "C1" and f.subject == "decision/unrelated" and "absent" in f.text for f in findings)
 
 
@@ -221,7 +221,7 @@ def test_signed_zero_candidate_edit_preserves_binding_but_target_edit_is_refused
     assert preview.snapshot is not None
     assert fingerprint(binding_value(preview.snapshot, DECISION)) == before
     denied = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"value": replacement}}])
-    assert denied.snapshot is None and any(f.check == "R3" for f in denied.findings)
+    assert denied.snapshot is None and any(f.check == "R3" and "direct replacement of approved meaning" in f.text for f in denied.findings)
 
 
 @pytest.mark.parametrize("field,literal", [("says", '"\\uD800"'), ("value", "0x1" + "0" * 3572)], ids=["surrogate", "integer"])
@@ -247,7 +247,7 @@ def test_later_candidate_option_cannot_legitimize_a_dangling_historical_choice(t
     any_yaml.replace(root / "decision/policy.yml", policy)
     snapshot = load(root)
     assert any("dangling answer choice option" in error.text for error in snapshot.errors)
-    assert any(f.check == "R1" for f in check(snapshot))
+    assert any(f.check == "R1" and "dangling answer choice option" in f.text for f in check(snapshot))
     assert run(["check", str(root)]) == 3
 
 

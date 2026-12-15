@@ -90,7 +90,9 @@ def test_imports_never_authorize_changes_against_locked_approved_meaning(tmp_pat
         }
     before = contents(root)
     result = save_batch(root, baseline, edit(baseline.snapshot, 3), events=events)
-    assert not result.can_save, result.findings
+    assert not result.can_save and any(f.check == "R3" and "direct replacement of approved meaning" in f.text for f in result.findings), (
+        result.findings
+    )
     assert contents(root) == before
     assert load(root).entries["parameter/duration"].value("value") == 5
 
@@ -108,6 +110,7 @@ def test_inconsistent_effective_answer_results_are_refused(tmp_path, layout, pen
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"imported": event})
     assert result.can_save is pending
     if not pending:
+        assert any("answer effect contradicts recorded result: parameter/duration" in f.text for f in result.findings), result.findings
         assert contents(root) == before
     else:
         assert not effective_answers(load(root))
@@ -327,7 +330,7 @@ def test_writes_require_explicit_checking_inputs_to_match_durable_answers(tmp_pa
     accepted = explicit == "matching" and not stale
     assert result.can_save is accepted, result.findings
     if not accepted:
-        assert any(f.check == "R1" for f in result.findings)
+        assert any(f.check == "R1" and "durable history cannot rebuild reviewed prescriptions" in f.text for f in result.findings)
         assert contents(tmp_path) == before
     else:
         assert result.snapshot is not None and result.snapshot.answers is None
@@ -364,10 +367,10 @@ def test_carried_bindings_use_locked_history_even_with_imports(tmp_path, monkeyp
         monkeypatch.setattr(writer, "acquire", acquire)
     else:
         approve()
-        assert any(f.check == "R2" for f in preview_batch(load(root), batch).findings)
+        assert any(f.check == "R2" and "displayed binding is missing or stale" in f.text for f in preview_batch(load(root), batch).findings)
     events: dict[str, Value] = {"approved": event} if imported == "replay" else replay_or_unrelated(baseline.snapshot, imported)
     saved = save_batch(root, baseline, batch, events=events)
-    assert not saved.can_save and any(f.check == "R2" for f in saved.findings), saved.findings
+    assert not saved.can_save and any(f.check == "R2" and "displayed binding is missing or stale" in f.text for f in saved.findings)
     assert contents(tmp_path) == before[-1]
 
 
@@ -424,7 +427,9 @@ def test_unrecorded_withdrawal_never_reaches_publication(tmp_path, layout, impor
     baseline.snapshot.answers = (EffectiveAnswer("fake", "decision/policy", baseline.snapshot.entries["decision/policy"].options()[0]),)
     before = contents(tmp_path)
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events=replay_or_unrelated(baseline.snapshot, imported))
-    assert not result.can_save and any(f.check == "R1" for f in result.findings)
+    assert not result.can_save and any(
+        f.check == "R1" and "durable history cannot rebuild reviewed prescriptions" in f.text for f in result.findings
+    )
     assert contents(tmp_path) == before
 
 
@@ -470,7 +475,7 @@ def test_new_imports_participate_in_carried_binding_validation(tmp_path, layout,
     result = save_batch(root, baseline, batch, events={"approved": account(baseline.snapshot)})
     assert result.can_save is not binding, result.findings
     if binding:
-        assert any(f.check == "R2" for f in result.findings)
+        assert any(f.check == "R2" and "displayed binding is missing or stale" in f.text for f in result.findings)
         assert contents(tmp_path) == before
 
 
@@ -537,7 +542,7 @@ def test_inspected_durable_prescriptions_detect_conflicts_before_locked_projecti
     result = save_batch(root, baseline, batch, events=replay_or_unrelated(baseline.snapshot, imported))
     assert result.can_save is (change != "protected"), result.findings
     if change == "protected":
-        assert any(f.check == "R3" for f in result.findings)
+        assert any(f.check == "R3" and "direct replacement of approved meaning" in f.text for f in result.findings)
         assert contents(tmp_path) == concurrent[-1]
     else:
         assert load(root).entries["parameter/duration"].value("value") == 5
@@ -652,7 +657,7 @@ def test_imported_reservations_precede_carried_absence_validation(tmp_path, layo
     saved = save_batch(root, baseline, batch, events={"removed": removed}, content={ref: old})
     assert saved.can_save is not absence, saved.findings
     if absence:
-        assert any(f.check == "R2" for f in saved.findings)
+        assert any(f.check == "R2" and "asserted absence now collides" in f.text for f in saved.findings)
         assert contents(tmp_path) == before
     else:
         assert "old" in load(root).reserved_ids

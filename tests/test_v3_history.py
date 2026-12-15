@@ -148,7 +148,8 @@ def test_malformed_import_refuses_the_entire_save(tmp_path, fault):
     }
     assert any(expected[fault] in error.text for error in baseline.snapshot.errors), baseline.snapshot.errors
     before = contents(tmp_path)
-    assert not save_batch(root, baseline, {"members": [], "inspection": {}}).can_save
+    refused = save_batch(root, baseline, {"members": [], "inspection": {}})
+    assert not refused.can_save and any(expected[fault] in f.text for f in refused.findings), refused.findings
     assert contents(tmp_path) == before
 
 
@@ -441,7 +442,8 @@ def test_loss_records_without_a_reason_are_refused(tmp_path, operation):
     ref = fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))
     data = event(operation, {"parameter/duration": ref}, {"parameter/duration": None if operation == "remove" else ref})
     del data["reason"]
-    assert not save_batch(root, baseline, {"members": [], "inspection": {}}, events={"loss": data}).can_save
+    refused = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"loss": data})
+    assert not refused.can_save and any("removal or conversion requires reason" in f.text for f in refused.findings), refused.findings
 
 
 @pytest.mark.parametrize("delegated", [None, "rule/default-v1"])
@@ -617,7 +619,10 @@ def test_explained_and_reviewed_removal_records_remain_importable(tmp_path, oper
     supplied = policy_content() if operation == "answer" else {}
     # Importing a removal does not remove a live entry; the reservation makes its reuse invalid.
     before = contents(root)
-    assert not save_batch(root, baseline, {"members": [], "inspection": {}}, events={"loss": data}, content=supplied).can_save
+    refused = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"loss": data}, content=supplied)
+    assert not refused.can_save and any("identity duration is already used or reserved" in f.text for f in refused.findings), (
+        refused.findings
+    )
     assert contents(root) == before
     (root / "parameter/duration.yml").unlink()
     supplied[ref] = five
@@ -641,6 +646,8 @@ def test_two_event_reversal_requires_explicit_order(tmp_path, explicit):
         second["supersedes"] = [{"event": "a", "target": "parameter/duration", "fields": []}]
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"a": first, "b": second}, content={b: three})
     assert result.can_save == explicit
+    if not explicit:
+        assert any("history conflict: ambiguous before/after fork cycle" in f.text for f in result.findings), result.findings
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
@@ -749,7 +756,8 @@ def test_event_imports_refuse_filesystem_identity_collisions(tmp_path, source):
         if source == "later-import":
             assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"one": events.pop("one")}).can_save
             baseline = read_baseline(root)
-        assert not save_batch(root, baseline, {"members": [], "inspection": {}}, events=events).can_save
+        refused = save_batch(root, baseline, {"members": [], "inspection": {}}, events=events)
+        assert not refused.can_save and any("event file identity collision" in f.text for f in refused.findings), refused.findings
 
 
 def test_independent_events_are_indexed_without_pairwise_reference_scans(monkeypatch):
