@@ -81,9 +81,26 @@ def answer_data(
         "condition": "effective",
         "supersedes": [],
     }
+    area_members = grant_members(snapshot, option)
+    if area_members:
+        data["area_members"] = area_members
     if delegated is not None:
         data["delegated"] = delegated
     return data, content
+
+
+def grant_members(snapshot: Snapshot, option: Record) -> dict[str, Value]:
+    """Capture the chosen grant's boundary once, from the lock-held reviewed entries."""
+    members: dict[str, Value] = {}
+    for target in option.child("delegates").strings("targets"):
+        if target.startswith("area/"):
+            decisions: list[Value] = [
+                identity
+                for identity, member in sorted(snapshot.entries.items())
+                if member.text("kind") == "decision" and member.text("area") == target.removeprefix("area/")
+            ]
+            members[target] = decisions
+    return members
 
 
 def answer_batch(

@@ -198,7 +198,9 @@ def validate_history(history: History, entries: dict[str, Record]) -> None:
         require(operation != "remove" or losses, "remove must retain a removed target or part")
         require(operation != "put" or not losses, "put cannot disguise removed identities; use remove, answer or convert")
         if event.record.text("operation") == "answer":
-            validate_receipt(event.record, history.reviewed_option(event.record, entries), events=history.events)
+            option = history.reviewed_option(event.record, entries)
+            validate_receipt(event.record, option, events=history.events)
+            validate_area_members(event.record, option, history, entries)
     for key, entry in history.content.items():
         read_content(key, record_data(entry))
     require(history.content.keys() <= used, "orphan history content file")
@@ -212,6 +214,22 @@ def validate_history(history: History, entries: dict[str, Record]) -> None:
                 f"history conflict: fork for {target}: {left} and {right} need explicit supersession",
             )
     validate_retirements(history, entries, index, closure)
+
+
+def validate_area_members(event: Record, option: Record, history: History, entries: dict[str, Record]) -> None:
+    """Retained membership may outlive a decision; removal keeps its historical identity."""
+    if not event.has("area_members"):
+        return
+    members = event.child("area_members")
+    targets = {target for target in option.child("delegates").strings("targets") if target.startswith("area/")}
+    require(set(members.data) == targets, "invalid area grant membership: targets differ from reviewed grant")
+    known = {
+        entry.address
+        for entry in (*entries.values(), *history.content.values(), *history.baseline.values())
+        if entry.text("kind") == "decision"
+    }
+    for target in members.data:
+        require(set(members.strings(target)) <= known, "invalid area grant membership: unknown decision")
 
 
 def validate_retirements(history: History, entries: dict[str, Record], index: HistoryIndex, closure: dict[str, set[str]]) -> None:
