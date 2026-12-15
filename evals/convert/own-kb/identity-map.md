@@ -1885,10 +1885,26 @@
 | software/ontology/decision/v3-anonymous-in-effects/option/refuse | decision/v3-anonymous-in-effects#options/refuse | converted | options |  |
 | software/ontology/decision/v3-anonymous-in-effects/option/separate | decision/v3-anonymous-in-effects#options/separate | converted | options |  |
 | software/ontology/decision/v3-anonymous-in-effects/option/unify | decision/v3-anonymous-in-effects#options/unify | converted | options |  |
+| software/ontology/decision/v3-answer-speaker | decision/v3-answer-speaker | converted |  |  |
+| software/ontology/decision/v3-answer-speaker/option/explicit-owner | decision/v3-answer-speaker#options/explicit-owner | converted | options |  |
+| software/ontology/decision/v3-answer-speaker/option/keyed | decision/v3-answer-speaker#options/keyed | converted | options |  |
+| software/ontology/decision/v3-answer-speaker/option/owner-unless-delegated | decision/v3-answer-speaker#options/owner-unless-delegated | converted | options |  |
 | software/ontology/decision/v3-cheap-detail-grant | decision/v3-cheap-detail-grant | converted |  |  |
 | software/ontology/decision/v3-cheap-detail-grant/option/explicit | decision/v3-cheap-detail-grant#options/explicit | converted | options |  |
 | software/ontology/decision/v3-cheap-detail-grant/option/format-only | decision/v3-cheap-detail-grant#options/format-only | converted | options |  |
 | software/ontology/decision/v3-cheap-detail-grant/option/in-spec | decision/v3-cheap-detail-grant#options/in-spec | converted | options |  |
+| software/ontology/decision/v3-convert-agent-changes | decision/v3-convert-agent-changes | converted |  |  |
+| software/ontology/decision/v3-convert-agent-changes/option/latest-wins | decision/v3-convert-agent-changes#options/latest-wins | converted | options |  |
+| software/ontology/decision/v3-convert-agent-changes/option/owner-wins | decision/v3-convert-agent-changes#options/owner-wins | converted | options |  |
+| software/ontology/decision/v3-convert-review-grain | decision/v3-convert-review-grain | converted |  |  |
+| software/ontology/decision/v3-convert-review-grain/option/per-answer | decision/v3-convert-review-grain#options/per-answer | converted | options |  |
+| software/ontology/decision/v3-convert-review-grain/option/per-area | decision/v3-convert-review-grain#options/per-area | converted | options |  |
+| software/ontology/decision/v3-convert-review-grain/option/per-row-area | decision/v3-convert-review-grain#options/per-row-area | converted | options |  |
+| software/ontology/decision/v3-convert-v1-answers | decision/v3-convert-v1-answers | converted |  |  |
+| software/ontology/decision/v3-convert-v1-answers/option/fable-reviews | decision/v3-convert-v1-answers#options/fable-reviews | converted | options |  |
+| software/ontology/decision/v3-convert-v1-answers/option/import-as-history | decision/v3-convert-v1-answers#options/import-as-history | converted | options |  |
+| software/ontology/decision/v3-convert-v1-answers/option/review-again | decision/v3-convert-v1-answers#options/review-again | converted | options |  |
+| software/ontology/decision/v3-convert-v1-answers/option/start-fresh | decision/v3-convert-v1-answers#options/start-fresh | converted | options |  |
 | software/ontology/decision/v3-direct-fill-markers | decision/v3-direct-fill-markers | converted |  |  |
 | software/ontology/decision/v3-direct-fill-markers/option/option-only | decision/v3-direct-fill-markers#options/option-only | converted | options |  |
 | software/ontology/decision/v3-direct-fill-markers/option/stored | decision/v3-direct-fill-markers#options/stored | converted | options |  |
@@ -1897,6 +1913,9 @@
 | software/ontology/decision/v3-history-layout/option/event-files | decision/v3-history-layout#options/event-files | converted | options |  |
 | software/ontology/decision/v3-history-layout/option/history-plus-content | decision/v3-history-layout#options/history-plus-content | converted | options |  |
 | software/ontology/decision/v3-history-layout/option/single-file | decision/v3-history-layout#options/single-file | converted | options |  |
+| software/ontology/decision/v3-layers-principle | decision/v3-layers-principle | converted |  |  |
+| software/ontology/decision/v3-layers-principle/option/remove | decision/v3-layers-principle#options/remove | converted | options |  |
+| software/ontology/decision/v3-layers-principle/option/reword | decision/v3-layers-principle#options/reword | converted | options |  |
 | software/ontology/decision/v3-parameter-line | decision/v3-parameter-line | converted |  |  |
 | software/ontology/decision/v3-parameter-line/option/config-too | decision/v3-parameter-line#options/config-too | converted | options |  |
 | software/ontology/decision/v3-parameter-line/option/keep | decision/v3-parameter-line#options/keep | converted | options |  |
@@ -1919,6 +1938,9 @@
 | software/ontology/decision/v3-reservation-evidence/option/integrity-fault | decision/v3-reservation-evidence#options/integrity-fault | converted | options |  |
 | software/ontology/decision/v3-reservation-evidence/option/narrow | decision/v3-reservation-evidence#options/narrow | converted | options |  |
 | software/ontology/decision/v3-reservation-evidence/option/seen-covers-reservations | decision/v3-reservation-evidence#options/seen-covers-reservations | converted | options |  |
+| software/ontology/decision/v3-retire-sync-board | decision/v3-retire-sync-board | converted |  |  |
+| software/ontology/decision/v3-retire-sync-board/option/port | decision/v3-retire-sync-board#options/port | converted | options |  |
+| software/ontology/decision/v3-retire-sync-board/option/retire | decision/v3-retire-sync-board#options/retire | converted | options |  |
 | software/ontology/decision/v3-working-copy-accounts | decision/v3-working-copy-accounts | converted |  |  |
 | software/ontology/decision/v3-working-copy-accounts/option/one-account | decision/v3-working-copy-accounts#options/one-account | converted | options |  |
 | software/ontology/decision/v3-working-copy-accounts/option/shared-copies | decision/v3-working-copy-accounts#options/shared-copies | converted | options |  |

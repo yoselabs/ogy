@@ -2232,3 +2232,5 @@ and memo suites. The final speedup file passes all seven scenarios (the
 reviewed-signature scenario was added while the larger suite was running).
 Ruff lint/format and pyrefly pass; changed source files and functions meet
 the 400/80-line caps. The final findings dump again passes `cmp` with exit 0.
+
+Phase 4 rehearsal (ogy-h4zr, 2026-12-15): **untested as an agent eval**. Own base 657 entries, 77 events, 2304 loss rows; real v3 check 12 s, 1018 holes (889 agent, 129 owner); 159 of 429 answered decisions changed meaning. Deterministic.
