@@ -3,6 +3,8 @@
 import json
 import os
 from collections import Counter
+from copy import deepcopy
+from functools import cache
 from pathlib import Path
 from shutil import copyfile, copytree
 
@@ -12,6 +14,8 @@ from git_porcelain import run_git
 from tests.conftest import commit, init_repo
 from tests.v3_records import write_answer
 
+from ogy.v3 import cli as cli_module
+from ogy.v3 import readiness
 from ogy.v3 import snapshot as snapshot_module
 from ogy.v3.cli import check, run
 from ogy.v3.snapshot import load, read_context, working_paths
@@ -70,7 +74,36 @@ def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
     monkeypatch.chdir(repo)
     cases = json.loads((GOLDENS / fixture).with_suffix(".json").read_text(encoding="utf-8"))
     assert [case["args"] for case in cases] == frozen_cli_commands(root)
+    # These commands only read the frozen fixture. Load both revisions for real once;
+    # the equality below also guards against a verb mutating the shared entries.
+    frozen_load = cache(cli_module.load)
+    monkeypatch.setattr(cli_module, "load", frozen_load)
+    paths = {}
+    dependency_paths = readiness.dependency_paths
+
+    def frozen_paths(snapshot, subject):
+        key = (snapshot.context.revision, subject)
+        if key not in paths:
+            paths[key] = dependency_paths(snapshot, subject)
+        return paths[key].copy()
+
+    # The immutable fixture's dependency closure is repeated throughout each rendering.
+    monkeypatch.setattr(readiness, "dependency_paths", frozen_paths)
+    check_snapshot = cli_module.cli_check.check
+    findings_by_identity = {}
     for revision in (".",) if overlay else (".", "HEAD"):
+        snapshot = frozen_load(root, revision=revision, repository=None)
+        before = deepcopy(snapshot)
+
+        # Every readiness selection renders the same full check in a different scope.
+        def frozen_check(actual, expected=snapshot):
+            assert actual is expected
+            key = id(actual)
+            if key not in findings_by_identity:
+                findings_by_identity[key] = check_snapshot(actual)
+            return deepcopy(findings_by_identity[key])
+
+        monkeypatch.setattr(cli_module.cli_check, "check", frozen_check)
         for case in cases:
             argv = [*case["args"], str(root), "--rev", revision]
             code = run(argv)
@@ -84,6 +117,7 @@ def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
             ):
                 expected = expected.replace(marker, value)
             assert (code, captured.out, captured.err) == (case["exit"], expected, case["stderr"]), argv
+        assert snapshot == before
 
 
 @pytest.fixture
@@ -335,9 +369,11 @@ def test_working_walk_matches_main_selection(repo, tmp_path, monkeypatch, capsys
         (["--rev", "HEAD", "put", ".", "--preview", "--file", "/dev/null"], 2),
     ],
 )
-def test_without_repository_argument_parsing_matches_main(argv, expected, monkeypatch):
+def test_without_repository_argument_parsing_matches_main(argv, expected, repo, monkeypatch):
     """ogy-ciho: Missing directories, extra arguments and flag order retain origin/main's parse exits."""
-    monkeypatch.chdir(PROJECT / "tests/fixtures/v3/pet-shop")
+    root = copy_frozen_fixture(PROJECT / "tests/fixtures/v3/pet-shop", repo / "fixture")
+    commit(repo, "isolated parsing fixture")
+    monkeypatch.chdir(root)
     try:
         actual = run(argv)
     except SystemExit as error:

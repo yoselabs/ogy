@@ -1632,3 +1632,42 @@ excluded. This supports regression coverage, not an agent-quality claim.
 Scope, no-binding behavior and fingerprint ownership are recorded in the
 [ledger](ledger.md) under Slice 20 (ogy-njo7). Final gate result is reported at
 handoff.
+
+Gate CPU lane (ogy-bl3m, ogy-pmla, ogy-osfw, ogy-wkke), 2026-12-15:
+**untested as an agent eval**. Primary engineering metric: shell `time` user CPU,
+including all eight workers, with frozen inputs and unchanged assertions.
+Adopt at ≥20% reduction for the three-file run and >50% for frozen CLI t1.
+Original baseline: astgrep/web/build-hash-order 101.864s; corrected after-review
+run 56.948s (-44.1%, 37 passes). Frozen CLI t1: 22.718s → 10.782s
+(-52.5%, 1 pass). Fresh pre-review measurements were 52.084s and 12.077s,
+respectively: independent hash inputs cost 9.3% against that optimized lane;
+both original CPU adoption thresholds still pass. These are single engineering
+measurements, including startup and all workers, rather than agent evals. Profiling identified
+repeated YAML loads, per-address snapshot construction and repeated source parsing;
+CLI also repeated full checks and dependency closures for the same revision.
+All golden files remain untouched, and the CLI test additionally checks the shared
+snapshot was not mutated. The real checker is cached by snapshot identity and
+each golden call asserts that it receives the expected snapshot. Each hash
+comparison deep-copies a pristine parsed baseline, including mutable fields and
+ontology caches. Group regression (ogy-osfw): 9.726s user before, failing
+with gw0/gw1, versus 11.160s after, passing on one worker. Timing suite (ogy-wkke):
+10.523s user for 10 new cases; no previous equivalent exists to time. Fabricated
+620s step minus 169s tests yields 451s waiting; multiple pytest stages and a
+negative remainder are covered. Instrumentation includes controller and reaped
+worker CPU and also works without xdist. After review, timing is emitted after
+all summaries; a six-failure nested run proves it survives real gate compaction.
+Summary discovery prefers the current worktree and validates any common-directory
+fallback's worktree field; timing matches complete lines, excluding traceback literals.
+The group regression exercises real plugin registration and a control on the other
+worker. In-memory reversions of summary selection, timing hook placement, regex
+anchoring and plugin registration all fail their regressions (3/1/1/1 cases).
+CLI parse cases use private fixture copies with committed history.
+Final combined verification: **144 passes**, 61.575s user CPU, across exactly
+`test_astgrep`, `test_web`, `test_build_hash_order`, `test_v3_cli`, `test_gate_times`
+and `test_xdist_group`, using `uv run --frozen --no-sync pytest -n 8 -p no:randomly -q`.
+The previous 155-pass claim was incorrect: those six modules had 140 cases;
+two extra summary parameters and two new timing regressions now add four.
+Nested failure/control cases are excluded from the top-level count.
+Lint passes; typecheck has zero errors and three existing warnings; ogy check ok.
+Owner's bare gate and a live queued gate remain unverified. No agent
+quality metric was measured; wall measurements are not the performance verdict.

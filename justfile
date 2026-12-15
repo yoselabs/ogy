@@ -23,6 +23,11 @@ ogy *args:
 ogy3 *args:
     uv run --frozen --no-sync python -I -m ogy.v3 "$@"
 
+# Separate pytest CPU and wall time from time waiting for the gate's test slot.
+[positional-arguments]
+gate-times *args:
+    uv run --frozen --no-sync python -I tools/gate_times.py "$@"
+
 # Run the tests, then write built lines from their JUnit report with `ogy stamp --report` (src/ogy/stamping.py): any runner's report
 # works the same. The old report goes first, so a run that dies cannot stamp a stale one; a red run still stamps (a failed proof
 # deletes its line) and the exit status is the tests'.

@@ -4,7 +4,9 @@ import json
 import os
 import re
 import shutil
+from copy import deepcopy
 from dataclasses import dataclass
+from functools import cache
 from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
@@ -25,7 +27,7 @@ lazy from ogy.model import Address
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
-pytest_plugins = ["tests.v3_protection"]
+pytest_plugins = ["tests.v3_protection", "tests.session_timing", "tests.xdist_groups"]
 
 REASON = "constitution/principle/reason"  # the principle a test decision cites in `because` (decision-names-its-reasons)
 SOURCE = "code:app.py#lend"  # the repository fixture's one Python file
@@ -100,6 +102,17 @@ def python() -> Ontology:
 @pytest.fixture
 def ontology() -> Ontology:
     return python()
+
+
+@pytest.fixture(scope="session")
+def yaml_loader() -> Callable[[str], object]:
+    return cache(any_yaml.load)
+
+
+@pytest.fixture
+def cached_yaml(monkeypatch: pytest.MonkeyPatch, yaml_loader: Callable[[str], object]) -> None:
+    """Reuse parsing by full content in read-heavy scenarios; every caller still gets fresh mutable data."""
+    monkeypatch.setattr(any_yaml, "load", lambda text: deepcopy(yaml_loader(text)))
 
 
 @pytest.fixture
