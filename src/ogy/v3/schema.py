@@ -39,6 +39,8 @@ class Reference(str):
         return result
 
 
+IDENTITY = frozenset({"id", "kind", "area"})  # the fields every entry names; a patch never changes them
+
 COMMON = {
     "id": "id",
     "kind": "text",
