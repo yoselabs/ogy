@@ -14,10 +14,6 @@ lazy from ogy.v3.history import History
 lazy from ogy.v3.snapshot import LoadError, Snapshot
 
 
-def candidate_options(entry: Record) -> list[Record]:
-    return list(entry.options())
-
-
 @dataclass(frozen=True)
 class OptionProjection:
     """A candidate, or one answer's surviving prescription, with a stable traversal key."""

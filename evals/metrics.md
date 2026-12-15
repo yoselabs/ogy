@@ -2220,3 +2220,38 @@ Final validation: `just lint`, `just typecheck`, `just arch` and `just ogy check
 pass; `uv run pytest tests/test_v3*.py tests/test_mcp_v3.py -n 4` passes all
 3,618 cases in 196.42 seconds. The coordinator retains the full gate and replay;
 no `just check` or Git operations were run in this round.
+
+ogy-wm93, ogy-1boa, ogy-vwxo (2026-12-15): **untested as an agent eval**.
+Engineering adoption rule: byte-identical findings, one build per unchanged
+record and operation within a check, one source enumeration per snapshot,
+and lower minimum CPU time over three runs of the same 651-entry input.
+Before `process_time` samples: 5.47 / 5.73 / 5.33 seconds; after:
+2.80 / 2.81 / 3.08 seconds (lane E, same machine, back to back).
+Minima 5.33 → 2.80 seconds, 47% lower. The builder's own run on a busier
+machine read 5.44 → 3.40.
+All 1,005 sorted findings, details and identities match `sp/before651.txt`
+byte for byte (`cmp` exit 0); no goldens changed.
+
+Counting tests restore the old repeated-work behavior in process and fail:
+58 option builds for one original decision, serialization despite empty
+reservations, 11–13 serializations per unchanged entry with reservations,
+12 source enumerations for the base snapshot, and 12 source builds per
+unchanged decision. With the shared memo, each count is one (zero with no
+reservations). A source-order scenario also fails when entry reuse is removed.
+Removing the reserved-part snapshot memo causes two aggregate builds for one
+snapshot. Omitting the reviewed-effect signature leaves a stale reviewed flag
+when answers change; its scenario fails. A persistent options cache misses
+the alias edit (value 3 instead of 19), and its safety scenario fails too.
+Shared alias edits, all three Record mutators between checks, and touched
+decision refresh have explicit safety scenarios. The caller audit found
+shared mutable option dictionaries in `tests/v3_records.py`; caching is
+therefore confined to the existing trusted check lifetime, cleared on exit
+and exceptions. No agent-performance metric was measured. Full gate, Git
+operations and bead closure remain with the coordinator.
+
+Validation for these three speedups: the requested `tests/test_v3_*.py`
+run passes 3,375 cases in 341.16 seconds, including the incremental/full
+and memo suites. The final speedup file passes all seven scenarios (the
+reviewed-signature scenario was added while the larger suite was running).
+Ruff lint/format and pyrefly pass; changed source files and functions meet
+the 400/80-line caps. The final findings dump again passes `cmp` with exit 0.

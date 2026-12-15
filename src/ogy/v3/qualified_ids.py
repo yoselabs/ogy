@@ -2,13 +2,52 @@
 
 from __future__ import annotations
 
+from typing import Protocol
 lazy from collections.abc import Iterator
 
+from ogy.v3.check_scope import Scoped, per_record, per_snapshot
 from ogy.v3.identities import collision_key
-from ogy.v3.model import KINDS, Value, shape_error
+from ogy.v3.model import KINDS, Record, Value, record_data, shape_error
 from ogy.v3.schema import COMMON, SHAPES
 
 type PartKey = tuple[str, str]
+
+
+class PartSnapshot(Scoped, Protocol):
+    entries: dict[str, Record]
+    reserved_parts: frozenset[PartKey]
+
+
+def subject_items(address: str, entry: Record) -> list[tuple[str, Record]]:
+    """The entry and its facts, states, steps and outcomes under their qualified subjects."""
+    subjects = [(address, entry)]
+    for group in ("facts", "states"):
+        subjects.extend((f"{address}#{group}/{key}", part) for key, part in entry.mapping(group).items())
+    for step in entry.records("steps"):
+        identity = step.text("id")
+        subjects.append((f"{address}#steps/{identity}", step))
+        subjects.extend((f"{address}#outcomes/{identity}/{outcome.text('id')}", outcome) for outcome in step.records("outcomes"))
+    return subjects
+
+
+def reused_part_keys(snapshot: PartSnapshot) -> list[PartKey]:
+    if not snapshot.reserved_parts:
+        return []
+    return per_snapshot(snapshot, ("reused-parts",), lambda: build_reused_part_keys(snapshot))
+
+
+def build_reused_part_keys(snapshot: PartSnapshot) -> list[PartKey]:
+    return [
+        key
+        for address, entry in snapshot.entries.items()
+        for key in per_record(
+            snapshot,
+            entry,
+            ("part-keys", address),
+            lambda entry=entry, address=address: part_keys(record_data(entry), entry.text("kind"), address, effects=False),
+        )
+        & snapshot.reserved_parts
+    ]
 
 
 def collection_scope(owner: str, name: str) -> str:
