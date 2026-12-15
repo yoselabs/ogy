@@ -23,6 +23,7 @@ def authority(
     option: Record | None = None,
     displayed: Record | None = None,
     events: Mapping[str, Record] | None = None,
+    entries: Mapping[str, Record] | None = None,
 ) -> Record:
     """Compute live owner grants; validate answers against live and retained eligibility.
 
@@ -32,12 +33,17 @@ def authority(
     """
     grants: dict[str, Value] = {}
     accounts = events or {}
+    owners = {answer.id for answer in answers if answer.decision == decision and accounts.get(answer.id, Record({})).text("by") == "owner"}
     if live:
         for answer in sorted(answers, key=lambda item: item.id):
             source = accounts.get(answer.id, Record({}))
+            entry = (entries or {}).get(answer.decision)
             grant = answer.option.child("delegates")
             if (
-                source.text("by") == "owner"
+                not owners
+                and entry is not None
+                and any(candidate == answer.option for candidate in entry.options())
+                and source.text("by") == "owner"
                 and not source.has("delegated")
                 and answer.decision != decision
                 and {decision, f"area/{area}"} & set(grant.strings("targets"))
@@ -52,9 +58,6 @@ def authority(
     validate_owner_delegation(by, delegated)
     if by == "agent":
         require(option is None or not option.has("delegates"), f"agent answers cannot grant authority: {decision}")
-        owners = {
-            answer.id for answer in answers if answer.decision == decision and accounts.get(answer.id, Record({})).text("by") == "owner"
-        }
         owners.update(
             item.text("event")
             for item in event.records("supersedes")

@@ -104,11 +104,14 @@ def validate_authority(
     option: Record | None = None,
     event: Record | None = None,
     events: Mapping[str, Record] | None = None,
+    entries: Mapping[str, Record] | None = None,
 ) -> None:
     block = receipt.child("authority").child(decision)
     require(bool(block.data), f"missing authority for {decision}")
     account = event or Record({"by": by, **({"delegated": delegated} if delegated is not None else {})})
-    authority(decision, area=area, live=live, answers=answers, event=account, option=option, displayed=block, events=events)
+    authority(
+        decision, area=area, live=live, answers=answers, event=account, option=option, displayed=block, events=events, entries=entries
+    )
 
 
 def validate_receipt(event: Record, option: Record, *, events: Mapping[str, Record] | None = None) -> None:

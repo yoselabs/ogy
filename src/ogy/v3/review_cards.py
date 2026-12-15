@@ -161,6 +161,7 @@ def card_authority(snapshot: Snapshot, identity: str) -> Record:
         live=True,
         answers=effective_answers(snapshot),
         events=snapshot.history.events,
+        entries=snapshot.entries,
     )
 
 

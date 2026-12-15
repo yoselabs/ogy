@@ -1,5 +1,17 @@
 # OGY eval metrics: what each one told us
 
+Slice 26 Astra round 1 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: accepted revoked-source grants, with adoption requiring
+zero and readable historical delegated receipts. Ten behavioral failures became green;
+164 focused cases pass. Five disabled guards caused 40 expected failures (8 source
+existence, 8 option presence, 4 option replacement, 2 owner display, 18 live lock).
+Both layouts cover owner-approved set-to-null, inspected withdrawal, missing option
+and changed option, stale/fresh review fingerprints, and historical receipt survival.
+The duplicate pre-event authority call is deleted; CLI refusals still pass through
+locked review and retained validation. Lint, types, architecture and KB check pass;
+3,548 v3/MCP tests pass with four workers in 73.79 seconds. No agent-performance claim. Missing grant-event retained
+validation is `ogy-nafq9`; coordinator full gate/replay remain pending.
+
 Bounded authority, slice 26 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: refusal/control failures; adopt at zero plus detection of
 each disabled validator, followed by the coordinator's full gate and replay. Initial

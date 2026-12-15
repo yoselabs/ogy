@@ -1,5 +1,27 @@
 # OGY eval ledger
 
+Slice 26 Astra round 1 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
+Question: can an effective answer confer live authority after its granting decision
+or chosen option disappears or changes? Adoption rule: zero accepted stale grants,
+readable earlier delegated receipts, and detection of each disabled live guard.
+Deterministic scenarios use real inspected conversion/withdrawal and owner set-to-null
+answers in entries and facts layouts. Ten behavioral cases failed first (after fixing
+test setup reasons); all 164 focused authority/CLI/receipt cases now pass, including
+earlier delegated answers across all four source changes. Stale fingerprints pin R2,
+fresh fingerprints pin missing displayed authority, and a stale renderer under the lock
+pins missing effective owner grant. Owner-answered targets display no agent grants.
+Five process-local mutations detected: source existence (8 failures), option presence
+(8), exact option replacement (4), owner-display exclusion (2), lock-held live grant
+validation (18). Source files were never mutated. Reproduction script and diagnostic
+logs: `/tmp/authority_round1_mutate.py`, `/tmp/authority-round1-*.log` (session-local).
+Removed the redundant pre-event `answer_data` authority call: locked review owns live
+eligibility; retained history validation still rejects agents selecting grants.
+Lint, types (zero errors), architecture (8/8) and KB check (zero findings) pass.
+Full requested v3/MCP suite: 3,548 passed with four workers in 73.79 seconds.
+Retained history with a missing grant event is deferred as `ogy-nafq9`, with acceptance
+criteria. Historical receipt validation, publication and snapshot opening are unchanged.
+No model comparison, Git operations or full gate; coordinator gate/replay still owed.
+
 Bounded v3 authority, slice 26 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
 Question: can an agent manufacture authority, displace owner assent, or activate using
 a grant that ceased to be effective? Primary engineering metric: authority refusal/control

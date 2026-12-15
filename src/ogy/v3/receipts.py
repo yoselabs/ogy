@@ -62,6 +62,7 @@ def locked_review(
                     live=True,
                     answers=effective_answers(snapshot),
                     events=snapshot.history.events,
+                    entries=snapshot.entries,
                 )
         except ValueError as error:
             code = "R3"
