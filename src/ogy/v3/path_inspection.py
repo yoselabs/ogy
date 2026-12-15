@@ -13,6 +13,19 @@ class InspectionError(ValueError):
     """Storage metadata could not establish presence or genuine absence."""
 
 
+def discovery_error(error: OSError) -> None:
+    message = f"snapshot discovery failed: {error}"
+    raise ValueError(message) from error
+
+
+def base_path(root: Path) -> Path:
+    return root.parent / "base.yml" if root.name == "entries" else root / "base.yml"
+
+
+def entry_path(root: Path, address: str) -> Path:
+    return root / f"{address}.yml"
+
+
 def inspect_path(path: Path, *, follow_symlinks: bool = True) -> stat_result | None:
     """Return metadata or confirmed absence; never conceal an inspection failure."""
     try:

@@ -8,28 +8,24 @@ lazy from pathlib import Path
 import any_yaml
 from process_lock import LockHeldError
 
-from ogy.v3.assignments import effective_answers, effective_snapshot, prescribed_options
-from ogy.v3.candidates import option_snapshot, reviewed_history
+from ogy.v3.assignments import effective_snapshot
+from ogy.v3.candidates import reviewed_history
 from ogy.v3.checks import check
-from ogy.v3.fingerprints import fingerprint
 from ogy.v3.git_reader import repository_root
 from ogy.v3.history import extend_history, require_import_mappings
-from ogy.v3.history_events import references, require
 from ogy.v3.history_write import resolve_history, retained_history
-from ogy.v3.inspections import unpack_batch
 from ogy.v3.links import Finding
-from ogy.v3.model import Record, record_data, shape_error
-from ogy.v3.mutations import lost_keys, operation_events
+from ogy.v3.model import shape_error
+from ogy.v3.mutations import operation_events
 from ogy.v3.part_ids import identity_registry, normalize_allocations
-from ogy.v3.protection import check_history
 from ogy.v3.publication import documents, publish, reload_candidate, stage_candidate
-from ogy.v3.records import thaw_value
 from ogy.v3.reservations import removed_identities
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Snapshot, entry_path, load_locked, require_contained
 from ogy.v3.storage import StorageBaseline
 from ogy.v3.storage_lock import acquire, working_root
 from ogy.v3.transactions import BatchPreview, preview_batch
+lazy from ogy.v3.history import History
 lazy from ogy.v3.model import Value
 
 
@@ -37,8 +33,10 @@ def refused(source: Snapshot, message: str) -> BatchPreview:
     return BatchPreview(None, (Finding(Rule.BATCH_SHAPE, "batch", message, occurrence=("writer",), snapshot=source.context),))
 
 
-def prepare_save(source: Snapshot, batch: Value) -> BatchPreview:
-    result = preview_batch(source, batch, preview_only=False)
+def prepare_save(
+    source: Snapshot, batch: Value, *, replay_base: Snapshot | None = None, creation_history: History | None = None
+) -> BatchPreview:
+    result = preview_batch(source, batch, preview_only=False, replay_base=replay_base, creation_history=creation_history)
     if result.can_save and result.allocated:
         return BatchPreview(
             None,
@@ -84,27 +82,8 @@ def prepare_locked(
 ) -> tuple[Snapshot, BatchPreview]:
     """Reconstruct all writing evidence from the locked history and declared imports."""
     combined = extend_history(current.history, events, content)
-    if protected := check_history(replace(source, answers=None), current):
-        return current, BatchPreview(None, tuple(protected))
-    authority = current
-    if events or content:
-        # Keep authored content intact until import validation; existing policy must not repair it first.
-        literal = preview_batch(option_snapshot(current, Record({"sets": {}})), unpack_batch(batch)[0], preview_only=True)
-        if literal.snapshot is None:
-            return current, literal
-        history = resolve_history(current, literal.snapshot, combined)
-        authority = replace(
-            current,
-            history=history.reviewed(current.entries).reviewed(literal.snapshot.entries),
-        )
-        validate_import_application(current, literal.snapshot, authority, events)
-        # Keep literal inspection baselines. Reserve policy losses when projected,
-        # while all other imported retirements constrain this batch immediately.
-        projected = effective_snapshot(authority)
-        deferred = {key for address in authority.entries for key in lost_keys(authority, projected, address)}
-        reserved, parts = removed_identities(history, literal.snapshot.entries)
-        authority.reserved_ids |= reserved - {identity for scope, identity in deferred if scope == "entries"}
-        authority.reserved_parts |= parts - deferred
+    result = prepare_save(current, batch, replay_base=source, creation_history=combined if events or content else None)
+    authority = replace(current, history=result.snapshot.history) if result.snapshot is not None else current
     if source.answers is not None and sorted(source.answers, key=lambda answer: answer.id) != sorted(
         reviewed_history(authority), key=lambda answer: answer.id
     ):
@@ -112,26 +91,7 @@ def prepare_locked(
             current,
             "durable history cannot rebuild reviewed prescriptions or complete reviewed answer history from explicit checking inputs",
         )
-    result = prepare_save(authority, batch)
-    if result.snapshot is not None and (protected := check_history(current, result.snapshot)):
-        result = BatchPreview(None, tuple(protected))
     return authority, result
-
-
-def validate_import_application(current: Snapshot, literal: Snapshot, authority: Snapshot, events: dict[str, Value]) -> None:
-    """An imported prescription cannot discard actual content absent from its transition."""
-    for answer, (_, option) in zip(effective_answers(authority), prescribed_options(authority), strict=True):
-        if answer.id not in events:
-            continue
-        projected = option_snapshot(literal, option)
-        effects = thaw_value(option.sets())
-        for target in effects if isinstance(effects, dict) else ():
-            if literal.entries.get(target) == projected.entries.get(target):
-                continue
-            live = current.entries.get(target)
-            actual = fingerprint(record_data(live)) if live is not None else None
-            before = references(authority.history.events[answer.id].value("before"))[target]
-            require(before == actual, f"imported answer would replace live content outside its recorded transition: {target}")
 
 
 def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Value], content: dict[str, Value]) -> BatchPreview:

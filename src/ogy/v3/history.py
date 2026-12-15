@@ -198,7 +198,7 @@ def validate_history(history: History, entries: dict[str, Record]) -> None:
         require(operation != "remove" or losses, "remove must retain a removed target or part")
         require(operation != "put" or not losses, "put cannot disguise removed identities; use remove, answer or convert")
         if event.record.text("operation") == "answer":
-            validate_receipt(event.record, history.reviewed_option(event.record, entries))
+            validate_receipt(event.record, history.reviewed_option(event.record, entries), events=history.events)
     for key, entry in history.content.items():
         read_content(key, record_data(entry))
     require(history.content.keys() <= used, "orphan history content file")

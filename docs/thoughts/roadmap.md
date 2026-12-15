@@ -13,7 +13,7 @@ There are no calendar dates: each phase is gated on an owner answer. Every phase
 |---|---|
 | v3 design | Settled, with the T1 fold applied 2026-12-14. |
 | v3 proof | T1 passed on both arms. |
-| Phase 3 | Slices 1–18 merged (18 as yoselabs/ogy#82). Slice 19 is in its last fix round. 20–30 wait in order. |
+| Phase 3 | Slices 1–18 merged (18 as yoselabs/ogy#82). Bounded slice 26 implemented; coordinator gate and Astra replay pending. Remaining slices tracked below. |
 | Spec review | Decision `software/ontology/decision/v3-proposed-sections` answered: six struck, two cut down in ogy-dqfo, nine agreed. |
 | v1 | Running. 34 decisions wait and 25 are held. The holding-rule builds are half done. |
 | Evals | Stopped by the owner on 2026-12-12 until cutting was done. Cutting is done; G2 allows T1 only, at most 2 hours. |
@@ -75,9 +75,18 @@ Estimate: 2 to 4 Sonnet sessions, so it stops for the owner first.
 - The three barriers: save, hand over, readiness claim.
 - `put`, `answer`, `review`, `find`.
 - Authority: the review receipt, the gap rule (decision 2), delegation, and the 24 history members.
+- Bounded slice 26 (`ogy-vdhc`): one `authority` function rejects agent grants, owner-answer
+  replacement and delegation without a live effective owner grant; review and activation
+  share it. The grant decision and unchanged chosen option must still exist; effective
+  owner answers exclude agent grants from review. Earlier receipts survive revocation.
+  Deterministic checks recorded in `evals/ledger.md`; coordinator gate/review pending.
+  WHAT ELSE after the switch: replay (`ogy-l1uxh`), complete subdelegation boundaries
+  (`ogy-86o8g`), later members inside an area grant (`ogy-31e11`). Owner replacement of
+  agent answers is permitted by authority; the general switch transaction remains slice 25.
+  Retained receipts referencing a missing grant event: `ogy-nafq9`.
 - ogy-vnxu / ogy-3h4h: shared answer speaker seam: absent `--by` records agent and hints `--by owner`;
   CLI and generated MCP share the rule. `locked_review` requires `by`; show lists each answer's recorded speaker (local trust is weak by the owner's decision).
-  Answer/reply verbs still belong to slices 23/24; their test-only modules exercise the seam now.
+  The production answer command uses this seam; reply is merged into answer in slice 23.
 - `check` with an explicit scope for "is X ready?".
 
 Pass: T1 runs end to end on v3: capture, partial save, review, stale-answer refusal, a valid answer, and builder handoff. The pet-shop
@@ -94,7 +103,7 @@ The target: `ogy` runs on v3, ogy's own KB is converted, and v1 is retired (the 
 | Phase 3, storage | **Done.** Slices 17 (#80) and 18 (#82) | none | |
 | Phase 3, storage hardening | **Done.** #78, #79, #81, #83–#87: one path classifier, a before-image for every mutable file, rollback that restores bytes | ogy-rh55 | |
 | Phase 3, history and review | Slice 19 in a narrow last fix; 20 being built; 21–22 next | 1–2 days | |
-| Phase 3, answers and authority | Slices 23–27 | 2–3 days | Decisions O2–O6 below, before 26b |
+| Phase 3, answers and authority | Slices 23–27; bounded 26 implemented | 2–3 days | O6 implemented; conversion decisions below block 4b |
 | Phase 3, read side and proof | Slices 28–30 | 1 day | Reads the T1 result |
 | Phase 4 | 4a dry run now; 4b agreements; 4c switch-over | 2–3 days | O2–O5 before 4b; the changed-meaning batch |
 | Phase 5 | Retirement list, MCP on the 6 commands, capture skill, deletion | 2–3 days | O7: agrees the retirement list |
@@ -108,7 +117,7 @@ Each lane works in its own worktree and branch, cut from `origin/main`. Only the
 | Lane | Order | Starts | Runs in |
 |---|---|---|---|
 | A. Answer spine | 19 → 20 → 21 → 23 → 24 → 25 | now (20 is stacked on 19) | Coordinator, Codex Sol builds and Astra reviews |
-| B. Authority and side beads | ogy-njo7, ogy-rh55, rest of ogy-pl65 → 26a (grant validators) → 26b (activation recheck, after 23) → 27 | now | Coordinator, Codex |
+| B. Authority and side beads | Bounded 26 implemented (grant validators and activation recheck); coordinator gate/replay pending → 27 | now | Coordinator, Codex |
 | C. Read side | CLI seam (one module per verb) → 28a → 29a → 22 → 28b → 29b | now | Claude Sonnet session |
 | D. Converter | 4a (v1 reader, identity map, dry run and loss report) → ogy-h4zr → 4b → 4c | now | Claude Sonnet session |
 | E. Gate and retirement | ogy-ls25 (faster gate) → v1 retirement inventory (ogy-9c1q) → MCP skeleton → skill draft → slice 30 harness → deletion | now | Claude Sonnet session |
@@ -130,7 +139,7 @@ Review depth (coordinator decision): a full Astra replay for the write path (sli
 | C13 | The rule version slice 27 binds is the fingerprint of the constitution-area decision that carries the default grant. | ogy-jij3, ogy-pl65 |
 | C14 | The phase 5 MCP adapter uses argparse-mcp over the six parsers now, and moves to shelf verbs later. | ogy-4kq5 |
 
-### Owner decisions ahead (Fable's recommendation; they block only 4b and 26b)
+### Owner decisions ahead (Fable's recommendation; they block only 4b)
 
 | # | Question | Recommended |
 |---|---|---|
@@ -138,10 +147,11 @@ Review depth (coordinator decision): a full Astra replay for the write path (sli
 | O3 | What is the batch grain of that review (182 answers in `software/ontology` alone)? | One card per design-v3 §9 disposition row and area. |
 | O4 | v1 holds agent answers that changed an owner answer (for example `actor-layers`). | Your answer converts as effective; the agent's change becomes a pending proposal. |
 | O5 | v3 has no layers, but the constitution holds `layers-split-business-from-technical`. | One constitution decision to remove or reword it. |
-| O6 | How does the CLI mark an answer as the owner's or the agent's? | The owner's unless it carries `--delegated`; `show` prints "local trust: weak". |
 | O7 | The tracker sync, the board, and the decisions now waiting in v1. | Retire the sync and the board with v1; convert waiting decisions as unanswered. |
 
 O1 (may lanes run beside the approved slice order?) is answered by the owner's "full throttle in parallel", 2026-12-15.
+O6 (answer speaker) is implemented: absent `--by` means agent, `--by owner` is explicit,
+and agent answers require `--delegated`. `show` prints "local trust: weak".
 
 ## Phase 4: conversion and switch-over (gate: phase 3 passes)
 
