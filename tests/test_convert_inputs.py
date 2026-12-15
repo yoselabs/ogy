@@ -2,73 +2,32 @@
 
 import os
 from shutil import copytree
+from typing import cast
 lazy from pathlib import Path
 
+import any_yaml
 import pytest
+from tests.conftest import python
 from tests.test_convert import FIXTURE, small
 from tests.test_convert_review import removal, workflow
 
 from ogy.convert import convert_kb, reader
 from ogy.convert.__main__ import main
 from ogy.convert.coerce import sequence
+from ogy.convert.report import render_summary
+from ogy.snapshot import load
+from ogy.source import WorktreeSource
 lazy from ogy.convert.model import Conversion, IdentityRow
 
 LEDGER = "product/shop/removed.yml"
 
-# Written by hand from the fixture's folder listing, not from the converter's own discovery.
-EXPECTED_V1 = {
-    "constitution/principle/members-first",
-    "product/lending/actor/mail-relay",
-    "product/lending/actor/member",
-    "product/lending/actor/owner",
-    "product/lending/actor/reminder-bot",
-    "product/lending/area/lending",
-    "product/lending/capability/lend-tools",
-    "product/lending/decision/fee-details",
-    "product/lending/decision/fee-rounding",
-    "product/lending/decision/late-fee",
-    "product/lending/decision/reply-wait",
-    "product/lending/entity/loan",
-    "product/lending/entity/tool",
-    "product/lending/enum/tool-condition",
-    "product/lending/goal/tools-reach-members",
-    "product/lending/interface/borrow-cli",
-    "product/lending/interface/borrow-page",
-    "product/lending/interface/leave-button",
-    "product/lending/interface/loans-report",
-    "product/lending/pain/buying-rare-tools",
-    "product/lending/quantity/late-fee",
-    "product/lending/quantity/max-loans",
-    "product/lending/quantity/remind-every",
-    "product/lending/quantity/reply-wait",
-    "product/lending/rule/agent-decides-fee-details",
-    "product/lending/rule/at-most-max-loans",
-    "product/lending/rule/fees-round-up",
-    "product/lending/rule/late-fee-is-per-day",
-    "product/lending/rule/tools-are-checked-on-return",
-    "product/lending/workflow/borrow",
-    "product/lending/workflow/close-loan",
-    "product/lending/workflow/notify",
-    "product/lending/workflow/remind",
-    "product/shared/area/shared",
-    "product/shared/term/loan",
-    "product/shared/term/member",
-    "software/lending/area/lending",
-    "software/lending/decision/mailer",
-    "software/lending/dependency/mailer",
-    "software/lending/handler/lend",
-    "software/lending/handler/send-reminder",
-    "software/lending/rule/one-reminder-a-day",
-    "software/lending/setting/remind-every",
-    "software/lending/setting/smtp-host",
-}
 ANSWERED = {
     "product/lending/decision/fee-details",
     "product/lending/decision/fee-rounding",
     "product/lending/decision/late-fee",
     "software/lending/decision/mailer",
 }
-LEDGER_IDS = {"product/lending/rule/old-reminder-rule"}
+REPO = FIXTURE.parent.parent
 
 
 def resolves(conversion: Conversion, v3: str | None) -> bool:
@@ -82,22 +41,56 @@ def resolves(conversion: Conversion, v3: str | None) -> bool:
     if not part:
         return True
     field, _, key = part.partition("/")
-    return any(isinstance(item, dict) and item.get("id") == key for item in sequence(body.get(field)))
+    held = body.get(field)
+    if isinstance(held, dict):
+        return key in held
+    return any(isinstance(item, dict) and item.get("id") == key for item in sequence(held))
+
+
+def v1_inventory() -> set[str]:
+    """What v1 itself sees in the fixture: every address its loader reads, parts included, and every id its removed ledgers hold."""
+    found = {str(address) for address in load(WorktreeSource(REPO, "docs/kb"), python()).entries}
+    for path in FIXTURE.rglob("removed.yml"):
+        found |= {item["id"] for item in cast("dict[str, list[dict[str, str]]]", any_yaml.load(path.read_text()))["items"]}
+    return found
+
+
+def holds_key(body: object, key: str) -> bool:
+    if isinstance(body, dict):
+        return body.get("id") == key or key in body or any(holds_key(item, key) for item in body.values())
+    return isinstance(body, list) and any(holds_key(item, key) for item in body)
+
+
+FOLDED_PARTS = {"proposal": "proposal", "input": "inputs", "end": "ends", "workaround": "workarounds"}
+
+
+def accounted(conversion: Conversion, rows: dict[str, list[IdentityRow]], address: str) -> bool:
+    mine = rows.get(address, [])
+    if any(r.status in {"refused", "lost", "removed"} for r in mine):
+        return True
+    if any(r.status in {"converted", "merged", "folded"} and resolves(conversion, r.v3) for r in mine):
+        return True
+    parts = address.split("/")
+    if len(parts) <= 4 and parts[0] != "constitution":
+        return False
+    keyless = parts[-1] in {"proposal", "timeout"}  # a part named by its kind alone
+    kind, key = (parts[-1] if keyless else parts[-2]), parts[-1]
+    owner = address.rsplit("/", 1 if keyless else 2)[0]
+    while owner not in rows and owner.count("/") > 3:  # a nested part (a case of a step): the nearest owner with a row
+        owner = owner.rsplit("/", 2)[0]
+    if any(r.status in {"refused", "lost", "removed", "folded"} for r in rows.get(owner, [])):
+        return True
+    if kind in FOLDED_PARTS:  # kept as a field of the owner, which has its own row
+        return any(f.v1 == owner and f.name == FOLDED_PARTS[kind] for f in conversion.fields)
+    return any(holds_key(conversion.entries.get((r.v3 or "").partition("#")[0]), key) for r in rows.get(owner, []))
 
 
 def inventory_gaps(conversion: Conversion) -> set[str]:
-    """Hand-listed v1 inputs with no destination that exists and no explicit disposition."""
+    """v1's own inventory with no destination that exists and no explicit disposition."""
     rows: dict[str, list[IdentityRow]] = {}
     for row in conversion.identity_map:
         rows.setdefault(row.v1, []).append(row)
-    gaps = set()
-    for address in EXPECTED_V1 | LEDGER_IDS:
-        mine = rows.get(address, [])
-        kept = [r for r in mine if r.status in {"converted", "merged", "folded"}]
-        ruled = [r for r in mine if r.status in {"refused", "lost", "removed"}]
-        if not (any(resolves(conversion, r.v3) for r in kept) or ruled):
-            gaps.add(address)
-    return gaps
+    return {address for address in v1_inventory() if not accounted(conversion, rows, address)}
 
 
 def test_every_expected_v1_entry_and_ledger_item_has_a_disposition(tmp_path: Path) -> None:
@@ -106,6 +99,33 @@ def test_every_expected_v1_entry_and_ledger_item_has_a_disposition(tmp_path: Pat
     for address in ANSWERED:
         rows = [f for f in conversion.fields if f.v1 == address and f.name in {"agreed", "answers"}]
         assert rows and all(f.status in {"awaiting-4b", "refused"} for f in rows)
+
+
+def drop_key(conversion: Conversion, field: str, key: str) -> None:
+    """Remove one part (by its id in a list field) from every built entry, as a converter that forgot it would."""
+    for body in conversion.entries.values():
+        items = body.get(field)
+        if isinstance(items, dict):
+            items.pop(key, None)
+        elif isinstance(items, list):
+            items[:] = [i for i in items if not (isinstance(i, dict) and i.get("id") == key)]
+
+
+def test_the_inventory_catches_a_dropped_attribute_option_flow_entry_or_history(tmp_path: Path) -> None:
+    conversion = convert_kb(copytree(FIXTURE, tmp_path / "kb"))
+    assert inventory_gaps(conversion) == set()
+    option = convert_kb(copytree(FIXTURE, tmp_path / "o"))
+    drop_key(option, "options", "smtp")
+    assert "software/lending/decision/mailer/option/smtp" in inventory_gaps(option)
+    history = convert_kb(copytree(FIXTURE, tmp_path / "h"))
+    history.identity_map[:] = [r for r in history.identity_map if r.status != "removed"]
+    assert "product/lending/rule/old-reminder-rule" in inventory_gaps(history)
+    flow = convert_kb(copytree(FIXTURE, tmp_path / "f"))
+    flow.identity_map[:] = [r for r in flow.identity_map if "workflow/notify" not in r.v1]
+    assert "product/lending/workflow/notify" in inventory_gaps(flow)
+    attribute = convert_kb(copytree(FIXTURE, tmp_path / "a"))
+    drop_key(attribute, "facts", "parts")
+    assert "product/lending/entity/tool/attribute/parts" in inventory_gaps(attribute)
 
 
 def test_the_inventory_catches_an_omitted_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -160,21 +180,6 @@ def test_moved_owner_recovery_matches_the_original_v1_kind(tmp_path: Path) -> No
     conversion = convert_kb(small(tmp_path, files))
     assert conversion.events == {}
     assert any(row.status in {"lost", "refused"} and row.v1.endswith("state/removed") for row in conversion.identity_map)
-
-
-@pytest.mark.parametrize(
-    ("ident", "kind", "parent"),
-    [
-        ("constitution/principle/reserved", "principle", None),
-        ("product/shop/entity/pet/attribute/leg/state/absent", "state", {"address": "product/shop/entity/pet"}),
-        ("product/shop/decision/old/option/x/rule/gone", "rule", None),
-    ],
-)
-def test_malformed_identities_make_no_event(tmp_path: Path, ident: str, kind: str, parent: object) -> None:
-    item = removal(ident, kind, "2026-11-18T10:00:00+00:00", parent=parent)
-    conversion = convert_kb(small(tmp_path, {LEDGER: {"format": 1, "items": [item]}}))
-    assert conversion.events == {} and conversion.content == {}
-    assert any(row.status == "refused" for row in conversion.identity_map)
 
 
 def test_a_failed_decision_build_accounts_for_its_merged_rule(tmp_path: Path) -> None:
@@ -242,13 +247,10 @@ def test_when_every_child_of_the_root_cannot_be_classified_nothing_passes_clean(
     assert {path for path, _ in conversion.unread} >= {"constitution", "product", "software"}
 
 
-def test_the_default_cli_prints_every_unread_path(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_the_summary_prints_every_unread_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     root = copytree(FIXTURE, tmp_path / "kb")
     fail_scan(monkeypatch, "product/lending")
-    main([str(root), "--check"])
-    shown = capsys.readouterr().out
+    shown = render_summary(convert_kb(root), None)
     assert "unread inputs: 0" not in shown and "unread: product/lending" in shown
 
 
@@ -259,34 +261,6 @@ def test_ids_that_differ_only_in_case_are_not_paired(tmp_path: Path) -> None:
     assert rows["product/shop/rule/Q"].status == "refused"
     assert any(f.v1 == "product/shop/rule/Q" for f in conversion.fields)
     assert conversion.merged_pairs == 0
-
-
-@pytest.mark.parametrize(
-    "ident",
-    [
-        "product/shop/term/pet/state/gone",
-        "product/shop/decision/old/entity/pet/state/gone",
-        "product/shop/x/entity/pet/state/gone",
-    ],
-)
-def test_a_removed_part_needs_a_legal_owner_chain(tmp_path: Path, ident: str) -> None:
-    owner = {"says": "A pet.", "states": {"live": {"says": "Live."}}}
-    parent = {"address": ident.rsplit("/", 2)[0], "key": "states", "position": 0}
-    item = removal(ident, "state", "2026-11-18T10:00:00+00:00", parent=parent)
-    files: dict[str, object] = {"product/shop/entity/pet.yml": owner, LEDGER: {"format": 1, "items": [item]}}
-    conversion = convert_kb(small(tmp_path, files))
-    assert conversion.events == {} and conversion.content == {}
-
-
-@pytest.mark.parametrize(
-    "parent", [{"address": "product/shop/entity/pet"}, {"address": "product/shop/entity/pet", "key": "states", "position": -1}]
-)
-def test_a_removed_part_needs_a_whole_parent_envelope(tmp_path: Path, parent: dict[str, object]) -> None:
-    owner = {"says": "A pet.", "states": {"live": {"says": "Live."}}}
-    item = removal("product/shop/entity/pet/state/gone", "state", "2026-11-18T10:00:00+00:00", parent=parent)
-    files: dict[str, object] = {"product/shop/entity/pet.yml": owner, LEDGER: {"format": 1, "items": [item]}}
-    conversion = convert_kb(small(tmp_path, files))
-    assert conversion.events == {}
 
 
 @pytest.mark.parametrize("items", [None, False, 0, "", {}])

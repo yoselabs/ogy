@@ -6,13 +6,13 @@ from datetime import UTC, datetime
 
 from content_digest import digest
 
-from ogy.convert.chain import address_problem
 from ogy.convert.coerce import mapping, value
 from ogy.convert.model import LOST, REFUSED, REMOVED, Conversion, IdentityRow, Loss
 from ogy.convert.plan import HOSTS
 from ogy.convert.restore import RENAMED, adopt, restore, whole_content
 from ogy.convert.rows import OLD_NAMES, cut_row
 from ogy.convert.sweep import sweep_value
+from ogy.convert.track import plain
 from ogy.convert.tracker import Tracker, show
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import read_event
@@ -70,8 +70,21 @@ def event_of(item: dict[str, Value], before: dict[str, Value], after: dict[str, 
 def carry(item: dict[str, Value], ctx: Context, kind: str) -> None:
     """Account for the ledger envelope: the identity and reason are carried, bookkeeping is named as lost."""
     tr = Tracker(item, str(item.get("id")), kind, ctx.sink)
-    for name in ("id", "kind", "parent", "at", "why", "said", "title", "replaced_by", "snapshot"):
+    for name in ("id", "kind", "parent", "at", "why", "replaced_by", "snapshot"):
         tr.take(name)
+    parent = item.get("parent")
+    for name in ("address", "key", "position"):  # the owner's address and the slot the part held: the identity carries them
+        parent.get(name) if isinstance(parent, dict) else None
+    snapshot = item.get("snapshot")
+    own = {
+        t
+        for t in ((snapshot.get("says"), snapshot.get("question")) if isinstance(snapshot, dict) else ())
+        if isinstance(t, str) and t.strip()
+    }
+    for name in ("said", "title"):
+        text = tr.take(name)
+        if text and own and text not in own:
+            tr.lose(name, "The removal's own words differ from the snapshot's sentence; the event keeps the snapshot's.")
     for name in ("last_seen", "hash", "ontology"):
         tr.lose(name, "A ledger bookkeeping field; the v1 revision in Git still holds it.")
     tr.finish()
@@ -97,7 +110,17 @@ class Ledger:
         self.row(item, None, LOST, why)
         self.ctx.sink.losses.append(Loss(str(item.get("id")), "", cut_row(kind, "", why), show(item.get("said"))))
 
-    def whole(self, item: dict[str, Value], kind: str, host: str) -> None:
+    def listed(self, item: dict[str, Value], kind: str) -> None:
+        """A snapshot that fails v1's field check goes through no mapper: one loss carries it whole, and the entry itself is cut."""
+        snapshot = item.get("snapshot")
+        self.ctx.sink.losses.append(
+            Loss(
+                str(item["id"]), "snapshot", cut_row(kind, "", "The snapshot does not pass v1's field check; listed whole."), show(snapshot)
+            )
+        )
+        self.cut(item, kind, "the snapshot does not pass v1's field check, so it is listed whole")
+
+    def whole(self, item: dict[str, Value], kind: str, host: str, *, conforms: bool = True) -> None:
         ident = str(item["id"]).rsplit("/", 1)[-1]
         address = f"{host}/{ident}"
         key = collision_key(ident)
@@ -107,7 +130,7 @@ class Ledger:
             return self.refuse(item, f"the id {ident} was removed twice; first by {self.taken[key]}")
         parts = str(item["id"]).split("/")
         area = parts[1] if parts[0] in {"product", "software"} else parts[0]
-        content = whole_content(item, kind, host, area, self.ctx)
+        content = whole_content(item, kind, host, area, self.ctx, conforms=conforms)
         if not content:
             snapshot = item.get("snapshot")
             says = snapshot.get("says") or snapshot.get("question") if isinstance(snapshot, dict) else None
@@ -204,10 +227,11 @@ def stamp_of(raw: Value) -> datetime | None:
 
 
 def sound(item: dict[str, Value], home: str) -> str | None:
-    """Why a ledger item cannot be read, or None: address, snapshot, reason and a zoned moment must all be there."""
-    problem = address_problem(item, home)
-    if problem:
-        return problem
+    """Why a ledger item cannot be read at all, or None. v1's own check has vouched for the envelope; this only keeps a run without
+    that gate from crashing on an item that is no removal."""
+    ident = item.get("id")
+    if not isinstance(ident, str) or not isinstance(item.get("kind"), str) or not ident.startswith(home + "/"):
+        return "the item has no id and kind in its ledger's own area"
     if not isinstance(item.get("snapshot"), dict):
         return "the item has no snapshot"
     if not isinstance(item.get("why"), str) or not item["why"].strip():
@@ -232,6 +256,32 @@ def owner_of(ctx: Context, address: str, out: Conversion) -> str | None:
     return candidate if candidate in out.entries else None
 
 
+def route_part(ledger: Ledger, item: dict[str, Value], kind: str, owners: dict[str, list[dict[str, Value]]]) -> None:
+    parent = mapping(item.get("parent"))
+    owner = owner_of(ledger.ctx, workflow_of(str(parent.get("address")), kind), ledger.out)
+    if kind in PARTS and owner in ledger.out.entries and owner.split("/")[0] == PARTS[kind][1]:
+        owners.setdefault(owner, []).append(item)
+    else:
+        ledger.cut(item, kind, "the removed part has no qualified key in v3, or its owner was not converted")
+
+
+def route(ledger: Ledger, item: dict[str, Value], owners: dict[str, list[dict[str, Value]]]) -> None:
+    """Send one sound ledger item where it belongs: cut, listed whole, a part of its owner, or a whole removed entry."""
+    ctx, kind = ledger.ctx, kind_of(item)
+    if not ctx.gate.home_ok(str(item["id"])):
+        return ledger.cut(item, kind, "v1 does not allow the removed entry's original home (the area or layer of its address)")
+    conforms = ctx.gate.snapshot_ok(str(item["kind"]), plain(item.get("snapshot")))
+    if isinstance(item.get("parent"), dict):
+        return ledger.listed(item, kind) if not conforms else route_part(ledger, item, kind, owners)
+    host = None if kind == "dependency" and "pin" in mapping(item.get("snapshot")) else WHOLE.get(kind)
+    if host is None:
+        return ledger.cut(item, kind, "the v1 kind has no v3 identity to keep reserved")
+    try:
+        return ledger.whole(item, kind, host, conforms=conforms)
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
+        return ledger.refuse(item, f"the removed entry cannot be restated in v3: {error}")
+
+
 def convert_ledgers(out: Conversion, ctx: Context, items: list[tuple[str, dict[str, Value]]]) -> None:
     ledger = Ledger(out, ctx)
     owners: dict[str, list[dict[str, Value]]] = {}
@@ -239,26 +289,8 @@ def convert_ledgers(out: Conversion, ctx: Context, items: list[tuple[str, dict[s
         problem = sound(item, home)
         if problem:
             ledger.refuse(item, problem)
-            continue
-        kind = kind_of(item)
-        parent = item.get("parent")
-        if isinstance(parent, dict):
-            owner = owner_of(ctx, workflow_of(str(parent.get("address")), kind), out)
-            if kind in PARTS and owner in out.entries and owner.split("/")[0] == PARTS[kind][1]:
-                owners.setdefault(owner, []).append(item)
-            else:
-                ledger.cut(item, kind, "the removed part has no qualified key in v3, or its owner was not converted")
-            continue
-        host = WHOLE.get(kind)
-        if kind == "dependency" and "pin" in (item.get("snapshot") or {}):  # type: ignore[operator]
-            host = None
-        if host is None:
-            ledger.cut(item, kind, "the v1 kind has no v3 identity to keep reserved")
         else:
-            try:
-                ledger.whole(item, kind, host)
-            except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
-                ledger.refuse(item, f"the removed entry cannot be restated in v3: {error}")
+            route(ledger, item, owners)
     for owner, group in owners.items():
         ledger.parts(owner, group)
     for _, item in items:

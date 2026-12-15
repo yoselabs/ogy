@@ -2270,3 +2270,11 @@ ends with its process and changes no source files. An initial fixture error used
 setup failures are excluded from the regression result. Final gate result is
 reported at handoff.
 | (untested) 2026-12-15 | lane C seam: `ogy.v3.cli` is a dispatcher over `cli_check`, `cli_show`, `cli_put` (one module and one test file per verb); behaviour, output, exit codes and `--help` unchanged, so no eval applies; the existing CLI goldens and parse-exit tests are the check. |
+
+v1 to v3 converter, C18 gate (2026-12-15, ogy-0hdb): **untested as an agent eval**; deterministic only. The converter refuses to run
+(exit 3, nothing built) unless v1's own `check` is clean; removed snapshots reach the mappers only when v1's field check accepts them,
+and the rest are listed whole. Proved by `tests/test_convert_gate.py` (one mutation table of 25 malformed bases, each exit 3; the
+fixture and `docs/kb` pass; blocker tests for the principle `because`/`why`, a fallback case `order`, removal homes, `title`/`said`
+and non-conforming snapshots; a transition only counts as performed by a built workflow) and `tests/test_convert_inputs.py` (the
+inventory is built from v1's loader and ledger ids; four negative controls). Evidence regenerated in `evals/convert/`; protocol and
+counts in its README ("Gate: v1's own check first").

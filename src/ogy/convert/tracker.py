@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 
 from ogy.convert.model import AWAITING, CONVERTED, LOST, PARTIAL, FieldRow, Loss, Note
 from ogy.convert.rows import cut_row
-from ogy.convert.track import TDict, decline, join, raw_items
+from ogy.convert.track import TDict, join, raw_items
 lazy from ogy.v3.values import Value
 
 
@@ -69,8 +69,6 @@ class Tracker:
         """A tracker over a nested mapping, consumed under `name`."""
         data = self.data.get(name) if value is None else value
         self.taken.setdefault(name, CONVERTED)
-        if not isinstance(data, dict):
-            decline(data)
         return Tracker(data if isinstance(data, dict) else {}, self.address, kind, self.sink, f"{self.path}{name}.")
 
     def finish(self, *, top: bool = False) -> None:

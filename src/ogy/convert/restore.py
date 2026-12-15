@@ -38,11 +38,15 @@ def adopt(ctx: Context, inner: Context, *, skip: str = "") -> None:
         ctx.rows.append(IdentityRow(row.v1, row.v3, REMOVED, "part of a removed entry; its key stays reserved", row.part))
 
 
-def whole_content(item: dict[str, Value], kind: str, host: str, area: str, ctx: Context) -> dict[str, Value]:
+def whole_content(item: dict[str, Value], kind: str, host: str, area: str, ctx: Context, *, conforms: bool = True) -> dict[str, Value]:
     """The removed entry as v3 would hold it: its snapshot through the live mappers; refused, it falls back to its sentence."""
     ident = str(item["id"]).rsplit("/", 1)[-1]
-    inner = scratch(ctx)
     snapshot = item.get("snapshot")
+    if not conforms:
+        why = "The snapshot does not pass v1's field check; listed whole."
+        ctx.sink.losses.append(Loss(str(item["id"]), "snapshot", cut_row(kind, "", why), show(snapshot)))
+        return {}
+    inner = scratch(ctx)
     data = view(snapshot, RENAMED)
     entry = V1Entry(str(item["id"]), "", area, kind, ident, data)
     content = build(entry, inner, f"{host}/{ident}", {})

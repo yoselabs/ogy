@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+lazy from collections.abc import Callable
 
 lazy from ogy.v3.values import Value
 
@@ -60,6 +61,22 @@ class Refusal:
     identity: str
     members: tuple[str, ...]
     reason: str
+
+
+@dataclass(frozen=True)
+class Gate:
+    """What only v1 can say, handed in by the command (the converter itself imports no v1 module): whether a removed snapshot's fields
+    pass v1's field check, and whether an original address lies in a home v1 allows."""
+
+    snapshot_ok: Callable[[str, Value], bool]
+    home_ok: Callable[[str], bool]
+
+
+def _always(*_: object) -> bool:
+    return True
+
+
+OPEN = Gate(_always, _always)
 
 
 @dataclass

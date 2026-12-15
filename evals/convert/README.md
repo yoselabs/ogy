@@ -11,12 +11,16 @@ Run (read only; the only files written go to `--out`):
 
 ```bash
 uv run python -m ogy.convert docs/kb --out evals/convert/own-kb
-uv run python -m ogy.convert tests/fixtures/tool-library/docs/kb --check --out evals/convert/tool-library
+cp -r tests/fixtures/tool-library /tmp/tl && printf 'evidence:\n  code: [.py]\nproof: [.py]\n' > /tmp/tl/ogy.yml
+uv run python -m ogy.convert /tmp/tl/docs/kb --check --out evals/convert/tool-library
 ```
+
+The command first runs v1's own `check` (the ontology resolved as `ogy check` resolves it) and **exits 3 and builds nothing** unless
+it is clean; the fixture needs an `ogy.yml` naming its evidence suffixes, as its own tests do.
 
 | Run | v3 entries | invalid | events | pairs merged | clashes refused | fields: converted / lost / refused / awaiting 4b |
 |---|---:|---:|---:|---:|---:|---|
-| `own-kb` (docs/kb, v1) | 651 | 0 | 82 | 41 | 14 | 1906 converted / 347 partial / 1105 lost / 145 refused / 589 awaiting |
+| `own-kb` (docs/kb, v1) | 651 | 0 | 76 | 41 | 14 | 1906 converted / 347 partial / 1105 lost / 145 refused / 589 awaiting |
 | `tool-library` (fixture) | 25 | 0 | 1 | 0 | 4 | 71 converted / 15 partial / 53 lost / 37 refused / 6 awaiting |
 
 Files per run: `loss-report.md` (summary by §9 row), `loss-detail.md` (every loss, one row each, with address, field path
@@ -32,7 +36,7 @@ it is not part of the evidence (a follow-up bead).
   other clash is refused whole and listed.
 - `docs/kb` has **41** clean rule/decision pairs. The coordinator counted 42: the 42nd (`rigid-where-checked`) is a rule, a
   decision and a principle of one id, so the whole group is refused, not merged.
-- Removed ledgers: 117 items; 82 became `remove` events (whole entries rebuilt from their snapshot through the live mappers,
+- Removed ledgers: 117 items; 76 became `remove` events (whole entries rebuilt from their snapshot through the live mappers,
   and the parts `facts`, `states`, `steps` with their outcomes, `options`, `cases` and `choices`, ordered by UTC instant);
   the rest are listed (a cut v1 kind has no v3 identity to reserve, an owner removed itself, a removed id reused by a
   live entry is refused, a malformed item is refused or listed unread). v1 recorded no attribution, so `by` is `agent`, `where` is `unknown`.
@@ -94,7 +98,29 @@ the wrong shape (`cases` as a list, `when` as text, a scalar `proposal`) reads a
 
 - A scalar a mapper reads and then drops is not seen by the sweep; the mapper must list it (an actor `nature` outside human, ai and
   program is one such loss). An end no outcome names is listed with its sentence.
-- Removal items must have exactly v1's envelope keys, sit in a home their kind allows, have a legal owner chain with the parent's key
-  of that kind (`attrs` stays an alias of `attributes`), and sit in a ledger with exactly `format` and `items`. The tables are in
-  `chain.py`; `tests/test_convert_sweep.py` compares them with the v1 kind files (bead ogy-7952).
+- Removal envelope, owner chain, home and ledger shape: superseded by the gate below (v1's own check; `chain.py` is gone).
 - A YAML error is listed for its file. A removed item whose kind v1 no longer has is cut and listed, not refused.
+
+## Gate: v1's own check first (coordinator decision C18)
+
+Mappers are not made defensive. Invalid input never reaches them: `python -m ogy.convert` runs v1's `check` (landing checks on) over the
+folder, with the ontology `ogy check` resolves, and exits **3** with the findings (first 20 printed) unless there are none; nothing is
+built or written. The gate lives in `ogy.convert.__main__`, the only module that imports v1; the import-linter contract has exactly one
+ignore for it (`ogy.convert.__main__ -> ogy.*`). The sweep's wrong-shape handling (`decline`, the coerce fallbacks) and the duplicated
+envelope, owner-chain and parent checks (`chain.py`) are cut: v1's check owns them, and `tests/test_convert_gate.py` runs one mutation
+table (25 malformed bases) that each exit 3 and build nothing.
+
+- A removed snapshot goes through the mappers only when v1's field check (`fields_problems`, nested parts too) accepts it for the
+  item's kind. Otherwise one loss row (`snapshot`) carries it whole: a whole entry keeps its removal event with only its sentence, a part is
+  cut. The own base has 34 such snapshots of 117 items.
+- A removal whose original home v1 does not allow (a kind not marked shared in `product/shared`, a bad folder) makes no history; it is cut and
+  listed, decided by v1's `layout.locate`.
+- A removal's `title` and `said` that differ from the snapshot's sentence are listed losses.
+- A principle with a `because` keeps it; a resolvable `why` beside it is a listed loss, not a replacement. A fallback case's or a
+  choice's `order` is a listed loss. A transition counts as performed only by a workflow that was built.
+- The fixture inventory is now built from v1's own loader (every address, parts included) plus the ledger ids; negative controls drop an
+  attribute, an option, a flow entry and all history, and each makes the inventory non-empty.
+- Counts after C18 (own base): 651 entries, 76 events (82 before: six items went from a rebuilt event to a whole-snapshot listing or a
+  cut), identity rows converted 2081, folded 4, lost 46, merged 125, refused 47, removed 92; unaccounted 0, unread 0. The fixture is
+  unchanged except one loss row less (107). Fable's estimate was 52 of 117 snapshots listed whole; the field check here is partial
+  (missing required fields do not fail a snapshot), which gives 34.

@@ -2,7 +2,7 @@
 
 | v1 address | field | §9 row | what was lost |
 |---|---|---|---|
-| constitution/principle/members-first | why | §9 kinds, principle: Merged. Settled decision in distinguished constitution area. Field why: A principle's why is text here, not a pain or decision reference; v3 `because` takes references only. | The library exists for its members. |
+| constitution/principle/members-first | why | §9 kinds, principle: Merged. Settled decision in distinguished constitution area. Field why: A principle's why is text, or a reference beside its `because`; v3 `because` keeps the references of `because`. | The library exists for its members. |
 | product/lending/actor/member | (whole) | id clash refused (coordinator decision 2026-12-15): one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others | A person who borrows tools. |
 | product/lending/capability/lend-tools | realizes | §9 kinds, capability: Merged. flow before steps are designed. Field realizes: A reason is a pain or decision; these targets are neither or are not converted. | ['product/lending/goal/tools-reach-members'] |
 | product/lending/decision/fee-details | options.yes.delegates | §9 kinds, option: Merged. decision.options. Field delegates: no §9 row names this field; the kind row is cited | ['product/lending/decision/fee-rounding'] |

@@ -1642,3 +1642,5 @@ excluded. This supports regression coverage, not an agent-quality claim.
 Scope, no-binding behavior and fingerprint ownership are recorded in the
 [ledger](ledger.md) under Slice 20 (ogy-njo7). Final gate result is reported at
 handoff.
+
+Converter C18 gate (ogy-0hdb, 2026-12-15): **untested as an agent eval**. v1 `check` first, exit 3 on any finding; own base 651 entries, 76 events (82 before), 34 of 117 removed snapshots listed whole, unaccounted 0, unread 0; fixture 25 entries, 1 event, unaccounted 0. Deterministic; no agent eval.

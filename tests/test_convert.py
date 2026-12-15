@@ -295,6 +295,7 @@ def test_the_converter_imports_no_v1_module() -> None:
     imported = {
         tuple(line.split()[1].split(".")[0:2])
         for path in root.glob("*.py")
+        if path.name != "__main__.py"  # the command alone asks v1's own check: the one import-linter ignore
         for line in path.read_text().splitlines()
         if line.startswith(("from ogy", "import ogy"))
     }

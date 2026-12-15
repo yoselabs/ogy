@@ -41,7 +41,7 @@ def sweep_value(
     listed = [loss.name for loss in sink.losses if loss.v1 == address]
     if "" in listed:
         return 0
-    recorded = [name for done in (*listed, *census.waiting) if done for name in reach(done)]
+    recorded = [name for done in (*listed, *census.waiting) if done for name in (reach(done) if prefix else [done])]
     found = 0
     for path, raw in leaves(data).items():
         if path in census.read or any(covers(done, name) for done in recorded for name in names_of(path, prefix, renamed or {})):

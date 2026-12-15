@@ -21,19 +21,8 @@ class Census:
     waiting: set[str] = field(default_factory=set)
 
 
-_last: list[object] = []  # [census, path, value] of the newest scalar read, for `decline`
-
-
-def decline(raw: Value) -> None:
-    """A coercion that turns a populated value of the wrong shape into nothing hands it back here: that read no longer counts."""
-    if _last and _last[2] is raw:
-        census, path = _last[0], _last[1]
-        census.read.discard(path)  # type: ignore[attr-defined]
-
-
-def mark(census: Census, where: str, found: Value) -> None:
+def mark(census: Census, where: str) -> None:
     census.read.add(where)
-    _last[:] = [census, where, found]
 
 
 def container(found: object) -> bool:
@@ -60,7 +49,7 @@ class TDict(dict[str, "Value"]):
             dict.__setitem__(self, key, wrapped_list)
             return wrapped_list
         if not container(found) or not found:
-            mark(self.census, where, found)
+            mark(self.census, where)
         return found
 
     @override
@@ -96,7 +85,7 @@ class TList(list["Value"]):
             list.__setitem__(self, index, wrapped_list)
             return wrapped_list
         if not container(found) or not found:
-            mark(self.census, where, found)
+            mark(self.census, where)
         return found
 
     @override
@@ -117,6 +106,15 @@ def tracked(raw: dict[str, Value], census: Census, path: str = "") -> TDict:
 def raw_items(data: dict[str, Value]) -> list[tuple[str, Value]]:
     """The entries of a mapping without reading them."""
     return [(key, dict.__getitem__(data, key)) for key in dict.keys(data)]
+
+
+def plain(raw: Value) -> Value:
+    """A deep copy of a raw value as plain dicts and lists, read without marking a leaf."""
+    if isinstance(raw, dict):
+        return {key: plain(item) for key, item in raw_items(raw)}
+    if isinstance(raw, list):
+        return [plain(list.__getitem__(raw, index)) for index in range(len(raw))]
+    return raw
 
 
 def leaves(raw: Value, path: str = "") -> dict[str, Value]:

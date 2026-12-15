@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-lazy from ogy.convert.model import IdentityRow
+from ogy.convert.model import OPEN, Gate, IdentityRow
 lazy from ogy.convert.plan import Plan
 lazy from ogy.convert.reader import V1Entry
 lazy from ogy.convert.tracker import Sink
@@ -21,12 +21,13 @@ class Context:
     goal_pain: dict[str, str] = field(default_factory=dict)
     transitions: dict[str, tuple[list[str], str]] = field(default_factory=dict)
     rows: list[IdentityRow] = field(default_factory=list)
-    performed: set[str] = field(default_factory=set)
+    performed: dict[str, str] = field(default_factory=dict)  # transition -> the workflow whose outcome performs it
     ends: dict[str, dict[str, str]] = field(default_factory=dict)
     orders: dict[str, float] = field(default_factory=dict)
     created: set[str] = field(default_factory=set)
     entries: list[V1Entry] = field(default_factory=list)
     used_ends: set[tuple[str, str]] = field(default_factory=set)
+    gate: Gate = OPEN
 
     def ref(self, address: str) -> str | None:
         """A v3 reference for a v1 address, or None when the target is cut, refused or a part with no qualified key."""

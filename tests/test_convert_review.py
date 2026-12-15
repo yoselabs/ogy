@@ -7,7 +7,6 @@ lazy from pathlib import Path
 from tests.test_convert import FIXTURE, small
 
 from ogy.convert import convert_kb
-from ogy.convert.__main__ import main
 from ogy.convert.coerce import mapping, sequence
 from ogy.convert.report import render_loss_detail
 from ogy.v3.model import validate_entry
@@ -448,13 +447,6 @@ def test_every_converted_part_has_a_v3_identity_in_the_map(tmp_path: Path) -> No
             assert f"{address}#entries/{at(item, 'id')}" in mapped
 
 
-def test_check_survives_an_invalid_conversion(tmp_path: Path) -> None:
-    decision = {"question": "Q?", "options": {"unknown": {"label": "U"}}}
-    root = small(tmp_path / "in", {"product/shop/decision/q.yml": decision})
-    assert main([str(root), "--out", str(tmp_path / "out"), "--check"]) == 0
-    assert (tmp_path / "out" / "loss-detail.md").exists()
-
-
 def test_removed_decision_options_are_named_by_the_removed_decision(tmp_path: Path) -> None:
     snapshot = {"question": "Which?", "options": {"a": {"label": "A"}, "b": {"label": "B"}}}
     item = removal("product/shop/decision/old", "decision", "2026-11-18T10:00:00+00:00", snapshot=snapshot)
@@ -491,18 +483,6 @@ def test_an_end_and_a_step_of_one_name_are_not_confused(tmp_path: Path) -> None:
     }
     conversion = convert_kb(small(tmp_path, {"product/shop/workflow/loop.yml": flow}))
     assert at(conversion.entries["flow/loop"], "steps", 0, "outcomes", 0, "to") == {"complete": "Finished."}
-
-
-def test_every_malformed_ledger_item_is_refused_and_none_makes_an_event(tmp_path: Path) -> None:
-    items = [
-        removal("product/shop/rule", "rule", "2026-11-18T10:00:00+00:00"),
-        {**removal("product/shop/rule/blank", "rule", "2026-11-18T10:00:00+00:00"), "why": "  "},
-        {**removal("product/shop/rule/nosnap", "rule", "2026-11-18T10:00:00+00:00"), "snapshot": None},
-        removal("product/shop/rule/early", "rule", "0001-01-01T00:00:00+01:00"),
-    ]
-    conversion = convert_kb(small(tmp_path, {"product/shop/removed.yml": {"format": 1, "items": items}}))
-    assert conversion.events == {} and conversion.content == {}
-    assert len([row for row in conversion.identity_map if row.status == "refused"]) == 4
 
 
 def test_a_refused_part_reserves_nothing(tmp_path: Path) -> None:
@@ -575,21 +555,6 @@ def test_an_event_trigger_is_a_partial_field_and_a_schedule_keeps_priority(tmp_p
     }
     conversion = convert_kb(small(tmp_path, {"product/shop/entity/pet.yml": entity, "product/shop/workflow/checkout.yml": flow}))
     assert next(f for f in conversion.fields if f.v1.endswith("workflow/checkout") and f.name == "event").status == "partial"
-
-
-def test_ledger_items_that_disagree_with_their_address_are_refused(tmp_path: Path) -> None:
-    parent = {"address": "product/shop/entity/other", "key": "states", "position": 0}
-    items = [
-        removal(
-            "product/shop/entity/other/state/held", "state", "2026-11-18T10:00:00+00:00", parent={"address": "product/shop/entity/pet"}
-        ),
-        removal("product/shop/rule/x", "entity", "2026-11-18T10:00:00+00:00"),
-        removal("product/elsewhere/rule/y", "rule", "2026-11-18T10:00:00+00:00"),
-        {**removal("product/shop/entity/other/state/z", "state", "2026-11-18T10:00:00+00:00", parent=parent), "at": "2026-11-18"},
-    ]
-    conversion = convert_kb(small(tmp_path, {"product/shop/removed.yml": {"format": 1, "items": items}}))
-    assert conversion.events == {}
-    assert len([row for row in conversion.identity_map if row.status == "refused"]) == 4
 
 
 def test_unreadable_input_is_listed_not_fatal(tmp_path: Path) -> None:

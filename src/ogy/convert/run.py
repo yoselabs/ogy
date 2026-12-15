@@ -8,7 +8,7 @@ from ogy.convert.build import build
 from ogy.convert.coerce import words
 from ogy.convert.interfaces import place_goal, place_interface
 from ogy.convert.links import Context
-from ogy.convert.model import LOST, MERGED, REFUSED, Conversion, FieldRow, IdentityRow, Loss, Note
+from ogy.convert.model import LOST, MERGED, OPEN, REFUSED, Conversion, FieldRow, Gate, IdentityRow, Loss, Note
 from ogy.convert.plan import Plan, identity_rows, plan_identities
 from ogy.convert.reader import V1Entry, read_v1
 from ogy.convert.removed import convert_ledgers
@@ -110,12 +110,13 @@ def validate(out: Conversion) -> None:
         out.invalid.append(("history", str(error)))
 
 
-def convert_kb(root: Path) -> Conversion:
+def convert_kb(root: Path, gate: Gate = OPEN) -> Conversion:
     read = read_v1(root)
     plan = plan_identities(read.entries)
     sink = Sink()
     ctx = Context(plan, sink, goal_pains(read.entries, plan))
     ctx.entries = read.entries
+    ctx.gate = gate
     out = Conversion(built_files=read.built_files, built_lines=read.built_lines, unread=read.unread, merged_pairs=plan.pairs)
     out.identity_map.extend(identity_rows(read.entries, plan))
     rules = {e.ident: e for e in read.entries if e.address in plan.merged}
@@ -149,7 +150,7 @@ def convert_kb(root: Path) -> Conversion:
 
 def finish(out: Conversion, ctx: Context, removed: list[tuple[str, dict[str, Value]]]) -> None:
     for address, (_, target) in ctx.transitions.items():
-        performed = address in ctx.performed
+        performed = ctx.performed.get(address) in ctx.plan.accepted  # a refused workflow performs nothing
         status = MERGED if performed else LOST
         out.identity_map.append(
             IdentityRow(address, target if performed else None, status, "moves on the outcomes that perform it", "transitions")

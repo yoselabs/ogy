@@ -183,8 +183,8 @@ def convert_principle(tr: Tracker, ctx: Context) -> dict[str, Value]:
     data = common(tr, ctx)
     why = tr.take("why")
     target = ctx.ref(why) if isinstance(why, str) else None
-    if target is not None and target.split("/")[0] in {"pain", "decision"}:
+    if target is not None and target.split("/")[0] in {"pain", "decision"} and "because" not in data:
         data["because"] = [target]
     elif why:
-        tr.lose("why", "A principle's why is text here, not a pain or decision reference; v3 `because` takes references only.")
+        tr.lose("why", "A principle's why is text, or a reference beside its `because`; v3 `because` keeps the references of `because`.")
     return data

@@ -6,7 +6,6 @@ from ogy.convert.coerce import mapping, value, words
 from ogy.convert.common import common, reasons
 from ogy.convert.model import CONVERTED, LOST, MERGED, IdentityRow, Loss
 from ogy.convert.rows import cut_row
-from ogy.convert.track import decline
 from ogy.convert.tracker import Tracker, show
 lazy from ogy.convert.links import Context
 lazy from ogy.v3.values import Value
@@ -24,7 +23,6 @@ def convert_capability(tr: Tracker, ctx: Context) -> dict[str, Value]:
 def condition_of(tr: Tracker, ctx: Context, raw: Value) -> dict[str, Value] | None:
     """A guard: text, parameters it uses and facts or states it reads; any other link is a listed partial loss."""
     if not isinstance(raw, dict):
-        decline(raw) if raw else None
         return None
     sub = Tracker(raw, tr.address, "case", ctx.sink, f"{tr.path}when.")
     found: dict[str, Value] = {}
@@ -78,7 +76,7 @@ def moves_of(tr: Tracker, ctx: Context, effects: Value) -> list[dict[str, Value]
         if effect.get("do") == "move" and on in ctx.transitions:
             origin, target = ctx.transitions[on]
             if origin:
-                ctx.performed.add(on)
+                ctx.performed[on] = tr.address
                 moves.append({"from": value(origin), "to": target})
             else:
                 ctx.created.add(on)
@@ -122,7 +120,10 @@ def outcome(
 ) -> dict[str, Value]:
     sub = Tracker(body if isinstance(body, dict) else {}, tr.address, kind, ctx.sink, f"{tr.path}{kind}s.{key}.")
     found: dict[str, Value] = {"id": key, "label": sub.take("label") if sub.has("label") else key}
-    sub.take("order")
+    if sub.has("order"):
+        sub.take("order")
+        if kind == "choice" or key == "otherwise":
+            sub.lose("order", "v1 tries a case with a condition by its `order`; a choice or the fallback keeps no order in v3.")
     found["to"] = place(sub, ctx, host, steps, ends)
     when = condition_of(sub, ctx, sub.take("when"))
     if when:

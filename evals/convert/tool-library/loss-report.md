@@ -103,7 +103,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | type | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field type: §9 kinds, attribute: Scalar storage schema stays in code. | 2 | product/lending/entity/tool |
 | unlike | §9 kinds, area: Kept. Placement independent of identity. Field unlike: no §9 row names this field; the kind row is cited | 1 | software/lending/area/lending |
 | uses | §9 kinds, handler: Cut. Code owns implementation. Optional `verify` declares a contract; its check is deferred. Field uses: no §9 row names this field; the kind row is cited | 2 | software/lending/handler/lend |
-| why | §9 kinds, principle: Merged. Settled decision in distinguished constitution area. Field why: A principle's why is text here, not a pain or decision reference; v3 `because` takes references only. | 1 | constitution/principle/members-first |
+| why | §9 kinds, principle: Merged. Settled decision in distinguished constitution area. Field why: A principle's why is text, or a reference beside its `because`; v3 `because` keeps the references of `because`. | 1 | constitution/principle/members-first |
 | workarounds | §9 kinds, dependency: Merged / cut. Outside behavior → actor. Package pins → manifest, no duplicate entries. Field workarounds: §9 kinds, workaround: Adapter detail → code. | 1 | software/lending/dependency/mailer |
 
 ## Built lines (a listed loss)

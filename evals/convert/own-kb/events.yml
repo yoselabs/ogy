@@ -1,15 +1,4 @@
 events:
-  d85230f9121cfcb141d95227f4a11b54:
-    operation: remove
-    at: '2026-11-27T20:22:30+00:00'
-    where: unknown
-    by: agent
-    before:
-      decision/no-flexibility-until-needed: 63b8b540d35cf4354fb9cbf570c37011b3cc6df4a1b94362c0c221299e9541a5
-    after:
-      decision/no-flexibility-until-needed:
-    reason: software/ontology/decision/judged-as-new
-    note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
   44a144f42dac5ca121972bed82bfde84:
     operation: remove
     at: '2026-11-18T20:45:03+01:00'
@@ -27,7 +16,7 @@ events:
     where: unknown
     by: agent
     before:
-      term/message: 93ebbdb6052f0df5a246c733db6e40d4cadd34d53c21e616d61664ebfaa454eb
+      term/message: 613ac4158264b3b6426078bd181639827de29280046575d97e7d88d9c5828477
     after:
       term/message:
     reason: software/writes/decision/every-reply-is-a-message
@@ -71,7 +60,7 @@ events:
     where: unknown
     by: agent
     before:
-      decision/entry-wording: 7e65965227bce0bd55c127aba5b1b4eaa0fc628605d9ee4debe5fec5d3365e74
+      decision/entry-wording: 4f995d532cc908a474f97adf9a600f66b3e01d0e5f4ee9cc3cd8015802114c16
     after:
       decision/entry-wording:
     reason: product/language/decision/term-shape
@@ -82,7 +71,7 @@ events:
     where: unknown
     by: agent
     before:
-      decision/part-wording: 69e2b59febc909ac31fd56fa26f008f2afd07a01287d1538830c1a4f278043ed
+      decision/part-wording: 4d2f1f8673f1dd6232c0c0ea55d3afcd76b2ce18137012a4bc9f7dab9cd461aa
     after:
       decision/part-wording:
     reason: product/language/decision/term-shape
@@ -93,7 +82,7 @@ events:
     where: unknown
     by: agent
     before:
-      decision/layer-wording: 85873a936e5a6fadee80dc111b0a6885d13eaad96edcbd2c4802ce73b9aaa1b8
+      decision/layer-wording: 2b1a5c3bb7a0dac549e26831c87eaacbc744e9a0f55c4bb55fc2824ea01275e0
     after:
       decision/layer-wording:
     reason: product/language/decision/term-shape
@@ -104,7 +93,7 @@ events:
     where: unknown
     by: agent
     before:
-      decision/address-wording: 668a5f74defe0c1893c1eb0afa1b5cb27d491a23bbdf148ddf05cb1dc5ad5661
+      decision/address-wording: 4d129e15d91588d214fff7c581c22ae15093eac8ad84d7a795eeb2e3b79cb787
     after:
       decision/address-wording:
     reason: product/language/decision/term-shape
@@ -115,7 +104,7 @@ events:
     where: unknown
     by: agent
     before:
-      decision/area-wording: 69a3c73aaff6fa858a64584ab98e2a4b0511a089d188c9eb345a72b93a55cb9e
+      decision/area-wording: 15e47ca7928ec5446d1692ff24d774aa125ffaec9f8d96820ea77f4e2b3d5144
     after:
       decision/area-wording:
     reason: product/language/decision/term-shape
@@ -236,7 +225,7 @@ events:
     where: unknown
     by: agent
     before:
-      term/option: acd12efe4e77ebd507f5c1076b5fc1c022c71c4763632672c156fe15b635a52e
+      term/option: 734977327a5b9d2044d93073cffd9605f763c64cdb914ec1886a12c77df59a4b
     after:
       term/option:
     reason: software/checks/decision/glossary-keeps-only-distinctions
@@ -247,7 +236,7 @@ events:
     where: unknown
     by: agent
     before:
-      term/skill: b921c6fe04723f0e95054e60d16b7a28b40053bfe045e548fb7035f8aa8ad761
+      term/skill: 58a21dd515d70e0670e756dc397c0148421a5fbb8e2947bfe5e6d4b1a125cc8a
     after:
       term/skill:
     reason: software/checks/decision/glossary-keeps-only-distinctions
@@ -258,7 +247,7 @@ events:
     where: unknown
     by: agent
     before:
-      term/ogy: e23a67180675e85179800e695f997aa7f9c0a915c52d9e7473f4f0c3f5aeb25b
+      term/ogy: c725f92cd8026b2fa06a5f08fabdf4f7eea3b96bea112ca558f36b70006cef2f
     after:
       term/ogy:
     reason: software/checks/decision/glossary-keeps-only-distinctions
@@ -269,7 +258,7 @@ events:
     where: unknown
     by: agent
     before:
-      term/knowledge-base: 22611d001accff50e416bbbf66e0ae1585b98bb265eb3dc0b83d952f1029abb7
+      term/knowledge-base: 89afd30c3ab7c6d5d6f85870e939682904299fcfc466a8372e78717b638a5407
     after:
       term/knowledge-base:
     reason: software/checks/decision/glossary-keeps-only-distinctions
@@ -280,7 +269,7 @@ events:
     where: unknown
     by: agent
     before:
-      term/card: 6c58565cbf4757023e69f02400c9aaa2f1dfe2dbdf9ffa105d61d11c8343c79b
+      term/card: 20a59f42da271760565e0018a14ddda720e7e1fc8babbf42449a89ec4b22b065
     after:
       term/card:
     reason: software/checks/decision/glossary-keeps-only-distinctions
@@ -291,7 +280,7 @@ events:
     where: unknown
     by: agent
     before:
-      term/glossary: 77df9d88538c94cb161b196e89c222048207c3a48e2addb764d985e99d1bf5a5
+      term/glossary: d3ba1d8e684874c1df51081afc26b12c86bea930fa668707424abe346d42dac8
     after:
       term/glossary:
     reason: software/checks/decision/glossary-keeps-only-distinctions
@@ -401,7 +390,7 @@ events:
     where: unknown
     by: agent
     before:
-      decision/review-triage: 25713daaff4af46298d72ade3674f0ec67084721780e1071a7131faee6325701
+      decision/review-triage: 07a0eebcc5e4c115603fe05c23b11ed639e3ce82b7ec72dd8a96c31458503289
     after:
       decision/review-triage:
     reason: product/review/decision/review-delegation
@@ -423,7 +412,7 @@ events:
     where: unknown
     by: agent
     before:
-      decision/one-actor-kind: 53590283e2efabde64b448c5b60b3395d8ecd795f2952c1ca4713f570da5975e
+      decision/one-actor-kind: 32a8d9d1cba590df0088812d727f3f4d108d4c7f2ba027239a122de705a36842
     after:
       decision/one-actor-kind:
     reason: 'Fable review 2026-11-19, owner took all recommended: repeats a kind file, a term or the tree'
@@ -434,7 +423,7 @@ events:
     where: unknown
     by: agent
     before:
-      decision/who-is-an-actor: 3ab60d0641bc2a99f1cf2659dca8341bdef8339378dbf1d6cad94077a3a2e857
+      decision/who-is-an-actor: 51b1882ad170b7728fa4fbeedf2e7fe3d53aa601e9b45d7b58af51fa4b06f593
     after:
       decision/who-is-an-actor:
     reason: 'Fable review 2026-11-19, owner took all recommended: repeats a kind file, a term or the tree'
@@ -445,7 +434,7 @@ events:
     where: unknown
     by: agent
     before:
-      decision/variation-test: b0344cf6e954946196bace6865cdb6c7aff138830a070392f2abff3fc0841397
+      decision/variation-test: 69bc1aec7c64c47673c748a9a3aea4c312ede8d23a84b7801df8028c502deca8
     after:
       decision/variation-test:
     reason: 'Fable review 2026-11-19, owner took all recommended: repeats a kind file, a term or the tree'
@@ -456,7 +445,7 @@ events:
     where: unknown
     by: agent
     before:
-      decision/variation-fields: f43ffd56c3fdc49128e83e93b640917a1045cad899b2a091fc4f5842074d65e1
+      decision/variation-fields: 1a6f90bfb8858ab0bc69d273cf29e72144d4b2152e8f3e4a70eac4172d6ecc7f
     after:
       decision/variation-fields:
     reason: 'Fable review 2026-11-19, owner took all recommended: repeats a kind file, a term or the tree'
@@ -577,7 +566,7 @@ events:
     where: unknown
     by: agent
     before:
-      decision/topic-areas: 92bd3085993dff10e54f9a35ae226ae5b9260461141a721dfe17d4087dc8130e
+      decision/topic-areas: b966d97a2ad3d6947d2e64a03407eaa4efd74f4e8cbf8dbd7a33b1c0ef7c15d4
     after:
       decision/topic-areas:
     reason: 'Fable review 2026-11-19, owner took all recommended: repeats a kind file, a term or the tree'
@@ -599,7 +588,7 @@ events:
     where: unknown
     by: agent
     before:
-      term/built-line: fb9a679ff2f7bf45361886f1be1d58f42866dbdc586ccda9b7a88e1e067d728d
+      term/built-line: ba892fb8e3876e1c9e0db4058c899aef9a3c8942ff93d837d9fa501fb8ac4242
     after:
       term/built-line:
     reason: 'Fable review 2026-11-19: nothing links to it; restates built.py#Line, the rule built-record-lives-under-built and the term built-record'
@@ -703,17 +692,6 @@ events:
       flow/capture-entries: 35e4cc17a9ff299bc4a9c696c1aeebc55f9c205409ede6a00fa8379dc2942dd0
     reason: software/ontology/decision/technical-refusal
     note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
-  7a64974f57b702e4599b7f3fd1a097fd:
-    operation: remove
-    at: '2026-11-19T20:11:52+01:00'
-    where: unknown
-    by: agent
-    before:
-      flow/check-and-land: 381086e29236d81aaf8fe70ca9663263d6c250cac2aba4323eaca1088e5784a7
-    after:
-      flow/check-and-land: 6ceaa17563fc4ea27f1b5ed48dc38cf9f5ccd4edf0bca5e01bf0acde59d973e3
-    reason: product/checks/decision/one-check-workflow
-    note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
   edffd12dfab14455099092e83ced1e7d:
     operation: remove
     at: '2026-11-19T20:11:52+01:00'
@@ -747,26 +725,15 @@ events:
       term/inspection-projection: 0924b3bbaa55358f74414d386eee6fa687de57814ef4257da28ee0501a1d1fa6
     reason: renamed to the names the code returns (entries, findings), from the review of round rea07bb
     note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
-  09f315f24ed769e1827263089887c18b:
-    operation: remove
-    at: '2026-11-19T18:01:27+00:00'
-    where: unknown
-    by: agent
-    before:
-      term/removed-item: d469efd3e0620278d616958153841f83d188c0d120d87e01638e341cc0bd776e
-    after:
-      term/removed-item: a421de8ccb7807992dc222087d1b03945cf677c317a69e97684c9d9c9f70d0cf
-    reason: 'Fable review 2026-11-19: the agreed rule removed-item-keeps-snapshot lists the same fields'
-    note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
   5dbfb9b2f09ccd18ffda92f4b5585bf5:
     operation: remove
     at: '2026-11-19T18:01:28+00:00'
     where: unknown
     by: agent
     before:
-      term/removed-item: a421de8ccb7807992dc222087d1b03945cf677c317a69e97684c9d9c9f70d0cf
+      term/removed-item: a1de415469813d1dae6b04a1f01cde744629eac783b65ef3464a68cb20c82fa4
     after:
-      term/removed-item: 6af8290ebb808b10275dd67020823da9d1720c64d9ebb450179bec9fa9998b85
+      term/removed-item: 542f8f75f5391b5f9f39c931888957c63bd87a04279feabe6712f8c91d01d9e1
     reason: 'Fable review 2026-11-19: the agreed rule removed-item-keeps-snapshot lists the same fields'
     note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
   2e3213a84abe1a1f298b5e399bef8382:
@@ -775,9 +742,9 @@ events:
     where: unknown
     by: agent
     before:
-      term/removed-item: 6af8290ebb808b10275dd67020823da9d1720c64d9ebb450179bec9fa9998b85
+      term/removed-item: 542f8f75f5391b5f9f39c931888957c63bd87a04279feabe6712f8c91d01d9e1
     after:
-      term/removed-item: c6233c39cf530009486fe2fcb0410ba5ec3aa6fae8ef1829f132114da54a307a
+      term/removed-item: 38dd3d212e3c1833e3c65a36f22fcc52e3c0e263c2df1dbdc82f27f6f9a5de52
     reason: 'Fable review 2026-11-19: the agreed rule removed-item-keeps-snapshot lists the same fields'
     note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
   ce829eea4163a3bbf7fae07fcd363701:
@@ -786,18 +753,7 @@ events:
     where: unknown
     by: agent
     before:
-      term/removed-item: c6233c39cf530009486fe2fcb0410ba5ec3aa6fae8ef1829f132114da54a307a
-    after:
-      term/removed-item: d1f25bc3c085c75e57b906fa9183a83cb4545835ce7999a706e2eabadecfbad7
-    reason: 'Fable review 2026-11-19: the agreed rule removed-item-keeps-snapshot lists the same fields'
-    note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
-  4056746d2385d1d20f51028249b95fb9:
-    operation: remove
-    at: '2026-11-19T18:01:31+00:00'
-    where: unknown
-    by: agent
-    before:
-      term/removed-item: d1f25bc3c085c75e57b906fa9183a83cb4545835ce7999a706e2eabadecfbad7
+      term/removed-item: 38dd3d212e3c1833e3c65a36f22fcc52e3c0e263c2df1dbdc82f27f6f9a5de52
     after:
       term/removed-item: cb8324859a37445f5a5a5f03bdfbe54079e4892a19e668b035e2961dd19724e7
     reason: 'Fable review 2026-11-19: the agreed rule removed-item-keeps-snapshot lists the same fields'
@@ -834,28 +790,6 @@ events:
     after:
       flow/init-repository: 3fbec790e54254de3c272aa7bd4fa9387628740312645acbbf6ddaef446024be
     reason: software/ontology/decision/technical-refusal
-    note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
-  6dbb176ba1d951fbb8576f27420c052c:
-    operation: remove
-    at: '2026-11-19T20:11:52+01:00'
-    where: unknown
-    by: agent
-    before:
-      flow/pre-commit-check: b833ae897781ce39dcec5e6bbe10d4bd541a2b5d642f1f5c3742912702779f88
-    after:
-      flow/pre-commit-check: 2e3dce8afc14808ed01fb33a6c177fb9baca0285b30cb54cded0e834d11c5a07
-    reason: product/checks/decision/one-check-workflow
-    note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
-  b14deeaa850d9788b091ac33123295ea:
-    operation: remove
-    at: '2026-11-19T20:11:52+01:00'
-    where: unknown
-    by: agent
-    before:
-      flow/pre-commit-check: 2e3dce8afc14808ed01fb33a6c177fb9baca0285b30cb54cded0e834d11c5a07
-    after:
-      flow/pre-commit-check: 0eacd5104509f05f99c25f845730341bd4984e44ccf74e3a1996e850ded96e5e
-    reason: product/checks/decision/one-check-workflow
     note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
   b91bf6d5ec8a408c5223eba8eb0fe791:
     operation: remove
@@ -902,35 +836,16 @@ events:
     reason: software/ontology/decision/software-workflow-start
     note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
 content:
-  63b8b540d35cf4354fb9cbf570c37011b3cc6df4a1b94362c0c221299e9541a5:
-    id: no-flexibility-until-needed
-    kind: decision
-    area: constitution
-    says: 'The ontology gains no flexibility until a real case shows it is needed: no field, option or way to change the ontology ships on the chance a product may want it.'
   81e1599bac40a06826fcca442f51bfbd92c1163fa7b2c2f860a140d449419a48:
     id: reply-is-a-message
     kind: decision
     area: capture
     says: Every reply of the owner is stored whole and once as a message and is never edited.
-  93ebbdb6052f0df5a246c733db6e40d4cadd34d53c21e616d61664ebfaa454eb:
+  613ac4158264b3b6426078bd181639827de29280046575d97e7d88d9c5828477:
     id: message
     kind: term
     area: capture
     says: One reply of a person or an agent, stored whole and once and never edited; its id is its date and a digest of who, when, where and the words.
-    src:
-    - location: src/ogy/writes.py#message
-      revision: unknown
-    facts:
-      by:
-        says: The actor who said it.
-      at:
-        says: When it was said, with a UTC offset.
-      where:
-        says: Where it was said, as a uri.
-      text:
-        says: The words, verbatim.
-      agreed:
-        says: The sentences and fingerprints this message agreed to.
   642bf0787f9691f146786b0ea2740dec1d861a2436f218db2744308731db43a8:
     id: why-kb-checked-in-git
     kind: decision
@@ -970,97 +885,31 @@ content:
     says: Each relation fact is accounted for by visible endpoints, a typed bundle, an internal count or a labelled boundary; bundling preserves field, direction, operation, overlay identity and witnesses without inventing ancestor relations.
     because:
     - decision/board-is-product
-  7e65965227bce0bd55c127aba5b1b4eaa0fc628605d9ee4debe5fec5d3365e74:
+  4f995d532cc908a474f97adf9a600f66b3e01d0e5f4ee9cc3cd8015802114c16:
     id: entry-wording
     kind: decision
     area: language
     says: The term entry still says its address is area/kind/id. Which wording does the glossary keep?
-    options:
-    - id: with-layer
-      label: <layer>/<area>/<kind>/<id>, or glossary/term/<id> for a term
-    - id: keep
-      label: 'Keep: area/kind/id'
-    - id: fable-wording
-      label: One item of one kind with an id that never changes, named by its address
-  69e2b59febc909ac31fd56fa26f008f2afd07a01287d1538830c1a4f278043ed:
+  4d2f1f8673f1dd6232c0c0ea55d3afcd76b2ce18137012a4bc9f7dab9cd461aa:
     id: part-wording
     kind: decision
     area: language
     says: The term part still writes its address as area/kind/id/part-kind/key. Which wording does the glossary keep?
-    options:
-    - id: with-layer
-      label: The parent's full address, then the part's kind and key
-      sets:
-        term/part:
-          says: "An entry inside its parent's file, addressed <parent>/<kind>/<key>: a step, an option."
-    - id: keep
-      label: 'Keep: area/kind/id/part-kind/key'
-      sets:
-        term/part:
-          says: An entry that lives inside another entry file and is addressed by its parent address, its kind and its key (area/kind/id/part-kind/key), such as a step of a workflow or an option of a decision.
-  85873a936e5a6fadee80dc111b0a6885d13eaad96edcbd2c4802ce73b9aaa1b8:
+  2b1a5c3bb7a0dac549e26831c87eaacbc744e9a0f55c4bb55fc2824ea01275e0:
     id: layer-wording
     kind: decision
     area: language
     says: The term layer still says business, technical or implementation; the layers are now the folders product and software. Which meaning does the glossary keep?
-    options:
-    - id: folders
-      label: One of the two top folders, product or software
-      sets:
-        term/layer:
-          says: One of the two top folders of the knowledge base, product or software, that an entry lives in; each kind lists the layers it may appear in, and the glossary is in none.
-    - id: who-decides
-      label: 'Keep: who decides an entry (business, technical, implementation)'
-      sets:
-        term/layer:
-          says: 'Who decides an entry: business (the owner only), technical (an agent proposes, the owner agrees) or implementation (an agent decides).'
-    - id: fable-wording
-      label: 'One of the two top folders: product (what and why) or software (how it is built)'
-      sets:
-        term/layer:
-          says: 'Top folder: product (what, why) or software (how); holds areas, not question types.'
-  668a5f74defe0c1893c1eb0afa1b5cb27d491a23bbdf148ddf05cb1dc5ad5661:
+  4d129e15d91588d214fff7c581c22ae15093eac8ad84d7a795eeb2e3b79cb787:
     id: address-wording
     kind: decision
     area: language
     says: The term address still says area/kind/id; an address is now <layer>/<area>/<kind>/<id>, and a term is glossary/term/<id> with no layer. Which wording does the glossary keep?
-    options:
-    - id: with-layer
-      label: <layer>/<area>/<kind>/<id>; a term is glossary/term/<id>
-      sets:
-        term/address:
-          says: 'The path that names an entry: <layer>/<area>/<kind>/<id>, as in product/review/workflow/review-and-reply; a part continues it with its own kind and key (.../step/apply); a term is glossary/term/<id>, with no layer.'
-    - id: area-first
-      label: 'Keep: area/kind/id'
-      sets:
-        term/address:
-          says: 'The path that names an entry: area/kind/id; a part continues it with its own kind and key, as in ogy/decision/x/option/y.'
-    - id: fable-wording
-      label: The name of an entry, <layer>/<area>/<kind>/<id>; a part adds its kind and key; a term has no layer or area
-      sets:
-        term/address:
-          says: An entry's name, <layer>/<area>/<kind>/<id>, not its file path; links hold one.
-  69a3c73aaff6fa858a64584ab98e2a4b0511a089d188c9eb345a72b93a55cb9e:
+  15e47ca7928ec5446d1692ff24d774aa125ffaec9f8d96820ea77f4e2b3d5144:
     id: area-wording
     kind: decision
     area: language
     says: The term area still gives glossary and ogy as its examples; an area is now the folder under a layer, named by topic. Which wording does the glossary keep?
-    options:
-    - id: topic-folder
-      label: The folder under a layer that groups entries by topic
-      sets:
-        term/area:
-          says: The folder under a layer that groups entries by topic, such as product/review or software/cli; it is named after a topic, never after the product.
-    - id: keep
-      label: 'Keep: one path segment, such as glossary or ogy'
-      sets:
-        term/area:
-          says: One path segment of an address that groups entries into one folder of the knowledge base, such as glossary or ogy.
-    - id: fable-wording
-      label: The folder under a layer that groups entries by topic, never named after the product
-      sets:
-        term/area:
-          says: A topic folder in one layer, never named like the product; not a kind.
   72ed4ea035dd11ccfab208fe17a1fac2a742f471ea76184283a46dfec05b7806:
     id: area-is-the-word
     kind: decision
@@ -1153,60 +1002,36 @@ content:
     - irreversible
     - authorization
     unit: one of
-  acd12efe4e77ebd507f5c1076b5fc1c022c71c4763632672c156fe15b635a52e:
+  734977327a5b9d2044d93073cffd9605f763c64cdb914ec1886a12c77df59a4b:
     id: option
     kind: term
     area: shared
     says: One way to answer a decision, with the field values it gives to the entries the decision covers, or null for an entry that does not exist under it.
-    src:
-    - location: docs/v5/loader-changes.md#4-decisions-messages-status-settlepy-new-about-200-lines-reads-names-from-settling
-      revision: e1ce8757b0a1
-  b921c6fe04723f0e95054e60d16b7a28b40053bfe045e548fb7035f8aa8ad761:
+  58a21dd515d70e0670e756dc397c0148421a5fbb8e2947bfe5e6d4b1a125cc8a:
     id: skill
     kind: term
     area: shared
     says: An explicit helper for an agent, elicit or ogy-capture; it holds a procedure, never state or policy.
-    src:
-    - location: README.md#what-goes-where
-      revision: e1ce8757b0a1
-  e23a67180675e85179800e695f997aa7f9c0a915c52d9e7473f4f0c3f5aeb25b:
+  c725f92cd8026b2fa06a5f08fabdf4f7eea3b96bea112ca558f36b70006cef2f:
     id: ogy
     kind: term
     area: shared
     says: 'The tool: a checked YAML knowledge base kept in Git, with a library, a command line, an MCP server and skills for agents.'
-    src:
-    - location: README.md#ogy
-      revision: e1ce8757b0a1
-    avoid:
-    - OGI
-  22611d001accff50e416bbbf66e0ae1585b98bb265eb3dc0b83d952f1029abb7:
+  89afd30c3ab7c6d5d6f85870e939682904299fcfc466a8372e78717b638a5407:
     id: knowledge-base
     kind: term
     area: shared
     says: The folder of entries, usually kb/, checked by ogy and kept in Git; it is changed only through ogy, never by editing its YAML.
-    src:
-    - location: README.md#writing
-      revision: e1ce8757b0a1
-    avoid:
-    - docs/kb
-  6c58565cbf4757023e69f02400c9aaa2f1dfe2dbdf9ffa105d61d11c8343c79b:
+  20a59f42da271760565e0018a14ddda720e7e1fc8babbf42449a89ec4b22b065:
     id: card
     kind: term
     area: shared
     says: One question or sentence shown to the owner, with options and a recommended answer, so that yes accepts the recommendation.
-    src:
-    - location: skills/elicit/SKILL.md#5-show-each-question-as-a-card
-      revision: e1ce8757b0a1
-  77df9d88538c94cb161b196e89c222048207c3a48e2addb764d985e99d1bf5a5:
+  d3ba1d8e684874c1df51081afc26b12c86bea930fa668707424abe346d42dac8:
     id: glossary
     kind: term
     area: shared
     says: The one global list kb/glossary/terms.yml of terms; it is YAML only, printed by ogy glossary and never generated as a Markdown document.
-    src:
-    - location: docs/v5/loader-changes.md#12-glossary-termspy-new-about-100-lines
-      revision: e1ce8757b0a1
-    avoid:
-    - glossary.md
   d8dde31d5d93a8118f1cb7bd82ec360d4a209bfbea6a7619e0bbd69d4f7504dd:
     id: analyst
     kind: actor
@@ -1279,63 +1104,36 @@ content:
     - location: src/ogy/mcp_server.py#build
       revision: unknown
     nature: program
-  25713daaff4af46298d72ade3674f0ec67084721780e1071a7131faee6325701:
+  07a0eebcc5e4c115603fe05c23b11ed639e3ce82b7ec72dd8a96c31458503289:
     id: review-triage
     kind: decision
     area: ontology
     says: What happens with the ontology review's findings?
-    options:
-    - id: triage-and-build
-      label: Record the triage and build the fix-now items in order
-    - id: regroup-first
-      label: Regroup the findings before building any
   2020ddba0e6d3f7cb125655377bfe9266268c06dabce0e688b4ddce8b8377480:
     id: review-fix-order
     kind: decision
     area: ontology
     says: "The fix-now items of the ontology review are built in this order: 1 a migration rule for kind changes; 2 an example knowledge base run as a regression fixture on every kind change; 3 a field-reader report; 4 the actor nature system, with step.actor naming actors only; 5 layer-root homes and a glossary per area; 6 rule.on dropped for `by` on externals, workflows, entities, attributes and guards; 7 conditional requirements (if_equals, needs_field) and choice.when; 8 external.terms, effect.value, config_key.used_by and config_key.default cut; 9 guess.value renamed to sets; 10 terms compressed, moving distinct into says and avoid first; 11 a guidance field per kind and `ogy kinds --map`, with guidance on because against by; 12 the environment example of docs/guidance.md fixed. Items 4, 5, 6 and 9 change the structure and wait for the owner's card; keep and park items get a bead each group."
-  53590283e2efabde64b448c5b60b3395d8ecd795f2952c1ca4713f570da5975e:
+  32a8d9d1cba590df0088812d727f3f4d108d4c7f2ba027239a122de705a36842:
     id: one-actor-kind
     kind: decision
     area: ontology
     says: The ontology has the kind `persona` for who uses the product, and the owner asked why `persona`, actor and `role` all exist. Is there one kind for who uses the product, and what is it called?
-    options:
-    - id: actor
-      label: One kind actor (nature human or ai); `persona` and `role` are avoided words
-    - id: keep
-      label: Keep the kind `persona`
-    - id: actor-three-natures
-      label: One kind actor (nature human, ai or program); `persona` and `role` are avoided words
-  3ab60d0641bc2a99f1cf2659dca8341bdef8339378dbf1d6cad94077a3a2e857:
+  51b1882ad170b7728fa4fbeedf2e7fe3d53aa601e9b45d7b58af51fa4b06f593:
     id: who-is-an-actor
     kind: decision
     area: ontology
     says: Who is an actor of the product, only the people and AI that use it, or anyone who uses or operates it, including a third-party system that invokes a workflow?
-    options:
-    - id: operates
-      label: Anyone who uses or operates the product, a person, an AI or a third-party system
-    - id: users-only
-      label: Only who uses the product
-  b0344cf6e954946196bace6865cdb6c7aff138830a070392f2abff3fc0841397:
+  69bc1aec7c64c47673c748a9a3aea4c312ede8d23a84b7801df8028c502deca8:
     id: variation-test
     kind: decision
     area: ontology
     says: When two kinds of the same thing differ, how does one tell whether the difference is an actor, a lifecycle state or an attribute?
-    options:
-    - id: by-what-differs
-      label: 'Different things they may do: actor; the product records the move and reacts: state; same actions, different outcome from a fact: attribute tested in a case; a name with a threshold is never an actor'
-    - id: actor-per-name
-      label: Every named variation is its own actor
-  f43ffd56c3fdc49128e83e93b640917a1045cad899b2a091fc4f5842074d65e1:
+  1a6f90bfb8858ab0bc69d273cf29e72144d4b2152e8f3e4a70eac4172d6ecc7f:
     id: variation-fields
     kind: decision
     area: ontology
     says: Which fields does the ontology add to model conditional choices, derived facts and actor variations?
-    options:
-    - id: fewer
-      label: Add `choice.when` and `attr.derived` only; conditions may name actors; no `actor.is` or `actor.kept_as`
-    - id: all-four
-      label: Add `choice.when`, `attr.derived`, `actor.is` and `actor.kept_as`
   96d4a1085d2131b293a024ea2df13d303e60c335cd9121627c1d24351d32d200:
     id: no-repository-kinds
     kind: decision
@@ -1396,20 +1194,11 @@ content:
     kind: decision
     area: storage
     says: "ogy's own knowledge base groups entries by topic. product: capture, review, removal, checks, setup, inspection, evals, language, ontology, people. software: cli, mcp, writes, storage, checks, setup, ontology, packaging. No area is named after the product."
-  92bd3085993dff10e54f9a35ae226ae5b9260461141a721dfe17d4087dc8130e:
+  b966d97a2ad3d6947d2e64a03407eaa4efd74f4e8cbf8dbd7a33b1c0ef7c15d4:
     id: topic-areas
     kind: decision
     area: storage
     says: ogy's knowledge base has one area per layer named after the product (ogy), which check warns about. Which areas do new entries go to?
-    options:
-    - id: by-topic
-      label: 'product: capture, review, removal, checks, setup, inspection, evals, terms; software: cli, mcp, writes, storage, checks, setup'
-    - id: by-kind-of-work
-      label: 'Fewer, wider areas: product/requirements and software/implementation'
-    - id: by-topic-extended
-      label: by-topic, plus product/people, product/ontology, software/ontology, software/packaging; product/terms is named product/language
-    - id: folders-are-the-list
-      label: No rule lists the areas; the folders of the tree are the list
   d16d27cf442c1302376e469298e4a34c07ccd3269d342886fbaff8a1405054f5:
     id: write-lock
     kind: term
@@ -1423,23 +1212,11 @@ content:
         says: No write holds the lock.
       held:
         says: One write holds it; another write is refused.
-  fb9a679ff2f7bf45361886f1be1d58f42866dbdc586ccda9b7a88e1e067d728d:
+  ba892fb8e3876e1c9e0db4058c899aef9a3c8942ff93d837d9fa501fb8ac4242:
     id: built-line
     kind: term
     area: storage
     says: One line of a built file under built/, written by the tool when the proof of an entry passed.
-    src:
-    - location: src/ogy/built.py#Line
-      revision: unknown
-    facts:
-      own:
-        says: 'The build hash of the entry that was proved: its fingerprint, proofs and what its kind reaches.'
-      deps:
-        says: The build hashes of the entries it depends on.
-      covers:
-        says: What the proof covers.
-      sourced:
-        says: The hash of each code or doc source it was captured from.
   5bde9896a8eb5633b9badf5d6004923df508bf4b307de038885eb98ed57be86b:
     id: fingerprint-length
     kind: parameter
@@ -1627,63 +1404,6 @@ content:
       source: actor/agent
       to: flow/capture-entries#steps/search
       via: ogy show <address>
-  381086e29236d81aaf8fe70ca9663263d6c250cac2aba4323eaca1088e5784a7:
-    id: check-and-land
-    kind: flow
-    area: checks
-    says: An agent or CI checks the knowledge base before it hands over or lands.
-    src:
-    - location: src/ogy/ops.py#run_check
-      revision: unknown
-    steps:
-    - id: run
-      who: actor/agent
-      does: The agent runs ogy check, CI runs ogy check --base against main, and --landing is added before a land.
-      outcomes:
-      - id: run
-        label: Check
-        to:
-          step: flow/check-and-land#steps/judge
-      mode: choice
-    - id: judge
-      who: unknown
-      does: ogy runs the shared check.
-      to: flow/check
-      outcomes:
-      - id: findings
-        label: findings
-        to:
-          complete: The findings are printed and the exit code is 1.
-        when:
-          text: the check reports a finding
-      - id: otherwise
-        label: otherwise
-        to:
-          complete: No finding; the knowledge base may be handed over or landed.
-      - id: clean
-        label: clean
-        to:
-          complete: No finding; the knowledge base may be handed over or landed.
-      - id: blocked
-        label: blocked
-        to:
-          complete: The findings are printed and the exit code is 1.
-      mode: call
-    entries:
-    - id: start
-      kind: start
-      source: actor/agent
-      to: flow/check-and-land#steps/run
-    - id: check-landing
-      kind: interaction
-      source: actor/agent
-      to: flow/check-and-land#steps/run
-      via: ogy check --landing [--base <commit>]
-    - id: check
-      kind: interaction
-      source: actor/agent
-      to: flow/check-and-land#steps/run
-      via: ogy check [area] [--base <commit>] [--landing]
   6ceaa17563fc4ea27f1b5ed48dc38cf9f5ccd4edf0bca5e01bf0acde59d973e3:
     id: check-and-land
     kind: flow
@@ -1777,7 +1497,7 @@ content:
       findings: {}
       diagnostics:
         says: diagnostics
-  d469efd3e0620278d616958153841f83d188c0d120d87e01638e341cc0bd776e:
+  a1de415469813d1dae6b04a1f01cde744629eac783b65ef3464a68cb20c82fa4:
     id: removed-item
     kind: term
     area: removal
@@ -1790,17 +1510,13 @@ content:
         says: The address of the decision that said so, or plain words.
       snapshot:
         says: The entry as it was in its file, parts included.
-      replaced-by:
-        says: The address that replaces it, when one does.
       last-seen:
         says: The commit it was last seen in.
       id:
         says: The removed address; no entry may take it again.
       hash:
         says: Its fingerprint when it was removed.
-      at:
-        says: When it was removed.
-  a421de8ccb7807992dc222087d1b03945cf677c317a69e97684c9d9c9f70d0cf:
+  542f8f75f5391b5f9f39c931888957c63bd87a04279feabe6712f8c91d01d9e1:
     id: removed-item
     kind: term
     area: removal
@@ -1813,15 +1529,11 @@ content:
         says: The address of the decision that said so, or plain words.
       snapshot:
         says: The entry as it was in its file, parts included.
-      replaced-by:
-        says: The address that replaces it, when one does.
       last-seen:
         says: The commit it was last seen in.
       id:
         says: The removed address; no entry may take it again.
-      hash:
-        says: Its fingerprint when it was removed.
-  6af8290ebb808b10275dd67020823da9d1720c64d9ebb450179bec9fa9998b85:
+  38dd3d212e3c1833e3c65a36f22fcc52e3c0e263c2df1dbdc82f27f6f9a5de52:
     id: removed-item
     kind: term
     area: removal
@@ -1834,44 +1546,8 @@ content:
         says: The address of the decision that said so, or plain words.
       snapshot:
         says: The entry as it was in its file, parts included.
-      replaced-by:
-        says: The address that replaces it, when one does.
       last-seen:
         says: The commit it was last seen in.
-      id:
-        says: The removed address; no entry may take it again.
-  c6233c39cf530009486fe2fcb0410ba5ec3aa6fae8ef1829f132114da54a307a:
-    id: removed-item
-    kind: term
-    area: removal
-    says: One removed entry in the removed.yml of its area, appended once and never edited.
-    src:
-    - location: src/ogy/removed.py#Item
-      revision: unknown
-    facts:
-      why:
-        says: The address of the decision that said so, or plain words.
-      snapshot:
-        says: The entry as it was in its file, parts included.
-      replaced-by:
-        says: The address that replaces it, when one does.
-      last-seen:
-        says: The commit it was last seen in.
-  d1f25bc3c085c75e57b906fa9183a83cb4545835ce7999a706e2eabadecfbad7:
-    id: removed-item
-    kind: term
-    area: removal
-    says: One removed entry in the removed.yml of its area, appended once and never edited.
-    src:
-    - location: src/ogy/removed.py#Item
-      revision: unknown
-    facts:
-      why:
-        says: The address of the decision that said so, or plain words.
-      snapshot:
-        says: The entry as it was in its file, parts included.
-      replaced-by:
-        says: The address that replaces it, when one does.
   cb8324859a37445f5a5a5f03bdfbe54079e4892a19e668b035e2961dd19724e7:
     id: removed-item
     kind: term
@@ -1951,150 +1627,6 @@ content:
       source: actor/owner
       to: flow/init-repository#steps/run
       via: ogy init [--ontology <name>] [--land <branch>] [--check]
-  b833ae897781ce39dcec5e6bbe10d4bd541a2b5d642f1f5c3742912702779f88:
-    id: pre-commit-check
-    kind: flow
-    area: checks
-    says: 'Every commit is made only when ogy check passes on the staged tree: a code rename can break a code: source without a knowledge-base change.'
-    src:
-    - location: src/ogy/init.py#HOOK
-      revision: unknown
-    because:
-    - decision/pre-commit-realizes
-    steps:
-    - id: commit
-      who: actor/committer
-      does: Git starts a commit of a person or an agent and runs the hook.
-      outcomes:
-      - id: commit
-        label: Commit
-        to:
-          step: flow/pre-commit-check#steps/check
-      mode: choice
-    - id: check
-      who: unknown
-      does: The hook writes the staged tree as a commit and runs the shared check on it.
-      to: flow/check
-      outcomes:
-      - id: untouched
-        label: untouched
-        to:
-          complete: The commit is made.
-        when:
-          text: the commit changes nothing under docs/kb
-      - id: findings
-        label: findings
-        to:
-          complete: The commit is refused and the findings are printed.
-        when:
-          text: ogy check reports a finding
-      - id: otherwise
-        label: otherwise
-        to:
-          complete: The commit is made.
-      - id: clean
-        label: clean
-        to:
-          complete: The commit is made.
-      - id: blocked
-        label: blocked
-        to:
-          complete: The commit is refused and the findings are printed.
-      mode: call
-    - id: skip
-      who: unknown
-      does: A commit that changes nothing under docs/kb is not checked.
-      outcomes:
-      - id: untouched
-        label: untouched
-        to:
-          complete: The commit is made.
-        when:
-          text: the commit changes nothing under docs/kb
-      - id: otherwise
-        label: otherwise
-        to:
-          step: flow/pre-commit-check#steps/check
-      mode: automatic
-    entries:
-    - id: start
-      kind: start
-      source: actor/committer
-      to: flow/pre-commit-check#steps/commit
-    - id: pre-commit-hook
-      kind: interaction
-      source: actor/committer
-      to: flow/pre-commit-check#steps/commit
-      via: git commit (runs the prek entry `ogy hook pre-commit` when the repo has a prek config, else .githooks/pre-commit)
-  2e3dce8afc14808ed01fb33a6c177fb9baca0285b30cb54cded0e834d11c5a07:
-    id: pre-commit-check
-    kind: flow
-    area: checks
-    says: 'Every commit is made only when ogy check passes on the staged tree: a code rename can break a code: source without a knowledge-base change.'
-    src:
-    - location: src/ogy/init.py#HOOK
-      revision: unknown
-    because:
-    - decision/pre-commit-realizes
-    steps:
-    - id: commit
-      who: actor/committer
-      does: Git starts a commit of a person or an agent and runs the hook.
-      outcomes:
-      - id: commit
-        label: Commit
-        to:
-          step: flow/pre-commit-check#steps/check
-      mode: choice
-    - id: check
-      who: unknown
-      does: The hook writes the staged tree as a commit and runs the shared check on it.
-      to: flow/check
-      outcomes:
-      - id: findings
-        label: findings
-        to:
-          complete: The commit is refused and the findings are printed.
-        when:
-          text: ogy check reports a finding
-      - id: otherwise
-        label: otherwise
-        to:
-          complete: The commit is made.
-      - id: clean
-        label: clean
-        to:
-          complete: The commit is made.
-      - id: blocked
-        label: blocked
-        to:
-          complete: The commit is refused and the findings are printed.
-      mode: call
-    - id: skip
-      who: unknown
-      does: A commit that changes nothing under docs/kb is not checked.
-      outcomes:
-      - id: untouched
-        label: untouched
-        to:
-          complete: The commit is made.
-        when:
-          text: the commit changes nothing under docs/kb
-      - id: otherwise
-        label: otherwise
-        to:
-          step: flow/pre-commit-check#steps/check
-      mode: automatic
-    entries:
-    - id: start
-      kind: start
-      source: actor/committer
-      to: flow/pre-commit-check#steps/commit
-    - id: pre-commit-hook
-      kind: interaction
-      source: actor/committer
-      to: flow/pre-commit-check#steps/commit
-      via: git commit (runs the prek entry `ogy hook pre-commit` when the repo has a prek config, else .githooks/pre-commit)
   0eacd5104509f05f99c25f845730341bd4984e44ccf74e3a1996e850ded96e5e:
     id: pre-commit-check
     kind: flow

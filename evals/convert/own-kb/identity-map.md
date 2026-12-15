@@ -9,8 +9,8 @@
 | constitution/principle/intuitive-for-ai | decision/intuitive-for-ai | converted |  |  |
 | constitution/principle/layers-split-business-from-technical | decision/layers-split-business-from-technical | converted |  |  |
 | constitution/principle/made-for-minds | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
-| constitution/principle/missing-is-computed | - | refused | removed | the removed id missing-is-computed is reused by the live entry decision/missing-is-computed |
-| constitution/principle/no-flexibility-until-needed | decision/no-flexibility-until-needed | removed | removed |  |
+| constitution/principle/missing-is-computed | - | lost | removed | v1 does not allow the removed entry's original home (the area or layer of its address) |
+| constitution/principle/no-flexibility-until-needed | - | lost | removed | v1 does not allow the removed entry's original home (the area or layer of its address) |
 | constitution/principle/one-owner-per-fact | decision/one-owner-per-fact | converted |  |  |
 | constitution/principle/rigid-where-checked | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
 | constitution/principle/storage-is-a-projection | decision/storage-is-a-projection | converted |  |  |
@@ -102,13 +102,8 @@
 | product/capture/decision/write-plan/option/whole-base | decision/write-plan#options/whole-base | converted | options |  |
 | product/capture/entity/entry | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
 | product/capture/entity/entry/attr/says | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
-| product/capture/entity/entry/attr/src | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
+| product/capture/entity/entry/attr/src | - | lost | removed | the snapshot does not pass v1's field check, so it is listed whole |
 | product/capture/entity/message | term/message | removed | removed |  |
-| product/capture/entity/message/attribute/agreed | term/message#facts/agreed | removed | facts | part of a removed entry; its key stays reserved |
-| product/capture/entity/message/attribute/at | term/message#facts/at | removed | facts | part of a removed entry; its key stays reserved |
-| product/capture/entity/message/attribute/by | term/message#facts/by | removed | facts | part of a removed entry; its key stays reserved |
-| product/capture/entity/message/attribute/text | term/message#facts/text | removed | facts | part of a removed entry; its key stays reserved |
-| product/capture/entity/message/attribute/where | term/message#facts/where | removed | facts | part of a removed entry; its key stays reserved |
 | product/capture/goal/one-checked-door | pain/hand-edits-break-the-kb | converted | wanted | pain.wanted |
 | product/capture/interface/answer | flow/store-owner-words#entries/answer | merged | entries | interaction entry on flow/store-owner-words#steps/store |
 | product/capture/interface/find | flow/capture-entries#entries/find | merged | entries | interaction entry on flow/capture-entries#steps/search |
@@ -181,7 +176,7 @@
 | product/checks/workflow/check-and-land/step/judge | flow/check-and-land#steps/judge | converted | steps |  |
 | product/checks/workflow/check-and-land/step/judge/case/blocked | flow/check-and-land#outcomes/judge/blocked | converted | outcomes |  |
 | product/checks/workflow/check-and-land/step/judge/case/clean | flow/check-and-land#outcomes/judge/clean | converted | outcomes |  |
-| product/checks/workflow/check-and-land/step/judge/case/findings | flow/check-and-land#outcomes/judge/findings | removed | removed | part key stays reserved |
+| product/checks/workflow/check-and-land/step/judge/case/findings | - | lost | removed | the snapshot does not pass v1's field check, so it is listed whole |
 | product/checks/workflow/check-and-land/step/judge/case/otherwise | flow/check-and-land#outcomes/judge/otherwise | removed | removed | part key stays reserved |
 | product/checks/workflow/check-and-land/step/run | flow/check-and-land#steps/run | converted | steps |  |
 | product/checks/workflow/check-and-land/step/run/choice/run | flow/check-and-land#outcomes/run/run | converted | outcomes |  |
@@ -545,9 +540,6 @@
 | product/inspection/workflow/walk-product/step/walk/choice/walk | flow/walk-product#outcomes/walk/walk | converted | outcomes |  |
 | product/language/area/language | area/language | converted |  |  |
 | product/language/decision/address-wording | decision/address-wording | removed | removed |  |
-| product/language/decision/address-wording/option/area-first | decision/address-wording#options/area-first | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/address-wording/option/fable-wording | decision/address-wording#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/address-wording/option/with-layer | decision/address-wording#options/with-layer | removed | options | part of a removed entry; its key stays reserved |
 | product/language/decision/area-first-wording | decision/area-first-wording | converted |  |  |
 | product/language/decision/area-first-wording/option/area-first | decision/area-first-wording#options/area-first | converted | options |  |
 | product/language/decision/area-first-wording/option/layer-first | decision/area-first-wording#options/layer-first | converted | options |  |
@@ -556,9 +548,6 @@
 | product/language/decision/area-word/option/no-rule | decision/area-word#options/no-rule | converted | options |  |
 | product/language/decision/area-word/option/other | decision/area-word#options/other | converted | options |  |
 | product/language/decision/area-wording | decision/area-wording | removed | removed |  |
-| product/language/decision/area-wording/option/fable-wording | decision/area-wording#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/area-wording/option/keep | decision/area-wording#options/keep | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/area-wording/option/topic-folder | decision/area-wording#options/topic-folder | removed | options | part of a removed entry; its key stays reserved |
 | product/language/decision/audiences | decision/audiences | converted |  |  |
 | product/language/decision/audiences/option/four-actors | decision/audiences#options/four-actors | converted | options |  |
 | product/language/decision/audiences/option/not-now | decision/audiences#options/not-now | converted | options |  |
@@ -573,9 +562,6 @@
 | product/language/decision/card-senses/option/nothing | decision/card-senses#options/nothing | converted | options |  |
 | product/language/decision/card-senses/option/split | decision/card-senses#options/split | converted | options |  |
 | product/language/decision/entry-wording | decision/entry-wording | removed | removed |  |
-| product/language/decision/entry-wording/option/fable-wording | decision/entry-wording#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/entry-wording/option/keep | decision/entry-wording#options/keep | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/entry-wording/option/with-layer | decision/entry-wording#options/with-layer | removed | options | part of a removed entry; its key stays reserved |
 | product/language/decision/glossary-is-in-the-ontology | decision/glossary-is-in-the-ontology | converted |  |  |
 | product/language/decision/glossary-is-in-the-ontology/option/document | decision/glossary-is-in-the-ontology#options/document | converted | options |  |
 | product/language/decision/glossary-is-in-the-ontology/option/kind | decision/glossary-is-in-the-ontology#options/kind | converted | options |  |
@@ -593,12 +579,7 @@
 | product/language/decision/hat-and-lens/option/none | decision/hat-and-lens#options/none | converted | options |  |
 | product/language/decision/hat-and-lens/option/terms | decision/hat-and-lens#options/terms | converted | options |  |
 | product/language/decision/layer-wording | decision/layer-wording | removed | removed |  |
-| product/language/decision/layer-wording/option/fable-wording | decision/layer-wording#options/fable-wording | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/layer-wording/option/folders | decision/layer-wording#options/folders | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/layer-wording/option/who-decides | decision/layer-wording#options/who-decides | removed | options | part of a removed entry; its key stays reserved |
 | product/language/decision/part-wording | decision/part-wording | removed | removed |  |
-| product/language/decision/part-wording/option/keep | decision/part-wording#options/keep | removed | options | part of a removed entry; its key stays reserved |
-| product/language/decision/part-wording/option/with-layer | decision/part-wording#options/with-layer | removed | options | part of a removed entry; its key stays reserved |
 | product/language/decision/shared-entries-home | decision/shared-entries-home | converted |  |  |
 | product/language/decision/shared-entries-home/option/a | decision/shared-entries-home#options/a | converted | options |  |
 | product/language/decision/shared-entries-home/option/b | decision/shared-entries-home#options/b | converted | options |  |
@@ -690,11 +671,11 @@
 | product/removal/decision/why-nothing-silently-dropped/option/drop | decision/why-nothing-silently-dropped#options/drop | removed | options | part of a removed entry; its key stays reserved |
 | product/removal/decision/why-nothing-silently-dropped/option/this-pain | decision/why-nothing-silently-dropped#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
 | product/removal/entity/removed-item | term/removed-item | converted |  |  |
-| product/removal/entity/removed-item/attr/at | term/removed-item#facts/at | removed | removed | part key stays reserved |
+| product/removal/entity/removed-item/attr/at | - | lost | removed | the snapshot does not pass v1's field check, so it is listed whole |
 | product/removal/entity/removed-item/attr/hash | term/removed-item#facts/hash | removed | removed | part key stays reserved |
 | product/removal/entity/removed-item/attr/id | term/removed-item#facts/id | removed | removed | part key stays reserved |
 | product/removal/entity/removed-item/attr/last-seen | term/removed-item#facts/last-seen | removed | removed | part key stays reserved |
-| product/removal/entity/removed-item/attr/replaced-by | term/removed-item#facts/replaced-by | removed | removed | part key stays reserved |
+| product/removal/entity/removed-item/attr/replaced-by | - | lost | removed | the snapshot does not pass v1's field check, so it is listed whole |
 | product/removal/entity/removed-item/attr/snapshot | term/removed-item#facts/snapshot | removed | removed | part key stays reserved |
 | product/removal/entity/removed-item/attr/why | term/removed-item#facts/why | removed | removed | part key stays reserved |
 | product/removal/goal/nothing-silently-dropped | pain/silent-drops | converted | wanted | pain.wanted |
@@ -854,20 +835,20 @@
 | product/review/decision/why-requirements-agreed/option/drop | decision/why-requirements-agreed#options/drop | removed | options | part of a removed entry; its key stays reserved |
 | product/review/decision/why-requirements-agreed/option/this-pain | decision/why-requirements-agreed#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
 | product/review/entity/decision | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
-| product/review/entity/decision/attr/answers | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
+| product/review/entity/decision/attr/answers | - | lost | removed | the snapshot does not pass v1's field check, so it is listed whole |
 | product/review/entity/decision/attr/question | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
 | product/review/entity/decision/attr/structure | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
 | product/review/entity/decision/transition/answer-again | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
 | product/review/entity/review-round | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
 | product/review/entity/review-round/state/forgotten | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
-| product/review/entity/review-round/state/kept | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
+| product/review/entity/review-round/state/kept | - | lost | removed | the snapshot does not pass v1's field check, so it is listed whole |
 | product/review/entity/review-round/transition/forget | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
 | product/review/entity/review-round/transition/save | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
 | product/review/enum/harm-tags | parameter/harm-tags | removed | removed |  |
 | product/review/enum/reply-items | parameter/reply-items | converted |  |  |
 | product/review/goal/fewest-questions | pain/flooded-with-questions | converted | wanted | pain.wanted |
 | product/review/goal/requirements-agreed | pain/guesses-look-decided | converted | wanted | pain.wanted |
-| product/review/guard/all-round-names-its-cards | - | refused | removed | a part's address has no owner above it |
+| product/review/guard/all-round-names-its-cards | - | lost | removed | v1 does not allow the removed entry's original home (the area or layer of its address) |
 | product/review/interface/dropped | flow/hand-over#entries/dropped | merged | entries | interaction entry on flow/hand-over#steps/list |
 | product/review/interface/reply | flow/review-and-reply#entries/reply | merged | entries | interaction entry on flow/review-and-reply#steps/reply |
 | product/review/interface/reply | flow/store-owner-words#entries/reply | merged | entries | interaction entry on flow/store-owner-words#steps/store |
@@ -1053,14 +1034,14 @@
 | software/checks/rule/ogy-has-no-plugin-system | decision/ogy-has-no-plugin-system | converted |  |  |
 | software/checks/rule/old-names-hang-on-a-term | decision/old-names-hang-on-a-term | merged |  | rule merged into the decision of the same id |
 | software/checks/rule/proposed-word-blocks-its-change | decision/proposed-word-blocks-its-change | merged |  | rule merged into the decision of the same id |
-| software/checks/workflow/pre-commit-check/step/check/case/findings | flow/pre-commit-check#outcomes/check/findings | removed | removed | part key stays reserved |
+| software/checks/workflow/pre-commit-check/step/check/case/findings | - | lost | removed | the snapshot does not pass v1's field check, so it is listed whole |
 | software/checks/workflow/pre-commit-check/step/check/case/otherwise | flow/pre-commit-check#outcomes/check/otherwise | removed | removed | part key stays reserved |
-| software/checks/workflow/pre-commit-check/step/check/case/untouched | flow/pre-commit-check#outcomes/check/untouched | removed | removed | part key stays reserved |
+| software/checks/workflow/pre-commit-check/step/check/case/untouched | - | lost | removed | the snapshot does not pass v1's field check, so it is listed whole |
 | software/checks/workflow/pre-commit-check/step/skip | flow/pre-commit-check#steps/skip | removed | removed | part key stays reserved |
 | software/checks/workflow/pre-commit-check/step/skip/case/otherwise | flow/pre-commit-check#outcomes/skip/otherwise | removed | outcomes | part of a removed entry; its key stays reserved |
 | software/checks/workflow/pre-commit-check/step/skip/case/untouched | flow/pre-commit-check#outcomes/skip/untouched | removed | outcomes | part of a removed entry; its key stays reserved |
 | software/cli/area/cli | area/cli | converted |  |  |
-| software/cli/command/message | - | refused | removed | a interface cannot live in software |
+| software/cli/command/message | - | lost | removed | the v1 kind has no v3 identity to keep reserved |
 | software/cli/decision/agent-view-projection | decision/agent-view-projection | converted |  |  |
 | software/cli/decision/agent-view-projection/option/new-read-command | decision/agent-view-projection#options/new-read-command | converted | options |  |
 | software/cli/decision/agent-view-projection/option/no | decision/agent-view-projection#options/no | converted | options |  |
@@ -1220,7 +1201,7 @@
 | software/mcp/dependency/argparse-mcp | - | lost |  | no v3 entry |
 | software/mcp/dependency/fastmcp | - | lost |  | no v3 entry |
 | software/mcp/external/mcp-clients | actor/mcp-clients | removed | removed |  |
-| software/mcp/guard/reply-names-its-round | - | refused | removed | a part's address has no owner above it |
+| software/mcp/guard/reply-names-its-round | - | lost | removed | v1 does not allow the removed entry's original home (the area or layer of its address) |
 | software/mcp/handler/run-tool | - | lost |  | no v3 entry |
 | software/mcp/quantity/service-idle-stop | parameter/service-idle-stop | converted |  |  |
 | software/mcp/rule/init-and-mcp-are-no-tools | decision/init-and-mcp-are-no-tools | converted |  |  |
@@ -1649,9 +1630,6 @@
 | software/ontology/decision/ogy-only-exceptions/option/no | decision/ogy-only-exceptions#options/no | converted | options |  |
 | software/ontology/decision/ogy-only-exceptions/option/principle | decision/ogy-only-exceptions#options/principle | converted | options |  |
 | software/ontology/decision/one-actor-kind | decision/one-actor-kind | removed | removed |  |
-| software/ontology/decision/one-actor-kind/option/actor | decision/one-actor-kind#options/actor | removed | options | part of a removed entry; its key stays reserved |
-| software/ontology/decision/one-actor-kind/option/actor-three-natures | decision/one-actor-kind#options/actor-three-natures | removed | options | part of a removed entry; its key stays reserved |
-| software/ontology/decision/one-actor-kind/option/keep | decision/one-actor-kind#options/keep | removed | options | part of a removed entry; its key stays reserved |
 | software/ontology/decision/one-word-each | decision/one-word-each | converted |  |  |
 | software/ontology/decision/one-word-each-terms | decision/one-word-each-terms | converted |  |  |
 | software/ontology/decision/one-word-each-terms/option/add | decision/one-word-each-terms#options/add | converted | options |  |
@@ -1774,8 +1752,6 @@
 | software/ontology/decision/repository-kinds/option/own-folder | decision/repository-kinds#options/own-folder | converted | options |  |
 | software/ontology/decision/repository-kinds/option/repo-kinds | decision/repository-kinds#options/repo-kinds | converted | options |  |
 | software/ontology/decision/review-triage | decision/review-triage | removed | removed |  |
-| software/ontology/decision/review-triage/option/regroup-first | decision/review-triage#options/regroup-first | removed | options | part of a removed entry; its key stays reserved |
-| software/ontology/decision/review-triage/option/triage-and-build | decision/review-triage#options/triage-and-build | removed | options | part of a removed entry; its key stays reserved |
 | software/ontology/decision/rigid-where-checked | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
 | software/ontology/decision/rows-are-a-family | decision/rows-are-a-family | converted |  |  |
 | software/ontology/decision/rows-are-a-family/option/family | decision/rows-are-a-family#options/family | converted | options |  |
@@ -1952,11 +1928,7 @@
 | software/ontology/decision/value-names-its-place/option/place-in-proof | decision/value-names-its-place#options/place-in-proof | converted | options |  |
 | software/ontology/decision/value-names-its-place/option/src-is-the-place | decision/value-names-its-place#options/src-is-the-place | converted | options |  |
 | software/ontology/decision/variation-fields | decision/variation-fields | removed | removed |  |
-| software/ontology/decision/variation-fields/option/all-four | decision/variation-fields#options/all-four | removed | options | part of a removed entry; its key stays reserved |
-| software/ontology/decision/variation-fields/option/fewer | decision/variation-fields#options/fewer | removed | options | part of a removed entry; its key stays reserved |
 | software/ontology/decision/variation-test | decision/variation-test | removed | removed |  |
-| software/ontology/decision/variation-test/option/actor-per-name | decision/variation-test#options/actor-per-name | removed | options | part of a removed entry; its key stays reserved |
-| software/ontology/decision/variation-test/option/by-what-differs | decision/variation-test#options/by-what-differs | removed | options | part of a removed entry; its key stays reserved |
 | software/ontology/decision/view-contract | decision/view-contract | converted |  |  |
 | software/ontology/decision/view-contract/option/rendering-language | decision/view-contract#options/rendering-language | converted | options |  |
 | software/ontology/decision/view-contract/option/shared-hints | decision/view-contract#options/shared-hints | converted | options |  |
@@ -1982,8 +1954,6 @@
 | software/ontology/decision/who-answered-computed/option/computed | decision/who-answered-computed#options/computed | converted | options |  |
 | software/ontology/decision/who-answered-computed/option/keep | decision/who-answered-computed#options/keep | converted | options |  |
 | software/ontology/decision/who-is-an-actor | decision/who-is-an-actor | removed | removed |  |
-| software/ontology/decision/who-is-an-actor/option/operates | decision/who-is-an-actor#options/operates | removed | options | part of a removed entry; its key stays reserved |
-| software/ontology/decision/who-is-an-actor/option/users-only | decision/who-is-an-actor#options/users-only | removed | options | part of a removed entry; its key stays reserved |
 | software/ontology/decision/wording-standard | decision/wording-standard | converted |  |  |
 | software/ontology/decision/wording-standard/option/every-reader | decision/wording-standard#options/every-reader | converted | options |  |
 | software/ontology/decision/wording-standard/option/new | decision/wording-standard#options/new | converted | options |  |
@@ -2124,10 +2094,6 @@
 | software/storage/decision/removed-ledger-store/option/marked | decision/removed-ledger-store#options/marked | converted | options |  |
 | software/storage/decision/removed-ledger-store/option/none | decision/removed-ledger-store#options/none | converted | options |  |
 | software/storage/decision/topic-areas | decision/topic-areas | removed | removed |  |
-| software/storage/decision/topic-areas/option/by-kind-of-work | decision/topic-areas#options/by-kind-of-work | removed | options | part of a removed entry; its key stays reserved |
-| software/storage/decision/topic-areas/option/by-topic | decision/topic-areas#options/by-topic | removed | options | part of a removed entry; its key stays reserved |
-| software/storage/decision/topic-areas/option/by-topic-extended | decision/topic-areas#options/by-topic-extended | removed | options | part of a removed entry; its key stays reserved |
-| software/storage/decision/topic-areas/option/folders-are-the-list | decision/topic-areas#options/folders-are-the-list | removed | options | part of a removed entry; its key stays reserved |
 | software/storage/decision/v3-entry-envelope | decision/v3-entry-envelope | converted |  |  |
 | software/storage/decision/v3-entry-envelope/option/both | decision/v3-entry-envelope#options/both | converted | options |  |
 | software/storage/decision/v3-entry-envelope/option/fields | decision/v3-entry-envelope#options/fields | converted | options |  |
@@ -2136,10 +2102,6 @@
 | software/storage/dependency/git | actor/git | converted |  |  |
 | software/storage/dependency/shelf | - | lost |  | no v3 entry |
 | software/storage/entity/built-line | term/built-line | removed | removed |  |
-| software/storage/entity/built-line/attribute/covers | term/built-line#facts/covers | removed | facts | part of a removed entry; its key stays reserved |
-| software/storage/entity/built-line/attribute/deps | term/built-line#facts/deps | removed | facts | part of a removed entry; its key stays reserved |
-| software/storage/entity/built-line/attribute/own | term/built-line#facts/own | removed | facts | part of a removed entry; its key stays reserved |
-| software/storage/entity/built-line/attribute/sourced | term/built-line#facts/sourced | removed | facts | part of a removed entry; its key stays reserved |
 | software/storage/entity/write-lock | term/write-lock | removed | removed |  |
 | software/storage/entity/write-lock/state/free | term/write-lock#states/free | removed | states | part of a removed entry; its key stays reserved |
 | software/storage/entity/write-lock/state/held | term/write-lock#states/held | removed | states | part of a removed entry; its key stays reserved |
@@ -2401,7 +2363,7 @@
 | software/writes/decision/write-refuses-any-new-finding | decision/write-refuses-any-new-finding | converted |  |  |
 | software/writes/decision/write-refuses-any-new-finding/option/anywhere | decision/write-refuses-any-new-finding#options/anywhere | converted | options |  |
 | software/writes/decision/write-refuses-any-new-finding/option/touched-only | decision/write-refuses-any-new-finding#options/touched-only | converted | options |  |
-| software/writes/guard/write-lock-free | - | refused | removed | a part's address has no owner above it |
+| software/writes/guard/write-lock-free | - | lost | removed | v1 does not allow the removed entry's original home (the area or layer of its address) |
 | software/writes/handler/apply-reply | - | lost |  | no v3 entry |
 | software/writes/handler/put | - | lost |  | no v3 entry |
 | software/writes/handler/record-answer | - | lost |  | no v3 entry |
