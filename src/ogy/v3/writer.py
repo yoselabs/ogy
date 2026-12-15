@@ -15,7 +15,7 @@ from ogy.v3.fingerprints import fingerprint
 from ogy.v3.git_reader import repository_root
 from ogy.v3.history import extend_history, require_import_mappings
 from ogy.v3.history_events import references, require
-from ogy.v3.history_write import prepare_history, resolve_history, retained_history
+from ogy.v3.history_write import resolve_history, retained_history
 from ogy.v3.inspections import unpack_batch
 from ogy.v3.links import Finding
 from ogy.v3.model import Record, record_data, shape_error
@@ -161,7 +161,9 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         generated = operation_events(authority, candidate, result.members)
         if generated.keys() & events.keys():
             shape_error("generated event identity collides with import")
-        candidate.history = prepare_history(authority, candidate, generated, {})
+        # Only content present in the locked base is already immutable; imports remain provisional.
+        combined = replace(extend_history(authority.history, generated, {}), baseline=authority.history.baseline)
+        candidate.history = resolve_history(current, candidate, combined)
         candidate = replace(candidate, answers=None, hypothetical=False)
         findings = tuple(check(candidate, mode="storage"))
         if any(finding.check == "R1" for finding in findings):

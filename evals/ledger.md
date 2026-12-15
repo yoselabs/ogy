@@ -20,6 +20,20 @@ refused for empty and forged answers, hypothetical views and approval claims.
 Gate results and focused regression totals are reported at handoff. These checks
 measure deterministic integrity, not owner comprehension or agent performance.
 
+Final projected retention (ogy-rh55): **untested as an agent eval**.
+Primary metric: import/explicit-edit retention equivalence failures; adopt at
+zero plus bare `just check` exit 0. Six cases across both layouts first produced
+two failures (new automatic projections retained a redundant three-day file)
+and four passing preservation controls. All six now pass, alongside 363 focused
+history cases. Newly retained content is selected against the final projected
+entries, with only the locked base's already-retained files pinned. Validated
+provisional references stay available through projection; the same resolver
+handles retention before publication. Imports and equivalent explicit edits
+produce identical history files, bytes and modes. Existing files, including
+ones arriving at lock acquisition, are never rewritten or discarded. No model
+arms or capture-quality claims; golden data unchanged. Final bare-gate results
+are reported at handoff.
+
 Slice 19 narrow S3 fix (ogy-xipo): **untested as an agent eval**. Primary
 metric: inconsistent import data-loss failures; adopt at zero plus bare
 `just check` exit 0. The extended S2 matrix first produced 16 failures and
@@ -2265,3 +2279,4 @@ ends with its process and changes no source files. An initial fixture error used
 `fields: [[]]` rather than the supported whole-target `fields: []`; its four
 setup failures are excluded from the regression result. Final gate result is
 reported at handoff.
+| (untested) 2026-12-15 | lane C seam: `ogy.v3.cli` is a dispatcher over `cli_check`, `cli_show`, `cli_put` (one module and one test file per verb); behaviour, output, exit codes and `--help` unchanged, so no eval applies; the existing CLI goldens and parse-exit tests are the check. |
