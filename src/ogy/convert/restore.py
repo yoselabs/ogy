@@ -5,12 +5,14 @@ from __future__ import annotations
 from copy import deepcopy
 
 from ogy.convert.build import build
+from ogy.convert.coerce import mapping
 from ogy.convert.decisions import sets_of
 from ogy.convert.flows import outcome, step_of
 from ogy.convert.links import Context
 from ogy.convert.model import AWAITING, REMOVED, IdentityRow, Loss, Note
 from ogy.convert.reader import V1Entry
 from ogy.convert.rows import cut_row
+from ogy.convert.sentinels import sentinel_losses, strip
 from ogy.convert.track import view
 from ogy.convert.tracker import WHOLE_LIMIT, Sink, Tracker, show
 from ogy.v3.model import validate_entry
@@ -52,7 +54,8 @@ def whole_content(item: dict[str, Value], kind: str, host: str, area: str, ctx: 
     content = build(entry, inner, f"{host}/{ident}", {})
     content["area"] = area
     try:
-        validate_entry(content)
+        validate_entry(strip(content))
+        ctx.sink.losses.extend(sentinel_losses(str(item["id"]), kind, content))
     except ValueError as error:
         ctx.sink.losses.append(
             Loss(
@@ -64,7 +67,7 @@ def whole_content(item: dict[str, Value], kind: str, host: str, area: str, ctx: 
         )
         return {}
     adopt(ctx, inner, skip=str(item["id"]))
-    return content
+    return mapping(strip(content))
 
 
 def part_body(item: dict[str, Value], owner: dict[str, Value], ctx: Context, *, scope: str, key: str) -> tuple[Value, Context]:
@@ -96,7 +99,7 @@ def part_body(item: dict[str, Value], owner: dict[str, Value], ctx: Context, *, 
         return option, inner
     names = {str(step["id"]) for step in owner.get("steps", [])}  # type: ignore[union-attr]
     kind = "case" if item.get("kind") == "case" else "choice"
-    step = Tracker({}, address.rsplit("/", 4)[0], "step", inner.sink)
+    step = Tracker({}, address.rsplit("/", 4)[0], "step", inner.sink, f"steps.{address.rsplit('/', 3)[1]}.")  # named from the whole entry
     return outcome(step, inner, key, body, kind=kind, steps=names, ends=ctx.ends.get(host, {}), host=host), inner
 
 

@@ -11,6 +11,7 @@ from ogy.convert.model import LOST, REFUSED, REMOVED, Conversion, IdentityRow, L
 from ogy.convert.plan import HOSTS
 from ogy.convert.restore import RENAMED, adopt, restore, whole_content
 from ogy.convert.rows import OLD_NAMES, cut_row
+from ogy.convert.sentinels import sentinel_losses, strip
 from ogy.convert.sweep import sweep_value
 from ogy.convert.track import plain
 from ogy.convert.tracker import WHOLE_LIMIT, Tracker, show
@@ -181,7 +182,8 @@ class Ledger:
             try:
                 restored, inner, body, index = restore(states[-1], item, self.ctx, scope=scope, key=key_of(item), step=step_of_part(item))
                 if restored is not None:
-                    validate_entry(restored)
+                    validate_entry(strip(restored))
+                    self.ctx.sink.losses.extend(sentinel_losses(str(item["id"]), kind, restored, within=body))
             except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
                 self.refuse(item, f"the removed part cannot be restated in v3: {error}")
                 continue
@@ -195,6 +197,7 @@ class Ledger:
         kept.reverse()
         states.reverse()
         try:
+            states = [mapping(strip(state)) for state in states]
             prints = [fingerprint(record_data(validate_entry(state))) for state in states]
             pending = [
                 (prints[i], states[i], item, self.event(item, {owner: prints[i]}, {owner: prints[i + 1]})) for i, item in enumerate(kept)

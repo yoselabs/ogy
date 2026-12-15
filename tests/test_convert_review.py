@@ -600,3 +600,37 @@ def test_a_restored_case_is_placed_by_an_exact_priority(tmp_path: Path, restored
     before = next(c for c in conversion.content.values() if c["id"] == "checkout")
     ids = [at(o, "id") for o in sequence(at(before, "steps", 0, "outcomes"))]
     assert ids == (["gone", "live", "otherwise"] if restored == BIG else ["live", "gone", "otherwise"])
+
+
+def test_a_literal_v3_reads_as_its_unresolved_marker_is_listed(tmp_path: Path) -> None:
+    enum = [{"id": "condition", "says": "A condition.", "members": ["good", "damaged", "unknown"]}]
+    conversion = convert_kb(small(tmp_path, {"product/shop/enums.yml": enum}))
+    rows = [loss for loss in conversion.losses if loss.v1 == "product/shop/enum/condition" and "unknown" in loss.detail]
+    assert [row.name for row in rows] == ["value.2"]
+
+
+def test_a_removed_enum_with_the_literal_lists_it_too(tmp_path: Path) -> None:
+    snapshot = {"says": "A condition.", "members": ["good", "unknown"]}
+    gone = removal("product/shop/enum/condition", "enum", "2026-11-20T10:00:00+00:00", snapshot=snapshot)
+    conversion = convert_kb(small(tmp_path, {"product/shop/removed.yml": {"format": 1, "items": [gone]}}))
+    assert [loss.name for loss in conversion.losses if loss.v1 == "product/shop/enum/condition" and loss.detail == "unknown"] == ["value.1"]
+
+
+def test_the_marker_the_converter_writes_itself_is_not_a_collision(tmp_path: Path) -> None:
+    flow = workflow(pay={"says": "Pay.", "cases": {"otherwise": {"then": "nowhere"}}})
+    conversion = convert_kb(small(tmp_path, {"product/shop/workflow/checkout.yml": flow}))
+    assert not [loss for loss in conversion.losses if loss.row.endswith("so the value does not survive a re-read.")]
+
+
+@pytest.mark.parametrize("source", ["http://example.org/fees", "https://example.org/fees", "mailto:a@b.c", "x:y"])
+def test_a_source_the_converter_does_not_know_is_kept_verbatim(tmp_path: Path, source: str) -> None:
+    conversion = convert_kb(small(tmp_path, {"product/shop/rule/fees.yml": {"says": "Fees.", "src": [source]}}))
+    assert (
+        at(
+            conversion.entries["decision/fees"] if "decision/fees" in conversion.entries else conversion.entries["rule/fees"],
+            "src",
+            0,
+            "location",
+        )
+        == source
+    )

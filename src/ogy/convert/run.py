@@ -8,11 +8,12 @@ from ogy.convert.build import build
 from ogy.convert.coerce import words
 from ogy.convert.interfaces import place_goal, place_interface
 from ogy.convert.links import Context
-from ogy.convert.model import LOST, MERGED, OPEN, REFUSED, Conversion, FieldRow, Gate, IdentityRow, Loss, Note
+from ogy.convert.model import CONVERTED, LOST, MERGED, OPEN, REFUSED, Conversion, FieldRow, Gate, IdentityRow, Loss, Note
 from ogy.convert.plan import Plan, identity_rows, plan_identities
 from ogy.convert.reader import V1Entry, read_v1
 from ogy.convert.removed import convert_ledgers
 from ogy.convert.rows import cut_row
+from ogy.convert.sentinels import sentinel_losses, strip
 from ogy.convert.sweep import sweep_value
 from ogy.convert.tracker import Sink, Tracker, show
 from ogy.v3.history import History, read_content, validate_history
@@ -97,11 +98,14 @@ def account_folded(entry: V1Entry, ctx: Context) -> None:
 def validate(out: Conversion) -> None:
     """v3 reads every entry and the whole history: a dangling reference, a reused id or a malformed event is listed."""
     entries: dict[str, Record] = {}
+    owners = {row.v3.partition("#")[0]: row.v1 for row in reversed(out.identity_map) if row.v3 and row.status in {CONVERTED, MERGED}}
     for address, data in out.entries.items():
         try:
-            entries[address] = validate_entry(data, address)
+            entries[address] = validate_entry(strip(data), address)
+            out.losses.extend(sentinel_losses(owners.get(address, address), str(data["kind"]), data))
         except ValueError as error:
             out.invalid.append((address, str(error)))
+        out.entries[address] = strip(data)  # type: ignore[assignment]
     try:
         events = {key: read_event(key, event) for key, event in out.events.items()}
         content = {key: read_content(key, data) for key, data in out.content.items()}

@@ -2716,3 +2716,8 @@ unchanged. Bare gate result is reported at handoff.
 | (untested) 2026-12-15 | ogy-4cbh: no xdist worker raises on a bad group name (plain `-n --dist=load` hit an xdist INTERNALERROR); the distributed tests assert the usage-error exit and the test id | none: deterministic pytester tests | Plain-load test red with the worker check applied everywhere, green with it off workers. A bad name beside another marker is reported as the joined label (low, left). |
 | (untested) 2026-12-15 | ogy-asg6 follow-up: the three help tests set NO_COLOR and PYTHON_COLORS=0, since a forced colour put escapes inside the help line | none: deterministic | Failed 3 of 8 under FORCE_COLOR=1 before, 8 of 8 pass after. |
 | (untested) 2026-12-15 | ogy-p0lx follow-up: `--worktree ""` is refused (exit 2); a clean compact run leaves an empty `gate-runner-python` (still root:test); a wrong-log test name is derived from the worktree | none: deterministic | Two tests added; the empty-name one fails with the check removed. |
+
+v1 to v3 converter, round 8 (2026-12-15, ogy-0hdb, ogy-jzvw): **untested as an agent eval**; deterministic only. Literals that read as v3
+sentinels are listed (never coerced), non-`doc:`/`code:` sources are kept verbatim, a removed case names its losses from the whole entry,
+and the inventory has one exactness rule (exact path, exact identity, exact removal event) with Astra's reproductions as damage controls
+in `tests/test_convert_exact.py`; see `evals/convert/README.md` ("Round 8").

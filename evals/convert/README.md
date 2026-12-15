@@ -175,3 +175,32 @@ table (25 malformed bases) that each exit 3 and build nothing.
 - A conditional case's `order` is now a listed reading ("its position among the outcomes"), so the rule can see it moved.
 - Counts (own base): 651 entries, 77 events, 2298 loss rows, 1831 reviewed readings (they were 1813); unaccounted 0, unread 0. Fixture:
   25 entries, 1 event, 107 loss rows, 31 readings (27).
+
+## Round 8 (Astra on 74b2f1e7)
+
+Two losses, fixed as classes, and one inventory rule that replaces the looser lookups.
+
+- **A literal that collides with a v3 sentinel is never coerced.** v3 reads the string `unknown` as the unresolved marker wherever a form
+  admits it, and `{fill: x}` as a fill. The converter now writes its own deliberate unresolved marker as `Intended` (`sentinels.py`), and
+  after each build re-reads every entry (live, restored whole, restored part) through v3: a place that comes back unresolved or as a fill
+  while the converter did not write it is a listed loss with its exact path (`value.2` for an enum member `unknown`). The built value is
+  the plain text, so nothing is silently changed. The own base has no such collision (0 rows).
+- **A source is decoded only in the forms the converter knows** (`doc:<revision>:<location>`, `code:<location>`). Any other string, such
+  as `http://...` or `mailto:...`, is kept verbatim as the location with revision `unknown`; it is never cut at a colon.
+- **A removed case names its losses from the whole entry** (`steps.<step>.cases.<key>.when.reads`), as a live one does; before, the step
+  was missing from the name.
+- **One exactness rule** (`tests/convert_inventory.py`, ogy-jzvw). Each v1 leaf, at its exact path with list indices, has one account: v3
+  re-read holds an equal typed value at the place its identity row and a small shared rename table map it to, or a loss, reading or
+  waiting answer names that leaf or a container above it. A nearby loss excuses nothing else, and nothing is "found somewhere in the
+  base". A null deletion and a patch target count (`sets` keys are translated through the rows). An outcome's `then` is compared as the
+  destination it resolves to (a step identity or an end's text). A removal is matched to the event of that item (its `event_key`, its own
+  instant and reason), whose before holds the qualified part and whose after does not; its snapshot leaves are checked inside that part
+  (a part's own removal row says where) or listed against it. The colon-fragment matching, the base-wide fallback and the inherited whole
+  decision scope are deleted.
+- Damage controls (`tests/test_convert_exact.py`): Astra's seven reproductions (swapped `term/tool` descriptions, swapped sources, a
+  proposal choosing another option, a deleted patch, a vanished guard, a deleted or redirected null deletion, a guard text equal to the
+  completion sentence with swapped destinations) and the removal reversals (later event deleted with the first reconnected to the live
+  entry, a snapshot changed and hashed again, a retained body swapped with a stranger, swapped instants, a retained case that leads
+  elsewhere while a live sibling holds the destination). Each must name the exact identity.
+- Counts are unchanged: own base 651 entries, 77 events, 2298 loss rows, 1831 readings; fixture 25 entries, 1 event, 107 loss rows, 31
+  readings; unaccounted 0, unread 0, inventory gaps 0 on both.

@@ -6,6 +6,7 @@ from ogy.convert.coerce import mapping, value, words
 from ogy.convert.common import common, reasons
 from ogy.convert.model import CONVERTED, LOST, MERGED, IdentityRow, Loss, Note
 from ogy.convert.rows import cut_row
+from ogy.convert.sentinels import UNKNOWN
 from ogy.convert.tracker import Tracker, show
 lazy from ogy.convert.links import Context
 lazy from ogy.v3.values import Value
@@ -112,7 +113,7 @@ def place(sub: Tracker, ctx: Context, host: str, steps: set[str], ends: dict[str
         found = destination(ctx, then, host, steps, ends)
     if found is None:
         sub.lose("then", "The destination is no step or end of this flow and no converted flow; v3 names it `unknown`.")
-    return value(found) if found is not None else "unknown"
+    return value(found) if found is not None else UNKNOWN
 
 
 def outcome(
@@ -155,7 +156,7 @@ def timeout_outcome(tr: Tracker, ctx: Context, raw: Value, *, steps: set[str], e
     if after and after.startswith("parameter/"):
         found["after"] = after
     else:
-        found["after"] = "unknown"
+        found["after"] = UNKNOWN
         sub.lose("after", "The timer is no converted parameter; v3 names it `unknown`.")
     found["to"] = place(sub, ctx, host, steps, ends)
     moves = moves_of(sub, ctx, sub.take("effects"))
@@ -190,7 +191,7 @@ def tail_of(
     if "to" in step:
         step["mode"] = "call"
     elif choices:
-        step["mode"] = "unknown" if cases else "choice"
+        step["mode"] = UNKNOWN if cases else "choice"
     elif cases:
         step["mode"] = "automatic"
 
@@ -202,7 +203,7 @@ def step_of(flow: Tracker, ctx: Context, key: str, body: Value, *, steps: set[st
     if actor and actor.startswith("actor/"):
         step["who"] = actor
     else:
-        step["who"] = "unknown"
+        step["who"] = UNKNOWN
         sub.lose("actor", "The actor is not a converted v3 actor; v3 names it `unknown`.")
     if sub.has("says"):
         step["does"] = sub.take("says")
@@ -262,7 +263,7 @@ def entry_of(tr: Tracker, ctx: Context, host: str, start: str | None, who: Value
         elif event:
             tr.lose("event", "The event names no converted transition.")
     if not entries and first:
-        source = who if isinstance(who, str) and who.startswith("actor/") else "unknown"
+        source = who if isinstance(who, str) and who.startswith("actor/") else UNKNOWN
         entries.append({"id": "start", "kind": "start", "source": source, "to": first})
     return entries
 

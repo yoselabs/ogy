@@ -3,22 +3,25 @@
 from __future__ import annotations
 
 from ogy.convert.coerce import value, words
+from ogy.convert.sentinels import UNKNOWN
 lazy from ogy.convert.links import Context
 lazy from ogy.convert.tracker import Tracker
 lazy from ogy.v3.values import Value
 
 
 def sources(raw: Value) -> list[dict[str, Value]]:
-    """v1 `code:<path>#<symbol>` and `doc:<commit>:<path>#<anchor>` items as v3 Source records."""
+    """v1 `code:<path>#<symbol>` and `doc:<commit>:<path>#<anchor>` items as v3 Source records. Any other text is kept verbatim as the
+    location (a URL keeps its scheme): the converter decodes only the encodings it knows."""
     found: list[dict[str, Value]] = []
     for item in raw if isinstance(raw, list) else []:
         text = str(item)
-        scheme, _, rest = text.partition(":")
-        if scheme == "doc" and ":" in rest:
-            revision, _, location = rest.partition(":")
+        if text.startswith("doc:") and ":" in text[4:]:
+            revision, _, location = text[4:].partition(":")
             found.append({"location": location, "revision": revision})
+        elif text.startswith("code:"):
+            found.append({"location": text[5:], "revision": UNKNOWN})
         else:
-            found.append({"location": rest or text, "revision": "unknown"})
+            found.append({"location": text, "revision": UNKNOWN})
     return found
 
 

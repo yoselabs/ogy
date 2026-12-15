@@ -5,6 +5,7 @@ from __future__ import annotations
 from ogy.convert.coerce import value, words
 from ogy.convert.model import CONVERTED, MERGED, Conversion, IdentityRow, Loss
 from ogy.convert.rows import cut_row
+from ogy.convert.sentinels import UNKNOWN
 from ogy.convert.tracker import Tracker, show
 lazy from ogy.convert.links import Context
 lazy from ogy.convert.reader import V1Entry
@@ -37,7 +38,7 @@ def place_interface(entry: V1Entry, tr: Tracker, ctx: Context, out: Conversion) 
             )
             continue
         who = next((step.get("who") for step in out.entries[flow].get("steps", []) if step.get("id") == part), None)  # type: ignore[union-attr]
-        source = who if isinstance(who, str) and who.startswith("actor/") else "unknown"
+        source = who if isinstance(who, str) and who.startswith("actor/") else UNKNOWN
         body: dict[str, Value] = {"id": entry.ident, "kind": "interaction", "source": source, "to": target}
         if isinstance(via, str):
             body["via"] = via
