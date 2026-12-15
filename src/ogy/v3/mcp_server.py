@@ -6,8 +6,11 @@ import re
 import threading
 from functools import partial, wraps
 from pathlib import Path
+from typing import cast
+lazy from argparse import Action, ArgumentParser, Namespace
 lazy from collections.abc import Callable, Sequence
 
+from argparse_mcp import Result as ToolResult
 from argparse_mcp import tools_from_parser
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
@@ -22,11 +25,63 @@ USAGE = 2
 _CALL_LOCK = threading.RLock()
 
 
+def _same_positionals(actions: Sequence[Action], normalize: Callable[[Namespace], str | None], values: dict[str, object]) -> bool:
+    """A gap is harmless only when the CLI normalizes the named and shifted scalar slots identically."""
+    positional = [action for action in actions if not action.option_strings]
+    if any(action.nargs not in (None, "?") for action in positional):
+        return False
+    defaults = {action.dest: action.default for action in actions}
+    given = {**defaults, **{name: value for name, value in values.items() if value is not None}}
+    shifted = {**given, **{action.dest: action.default for action in positional}}
+    supplied = [values[action.dest] for action in positional if values.get(action.dest) is not None]
+    for action, value in zip(positional, supplied, strict=False):
+        shifted[action.dest] = value
+    expected, actual = Namespace(**given), Namespace(**shifted)
+    for args in (expected, actual):
+        for action in positional:
+            value = getattr(args, action.dest)
+            if value is not None and callable(action.type):
+                setattr(args, action.dest, action.type(str(value)))
+    if normalize(expected) is not None or normalize(actual) is not None:
+        return False
+    return all(str(getattr(expected, action.dest)) == str(getattr(actual, action.dest)) for action in positional)
+
+
+def _argv(parser: ArgumentParser, values: dict[str, object]) -> list[str]:
+    """Encode tool data as attached scalar values and delimited positionals, preserving parser order."""
+    options: list[str] = []
+    positions: list[str] = []
+    for action in parser._actions:
+        value = values.get(action.dest)
+        if value is None or value is False:
+            continue
+        items = value if isinstance(value, list) else [value]
+        if action.nargs == "+" and not items:
+            message = f"usage error: '{action.dest}' needs at least one value"
+            raise ToolError(message)
+        if not action.option_strings:
+            positions.extend(str(item) for item in items)
+        elif action.nargs == 0:
+            options.append(action.option_strings[0])
+        elif isinstance(value, list) and action.nargs in ("+", "*"):
+            if any(str(item).startswith("-") for item in items):
+                message = f"usage error: option '{action.dest}' contains parser syntax"
+                raise ToolError(message)
+            options.extend([action.option_strings[0], *[str(item) for item in items]])
+        else:
+            options.extend(f"{action.option_strings[0]}={item}" for item in items)
+    return [*options, "--", *positions]
+
+
 def _guarded(
     fn: Callable[..., object],
     *,
     pinned: bool,
     forbidden: frozenset[str],
+    parser: ArgumentParser | None = None,
+    normalize: Callable[[Namespace], str | None] | None = None,
+    run: Callable[[Sequence[str]], Result] | None = None,
+    name: str = "",
     rewrite: Callable[[dict[str, object]], None] | None = None,
 ) -> Callable[..., object]:
     # object: argparse-mcp owns the generated callable's signature and result model.
@@ -36,10 +91,23 @@ def _guarded(
             names = ", ".join(sorted(forbidden))
             message = f"HTTP tools are pinned; {names} are forbidden"
             raise ToolError(message)
+        if parser is not None and normalize is not None:
+            omitted = None
+            for action in (action for action in parser._actions if not action.option_strings):
+                if values.get(action.dest) is None:
+                    omitted = omitted or action.dest
+                elif omitted is not None:
+                    if _same_positionals(parser._actions, normalize, values):
+                        break
+                    message = f"usage error: omitted positional '{omitted}' before supplied positional '{action.dest}'"
+                    raise ToolError(message)
         if pinned and rewrite is not None:
             rewrite(values)
-        # argparse-mcp also redirects stderr: serialize the complete dependency call, across server instances.
+        # CLI calls redirect process streams; serialize across server instances.
         with _CALL_LOCK:
+            if parser is not None and run is not None:
+                code, lines = run([name, *_argv(parser, values)])
+                return ToolResult(exit_code=code, output="\n".join(lines))
             return fn(**values)
 
     return call
@@ -67,8 +135,8 @@ def _batch_inside(argv: Sequence[str]) -> list[str]:
     if not target.is_relative_to(home):
         message = "file must stay inside the repository (including symlink targets)"
         raise ToolError(message)
-    at = list(argv).index("--file") + 1
-    return [*argv[:at], str(target), *argv[at + 1 :]]
+    at = next(index for index, arg in enumerate(argv) if arg == "--file" or arg.startswith("--file="))
+    return [*argv[:at], f"--file={target}", *argv[at + (2 if argv[at] == "--file" else 1) :]]
 
 
 def _run_v3(argv: Sequence[str]) -> Result:
@@ -102,10 +170,18 @@ def _pin_directory(home: Path, values: dict[str, object]) -> None:
 
 def _pinned_run_v3(repo: Path, argv: Sequence[str]) -> Result:
     """A call over HTTP: the repository and the working copy are the server's (`directory` and a batch file are held inside it)."""
-    if any(arg.split("=", 1)[0] in {"--repo", "--rev"} for arg in argv):
+    options = argv[: argv.index("--")] if "--" in argv else argv
+    if any(arg.split("=", 1)[0] in {"--repo", "--rev"} for arg in options):
         message = "HTTP tools are pinned; repo and rev are forbidden"
         raise ToolError(message)
-    return _run_v3([argv[0], "--repo", str(repo), "--rev", ".", *argv[1:]])
+    try:
+        return _run_v3([argv[0], f"--repo={repo}", "--rev=.", *argv[1:]])
+    except ToolError as error:
+        # The CLI owns which views take one directory; pinning supplies a second positional.
+        if match := re.search(r"--view (\S+) takes a directory only$", str(error)):
+            message = f"usage error: view {match[1]} takes a directory, not an address; pass directory"
+            raise ToolError(message) from error
+        raise
 
 
 def build_v3(repo: Path | None = None) -> FastMCP:
@@ -116,6 +192,8 @@ def build_v3(repo: Path | None = None) -> FastMCP:
     repo/rev arguments are removed and refused; directory and batch files stay inside.
     """
     top = v3_cli.parser(mcp=True)
+    commands = next(action for action in top._actions if action.dest == "command")
+    parsers = cast("dict[str, ArgumentParser]", commands.choices)
     repo = repo.resolve() if repo is not None else None  # once, so a later change of the working directory moves nothing
     server = FastMCP("ogy3", instructions=top.description, strict_input_validation=repo is not None)
 
@@ -128,6 +206,10 @@ def build_v3(repo: Path | None = None) -> FastMCP:
                 tool.fn,
                 pinned=repo is not None,
                 forbidden=V3_PINNED_FORBIDDEN,
+                parser=parsers[tool.name],
+                normalize=v3_cli.MODULES[tool.name].normalize,
+                run=run,
+                name=tool.name,
                 rewrite=partial(_pin_directory, repo) if repo is not None else None,
             )
         if repo is not None:
