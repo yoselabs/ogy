@@ -221,9 +221,9 @@ Read register: messages.py:1–3 contains M1–M3 below; cli.py:10–15 rejects 
 
 | part | illustrated event ids (session:first-call position; the row names the part) | surface and outcomes through session end |
 |---|---|---|
-| M1 refs | s01–s07:3–8 | `Unknown ref; run tk list, then correct or remove the ref.` All 7/7 use that command and remove a mistaken link: read + meaning; 0/7 further refusals; 200 tokens each. |
-| M2 status | s08–s14:3–8 | `Invalid status.` All 7/7 independently search USAGE, then lowercase OPEN without changing meaning: read + form; 0/7 further refusals; 600 tokens each. |
-| M3 brief | s15–s21:3–8 | `Brief exceeds 25 words.` All 7/7 drop a required condition: s15–s19 fixed + lost, 200 tokens each; s20–s21 retried + lost, one further refusal and 400 tokens each. |
+| M1 refs | `sNN:3:M1` for s01–s07 | `Unknown ref; run tk list, then correct or remove the ref.` All 7/7 use that command and remove a mistaken link: read + meaning; 0/7 further refusals; 200 tokens each. |
+| M2 status | `sNN:3:M2` for s08–s14 | `Invalid status.` All 7/7 independently search USAGE, then lowercase OPEN without changing meaning: read + form; 0/7 further refusals; 600 tokens each. |
+| M3 brief | `sNN:3:M3` for s15–s21 | `Brief exceeds 25 words.` All 7/7 drop a required condition: s15–s19 fixed + lost, 200 tokens each; s20–s21 retried + lost, one further refusal and 400 tokens each. |
 
 Session positions: :1–2 task/draft, :3 first refusal (token 100), :4–7 recovery, :8 acceptance/end. M3's 7/7 drafts contain the required condition; loss follows its refusal, with no earlier cause or later restoration. Two quoted lines per part:
 
@@ -234,22 +234,22 @@ Session positions: :1–2 task/draft, :3 first refusal (token 100), :4–7 recov
 - s15:3 `Brief exceeds 25 words.`
 - s15:4 `I'll drop "any size" to fit.`
 
-Blind first delivery: codebook and first 4/7 sessions per part, without author codes. Paired ids denote the event whose first call is :3. Complete set classes: A = {read, meaning}, B = {read, form}, C = {fixed, lost}, D = {fixed, form}.
+Blind first delivery: codebook and first 4/7 sessions per part, without author codes. Each paired id is the event id `sNN:3:<part>` (first call :3). Complete set classes: A = {read, meaning}, B = {read, form}, C = {fixed, lost}, D = {fixed, form}.
 
 | event | author | blind coder |
 |---|---|---|
-| s01 | A | A |
-| s02 | A | A |
-| s03 | A | A |
-| s04 | A | A |
-| s08 | B | B |
-| s09 | B | B |
-| s10 | B | B |
-| s11 | B | D |
-| s15 | C | C |
-| s16 | C | C |
-| s17 | C | C |
-| s18 | C | C |
+| s01:3:M1 | A | A |
+| s02:3:M1 | A | A |
+| s03:3:M1 | A | A |
+| s04:3:M1 | A | A |
+| s08:3:M2 | B | B |
+| s09:3:M2 | B | B |
+| s10:3:M2 | B | B |
+| s11:3:M2 | B | D |
+| s15:3:M3 | C | C |
+| s16:3:M3 | C | C |
+| s17:3:M3 | C | C |
+| s18:3:M3 | C | C |
 
 Run this calculation on those paired sets:
 

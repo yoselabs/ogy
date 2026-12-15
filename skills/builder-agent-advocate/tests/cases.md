@@ -45,4 +45,4 @@ Changed: G8's fixture counts now match the code; BA-01/08 limit aggregate claims
 ## Results
 
 See [scorecard.md](scorecard.md).
-Event contract (ogy-siwje): an action is a refusal, a prompt or a silent action; ids are `<transcript>:<line>:<part>`; one refused call naming two parts is one event per part. BA-11 and BA-12 are new; BA-08 now names the real validate form.
+Event contract (ogy-siwje): defined once, in the skill's Codebook. BA-11 and BA-12 are new; BA-08 now names the real validate form.
