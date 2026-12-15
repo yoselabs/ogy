@@ -38,14 +38,15 @@ def run(tmp_path, monkeypatch, capsys):
     def cli(*args, ok=True):
         monkeypatch.setattr("sys.argv", ["route_items.py", *map(str, args)])
         capsys.readouterr()
-        code = 0
+        code, said = 0, ""
         try:
             ROUTE_ITEMS.main()
         except SystemExit as exit_:
-            code = 1 if isinstance(exit_.code, str) else exit_.code or 0
+            said = exit_.code if isinstance(exit_.code, str) else ""
+            code = 1 if said else exit_.code or 0
         out = capsys.readouterr()
-        assert (code == 0) == ok, out.out + out.err
-        return out.out + out.err
+        assert (code == 0) == ok, out.out + out.err + said
+        return out.out + out.err + said
 
     return cli
 
@@ -90,3 +91,23 @@ def test_log_names_the_classifier_picks_that_only_dropped(run, tmp_path):
     assert "dropped by --only: X/requirements-engineer" in out
     kept = json.loads(routing.read_text())["items"][0]["roles"]
     assert [r["role"] for r in kept] == ["adversary"]
+
+
+def test_grill_input_refuses_a_run_folder_that_already_holds_input_files(run, tmp_path):
+    merged = tmp_path / "merged.json"
+    merged.write_text(json.dumps({"items": [{"id": "A", "rows": [_row("A", "x", "keep")], "new": []}]}))
+    run("grill-input", merged, tmp_path, "--roles", _registry(tmp_path, 2))
+    before = (tmp_path / "input-grill-1.json").read_text(encoding="utf-8")
+    assert "already holds" in run("grill-input", merged, tmp_path, "--roles", _registry(tmp_path, 1), ok=False)
+    assert (tmp_path / "input-grill-1.json").read_text(encoding="utf-8") == before
+
+
+def test_grill_input_reads_the_batch_size_of_the_registry_the_routing_recorded(run, tmp_path):
+    inventory = tmp_path / "inventory.jsonl"
+    inventory.write_text("\n".join(json.dumps({"id": i, "type": "field"}) for i in ("X", "Y")))
+    routing = tmp_path / "routing.json"
+    routing.write_text(run("route", inventory, "--roles", _registry(tmp_path, 1), "--only", "adversary"))
+    merged = tmp_path / "merged.json"
+    rows = [{"id": i, "rows": [_row(i, "adversary", "stops")], "new": []} for i in ("X", "Y")]
+    merged.write_text(json.dumps({"routing": str(routing), "items": rows}))
+    assert len(json.loads(run("grill-input", merged, tmp_path))) == 2

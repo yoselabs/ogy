@@ -309,7 +309,11 @@ def cmd_batches(a: argparse.Namespace) -> None:
 def cmd_grill_input(a: argparse.Namespace) -> None:
     """Write MERGED's rows, keyed by inventory id or a new row's full `new: ...` id, as OUTDIR/input-grill-N.json (batch_size ids each)."""
     merged = _load(a.merged)
-    size = load_roles(a.roles)["settings"]["batch_size"]
+    recorded = _load(merged["routing"]).get("registry") if merged.get("routing") else None
+    size = load_roles(recorded or a.roles)["settings"]["batch_size"]
+    held = sorted(pathlib.Path(a.outdir).glob("input-grill-*.json"))
+    if held:
+        sys.exit(f"refused, nothing written: {held[0]} already holds a grilling input; a run uses a folder of its own")
     keyed: Json = {}
     for it in merged["items"]:
         for r in it["rows"] + it.get("new", []):

@@ -44,7 +44,7 @@ Effort is free. The number of lenses, batches, grilling rounds and tokens never 
 
 ## Workflow
 
-Write every artefact into one run folder (default: `panel-runs/<inventory name>-<date>/` beside the inventory, or a folder the caller names). A stage with nothing written did not happen. `run.md` starts at intake and each stage appends its lines as the stage ends, one line per stage or file: what ran, on which model, the counts and the errors; the synthesiser's recommendations are checked against it (stage 6).
+Write every artefact into one run folder (default: `panel-runs/<inventory name>-<date>-<hhmm>/` beside the inventory, or a folder the caller names; it must not exist yet: another session's run folder is never reused, a name that exists gets a new suffix). A stage with nothing written did not happen. `run.md` starts at intake and each stage appends its lines as the stage ends, one line per stage or file: what ran, on which model, the counts and the errors; the synthesiser's recommendations are checked against it (stage 6).
 
 ### 1. Intake
 
@@ -57,7 +57,7 @@ Write every artefact into one run folder (default: `panel-runs/<inventory name>-
 
 1. `python3 route_items.py route INVENTORY --risk LEVEL [--roles PATH] [--only ROLE,...] > routing.json`. Use the same registry for intake's `check`. Routing records its path; every later stage uses that recorded registry. A valid item risk can only raise the run risk for that item's routing. `--only` keeps the roles the caller named; rules still run on the whole registry, so an item is unmatched only when no role at all has a rule for it. An item whose only roles were left out has no lens in this run: list it under Not checked. A classifier pick for a role `--only` left out is dropped; `log` prints each dropped `ID/role`, and each goes under Not checked.
 2. If `unmatched` is not empty: start one subagent on the registry's classifier model and effort. Give it each role's `name`, `judges` and `types`, and the unmatched items (id, type, text). Ask for JSON `{"ID": {"roles": [...], "why": "..."}}`, at least one role per item, names exactly as given. Save it as `classifier.json`, then `python3 route_items.py log routing.json classifier.json`. A refusal (unknown role, missing item) goes back to the classifier once.
-3. Write to `run.md` the counts per role and per rule source, read from `routing.json`: every count is of items, each counted once (per-role picks are more: an item can have several roles): rules = items whose `by` is `rules`, classifier = items whose `by` is `classifier`, always-on = picks whose `why` starts `always on`.
+3. Write to `run.md` the counts per role and per rule source, read from `routing.json`: every count is of items, each counted once (per-role picks are more: an item can have several roles): rules = items whose `by` is `rules`, classifier = items whose `by` is `classifier`, always-on = items with a pick whose `why` starts `always on`.
 
 ### 3. Lenses, blind
 
