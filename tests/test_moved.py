@@ -8,8 +8,9 @@ import os
 lazy from pathlib import Path
 
 from git_porcelain import run_git
-from tests.conftest import commit, ogy
+from tests.conftest import commit
 from tests.test_writes import w
+from tests.v1_fixtures import ogy
 lazy import pytest
 
 from ogy import built, cli

@@ -5,7 +5,8 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 
 import pytest
-from tests.conftest import Kb, commit, entry, ogy
+from tests.conftest import commit
+from tests.v1_fixtures import Kb, entry, ogy
 
 from ogy import built, cli, ops, stamping
 from ogy.model import Problem

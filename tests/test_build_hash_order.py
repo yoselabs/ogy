@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-from tests.conftest import line_for, python
+from tests.v1_fixtures import line_for, python
 
 from ogy import built
 from ogy.kinds import Holds

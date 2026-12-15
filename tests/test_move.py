@@ -6,7 +6,8 @@ import json
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import REASON, commit, line_for, write, wrote
+from tests.conftest import commit
+from tests.v1_fixtures import REASON, line_for, write, wrote
 
 from ogy import built, cli
 from ogy.mcp_server import build

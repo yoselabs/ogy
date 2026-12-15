@@ -8,8 +8,9 @@ from typing import override
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import address_of, commit, dig
+from tests.conftest import commit
 from tests.test_migrate import DECISION, built_line, fingerprint
+from tests.v1_fixtures import address_of, dig
 
 from ogy import built, ops, writes
 from ogy.model import Problem

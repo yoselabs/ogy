@@ -4,7 +4,7 @@ chain stays work, never a finding (decision product/inspection/decision/next-ste
 import json
 lazy from pathlib import Path
 
-from tests.conftest import REASON, ogy, write
+from tests.v1_fixtures import REASON, ogy, write
 
 from ogy import cli
 

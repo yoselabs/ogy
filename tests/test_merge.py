@@ -9,8 +9,9 @@ from typing import override
 
 import any_yaml
 import pytest
-from tests.conftest import address_of, commit, dig
+from tests.conftest import commit
 from tests.test_migrate import built_line, fingerprint
+from tests.v1_fixtures import address_of, dig
 
 from ogy import built, ops, writes
 from ogy.model import Problem

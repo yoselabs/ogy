@@ -8,7 +8,8 @@ lazy from pathlib import Path
 import pytest
 from fastmcp.exceptions import ToolError
 from git_porcelain import run_git
-from tests.conftest import AGREED, commit, ogy
+from tests.conftest import commit
+from tests.v1_fixtures import AGREED, ogy
 from verb_cli.testing import assert_help_tree
 
 from ogy import cli

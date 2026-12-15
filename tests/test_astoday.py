@@ -6,8 +6,8 @@ lazy from pathlib import Path
 
 import any_yaml
 import pytest
-from tests.conftest import REASON, seen
 from tests.test_writes import OPTIONS, put, w
+from tests.v1_fixtures import REASON, seen
 
 from ogy import cli
 

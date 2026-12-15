@@ -7,7 +7,8 @@ lazy from pathlib import Path
 
 import pytest
 from git_porcelain import run_git
-from tests.conftest import GOOD, commit, init_repo, ogy, quiet
+from tests.conftest import commit, init_repo
+from tests.v1_fixtures import GOOD, ogy, quiet
 
 from ogy import cli, config, init
 

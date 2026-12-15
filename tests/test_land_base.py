@@ -8,7 +8,8 @@ lazy from pathlib import Path
 
 import pytest
 from git_porcelain import run_git
-from tests.conftest import commit, ogy, write
+from tests.conftest import commit
+from tests.v1_fixtures import ogy, write
 
 from ogy import built, cli
 

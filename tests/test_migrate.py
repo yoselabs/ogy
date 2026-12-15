@@ -7,7 +7,8 @@ from typing import override
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import address_of, commit, dig, line_for
+from tests.conftest import commit
+from tests.v1_fixtures import address_of, dig, line_for
 
 from ogy import built, ops, writes
 from ogy.edit import Editor

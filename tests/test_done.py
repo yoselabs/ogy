@@ -5,8 +5,9 @@ import json
 from dataclasses import replace
 lazy from pathlib import Path
 
-from tests.conftest import commit, line_for, ogy, seen
+from tests.conftest import commit
 from tests.test_writes import w
+from tests.v1_fixtures import line_for, ogy, seen
 
 from ogy import built, cli, ops
 from ogy.done import Standing, tally

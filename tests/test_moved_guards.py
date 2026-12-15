@@ -11,9 +11,10 @@ from pathlib import Path
 import pytest
 from content_digest import digest_text
 from git_porcelain import run_git
-from tests.conftest import commit, ogy, printed
+from tests.conftest import commit
 from tests.test_moved import _cite, _line, _rows, _stamp, _store
 from tests.test_writes import put, w
+from tests.v1_fixtures import ogy, printed
 
 from ogy import agenthooks, built, cli, evidence, moved, proofreceipt, receipts
 from ogy.captured import Capture, parse
