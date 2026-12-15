@@ -1,6 +1,21 @@
 # Gate timing lane
 
 Run `just gate-times` after the gate, or pass `--summary <path>` for another run.
+Run `just check-private-tmp` to run the whole gate with a fresh private `TMPDIR`,
+attribute its leftovers, and remove the directory even when either check fails.
+Leftovers depend on which steps ran: receipts skip steps for an unchanged tree.
+Known leftovers are empty regular `uv-<16 lowercase hex>.lock` files from every
+`uv run` step; `gate-runner-python` from `root:test` (a real directory containing
+only the regular `<worktree>-last-test.log` file, empty after a clean compact run, since the runner then discards its log); and `node-compile-cache` from
+`ui:ui::build-check` (a real directory tree containing only regular files and
+directories). Symlinks and any other shapes fail as left by an unknown step.
+The isolated build-check run establishes the Node cache attribution only.
+Earlier per-step runs measured no leftovers for UI lint, spell, types, deps and
+arch; UI dep-audit and UI test left only the uv lock. A full fresh run's leftover
+set is whatever its non-skipped steps leave; receipts skip steps. No full-run
+leftover set was established by these measurements. The checker defaults to the
+cwd worktree name; `--worktree NAME` selects another name. It refuses a symlink
+inspection root and prints names escaped so each entry occupies one line.
 The helper reads the test log's `ogy-test-time` lines and adds all pytest stages.
 It reports step time minus pytest wall time as slot wait, clamped at zero;
 process startup and other runner overhead are included in that remainder.

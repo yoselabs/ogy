@@ -1,5 +1,76 @@
 # OGY eval ledger
 
+Gate hygiene (ogy-asg6, ogy-p0lx, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: help and temp-leftover regression failures; adopt at
+zero, with altered help rejected by all three assertions and a literal HELP
+assertion rejected by pyrefly. All nine new checker cases failed against a stub
+before implementation; all 17 cases across the four changed/new test files then
+passed with four workers. A process-local parser-help mutation failed all three
+HELP assertions; no source mutation was written. A scratch literal assert
+made `just typecheck` exit 1 with one `redundant-condition` error; restored exactly.
+The new error policy prevents that class of warning from passing the type step.
+Review follow-up: blueprint first failed with `preset-drift`; declaring
+`pyrefly-errors-extra = ["redundant-condition"]` with its reason makes
+`uv run blueprint gate blueprint --repo .` exit 0. At COLUMNS=40, the old check
+and put help assertions failed on wrapping. The assertions now require nonempty
+HELP and compare each verb plus HELP against whitespace-normalised output;
+empty-HELP process-local mutations fail all three tests. A stripped-length check
+preserves the nonempty guard without triggering pyrefly's literal-condition error.
+Five malformed-lock cases failed first (empty suffix, non-hex, uppercase,
+15 digits and 17 digits); valid-shaped symlink and directory controls already
+passed. All 24 cases across the four files pass at COLUMNS=40 and COLUMNS=200
+with four workers (16 checker cases, eight CLI cases).
+`tools/temp_leftovers.py` attributes empty regular files named
+`uv-` + 16 lowercase hex digits + `.lock` to every `uv run` step,
+`gate-runner-python` to `root:test` (a real directory holding only regular
+`<worktree>-last-test.log` file, empty after a clean compact run, since the runner then discards its log),
+and `node-compile-cache` to `ui:ui::build-check`
+(a real directory tree holding only regular files and directories).
+Same-named files, symlinks, unexpected log-directory entries and special files
+stay unknown. Four empty/populated directory positives failed first; all
+30 checker cases then passed with four workers, including nested symlink and
+FIFO rejection. This extends the same zero-regression adoption rule.
+`just check-private-tmp` runs a bare gate with private TMPDIR, checks leftovers
+even after failure, and removes the directory through an EXIT trap.
+The owner's first real recipe run failed on the two unattributed directories;
+the brief supplies their measured steps and reconfirms uv locks. Leftovers depend
+on which steps ran because receipts skip steps for an unchanged tree.
+The isolated build-check run establishes only its Node cache attribution.
+Earlier per-step runs measured no leftovers for UI lint, spell, types, deps and
+arch; UI dep-audit and UI test left only the uv lock. A full fresh run's leftover
+set is whatever its non-skipped steps leave; these measurements do not establish
+that set. This session does not repeat the measurement or run the gate;
+the coordinator owns the final bare `just check`. No model comparison ran.
+Validation: `just lint` passes; `just typecheck` passes with zero errors
+(108 suppressed). It prints two inherited-PYTHONPATH environment warnings;
+`env -u PYTHONPATH just typecheck` passes without warnings. Four isolated recipe
+probes used a stub gate, never the real gate: success, failed gate, unknown
+leftover, and both failures. Each inspected leftovers and removed its private
+directory; exits were 0, 7, 1 and 7 respectively. The first probe attempt assumed
+`/bin/bash`, absent on this host; resolving Bash from PATH fixed the harness.
+
+Exact-name and output-safety review (ogy-p0lx): **untested as an agent eval**.
+Primary engineering metric: temp-leftover regression failures; adoption requires
+zero failures and both symlink-following mutations caught. The first run had
+31 failures and five passes: six new cases exposed wrong-log acceptance,
+missing `--worktree`, root-symlink acceptance, newline output and non-UTF8 printing;
+the other failures required escaped names in existing assertions. After fixes,
+36 cases passed. Two additional controls cover wrong logs without a correct log;
+all 38 cases pass with four workers. The checker uses the cwd name by default,
+or `--worktree NAME`, and compares the entire log filename. External valid targets
+make symlink tests discriminating: replacing top-level `lstat` with `stat` fails
+three cases (both directory links and the uv lock); replacing nested `lstat`
+with `stat` fails both nested-link cases. Each scratch mutation was restored
+byte-for-byte before the next run. Strict ASCII output tests prove newline and
+surrogateescaped names remain single escaped attribution lines with exit 1;
+a symlink inspection root exits 2. Measurement claims above are limited to the
+isolated build-check run and earlier per-step runs. No full gate or recipe run
+was performed in this review; the existing recipe correctly uses the cwd default.
+Final requested validation: `just lint` passes; `just typecheck` reports zero
+errors (108 suppressed) and two inherited-PYTHONPATH warnings; focused pytest
+passes 38/38 with `-n 4`. Initial lint found seven style issues, fixed before
+the passing run. Source/test files are 68/171 lines and functions stay under 80.
+
 Entry fingerprint covers every field and link (ogy-2aeb), 2026-12-15: **untested as an
 agent eval**. Engineering rule, carried from v1 bug ogy-xdtq (a link-only put left the
 fingerprint unchanged): for every v3 kind, a sample entry fills every field of the kind and of
@@ -2610,3 +2681,5 @@ unchanged. Bare gate result is reported at handoff.
 | (untested) 2026-12-15 | ogy-4cbh: the xdist bridge refuses any `xdist_group` name containing `@`, `[` or `]` | none: deterministic pytester tests | Failing first for each character (3 red), green with the refusal; removing it turns the three red again. Bracket support stays in ogy-4cbh; the refusal stands in for it. |
 | (untested) 2026-12-15 | ogy-4cbh: group-name refusal follow-up after Astra: a loadgroup worker no longer raises (the controller then hit an xdist INTERNALERROR); the controller refuses from the framed ID and exits with usage error; positional name wins over `name=` as in xdist | none: deterministic pytester tests | Distributed cases (positional, and positional plus `name="safe"`) red first, green after; removing the controller exit turns both red again. |
 | (untested) 2026-12-15 | ogy-4cbh: no xdist worker raises on a bad group name (plain `-n --dist=load` hit an xdist INTERNALERROR); the distributed tests assert the usage-error exit and the test id | none: deterministic pytester tests | Plain-load test red with the worker check applied everywhere, green with it off workers. A bad name beside another marker is reported as the joined label (low, left). |
+| (untested) 2026-12-15 | ogy-asg6 follow-up: the three help tests set NO_COLOR and PYTHON_COLORS=0, since a forced colour put escapes inside the help line | none: deterministic | Failed 3 of 8 under FORCE_COLOR=1 before, 8 of 8 pass after. |
+| (untested) 2026-12-15 | ogy-p0lx follow-up: `--worktree ""` is refused (exit 2); a clean compact run leaves an empty `gate-runner-python` (still root:test); a wrong-log test name is derived from the worktree | none: deterministic | Two tests added; the empty-name one fails with the check removed. |
