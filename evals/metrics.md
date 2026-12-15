@@ -1,5 +1,10 @@
 # OGY eval metrics: what each one told us
 
+### ogy-szf0z check-report order and stay-move losses (2026-12-15)
+
+**Untested as an agent eval**. Metric: check-report false passes and order-dependent results. Before: a dropped move on a non-strong stay passed, and two lenses sharing a `new:` id failed in one report order. After: both fail or pass by content (4 deterministic cases). No agent-performance metric measured. See [ledger](ledger.md).
+Record: ogy-szf0z.
+
 ### ogy-qma3, ogy-03yw Reviewed answer switches, slice 25 (2026-12-15)
 
 Reviewed switches (`ogy-qma3`, including `ogy-03yw`, 2026-12-15): **untested as
