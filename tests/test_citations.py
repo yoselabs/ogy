@@ -8,7 +8,7 @@ from collections.abc import Callable, Mapping
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import REASON, Kb, ogy, write
+from tests.v1_fixtures import REASON, Kb, ogy, write
 
 from ogy import cli
 from ogy.citations import built_as, cited_in, rebuilt, uncited

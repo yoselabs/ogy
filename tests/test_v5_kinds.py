@@ -3,7 +3,7 @@
 from importlib.resources import files
 
 import pytest
-from tests.conftest import declared
+from tests.v1_fixtures import declared
 
 from ogy.kinds import ONTOLOGY_FILE, FieldType, Holds, Shape
 from ogy.model import Address, Entry

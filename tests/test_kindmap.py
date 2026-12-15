@@ -6,7 +6,7 @@ lazy from pathlib import Path
 
 import any_yaml
 import pytest
-from tests.conftest import ogy
+from tests.v1_fixtures import ogy
 
 import ogy as ogy_package
 from ogy import cli

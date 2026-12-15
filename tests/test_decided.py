@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 
 import pytest
-from tests.conftest import REASON, Kb
+from tests.v1_fixtures import REASON, Kb
 
 from ogy import ops
 from ogy.brief import sentence

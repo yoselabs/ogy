@@ -5,7 +5,8 @@ lazy from pathlib import Path
 
 import pytest
 from git_porcelain import run_git
-from tests.conftest import IDENTITY, commit, init_repo, ogy
+from tests.conftest import IDENTITY, commit, init_repo
+from tests.v1_fixtures import ogy
 
 from ogy import cli, ops
 from ogy.verdict import Verdict

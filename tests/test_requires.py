@@ -4,7 +4,7 @@ from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING
 
 import pytest
-from tests.conftest import SIGN_IN, declared
+from tests.v1_fixtures import SIGN_IN, declared
 
 from ogy.model import Address, Problem
 from ogy.ontology import OntologyError, parse_kinds
@@ -12,7 +12,7 @@ from ogy.receipts import work_left
 lazy from ogy.snapshot import Snapshot
 
 if TYPE_CHECKING:
-    from conftest import Kb
+    from tests.v1_fixtures import Kb
 
 type Make = Callable[[Mapping[str, str | None] | None], Kb]
 

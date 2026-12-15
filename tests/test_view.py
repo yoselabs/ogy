@@ -3,7 +3,7 @@
 lazy from collections.abc import Callable
 lazy from pathlib import Path
 
-lazy from tests.conftest import Kb
+lazy from tests.v1_fixtures import Kb
 
 from ogy import cli
 from ogy.view import render
