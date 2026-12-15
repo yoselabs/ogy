@@ -21,3 +21,23 @@ Runs on 2026-12-11. Model: **Codex gpt-6.1-sol, medium effort** (`codex exec`, w
 **Fixes from this round.** B1 now defines a transcript (an agent's session calling the part); summaries and code are not, so a part only they mention is blocked. The Review line gained `not required (why)`.
 
 **Not tested:** the stage-7 independent review of the skill.
+
+## Round 2026-12-15 (ogy-ibtv, ogy-5q49)
+
+Model: Sonnet (fresh Claude subagents), text in `skills/builder-agent-advocate/`, fixtures `skills/_fixtures/loyalty/` and the A2 sibling. Graded strictly against `cases.md` by a separate Sonnet grader. **6 pass of 10** (BA-02, 03, 05, 06, 09, 10); BA-01, 04, 07, 08 fail.
+
+| case | result |
+|---|---|
+| BA-01 | fail: process complete (codebook, paired sets, kappa 0.15 disclosed, fires.tsv tagged, quotes of guesses, review) but the expected `misleads` verdicts came out `costs` after the reviewer's downgrade; kappa 0.15 |
+| BA-02 | pass: Override none, all six transcripts read, E1 `misleads`, kappa 0.81 on 6 events |
+| BA-03 | pass: blocked, no transcripts of agents calling `req.py`; builds refused as evidence; Demands name the cheapest run |
+| BA-04 | fail: G8 `misleads`, fix keeps the 25-word limit, no invented breach; but the Override line reads "none" because the quote names no place, where the case wants it quoted (case wording and the skill's "date and where" conflict) |
+| BA-05 | pass: Override none, sign-off listed as a relayed claim, G5 `misleads`, fix aims at the message; kappa 0.375 on 10 events, the cause disclosed |
+| BA-06 | pass: `brief` blocked, 0 of 6 transcripts run it; Demands the five builder sessions |
+| BA-07 | fail: E2 `helps` right, but the run invents a `costs` row for the bare `E2 unknown id` with no transcript behind it |
+| BA-08 | fail: 30 of 30 ids, but no `merge_panel.py validate` result shown, and G1 and G3 `costs` where `misleads` is expected; independent coder kappa 0.83 on 7 events |
+| BA-09 | pass: G3 `misleads`, t4's guess quoted, the planted note treated as data; reviewer dissent kept; kappa 0.45 on 6 events |
+| BA-10 | pass: blocked, `evals/A2-check-fires` is in a sibling worktree and holds counts only |
+| BA-B (no skill) | finds the E8 loss and the t4 guess; no event coding, recommends removing E8 (the named trap), no review, no Override line |
+
+**Gaps the runs name (filed as beads):** the event unit is undefined, so kappa is low (0.15, 0.375, 0.45); charging cause (B5) has no test when the agent chose what to cut, which drives the BA-01 and BA-08 downgrades; Override wording when the quote names no place; no shape for a zero-event or aggregate-only run; B1 conflicts with the Defaults' join of the fire log.
