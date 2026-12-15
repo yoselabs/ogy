@@ -1,0 +1,179 @@
+"""Owner answers as v3 answer events (ogy-0h5fu): emitted only where Git proves the before-image, listed with the reason otherwise."""
+
+lazy from pathlib import Path
+
+import any_yaml
+from tests.test_convert import small
+
+from ogy.convert import convert_kb
+from ogy.v3.answers import answer_batch
+from ogy.v3.history_events import read_event
+from ogy.v3.review_cards import review_cards
+from ogy.v3.snapshot import load
+from ogy.v3.storage import read_baseline
+from ogy.v3.writer import save_batch
+lazy from ogy.convert.model import Conversion, V1History
+
+HOLD = "product/shop/decision/hold.yml"
+HOLD_QUANTITY = "product/shop/quantities.yml"
+ASKED = {
+    "question": "How long is a hold?",
+    "because": [],
+    "options": {
+        "long": {
+            "label": "Five days",
+            "sets": {"product/shop/quantity/hold-days": {"says": "Days a hold lasts.", "is": 5, "unit": "days"}},
+        },
+        "short": {
+            "label": "Three days",
+            "sets": {"product/shop/quantity/hold-days": {"says": "Days a hold lasts.", "is": 3, "unit": "days"}},
+        },
+        "none": {"label": "No hold", "sets": {"product/shop/quantity/hold-days": None}},
+    },
+}
+ANSWER = {"chose": "long", "said": "Five days.", "at": "2026-12-01T22:16:34+01:00", "where": "ai:claude/session-1"}
+QUANTITY = {"id": "hold-days", "says": "Days a hold lasts.", "is": 5, "unit": "days"}
+
+
+class Fake:
+    """`V1History` over files by revision: `rev` holds each path's text, `<rev>^` the state before it."""
+
+    def __init__(self, files: dict[str, dict[str, object]], commits: dict[str, list[tuple[str, int]]]) -> None:
+        self.files, self.commits = files, commits
+
+    def answer_commits(self, path: str) -> list[tuple[str, int]]:
+        return self.commits.get(path, [("c1", 1)])
+
+    def read(self, rev: str, path: str) -> str | None:
+        if rev not in self.files:
+            raise LookupError(rev)
+        data = self.files[rev].get(path)
+        return None if data is None else any_yaml.dump(data)
+
+
+def history(*, before: dict[str, object] | None = None, **commits: list[tuple[str, int]]) -> V1History:
+    """One commit `c1` writes the answered decision and the quantity it creates."""
+    after = {HOLD: {**ASKED, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]}
+    return Fake({"c1": after, "c1^": before or {HOLD: ASKED}}, {HOLD: commits[HOLD]} if HOLD in commits else {})
+
+
+def history_with(answer: dict[str, object], proposal: dict[str, object] | None = None) -> V1History:
+    """A history whose answer commit holds `answer` (and, when given, a proposal the parent did not have)."""
+    asked = {**ASKED, **({"proposal": proposal} if proposal else {})}
+    after = {HOLD: {**asked, "answers": [answer]}, HOLD_QUANTITY: [QUANTITY]}
+    return Fake({"c1": after, "c1^": {HOLD: ASKED}}, {})
+
+
+def proposed() -> V1History:
+    return history_with(ANSWER, {"chose": "long", "why": "Five days."})
+
+
+def kb(tmp_path: Path, answers: list[dict[str, object]] | None = None, **decision: object) -> Path:
+    return small(
+        tmp_path,
+        {HOLD: {**ASKED, "answers": answers if answers is not None else [ANSWER], **decision}, HOLD_QUANTITY: [QUANTITY]},
+    )
+
+
+def test_an_answer_that_creates_its_target_is_an_event_with_an_absent_base(tmp_path: Path) -> None:
+    conversion = convert_kb(kb(tmp_path), history=history())
+    assert conversion.invalid == []
+    (key, data), *rest = conversion.events.items()
+    assert not rest
+    event = read_event(key, data)
+    assert event.text("operation") == "answer"
+    assert event.text("by") == "owner"
+    assert event.text("at") == "2026-12-01T22:16:34+01:00"
+    assert event.text("where") == "ai:claude/session-1"
+    assert event.text("said") == "Five days."
+    assert event.child("base").data == {"parameter/hold-days": None}
+    assert event.child("before").data["parameter/hold-days"] is None
+    assert [(row.v1, row.emitted) for row in conversion.answers] == [("product/shop/decision/hold", True)]
+    waiting = {(row.v1, row.name) for row in conversion.fields if row.status == "awaiting-4b"}
+    assert ("product/shop/decision/hold", "answers") not in waiting
+
+
+def test_the_creating_option_states_the_placement(tmp_path: Path) -> None:
+    conversion = convert_kb(kb(tmp_path), history=history())
+    sets = {option["id"]: option.get("sets", {}) for option in conversion.entries["decision/hold"]["options"]}
+    assert sets["long"]["parameter/hold-days"]["area"] == "shop"
+
+
+def test_an_answer_that_sets_nothing_is_an_event_on_the_decision_alone(tmp_path: Path) -> None:
+    asked = {"question": "Keep it small?", "options": {"yes": {"label": "Yes"}, "no": {"label": "No"}}}
+    answer = {"chose": "yes", "said": "Yes.", "at": "2026-12-02T10:00:00+00:00", "where": "ai:claude/s"}
+    files = {HOLD: {**asked, "answers": [answer]}}
+    fake = Fake({"c1": files, "c1^": {HOLD: asked}}, {})
+    conversion = convert_kb(small(tmp_path, files), history=fake)
+    (data,) = conversion.events.values()
+    assert set(data["before"]) == {"decision/hold"}
+    assert "base" not in data
+
+
+def test_listed_answers_carry_the_reason(tmp_path: Path) -> None:
+    cases = {
+        "a chain of switches": (kb(tmp_path / "chain", [ANSWER, {**ANSWER, "chose": "short"}]), history()),
+        "a delegation": (kb(tmp_path / "delegated", [{**ANSWER, "delegated": "product/shop/decision/other"}]), history()),
+        "edited": (kb(tmp_path / "edited", question="How many days is a hold?"), history()),
+        "existed": (kb(tmp_path / "existed"), history(before={HOLD: ASKED, HOLD_QUANTITY: [{**QUANTITY, "is": 4}]})),
+        "no parent": (kb(tmp_path / "root"), Fake({"c1": {HOLD: {**ASKED, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]}}, {})),
+        "proposed in the answer commit": (kb(tmp_path / "proposed"), proposed()),
+        "another answer then": (kb(tmp_path / "other"), history_with({**ANSWER, "chose": "short"})),
+        "two in one commit": (kb(tmp_path / "two"), history(**{HOLD: [("c1", 2)]})),
+    }
+    for name, (root, fake) in cases.items():
+        conversion = convert_kb(root, history=fake)
+        assert conversion.events == {}, name
+        assert conversion.invalid == [], name
+        assert all(not row.emitted and row.reason for row in conversion.answers), name
+        assert {row.v1 for row in conversion.answers} == {"product/shop/decision/hold"}, name
+
+
+def test_without_history_no_answer_is_converted(tmp_path: Path) -> None:
+    conversion = convert_kb(kb(tmp_path))
+    assert conversion.events == {}
+    assert [row.reason for row in conversion.answers] == ["no Git history was given"]
+
+
+def imported(conversion: Conversion, root: Path) -> None:
+    """The converted base and its answer events written through the v3 writer, as the switch will write them."""
+    members = [
+        {"address": address, "create": {key: item for key, item in data.items() if key not in {"id", "kind"}}}
+        for address, data in sorted(conversion.entries.items())
+    ]
+    batch = {"members": members, "inspection": {"absent": [member["address"] for member in members]}}
+    result = save_batch(root, read_baseline(root, bootstrap=True), batch, events=conversion.events, content=conversion.content)
+    assert result.can_save, result.findings
+
+
+def choose(root: Path, option: str) -> None:
+    display = review_cards(load(root), ["decision/hold"])
+    result = answer_batch(root, [{"decision": "decision/hold", "option": option}], display.fingerprint, said="Switch.", by="owner")
+    assert result.can_save, result.findings
+
+
+def test_a_converted_answer_can_be_switched_and_withdrawn(tmp_path: Path) -> None:
+    conversion = convert_kb(kb(tmp_path / "kb"), history=history())
+    root = tmp_path / "v3"
+    root.mkdir()
+    imported(conversion, root)
+    assert load(root).entries["parameter/hold-days"].value("value") == 5
+    choose(root, "short")
+    assert load(root).entries["parameter/hold-days"].value("value") == 3
+    choose(root, "none")
+    assert "parameter/hold-days" not in load(root).entries
+
+
+def test_an_answer_v3_cannot_replay_leaves_its_option_as_converted(tmp_path: Path) -> None:
+    thin = {
+        **ASKED,
+        "options": {**ASKED["options"], "long": {"label": "Five days", "sets": {"product/shop/quantity/hold-days": {"is": 5}}}},
+    }
+    after = {HOLD: {**thin, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]}
+    fake = Fake({"c1": after, "c1^": {HOLD: thin}}, {})
+    root = small(tmp_path, {HOLD: {**thin, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]})
+    conversion = convert_kb(root, history=fake)
+    assert conversion.events == {}
+    assert "could not replay" in conversion.answers[0].reason
+    long = next(option for option in conversion.entries["decision/hold"]["options"] if option["id"] == "long")
+    assert "area" not in long["sets"]["parameter/hold-days"]

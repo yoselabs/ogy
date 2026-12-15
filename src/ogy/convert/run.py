@@ -4,11 +4,12 @@ from __future__ import annotations
 
 lazy from pathlib import Path
 
+from ogy.convert.answers import emit_answers
 from ogy.convert.build import build
 from ogy.convert.coerce import words
 from ogy.convert.interfaces import place_goal, place_interface
 from ogy.convert.links import Context
-from ogy.convert.model import CONVERTED, LOST, MERGED, OPEN, REFUSED, Conversion, FieldRow, Gate, IdentityRow, Loss, Note
+from ogy.convert.model import CONVERTED, LOST, MERGED, OPEN, REFUSED, Conversion, FieldRow, Gate, IdentityRow, Loss, Note, V1History
 from ogy.convert.plan import Plan, identity_rows, plan_identities
 from ogy.convert.reader import V1Entry, read_v1
 from ogy.convert.removed import convert_ledgers
@@ -114,7 +115,7 @@ def validate(out: Conversion) -> None:
         out.invalid.append(("history", str(error)))
 
 
-def convert_kb(root: Path, gate: Gate = OPEN) -> Conversion:
+def convert_kb(root: Path, gate: Gate = OPEN, history: V1History | None = None) -> Conversion:
     read = read_v1(root)
     plan = plan_identities(read.entries)
     sink = Sink()
@@ -148,6 +149,9 @@ def convert_kb(root: Path, gate: Gate = OPEN) -> Conversion:
         elif entry.address not in plan.merged and entry.address not in plan.accepted:
             account_unconverted(entry, ctx, plan, out)
     finish(out, ctx, read.removed)
+    emit_answers(out, read.entries, plan, history)
+    validate(out)
+    out.losses.sort(key=lambda row: (row.v1, row.name))
     out.merged_pairs = sum(1 for v3 in plan.merged.values() if v3 in out.entries)
     return out
 
@@ -191,5 +195,3 @@ def finish(out: Conversion, ctx: Context, removed: list[tuple[str, dict[str, Val
     out.notes.extend(ctx.sink.notes)
     out.fields.extend(ctx.sink.fields)
     out.refusals.extend(ctx.plan.refusals)
-    validate(out)
-    out.losses.sort(key=lambda row: (row.v1, row.name))

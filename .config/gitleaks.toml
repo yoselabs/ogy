@@ -1,0 +1,7 @@
+# The converter's own-kb evidence lists v3 content fingerprints (64 hex characters) as history references: they are hashes, not keys.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "converter evidence: content fingerprints"
+paths = ['''evals/convert/.*/events\.yml''']
