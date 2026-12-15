@@ -63,29 +63,35 @@ def content(snapshot: Snapshot, target: str) -> Value:
 def independent_edits(
     baseline: Value, recorded: Value, live: Value, independent: set[tuple[str, ...]], path: tuple[str, ...] = ()
 ) -> Value:
-    """Undo a recorded change without reclaiming paths already identified as independent."""
+    """Undo each recorded leaf without reclaiming independent edits or absences."""
     if path in independent:
         return live
-    descendants = any(p[: len(path)] == path for p in independent)
-    if same_literal(recorded, live) and not descendants:
-        return baseline
-    if not isinstance(recorded, dict) or not isinstance(live, dict):
-        independent.add(path)
+    sides = (baseline, recorded, live)
+    mappings = [value for value in sides if isinstance(value, dict)]
+    if mappings and all(isinstance(value, dict) or is_missing(value) for value in sides):
+        before, after, current = (value if isinstance(value, dict) else {} for value in sides)
+        result = {}
+        for key in before.keys() | after.keys() | current.keys():
+            value = independent_edits(
+                before.get(key, Unresolved.MISSING),
+                after.get(key, Unresolved.MISSING),
+                current.get(key, Unresolved.MISSING),
+                independent,
+                (*path, key),
+            )
+            if not is_missing(value):
+                result[key] = value
+        # Mapping presence follows the same three-way rule when no leaf survives.
+        present = isinstance(baseline, dict) and (isinstance(live, dict) or is_missing(recorded))
+        return result if result or present else Unresolved.MISSING
+    if same_literal(recorded, baseline):
+        if not same_literal(live, baseline):
+            independent.add(path)
         return live
-    result = dict(baseline) if isinstance(baseline, dict) else {}
-    for key in recorded.keys() | live.keys():
-        value = independent_edits(
-            result.get(key, Unresolved.MISSING),
-            recorded.get(key, Unresolved.MISSING),
-            live.get(key, Unresolved.MISSING),
-            independent,
-            (*path, key),
-        )
-        if is_missing(value):
-            result.pop(key, None)
-        else:
-            result[key] = value
-    return result if result or isinstance(baseline, dict) else baseline
+    if same_literal(live, recorded):
+        return baseline
+    independent.add(path)
+    return live
 
 
 def restored_value(snapshot: Snapshot, event_id: str, target: str) -> Value:
