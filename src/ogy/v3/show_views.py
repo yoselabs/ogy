@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ogy.v3.assignments import effective_answers, pending_answers
+from ogy.v3.assignments import answer_links, effective_answers, pending_answers, prescribed_links
 from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.graph import live_references
@@ -17,6 +17,7 @@ from ogy.v3.work import computed_work
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping
 
+    from ogy.v3.links import Link
     from ogy.v3.snapshot import Snapshot
 
 
@@ -93,20 +94,36 @@ def impact_view(snapshot: Snapshot, address: str) -> str | None:
     reasons = sorted(entry.strings("because")) + (["unknown"] if raw is not None and not is_known(raw) else [])
     grounds: set[str] = set()
     referenced: set[str] = set()
+    members = 0
+    chosen = {(decision, link.field_path, link.target): option for decision, option, _subject, link in prescribed_links(snapshot)}
+    chosen.update(
+        {(answer.decision, link.field_path, link.target): answer.option.text("id") for answer, _local, link in answer_links(snapshot)}
+    )
     for source, _subject, link in live_references(snapshot):
         if link.target.partition("#")[0] != address:
             continue
         direct = link.role == "reason" and link.field_path.partition("[")[0] == "because"
-        if direct and link.target == address and entry.text("kind") in {"pain", "decision"}:
+        if link.implicit_area:
+            members += 1
+        elif direct and link.target == address and entry.text("kind") in {"pain", "decision"}:
             grounds.add(source)
         else:
-            referenced.add(f"{source} ({link.field_path})")
+            referenced.add(f"{source} ({link.field_path}){option_mark(source, link, chosen)}")
     return (
         section("reasons", reasons)
-        + "impact:\n"
+        + "impact:\n  (direct references only)\n"
         + section("grounds", sorted(grounds), indent="  ")
         + section("referenced by", sorted(referenced), indent="  ")
+        + (f"  implicit area members: {members}\n" if members else "")
     )
+
+
+def option_mark(source: str, link: Link, chosen: Mapping[tuple[str, str, str], str]) -> str:
+    """` [effective: id]` for a reference an answer's chosen option leaves live, ` [proposed: id]` for one in an unanswered option."""
+    if option := chosen.get((source, link.field_path, link.target)):
+        return f" [effective: {option}]"
+    option = link.field_path.partition(".")[0].removeprefix("options/") if link.field_path.startswith("options/") else ""
+    return f" [proposed: {option}]" if option else ""
 
 
 def diff_view(before: Snapshot, after: Snapshot) -> str:

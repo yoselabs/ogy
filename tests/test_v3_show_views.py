@@ -154,6 +154,27 @@ def test_impact_follows_option_effects(shop):
     assert "decision/hold-policy" in text.partition("referenced by:")[2]
 
 
+def test_impact_marks_each_option_reference_proposed_or_effective(shop):
+    """An unanswered decision's options are proposed; once answered, the chosen option's references are effective (ogy-sdbi)."""
+    before = impact_text(load(shop), "parameter/hold")
+    assert "decision/hold-policy (options/short.sets.parameter/hold) [proposed: short]" in before
+    assert "decision/hold-policy (options/long.sets.parameter/hold) [proposed: long]" in before
+    snapshot = load(shop)
+    record_answer(snapshot, "decision/hold-policy", "short")
+    after = impact_text(snapshot, "parameter/hold")
+    assert "decision/hold-policy (sets.parameter/hold) [effective: short]" in after
+    assert "[proposed: short]" not in after
+    assert "decision/hold-policy (uses[0])" in after.partition("referenced by:")[2]
+    assert "direct references only" in after
+
+
+def test_impact_of_an_area_does_not_list_every_member(shop):
+    """Implicit area links are counted, not listed, so an area's impact names only what really references it (ogy-sdbi)."""
+    text = impact_text(load(shop), "area/shop")
+    assert "term/animal" not in text
+    assert "implicit area members: 7" in text
+
+
 def test_impact_keeps_unknown_reasons_apart_from_none(tmp_path):
     """An explicit unknown reason is not the same as no reason."""
     text = impact_text(load(copytree(T1, tmp_path / "t1")), "decision/result-timing")
