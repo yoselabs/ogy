@@ -1,15 +1,21 @@
 # OGY eval metrics: what each one told us
 
-Parallel eval record merges (`ogy-v18c4`, 2026-12-15): **untested as an agent eval**.
-Engineering metric: conflicts or missing/duplicated rows after parallel additions;
-adopt at zero with union attributes, with both no-attributes controls conflicting.
-Failure-first: two union cases fail, two controls pass. With the real attributes:
-four cases pass, covering prepend and append in both ledger and metrics, each
-original and added row retained exactly once. No local merge driver configuration.
-The focused merge/init/hooks suite passes 89 tests; lint, typecheck, KB check and
-blueprint pass. Full `just check` remains with the coordinator. Historical in-place
-edits are unsuitable for union: the Record step now requires whole new rows or
-paragraphs, including corrections. No agent-performance metric measured.
+### ogy-v18c4 Parallel eval record merges (2026-12-15)
+
+**Untested as an agent eval**. Engineering metric: missing or duplicated record
+lines and attribute-free control failures; adopt at zero with unique record boundaries.
+This corrects this branch's earlier single-line-only observation: its four passing
+cases did not establish safety for multi-line records. Two strengthened union
+assertions failed first; both real-file prefix guards failed before the rewrite.
+Direct merge-file controls reproduce shared closing-sentence loss and paragraph
+collapse. Unique heading and `Record:` boundaries retain each multi-line body
+exactly once, including identical final sentences. Both files and prepend/append
+positions are exercised; attribute-free merges still conflict in both files.
+Validation: all 28 merge/shape cases pass; `just lint`, `just typecheck`
+and `just ogy check` pass (lint needed one formatting correction). No agent-performance metric measured.
+Historical metric rows remain intact; future corrections add observations referencing
+prior records. Coordinator full gate and delivery remain owed. See [ledger](ledger.md).
+Record: ogy-v18c4.
 
 Slice 26 Astra round 2 (`ogy-clfxq`, `ogy-xbjqv`, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: live authority refusal/control failures. Adoption rule:
