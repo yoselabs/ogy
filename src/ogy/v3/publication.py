@@ -27,7 +27,7 @@ from ogy.v3.publication_recovery import (
     validate_destinations,
 )
 from ogy.v3.snapshot import Snapshot, base_path, entry_path, load_locked, working_paths
-from ogy.v3.storage_lock import lock_path, working_root
+from ogy.v3.storage_lock import lock_path, validate_publication_root, working_root
 lazy from ogy.v3.links import Finding
 
 if TYPE_CHECKING:
@@ -126,6 +126,7 @@ def publish(
     root = working_root(root)
     paths = set(changes) | removed
     validate_destinations(root, paths | {root / ".probe"})
+    validate_publication_root(root, changes)
     immutable = {path for path in paths if path.is_relative_to(root / "history")}
     if immutable & removed or any(inspect_path(path) is not None for path in immutable):
         message = "history publication is create-only; an immutable destination already exists or was removed"

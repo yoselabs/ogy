@@ -21,7 +21,10 @@ from process_lock import LockHeldError, ProcessLock, holder
 from ogy.v3.path_inspection import base_path, inspect_path
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Generator, Mapping
+    from collections.abc import Set as AbstractSet
+
+    from ogy.v3.model import Value
 
 
 class BusyError(OSError):
@@ -71,9 +74,34 @@ def marked_root(directory: Path) -> Path | None:
             raise ValueError(message) from error
         if not isinstance(data, dict) or "format" not in data:
             return None
+    return layout_root(directory)
+
+
+def layout_root(directory: Path, directories: AbstractSet[Path] = frozenset()) -> Path:
+    """Apply a format file's layout to existing and planned directories."""
     entries = directory / "entries"
     inspected = inspect_path(entries, follow_symlinks=False)
-    return entries if inspected is not None and stat.S_ISDIR(inspected.st_mode) else directory
+    return entries if entries in directories or (inspected is not None and stat.S_ISDIR(inspected.st_mode)) else directory
+
+
+def validate_publication_root(root: Path, changes: Mapping[Path, Value]) -> None:
+    """Refuse a publication whose resulting layout would rename the locked root."""
+    envelope = base_path(root)
+    if envelope in changes:
+        value = changes[envelope]
+        marked = isinstance(value, dict) and "format" in value
+    else:
+        marked = marked_root(envelope.parent) is not None
+    if not marked:
+        return
+    directories = {root} | {parent for path in changes for parent in path.parents}
+    if layout_root(envelope.parent, directories) != root:
+        message = (
+            f"{root}: ambiguous layout: entries/ exists or will be created beside a direct base; "
+            "publication would change the locked root; remove the empty entries/ directory "
+            "(including any interrupted atomic-write temporary file) before publishing"
+        )
+        raise ValueError(message)
 
 
 def working_root(root: Path, repository: Path | None = None) -> Path:

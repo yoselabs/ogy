@@ -907,6 +907,7 @@ entries and `base.yml` come from that tree, including when working files differ
 or are absent. Reads print the resolved commit SHA (or `.`) and format in a YAML comment.
 `base.yml` sits beside an `entries` directory, or inside a directly supplied entry
 directory, and requires exactly `format: ogy-v3` and `constitution: area/<id>`.
+Before publication writes or creates a recovery journal, the resulting envelope and directory layout must preserve the locked physical root; a direct base with an empty `entries/` directory (including atomic-write residue) refuses publication until the owner removes that directory.
 Unsupported formats and unavailable revisions are errors. Existing entry-only
 snapshots without `base.yml` retain `ogy-v3` and `area/constitution`; a present
 base never falls back when malformed. The selector determines which decisions
