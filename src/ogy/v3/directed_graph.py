@@ -100,10 +100,7 @@ def derived_closure(roots: AbstractSet[str], requirements: Edges) -> set[str]:
     """
     supplied = set(roots)
     remaining = {node: len(inputs) for node, inputs in requirements.items() if inputs}
-    consumers: dict[str, set[str]] = {}
-    for node, inputs in requirements.items():
-        for source in inputs:
-            consumers.setdefault(source, set()).add(node)
+    consumers = reversed_edges(requirements)
     pending = deque(roots)
     while pending:
         source = pending.popleft()

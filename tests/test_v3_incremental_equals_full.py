@@ -133,6 +133,11 @@ def test_a_resolution_is_rebuilt_when_effects_produce_a_taken_subject(monkeypatc
     assert resolution_builds(dict(reversed(list(effects.items()))), monkeypatch) == 2
 
 
+def test_a_resolution_is_rebuilt_when_an_effect_produces_a_subject_an_untouched_entry_holds(monkeypatch):
+    """Given a nested target naming a fact that another entry's record already holds, then that clash is never reused."""
+    assert resolution_builds({"term/animal#facts/contact": {}}, monkeypatch) == 2
+
+
 def test_a_flow_owns_every_reachable_step_whose_subject_starts_with_its_address():
     """Given a flow whose id looks like a step of another, then both own the step under it, as when each flow was traced alone."""
     outer, inner = Record({"id": "b", "kind": "flow"}), Record({"id": "b#steps/x", "kind": "flow"})
