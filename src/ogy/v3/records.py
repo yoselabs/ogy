@@ -56,10 +56,6 @@ class Record:
         self.require_writable()
         self.__stored[key] = value
 
-    def write_fields(self, **fields: Value) -> None:
-        self.require_writable()
-        self.__stored.update(fields)
-
     def drop(self, key: str) -> None:
         self.require_writable()
         self.__stored.pop(key, None)

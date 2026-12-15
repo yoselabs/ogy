@@ -10,10 +10,13 @@ from types import SimpleNamespace
 import any_yaml
 import pytest
 from tests import conftest
+from tests.test_v3_writer import creates
 
 from ogy.v3 import storage_lock
 from ogy.v3.cli import run
+from ogy.v3.storage import read_baseline
 from ogy.v3.storage_lock import acquire, lock_path
+from ogy.v3.writer import save_batch
 
 
 def isolated_home(tmp_path, monkeypatch):
@@ -28,12 +31,12 @@ def aged(path):
     os.utime(path, (1, 1))
 
 
-@pytest.mark.parametrize("suffix", [".lock", ".gate", ".read-0", "registration.lock"])
+@pytest.mark.parametrize("suffix", [".lock", "registration.lock"])
 def test_prune_only_removes_old_unheld_metadata(tmp_path, monkeypatch, suffix):
-    """ogy-jaewa: held writer, gate, slot and registration survive; undo is never metadata."""
+    """ogy-jaewa: held base and registration survive; undo is never metadata."""
     folder = isolated_home(tmp_path, monkeypatch)
     held = folder / (suffix if suffix == "registration.lock" else "a" * 64 + suffix)
-    old, fresh, undo = (folder / ("b" * 64 + ext) for ext in (".lock", ".gate", ".undo"))
+    old, fresh, undo = folder / ("b" * 64 + ".lock"), folder / ("c" * 64 + ".lock"), folder / ("b" * 64 + ".undo")
     aged(old)
     fresh.touch()
     aged(undo)
@@ -51,7 +54,7 @@ def test_prune_only_removes_old_unheld_metadata(tmp_path, monkeypatch, suffix):
     assert undo.exists()
 
 
-def opening_contender(path, connection):
+def opening_contender(path, connection, shared):
     """Pause after open, before the dependency flocks, without touching its private API."""
     original = os.open
     paused = False
@@ -69,7 +72,7 @@ def opening_contender(path, connection):
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(os, "open", opening)
         try:
-            with storage_lock.verified_lock(path, "contender"):
+            with storage_lock.flock_lock(path) if shared else storage_lock.verified_lock(path, "contender"):
                 connection.send("held")
                 assert connection.poll(20)
                 connection.recv()
@@ -79,14 +82,15 @@ def opening_contender(path, connection):
 
 
 @pytest.mark.parametrize("replacement", [False, True])
-def test_open_before_prune_cannot_admit_an_orphaned_holder(tmp_path, monkeypatch, *, replacement):
+@pytest.mark.parametrize("shared", [False, True])
+def test_open_before_prune_cannot_admit_an_orphaned_holder(tmp_path, monkeypatch, *, replacement, shared):
     """ogy-jaewa: a pre-opened inode must retry at the path after prune unlinks it."""
     folder = isolated_home(tmp_path, monkeypatch)
     path = folder / ("a" * 64 + ".lock")
     aged(path)
     context = get_context("spawn")
     parent, child = context.Pipe()
-    process = context.Process(target=opening_contender, args=(path, child))
+    process = context.Process(target=opening_contender, args=(path, child, shared))
     try:
         process.start()
         child.close()
@@ -124,12 +128,107 @@ def test_identity_retry_is_bounded_and_releases_every_handle(tmp_path, monkeypat
         pass
 
 
+@pytest.mark.parametrize("failure", ["missing", "replaced", "inspection", "body", "flock"])
+def test_shared_identity_and_error_paths_close_noninheritable_descriptors(tmp_path, monkeypatch, failure):
+    """ogy-bcmm7: every unsuccessful shared acquisition and read closes its fd."""
+    folder = isolated_home(tmp_path, monkeypatch)
+    path = folder / ("a" * 64 + ".lock")
+    original_open, original_inspect = os.open, storage_lock.inspect_path
+    descriptors = []
+
+    def opening(*args, **kwargs):
+        fd = original_open(*args, **kwargs)
+        assert not os.get_inheritable(fd)
+        descriptors.append(fd)
+        return fd
+
+    def inspecting(candidate, **kwargs):
+        if failure == "inspection":
+            message = "inspection failed"
+            raise ValueError(message)
+        if failure == "missing":
+            return None
+        if failure == "replaced":
+            current = original_inspect(candidate)
+            assert current is not None
+            return SimpleNamespace(st_dev=current.st_dev + 1, st_ino=current.st_ino)
+        return original_inspect(candidate, **kwargs)
+
+    def failed_flock(*args):
+        message = "flock failed"
+        raise OSError(message)
+
+    monkeypatch.setattr(os, "open", opening)
+    monkeypatch.setattr(storage_lock, "inspect_path", inspecting)
+    if failure == "flock":
+        monkeypatch.setattr(storage_lock.fcntl, "flock", failed_flock)
+    expected = storage_lock.BusyError if failure in {"missing", "replaced"} else (OSError if failure == "flock" else ValueError)
+    with pytest.raises(expected), storage_lock.flock_lock(path):
+        message = "read failed"
+        raise ValueError(message)
+    assert len(descriptors) == (storage_lock.IDENTITY_ATTEMPTS if failure in {"missing", "replaced"} else 1)
+    for fd in descriptors:
+        with pytest.raises(OSError):
+            os.fstat(fd)
+
+
+@pytest.mark.parametrize("stale", [False, True])
+def test_shared_holders_preserve_record_and_prune_refuses(tmp_path, monkeypatch, *, stale):
+    """ogy-bcmm7: empty or old records are informational; flock alone excludes writers."""
+    folder = isolated_home(tmp_path, monkeypatch)
+    path = folder / ("a" * 64 + ".lock")
+    if stale:
+        with storage_lock.verified_lock(path, "old holder"):
+            pass
+    else:
+        path.touch(mode=0o600)
+    before = path.read_bytes()
+    os.utime(path, (1, 1))
+    with storage_lock.flock_lock(path):
+        assert path.read_bytes() == before
+        with pytest.raises(storage_lock.LockHeldError) as error:
+            storage_lock.verified_lock(path, "refused writer")
+        assert error.value.pid == (os.getpid() if stale else None)
+        assert storage_lock.prune(dry_run=True).busy == 1
+        assert storage_lock.prune().busy == 1
+        assert path.read_bytes() == before
+    with storage_lock.verified_lock(path, "released reader"):
+        pass
+
+
+def test_undo_discovered_after_shared_acquisition_keeps_exclusive_registration(tmp_path, monkeypatch):
+    """ogy-bcmm7: a dead writer's newly discovered undo requires exclusive recovery."""
+    folder = isolated_home(tmp_path, monkeypatch)
+    root = tmp_path / "facts"
+    root.mkdir()
+    any_yaml.replace(root / "base.yml", {"format": "ogy-v3"})
+    path = lock_path(root)
+    original = storage_lock.registration_needed
+    calls = 0
+
+    def checking(base, candidate):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            path.with_suffix(".undo").write_text("{}")
+        return original(base, candidate)
+
+    monkeypatch.setattr(storage_lock, "registration_needed", checking)
+    with storage_lock.reading(root):
+        with pytest.raises(storage_lock.LockHeldError):
+            storage_lock.ProcessLock.acquire_exclusive(folder / "registration.lock")
+        with pytest.raises(storage_lock.BusyError), storage_lock.reading(root):
+            pytest.fail("recovery admitted a second reader")
+    with storage_lock.acquire(root, "released recovery"):
+        pass
+
+
 def test_prune_rechecks_identity_before_unlink(tmp_path, monkeypatch):
     folder = isolated_home(tmp_path, monkeypatch)
     path = folder / ("a" * 64 + ".lock")
     aged(path)
     entered, resume = Event(), Event()
-    original = storage_lock.verified_lock
+    original = storage_lock.flock_lock
 
     def acquiring(candidate, *args, **kwargs):
         if candidate == path:
@@ -137,13 +236,13 @@ def test_prune_rechecks_identity_before_unlink(tmp_path, monkeypatch):
             assert resume.wait(20)
         return original(candidate, *args, **kwargs)
 
-    monkeypatch.setattr(storage_lock, "verified_lock", acquiring)
+    monkeypatch.setattr(storage_lock, "flock_lock", acquiring)
     with ThreadPoolExecutor(max_workers=1) as pool:
         pending = pool.submit(storage_lock.prune)
         try:
             assert entered.wait(20)
             path.unlink()
-            with original(path, "concurrent holder"):
+            with storage_lock.verified_lock(path, "concurrent holder"):
                 resume.set()
                 assert pending.result(timeout=20).busy == 1
                 assert path.exists()
@@ -151,27 +250,62 @@ def test_prune_rechecks_identity_before_unlink(tmp_path, monkeypatch):
             resume.set()
 
 
-def test_prune_skips_a_replaced_candidate_even_when_unheld(tmp_path, monkeypatch):
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_prune_skips_a_replaced_candidate_even_when_unheld(tmp_path, monkeypatch, *, dry_run):
+    """ogy-bcmm7: both modes compare acquisition with the original age sample."""
     folder = isolated_home(tmp_path, monkeypatch)
     path = folder / ("a" * 64 + ".lock")
     aged(path)
-    original = storage_lock.verified_lock
+    original = storage_lock.os.open
+    replaced = False
+    retained = path.open("rb")
+    replacement = b"replacement holder"
 
     def acquiring(candidate, *args, **kwargs):
-        # Retain the old inode through replacement, so the filesystem cannot reuse its id.
-        with candidate.open("rb"):
+        nonlocal replaced
+        if Path(candidate) == path and not replaced:
+            replaced = True
             candidate.unlink()
-            candidate.touch()
-            return original(candidate, *args, **kwargs)
+            candidate.write_bytes(replacement)
+            os.utime(candidate, ns=(1, 1))
+        return original(candidate, *args, **kwargs)
 
-    monkeypatch.setattr(storage_lock, "verified_lock", acquiring)
-    result = storage_lock.prune()
-    assert result.changed == 1 and result.removed == 0
+    monkeypatch.setattr(storage_lock.os, "open", acquiring)
+    with retained:
+        result = storage_lock.prune(dry_run=dry_run)
+    assert result.changed == 1 and result.eligible == 0 and result.removed == 0
     assert path.exists()
+    if dry_run:
+        assert path.read_bytes() == replacement and path.stat().st_mtime_ns == 1
+
+
+@pytest.mark.parametrize("stale", [False, True])
+@pytest.mark.parametrize("command", ["answer", "put"])
+def test_cli_writes_report_busy_for_shared_holders(tmp_path, monkeypatch, capsys, command, *, stale):
+    """ogy-bcmm7: shared-reader contention never attributes ownership to stale records."""
+    isolated_home(tmp_path, monkeypatch)
+    root = tmp_path / "base"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    path = lock_path(root)
+    path.write_text('{"pid": 2147483647, "label": "dead writer"}' if stale else "")
+    batch = tmp_path / "batch.yml"
+    any_yaml.replace(batch, creates())
+    arguments = (
+        ["put", str(root), "--file", str(batch)]
+        if command == "put"
+        else ["answer", str(root), "decision/missing", "yes", "--seen", "unused", "--said", "Agreed"]
+    )
+    before = path.read_bytes(), path.stat().st_mtime_ns
+    with storage_lock.reading(root):
+        assert run(arguments) == 3
+    output = capsys.readouterr().out
+    assert f"base busy: another reader or writer holds {path}; retry after it finishes" in output
+    assert not any(word in output for word in ("pid", "inherited", "unknown process"))
+    assert (path.read_bytes(), path.stat().st_mtime_ns) == before
 
 
 def test_every_protocol_lock_checks_a_fresh_nonce(tmp_path, monkeypatch):
-    """ogy-jaewa: writer, gate, all slots and registration share the verified handshake."""
+    """ogy-jaewa: exclusive base and registration use the verified nonce handshake."""
     folder = isolated_home(tmp_path, monkeypatch)
     root = tmp_path / "facts"
     path = lock_path(root)
@@ -194,9 +328,7 @@ def test_every_protocol_lock_checks_a_fresh_nonce(tmp_path, monkeypatch):
         pass
     assert observed == {
         path,
-        path.with_suffix(".gate"),
         folder / "registration.lock",
-        *(path.with_suffix(f".read-{index}") for index in range(storage_lock.READER_SLOTS)),
     }
 
 

@@ -374,23 +374,29 @@ A v3 working copy is used by one operating-system account. The reader and writer
 share that account's lock; working copies shared across accounts are unsupported
 (decision `software/ontology/decision/v3-working-copy-accounts`, option `one-account`).
 Within this boundary, a working-copy read sees a complete old or new base, or an
-explicit busy result. Established bases without undo admit up to 32 concurrent
-reads, including nested reads in one process, through fixed reader-slot files
-derived from the same physical identity and lock-path digest (`ogy-lha9`). Using
-only `ProcessLock.acquire_exclusive`, a reader takes the brief gate, probes the
-writer lock nonblocking, takes the first free slot, then releases probe and gate;
-it holds the slot through the read. Slot ownership leaves the cleanup stack only
-after both admission releases succeed; either release error unwinds the slot so
-the next writer can enter in the same process. A writer takes the writer lock nonblocking,
-then the gate, probes every slot nonblocking, releases slots and gate, and holds
-the writer lock through publication and rollback. Gate acquisition waits at most
-one second; occupied slots or writer ownership give the existing busy result,
-as does exhausted reader capacity. Waiting writers exclude new readers because
-they already own the writer lock. Readers never wait for that lock, so the
-opposing gate order cannot deadlock; process death releases all primitive locks.
+explicit busy result. Established bases without undo take nonblocking shared
+`flock(LOCK_SH)` on the same `<digest>.lock` inode every writer locks exclusively
+(`ogy-bcmm7`). Readers overlap without a fixed capacity, including nested reads
+with independently opened descriptors in one process. Binaries from before this
+change, which used reader slots (PR #156 only, merged 2026-12-15), must have exited
+before a new binary writes; every later version excludes all other versions through
+one kernel lock. The coordinator accepted this one-time upgrade boundary because
+v3 has no long-lived processes yet: v3 runs as short-lived CLI commands and MCP
+still serves v1. Pre-slot `ProcessLock.acquire_exclusive` writers are excluded by
+the shared inode in either acquisition order.
+Writers retain their exclusive lock through publication and rollback. Readers
+never wait on writers; contention retains the existing busy text and exit code 3.
+Nested writes, including a write inside a shared read, are refused. Writer
+starvation is not a concern for short CLI reads; no writer-priority queue is added.
+Process death releases the locks. The small local flock adapter exists because
+shelf process-lock has no shared mode; `ogy-sjk4v` tracks promoting it.
+Shared holders write no holder record: an empty or stale record is informational
+and does not determine exclusion. Descriptors use `O_RDWR|O_CREAT`, mode `0o600`,
+are non-inheritable, and close on every exit.
 Unmarked or undo-bearing reads retain exclusive writer ownership because loading
-may recover files; marker and undo classification occurs under gate and writer
-ownership. Already-locked internal reads reuse the same reader without another
+may recover files. Marker and undo classification is rechecked under shared
+ownership; newly discovered recovery work releases shared ownership and attempts
+exclusive acquisition nonblocking before proceeding. Already-locked internal reads reuse the same reader without another
 lock (decision `software/ontology/decision/v3-reader-consistency`, option `reader-lock`).
 The per-account lock does not coordinate readers or writers in different accounts.
 
@@ -398,24 +404,32 @@ The per-account lock does not coordinate readers or writers in different account
 PR #152, superseding `ogy-nemga`). Unset, it remains the OS account home's
 `.cache/ogy/v3-locks`, independent of `HOME`, XDG and temporary-directory settings.
 The override must be non-empty, absolute and normalized, without `..`; invalid
-values fail in `lock_home()` before filesystem inspection. Writer lock,
-gate, reader slots, registration lock and undo paths derive from that root. The override retains
+values fail in `lock_home()` before filesystem inspection. Base lock,
+registration lock and undo paths derive from that root. The override retains
 ownership, private-mode and symlink protection checks; all contenders for a base
 must use the same directory. Pytest gives each session
 and xdist worker a private directory inherited by spawned children, removes its
-retained lock files at teardown and checks for leftovers. Every acquisition (writer,
-gate, reader slot and registration) now uses one identity-verified helper: a fresh
+retained lock files at teardown and checks for leftovers. Exclusive acquisition (writer
+and registration) uses one identity-verified helper: a fresh
 random nonce goes in the public ProcessLock metadata; after acquisition, the public
 holder record at the pathname must match our pid and nonce. Missing or different
 identity releases the handle and retries, at most eight times, then reports busy;
-a pre-opened orphan inode never admits protected work. Normal release retains
-metadata to avoid churning the writer, gate and 32 slots on each operation.
+a pre-opened orphan inode never admits protected work. Shared acquisition instead
+compares `os.fstat(fd)` device and inode with the pathname after locking, retrying
+if missing or replaced, with the same eight-attempt bound. This is the shared
+path's identity check alongside `ogy-jaewa`'s exclusive nonce handshake.
+Normal release retains base and registration metadata.
 `ogy3 locks prune [--older-than SECONDS] [--dry-run]` streams recognized lock files,
-samples mtime against a default one-day cutoff, acquires nonblocking through that
-same helper, skips held or replaced candidates, and unlinks while holding verified
+samples mtime against a default one-day cutoff, takes a read-only nonblocking
+exclusive flock through the fd/path identity helper, skips held or replaced candidates, and unlinks while holding verified
 ownership. Undo siblings and unknown files are never pruned. Counts report scanned,
-eligible, removed, busy, fresh and changed files. Dry runs use public `process_lock.probe` to observe ownership without acquiring,
-writing or unlinking; holder bytes and mtime remain unchanged. `--older-than 0`
+eligible, removed, busy, fresh and changed files. Dry runs use a read-only,
+nonblocking exclusive flock probe, so shared readers also count as busy; shelf's
+shared probe cannot detect shared holders. No file is created, written or unlinked;
+holder bytes and mtime remain unchanged. The dry-run probe takes a real exclusive
+lock for an instant, so it can transiently cause busy results in other commands.
+Both modes compare the opened descriptor's device and inode against the original
+age sample and count a replacement as changed, preserving it. `--older-than 0`
 includes freshly used files. Age is an eligibility sample before acquisition, not proof of
 safety. Stop all older ogy binaries before the first prune: every concurrent contender
 must perform identity verification. Then prune may run beside current readers,
@@ -431,7 +445,7 @@ authorise a later write across a newly registered containing base. Retained undo
 reserves registration even when the marker exists, because rolling back a first
 save can remove it. Contenders queue on registration; its informational holder
 record never decides whether an acquisition is safe. Marked bases without undo
-take only their writer lock or reader slot and remain concurrent with unrelated registration.
+take only their exclusive or shared base lock and remain concurrent with unrelated registration.
 This uses the existing lock primitive and bounds account-wide serialisation to
 bootstrap and recovery. Acquisition always orders base before registration; base
 acquisition is nonblocking, and a registration holder already owns its base and

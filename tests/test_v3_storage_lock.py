@@ -602,29 +602,46 @@ def held_reader(root, connection):
         connection.recv()
 
 
-@pytest.mark.parametrize("suffix", [".lock", ".gate"])
-def test_reader_admission_release_failure_leaves_no_slot(tmp_path, monkeypatch, suffix):
-    """ogy-lha9 Astra 1: either admission cleanup failure must leave writers usable."""
+def old_writer(path, connection):
+    """The pre-shared-read protocol takes only the original base lock."""
+    try:
+        with storage_lock.ProcessLock.acquire_exclusive(path, create_parent=False):
+            connection.send("writing")
+            assert connection.poll(20)
+            connection.recv()
+    except storage_lock.LockHeldError:
+        connection.send("busy")
+
+
+@pytest.mark.parametrize("reader_first", [False, True])
+def test_old_protocol_writer_and_shared_reader_exclude_each_other(tmp_path, *, reader_first):
+    """ogy-bcmm7: the kernel enforces exclusion across writer versions."""
     root = tmp_path / "facts"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
-    path = lock_path(root).with_suffix(suffix)
-    release = storage_lock.ProcessLock.release
-    injected = False
-
-    def releasing(lock):
-        nonlocal injected
-        release(lock)
-        if lock.path == path and not injected:
-            injected = True
-            message = "injected admission release failure"
-            raise OSError(message)
-
-    monkeypatch.setattr(storage_lock.ProcessLock, "release", releasing)
-    with pytest.raises(OSError, match="injected admission release failure"), storage_lock.reading(root):
-        pytest.fail("reader admitted despite cleanup failure")
-    assert injected
-    with storage_lock.acquire(root, "writer after failed admission"):
-        pass
+    context = get_context("spawn")
+    parent, child = context.Pipe()
+    process = context.Process(target=old_writer, args=(lock_path(root), child))
+    try:
+        with ExitStack() as readers:
+            if reader_first:
+                readers.enter_context(storage_lock.reading(root))
+            process.start()
+            child.close()
+            assert receive(parent) == ("busy" if reader_first else "writing")
+            if not reader_first:
+                with pytest.raises(storage_lock.BusyError, match="base busy"), storage_lock.reading(root):
+                    pytest.fail("reader entered during old writer")
+                parent.send("release")
+            process.join(20)
+            assert process.exitcode == 0
+        with storage_lock.acquire(root, "after child"):
+            pass
+    finally:
+        if process.is_alive():
+            process.kill()
+        process.join(20)
+        parent.close()
+        child.close()
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
@@ -642,7 +659,7 @@ def test_shared_readers_overlap_and_release_on_process_exit(tmp_path, layout, *,
         assert receive(parent) == "reading"
         with storage_lock.reading(root):
             assert process.is_alive()
-            with pytest.raises(storage_lock.LockHeldError), storage_lock.acquire(root, "writer"):
+            with pytest.raises(storage_lock.BusyError), storage_lock.acquire(root, "writer"):
                 pytest.fail("writer entered during reads")
         if killed:
             process.kill()
@@ -661,23 +678,23 @@ def test_shared_readers_overlap_and_release_on_process_exit(tmp_path, layout, *,
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
-def test_nested_readers_have_a_bounded_capacity_and_unwind_errors(tmp_path, layout):
-    """ogy-lha9: nested reads occupy distinct slots; failed attempts leak no locks."""
+def test_many_nested_readers_and_unwind_errors(tmp_path, layout):
+    """ogy-bcmm7: shared reads have no slot cap; failed reads leak no locks."""
     root, other = tmp_path / layout, tmp_path / "other" / layout
     for base in (root, other):
         assert save_batch(base, read_baseline(base, bootstrap=True), creates()).can_save
     with ExitStack() as readers:
-        for _ in range(storage_lock.READER_SLOTS):
+        for _ in range(65):
             readers.enter_context(storage_lock.reading(root))
-        with pytest.raises(storage_lock.BusyError, match="base busy: another reader or writer holds"), storage_lock.reading(root):
-            pytest.fail("capacity exceeded")
+        with pytest.raises(storage_lock.BusyError), storage_lock.acquire(root, "nested writer"):
+            pytest.fail("writer entered during same-process reads")
         with storage_lock.reading(other):
             pass
     with pytest.raises(ValueError, match="read failed"), storage_lock.reading(root):
         message = "read failed"
         raise ValueError(message)
     with storage_lock.acquire(root, "writer"):
-        with pytest.raises(storage_lock.LockHeldError), storage_lock.acquire(root, "nested writer"):
+        with pytest.raises(storage_lock.BusyError), storage_lock.acquire(root, "nested writer"):
             pass
         with pytest.raises(storage_lock.BusyError, match="base busy: another reader or writer holds"), storage_lock.reading(root):
             pass
@@ -749,49 +766,3 @@ def test_cli_reads_overlap_and_put_remains_busy(tmp_path, monkeypatch, capsys, l
         finally:
             resume.set()
         assert first.result(timeout=20) == 0
-
-
-def test_waiting_writer_excludes_new_readers_and_gate_wait_is_bounded(tmp_path, monkeypatch):
-    """ogy-lha9: a writer reserves priority before waiting on the brief admission gate."""
-    root = tmp_path / "facts"
-    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
-    path = lock_path(root)
-    gate = path.with_suffix(".gate")
-    monkeypatch.setattr(storage_lock, "GATE_TIMEOUT", 0)
-    with storage_lock.ProcessLock.acquire_exclusive(gate):
-        with pytest.raises(storage_lock.BusyError), storage_lock.reading(root):
-            pass
-        with pytest.raises(storage_lock.LockHeldError), storage_lock.acquire(root, "bounded writer"):
-            pass
-    paused, resume = Event(), Event()
-    original = storage_lock.ProcessLock.acquire_exclusive
-
-    def acquiring(candidate, **kwargs):
-        if candidate == gate and kwargs.get("label") == "ogy v3 read" and holder is not None:
-            kwargs["on_wait"] = lambda state: holder.release()
-        if candidate == gate and kwargs.get("label") == "waiting writer":
-            paused.set()
-            assert resume.wait(20)
-        return original(candidate, **kwargs)
-
-    holder = None
-    monkeypatch.setattr(storage_lock.ProcessLock, "acquire_exclusive", acquiring)
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        pending = pool.submit(storage_lock.acquire, root, "waiting writer")
-        try:
-            assert paused.wait(20)
-            with pytest.raises(storage_lock.BusyError), storage_lock.reading(root):
-                pass
-        finally:
-            resume.set()
-        with pending.result(timeout=20):
-            pass
-    with storage_lock.reading(root):
-        pass
-    monkeypatch.setattr(storage_lock, "GATE_TIMEOUT", 1)
-    holder = original(gate)
-    try:
-        with storage_lock.reading(root):
-            pass
-    finally:
-        holder.release()

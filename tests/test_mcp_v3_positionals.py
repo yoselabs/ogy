@@ -34,11 +34,9 @@ def test_directory_view_address_usage_is_actionable_when_pinned(
     async def scenario() -> None:
         server = build_v3(home if pinned else None)
         if pinned or directory:
-            message = (
-                rf"usage error: view {view} takes a directory, not an address; pass directory"
-                if pinned
-                else rf"--view {view} takes a directory only"
-            )
+            message = rf"--view {view} takes a directory only"
+            if pinned and not directory:
+                message += r".*pass directory instead of address"
             with pytest.raises(ToolError, match=message):
                 await server.call_tool("show", arguments)
         else:
@@ -163,3 +161,55 @@ def test_append_options_repeat_attached_literal_values(tmp_path: Path, monkeypat
     answered = asyncio.run(build_v3(home if pinned else None).call_tool("review", arguments)).structured_content
     assert answered is not None and answered["exit_code"] == 0
     assert observed == [["--", "--pending"]]
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+def test_pinned_injection_never_fills_the_address_slot(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pinned: bool) -> None:
+    """ogy-q5osl: an omitted address is reported by the CLI, not read as the repository the server pins."""
+    home = pinned_repo(tmp_path)
+    monkeypatch.chdir(home / "kb")
+
+    async def scenario() -> None:
+        server = build_v3(home if pinned else None)
+        for view, needs in (("entry", "an address"), ("impact", "an address"), ("schema", "a kind or all")):
+            with pytest.raises(ToolError) as error:
+                await server.call_tool("show", {"view": view})
+            assert str(error.value).endswith(f"--view {view} needs {needs}")
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+@pytest.mark.parametrize(
+    ("arguments", "usage"),
+    [
+        ({"view": "diff", "directory": "kb"}, "--against belongs to --view diff"),
+        ({"view": "schema", "directory": "pain"}, "--view schema needs a kind or all"),
+        ({"view": "entry", "directory": "kb"}, "--view entry needs an address"),
+    ],
+)
+def test_the_gap_guard_names_the_other_usage_error_too(tmp_path: Path, pinned: bool, arguments: dict[str, object], usage: str) -> None:
+    """ogy-q5osl: a refused gap also says what else is wrong with the call as named."""
+    home = pinned_repo(tmp_path)
+
+    async def scenario() -> None:
+        with pytest.raises(ToolError) as error:
+            await build_v3(home if pinned else None).call_tool("show", arguments)
+        assert "usage error: omitted positional 'address' before supplied positional 'directory'" in str(error.value)
+        assert usage in str(error.value)
+
+    asyncio.run(scenario())
+
+
+def test_pinned_errors_are_not_rewritten_by_matching_their_text(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """ogy-q5osl: the advice follows from the call, never from words in an address the caller chose."""
+    home = pinned_repo(tmp_path)
+    monkeypatch.chdir(home)
+    address = "--view context takes a directory only"
+
+    async def scenario() -> None:
+        with pytest.raises(ToolError) as error:
+            await build_v3(home).call_tool("show", {"address": address, "directory": "kb"})
+        assert str(error.value).endswith(f"not found: {address}")
+
+    asyncio.run(scenario())
