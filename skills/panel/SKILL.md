@@ -92,13 +92,15 @@ Start one subagent on the registry's `synthesiser` model (Fable) and effort. Giv
 
 "You write the panel's result for the owner. Strong agreements (P5): list them, the shared move, and the strongest evidence. Agreements where the moves differ (two lenses both say change, one says merge and one says delete): one line naming the moves and which is the smaller change. Splits: for each, write the decision the owner faces as one question, then each position (lens, move, evidence, risk if wrong), then one recommendation with its reason; never settle a split by counting lenses. Single readings and open items: list them with what would settle each. Fallen rows: list what fell and why. New items raised by lenses: list them. Do not add findings of your own; do not change a move. Write the report in the shape below to `<run folder>/panel-report.md`."
 
-Check the synthesiser's report against `grilled.json` yourself before handing it on: every split item appears as a decision, every strong agreement meets P1, P4 and P5, no move was changed. Check recommendation changes against the new evidence in `run.md`. Include each new row's grilling verdict; never call it strong.
+Run `python3 merge_panel.py check-report grilled.json panel-report.md` on the synthesiser's report before handing it on; it exits 1 when the report skipped or failed a check (a split missing from Decisions, a strong flag missing from Strong, a changed move, a new row without its verdict, a count the Synthesis line does not state). Rerun the synthesiser once on errors, then report them under Not checked. The script cannot read P1, P4 and P5 or the recommendations: check yourself that every strong agreement meets P1, P4 and P5. Check recommendation changes against the new evidence in `run.md`. Include each new row's grilling verdict; never call it strong.
 
 ## Delegation
 
 The registry sets each role's model and effort, run through your own subagent tool. When the owner or the caller asks for the panel to be spread over other models or subscriptions, use the `iorlas-delegate:delegate` skill and its `route.py`: lenses go as role `reviewer` (a lens is a review of the system), the grilling round as `reviewer` with `--authored-by` set to the family of the lens it attacks, so the attacker is a different family. `route.py` then picks lane, model and effort; do not override it. Record per lens and grill batch which model ran it.
 
 ## Report
+
+A filled example from the real PN-01 run is in [`example-report.md`](example-report.md); read it before writing the first Report, and fill every line as it does (a count, never only a verdict).
 
 ```
 Panel: <inventory, its version or date>; risk <level>; run folder <path>; status <complete, blocked, or law overridden: laws>

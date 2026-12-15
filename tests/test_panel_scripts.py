@@ -387,3 +387,76 @@ class TestPanelScripts:
         assert "agree-stay (strong)" in rendered
         assert ARCH in rendered
         assert LANG in rendered
+
+
+GRILLED = {
+    "items": [
+        {"id": "S1", "agreement": "split", "rows": [{"lens": "a", "move": "keep"}, {"lens": "b", "move": "remove"}]},
+        {"id": "G1", "agreement": "agree-change", "strong": True, "rows": [{"lens": "a", "move": "merge"}, {"lens": "b", "move": "merge"}]},
+        {"id": "_new", "new": [{"item": "new: extra", "lens": "a", "move": "add", "grill": {"verdict": "holds"}}]},
+    ]
+}
+REPORT = """Synthesis: Fable; checked against grilled.json: splits 1 of 1, strong 1 of 1, moves changed 0, new rows 1 of 1
+Strong:
+| item | move | lenses | strongest evidence |
+|---|---|---|---|
+| G1 | merge | a, b | x:1 |
+Decisions (splits):
+| item | the question | position A | position B | recommendation |
+|---|---|---|---|---|
+| S1 | keep or remove? | a keep | b remove | keep |
+New items: new: extra (a, add; holds)
+Pressure: none
+"""
+
+
+class TestCheckReport:
+    def run(self, tmp_path, monkeypatch, capsys, report, grilled=None):
+        (tmp_path / "grilled.json").write_text(json.dumps(grilled or GRILLED))
+        (tmp_path / "report.md").write_text(report)
+        monkeypatch.setattr("sys.argv", ["merge_panel.py", "check-report", str(tmp_path / "grilled.json"), str(tmp_path / "report.md")])
+        with pytest.raises(SystemExit) as stop:
+            SCRIPTS["merge_panel.py"].main()
+        return stop.value.code, json.loads(capsys.readouterr().out)
+
+    def test_a_faithful_report_passes(self, tmp_path, monkeypatch, capsys):
+        code, out = self.run(tmp_path, monkeypatch, capsys, REPORT)
+        assert (code, out["errors"]) == (0, [])
+
+    @pytest.mark.parametrize("count", ["splits 1 of 1, ", "strong 1 of 1, ", "moves changed 0, ", "new rows 1 of 1"])
+    def test_a_skipped_check_fails(self, tmp_path, monkeypatch, capsys, count):
+        code, out = self.run(tmp_path, monkeypatch, capsys, REPORT.replace(count, ""))
+        assert code == 1
+        assert any("skipped" in e for e in out["errors"])
+
+    def test_a_split_missing_from_decisions_fails(self, tmp_path, monkeypatch, capsys):
+        report = REPORT.replace("| S1 |", "| S9 |")
+        code, out = self.run(tmp_path, monkeypatch, capsys, report)
+        assert code == 1
+        assert "split S1 is not in Decisions" in out["errors"]
+
+    def test_a_changed_move_in_strong_fails(self, tmp_path, monkeypatch, capsys):
+        code, out = self.run(tmp_path, monkeypatch, capsys, REPORT.replace("| G1 | merge |", "| G1 | remove |"))
+        assert code == 1
+        assert any("a move was changed" in e for e in out["errors"])
+
+    def test_a_claimed_count_that_grilled_json_contradicts_fails(self, tmp_path, monkeypatch, capsys):
+        code, out = self.run(tmp_path, monkeypatch, capsys, REPORT.replace("strong 1 of 1", "strong 2 of 2"))
+        assert code == 1
+        assert any("grilled.json gives 1 of 1" in e for e in out["errors"])
+
+    def test_a_new_row_without_its_verdict_fails(self, tmp_path, monkeypatch, capsys):
+        report = REPORT.replace("(a, add; holds)", "(a, add)")
+        code, out = self.run(tmp_path, monkeypatch, capsys, report)
+        assert code == 1
+        assert any("new rows 1 of 1; grilled.json gives 0 of 1" in e for e in out["errors"])
+
+
+def test_the_filled_example_states_every_synthesis_count_and_names_its_sections():
+    checker = _load("check_report")
+    text = (PANEL / "example-report.md").read_text()
+    errors: list[str] = []
+    synthesis, found = checker.sections(text)
+    checker._counts(synthesis, errors)
+    assert errors == []
+    assert all(found[name] for name in ("strong", "differ", "decisions", "single", "new"))
