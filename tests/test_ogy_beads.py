@@ -3,10 +3,9 @@
 never touches a task that has neither the label nor a key, and writes only with --apply from main's tip. The round trips run on a
 real bd database in a temporary folder, through shelf's any-tracker."""
 
-import argparse
-import ast
 import os
 import shutil
+from contextlib import nullcontext
 from dataclasses import replace
 lazy from pathlib import Path
 
@@ -15,19 +14,48 @@ from any_tracker import Close, Held, Item, Reopen, Rewrite, Warn
 from any_tracker.plan import key_of as step_key
 from beads_client import Bd, NewBead
 from beads_client.runner import subprocess_runner
-from git_porcelain import RealRepo
+from git_porcelain import GitUnavailable, RealRepo
+from git_porcelain.real import Done
 from tests.conftest import commit, isolate_git
+from tests.test_parser_abbreviations import assert_parsers_disable_abbreviations
 from tests.v1_fixtures import SOURCE
 from tools import ogy_beads
-from tools.ogy_beads import main, plan, refusal
+from tools.ogy_beads import main, plan, refusal, tip
 
+from ogy import config
 from ogy.tracker import SESSION_MARK
-from ogy.v3 import cli as v3_cli
 
 A, B, C = "product/app/rule/a", "product/app/rule/b", "product/app/rule/c"
 D1, D2 = "software/ontology/decision/one", "software/ontology/decision/two"
 KB = "kb"  # the label of the fixtures' enum
 ACCEPT = "Done when the work is gone."
+SHA = "a" * 40
+
+
+@pytest.mark.parametrize("state", ["present", "absent", "failed"])
+def test_tip_commit_probe(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str) -> None:
+    """Given a lookup outcome, the tracker boundary keeps its absence policy."""
+    monkeypatch.setattr(config, "land", lambda _: "main")
+
+    def command(self: RealRepo, path: Path, *args: str, **kwargs: object) -> Done:
+        if "--symbolic-full-name" in args:
+            return Done(1, b"", "no upstream")
+        if args[0] != "rev-parse":
+            return Done(0, b"", "")
+        if state == "present":
+            return Done(0, SHA.encode(), "")
+        return Done(128, b"", "fatal: Needed a single revision" if state == "absent" else "fatal: broken repository")
+
+    monkeypatch.setattr(RealRepo, "try_run", command)
+    with pytest.raises(GitUnavailable, match="git rev-parse exited 128: fatal: broken repository") if state == "failed" else nullcontext():
+        assert tip(tmp_path, "main") == (SHA if state == "present" else "")
+
+
+def test_tip_option_like_revision_surfaces_validation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Typed lookup refuses option-like revisions instead of treating them as absent."""
+    monkeypatch.setattr(config, "land", lambda _: "main")
+    with pytest.raises(ValueError, match="revision must not start"):
+        tip(tmp_path, "--bad")
 
 
 def _item(key: str, title: str = "t", body: str = "b", *, owed: bool = True) -> Item:
@@ -290,63 +318,8 @@ def test_tracker_parser_accepts_exact_apply_and_help_without_tracker(capsys: pyt
     assert "usage: ogy-tasks" in capsys.readouterr().out
 
 
-def _abbreviating_parsers(source: str) -> list[int]:
-    tree = ast.parse(source)
-    names = {"ArgumentParser", "add_parser"}
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.module == "argparse":
-            names.update(alias.asname or alias.name for alias in node.names if alias.name == "ArgumentParser")
-        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Attribute) and node.value.attr in names:
-            names.update(target.id for target in node.targets if isinstance(target, ast.Name))
-    return [
-        node.lineno
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Call)
-        and (
-            (isinstance(node.func, ast.Attribute) and node.func.attr in names)
-            or (isinstance(node.func, ast.Name) and node.func.id in names)
-        )
-        and not any(
-            keyword.arg == "allow_abbrev" and isinstance(keyword.value, ast.Constant) and keyword.value.value is False
-            for keyword in node.keywords
-        )
-    ]
-
-
-def test_all_parser_constructors_disable_abbreviations() -> None:
-    """ogy-fi13: Every root and subparser in the command trees requires exact flags."""
-    root = Path(__file__).resolve().parents[1]
-    violations = [
-        f"{path.relative_to(root)}:{line}"
-        for directory in ("src", "tools", "scripts")
-        for path in (root / directory).rglob("*.py")
-        for line in _abbreviating_parsers(path.read_text())
-    ]
-    assert not violations, violations
-
-
-def test_shared_parser_helpers_disable_abbreviations() -> None:
-    pending = [ogy_beads.parser(), ogy_beads.cli.parser(), v3_cli.parser()]
-    while pending:
-        parser = pending.pop()
-        assert parser.allow_abbrev is False, parser.prog
-        for action in parser._actions:
-            if isinstance(action.choices, dict):
-                pending.extend(child for child in action.choices.values() if isinstance(child, argparse.ArgumentParser))
-
-
-@pytest.mark.parametrize(
-    "source",
-    [
-        "argparse.ArgumentParser()",
-        "ArgumentParser(allow_abbrev=True)",
-        "commands.add_parser('write')",
-        "from argparse import ArgumentParser as Parser\nParser()",
-        "add = root.add_subparsers().add_parser\nadd('write')",
-    ],
-)
-def test_parser_guard_detects_missing_or_enabled_abbreviations(source: str) -> None:
-    assert _abbreviating_parsers(source)
+def test_tracker_parser_helpers_disable_abbreviations() -> None:
+    assert_parsers_disable_abbreviations([ogy_beads.parser(), ogy_beads.cli.parser()])
 
 
 def test_the_plan_is_the_same_for_a_removed_item_with_no_body() -> None:
