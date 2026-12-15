@@ -22,7 +22,7 @@ from ogy.v3.model import KINDS, text_matches
 from ogy.v3.path_inspection import HISTORY_DIRECTORY, HISTORY_GROUPS, InspectionError, base_path, inspect_path
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Mapping
+    from collections.abc import Callable, Generator, Mapping
     from collections.abc import Set as AbstractSet
 
     from ogy.v3.model import Value
@@ -33,6 +33,7 @@ class BusyError(OSError):
 
 
 IDENTITY_ATTEMPTS = 8
+PARENT_CANDIDATE_LIMIT = 64
 DEFAULT_PRUNE_AGE_SECONDS = 86400  # one day: the one default for the API, the parser and its help
 
 
@@ -90,9 +91,8 @@ def layout_root(directory: Path, directories: AbstractSet[Path] = frozenset()) -
     return entries if entries in directories or (inspected is not None and stat.S_ISDIR(inspected.st_mode)) else directory
 
 
-def shape_children(directory: Path) -> tuple[tuple[str, int], ...]:
+def shape_children(directory: Path) -> Generator[tuple[str, int]]:
     """Unrelated siblings may be unavailable; the parent probe never owns their contents."""
-    found = []
     try:
         with os.scandir(directory) as entries:
             for entry in entries:
@@ -101,27 +101,34 @@ def shape_children(directory: Path) -> tuple[tuple[str, int], ...]:
                 except InspectionError:
                     continue
                 if metadata is not None:
-                    found.append((entry.name, metadata.st_mode))
+                    yield entry.name, metadata.st_mode
     except OSError:
-        return ()
-    return tuple(found)
+        return
 
 
-def parent_has_documents(parent: Path) -> bool:
-    """Recognize direct-base or recovery shape without discovery, content reads or link traversal."""
-    # Use the known physical parent identity: lock_path would recursively discover it.
-    if inspect_path(established_lock_path(parent).with_suffix(".undo"), follow_symlinks=False) is not None:
-        return True
+def parent_candidates(parent: Path) -> Generator[Path]:
+    """Discover only regular direct entries and history records, without link traversal."""
     for name, mode in shape_children(parent):
         if not stat.S_ISDIR(mode):
             continue
         if name == HISTORY_DIRECTORY:
-            if any(child in HISTORY_GROUPS and stat.S_ISDIR(mode) for child, mode in shape_children(parent / name)):
-                return True
-        elif name in KINDS and any(
-            child.endswith(".yml") and text_matches(child[:-4], "id") and stat.S_ISREG(mode)
-            for child, mode in shape_children(parent / name)
-        ):
+            for group, group_mode in shape_children(parent / name):
+                if group in HISTORY_GROUPS and stat.S_ISDIR(group_mode):
+                    for child, child_mode in shape_children(parent / name / group):
+                        if child.endswith(".yml") and stat.S_ISREG(child_mode):
+                            yield parent / name / group / child
+        elif name in KINDS:
+            for child, child_mode in shape_children(parent / name):
+                if child.endswith(".yml") and text_matches(child[:-4], "id") and stat.S_ISREG(child_mode):
+                    yield parent / name / child
+
+
+def parent_has_documents(parent: Path, decode: Callable[[Path, Path], bool]) -> bool:
+    """Allow after 64 unrelated candidates: sibling contents never impose unbounded reads."""
+    for index, path in enumerate(parent_candidates(parent)):
+        if index == PARENT_CANDIDATE_LIMIT:
+            break
+        if decode(path, parent):
             return True
     return False
 
@@ -129,6 +136,7 @@ def parent_has_documents(parent: Path) -> bool:
 def validate_publication_root(
     root: Path,
     changes: Mapping[Path, Value],
+    decode: Callable[[Path, Path], bool],
 ) -> None:
     """Refuse a publication whose resulting layout would rename the locked root."""
     envelope = base_path(root)
@@ -136,7 +144,9 @@ def validate_publication_root(
     if not marked:
         return
     parent = envelope.parent
-    if parent != root and (marked_root(parent) == parent or parent_has_documents(parent)):
+    pending = inspect_path(established_lock_path(parent).with_suffix(".undo"), follow_symlinks=False) is not None
+    first = envelope in changes and inspect_path(envelope, follow_symlinks=False) is None
+    if parent != root and (pending or marked_root(parent) == parent or (first and parent_has_documents(parent, decode))):
         message = (
             f"{root}: ambiguous layout: envelope in parent {parent} would conceal existing parent base documents; "
             "publish through the existing base after resolving the conflicting entries/ layout"

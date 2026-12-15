@@ -1,5 +1,75 @@
 # Publication preserves the locked base root (ogy-hn7vi)
 
+## Astra round 3: decoded first-installation evidence (2026-12-16)
+
+The round 2 names-only rule **failed**: a sibling base named `flow` supplied
+`flow/base.yml`, unrelated project config supplied kind/id filenames, and bare
+`history/events` or `history/content` directories were mistaken for parent
+records. Established envelopes unnecessarily repeated the same sibling scan.
+Round 2's adoption conclusion is superseded by this regression evidence;
+its original records are preserved, corrected by the round 3 record pair.
+
+Question: can the parent guard protect genuine records while allowing those
+legitimate publications at bounded content-read cost? Primary metric: layout
+scenario failures. Adopt at zero failures, all three requested mutations caught,
+candidate reads capped at 64 for both small and large unrelated trees, and all
+requested explicit checks passing. Engineering regression eval; **untested as
+an agent eval**, with no model arms or blinded-run claim.
+
+Control: round 2 names/shape recognition. Treatment: only on first installation
+of an entries envelope (planned parent/base.yml, absent on disk), discover
+regular candidates at direct kind/id or history/group/file depth. The existing
+reader `read_entry` validates the entry and its path-derived identity;
+`decode_history` uses the existing event/content decoders, including content
+fingerprint validation. No parallel decoder is introduced. Unreadable, invalid,
+unrelated and symlink candidates do not count. Pending parent undo and the
+locked-root identity check remain independent of the first-installation probe.
+
+Decision: allow after 64 candidate file reads with no genuine hit. Refusing at
+that limit would let unrelated config block publication again; scanning all
+would restore unbounded content I/O. This deliberately may miss genuine
+evidence beyond the budget. Stop at the first genuine hit. Discovery is
+streamed at bounded depth; names/metadata work can grow with directory width,
+but no unrelated subtree is walked and content reads stay fixed. Established
+publications do no sibling evidence scanning, including history-only saves.
+
+Frozen scenarios include both command sequences for sibling flow bases,
+events/content bases, empty history/events, and flow/build, actor/user, term/en
+config files. Established edits, withdrawals and history-only saves cover these
+surroundings. Genuine area/base and area/work still refuse; invalid identity,
+unreadable candidates, invalid YAML, directories and history links are ignored.
+All original 38 cases remain covered. Cost cases measure actual candidate opens
+for 64 and 900 config files in each of flow, history/events and history/content;
+all six allow with exactly 64 reads. Established publications scan no siblings.
+
+Behavioral red before the fix: 26 failed, 39 passed, followed by a separate
+established-envelope case failing (put returned 3 instead of 0). This includes
+the strengthened established cost expectation. Green: 89 layout cases pass.
+Mutations, restored individually: drop decoding → six names-only repro failures
+(flow, both history bases and all three config paths); drop first-installation
+condition → `test_established_parent_evidence_is_not_scanned` fails; drop undo
+check → `test_child_refuses_parent_recovery_after_envelope_rollback[undo-only]`
+fails (child put returns 0 instead of 3). Restored: 89 passed, -n 4.
+
+Explicit `just lint`, `just typecheck`, `just arch` (8 contracts) and
+`just ogy check` pass. Initial import ordering, loop-variable lint and YAML
+value typing findings were fixed without suppressions. Two simultaneous
+publication/layout/journal/process selections pass 297 cases each, `-n 4`,
+independent private TMPDIRs, in 57.75s and 57.49s. The broad v3/MCP/publication/
+process/layout/contracts/eval-merge selection passes 4,874 tests with `-n 4`
+in 306.25s, private TMPDIR. Adopt the decoded first-installation guard on this
+engineering evidence; the names-only rule failed and is replaced.
+Caps: storage lock 378 lines/max function 42; publication 188/max 50;
+layout tests 559/max 51; untouched publication tests 792/max 76.
+`test_v3_publication.py` is untouched; no workspace Git operations or
+`just check` are performed. The coordinator owns full-gate validation and
+comparison against origin/main. WHAT ELSE: ogy-sqlcp still owns journals
+stranded by earlier binaries; recovery implementation remains unchanged.
+Final KB check: zero findings, zero waiting terms; dropped lists 126 existing
+records (26 plain removals, 29 delegated answers, 68 notes, 3 cleared statements).
+Recorded today: 0 answers, 0 with a note. Bead remains in progress for the
+coordinator's full gate and integration.
+
 ## Astra round 2: bounded parent evidence (2026-12-16)
 
 This round supersedes round 1's recursive reader callbacks. The guard in

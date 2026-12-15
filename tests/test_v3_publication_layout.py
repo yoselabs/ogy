@@ -251,7 +251,21 @@ def test_sibling_base_named_yaml_does_not_block_entries_publication(tmp_path):
     assert run(["show", "area/other", str(root.parent / "config.yml")]) == 0
 
 
-@pytest.mark.parametrize("surroundings", ["history-link", "dangling-yaml", "unreadable"])
+@pytest.mark.parametrize(
+    "surroundings",
+    [
+        "history-link",
+        "dangling-yaml",
+        "unreadable",
+        "flow-base",
+        "config",
+        "actor-config",
+        "term-config",
+        "empty-history",
+        "events-base",
+        "content-base",
+    ],
+)
 @pytest.mark.parametrize("operation", ["edit", "withdraw", "history-only"])
 def test_established_entries_ignores_unrelated_siblings(tmp_path, monkeypatch, surroundings, operation):
     """ogy-hn7vi: Unrelated sibling links and unreadable trees cannot block later saves."""
@@ -265,6 +279,21 @@ def test_established_entries_ignores_unrelated_siblings(tmp_path, monkeypatch, s
         (root.parent / "history").symlink_to(tmp_path / "unrelated", target_is_directory=True)
     elif surroundings == "dangling-yaml":
         (root.parent / "dangling.yml").symlink_to(tmp_path / "missing")
+    elif surroundings == "flow-base":
+        assert run(["put", str(root.parent / "flow"), "--file", str(area_batch(tmp_path / "side.yml", "side"))]) == 0
+    elif surroundings == "config":
+        (root.parent / "flow").mkdir()
+        (root.parent / "flow/build.yml").write_text("project: config\n")
+    elif surroundings in {"actor-config", "term-config"}:
+        relative = "actor/user.yml" if surroundings == "actor-config" else "term/en.yml"
+        path = root.parent / relative
+        path.parent.mkdir()
+        path.write_text("project: config\n")
+    elif surroundings in {"events-base", "content-base"}:
+        sibling = "history/events" if surroundings == "events-base" else "history/content"
+        assert run(["put", str(root.parent / sibling), "--file", str(area_batch(tmp_path / "side.yml", "side"))]) == 0
+    elif surroundings == "empty-history":
+        (root.parent / "history/events").mkdir(parents=True)
     else:
         unrelated.mkdir()
     scandir = os.scandir
@@ -395,7 +424,7 @@ def test_parent_shape_scan_has_bounded_io(tmp_path, monkeypatch, sibling):
     large = measure(4)
     assert not any(path.is_relative_to(unrelated) for path in opens)
     assert not any(path != unrelated and path.is_relative_to(unrelated) for path in scans)
-    assert large == (small[0] + (sibling == "parameter"), small[1])
+    assert large == small
 
 
 @pytest.mark.parametrize("shape", ["deep", "invalid-id", "file-link", "kind-link", "history-file", "history-group-link", "dot"])
@@ -426,3 +455,105 @@ def test_parent_ignores_shapes_that_are_not_direct_base_documents(tmp_path, shap
     root = parent / "entries"
     assert run(["put", str(root), "--file", str(area_batch(tmp_path / "batch.yml", "work"))]) == 0
     assert run(["show", "area/work", str(root)]) == 0
+
+
+@pytest.mark.parametrize("established", [False, True], ids=["first", "established"])
+@pytest.mark.parametrize("sibling", ["flow", "history/events", "history/content", "empty-history", "flow/build", "actor/user", "term/en"])
+def test_names_alone_do_not_reserve_parent(tmp_path, established, sibling):
+    """ogy-hn7vi: First and established entries publications tolerate unrelated names."""
+    root = tmp_path / "repo/entries"
+    if established:
+        assert run(["put", str(root), "--file", str(area_batch(tmp_path / "side.yml", "side"))]) == 0
+    if sibling in {"flow", "history/events", "history/content"}:
+        assert run(["put", str(root.parent / sibling), "--file", str(area_batch(tmp_path / "sibling.yml", "work"))]) == 0
+    elif sibling == "empty-history":
+        (root.parent / "history/events").mkdir(parents=True)
+    else:
+        path = root.parent / f"{sibling}.yml"
+        path.parent.mkdir(parents=True)
+        path.write_text("project: ordinary config\n")
+    assert run(["put", str(root), "--file", str(area_batch(tmp_path / "work.yml", "work"))]) == 0
+    assert run(["show", "area/work", str(root)]) == 0
+
+
+@pytest.mark.parametrize("identity", ["base", "work"])
+def test_decoded_parent_entry_still_reserves_parent(tmp_path, identity):
+    """ogy-hn7vi: A genuine area/base is evidence even though base is also an envelope name."""
+    parent = tmp_path / "repo"
+    (parent / "area").mkdir(parents=True)
+    (parent / f"area/{identity}.yml").write_text(f"kind: area\nid: {identity}\narea: {identity}\nsays: Work.\n")
+    assert run(["put", str(parent / "entries"), "--file", str(area_batch(tmp_path / "batch.yml", "side"))]) == 3
+
+
+@pytest.mark.parametrize("count", [64, 900])
+@pytest.mark.parametrize("relative", ["flow", "history/events", "history/content"])
+def test_first_installation_caps_candidate_reads(tmp_path, monkeypatch, count, relative):
+    """ogy-hn7vi: Budget exhaustion without genuine evidence allows with at most 64 reads."""
+    parent = tmp_path / "repo"
+    folder = parent / relative
+    folder.mkdir(parents=True)
+    for index in range(count):
+        (folder / f"item{index}.yml").write_text("project: config\n")
+    opening, reads = Path.open, []
+
+    def reading(path, *args, **kwargs):
+        if path.parent == folder:
+            reads.append(path)
+        return opening(path, *args, **kwargs)
+
+    batch = area_batch(tmp_path / "batch.yml", "work")
+    monkeypatch.setattr(Path, "open", reading)
+    assert run(["put", str(parent / "entries"), "--file", str(batch)]) == 0
+    assert len(reads) == 64
+
+
+def test_established_parent_evidence_is_not_scanned(tmp_path, monkeypatch):
+    """ogy-hn7vi: Once the envelope selects entries, sibling facts cannot block later puts."""
+    root = tmp_path / "repo/entries"
+    assert run(["put", str(root), "--file", str(area_batch(tmp_path / "side.yml", "side"))]) == 0
+    folder = root.parent / "area"
+    folder.mkdir()
+    (folder / "base.yml").write_text("kind: area\nid: base\narea: base\nsays: Other.\n")
+    opening = Path.open
+
+    def reading(path, *args, **kwargs):
+        assert path.parent != folder, "established publication read sibling evidence"
+        return opening(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", reading)
+    assert run(["put", str(root), "--file", str(area_batch(tmp_path / "work.yml", "work"))]) == 0
+
+
+@pytest.mark.parametrize("candidate", ["unreadable", "mismatch", "directory", "event-config", "content-config", "syntax", "event-link"])
+def test_first_installation_ignores_nonrecords(tmp_path, monkeypatch, candidate):
+    """ogy-hn7vi: Candidate names require decodable records at the matching path."""
+    parent = tmp_path / "repo"
+    relative = {
+        "event-config": "history/events/test.yml",
+        "content-config": "history/content/test.yml",
+        "event-link": "history/events/test.yml",
+    }
+    path = parent / relative.get(candidate, "area/work.yml")
+    path.parent.mkdir(parents=True)
+    if candidate == "directory":
+        path.mkdir()
+    elif candidate == "event-link":
+        path.symlink_to(tmp_path / "missing")
+    else:
+        path.write_text(
+            "kind: area\nid: other\narea: other\nsays: Other.\n"
+            if candidate == "mismatch"
+            else "project: ["
+            if candidate == "syntax"
+            else "project: config\n"
+        )
+    reading = Path.read_bytes
+
+    def read_bytes(target):
+        if target == path and candidate == "unreadable":
+            message = "injected unreadable sibling candidate"
+            raise PermissionError(message)
+        return reading(target)
+
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    assert run(["put", str(parent / "entries"), "--file", str(area_batch(tmp_path / "work.yml", "work"))]) == 0
