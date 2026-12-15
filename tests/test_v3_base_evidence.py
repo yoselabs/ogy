@@ -292,3 +292,21 @@ def test_legacy_answered_target_is_not_initialized_by_put_or_import(tmp_path, la
     assert not result.can_save
     assert any(TARGET in f.text and "no stored independent base" in f.text for f in result.findings)
     assert contents(root) == before
+
+
+@LAYOUTS
+def test_a_retained_pending_answer_keeps_its_target_answerable_after_the_option_is_edited(tmp_path, layout):
+    effect = {"facts": {"age": {"says": "Age in years."}}}
+    root, session = tmp_path / layout, tmp_path / "session" / layout
+    seed(root, {}, effect)
+    assert ask(root, "apply", pending=True).can_save
+    copytree(root, session)
+    patch(root, "decision/policy", {"options": [{"id": "apply"}, {"id": "omit"}]})
+    patch(root, TARGET, effect)
+    puts = [sorted(event.child("after").data) for event in load(root).history.events.values() if event.text("operation") == "put"]
+    assert [TARGET] in puts, puts  # the retained pending answer names the target: the put leaves evidence
+    assert choose(session, "apply").can_save
+    copytree(session / "history", root / "history", dirs_exist_ok=True)
+    before = contents(root)
+    assert any(f"fork for {TARGET}" in error.text for error in load(root).errors)
+    assert contents(root) == before

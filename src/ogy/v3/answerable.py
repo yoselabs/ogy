@@ -14,14 +14,31 @@ if TYPE_CHECKING:
     from ogy.v3.model import Record
 
 
+class Events(Protocol):
+    @property
+    def events(self) -> Mapping[str, Record]: ...
+
+
 class Snapshot(Protocol):
     @property
     def entries(self) -> Mapping[str, Record]: ...
 
+    @property
+    def history(self) -> Events: ...
+
 
 def answerable(snapshot: Snapshot) -> frozenset[str] | None:
-    """Return named targets, or None when an unresolved whole-map fill can name any target."""
-    targets: set[str] = set()
+    """Return named targets, or None when an unresolved whole-map fill can name any target.
+
+    Targets of retained answers (pending ones too) stay answerable after their option is edited or removed.
+    """
+    targets: set[str] = {
+        target
+        for event in snapshot.history.events.values()
+        if event.text("operation") == "answer"
+        for target in event.child("before").data
+        if target != event.child("choice").text("decision")
+    }
     for entry in snapshot.entries.values():
         if entry.text("kind") != "decision":
             continue
