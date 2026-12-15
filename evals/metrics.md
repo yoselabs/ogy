@@ -1,5 +1,19 @@
 # OGY eval metrics: what each one told us
 
+Final projected retention (ogy-rh55): **untested as an agent eval**.
+Primary metric: import/explicit-edit retention equivalence failures; adopt at
+zero plus bare `just check` exit 0. Six cases across both layouts first produced
+two failures (new automatic projections retained a redundant three-day file)
+and four passing preservation controls. All six now pass, alongside 363 focused
+history cases. Newly retained content is selected against the final projected
+entries, with only the locked base's already-retained files pinned. Validated
+provisional references stay available through projection; the same resolver
+handles retention before publication. Imports and equivalent explicit edits
+produce identical history files, bytes and modes. Existing files, including
+ones arriving at lock acquisition, are never rewritten or discarded. No model
+arms or capture-quality claims; golden data unchanged. Final bare-gate results
+are reported at handoff.
+
 Slice 19 narrow S3 fix (ogy-xipo): **untested as an agent eval**. Primary
 metric: inconsistent import data-loss failures; adopt at zero plus bare
 `just check` exit 0. The extended S2 matrix first produced 16 failures and
