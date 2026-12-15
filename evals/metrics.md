@@ -1658,6 +1658,155 @@ Scope, no-binding behavior and fingerprint ownership are recorded in the
 [ledger](ledger.md) under Slice 20 (ogy-njo7). Final gate result is reported at
 handoff.
 
+Gate CPU lane (ogy-bl3m, ogy-pmla, ogy-osfw, ogy-wkke), 2026-12-15:
+**untested as an agent eval**. Primary engineering metric: shell `time` user CPU,
+including all eight workers. Frozen golden bytes are unchanged; assertions and
+input isolation were strengthened. The earlier claim of unchanged assertions
+did not establish unchanged coverage: warmed snapshots and identity-cached
+findings could hide command regressions.
+Adopt at ≥20% reduction for the three-file run and >50% for frozen CLI t1.
+Original baseline: astgrep/web/build-hash-order 101.864s; corrected after-review
+run 56.948s (-44.1%, 37 passes); this arm was not changed or remeasured here.
+The earlier CLI 22.718s → 10.782s result used unsafe shared snapshots and is
+superseded. Second-review same-machine measurements (one no-cache control, two
+safe cached runs; no statistical confidence claim):
+
+| CLI t1 arm, same frozen byte comparisons | User CPU | Pytest wall |
+|---|---:|---:|
+| Unsafe optimized, before these fixes | 9.060s | 1.72s |
+| No-cache control, same golden command loop with `frozen_readers` bypassed | 19.621s | 12.50s |
+| Fresh command snapshots, full-content caches | 10.639s; repeat 9.733s | 2.48s; repeat 2.14s |
+
+The safe arm saves **45.8–50.4% CPU** against the contemporaneous control and
+costs 7.4–17.4% against the unsafe optimized arm. Wall time is under half; the
+strict CPU threshold is **not reliably established**. Comparison to historical
+22.718s would show 53.2–57.2% CPU savings, but is not a contemporary control.
+Reaching the CPU threshold consistently requires reducing snapshot copying,
+content serialization, rendering or eight-worker startup, while retaining cold
+command inputs and distinct-input real checks. The temporary control plugin was
+removed after measurement. No production v3 or golden files changed.
+
+Each CLI load deep-copies a pristine parse. Checker and dependency-path caches
+use serialized full snapshot content, including fields excluded from equality
+and retained history, rather than identity. Mutation tests reject a cold-show
+failure and a flow-only readiness check; another test proves distinct inputs
+execute the real checker. Grouped IDs are restored before execution/reporting;
+real JUnit XML preserves plain and parameterized names and matches failures RED.
+
+Timing now comes from atomic `.cache/pytest-timing/<pid>-<start-ns>.json` records,
+never log text. Nested inline sessions and workers write nothing; real serial
+and xdist controllers each publish exactly one record through warnings/failures
+and Compact. Summary discovery validates worktree ownership on both paths.
+Only records finishing within the summary's explicit test-step window count.
+The installed runner lacks that window; it therefore reports `tests time unknown`.
+Per-step timestamps and a live queued-gate validation remain owed by ogy-wkke.
+Final focused counts and lint/typecheck results are recorded in the ledger.
+The coordinator's bare `just check` remains unrun here; no Git operations were
+performed. No agent quality metric was measured.
+
+Third-review correction (2026-12-15, ogy-pmla / ogy-wkke): **untested as an agent
+eval**. The “safe cached” CLI results above are superseded: findings caches omit
+checker side effects and can hide post-findings mutations. Removed checker and
+dependency-path caches entirely; every command gets a cold deep copy of shared
+loaded snapshot and executes the real checker. This does not load again on later
+commands or, at this stage, detect working-copy mutation. Frozen comparisons are unchanged;
+regressions require derived effective-view/answer-source population on each
+snapshot and detect a later-call checker mutation conditioned on that view.
+
+| CLI T1 arm, same frozen commands and bytes | User CPU | Wall |
+|---|---:|---:|
+| Supplied unmodified-test baseline (historical) | 22.7s | not remeasured |
+| Parsing only shared; real checks per cold command (one run, Bash time including startup and reaped workers) | 13.075s | 5.921s elapsed; 5.10s pytest |
+
+**42.4% reduction: under half was not reached** (requires less than 11.35s).
+Working-copy mutation coverage was not established by that run. Plugin session CPU was 12.340s,
+excluding startup outside its scope; do not substitute that for shell CPU.
+Single engineering run against the historical baseline; no confidence claim or
+agent-quality measurement. The full two-file focused run passed 131 tests;
+lint passes and typecheck reports zero errors, three warnings.
+
+Gate timing accepts only complete ordered session intervals wholly within the
+test-step window. Controllers capture the installed runner's `GATE_DETAIL_DIR`
+basename as `gate_run`; summaries with a `run` require it to match. At this stage,
+a missing summary run still accepted overlapping unrelated sessions. Collection
+sessions write nothing, and missing/incomplete real-stage records leave timing
+unknown. Tests cover overlapping foreign sessions, missing/reversed endpoints,
+gate identity matching and missing/killed test stages after collection. Installed
+runner summaries still lack per-step timestamps: live timing remains unknown
+until upstream provides them. Coordinator bare `just check` remains owed.
+
+Fourth-review correction (2026-12-15, ogy-fslp): **untested as an agent eval**.
+Each frozen CLI command now verifies unchanged file paths and bytes throughout
+the copied fixture directory. The shared initially loaded snapshot still gets a
+cold deep copy per command, with real checking and rendering; the loader is not
+repeated for later commands. Persistent additions, deletions and edits are caught;
+temporary writes restored before the assertion and writes elsewhere are outside
+this guard. A first-check flow deletion is now detected; the old loop passed it.
+
+| Guarded frozen T1 loop (one run; historical baseline, no contemporaneous control) | Shell user CPU | Wall |
+|---|---:|---:|
+| Supplied historical baseline | 22.7s | not remeasured |
+| Shared loaded snapshot, cold command copies, exact disk byte checks | 16.164s | 7.427s elapsed; 6.37s pytest |
+
+Shell timing includes startup and reaped workers; plugin scope measured 15.180s
+user / 6.412s wall. **28.8% reduction; under half is not reached** (11.35s).
+No confidence or agent-quality claim. Three-file focused validation: 140 passed,
+39.482s shell user CPU / 10.034s elapsed (8.67s pytest); plugin 38.250s user.
+
+Real grouped teardown crashes now retain the original proof identity through
+controller reports, JUnit XML and `ogy.junit.outcome` (RED), including `@` inside
+a parameter and an ungrouped control. Timing now requires a nonempty string
+summary run and equal record `gate_run`; missing run ownership prints unknown.
+
+Final repeat after import cleanup and matching invalid-ID controls: **140 passed**,
+35.462s shell user / 8.598s elapsed (7.39s pytest); plugin 34.410s user / 7.419s
+wall. Lint passes; typecheck has zero errors and three warnings. Knowledge-base
+check is `ok`; the coordinator's bare `just check` remains owed. No whole-gate or
+agent-quality result is inferred from focused validation.
+
+Fifth-review correction (2026-12-15, ogy-fslp): **untested as an agent eval**.
+The fixture guard compares entry types, regular-file bytes and symlink targets
+as well as paths; empty directories and dangling symlinks are covered. A private
+cold-reader fixture removes shared-lock contention. Explicit worker-report IDs
+replaced group-suffix parsing for controller crashes after a report, including
+groups `db@east` and `worker[1]`. Earlier fourth-review file-only coverage and
+suffix-removal wording above describe the superseded implementation.
+
+Setup-crash correction (2026-12-15, ogy-4cbh): **untested as an agent eval**.
+Primary engineering metric: a worker crash followed by a passing retry must
+produce a nonzero test exit and a non-GREEN original proof in real JUnit XML.
+Adopt only when both setup and teardown cases satisfy this. Corrected failure-first
+run: **1 failed, 1 passed**; setup produced a false GREEN, teardown was already
+protected. An initial harness internal error from unsupported `mark_test_pending`
+is excluded; loadgroup automatically reschedules the crash item. Collection IDs
+now explicitly frame the original ID by length, so controllers map exact identities
+before scheduling, without reading group-label contents or waiting for reports.
+Report-property transport is removed, and crash status remains failed after retry
+hooks. All **12 bridge cases pass**; requested three-file eight-worker validation:
+**157 passed**, 8.32s pytest wall; plugin 8.364s wall, 30.790s user / 3.740s system
+CPU. These measure correctness, with no speed or agent-quality inference.
+Lint passes; typecheck reports zero errors and three existing CLI test warnings.
+Bracketed/`@` group affinity and timing/docs issues are unchanged; coordinator
+bare `just check` and eventual upstream bridge removal remain owed.
+
+| Guarded frozen T1 loop (single run; historical baseline, no contemporary control) | Shell user CPU | Wall |
+|---|---:|---:|
+| Supplied historical baseline | 22.7s | not remeasured |
+| Shared parsing, cold command copies, typed filesystem comparison | 12.180s | 5.637s elapsed; 4.87s pytest |
+
+**46.3% reduction; under half is not reached** (11.35s). Shell timing includes
+startup and reaped workers; plugin scope: 11.470s user / 4.897s wall. These are
+engineering measurements with no confidence or agent-quality claim. Requested
+eight-worker focused validation: **155 passed**, 41.742s shell user / 9.287s
+elapsed (8.16s pytest); plugin 40.730s user / 8.195s wall. Lint passes;
+typecheck reports zero errors and three existing warnings; KB check is `ok`.
+
+Failed test steps now report unknown regardless of earlier complete records:
+without an expected-stage manifest, partial completion cannot establish a total.
+Passing steps still aggregate valid owned records. Publication mkdir/write/replace
+errors print one warning line, release timing ownership and preserve a green
+pytest verdict. Stage manifests, upstream timestamps, live queued-gate validation
+and coordinator bare `just check` remain owed. No whole-gate result is claimed.
 ogy-pl65 snapshot authority/context (2026-12-15): **untested as an agent eval**.
 Primary engineering metric: deterministic snapshot authority/context regression
 failures. Adoption rule: zero failures, both mutations killed in both layouts,

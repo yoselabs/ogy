@@ -21,6 +21,7 @@ from ogy.web import serve
 from ogy.web.serve import application, serving
 
 LIBRARY = Path(__file__).parent / "fixtures/tool-library"
+pytestmark = pytest.mark.usefixtures("cached_yaml")
 VENDORED = ("assets/vendor-libs.js", "assets/vendor-elk-worker.js", "assets/vendor-grid-worker.js")
 STATIC = Path(__file__).resolve().parents[1] / "src/ogy/web/static"
 BOARD_ROUTES = ("/", "/icon.svg", *("/" + path.relative_to(STATIC).as_posix() for path in (STATIC / "assets").iterdir()))
