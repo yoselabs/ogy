@@ -18,25 +18,25 @@ Order of removal is a separate proposal (see "Order" at the end); this file answ
 | agent-hook | Cut as a verb: a reminder adapter calling show/check. |
 | anchors | Cut from ogy: a shared Markdown utility (shelf), no requirements command. |
 | answer | Kept: v3 `answer`, single or batch choice and fill-in. |
-| check | Kept: v3 `check`, explicit snapshot, unbuilt checks disclosed. |
+| check | Kept: v3 `check`, explicit snapshot, built-check readiness, unbuilt checks disclosed. |
 | diagram | Derived: a renderer over flows and states. |
 | diff | Derived: `show` between snapshots for meaning; ordinary Git for textual diffs. |
 | dropped | Derived: `show` disclosure and read-back of delegated answers, notes and removals. |
 | find | Kept: v3 `find`, live and removed meanings. |
 | glossary | Derived: `show` opens with the constitution, then the words. |
-| history | Merged: `show`/`find` over stable identity and durable history. |
+| history | Merged: `show`/`find` over stable identity and durable history, including uncommitted events. |
 | hook | Cut as a verb: a gate adapter calling `check` on the intended snapshot. |
 | impact | Derived: `show` reverse typed dependencies, reasons separated from impact. |
 | init | Merged: a `put` bootstrap batch; integration installation stays explicit and outside core. |
 | kinds | Derived: generated help through `show`/help, including nested records. |
-| mcp | Cut as a verb: transport over the same six operations (bead ogy-4kq5: argparse-mcp over the six v3 parsers). |
+| mcp | Cut as a verb: transport over the same six operations (bead ogy-4kq5: argparse-mcp over the six v3 parsers). HTTP pinning, tool annotations and error translation of `mcp_server.py` are rewritten for the six tools. |
 | migrate | Merged: the converter produces a previewed ordinary `put` batch; no separate writer. |
-| move | Merged: `put` relocation, id and meaning preserved. |
+| move | Merged: `put` relocation, id and meaning preserved. v1 `move` can also rename an identifier (`cli.py`); that capability is retired, because v3 identity is permanent. |
 | put | Kept: one atomic candidate writer. |
 | remove | Merged: `put` withdrawal/removal preview; approved removal through `answer`. |
-| reply | Merged: `answer` with the displayed receipt and card selection. |
+| reply | Merged: `answer` with the display fingerprint and card selection (`review` stores nothing between commands; `answer` keeps the receipt after validation). |
 | review | Kept: v3 `review`, exact content and effects before approval. |
-| serve | Cut as a verb: local service/board transport with the same authority checks (see board, section 8). |
+| serve | Cut as a verb: local service/board transport with the same authority checks (see board, section 8). `serve --out` (the static HTML export, `ops.py`, `view.py`, `viewpage.py`) is a separate mechanism from the React board and is dropped unless the owner keeps it (section 8). |
 | show | Kept: v3 `show`, opening context and focused computed views. |
 | stamp | Cut: no universal build ledger; contracts are declarations, checks deferred (decisions `v3-proposed-sections`, `v3-ready-unbuilt-checks`). |
 | status | Derived: `show` overview from the work model. |
@@ -49,20 +49,20 @@ Order of removal is a separate proposal (see "Order" at the end); this file answ
 | actor | Kept: actor, with a typed nature or unknown. |
 | answer | Merged: tool-history answer event; the current answer is derived on the decision. |
 | area | Kept: area; placement independent of identity. |
-| attribute | Merged: term.facts and read/write links. |
+| attribute | Merged: term.facts and read/write links; the scalar storage schema stays in code. |
 | capability | Merged: flow before its steps are designed. |
 | case | Merged: automatic guarded outcome. |
 | choice | Merged: person-selected guarded outcome. |
 | decision | Kept: decision with sparse alternatives and an independent proposal. |
 | dependency | Merged / cut: outside behaviour becomes an actor; package pins live in the manifest. |
-| effect | Merged: outcome/step writes, moves and destinations. |
+| effect | Merged: outcome/step writes, moves and destinations; database transaction detail goes to code, consequential atomicity to policy. |
 | end | Merged: explicit labelled completion destination and call outcome coverage. |
 | entity | Merged: term with optional owned facts and states. |
 | enum | Merged: parameter with a list value and a `one of` unit. |
-| goal | Merged: pain.wanted. |
+| goal | Merged: pain.wanted; distinct remedy results may be policy decisions. |
 | handler | Cut: code owns implementation; optional `verify` declares a contract whose check is deferred. |
-| input | Merged: entry route plus fact writes. |
-| interface | Merged: flow entries for starts and interactions. |
+| input | Merged: entry route plus fact writes; business absence rules become decisions. |
+| interface | Merged: flow entries for starts and interactions; detailed screen composition goes to design/code. |
 | option | Merged: decision.options. |
 | pain | Kept: pain, optionally with wanted. |
 | principle | Merged: a settled decision in the distinguished constitution area. |
@@ -78,113 +78,183 @@ Order of removal is a separate proposal (see "Order" at the end); this file answ
 | workaround | Cut / merged: adapter detail to code; observable consequence to flow/decision/parameter. |
 | workflow | Kept, renamed flow. |
 
-Also v1 and not a kind: `src/ogy/ontologies/software/ontology.yml` and `starts.yml` (the declared layers, common fields and the
-starter cards `ogy init` writes). Disposition: replaced by the v3 schema in code (`src/ogy/v3/schema.py`); the starter cards go
-with `init` (a `put` bootstrap batch). **(not in §9)**: confirm `starts.yml` has no v3 home.
+Also v1 and not a kind: `src/ogy/ontologies/software/ontology.yml` (declared layers and common fields) is replaced by the v3
+schema in code (`src/ogy/v3/schema.py`); `starts.yml` only seeds the owner and agent actors (no starter cards), which become a
+`put` bootstrap batch; `src/ogy/ontologies/software/agents.md` (the template of the KB block `ogy init` writes into AGENTS.md)
+is rewritten for the v3 verbs in phase 5. **(not in §9)** confirm all three.
 
 ## 3. Checks
 
-v1 has 69 check codes (`Problem`), v3 has 17 claim checks plus 6 hints and 3 refusal classes (design-v3 §3, §10). The v1 codes by
-family, each family with the v3 check or refusal that keeps its job, or the reason it is dropped:
+v1 has 69 check codes (`Problem`); v3 has 17 claim checks, 6 hints and 3 refusal classes (design-v3 §3, §10). Every code, with the
+v3 check or refusal that keeps its job, or the reason it is dropped. A code is dropped when v3 deliberately allows what it
+refused: v3 saves incomplete candidates and refuses only R1 to R3 (design-v3 §3 "Refusals"; v1 `writes.py` refused any new finding).
 
-| v1 codes | Where the job goes |
+| v1 code | Where the job goes |
 |---|---|
-| bad-yaml, bad-path, bad-shape, bad-name, unknown-kind, unknown-field, missing-field, wrong-type, bad-key, bad-snapshot | R1 refusal (unreadable format, invalid shape, unknown field, wrong type): the v3 reader and `transactions.py`. |
-| duplicate-id, id-reused, two-homes | R1 (identity collision or reuse); placement is independent of identity in v3, so `two-homes` has no v3 form: dropped, because v3 ids are not paths. |
-| bad-layer, layer-direction, product-area, shared-by-one, missing-entry | Dropped, because v3 has one entry shape and `area`, not layers or a shared area (§2). **(not in §9)** confirm `shared-by-one` has no v3 equivalent. |
-| bad-link, link-kind, dangling-link, ambiguous-link, link-cycle, link-to-removed, dangling-address, named-bare | C1a (any typed link, wrong-kind or wrong-parent target); cycles in reasons are C4b. |
-| missing-proof, no-evidence, bad-built, bad-src, missing-code, missing-doc, unmet-requirement | C1c (not built) and V1a/V1b (not built); v1 evidence and built lines are cut with `stamp`. Dropped for now, because the checks are deferred. |
-| one-of, one-part, step-shape, unreachable, no-path-to-end, end-unreached, uncovered-end, never-started | C5a to C5g (flow shape, outcomes, destinations, call coverage, states). |
-| unmatched-placeholder, too-long | Dropped, because they police v1 text conventions; v3 stores facts in typed fields. **(not in §9)** confirm. |
-| outdated-decided, set-edited-no-answer, edited-append-only, stored-state, bad-delegation, no-proposal, not-in-force, trial-answer, reason-twice, equal-at | R3 and C10a (approval, protected history) plus C4a/C4b (reasons); answers move to the tool history. |
-| uneven-options, names-sibling-option, label-names-unset, typed-fact | C9d (conflicting assignments) and C6a (typed values); option effect shape is R1. |
-| word-clash, avoided-word, term-too-long, term-not-agreed, proposed-term, agreed-term-in-sets, duplicate-says | C2b / C3a hints (not built); the rest dropped, because term agreement is a decision in v3, not a check. |
-| unknown-command | Dropped: the v3 CLI refuses unknown flags and verbs itself. |
-| removed-unrecorded, bad-removed, removed-without-why | R3 and the durable history (`history_events.py`, `history_write.py`); the v1 `removed.yml` ledger goes with `remove`. |
-| needs-migration | Dropped, because v3 converts through the converter, not a per-kind migration field (`migrate` row, section 1). |
+| bad-yaml, bad-path, bad-shape, bad-name, unknown-kind, unknown-field, wrong-type, bad-key, bad-snapshot | R1: unreadable format, invalid shape, unknown field, wrong type (v3 reader and `transactions.py`). |
+| missing-field | Split: mandatory shape and identity are R1; missing meaning (a reason, a value) is a structural finding (C4a, C6a), not a refusal, since a draft may omit it (design-v3 §3). |
+| duplicate-id, id-reused | R1: identity collision or reuse. |
+| two-homes | C9d: competing decisions that set the same fields or contradict on existence (`settle.py`); v3 narrows it to incompatible effective prescriptions without explicit supersession. It is not about file placement. |
+| bad-layer, layer-direction, product-area | Dropped, because v3 has one entry shape and `area`, not layers (§2, design-v3 §1). |
+| shared-by-one | Dropped: design-v3 §1 retires the shared area. |
+| missing-entry | The layer-folder convention goes; resolving an owning area survives as C1a (missing target of a patch or create). |
+| bad-link, link-kind, dangling-link, ambiguous-link, link-to-removed | C1a: missing, removed, wrong-kind or wrong-parent target. |
+| link-cycle | Checks fields declared `acyclic` (`interface.includes` only); dropped with interface composition. C4b is a different check (rooted reasons; a cycle with an outside root passes). |
+| dangling-address, named-bare, unknown-command | Prose and source-citation lints (`textrefs.py`): dropped, because v3 keeps meaning in typed fields and links rather than addresses and commands inside sentences. **(not in §9)** confirm. |
+| unmet-requirement | Generic relational constraints from kind files (`requires.py`): each shipped requirement maps by behaviour to C1a, C5a to C5g or C6c, or is dropped with its kind. A per-requirement table is a phase 5 task. |
+| missing-proof, bad-built, bad-src, missing-code, missing-doc | C1c and V1a/V1b (not built); built lines and evidence are cut with `stamp`. |
+| no-evidence | `evidencecheck.py` asks whether an entry is grounded: the surviving obligations are the reason checks C4a to C4c. Source grounding is C1c (not built). |
+| one-of | The exclusive `attribute.type`/`attribute.of` choice; goes with `attribute`, scalar storage schema in code. |
+| one-part | A generic ontology constraint no shipped kind declares; dropped. |
+| step-shape, unreachable, no-path-to-end, end-unreached, uncovered-end, never-started | C5a to C5g (flow shape, outcomes, destinations, call coverage, states). |
+| unmatched-placeholder, too-long, term-too-long | Dropped: they police v1 text conventions. **(not in §9)** confirm. |
+| outdated-decided | Dropped, with `decided_of`/`decided` stamps (decision text is derived in v3). |
+| set-edited-no-answer | R3: an effective answer is never replaced directly; a pending change waits (C10a). |
+| edited-append-only | R3: protected history. |
+| stored-state | R3: no status is stored or accepted as YAML (design-v3 "Computed work"). |
+| bad-delegation | R3: authority and delegation scope. |
+| no-proposal | Dropped, because v3 permits an absent proposal. |
+| not-in-force | C10a with the effective answer. |
+| trial-answer | Dropped, with the v1 trial (`trial.py`): v3 saves incomplete candidates. |
+| reason-twice | Duplicated reason ownership; dropped, since C4 does not enforce it. **(not in §9)** confirm. |
+| equal-at | Dropped: explicit supersession, not timestamps, decides precedence (C9d). |
+| uneven-options | Dropped: v3 deliberately allows sparse alternatives (design-v3 §9 "option", §5). |
+| names-sibling-option, label-names-unset, typed-fact | Prose checks (`typedfacts.py`); dropped, because typed values are C6a and option names are ids. |
+| word-clash, avoided-word | C2b, C3a hints (not built). |
+| duplicate-says, term-not-agreed, proposed-term, agreed-term-in-sets | Dropped: canonical term identity prevents the collision; agreement of a term is a decision. |
+| removed-unrecorded, bad-removed, removed-without-why | R3 and the durable history (`history_events.py`, `history_write.py`); `removed.yml` goes with `remove`. |
+| needs-migration | Dropped: v3 converts through the converter (`migrate` row). |
 
-The 44 v1 work statuses (`Status`, shown by `ogy work` and `ogy status`) collapse to the five computed work statuses of design-v3
-§3 "Computed work": hole, to ask, waiting, parked, settled. The build-ledger statuses (unbuilt, changed, removed, code changed
-since captured, cited code gone/moved/names several places, document changed since captured, citation not recorded, receipt of an
-uncited place, answered since built, changed by a later decision, cites a changed decision, uncaptured, kind undeclared) are
-dropped, because they all measure a build ledger that v3 does not keep (`stamp` row). The decision statuses (unstated, unoffered,
-uncited, links to an entry said no to) map to to ask / waiting.
+### Work labels
+
+`receipts.Status` has 20 members; `Work.status` also takes strings, and the producers give 47 distinct labels. All collapse to the five
+computed statuses (hole, to ask, waiting, parked, settled; design-v3 "Computed work"), which are computed per work item and may
+overlap. Groups:
+
+| v1 labels | Where the job goes |
+|---|---|
+| unbuilt, changed, removed, code changed since captured, cited code gone, cited code moved, cited code names several places, document changed since captured, citation not recorded, receipt of an uncited place, answered since built, uncaptured, kind undeclared, recheck | Dropped: build ledger measures (`stamp` row); `recheck` follows reach (`reach.py`, `marks.py`), also cut. |
+| changed by a later decision, cites a changed decision | Decision supersession and dependent reasoning (`changed.py`): becomes waiting/to ask on the dependents, through C10a. |
+| unoffered | An interface omitting a choice: C5b (missing outcome) if it survives the flow merge. |
+| links to an entry said no to | C1a (a link to a withdrawn target). |
+| unstated, uncited | v1 documentation conventions (`decided`, citations); dropped. |
+| no-answer-path, no-capability, no-reason, no-workflow, unanswered, unhandled, unread, unrealized, unserved, unused, unwritten | Kind-file requirements: no-reason is C4a to C4c; unhandled/no-answer-path C5d, C5f; unwritten and unread C6c and C6b; unanswered is "to ask"; the rest go with their kinds. |
+| avoided word, bare word, dangling address, label names an unset entry, list in text, named bare, names a sibling option, number in text, typed fact, unknown command | Text checks (`textwork.py`, `textrefs.py`, `typedfacts.py`): dropped (see the prose rows above), except avoided word (C3a hint). |
+| inbox-left, same effect, reason outside option, sets nothing, unscoped, unused term | Dropped with the inbox, option pairs and v1 scoping; unused term is the C6b-style hint, **(not in §9)**. |
+
+### Refusals (v1 has 14 mechanisms; v3 has R1 to R3)
+
+| v1 refusal | Where the job goes |
+|---|---|
+| seen (`seen.py`) | R2: stale inspected target or binding; fingerprint in `put`/`answer` (design-v3 §3 R2). |
+| putneeds | R1 for shape; requirement-by-requirement needs are dropped (v3 saves incomplete candidates). |
+| changeslater, setsedit, decidedstamp | R3 (protected history, replaced approved meaning) and C10a. |
+| kindtrial, optionpairs | Dropped with options trial; v3 does not refuse an option for its effects. |
+| astoday | Status-quo options must name their `keeps` evidence: dropped with `keeps`, or a C1c successor (not built). **(not in §9)** |
+| delegation | R3: authority and delegation scope. |
+| followup | Dropped: a promised follow-up is a pending decision in v3. **(not in §9)** |
+| statement | Dropped with `stamp`. |
+| removal | R3 plus withdrawal through `put` (design-v3 §6). |
+| relocate | `put` relocation preserves identity (R1 on collision). |
+| inbox | Dropped with the inbox (design-v3 §1). |
+
+The save boundary itself changes: v1 refuses a write that introduces a finding and trials changed options (`writes.py`, `trial.py`);
+v3 saves incomplete candidates and refuses only R1 to R3.
 
 ## 4. Skills (sections)
 
-| Skill and section | Where the job goes |
+| Skill and heading | Where the job goes |
 |---|---|
-| `skills/ogy-capture`, all 9 numbered sections plus 1a and 1b | Rewritten for v3 (roadmap phase 5): "does the starter wait?", the gap rule, read-back. Section 1a (starter cards) and 5 (live capture) move to the answer receipt; 3 (hazard pass) maps to the C-checks; 6 (proposals, "no" and removals) to put withdrawal plus answer; 8 (check, hand over) to `check`/`show`. |
-| `skills/elicit` sections 0 to 10 | Trimmed to what v3 still needs (roadmap phase 5): rival readings, the gate, the card, typed answers, read-back. Section 0 (the store adapter) goes with the v1 store. |
-| `skills/ogy-build` (all five sections) | Dropped, because it teaches building against the stamped ledger, which v3 does not keep (`stamp` row); contracts are declarations. **(not in §9)** confirm. |
+| `ogy-capture` §0 (load `elicit`), 1 glossary first, 2 capture | Rewritten for v3: glossary opens `show`; capture stays, with the gap rule (roadmap phase 5). |
+| `ogy-capture` §1a starter cards, 1b adapter for `elicit` | Dropped: mandatory starter cards and the inbox are removed by design-v3 §1; the v1 store adapter is replaced by how v3 supplies search, preview and recording (`find`, `put` preview, `answer`). |
+| `ogy-capture` §3 hazard pass | Stays as a capture step: roadmap names capture as the defence against undeclared calls; C-checks do not replace it. |
+| `ogy-capture` §4 decisions, §5 live capture, §6 proposals/"no"/removals | Rewritten over `put`, `answer` (paraphrase and note), withdrawal through `put`. |
+| `ogy-capture` §7 read back, §8 check/hand over, §9 hand-offs, Output, Judge critically | Kept in spirit; read-back is `show`, hand over is `check`; rewritten. |
+| `elicit` Parameters, Entry, Binding, §1 to 10, Output | Trimmed to what v3 needs (roadmap phase 5): rival readings, the gate, the card, typed answers, read-back. |
+| `elicit` §0 the store adapter | Retired or rewritten with `ogy-capture` §1b: v3 supplies search, preview and recording. |
+| `ogy-build` §1 "built" means, §2 loop, §3 stamping, §4 when something is off, §5 not | §1 and §3 dropped with the ledger; §2 and §4 (general implementation and discrepancy handling) may be kept as a short v3 section. **(not in §9)** owner decides. |
 
 ## 5. Tools and tracker sync
 
 | v1 thing | Where the job goes |
 |---|---|
-| `tools/ogy_beads.py` (the tracker runner), `just tasks` | The v3 work model (`ogy.v3.work`) is the source of the work list; syncing it to bd is **(not in §9)**: either a v3 adapter over `show`/`check` work or dropped, because the work items in v3 are findings, not tracker rows. Needs the owner's word. |
-| `src/ogy/tracker.py`, `ogy work --tracker` JSON, tests `tests/test_ogy_beads.py`, `tests/test_task_head.py` | Go with the runner (the most expensive tests of the gate; see ogy-ls25). |
-| `just stamp` and `src/ogy/stamping.py`, `stampsrc.py`, `stampverb.py`, `junit.py`, `proofreceipt.py`, `restamp.py`, `built.py`, `buildparts.py`, `builtmigrate.py` | Cut with `stamp`: no universal build ledger. |
-| `src/ogy/astgrep.py`, `astoday.py`, `citations.py`, `evidence.py`, `evidencecheck.py` | Cut with the build ledger and evidence checks; C1c source inspection is the deferred successor. |
-| `src/ogy/hooks.py`, `hookedit.py`, `hookowed.py`, `prek.py`, `agenthooks.py`, `just kb` | Gate and agent adapters calling v3 `check` (`hook` and `agent-hook` rows). |
-| `just ogy`, `just ogy3` | One `just ogy` for v3 once `ogy` points at v3 (roadmap phase 4). |
+| `tools/ogy_beads.py`, `just tasks`, `src/ogy/tracker.py`, `ogy work --tracker` | v3 work also covers unanswered questions, pending proposals, effective meanings and deferrals, so a tracker sync could be rebuilt on `show` work. **(not in §9)**: rebuild on v3 or drop; owner decides. Keep the parser-abbreviation tests that live in `tests/test_ogy_beads.py` (repository-wide `allow_abbrev` guard) in a new home before deleting that file. |
+| `tests/test_ogy_beads.py`, `tests/test_task_head.py` | Go with the runner (the most expensive tests of the gate, ogy-ls25). |
+| `just stamp`; `stamping.py`, `stampsrc.py`, `stampverb.py`, `junit.py`, `proofreceipt.py`, `restamp.py`, `built.py`, `buildparts.py`, `builtmigrate.py`, `statement.py` | Cut with `stamp`: no universal build ledger. |
+| `astgrep.py`, `citations.py`, `evidence.py`, `evidencecheck.py` | Cut with the ledger; C1c source inspection is the deferred successor. |
+| `astoday.py` | Status-quo `keeps` evidence; see the refusal table. |
+| `hooks.py`, `hookedit.py`, `hookowed.py`, `prek.py`, `just kb` | Gate adapters calling v3 `check`. |
+| `agenthooks.py` | Four jobs, each its own decision: prompt logging, startup reminders, edit-time citation checks, stop-time checks; installation and `init --check` diagnostics too. Reminder adapter over `show`/`check` (`agent-hook` row). |
+| `just ogy`, `just ogy3` | One `just ogy` for v3 once `ogy` points at v3 (phase 4). |
 
 ## 6. MCP tools
 
-`ogy.mcp_server` builds one tool per v1 subcommand through argparse-mcp, except mcp, init, hook, agent-hook and serve
-(`NO_TOOL`), so the v1 tools are the 21 verbs of section 1 less those, plus two board tools.
+stdio exposes 21 tools (the verbs of section 1 minus mcp, init, hook, agent-hook, serve); the board adds `spotlight` and `sketch`
+(23), only with a `SpotlightPort`. `mcp_server.py` also owns HTTP pinning, tool annotations and error translation.
 
 | v1 tool | Where the job goes |
 |---|---|
-| answer, check, find, put, review, show | The six v3 operations, as tools over the six v3 parsers (bead ogy-4kq5). |
-| anchors, diagram, diff, dropped, glossary, history, impact, kinds, migrate, move, remove, reply, stamp, status, work | Gone with their verbs (section 1): `show`/`find`/`check` views, `put`, `answer`, or cut. |
-| spotlight, sketch (board tools, `SpotlightPort`) | Go with the board (section 8) unless the board is kept. |
+| answer, check, find, put, review, show | The six v3 operations as tools over the six v3 parsers (bead ogy-4kq5); pinning, annotations and error translation carry over. |
+| anchors, diagram, diff, dropped, glossary, history, impact, kinds, migrate, move, remove, reply, stamp, status, work | Gone with their verbs (section 1). |
+| spotlight, sketch | Go with the board (section 8) unless kept. |
 
 ## 7. KB, fixtures and docs
 
 | v1 thing | Where the job goes |
 |---|---|
-| `docs/kb/` (ogy's own requirements, v1 YAML) | Converted by the v3 converter into one previewed `put` batch; the owner reviews the changed-meaning batch (roadmap phase 4). |
-| `tests/fixtures/tool-library`, `example-tool-library`, `example-ogy-kb`, `toy-ontology`, `before-interface`, `examples/pet-shop`, `examples/task-loop` | v1 fixtures and examples: converted or dropped with the v1 tests that read them; `tests/fixtures/v3` stays. `tests/test_tool_library.py` and the AGENTS.md rule about it go with the v1 kinds. |
-| `ogy.yml`, `docs/agents`, AGENTS.md "Consult and capture" paragraphs | Rewritten in phase 5 for the v3 verbs; the paragraphs about `ogy reply`, `ogy put` and removals name v1 commands. |
-| `evals/` and `docs/thoughts/*` | Kept as record; not code. |
+| `docs/kb/` (v1 YAML) | Converted by the v3 converter into one previewed `put` batch; the owner reviews the changed-meaning batch (phase 4). Roadmap C10 and C11 (42 rule/decision id pairs merge, removed ledgers become loss events, built lines are listed losses) and the pending owner choices O2 to O5 and O7 are part of it. |
+| `tests/fixtures/tool-library`, `example-tool-library`, `example-ogy-kb`, `toy-ontology`, `before-interface`, `examples/pet-shop`, `examples/task-loop`, and the packaged symlink `src/ogy/reference/tool-library` with `kindexample.py` | v1 fixtures and examples: converted or dropped with the v1 tests that read them (removing the fixture also removes the `kinds` examples that installs show). `tests/fixtures/v3` stays. `tests/test_tool_library.py` and the AGENTS.md rule about it go with the v1 kinds. |
+| `ogy.yml`, generated AGENTS.md knowledge-base block and its template (`agents.md`), `docs/agents` | `ogy.yml` keys and generated integration settings are rewritten for v3; the AGENTS.md paragraphs on `ogy reply`, `ogy put` and removals name v1 commands. |
+| `evals/` | Kept as record (it holds executable scripts such as `evals/blind.py` and `evals/T1-capture/revised/capture.py`; historical retention rule to be stated). `docs/thoughts/*` kept. |
 
-## 8. The board (`src/ogy/web`, `ui/`)
+## 8. The board and the HTML export
 
-Module group: `src/ogy/web/` (api, answers, cache, reach, serve, sketch, spotlight, standing, zero, static) and the `ui/` React
-app with its build step in the gate (`ui::*` steps), plus `ogy serve` and `docs/board-data.md`, `docs/serve-hardening.md`.
-Disposition per design-v3 §9 `serve`: cut as a verb; "local service/board transport with the same authority checks".
-Roadmap phase 5: "The board, later and only if still wanted." Proposal: retire the board in phase 5 with the rest of v1 unless the
-owner says to keep it; if kept, rebuild it over the six v3 operations, since it reads v1 documents today. This is the largest single
-removal (a TypeScript app, its gate steps and about a dozen Python modules with their tests). **(not in §9)** needs the owner's
-yes either way.
+`src/ogy/web/` (api, answers, cache, reach, serve, sketch, spotlight, standing, zero, `static/`) and the `ui/` React app with its `ui::*`
+gate steps; `ogy serve`, `docs/board-data.md`, `docs/serve-hardening.md`. Separate from it: the static HTML export (`serve --out`,
+`ops.py`, `view.py`, `viewpage.py`). Disposition per design-v3 §9 `serve`: cut as a verb; "local service/board transport with the
+same authority checks". Roadmap phase 5: "The board, later and only if still wanted." Proposal: retire both in phase 5 unless the
+owner keeps one; a kept board is rebuilt over the six v3 operations, since it reads v1 documents (`web/cache.py` and `web/sketch.py`
+import v1 core modules). The largest single removal: a TypeScript app, its gate steps and nine Python modules with tests.
+**(not in §9)** the owner decides before any core module the board imports is deleted.
 
-## 9. Core v1 modules not covered by one row above
+## 9. Every top-level v1 module (`src/ogy/*.py`), by group
 
-Grouped by name; each group dies with the verb or kind it serves, and where a job survives it lives in `src/ogy/v3` already:
+Each group dies with the verb, kind or mechanism it serves. Where a job survives, v3 today has: `check`, `show`, `put` registered
+(`v3/cli.py` and `cli_check.py`, `cli_show.py`, `cli_put.py`), `review_cards.py`, `approvals.py`, `choices.py`, `inspections.py`,
+`path_inspection.py`, `history*.py`; `answer`, `review`, `find` are not built yet, so the targets below are the design, not today's code.
 
-| Group (v1 modules) | Where the job goes |
+| Group (files) | Where the job goes |
 |---|---|
-| Entry reading and layout: `layout.py`, `source.py`, `snapshot.py`, `model.py`, `ontology.py`, `kinds.py`, `kind*.py`, `declared.py`, `fieldtypes.py` | `ogy.v3.snapshot`, `records`, `schema`, `git_reader`. |
-| Writes: `put.py`, `writes.py`, `edit.py`, `moves.py`, `relocate.py`, `removal*.py`, `removed*.py`, `optionput.py`, `trial*.py`, `setsedit.py` | `ogy.v3.writer`, `transactions`, `mutations`, `candidates`. |
-| Answers and review: (`reply.py`, `review.py`, `rounds.py`, `optioncard.py`, `optionpairs.py`, `optionreach.py`, `settle.py`, `asked.py`, `delegation.py`, `held.py`) | `ogy.v3.approvals`, `choices`, `history`, `readiness`. |
-| Checks and work: `check.py`, `flowcheck.py`, `reasons.py`, `done.py`, `donow.py`, `nextwork.py`, `workcause.py`, `proposalwork.py`, `owing.py`, `movedwork.py`, `textwork.py`, `textrefs.py` | `ogy.v3.checks`, `flows`, `reasons`, `work`. |
-| Views: `show.py`, `view.py`, `viewpage.py`, `render.py`, `overview.py`, `status.py`, `brief*.py`, `graph.py`, `reach.py`, `marks.py`, `diagram.py`, `semdiff.py`, `inspect.py`, `since.py` | `ogy.v3.inspections`, `graph`, `path_inspection` (show); the rest dropped with their commands. |
-| Change detection: `affected.py`, `changed.py`, `changeslater.py`, `cause.py`, `near.py`, `hops.py`, `readers.py`, `kindtracked.py` | Dropped with the build ledger, because they decide what to rebuild after a change. |
-| Capture helpers: `capture.py`, `captured.py`, `inbox.py`, `followup.py`, `confirm*.py`, `constitution.py`, `terms.py`, `termuse.py`, `namedforce.py`, `ownerwords.py` | Constitution and terms become entries; inbox/starter cards are replaced by decision proposals and the capture skill rewrite. **(not in §9)** `inbox.py` has no named v3 home. |
-| CLI and adapters: `cli.py`, `commands.py`, `commandnames.py`, `__main__.py`, `mcp_server.py`, `serve_options.py` | `ogy.v3.cli` (being split per verb) and the phase 5 MCP adapter. |
+| Entry, config, transport: `__init__.py`, `__main__.py`, `entry.py`, `config.py`, `ops.py`, `target.py`, `verdict.py`, `wire.py`, `jsondoc.py`, `inspection_values.py`, `cli.py`, `commands.py`, `commandnames.py`, `mcp_server.py`, `serve_options.py` | `ogy.v3.cli*` (being split per verb) and the phase 5 MCP adapter; `entry.py` imports the v1 CLI, MCP server and board, so it is rewired last; console entry point in `pyproject.toml` and the import-linter contracts change in the same PR. |
+| Storage and migration: `base.py`, `gitdirectory.py`, `ledgers.py`, `migrate.py`, `retype.py`, `scratch.py`, `init.py`, `layout.py`, `source.py`, `snapshot.py`, `model.py`, `paths.py` | `ogy.v3.snapshot`, `git_reader`, `storage*`, `records`, `schema`; `migrate` and `retype` become the converter; `init` a `put` bootstrap. `snapshot.py` imports `built.Parts`: remove together with the ledger. |
+| Ontology and kinds: `ontology.py`, `kinds.py`, `kind*.py`, `declared.py`, `fieldtypes.py`, `fieldwords.py`, `placeholders.py`, `coverage.py`, `sharedusers.py`, `lints.py`, `requires.py`, `links.py`, `prose.py`, `typedfacts.py` | Replaced by the v3 schema in code; per-requirement dispositions in section 3. |
+| Writes: `put.py`, `writes.py`, `edit.py`, `moves.py`, `moved.py`, `relocate.py`, `removal*.py`, `removed*.py`, `optionput.py`, `trial*.py`, `setsedit.py`, `putneeds.py`, `writenext.py`, `seen.py` | `ogy.v3.writer`, `transactions`, `mutations`, `candidates`; refusals per section 3. |
+| Answers and review: `reply.py`, `review.py`, `rounds.py`, `optioncard.py`, `optionpairs.py`, `optionreach.py`, `settle.py`, `asked.py`, `delegation.py`, `held.py`, `decidedstamp.py`, `levels.py`, `meaning.py`, `pages.py`, `related.py` | `ogy.v3.review_cards`, `approvals`, `choices`; saved rounds and the build-dependent review hold (`held.py`) are retired (`review` stores nothing between commands). |
+| Checks and work: `check.py`, `flowcheck.py`, `reasons.py`, `done.py`, `donow.py`, `nextwork.py`, `workcause.py`, `proposalwork.py`, `owing.py`, `movedwork.py`, `textwork.py`, `textrefs.py` | `ogy.v3.checks`, `flows`, `reasons`, `work`; text checks dropped. |
+| Views: `show.py`, `view.py`, `viewpage.py`, `render.py`, `overview.py`, `status.py`, `brief*.py`, `graph.py`, `diagram.py`, `semdiff.py`, `inspect.py`, `since.py`, `find.py`, `history.py`, `oldtext.py`, `statement.py` | `show`/`find` over `ogy.v3.inspections`, `graph`, `cli_show`; `diagram`, semantic diff and impact are design items not built. |
+| Reach, readers and change detection: `reach.py`, `marks.py`, `affected.py`, `changed.py`, `changeslater.py`, `cause.py`, `near.py`, `hops.py`, `readers.py`, `kindtracked.py` | Mixed, by file: `affected.py` selects files for hooks (hook adapter), `changeslater.py` is decision chronology (R3), `cause.py` explains renewed questions (C10a), `near.py` suggests names (dropped), `hops.py` defines link traversal (`v3/graph.py`), `readers.py` implements `kinds --readers` (dropped), `reach.py`/`marks.py`/`kindtracked.py` decide rechecks (dropped with the ledger). |
+| Capture helpers: `capture.py`, `captured.py`, `inbox.py`, `followup.py`, `confirm.py`, `confirmed.py`, `constitution.py`, `terms.py`, `termuse.py`, `namedforce.py`, `ownerwords.py` | Constitution and terms become entries; `inbox.py` is removed (design-v3 §1); `followup.py` promised follow-ups, `ownerwords.py` attribution hints and `confirm*.py` citation confirmation each need their own decision. **(not in §9)** |
+| Build ledger family: `astgrep.py`, `astoday.py`, `built.py`, `buildparts.py`, `builtmigrate.py`, `citations.py`, `evidence.py`, `evidencecheck.py`, `junit.py`, `proofreceipt.py`, `restamp.py`, `stamping.py`, `stampsrc.py`, `stampverb.py`, `receipts.py`, `tracker.py` | Cut (section 5). |
+| Hooks and agents: `agenthooks.py`, `hookedit.py`, `hookowed.py`, `hooks.py`, `prek.py` | Adapters over v3 `check` (section 5). |
+| Kind tooling: `kindmap.py`, `kindexample.py`, `kindtext.py`, `kindinput.py`, `kindlint*.py`, `kindreasons.py`, `kindchange.py` | Go with `kinds` (generated help from the v3 schema). |
 
 ## Order (proposal, for the owner to change)
 
+Each step is one PR in which a dependency and its consumers go together, so `just check` stays green; the entry modules import
+everything, so they come last (`entry.py` imports the CLI, MCP server and board; `commands.py` and `ops.py` import the tracker,
+stamping and evidence; `snapshot.py` imports `built.Parts`; `web/cache.py` and `web/sketch.py` import v1 core).
+
 1. Phase 4: `ogy` points at v3 and the converter converts ogy's own KB; v1 is then read only through the converter.
-2. Phase 5, in this order, each its own PR with `just check` green: (a) skills rewritten, (b) MCP adapter on six verbs, (c) tracker
-   runner and its tests, (d) build ledger family (`stamp`, evidence, change detection), (e) v1 kinds and fixtures, (f) v1 commands
-   and `ogy.cli`, (g) the board, if the owner retires it.
-3. After each removal, delete the matching `COMMANDS` names, kind files, fixtures, test files and AGENTS.md lines in the same PR,
-   so no step leaves two versions of one thing.
+2. Phase 5: (a) skills rewritten; (b) MCP adapter on six verbs beside the v1 adapter; (c) the owner's decision on the board and the
+   HTML export, then the board with its core imports; (d) tracker runner with its tests and `ops`/`commands` imports; (e) build ledger
+   family with the `snapshot.py`, `cli.py`, `commands.py` and `ops.py` imports; (f) v1 kinds, fixtures and the AGENTS.md rules;
+   (g) v1 commands, `ogy.cli`, `entry.py`, the console script in `pyproject.toml` and the import-linter contracts.
+3. In each PR, delete the matching `COMMANDS` names, kind files, fixtures, test files and AGENTS.md lines, so no step leaves two
+   versions of one thing.
 
 ## What this list does not decide
 
-- Anything marked **(not in §9)**: the tracker sync, `starts.yml`, `shared-by-one`, `too-long`/`unmatched-placeholder`, `inbox.py`,
-  the `ogy-build` skill and the board.
-- Whether any v1 module is reused inside v3 (a reuse would be one copy, moved, not kept beside the original).
+- Every row marked **(not in §9)**: the tracker sync, `starts.yml` and `agents.md`, the prose and text checks, `reason-twice`, the
+  `ogy-build` skill sections, the `astoday`/`followup` refusals, the capture helper modules and the board and HTML export.
+- Whether any v1 module is reused inside v3 (a reuse is one copy, moved, not kept beside the original).
+- The per-requirement mapping of `unmet-requirement` and the historical retention rule for `evals/`.
