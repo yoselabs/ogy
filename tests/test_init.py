@@ -1,13 +1,18 @@
 """`ogy init` and `ogy.yml`: set-up that is idempotent and never clobbers, and settings read as flag defaults."""
 
+import asyncio
 import json
 import os
 import shlex
+import sys
 lazy from pathlib import Path
 
 import pytest
+from fastmcp import Client
+from fastmcp.client.transports import StdioTransport
 from git_porcelain import run_git
 from tests.conftest import commit, init_repo
+from tests.test_mcp_v3 import VERBS
 from tests.v1_fixtures import GOOD, ogy, quiet
 
 from ogy import cli, config, init
@@ -164,6 +169,17 @@ def test_in_ogys_own_repository_the_block_and_the_server_run_the_checkout(tmp_pa
     assert "`just ogy glossary`" in read(tmp_path, "AGENTS.md")
     server = json.loads(read(tmp_path, ".mcp.json"))["mcpServers"]["ogy"]
     assert server["command"] == "uv" and server["args"][-3:] == ["-m", "ogy", "mcp"]
+
+    async def session() -> None:
+        # Use this environment's interpreter for the generated checkout launcher, without fetching a published package.
+        args = server["args"][server["args"].index("python") + 1 :]
+        async with Client(StdioTransport(sys.executable, args, cwd=str(tmp_path), keep_alive=False)) as client:
+            assert {tool.name for tool in await client.list_tools()} == VERBS
+            result = await client.call_tool("show", {"view": "schema", "address": "pain"})
+            assert result.structured_content is not None and result.structured_content["exit_code"] == 0
+            assert "kind pain" in result.structured_content["output"]
+
+    asyncio.run(session())
     (tmp_path / ".mcp.json").write_text(json.dumps({"mcpServers": {"ogy": {"command": "mine"}}}))
     cli.run(["--repo", str(tmp_path), "init"])
     assert json.loads(read(tmp_path, ".mcp.json"))["mcpServers"]["ogy"] == {"command": "mine"}  # the person's own entry is kept
