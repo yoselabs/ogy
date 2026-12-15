@@ -1,14 +1,16 @@
 """Mutable fixture patches use the typed effects accessor, preserving deletion null."""
 
+from datetime import datetime
 from pathlib import Path
 from shutil import copy2, copytree
 from tempfile import TemporaryDirectory
+from unittest.mock import patch as mock_patch
 
 import any_yaml
 
+from ogy.v3 import answers, history_events
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history import History
-from ogy.v3.history_events import read_event, seal_answer
 from ogy.v3.model import Record, Value, literal_data
 from ogy.v3.records import record_data, thaw_value
 from ogy.v3.review_cards import review_cards
@@ -16,8 +18,42 @@ from ogy.v3.review_display import build_receipt
 from ogy.v3.snapshot import Snapshot, base_path, load
 
 
-def record_answer(snapshot, address, chose, *, identity="reviewed", pending=False):
-    """Construct structural reviewed history at the fixture boundary, not inline assent."""
+def fixture_event(data, identity):
+    """Only identity and clock are fixed; production owns completed-event sealing."""
+    with mock_patch.object(history_events, "uuid4") as generated, mock_patch.object(history_events, "datetime", wraps=datetime) as clock:
+        generated.return_value.hex = identity
+        clock.now.return_value = datetime.fromisoformat("2026-12-14T12:00:00+00:00")
+        key, event = history_events.new_event(data)
+    assert key == identity
+    return event
+
+
+def record_answer(snapshot, address, chose, *, identity="reviewed", pending=False, synthetic=False):
+    """Ordinary effective fixtures use the live builder; pending and synthetic history are explicit."""
+    if pending or synthetic:
+        return synthetic_answer(snapshot, address, chose, identity=identity, pending=pending)
+    receipt = build_receipt(review_cards(snapshot, [address]))
+    data, content = answers.answer_data(
+        snapshot,
+        Record({"decision": address, "option": chose}),
+        receipt,
+        said="Use the selected option.",
+        where="unknown",
+        by="owner",
+        delegated=None,
+    )
+    event = fixture_event(data, identity)
+    retained = dict(snapshot.history.content)
+    for key, value in content.items():
+        assert isinstance(value, dict)
+        retained[key] = Record(value, readonly=True)
+    snapshot.history = History({**snapshot.history.events, identity: event}, retained)
+    snapshot.effective_view = None
+    return event
+
+
+def synthetic_answer(snapshot, address, chose, *, identity, pending):
+    """Construct pending, superseded or deliberately incomplete accounts outside slice 23's live contract."""
     decision = snapshot.entries[address]
     ref = fingerprint(record_data(decision))
     before: dict[str, Value] = {address: ref}
@@ -41,38 +77,34 @@ def record_answer(snapshot, address, chose, *, identity="reviewed", pending=Fals
             result_ref = fingerprint(record_data(result))
             after[target] = result_ref
             retained[result_ref] = Record(record_data(result), readonly=True)
-    event = read_event(
+    event = fixture_event(
+        {
+            "operation": "answer",
+            "where": "unknown",
+            "by": "owner",
+            "before": before,
+            "after": after,
+            "supersedes": [
+                {"event": key, "target": target, "fields": [["says"]]}
+                for key, previous in snapshot.history.events.items()
+                if key != identity
+                for target in before.keys() & previous.child("after").data.keys()
+            ],
+            "choice": {"decision": address, "option": chose},
+            "said": "Use the selected option.",
+            "condition": "pending" if pending else "effective",
+            "receipt": build_receipt(review_cards(snapshot, [address])),
+        },
         identity,
-        seal_answer(
-            identity,
-            {
-                "operation": "answer",
-                "at": "2026-12-14T12:00:00+00:00",
-                "where": "unknown",
-                "by": "owner",
-                "before": before,
-                "after": after,
-                "supersedes": [
-                    {"event": key, "target": target, "fields": [["says"]]}
-                    for key, previous in snapshot.history.events.items()
-                    if key != identity
-                    for target in before.keys() & previous.child("after").data.keys()
-                ],
-                "choice": {"decision": address, "option": chose},
-                "said": "Use the selected option.",
-                "condition": "pending" if pending else "effective",
-                "receipt": build_receipt(review_cards(snapshot, [address])),
-            },
-        ),
     )
     snapshot.history = History({**snapshot.history.events, identity: event}, retained)
     snapshot.effective_view = None
     return event
 
 
-def write_answer(root, address, chose, *, identity="reviewed", pending=False):
+def write_answer(root, address, chose, *, identity="reviewed", pending=False, synthetic=False):
     snapshot = load(root)
-    event = record_answer(snapshot, address, chose, identity=identity, pending=pending)
+    event = record_answer(snapshot, address, chose, identity=identity, pending=pending, synthetic=synthetic)
     any_yaml.replace(root / "history/events" / f"{identity}.yml", literal_data(record_data(event)))
     used = {
         ref

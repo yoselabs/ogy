@@ -71,7 +71,7 @@ def test_typed_reviewed_literals_survive_candidate_rewrites(literal):
     option = record_data(snapshot.entries[DECISION].options()[1])
     option["sets"] = {"parameter/hold": {"value": value, "unit": "calendar days"}}
     snapshot.entries[DECISION].write("options", [option])
-    record_answer(snapshot, DECISION, "long", identity="five")
+    record_answer(snapshot, DECISION, "long", identity="five", synthetic=True)
     before = [item.value for item in prescriptions(snapshot)]
     snapshot = unrelated_edit_preserves_answers(snapshot)
     result = preview_batch(

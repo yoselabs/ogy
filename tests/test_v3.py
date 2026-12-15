@@ -455,7 +455,7 @@ def test_completion_handling_does_not_accept_missing_description(tmp_path, capsy
     obligation.write("reviewed", record_data(report))
     any_yaml.replace((tmp_path / "flow/worker.yml"), record_data(snapshot.entries["flow/worker"]))
     any_yaml.replace((tmp_path / "decision/no-follow-up.yml"), record_data(decision))
-    write_answer(tmp_path, "decision/no-follow-up", "accept")
+    write_answer(tmp_path, "decision/no-follow-up", "accept", synthetic=True)
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
     description = "C5d flow/launch#steps/spawn declare known result description for flow/worker#outcomes/work/report"
     assert {line for line in diagnostic_lines(capsys.readouterr().out) if line.startswith(("C5d ", "C5f "))} == (
@@ -471,7 +471,7 @@ def test_completion_handling_does_not_accept_missing_description(tmp_path, capsy
     )
     any_yaml.replace((tmp_path / "decision/no-follow-up.yml"), record_data(decision))
     # The worker's independent C5c still blocks; both caller obligations are now accepted.
-    write_answer(tmp_path, "decision/no-follow-up", "accept")
+    write_answer(tmp_path, "decision/no-follow-up", "accept", synthetic=True)
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
     assert {line for line in diagnostic_lines(capsys.readouterr().out) if line.startswith(("C5d ", "C5f "))} == (
         gap_lines(GAP_OBLIGATIONS) | {description.replace("declare known", "accepted gap (decision/no-follow-up) declare known")}
@@ -561,7 +561,7 @@ def test_granting_closure_findings_block_readiness(tmp_path, capsys, variant, mu
     any_yaml.replace((tmp_path / "decision/no-follow-up.yml"), record_data(decision))
     any_yaml.replace((tmp_path / "parameter/deadline.yml"), record_data(deadline))
     if variant != "unanswered":
-        write_answer(tmp_path, "decision/no-follow-up", "handle" if variant == "rejected" else "accept")
+        write_answer(tmp_path, "decision/no-follow-up", "handle" if variant == "rejected" else "accept", synthetic=True)
     assert run(["check", str(tmp_path)]) == 0
     added = set(diagnostic_lines(capsys.readouterr().out)) - baseline
     expected = {"C1", "C5a", "C5c"} if mutation == "created-outcome" else {"C5a" if mutation == "flow-structure" else "C1"}

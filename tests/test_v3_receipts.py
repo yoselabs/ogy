@@ -90,9 +90,11 @@ def write_shop(root: Path) -> Snapshot:
     return loaded
 
 
-def persist_snapshot(root, snapshot):
+def persist_snapshot(root, snapshot, *, history=True):
     for address, entry in snapshot.entries.items():
         any_yaml.replace(root / f"{address}.yml", literal_data(record_data(entry)))
+    if not history:
+        return
     used = set()
     for identity, event in snapshot.history.events.items():
         any_yaml.replace(root / "history/events" / f"{identity}.yml", literal_data(record_data(event)))
@@ -137,7 +139,7 @@ def test_shop_receipt_has_five_members_and_inline_display_with_five_day_baseline
     assert map_at(receipt, "authority", "decision/policy")["owner"] == "owner"
     assert "  Authority:" in display.render()
     assert "Who did answer" not in display.render()
-    event = record_answer(snapshot, "decision/policy", "three", identity=second)
+    event = record_answer(snapshot, "decision/policy", "three", identity=second, synthetic=True)
     data = record_data(event)
     data["supersedes"] = [
         {"event": first, "target": "parameter/hold", "fields": []},
@@ -369,7 +371,7 @@ def test_later_grant_revocation_does_not_invalidate_an_answer_receipt(tmp_path, 
     event = record_data(record_answer(snapshot, "decision/policy", "three", identity="selected"))
     event.update(by="agent", delegated="permission")
     snapshot.history = with_event(snapshot, event)
-    revoked = record_data(record_answer(snapshot, "decision/grant", "stop", identity="revoked"))
+    revoked = record_data(record_answer(snapshot, "decision/grant", "stop", identity="revoked", synthetic=True))
     revoked["supersedes"] = [{"event": "permission", "target": "decision/grant", "fields": [["options", "allow", "delegates"]]}]
     snapshot.history = History(
         {**snapshot.history.events, "revoked": read_event("revoked", seal_answer("revoked", revoked))}, snapshot.history.content
@@ -435,7 +437,7 @@ def test_receipt_builder_refuses_a_snapshot_with_integrity_errors():
 def test_target_decision_review_survives_reversed_history_discovery(tmp_path, monkeypatch, layout, reverse):
     snapshot = shop()
     for identity in ("alpha", "beta"):
-        record_answer(snapshot, "decision/policy", "five", identity=identity)
+        record_answer(snapshot, "decision/policy", "five", identity=identity, synthetic=True)
     snapshot.add(
         Record({"kind": "decision", "id": "reviewer", "area": "shop", "applies_to": ["decision/policy"], "options": [{"id": "yes"}]})
     )
@@ -618,7 +620,7 @@ def test_effective_decision_consequences_have_one_discovery_order(tmp_path, layo
     snapshot.entries["decision/policy"].write("applies_to", ["decision/schedule"])
     snapshot.add(Record({"kind": "decision", "id": "schedule", "area": "shop", "options": [consequence_option(field)]}))
     for identity in ("alpha", "beta"):
-        record_answer(snapshot, "decision/schedule", "later", identity=identity)
+        record_answer(snapshot, "decision/schedule", "later", identity=identity, synthetic=True)
     root = tmp_path / layout
     persist_snapshot(root, snapshot)
     snapshot = load(root)
@@ -653,7 +655,7 @@ def test_answer_event_edits_cannot_change_grant_effects(tmp_path, layout, edit):
     record_answer(snapshot, "decision/grant", "allow", identity="permission", pending=edit == "activate")
     identity = "permission"
     if edit == "displace":
-        record_answer(snapshot, "decision/grant", "stop", identity="later")
+        record_answer(snapshot, "decision/grant", "stop", identity="later", synthetic=True)
         identity = "later"
     root = tmp_path / layout
     persist_snapshot(root, snapshot)
@@ -734,7 +736,7 @@ def test_swapped_answer_filenames_cannot_redirect_grant_supersession(tmp_path, l
     grant.write("options", [*[record_data(option) for option in grant.options()], {"id": "stop"}])
     snapshot.history = History()
     for identity, option, says in (("permission", "allow", "First change."), ("second", "stop", "Second change.")):
-        event = record_data(record_answer(snapshot, "decision/grant", option, identity=identity))
+        event = record_data(record_answer(snapshot, "decision/grant", option, identity=identity, synthetic=True))
         grant.write("says", says)
         ref = fingerprint(record_data(grant))
         map_at(event, "after")["decision/grant"] = ref
@@ -743,7 +745,7 @@ def test_swapped_answer_filenames_cannot_redirect_grant_supersession(tmp_path, l
             {**snapshot.history.events, identity: read_event(identity, seal_answer(identity, event))},
             {**snapshot.history.content, ref: Record(record_data(grant))},
         )
-    event = record_data(record_answer(snapshot, "decision/grant", "stop", identity="revoked"))
+    event = record_data(record_answer(snapshot, "decision/grant", "stop", identity="revoked", synthetic=True))
     event["supersedes"] = [
         {"event": "permission", "target": "decision/grant", "fields": [["options", "allow", "delegates"]]},
         {"event": "second", "target": "decision/grant", "fields": [["says"]]},
