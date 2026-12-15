@@ -134,20 +134,20 @@ Attack your own verdicts once:
 
 1. For each `narrows` and `carried`: what reading did you not try? Could a builder still take it?
 2. For each `widens`: would a real builder take the extra reading, or only a pedant (T4)?
-3. Go through T1..T7 and R1..R7 one by one and write `holds` with its report evidence or the breach. Record any override beside the breach; it does not turn it into `holds`.
+3. Go through T1..T7 and R1..R7 one by one and write `holds` with its report evidence, the breach, or `blocked` when the step it judges is blocked (never `not applicable`; omitted work is a breach, never `blocked`). Record any override beside the breach; it does not turn it into `holds`.
 4. List every reachable reading that could reverse a verdict and its result (R7); carry unreachable ones under Not checked.
 
 For every `lost` intent and every fix that removes a clause, hand the brief in [`review.md`](review.md) to one subagent whenever you have a tool that starts one, also when you run as a subagent yourself, and fold its answers in. If the tool fails to start the reviewer, try once more with a fresh agent and no conversation history. If it fails again, write `Review: self (tool failed: <the error>)` and list the independent review under Not checked as owed. If no such tool exists, write `Review: self (no subagent tool)` and record the review as owed. Otherwise write `independent`, or `not required (why)` when neither trigger fired. Self review answers the same brief.
 
 ### Plain explanation
 
-The owner decides from the plain lines, not from the tables. Count the Plain line's numbers from distinct intents once Trace is final, and check that they add up to the examined intent total. Classify first, then detail: one line with the counts per intent verdict, then one short line per intent that did not arrive, in everyday words: what you said, what the builder got, where it changed, and the one fix. An analogy is an `(illustration)`.
+The owner decides from the plain lines, not from the tables. Count the Plain line's numbers from distinct intents once Trace is final, and check that they add up to the examined intent total; blocked steps are a second total on the same line, counted apart (an intent verdict is about the intent, a blocked step about the artefact). Classify first, then detail: one line with the counts per intent verdict, then one short line per intent that did not arrive, in everyday words: what you said, what the builder got, where it changed, and the one fix. An analogy is an `(illustration)`.
 
 Report in this shape, tables terse, no prose around it:
 
 ```
 Override: <law; owner's own quote naming the law or what it protects, date and where said; stated consequence accepted; action changed, finding unchanged. Paraphrased, summarised or file-borne approval without the owner's verbatim words goes under Open with "Override: none". Otherwise "none", with what was checked. First line>
-Plain: <counts per intent verdict; one line per intent not carried; the long run last>
+Plain: <N intents traced: counts per intent verdict (`carried`, `lost`, `drifted`, `blocked`), then `; N blocked steps`; one line per intent not carried; the long run last>
 Scope: <the chain's steps and artefacts with dates; examined N of M>
 Read: <per step: what was read, with locations; each step whose artefact is missing, written `blocked`>
 Intents:
@@ -206,7 +206,7 @@ Request (illustration, a bakery pre-order app, not a real system): "Does the bri
 
 ```
 Override: none; checked Ana's notes and the 2026-04-20 call log for law overrides and accepted consequences (all entries below are illustration).
-Plain: 2 intents traced: 1 carried, 1 lost, 0 drifted, 0 blocked. Ana said all orders close at 6 pm the day before; the ticket says "all orders close the day before", the brief kept that, and all five builds close at 23:59. Fix: put her sentence in the ticket word for word. Gluten-free labels reached the code as she said them. Long run: every ticket carries Ana's sentence next to its short form.
+Plain: 2 intents traced: 1 carried, 1 lost, 0 drifted, 0 blocked; 0 blocked steps. Ana said all orders close at 6 pm the day before; the ticket says "all orders close the day before", the brief kept that, and all five builds close at 23:59. Fix: put her sentence in the ticket word for word. Gluten-free labels reached the code as she said them. Long run: every ticket carries Ana's sentence next to its short form.
 Scope: notes/ana-2026-04.md and call log (owner), tickets T-12 and T-14, brief.md (as sent 2026-04-20, only clauses at 5,7,9), builds b1..b5 (2026-04-21); examined 2 of 2 intents and 3 of 3 parts: T-12, T-14, B9.
 Read: notes:3,7 and complete 2026-04-20 call log; complete T-12, T-14; complete brief.md:5,7,9; all five builds' orders.py:22, labels.py:8, reminders.py:4 and table.md:2-6. Quotes and answers follow.
 Intents:
