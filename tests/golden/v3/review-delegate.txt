@@ -1,30 +1,36 @@
 # snapshot: . | format: ogy-v3
 constitution: area/constitution
+Local trust: history does not authenticate the speaker.
 1. decision/follow-up: "Who handles result, failure or silence, and how long do they wait?"
-  Question details: {"applies_to": ["flow/launch#steps/spawn"], "area": "shop"}
-  Current effective answers: none
-  Pending answers: none
-  Authority: {"grants": {}, "owner": "owner"}
-  Proposal: {"chose": "notify", "why": "Deliver results without caller polling."}
-  Targets (effective baseline; omitted fields stay unchanged):
-    flow/launch: {"area": "shop", "because": ["pain/work-needed"], "entries": [{"id": "request", "kind": "start", "source": "actor/service", "to": "flow/launch#steps/spawn"}], "id": "launch", "kind": "flow", "says": "Start work and handle eventual results.", "steps": [{"does": "Launch work.", "id": "spawn", "outcomes": [{"id": "ack", "label": "Started", "to": {"complete": "Id returned."}}], "to": "flow/worker", "waits": false, "who": "actor/service"}]}
-    flow/launch#steps/spawn: {"does": "Launch work.", "id": "spawn", "outcomes": [{"id": "ack", "label": "Started", "to": {"complete": "Id returned."}}], "to": "flow/worker", "waits": false, "who": "actor/service"}
-    flow/worker#outcomes/work/report: {"id": "report", "label": "Reported", "to": {"complete": "Report available."}}
-    parameter/deadline: {"area": "shop", "because": ["pain/timeout-needed"], "id": "deadline", "kind": "parameter", "says": "Result deadline.", "unit": "days", "value": 3}
-  Calls now:
-    flow/launch#steps/spawn: call -> flow/worker; waits=false
-    Call or transfer? call
-    Immediate: flow/launch#outcomes/spawn/ack -> {"complete": "Id returned."}
-    Eventual: flow/worker#outcomes/work/report -> {"complete": "Report available."}
   Common effects:
     parameter/deadline.unit: "days" -> "minutes"
     parameter/deadline.value: 3 -> fill duration <value>
   Option poll: "Caller polls; agree escalation actions."
     Reviewed option: {"id": "poll", "label": "Caller polls; agree escalation actions.", "sets": {"flow/launch": {"says": "Coordinator polls by run id."}, "parameter/deadline": {"unit": "minutes", "value": {"fill": "duration"}}}}
     flow/launch.says: "Start work and handle eventual results." -> "Coordinator polls by run id."
-  Option notify: "Worker notifies; an independent watcher detects silence."
+  Option notify: "Worker notifies; an independent watcher detects silence." [proposed]
+    Proposal: {"chose": "notify", "why": "Deliver results without caller polling."}
     Reviewed option: {"id": "notify", "label": "Worker notifies; an independent watcher detects silence.", "sets": {"flow/launch": {"says": "Coordinator receives and correlates reports."}, "parameter/deadline": {"unit": "minutes", "value": {"fill": "duration"}}}}
     flow/launch.says: "Start work and handle eventual results." -> "Coordinator receives and correlates reports."
   Option exception: "Accept no follow-up; requester may never learn of failure."
-    Reviewed option: {"accepts": [{"call": "flow/launch#steps/spawn", "obligations": [{"kind": "handling", "result": "flow/worker#outcomes/work/report", "reviewed": {"id": "report", "label": "Reported", "to": {"complete": "Report available."}}}, {"kind": "handling", "result": "failure"}, {"kind": "handling", "result": "silence"}, {"kind": "timing", "result": "silence"}], "reviewed": {"does": "Launch work.", "id": "spawn", "outcomes": [{"id": "ack", "label": "Started", "to": {"complete": "Id returned."}}], "to": "flow/worker", "waits": false, "who": "actor/service"}}], "id": "exception", "label": "Accept no follow-up; requester may never learn of failure.", "sets": {"parameter/deadline": {"unit": "minutes", "value": {"fill": "duration"}}}}
-    accepts: [{"call": "flow/launch#steps/spawn", "obligations": [{"kind": "handling", "result": "flow/worker#outcomes/work/report", "reviewed": {"id": "report", "label": "Reported", "to": {"complete": "Report available."}}}, {"kind": "handling", "result": "failure"}, {"kind": "handling", "result": "silence"}, {"kind": "timing", "result": "silence"}], "reviewed": {"does": "Launch work.", "id": "spawn", "outcomes": [{"id": "ack", "label": "Started", "to": {"complete": "Id returned."}}], "to": "flow/worker", "waits": false, "who": "actor/service"}}]
+    Reviewed option: {"id": "exception", "label": "Accept no follow-up; requester may never learn of failure.", "sets": {"parameter/deadline": {"unit": "minutes", "value": {"fill": "duration"}}}}
+    accepts:
+      acceptance: {"call": "flow/launch#steps/spawn", "reviewed": {"does": "Launch work.", "id": "spawn", "outcomes": [{"id": "ack", "label": "Started", "to": {"complete": "Id returned."}}], "to": "flow/worker", "waits": false, "who": "actor/service"}}
+        obligation: {"kind": "handling", "result": "flow/worker#outcomes/work/report", "reviewed": {"id": "report", "label": "Reported", "to": {"complete": "Report available."}}}
+        obligation: {"kind": "handling", "result": "failure"}
+        obligation: {"kind": "handling", "result": "silence"}
+        obligation: {"kind": "timing", "result": "silence"}
+  Question details: {"applies_to": ["flow/launch#steps/spawn"], "area": "shop"}
+  Current effective answers: none
+  Pending answers: none
+  Authority: {"grants": {}, "owner": "owner"}
+  Baselines (effective; omitted fields stay unchanged):
+    flow/launch#steps/spawn: call -> flow/worker; waits=false
+    Call or transfer?
+    Call context: {"does": "Launch work.", "id": "spawn", "who": "actor/service"}
+    Immediate: flow/launch#outcomes/spawn/ack -> {"complete": "Id returned."}; details={"id": "ack", "label": "Started"}
+    Eventual: flow/worker#outcomes/work/report -> {"complete": "Report available."}; details={"id": "report", "label": "Reported"}
+    Step order of flow/launch: ["spawn"]
+    Outcome order of flow/launch#steps/spawn: ["ack"]
+    Remaining fields of flow/launch: {"area": "shop", "because": ["pain/work-needed"], "entries": [{"id": "request", "kind": "start", "source": "actor/service", "to": "flow/launch#steps/spawn"}], "id": "launch", "kind": "flow", "says": "Start work and handle eventual results."}
+    parameter/deadline: {"area": "shop", "because": ["pain/timeout-needed"], "id": "deadline", "kind": "parameter", "says": "Result deadline.", "unit": "days", "value": 3}
