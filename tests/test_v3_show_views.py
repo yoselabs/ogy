@@ -90,8 +90,12 @@ def test_diff_of_equal_snapshots_says_so(shop):
 
 def test_cli_views(shop, capsys):
     """Each view is reachable from the show verb."""
+    assert run(["show", "term/animal", str(shop)]) == 0
+    seen = capsys.readouterr().out.split("Entry fingerprint: ", 1)[1].splitlines()[0]
     assert run(["show", "--view", "context", str(shop)]) == 0
-    assert "glossary:" in capsys.readouterr().out
+    context = capsys.readouterr().out
+    assert "glossary:" in context
+    assert f"    Entry fingerprint: {seen}" in context
     assert run(["show", "--view", "schema", "pain", str(shop)]) == 0
     assert "kind pain" in capsys.readouterr().out
     assert run(["show", "decision/hold-policy", str(shop), "--view", "impact"]) == 0
@@ -138,14 +142,19 @@ def test_diff_sees_typed_changes(shop, tmp_path, change):
     assert "changed:\n  parameter/hold: value" in show_views.diff_view(load(shop), load(other))
 
 
-def test_context_lists_constitutional_decisions(shop):
+def test_context_lists_constitutional_decisions(shop, capsys):
     """The constitution's own decisions open the context with their state."""
     (shop / "area/constitution.yml").write_text("id: constitution\nkind: area\narea: constitution\nsays: Principles.\n")
     (shop / "decision/be-kind.yml").write_text(
         "id: be-kind\nkind: decision\narea: constitution\nsays: Be kind?\noptions:\n- id: yes\n  label: Yes.\n"
     )
-    text = show_views.context_view(load(shop))
+    assert run(["show", "--view", "context", str(shop)]) == 0
+    text = capsys.readouterr().out
     assert "principles:\n  decision/be-kind: Be kind? (unanswered)" in text
+    for address in ("area/constitution", "decision/be-kind", "term/animal"):
+        assert run(["show", address, str(shop)]) == 0
+        seen = capsys.readouterr().out.split("Entry fingerprint: ", 1)[1].splitlines()[0]
+        assert f"Entry fingerprint: {seen}" in text
 
 
 def test_diff_against_invalid_revision_is_a_usage_error(shop, capsys):

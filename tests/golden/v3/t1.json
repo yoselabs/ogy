@@ -3121,6 +3121,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 6164e6719300dc3722572100fcc488532afcd639602b76d873045d4fba7afae4\n",
       "id: coordinator\n",
       "kind: actor\n",
       "area: delegation\n",
@@ -3137,6 +3138,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 0298f3851cfd51bf25437eb7f800af24bda1cd2220e7fc767a25cd8e4fef6137\n",
       "id: delegated-worker\n",
       "kind: actor\n",
       "area: delegation\n",
@@ -3153,6 +3155,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: b86f210aac4955596f6c4d07bdcfd5b0ce1c724304c8beb690d69f6ee2c99e58\n",
       "id: desktop\n",
       "kind: actor\n",
       "area: runtime\n",
@@ -3169,6 +3172,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 8af016e6dd1c8656f1c6bede841460578eb78983f667a180577f122b82b30c80\n",
       "id: operator\n",
       "kind: actor\n",
       "area: delegation\n",
@@ -3185,6 +3189,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: de930080c862de293a7c29eb758d9016b7ce6896acf401a1485582f715a7ddd5\n",
       "id: provider\n",
       "kind: actor\n",
       "area: runtime\n",
@@ -3201,6 +3206,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: f7ef9b74f577e3e7b4adeade6c2eec4760eef7d5ef66b431ed0214b52de8a739\n",
       "id: service\n",
       "kind: actor\n",
       "area: runtime\n",
@@ -3217,6 +3223,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 71697e904b329bc6bb2fee667d82b494b061c1c823c9cbccabdd92a8b2f04a22\n",
       "id: supervisor\n",
       "kind: actor\n",
       "area: runtime\n",
@@ -3233,6 +3240,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 91d30ebeae4e2d74557f6e0f43d7d4e63f4a795c130b294739314e4a6205e657\n",
       "id: constitution\n",
       "kind: area\n",
       "area: constitution\n",
@@ -3248,6 +3256,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 8dd8491278f901415e0ca267732b1ff682a394a6d994f34417980a00490d1ca9\n",
       "id: delegation\n",
       "kind: area\n",
       "area: delegation\n",
@@ -3263,6 +3272,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 1d2a2ee41198780b1eb609784cb56455e1817d3ae672068381aaf6c61317165a\n",
       "id: runtime\n",
       "kind: area\n",
       "area: runtime\n",
@@ -3278,6 +3288,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: ef149db04477bfce43ef146eb3e5ddf8b4b01557331c6014983470e3eb56d9e1\n",
       "id: late-and-concurrent-results\n",
       "kind: decision\n",
       "area: delegation\n",
@@ -3341,6 +3352,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 63d7d7b4830b1761dc91834580404da34ac49c5d0d9bb7f701cf039fa54b108c\n",
       "id: live-access\n",
       "kind: decision\n",
       "area: runtime\n",
@@ -3387,6 +3399,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: d2482336272bf4779372420d8576d83f5b82354ab643126bae4748bc1a69a869\n",
       "id: refresh-policy\n",
       "kind: decision\n",
       "area: runtime\n",
@@ -3433,6 +3446,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 67215b2bda650a4d3f28a08bb22373d86de6046bb79287cd91dcc463bfb32c5c\n",
       "id: result-responsibility\n",
       "kind: decision\n",
       "area: delegation\n",
@@ -3501,6 +3515,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 230e2af7858c5edff497e751d4971a4d30fa1744d5ab75421c6db4c0b17c113f\n",
       "id: result-timing\n",
       "kind: decision\n",
       "area: delegation\n",
@@ -3577,6 +3592,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 7ca46248bb97cbf6824db0896172efa71ccfc069fa41c0f6c2a789ad908f66e0\n",
       "id: resume-eligibility\n",
       "kind: decision\n",
       "area: runtime\n",
@@ -3634,6 +3650,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: d42811622df09aafca33cf66e90bc1872b33c09a7889e04a44847f036114ed5c\n",
       "id: selection\n",
       "kind: decision\n",
       "area: runtime\n",
@@ -3692,6 +3709,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: e66c931ba8caa98f53172a7aa395b44ca215f91aef1d48105dc8d153c96231c3\n",
       "id: worker-restrictions\n",
       "kind: decision\n",
       "area: runtime\n",
@@ -3739,6 +3757,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 0cbe63a3eff91d11685835176f15e0de0dd03223175312dc431add97b17b1813\n",
       "id: inspect\n",
       "kind: flow\n",
       "area: delegation\n",
@@ -3786,6 +3805,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 8930fce612703c7cb8ac6607309d6dd13fce3a424e7297128b3aeb5dd3e8c122\n",
       "id: launch\n",
       "kind: flow\n",
       "area: delegation\n",
@@ -4015,6 +4035,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: d9223c4acbaa1c7bf706d739fb23c58948e8f7caa6a021d424a74f8344fa3a2d\n",
       "id: live-view\n",
       "kind: flow\n",
       "area: runtime\n",
@@ -4094,6 +4115,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: d67d219f4db50c65f14d69345cf90cbe8e496fb247622268268861e52b6b7a20\n",
       "id: refresh\n",
       "kind: flow\n",
       "area: runtime\n",
@@ -4157,6 +4179,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 0ea41d4b7fc78f6314fff4cf907d2c3f57692ce65f16049335169fa2e3698376\n",
       "id: resume\n",
       "kind: flow\n",
       "area: delegation\n",
@@ -4373,6 +4396,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 6a33cf5350c654d95dbf851d28d962055f82d633c5ff981128c05651717b2581\n",
       "id: stop\n",
       "kind: flow\n",
       "area: delegation\n",
@@ -4429,6 +4453,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 78e24acf514ff2d65ac4fe499a8f6e2424769cc87ba42af96a7da3697ccb03a8\n",
       "id: worker\n",
       "kind: flow\n",
       "area: delegation\n",
@@ -4663,6 +4688,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 58c6e101e04277e3d39b2aa67134cba59cd2da9d647dc53446057a84c926de55\n",
       "id: panel-cannot-call-tools\n",
       "kind: pain\n",
       "area: runtime\n",
@@ -4682,6 +4708,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: c89b0e00ce7131c048a246934dd9d8b66944487bec862deb58c9e6241312cabe\n",
       "id: quota-failure\n",
       "kind: pain\n",
       "area: runtime\n",
@@ -4701,6 +4728,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 7efc629788c6a4d641913f27f83fb6f334a3a9d89520b975dabe0749ac75e2a7\n",
       "id: unsafe-command-accidents\n",
       "kind: pain\n",
       "area: runtime\n",
@@ -4720,6 +4748,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: fc25b793a18ca09fae71409736ab64e16ae17de705fc3ebedcb4b64ab647ccd7\n",
       "id: activity-cap\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -4741,6 +4770,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 4a6c5969c885bc8a4fc6051796750566350f1efa19db7ac8579c8ceb6d0d3518\n",
       "id: deepseek-model\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -4763,6 +4793,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: d40012512dfe742478a43803f3b9dedf345577875d020723e5cc14ba6cd0f4d7\n",
       "id: design-claude-model\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -4785,6 +4816,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 822b21e6efa4400ce0de0fa3d9543b1b21478284a8e030d5748ddb134ed994ac\n",
       "id: follow-up-deadline\n",
       "kind: parameter\n",
       "area: delegation\n",
@@ -4847,6 +4879,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 448be7e4a015da34ce915edba35f500dc24e9ec4fb927b81dadddd6c0b92d14c\n",
       "id: grok-model\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -4869,6 +4902,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 50f80bfd51c98d2607b4b322a154869d96090ffe4b0256b66f4fb71ddbc1c613\n",
       "id: implement-effort\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -4891,6 +4925,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 222290fba1fbf8c5b5271d49701b617318cc8dea77b1195d4f8195415f5b4649\n",
       "id: implement-review-claude-model\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -4913,6 +4948,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 0818853294a94b8e58b672f36b65588c87ecf5858ca94897acdce07850e73467\n",
       "id: page-poll\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -4934,6 +4970,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 8d5057159fe801ef56953d35cd829eda3cb39c6b80009920b411ab7936ce658b\n",
       "id: provider-order\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -4960,6 +4997,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 6c0947cb2ac4b1a15df656a716054e847bbcd8f9b170f907de280a0801596ac6\n",
       "id: quota-fallback\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -4984,6 +5022,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 7b8e2df15c5b4444e1c02c19ff4d2d68524709eda3ea0a9adf59cab245c5653c\n",
       "id: review-design-effort\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -5006,6 +5045,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 9a63dbe13b16e098736edd51e9471a10d45d5d47a603853c55e365f5fc77c759\n",
       "id: roles\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -5032,6 +5072,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 70a84549c993361ab0f7da4b9f11573d03ea5e55a1ff31e5a5b9b03b4fa4280a\n",
       "id: scout-claude-model\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -5054,6 +5095,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: ab8c28939c46e2cda2ce874dba0390a43225b006de3f42cd575de83b3e2a88fb\n",
       "id: scout-codex-model\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -5076,6 +5118,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: cea4dfdeba29a2272031ede48691cafbdf44446968a05091e8f526193c5883c5\n",
       "id: scout-effort\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -5098,6 +5141,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 8940b20868e92d980a0e6af78357b0d7eb84e08ee8cfb60234989d61b26e2aec\n",
       "id: web-idle\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -5119,6 +5163,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: eba8582abfe574db543be38f01f0c313caf9fd95b33fa06265644b720d060de8\n",
       "id: web-port\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -5141,6 +5186,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 2ee4b211139464e893921c4f640bda85aa48706e44b317d686f8e837f7baa5ed\n",
       "id: web-start-wait\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -5162,6 +5208,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: c272316f528fcdcdf4a80a9f5b4b82ed5d97d82abe78068b309b212a1f51f122\n",
       "id: work-codex-model\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -5184,6 +5231,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: d120e1f3e89b83431e852b34f82c4d2d826e0c78389cb44de725fdd3ed5b06f9\n",
       "id: worker-timeout\n",
       "kind: parameter\n",
       "area: runtime\n",
@@ -5207,6 +5255,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: e0c515ec298f7d1ffeff8e5f764e8c4d6d495c644c36cae516cc980b613a520c\n",
       "id: attempt\n",
       "kind: term\n",
       "area: runtime\n",
@@ -5229,6 +5278,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: accb0bfffcc23b068bbce300792359e8715bafd1526be67333b0e9795732cfa7\n",
       "id: harness\n",
       "kind: term\n",
       "area: runtime\n",
@@ -5247,6 +5297,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: dceb7be62bf04fa2ca4a0ec1da28e2e5fe1d560f26a9619aa097eec39c35aae8\n",
       "id: owner\n",
       "kind: term\n",
       "area: delegation\n",
@@ -5265,6 +5316,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 961da17276f76a56d9bcb9cc6a0fa4a84182ef8fe2d6a5b41a5feeb027151610\n",
       "id: role\n",
       "kind: term\n",
       "area: runtime\n",
@@ -5283,6 +5335,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 2f10a09384b225f4422874f3c2b018a4dac9de06094d26049b48fc3023dd97bd\n",
       "id: session\n",
       "kind: term\n",
       "area: delegation\n",
@@ -5318,6 +5371,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 3a70b6285639ba698cb3e75db361e786b4d837f796339b871eedac4cf4cbddef\n",
       "id: transcript\n",
       "kind: term\n",
       "area: delegation\n",
