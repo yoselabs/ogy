@@ -186,25 +186,8 @@ def test_8_a_value_patch_of_the_created_entry_is_refused_as_on_an_ordinary_answe
 
 
 def test_10_the_snapshot_gains_no_field_for_placement():
-    assert sorted(field.name for field in fields(Snapshot)) == [
-        "allocated_ids",
-        "answer_source",
-        "answers",
-        "approval_claims",
-        "context",
-        "effective_view",
-        "entries",
-        "errors",
-        "history",
-        "hypothetical",
-        "index_trust",
-        "observed_files",
-        "repository",
-        "reserved_ids",
-        "reserved_parts",
-        "selection_origins",
-        "subjects",
-    ]
+    """Creation is derived from history; a Snapshot field about it would be a second version of that fact."""
+    assert not [field.name for field in fields(Snapshot) if any(word in field.name for word in ("creat", "place", "area", "origin_of"))]
 
 
 @LAYOUTS

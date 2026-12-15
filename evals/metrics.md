@@ -1,5 +1,28 @@
 # OGY eval metrics: what each one told us
 
+ogy-qalc Astra round 1 (2026-12-15): **untested as an agent eval**.
+Primary engineering metric: wrong-base recovery, unrecoverable interrupted writes,
+or mixed-state reopen failures. Adopt at zero in both layouts and bare `just check`
+exit 0. The concurrent `/project/link/../<layout>` regression fails with the wrong
+value 417; the new-kind temporary-file kill fails with ENOTEMPTY before the fixes.
+The expanded sweeps independently enumerate publication and recovery operations,
+including partial writes and private witness cleanup. Clean exit must leave the
+complete new state without a pending undo record before any reopen. Lookalike
+temporary files and unrelated content survive recovery. This measures process
+interruption under the single-account lock; no agent-quality result is inferred.
+
+ogy-qalc crash recovery (2026-12-15): **untested as an agent eval**.
+Primary engineering metric: interrupted publications reopening as a mixed candidate
+or losing retained content. Adopt only at zero failures in both layouts and bare
+`just check` exit 0. The corrected failing-first fixture reproduced changed live
+entries without history after a real `os._exit`; fixture construction errors are
+excluded. The regression advances through every replacement, immutable link and
+undo-record boundary until commit, then compares complete candidate meanings,
+answer paraphrases and the retained uncommitted value 417. Each interrupted save
+also undergoes an interrupted recovery before final reopen. This measures process
+crash recovery under the existing single-account lock, not power-loss behaviour
+or agent quality. Final validation is reported at handoff.
+
 V3 answer speaker (ogy-vnxu / ogy-3h4h, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: silent owner attribution after omitted `by`; adoption
 requires zero across test-only answer/reply CLI verbs and generated MCP tools.
