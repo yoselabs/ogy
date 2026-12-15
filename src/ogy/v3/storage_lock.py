@@ -13,7 +13,7 @@ import any_yaml
 from content_digest import digest
 from process_lock import LockHeldError, ProcessLock
 
-from ogy.v3.path_inspection import inspect_path
+from ogy.v3.path_inspection import base_path, inspect_path
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -21,10 +21,6 @@ if TYPE_CHECKING:
 
 class BusyError(OSError):
     """A working-copy operation already holds this base's lock; retry after it finishes."""
-
-
-def base_path(root: Path) -> Path:
-    return root.parent / "base.yml" if root.name == "entries" else root / "base.yml"
 
 
 def marked_root(directory: Path) -> Path | None:

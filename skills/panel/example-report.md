@@ -33,6 +33,7 @@ Single and open:
 |---|---|---|---|
 | I1 never expire | intent-engineer | lost (change) | the owner's statement on expiry after 2026-09-14; the only support is the bookkeeper's relayed email. |
 | H1 stamp webhook | intent-engineer | blocked (open) | a source outside this tree; grep finds 0 hits. |
+Agreed without strong: none.
 Fallen: none fell; weakened rows that kept items out of strong: F3 builder-agent-advocate (cost mis-attributed to status), C4 intent-engineer (the reopen path is not the one the owner uses).
 New items:
 new: REQ-1 (intent-engineer, widens; holds): "Points should not normally expire." weakens the owner's modal.

@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import effective_answers, effective_content
-from ogy.v3.candidates import candidate_options
 from ogy.v3.links import Finding
 from ogy.v3.model import KINDS, Record, Value, parse_fields
 from ogy.v3.records import thaw_value
@@ -27,7 +26,7 @@ def contains_fill(value: Value) -> bool:
 
 
 def choice_hints(snapshot: Snapshot, address: str, entry: Record) -> list[Finding]:
-    options = candidate_options(entry)
+    options = entry.options()
     if len(options) < 2 and not any(contains_fill(thaw_value(option.sets())) for option in options):
         text = "single option without a fill-in; provide alternatives" if options else "missing alternatives; provide options"
         return [Finding(Rule.MISSING_ALTERNATIVES, address, text, field_path="options", snapshot=snapshot.context)]

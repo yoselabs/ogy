@@ -1,5 +1,243 @@
 # OGY eval ledger
 
+Combined imported-history protection (ogy-curj8, ogy-dhch2, ogy-pbsm9,
+ogy-bt3nx, 2026-12-15): **untested as an agent eval**; deterministic regression only.
+Primary engineering metric: wrong protection verdicts or preview/save disagreements;
+adopt at zero failures across both layouts and both conflict import orders, with
+the existing creation, history, transaction and readiness tests unedited and
+the single bare `just check` green. Corrected failure-first baseline: 10 failures,
+14 passes (four conflict-order cases, two superseding patches, two withdrawal
+diagnostics, two retained-answer diagnostics). Fixture construction errors and an
+incorrect expectation for the earlier second-answer input were corrected before
+that measurement. The second-answer input retains its R1 area-through-sets refusal.
+One call to `protection.protect_batch` in `transactions.preview_batch` owns
+the verdict: inspected-to-locked drift, retained prescriptions against authored
+changes, combined prescriptions against the final projection, and retained replay
+protection. This placement serves preview and locked save because publication
+already delegates to preview; no writer-only protection verdict survives.
+Deleted both `writer.prepare_locked` calls to `check_history` and its import.
+Deleted the save-only classification of every retained event as incoming; only
+new event ids undergo import application validation. Retained no-transition
+answers retain their existing live-content diagnostic through replay protection,
+without revalidation as imports. Imported retirements now constrain live identity
+before the candidate can conceal it with a matching withdrawal, preserving the
+identity-reserved refusal and preventing duplicate generated removals.
+The new parametrized agreement test compares verdict, finding variants and texts,
+and refusal nonpublication for all four inputs and the seven earlier creation
+inputs (24 cases). A first combined run found eight unchanged replay diagnostic
+regressions; corrected in shared replay protection, with all 250 new/history-review
+cases passing afterwards. No new Snapshot field or module state. Ruff and pyrefly
+pass. Full v3: 3,680 passed with four workers in 174.96 seconds. KB check passes.
+Source lines / largest function: protection 140/40, transactions 220/77,
+writer 153/57; the new test file has 138 lines. The single bare `just check`
+exits 0: 5,621 Python tests and all 38 shell checks pass. No gate rerun;
+only these eval result records changed afterwards. No Git operations or bead
+status changes. All four items meet their deterministic acceptance criteria.
+WHAT ELSE: coordinator replay and delivery;
+acceptance is the four reported scenarios and earlier creation controls agreeing
+in both layouts, with R3 for conflicts and retained approved edits, the original
+identity-reserved withdrawal text, and a green gate. No additional defect identified.
+
+Answer-created placement (ogy-6eq0, C19, 2026-12-15): **untested as an agent eval**; deterministic regression only.
+Merge integration with slice 23 and faster checking: kept creation-event replay and
+`patched_entries`, record validation/traversal caches, and one shared import
+authority. Deferred policy-loss reservations now live in `transactions.import_authority`;
+publication generates operations against effective authority. History-sensitive
+option resolution bypasses the record cache. Alternating the same snapshot with
+and without incoming history gives R1 absent, present, absent, present in both
+layouts. First v3 run: 3,601 passed, six failed; corrected default-call argument
+binding and gave the direct-link creation fixture a real reference (empty-link
+resolution deliberately skips projection). The affected suites pass 375 cases;
+existing tests outside the three creation files remain unedited. Lint/format and
+typecheck pass. Final v3: 3,607 passed. The single bare `just check` exits 0: 5,539 Python tests and 38 shell checks pass. Source lines / largest function: links 398/65, candidates 203/48, writer 160/57, transactions 220/79. No new Snapshot field or module state; no Git mutation. KB check passes. No additional defect found; coordinator staging and commit remain.
+
+Earlier follow-up removal-import regression: all three unchanged history cases failed first with the serialized-candidate diagnostic. The shared preview pipeline now copies resolved authority history and entry/part reservations into its candidate before projection and validation; no duplicate authority builder or test edits. All three now return the expected identity-reserved refusal; the requested focused command passes 459 cases. The whole v3 suite passes 3,207 cases. The single bare just check exits 0: 5,139 Python tests and 38 shell checks pass; lint and typecheck are green. KB check passes; no additional code defect found. Only the coordinator-run main baseline remains unverified. Transactions remains 213 source lines, largest function 79. The requested origin/main writer was read for comparison; no separate main checkout was run under the no-Git constraint. Untested as an agent eval. Round 4 (ogy-le5i): the corrected failure-first
+preview/save agreement run had 16 failures and six passes (two earlier fixture
+setup failures excluded). All three reported refusals reproduce in both layouts;
+updated bindings also exposed the inverse disagreement. The 22 new cases cover
+retired identity, pending/effective fork, stale and refreshed bindings, second
+answer placement, value 7 over authored 9, and valid creation. One shared
+`transactions.import_authority` prepares combined history, resolves and validates
+all history refusals, checks initial placement and import transitions, and checks
+save-bound imported inspections against that history. Ordinary inspections keep
+their early ordering and aggregate all stale cards. Writer preparation delegates to
+the same preview pipeline; its separate literal preview, resolution, authority,
+reservations and transition-validation block is deleted. Candidate authority
+is retained for publication; final generated-event validation remains a separate
+publication obligation. No checks.py duplication remained to remove. Preview-only
+exploration retains its existing inspection and import behaviour. The requested
+creation/agreement/transaction/readiness command passes all 322 cases. Existing
+tests outside the creation files are unedited. Source files/functions remain
+within 400/80 lines (transactions: 212 lines, largest function 76; writer: 159,
+largest 57); no Snapshot field or module state added. The single bare gate
+exited 1: 4,666 tests passed and 11 failed, with one lazy-import lint finding
+and three test-fixture type errors. Logs were read and all reported issues
+corrected. Eight test failures required validating unchanged replay imports,
+not just new event ids; three required preserving early absence diagnostics.
+A first follow-up run exposed four more inspection cases: imported reservations
+must precede absence checks, and ordinary checks must report every stale card.
+After correcting the split, all 685 requested/history-review/inspection cases
+pass, as do all 302 history/protection/writer cases. Existing tests were not
+changed to fix these failures. Lint, typecheck and the gate were not rerun;
+final green gate remains unverified. `ogy check` passes. No agent-quality metric
+was measured. Built to coordinator decision C19, superseding the
+dropped wide and narrow attempts. Primary engineering metric: creation/replay
+regression failures; adopt at zero with the existing transaction and readiness
+tests unchanged and bare `just check` exit 0. Astra measured 14 of the original
+17 cases failing on main (not 16); that baseline was not rerun in this session.
+Creation is derived once from effective
+answer history's recorded null-to-content transitions; replay drops only the
+creating answer's area prescription, and candidate projection ignores area only
+for the creating decision. An absent target's initial placement is reconstructed
+from the creating event's retained result; live placement is preserved. Import
+preview receives incoming history explicitly,
+without module state or a new Snapshot field. Stored sets retain area; duplicate
+creation is refused with the target's name. The supplied creation fixture needed
+a unit and consumer, pending absent-target references, and a receipt built with
+its supplied fill; every assertion remains. All 17 creation cases and the
+unedited transaction/readiness suites pass (254 cases). A full run found four
+absent-target reconstruction failures in the existing readiness scenarios, with
+4,392 cases passing. Recovering recorded initial placement fixes all four;
+all 417 combined existing readiness and required regression cases pass unedited
+apart from the supplied creation fixture. All 2,819 v3 cases now pass on the
+final implementation. The single bare `just check` passed all 4,396 tests but
+exited 1 on lint/type findings. Reported import ordering, helper signature,
+loop-variable and fixture annotation errors were corrected after those steps;
+the gate was not repeated under that session's one-run limit. The review-found
+cases are now added in both layouts: retained creation overwriting a live edit,
+a second effective answer reusing placement, placement through an ordinary patch,
+an explicit answer borrowing another decision's creation event id, save-capable
+preview losing incoming history, and import/direct-link intermediate projections
+losing placement history. Each failed before its fix (14 cases), while the original
+17 creation cases remain intact. Two further failure-first cases ensure a new
+answer can add an unprescribed field without the creation guard refusing it.
+All 33 creation cases and the unedited transaction
+and readiness suites pass (270 cases). Replay now binds the exemption to both event
+and decision; ordinary placement patches and silent restoration of creation
+prescriptions are refused. Incoming history reaches storage and direct-link checks
+and import validation. Review-card finding 6 is intentionally unfixed and tracked
+in ogy-03yw. The full collected suite passed 4,486 cases; the two additional
+unprescribed-field cases pass in the final 270-case targeted run. The repair's
+single bare gate passed all 4,488 tests and exited 1 only on two fixture type
+errors. The local events mapping received an explicit `dict[str, Value]`
+annotation after the red typecheck step, while the test step was queued.
+No runtime code changed after that step. Typecheck and the gate were not repeated
+under the one-run limit; a green gate on the final tree remains unverified.
+
+Round 2 repair: `tests/test_v3_answer_creation_replay.py` adds 18 cases in both
+layouts. The first run measured 12 failures and four passes; retaining the reviewed
+duration content made the four duration cases reproduce silent replay too, seen
+red with the former creation-only guard restored temporarily. The ordinary-answer
+case exposes the same data-loss class; replay now refuses it as well. Normal
+ordinary value patches retain their refusal. Explicit checking inputs and ordinary
+initial application from the recorded before-image keep their existing behaviour;
+an extra two failure-first cases prevent treating a live revert on a created entry
+as initial application. New reviewed transitions remain allowed.
+The guard checks all retained surviving prescriptions, separately from
+incoming answers. Preview derives prescriptions from combined history and checks
+authored initial placement against recorded creation content. Duplicate creation
+has a structured R1 finding naming the target; CLI stops before deriving work
+from corrupt history. All 51 creation cases and the unedited transaction suite
+pass: 168 cases. Existing tests, Snapshot fields and module state are unchanged.
+The unedited history, readiness and allocation suites also pass: 665 cases.
+The single bare `just check` failed lint (exception name lacked an Error suffix)
+and typecheck (a test batch needed a Value annotation). Both were corrected
+after reading their logs, while the test step waited for its slot. Lint,
+typecheck and the gate were not rerun; final green gate remains unverified.
+The gate test step finished with 4,584 passes and three failures: ambiguous
+diagnostic variant reuse, explicit answer checking inputs and ordinary initial
+application. A dedicated registered duplicate-creation variant and the initial
+application boundary fix all three without changing existing tests. The final
+targeted run including findings, inspections and storage passes all 604 cases.
+No agent-quality claim.
+
+Round 3 repair: the first reproduction run measured eight failures and 20 passes:
+ordinary exact live reverts, implicit-history re-creation placement, imported
+creation over existing live content in preview, and duplicate-creation readiness.
+The conversion variant initially refused for a dangling result, not the intended
+guard; retaining that result exposed it too. With the old initial-application
+guard temporarily restored, all six ordinary-revert/conversion and unrelated
+creation controls failed in both layouts. Twelve new cases cover this round.
+First application of an incoming answer uses its recorded transition, validated
+before projection. Retained answers may only fill an absent field of an existing,
+never-answer-created target whose complete live content equals the recorded
+before-image, and only if no other effective event consumes the answer's result.
+Matching a before-image never authorizes replacement of an existing value.
+The creation exclusion is per target, so an unrelated creation no longer blocks
+the existing first-step application. Implicit and explicit history both compare
+initial placement. Preview and writer share import-transition validation in
+protection; readiness prints integrity findings before attempting scope derivation.
+Existing transaction, readiness, storage and other tests remain unedited; the
+creation test's private projection observer follows the shared validator's new
+home. The expanded required/storage run passed 368 cases; an additional
+history/protection/writer/findings run passed 784. The exact requested
+creation/transaction/readiness run passes all 300 cases. The single bare
+`just check` passed all 4,655 tests and exited 1 on one unused import and one
+missing `dict[str, Value]` annotation. Both were corrected after reading the
+failed-step logs; lint, typecheck and the gate were not rerun. Final green gate
+remains unverified. `just ogy check` passes. No agent metric measured.
+
+Slice 26 Astra round 1 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
+Question: can an effective answer confer live authority after its granting decision
+or chosen option disappears or changes? Adoption rule: zero accepted stale grants,
+readable earlier delegated receipts, and detection of each disabled live guard.
+Deterministic scenarios use real inspected conversion/withdrawal and owner set-to-null
+answers in entries and facts layouts. Ten behavioral cases failed first (after fixing
+test setup reasons); all 164 focused authority/CLI/receipt cases now pass, including
+earlier delegated answers across all four source changes. Stale fingerprints pin R2,
+fresh fingerprints pin missing displayed authority, and a stale renderer under the lock
+pins missing effective owner grant. Owner-answered targets display no agent grants.
+Five process-local mutations detected: source existence (8 failures), option presence
+(8), exact option replacement (4), owner-display exclusion (2), lock-held live grant
+validation (18). Source files were never mutated. Reproduction script and diagnostic
+logs: `/tmp/authority_round1_mutate.py`, `/tmp/authority-round1-*.log` (session-local).
+Removed the redundant pre-event `answer_data` authority call: locked review owns live
+eligibility; retained history validation still rejects agents selecting grants.
+Lint, types (zero errors), architecture (8/8) and KB check (zero findings) pass.
+Full requested v3/MCP suite: 3,548 passed with four workers in 73.79 seconds.
+Retained history with a missing grant event is deferred as `ogy-nafq9`, with acceptance
+criteria. Historical receipt validation, publication and snapshot opening are unchanged.
+No model comparison, Git operations or full gate; coordinator gate/replay still owed.
+
+Bounded v3 authority, slice 26 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
+Question: can an agent manufacture authority, displace owner assent, or activate using
+a grant that ceased to be effective? Primary engineering metric: authority refusal/control
+failures; adopt at zero, with every removed validator detected and coordinator gate/replay
+still required. The owner limited this slice through `v3-switch-slices/start-after-answer`.
+No model runs or owner answers were recorded.
+
+Changed implementation: new `src/ogy/v3/authority.py`; callers in `review_cards.py`,
+`receipt_records.py`, `receipts.py`, `answers.py`, and retained supersession validation
+in `history.py`. Scenarios: `tests/test_v3_authority.py` and `tests/test_v3_cli_answer.py`.
+The projection is supplied to the pure authority rule by its callers, keeping imports
+acyclic. Display and activation use the same effective owner grant predicate. Historical
+receipts retain past eligibility; activation rechecks the current projection under lock.
+No publication, snapshot-opening, assignments or v1 changes.
+
+Initial red: ten cases in both layouts, eighteen controls green. Unsafe grant display
+(four), stale live grant (two), CLI self-grant (two) and specific owner replacement (two)
+all became green. T1 adds an outside-target decision after an area grant and keeps an
+inside-target control; exclusion already worked. Explicit supersession guards decision
+choice and prescribed fields; a same-batch grant attempt leaves files unchanged. Owner
+grant then delegated agent choice runs through the real CLI; owner authority over an
+agent answer is accepted (general switching remains slice 25).
+
+Mutation probes change only process memory: bypass the named `require` or compile one
+removed eligibility predicate, then run its exact pytest scenario. All nine detected:
+self-grant 2/2; owner replacement 2/2; explicit supersession 4/4; effective grant 2/2;
+displayed grant 2/2; owner source 2/2; delegated source 2/2; target coverage 2/2;
+own-choice exclusion 2/2. The other four source-filter controls remain green.
+An intermediate extraction hid valid event IDs `sets` and `options`; the existing four
+regressions caught it and pass after restoring complete record access.
+
+Final validation: `just lint`, `just typecheck` (zero errors), `just arch` (8/8 contracts)
+and `just ogy check` pass. Restored full v3/MCP pytest run with four workers: 3,215 passed
+in 104.14 seconds. `just check` and Astra replay remain the coordinator's; the bead stays
+in progress for those gates. KB unchanged: zero findings, 25 open questions, 125 dropped
+items (existing removals, notes, delegated answers and unchecked clearances).
+WHAT ELSE filed with acceptance criteria: replay `ogy-l1uxh`,
+subdelegation `ogy-86o8g`, later area members `ogy-31e11`; none implemented here.
+
 | Change | Eval | Result |
 |---|---|---|
 | ogy-fb2wl Astra round 1: refuse overlapping base roots and implicit cleanup (2026-12-15) | CLI interruption/concurrent rollback and enclosing-root regressions in `tests/test_v3_storage_lock.py`; redirected cleanup plus garbage collection in `tests/test_v3_publication.py`; distinct physical/lexical review and answer bases in `tests/test_v3_answers.py` | **Untested as an agent eval.** Adoption rule: overlapping marked bases refuse before a lock, undo or publication; acknowledged entries and redirected directories survive; the bare gate passes. Failing-first: 13 failures and one teardown warning, including lost acknowledged entries in both layouts and deletion during garbage collection; eight identity controls passed. The corrected alias regression rejects lexical normalization in all four alias cases while four ordinary controls pass. One shared physical-identity function owns overlap refusal using the existing format file. Final gate result at handoff. |
@@ -2974,6 +3212,7 @@ unchanged. Bare gate result is reported at handoff.
 | (untested) 2026-12-15 | ogy-51ln: keep the v1 retirement inventory complete and expose remaining importers before removal | none: deterministic inventory and fabricated-tree AST tests, no agent comparison | Original brief-row mutation failed; first review produced 18 failures and exposed missing trial.py. Second review added 17 cases, with 15 failures before fixes and 69 passing afterward. Third review observed 25 failures before fixes for hidden/indented tables, discovery errors, empty inventories, suppressed entry-classification errors, ambiguous Order/declaration cases and invalid/absent modules. Third review: 102 focused cases passed; 17 isolated import-form mutants all failed their regression cases. Fourth review added 20 cases: 16 failed first (four symlink/real-checkout scans, four src.ogy import forms, four disguised duplicate headings/declarations, one explicit package init target, three indented section endings), four controls passed. Now 122 focused cases pass. Real isolated-python ogy.cli and step 1 scans exit 0; both just removal gates exit 1 with importers, never 2. Ruff lint/format pass; pyrefly has zero errors (three warnings). Corrected optionpairs disposition against optionput.gaps and design-v3 §6 | Untested as an agent eval; engineering adoption rule: missing-name mutation fails, restored inventory and importer tests pass, real-checkout scans succeed, lint and type checks clean | Symlinks are not source and are skipped explicitly. Importer step targets are explicit boundaries, not a transitive closure; dynamic imports and compilation validation are outside the AST scan; no agent-performance claim. Full just check remains with coordinator under the no-Git constraint | - |
 | skills round 2026-12-15 | Do the moved skills (panel, intent-engineer, builder-agent-advocate, adversary) pass their own cases on the text now in `skills/`, and do the fixes for ogy-ficv, ogy-aj4z and ogy-m5v8 hold? (ogy-ficv, e63m, venl, 14t0, aj4z, m5v8, ibtv, 5q49, mab8) | Sonnet subagents, one run per case: IE 10 + baseline, BA 10 + baseline, AD 8 + baseline, PN-01, PN-04, PN-06; arms are the skill and no skill for the three baselines | intent-engineer 7 of 10, builder-agent-advocate 6 of 10, adversary 4 of 7 graded (AD-09 partial); PN-04 and PN-06 pass; PN-01 is partial (the classifier was not exercised). check-report on PN-01: 0 errors. The AD-02 G3 ritual verdict held. Baselines miss entropy, event coding, the ritual scale and any review | Hold: the cases that fail name real gaps (a missing step not written `blocked`; second-hand owner words; the BA event unit; a partly detected guard; no location must block). The new check-report (after review hardened it against hollow and altered reports) and the filled example (now checkable against `example-grilled.json`) are adopted; no regression that needs a revert except IE-03, filed as a bead | Beads filed for each gap; AD-09's independent review of three ritual rows owed; AD-09 finding: omitting `--delegated` records an agent's answer as the owner's (29 of 31 closed decisions overturned on a copy); IE-03 regression; no second run of any case, so every result is one run | skills/*/tests/scorecard.md |
 | skills rerun 2026-12-15 | Do the fixes for ogy-8xdt (intent-engineer), ogy-g0zp (builder-agent-advocate) and ogy-qoal (adversary) make their failing cases pass, and does the PN-01 rerun with the H1 webhook row follow every step? (ogy-ficv, ogy-8xdt, ogy-g0zp, ogy-qoal) | Sonnet subagents on the final skill text in a copy without `tests/`: IE-03, 06, 09; BA-01, 04, 07, 08; AD-01, 03, 06; PN-01b (PN-01 plus H1). Two fix rounds; the class of each bug asked of Sol first | All ten cases pass: intent-engineer 3 of 3, builder-agent-advocate 4 of 4, adversary 3 of 3; PN-01b passes (classifier ran on H1, check-report 0 errors, no hand edit). First text: 6 of 10 (IE-06, IE-09, BA-01, BA-08 failed); second text: 3 of 5 re-graded (BA-01 and AD-01 failed on the Review line, a placeholder written before the reviewer returned) | Hold: one word `blocked` for a missing step (also past the endpoint and for a store with no builds); owner words are primary, relayed quotes are second-hand; the BA event unit and the B5 test (a better path counts only if the agent had it before the first refusal); the adversary partly-detected rule, enforcement as its own row, canary only in the copy, no location blocks, `New:` line apart from Plain; the Review line holds the reviewer's answers. No revert | The BA-04 run on the first text read `cases.md`; it was discarded and rerun in a copy without `tests/`. Graders are Sonnet; one run per case on the final text, so each pass is one run. PN-01b gaps filed as a bead (grill batch input has no command, `validate --ids` form, silent drop of classifier roles) | skills/*/tests/scorecard.md |
+| panel gaps 2026-12-15 | Does the panel skill follow every step with no hand edit now that the grilling input has a command, `--ids` is shown, dropped classifier picks are named, `run.md` has a moment and a format, and a non-strong agreement has a line? (ogy-8bc8, ogy-42o8) | One Sonnet run of PN-01 plus the H1 webhook row (PN-01c), skill copy without `tests/`; failing-first tests for the two new script behaviours | Pass: grill input by `route_items.py grill-input`, classifier ran on H1, check-report 0 errors (splits 9 of 9, strong 7 of 7, new rows 9 of 9), F8 on the new `Agreed without strong:` line. One gap found: the input files matched the `grill-*.json` glob; renamed `input-grill-N.json` after the run | Hold: the new command, the dropped-pick note and the line stay; the rename is covered by a test, not by a model run | One run; the rename after the run was not rerun on a model. The BA-side findings of Astra PR 121 (events, the validate command) stay in ogy-siwje | skills/panel/tests/scorecard.md |
 | (untested) 2026-12-15 | ogy-4cbh: the xdist bridge refuses any `xdist_group` name containing `@`, `[` or `]` | none: deterministic pytester tests | Failing first for each character (3 red), green with the refusal; removing it turns the three red again. Bracket support stays in ogy-4cbh; the refusal stands in for it. |
 | (untested) 2026-12-15 | ogy-4cbh: group-name refusal follow-up after Astra: a loadgroup worker no longer raises (the controller then hit an xdist INTERNALERROR); the controller refuses from the framed ID and exits with usage error; positional name wins over `name=` as in xdist | none: deterministic pytester tests | Distributed cases (positional, and positional plus `name="safe"`) red first, green after; removing the controller exit turns both red again. |
 | (untested) 2026-12-15 | ogy-4cbh: no xdist worker raises on a bad group name (plain `-n --dist=load` hit an xdist INTERNALERROR); the distributed tests assert the usage-error exit and the test id | none: deterministic pytester tests | Plain-load test red with the worker check applied everywhere, green with it off workers. A bad name beside another marker is reported as the joined label (low, left). |
@@ -2994,3 +3233,5 @@ in `tests/test_convert_exact.py`; see `evals/convert/README.md` ("Round 8").
 
 | (untested) 2026-12-15 | ogy-13eh (28b read-back part): `show --view readback [--where session]` lists every answer event with who, state, paraphrase, where, delegation and note, from history alone | none: deterministic | No eval ran; four tests cover agent and owner answers, the session filter, repeat output and usage errors. |
 | (untested) 2026-12-15 | ogy-f51g integration with PR #122: the production answer verb uses the one speaker module | none: deterministic CLI and generated MCP scenarios in both layouts | Replaced the test-only answer/reply verbs with real writer scenarios: 16 failed first, then the focused suite passed 63 cases. Kept cli_answer.py; removed cli_answers.py. Its flag declaration moved to cli_answer.configure_speaker, its hint to speaker.hint in the dispatcher, and attribution to speaker.resolve in invoke. Owner delegation refusals use the existing speaker rule. Gate result at handoff. |
+| (untested) 2026-12-15 | v1 retirement: the phase 5 order is the computed deletion waves (leaves first) of the v1 import graph, one table in `docs/thoughts/v1-retirement.md` replacing the hand-written list | none: a document and a guard test, not an eval | `tests/test_v1_deletion_waves.py` recomputes the graph from `src/ogy` (185 v1 modules), `tests/` and `tools/` and fails when a module is missing, listed twice or imported from a later row, or a test or tool is not in the row of the earliest module it imports. Mutation-checked: a row hidden in a comment, a module listed twice and a package placed after its submodule's importer each fail a test. The hand-written order is gone; the Order section keeps only what comes before phase 5. | No agent behaviour measured. The grouping of the 39 waves into rows 0 to G is a proposal for the owner; the waves themselves are not. |
+| (untested) 2026-12-15 | ogy-wm93, ogy-1boa, ogy-vwxo: share option construction, qualified-part scans and projection sources in the existing check scope; remove candidate_options | none: deterministic counting, mutation and frozen-input timing; no agent comparison | At 651 entries, CPU samples before 5.79 / 5.64 / 5.44 seconds, after 4.02 / 3.40 / 3.95; minima 5.44 → 3.40 (37.5% lower). All 1,005 sorted finding lines, details and identities compare byte-identical with sp/before651.txt (cmp exit 0). The counting tests in tests/test_v3_check_speedups.py fail when old repeated-work behavior is restored: 58 option builds instead of one, serialization with no reservations, 11–13 serializations per unchanged entry with reservations, 12 source enumerations per snapshot and 12 source builds per unchanged decision. Derived order and shared alias edits are covered too. | Adopt if findings stay identical, unchanged entries build once per operation per check and minimum CPU falls; met. Untested as an agent eval. | Constructor and mutation callers were searched in src/ogy/v3 and tests/test_v3*: edit_options/patch_record share mutable aliases, so options use the check scope rather than a persistent Record cache. No existing tests or KB changed; full gate, Git and bead closure remain with the coordinator. | Scratchpad sp/speedups-after651.txt; mutation plugin /tmp/speedups_mutations.py. |

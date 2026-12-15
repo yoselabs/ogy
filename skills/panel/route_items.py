@@ -10,6 +10,7 @@ them to the routing log so the rules can grow.
   route_items.py log ROUTING_JSON CLASSIFIER_JSON      # merge classifier picks, append to the log
   route_items.py check [--roles roles.json]            # validate the registry
   route_items.py batches ROUTING_JSON ROLE             # the ids one role gets, in batches
+  route_items.py grill-input MERGED_JSON OUTDIR        # the grilling round's input: OUTDIR/input-grill-N.json, keyed as the grill answer is
 
 INVENTORY is a .jsonl file (one object per item, with `id` and one of `type`,
 `cls`, `class`, `kind`) or a Markdown file whose table has an `id` column and a
@@ -31,6 +32,7 @@ DEFAULT_ROLES = str(HERE / "roles.json")
 TYPE_KEYS = ("type", "kind of part", "class", "cls")
 JSONL_TYPE_KEYS = ("cls", "class", "kind of part", "kind", "type")  # in jsonl, `type` is often a field's data type
 Json = dict[str, Any]  # pyrefly: ignore[explicit-any]  (open JSON: roles.json and the routing say the fields)
+GRILL_FIELDS = ("lens", "move", "finding", "evidence", "risk", "impact", "confidence")
 
 
 EXTERNAL_SKILL = re.compile(r"[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*")
@@ -183,11 +185,12 @@ def cmd_route(a: argparse.Namespace) -> None:
     _out(json.dumps(res, indent=1))
 
 
-def _classify(res: Json, picks: Json, names: set[str], now: str) -> tuple[list[str], list[str]]:
-    """Fold the classifier picks into the unmatched records; return (log lines, problems)."""
+def _classify(res: Json, picks: Json, names: set[str], now: str) -> tuple[list[str], list[str], list[str]]:
+    """Fold the classifier picks into the unmatched records; return (log lines, problems, picks `--only` dropped)."""
     only = set(res.get("only") or [])
     bad: list[str] = []
     lines: list[str] = []
+    dropped: list[str] = []
     for rec in res["items"]:
         if rec["by"] != "unmatched":
             continue
@@ -212,11 +215,12 @@ def _classify(res: Json, picks: Json, names: set[str], now: str) -> tuple[list[s
         }
         lines.append(json.dumps(entry))
         have = {x["role"] for x in rec["roles"]}
+        dropped += [f"{rec['id']}/{r}" for r in p["roles"] if only and r not in only]
         rec["roles"] += [
             {"role": r, "why": "classifier: " + p.get("why", "")} for r in p["roles"] if r not in have and (not only or r in only)
         ]
         rec["by"] = "classifier"
-    return lines, bad
+    return lines, bad, dropped
 
 
 def cmd_log(a: argparse.Namespace) -> None:
@@ -228,7 +232,7 @@ def cmd_log(a: argparse.Namespace) -> None:
     shown = os.path.expanduser(os.environ.get("PANEL_ROUTING_LOG") or reg["settings"]["routing_log"])  # noqa: PTH111  the reported path keeps the caller's spelling ("./log"), which Path drops
     path = pathlib.Path(shown)
     now = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
-    lines, bad = _classify(res, picks, names, now)
+    lines, bad, dropped = _classify(res, picks, names, now)
     if bad:
         sys.exit("refused, nothing written: " + "; ".join(bad))
     path.parent.mkdir(exist_ok=True, parents=True)
@@ -243,7 +247,8 @@ def cmd_log(a: argparse.Namespace) -> None:
     res["per_role"] = per_role
     with pathlib.Path(a.routing).open("w", encoding="utf-8") as f:
         json.dump(res, f, indent=1)
-    _out(f"merged {len(lines)} classifier routings into {a.routing}; logged to {shown}")
+    note = f"; dropped by --only: {', '.join(dropped)} (list them under Not checked)" if dropped else ""
+    _out(f"merged {len(lines)} classifier routings into {a.routing}; logged to {shown}{note}")
 
 
 def _check_external(r: Json, errs: list[str], externals: list[str]) -> None:
@@ -301,6 +306,32 @@ def cmd_batches(a: argparse.Namespace) -> None:
     _out(json.dumps([ids[i : i + size] for i in range(0, len(ids), size)]))
 
 
+def cmd_grill_input(a: argparse.Namespace) -> None:
+    """Write MERGED's rows, keyed by inventory id or a new row's full `new: ...` id, as OUTDIR/input-grill-N.json (batch_size ids each)."""
+    merged = _load(a.merged)
+    recorded = _load(merged["routing"]).get("registry") if merged.get("routing") else None
+    size = load_roles(recorded or a.roles)["settings"]["batch_size"]
+    held = sorted(pathlib.Path(a.outdir).glob("input-grill-*.json"))
+    if held:
+        sys.exit(f"refused, nothing written: {held[0]} already holds a grilling input; a run uses a folder of its own")
+    keyed: Json = {}
+    for it in merged["items"]:
+        for r in it["rows"] + it.get("new", []):
+            key = r["item"] if it["id"] == "_new" else it["id"]
+            keyed.setdefault(key, []).append({k: v for k, v in r.items() if k in GRILL_FIELDS})
+    keys = list(keyed)
+    paths = []
+    for n, i in enumerate(range(0, len(keys), size), 1):
+        path = pathlib.Path(a.outdir) / f"input-grill-{n}.json"
+        try:
+            with path.open("x", encoding="utf-8") as f:  # exclusive: a file another run created is never overwritten
+                json.dump({k: keyed[k] for k in keys[i : i + size]}, f, indent=1)
+        except FileExistsError:
+            sys.exit(f"refused: {path} already exists; a run uses a folder of its own (earlier files of this call stay: remove them)")
+        paths.append(str(path))
+    _out(json.dumps(paths))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--roles", default=DEFAULT_ROLES)
@@ -316,12 +347,16 @@ def main() -> None:
     lg.add_argument("--roles", default=DEFAULT_ROLES)
     c = sub.add_parser("check")
     c.add_argument("--roles", default=DEFAULT_ROLES)
+    gi = sub.add_parser("grill-input")
+    gi.add_argument("merged")
+    gi.add_argument("outdir")
+    gi.add_argument("--roles", default=DEFAULT_ROLES)
     b = sub.add_parser("batches")
     b.add_argument("routing")
     b.add_argument("role")
     b.add_argument("--roles", default=DEFAULT_ROLES)
     a = ap.parse_args()
-    {"route": cmd_route, "log": cmd_log, "check": cmd_check, "batches": cmd_batches}[a.cmd](a)
+    {"route": cmd_route, "log": cmd_log, "check": cmd_check, "batches": cmd_batches, "grill-input": cmd_grill_input}[a.cmd](a)
 
 
 if __name__ == "__main__":

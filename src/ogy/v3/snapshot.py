@@ -12,7 +12,7 @@ lazy from pathlib import Path
 
 import any_yaml
 
-from ogy.v3.check_scope import Trust
+from ogy.v3.check_scope import Trust, active_trust
 from ogy.v3.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
 from ogy.v3.history import History, decode_history, validate_history
 from ogy.v3.history_answers import reviewed_answers
@@ -25,16 +25,15 @@ from ogy.v3.model import (
     Record,
     ShapeError,
     Value,
-    record_data,
     shape_error,
     text_matches,
     validate_entry,
 )
-from ogy.v3.path_inspection import inspect_path
+from ogy.v3.path_inspection import base_path, discovery_error, entry_path, inspect_path
 from ogy.v3.publication_recovery import recover_publication
-from ogy.v3.qualified_ids import part_address, part_keys
+from ogy.v3.qualified_ids import part_address, reused_part_keys, subject_items
 from ogy.v3.reservations import removed_identities
-from ogy.v3.storage_lock import base_path, reading, working_root
+from ogy.v3.storage_lock import reading, working_root
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
@@ -57,19 +56,6 @@ class LoadError:
     text: str
     field_path: str = ""
     subject_collision: bool = False
-
-
-def subject_items(address: str, entry: Record) -> list[tuple[str, Record]]:
-    """The entry and each of its facts, states, steps and outcomes under their qualified subject."""
-    subjects = [(address, entry)]
-    for group in ("facts", "states"):
-        for key, part in entry.mapping(group).items():
-            subjects.append((f"{address}#{group}/{key}", part))
-    for step in entry.records("steps"):
-        identity = step.text("id")
-        subjects.append((f"{address}#steps/{identity}", step))
-        subjects.extend((f"{address}#outcomes/{identity}/{outcome.text('id')}", outcome) for outcome in step.records("outcomes"))
-    return subjects
 
 
 @dataclass
@@ -107,9 +93,11 @@ class Snapshot:
         Only the computed effective view is retained by this snapshot."""
         detached = replace(self)
         detached.index_trust = Trust()
+        token = active_trust.set(detached.index_trust)
         try:
             yield detached
         finally:
+            active_trust.reset(token)
             detached.index_trust.valid = False
             detached.index_trust.memo.clear()
             self.effective_view = detached.effective_view or self.effective_view
@@ -158,8 +146,7 @@ class Snapshot:
         """A qualified identity remains reserved across placement changes."""
         return [
             LoadError(part_address(scope, identity), "removed qualified identity cannot be reused")
-            for address, entry in self.entries.items()
-            for scope, identity in part_keys(record_data(entry), entry.text("kind"), address, effects=False) & self.reserved_parts
+            for scope, identity in reused_part_keys(self)
         ]
 
     def completions(self, address: str) -> set[str]:
@@ -171,10 +158,6 @@ class Snapshot:
 
     def flows(self) -> list[Record]:
         return [entry for entry in self.entries.values() if entry.text("kind") == "flow"]
-
-
-def entry_path(root: Path, address: str) -> Path:
-    return root / f"{address}.yml"
 
 
 def working_copy_root(root: Path, repository: Path | None = None) -> Path:
@@ -292,11 +275,6 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
             if files.get(path) != content:
                 shape_error(f"immutable history event at HEAD is missing or changed: {path}")
     return files
-
-
-def discovery_error(error: OSError) -> None:
-    message = f"snapshot discovery failed: {error}"
-    raise ValueError(message) from error
 
 
 def classify_root(root: Path, *, bootstrap: bool) -> bool:

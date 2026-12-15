@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING, Literal
 
 from ogy.v3.candidates import (
     OptionProjection,
-    candidate_options,
     decision_body,
     option_snapshot,
     patched_entries,
@@ -24,6 +23,7 @@ from ogy.v3.records import thaw_value
 from ogy.v3.reference_walk import Link, references, walk
 from ogy.v3.rules import Category, Rule
 from ogy.v3.snapshot import Context, subject_items
+lazy from ogy.v3.history import History
 lazy from ogy.v3.snapshot import Snapshot
 
 if TYPE_CHECKING:
@@ -189,7 +189,9 @@ def shape_finding(snapshot: Snapshot, owner: str, error: tuple[str, str]) -> Fin
     return Finding(Rule.ENTRY_SHAPE, owner, error[0], field_path=error[1], snapshot=snapshot.context)
 
 
-def entry_findings(snapshot: Snapshot, *, stored: bool = False, inherited: Snapshot | None = None) -> list[Finding]:
+def entry_findings(
+    snapshot: Snapshot, *, stored: bool = False, inherited: Snapshot | None = None, creation_history: History | None = None
+) -> list[Finding]:
     findings = [
         Finding(Rule.SUBJECT_ID, error.subject, error.text, field_path=error.field_path, snapshot=snapshot.context)
         for error in snapshot.errors
@@ -245,8 +247,8 @@ def entry_findings(snapshot: Snapshot, *, stored: bool = False, inherited: Snaps
                         snapshot=snapshot.context,
                     )
                 )
-            for option in per_record(snapshot, entry, ("options",), partial(candidate_options, entry)):
-                findings.extend(option_findings(snapshot, owner, option))
+            for option in entry.options():
+                findings.extend(option_findings(snapshot, owner, option, creation_history=creation_history))
     findings.extend(
         Finding(Rule.ENTRY_ID, owner, text, addresses=addresses, field_path="id", snapshot=snapshot.context)
         for owner, text, addresses in identity_errors
@@ -254,16 +256,30 @@ def entry_findings(snapshot: Snapshot, *, stored: bool = False, inherited: Snaps
     return findings
 
 
-def option_resolution(snapshot: Snapshot, option: Record, links: list[tuple[str, Link]], effects: Value) -> tuple[bool, ...]:
+def option_resolution(
+    snapshot: Snapshot,
+    option: Record,
+    links: list[tuple[str, Link]],
+    effects: Value,
+    *,
+    owner: str = "",
+    creation_history: History | None = None,
+) -> tuple[bool, ...]:
     """Resolve only when patched entry identities or relevant subject membership change within this check."""
 
     if not links:
         return ()
 
     def compute() -> tuple[bool, ...]:
-        projected = option_snapshot(snapshot, option)
+        projected = (
+            option_snapshot(snapshot, option, owner, creation_history=creation_history)
+            if owner or creation_history is not None
+            else option_snapshot(snapshot, option)
+        )
         return tuple(valid_link(projected, link) for _, link in links)
 
+    if owner or creation_history is not None:
+        return compute()  # placement depends on the creating event, beyond the entry/subject signature
     if not isinstance(effects, dict) or any(not isinstance(target, str) or not target for target in effects):
         return compute()
     deps = tuple((target, id(snapshot.entries.get(target))) for target in effects)
@@ -289,7 +305,7 @@ def option_resolution(snapshot: Snapshot, option: Record, links: list[tuple[str,
     return per_record(snapshot, option, ("resolve", signature), compute)
 
 
-def option_findings(snapshot: Snapshot, owner: str, option: Record) -> list[Finding]:
+def option_findings(snapshot: Snapshot, owner: str, option: Record, *, creation_history: History | None = None) -> list[Finding]:
     findings = []
     subject = f"{owner}#options/{option.text('id')}"
     effects = per_record(snapshot, option, ("effects",), lambda: thaw_value(option.sets()))
@@ -303,7 +319,8 @@ def option_findings(snapshot: Snapshot, owner: str, option: Record) -> list[Find
         occurrence=("options", option.text("id")),
         body=True,
     )
-    for (local, link), valid in zip(links, option_resolution(snapshot, option, links, effects), strict=True):
+    resolved = option_resolution(snapshot, option, links, effects, owner=owner, creation_history=creation_history)
+    for (local, link), valid in zip(links, resolved, strict=True):
         if not valid:
             findings.append(
                 Finding(
@@ -345,11 +362,14 @@ def check_links(
     parent: Snapshot | None = None,
     *,
     projection_options: Callable[[Snapshot], Iterator[OptionProjection]],
+    creation_history: History | None = None,
 ) -> list[Finding]:
     """Diff changed option contents against their parent, with a bounded projection depth."""
     findings = []
     baseline = {finding.identity for finding in plain_check(snapshot)}
-    for item, projected in projection_steps(snapshot, projection_options, parent=parent, applied=path[-1] if path else None):
+    for item, projected in projection_steps(
+        snapshot, projection_options, parent=parent, applied=path[-1] if path else None, creation_history=creation_history
+    ):
         if projected is snapshot:
             continue
         applied = (*path, item)
@@ -371,5 +391,7 @@ def check_links(
             for finding in plain_check(projected)
             if finding.identity not in baseline
         )
-        findings.extend(check_links(projected, plain_check, applied, snapshot, projection_options=projection_options))
+        findings.extend(
+            check_links(projected, plain_check, applied, snapshot, projection_options=projection_options, creation_history=creation_history)
+        )
     return findings
