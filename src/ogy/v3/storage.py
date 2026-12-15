@@ -24,6 +24,9 @@ class StorageBaseline:
 def read_baseline(root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False) -> StorageBaseline:
     baseline = object.__new__(StorageBaseline)
     snapshot = normalize_allocations(load(root, revision=revision, repository=repository, bootstrap=bootstrap))
-    object.__setattr__(baseline, "root", ((repository / root) if repository is not None else root).resolve())
+    if snapshot.storage_root is None:
+        message = "storage reader did not return its base identity"
+        raise ValueError(message)
+    object.__setattr__(baseline, "root", snapshot.storage_root)
     object.__setattr__(baseline, "snapshot", snapshot)
     return baseline
