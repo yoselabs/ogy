@@ -9,8 +9,8 @@ from fastmcp.exceptions import ToolError
 from tests.test_v3_answers import files
 from tests.test_v3_receipts import granted_shop, persist_snapshot
 
-from ogy.mcp_server import build_v3
 from ogy.v3 import cli, speaker
+from ogy.v3.mcp_server import build_v3
 from ogy.v3.receipts import locked_review
 from ogy.v3.review_cards import review_cards
 from ogy.v3.snapshot import load

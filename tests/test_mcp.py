@@ -9,6 +9,7 @@ lazy from pathlib import Path
 
 import pytest
 from fastmcp import Client
+from fastmcp.client.transports import StdioTransport
 from fastmcp.exceptions import ToolError
 from fastmcp.tools import FunctionTool
 from tests.v1_fixtures import GOOD
@@ -16,6 +17,8 @@ lazy from fastmcp import FastMCP
 
 from ogy import cli
 from ogy.mcp_server import build
+from ogy.v3 import cli as v3_cli
+from ogy.v3.mcp_server import build_v3
 
 
 def commands() -> set[str]:
@@ -160,3 +163,63 @@ def test_overlapping_tool_calls_do_not_overlap_stderr_capture(monkeypatch):
         first.result(timeout=5)
         later.result(timeout=5)
     assert sys.stderr is original
+
+
+def test_the_v1_server_is_unchanged() -> None:
+    assert "put" in {tool.name for tool in asyncio.run(build().list_tools())}
+
+
+def test_overlapping_v3_calls_do_not_overlap_their_stream_capture(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given a call held mid-capture, a second v3 call and a v1 call wait for it; afterwards every stream is back."""
+    out, err = sys.stdout, sys.stderr
+    held_in, v3_in, v1_in, release = (threading.Event() for _ in range(4))
+
+    def run_v3(argv: list[str]) -> int:
+        if argv[0] == "show":
+            held_in.set()
+            assert release.wait(5)
+        else:
+            v3_in.set()
+        sys.stdout.write("held\n" if argv[0] == "show" else "other\n")
+        return 0
+
+    def run_v1(argv: list[str], *, agent: bool) -> tuple[int, list[str]]:
+        v1_in.set()
+        return 0, []
+
+    monkeypatch.setattr(v3_cli, "run", run_v3)
+    monkeypatch.setattr(cli, "run", run_v1)
+
+    def tool_of(server: FastMCP, name: str) -> FunctionTool:
+        found = next(t for t in asyncio.run(server.list_tools()) if t.name == name)
+        assert isinstance(found, FunctionTool)
+        return found
+
+    show, check, v1_find = tool_of(build_v3(), "show"), tool_of(build_v3(), "check"), tool_of(build(), "find")
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        first = pool.submit(show.fn, address="flow/x", directory=".")
+        assert held_in.wait(5)
+        second = pool.submit(check.fn, directory=".")
+        third = pool.submit(v1_find.fn)
+        try:
+            assert not v3_in.wait(0.2) and not v1_in.is_set()  # neither enters while the first holds the capture
+        finally:
+            release.set()
+        assert first.result(timeout=5).output == "held"
+        assert second.result(timeout=5).output == "other"
+        third.result(timeout=5)
+    assert sys.stdout is out and sys.stderr is err
+
+
+def test_the_old_module_path_still_serves_v3_over_stdio() -> None:
+    """`python -m ogy.mcp_server` is the v3 server (not `ogy mcp`, the v1 one) until `ogy` points at v3: both module paths serve
+    exactly the tools `build_v3` registers."""
+
+    async def names(module: str) -> set[str]:
+        async with Client(StdioTransport(sys.executable, ["-m", module])) as client:
+            return {tool.name for tool in await client.list_tools()}
+
+    expected = set(tools(build_v3()))
+    assert expected
+    assert asyncio.run(names("ogy.mcp_server")) == expected
+    assert asyncio.run(names("ogy.v3.mcp_server")) == expected
