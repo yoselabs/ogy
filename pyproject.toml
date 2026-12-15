@@ -119,6 +119,9 @@ pythonpath = ["."]  # tools/ (the bd runner) is imported by its tests
 norecursedirs = [".*", "*.egg", "build", "dist", "venv", "fixtures"]
 addopts = "--import-mode=importlib -p no:cacheprovider --strict-markers"
 timeout = 900  # a hung test must not hang the gate
+# a run keeps no temporary folders (only a failed test keeps its own): /tmp is a RAM disk with a fixed inode count that every lane shares (ogy-oeuvl)
+tmp_path_retention_count = 0
+tmp_path_retention_policy = "failed"
 # A warning is an error, except one third-party import warning on Python 3.15: fastmcp's key_value package (checked by beartype's import
 # hook) uses isinstance() on a Protocol it did not mark @runtime_checkable. Nothing here can fix it; drop both lines when key_value does.
 filterwarnings = [
@@ -268,7 +271,7 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 "tests/**" = ["ANN", "ARG", "S101", "S104", "S105", "S106", "PLR2004", "PLR0915", "PYI034", "TRY300", "TRY301", "FBT001", "SLF", "INP", "T201", "TID251"]
 # Seeded property patches are reproducible test data, not cryptography.
 "tests/test_v3_incremental_equals_full.py" = ["S311"]
-"tests/test_v3_switches_timeline.py" = ["S311"]
+"tests/test_v3_switches_oracle.py" = ["S311"]
 # evals/: pre-registered protocol scripts, run as `python3 -I <script>`, never imported. Their hyphenated names are cited by the
 # protocol's own documents, so the files stay as named (INP001: not a package). The two blind.py shuffle with a seeded
 # random.Random so a blinding is reproducible (S311: not cryptography).

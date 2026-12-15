@@ -1,0 +1,20 @@
+kind: term
+id: tool
+area: lending
+src:
+- location: doc:tests/fixtures/v3/tool-library/README.md
+says: A tool available to lend.
+because:
+- pain/missing-tools
+facts:
+  name:
+    says: The name printed on the tool.
+    source: actor/librarian
+  label:
+    says: The displayed tool name.
+    reads:
+    - term/tool#facts/name
+states:
+  available:
+    says: Ready to lend.
+    initial: true

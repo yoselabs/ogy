@@ -65,15 +65,22 @@ def test_spawned_session_refuses_relative_identity_from_different_cwd(tmp_path, 
         child.close()
 
 
-def test_override_refuses_directory_owned_by_another_account(tmp_path, monkeypatch):
+@pytest.mark.parametrize("fault", ["owner", "symlink", "readable", "writable"])
+def test_override_refuses_unprotected_metadata_directory(tmp_path, monkeypatch, fault):
     folder = tmp_path / "locks"
-    folder.mkdir(mode=0o700)
+    if fault == "symlink":
+        actual = tmp_path / "actual"
+        actual.mkdir(mode=0o700)
+        folder.symlink_to(actual, target_is_directory=True)
+    else:
+        folder.mkdir(mode=0o700)
+        folder.chmod({"readable": 0o755, "writable": 0o777}.get(fault, 0o700))
     monkeypatch.setenv("OGY_V3_LOCK_HOME", str(folder))
     inspect = storage_lock.inspect_path
 
     def inspecting(path, **kwargs):
         metadata = inspect(path, **kwargs)
-        if path == folder:
+        if path == folder and fault == "owner":
             assert metadata is not None
             return SimpleNamespace(st_mode=metadata.st_mode, st_uid=os.getuid() + 1)
         return metadata

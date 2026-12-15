@@ -98,6 +98,22 @@ def answer_data(
     return data, content
 
 
+def refuse_shared_targets(prepared: list[tuple[str, dict[str, Value]]]) -> None:
+    """Every choice is prepared against the same reviewed state: a switch cannot share a target with another effective answer."""
+    effective = [(decision, data) for decision, data in prepared if data["condition"] == "effective"]
+    for index, (decision, data) in enumerate(effective):
+        for other, rival in effective[index + 1 :]:
+            shared = sorted(targets(data) & targets(rival))
+            if shared and (data["supersedes"] or rival["supersedes"]):
+                message = f"answers in one batch share {shared[0]} with a switch: {decision}, {other}; answer them one at a time"
+                raise ValueError(message)
+
+
+def targets(data: dict[str, Value]) -> set[str]:
+    before = data["before"]
+    return set(before) if isinstance(before, dict) else set()
+
+
 def answer_batch(
     root: Path,
     choices: Value,
@@ -122,9 +138,10 @@ def answer_batch(
             prepared = []
             for choice in selected:
                 data, retained = answer_data(current, choice, receipt, said=said, where=where, by=by, delegated=delegated)
-                prepared.append(data)
+                prepared.append((choice.text("decision"), data))
                 content.update(retained)
-            for data in prepared:
+            refuse_shared_targets(prepared)
+            for _, data in prepared:
                 identity, event = new_event(data)
                 events[identity] = record_data(event)
             return save_locked(root, current, {"members": [], "inspection": {}}, events, content)

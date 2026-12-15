@@ -274,6 +274,10 @@ def _malformed(grilled: Json) -> list[str]:
         return ["grilled.json has no `items` list"]
     if sum(1 for it in items if isinstance(it, dict) and it.get("id") == "_new") > 1:
         return ["grilled.json has more than one `_new` item"]
+    rows = [r for it in items if isinstance(it, dict) and it.get("id") == "_new" for r in it["new"] if isinstance(it.get("new"), list)]
+    keys = Counter((r.get("item"), r.get("lens"), r.get("move")) for r in rows if isinstance(r, dict))
+    if dup := sorted(str(k[0]) for k, n in keys.items() if n > 1):
+        return [f"grilled.json has more than one new row with the same item, lens and move: {', '.join(dup)}"]
     bad = [str(it.get("id", i)) if isinstance(it, dict) else str(i) for i, it in enumerate(items)]
     return [
         f"grilled.json item {name} lacks `id`, `agreement` or a list of `rows` (or `new`)"
@@ -328,16 +332,28 @@ def summaries(grilled: Json, text: str, errors: list[str]) -> None:
         errors.append(f"Grilling line must say `including {len(new)} new rows`")
 
 
+def _agreed_lines(text: str) -> list[str]:
+    """The Agreed without strong label's own line and the item lines after it, up to the next `Label:` line."""
+    out: list[str] = []
+    for ln in text.splitlines():
+        if out and re.match(r"(Fallen|New items|Pressure|Not checked|Open|Hand-off):", ln):
+            break
+        if out or ln.strip().startswith("Agreed without strong:"):
+            out.append(ln.strip().removeprefix("Agreed without strong:").strip(" -*"))
+    return list(filter(None, out))
+
+
 def _stay_moves(items: dict[str, Json], text: str, errors: list[str]) -> None:
-    """A non-strong stay with different moves is not in moves-differ: its one place is the Agreed without strong line."""
-    lines = [ln for ln in text.splitlines() if ln.strip().startswith("Agreed without strong:")]
-    line = lines[0] if len(lines) == 1 else ""
+    """A non-strong stay with different moves has one place: an Agreed without strong line naming each lens's move."""
+    lines = _agreed_lines(text)
     for i, it in sorted(items.items()):
         rows = judged(it)
-        if it["agreement"].startswith("agree-stay") and not it.get("strong") and len({r["move"] for r in rows}) > 1:
-            gaps = [w for r in rows for w in (r["lens"], r["move"]) if w not in line]
-            if i not in line or gaps:
-                errors.append(f"agreement {i} stays with different moves: Agreed without strong must name it and each lens's own move")
+        if not (it["agreement"].startswith("agree-stay") and not it.get("strong") and len({r["move"] for r in rows}) > 1):
+            continue
+        mine = [ln for ln in lines if re.match(rf"{re.escape(i)}(?![\w-])", ln)]
+        pairs = [rf"(?<![\w-]){re.escape(r['lens'])}[ ,:]+{re.escape(r['move'])}(?![\w-])" for r in rows]
+        if len(mine) != 1 or not all(re.search(p, mine[0]) for p in pairs):
+            errors.append(f"agreement {i} stays with different moves: one Agreed without strong line must start with it, each `lens move`")
 
 
 def check(grilled: Json, text: str) -> Json:
