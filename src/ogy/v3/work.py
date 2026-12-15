@@ -9,6 +9,8 @@ from typing import TYPE_CHECKING
 from ogy.v3.approvals import current_content, matches
 from ogy.v3.assignments import duplicate_answer_ids, effective_answers, effective_snapshot, pending_answers, prescriptions
 from ogy.v3.candidates import proposal_options
+from ogy.v3.field_fills import bind_options
+from ogy.v3.model import ShapeError
 from ogy.v3.records import thaw_value
 from ogy.v3.values import is_known, same_literal
 
@@ -102,10 +104,17 @@ def effects(option: Record) -> Value:
     }
 
 
-def proposal_matches(entry: Record, answer: EffectiveAnswer) -> bool:
+def proposal_matches(entry: Record, answer: EffectiveAnswer, supplied: Value = None) -> bool:
+    try:
+        options = bind_options(entry, supplied if isinstance(supplied, dict) else {})
+    except ShapeError:
+        options = entry.options()
+    proposed = {option.text("id") for option in proposal_options(entry)}
     return any(
-        same_literal(option.value("id"), answer.option.value("id")) and same_literal(effects(option), effects(answer.option))
-        for option in proposal_options(entry)
+        option.text("id") in proposed
+        and same_literal(option.value("id"), answer.option.value("id"))
+        and same_literal(effects(option), effects(answer.option))
+        for option in options
     )
 
 
@@ -119,7 +128,14 @@ def decision_work(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...]) -> l
         pending = [answer for answer in pending_answers(snapshot) if answer.decision == address]
         proposal = entry.child("proposal").value("chose")
         proposed = is_known(proposal) and isinstance(proposal, str) and bool(proposal)
-        if proposed and not any(proposal_matches(entry, answer) for answer in effective):
+        if proposed and not any(
+            proposal_matches(
+                entry,
+                answer,
+                snapshot.history.events[answer.id].child("choice").value("fills") if answer.id in snapshot.history.events else None,
+            )
+            for answer in effective
+        ):
             items.append(WorkItem(f"{address}#proposal/{proposal}", (Status.WAITING,), scope=f"{address}#options/{proposal}"))
         elif pending:
             items.extend(

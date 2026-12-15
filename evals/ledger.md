@@ -1,5 +1,98 @@
 # OGY eval ledger
 
+Slice 22 sealed-answer integration (ogy-m8j4, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: sealed-fixture integration failures; adopt at zero and
+bare `just check` exit 0. The failing-first run has 13 failures and eight controls
+passing. Fill and batch fixtures now reseal completed edits through `seal_answer`.
+Missing-target tampering removes the target from both receipt membership locations
+before the existing shared resealing fixture, preserving the intended selected-set
+target assertion. The inline shop golden gains only its recorded `binding` line.
+The first gate passes 4,854 tests and finds two remaining overlay goldens; five
+show records in `overlay/accepted.json` and `overlay/second.json` gain binding
+lines only, verified by removing those new lines and comparing the original bytes.
+Checks, readiness, exits and stderr are unchanged. Review logic is unchanged.
+Final validation is reported at handoff.
+
+Slice 22 round 3 (ogy-m8j4, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: review/show regression failures; adopt at zero plus
+bare `just check` exit 0. Corrected failing-first scenarios reproduce omitted
+current timers in four cases and lost alternative completions in both layouts.
+A recursive authored-string sweep reproduces LF and U+2028 reference injection
+in both layouts. Fixture locking and invalid enum/result mutations are excluded
+from that evidence. Two five-to-six fill controls pass: changed values should reopen.
+The sole receipt builder now retains each card's exact target membership, bound
+into receipt meaning; reopening uses that membership and expands retained roots
+through the existing current closure. No display decoder or parallel builder.
+`exact` escapes all completed lines at the immutable card boundary shared by show
+and review. All 282 focused cases pass, including 12 new cases. Goldens change
+only receipt hashes: the inline shop in `tests/test_v3_review_cards.py` and five
+show records in `tests/golden/v3/overlay/accepted.json` (three) and `second.json`
+(two). Both review text goldens and all check/readiness/exits/stderr remain
+unchanged. Final bare-gate results are reported at handoff.
+
+Slice 22 merge integration with slices 28a and 29a (ogy-m8j4, 2026-12-15):
+**untested as an agent eval**. Primary engineering metric: CLI integration
+regression failures; adopt at zero and bare `just check` exit 0. Preserve focused
+entry review alongside context/schema/impact/diff views and find through one
+parser and dispatcher. Existing review, view, find, MCP and frozen CLI scenarios
+exercise the combined surface; keep both display fingerprint normalization and
+snapshot immutability assertions. Final gate and any golden changes are reported
+at handoff. Both branches' existing eval records are retained.
+
+Slice 22 round 2 (ogy-m8j4, 2026-12-15): **untested as an agent eval**.
+Astra's six blockers are replayed through the real review/show commands on both
+`entries` and `facts`. Primary engineering metric: review/show regression failures;
+adopt only at zero plus bare `just check` exit 0. Tests extract the complete ordered
+card list and fingerprint from command output, then submit them to `locked_review`.
+Four corrected critical cases reproduced acceptance of a stale fingerprint after
+another result change. The completion-membership, Unicode separator and unrelated
+batch-question cases failed before their fixes. Corrected typed fixture boundaries
+then reproduced all eight fill-in and P1 cases; earlier fixture errors are excluded.
+
+All 270 focused cases pass, including 86 new cases: retained dependencies and
+further changes, newly introduced completions, all 11 Python line separators in
+questions/labels/proposals, per-question batch scope, marker and bound fill-in
+representations, and the call-or-transfer question. One dependency calculation
+serves rendering, reopening and focused lookup. The existing field binder compares
+both candidate and reviewed options; the slice 21 receipt builder and codec are
+unchanged. No historical display decoder or new receipt format is introduced.
+
+Changed goldens: `tests/golden/v3/review-delegate.txt`, `review-t1.txt`, `t1.json`,
+`overlay/accepted.json` and `overlay/second.json`. Fourteen JSON show records change;
+all check/readiness records, exit codes and stderr remain identical. The second
+overlay also exposes its previously omitted worker-result dependency. The inline
+shop, pet-shop and parameter-reason goldens stay unchanged. Final bare-gate results
+are reported at handoff; no model arms or owner-comprehension claims.
+
+Slice 22 review and focused show (ogy-m8j4, 2026-12-15): **untested as an agent eval**.
+Question: do both commands expose the same exact review binding, reopened meanings
+and recorded choices without creating assent or a stored round? Primary engineering
+metric: review/show regression failures; adopt at zero plus bare `just check` exit 0.
+The deterministic scenarios in `tests/test_v3_cli_review.py` cover both storage
+layouts, read-only help and unknown flags, exact T1 selection, history-backed
+accepted obligations, changed selected options and settled questions available
+through explicit selection and their targets. `tests/test_v3_review_cards.py`
+continues to own the consequence goldens. The corrected failure-first run produced
+27 failures and 10 passing parser controls, with no setup errors. An earlier broad
+run encountered `/tmp` inode exhaustion and a conflicting fixture identity; those
+errors are excluded from the evidence. The T1 entries-layout base path was also
+corrected after the first integrated run. A later focused run passes 159 cases and
+reproduces four new losses in collapsed baselines: missing, unknown and empty
+outcomes, and a literal recipient named absent. The formatter now retains those
+distinctions. Final bare `just check` passes: 4,178 pytest cases and 38 shell cases,
+with types, lint, architecture and size green. `just install` and `ogy check` pass.
+
+Display goldens: `tests/golden/v3/review-delegate.txt`, `review-t1.txt`, and the
+inline shop golden in `tests/test_v3_review_cards.py`; CLI show records in
+`tests/golden/v3/pet-shop.json`, `t1.json`, `overlay/accepted.json`,
+`overlay/parameter-reason.json` and `overlay/second.json`. Exactly 23 show records
+change; generation checks every check/readiness record, exit and stderr unchanged.
+The current display hash uses a marker because it includes the fixture commit;
+real fingerprint equality and lock-held acceptance remain independently tested.
+The four-verb MCP contract includes review through the existing parser adapter.
+All 41 public-display and collapsed-baseline cases pass in the final suite.
+No model arms or comprehension claims.
+
 S10 refusal audit (ogy-k3lg, 2026-12-15): **untested as an agent eval**.
 Question: do negative history tests detect omission of their intended validator,
 independently of answer binding? Engineering adoption: each omission fails its
