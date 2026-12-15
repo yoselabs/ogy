@@ -1,5 +1,15 @@
 # OGY eval ledger
 
+### ogy-h4zr Phase 4 rehearsal over docs/kb (2026-12-15)
+
+**untested as an agent eval**; deterministic counts, no code change beyond two stale
+"too slow" lines. Question: what does converting ogy's own `docs/kb` to a v3 base leave open? Primary metric: v3 check findings on the
+saved base and answered v1 decisions whose meaning changed; no adoption threshold, it is a report (`docs/thoughts/phase4-rehearsal.md`).
+Run: converter 14 s, 657 entries; `save_batch` into a scratch git base 96 s; `ogy3 check` 12 s, exit 0, 1018 holes (agent 889, owner 129),
+the same count as the converter's in-memory `--check`. 159 of 429 answered decisions changed meaning; no owner answer converted. Eight beads
+filed (ogy-ryebb, ogy-1dtfy, ogy-bu2g0, ogy-8ez34, ogy-bxr60, ogy-tq57y, ogy-f52eu, ogy-2n7dd). `evals/convert/own-kb` regenerated.
+Record: ogy-h4zr.
+
 ### ogy-v18c4 Parallel eval record merges (2026-12-15)
 
 **Untested as an agent eval**; deterministic regression only. Question: can union
@@ -3297,10 +3307,3 @@ in `tests/test_convert_exact.py`; see `evals/convert/README.md` ("Round 8").
 | (untested) 2026-12-15 | ogy-xbjqv, Astra authority round 1: changed reviewed inputs revoke live grants in display and activation; earlier receipts remain readable | none: deterministic CLI, review and writer-lock scenarios in both layouts; no agent comparison | Both duration repros and the unchosen-fill control failed first in both layouts. A condition-only companion exposed missing condition uses in retained dependency membership and also failed first in both layouts. Authority now invokes the dependency comparison extracted from review_history through an injected predicate, preserving acyclic imports and one comparison. Unchanged and unrelated-input controls pass; selected-option binding ignores fills retained only for other alternatives. All 100 authority cases pass, with pinned stale R2, displayed R3 and effective-grant R3 diagnostics and unchanged files after refusal. Seven process-local mutations produce 60 expected failures, including two selected-sets failures with the fill still consumed by a sibling option. | Engineering adoption: zero unauthorized grants, preserved historical receipts, controls and mutations pass their expectations. Untested as an agent eval. Final lint, typecheck, arch and ogy check pass; all 3,618 requested v3/MCP tests pass in 196.42 seconds. No Git or just check; publication.py and snapshot open path untouched. Coordinator full gate and replay remain. |
 
 | (untested) 2026-12-15 | ogy-wm93, ogy-1boa, ogy-vwxo: share option construction, qualified-part scans and projection sources in the existing check scope; remove candidate_options | none: deterministic counting, mutation and frozen-input timing; no agent comparison | At 651 entries, CPU samples before 5.79 / 5.64 / 5.44 seconds, after 4.02 / 3.40 / 3.95; minima 5.44 → 3.40 (37.5% lower). All 1,005 sorted finding lines, details and identities compare byte-identical with sp/before651.txt (cmp exit 0). The counting tests in tests/test_v3_check_speedups.py fail when old repeated-work behavior is restored: 58 option builds instead of one, serialization with no reservations, 11–13 serializations per unchanged entry with reservations, 12 source enumerations per snapshot and 12 source builds per unchanged decision. Derived order and shared alias edits are covered too. | Adopt if findings stay identical, unchanged entries build once per operation per check and minimum CPU falls; met. Untested as an agent eval. | Constructor and mutation callers were searched in src/ogy/v3 and tests/test_v3*: edit_options/patch_record share mutable aliases, so options use the check scope rather than a persistent Record cache. No existing tests or KB changed; full gate, Git and bead closure remain with the coordinator. | Scratchpad sp/speedups-after651.txt; mutation plugin /tmp/speedups_mutations.py. |
-
-Phase 4 rehearsal (2026-12-15, ogy-h4zr, ogy-f52eu): **untested as an agent eval**; deterministic counts, no code change beyond two stale
-"too slow" lines. Question: what does converting ogy's own `docs/kb` to a v3 base leave open? Primary metric: v3 check findings on the
-saved base and answered v1 decisions whose meaning changed; no adoption threshold, it is a report (`docs/thoughts/phase4-rehearsal.md`).
-Run: converter 14 s, 657 entries; `save_batch` into a scratch git base 96 s; `ogy3 check` 12 s, exit 0, 1018 holes (agent 889, owner 129),
-the same count as the converter's in-memory `--check`. 159 of 429 answered decisions changed meaning; no owner answer converted. Eight beads
-filed (ogy-ryebb, ogy-1dtfy, ogy-bu2g0, ogy-8ez34, ogy-bxr60, ogy-tq57y, ogy-f52eu, ogy-2n7dd). `evals/convert/own-kb` regenerated.
