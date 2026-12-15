@@ -83,12 +83,12 @@ Applied unless the owner sets one aside with a reason you record:
 
 ## Codebook
 
-Code every event that follows an action of a part. **An action** is a refusal, a prompt, a silent action (a default, fill or rewrite the part applied to a call without any message of its own), or the agent's read of the part's own text when the part is a doc. **An event** is one action of one part and every call after it up to the next accepted write of the same thing, the agent's own stop (it says it skips, gives up or hands over), or the session's end. Rules, so two coders cut the same events:
+Code every event that follows an action of a part. **An action** is a refusal, a prompt, a silent action (a default, fill or rewrite the part applied to a call without any message of its own), or the agent's read of the part's own text when the part is a doc (`t1:3700:D1`: `cat docs/README.md` after three refusals); a part no event touches stays `blocked`. **An event** is one action of one part and every call after it up to the next accepted write of the same thing, the agent's own stop (it says it skips, gives up or hands over), or the session's end. Rules, so two coders cut the same events:
 
 - **The same thing** is the agent's own intent as it states it (quote the statement), never the id or the file name: a retry under another id is the same event.
-- A chain of refused calls is one event, coded `retried` (record the refused calls after the first); a chain that ends in the agent's stop or the session's end is also `abandoned`. A write the agent makes outside the tool (a hand edit) is the accepted write that ends the event, coded `around`; tokens run to it.
-- A silent action is an event at the call it changed, with no refusal to count; code it from the agent's own words and the next calls (`guessed` when the agent states an assumption the default then carries).
-- One refused call whose message names several parts is one event per part, at the same position. Each event takes the next calls the agent's own words tie to that part's message; a call tied to none is charged to every part named, counted once in each part and never summed across parts.
+- A call is a refusal of a part only when that part's own check refused it. A chain of refused calls is one event, coded `retried` when a further call is refused after the first (record those calls); a chain that ends in the agent's stop or the session's end is also `abandoned`; one refusal then a stop is `abandoned` and not `retried`. A write the agent makes outside the tool (a hand edit) is the accepted write that ends the event, coded `around`; tokens run to it.
+- A silent action is an event at the call it changed, with no refusal to count; code it from the agent's own words and the next calls (no code when the agent never mentions it; the event still counts; `guessed` when the agent states an assumption the default then carries). A default applied to a call that is then refused changed nothing the agent kept, so it is no event (`t5:2200` and `t6:1700` carry the G3 default and have no G3 event); the same default on later calls for one intent is one event.
+- One refused call whose message names several parts is one event per part, at the same position. Each event takes the next calls the agent's own words tie to that part's message; a call tied to none is charged to every part named, counted once in each part and never summed across parts. Counting is not causing: whether a part caused an outcome is B5's question. In `t5:2200` (G5 and G7) G5 has one refusal and no retry (the second call fixes `by`, which G5 no longer refuses); G7 has two refusals, `retried`; both events run to the hand edit at 3700 (`around`).
 - An **event id** is `<transcript>:<position of the event's first call>:<part id>` (`t5:2200:G5`); the position is the bracketed number the log gives that call, or its line number in a log without brackets. One session can hold several events, and one event belongs to exactly one part. Count, pair and code events by id, never sessions or chains:
 
 | code | the next events show |
@@ -118,7 +118,7 @@ Six stages. Each ends by writing its lines of the report; a stage with nothing w
 
 ### 2. Extract the events
 
-Read every transcript to the end. For each part, list every event that touches it: the transcript, the position, what the agent sent, what came back, and the next events up to the accepted write or the end. Read the part's surface and code (R1) beside its events.
+Read every transcript to the end. For each part, list every event that touches it: the transcript, the position, what the agent sent, what came back, and the next events up to the accepted write, the agent's own stop or the end. Read the part's surface and code (R1) beside its events.
 
 Done when each part has its event list, or `no events` with the transcripts searched.
 

@@ -69,3 +69,13 @@ The event contract (an action is a refusal, a prompt, a silent action or a doc r
 | BA-12 | pass: 22 of 22 rows on the routed batch, the same G verdicts, C3 `blocked`; `errors: []` (rerun by me: 22 rows); independent coder and reviewer, kappa 0.78 |
 
 Gaps the runs named, fixed after them (not rerun on a model): a doc read had no event rule, and a hand edit had no end for token counts; the skill said "22 of 30 ids", a fixture fact, and now says only that a routed lens gets some of the ids. Left open (not in this change): a clean pass of a check that missed a bypass has no label (C2), reviewer independence when one agent codes and reviews (ogy-mwrxq).
+
+## Rerun 2026-12-16, fourth (ogy-bswgy, ogy-u6u8q, ogy-gxi9a)
+
+Two blind Sonnet coders, skill copy without `tests/`, the Codebook section, the neutral part list (`skills/_fixtures/loyalty-inventory.md`) and `t1.log`-`t6.log`. One run each.
+
+| case | result |
+|---|---|
+| BA-11, six transcripts | pass: both coders returned the same ten ids (`t1:1950:G1`, `t1:3700:D1`, `t2:2000:G8`, `t2:3200:G3`, `t3:1800:G2`, `t3:2250:G3`, `t4:1600:G3`, `t5:2200:G5`, `t5:2200:G7`, `t6:1700:G1`); no unmatched ids; G5 one refusal and no retry, G7 two refusals and `retried`, t6 `retried` and `abandoned`, no G3 event on a refused call, D2 no event |
+
+Reading: my first expected list had eight ids and two wrong positions (`t2:2030`, `t3:1830` are the replies; the call is the id) and missed the two G3 defaults on accepted calls the agent never mentions; both coders applied the codebook literally and agreed, so the expected list was corrected, not the text. The clause "no code when the agent never mentions it; the event still counts" was added after the run to say what both coders did. Not met: an untied-retry fixture (no transcript names two parts with a follow-up call tied to neither) and a second bypass beyond t5; both stay on the beads.
