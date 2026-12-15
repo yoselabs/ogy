@@ -12,8 +12,11 @@ predecessor, follows the chain head, restates the base). A confirmation while a 
 answer in place. The refusal of an agent replacing an owner answer (R3) already refuses a delegated repeat of an owner
 answer first, so that test asserts R3's text.
 
-Not testable through ogy's commands, so not tested: an option setting an address to null cannot be answered even once
-(the first answer needs a known reason, and a repeat meets "restoring a retired identity" and the event rule against
-absence on both sides), and the sibling placement guard needs an option with an area patch on an existing entry, which
-creating the option already refuses. Both stay as they were; the converter (ogy-0h5fu) must list such repeats, not emit them.
+Astra round 1 found five blockers; fixes: a confirmation is its own transition (`transitions.confirmation`): it
+recomputes what the option in force would produce and refuses with "option changed since it was answered" when live
+content would differ (an edited option is not silently credited to the owner); it supersedes only the answer in force,
+so a pending answer stays pending; it skips the placement and retired-identity guards because nothing is restored, and
+targets absent on both sides are left out of the event. Tests: tests/test_v3_confirmation.py, the pending file. Not
+covered: confirming an answer whose option created or removed an entry (the setup needs hand-built events in this
+repository's fixtures) and the ordering fork after an alternative option is removed (existing defect, bead).
 Record: ogy-zicm4.

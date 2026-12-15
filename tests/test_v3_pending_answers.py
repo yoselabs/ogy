@@ -159,6 +159,7 @@ def test_owner_confirmation_while_a_pending_answer_exists_keeps_it_pending(tmp_p
     assert_saved(choose(root, pending=True))
     assert_saved(choose(root, "five"))
     assert [a.decision for a in effective_answers(load(root))] == ["decision/policy"]
+    assert [a.decision for a in pending_answers(load(root))] == ["decision/policy"]  # the confirmation did not close it
 
 
 @LAYOUTS
