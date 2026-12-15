@@ -24,8 +24,9 @@ pytest_plugins = ["tests.v3_protection", "tests.session_timing", "tests.xdist_gr
 
 @pytest.fixture(scope="session")
 def v3_fixtures(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """A copy of `tests/fixtures/v3` for this worker: the CLI takes an exclusive lock on the folder it reads, so two workers reading
-    the shared fixture at once get "base busy" (ogy-6vmo). Tests that run the CLI on a fixture read this copy."""
+    """A copy of `tests/fixtures/v3` for this worker. The CLI locks the folder it reads (exclusive for a writer and for a
+    first read of an unmarked folder, shared for later reads), so two workers sharing one fixture can get "base busy"
+    (ogy-6vmo). Tests that run the CLI on a fixture read this copy."""
     copy = tmp_path_factory.mktemp("v3-fixtures") / "v3"
     shutil.copytree(Path(__file__).parent / "fixtures" / "v3", copy)
     return copy
